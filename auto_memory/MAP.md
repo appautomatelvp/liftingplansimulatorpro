@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:18 | Nhánh: feat/horizon-clouds | Commit cuối: 356d290 feat(warehouse): add 1-click equipment-to-3D bridge with inspection alerts and IndexedDB CAD vault (71 seconds ago)
-Tổng: 372 file, 189140 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:21 | Nhánh: feat/horizon-clouds | Commit cuối: b982647 feat(share): add read-only 3D share link service with PII stripping and Firestore rules (2 minutes ago)
+Tổng: 374 file, 189402 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -292,6 +292,7 @@ Tổng: 372 file, 189140 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
 | `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
+| `src/saas/tier_entitlements.js` | 200 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 41 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
@@ -428,6 +429,7 @@ Tổng: 372 file, 189140 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |
 | `test/telemetry_usage.test.js` | 50 |  |
+| `test/tier_entitlements_cms.test.js` | 62 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
 | `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 151 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |

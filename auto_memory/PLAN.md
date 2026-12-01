@@ -148,7 +148,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 
 ### === GIAI ĐOẠN 3: CMS ENTERPRISE PLAN & ENTITLEMENT MATRIX (`/admin`) ===
 
-#### [ ] Bước 9: Nguồn Chân Lý Ma Trận Gói Dịch Vụ (`tier_entitlements.js`) & Luật Firestore `[LOCK-04]`
+#### [x] Bước 9: Nguồn Chân Lý Ma Trận Gói Dịch Vụ (`tier_entitlements.js`) & Luật Firestore `[LOCK-04]`
 - **Tạo mới:**
   - `src/saas/tier_entitlements.js` (< 235 dòng, `@purpose: Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức số lượng + quyền tính năng theo gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user`):
     - `ENTITLEMENT_QUOTA_KEYS`: `maxLiftPlans`, `maxCustomCargos`, `maxEquipmentItems`, `maxSharedLinks`, `maxLocalCadFiles`, `maxPdfExportsPerDay`.

@@ -186,10 +186,10 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin'])
         && request.resource.data.lastLogin == request.time;
 
-      // Admins may manage tier/status of other users only; prevents self-lockout and role escalation.
+      // Admins may manage tier/status/entitlementOverrides of other users only; prevents self-lockout and role escalation.
       allow update: if activeAdmin()
         && request.auth.uid != uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier', 'status'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier', 'status', 'entitlementOverrides'])
         && request.resource.data.tier in ['free', 'premium', 'pro', 'enterprise']
         && request.resource.data.status in ['active', 'locked', 'banned'];
 
@@ -265,9 +265,9 @@ service cloud.firestore {
     }
 
     match /system_config/{docId} {
-      allow get: if signedIn() && docId == 'feature_locks';
+      allow get: if signedIn() && docId in ['feature_locks', 'tier_entitlements'];
       allow list: if false;
-      allow create, update: if activeAdmin() && docId == 'feature_locks';
+      allow create, update: if activeAdmin() && docId in ['feature_locks', 'tier_entitlements'];
       allow delete: if false;
     }
 
