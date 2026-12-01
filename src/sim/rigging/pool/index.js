@@ -47,3 +47,12 @@ export {
 export {
   createArticulated3DSling
 } from './ArticulatedSlingPoolFactory.js';
+export {
+  releaseLocalBox,
+  pushOutOfCargoShellLocalSpecials
+} from './CargoShellLocalPushSpecials.js';
+export {
+  pushOutOfCargoShellLocal,
+  pushOutOfCargoShellWorld,
+  cargoShellTopWorldY
+} from './CargoShellPushAndTopY.js';
