@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 13:54 | Nhánh: feat/horizon-clouds | Commit cuối: c3d433d feat(physics): set phy.rigLive, verify same-side legs & smooth touchdown damping (Step 2) (9 minutes ago)
-Tổng: 408 file, 195714 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 14:07 | Nhánh: feat/horizon-clouds | Commit cuối: 476d080 test(physics): add arc-length invariance & smooth touchdown Golden Tests with PBD arc projection (Step 3) (13 minutes ago)
+Tổng: 408 file, 195729 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -183,7 +183,7 @@ Tổng: 408 file, 195714 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/QUARANTINE.md` | 15 |  |
 | `src/core/physics-world/RapierBackend.js` | 249 |  |
 | `src/core/physics-world/RiggingCompoundColliders.js` | 219 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật |
-| `src/core/physics-world/RiggingMultibodyBridge.js` | 217 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js |
+| `src/core/physics-world/RiggingMultibodyBridge.js` | 237 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js |
 | `src/core/physics-world/Units.js` | 46 |  |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
@@ -277,7 +277,7 @@ Tổng: 408 file, 195714 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/TwoWayCableCoupler.js` | 245 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD |
 | `src/rigging/UnifiedCableSync.js` | 140 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 221 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM Hard RopeJoint + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc ⚡ Vật lý 3D cạnh 💥 Va chạm |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 216 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM Hard RopeJoint + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc ⚡ Vật lý 3D cạnh 💥 Va chạm |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |

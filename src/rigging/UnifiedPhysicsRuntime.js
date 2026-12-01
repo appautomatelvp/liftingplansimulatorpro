@@ -152,15 +152,10 @@ export function installUnifiedPhysicsRuntime() {
       const anyBroken = allLinks.some((l) => l.broken);
       if (!anyBroken) {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
-        const hasTautLeg = coupler.getActiveLinks().some((l) => l.id.startsWith('leg_') && !l.slack);
-        bridge.setBodyDamping('cargo', cargoOnFloor ? 1.8 : (hasTautLeg ? 0.85 : 0.35), cargoOnFloor ? 2.6 : (hasTautLeg ? 1.25 : 0.55));
+        // NEVER apply high linearDamping while airborne — keep <= 0.05 so gravity pulls 25t cargo at 100% hoist lowering speed!
+        bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);
         if (bridge.bodyIds.has('spreader_beam')) {
-          const hasTautUpper = coupler.getActiveLinks().some((l) => l.id.startsWith('upper_') && !l.slack);
-          bridge.setBodyDamping(
-            'spreader_beam',
-            cargoOnFloor ? 1.8 : (hasTautUpper ? 2.4 : 0.45),
-            cargoOnFloor ? 4.2 : (hasTautUpper ? 3.2 : 0.85)
-          );
+          bridge.setBodyDamping('spreader_beam', 0.04, cargoOnFloor ? 4.2 : 2.8);
         }
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });

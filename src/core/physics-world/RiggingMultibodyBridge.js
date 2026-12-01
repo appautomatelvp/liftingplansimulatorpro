@@ -68,32 +68,31 @@ export class RiggingMultibodyBridge {
       );
     });
 
-    // 2. Kinematic Hoist Anchor + Dynamic Hook Block linked via SphericalJoint
+    // 2. Kinematic Hoist Anchor + Kinematic Hook Block (eliminates 3-tier 55:1 dynamic hook resonance)
     this._hoistCurrentPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
     this._hoistGoalPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
     this._registerBody({ id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } }, null);
     this._registerBody(
-      { id: 'hook_block', type: 'dynamic', mass: 1200, position: { ...hookPos }, ccdEnabled: true, linearDamping: 1.8, angularDamping: 2.8 },
-      { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.08 },
+      { id: 'hook_block', type: 'kinematicPosition', position: { ...hookPos } },
+      { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.04 },
       { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
     );
-    this.createJoint({ id: 'joint_hoist_hook', type: 'spherical', bodyA: 'hoist_anchor', bodyB: 'hook_block', anchorA: { x: 0, y: -0.45, z: 0 }, anchorB: { x: 0, y: 0.28, z: 0 } });
 
-    // 3. Optional Dynamic Spreader / H-Style Lifting Beam with true solid Compound Colliders
+    // 3. Optional Dynamic Spreader / H-Style Lifting Beam with true solid Compound Colliders (linearDamping <= 0.05!)
     if (beam && beam.type !== 'none') {
       const bL = Math.max(1.0, beam.L || cargo.L || 6.0), bW = Math.max(0.25, beam.W || 0.45), bH = Math.max(0.25, beam.H || 0.45);
       const bPos = beam.pos || { x: hookPos.x, y: Math.max((cargo.pos?.y || 1.2) + (cargo.H || 2.4) * 0.5 + 1.4, hookPos.y - 2.6), z: hookPos.z };
       this._registerBody(
-        { id: 'spreader_beam', type: 'dynamic', mass: Math.max(80, beam.massKg || 1400), position: bPos, rotation: beam.rotation, ccdEnabled: true, linearDamping: 0.45, angularDamping: 0.65 },
+        { id: 'spreader_beam', type: 'dynamic', mass: Math.max(80, beam.massKg || 1400), position: bPos, rotation: beam.rotation, ccdEnabled: true, linearDamping: 0.04, angularDamping: 2.2 },
         buildSpreaderColliders({ type: beam.type, L: bL, W: bW, H: bH }), { x: 0, y: 0, z: 0 }, { l: bL, h: bH, w: bW }
       );
     }
 
-    // 4. Dynamic Cargo (U-shaped 3-collider Flat Rack OR solid box) with TRUE eccentric CoG & CCD
+    // 4. Dynamic Cargo (U-shaped 3-collider Flat Rack OR solid box) with TRUE eccentric CoG & zero vertical drag
     const cL = Math.max(0.5, cargo.L || 6.0), cW = Math.max(0.4, cargo.W || 2.4), cH = Math.max(0.4, cargo.H || 2.4);
     const cPos = cargo.pos || { x: 0, y: floorY + cH * 0.5 + 0.01, z: 0 };
     this._registerBody(
-      { id: 'cargo', type: 'dynamic', mass: Math.max(50, cargo.massKg || 20000), position: cPos, rotation: cargo.rotation, ccdEnabled: true, linearDamping: 0.3, angularDamping: 0.45 },
+      { id: 'cargo', type: 'dynamic', mass: Math.max(50, cargo.massKg || 20000), position: cPos, rotation: cargo.rotation, ccdEnabled: true, linearDamping: 0.04, angularDamping: 1.2 },
       buildCargoColliders({ ...cargo, L: cL, W: cW, H: cH }), cargo.cogLocal || { x: 0, y: 0, z: 0 }, { l: cL, h: cH, w: cW }
     );
 
@@ -168,8 +167,14 @@ export class RiggingMultibodyBridge {
     this._hoistMaxSpeedMps = Math.max(0.2, (maxStepM || 0.08) / Math.max(1e-4, this.fixedDt));
     if (!this._hoistCurrentPos || instant) {
       this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
-      this.backend.setKinematicTarget('hoist_anchor', { x: pos.x, y: pos.y + 0.45, z: pos.z }, { x: 0, y: 0, z: 0, w: 1 });
+      this._syncKinematicHook(this._hoistCurrentPos);
     }
+  }
+
+  _syncKinematicHook(p) {
+    const idQ = { x: 0, y: 0, z: 0, w: 1 };
+    this.backend.setKinematicTarget('hoist_anchor', { x: p.x, y: p.y + 0.45, z: p.z }, idQ);
+    this.backend.setKinematicTarget('hook_block', { x: p.x, y: p.y, z: p.z }, idQ);
   }
 
   _advanceHoistSubstep(h, subIdx) {
@@ -183,7 +188,21 @@ export class RiggingMultibodyBridge {
       const s = Math.min(dist / remSteps, this._hoistMaxSpeedMps * h) / dist;
       this._hoistCurrentPos = { x: this._hoistCurrentPos.x + dx * s, y: this._hoistCurrentPos.y + dy * s, z: this._hoistCurrentPos.z + dz * s };
     }
-    this.backend.setKinematicTarget('hoist_anchor', { x: this._hoistCurrentPos.x, y: this._hoistCurrentPos.y + 0.45, z: this._hoistCurrentPos.z }, { x: 0, y: 0, z: 0, w: 1 });
+    this._syncKinematicHook(this._hoistCurrentPos);
+  }
+
+  _applyHorizontalSwayDamping() {
+    // Pure horizontal X/Z pendulum-sway damping (F_y === 0 strictly so gravity pulls Y freely!)
+    for (const [id, rate] of [['spreader_beam', 1.4], ['cargo', 0.65]]) {
+      const meta = this.bodyMeta.get(id);
+      if (!meta || meta.type !== 'dynamic' || !meta.massKg) continue;
+      const tf = this.backend.getTransform(id);
+      const fx = -meta.massKg * rate * tf.linvel.x;
+      const fz = -meta.massKg * rate * tf.linvel.z;
+      if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) {
+        this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
+      }
+    }
   }
 
   localToWorld(bodyId, localPt) {
@@ -196,6 +215,7 @@ export class RiggingMultibodyBridge {
     this.simTime += h;
     this._advanceHoistSubstep(h, subIdx);
     for (const id of this.bodyIds) if (this.bodyMeta.get(id)?.type === 'dynamic') this.backend.resetForces(id);
+    this._applyHorizontalSwayDamping();
     for (let i = 0; i < this.substepCallbacks.length; i++) this.substepCallbacks[i](h, subIdx, this);
     this.backend.step(h);
   }
