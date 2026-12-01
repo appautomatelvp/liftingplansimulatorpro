@@ -57,14 +57,17 @@ export function extractBeamSpecsFromSim({ state, phy, L, W }) {
 
   return simBeams.map((b, idx) => {
     const id = count === 1 ? 'spreader_beam' : `spreader_beam_${idx}`;
-    const axis = b?.axis === 'z' || (state.beamType === 'basket' && count >= 2) ? 'z' : 'x';
+    const isBasket = state.beamType === 'basket';
+    const axis = b?.axis === 'z' || (isBasket && count >= 2) ? 'z' : 'x';
     const bLen = Number(b?.length) > 0.6
       ? Number(b.length)
       : (b?.half?.x && axis === 'x' ? b.half.x * 2 : (axis === 'z' ? Math.max(1.5, W * 1.1) : Math.max(1.5, L * 0.9)));
-    const bWidth = state.beamType === 'lifting_beam' || state.beamType === 'h_beam' || state.beamType === 'container_spreader'
-      ? Math.max(0.45, (b?.half?.z ? b.half.z * 2 : W * 0.88))
-      : Math.max(0.38, (b?.radius ? b.radius * 2 : 0.42));
-    const bHeight = Math.max(0.38, b?.half?.y ? b.half.y * 2 : (b?.radius ? b.radius * 2 : 0.44));
+    const isWideFrame = state.beamType === 'lifting_beam' || state.beamType === 'h_beam' || state.beamType === 'container_spreader' || state.beamType === 'sts_spreader';
+    const minCross = isBasket ? 0.24 : 0.40;
+    const bWidth = isWideFrame
+      ? Math.max(0.48, (b?.half?.z ? b.half.z * 2 : W * 0.96))
+      : Math.max(minCross, (b?.radius ? b.radius * 2 : minCross));
+    const bHeight = Math.max(minCross, b?.half?.y ? b.half.y * 2 : (b?.radius ? b.radius * 2 : (isBasket ? 0.24 : 0.44)));
     return {
       id,
       type: state.beamType,

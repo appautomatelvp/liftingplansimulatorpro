@@ -49,7 +49,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
     - Khi `isStsSpreaderBeam(state)` là `true`, gọi `adjustStsNonPenetratingPose` & `registerStsLinksAndTwistlocks` từ `StsUnifiedPhysicsAdapter.js`.
 - **Kiểm tra xong:** `npx vitest run test/hybrid_handover_hoist.test.js test/flatrack_oog_beam_containment.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Khóa Chặt Điểm Neo Basket Spreader 2 Thanh & Chống Dây Đứt Đóng Chùm Lơ Lửng (`UnifiedCableSync.js`, `UnifiedOogAndBeamSync.js`, `DynamicRuptureHandler.js`)
+### [x] Bước 2: Khóa Chặt Điểm Neo Basket Spreader 2 Thanh & Chống Dây Đứt Đóng Chùm Lơ Lửng (`UnifiedCableSync.js`, `UnifiedOogAndBeamSync.js`, `DynamicRuptureHandler.js`)
 - **Mục tiêu:** 2 thanh `spreader_beam_0` & `spreader_beam_1` của Basket Spreader luôn khớp từng milimét với `RopeJoint` cáp trên & cáp dưới (không bao giờ tách rời bay lơ lửng); 100% dây đứt màu đỏ rơi rũ gọn xuống sàn `y = 0` hoặc thẳng đứng dưới điểm treo (không đóng chùm lơ lửng giữa trời).
 - **Sửa:**
   - `src/rigging/UnifiedCableSync.js` (giữ `< 215` dòng):

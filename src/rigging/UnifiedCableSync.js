@@ -31,6 +31,15 @@ function worldToBodyLocal(bridge, bodyId, worldPt) {
   return { x: _vLocal.x, y: _vLocal.y, z: _vLocal.z };
 }
 
+function resolveEndLocalAnchor(end, bridge, bodyId, worldPt) {
+  if (end?.kind === 'body' && end.local && Number.isFinite(end.local.x) && Number.isFinite(end.local.y) && Number.isFinite(end.local.z)) {
+    const loc = { x: end.local.x, y: end.local.y, z: end.local.z };
+    const checkW = bridge.localToWorld(bodyId, loc);
+    if (Math.hypot(checkW.x - worldPt.x, checkW.y - worldPt.y, checkW.z - worldPt.z) < 0.15) return loc;
+  }
+  return worldToBodyLocal(bridge, bodyId, worldPt);
+}
+
 function normalizeSymmetricSpreaderAnchors(specs) {
   const uppers = specs.filter((s) => s.role === 'upper' && s.bodyB === 'spreader_beam');
   if (uppers.length === 2 && Math.abs(uppers[0].restLengthM - uppers[1].restLengthM) < 0.02) {
@@ -91,8 +100,8 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       const wA = attachWorld(c.a);
       const wB = attachWorld(c.b);
       if (!wA || !wB) return;
-      const localAnchorA = worldToBodyLocal(bridge, bodyA, wA);
-      const localAnchorB = worldToBodyLocal(bridge, bodyB, wB);
+      const localAnchorA = resolveEndLocalAnchor(c.a, bridge, bodyA, wA);
+      const localAnchorB = resolveEndLocalAnchor(c.b, bridge, bodyB, wB);
       if (role === 'leg' && bodyA === 'spreader_beam' && bodyB === 'cargo'
         && Math.abs(localAnchorA.x) > 0.15 && Math.abs(localAnchorB.x) > 0.15
         && Math.sign(localAnchorA.x) !== Math.sign(localAnchorB.x)) {

@@ -7,10 +7,8 @@ const _b = new THREE.Vector3();
 
 function buildSolidObbs(bridge) {
   const out = [];
-  const beamIds = Array.isArray(bridge.beamBodyIds) && bridge.beamBodyIds.length
-    ? bridge.beamBodyIds
-    : (bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
-  for (const bodyId of ['cargo', 'oog_payload', ...beamIds]) {
+  // Collide severed cable stubs against cargo & OOG crate (plus floor y=0), NOT overhead beams that trap stub anchors
+  for (const bodyId of ['cargo', 'oog_payload']) {
     const meta = bridge.bodyMeta.get(bodyId);
     if (!meta?.dims) continue;
     const tf = bridge.getTransform(bodyId);
@@ -113,7 +111,8 @@ export class DynamicRuptureHandler {
     });
     _a.set(link.worldA.x, link.worldA.y, link.worldA.z);
     _b.set(link.worldB.x, link.worldB.y, link.worldB.z);
-    sim.triggerSnap(_a, _b, snapTensionN);
+    // Cap elastic whip recoil tension so severed stubs drop cleanly under gravity instead of tangling mid-air
+    sim.triggerSnap(_a, _b, Math.min(snapTensionN, 12000));
 
     this.whipSimulators.set(link.id, { link, sim, latest: null });
     const evt = {
