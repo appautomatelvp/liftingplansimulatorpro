@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-02 00:02 | Nhánh: feat/horizon-clouds | Commit cuối: 2dc692b perf(ram): step 4 - lazy PBR registry, 512px concrete/web maps, LRU crane cache (3 minutes ago)
-Tổng: 500 file, 92501 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-02 00:03 | Nhánh: feat/horizon-clouds | Commit cuối: 415886f perf(wasm,build): step 5 - defer Rapier3D WASM while idle and split Vite vendor chunks (56 seconds ago)
+Tổng: 500 file, 92466 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -549,4 +549,4 @@ Tổng: 500 file, 92501 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/localized_hardware_stress.test.js` | 88 |  |
 | `test/optimize_horizon_cargo_perf.test.js` | 272 | Kiểm thử tự động cho hòa chân trời, 3D Steel Pipe / Vehicle, cache CAD và tối ưu hiệu năng ⚠️>250 |
 | `test/ortho_camera_and_theme_toggle.test.js` | 98 | Kiểm thử chuyển đổi 3D Perspective <-> 2D Orthographic, resize chuẩn và đổi nhanh 1 chạm Dark Studio <-> Light CAD Sheet |
-| `test/phase1_core_safety.test.js` | 208 |  |
+| `test/performance_idle_and_ram.test.js` | 173 | Bộ test hồi quy chống nặng máy/hú quạt: 60 FPS cap + Smart Idle Sleep, Shadow Freeze + nhận diện iGPU Intel Arc, cache góc mặt đất, cache cáp chùng, Lazy PBR & hoãn Rapier3D WASM khi rảnh |
