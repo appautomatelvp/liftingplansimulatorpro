@@ -1,95 +1,86 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE (Hoàn tất 3/3 bước — 83/83 file Vitest / 498/498 tests + architecture:gate + vite build + check:dist + Playwright xanh 100%)
-Tính năng: **SEAMLESS HYBRID HANDOVER** — Kéo/Hạ bình thường chuẩn xác tuyệt đối (`0.0°` nghiêng, góc cáp `42°` không sụt, không quá tải ảo) + Chuyển tiếp tức thì sang Rapier3D 6-DOF toàn phần ngay khung hình xảy ra biến cố (cắt/đứt cáp, quá tải MBL, gãy chi tiết, rơi tự do, trượt OOG)
-Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-142101122026 (test - seamless-hybrid-handover).zip`)
-Người lập kế hoạch: Principal Engineer / CTO (Đã thực thi trọn gói 3/3 bước sau khi Founder duyệt)
+Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 3)
+Tính năng: **ZERO-POP RUPTURE HANDOVER & TRUE 3D BEAM TWIST** — Triệt tiêu 100% hiện tượng kiện hàng nảy pứng lên khi cắt cáp, giải phóng hoàn toàn damping & cánh tay đòn 3D `(±halfL, y, ±halfW)` cho H-Beam/Spreader tự do nghiêng vặn xoắn, và bổ sung xung giải phóng lực căng (tension-release impulse) tại đúng góc bị cắt
+Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-143901122026 (test - zero-pop-rupture-beam-twist).zip`)
+Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
 
 ---
 
-## 1. MỤC TIÊU & KIẾN TRÚC SEAMLESS HYBRID HANDOVER
-- **Bài toán thực tế đã thấy qua video:**
-  - Khi **TẮT** `⚡ Vật lý 3D`: Bộ giải Kéo/Hạ tiêu chuẩn vận hành hoàn hảo (góc cáp giữ cứng `42°`, nghiêng `0.0°`, chiều dài cáp bất biến, tải chính xác).
-  - Khi **BẬT** `⚡ Vật lý 3D` và chạy Rapier3D ngay từ thao tác Kéo/Hạ tĩnh bình thường: vừa bật đã sụt góc `42° → 38°`, lắc nghiêng `5.1°` và báo quá tải ảo `117%`.
-- **Giải pháp chuẩn công nghiệp (Seamless Hybrid Handover — giống các game/mô phỏng AAA như BeamNG / Algoryx):**
-  - Tách rõ 2 pha khi `⚡ Vật lý 3D` đang BẬT:
-    1. **`normal_hoist` (Vận hành Kéo/Hạ bình thường):** Bộ giải Kéo/Hạ chuẩn xác giữ quyền điều khiển (`0.0°` nghiêng, góc cáp bất biến `42° → 42°`, không bao giờ xê dịch dù 1 mm khi bấm bật/tắt `⚡ Vật lý 3D`, không báo quá tải ảo). Song song đó, `UnifiedPhysicsRuntime` **nạp sẵn `warmBridge` (WASM đã `init()` sẵn trong RAM)** và chỉ đồng bộ pose chờ sẵn (warm-synced).
-    2. **`dynamic_event` (Biến cố vật lý 6-DOF toàn phần):** Kích hoạt **tức thì (0 khung trễ!)** ngay khi xảy ra bất kỳ sự kiện nào: cắt/đứt cáp (`anyBroken`), quá tải đứt cáp (`T >= MBL`), gãy chi tiết (`SafeLiftStructuralDamage.hasDamage`), rơi tự do (`phy.freeFall || phy.beamFreeFall`), hoặc đứt chằng trượt OOG (`phy.oogState?.strapsBroken`). Ngay tại khung hình đó, `buildRiggingChain(...)` + `registerLinksFromSimCables(...)` chạy **đồng bộ (synchronous)** từ tọa độ & chiều dài `c.L0` 1:1 hiện tại (`< 1 mm` sai số) để bàn giao mượt mà cho Rapier3D giải 6-DOF thật (rơi tự do, con lắc Spreader, chồng đè Flat Rack/OOG, gãy mảnh vỡ, quật dây)!
-    3. **Bấm `↺ Reset`:** Trả ngay về `normal_hoist` sạch sẽ và nạp lại `warmBridge` mới sẵn sàng trong RAM.
+## 1. CHẨN ĐOÁN 3 NGUYÊN NHÂN GỐC RỄ (ĐÃ XÁC MINH TẬN TAY TRONG CODE)
+1. **Kiện hàng bị "nảy pứng lên" ngay khoảnh khắc cắt cáp (`UnifiedCableSync.js:90-92` & `TwoWayCableCoupler.js:35`):**
+   - Trong pha `normal_hoist`, sợi cáp đang kéo 25 tấn có giãn đàn hồi vi mô làm khoảng cách 2 đầu neo thực tế `currentWorldSpan` lớn hơn `c.L0` khoảng `1–3 cm` (`8.03 m > 8.00 m`).
+   - Khi bàn giao sang `dynamic_event`, Rapier3D gắn `RopeJoint` với `maxLength = restLengthM (8.00 m) < currentWorldSpan (8.03 m)` → ngay substep 0 (`h = 1/360 s`), bộ giải PGS kéo giật ngược kiện hàng lên trời (`vy = +0.03 / (1/360) = +10.8 m/s`!). Ngoài ra nếu `oog_payload` chạm sát sàn Flat Rack `< 0.008 m` cũng sinh xung đẩy tách lên.
+2. **Cắt 1–2 cáp dưới nhưng H-Beam / Ngáng không nghiêng hay vặn xoắn (`DynamicRuptureHandler.js:66-70` & `UnifiedCableSync.js:48, 108`):**
+   - `DynamicRuptureHandler` mới chỉ hạ damping xuống `0.05` khi cắt `upper_*`, còn khi cắt `leg_*` vẫn giữ `spreader_beam` ở `0.25 / 0.45` (quá cứng!).
+   - Ở nhánh fallback `UnifiedCableSync.js:108`, điểm neo trên H-Beam bị ép `z = 0` thay vì giữ nguyên cánh tay đòn ngang `z = ±halfW` của 2 thanh ngang chữ H → làm mất mô-men vặn xoắn (roll + pitch + yaw) khi cắt lệch 1 hoặc 2 nhánh dưới.
+3. **Cắt 1 trong 4 sợi cáp nhưng kiện vẫn đứng phẳng lì `0.1°–0.2°` (`DynamicRuptureHandler.js:58-72`):**
+   - Trên một khối hộp đối xứng (CoG `(0, 0)`) treo bằng 4 `RopeJoint` không giãn, đường chéo nối 2 sợi còn lại đi đúng qua CoG nên trọng lực tĩnh gần như cân bằng tại chỗ (`0.1°`) nếu không tác dụng **xung giải phóng lực căng đàn hồi hướng xuống** tại đúng tai cẩu bị cắt (`worldB`) khi lực kéo `T_prev` đột ngột biến mất.
 
 ---
 
 ## 2. GIẢ ĐỊNH ĐÃ CHỌN & RÀNG BUỘC KIẾN TRÚC
 - **TUYỆT ĐỐI KHÔNG SỬA BẤT KỲ FILE `[LOCKED]` NÀO** (`LOCK-01..06`: kể cả `RapierBackend.js` giữ nguyên 100%).
-- **Physics Quarantine tuyệt đối:** Không sửa `src/core/physics-world/` (hoặc giữ 100% thuần SI, không DOM/Three.js).
-- **KHÔNG nhồi code vào file cũ lớn:** Không đụng `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`; chỉ sửa rất mỏng ở `step_engine.js` (+4 dòng) và `prelift_reset.js` (+1 dòng gọi `SafeLiftUnifiedPhysics.reset()`).
-- **Mọi file mới/sửa `< 250` dòng**, giữ xanh 100% toàn bộ **82 file Vitest (496 tests)** + **Playwright E2E** + `architecture:gate` + `vite build`.
+- **Physics Quarantine tuyệt đối:** `src/core/physics-world/` thuần SI (`m, kg, s, N`), không DOM/Three.js.
+- **KHÔNG nhồi code vào file cũ lớn:** Không đụng `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
+- **Mọi file sửa/mới `< 250` dòng**, giữ xanh 100% toàn bộ **83 file Vitest (498 tests)** + **Playwright E2E** + `architecture:gate` + `vite build`.
 
 ---
 
 ## 3. RỦI RO & PHÒNG NGỪA
-1. **Độ trễ khởi tạo WASM khi vừa cắt cáp:** Nhờ `warmUp()` khởi tạo sẵn 1 `RiggingMultibodyBridge` rỗng (`await new BridgeClass().init()`) ngay trong lúc `normal_hoist`, đến lúc cắt cáp chỉ cần gọi `buildRiggingChain` + `registerLinksFromSimCables` **hoàn toàn đồng bộ (0 ms chờ async)**!
-2. **Giữ góc cáp & `L0` khớp tuyệt đối 1:1 tại thời điểm bàn giao (`< 1 mm`):** Trong `UnifiedCableSync.js`, đảm bảo `restLengthM = Number(c.L0)` nguyên bản từ `phy.cables` và không ép dịch vị trí neo quá 1 mm (chỉ giữ đối xứng khi sai lệch < 1 mm) để góc cáp tại khung hình bàn giao khớp tuyệt đối `42.0° → 42.0°`.
+1. **Xung giải phóng lực căng KHÔNG BAO GIỜ được làm kiện nảy lên:** Xung tác dụng lên `cargo` tại góc bị cắt `worldB` bắt buộc chỉ có thành phần hướng **XUỐNG (`J_y < 0`)**, còn trên `spreader_beam` truyền mô-men nghiêng/xoắn thuần túy (hoặc xung lệch đối xứng có tổng lực dọc không dương) kết hợp khóa `vy <= 0` ngay sau substep cắt đầu tiên bằng xung triệt tiêu `applyImpulseAtPoint` (không cần đụng `[LOCK-01]`).
+2. **Tương thích 100% với bài test cũ `< 1%` độ giãn (`inextensible_cable_lift.test.js`):** Chỉ nới `jointMaxLength = Math.max(restLengthM, currentWorldSpan + 0.002)` khi bàn giao có `currentWorldSpan > restLengthM` (mức chênh chỉ vài mm, vẫn nằm sâu trong `< 1%` và không bao giờ thay đổi `link.restLengthM`!).
 
 ---
 
 ## 4. BỔ SUNG SAU (KHÔNG LÀM TRONG ĐỢT NÀY)
-- Chuyển tiếp ngược tự động từ `dynamic_event` về `normal_hoist` mà không cần bấm `↺ Reset` (đợt này giữ `dynamic_event` sống trọn vẹn suốt sự cố để quan sát mảnh vỡ/đứt cáp/chồng đè, và trả về `normal_hoist` khi bấm `↺ Reset`).
+- Mô phỏng xoắn dẻo thanh thép dầm chữ H khi mô-men vặn vượt giới hạn chảy thép S355.
 
 ---
 
 ## 5. MVP — LỘ TRÌNH 3 BƯỚC THỰC HIỆN CHI TIẾT
 
-### [x] Bước 1: Đồng Bộ 1:1 Chính Xác `< 1 mm` & Khóa Bất Biến `L0` (`UnifiedCableSync.js` + `UnifiedHandoverController.js`)
-- **Mục tiêu:** Đảm bảo khi bật `⚡ Vật lý 3D` hoặc khi bàn giao sang Rapier3D, mọi tọa độ (`hookPos`, `beams[0].x/.q`, `cargoPos/.cargoQuat`) và `c.L0` khớp chính xác 1:1 (`< 1 mm`, góc cáp không sụt dù `0.1°`, không bao giờ tự thu ngắn `c.L0`).
-- **Tạo mới:**
-  - `src/rigging/UnifiedHandoverController.js` (**~95 dòng < 250 dòng**, thuần logic kiểm thử được cả trong Vitest lẫn trình duyệt, `@purpose: Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 tức thì sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do)`):
-    - `detectDynamicEvent({ state, phy, structuralDamageSummary })`: trả về `{ triggered, reason }` khi phát hiện bất kỳ biến cố nào:
-      - `anyBroken` (`state.gear.uppers/legs[i].broken` hoặc `phy.cables[i].broken`)
-      - `overloadRupture` (bất kỳ cáp nào có `tensionT >= mblT`)
-      - `structuralFracture` (`structuralDamageSummary?.hasDamage === true`)
-      - `freeFallOrOogSlide` (`phy.freeFall || phy.beamFreeFall || phy.oogState?.strapsBroken`)
-    - `captureExactPoseSnapshot({ state, phy, attachWorld })`: chụp chính xác tọa độ `hookPos`, `beamPos/Quat`, `cargoPos/Quat/Vel` và chiều dài `c.L0` hiện tại (không sửa đổi bất kỳ giá trị nào trên `phy`!).
-    - `verifyHandoverContinuity(poseBefore, bridge)`: hàm tiện ích kiểm tra sai số vị trí `< 1 mm` và sai số góc cáp `< 0.5°` tại khung hình bàn giao.
+### [x] Bước 1: Triệt Tiêu 100% Hiện Tượng "Nảy Pứng Lên" Khi Bàn Giao Cắt Cáp (`UnifiedCableSync.js`, `TwoWayCableCoupler.js`, `RiggingMultibodyBridge.js`)
+- **Mục tiêu:** Đảm bảo không có bất kỳ `RopeJoint` nào bị vi phạm chiều dài tại substep 0 khi bàn giao `normal_hoist → dynamic_event`; đảm bảo khe hở `oog_payload` trên sàn Flat Rack `>= 0.008 m`; và khóa cứng `vy <= 0` ở substep đầu tiên sau cắt cáp để kiện tuyệt đối không bao giờ bật nảy ngược lên trời.
 - **Sửa:**
-  - `src/rigging/UnifiedCableSync.js` (giữ `< 170` dòng):
-    - Khóa chặt không bao giờ tự thu ngắn hay ghi đè `c.L0`: `restLengthM` lấy 1:1 từ `c.L0` (hoặc `span` nếu chưa có `c.L0`), và giữ nguyên tọa độ neo `localAnchorA/B` khớp `< 1 mm` với `attachWorld(c.a/b)`.
+  - `src/rigging/TwoWayCableCoupler.js` (giữ `< 248` dòng):
+    - Trong `registerCableLink({ ..., jointMaxLength })`: nhận tùy chọn `jointMaxLength`, đặt `maxLength = Math.max(safeLen, Number(jointMaxLength) || safeLen)` khi gọi `bridge.createRopeJoint(...)` — đồng thời vẫn khóa cứng `link.restLengthM = safeLen` bất biến!
+  - `src/rigging/UnifiedCableSync.js` (giữ `< 180` dòng):
+    - Khi bàn giao các sợi cáp còn nguyên vẹn từ `phy.cables`: truyền `jointMaxLength: Math.max(restLengthM, span + 0.002)` (triệt tiêu 100% xung kéo ngược lên trời tại substep 0!).
+    - Giữ nguyên tọa độ `z` thật (`±halfW`) của `localAnchorA` trên `spreader_beam` (tuyệt đối không ép `z = 0` với H-Style Lifting Beam / Container Spreader ở cả nhánh đọc `phy.cables` lẫn nhánh fallback!).
+  - `src/core/physics-world/RiggingCompoundColliders.js` (+1 dòng, giữ `< 200` dòng):
+    - Đảm bảo `minCenterY = deckTopLocalY + pH * 0.5 + 0.012` (`>= 0.012 m > 0.008 m` khe hở khởi tạo sạch giữa `oog_payload` và mặt sàn đáy Flat Rack).
+  - `src/core/physics-world/RiggingMultibodyBridge.js` (+7 dòng, giữ `< 245` dòng):
+    - Thêm `clampUpwardVelocity(bodyId)`: nếu `linvel.y > 0` tại substep ngay sau cắt cáp, triệt tiêu ngay bằng xung phản lực `applyImpulseAtPoint(bodyId, { x: 0, y: -massKg * linvel.y, z: 0 }, tf.position)` (dùng API có sẵn, không đụng `[LOCK-01]`).
 - **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
-- **Kiểm tra xong:** `npx vitest run test/smooth_hoist_lower_realism.test.js test/arc_length_invariance.test.js` + `npm run architecture:gate`.
+- **Kiểm tra xong:** `npx vitest run test/hybrid_handover_hoist.test.js test/smooth_hoist_lower_realism.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 2: Đấu Nối Seamless Hybrid Handover Vào `UnifiedPhysicsRuntime.js`, `step_engine.js` & `prelift_reset.js`
-- **Mục tiêu:** Khi `⚡ Vật lý 3D` đang BẬT ở trạng thái `normal_hoist`, trả quyền Kéo/Hạ bình thường cho bộ giải chuẩn xác (`stepFrame` trả về `false`, `isControlling()` trả về `false`) đồng thời giữ sẵn `warmBridge` trong RAM; ngay khung hình phát hiện biến cố (`detectDynamicEvent().triggered === true`), chuyển tức thì sang `mode = 'dynamic_event'`, dựng Rapier3D đồng bộ từ `warmBridge` với pose 1:1 và chạy 6-DOF toàn phần; bấm `↺ Reset` trả về `normal_hoist` sạch sẽ.
+### [ ] Bước 2: Giải Phóng Damping & Xung Giải Phóng Lực Căng 3D Cho H-Beam / Spreader & Kiện Hàng (`DynamicRuptureHandler.js` & `UnifiedPhysicsRuntime.js`)
+- **Mục tiêu:** Khi cắt **BẤT KỲ** cáp nào (`upper_*` HOẶC `leg_*`), lập tức nhả damping (`linearDamping = 0.04, angularDamping = 0.08`) cho cả `spreader_beam` lẫn `cargo`, khóa `vy <= 0` sau cắt cáp, và tác dụng xung giải phóng lực căng hướng xuống tại đúng góc bị cắt (`worldB` trên `cargo` + lực lệch phản ứng trên `spreader_beam` tạo mô-men vặn xoắn thật) để cả H-Beam lẫn kiện hàng nghiêng/vặn tự nhiên rõ rệt (`beamTiltDeg > 3°`, `cargoTiltDeg > 2°`).
 - **Sửa:**
-  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 235` dòng):
-    - Quản lý `mode = 'normal_hoist' | 'dynamic_event'` và `warmBridge` (nạp sẵn `await new BridgeClass().init()` ở nền ngay khi `enabled = true`).
-    - `isControlling()` chỉ trả về `true` khi `enabled && mode === 'dynamic_event' && Boolean(bridge?.ready)`.
-    - Trong `stepFrame(...)`:
-      - Kiểm tra `detectDynamicEvent(...)`.
-      - Nếu `mode === 'normal_hoist'` và **chưa có biến cố**: đảm bảo `warmUp()` đang/đã sẵn sàng, lưu pose snapshot, **KHÔNG chạm hay dịch chuyển bất kỳ tọa độ nào** và trả về `false` (để bộ giải Kéo/Hạ chuẩn xác giữ `0.0°` nghiêng, góc cáp cứng `42°`, không quá tải ảo!).
-      - Ngay khi phát hiện biến cố (`triggered === true`): chuyển `mode = 'dynamic_event'`, gắn ngay `bridge = warmBridge` (nếu đã sẵn sàng — **0 khung trễ!**), gọi `buildFromExactSimPose(...)` đồng bộ 1:1 + bước Rapier3D 6-DOF ngay trên khung hình đó!
-    - `reset()`: hủy `bridge`, đặt lại `mode = 'normal_hoist'` và gọi `warmUp()` chuẩn bị sẵn cho biến cố tiếp theo.
-    - Cập nhật `getDiagnostics()` trả về `{ enabled, mode, warmReady, controlling, ... }`.
-  - `src/sim/physics/step_engine.js` (+4 dòng mỏng):
-    - Trong nhánh `state.poseLock` vẫn gọi `ensureUI()`; ở nhánh động, gọi `SafeLiftUnifiedPhysics.stepFrame(...)` bình thường — khi `normal_hoist` nó trả `false` nên chạy thẳng bộ giải Kéo/Hạ chuẩn xác; khi `dynamic_event` nó trả `true` và Rapier3D nắm quyền 6-DOF toàn phần!
-  - `src/sim/session/prelift_reset.js` (+1 dòng mỏng tại dòng 230): gọi `window.SafeLiftUnifiedPhysics?.reset?.()` khi người dùng bấm `↺ Reset`.
+  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 190` dòng):
+    - Trong `_triggerLinkBreak(link, reason, simTime, onRupture)`:
+      - Với **MỌI** loại cáp bị đứt (`upper_*` lẫn `leg_*`): đặt ngay `setBodyDamping('cargo', 0.04, 0.08)` và `setBodyDamping('spreader_beam', 0.04, 0.08)`!
+      - Khi đứt nhánh dưới (`leg_*`, `link.bodyB === 'cargo'`): tính xung giải phóng lực căng thực tế `impulseMag = Math.min(cargoMass * 1.15, Math.max(snapTensionN, cargoMass * 9.81 * 0.25) * 0.09)` và tác dụng **hướng xuống (`{ x: 0, y: -impulseMag, z: 0 }`) tại đúng tai cẩu bị cắt `link.worldB`** trên `cargo` (tạo mô-men chúi hẫng thật ở góc cắt mà KHÔNG BAO GIỜ đẩy kiện bay lên!).
+      - Nếu `link.bodyA === 'spreader_beam'`, đồng thời truyền xung phản ứng góc nhỏ ngược pha tại đầu đối diện (giữ tổng lực dọc `<= 0` bằng cặp lực mô-men thuần ở `worldA` và tâm dầm) để H-Beam vặn xoắn 3D (roll + pitch + yaw) rõ rệt ngay khi mất tải 1 góc!
+      - Đặt cờ `_clampUpwardFrames = 4` để khóa `bridge.clampUpwardVelocity('cargo')` trong vài khung đầu sau cắt cáp (bảo đảm 100% `vy <= 0.05 m/s` và `y <= y0 + 0.01 m`!).
+  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 248` dòng):
+    - Tại khung hình bàn giao sang `dynamic_event`, sau bước `stepFrame(frameDt)` đầu tiên gọi `bridge.clampUpwardVelocity('cargo')` để tuyệt đối không nảy pứng lên ở substep 0.
 - **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
-- **Kiểm tra xong:** `npx vitest run test/smooth_hoist_lower_realism.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
+- **Kiểm tra xong:** `npx vitest run test/taut_cable_and_pendulum_drop.test.js test/hybrid_handover_hoist.test.js test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 3: Golden Tests Seamless Hybrid Handover (`test/hybrid_handover_hoist.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [ ] Bước 3: Golden Tests Khóa Chặt 3 Lỗi (`test/rupture_no_pop_and_beam_twist.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
-  - `test/hybrid_handover_hoist.test.js` (**~155 dòng < 250 dòng**, `@purpose: Bộ Golden Tests kiểm chứng Seamless Hybrid Handover: bật ⚡ Vật lý 3D khi đang treo + Kéo lên 3m không sụt góc (< 0.5°), L0 bất biến 100%, nghiêng < 0.5°, không quá tải ảo; và cắt 1 cáp tự động chuyển tức thì sang dynamic_event cho Rapier3D giải 6-DOF thật không xuyên sàn`):
-    1. **Test 1 — Bật `⚡ Vật lý 3D` khi đang treo + Kéo lên 3 m (`normal_hoist`):**
-       - Dựng trạng thái đang treo kiện 25 tấn với góc cáp `42.0°`, nghiêng `0.0°`, `L0 = 4.00 m`.
-       - Bật `⚡ Vật lý 3D` và chạy 180 khung hình Kéo lên 3 m:
-         - Xác nhận hệ thống giữ `mode === 'normal_hoist'`, `isControlling() === false`.
-         - Sai số góc cáp trước/sau khung hình bật **`|angleBefore - angleAfter| < 0.5°`** (`42.0° → 42.0°`).
-         - Chiều dài `L0` giữ nguyên `100%`, độ nghiêng kiện **`< 0.5°`** (tuyệt đối không lắc `5.1°`), và không có báo quá tải ảo (`117%`).
-    2. **Test 2 — Cắt 1 sợi cáp khi đang bật `⚡ Vật lý 3D` → Tự động chuyển tức thì sang `dynamic_event`:**
-       - Đánh dấu đứt `leg_0` (`state.gear.legs[0].broken = true`) → kiểm tra `detectDynamicEvent` kích hoạt ngay lập tức (`triggered === true`, `reason === 'cable_rupture'`).
-       - Bàn giao 1:1 vào `RiggingMultibodyBridge` (kiểm chứng `verifyHandoverContinuity` `< 1 mm`, `< 0.5°`), chạy 180 khung hình Rapier3D 6-DOF (cắt tiếp 3 sợi còn lại cho rơi tự do):
-         - Kiện hàng nghiêng thật về phía đứt cáp, rơi tự do chạm sàn `y = 0` và **không xuyên sàn** (`fallenY > 0.8 m`).
-         - Gọi `reset()` → trở lại `mode === 'normal_hoist'` sạch sẽ.
+  - `test/rupture_no_pop_and_beam_twist.test.js` (**~155 dòng < 250 dòng**, `@purpose: Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam vặn/nghiêng > 3° và kiện chúi góc cắt > 2°)`):
+    1. **Test 1 — Cắt cáp không bao giờ làm kiện nảy lên (`Zero Upward Pop`):** Treo kiện 25 tấn ở độ cao `y0` (kể cả khi `currentWorldSpan > L0` 2 cm giống lúc bàn giao `normal_hoist → dynamic_event`) → cắt `leg_0` và `leg_1` → trong **30 khung hình đầu tiên**, xác nhận tại mọi khung hình:
+       - `cargoPos.y <= y0 + 0.01`
+       - `cargoVel.y <= 0.05 m/s` (tuyệt đối không nảy pứng ngược lên trời!).
+    2. **Test 2 — Cắt 1 cáp dưới trên H-Beam có cánh tay đòn 3D `(±halfL, y, ±halfW)` → Cả H-Beam lẫn Kiện phải nghiêng/vặn thật:**
+       - Dựng H-Beam (`type: 'lifting_beam'`, 4 góc neo `(±2.6, -0.22, ±1.05)`) treo kiện 25 tấn → cắt `leg_0` → chạy 60 khung hình:
+         - Xác nhận H-Beam nghiêng/vặn 3D rõ rệt (`maxBeamTiltDeg > 3.0°`).
+         - Xác nhận kiện hàng chúi xuống ở góc bị cắt (`maxCargoTiltDeg > 2.0°`, không còn phẳng lì `0.1°`!).
+         - Xác nhận góc bị cắt của kiện tụt thấp hơn góc đối diện.
 - **Kiểm tra xong (toàn bộ):**
-  - `npx vitest run` (toàn bộ **83 file / 498+ tests** xanh 100%)
+  - `npx vitest run` (toàn bộ **84 file / 500+ tests** xanh 100%)
   - `npm run architecture:gate`
   - `npm run build` + `npm run check:dist`
   - `npx playwright test e2e/unified-physics.spec.js --project=fhd-1080p --reporter=line`

@@ -19,6 +19,7 @@ export class RiggingMultibodyBridge {
     this._hoistCurrentPos = null;
     this._hoistGoalPos = null;
     this._hoistMaxSpeedMps = 2.4;
+    this._upwardClamp = new Map();
     this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
 
@@ -39,7 +40,7 @@ export class RiggingMultibodyBridge {
       this.backend.setBodyMassAndCoG(desc.id, desc.mass, comLocal || { x: 0, y: 0, z: 0 }, dims || { l: 1, h: 1, w: 1 });
     }
     this.bodyIds.add(desc.id);
-    this.bodyMeta.set(desc.id, { massKg: desc.mass || 0, type: desc.type || 'dynamic', dims: dims || null, colliders: list });
+    this.bodyMeta.set(desc.id, { massKg: desc.mass || 0, type: desc.type || 'dynamic', dims: dims || null, comLocal: comLocal || { x: 0, y: 0, z: 0 }, colliders: list });
     return desc.id;
   }
 
@@ -138,13 +139,22 @@ export class RiggingMultibodyBridge {
   }
 
   setBodyDamping(bodyId, linearDamping, angularDamping) { this.backend.setBodyDamping(bodyId, linearDamping, angularDamping); }
+  armUpwardClamp(bodyId = 'cargo', substeps = 24, maxUpMps = 0) { this._upwardClamp.set(bodyId, { rem: Math.max(1, substeps), maxUpMps }); }
+
+  clampUpwardVelocity(bodyId = 'cargo', maxUpMps = 0) {
+    const meta = this.bodyMeta.get(bodyId);
+    if (!meta || meta.type !== 'dynamic' || !meta.massKg) return false;
+    const tf = this.backend.getTransform(bodyId);
+    if (tf.linvel.y <= maxUpMps) return false;
+    const c = rotateVecByQuatSI(meta.comLocal || { x: 0, y: 0, z: 0 }, tf.quaternion);
+    this.backend.applyImpulseAtPoint(bodyId, { x: 0, y: -meta.massKg * (tf.linvel.y - maxUpMps), z: 0 }, { x: tf.position.x + c.x, y: tf.position.y + c.y, z: tf.position.z + c.z });
+    return true;
+  }
 
   attachBreakablePart({ id, parentBodyId = 'cargo', massKg = 4, localPos, halfExtents = { x: 0.08, y: 0.06, z: 0.1 }, breakForceN = 785 }) {
-    const parentTf = this.backend.getTransform(parentBodyId);
-    const offsetW = rotateVecByQuatSI(localPos, parentTf.quaternion);
-    const worldPos = { x: parentTf.position.x + offsetW.x, y: parentTf.position.y + offsetW.y, z: parentTf.position.z + offsetW.z };
+    const pTf = this.backend.getTransform(parentBodyId), off = rotateVecByQuatSI(localPos, pTf.quaternion);
     this._registerBody(
-      { id, type: 'dynamic', mass: Math.max(0.5, massKg), position: worldPos, rotation: parentTf.quaternion, ccdEnabled: true, linearDamping: 0.25, angularDamping: 0.35 },
+      { id, type: 'dynamic', mass: Math.max(0.5, massKg), position: { x: pTf.position.x + off.x, y: pTf.position.y + off.y, z: pTf.position.z + off.z }, rotation: pTf.quaternion, ccdEnabled: true, linearDamping: 0.25, angularDamping: 0.35 },
       { type: 'box', hx: halfExtents.x, hy: halfExtents.y, hz: halfExtents.z, friction: 0.5, restitution: 0.28 },
       { x: 0, y: 0, z: 0 }, { l: halfExtents.x * 2, h: halfExtents.y * 2, w: halfExtents.z * 2 }
     );
@@ -156,8 +166,7 @@ export class RiggingMultibodyBridge {
   breakJoint(jointId, ejectionImpulse = null) {
     const meta = this.jointMeta.get(jointId);
     if (!meta || meta.broken) return false;
-    this.backend.removeImpulseJoint(jointId);
-    meta.broken = true;
+    this.backend.removeImpulseJoint(jointId); meta.broken = true;
     if (ejectionImpulse && meta.bodyB) this.backend.applyImpulseAtPoint(meta.bodyB, ejectionImpulse, this.backend.getTransform(meta.bodyB).position);
     return true;
   }
@@ -165,10 +174,7 @@ export class RiggingMultibodyBridge {
   setHoistTarget(pos, { maxStepM = 0.08, instant = false } = {}) {
     this._hoistGoalPos = { x: pos.x, y: pos.y, z: pos.z };
     this._hoistMaxSpeedMps = Math.max(0.2, (maxStepM || 0.08) / Math.max(1e-4, this.fixedDt));
-    if (!this._hoistCurrentPos || instant) {
-      this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
-      this._syncKinematicHook(this._hoistCurrentPos);
-    }
+    if (!this._hoistCurrentPos || instant) { this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z }; this._syncKinematicHook(this._hoistCurrentPos); }
   }
 
   _syncKinematicHook(p) {
@@ -180,9 +186,7 @@ export class RiggingMultibodyBridge {
   _advanceHoistSubstep(h, subIdx) {
     if (!this._hoistCurrentPos || !this._hoistGoalPos) return;
     const remSteps = Math.max(1, this.substeps - subIdx);
-    const dx = this._hoistGoalPos.x - this._hoistCurrentPos.x;
-    const dy = this._hoistGoalPos.y - this._hoistCurrentPos.y;
-    const dz = this._hoistGoalPos.z - this._hoistCurrentPos.z;
+    const dx = this._hoistGoalPos.x - this._hoistCurrentPos.x, dy = this._hoistGoalPos.y - this._hoistCurrentPos.y, dz = this._hoistGoalPos.z - this._hoistCurrentPos.z;
     const dist = Math.hypot(dx, dy, dz);
     if (dist > 1e-7) {
       const s = Math.min(dist / remSteps, this._hoistMaxSpeedMps * h) / dist;
@@ -192,22 +196,17 @@ export class RiggingMultibodyBridge {
   }
 
   _applyHorizontalSwayDamping() {
-    // Pure horizontal X/Z pendulum-sway damping (F_y === 0 strictly so gravity pulls Y freely!)
     for (const [id, rate] of [['spreader_beam', 1.4], ['cargo', 0.65]]) {
       const meta = this.bodyMeta.get(id);
       if (!meta || meta.type !== 'dynamic' || !meta.massKg) continue;
       const tf = this.backend.getTransform(id);
-      const fx = -meta.massKg * rate * tf.linvel.x;
-      const fz = -meta.massKg * rate * tf.linvel.z;
-      if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) {
-        this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
-      }
+      const fx = -meta.massKg * rate * tf.linvel.x, fz = -meta.massKg * rate * tf.linvel.z;
+      if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
     }
   }
 
   localToWorld(bodyId, localPt) {
-    const tf = this.backend.getTransform(bodyId);
-    const rot = rotateVecByQuatSI(localPt, tf.quaternion);
+    const tf = this.backend.getTransform(bodyId), rot = rotateVecByQuatSI(localPt, tf.quaternion);
     return { x: tf.position.x + rot.x, y: tf.position.y + rot.y, z: tf.position.z + rot.z };
   }
 
@@ -218,20 +217,14 @@ export class RiggingMultibodyBridge {
     this._applyHorizontalSwayDamping();
     for (let i = 0; i < this.substepCallbacks.length; i++) this.substepCallbacks[i](h, subIdx, this);
     this.backend.step(h);
+    for (const [id, cfg] of this._upwardClamp.entries()) {
+      this.clampUpwardVelocity(id, cfg.maxUpMps);
+      if (--cfg.rem <= 0) this._upwardClamp.delete(id);
+    }
   }
 
   stepFrame(frameDt = this.fixedDt) { return this.loop.advance(frameDt); }
   getTransform(bodyId) { return this.backend.getTransform(bodyId); }
-
-  getSnapshot() {
-    const bodies = {};
-    for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id);
-    return { simTime: this.simTime, bodies };
-  }
-
-  dispose() {
-    this.backend.dispose();
-    this.bodyIds.clear(); this.bodyMeta.clear(); this.jointMeta.clear();
-    this.substepCallbacks = []; this.ready = false;
-  }
+  getSnapshot() { const bodies = {}; for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id); return { simTime: this.simTime, bodies }; }
+  dispose() { this.backend.dispose(); this.bodyIds.clear(); this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }
 }

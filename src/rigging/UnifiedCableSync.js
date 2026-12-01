@@ -89,11 +89,17 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       }
       const span = wA.distanceTo(wB);
       const restLengthM = Math.max(0.25, Number(c.L0) > 0.2 ? Number(c.L0) : Math.max(0.5, span));
-      specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
+      const initialTensionN = Math.max(0, Number(c.tensionT) || 0) * 9810;
+      specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, initialTensionN, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
     });
     if (specs.length > 0) {
       normalizeSymmetricSpreaderAnchors(specs);
-      specs.forEach((s) => coupler.registerCableLink(s));
+      specs.forEach((s) => {
+        const pA = bridge.localToWorld(s.bodyA, s.localAnchorA);
+        const pB = bridge.localToWorld(s.bodyB, s.localAnchorB);
+        const liveSpan = Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z);
+        coupler.registerCableLink({ ...s, jointMaxLength: Math.max(s.restLengthM, liveSpan + 0.002) });
+      });
       return;
     }
   }
@@ -106,14 +112,23 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
   const topBody = hasBeam ? 'spreader_beam' : 'hook_block';
   const legLen = Math.max(1.2, state.lowerSlingLength || state.slingLength || 4.0);
   const halfB = Math.max(0.8, L * 0.42);
+  const hasWideCrossbar = state.beamType === 'lifting_beam' || state.beamType === 'h_beam' || state.beamType === 'container_spreader';
+  const halfBW = Math.max(0.35, W * 0.42);
+  const registerSafe = (spec) => {
+    const pA = bridge.localToWorld(spec.bodyA, spec.localAnchorA);
+    const pB = bridge.localToWorld(spec.bodyB, spec.localAnchorB);
+    const liveSpan = Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z);
+    coupler.registerCableLink({ ...spec, jointMaxLength: Math.max(spec.restLengthM, liveSpan + 0.002) });
+  };
   if (hasBeam) {
     const upLen = Math.max(1.5, state.upperSlingLength || 4.5);
-    coupler.registerCableLink({ id: 'upper_0', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: -halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
-    coupler.registerCableLink({ id: 'upper_1', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
+    registerSafe({ id: 'upper_0', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: -halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
+    registerSafe({ id: 'upper_1', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
   }
   lugs.forEach((l, i) => {
-    const topAnchor = hasBeam ? { x: l.x >= 0 ? halfB : -halfB, y: -0.22, z: 0 } : { x: 0, y: -0.25, z: 0 };
-    coupler.registerCableLink({
+    const topZ = hasWideCrossbar ? (l.z >= 0 ? halfBW : -halfBW) : 0;
+    const topAnchor = hasBeam ? { x: l.x >= 0 ? halfB : -halfB, y: -0.22, z: topZ } : { x: 0, y: -0.25, z: 0 };
+    registerSafe({
       id: `leg_${i}`, bodyA: topBody, localAnchorA: topAnchor,
       bodyB: 'cargo', localAnchorB: { x: l.x, y: l.y, z: l.z },
       restLengthM: legLen, material: state.slingType || 'wire', mblN: mblBaseN

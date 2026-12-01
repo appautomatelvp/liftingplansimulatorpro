@@ -26,19 +26,20 @@ export class TwoWayCableCoupler {
   }
 
   /** Registers an inextensible unilateral Rapier3D RopeJoint (dist <= restLengthM) between two rigid bodies. */
-  registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
+  registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, jointMaxLength = null, initialTensionN = 0, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
     const safeLen = Math.max(0.1, Number(restLengthM) || 5.0);
     const cableXpbd = createXpbd ? new CableDynamicsXPBD({ lengthM: safeLen, diameterMm, material, segments }) : null;
-    const jointId = this.bridge.createRopeJoint({ id: `rope_${id}`, bodyA, bodyB, anchorA: localAnchorA, anchorB: localAnchorB, maxLength: safeLen });
+    const jointId = this.bridge.createRopeJoint({ id: `rope_${id}`, bodyA, bodyB, anchorA: localAnchorA, anchorB: localAnchorB, maxLength: Math.max(safeLen, Number(jointMaxLength) || safeLen) });
     const worldA = this.bridge.localToWorld(bodyA, localAnchorA);
     const worldB = this.bridge.localToWorld(bodyB, localAnchorB);
     if (cableXpbd) cableXpbd.reset(_vA.set(worldA.x, worldA.y, worldA.z), _vB.set(worldB.x, worldB.y, worldB.z));
 
+    const initN = Math.max(0, Number(initialTensionN) || 0);
     const link = {
       id, jointId, bodyA, localAnchorA: { ...localAnchorA }, bodyB, localAnchorB: { ...localAnchorB },
       diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd,
-      active: true, broken: false, slack: true, _slackSubsteps: 0,
-      tensionN: 0, peakTensionN: 0, tensionT: 0,
+      active: true, broken: false, slack: initN <= 0, _slackSubsteps: 0,
+      tensionN: initN, peakTensionN: initN, tensionT: +(initN / 9810).toFixed(4),
       extensionM: 0, currentDistM: 0, maxStretchRatio: 0, worldA, worldB, dirAB: { x: 0, y: -1, z: 0 },
       worldPts: [new THREE.Vector3(worldA.x, worldA.y, worldA.z), new THREE.Vector3(worldB.x, worldB.y, worldB.z)]
     };

@@ -183,7 +183,7 @@ export function buildOogPayloadBodySpec({ cargo, oog }) {
   const pH = Math.max(0.4, oog.H || 1.6);
 
   const deckTopLocalY = -cH * 0.5 + deckH;
-  const minCenterY = deckTopLocalY + pH * 0.5 + 0.01;
+  const minCenterY = deckTopLocalY + pH * 0.5 + 0.012;
   const reqCenter = oog.localCenter || { x: 0, y: minCenterY, z: 0 };
   const clampedX = Math.max(-(innerSpanX - pL) * 0.5, Math.min((innerSpanX - pL) * 0.5, reqCenter.x || 0));
   const localCenter = {
