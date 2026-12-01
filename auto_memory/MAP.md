@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:48 | Nhánh: feat/horizon-clouds | Commit cuối: 545fabf fix(seo): apply ?sample= and ?fromTool= 3D launch parameters during bootSimulator (6 minutes ago)
-Tổng: 378 file, 190102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:56 | Nhánh: feat/horizon-clouds | Commit cuối: 0f525f5 test(e2e): verify all 8 gallery 3D sample launches and exact weight UI sync (8 minutes ago)
+Tổng: 378 file, 190108 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -233,7 +233,7 @@ Tổng: 378 file, 190102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/keys.js` | 598 |  ⚠️>300 |
 | `src/i18n/sim_ui_phrases.js` | 189 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
-| `src/main.js` | 70 |  |
+| `src/main.js` | 76 |  |
 | `src/rigging/BrokenCableWhipXPBD.js` | 252 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm CCD cho hai nửa cáp đứt hoặc cáp tháo chốt ⚠️>250 |
 | `src/rigging/CableDynamicsXPBD.js` | 271 | Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi ⚠️>250 |
 | `src/rigging/CableMaterialBehavior.js` | 121 | Hành vi vật liệu XPBD (uốn cáp/xích/vải, lực cản gió ½ρCdAv²) và trạng thái bật giật hồi đàn hồi (whipPhase) khi đứt cáp |

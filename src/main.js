@@ -12,6 +12,12 @@ import { applyUrlLaunchParamsToSim } from './seo/url_launch_apply.js';
 window.__applySafeLiftUrlLaunch = applyUrlLaunchParamsToSim;
 
 const i18n = createI18nApi();
+const syncHomeLogoLink = (lang) => {
+  const link = document.getElementById('top-brand-home-link');
+  if (link) link.setAttribute('href', lang === 'vi' ? '/vi/' : '/');
+};
+syncHomeLogoLink(getLang());
+window.addEventListener('safelift:language-changed', () => syncHomeLogoLink(getLang()));
 applyDocumentBrand(getLang());
 window.SafeLift = {
   brand: BRAND,
