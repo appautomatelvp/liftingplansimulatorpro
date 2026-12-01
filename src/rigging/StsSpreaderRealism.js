@@ -99,28 +99,33 @@ export function calibrateStsCadToIsoEnvelope(cadGroup, spec) {
 }
 
 /**
- * Đồng bộ cụm Headblock & 8 sợi cáp tời đứng nối liền từ thân ngáng STS lên tới puly cẩu/trolley (`hookPos`).
+ * Gắn trực tiếp cụm Headblock (4 cụm puly + lan can + chốt khóa) ngồi lên đỉnh khung trung tâm Spreader,
+ * đồng thời kéo 8 sợi cáp tời đứng song song từ 4 cụm puly Headblock lên tới Trolley trên cao.
  */
 export function syncStsHeadblockHoistRopes(vis, beamPos, beamQuat, hookPos, hbLocals) {
   if (!vis || !vis.block || !Array.isArray(vis.ropes) || !beamPos || !Array.isArray(hbLocals)) return;
   const q = beamQuat || new THREE.Quaternion();
-  const minHeadY = beamPos.y + 0.92;
-  const targetHeadY = hookPos ? Math.max(minHeadY, hookPos.y) : minHeadY;
-  const headX = hookPos ? THREE.MathUtils.lerp(beamPos.x, hookPos.x, 0.85) : beamPos.x;
-  const headZ = hookPos ? THREE.MathUtils.lerp(beamPos.z, hookPos.z, 0.85) : beamPos.z;
+  const mountOffsetY = Number.isFinite(vis.mountOffsetY) ? vis.mountOffsetY : 0.44;
 
-  vis.block.position.set(headX, targetHeadY, headZ);
+  // Headblock sits DIRECTLY on top of Spreader center frame (zero 5-8m floating gap!)
+  _tmpBot.set(0, mountOffsetY, 0).applyQuaternion(q).add(beamPos);
+  vis.block.position.copy(_tmpBot);
   vis.block.quaternion.copy(q);
+
+  // 8 vertical hoist falls rise straight UP from Headblock's 4 twin-sheave clusters to overhead Trolley
+  const trolleyY = Math.max(vis.block.position.y + 4.5, hookPos ? hookPos.y : 0, 14.0);
+  const trolleyX = hookPos ? hookPos.x : beamPos.x;
+  const trolleyZ = hookPos ? hookPos.z : beamPos.z;
 
   for (let i = 0; i < vis.ropes.length && i < hbLocals.length; i++) {
     const loc = hbLocals[i];
-    _tmpBot.set(loc[0], loc[1], loc[2]).applyQuaternion(q).add(beamPos);
-    // Keep 4 corner twin-sheave hoist pairs strictly parallel & vertical (no * 0.35 center bunching!)
-    _tmpTop.set(loc[0], -0.14, loc[2]).applyQuaternion(q).add(vis.block.position);
+    _tmpBot.set(loc[0], loc[1], loc[2]).applyQuaternion(q).add(vis.block.position);
+    _tmpTop.set(loc[0], 0, loc[2]).applyQuaternion(q);
+    _tmpTop.set(trolleyX + _tmpTop.x, trolleyY, trolleyZ + _tmpTop.z);
     _tmpMid.copy(_tmpTop).add(_tmpBot).multiplyScalar(0.5);
-    const len = Math.max(0.08, _tmpTop.distanceTo(_tmpBot));
-    _tmpDir.subVectors(_tmpBot, _tmpTop);
-    if (_tmpDir.lengthSq() < 1e-8) _tmpDir.set(0, -1, 0);
+    const len = Math.max(0.25, _tmpTop.distanceTo(_tmpBot));
+    _tmpDir.subVectors(_tmpTop, _tmpBot);
+    if (_tmpDir.lengthSq() < 1e-8) _tmpDir.set(0, 1, 0);
     else _tmpDir.normalize();
 
     const rope = vis.ropes[i];

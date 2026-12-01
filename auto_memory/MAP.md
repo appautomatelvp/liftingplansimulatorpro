@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:17 | Nhánh: feat/horizon-clouds | Commit cuối: 5b68bde test(physics): add STS Zero-Clipping & Bromma Realism Golden Tests, add minHoistY + 4-corner anti-sway leveling & verify 87/87 Vitest (509 tests) + Playwright + build (13 minutes ago)
-Tổng: 418 file, 197685 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 16:19 | Nhánh: feat/horizon-clouds | Commit cuối: 68c1c5d feat(sts): lock 0mm direct twistlock contact and anti-drift 4-leg cable hoisting (77 seconds ago)
+Tổng: 418 file, 197730 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -272,8 +272,8 @@ Tổng: 418 file, 197685 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/RigidInertialDynamics.js` | 212 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
 | `src/rigging/SlackCatenaryArc.js` | 197 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
-| `src/rigging/StsBrommaVisualBuilder.js` | 180 | Dựng cụm Headblock 4 cụm puly đôi chuẩn Bromma/ZPMC (tách 8 cáp tời thành 4 cặp song song thẳng đứng) và nâng cấp màu sắc/chi tiết cơ khí Ngáng STS (thân vàng nhám #D99B16, ống lồng xám than chì #2B3038, vạch cảnh báo đen-vàng, 4 cụm Twistlock & 4 cánh Flipper thủy lực cam/vàng) |
-| `src/rigging/StsSpreaderRealism.js` | 175 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
+| `src/rigging/StsBrommaVisualBuilder.js` | 220 | Dựng cụm Headblock RAM/Bromma gắn trực tiếp lên đỉnh Spreader (4 cụm puly đôi cỡ lớn + lan can an toàn + 4 chốt khóa + 8 cáp tời thẳng đứng lên Trolley) và nâng cấp bao hình/màu sắc công nghiệp cho Ngáng STS |
+| `src/rigging/StsSpreaderRealism.js` | 180 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsUnifiedPhysicsAdapter.js` | 246 | Bộ thích ứng vật lý STS chuẩn RAM/Bromma: Gắp trực tiếp dính khít 0.000 m lên 4 gù ISO, Đấu cáp 4 nhánh kéo/hạ êm theo đúng L0 không giật cáp, 4 cặp cáp tời giữ trục chống trôi ngang < 1.5 m & khóa chống xuyên nóc tuyệt đối |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 249 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng |
