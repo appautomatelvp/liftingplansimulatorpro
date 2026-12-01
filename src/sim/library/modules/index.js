@@ -17,3 +17,17 @@ export {
   saveAssemblyToLibraryAndSim
 } from './AssemblyPartsPreview.js';
 export { renderAssemblyPartsUI } from './AssemblyPartsUiRenderer.js';
+export {
+  saveCustomAssetsToLocalStorage,
+  restoreCustomAssetsFromLocalStorage,
+  switchStudioMode,
+  calibratedWeight,
+  setDimAndCoG
+} from './CustomAssetsAndStudioState.js';
+export {
+  onWindowResize,
+  pushReplaySample,
+  stepReplay,
+  easeInOutCubic,
+  createCameraRuntimeState
+} from './ReplayAndResizeLoop.js';
