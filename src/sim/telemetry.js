@@ -64,6 +64,14 @@
             }
             cargoRootGroup.position.copy(phy.cargoPos);
             cargoRootGroup.quaternion.copy(phy.cargoQuat);
+            if (window._cargoContactShadow) {
+                const cH = (state.dims?.H || 2.5);
+                window._cargoContactShadow.update({
+                    x: phy.cargoPos.x, z: phy.cargoPos.z, bottomY: phy.cargoPos.y - cH * 0.5,
+                    lengthM: state.dims?.L || 6, widthM: state.dims?.W || 2.5,
+                    yawRad: cargoRootGroup.rotation.y, theme: window._techGridFloor?.getTheme?.() || 'quay'
+                });
+            }
             applyCornerYieldVisual();
             // Twin+cable pry: each 20ft pivots about its outer cable picks after root pose
             if (typeof applyStsTwinCableFlareVisual === 'function') applyStsTwinCableFlareVisual();

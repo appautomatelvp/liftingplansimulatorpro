@@ -23,6 +23,7 @@ export {
   applyBalancedIndustrialFinish
 } from './pbr/StudioFinishUpgrader.js';
 export { applyGroundHorizonFade } from './GroundHorizonFade.js';
+export { TECH_GRID_THEMES, createTechGridFloor, createSoftContactShadowPlane } from './TechGridFloor.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';
 export {

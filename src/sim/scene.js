@@ -427,48 +427,22 @@
             floorMesh.receiveShadow = true;
             scene.add(floorMesh);
 
-            // Dual-Scale Engineering Metric Grid (1m subdivisions + 5m major grid)
-            // Soft circular radial fade + scene.fog dissolves grid smoothly with zero square borders
-            gridHelper = new THREE.Group();
-            const minorGrid = new THREE.GridHelper(140, 140, 0x334155, 0x1e293b);
-            const enableGridFog = (mat) => {
-                const mats = Array.isArray(mat) ? mat : [mat];
-                mats.forEach(m => {
-                    if (!m) return;
-                    m.transparent = true;
-                    m.fog = true;
-                    m.depthWrite = false;
-                    m.customProgramCacheKey = () => 'grid-radial-fade-v1';
-                    m.onBeforeCompile = (shader) => {
-                        shader.vertexShader = shader.vertexShader
-                            .replace('#include <common>', '#include <common>\nvarying vec2 vGridLocalXZ;')
-                            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGridLocalXZ = position.xz;');
-                        shader.fragmentShader = shader.fragmentShader
-                            .replace('#include <common>', '#include <common>\nvarying vec2 vGridLocalXZ;')
-                            .replace(
-                                '#include <color_fragment>',
-                                '#include <color_fragment>\nfloat gridDist = length(vGridLocalXZ);\ndiffuseColor.a *= (1.0 - smoothstep(32.0, 66.0, gridDist));'
-                            );
-                    };
-                });
-            };
-            enableGridFog(minorGrid.material);
-            if (Array.isArray(minorGrid.material)) {
-                minorGrid.material.forEach(m => { if (m) m.opacity = 0.42; });
+            // Dual-Scale Engineering Metric Grid (fwidth anti-aliased shader grid + soft contact shadow)
+            if (typeof GFX !== 'undefined' && GFX.createTechGridFloor) {
+                window._techGridFloor = GFX.createTechGridFloor(THREE, { size: 180, cellSize: 1.0, sectionSize: 5.0, theme: 'quay' });
+                gridHelper = window._techGridFloor.group;
+                scene.add(gridHelper);
+                window._cargoContactShadow = GFX.createSoftContactShadowPlane(THREE);
+                scene.add(window._cargoContactShadow.mesh);
             } else {
-                minorGrid.material.opacity = 0.42;
+                gridHelper = new THREE.Group();
+                const minorGrid = new THREE.GridHelper(140, 140, 0x334155, 0x1e293b);
+                const majorGrid = new THREE.GridHelper(140, 28, 0x475569, 0x334155);
+                majorGrid.position.y = 0.002;
+                gridHelper.add(minorGrid, majorGrid);
+                gridHelper.position.y = 0.006;
+                scene.add(gridHelper);
             }
-            const majorGrid = new THREE.GridHelper(140, 28, 0x475569, 0x334155);
-            majorGrid.position.y = 0.002;
-            enableGridFog(majorGrid.material);
-            if (Array.isArray(majorGrid.material)) {
-                majorGrid.material.forEach(m => { if (m) m.opacity = 0.62; });
-            } else {
-                majorGrid.material.opacity = 0.62;
-            }
-            gridHelper.add(minorGrid, majorGrid);
-            gridHelper.position.y = 0.006;
-            scene.add(gridHelper);
 
             envDressing = new THREE.Group();
             scene.add(envDressing);
@@ -723,6 +697,12 @@
             }
             floorMesh.rotation.x = 0;
             prevGeo.dispose();
+            if (window._techGridFloor) {
+                const activePresetId = envManager?.currentPresetId || targetPreset;
+                if (state.groundId === 'flat') {
+                    window._techGridFloor.syncWithPreset(activePresetId, floorMesh, MATS.quayConcrete, GFX?.applyGroundHorizonFade);
+                }
+            }
             gridHelper.visible = state.groundId === 'flat';
 
             // Clear any previous dressing — keep ONLY flat-ground CAD engineering reference lines (zero buildings/ships/containers!)

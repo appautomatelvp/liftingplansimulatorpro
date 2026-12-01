@@ -72,7 +72,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Cập nhật / tạo test:** cập nhật `test/industrial_pbr_materials.test.js` kiểm tra idempotency (`customProgramCacheKey`), không ghi đè mất hook shader cũ, và thông số cân bằng công nghiệp.
 - **Kiểm tra xong:** `npx vitest run test/industrial_pbr_materials.test.js test/hyper_realistic_physics_pbr.test.js test/graphics.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Sàn Lưới Kỹ Thuật Mảnh (`fwidth` Shader Grid) & Bóng Tiếp Xúc Mềm
+### [x] Bước 3: Sàn Lưới Kỹ Thuật Mảnh (`fwidth` Shader Grid) & Bóng Tiếp Xúc Mềm
 - **Tạo mới:** `src/graphics/TechGridFloor.js` (< 230 dòng, `@purpose: Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng`):
   - `createTechGridFloor(THREE, options)`: mặt phẳng `ShaderMaterial` dùng công thức `abs(fract(r - 0.5) - 0.5) / fwidth(r)` vẽ 2 cấp lưới (`1m` mảnh + `5m` chính + trục tọa độ tâm `X/Z`), làm mờ mềm hình tròn về chân trời không lộ góc cắt, có `setTheme('dark' | 'light' | 'quay')` để hòa khớp tức thì với `Dark Studio`, `Light CAD Sheet` và `Bãi cảng`.
   - `createSoftContactShadowPlane(THREE)`: tạo lớp bóng tiếp xúc radial mượt (`CanvasTexture` mờ đa tầng, `depthWrite: false`, `polygonOffset`) tự co giãn bám theo `(L, W)` và chiều cao nâng `y` của kiện hàng (nhạt dần khi kiện nhấc lên khỏi mặt đất → tăng cảm nhận chiều cao thực tế rõ rệt, chi phí GPU ~0 ms).
