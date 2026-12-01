@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 12:40 | Nhánh: feat/horizon-clouds | Commit cuối: 2aa2be2 feat(physics): wire UnifiedPhysicsRuntime, UI toggle & 3-scenario Rapier3D Golden Tests (Step 5) (13 minutes ago)
-Tổng: 400 file, 194438 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:41 | Nhánh: feat/horizon-clouds | Commit cuối: 35ced81 feat(physics): enforce UnifiedPhysicsRuntime single source of truth & visible toggle (Step 1) (71 seconds ago)
+Tổng: 401 file, 194640 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -176,12 +176,13 @@ Tổng: 400 file, 194438 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/CannonBackend.js` | 185 |  |
 | `src/core/physics-world/ConstraintGraph.js` | 158 |  |
 | `src/core/physics-world/FixedStepLoop.js` | 73 |  |
-| `src/core/physics-world/index.js` | 23 |  |
+| `src/core/physics-world/index.js` | 24 |  |
 | `src/core/physics-world/IPhysicsBackend.js` | 106 |  |
 | `src/core/physics-world/PhysicsWorldManager.js` | 210 |  |
 | `src/core/physics-world/QUARANTINE.md` | 15 |  |
 | `src/core/physics-world/RapierBackend.js` | 226 |  |
-| `src/core/physics-world/RiggingMultibodyBridge.js` | 243 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Cargo có CoG lệch tâm, Sàn/Đà kê) và Impulse Joints dễ gãy — thuần SI, không DOM/Three.js |
+| `src/core/physics-world/RiggingCompoundColliders.js` | 219 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật |
+| `src/core/physics-world/RiggingMultibodyBridge.js` | 225 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) và Impulse Joints — thuần SI, không DOM/Three.js |
 | `src/core/physics-world/Units.js` | 46 |  |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |

@@ -8,6 +8,7 @@ export { FixedStepLoop } from './FixedStepLoop.js';
 export { ConstraintGraph } from './ConstraintGraph.js';
 export { IPhysicsBackend } from './IPhysicsBackend.js';
 export { CannonBackend } from './CannonBackend.js';
+export { buildFlatRackColliders, buildSpreaderColliders, buildCargoColliders, buildOogPayloadBodySpec } from './RiggingCompoundColliders.js';
 export * from './Units.js';
 
 /** Lazy load Rapier backend (ADR-003 / Phase 6 asset cleanup). */
