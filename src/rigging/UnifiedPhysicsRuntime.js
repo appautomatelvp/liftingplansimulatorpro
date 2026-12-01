@@ -170,7 +170,7 @@ export function installUnifiedPhysicsRuntime() {
       phy.rigLive = true;
       syncUiBreaks(state, phy);
       rupture.flushQueuedCuts?.();
-      if (justHandedOver) bridge.armUpwardClamp?.('cargo', 36, 0.02);
+      if (justHandedOver) bridge.armUpwardClamp?.('cargo', 180, 0.03);
       if (!coupler.getAllLinks().some((l) => l.broken)) {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
         bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);

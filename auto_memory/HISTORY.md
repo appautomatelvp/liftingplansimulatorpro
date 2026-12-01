@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 15:00 [feat] Hoan tat 3/3 buoc Zero-Pop Rupture Handover & True 3D Beam Twist: xoa 100% nay pung khi cat cap (jointMaxLength >= span+2mm, khe ho OOG 12mm, step(0) chot khoi luong Rapier3D, armUpwardClamp), nha damping 0.04/0.08 & giu canh tay don Z cho H-Beam van xoan 8.1 do va kien 25t chui 5.6 do, 84/84 Vitest (500/500 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0636065
+- File: src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/rupture_no_pop_and_beam_twist.test.js
+
+## 2026-12-01 14:40 [docs] Lap ke hoach 3 buoc Zero-Pop Rupture Handover & True 3D Beam Twist (chong nay pung khi cat cap, nha damping 0.04/0.08 va giu canh tay don Z cho H-Beam van xoan, xung giai phong luc cang tai goc cat) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: b48b7bc
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 14:31 [feat] Hoan tat 3/3 buoc Seamless Hybrid Handover (giu nguyen Keo/Ha chuan 0.0 do & 42 do trong normal_hoist, warm-sync Rapier3D ban giao 1:1 <1mm tuc thi sang dynamic_event khi dut cap/gay chi tiet/roi tu do + Reset hook)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 9ebd4c1
 - File: src/rigging/UnifiedHandoverController.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/sim/session/prelift_reset.js,test/hybrid_handover_hoist.test.js

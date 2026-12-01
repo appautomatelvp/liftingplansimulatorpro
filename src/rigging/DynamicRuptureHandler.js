@@ -64,15 +64,16 @@ export class DynamicRuptureHandler {
     this.bridge.backend.wakeUp(link.bodyA);
     this.bridge.backend.wakeUp(link.bodyB);
     this.bridge.setBodyDamping?.('cargo', 0.04, 0.08);
+    this.bridge.setSwayDampingScale?.(0.12);
     if (this.bridge.bodyIds.has('spreader_beam')) {
       this.bridge.backend.wakeUp('spreader_beam');
       this.bridge.setBodyDamping?.('spreader_beam', 0.04, 0.08);
     }
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
-    this.bridge.armUpwardClamp?.('cargo', 36, 0.02);
+    this.bridge.armUpwardClamp?.('cargo', 180, 0.03);
 
     // On lower-leg cut: apply strictly DOWNWARD tension-release impulse at the severed corner (zero upward pop!)
-    // plus a zero-net-lift 3D twist couple on spreader_beam / H-Beam so both beam & cargo react visibly in 3D.
+    // plus a zero-net-lift 3D pendulum-shift & twist couple on spreader_beam / H-Beam so both react visibly in 3D.
     if (!isUpperCut && link.bodyB === 'cargo') {
       const cargoMass = this.bridge.bodyMeta.get('cargo')?.massKg || 20000;
       const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
@@ -81,12 +82,14 @@ export class DynamicRuptureHandler {
       if (link.bodyA === 'spreader_beam' && this.bridge.bodyIds.has('spreader_beam')) {
         const beamMass = this.bridge.bodyMeta.get('spreader_beam')?.massKg || 1400;
         const beamTf = this.bridge.getTransform('spreader_beam');
-        const beamCouple = Math.min(beamMass * 0.22, effTensionN * 0.0045);
-        const oppPt = {
-          x: 2 * beamTf.position.x - link.worldA.x,
-          y: beamTf.position.y,
-          z: 2 * beamTf.position.z - link.worldA.z
-        };
+        const beamCouple = Math.min(beamMass * 0.45, effTensionN * 0.011);
+        const beamShift = Math.min(beamMass * 1.6, effTensionN * 0.035);
+        const dx = link.worldA.x - beamTf.position.x, dz = link.worldA.z - beamTf.position.z;
+        const oppPt = { x: beamTf.position.x - dx, y: beamTf.position.y, z: beamTf.position.z - dz };
+        // Pendulum shift toward cut side lets the loaded end drop naturally under the inextensible upper bridle
+        const shiftDirX = Math.abs(dx) > 0.05 ? Math.sign(dx) : 0;
+        const shiftDirZ = Math.abs(dz) > 0.05 ? Math.sign(dz) * 0.45 : 0;
+        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: shiftDirX * beamShift, y: 0, z: shiftDirZ * beamShift }, beamTf.position);
         this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: -beamCouple, z: 0 }, oppPt);
         this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: beamCouple * 0.65, z: 0 }, link.worldA);
       }

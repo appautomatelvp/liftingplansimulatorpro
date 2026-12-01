@@ -19,6 +19,7 @@ export class RiggingMultibodyBridge {
     this._hoistCurrentPos = null;
     this._hoistGoalPos = null;
     this._hoistMaxSpeedMps = 2.4;
+    this._swayDampingScale = 1.0;
     this._upwardClamp = new Map();
     this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
@@ -118,6 +119,8 @@ export class RiggingMultibodyBridge {
       );
       this.createJoint({ id: `joint_${shId}`, type: sh.jointType || 'revolute', bodyA: 'cargo', bodyB: shId, anchorA: lug, anchorB: { x: 0, y: -0.12, z: 0 }, axis: { x: 1, y: 0, z: 0 } });
     });
+    // Zero-dt commit so Rapier3D immediately materializes invMass & invInertia before any frame-0 handover impulse
+    this.backend.step(0);
     return this;
   }
 
@@ -139,6 +142,7 @@ export class RiggingMultibodyBridge {
   }
 
   setBodyDamping(bodyId, linearDamping, angularDamping) { this.backend.setBodyDamping(bodyId, linearDamping, angularDamping); }
+  setSwayDampingScale(scale = 1.0) { this._swayDampingScale = Math.max(0, Math.min(2, Number(scale) || 0)); }
   armUpwardClamp(bodyId = 'cargo', substeps = 24, maxUpMps = 0) { this._upwardClamp.set(bodyId, { rem: Math.max(1, substeps), maxUpMps }); }
 
   clampUpwardVelocity(bodyId = 'cargo', maxUpMps = 0) {
@@ -196,11 +200,13 @@ export class RiggingMultibodyBridge {
   }
 
   _applyHorizontalSwayDamping() {
+    if (this._swayDampingScale <= 0.001) return;
     for (const [id, rate] of [['spreader_beam', 1.4], ['cargo', 0.65]]) {
       const meta = this.bodyMeta.get(id);
       if (!meta || meta.type !== 'dynamic' || !meta.massKg) continue;
       const tf = this.backend.getTransform(id);
-      const fx = -meta.massKg * rate * tf.linvel.x, fz = -meta.massKg * rate * tf.linvel.z;
+      const eff = rate * this._swayDampingScale;
+      const fx = -meta.massKg * eff * tf.linvel.x, fz = -meta.massKg * eff * tf.linvel.z;
       if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
     }
   }

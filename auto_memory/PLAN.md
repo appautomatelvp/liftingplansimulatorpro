@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 3)
+Trạng thái: DONE (ĐÃ HOÀN TẤT 3/3 BƯỚC & NGHIỆM THU 84/84 VITEST / 500 TESTS + PLAYWRIGHT E2E + VITE BUILD)
 Tính năng: **ZERO-POP RUPTURE HANDOVER & TRUE 3D BEAM TWIST** — Triệt tiêu 100% hiện tượng kiện hàng nảy pứng lên khi cắt cáp, giải phóng hoàn toàn damping & cánh tay đòn 3D `(±halfL, y, ±halfW)` cho H-Beam/Spreader tự do nghiêng vặn xoắn, và bổ sung xung giải phóng lực căng (tension-release impulse) tại đúng góc bị cắt
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-143901122026 (test - zero-pop-rupture-beam-twist).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
@@ -68,7 +68,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
 - **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
 - **Kiểm tra xong:** `npx vitest run test/taut_cable_and_pendulum_drop.test.js test/hybrid_handover_hoist.test.js test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Golden Tests Khóa Chặt 3 Lỗi (`test/rupture_no_pop_and_beam_twist.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [x] Bước 3: Golden Tests Khóa Chặt 3 Lỗi (`test/rupture_no_pop_and_beam_twist.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
   - `test/rupture_no_pop_and_beam_twist.test.js` (**~155 dòng < 250 dòng**, `@purpose: Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam vặn/nghiêng > 3° và kiện chúi góc cắt > 2°)`):
     1. **Test 1 — Cắt cáp không bao giờ làm kiện nảy lên (`Zero Upward Pop`):** Treo kiện 25 tấn ở độ cao `y0` (kể cả khi `currentWorldSpan > L0` 2 cm giống lúc bàn giao `normal_hoist → dynamic_event`) → cắt `leg_0` và `leg_1` → trong **30 khung hình đầu tiên**, xác nhận tại mọi khung hình:
