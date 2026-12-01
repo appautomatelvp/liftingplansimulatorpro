@@ -20,8 +20,37 @@ function worldToBodyLocal(bridge, bodyId, worldPt) {
   return { x: _vLocal.x, y: _vLocal.y, z: _vLocal.z };
 }
 
+function normalizeSymmetricSpreaderAnchors(specs) {
+  const uppers = specs.filter((s) => s.role === 'upper' && s.bodyB === 'spreader_beam');
+  if (uppers.length === 2 && Math.abs(uppers[0].restLengthM - uppers[1].restLengthM) < 0.02) {
+    const avgX = (Math.abs(uppers[0].localAnchorB.x) + Math.abs(uppers[1].localAnchorB.x)) * 0.5;
+    const avgY = (uppers[0].localAnchorB.y + uppers[1].localAnchorB.y) * 0.5;
+    uppers.forEach((u) => {
+      u.localAnchorB.x = (u.localAnchorB.x < 0 ? -1 : 1) * avgX;
+      u.localAnchorB.y = avgY;
+      u.localAnchorB.z = 0;
+    });
+  }
+  const legs = specs.filter((s) => s.role === 'leg' && s.bodyA === 'spreader_beam');
+  if (legs.length === 4) {
+    const lens = legs.map((l) => l.restLengthM);
+    if (Math.max(...lens) - Math.min(...lens) < 0.02) {
+      const avgX = legs.reduce((s, l) => s + Math.abs(l.localAnchorA.x), 0) / 4;
+      const avgY = legs.reduce((s, l) => s + l.localAnchorA.y, 0) / 4;
+      const avgZ = legs.reduce((s, l) => s + Math.abs(l.localAnchorA.z), 0) / 4;
+      legs.forEach((l) => {
+        const sx = l.localAnchorB.x < 0 ? -1 : 1;
+        const sz = avgZ > 0.05 ? (l.localAnchorB.z < 0 ? -1 : 1) : 0;
+        l.localAnchorA.x = sx * avgX;
+        l.localAnchorA.y = avgY;
+        l.localAnchorA.z = sz * avgZ;
+      });
+    }
+  }
+}
+
 /**
- * Registers 1:1 Rapier3D RopeJoint links matching phy.cables (exact L0 & millimeter-exact padeye anchors).
+ * Registers 1:1 Rapier3D RopeJoint links matching phy.cables (exact L0 & symmetric padeye anchors).
  */
 export function registerLinksFromSimCables({ bridge, coupler, state, phy, attachWorld, hasBeam, L, W, H }) {
   const mblBaseN = Math.max(150000, (state.wllPerLeg || 16) * 5 * 9810);
@@ -29,6 +58,7 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
 
   if (simCables.length && typeof attachWorld === 'function') {
     const seenIds = new Set();
+    const specs = [];
     simCables.forEach((c, rawIdx) => {
       if (!c || !c.a || !c.b) return;
       const role = c.role === 'upper' ? 'upper' : (c.role === 'leg' ? 'leg' : (c.role === 'hanger' ? 'hanger' : null));
@@ -47,7 +77,6 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       if (!wA || !wB) return;
       const localAnchorA = worldToBodyLocal(bridge, bodyA, wA);
       const localAnchorB = worldToBodyLocal(bridge, bodyB, wB);
-      // Guard against cross-wired lower legs between Spreader ends and Cargo padeyes
       if (role === 'leg' && bodyA === 'spreader_beam' && bodyB === 'cargo'
         && Math.abs(localAnchorA.x) > 0.15 && Math.abs(localAnchorB.x) > 0.15
         && Math.sign(localAnchorA.x) !== Math.sign(localAnchorB.x)) {
@@ -55,15 +84,13 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       }
       const span = wA.distanceTo(wB);
       const restLengthM = Math.max(0.25, Number(c.L0) > 0.2 ? Number(c.L0) : Math.max(0.5, span));
-
-      coupler.registerCableLink({
-        id, bodyA, localAnchorA, bodyB, localAnchorB,
-        restLengthM,
-        material: state.slingType || 'wire',
-        mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN
-      });
+      specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
     });
-    if (seenIds.size > 0) return;
+    if (specs.length > 0) {
+      normalizeSymmetricSpreaderAnchors(specs);
+      specs.forEach((s) => coupler.registerCableLink(s));
+      return;
+    }
   }
 
   // Fallback when phy.cables has not been built yet: upper_0 = LEFT (-X), upper_1 = RIGHT (+X) matching telemetry.js
