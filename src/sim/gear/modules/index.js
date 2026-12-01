@@ -88,3 +88,37 @@ export {
   openGearEditor,
   closeGearEditor
 } from './GearFieldCommitAndModal.js';
+export {
+  normalizeGearItem,
+  collectMeshesForGearItem,
+  worldPosForGearItem,
+  worldToScreenPx
+} from './GearMeshAndPosResolver.js';
+export {
+  ensureCtrlPickCircle,
+  isTypingFocusTarget,
+  clearCtrlHoverHighlight,
+  setCtrlPickMode,
+  ensureCtrlHoverRing,
+  applyCtrlHoverHighlight,
+  updateCtrlPickHover
+} from './CtrlPickHighlightController.js';
+export {
+  refreshGearLive,
+  updateGearSelectionRings,
+  setGearSelection,
+  applyGearSelection
+} from './GearSelectionAndRings.js';
+export {
+  CTRL_MARQUEE_THRESH_PX,
+  ensureMarqueeEl,
+  updateMarqueeEl,
+  collectGearItemsInScreenRect,
+  finishMarqueeSelect
+} from './GearMarqueeSelector.js';
+export {
+  pickGearHit,
+  screenDistToWorld,
+  screenDistToBox3,
+  pickGearNearPointer
+} from './GearRaycastPicker.js';

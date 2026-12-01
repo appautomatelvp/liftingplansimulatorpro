@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 20:21 | Nhánh: feat/horizon-clouds | Commit cuối: c89f2fc refactor(gear): wave 5 step 5 - extract Sling Inspector sections 1-3 and auto field (6 minutes ago)
-Tổng: 483 file, 99249 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 20:27 | Nhánh: feat/horizon-clouds | Commit cuối: 2159af8 refactor(gear): wave 5 step 6 - extract Generic Gear fields renderer and commit/modal handlers (6 minutes ago)
+Tổng: 488 file, 99342 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -26,7 +26,7 @@ Tổng: 483 file, 99249 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/cargo/shell_rebuild.js (607 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
-- src/sim/gear/editor.js (1463 dòng)
+- src/sim/gear/editor.js (762 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
 - src/sim/physics/beams_seed.js (3004 dòng)
@@ -326,17 +326,22 @@ Tổng: 483 file, 99249 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |
-| `src/sim/gear/editor.js` | 1463 |  ⚠️>300 |
+| `src/sim/gear/editor.js` | 762 |  ⚠️>300 |
 | `src/sim/gear/modules/CargoInspectorIsoAndCog.js` | 206 | Dựng Cargo Inspector phần khung container ISO/kích thước tự do, trọng lượng/tare và cụm chỉnh trọng tâm CoG trong Gear Editor |
 | `src/sim/gear/modules/CargoInspectorOogSection.js` | 138 | Dựng phần chỉnh kiện hàng quá khổ OOG (Flat Rack / Open Top / Platform) trong Cargo Inspector của Gear Editor |
 | `src/sim/gear/modules/CargoIsoAndOogActions.js` | 229 | Nhận diện họ container ISO, xử lý cấu hình hàng OOG, kích thước kiện hàng và kéo tâm CoG trên bản đồ 2D trong Gear Editor |
+| `src/sim/gear/modules/CtrlPickHighlightController.js` | 180 | Điều khiển vòng tròn Ctrl-pick, làm sáng (hover glow) thiết bị 3D và kiểm tra trạng thái gõ phím |
 | `src/sim/gear/modules/CutToolActionsAndRepair.js` | 206 | Bật/tắt chế độ kéo cắt cáp, thu gọn panel khi click 3D, thực thi cắt tại điểm chạm, nối cáp và cập nhật nhãn nút |
 | `src/sim/gear/modules/CutToolHoverAndPick.js` | 191 | Xác định cáp được chọn để cắt, đánh dấu điểm cắt 3D khi di chuột và ray-pick sợi cáp gần con trỏ |
 | `src/sim/gear/modules/GearAutoMathAndWidgets.js` | 184 | Tính toán tự động SWL/khối lượng cáp cẩu và tạo widget Stepper/Slider chuẩn cho Gear Editor |
 | `src/sim/gear/modules/GearCoreAndOverrides.js` | 158 | Khởi tạo trạng thái thiết bị nâng (freshGear), tra cứu bản ghi, nhãn phân cấp & reset khóa chiều dài dầm/cáp |
 | `src/sim/gear/modules/GearFieldCommitAndModal.js` | 150 | Ghi giá trị thông số thiết bị vào state/vật lý (commitGearField) và đóng/mở panel Gear Editor kèm căn khung camera |
+| `src/sim/gear/modules/GearMarqueeSelector.js` | 142 | Vẽ khung kéo chọn nhiều thiết bị (Ctrl+drag Marquee) và gom danh sách thiết bị nằm trong hình chữ nhật màn hình |
+| `src/sim/gear/modules/GearMeshAndPosResolver.js` | 89 | Chuẩn hóa item thiết bị, gom lưới mesh 3D, lấy tọa độ thế giới và chiếu tọa độ 3D ra pixel màn hình cho Gear Editor |
+| `src/sim/gear/modules/GearRaycastPicker.js` | 194 | Raycast chọn thiết bị 3D (pickGearHit) và tìm thiết bị lân cận trong bán kính vòng tròn Ctrl (pickGearNearPointer) |
+| `src/sim/gear/modules/GearSelectionAndRings.js` | 155 | Cập nhật thông số live trên thanh Gear Editor, quản lý vòng sáng 3D quanh thiết bị đang chọn và thao tác chọn/bỏ chọn thiết bị |
 | `src/sim/gear/modules/GenericGearAndFieldsRenderer.js` | 216 | Dựng form chỉnh thông số thiết bị chung (Hook/Shackle/Beam/Member) và bộ điều phối renderGearFields (hỗ trợ multi-select đồng bộ) |
-| `src/sim/gear/modules/index.js` | 90 | Điểm gom xuất các module tách từ src/sim/gear/editor.js (Strangler Fig Wave 5) nối qua GFX.GearModules |
+| `src/sim/gear/modules/index.js` | 124 | Điểm gom xuất các module tách từ src/sim/gear/editor.js (Strangler Fig Wave 5) nối qua GFX.GearModules |
 | `src/sim/gear/modules/SlingInspectorFieldSync.js` | 103 | Điều phối Sling Inspector đầy đủ (Sections 1–3), hiển thị đo đạc thực địa và nút đồng bộ toàn bộ cáp cùng tầng |
 | `src/sim/gear/modules/SlingInspectorSpecsAndSwl.js` | 190 | Tạo ô nhập Auto/Manual và dựng Mục 2 của Sling Inspector (chiều dài, SWL, khối lượng, SF, tăng đơ & độ giãn Hooke) |
 | `src/sim/gear/modules/SlingInspectorTypeAndDia.js` | 209 | Dựng Mục 1 của Sling Inspector (chủng loại dây cẩu, cấp bền, số sợi chập & đường kính/bản rộng) trong Gear Editor |

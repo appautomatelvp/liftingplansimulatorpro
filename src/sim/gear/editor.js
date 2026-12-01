@@ -66,7 +66,20 @@
                 hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : null,
                 clearCtrlHoverHighlight: typeof clearCtrlHoverHighlight === 'function' ? clearCtrlHoverHighlight : null,
                 openGearEditor: typeof openGearEditor === 'function' ? openGearEditor : null,
-                commitGearField: typeof commitGearField === 'function' ? commitGearField : null
+                commitGearField: typeof commitGearField === 'function' ? commitGearField : null,
+                MATS: typeof MATS !== 'undefined' ? MATS : null,
+                hookAssemblyGroup: typeof hookAssemblyGroup !== 'undefined' ? hookAssemblyGroup : null,
+                cargoRootGroup: typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null,
+                spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
+                renderer: typeof renderer !== 'undefined' ? renderer : null,
+                raycaster: typeof raycaster !== 'undefined' ? raycaster : null,
+                controls: typeof controls !== 'undefined' ? controls : null,
+                getDragTarget: () => dragTarget,
+                setDragTarget: (v) => { dragTarget = v; },
+                getInteractiveGizmos: typeof getInteractiveGizmos === 'function' ? getInteractiveGizmos : null,
+                pickSlingCutHit: typeof pickSlingCutHit === 'function' ? pickSlingCutHit : null,
+                pickGearNearPointer: typeof pickGearNearPointer === 'function' ? pickGearNearPointer : null,
+                setGearSelection: typeof setGearSelection === 'function' ? setGearSelection : null
             };
         }
 
@@ -142,246 +155,16 @@
         function openGearEditor() { return GFX.GearModules.openGearEditor(_gearDeps()); }
         function closeGearEditor() { return GFX.GearModules.closeGearEditor(_gearDeps()); }
 
-        // ── Ctrl-pick reticle + hover glow ──────────────────────────────────
-        let ctrlPickActive = false;
-        let ctrlPickPointer = { x: 0, y: 0 };
-        const ctrlHoverMeshes = []; // meshes whose materials were swapped for glow
-
-        function ensureCtrlPickCircle() {
-            let el = document.getElementById('ctrl-pick-circle');
-            if (!el) {
-                el = document.createElement('div');
-                el.id = 'ctrl-pick-circle';
-                document.body.appendChild(el);
-            }
-            return el;
-        }
-
-        function isTypingFocusTarget(el) {
-            if (!el) return false;
-            const tag = (el.tagName || '').toUpperCase();
-            return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
-        }
-
-        function setCtrlPickMode(on) {
-            const want = !!on && !state.cutToolActive && !isTypingFocusTarget(document.activeElement);
-            if (want === ctrlPickActive) {
-                if (!want) return;
-            }
-            ctrlPickActive = want;
-            document.body.classList.toggle('ctrl-pick-active', want);
-            const el = ensureCtrlPickCircle();
-            if (!want) {
-                el.style.display = 'none';
-                el.classList.remove('is-hot');
-                clearCtrlHoverHighlight();
-                return;
-            }
-            el.style.display = 'block';
-            el.style.left = ctrlPickPointer.x + 'px';
-            el.style.top = ctrlPickPointer.y + 'px';
-            const status = document.getElementById('sim-status-text');
-            if (status) {
-                status.textContent = L(
-                    'Ctrl pick — move the circle onto any part of an object (center not required), then click to edit.',
-                    'Ctrl chọn — đưa vòng tròn chạm bất kỳ chỗ nào trên vật thể (không cần đúng tâm), rồi click để sửa.'
-                );
-            }
-        }
-
-        function clearCtrlHoverHighlight() {
-            if (state.gear) state.gear.ctrlHover = null;
-            while (ctrlHoverMeshes.length) {
-                const mesh = ctrlHoverMeshes.pop();
-                if (!mesh || !mesh.userData) continue;
-                if (mesh.userData._ctrlPickOrigMat) {
-                    mesh.material = mesh.userData._ctrlPickOrigMat;
-                    delete mesh.userData._ctrlPickOrigMat;
-                }
-            }
-            const el = document.getElementById('ctrl-pick-circle');
-            if (el) el.classList.remove('is-hot');
-            if (updateGearSelectionRings._hoverRing) {
-                updateGearSelectionRings._hoverRing.visible = false;
-            }
-        }
-
-        function ensureCtrlHoverRing() {
-            if (updateGearSelectionRings._hoverRing) return updateGearSelectionRings._hoverRing;
-            if (!updateGearSelectionRings.sharedGeo) {
-                updateGearSelectionRings.sharedGeo = new THREE.TorusGeometry(0.28, 0.016, 8, 24);
-            }
-            const mat = (MATS.lpCtrlHover || MATS.lpSelected).clone
-                ? (MATS.lpCtrlHover || MATS.lpSelected).clone()
-                : MATS.lpSelected;
-            if (mat.emissiveIntensity != null) mat.emissiveIntensity = 1.35;
-            const ring = new THREE.Mesh(updateGearSelectionRings.sharedGeo, mat);
-            ring.visible = false;
-            ring.renderOrder = 998;
-            scene.add(ring);
-            updateGearSelectionRings._hoverRing = ring;
-            return ring;
-        }
-
-        function collectMeshesForGearItem(item) {
-            const out = [];
-            if (!item) return out;
-            const pushTraverse = (root) => {
-                if (!root) return;
-                root.traverse(o => {
-                    if (o.isMesh && o.material) out.push(o);
-                });
-            };
-            if (item.kind === 'sling') {
-                // Sling glow is handled via drawMeta.ctrlHover → MATS.lpCtrlHover
-                return out;
-            }
-            if (item.kind === 'shackle' && hwMeshes && hwMeshes[item.index]) {
-                pushTraverse(hwMeshes[item.index]);
-            } else if (item.kind === 'hook' && hookAssemblyGroup) {
-                pushTraverse(hookAssemblyGroup);
-            } else if (item.kind === 'cargo' && cargoRootGroup) {
-                pushTraverse(cargoRootGroup);
-            } else if (item.kind === 'beam') {
-                pushTraverse(spreaderRootGroup);
-                (phy.beamGroups || []).forEach(pushTraverse);
-            } else if (item.kind === 'member') {
-                const scanRoots = [];
-                (phy.beamGroups || []).forEach(g => scanRoots.push(g));
-                if (spreaderRootGroup) scanRoots.push(spreaderRootGroup);
-                scanRoots.forEach(root => {
-                    root.traverse(o => {
-                        if (!o.isMesh || !o.material) return;
-                        if (o.userData && o.userData.memberId === item.memberId) out.push(o);
-                    });
-                });
-                if (!out.length) {
-                    pushTraverse(spreaderRootGroup);
-                    (phy.beamGroups || []).forEach(pushTraverse);
-                }
-            }
-            return out;
-        }
-
-        function worldPosForGearItem(item) {
-            if (!item) return null;
-            if (item.kind === 'sling') {
-                const sling = sling3DPool.find(s => s.group && s.group.visible && s.drawMeta
-                    && s.drawMeta.role === item.role && s.drawMeta.index === item.index);
-                return sling && sling.lastMid ? sling.lastMid.clone() : null;
-            }
-            if (item.kind === 'shackle' && hwMeshes && hwMeshes[item.index]) {
-                const p = new THREE.Vector3();
-                hwMeshes[item.index].getWorldPosition(p);
-                return p;
-            }
-            if (item.kind === 'hook' && phy.hookPos) return phy.hookPos.clone();
-            if (item.kind === 'cargo' && cargoRootGroup) {
-                const p = new THREE.Vector3();
-                cargoRootGroup.getWorldPosition(p);
-                return p;
-            }
-            if (item.kind === 'beam' || item.kind === 'member') {
-                const p = new THREE.Vector3();
-                if (phy.beams && phy.beams[0] && phy.beams[0].x) return phy.beams[0].x.clone();
-                if (spreaderRootGroup) {
-                    spreaderRootGroup.getWorldPosition(p);
-                    return p;
-                }
-            }
-            return null;
-        }
-
-        function applyCtrlHoverHighlight(item) {
-            const key = item ? gearItemKey(item) : null;
-            const prev = state.gear && state.gear.ctrlHover
-                ? gearItemKey(state.gear.ctrlHover)
-                : null;
-            if (key === prev && key) {
-                const ring = ensureCtrlHoverRing();
-                const pos = worldPosForGearItem(item);
-                if (pos) {
-                    ring.visible = true;
-                    ring.position.copy(pos);
-                    ring.lookAt(camera.position);
-                    const pulse = 1.05 + 0.12 * Math.abs(Math.sin(performance.now() * 0.01));
-                    ring.scale.setScalar(pulse);
-                }
-                return;
-            }
-            clearCtrlHoverHighlight();
-            if (!item) return;
-            state.gear.ctrlHover = normalizeGearItem(item);
-            const meshes = collectMeshesForGearItem(item);
-            meshes.forEach(mesh => {
-                if (!mesh.material || mesh.userData._ctrlPickOrigMat) return;
-                mesh.userData._ctrlPickOrigMat = mesh.material;
-                const src = mesh.material;
-                const cloned = Array.isArray(src) ? src.map(m => m.clone()) : src.clone();
-                const list = Array.isArray(cloned) ? cloned : [cloned];
-                list.forEach(m => {
-                    if (!m) return;
-                    if (m.emissive) {
-                        m.emissive.setHex(0x0ea5e9);
-                        m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.35) + 0.7;
-                    }
-                    if (m.color && typeof m.color.offsetHSL === 'function') {
-                        m.color.offsetHSL(0, 0.05, 0.12);
-                    }
-                });
-                mesh.material = cloned;
-                ctrlHoverMeshes.push(mesh);
-            });
-            const ring = ensureCtrlHoverRing();
-            const pos = worldPosForGearItem(item);
-            if (pos) {
-                ring.visible = true;
-                ring.position.copy(pos);
-                ring.lookAt(camera.position);
-            }
-            const el = document.getElementById('ctrl-pick-circle');
-            if (el) el.classList.add('is-hot');
-        }
-
-        function updateCtrlPickHover(e) {
-            if (!ctrlPickActive || state.cutToolActive || dragTarget || marqueeSelect || pendingCtrlSelect) {
-                if (!ctrlPickActive) clearCtrlHoverHighlight();
-                return;
-            }
-            const el = ensureCtrlPickCircle();
-            ctrlPickPointer.x = e.clientX;
-            ctrlPickPointer.y = e.clientY;
-            el.style.display = 'block';
-            el.style.left = e.clientX + 'px';
-            el.style.top = e.clientY + 'px';
-
-            // Only raycast over the 3D canvas — UI chrome should not steal hot state
-            const onCanvas = renderer && e.target === renderer.domElement;
-            if (!onCanvas) {
-                clearCtrlHoverHighlight();
-                return;
-            }
-            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-            raycaster.setFromCamera(mouse, camera);
-            // Fat pick: circle overlapping any part of the object is enough (not only center)
-            let gear = pickGearNearPointer(e.clientX, e.clientY, 48);
-            if (!gear) {
-                const gizmoHits = raycaster.intersectObjects(getInteractiveGizmos(), false);
-                if (gizmoHits.length) {
-                    const dt = gizmoHits[0].object.userData.dragType;
-                    if (dt === 'lp') {
-                        gear = { kind: 'shackle', role: null, index: gizmoHits[0].object.userData.lpIndex };
-                    } else if (dt === 'hook') {
-                        gear = { kind: 'hook', role: null, index: 0 };
-                    } else if (dt === 'cog') {
-                        gear = { kind: 'cargo', role: null, index: 0 };
-                    }
-                }
-            }
-            if (gear) applyCtrlHoverHighlight(gear);
-            else clearCtrlHoverHighlight();
-        }
+        const CTRL_MARQUEE_THRESH_PX = GFX.GearModules.CTRL_MARQUEE_THRESH_PX;
+        function ensureCtrlPickCircle() { return GFX.GearModules.ensureCtrlPickCircle(); }
+        function isTypingFocusTarget(el) { return GFX.GearModules.isTypingFocusTarget(el); }
+        function setCtrlPickMode(on) { return GFX.GearModules.setCtrlPickMode(on, _gearRt, _gearDeps()); }
+        function clearCtrlHoverHighlight() { return GFX.GearModules.clearCtrlHoverHighlight(_gearRt, _gearDeps()); }
+        function ensureCtrlHoverRing() { return GFX.GearModules.ensureCtrlHoverRing(_gearRt, _gearDeps()); }
+        function collectMeshesForGearItem(item) { return GFX.GearModules.collectMeshesForGearItem(item, _gearDeps()); }
+        function worldPosForGearItem(item) { return GFX.GearModules.worldPosForGearItem(item, _gearDeps()); }
+        function applyCtrlHoverHighlight(item) { return GFX.GearModules.applyCtrlHoverHighlight(item, _gearRt, _gearDeps()); }
+        function updateCtrlPickHover(e) { return GFX.GearModules.updateCtrlPickHover(e, _gearRt, _gearDeps()); }
 
         if (typeof window !== 'undefined') {
             window.openGearEditor = openGearEditor;
@@ -394,506 +177,22 @@
             if (!window.state) window.state = state;
         }
 
-        function refreshGearLive() {
-            const live = document.getElementById('gear-editor-live');
-            const panel = document.getElementById('gear-editor');
-            if (!live || !panel || panel.style.display === 'none') return;
-            const bits = state.gear.selection.map(s => {
-                const hier = (typeof RIG !== 'undefined' && RIG.resolveCableLabel && (s.kind === 'sling' || s.kind === 'shackle'))
-                    ? RIG.resolveCableLabel(s.kind === 'shackle' ? 'leg' : (s.role || 'leg'), s.index || 0, state, phy)
-                    : `LP${(s.index || 0) + 1}`;
-                if (s.kind === 'sling' && s.role === 'upper') {
-                    const upItem = state.gear.uppers && state.gear.uppers[s.index];
-                    return (upItem && upItem.broken) ? `${hier} đứt` : `${hier} ${(phy.upperTensions[s.index] || 0).toFixed(2)} t`;
-                }
-                if (s.kind === 'sling' && s.role === 'hanger') {
-                    const hItem = state.gear.hangers && state.gear.hangers[s.index];
-                    const t = (phy.hangerTensions && phy.hangerTensions[s.index]) || 0;
-                    return (hItem && hItem.broken) ? `${hier} đứt` : `${hier} ${t.toFixed(2)} t`;
-                }
-                if (s.kind === 'sling' && s.role === 'extra') {
-                    const ex = (state.gear.extraCables || [])[s.index];
-                    return (ex && ex.broken) ? `${hier} đứt` : hier;
-                }
-                if (s.kind === 'sling') {
-                    const legItem = state.gear.legs && state.gear.legs[s.index];
-                    return (legItem && legItem.broken) ? `${hier} đứt` : `${hier} ${(phy.legTensions[s.index] || 0).toFixed(2)} t`;
-                }
-                if (s.kind === 'hook') return `${bi('gearHook')} SWL ${state.gear.hook.swlT} t`;
-                if (s.kind === 'member') {
-                    const spec = memberSpec(s.memberId);
-                    return spec ? `${bi(spec.nameKey)} L ${spec.length.toFixed(2)} m · A ${spec.a.toFixed(2)} · B ${spec.b.toFixed(2)}` : bi('gearBeam');
-                }
-                if (s.kind === 'beam') return `${bi('gearBeam')} SWL ${state.gear.beam.swlT} t`;
-                if (s.kind === 'cargo') {
-                    const iso = state.isoCode ? `ISO ${state.isoCode} · ` : '';
-                    let extra = '';
-                    if (isOogCapableCargo() && state.oogHasCargo !== false && isDeckOogCargo()
-                        && typeof resolveDeckOogGeometry === 'function') {
-                        const g = resolveDeckOogGeometry(state.L, state.W, state.H);
-                        if (g) extra = ` · hàng ${g.cL.toFixed(2)}×${g.cW.toFixed(2)}×${g.cH.toFixed(2)}`;
-                    } else if (isOogCapableCargo() && state.oogHasCargo === false) {
-                        extra = ' · rỗng';
-                    }
-                    return `${iso}Khung ${state.L.toFixed(2)}×${state.W.toFixed(2)}×${state.H.toFixed(2)} m${extra} · ${state.weight.toFixed(1)} t`;
-                }
-                return `Ma ní ${hier} SWL ${state.gear.shackles[s.index].swlT} t`;
-            });
-            live.textContent = bits.join(' · ');
-        }
+        function refreshGearLive() { return GFX.GearModules.refreshGearLive(_gearDeps()); }
+        function updateGearSelectionRings() { return GFX.GearModules.updateGearSelectionRings(_gearRt, _gearDeps()); }
+        function normalizeGearItem(gear) { return GFX.GearModules.normalizeGearItem(gear); }
+        function setGearSelection(items) { return GFX.GearModules.setGearSelection(items, _gearDeps()); }
+        function applyGearSelection(gear, e) { return GFX.GearModules.applyGearSelection(gear, e, _gearDeps()); }
 
-        function updateGearSelectionRings() {
-            if (!updateGearSelectionRings.pool) {
-                updateGearSelectionRings.pool = new THREE.Group();
-                scene.add(updateGearSelectionRings.pool);
-            }
-            if (!updateGearSelectionRings.sharedGeo) {
-                updateGearSelectionRings.sharedGeo = new THREE.TorusGeometry(0.28, 0.016, 8, 24);
-            }
-            const pool = updateGearSelectionRings.pool;
-            const need = (state.gear.selection || []).length;
-            // Grow reusable ring meshes once — never allocate TorusGeometry every frame
-            while (pool.children.length < need) {
-                pool.add(new THREE.Mesh(updateGearSelectionRings.sharedGeo, MATS.lpSelected));
-            }
-            for (let i = 0; i < pool.children.length; i++) {
-                pool.children[i].visible = false;
-            }
-            (state.gear.selection || []).forEach((sel, idx) => {
-                const ring = pool.children[idx];
-                if (!ring) return;
-                let pos = null;
-                if (sel.kind === 'sling') {
-                    const sling = sling3DPool.find(s => s.group.visible && s.drawMeta && s.drawMeta.role === sel.role && s.drawMeta.index === sel.index);
-                    if (sling && sling.lastMid) pos = sling.lastMid;
-                } else if (sel.kind === 'shackle' && hwMeshes[sel.index]) {
-                    pos = new THREE.Vector3();
-                    hwMeshes[sel.index].getWorldPosition(pos);
-                } else if (sel.kind === 'member') {
-                    pos = new THREE.Vector3();
-                    let body = null;
-                    const scanRoots = [];
-                    (phy.beamGroups || []).forEach(g => scanRoots.push(g));
-                    if (spreaderRootGroup) scanRoots.push(spreaderRootGroup);
-                    for (let ri = 0; ri < scanRoots.length && !body; ri++) {
-                        scanRoots[ri].traverse(o => {
-                            if (!body && o.userData && o.userData.memberBody && o.userData.memberId === sel.memberId) body = o;
-                        });
-                    }
-                    if (body) body.getWorldPosition(pos);
-                    else if (phy.beams && phy.beams.length) pos.copy(phy.beams[0].x);
-                    else if (spreaderRootGroup) spreaderRootGroup.getWorldPosition(pos);
-                    else pos = null;
-                } else if (sel.kind === 'beam') {
-                    pos = new THREE.Vector3();
-                    if (phy.beams && phy.beams.length) pos.copy(phy.beams[0].x);
-                    else if (spreaderRootGroup) spreaderRootGroup.getWorldPosition(pos);
-                    else pos = null;
-                } else if (sel.kind === 'hook') {
-                    pos = phy.hookPos.clone();
-                } else if (sel.kind === 'cargo' && cargoRootGroup) {
-                    pos = new THREE.Vector3();
-                    cargoRootGroup.getWorldPosition(pos);
-                }
-                if (!pos) return;
-                ring.visible = true;
-                ring.position.copy(pos);
-                ring.lookAt(camera.position);
-            });
-        }
+        function ensureMarqueeEl() { return GFX.GearModules.ensureMarqueeEl(_gearRt); }
+        function updateMarqueeEl() { return GFX.GearModules.updateMarqueeEl(_gearRt); }
+        function worldToScreenPx(world) { return GFX.GearModules.worldToScreenPx(world, camera); }
+        function collectGearItemsInScreenRect(x0, y0, x1, y1) { return GFX.GearModules.collectGearItemsInScreenRect(x0, y0, x1, y1, _gearDeps()); }
+        function finishMarqueeSelect(additive) { return GFX.GearModules.finishMarqueeSelect(additive, _gearRt, _gearDeps()); }
 
-        function normalizeGearItem(gear) {
-            return {
-                kind: gear.kind,
-                role: gear.kind === 'sling' ? (gear.role || 'leg') : null,
-                index: gear.index || 0,
-                memberId: gear.memberId || null
-            };
-        }
-
-        function setGearSelection(items) {
-            const seen = new Set();
-            state.gear.selection = [];
-            (items || []).forEach(g => {
-                const item = normalizeGearItem(g);
-                const key = gearItemKey(item);
-                if (seen.has(key)) return;
-                seen.add(key);
-                state.gear.selection.push(item);
-            });
-            if (state.gear.selection.length) {
-                openGearEditor();
-                if (typeof syncCableControlsSelection === 'function') syncCableControlsSelection();
-                updateGearSelectionRings();
-            } else {
-                closeGearEditor();
-                if (typeof syncCableControlsSelection === 'function') syncCableControlsSelection();
-                updateGearSelectionRings();
-            }
-        }
-
-        function applyGearSelection(gear, e) {
-            // Plain click no longer selects (leaves LMB free for camera).
-            // Double-click / Alt = single; Ctrl/Meta = toggle add/remove.
-            const inspect = e.detail === 2 || e.altKey;
-            const multi = !inspect && !!(e.ctrlKey || e.metaKey);
-            if (!inspect && !multi) return;
-            const item = normalizeGearItem(gear);
-            if (!multi) {
-                setGearSelection([item]);
-                return;
-            }
-            const idx = state.gear.selection.findIndex(s => gearItemKey(s) === gearItemKey(item));
-            if (idx >= 0) state.gear.selection.splice(idx, 1);
-            else state.gear.selection.push(item);
-            setGearSelection(state.gear.selection.slice());
-        }
-
-        let gearMarquee = null;
-        let marqueeSelect = null;
-        /** Ctrl gesture: click = single pick, drag past threshold = marquee box. */
-        let pendingCtrlSelect = null;
-        const CTRL_MARQUEE_THRESH_PX = 8;
-
-        function ensureMarqueeEl() {
-            if (gearMarquee && gearMarquee.isConnected) return gearMarquee;
-            gearMarquee = document.getElementById('gear-marquee');
-            if (!gearMarquee) {
-                gearMarquee = document.createElement('div');
-                gearMarquee.id = 'gear-marquee';
-                document.body.appendChild(gearMarquee);
-            }
-            return gearMarquee;
-        }
-
-        function updateMarqueeEl() {
-            const el = ensureMarqueeEl();
-            if (!marqueeSelect) {
-                el.style.display = 'none';
-                return;
-            }
-            const x0 = Math.min(marqueeSelect.x0, marqueeSelect.x1);
-            const y0 = Math.min(marqueeSelect.y0, marqueeSelect.y1);
-            const w = Math.abs(marqueeSelect.x1 - marqueeSelect.x0);
-            const h = Math.abs(marqueeSelect.y1 - marqueeSelect.y0);
-            el.style.display = 'block';
-            el.style.left = x0 + 'px';
-            el.style.top = y0 + 'px';
-            el.style.width = w + 'px';
-            el.style.height = h + 'px';
-        }
-
-        function worldToScreenPx(world) {
-            const v = world.clone().project(camera);
-            return {
-                x: (v.x * 0.5 + 0.5) * window.innerWidth,
-                y: (-v.y * 0.5 + 0.5) * window.innerHeight,
-                behind: v.z < -1 || v.z > 1
-            };
-        }
-
-        function collectGearItemsInScreenRect(x0, y0, x1, y1) {
-            const left = Math.min(x0, x1);
-            const right = Math.max(x0, x1);
-            const top = Math.min(y0, y1);
-            const bottom = Math.max(y0, y1);
-            if (right - left < 6 && bottom - top < 6) return [];
-            const hits = [];
-            const seen = new Set();
-            const tryAdd = (item, worldPos) => {
-                if (!item || !worldPos) return;
-                const scr = worldToScreenPx(worldPos);
-                if (scr.behind) return;
-                if (scr.x < left || scr.x > right || scr.y < top || scr.y > bottom) return;
-                const norm = normalizeGearItem(item);
-                const key = gearItemKey(norm);
-                if (seen.has(key)) return;
-                seen.add(key);
-                hits.push(norm);
-            };
-
-            sling3DPool.forEach(s => {
-                if (!s.group || !s.group.visible || !s.drawMeta) return;
-                const meta = s.drawMeta;
-                const pos = s.lastMid
-                    || (s.group.getWorldPosition ? (() => { const p = new THREE.Vector3(); s.group.getWorldPosition(p); return p; })() : null);
-                if (!pos) return;
-                tryAdd({ kind: 'sling', role: meta.role || 'leg', index: meta.index || 0 }, pos);
-            });
-            hwMeshes.forEach((h, i) => {
-                if (!h) return;
-                const p = new THREE.Vector3();
-                h.getWorldPosition(p);
-                tryAdd({ kind: 'shackle', index: i }, p);
-            });
-            if (hookAssemblyGroup) {
-                const p = phy.hookPos ? phy.hookPos.clone() : new THREE.Vector3();
-                if (!phy.hookPos) hookAssemblyGroup.getWorldPosition(p);
-                tryAdd({ kind: 'hook', index: 0 }, p);
-            }
-            if (cargoRootGroup) {
-                const p = new THREE.Vector3();
-                cargoRootGroup.getWorldPosition(p);
-                tryAdd({ kind: 'cargo', index: 0 }, p);
-            }
-            if (spreaderRootGroup && spreaderRootGroup.visible) {
-                const p = new THREE.Vector3();
-                spreaderRootGroup.getWorldPosition(p);
-                tryAdd({ kind: 'beam', index: 0 }, p);
-                spreaderRootGroup.traverse(o => {
-                    if (!o.userData || !o.userData.memberId) return;
-                    if (!(o.userData.memberBody || o.userData.gearKind === 'member')) return;
-                    const mp = new THREE.Vector3();
-                    o.getWorldPosition(mp);
-                    tryAdd({ kind: 'member', index: 0, memberId: o.userData.memberId }, mp);
-                });
-            }
-            (phy.beamGroups || []).forEach(g => {
-                if (!g) return;
-                const p = new THREE.Vector3();
-                g.getWorldPosition(p);
-                tryAdd({ kind: 'beam', index: 0 }, p);
-            });
-            return hits;
-        }
-
-        function finishMarqueeSelect(additive) {
-            if (!marqueeSelect) return;
-            const items = collectGearItemsInScreenRect(
-                marqueeSelect.x0, marqueeSelect.y0, marqueeSelect.x1, marqueeSelect.y1
-            );
-            marqueeSelect = null;
-            updateMarqueeEl();
-            controls.enabled = true;
-            document.body.style.cursor = 'default';
-            if (!items.length) {
-                if (!additive) {
-                    closeGearEditor();
-                }
-                const status = document.getElementById('sim-status-text');
-                if (status) {
-                    status.textContent = L(
-                        'No parts inside the selection box — selection cleared.',
-                        'Không có thiết bị trong khung chọn — đã bỏ chọn.'
-                    );
-                }
-                return;
-            }
-            if (additive && state.gear.selection.length) {
-                const map = new Map(state.gear.selection.map(s => [gearItemKey(s), s]));
-                items.forEach(it => map.set(gearItemKey(it), it));
-                setGearSelection([...map.values()]);
-            } else {
-                setGearSelection(items);
-            }
-            const status = document.getElementById('sim-status-text');
-            if (status) {
-                status.textContent = L(
-                    `Selected ${state.gear.selection.length} part(s). Edit on the left panel.`,
-                    `Đã chọn ${state.gear.selection.length} thiết bị. Chỉnh thông số ở panel trái.`
-                );
-            }
-        }
-
-        function pickGearHit(opts) {
-            const withPoint = !!(opts && opts.withPoint);
-            const objs = [];
-            sling3DPool.forEach(s => {
-                if (!s.group || !s.group.visible) return;
-                objs.push(s.group);
-            });
-            if (spreaderRootGroup && spreaderRootGroup.visible) objs.push(spreaderRootGroup);
-            (phy.beamGroups || []).forEach(g => objs.push(g));
-            if (cargoRootGroup) objs.push(cargoRootGroup);
-            hwMeshes.forEach(h => objs.push(h));
-            if (hookAssemblyGroup) objs.push(hookAssemblyGroup);
-            // Fat ray thresholds — thin cables/chains are easy to miss at center
-            const prevLine = raycaster.params.Line && raycaster.params.Line.threshold;
-            const prevPts = raycaster.params.Points && raycaster.params.Points.threshold;
-            if (!raycaster.params.Line) raycaster.params.Line = {};
-            if (!raycaster.params.Points) raycaster.params.Points = {};
-            raycaster.params.Line.threshold = 0.22;
-            raycaster.params.Points.threshold = 0.28;
-            const hits = raycaster.intersectObjects(objs, true);
-            if (prevLine != null) raycaster.params.Line.threshold = prevLine;
-            if (prevPts != null) raycaster.params.Points.threshold = prevPts;
-            if (!hits || !hits.length) return null;
-
-            // Prioritize hits on visible solid meshes (e.g. cylinder segment, chain link, beam, hook)
-            // over transparent picker spheres within 0.25m distance
-            let bestHit = null;
-            for (let h = 0; h < hits.length; h++) {
-                const hit = hits[h];
-                const o = hit.object;
-                if (o.name === 'hoistRopeL' || o.name === 'hoistRopeR') continue;
-                if (o.userData && o.userData.dragType) continue;
-                let target = o;
-                let gearData = null;
-                while (target) {
-                    if (target.userData && target.userData.gearKind) {
-                        gearData = {
-                            kind: target.userData.gearKind,
-                            role: target.userData.gearRole || 'leg',
-                            index: target.userData.gearIndex || 0,
-                            memberId: target.userData.memberId || null
-                        };
-                        break;
-                    }
-                    target = target.parent;
-                }
-                if (!gearData) continue;
-
-                const isPicker = !!(o.material && o.material.transparent && o.material.opacity === 0);
-                if (!bestHit) {
-                    bestHit = { hit, gearData, isPicker };
-                } else if (bestHit.isPicker && !isPicker && (hit.distance - bestHit.hit.distance < 0.25)) {
-                    bestHit = { hit, gearData, isPicker };
-                    break;
-                } else if (!bestHit.isPicker) {
-                    break;
-                }
-            }
-            if (!bestHit) return null;
-            if (withPoint) {
-                return {
-                    ...bestHit.gearData,
-                    point: bestHit.hit.point.clone()
-                };
-            }
-            return bestHit.gearData;
-        }
-
-        /** Screen-space distance from pointer to a world point (px). Infinity if behind camera. */
-        function screenDistToWorld(world, sx, sy) {
-            if (!world) return Infinity;
-            const scr = worldToScreenPx(world);
-            if (scr.behind) return Infinity;
-            return Math.hypot(scr.x - sx, scr.y - sy);
-        }
-
-        /** Distance from pointer circle to projected AABB (0 if overlapping). */
-        function screenDistToBox3(box, sx, sy) {
-            if (!box || box.isEmpty()) return Infinity;
-            const corners = [
-                new THREE.Vector3(box.min.x, box.min.y, box.min.z),
-                new THREE.Vector3(box.max.x, box.min.y, box.min.z),
-                new THREE.Vector3(box.min.x, box.max.y, box.min.z),
-                new THREE.Vector3(box.max.x, box.max.y, box.min.z),
-                new THREE.Vector3(box.min.x, box.min.y, box.max.z),
-                new THREE.Vector3(box.max.x, box.min.y, box.max.z),
-                new THREE.Vector3(box.min.x, box.max.y, box.max.z),
-                new THREE.Vector3(box.max.x, box.max.y, box.max.z)
-            ];
-            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-            let any = false;
-            for (let i = 0; i < corners.length; i++) {
-                const scr = worldToScreenPx(corners[i]);
-                if (scr.behind) continue;
-                any = true;
-                minX = Math.min(minX, scr.x);
-                maxX = Math.max(maxX, scr.x);
-                minY = Math.min(minY, scr.y);
-                maxY = Math.max(maxY, scr.y);
-            }
-            if (!any) return Infinity;
-            const cx = THREE.MathUtils.clamp(sx, minX, maxX);
-            const cy = THREE.MathUtils.clamp(sy, minY, maxY);
-            return Math.hypot(sx - cx, sy - cy);
-        }
-
-        /**
-         * Fat pick for Ctrl circle / click: anything the reticle overlaps counts —
-         * no need to hit the exact center of the mesh.
-         * @param {number} [radiusPx] screen radius (default ≈ Ctrl circle radius)
-         */
-        function pickGearNearPointer(clientX, clientY, radiusPx) {
-            const R = radiusPx != null ? radiusPx : 44;
-            const sx = clientX != null ? clientX : ctrlPickPointer.x;
-            const sy = clientY != null ? clientY : ctrlPickPointer.y;
-
-            // 1) Exact / fat raycast first
-            const exact = pickGearHit();
-            if (exact) return exact;
-
-            let best = null;
-            const consider = (item, dist, bias) => {
-                if (!(dist <= R)) return;
-                const score = dist + (bias || 0);
-                if (!best || score < best.score) best = { item, score };
-            };
-
-            // 2) Slings / chains — path proximity (same idea as cut-tool fat pick)
-            const slingHit = (typeof pickSlingCutHit === 'function') ? pickSlingCutHit(R) : null;
-            if (slingHit) {
-                consider({ kind: 'sling', role: slingHit.role, index: slingHit.index }, slingHit.dPx || 0, 0);
-            }
-            // Also scan every visible sling mid / ends in case pathPoints missing
-            sling3DPool.forEach(s => {
-                if (!s || !s.group || !s.group.visible || !s.drawMeta) return;
-                const item = {
-                    kind: 'sling',
-                    role: s.drawMeta.role || 'leg',
-                    index: s.drawMeta.index || 0
-                };
-                if (s.lastMid) consider(item, screenDistToWorld(s.lastMid, sx, sy), 2);
-                if (s.pathPoints && s.pathPoints.length) {
-                    const a = s.pathPoints[0];
-                    const b = s.pathPoints[s.pathPoints.length - 1];
-                    consider(item, screenDistToWorld(a, sx, sy), 4);
-                    consider(item, screenDistToWorld(b, sx, sy), 4);
-                }
-            });
-
-            // 3) Hook
-            if (phy.hookPos) {
-                consider({ kind: 'hook', role: null, index: 0 }, screenDistToWorld(phy.hookPos, sx, sy), 1);
-            }
-            if (hookAssemblyGroup) {
-                const box = new THREE.Box3().setFromObject(hookAssemblyGroup);
-                consider({ kind: 'hook', role: null, index: 0 }, screenDistToBox3(box, sx, sy), 0);
-            }
-
-            // 4) Shackles / LP hardware
-            (hwMeshes || []).forEach((h, i) => {
-                if (!h) return;
-                const p = new THREE.Vector3();
-                h.getWorldPosition(p);
-                consider({ kind: 'shackle', role: null, index: i }, screenDistToWorld(p, sx, sy), 1);
-                const box = new THREE.Box3().setFromObject(h);
-                consider({ kind: 'shackle', role: null, index: i }, screenDistToBox3(box, sx, sy), 0);
-            });
-
-            // 5) Spreader / beam members — any overlap with projected bbox
-            const beamRoots = [];
-            if (spreaderRootGroup && spreaderRootGroup.visible) beamRoots.push(spreaderRootGroup);
-            (phy.beamGroups || []).forEach(g => beamRoots.push(g));
-            beamRoots.forEach(root => {
-                root.traverse(o => {
-                    if (!o.isMesh || !o.geometry) return;
-                    const ud = o.userData || {};
-                    let item = null;
-                    if (ud.gearKind === 'member' || ud.memberBody) {
-                        item = { kind: 'member', role: null, index: 0, memberId: ud.memberId || 'spreader_main' };
-                    } else if (ud.gearKind === 'beam') {
-                        item = { kind: 'beam', role: null, index: 0 };
-                    }
-                    if (!item) return;
-                    const box = new THREE.Box3().setFromObject(o);
-                    consider(item, screenDistToBox3(box, sx, sy), 3);
-                });
-                // Whole spreader fallback
-                const box = new THREE.Box3().setFromObject(root);
-                consider({ kind: 'beam', role: null, index: 0 }, screenDistToBox3(box, sx, sy), 8);
-            });
-
-            // 6) Cargo — large AABB, easy to hit anywhere on the shell
-            if (cargoRootGroup) {
-                const box = new THREE.Box3().setFromObject(cargoRootGroup);
-                consider({ kind: 'cargo', role: null, index: 0 }, screenDistToBox3(box, sx, sy), 6);
-            }
-
-            return best ? best.item : null;
-        }
+        function pickGearHit(opts) { return GFX.GearModules.pickGearHit(opts, _gearDeps()); }
+        function screenDistToWorld(world, sx, sy) { return GFX.GearModules.screenDistToWorld(world, sx, sy, camera); }
+        function screenDistToBox3(box, sx, sy) { return GFX.GearModules.screenDistToBox3(box, sx, sy, camera, THREE); }
+        function pickGearNearPointer(clientX, clientY, radiusPx) { return GFX.GearModules.pickGearNearPointer(clientX, clientY, radiusPx, _gearRt, _gearDeps()); }
         if (typeof window !== 'undefined') window.pickGearNearPointer = pickGearNearPointer;
 
         function bindGearEditor() {
@@ -1094,14 +393,14 @@
             // Ctrl/Meta: defer pick vs marquee until move/up (click = pick, drag = box select).
             // Shift is NOT marquee — OrbitControls uses Shift+LMB for pan.
             if ((e.ctrlKey || e.metaKey) && !e.altKey && e.detail !== 2) {
-                pendingCtrlSelect = {
+                _gearRt.pendingCtrlSelect = {
                     x0: e.clientX,
                     y0: e.clientY,
                     x1: e.clientX,
                     y1: e.clientY,
                     additive: true
                 };
-                marqueeSelect = null;
+                _gearRt.marqueeSelect = null;
                 dragTarget = null;
                 controls.enabled = false;
                 if (state.cameraFollow) state.cameraFollow.orbiting = true;
@@ -1244,13 +543,13 @@
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, camera);
 
-            ctrlPickPointer.x = e.clientX;
-            ctrlPickPointer.y = e.clientY;
+            _gearRt.ctrlPickPointer.x = e.clientX;
+            _gearRt.ctrlPickPointer.y = e.clientY;
             // Keep Ctrl-pick mode in sync even if keydown was missed (focus/OS quirks)
             if ((e.ctrlKey || e.metaKey) && !state.cutToolActive && !isTypingFocusTarget(document.activeElement)) {
-                if (!ctrlPickActive) setCtrlPickMode(true);
+                if (!_gearRt.ctrlPickActive) setCtrlPickMode(true);
                 updateCtrlPickHover(e);
-            } else if (ctrlPickActive && !(e.ctrlKey || e.metaKey)) {
+            } else if (_gearRt.ctrlPickActive && !(e.ctrlKey || e.metaKey)) {
                 setCtrlPickMode(false);
             }
 
@@ -1260,36 +559,36 @@
             }
 
             // Promote Ctrl click → marquee once the pointer travels past threshold
-            if (pendingCtrlSelect && !marqueeSelect) {
-                pendingCtrlSelect.x1 = e.clientX;
-                pendingCtrlSelect.y1 = e.clientY;
-                const dx = pendingCtrlSelect.x1 - pendingCtrlSelect.x0;
-                const dy = pendingCtrlSelect.y1 - pendingCtrlSelect.y0;
+            if (_gearRt.pendingCtrlSelect && !_gearRt.marqueeSelect) {
+                _gearRt.pendingCtrlSelect.x1 = e.clientX;
+                _gearRt.pendingCtrlSelect.y1 = e.clientY;
+                const dx = _gearRt.pendingCtrlSelect.x1 - _gearRt.pendingCtrlSelect.x0;
+                const dy = _gearRt.pendingCtrlSelect.y1 - _gearRt.pendingCtrlSelect.y0;
                 if ((dx * dx + dy * dy) >= CTRL_MARQUEE_THRESH_PX * CTRL_MARQUEE_THRESH_PX) {
-                    marqueeSelect = {
-                        x0: pendingCtrlSelect.x0,
-                        y0: pendingCtrlSelect.y0,
-                        x1: pendingCtrlSelect.x1,
-                        y1: pendingCtrlSelect.y1,
-                        additive: !!pendingCtrlSelect.additive
+                    _gearRt.marqueeSelect = {
+                        x0: _gearRt.pendingCtrlSelect.x0,
+                        y0: _gearRt.pendingCtrlSelect.y0,
+                        x1: _gearRt.pendingCtrlSelect.x1,
+                        y1: _gearRt.pendingCtrlSelect.y1,
+                        additive: !!_gearRt.pendingCtrlSelect.additive
                     };
-                    pendingCtrlSelect = null;
+                    _gearRt.pendingCtrlSelect = null;
                     document.body.style.cursor = 'crosshair';
                     updateMarqueeEl();
                 }
                 return;
             }
 
-            if (marqueeSelect) {
-                marqueeSelect.x1 = e.clientX;
-                marqueeSelect.y1 = e.clientY;
+            if (_gearRt.marqueeSelect) {
+                _gearRt.marqueeSelect.x1 = e.clientX;
+                _gearRt.marqueeSelect.y1 = e.clientY;
                 updateMarqueeEl();
                 document.body.style.cursor = 'crosshair';
                 return;
             }
 
             if (!dragTarget) {
-                if (ctrlPickActive) return; // reticle owns the cursor
+                if (_gearRt.ctrlPickActive) return; // reticle owns the cursor
                 const hits = raycaster.intersectObjects(getInteractiveGizmos(), false);
                 document.body.style.cursor = hits.length > 0 ? 'grab' : 'default';
                 return;
@@ -1382,8 +681,8 @@
         }
 
         function finishPendingCtrlClick(e) {
-            const gesture = pendingCtrlSelect;
-            pendingCtrlSelect = null;
+            const gesture = _gearRt.pendingCtrlSelect;
+            _gearRt.pendingCtrlSelect = null;
             controls.enabled = true;
             if (state.cameraFollow) state.cameraFollow.orbiting = false;
             if (!gesture) return;
@@ -1416,19 +715,19 @@
         }
 
         function onPointerUp(e) {
-            if (marqueeSelect) {
+            if (_gearRt.marqueeSelect) {
                 // Ctrl+drag box replaces selection; empty box clears
                 finishMarqueeSelect(false);
                 if (state.cameraFollow) state.cameraFollow.orbiting = false;
                 return;
             }
-            if (pendingCtrlSelect) {
+            if (_gearRt.pendingCtrlSelect) {
                 // Sync ray to release point before single pick
                 mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
                 mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
                 raycaster.setFromCamera(mouse, camera);
-                pendingCtrlSelect.x1 = e.clientX;
-                pendingCtrlSelect.y1 = e.clientY;
+                _gearRt.pendingCtrlSelect.x1 = e.clientX;
+                _gearRt.pendingCtrlSelect.y1 = e.clientY;
                 finishPendingCtrlClick(e);
                 return;
             }
