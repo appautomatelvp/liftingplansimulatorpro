@@ -103,305 +103,31 @@
             return { spanX, spanZ };
         }
 
-        /** ISO 1161 / 668 twistlock centre pitch for STS telescopic spreader (ft). */
-        function isoTwistlockSpan(ft) {
-            const size = Number(ft) || (state.stsSizeFt || 40);
-            if (size <= 20) return { spanX: 5.853, spanZ: 2.259, outerL: 6.058, outerW: 2.438, outerH: 2.591, cargoId: 'container' };
-            if (size >= 45) return { spanX: 13.557, spanZ: 2.259, outerL: 13.716, outerW: 2.438, outerH: 2.896, cargoId: 'iso40hc' };
-            return { spanX: 11.985, spanZ: 2.259, outerL: 12.192, outerW: 2.438, outerH: 2.591, cargoId: 'iso40' };
-        }
+        function isoTwistlockSpan(ft) { return GFX.SpecialtyMeshes.isoTwistlockSpan(ft, state); }
         if (typeof window !== 'undefined') window.isoTwistlockSpan = isoTwistlockSpan;
 
-        /** Pick STS ft class from cargo outer length so spreader corners match the box. */
-        function stsFtFromCargoLength(L) {
-            const len = L != null ? L : (state.L || 12.192);
-            if (len >= 13.0) return 45;
-            if (len >= 9.0) return 40;
-            return 20;
-        }
-
-        /**
-         * Cable hang (and explicit unlink): spreader size is the operator's choice only.
-         * Direct + linked: auto-match telescopic size to the box on deck.
-         */
-        function stsSpreaderSizeIndependent() {
-            if (state.stsTwinLift) return false;
-            if ((state.stsAttachMode || 'direct') === 'cable') return true;
-            return state.stsSizeLinked === false;
-        }
+        function stsFtFromCargoLength(L) { return GFX.SpecialtyMeshes.stsFtFromCargoLength(L, state); }
+        function stsSpreaderSizeIndependent() { return GFX.SpecialtyMeshes.stsSpreaderSizeIndependent(state); }
         if (typeof window !== 'undefined') window.stsSpreaderSizeIndependent = stsSpreaderSizeIndependent;
 
-        /**
-         * Resolve ISO pitch + outer envelope for the STS spreader mesh / pins.
-         * Independent (cable or unlinked): never mutate stsSizeFt; yellow + pins follow chosen ft.
-         * Linked direct: auto-match ft to cargo, then flush yellow to cargo outer.
-         */
-        function resolveStsFitToCargo() {
-            let ft = Number(state.stsSizeFt) || 40;
-            const independent = stsSpreaderSizeIndependent();
-            if (!state.stsTwinLift && !independent) {
-                const need = stsFtFromCargoLength(state.L);
-                // Never keep a shorter telescopic size than the cargo on deck
-                if (need > ft) ft = need;
-                if (state.L < 9 && ft > 20) ft = 20;
-                state.stsSizeFt = ft;
-            }
-            const iso = isoTwistlockSpan(ft);
-            const cargoOuterL = state.L || iso.outerL;
-            const cargoOuterW = state.W || iso.outerW;
-            const cargoHoles = isoCornerHoleHalf(cargoOuterL, cargoOuterW);
-            // Mesh + pin pitch always follow chosen STS class when independent;
-            // linked direct keeps yellow flush with the box (ft already matched).
-            const outerL = independent ? iso.outerL : cargoOuterL;
-            const outerW = independent ? iso.outerW : cargoOuterW;
-            const halfX = independent ? (iso.spanX * 0.5) : cargoHoles.hx;
-            const halfZ = independent ? (iso.spanZ * 0.5) : cargoHoles.hz;
-            return {
-                ft,
-                iso,
-                independent: !!independent,
-                outerL,
-                outerW,
-                halfX,
-                halfZ,
-                spanX: halfX * 2,
-                spanZ: halfZ * 2,
-                cargoOuterL,
-                cargoOuterW,
-                cargoHalfX: cargoHoles.hx,
-                cargoHalfZ: cargoHoles.hz
-            };
-        }
+        function resolveStsFitToCargo() { return GFX.SpecialtyMeshes.resolveStsFitToCargo({ state, isoCornerHoleHalf }); }
         if (typeof window !== 'undefined') window.resolveStsFitToCargo = resolveStsFitToCargo;
 
-        /**
-         * Measure STS CAD main-frame plan size (exclude red flippers/guides) → match
-         * container OUTER corners. Names in CAD are often "Flip" / "Guide", not "flipper".
-         */
-        function measureStsCadFramePlanSpan(root) {
-            root.updateMatrixWorld(true);
-            const box = new THREE.Box3();
-            let any = false;
-            root.traverse(o => {
-                if (!o.isMesh) return;
-                const n = `${o.name || ''} ${o.material?.name || ''}`.toLowerCase();
-                // Exclude guide arms / flippers — they sit outside the yellow end beams
-                // and would inflate spanZ → under-scale → ngáng hẹp hơn cont.
-                if (n.includes('flip') || n.includes('guide')) return;
-                if (n.includes('twistlock') || n.includes('pin')) return;
-                box.expandByObject(o);
-                any = true;
-            });
-            if (!any || box.isEmpty()) box.setFromObject(root);
-            const sz = new THREE.Vector3();
-            box.getSize(sz);
-            return { spanX: Math.max(0.5, sz.x), spanZ: Math.max(0.5, sz.z) };
-        }
-
-        /**
-         * Measure STS CAD twistlock pin centres (ISO group / DarkSteel_Twistlock meshes).
-         */
-        function measureStsCadTwistlockSpan(root) {
-            root.updateMatrixWorld(true);
-            const centers = [];
-            const pushCenter = (obj) => {
-                const b = new THREE.Box3().setFromObject(obj);
-                if (b.isEmpty()) return;
-                const c = new THREE.Vector3();
-                b.getCenter(c);
-                centers.push(c);
-            };
-            let twistGroup = null;
-            root.traverse(o => {
-                const n = (o.name || '').toLowerCase();
-                if (n.includes('corner_twistlock') || n.includes('twistlocks_iso') || n === '08_corner_twistlocks_iso') {
-                    twistGroup = o;
-                }
-            });
-            if (twistGroup) {
-                let meshCount = 0;
-                twistGroup.traverse(o => {
-                    if (!o.isMesh) return;
-                    meshCount += 1;
-                    pushCenter(o);
-                });
-                if (meshCount <= 1) {
-                    centers.length = 0;
-                    const quads = { pp: [], pm: [], mp: [], mm: [] };
-                    const _v = new THREE.Vector3();
-                    twistGroup.traverse(o => {
-                        if (!o.isMesh || !o.geometry) return;
-                        const pos = o.geometry.attributes && o.geometry.attributes.position;
-                        if (!pos) return;
-                        o.updateMatrixWorld(true);
-                        for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 800))) {
-                            _v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-                            const key = (_v.x >= 0 ? 'p' : 'm') + (_v.z >= 0 ? 'p' : 'm');
-                            quads[key].push(_v.clone());
-                        }
-                    });
-                    Object.keys(quads).forEach(k => {
-                        const arr = quads[k];
-                        if (!arr.length) return;
-                        const c = new THREE.Vector3();
-                        arr.forEach(p => c.add(p));
-                        c.multiplyScalar(1 / arr.length);
-                        centers.push(c);
-                    });
-                }
-            }
-            if (centers.length < 2) {
-                root.traverse(o => {
-                    if (!o.isMesh) return;
-                    const n = `${o.name || ''} ${o.material?.name || ''}`.toLowerCase();
-                    if (n.includes('twistlock')) pushCenter(o);
-                });
-            }
-            if (centers.length < 2) return null;
-            let maxX = 0, maxZ = 0;
-            centers.forEach(c => {
-                maxX = Math.max(maxX, Math.abs(c.x));
-                maxZ = Math.max(maxZ, Math.abs(c.z));
-            });
-            if (maxX < 0.4 || maxZ < 0.4) return null;
-            return { spanX: maxX * 2, spanZ: maxZ * 2, centers };
-        }
-
-        /** Procedural ISO twistlock feet at exact ±span/2 (guarantees hole alignment). */
+        function measureStsCadFramePlanSpan(root) { return GFX.SpecialtyMeshes.measureStsCadFramePlanSpan(root, { THREE }); }
+        function measureStsCadTwistlockSpan(root) { return GFX.SpecialtyMeshes.measureStsCadTwistlockSpan(root, { THREE }); }
         function addIsoTwistlockFeet(parent, halfX, halfZ, yTop, isTwin = false) {
-            const steel = MATS.darkSteel || MATS.gunmetal || new THREE.MeshStandardMaterial({ color: 0x374151 });
-            const pinMat = steel.clone ? steel.clone() : steel;
-            const housingMat = (MATS.spreaderYellow || MATS.yellowHazard || pinMat).clone
-                ? (MATS.spreaderYellow || MATS.yellowHazard || pinMat).clone()
-                : pinMat;
-            const feet = new THREE.Group();
-            feet.name = 'ISO_Twistlock_Feet';
-            [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach((s, i) => {
-                const g = new THREE.Group();
-                g.name = `Twistlock_${i}`;
-                g.position.set(s[0] * halfX, yTop, s[1] * halfZ);
-                // Housing pad above the pin
-                const pad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.16), housingMat);
-                pad.position.y = 0.02;
-                // Conical / stepped twistlock pin (ISO guide) pointing down into casting
-                const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.12, 12), pinMat);
-                pin.position.y = -0.08;
-                const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.028, 0.05, 10), pinMat);
-                tip.position.y = -0.165;
-                g.add(pad, pin, tip);
-                feet.add(g);
-            });
-
-            if (isTwin) {
-                // Add 4 center twin-lift twistlocks accurately seated into the inner corner casting holes of both 20ft containers
-                const innerX = 0.1405;
-                [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach((s, i) => {
-                    const g = new THREE.Group();
-                    g.name = `Twistlock_Twin_Center_${i}`;
-                    g.position.set(s[0] * innerX, yTop, s[1] * halfZ);
-                    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.16), housingMat);
-                    pad.position.y = 0.02;
-                    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.12, 12), pinMat);
-                    pin.position.y = -0.08;
-                    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.028, 0.05, 10), pinMat);
-                    tip.position.y = -0.165;
-                    g.add(pad, pin, tip);
-                    feet.add(g);
-                });
-            }
-
-            feet.traverse(o => {
-                if (!o.isMesh) return;
-                o.castShadow = true;
-                o.userData.gearKind = 'member';
-                o.userData.memberId = 'spreader_main';
-                o.userData.memberBody = true;
-            });
-            parent.add(feet);
-            return feet;
+            return GFX.SpecialtyMeshes.addIsoTwistlockFeet(parent, halfX, halfZ, yTop, isTwin, { THREE, MATS });
         }
-
-        /** STS direct twistlock on roof vs cable/chain legs from spreader pick points. */
-        function isStsDirectAttach() {
-            return state.beamType === 'container_spreader'
-                && (state.stsAttachMode || 'direct') !== 'cable';
-        }
+        function isStsDirectAttach() { return GFX.SpecialtyMeshes.isStsDirectAttach(state); }
         if (typeof window !== 'undefined') window.isStsDirectAttach = isStsDirectAttach;
 
-        /**
-         * Cosmetic only: 8 near-vertical headblock falls for STS look.
-         * Does NOT touch phy.cables / XPBD — physics stays 4-fall direct or 2+4 cable.
-         */
-        const STS_HB_VIS_LOCALS = [
-            [0.42, 0.48, 0.26], [-0.42, 0.48, 0.26], [-0.42, 0.48, -0.26], [0.42, 0.48, -0.26],
-            [0.56, 0.48, 0.14], [-0.56, 0.48, 0.14], [-0.56, 0.48, -0.14], [0.56, 0.48, -0.14]
-        ];
-
+        const STS_HB_VIS_LOCALS = GFX.SpecialtyMeshes.STS_HB_VIS_LOCALS;
         function ensureStsHeadblockVisual() {
-            if (phy._stsHbVis && phy._stsHbVis.root && phy._stsHbVis.root.parent) return phy._stsHbVis;
-            if (typeof RIG !== 'undefined' && RIG.buildBrommaHeadblockVisual) {
-                const vis = RIG.buildBrommaHeadblockVisual(THREE);
-                scene.add(vis.root);
-                phy._stsHbVis = vis;
-                return phy._stsHbVis;
-            }
-            const root = new THREE.Group();
-            root.name = 'STS_HeadblockVisual';
-            const blockMat = new THREE.MeshStandardMaterial({
-                color: 0x334155, metalness: 0.72, roughness: 0.38
-            });
-            const ropeMat = new THREE.MeshStandardMaterial({
-                color: 0x1e293b, metalness: 0.55, roughness: 0.45
-            });
-            const block = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.28, 0.85), blockMat);
-            block.castShadow = true;
-            root.add(block);
-            const ropes = [];
-            const ropeGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 6);
-            for (let i = 0; i < 8; i++) {
-                const mesh = new THREE.Mesh(ropeGeo, ropeMat);
-                mesh.castShadow = true;
-                root.add(mesh);
-                ropes.push(mesh);
-            }
-            scene.add(root);
-            phy._stsHbVis = { root, block, ropes, ropeGeo };
-            return phy._stsHbVis;
+            return GFX.SpecialtyMeshes.ensureStsHeadblockVisual({ THREE, RIG: typeof RIG !== 'undefined' ? RIG : null, scene, phy });
         }
-
-        function clearStsHeadblockVisual() {
-            const vis = phy._stsHbVis;
-            if (!vis || !vis.root) return;
-            if (vis.root.parent) vis.root.parent.remove(vis.root);
-            vis.ropes.forEach(m => {
-                if (m.geometry && m.geometry !== vis.ropeGeo) m.geometry.dispose();
-            });
-            if (vis.ropeGeo) vis.ropeGeo.dispose();
-            if (vis.block && vis.block.geometry) vis.block.geometry.dispose();
-            phy._stsHbVis = null;
-        }
-
+        function clearStsHeadblockVisual() { return GFX.SpecialtyMeshes.clearStsHeadblockVisual({ phy }); }
         function updateStsHeadblockVisual() {
-            if (state.beamType !== 'container_spreader') {
-                if (phy._stsHbVis && phy._stsHbVis.root) phy._stsHbVis.root.visible = false;
-                return;
-            }
-            const b = (phy.beams || [])[0];
-            if (!b || !b.x) {
-                if (phy._stsHbVis && phy._stsHbVis.root) phy._stsHbVis.root.visible = false;
-                return;
-            }
-            const vis = ensureStsHeadblockVisual();
-            vis.root.visible = true;
-            if (typeof RIG !== 'undefined' && RIG.syncStsHeadblockHoistRopes) {
-                RIG.syncStsHeadblockHoistRopes(vis, b.x, b.q, phy.hookPos, RIG.BROMMA_SHEAVE_LOCALS || STS_HB_VIS_LOCALS);
-                return;
-            }
-            const q = b.q || new THREE.Quaternion();
-            const hbLocal = new THREE.Vector3(0, 0.92, 0);
-            const hbWorld = hbLocal.applyQuaternion(q).add(b.x);
-            vis.block.position.copy(hbWorld);
-            vis.block.quaternion.copy(q);
+            return GFX.SpecialtyMeshes.updateStsHeadblockVisual({ THREE, RIG: typeof RIG !== 'undefined' ? RIG : null, scene, state, phy });
         }
         if (typeof window !== 'undefined') {
             window.updateStsHeadblockVisual = updateStsHeadblockVisual;

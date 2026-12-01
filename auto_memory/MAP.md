@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:47 | Nhánh: feat/horizon-clouds | Commit cuối: 90de58c refactor(cargo): wave 1 step 2 - extract VehicleCarMesh and VesselShipMesh (3 minutes ago)
-Tổng: 413 file, 98583 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:49 | Nhánh: feat/horizon-clouds | Commit cuối: f9f87f2 refactor(cargo): wave 1 step 3 - extract ISO and Industrial cargo mesh builders (2 minutes ago)
+Tổng: 415 file, 98538 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -24,7 +24,7 @@ Tổng: 413 file, 98583 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
 - src/sim/cargo/shell_rebuild.js (607 dòng)
-- src/sim/cargo/specialty_meshes.js (1317 dòng)
+- src/sim/cargo/specialty_meshes.js (1043 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/gear/editor.js (3664 dòng)
@@ -311,15 +311,17 @@ Tổng: 413 file, 98583 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/meshes/index.js` | 6 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
+| `src/sim/cargo/meshes/index.js` | 14 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
 | `src/sim/cargo/meshes/IndustrialCargoBuilder.js` | 225 | Điều phối dựng mọi loại kiện hàng 3D (chế độ X-Ray, ISO procedural, thùng gỗ, bồn áp lực, máy biến áp, tuabin gió, máy xúc, giàn khoan & CAD tùy chỉnh) |
 | `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 157 | Dựng nhánh CAD chuẩn ISO Container (20ft/40ft/HC/Reefer/OpenTop/FlatRack/Platform/ISO Tank) với tỷ lệ & vật liệu nguyên bản |
 | `src/sim/cargo/meshes/OpenTopIsoMesh.js` | 189 | Dựng cụm mui bạt Open-Top (xà gồ mui cong, bạt PVC, dây chằng TIR, sàn gỗ/lốp) và bộ điều phối dựng họ Container ISO |
 | `src/sim/cargo/meshes/ReeferMachineryMesh.js` | 126 | Dựng cụm máy lạnh công nghiệp 3D (Carrier Transicold / Thermo King) cho Container Reefer |
+| `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 111 | Dựng 4/8 chốt gù Twistlock ISO và vòng đời cụm đồ họa Headblock + 8 sợi cáp tời cho Ngáng STS |
+| `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 110 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 607 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
-| `src/sim/cargo/specialty_meshes.js` | 1317 |  ⚠️>300 |
+| `src/sim/cargo/specialty_meshes.js` | 1043 |  ⚠️>300 |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |
