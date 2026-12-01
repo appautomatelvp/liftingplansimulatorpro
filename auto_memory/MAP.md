@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:11 | Nhánh: feat/horizon-clouds | Commit cuối: a4d4e94 feat(graphics): add GTA-grade Vietnam atmospheric sky and 3-point Port Floodlight Rig (86 seconds ago)
-Tổng: 424 file, 198614 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:12 | Nhánh: feat/horizon-clouds | Commit cuối: fca9592 perf(graphics): add GPU disposal helper, 18Hz DOM HUD throttle, and adaptive shadow governor (74 seconds ago)
+Tổng: 425 file, 198795 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -470,6 +470,7 @@ Tổng: 424 file, 198614 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
+| `test/sts_limits_atmosphere_perf.test.js` | 181 | Bộ 3 Golden Tests khóa chặt Bản Nâng Cấp Lớn: (1) STS Hoist Limit <= maxHoistY (không vút 60m) + Anti-Twist yaw < 1.0° sau 600 khung Kéo, (2) Giờ VN 17:00 đỉnh trời xanh lam không bệt cam + Đêm/Dark Studio có workZoneLightIntensity >= 1.2, (3) DOM throttle <= 25 lần/giây + disposeObject3D giải phóng sạch GPU & adaptive shadow governor |
 | `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
 | `test/sts_stinis_and_shackle_sync.test.js` | 194 | Bộ 3 Golden Tests khóa chặt STS Stinis Long-Twin & Ma ní không bay lơ lửng: (1) cắt 4 cáp ở 40ft rồi đổi sang 20ft -> mọi ma ní bám sát <= 0.15 m tại 4 góc 20ft mới, (2) cắt 2 cáp dưới bên phải (leg_2 & leg_3) khi 8 cáp tời trên còn nguyên -> góc nghiêng ngáng STS < 15° (không ngửa 45°), (3) kiểm chứng lưới 3D Stinis Long-Twin (twinLiftBoxes, 4 Flipper đỏ chữ V #B91C1C, tủ thủy lực, thang bảo trì, Headblock gắn liền, khổ ISO <= 2.45 m) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
