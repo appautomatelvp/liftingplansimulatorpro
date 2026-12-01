@@ -70,3 +70,10 @@ export {
   stsLegsGeometricallyTaut,
   clampTwinInnerToesPenetration
 } from './TwinFlareVisualAndContacts.js';
+export {
+  stepStsTwinCableFlare
+} from './StsTwinCableFlareStep.js';
+export {
+  enforceStsSpreaderAsHeadblock,
+  enforceStsDirectTwistlockCouple
+} from './StsHeadblockAndTwistlock.js';
