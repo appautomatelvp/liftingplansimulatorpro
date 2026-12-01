@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:49 | Nhánh: feat/horizon-clouds | Commit cuối: 7a52dcd feat(physics): wire structural fracture HUD, toggle button & JSA PDF risk logging (Step 5) (30 seconds ago)
-Tổng: 393 file, 193034 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:53 | Nhánh: feat/horizon-clouds | Commit cuối: 7b52f3d feat(physics): wire structural fracture HUD, toggle button & JSA PDF risk logging (Step 5) (5 minutes ago)
+Tổng: 394 file, 193178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -116,6 +116,7 @@ Tổng: 393 file, 193034 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/layout.spec.js` | 313 | Check that an element is actually visible and not clipped or covered. ⚠️>300 |
 | `e2e/saas-accessibility.spec.js` | 151 |  |
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
+| `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  |
@@ -205,7 +206,7 @@ Tổng: 393 file, 193034 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/domain/standards/index.js` | 26 |  |
 | `src/graphics/BrandDecalHelper.js` | 172 | Tạo CanvasTexture tem bản quyền công nghiệp cache 1 lần và gắn decal 3D lên Cần cẩu, Móc cẩu, Dầm/Spreader & Kiện hàng |
 | `src/graphics/CadViewportBuilder.js` | 247 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL |
-| `src/graphics/CargoPartStrengthRegistry.js` | 173 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
+| `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |

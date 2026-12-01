@@ -59,8 +59,8 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Hoàn tất 12/12 bước **SafeLift3D Platform 2.0** (SEO Song Ngữ Google/Bing `/` & `/vi/` + 4 công cụ tính miễn phí + 8 mẫu `/gallery/` + `sitemap.xml`; Nền tảng soạn thảo `3D Cargo Composer` + Kho Dụng Cụ 1 Chạm + Kho CAD `IndexedDB` + Link chia sẻ 3D chỉ đọc `/share/:id`; CMS Enterprise Ma Trận Gói 4 Tầng & Ngoại lệ từng User trong `/admin`) trên nhánh `feat/horizon-clouds`.
-- **Bước tiếp theo:** Founder bấm kiểm tra trực tiếp trên máy (`http://localhost:5173/`, `/vi/`, `/tools/sling-tension-calculator/`, `/gallery/`, `/app/` và `/admin`), xem hướng dẫn 5 phút kết nối Google Search Console & Bing Webmaster trong `docs/SEO_SEARCH_CONSOLE_GUIDE.md`; nếu hài lòng thì chạy `./scripts/manual_chot_ban.ps1` hoặc ra lệnh deploy (sẽ chạy chốt chặn `./scripts/auto_cloud.ps1` trước khi đẩy).
+- **Mục tiêu hiện tại:** Đã hoàn tất 3 đợt nâng cấp lớn liên tiếp trên nhánh `feat/horizon-clouds`: (1) SafeLift3D Platform 2.0 (SEO song ngữ Google/Bing + 4 công cụ tính + 8 mẫu `/gallery/` + CMS Ma trận Gói 4 tầng); (2) Visual 3D CAD Studio kiểu Paint 3D / SolidCraft.io + bấm Logo về Trang chủ; (3) Vật Lý Va Chạm & Gãy Rời Chi Tiết 3D Thực Tế (gương ô tô, sứ biến áp, cổ ống, khối CAD tự gắn độ bền + HUD tổn hại + báo cáo PDF JSA/HSE).
+- **Bước tiếp theo:** Founder bấm thử thực tế trên `http://localhost:5173/app/` (thử chọn Ô tô không ngáng để thấy cáp ép gãy gương, hoặc tự vẽ khối dễ gãy trong CAD Studio rồi đưa lên cẩu 3D); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main` hoặc báo tôi kiểm tra Cloud trước khi deploy.
 
 ---
 

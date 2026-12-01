@@ -122,6 +122,58 @@ function classifyBuiltInMesh(mesh, cargoType, dims, localCenter, localSize, idx)
   return null;
 }
 
+function attachFusedCadFragileProxies(cargoVisual, cargoType, dims) {
+  const L = Math.max(0.5, dims?.L || 4.6);
+  const W = Math.max(0.5, dims?.W || 1.9);
+  const H = Math.max(0.5, dims?.H || 1.45);
+  const added = [];
+  const makePart = (geo, color, pos, spec) => {
+    const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.35 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.castShadow = true;
+    mesh.name = spec.partId;
+    cargoVisual.add(mesh);
+    stampPart(mesh, spec);
+    added.push(mesh);
+  };
+
+  if (cargoType === 'car') {
+    [-1, 1].forEach((sz) => {
+      const side = sz > 0 ? 'L' : 'R';
+      makePart(
+        new THREE.BoxGeometry(0.13, 0.09, 0.18), 0x1e293b,
+        [L * 0.08, H * 0.08, sz * (W * 0.49)],
+        {
+          partId: `car_mirror_${side}`,
+          labelVi: side === 'L' ? 'Gương chiếu hậu trái' : 'Gương chiếu hậu phải',
+          labelEn: side === 'L' ? 'Left Side Mirror' : 'Right Side Mirror',
+          grade: 'fragile', breakForceT: 0.08, mode: 'detach', massKg: 2.5
+        }
+      );
+    });
+  } else if (cargoType === 'transformer') {
+    [-1, 0, 1].forEach((ix, k) => {
+      makePart(
+        new THREE.CylinderGeometry(0.08, 0.11, 0.65, 14), 0x7c2d12,
+        [ix * L * 0.18, H * 0.48, 0],
+        {
+          partId: `tx_bushing_${k + 1}`,
+          labelVi: `Trụ sứ cao áp #${k + 1}`, labelEn: `HV Ceramic Bushing #${k + 1}`,
+          grade: 'fragile', breakForceT: 0.25, mode: 'detach', massKg: 18
+        }
+      );
+    });
+  } else if (cargoType === 'vessel') {
+    makePart(
+      new THREE.CylinderGeometry(0.16, 0.18, 0.45, 16), 0x94a3b8,
+      [L * 0.2, H * 0.48, 0],
+      { partId: 'vessel_nozzle_top', labelVi: 'Cổ ống / Van đỉnh bồn', labelEn: 'Top Vessel Nozzle', grade: 'fragile', breakForceT: 0.40, mode: 'detach', massKg: 28 }
+    );
+  }
+  return added;
+}
+
 /**
  * Scans a cargo visual hierarchy and stamps `userData.structuralPart` onto every fragile
  * or crushable sub-part (preserving any explicit tags authored in Visual 3D CAD Studio).
@@ -159,6 +211,10 @@ export function tagCargoStructuralParts(cargoVisual, cargoType, dims) {
       tagged.push(obj);
     }
   });
+
+  if (!tagged.length && cargoType !== 'custom_composed') {
+    tagged.push(...attachFusedCadFragileProxies(cargoVisual, cargoType, dims));
+  }
   return tagged;
 }
 

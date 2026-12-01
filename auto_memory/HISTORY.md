@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 11:53 [feat] Hoan tat 6/6 buoc Vat ly Va cham & Pha huy Chi tiet 3D Thuc te (1A, 2A, 3A): tinh luc ep cap 2*T*sin(theta/2) va luc va dap dam/san len guong o to (0.08t), su may bien ap (0.25t), co ong va khoi de gay tu ve trong CAD Studio; gay roi 6-DOF roi nay xuong san y=0, giai phong vo va cham, hien HUD ton hai + goi y khac phuc + ghi Bao cao PDF JSA/HSE (Chromium E2E va Vitest xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7b52f3d
+- File: src/core/StructuralContactEngine.js,src/graphics/CargoPartStrengthRegistry.js,src/rigging/PartContactDetector.js,src/rigging/FractureDebrisPhysics.js,src/ui/structural_damage_hud.js,src/core/RiskAssessmentReport.js,e2e/structural-fracture.spec.js
+
 ## 2026-12-01 11:22 [feat] Hoan tat 6/6 buoc Visual 3D CAD Studio kieu Paint 3D & SolidCraft.io (10+ khoi + ve phac 2D dun khoi 3D, tay nam TransformControls Move/Rotate/Scale, bam gan mat khoi & han Tai cau, 1 tong tai trong chung 3B, nut Boolean Cut PRO trong CMS, xuat .GLB/.OBJ/.STL + Luu Cloud + Dua thang len Cau 3D, hop nhat 3 cua vao; E2E Chromium xanh 100%).
 - Nhánh: feat/horizon-clouds | Commit trước đó: 27b975c
 - File: src/styles/cad_studio.css,src/ui/cad_studio_panels.js,src/ui/cad_studio_modal.js,src/ui/cad_studio_viewport.js,src/saas/custom_cargo_data.js,src/saas/workspace_platform_ext.js,src/main.js,app/index.html,src/i18n/sim_ui_phrases.js,e2e/cad-studio.spec.js

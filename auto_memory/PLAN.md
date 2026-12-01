@@ -1,5 +1,5 @@
 # KẾ HOẠCH NÂNG CẤP TƯƠNG TÁC VẬT LÝ VA CHẠM & PHÁ HỦY CHI TIẾT 3D THỰC TẾ
-Trạng thái: ACTIVE (Founder chốt: 1A bật sẵn + công tắc, 2A tích hợp CAD Studio, 3A điểm nóng 3D + báo cáo tổn hại + gợi ý PDF)
+Trạng thái: DONE (6/6 bước hoàn tất & kiểm thử thực tế trên Chromium xanh 100% — chốt: 1A, 2A, 3A)
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-113201122026 (test - real-world-3d-physics).zip`)
 Mục tiêu cốt lõi (theo đúng ví dụ thực tế của Founder): Mô phỏng **tương tác vật lý trọng trường & va chạm chịu lực giữa các vật thể 3D thực tế** — khi dây cáp, xích, dầm ngáng, ma ní hoặc mặt sàn ép/va vào chi tiết nhô ra mỏng yếu (như gương chiếu hậu ô tô, sứ cách điện máy biến áp, ống phụ bồn áp lực, tủ điện tự vẽ trong CAD Studio...), hệ thống tính **lực ép tiếp xúc thật (`F_contact`)** so với **ngưỡng bền chi tiết (`F_break`)**: vượt ngưỡng thì chi tiết **móp bẹp hoặc gãy rời thật, rơi nảy xuống sàn theo trọng trường**, và sợi cáp lập tức **tụt bật vào bề mặt chịu lực kế tiếp** kèm báo cáo tổn hại & hướng dẫn khắc phục!
 Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG sửa file `[LOCKED]` (`LOCK-01..06`), mọi file mới `< 245` dòng, 0 thư viện trả phí.
@@ -40,7 +40,7 @@ Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG s�
 - Thẻ **An Toàn Kết Cấu Kiện Hàng (Cargo Integrity)** liệt kê danh sách bộ phận bị móp/gãy + nút gợi ý cách xử lý kỹ thuật (VD: *"Dùng dầm ngáng Spreader rộng hơn kiện hoặc lắp đệm góc"*).
 - Âm thanh rạn/gãy nhẹ (tôn trọng nút Mute) + nút bật/tắt chế độ **Thử nghiệm phá hủy (Breakable Parts ON/OFF)**.
 
-#### [ ] Bước 6: Golden Tests Thực Tế, Kiểm Thử E2E Chromium & Nghiệm Thu
+#### [x] Bước 6: Golden Tests Thực Tế, Kiểm Thử E2E Chromium & Nghiệm Thu
 - Golden Test + Playwright E2E kịch bản thật:
   1. Cẩu **Ô tô** không có dầm ngáng rộng → dây ép gãy **Gương chiếu hậu**, gương rơi nảy xuống sàn `y = 0`, báo cáo tổn hại ghi nhận rõ.
   2. Chuyển sang **Dầm ngáng Spreader rộng hơn thân xe** → lực ép lên gương = `0.00 T` → gương nguyên vẹn 100%!
