@@ -1,86 +1,82 @@
-# KẾ HOẠCH TRIỂN KHAI (PLAN)
+# KẾ HOẠCH TRIỂN KHAI (PLAN) — BẢN NÂNG CẤP LỚN (MAJOR UPGRADE)
 > **Mục đích:** Bàn giao kế hoạch từng bước giữa phiên lập kế hoạch và phiên thực thi.
-> **Trạng thái:** `DONE` (Đã hoàn tất trọn gói 4/4 bước & kiểm thử thực tế xanh 100%).
-> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-163701122026 (test - sts-stinis-shackle-sync).zip`).
+> **Trạng thái:** `DONE` (Đã hoàn tất trọn gói 4/4 bước Bản Nâng Cấp Lớn & kiểm thử thực tế xanh 100%).
+> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-170001122026 (test - sts-limits-gta-sky-60fps).zip`).
 
 ---
 
 ## TÓM TẮT VẤN ĐỀ & NGUYÊN NHÂN GỐC (ĐÃ SOI TRỰC TIẾP TRONG CODE)
-1. **Ma ní (Shackles) bay lơ lửng giữa không trung khi đổi kích thước Spreader `40ft → 20ft` sau khi cắt cáp:**
-   - Trong `specialty_meshes.js:2279-2298`, ở chế độ STS `cable`, `addJointShackle` đang dùng `hangX = fit.cargoHalfX` (`±5.99 m` của cont 40ft) ngay cả khi người dùng thu ngáng về 20ft (`±2.926 m`), làm ma ní nằm ngoài trời.
-   - Trong `step_engine.js:668-672` (`alignLinkedHardware`), khi cáp đã cắt (`item.broken && cable.break`), ma ní `jointLinks` bị đẩy về `attachWorld(cable.a)` vốn còn lưu tọa độ neo 40ft cũ; đồng thời `UnifiedPhysicsRuntime.js:21` (`getScenarioKey`) chưa đưa `state.stsSizeFt` / `state.stsTwinLift` / `state.gear?.beam?.lengthM` vào khóa nhận diện nên Rapier3D không tự đồng bộ lại collider/anchor khi đổi kích thước Spreader.
-   - `UnifiedCableSync.js:173-177` chỉ xoay hướng `hwMeshes` khi cáp còn nguyên, chưa khóa lại vị trí world trực tiếp cho cả `jointLinks` và `hwMeshes` sau khi cắt cáp hoặc đổi cỡ Spreader.
-2. **STS Spreader 3D bị ép dẹt/thu bé & thiếu bộ nhận diện Stinis Long-Twin:**
-   - Tại `StsSpreaderRealism.js:87`, phép ép `sy = clamp(0.68 / sz0.y)` đã bóp dẹt chiều cao mô hình 3D CAD gốc (`~1.2 m`) xuống chỉ còn `0.68 m` khiến khung chính & thanh ống lồng trông mỏng dẹt, mất dáng hầm hố.
-   - Thiếu cụm mấu bắt **Twin-Lift** ở chính giữa khung chính, 4 cánh **Flipper hình phễu chữ V** màu đỏ đậm chuẩn Stinis (`#B91C1C`), hộp tủ thủy lực/điện xám trắng và thang trèo bảo trì trên thân chính.
-3. **Ngáng STS bị bẻ nghiêng ngửa ~45° khi cắt 2 cáp dưới bên phải dù 8 cáp tời trên còn nguyên:**
-   - Tại `StsUnifiedPhysicsAdapter.js:179`, hàm giữ thăng bằng tắt sạch ngay khi bất kỳ cáp nào đứt (`anyBroken`), không phân biệt đứt cáp dưới với đứt 8 cáp tời trên; kết hợp với `DynamicRuptureHandler.js:76,98-112` hạ `angularDamping` xuống `0.45` và bắn 2 lần xung `beamCouple` hất đầu bị cắt lên trời khiến ngáng STS bị bẻ ngửa ~45° phi thực tế.
+1. **Tời STS kéo vút lên `60.89 m` & ngáng STS tự xoay trục Y gây xoắn 4 cáp dưới:**
+   - Trong `src/sim/physics/step_engine.js:85-95`, trần nâng đang bị hardcode tới `MAX_CARGO_AGL_M = 50 m`, `MAX_HOOK_Y_M = 56 m` (khi kéo móc + ngáng vút lên tới `60.89 m`), không có giới hạn thực tế theo cẩu/ngáng và không hãm tốc êm khi chạm trần.
+   - Trong `src/rigging/StsUnifiedPhysicsAdapter.js`, cả `stabilizeStsVerticalHoist` (`normal_hoist`) lẫn bộ substep Rapier3D (`dynamic_event`) mới chỉ khóa nghiêng ngang/dọc (roll/pitch), **chưa khóa mô-men chống xoay trục Y (anti-twist yaw)** và chưa chặn dao động ngang khi treo cao → ngáng STS tự xoay làm 4 sợi cáp dưới vặn xoắn chéo nhau.
+2. **Giờ Việt Nam 16h–18h bệt cam toàn màn hình & `Dark Studio` / `Xưởng Đêm` tối đen mất ngáng:**
+   - Trong `src/graphics/HorizonSkyDome.js:69-72`, khung `golden/sunset` (16:30–18:00 VN) đang đặt cả `fog`, `solidBackground` lẫn `sun` thành màu cam rực bệt (`0xf08c36` / `0xff9436`) kèm `haze = 0.36`, nhuộm cam toàn bộ mặt sàn và dìm màu vàng của ngáng STS.
+   - Trong `src/graphics/EnvironmentManager.js:29,131-135`, mảng `nightSpotlights` để trống `[]`, chưa có hệ thống đèn pha cao áp khu vực làm việc (`Port Floodlight Rig + Rim Light`); chế độ `dark_studio` chỉ có `ambient = 0.24`, `fill = 0.40` nên phần ngáng STS và hệ dây cáp phía trên biến mất vào nền tối đen.
+3. **Hiệu năng lag & tiêu tốn RAM/VRAM:**
+   - `publishCableLoads()` ghi đè DOM liên tục `60` lần/giây mỗi khung hình ở `step_engine.js`; chưa có helper `disposeObject3D` dọn sạch geometry/material/texture khi rebuild vật thể; `SceneRenderer.js` chỉ hạ DPR mà chưa giảm tải động kích thước `shadowMap` / nhịp vẽ bóng khi FPS tụt dưới `50 FPS`.
 
 ---
 
 ## RÀNG BUỘC KIẾN TRÚC BẮT BUỘC
 - Giữ nguyên **Physics Quarantine** (`/src/core/physics-world/` thuần SI: `m, kg, s, N`; không import DOM, React, Three.js).
 - **KHÔNG sửa** bất kỳ file `[LOCKED]` nào (`[LOCK-01..06]`).
-- **KHÔNG sửa** `src/sim/physics/beams_seed.js` và `src/sim/physics/hoist_contacts.js`.
-- Chỉ dùng hook mỏng `<= 8` dòng ở `step_engine.js` và `specialty_meshes.js`.
-- Mọi file mới/sửa đều **`< 250` dòng** (tách module `StsStinisDetailsBuilder.js` để chống phình code), có `// @purpose: ...`, mỗi bước 1 commit sạch.
+- **KHÔNG nhồi code** vào `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`; chỉ dùng hook mỏng `<= 8` dòng ở `step_engine.js` và `<= 10` dòng ở `SceneRenderer.js`.
+- Mọi file mới/sửa giữ `< 250` dòng, có `// @purpose: ...`, giữ nguyên hợp đồng `QUALITY_TIERS`, `LIGHTING_PRESETS.dark_studio`, uniform `HorizonSkyDome` (`fbm4`) để 100% `89` file test cũ vẫn xanh.
 
 ---
 
 ## KẾ HOẠCH 4 BƯỚC CHI TIẾT
 
-### Bước 1: Sửa triệt để lỗi Ma ní (Shackles) bay lơ lửng khi đổi kích thước Spreader / cắt cáp
+### Bước 1: Khóa hành trình tời STS (`maxHoistY`) & Chống xoắn trục Y / vung vẩy cáp (Anti-Twist & Anti-Sway)
 - [x] **File sửa:**
-  - `src/rigging/UnifiedCableSync.js` (giữ `< 245` dòng)
-  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 235` dòng)
-  - `src/sim/physics/step_engine.js` (hook mỏng `<= 6` dòng: truyền `jointLinks` vào `SafeLiftUnifiedPhysics.stepFrame` và gọi `syncShacklesToLiveAnchors` cuối `alignLinkedHardware`)
-  - `src/sim/cargo/specialty_meshes.js` (hook mỏng `<= 4` dòng: đặt 4 ma ní STS `cable` vào đúng 4 góc End-Beam hiện tại `±halfX, ±halfZ` thay vì lơ lửng theo `cargoHalfX` khi thu ngáng về 20ft)
+  - `src/rigging/UnifiedHoistProfile.js` (hiện 65 dòng → `< 140` dòng)
+  - `src/rigging/StsUnifiedPhysicsAdapter.js` (hiện 231 dòng → `< 248` dòng)
+  - `src/sim/physics/step_engine.js` (hook mỏng `<= 8` dòng tại vị trí dòng 84–96)
 - [x] **Chi tiết kỹ thuật:**
-  1. Thêm hàm export `syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup, spreaderRootGroup })` trong `UnifiedCableSync.js`:
-     - Mọi ma ní trong `jointLinks` (gắn trên Spreader) luôn được tính lại tọa độ trực tiếp từ điểm neo hiện hành trên thân cứng Spreader (khi là STS Spreader: kẹp chính xác theo 4 góc End-Beam của `state.stsSizeFt` hiện tại — `20ft / 30ft / 40ft / 45ft` — kể cả khi `c.broken === true`).
-     - Mọi ma ní trong `hwMeshes` (gắn trên tai cẩu Cargo) luôn bám chặt tọa độ lug thực tế trên `cargoRootGroup`.
-     - Ma ní nào thuộc đầu dây tự do tách rời (không có tai cẩu gắn kèm) sẽ tự rơi theo đầu dây xuống sàn `y = 0` hoặc ẩn gọn (`visible = false`), bảo đảm **0 ma ní bay lơ lửng giữa không trung**.
-  2. Trong `UnifiedPhysicsRuntime.js`: bổ sung `state.stsSizeFt`, `state.stsTwinLift`, `state.gear?.beam?.lengthM` vào `getScenarioKey(state, phy)` để khi người dùng đổi kích thước Spreader (`40ft ↔ 20ft`, `Twin-Lift`, `beamL`), hệ thống tự động đồng bộ lại `localAnchorA/B` + collider hoặc reset sạch trạng thái đứt cũ.
-- [x] **Tiêu chí đạt:** Cắt 4 cáp ở 40ft rồi đổi sang 20ft → mọi ma ní gắn Spreader nằm gọn `<= 0.15 m` tại 4 góc 20ft mới, không còn ma ní nào đứng ở tọa độ 40ft cũ.
+  1. **Trần độ cao nâng thực tế (`UnifiedHoistProfile.js`):**
+     - Xuất hàm `computeHoistCeilingLimits({ state, phy })` tính trần hợp lý: mặc định `maxCargoClearance = 18.0 m` (hoặc bám theo chiều cao cần cẩu/Trolley trừ khoảng an toàn đầu móc nếu có cấu hình cần cụ thể), tính `maxHookY` tương ứng — **tuyệt đối không bao giờ chạy vút lên `50–60 m`**.
+     - Xuất hàm `stepClampedHoistTarget(...)`: hãm tốc độ nâng giảm dần mượt về `0 m/s` trong vùng đệm `1.5 m` dưới trần; khi chạm trần tự dừng `phy.hoistSpeed = 0` và khóa cứng `phy.hookTarget.y <= maxHookY`.
+  2. **Khóa Anti-Twist (chống xoay trục Y) & Anti-Sway cho STS (`StsUnifiedPhysicsAdapter.js`):**
+     - Trong `stabilizeStsVerticalHoist` (`normal_hoist`): khóa cả góc xoay trục Y (`yaw`) bám sát `targetYawRad = degToRad(state.cargoYawDeg || 0)`, triệt tiêu `b.w.y = 0` & `cargoOmega.y = 0`, dập dao động ngang ở mọi độ cao.
+     - Trong `registerStsLinksAndTwistlocks` (`dynamic_event` Rapier3D): bổ sung **mô-men khôi phục chống xoắn trục Y (8-fall Anti-Twist Yaw Couple)** lên `spreader_beam` khi 4 cụm cáp tời trên còn nguyên vẹn (`!anyUpperBroken`) và kẹp trần `maxHoistY` trên `bridge` → góc xoay yaw & dao động ngáng `< 1.0°`, 4 sợi cáp dưới tuyệt đối không bao giờ xoắn chéo nhau.
+- [x] **Tiêu chí đạt:** Kéo liên tục 600 khung hình tự hãm êm dừng tại `<= maxHoistY` (không lên 60 m), góc xoay yaw `< 1.0°`, 4 sợi cáp dưới song song không xoắn.
 
-### Bước 2: Khôi phục khối 3D hầm hố của STS Spreader + Nâng cấp chi tiết chuẩn Stinis Long-Twin
-- [x] **File sửa / tạo mới:**
-  - `src/rigging/StsSpreaderRealism.js` (giữ `< 215` dòng)
-  - `src/rigging/StsStinisDetailsBuilder.js` (file mới `< 170` dòng — tách riêng cụm cơ khí Stinis để tránh phình `StsBrommaVisualBuilder.js` vượt 250 dòng)
-  - `src/rigging/StsBrommaVisualBuilder.js` (giữ `< 230` dòng)
+### Bước 2: Nâng cấp Ánh sáng, Bầu trời & Thời tiết chuẩn AAA / GTA 6 + Đèn Pha Khu Vực Làm Việc
+- [x] **File mới / sửa:**
+  - `src/graphics/GtaAtmosphericSky.js` (file mới `< 220` dòng)
+  - `src/graphics/HorizonSkyDome.js` (rút gọn & dùng bảng khí quyển + shader tán xạ Rayleigh/Mie + mây đa tầng từ `GtaAtmosphericSky.js`, giữ `< 245` dòng và giữ nguyên `fbm4` + toàn bộ tên uniform cho test cũ)
+  - `src/graphics/EnvironmentManager.js` (gắn `ensureWorkZoneLightingRig` từ `GtaAtmosphericSky.js`, rút gọn xuống `< 248` dòng)
 - [x] **Chi tiết kỹ thuật:**
-  1. **Khôi phục dáng 3D hầm hố, dày dặn (`StsSpreaderRealism.js`):**
-     - Bỏ phép ép dẹt `0.68 / sz0.y`; giữ tỷ lệ chiều cao khung chính & thanh ống lồng dày dặn chuẩn công nghiệp (`~1.10–1.25 m`, kể cả khi thu về 20ft), vẫn giữ mặt đáy End-Beam/Twistlock ở đúng `-0.340 m` (bảo toàn 0 mm tiếp xúc nóc container) và khóa chặt bề rộng phủ bì ISO `outerW === 2.438 m`.
-     - Lưu `cadGroup.userData.spreaderTopY` để cụm **Headblock** tự động ngồi khít trực tiếp lên đỉnh khung chính hầm hố (không chìm vào thân, không hở bay trên trời), giữ nguyên 4 cụm puly đôi cỡ lớn + lan can vàng + 8 sợi cáp tời chạy thẳng đứng lên Trolley.
-  2. **Bộ nhận diện Stinis Long-Twin (`StsStinisDetailsBuilder.js` + `StsBrommaVisualBuilder.js`):**
-     - **Cụm mấu bắt Twin-Lift đôi ở chính giữa** (`Stinis_TwinLift_Center` / `twinLiftBoxes`): 2 hộp Twistlock đôi đặt sát nhau ở tâm khung chính (`x = ±0.16 m`), có tấm ốp bảo vệ đỏ/vàng và chốt trượt khóa để gắp đôi `2×20ft`.
-     - **4 cánh Flipper dẫn hướng hình phễu chữ V màu đỏ đậm Stinis (`#B91C1C`)** gắn trên cụm trục xoay ở 4 góc ngoài End-Beam (tạo hình 2 cánh chữ V chuẩn phễu gom container, gọn gàng không phình quá bao hình ISO).
-     - **Chi tiết thực tế trên thân chính:** tủ điện & hộp thủy lực màu xám trắng (`#CBD5E1`), thang trèo bảo trì thép gắn cạnh khung chính, và vạch sọc cảnh báo đen-vàng sắc nét trên 2 đầu End-Beam.
-     - Màu sơn vàng công nghiệp Stinis đậm chắc (`#E5A910`), giữ đúng bề rộng phủ bì ISO `2.438 m`.
-- [x] **Tiêu chí đạt:** Khối 3D STS dày dặn bề thế ở cả 20ft & 40ft, có đủ `twinLiftBoxes`, 4 Flipper đỏ chữ V, tủ thủy lực + thang bảo trì, Headblock ngồi trực tiếp trên đỉnh, bề rộng phủ bì chuẩn ISO `2.438 m`.
+  1. **Bảng Khí quyển Giờ Việt Nam thực tế (`GtaAtmosphericSky.js`):**
+     - **Sáng (`06:00–10:00`):** Xanh lam trong dịu (`#1464B4` → `#63ACE5` → `#CBE4F6`), nắng xiên ấm nhẹ (`#FFF3D6`).
+     - **Trưa (`10:00–15:00`):** Xanh thiên thanh chân thực (`#0F5FAF` → `#5AA4E3` → `#CFE7F8`), ánh sáng trung thực không cháy trắng (`exposure 1.12`).
+     - **Chiều/Hoàng hôn (`15:00–18:30`, gồm 17:00 VN):** Chuyển sắc điện ảnh từ **xanh lam sâu/tím dịu trên đỉnh trời (`#1B3F7A`)** → trung tầng xanh xám dịu (`#5575A8`) → **vàng hồng/cam dịu chỉ ở sát đường chân trời (`#D9B08C`)** kèm quầng tán xạ Mie mềm quanh mặt trời; ánh sáng mặt trời ấm tự nhiên (`#FFE4B8`, **KHÔNG nhuộm cam bệt cả bầu trời và mặt sàn**).
+     - **Tối/Đêm (`18:30–05:30` & preset `night`):** Bầu trời **xanh navy đậm thực tế (`#0B162C` → `#1B2D4D`)**, không đen kịt.
+  2. **Hệ thống Đèn Pha Cao Áp Bãi Cảng & 3-Point Studio Work-Zone Rig (`ensureWorkZoneLightingRig`):**
+     - Lắp cụm đèn chuyên biệt chiếu thẳng khu vực nâng hạ `(0, 5, 0)`: Đèn pha Key trên cao + Đèn viền Rim Light tách nền ngáng/cáp + Hemisphere Bounce mềm (không tăng chi phí shadow map).
+     - Tự động bật cường độ đủ sáng (`workZoneLightIntensity >= 1.5`) ở chế độ **Đêm (`night`), Chạng vạng (`dusk`) và `Dark Studio`**, bảo đảm ngáng STS, 8 sợi cáp, ma ní, kiện hàng và bảng thông số HUD luôn sắc nét, tương phản cao.
+- [x] **Tiêu chí đạt:** Tại 17:00 VN đỉnh trời thuộc dải xanh lam/tím dịu (không bệt cam); ở chế độ Đêm & `Dark Studio`, `workZoneLightIntensity >= 1.2` chiếu sáng rõ toàn bộ ngáng & cáp.
 
-### Bước 3: Sửa vật lý STS khi cắt cáp dưới (Chống bẻ nghiêng ngửa 45°) & Chống vung vẩy cáp giả
-- [x] **File sửa:**
-  - `src/rigging/StsUnifiedPhysicsAdapter.js` (giữ `< 248` dòng)
-  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 245` dòng)
+### Bước 3: Tối ưu Hiệu năng 60 FPS & Dọn dẹp Bộ nhớ GPU (Zero Leak)
+- [x] **File mới / sửa:**
+  - `src/graphics/PerformanceOptimizer.js` (file mới `< 180` dòng)
+  - `src/graphics/SceneRenderer.js` (chỉ hook mỏng `<= 10` dòng gắn `createAdaptivePerfGovernor` + `disposeObject3D`, không làm phình file cũ)
+  - `src/sim/physics/step_engine.js` (hook mỏng `<= 4` dòng bọc nhịp gọi `publishCableLoads()` qua `createDomThrottle(..., 55)` để giới hạn cập nhật DOM ở `~18 Hz` và tự `flush()` ngay khi có sự kiện đứt cáp)
 - [x] **Chi tiết kỹ thuật:**
-  1. **Giữ ổn định 8 cáp tời song song khi cắt 1–2 cáp dưới (`StsUnifiedPhysicsAdapter.js`):**
-     - Tách rõ kiểm tra `anyUpperBroken` (đứt cáp tời trên) và `anyLowerBroken` (đứt cáp dưới).
-     - Khi **cả 4 cụm cáp tời trên (`upper_0..3`) còn nguyên vẹn**, kể cả khi cắt 2 cáp dưới cùng một phía (`leg_2` & `leg_3`), duy trì mô-men giữ thăng bằng đàn hồi + giảm chấn thực tế của hệ 8 cáp tời Headblock → ngáng STS chỉ nghiêng nhẹ/lắc tự nhiên (`< 12°`), **tuyệt đối không bẻ nghiêng ngửa 45° lên trời**.
-     - Khi cắt cáp dưới trong `DynamicRuptureHandler.js`, nhận diện ngáng đa cáp treo 4 góc STS (`upperCount >= 4` còn nguyên) để giữ `angularDamping >= 1.5` và giảm xung hất ngược giả tạo `beamCouple` (trong khi vẫn cho kiện hàng bên dưới chúi/rơi tự nhiên 6-DOF).
-  2. **Chống vung vẩy cáp giả khi Kéo/Hạ STS:**
-     - Bảo đảm cáp dưới khi căng luôn thẳng tắp (`0.000 m` lệch ngang), cáp chùng rũ tự nhiên bên ngoài vỏ container đúng chiều dài `L0` (không vung vẩy ngang vô lý khi kéo/hạ thẳng đứng).
-- [x] **Tiêu chí đạt:** Cắt 2 cáp dưới bên phải (`leg_2` & `leg_3`) khi 4 cụm cáp tời trên còn nguyên → chạy 120 khung hình → góc nghiêng ngáng STS `< 15°`.
+  1. **`disposeObject3D(root)`:** Duyệt đệ quy và giải phóng triệt để toàn bộ `.geometry`, `.material` (cả mảng material) và mọi texture (`map`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissiveMap`, `alphaMap`), trả về thống kê `{ geometries, materials, textures }`.
+  2. **`createDomThrottle(fn, intervalMs = 55)`:** Khống chế tần suất cập nhật DOM telemetry HUD ở mức `15–20 Hz` (`<= 25` lần/giây) thay vì ghi DOM 60 lần/giây, kèm hàm `.flush()` cho thay đổi đột ngột.
+  3. **`createAdaptivePerfGovernor(...)`:** Không cấp phát đối tượng mới trong vòng lặp render; khi FPS tụt `< 50 FPS`, tự động hạ nhịp cập nhật bóng đổ (`shadowUpdateStride = 2`) + bước DPR/kích thước `shadowMap` hợp lý và hồi phục mượt khi FPS `>= 57 FPS`.
+- [x] **Tiêu chí đạt:** DOM throttle giới hạn `<= 25` lần/giây; `disposeObject3D` giải phóng 100% geometry/material/texture không rò rỉ; không cấp phát rác trong vòng lặp render.
 
-### Bước 4: Golden Tests `test/sts_stinis_and_shackle_sync.test.js` & Kiểm chứng Toàn diện
-- [x] **File mới:** `test/sts_stinis_and_shackle_sync.test.js` (`< 230` dòng, có `// @purpose: ...`)
-- [x] **3 bài test bắt buộc pass 100%:**
-  1. **Đổi kích thước Spreader (`40ft → 20ft`) sau khi cắt cáp → `0` ma ní bay lơ lửng:** Cắt 4 cáp dưới ở 40ft, chuyển Spreader về 20ft → chạy đồng bộ ma ní → xác nhận mọi ma ní gắn Spreader nằm trong `<= 0.15 m` so với 4 góc End-Beam 20ft mới (không còn ma ní nào đứng ở tọa độ 40ft cũ).
-  2. **Cắt 2 cáp dưới bên phải của STS → Không nghiêng ngửa 45°:** Cắt `leg_2` & `leg_3` trong Rapier3D khi 4 cụm cáp tời trên còn nguyên → chạy 120 khung hình → xác nhận góc nghiêng tối đa của ngáng STS `< 15°`.
-  3. **Kiểm chứng cấu tạo 3D Stinis Long-Twin:** Xác nhận lưới 3D STS có cụm Twin-Lift ở giữa (`twinLiftBoxes`), 4 cánh Flipper đỏ chữ V (`#B91C1C`), tủ thủy lực + thang bảo trì, Headblock gắn liền trên đỉnh (`gap <= 0.15 m`) và bề rộng phủ bì End-Beam chuẩn ISO `<= 2.45 m` (`2.438 m`).
+### Bước 4: Golden Tests `test/sts_limits_atmosphere_perf.test.js` & Kiểm chứng Toàn diện
+- [x] **File mới:** `test/sts_limits_atmosphere_perf.test.js` (`< 220` dòng, có `// @purpose: ...`)
+- [x] **3 bài kiểm thử bắt buộc pass 100%:**
+  1. **STS Hoist Limit & Anti-Twist:** Chạy lệnh Kéo liên tục `600` khung hình → xác nhận cao độ dừng êm tại `<= maxHoistY` (không bao giờ lên 60 m), góc xoay yaw & lắc ngáng `< 1.0°`, 4 sợi cáp dưới không xoắn chéo.
+  2. **Kiểm chứng Ánh sáng Giờ Việt Nam (17:00) & Chế độ Đêm / Dark Studio:** Kiểm tra khung `17:00` VN màu đỉnh trời có thành phần xanh lam trội hơn đỏ (`b > r`, không bệt cam toàn màn hình), và ở chế độ Đêm (`night`) lẫn `dark_studio` cường độ đèn chiếu khu vực làm việc `workZoneLightIntensity >= 1.2`.
+  3. **Kiểm chứng Performance Optimizer:** Chạy 60 khung hình liên tiếp (`1.0 s`) qua `createDomThrottle` → xác nhận số lần gọi DOM `<= 25` lần/giây; chạy `disposeObject3D` trên cụm mesh có geometry/material/CanvasTexture → xác nhận gọi `.dispose()` đủ 100% không rò rỉ.
 - [x] **Nghiệm thu cuối (chạy tuần tự, không chạy song song Vitest + Playwright):**
-  1. `npx vitest run` (toàn bộ `89/89` file test xanh 100%)
+  1. `npx vitest run` (toàn bộ `90/90` file test xanh 100%)
   2. `npm run architecture:gate`
   3. `npm run build` & `npm run check:dist`
-  4. `npx playwright test e2e/unified-physics.spec.js`
+  4. `npx playwright test e2e/unified-physics.spec.js` (0 lỗi console)
   5. Cập nhật `auto_memory/PLAN.md` (`DONE`), `auto_memory/CONTEXT.md` (`<= 80` dòng), `STATE.md`, chạy `./scripts/auto_log.ps1` và `./scripts/auto_check.ps1`.

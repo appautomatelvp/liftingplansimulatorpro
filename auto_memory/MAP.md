@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:14 | Nhánh: feat/horizon-clouds | Commit cuối: 2e15baf test(major): add Golden Tests for STS hoist limit/anti-twist, GTA lighting, and 60 FPS perf (2 minutes ago)
+Cập nhật: 2026-12-01 17:16 | Nhánh: feat/horizon-clouds | Commit cuối: d33fc55 fix(graphics): preserve y->elev shader variable and dither doc compatibility (2 minutes ago)
 Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

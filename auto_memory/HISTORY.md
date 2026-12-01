@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 17:16 [feat] Hoan tat 4/4 buoc Ban Nang Cap Lon: khoa tran hanh trinh toi STS 18m (ham em, khong vut 60m) & chong xoan truc Y (<1 do), nang cap Bau troi/Anh sang chuan AAA GTA 6 theo 4 khung Gio VN (17:00 dinh troi xanh lam khong bet cam) + Den Pha Cao Ap Bai Cang 3 diem cho Dem & Dark Studio (workZoneLightIntensity >= 1.65), them PerformanceOptimizer (disposeObject3D, DOM throttle 18Hz, adaptive shadow governor); 90/90 Vitest (518/518 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: d33fc55
+- File: src/rigging/UnifiedHoistProfile.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/graphics/GtaAtmosphericSky.js,src/graphics/HorizonSkyDome.js,src/graphics/EnvironmentManager.js,src/graphics/PerformanceOptimizer.js,src/graphics/SceneRenderer.js,src/sim/physics/step_engine.js,test/sts_limits_atmosphere_perf.test.js
+
+## 2026-12-01 17:02 [docs] Lap ke hoach Ban Nang Cap Lon 4 buoc: Khoa tran hanh trinh toi STS (18m) & chong xoan truc Y (<1 do), nang cap Bau troi/Anh sang chuan AAA GTA 6 + Den Pha Khu Vuc Lam Viec (sua hoang hon bet cam & che do toi), toi uu 60 FPS & don GPU/DOM throttle vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7c986ed
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 16:49 [feat] Hoan tat 4/4 buoc STS Stinis Long-Twin & Zero Floating Shackles: khoa chat ma ni theo tai cau that khi doi co 40ft->20ft va cat cap (0 ma ni bay lo lung), khoi phuc dang 3D ham ho + nang cap Stinis Long-Twin (cum Twin-Lift giua, 4 Flipper chu V do #B91C1C, tu dien/thuy luc, thang bao tri, Headblock gan lien tren dinh, phu bi ISO 2.438m), chong be nghieng ngua 45 do khi cat 2 cap duoi ben phai (<15 do); 89/89 Vitest (515/515 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: 53bb496
 - File: src/rigging/UnifiedShackleSync.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsStinisDetailsBuilder.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/DynamicRuptureHandler.js,src/sim/physics/step_engine.js,src/sim/cargo/specialty_meshes.js,test/sts_stinis_and_shackle_sync.test.js
