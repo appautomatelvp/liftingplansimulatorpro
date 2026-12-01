@@ -25,3 +25,16 @@ export {
 export {
   buildHardwareMesh
 } from './HardwareHooksAndClamps.js';
+export {
+  createHelicalWireStrandGeometry,
+  createRoundSlingWrinkleGeometry,
+  createChainEndHardwareGroup,
+  createRoundSlingTagGroup,
+  createGrommetSeizingEyeGroup,
+  createSlingEyeTerminationGroup,
+  createWebEyeSleeveGroup,
+  createInlineTurnbuckleGroup
+} from './SlingStrandAndEndHardware.js';
+export {
+  buildSlingLibraryPreviewMesh
+} from './SlingLibraryPreviewBuilder.js';
