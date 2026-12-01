@@ -5,6 +5,13 @@ import {
   evaluateUserEntitlements,
   normalizeTierEntitlementsDoc
 } from '../src/saas/tier_entitlements.js';
+import {
+  readTierMatrixFormPayload,
+  readUserOverridePayload,
+  renderTierMatrixSection,
+  renderUserOverrideFieldsHtml
+} from '../src/saas/admin_tier_matrix_panel.js';
+import { saasT } from '../src/saas/i18n.js';
 
 describe('CMS Enterprise Plan & Entitlement Matrix', () => {
   it('evaluates granular quotas and feature states across free, active 24h trial, pro, enterprise, and admin', () => {
@@ -58,5 +65,45 @@ describe('CMS Enterprise Plan & Entitlement Matrix', () => {
     expect(ent.quotas.maxCustomCargos).toBe(77);
     expect(ent.features.windSimulation).toBe('upgrading');
     expect(ent.features.hideWatermark).toBe('active');
+  });
+
+  it('renders 4-tier matrix UI and per-user override controls and parses payloads cleanly', () => {
+    const tr = (key, vars) => saasT(key, vars, 'vi');
+    const html = renderTierMatrixSection({
+      tr, lang: 'vi', canEditUsers: true,
+      tierEntitlements: normalizeTierEntitlementsDoc({}), previewTier: 'pro'
+    });
+    expect(html).toContain('data-tier-quota="free:maxLiftPlans"');
+    expect(html).toContain('data-tier-quota="enterprise:maxCustomCargos"');
+    expect(html).toContain('data-tier-feature="trial:windSimulation"');
+    expect(html).toContain('data-action="save-tier-matrix"');
+
+    const fakeRoot = {
+      querySelectorAll(sel) {
+        if (sel === '[data-tier-quota]') return [{ dataset: { tierQuota: 'free:maxLiftPlans' }, value: '42' }];
+        if (sel === '[data-tier-feature]') return [{ dataset: { tierFeature: 'free:windSimulation' }, value: 'active' }];
+        if (sel === '[data-user-ov-quota]') return [{ dataset: { userOvQuota: 'maxCustomCargos' }, value: '88' }];
+        if (sel === '[data-user-ov-feature]') return [{ dataset: { userOvFeature: 'hideWatermark' }, value: 'active' }];
+        return [];
+      },
+      querySelector(sel) {
+        if (sel === '#admin-tier-reason') return { value: 'Beta quota boost' };
+        if (sel === '#admin-user-override-reason') return { value: 'VIP partner' };
+        return null;
+      }
+    };
+    const parsedMatrix = readTierMatrixFormPayload(fakeRoot);
+    expect(parsedMatrix.reason).toBe('Beta quota boost');
+    expect(parsedMatrix.doc.tiers.free.quotas.maxLiftPlans).toBe(42);
+    expect(parsedMatrix.doc.tiers.free.features.windSimulation).toBe('active');
+
+    const ovHtml = renderUserOverrideFieldsHtml({ tr, lang: 'vi', user: { uid: 'u1', entitlementOverrides: { quotas: { maxLiftPlans: 99 } } }, canEditUsers: true });
+    expect(ovHtml).toContain('data-user-ov-quota="maxLiftPlans"');
+    expect(ovHtml).toContain('data-action="save-user-override"');
+
+    const parsedOv = readUserOverridePayload(fakeRoot);
+    expect(parsedOv.reason).toBe('VIP partner');
+    expect(parsedOv.overrides.quotas.maxCustomCargos).toBe(88);
+    expect(parsedOv.overrides.features.hideWatermark).toBe('active');
   });
 });

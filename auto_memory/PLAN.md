@@ -163,7 +163,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/tier_entitlements_cms.test.js` kiểm tra đánh giá hạn mức cho 4 gói, hết hạn Trial tự rớt về hạn mức Free, và ưu tiên Per-User Override.
 - **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/trial_access.test.js test/saas_access.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 10: Giao Diện Bảng Ma Trận Gói Dịch Vụ & Ngoại Lệ User Trong `/admin`
+#### [x] Bước 10: Giao Diện Bảng Ma Trận Gói Dịch Vụ & Ngoại Lệ User Trong `/admin`
 - **Tạo mới:**
   - `src/saas/admin_tier_matrix_panel.js` (< 240 dòng, `@purpose: Giao diện tab "Plan & Entitlement Matrix" chuẩn Enterprise trong /admin cho phép Admin chỉnh trực tiếp toàn bộ hạn mức số lượng, quyền tính năng của 4 gói (Free / Trial 24h / Pro / Enterprise) và ngoại lệ riêng từng user`):
     - Bảng ma trận 4 cột rõ nét: nhập trực tiếp số hạn mức (`maxLiftPlans`, `maxCustomCargos`, `maxEquipmentItems`, `maxSharedLinks`, `maxLocalCadFiles`, `maxPdfExportsPerDay`) và bật/tắt 3 trạng thái (`Active / Locked / Upgrading`) cho từng tính năng theo từng gói.
