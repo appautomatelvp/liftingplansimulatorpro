@@ -15,3 +15,14 @@ export {
   toggleLeftPanel,
   toggleRightPanel
 } from './DrawerAndPanelController.js';
+export {
+  I18N_ATTRIBUTES,
+  buildUiDictionaries,
+  libText,
+  applyTextTranslation,
+  applyAttributeTranslations,
+  applyPhrases,
+  observeLiveTranslations,
+  applyLang,
+  syncSoundButton
+} from './UiI18nEngine.js';
