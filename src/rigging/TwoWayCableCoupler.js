@@ -3,15 +3,9 @@ import * as THREE from 'three';
 import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 import { computePolylineLength, solveArcConservedSlackCurve } from './SlackCatenaryArc.js';
 
-const _vA = new THREE.Vector3();
-const _vB = new THREE.Vector3();
-const _qInv = new THREE.Quaternion();
-const _qBody = new THREE.Quaternion();
-const _locP = new THREE.Vector3();
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _qInv = new THREE.Quaternion(), _qBody = new THREE.Quaternion(), _locP = new THREE.Vector3();
 
-function cross(a, b) {
-  return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
-}
+function cross(a, b) { return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }; }
 
 function anchorWorldVelocity(tf, worldAnchor) {
   const r = { x: worldAnchor.x - tf.position.x, y: worldAnchor.y - tf.position.y, z: worldAnchor.z - tf.position.z };

@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 14:15 [feat] Hoan tat 3/3 buoc Stable Crane Hoisting & Zero False Slack (Hook kinematic 2 tang, linearDamping<=0.05 + giam chan ngang X/Z, Hysteresis 3 khung, loc EMA xoa qua tai ao 2722% & can bang doi xung Spreader)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6f17ffc
+- File: src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,test/smooth_hoist_lower_realism.test.js
+
+## 2026-12-01 14:03 [docs] Lap ke hoach 3 buoc Stable Crane Hoisting & Zero False Slack (Hook kinematic 2 tang, linearDamping<=0.05 khong ghi truc Y, Hysteresis chong nhap nhay cang/chung, loc EMA xoa qua tai ao 2722% & can bang Spreader) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 476d080
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 13:53 [feat] Hoan tat 3/3 buoc Strict Arc-Length Conservation & Smooth Touchdown (bao toan 100% tong chieu dai cung day L0, khoa bat bien restLengthM, dat phy.rigLive=true chong bat dung Spreader khi cham san)
 - Nhánh: feat/horizon-clouds | Commit trước đó: c3d433d
 - File: src/rigging/SlackCatenaryArc.js,src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/physics-world/RiggingCompoundColliders.js,src/sim/rigging/draw_update.js,test/arc_length_invariance.test.js

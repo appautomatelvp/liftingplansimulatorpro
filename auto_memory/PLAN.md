@@ -1,93 +1,88 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE (Hoàn tất 3/3 bước — 81/81 file Vitest / 494/494 tests + architecture:gate + vite build + check:dist + Playwright xanh 100%)
-Tính năng: **STRICT ARC-LENGTH CONSERVATION & SMOOTH TOUCHDOWN** — Bảo toàn tổng chiều dài cung dây 100% (`sum(|P[i+1]-P[i]|) === L0`, xóa sạch lỗi cáp co ngắn như thanh ăng-ten) và chống bật dựng đứng Spreader 45° khi hạ kiện chạm đất
-Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-134001122026 (test - arc-length-invariance-touchdown).zip`)
+Trạng thái: DONE (Hoàn tất 3/3 bước — 82/82 file Vitest / 496/496 tests + architecture:gate + vite build + check:dist + Playwright xanh 100%)
+Tính năng: **STABLE CRANE HOISTING & ZERO FALSE SLACK** — Loại bỏ nút thắt tỷ lệ khối lượng 3 tầng, xóa `linearDamping` ghì trục rơi Y, thêm vùng trễ chống nhấp nháy Căng/Chùng (Hysteresis), lọc thông thấp EMA triệt tiêu báo quá tải ảo `1515%–2722%` và cân bằng đối xứng Spreader khi hạ chạm sàn `0.0°`
+Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-140201122026 (test - stable-hoist-zero-false-slack).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (Đã thực thi trọn gói 3/3 bước sau khi Founder duyệt)
 
 ---
 
-## 1. CHẨN ĐOÁN 3 NGUYÊN NHÂN GỐC RỄ (ĐÃ BẮT TẬN TAY TRONG CODE)
-1. **Lỗi #1 — Cáp tự rút ngắn như thanh ăng-ten khi Hạ/Kéo (`draw_update.js:243-257` & `TwoWayCableCoupler.js`):**
-   - Trong `src/sim/rigging/draw_update.js:245` và `249`, `upperCarryingGear` và `lowerCarryingSuspendedLoad` chỉ kiểm tra `cargoSuspended && actualTension > 0.05` mà **không kiểm tra `chord >= workLen * 0.995`**. Do đó khi hạ móc xuống làm `dist < L0`, nhánh vẽ thẳng vẫn chạy và vẽ một đoạn thẳng ngắn hơn `L0`!
-   - Trong `TwoWayCableCoupler.syncXpbdVisuals`, khi cáp vừa chuyển từ căng sang chùng (`dist < restLengthM * 0.995`), chuỗi XPBD xuất phát từ đường thẳng nên những khung đầu tiên tổng chiều dài cung dây bị hụt so với `L0` nếu không có bước chiếu bảo toàn chiều dài cung dây (Arc-Length Conservation Catenary/XPBD).
-2. **Lỗi #2 — Kiện chạm đất làm Spreader bật dựng đứng 45° & cáp dưới dài thò ra (`beams_seed.js:238` + `UnifiedPhysicsRuntime.js`):**
-   - **Lỗ hổng `phy.rigLive = false`:** Khi `UnifiedPhysicsRuntime.stepFrame` nhận quyền và `return` sớm (bỏ qua `runXpbdFrame`), biến `phy.rigLive` vẫn giữ `false`! Vì thế 1 ms sau, `telemetry.js:124` gọi `applyBeamVisuals()` (`beams_seed.js:238`: `if (!phy.rigLive) seedBeamsFromKinematic();`) và **ghi đè ngược `phy.beams[0].x / .q`** ngay sau lưng Rapier3D!
-   - Khi kiện hàng hạ chạm sàn `y = 0`, va đập nảy + giảm chấn xoay thấp khi cáp chùng (và xung đột với `seedBeamsFromKinematic` khi `finishSmoothSetDown` bật lại `poseLock`) làm Spreader bật dựng 45° và kéo giãn hình ảnh 2 sợi cáp dưới.
-3. **Bất biến chiều dài `L0`:** Khi `UnifiedPhysicsRuntime` đang nắm quyền điều khiển `Kéo / Hạ / Hạ đất`, tuyệt đối không cho phép bất kỳ hàm nào ghi đè hay rút ngắn `restLengthM` / `c.L0`.
+## 1. CHẨN ĐOÁN CHÍNH XÁC 4 NGUYÊN NHÂN GỐC RỄ (ĐÃ XÁC MINH TRONG CODE)
+1. **`linearDamping` cao (`0.85–2.4`) ghì trục rơi Y chống lại trọng lực (`UnifiedPhysicsRuntime.js:154-160`):**
+   - Trong Rapier3D, `linearDamping` hãm cả trục dọc Y (`a_drag = -damping * vy`). Khi bấm Hạ, thanh ngáng `spreader_beam` (`linearDamping = 2.4`) và kiện hàng `cargo` (`0.85–1.8`) bị ghì rơi chậm hơn tốc độ hạ móc → khoảng cách `dist` tụt xuống dưới `0.995 * L0` giữa không trung gây **chùng cáp ảo**, rồi lại giật căng trở lại ở khung sau!
+2. **Nút thắt chuỗi 3 thân động (`hoist_anchor → SphericalJoint → hook_block → RopeJoint → spreader_beam → RopeJoint → cargo`):**
+   - Nối tiếp 2 thân động nhẹ (`hook_block` + `spreader_beam`) phía trên kiện 25 tấn tạo dao động cộng hưởng PGS vi mô (`±6–8 mm`) cắt qua ngưỡng `0.995 * L0`. Chuyển `hook_block` thành **Kinematic (`kinematicPosition`)** đồng bộ trực tiếp trong `_advanceHoistSubstep` sẽ bỏ hẳn khớp động trung gian ở móc (còn đúng 2 tầng vững chắc, vẫn tương thích 100% với mọi bài test cũ truyền `bodyA: 'hook_block'`).
+3. **Báo quá tải ảo `1515% – 2722%` (`TwoWayCableCoupler.js:138-153`):**
+   - Do nhân chồng 3 hệ số nhạy nhiễu bước con `h = 1/360 s`: `rawAy` (`+24 m/s²` = `3.4× g`) × `stretchBias` (`4×`) × `dafShock` (`3.2×`) = **`43.5×` tải tĩnh** khi chỉ đang bấm Hạ/Kéo bình thường!
+4. **Spreader nghiêng lệch hẳn 1 bên khi kiện chạm sàn `0.0°` (`UnifiedCableSync.js:48-55`):**
+   - Khi khởi tạo từ trạng thái khung hơi lệch, `localAnchorA` hai đầu trái/phải trên `spreader_beam` thừa hưởng chênh lệch tọa độ `y` hoặc `|x|` khiến khi hạ kiện đối xứng chạm sàn phẳng `0.0°`, 1 đầu Spreader hạ trước còn đầu kia bị treo cao hơn.
 
 ---
 
 ## 2. GIẢ ĐỊNH ĐÃ CHỌN & RÀNG BUỘC KIẾN TRÚC
-- **TUYỆT ĐỐI KHÔNG SỬA BẤT KỲ FILE `[LOCKED]` NÀO** (`LOCK-01..06`: kể cả `RapierBackend.js` và `beams_seed.js` giữ nguyên 100%).
-- **Physics Quarantine tuyệt đối:** `src/core/physics-world/` thuần SI (`m, kg, s, N`), không DOM/Three.js.
-- **KHÔNG nhồi code vào file cũ lớn:** Không đụng `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`; chỉ sửa rất mỏng (`<= 10` dòng) ở `src/sim/rigging/draw_update.js`.
-- **Mọi file mới/sửa `< 250` dòng:** Tách hàm tính đường cong võng bảo toàn chiều dài cung dây (`projectSlackArcLength`) vào helper nhỏ gọn `src/rigging/SlackCatenaryArc.js` (`~85` dòng) để `TwoWayCableCoupler.js` luôn gọn `< 245` dòng!
+- **TUYỆT ĐỐI KHÔNG SỬA BẤT KỲ FILE `[LOCKED]` NÀO** (`LOCK-01..06`: kể cả `RapierBackend.js` giữ nguyên 100%).
+- **Physics Quarantine tuyệt đối:** `src/core/physics-world/RiggingMultibodyBridge.js` thuần SI (`m, kg, s, N`), không DOM/Three.js.
+- **KHÔNG nhồi code vào file cũ lớn:** Không đụng `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
+- **Mọi file sửa/mới `< 250` dòng**, giữ xanh 100% toàn bộ **81 file Vitest (494 tests)** + **Playwright E2E** + `architecture:gate` + `vite build`.
 
 ---
 
 ## 3. RỦI RO & PHÒNG NGỪA
-1. **Bảo toàn chính xác tổng chiều dài cung dây `sum(|P[i+1] - P[i]|) === L0` (sai số `< 2%`):**
-   - Dùng tìm kiếm nhị phân 12 bước (O(1), < 0.05 ms/cáp!) trên biên độ võng trọng lực `sag` của đường cong Catenary/parabolic có va chạm sàn `floorY` & vỏ kiện hàng (`collide`), sau đó chiếu điều chỉnh chiều dài từng đoạn để mọi sợi cáp chùng (`dist < 0.995 * L0`) có tổng chiều dài cung **luôn nằm trong `[0.98 * L0, 1.01 * L0]`** ngay từ khung hình chùng đầu tiên!
-2. **Đảm bảo không làm gãy 80 file test cũ (491 tests):**
-   - Mọi rule bảo toàn `chord >= workLen * 0.995` trong `draw_update.js` giữ nguyên hành vi hợp lệ cho chế độ cũ (và khóa chặt 100% khi `UnifiedPhysicsRuntime` đang điều khiển).
+1. **Chống lắc ngang X/Z khi hạ `linearDamping <= 0.05`:**
+   - Khi hạ `linearDamping` của `cargo` và `spreader_beam` xuống `0.04` (để trục dọc Y rơi hoàn toàn theo trọng lực `9.81 m/s²` bám sát 100% tốc độ hạ móc), bổ sung **lực giảm chấn ngang thuần X/Z** (`F_x = -c_xz * vx`, `F_z = -c_xz * vz`, **`F_y = 0` tuyệt đối!**) kết hợp `angularDamping` (`1.4` cho `cargo`, `2.6` cho `spreader_beam`) để chống đung đưa con lắc mà không hề ghì trục rơi Y!
+2. **Giữ nguyên phát hiện DAF thật khi đứt cáp (`test/unified_multibody_physics.test.js` Test 2):**
+   - Chỉ áp dụng bộ lọc thông thấp EMA êm (`maxTension < 1.35×` tải tĩnh) khi **chưa có cáp nào đứt (`!anyRupture`)**; hễ có sự kiện đứt/cắt cáp (`anyRupture === true`), tắt EMA chậm để giữ nguyên xung khuếch đại động DAF thật (`> 1.25×`) trên các nhánh còn sống!
 
 ---
 
 ## 4. BỔ SUNG SAU (KHÔNG LÀM TRONG ĐỢT NÀY)
-- Mô phỏng tự cuộn vòng xích chồng nhiều tầng trên mặt đất khi hạ móc sát xuống 0 m.
+- Lực cản khí động học theo tiết diện từng mặt phẳng khi hạ cẩu ngoài trời gió bão cấp 10.
 
 ---
 
 ## 5. MVP — LỘ TRÌNH 3 BƯỚC THỰC HIỆN CHI TIẾT
 
-### [x] Bước 1: Bảo Toàn Tổng Chiều Dài Cung Dây 100% (`sum(|P[i+1] - P[i]|) === L0`)
-- **Mục tiêu:** Cấm tuyệt đối vẽ đường thẳng khi `dist < restLengthM * 0.995`; mọi sợi cáp chùng đều mang trạng thái `slack = true`, `tensionN = 0`, và đường gấp khúc `worldPts` có tổng chiều dài cung `arcLen` nằm trong `[0.98 * L0, 1.01 * L0]`. Khóa bất biến `restLengthM` / `c.L0` suốt quá trình Kéo / Hạ / Hạ đất.
-- **Tạo mới:**
-  - `src/rigging/SlackCatenaryArc.js` (**~85 dòng < 250 dòng**, `@purpose: Tính đường cong võng trọng lực bảo toàn tổng chiều dài cung dây 100% (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten`):
-    - `computePolylineLength(pts)`: tính `sum(|pts[i+1] - pts[i]|)`.
-    - `solveArcConservedSlackCurve(a, b, restLengthM, { segments, collide, floorY })`: giải nhanh biên độ võng trọng lực + chiếu bảo toàn chiều dài đoạn sao cho tổng chiều dài cung luôn đạt `restLengthM` (sai số `< 2%`), điểm giữa võng xuống dưới đường thẳng `a → b`, không bao giờ chui xuống dưới sàn `floorY`.
+### [x] Bước 1: Loại Bỏ Nút Thắt Chuỗi 3 Tầng & Xóa `linearDamping` Ghì Trục Rơi Y (`RiggingMultibodyBridge.js` & `UnifiedPhysicsRuntime.js`)
+- **Mục tiêu:** Đưa móc cẩu (`hook_block` / `hoist_anchor`) thành thân Kinematic trực tiếp gánh đầu trên của `upper_*` (loại bỏ dao động cộng hưởng 3 tầng); khóa `linearDamping <= 0.05` trên trục Y khi treo trên không để trọng lực `9.81 m/s²` kéo kiện 25t & Spreader 1.5t bám khít 100% tốc độ hạ tời; dùng giảm chấn ngang X/Z thuần túy (`F_y = 0`) + `angularDamping` để chống lắc.
 - **Sửa:**
-  - `src/rigging/TwoWayCableCoupler.js` (giữ `< 245` dòng):
-    - Đổi điều kiện căng nghiêm ngặt trong `solveSubstep(h)` thành **`dist >= link.restLengthM * 0.995`** (hễ `dist < link.restLengthM * 0.995` ⇒ bắt buộc `link.slack = true`, `link.tensionN = 0`, `link.tensionT = 0`, bất kể đang Kéo hay Hạ!).
-    - Trong `syncXpbdVisuals(...)`:
-      - Chỉ vẽ đường thẳng collinear khi **`!link.broken && !link.slack && span >= link.restLengthM * 0.995 && link.tensionT > 0.05`**.
-      - Khi `span < link.restLengthM * 0.995` (chùng!): chạy XPBD + kiểm tra `computePolylineLength(pts)`; nếu chiều dài cung lệch khỏi `[0.985 * L0, 1.01 * L0]` hoặc chưa võng đủ, áp dụng ngay `solveArcConservedSlackCurve(...)` để bảo toàn tổng chiều dài cung 100%!
-    - Khóa `Object.defineProperty` / không bao giờ cho phép thay đổi `link.restLengthM` sau khi đăng ký.
-  - `src/sim/rigging/draw_update.js` (+10 dòng mỏng tại dòng 243-260 & 342):
-    - Khi `window.SafeLiftUnifiedPhysics?.isControlling?.()`:
-      - Chỉ cho phép `unifiedTaut = true` khi `chord >= workLen * 0.995 && !cable.slack && (cable.tensionT || 0) > 0.05`.
-      - Khi `chord < workLen * 0.995` (chùng!): ép `physicallyTaut = false`, `upperCarryingGear = false`, `lowerCarryingSuspendedLoad = false`, và ưu tiên vẽ thẳng mảng điểm bảo toàn chiều dài cung `cable.xpbdNodes` từ `TwoWayCableCoupler` (đảm bảo trên màn hình Three.js tổng độ dài cung đúng bằng `L0`, không bao giờ rút ngắn thành đường thẳng!).
-- **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
-- **Kiểm tra xong:** `npx vitest run test/taut_cable_and_pendulum_drop.test.js test/inextensible_cable_lift.test.js` + `npm run architecture:gate`.
-
-### [x] Bước 2: Chống Bật Dựng Đứng Spreader Khi Hạ Kiện Chạm Sàn (`Smooth Touchdown`)
-- **Mục tiêu:** Chấm dứt hoàn toàn tình trạng `applyBeamVisuals()` ghi đè ngược `phy.beams[0]` (`phy.rigLive = true`), khớp chính xác 4 sợi cáp dưới cùng phía `(-X/-Z, -X/+Z, +X/-Z, +X/+Z)` không chéo góc, và giữ `spreader_beam` hạ đều nằm ngang êm trên nóc kiện hoặc treo ổn định khi kiện chạm sàn (góc nghiêng `< 15°`, không bao giờ bật dựng đứng 45°).
-- **Sửa:**
+  - `src/core/physics-world/RiggingMultibodyBridge.js` (giữ `< 230` dòng):
+    - Chuyển `hook_block` sang `type: 'kinematicPosition'` (di chuyển mượt cùng `hoist_anchor` trong `_advanceHoistSubstep`, bỏ khớp `joint_hoist_hook` trung gian) → đầu trên của mọi `upper_*` / `leg_*` gắn trực tiếp vào điểm neo Kinematic của tời, triệt tiêu hoàn toàn nút thắt tỷ lệ khối lượng 55:1!
+    - Đặt `linearDamping: 0.04` mặc định cho cả `spreader_beam` và `cargo` (và `angularDamping: 2.2` cho `spreader_beam`, `1.2` cho `cargo`).
+    - Trong `_stepSubstep`: khi chưa đứt cáp, cộng thêm **lực cản ngang thuần X/Z** (`F_x = -c * m * vx`, `F_z = -c * m * vz`, **`F_y = 0`**) lên `spreader_beam` và `cargo` để chống lắc ngang mà không hề ghì rơi theo trục Y!
   - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 230` dòng):
-    - Ngay khi `stepFrame` nắm quyền điều khiển, đặt **`phy.rigLive = true`** (chặn đứng `beams_seed.js:238` gọi `seedBeamsFromKinematic()` ghi đè Spreader!).
-    - Khi dựng `spreader_beam`, đọc đúng kích thước `b0.half` (nếu có) + vị trí/góc quay thật `b0.x / b0.q` để 4 điểm neo trên Spreader khớp 1:1 cùng phía với 4 tai cẩu trên kiện hàng.
-    - **Smooth Touchdown:** Khi kiện hàng chạm sàn (`onFloor === true` hoặc `phy.groundClearance <= 0.05`) và chưa có cáp nào đứt, giữ giảm chấn ổn định cho `spreader_beam` (`linearDamping = 1.8`, `angularDamping = 3.8`) và `cargo` (`linearDamping = 1.6`, `angularDamping = 2.4`) để hạ chạm sàn êm như ngoài đời, tuyệt đối không bật nảy dựng đứng Spreader lên trời.
-  - `src/rigging/UnifiedCableSync.js` (giữ `< 145` dòng):
-    - Xác minh và đảm bảo trong cả nhánh đọc `phy.cables` lẫn nhánh fallback, 4 sợi `leg_0..3` luôn neo đúng cùng phía X với tai cẩu (`anchorA.x` cùng dấu `anchorB.x`), tuyệt đối không bắt chéo 2 đầu Spreader.
-    - Không bao giờ sửa `simCable.L0` trong lúc đồng bộ.
-  - `src/core/physics-world/RiggingMultibodyBridge.js` (+2 dòng mỏng, giữ `< 220` dòng):
-    - Giảm độ nảy chạm sàn `restitution` của `floor` và `cargo` về `0.04` (thép/bê tông cầu cảng thực tế, triệt tiêu bật nảy khi hạ 25 tấn chạm sàn!).
-- **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
-- **Kiểm tra xong:** `npx vitest run test/solid_stacking_and_gravity.test.js test/inextensible_cable_lift.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
+    - **CẤM đặt `linearDamping > 0.05` khi đang lơ lửng trên không (`!cargoOnFloor`)**: giữ `linearDamping = 0.04` cho cả `cargo` và `spreader_beam` (chỉ tăng `angularDamping` lên `3.8` / `2.4` và chỉ thêm `linearDamping` nhẹ cho `cargo` sau khi `cargoOnFloor === true`).
+- **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
+- **Kiểm tra xong:** `npx vitest run test/inextensible_cable_lift.test.js test/taut_cable_and_pendulum_drop.test.js test/arc_length_invariance.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 3: Golden Test Khóa Cứng Bảo Toàn Chiều Dài Cung Dây (`test/arc_length_invariance.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [x] Bước 2: Chống Nhấp Nháy Căng/Chùng (Hysteresis), Lọc EMA Triệt Tiêu Quá Tải Ảo `2722%` & Khóa Đối Xứng 4 Cáp Dưới (`TwoWayCableCoupler.js` & `UnifiedCableSync.js`)
+- **Mục tiêu:** Cáp đang căng trên không không bao giờ nhấp nháy bẻ cong giữa trời; lực căng hiển thị ổn định `~100%` tải tĩnh (không bao giờ nhảy `1515%–2722%` khi chỉ hạ/kéo bình thường); khi kiện phẳng `0.0°` chạm sàn, Spreader hạ cân đối 2 bên bằng nhau tuyệt đối.
+- **Sửa:**
+  - `src/rigging/TwoWayCableCoupler.js` (giữ `< 248` dòng):
+    - **Vùng trễ Hysteresis (`_slackSubsteps`):**
+      - Cáp đang căng (`!link.slack`) chỉ chuyển sang `slack = true` khi:
+        - `bodyB` đã chạm sàn (`onFloor === true`) VÀ `dist < restLengthM * 0.995`, **HOẶC**
+        - `dist < restLengthM * 0.985` liên tục **`>= 18` substeps** (tương đương **3 khung hình 60Hz** liên tiếp!).
+      - Khi đang trong vùng trễ (vẫn giữ `!link.slack`), không đánh dấu chùng giả giữa không trung!
+    - **Bộ lọc thông thấp EMA cho `tensionN` (khi `!anyRupture`):**
+      - Khi không có cáp đứt (`!anyRupture`): bỏ hoàn toàn hệ số khuếch đại `vRel` / `stretchBias` / `rawAy` quá đà; tính tổng tải dọc êm `carriedKg * clamp(9.81 + smoothAy, 8.2, 11.4) * floorFactor + lowerPullN`, chia đều theo phương thẳng đứng `|dir.y|` (kèm phân bố CoG hình học tự nhiên) rồi lọc EMA (`0.82 * prev + 0.18 * target`, chỉ bám `~1.00–1.25×` tải tĩnh!).
+      - Khi có cáp đứt (`anyRupture === true`): mở lại tính xung khuếch đại DAF thật (`> 1.25×`) để `DynamicRuptureHandler` kiểm tra quá tải `T >= MBL` chuẩn xác.
+  - `src/rigging/UnifiedCableSync.js` (giữ `< 155` dòng):
+    - Bổ sung bước chuẩn hóa đối xứng tọa độ neo `localAnchorA` trên `spreader_beam` cho 2 cáp trên (`upper_0/1`: `x = ±avgHalfX, y = avgY, z = 0`) và 4 cáp dưới (`leg_0..3`: cùng `|x| = avgHalfX`, cùng `y = avgY`, cùng phía `±X/±Z`) khi cấu hình đối xứng (`|L0_left - L0_right| < 0.01`) để khi hạ kiện phẳng `0.0°` chạm sàn, Spreader hạ ngang cân đối tuyệt đối 2 đầu (`|yLeft - yRight| < 0.15 m`, `< 5°`).
+- **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
+- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js test/inextensible_cable_lift.test.js test/arc_length_invariance.test.js` + `npm run architecture:gate`.
+
+### [x] Bước 3: Golden Test Thao Tác Kéo/Hạ Cơ Bản (`test/smooth_hoist_lower_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
-  - `test/arc_length_invariance.test.js` (**~165 dòng < 250 dòng**, `@purpose: Bộ Golden Tests kiểm chứng bảo toàn tổng chiều dài cung dây 100% (0.98*L0 <= arcLen <= 1.01*L0) khi hạ móc chùng dây và Smooth Touchdown 25t không bật dựng Spreader (< 15 deg)`):
-    1. **Test 1 — Hạ móc làm cáp chùng (`dist < L0`) → Bảo toàn 100% chiều dài cung dây:** Nâng kiện 25 tấn lên rồi hạ móc xuống `2.5 m` (làm cả cáp trên lẫn cáp dưới đều có `dist < 0.995 * L0`) → đo `arcLen = sum(|pts[i+1] - pts[i]|)` cho từng sợi `upper_0..1` và `leg_0..3`:
-       - Xác nhận **`0.98 * L0 <= arcLen <= 1.01 * L0`** (tuyệt đối không co ngắn thành đường thẳng!).
-       - Xác nhận `link.slack === true`, `link.tensionN === 0`, và điểm giữa dây võng thấp hơn trung điểm đường thẳng nối 2 đầu neo (`midPt.y < chordMidY - 0.15`).
-    2. **Test 2 — Hạ kiện 25 tấn chạm sàn (`Smooth Touchdown`) + tiếp tục hạ móc 1.5 m:** Hạ kiện 25 tấn từ độ cao 3 m xuống chạm sàn `y = 0` và hạ tiếp móc thêm 1.5 m → xác nhận:
-       - Spreader **không bật dựng đứng** (góc nghiêng `< 15°` ở mọi khung hình sau khi chạm sàn).
-       - Spreader **không xuyên vào lòng kiện hàng** (`spreaderY >= cargoRoofY + 0.14`).
-       - Khoảng cách 2 đầu neo của mọi sợi cáp dưới vẫn **`<= 1.01 * L0`** và chiều dài cung vẽ `arcLen` vẫn nằm trong `[0.98 * L0, 1.01 * L0]`.
-    3. **Test 3 — Bất biến `restLengthM` qua chu kỳ Kéo → Hạ → Kéo lại:** Ghi nhận `restLengthM` lúc khởi tạo, chạy cả chu kỳ Kéo lên 3 m → Hạ chạm đất + chùng thêm 1.5 m → Kéo lên lại 2 m → xác nhận `restLengthM` của toàn bộ 6 sợi cáp giữ nguyên chính xác `100%` không đổi tới 1 chữ số thập phân.
+  - `test/smooth_hoist_lower_realism.test.js` (**~155 dòng < 250 dòng**, `@purpose: Bộ Golden Tests kiểm chứng thao tác Hạ/Kéo cơ bản 25 tấn: hạ giữa trời không chùng cáp ảo, không nghiêng (< 3°), không quá tải giả (< 1.35x tải tĩnh), và chạm đất 0.0° thanh Spreader hạ cân đối 2 đầu (< 0.15m, < 5°)`):
+    1. **Test 1 — Hạ kiện 25 tấn từ độ cao 4 m xuống 1 m (chưa chạm đất) trong 180 khung hình (`0.85 m/s`):**
+       - Tại **100% khung hình** (sau khi ổn định 10 khung khởi động):
+         - Toàn bộ 6 sợi cáp (`upper_0..1` & `leg_0..3`) đều căng (`slack === false`, không chùng võng giữa trời!).
+         - Kiện hàng giữ thăng bằng (góc nghiêng `< 3°`).
+         - Lực căng mỗi nhánh ổn định, **tuyệt đối không có đỉnh quá tải giả** (`maxTensionT < 1.35 * staticTensionT` cho cả cáp trên lẫn cáp dưới).
+    2. **Test 2 — Hạ tiếp cho kiện chạm sàn `0.0°` và hạ móc thêm 1 m:**
+       - Chênh lệch độ cao 2 đầu thanh ngáng Spreader **`|leftEndY - rightEndY| < 0.15 m`**, góc nghiêng Spreader **`< 5°`**.
+       - Độ dài thực & độ chùng 2 bên trái/phải của 4 sợi cáp dưới cân đối (`|distLeft - distRight| < 0.15 m`), tổng chiều dài cung vẽ vẫn bảo toàn trong `[0.98 * L0, 1.01 * L0]`.
 - **Kiểm tra xong (toàn bộ):**
-  - `npx vitest run` (toàn bộ **81 file / 494+ tests** xanh 100%)
+  - `npx vitest run` (toàn bộ **82 file / 496+ tests** xanh 100%)
   - `npm run architecture:gate`
   - `npm run build` + `npm run check:dist`
   - `npx playwright test e2e/unified-physics.spec.js --project=fhd-1080p --reporter=line`

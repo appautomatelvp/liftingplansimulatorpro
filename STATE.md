@@ -59,8 +59,8 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt sửa triệt để **Strict Arc-Length Conservation & Smooth Touchdown** trên nhánh `feat/horizon-clouds`: bảo toàn 100% tổng chiều dài cung dây (`0.98×L0 <= arcLen <= 1.01×L0`) khi hạ móc chùng cáp (hết lỗi cáp co ngắn như thanh ăng-ten), khóa bất biến `restLengthM`, đặt `phy.rigLive=true` chặn `seedBeamsFromKinematic()` ghi đè và tăng giảm chấn Smooth Touchdown (`restitution=0.04`) để hạ 25 tấn chạm sàn không bật dựng đứng Spreader (`< 15°`).
-- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: thử bấm **Kéo → Hạ → Hạ đất** liên tục để xác nhận cáp chùng võng giữ nguyên chiều dài thật `L0` (không tự co ngắn như ăng-ten) và khi kiện chạm đất thanh Spreader hạ đều êm không bật dựng đứng; khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
+- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt sửa **Stable Crane Hoisting & Zero False Slack** trên nhánh `feat/horizon-clouds`: chuyển `hook_block` sang Kinematic trực tiếp (xóa cộng hưởng 3 tầng), khóa `linearDamping <= 0.05` + giảm chấn ngang thuần X/Z (`F_y = 0`), thêm Hysteresis 3 khung hình chống nhấp nháy căng/chùng giữa trời, lọc EMA triệt tiêu báo quá tải ảo `1515%–2722%` và chuẩn hóa đối xứng neo Spreader để hạ chạm sàn `0.0°` cân bằng 2 đầu (`< 0.15 m`, `< 5°`).
+- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: hạ kiện 25 tấn giữa trời (cáp căng thẳng 100%, không nhấp nháy chùng ảo, tải ổn định `~100%` không báo `NGUY HIỂM` giả) rồi hạ chạm đất `0.0°` + hạ thêm 1 m (Spreader hạ ngang cân đối 2 đầu, 2 bên cáp dưới đối xứng); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 
@@ -68,4 +68,4 @@
 - [x] Tất cả các file mới/vừa sửa trong đợt này đều dưới 250 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, không đụng `[LOCK-01..06]`) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 81 file test (`494/494` tests, gồm 3 Golden Tests `arc_length_invariance.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 82 file test (`496/496` tests, gồm 2 Golden Tests `smooth_hoist_lower_realism.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.
