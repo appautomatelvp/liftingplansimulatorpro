@@ -19,6 +19,7 @@ import { PBRMaterialFactory } from './PBRMaterialFactory.js';
 import { applyToneSettingsToCanvas, loadSavedToneSettings } from './GraphicsToneHelper.js';
 import { createAdaptiveDprController } from './StudioLightingRig.js';
 import { createAdaptivePerfGovernor, disposeObject3D } from './PerformanceOptimizer.js';
+import { createShadowFreezeController, detectGpuHardwareProfile } from './ShadowFreezeAndGpuProfile.js';
 import { syncCameraProjectionSize } from './OrthoCameraBridge.js';
 
 export { disposeObject3D };
@@ -67,12 +68,16 @@ export class SceneRenderer {
         // 2. Initialize PBR Engine & Environment Manager
         this.pbrFactory = new PBRMaterialFactory(this.renderer);
         this.envManager = new EnvironmentManager(this.scene, this.renderer);
-        // Align shadow map with selected quality tier (EnvironmentManager defaults are overridden)
+        // Align shadow map with selected quality tier (cap iGPU/software GPUs for cool laptop operation)
         if (this.envManager.sunLight) {
             const q0 = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-            this.envManager.sunLight.shadow.mapSize.set(q0.shadowMapSize, q0.shadowMapSize);
+            const cappedShadow = this.currentQuality === 'ultra'
+                ? q0.shadowMapSize
+                : Math.min(q0.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q0.shadowMapSize);
+            this.envManager.sunLight.shadow.mapSize.set(cappedShadow, cappedShadow);
         }
         this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager });
+        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager });
 
         // 3. Initialize Post-Processing EffectComposer
         this.composer = null;
@@ -107,8 +112,12 @@ export class SceneRenderer {
             || ((navigator?.maxTouchPoints || 0) > 0 && window.innerWidth <= 1366)
         );
         this._isTabletTouch = isTabletTouch;
+        this.gpuProfile = detectGpuHardwareProfile(this.renderer);
+        const effMaxDpr = this.currentQuality === 'ultra'
+            ? (quality.maxDPR || 2.0)
+            : Math.min(quality.maxDPR || 1.5, this.gpuProfile.recommendedMaxDpr || 1.5);
         this.dprController = createAdaptiveDprController({
-            minDpr: 1.0, maxDpr: quality.maxDPR || 1.5,
+            minDpr: 1.0, maxDpr: effMaxDpr,
             devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch
         });
         this.renderer.setSize(width, height);
@@ -209,7 +218,7 @@ export class SceneRenderer {
      * Executes the rendering loop for each frame.
      * Automatically handles gizmo layer isolation to avoid ambient occlusion artifacts.
      */
-    render(dt = 0.016, { force = false } = {}) {
+    render(dt = 0.016, { force = false, state = null, phy = null } = {}) {
         if (!force && typeof document !== 'undefined' && (document.body?.classList?.contains('saas-locked') || document.getElementById('saas-workspace-backdrop'))) {
             return;
         }
@@ -220,6 +229,10 @@ export class SceneRenderer {
             const sample = this.dprController.sampleFrame(dt);
             if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
             this.perfGovernor?.onBeforeRender(dt);
+        }
+        if (this.shadowFreeze) {
+            if (force) this.shadowFreeze.invalidate(1);
+            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
         const useComposer = Boolean(this.composer && !quality.bypassComposer);

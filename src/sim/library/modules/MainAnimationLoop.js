@@ -168,7 +168,7 @@ export function runAnimateFrame(deps) {
     }
 
     if (sceneRenderer) {
-        sceneRenderer.render(dt);
+        sceneRenderer.render(dt, { state, phy });
     } else {
         renderer.render(scene, camera);
     }

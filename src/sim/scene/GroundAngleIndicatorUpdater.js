@@ -33,6 +33,13 @@ export function makeAxisTagTexture(text, color, bgColor = 'rgba(15, 23, 42, 0.94
 
 export function getGroundAngleBadgeTexture(angleDeg, deps) {
   const { THREE } = deps;
+  const sign = (angleDeg > 0.05) ? '+' : (angleDeg < -0.05 ? '' : '');
+  const angleStr = `${sign}${angleDeg.toFixed(1)}°`;
+  const existingTex = deps.groundAngleBadgeTexture;
+  if (existingTex && existingTex.userData && existingTex.userData.lastAngleStr === angleStr) {
+    return existingTex;
+  }
+
   let canvas = deps.groundAngleBadgeCanvas;
   if (!canvas) {
     canvas = document.createElement('canvas');
@@ -68,18 +75,19 @@ export function getGroundAngleBadgeTexture(angleDeg, deps) {
   ctx.font = '900 110px "JetBrains Mono", monospace, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const sign = (angleDeg > 0.05) ? '+' : (angleDeg < -0.05 ? '' : '');
-  const angleStr = `${sign}${angleDeg.toFixed(1)}°`;
   ctx.fillText(angleStr, 190, 95);
 
-  let tex = deps.groundAngleBadgeTexture;
+  let tex = existingTex;
   if (!tex) {
     tex = new THREE.CanvasTexture(canvas);
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
+    tex.userData = { lastAngleStr: angleStr };
     deps.groundAngleBadgeTexture = tex;
   } else {
+    tex.userData = tex.userData || {};
+    tex.userData.lastAngleStr = angleStr;
     tex.needsUpdate = true;
   }
   return tex;
@@ -114,6 +122,15 @@ export function updateCargoGroundAngleIndicator3D(deps) {
 
   // Spreader reference orientation (Yellow is parallel to spreader, Red is perpendicular)
   const spreaderDeg = state.spreaderAlignWithCargo ? yawDeg : (state.spreaderYawDeg || 0);
+  const geomKey = `${yawDeg.toFixed(2)}|${spreaderDeg.toFixed(2)}|${(L || 6).toFixed(2)}|${(W || 2.4).toFixed(2)}`;
+  if (groundAngleParts._lastGeomKey === geomKey) {
+    if (phy.cargoPos) {
+      cargoGroundAngleGroup.position.x = phy.cargoPos.x;
+      cargoGroundAngleGroup.position.z = phy.cargoPos.z;
+    }
+    return;
+  }
+  groundAngleParts._lastGeomKey = geomKey;
   const spreaderRad = THREE.MathUtils.degToRad(spreaderDeg);
 
   // 1. Rotate Yellow Group (Parallel to Spreader)
