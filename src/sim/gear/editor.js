@@ -6,358 +6,50 @@
  * gear — part of the lifting simulator.
  * These files are assembled into one module so they share state, physics and the scene.
  */
-        function freshGear() {
-            // Placeholder ratings — overwritten by autoSizeGearForLoad(WLL/SWL/MBL) on boot / cargo change
+        const _gearRt = GFX.GearModules.createGearRuntimeState();
+        function _gearDeps() {
             return {
-                selection: [],
-                legs: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ lengthM: null, swlT: 16, diaMm: 22, massKg: null, sf: 5, mblT: 80, grade: null, broken: false, slingType: null, parts: 1 })),
-                uppers: [0, 1, 2, 3].map(() => ({ lengthM: null, swlT: 26, diaMm: 26, massKg: null, sf: 5, mblT: 130, grade: null, broken: false, slingType: null, parts: 1 })),
-                hangers: [0, 1, 2, 3, 4, 5].map(() => ({ lengthM: null, swlT: 16, diaMm: 22, massKg: null, sf: 5, mblT: 80, grade: null, broken: false, slingType: null, parts: 1 })),
-                shackles: [0, 1, 2, 3].map(() => ({ swlT: 26, massKg: null, pinMm: 38, jawMm: 54, sf: 6, mblT: 156 })),
-                beam: { swlT: 32, massT: null, lengthM: null, widthM: null, depthM: 0.24, sf: 4, mblT: 128 },
-                hook: { swlT: 40, massKg: 380, sf: 4, mblT: 160 },
-                members: {},
-                extraCables: []
+                THREE, state, phy, L,
+                bi: typeof bi === 'function' ? bi : (k => k),
+                RIG: typeof RIG !== 'undefined' ? RIG : null,
+                CAE: typeof CAE !== 'undefined' ? CAE : null,
+                GFX: typeof GFX !== 'undefined' ? GFX : null,
+                memberStore: typeof memberStore === 'function' ? memberStore : null,
+                memberSpec: typeof memberSpec === 'function' ? memberSpec : null,
+                memberCatalog: typeof memberCatalog === 'function' ? memberCatalog : null,
+                memberDiameter: typeof memberDiameter === 'function' ? memberDiameter : null,
+                syncCableAutoBalanceVisibility: typeof syncCableAutoBalanceVisibility === 'function' ? syncCableAutoBalanceVisibility : null,
+                createSliderRow: typeof createSliderRow === 'function' ? createSliderRow : null,
+                preserveOtherCables: typeof preserveOtherCables === 'function' ? preserveOtherCables : null,
+                scheduleRebuildSpreaderVisuals: typeof scheduleRebuildSpreaderVisuals === 'function' ? scheduleRebuildSpreaderVisuals : null,
+                seedBeamsFromKinematic: typeof seedBeamsFromKinematic === 'function' ? seedBeamsFromKinematic : null,
+                renderGearFields: typeof renderGearFields === 'function' ? renderGearFields : null
             };
         }
 
-        function gearIsSelected(kind, role, index) {
-            return state.gear.selection.some(s => s.kind === kind && (kind !== 'sling' || s.role === role) && s.index === index);
-        }
-
-        function gearIsCtrlHover(kind, role, index) {
-            const h = state.gear && state.gear.ctrlHover;
-            if (!h || h.kind !== kind) return false;
-            if (kind === 'sling') return h.role === role && (h.index || 0) === (index || 0);
-            if (kind === 'member') return h.memberId === role;
-            return (h.index || 0) === (index || 0);
-        }
+        function freshGear() { return GFX.GearModules.freshGear(); }
+        function gearIsSelected(kind, role, index) { return GFX.GearModules.gearIsSelected(kind, role, index, state); }
+        function gearIsCtrlHover(kind, role, index) { return GFX.GearModules.gearIsCtrlHover(kind, role, index, state); }
         if (typeof window !== 'undefined') window.gearIsCtrlHover = gearIsCtrlHover;
 
-        function gearRecord(sel) {
-            if (sel.kind === 'sling' && sel.role === 'extra') return (state.gear.extraCables || [])[sel.index] || null;
-            if (sel.kind === 'sling' && sel.role === 'upper') return (state.gear.uppers || [])[sel.index] || null;
-            if (sel.kind === 'sling' && sel.role === 'hanger') return (state.gear.hangers || [])[sel.index] || null;
-            if (sel.kind === 'sling') return (state.gear.legs || [])[sel.index] || null;
-            if (sel.kind === 'shackle') return state.gear.shackles[sel.index];
-            if (sel.kind === 'member') return memberStore(sel.memberId);
-            if (sel.kind === 'beam') return state.gear.beam;
-            if (sel.kind === 'cargo') {
-                if (!state.gear.cargo) state.gear.cargo = {};
-                Object.assign(state.gear.cargo, {
-                    L: state.L, W: state.W, H: state.H, weight: state.weight,
-                    cogX: state.cogX, cogY: state.cogY, cogZ: state.cogZ,
-                    tareT: state.tareT != null ? state.tareT : null
-                });
-                return state.gear.cargo;
-            }
-            return state.gear.hook;
-        }
+        function gearRecord(sel) { return GFX.GearModules.gearRecord(sel, _gearDeps()); }
+        function gearItemLabel(s) { return GFX.GearModules.gearItemLabel(s, _gearDeps()); }
+        function gearTitle() { return GFX.GearModules.gearTitle(_gearDeps()); }
+        function gearItemKey(s) { return GFX.GearModules.gearItemKey(s); }
+        function mainMemberId() { return GFX.GearModules.mainMemberId(_gearDeps()); }
+        function subMemberIds() { return GFX.GearModules.subMemberIds(_gearDeps()); }
+        function releaseBeamLengthOverrides() { return GFX.GearModules.releaseBeamLengthOverrides(state); }
+        function clearSlingLengthOverridesForBeamChange() { return GFX.GearModules.clearSlingLengthOverridesForBeamChange(_gearDeps()); }
+        if (typeof window !== 'undefined') window.clearSlingLengthOverridesForBeamChange = clearSlingLengthOverridesForBeamChange;
 
-        function gearItemLabel(s) {
-            if (!s) return L('Item', 'Thiết bị');
-            if (s.kind === 'member') {
-                const spec = memberSpec(s.memberId);
-                return spec ? bi(spec.nameKey) : bi('gearBeam');
-            }
-            const hier = (typeof RIG !== 'undefined' && RIG.resolveCableLabel && (s.kind === 'sling' || s.kind === 'shackle'))
-                ? RIG.resolveCableLabel(s.kind === 'shackle' ? 'leg' : (s.role || 'leg'), s.index || 0, state, phy)
-                : `LP${(s.index || 0) + 1}`;
-            if (s.kind === 'sling' && s.role === 'extra') return L(`Extra rope ${hier}`, `Cáp thêm ${hier}`);
-            if (s.kind === 'sling' && s.role === 'upper') return L(`Upper sling ${hier}`, `Cáp treo ${hier}`);
-            if (s.kind === 'sling' && s.role === 'hanger') return L(`Hanger ${hier}`, `Cáp treo ${hier}`);
-            if (s.kind === 'sling') return L(`Sling leg ${hier}`, `Cáp nhánh ${hier}`);
-            if (s.kind === 'shackle') return L(`Shackle ${hier}`, `Ma ní ${hier}`);
-            if (s.kind === 'beam') return bi('gearBeam');
-            if (s.kind === 'cargo') return L('Cargo / Load', 'Kiện hàng');
-            if (s.kind === 'hook') return bi('gearHook');
-            return L('Item', 'Thiết bị');
-        }
-
-        function gearTitle() {
-            const sel = state.gear.selection;
-            if (!sel.length) return L('Gear data', 'Thông số thiết bị');
-            if (sel.length === 1) return gearItemLabel(sel[0]);
-            return L(`${sel.length} selected parts`, `${sel.length} thiết bị đã chọn`);
-        }
-
-        function gearItemKey(s) {
-            return `${s.kind}|${s.role || ''}|${s.index}|${s.memberId || ''}`;
-        }
-
-        function mainMemberId() {
-            if (state.beamType === 'spreader' || state.beamType === 'lifting_beam') return 'main';
-            if (state.beamType === 'modular_truss') return 'truss';
-            if (state.beamType === 'cascaded') return 'top';
-            if (state.beamType === 'inline4') return 'i4top';
-            if (state.beamType === 'inline8') return 'n8top';
-            if (state.beamType === 'spatial8') return 's8top';
-            const cat = memberCatalog();
-            const along = cat.find(m => m.axis === 'x');
-            return along ? along.id : (cat[0] ? cat[0].id : null);
-        }
-
-        function subMemberIds() {
-            return ['lowPlus', 'lowMinus', 'barPos', 'barNeg'].filter(id => memberCatalog().some(m => m.id === id));
-        }
-
-        function releaseBeamLengthOverrides() {
-            state.customBeamLengthMode = false;
-            state.holdCableLength = false;
-            state.heldCableL0 = null;
-            if (state.gear && state.gear.beam) {
-                state.gear.beam.lengthM = null;
-                state.gear.beam.widthM = null;
-            }
-            if (state.gear && state.gear.members) {
-                Object.keys(state.gear.members).forEach(id => {
-                    state.gear.members[id].lengthM = null;
-                    state.gear.members[id].aM = null;
-                    state.gear.members[id].bM = null;
-                    state.gear.members[id].picks = [];
-                });
-            }
-            if (state.gear) state.gear.extraCables = [];
-            if (state.gear) {
-                state.gear.legs.forEach(l => { l.broken = false; });
-                state.gear.uppers.forEach(u => { u.broken = false; });
-                if (state.gear.hangers) state.gear.hangers.forEach(h => { h.broken = false; });
-            }
-        }
-
-        /**
-         * When switching beam topology (modular ↔ cascaded ↔ frame ↔ …), drop every
-         * per-cable length lock inherited from the previous graph. Leaving asymmetric
-         * Nhớm/userSet L0 on uppers is what locks a tilted cargo into the next plan.
-         */
-        function clearSlingLengthOverridesForBeamChange() {
-            releaseBeamLengthOverrides();
-            state.slingUserSet = false;
-            state.upperSlingLength = null;
-            state.lowerSlingLength = null;
-            state.hangerSlingLength = 2.0;
-            state.slingLength = null;
-            state.cableAdjustMode = false;
-            state.legDeltaL = [0, 0, 0, 0, 0, 0, 0, 0];
-            if (state.gear) {
-                const wipe = (rec) => {
-                    if (!rec) return;
-                    rec.lengthM = null;
-                    rec.userSet = false;
-                    rec.broken = false;
-                };
-                (state.gear.uppers || []).forEach(wipe);
-                (state.gear.legs || []).forEach(wipe);
-                (state.gear.hangers || []).forEach(wipe);
-            }
-            if (typeof syncCableAutoBalanceVisibility === 'function') syncCableAutoBalanceVisibility();
-        }
-        if (typeof window !== 'undefined') {
-            window.clearSlingLengthOverridesForBeamChange = clearSlingLengthOverridesForBeamChange;
-        }
-
-        function appendSpreaderInspector(box) {
-            const sel = state.gear.selection[0];
-            const id = sel && sel.memberId ? sel.memberId : mainMemberId();
-            const spec = id ? memberSpec(id) : null;
-            if (!spec) return;
-            const rec = memberStore(id);
-            const addRow = (label, value, min, max, step, onChange) => {
-                const row = createSliderRow({
-                    label,
-                    value,
-                    min,
-                    max,
-                    step,
-                    decimals: step < 1 ? 2 : 0,
-                    unit: label.includes('(mm)') ? ' mm' : (label.includes('(m)') ? ' m' : (label.includes('(t)') ? ' t' : '')),
-                    accent: label.includes('WLL') || label.includes('Tự trọng') ? 'amber' : 'sky',
-                    onInput: (v) => {
-                        preserveOtherCables();
-                        onChange(THREE.MathUtils.clamp(v, min, max));
-                        scheduleRebuildSpreaderVisuals();
-                        if (state.poseLock) seedBeamsFromKinematic();
-                    },
-                    onChange: (v) => {
-                        preserveOtherCables();
-                        onChange(THREE.MathUtils.clamp(v, min, max));
-                        scheduleRebuildSpreaderVisuals();
-                        if (state.poseLock) seedBeamsFromKinematic();
-                        renderGearFields();
-                    }
-                });
-                box.appendChild(row.wrap);
-            };
-            const spanMax = spec.axis === 'z' ? 6 : 14;
-            const spanMin = spec.axis === 'z' ? 0.6 : 1;
-            addRow('Chiều dài thanh đang chọn (m)', spec.length, spanMin, spanMax, 0.05, v => {
-                state.customBeamLengthMode = true;
-                rec.lengthM = v;
-            });
-            addRow('Đường kính thanh đang chọn (mm)', (rec.odMm != null ? rec.odMm : memberDiameter(id) * 1000), 80, 400, 5, v => {
-                rec.odMm = v;
-            });
-            addRow('WLL thanh đang chọn (t)', rec.swlT != null ? rec.swlT : (state.gear.beam.swlT || 40), 1, 2000, 0.5, v => {
-                rec.swlT = v;
-            });
-            addRow('Tự trọng thanh đang chọn (t)', rec.massT != null ? rec.massT : 0.3, 0.02, 20, 0.05, v => {
-                rec.massT = v;
-            });
-            const picks = rec.picks || [];
-            picks.forEach((p, i) => {
-                addRow(`Điểm bắt thêm ${i + 1} (m)`, p.off || 0, -spanMax / 2, spanMax / 2, 0.05, v => {
-                    p.off = v;
-                    (state.gear.extraCables || []).forEach(ex => { if (ex.pickId === p.id) ex.off = v; });
-                });
-            });
-            (state.gear.extraCables || []).forEach((ex, i) => {
-                if (ex.memberId !== id) return;
-                addRow(`Cáp thêm ${i + 1} · dài (m)`, ex.lengthM != null ? ex.lengthM : 1, 0.2, 40, 0.05, v => {
-                    ex.lengthM = v;
-                    ex.userSet = true;
-                });
-            });
-            const addPickBtn = document.createElement('button');
-            addPickBtn.type = 'button';
-            addPickBtn.className = 'w-full text-[11px] font-bold rounded bg-sky-800 hover:bg-sky-700 px-2 py-1';
-            addPickBtn.textContent = L('Add a pick on this bar', 'Thêm điểm bắt trên thanh này');
-            addPickBtn.addEventListener('click', () => { addMemberPick(id); });
-            const addCableBtn = document.createElement('button');
-            addCableBtn.type = 'button';
-            addCableBtn.className = 'w-full text-[11px] font-bold rounded bg-amber-800 hover:bg-amber-700 px-2 py-1';
-            addCableBtn.textContent = L('Add a rope on the latest pick', 'Thêm cáp vào điểm bắt mới nhất');
-            addCableBtn.addEventListener('click', () => { addMemberCable(id); });
-            const saveBtn = document.createElement('button');
-            saveBtn.type = 'button';
-            saveBtn.className = 'w-full text-[11px] font-bold rounded bg-emerald-800 hover:bg-emerald-700 px-2 py-1';
-            saveBtn.textContent = L('Save this rig to the library', 'Lưu bộ treo này vào thư viện');
-            saveBtn.addEventListener('click', saveCurrentRigToLibrary);
-            box.appendChild(addPickBtn);
-            box.appendChild(addCableBtn);
-            box.appendChild(saveBtn);
-        }
-
-        function addMemberPick(id) {
-            const spec = memberSpec(id);
-            if (!spec) return;
-            const rec = memberStore(id);
-            if (!rec.picks) rec.picks = [];
-            let off = 0;
-            let guard = 0;
-            while (rec.picks.some(p => Math.abs((p.off || 0) - off) < 0.18) && guard < 16) {
-                off = (guard % 2 === 0 ? 1 : -1) * 0.28 * (Math.floor(guard / 2) + 1);
-                guard++;
-            }
-            off = THREE.MathUtils.clamp(off, -spec.length / 2 + 0.1, spec.length / 2 - 0.1);
-            rec.picks.push({ id: 'pk' + Date.now(), off: off });
-            preserveOtherCables();
-            scheduleRebuildSpreaderVisuals();
-            if (state.poseLock) seedBeamsFromKinematic();
-            renderGearFields();
-            const status = document.getElementById('sim-status-text');
-            if (status) status.textContent = `Đã thêm điểm bắt trên ${gearTitle()}.`;
-        }
-
-        function addMemberCable(id) {
-            const rec = memberStore(id);
-            const picks = rec.picks || [];
-            if (!picks.length) addMemberPick(id);
-            const pick = (memberStore(id).picks || []).slice(-1)[0];
-            if (!pick) return;
-            if (!state.gear.extraCables) state.gear.extraCables = [];
-            if (state.gear.extraCables.length >= 8) {
-                const status = document.getElementById('sim-status-text');
-                if (status) status.textContent = 'Đã đủ 8 cáp thêm.';
-                return;
-            }
-            const spec = memberSpec(id);
-            state.gear.extraCables.push({
-                id: 'ex' + Date.now(),
-                memberId: id,
-                pickId: pick.id,
-                off: pick.off,
-                to: spec && spec.axis === 'z' ? 'cargo' : 'hook',
-                lug: state.gear.extraCables.length % Math.max(1, state.lugs.length),
-                lengthM: null,
-                swlT: 12,
-                diaMm: 18,
-                slingType: state.slingType || 'wire',
-                broken: false
-            });
-            preserveOtherCables();
-            scheduleRebuildSpreaderVisuals();
-            if (state.poseLock) seedBeamsFromKinematic();
-            renderGearFields();
-            const status = document.getElementById('sim-status-text');
-            if (status) status.textContent = 'Đã thêm một sợi cáp tại điểm bắt đang chọn.';
-        }
-
-        function saveCurrentRigToLibrary() {
-            const snap = {
-                id: 'userrig' + Date.now(),
-                name: 'Bộ treo ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-                beamType: state.beamType,
-                slingType: state.slingType,
-                hwType: state.hwType,
-                slingLength: state.slingLength,
-                rigFit: state.rigFit,
-                members: JSON.parse(JSON.stringify(state.gear.members || {})),
-                extraCables: JSON.parse(JSON.stringify(state.gear.extraCables || []))
-            };
-            const key = 'lp-user-rigs';
-            const list = JSON.parse(localStorage.getItem(key) || '[]');
-            list.unshift(snap);
-            localStorage.setItem(key, JSON.stringify(list.slice(0, 24)));
-            mountUserRigCard(snap);
-            const status = document.getElementById('sim-status-text');
-            if (status) status.textContent = `Đã lưu "${snap.name}" vào thư viện phương án dầm.`;
-        }
-
-        function applyUserRig(snap) {
-            state.beamType = snap.beamType || state.beamType;
-            state.slingType = snap.slingType || state.slingType;
-            state.hwType = snap.hwType || state.hwType;
-            if (snap.slingLength) state.slingLength = snap.slingLength;
-            state.rigFit = snap.rigFit === 'auto' ? 'auto' : 'fixed';
-            state.gear.members = JSON.parse(JSON.stringify(snap.members || {}));
-            state.gear.extraCables = JSON.parse(JSON.stringify(snap.extraCables || []));
-            state.holdCableLength = false;
-            state.heldCableL0 = null;
-            if (state.rigFit !== 'auto') state.customBeamLengthMode = true;
-            document.querySelectorAll('#beam-store .card-btn').forEach(c => c.classList.toggle('active', c.dataset.beam === snap.id));
-            syncRigFitButton();
-            scheduleRebuildSpreaderVisuals();
-            if (state.poseLock) seedBeamsFromKinematic();
-            const status = document.getElementById('sim-status-text');
-            if (status) status.textContent = `Đã mở "${snap.name}" từ thư viện.`;
-        }
-
-        function mountUserRigCard(snap) {
-            const container = document.getElementById('beam-store');
-            if (!container || container.querySelector(`[data-beam="${snap.id}"]`)) return;
-            const card = document.createElement('div');
-            card.className = 'card-btn';
-            card.dataset.beam = snap.id;
-            const n = (snap.extraCables || []).length;
-            card.innerHTML = `<div class="text-[11px] font-bold text-emerald-300 truncate">${snap.name}</div><div class="text-[9px] text-slate-400 truncate">${n} cáp thêm · ${snap.rigFit === 'auto' ? 'Auto' : 'Cố định'}</div>`;
-            card.addEventListener('click', () => applyUserRig(snap));
-            container.appendChild(card);
-        }
-
-        function restoreUserRigs() {
-            try {
-                JSON.parse(localStorage.getItem('lp-user-rigs') || '[]').forEach(mountUserRigCard);
-            } catch (err) { /* thư viện trống */ }
-        }
-
-        function syncRigFitButton() {
-            const btn = document.getElementById('btn-rig-fit');
-            if (!btn) return;
-            const auto = state.rigFit === 'auto';
-            btn.textContent = auto ? 'Auto cáp' : 'Cố định';
-            btn.classList.toggle('emerald', auto);
-            btn.classList.toggle('text-amber-200', !auto);
-        }
+        function appendSpreaderInspector(box) { return GFX.GearModules.appendSpreaderInspector(box, _gearDeps()); }
+        function addMemberPick(id) { return GFX.GearModules.addMemberPick(id, _gearDeps()); }
+        function addMemberCable(id) { return GFX.GearModules.addMemberCable(id, _gearDeps()); }
+        function saveCurrentRigToLibrary() { return GFX.GearModules.saveCurrentRigToLibrary(_gearDeps()); }
+        function applyUserRig(snap) { return GFX.GearModules.applyUserRig(snap, _gearDeps()); }
+        function mountUserRigCard(snap) { return GFX.GearModules.mountUserRigCard(snap, _gearDeps()); }
+        function restoreUserRigs() { return GFX.GearModules.restoreUserRigs(_gearDeps()); }
+        function syncRigFitButton() { return GFX.GearModules.syncRigFitButton(state); }
 
         // The editor can be opened on the load itself, not only on one cable.
         // In that view "cut cable" must mean every lower leg which supports the
