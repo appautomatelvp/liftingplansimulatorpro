@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:41 | Nhánh: feat/horizon-clouds | Commit cuối: 682bd8e docs(memory): mark Safe Monolith Refactoring Wave 2 (Strangler Fig) DONE (8 minutes ago)
-Tổng: 437 file, 98820 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 18:44 | Nhánh: feat/horizon-clouds | Commit cuối: 37d933c refactor(session): wave 3 step 1 - extract LP/CoG sliders and OOG Cargo UI sync modules (3 minutes ago)
+Tổng: 440 file, 98808 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -41,7 +41,7 @@ Tổng: 437 file, 98820 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/scene.js (1991 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/session/presets_events.js (3680 dòng)
-- src/sim/session/ui_units_bom.js (1640 dòng)
+- src/sim/session/ui_units_bom.js (1321 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1171 dòng)
 - src/sim/weather_fx.js (596 dòng)
@@ -364,12 +364,15 @@ Tổng: 437 file, 98820 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
-| `src/sim/session/modules/index.js` | 7 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
+| `src/sim/session/modules/index.js` | 12 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
 | `src/sim/session/modules/LpCogAndOogDefaults.js` | 139 | Đồng bộ thanh kéo LP/CoG, khởi tạo thông số mặc định hàng quá khổ OOG và cập nhật nhãn trạng thái OOG |
 | `src/sim/session/modules/OogCargoUiSync.js` | 209 | Đồng bộ bảng điều khiển hàng quá khổ OOG (Open Top, Flat Rack, Platform) và giới hạn thanh kéo |
+| `src/sim/session/modules/RiggingBomUiRenderer.js` | 94 | Hiển thị bảng kê vật tư nâng hạ (BOM: móc cẩu, cáp, ma ní, dầm ngáng, tăng đơ) lên giao diện UI |
+| `src/sim/session/modules/RiggingTopologyResolver.js` | 124 | Giải sơ đồ phân nhánh cáp nâng hạ chuẩn ASME/DNV (Topology) và tính bảng kê số lượng vật tư bộ treo (BOM) |
+| `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1148 |  ⚠️>300 |
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
-| `src/sim/session/ui_units_bom.js` | 1640 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
+| `src/sim/session/ui_units_bom.js` | 1321 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
 | `src/sim/telemetry.js` | 1171 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
 | `src/sim/ui-layout.js` | 241 |  |

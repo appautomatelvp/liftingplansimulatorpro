@@ -5,3 +5,8 @@ export {
   syncCoGSlidersFromState
 } from './LpCogAndOogDefaults.js';
 export { syncOogCargoUI } from './OogCargoUiSync.js';
+export {
+  M_TO_FT, FT_TO_M, isImperial, toDisplayLen, fromInputLen, getLenUnit, updateUnitDisplayElements
+} from './UnitConversionUi.js';
+export { getRiggingTopology, getRiggingBOM } from './RiggingTopologyResolver.js';
+export { updateRiggingBOMUI } from './RiggingBomUiRenderer.js';
