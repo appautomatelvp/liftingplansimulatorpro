@@ -34,3 +34,5 @@ export { bindRiggingStoreCards } from './RiggingStoreCardsBinder.js';
 export { bindHoistHeightAndSlew } from './HoistHeightAndSlewBinder.js';
 export { bindHoistPendantHold } from './HoistPendantHoldBinder.js';
 export { bindHoistTrialAndReset } from './HoistTrialAndResetBinder.js';
+export { createSyncDisplayOptionsUI } from './DisplayOptionsSyncBinder.js';
+export { bindTopDropdownsAndToggles } from './TopDropdownsAndTogglesBinder.js';
