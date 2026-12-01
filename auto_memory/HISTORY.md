@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 21:52 [refactor] Hoan tat Dot 7 Strangler Fig (8/8 buoc): rut mong file vat ly cuoi cung >3000 dong src/sim/physics/beams_seed.js tu 3005 xuong 186 dong (-93.8%) thanh 17 module chuyen trach + index.js tai src/sim/physics/beams/ (73-237 dong/file < 250) noi qua GFX.BeamPhysicsModules; giu nguyen 100% hanh vi XPBD/STS/Rapier3D va 29 window.*, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
+- Nhánh: feat/horizon-clouds | Commit trước đó: 2858077
+- File: src/sim/physics/beams_seed.js,src/graphics/index.js,src/sim/physics/beams/*
+
+## 2026-12-01 21:15 [docs] Lap ke hoach Tai cau truc an toan Dot 7 (8 buoc Strangler Fig Wave 7): tach mong file vat ly src/sim/physics/beams_seed.js (3005 -> ~195 dong) thanh 17 module + index.js duoi src/sim/physics/beams/ (<250 dong/file) noi qua GFX.BeamPhysicsModules, giu 100% hanh vi XPBD/STS/Rapier3D va khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 62eabc1
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 21:10 [refactor] Hoan tat Dot 6 Strangler Fig (7/7 buoc): rut mong src/sim/rigging/hook_pool.js tu 3137 xuong 182 dong (-94.2%) thanh 17 module chuyen trach + index.js tai src/sim/rigging/pool/ (78-246 dong/file < 250) noi qua GFX.HookPoolModules; giu nguyen 100% hanh vi 3D, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
 - Nhánh: feat/horizon-clouds | Commit trước đó: 99259bb
 - File: src/sim/rigging/hook_pool.js,src/graphics/index.js,src/sim/rigging/pool/*

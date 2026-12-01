@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:51 | Nhánh: feat/horizon-clouds | Commit cuối: 2041fef refactor(physics): wave 7 step 7 - extract XPBD substep bodies/cables integrator and ground contacts/damping (3 minutes ago)
+Cập nhật: 2026-12-01 21:53 | Nhánh: feat/horizon-clouds | Commit cuối: 2858077 refactor(physics): wave 7 step 8 - extract XPBD frame orchestrator and structural deformation step (2 minutes ago)
 Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
