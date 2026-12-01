@@ -163,13 +163,10 @@ export class EnvironmentManager {
     this.scene.environmentIntensity = preset.envIntensity;
 
     if (!this.currentHDREnvMap) {
-      if (preset.id === 'dark_studio' || preset.id === 'print_plan') {
-        const softboxTex = createStudioSoftboxEnvMap(THREE, this.renderer, this.pmremGenerator, preset.id === 'print_plan' ? 'light' : 'dark');
-        if (softboxTex) this.scene.environment = softboxTex;
-        else this.generateProceduralSkyHDR(preset);
-      } else {
-        this.generateProceduralSkyHDR(preset);
-      }
+      const isStudio = preset.id === 'dark_studio' || preset.id === 'print_plan';
+      const softboxTex = isStudio ? createStudioSoftboxEnvMap(THREE, this.renderer, this.pmremGenerator, preset.id === 'print_plan' ? 'light' : 'dark') : null;
+      if (softboxTex) this.scene.environment = softboxTex;
+      else this.generateProceduralSkyHDR(preset);
     } else if (preset.solidBackground === undefined) {
       if (this.skyDome) this.skyDome.visible = false;
       this.scene.background = this.currentHDREnvMap;
@@ -179,10 +176,9 @@ export class EnvironmentManager {
   }
 
   async loadHDREnvironment(source, options = {}) {
-    let url = source;
-    let isBlobUrl = false;
+    const isBlobUrl = source instanceof Blob || source instanceof File;
+    const url = isBlobUrl ? URL.createObjectURL(source) : source;
     const fileName = typeof source === 'string' ? source : source.name || 'custom.hdr';
-    if (source instanceof Blob || source instanceof File) { url = URL.createObjectURL(source); isBlobUrl = true; }
     const ext = fileName.split('?')[0].split('.').pop().toLowerCase();
     try {
       const texture = await (ext === 'exr' ? this.exrLoader : this.rgbeLoader).loadAsync(url);
@@ -192,9 +188,8 @@ export class EnvironmentManager {
       this.currentHDREnvMap = envMap;
       this.scene.environment = envMap;
       const preset = LIGHTING_PRESETS[this.currentPresetId];
-      if (preset && preset.solidBackground !== undefined) {
-        this.applyVietnamHorizonAtmosphere(preset);
-      } else {
+      if (preset && preset.solidBackground !== undefined) this.applyVietnamHorizonAtmosphere(preset);
+      else {
         if (this.skyDome) this.skyDome.visible = false;
         this.scene.background = envMap;
         this.scene.backgroundBlurriness = options.blurriness || (preset && preset.backgroundBlur) || 0.0;

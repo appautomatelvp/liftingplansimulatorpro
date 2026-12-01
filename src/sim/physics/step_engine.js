@@ -216,7 +216,8 @@
                     frameDt
                 });
                 if (handled) {
-                    publishCableLoads();
+                    if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
+            else publishCableLoads();
                     const hookY = document.getElementById('inp-hook-y');
                     if (hookY) { phy.suppressHookInput = true; hookY.value = phy.hookPos.y.toFixed(2); phy.suppressHookInput = false; }
                     const hookLbl = document.getElementById('val-hook-y');
@@ -246,7 +247,8 @@
                 phy.freeFall = lpc.cargoFreeFall && (phy.groundClearance || 0) > 0.04;
                 phy.beamFreeFall = lpc.beamFreeFall;
             }
-            publishCableLoads();
+            if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
+            else publishCableLoads();
             if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
                 const liveCables = (phy.cables || []).map((c, idx) => {
                     if (cableIsBroken(c)) return null;

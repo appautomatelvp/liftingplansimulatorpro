@@ -18,7 +18,10 @@ import { EnvironmentManager } from './EnvironmentManager.js';
 import { PBRMaterialFactory } from './PBRMaterialFactory.js';
 import { applyToneSettingsToCanvas, loadSavedToneSettings } from './GraphicsToneHelper.js';
 import { createAdaptiveDprController } from './StudioLightingRig.js';
+import { createAdaptivePerfGovernor, disposeObject3D } from './PerformanceOptimizer.js';
 import { syncCameraProjectionSize } from './OrthoCameraBridge.js';
+
+export { disposeObject3D };
 
 export const QUALITY_TIERS = {
     ultra: {
@@ -69,6 +72,7 @@ export class SceneRenderer {
             const q0 = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
             this.envManager.sunLight.shadow.mapSize.set(q0.shadowMapSize, q0.shadowMapSize);
         }
+        this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager });
 
         // 3. Initialize Post-Processing EffectComposer
         this.composer = null;
@@ -215,6 +219,7 @@ export class SceneRenderer {
         if (this.dprController && !force) {
             const sample = this.dprController.sampleFrame(dt);
             if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
+            this.perfGovernor?.onBeforeRender(dt);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
         const useComposer = Boolean(this.composer && !quality.bypassComposer);
