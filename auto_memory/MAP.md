@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:05 | Nhánh: feat/horizon-clouds | Commit cuối: 05ec0a1 Snapshot 100001122026 (test): truoc khi lam platform-v2-seo-composer-cms (5 minutes ago)
-Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:08 | Nhánh: feat/horizon-clouds | Commit cuối: 9921804 feat(seo): split static bilingual SEO landing pages (/, /vi/) and 3D simulator (/app/) (4 minutes ago)
+Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3199 dòng)
@@ -49,7 +49,7 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/rigging/draw_update.js (853 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
-- src/sim/session/prelift_reset.js (1142 dòng)
+- src/sim/session/prelift_reset.js (1156 dòng)
 - src/sim/session/presets_events.js (3680 dòng)
 - src/sim/session/ui_units_bom.js (1967 dòng)
 - src/sim/state.js (608 dòng)
@@ -64,8 +64,10 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - test/v3_ruler_drag_hoist_sts_gear_regression.test.js (449 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
+- src/seo/mini_tools_engine.js
 - src/utils/firestoreSanitize.js
 - src/utils/localDataStore.js
+- test/seo_mini_tools.test.js
 
 ## Danh sách file
 | File | Dòng | Mục đích |
@@ -289,6 +291,8 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_views.js` | 184 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
+| `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
+| `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
@@ -321,7 +325,7 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
-| `src/sim/session/prelift_reset.js` | 1142 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1156 |  ⚠️>300 |
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 1967 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
 | `src/sim/state.js` | 608 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
@@ -396,6 +400,7 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/saas_access.test.js` | 59 |  |
 | `test/security_headers.test.js` | 48 |  |
+| `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
 | `test/sling_angle_gizmo.test.js` | 57 |  |
@@ -410,6 +415,14 @@ Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 151 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/workspace_data.test.js` | 155 |  |
+| `tools/cog-asymmetric-lift/index.html` | 37 |  |
+| `tools/ground-bearing-pressure/index.html` | 36 |  |
+| `tools/rigging-wll-lookup/index.html` | 37 |  |
+| `tools/sling-tension-calculator/index.html` | 40 |  |
 | `vercel.json` | 10 |  |
+| `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
+| `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |
+| `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
+| `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 37 |  |
 | `vi/index.html` | 170 |  |
 | `vite.config.js` | 159 |  |

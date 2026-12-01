@@ -54,7 +54,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Cập nhật test:** Cập nhật đường dẫn kiểm tra trong `test/auth_screen.test.js` (kiểm tra cả `index.html`, `vi/index.html`, `app/index.html` không lộ SĐT/email thô) và `playwright.config.js` (`baseURL` trỏ `/app/` cho bộ test simulator hiện có).
 - **Kiểm tra xong:** `npm run build` + `npx vitest run test/auth_screen.test.js test/security_headers.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 2: Động cơ Tính Toán Dùng Chung & 4 Trang Công Cụ Tính Nhanh Miễn Phí (EN + VI)
+#### [x] Bước 2: Động cơ Tính Toán Dùng Chung & 4 Trang Công Cụ Tính Nhanh Miễn Phí (EN + VI)
 - **Tạo mới:**
   - `src/seo/mini_tools_engine.js` (< 210 dòng, `@purpose: Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/`):
     - `calcSlingTensionTool({ loadT, legs, angleDeg, slingType, diameterMm })` → gọi `src/core/standards/slingAngle.js` + `wireRope.js`/`chain.js`/`syntheticSling.js`.

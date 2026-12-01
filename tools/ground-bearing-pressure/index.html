@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Crane Outrigger Ground Bearing Pressure Calculator — SafeLift3D</title>
+  <meta name="description" content="Calculate mobile crane outrigger ground bearing pressure (kPa &amp; T/m²), compare against soil capacity, and size steel or timber crane mats per ASME P30.1 &amp; CIRIA C703.">
+  <link rel="canonical" href="https://safelift3d.com/tools/ground-bearing-pressure/">
+  <link rel="alternate" hreflang="en" href="https://safelift3d.com/tools/ground-bearing-pressure/">
+  <link rel="alternate" hreflang="vi" href="https://safelift3d.com/vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/">
+  <link rel="icon" href="/safelift3d-icons/branding/favicon.ico">
+  <link rel="stylesheet" href="/src/seo/landing.css">
+</head>
+<body>
+  <header class="seo-nav"><div class="wrap seo-nav-in"><a class="brand" href="/"><img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><span>SAFELIFT<b>3D</b></span></a><nav class="nav-links"><a href="/">Home</a><a href="/gallery/">3D Samples</a><a href="/vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/" hreflang="vi">Tiếng Việt</a></nav><a class="btn btn-primary btn-sm" href="/app/">Launch 3D Studio →</a></div></header>
+  <main class="wrap section" data-mini-tool="ground">
+    <span class="kicker">FREE GEOTECHNICAL CALCULATOR · ASME P30.1 · CIRIA C703</span>
+    <h1>Crane Outrigger Ground Bearing Pressure Calculator</h1>
+    <p class="sub">Check outrigger reaction pressure against soil bearing capacity and automatically size required timber or steel spreader mats.</p>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="field"><label for="g-load">Max Outrigger Reaction Force (tonnes)</label><input id="g-load" name="outriggerLoadT" type="number" step="1" min="1" value="35"></div>
+        <div class="field"><label for="g-l">Crane Mat Length (m)</label><input id="g-l" name="matLengthM" type="number" step="0.1" min="0.5" value="2.0"></div>
+        <div class="field"><label for="g-w">Crane Mat Width (m)</label><input id="g-w" name="matWidthM" type="number" step="0.1" min="0.5" value="2.0"></div>
+        <div class="field"><label for="g-soil">Ground / Soil Type</label><select id="g-soil" name="soilKey"></select></div>
+      </div>
+      <div class="card">
+        <h3>Ground Pressure Verification</h3>
+        <div class="result-box" data-tool-output></div>
+        <a class="btn btn-primary" data-launch-3d href="/app/?fromTool=ground">🚀 Simulate Crane &amp; Outrigger Mats in 3D →</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/seo/mini_tools_ui.js"></script>
+</body>
+</html>

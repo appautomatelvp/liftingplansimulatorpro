@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tính Áp Lực Nền Chân Chống Cẩu &amp; Tấm Lót Miễn Phí — SafeLift3D</title>
+  <meta name="description" content="Tính nhanh áp lực chân chống xe cẩu (kPa &amp; T/m²), so sánh sức chịu tải nền đất và chọn diện tích tấm lót thép/gỗ chống lún theo ASME P30.1 &amp; CIRIA C703.">
+  <link rel="canonical" href="https://safelift3d.com/vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/">
+  <link rel="alternate" hreflang="vi" href="https://safelift3d.com/vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/">
+  <link rel="alternate" hreflang="en" href="https://safelift3d.com/tools/ground-bearing-pressure/">
+  <link rel="icon" href="/safelift3d-icons/branding/favicon.ico">
+  <link rel="stylesheet" href="/src/seo/landing.css">
+</head>
+<body>
+  <header class="seo-nav"><div class="wrap seo-nav-in"><a class="brand" href="/vi/"><img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><span>SAFELIFT<b>3D</b></span></a><nav class="nav-links"><a href="/vi/">Trang chủ</a><a href="/vi/thu-vien-mau/">Thư viện mẫu</a><a href="/tools/ground-bearing-pressure/" hreflang="en">English</a></nav><a class="btn btn-primary btn-sm" href="/app/">Mở Xưởng 3D →</a></div></header>
+  <main class="wrap section" data-mini-tool="ground">
+    <span class="kicker">TÍNH TOÁN NỀN ĐẤT MIỄN PHÍ · ASME P30.1 · CIRIA C703</span>
+    <h1>Tính Áp Lực Nền Chân Chống Cẩu &amp; Diện Tích Tấm Lót</h1>
+    <p class="sub">Kiểm chứng nguy cơ sụt lún chân chống xe cẩu và đề xuất kích thước tấm lót an toàn trước khi đưa cẩu vào công trường.</p>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="field"><label for="g-load">Phản lực chân chống lớn nhất (tấn)</label><input id="g-load" name="outriggerLoadT" type="number" step="1" min="1" value="35"></div>
+        <div class="field"><label for="g-l">Chiều dài tấm lót (m)</label><input id="g-l" name="matLengthM" type="number" step="0.1" min="0.5" value="2.0"></div>
+        <div class="field"><label for="g-w">Chiều rộng tấm lót (m)</label><input id="g-w" name="matWidthM" type="number" step="0.1" min="0.5" value="2.0"></div>
+        <div class="field"><label for="g-soil">Loại nền đất công trường</label><select id="g-soil" name="soilKey"></select></div>
+      </div>
+      <div class="card">
+        <h3>Kết Quả Kiểm Định Nền</h3>
+        <div class="result-box" data-tool-output></div>
+        <a class="btn btn-primary" data-launch-3d href="/app/?fromTool=ground">🚀 Mô Phỏng Cẩu &amp; Tấm Lót Trong 3D →</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/seo/mini_tools_ui.js"></script>
+</body>
+</html>
