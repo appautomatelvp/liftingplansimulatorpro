@@ -12,6 +12,22 @@ export function runAnimateFrame(deps) {
         updateWeatherFx, updateCameraCinema, updateCameraFollowSystem, updateCableForceFlows
     } = deps;
 
+    const modal = typeof document !== 'undefined' ? document.getElementById('library-studio-modal') : null;
+    const studioModalOpen = Boolean(modal && modal.classList.contains('open') && studioRenderer);
+    if (GFX && GFX.createIdleFrameGovernor && typeof window !== 'undefined') {
+        if (!camRt.idleGovernor) {
+            camRt.idleGovernor = GFX.createIdleFrameGovernor();
+            camRt.idleGovernor.attachWakeListeners({ canvas: renderer?.domElement || null, state });
+        }
+        const gate = camRt.idleGovernor.shouldRenderFrame({
+            state, phy, replay, camera, controls, camRt, studioModalOpen
+        });
+        if (!gate.shouldRun) {
+            if (gate.sleeping) simClock.getDelta();
+            return;
+        }
+    }
+
     const dt = Math.min(0.05, simClock.getDelta());
     if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
     const rp = state.renderPerf;
@@ -157,10 +173,13 @@ export function runAnimateFrame(deps) {
         renderer.render(scene, camera);
     }
 
-    const modal = document.getElementById('library-studio-modal');
-    if (modal && modal.classList.contains('open') && studioRenderer) {
+    if (studioModalOpen) {
         studioControls.update();
         studioPreviewGroup.rotation.y += 0.0045;
         studioRenderer.render(studioScene, studioCamera);
+    }
+
+    if (camRt.idleGovernor) {
+        camRt.idleGovernor.recordPose({ state, phy, camera, controls });
     }
 }

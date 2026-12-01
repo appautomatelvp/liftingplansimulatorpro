@@ -68,6 +68,7 @@ export {
   stampSpreaderBrandDecals,
   stampCargoBrandPlate
 } from './BrandDecalHelper.js';
+export { createIdleFrameGovernor } from './IdleFrameGovernor.js';
 export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';
 export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';
