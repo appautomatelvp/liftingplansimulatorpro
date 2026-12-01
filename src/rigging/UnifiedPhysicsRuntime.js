@@ -73,7 +73,9 @@ export function installUnifiedPhysicsRuntime() {
     const fr = extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H });
     const beamSpecs = extractBeamSpecsFromSim({ state, phy, L, W });
     if (isStsSpreaderBeam(state) && beamSpecs[0]) {
-      beamSpecs[0] = adjustStsNonPenetratingPose({ beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W });
+      beamSpecs[0] = adjustStsNonPenetratingPose({
+        beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W, directMode: isStsDirectMode(state)
+      });
     }
     oogVisualCenter = fr.oogVisualCenter;
 
