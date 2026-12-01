@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 19:45 | Nhánh: feat/horizon-clouds | Commit cuối: 2c1e07d refactor(session): wave 4 step 7 - extract display options sync and top dropdowns/quick toggles binders (3 minutes ago)
+Cập nhật: 2026-12-01 19:47 | Nhánh: feat/horizon-clouds | Commit cuối: f94032b refactor(session): wave 4 step 8 - extract orientation/dual-proj, camera modes, and site engineering (presets_events 3681 -> 156 lines) (3 minutes ago)
 Tổng: 469 file, 98965 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
