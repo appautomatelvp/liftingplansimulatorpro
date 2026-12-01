@@ -24,11 +24,11 @@ Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG s�
 - Tự động nhận diện & gắn thẻ `userData.structuralPart` (tên tiếng Việt/Anh, cấp bền, ngưỡng gãy tấn, kiểu hỏng `detach` gãy rời hay `crush` móp bẹp) cho từng bộ phận nhô ra trên các mẫu có sẵn: **Ô tô (`car`: gương trái/phải, thanh nóc, nóc cabin, cản)**, **Máy biến áp (`transformer`: trụ sứ, cánh tản nhiệt, bình dầu phụ)**, **Bồn áp lực (`vessel`: cổ ống/van, lan can)**, **Tàu (`boat`)**, **Máy xúc (`excavator`)**, **Kiện gỗ (`crate`)**, **Container**.
 - Mở rộng **Visual 3D CAD Studio** (`CadSolidSchema.js` + `cad_studio_panels.js`): cho phép người dùng chọn **Cấp độ bền** & **Ngưỡng chịu lực (tấn)** cho từng khối con khi tự vẽ kiện hàng 3D!
 
-#### [ ] Bước 3: Bộ Phát Hiện Va Chạm Trực Tiếp Cáp / Dầm Ngáng / Sàn Lên Từng Chi Tiết Nhô Ra (`src/rigging/PartContactDetector.js`)
+#### [x] Bước 3: Bộ Phát Hiện Va Chạm Trực Tiếp Cáp / Dầm Ngáng / Sàn Lên Từng Chi Tiết Nhô Ra (`src/rigging/PartContactDetector.js`)
 - Kiểm tra va chạm 3D theo từng đoạn dây cáp/xích (có lực căng thật `cable.tensionT`), dầm ngáng (`phy.beams`) và tiếp xúc sàn với hộp bao OBB của từng bộ phận `structuralPart` còn nguyên vẹn.
 - Xuất danh sách điểm ép thực tế (tọa độ va chạm 3D, hướng lực, lực ép `T`, tỷ số `%` ngưỡng gãy, tên dây/dầm gây ép).
 
-#### [ ] Bước 4: Vật Lý Gãy Rời Trọng Trường 6-DOF, Móp Biến Dạng & Giải Phóng Đường Cáp (`src/rigging/FractureDebrisPhysics.js`)
+#### [x] Bước 4: Vật Lý Gãy Rời Trọng Trường 6-DOF, Móp Biến Dạng & Giải Phóng Đường Cáp (`src/rigging/FractureDebrisPhysics.js`)
 - Khi chi tiết kiểu `detach` (VD: Gương chiếu hậu ô tô, Sứ máy biến áp, Cổ ống) vượt ngưỡng `F_break`:
   - **Tách thật khỏi kiện hàng** thành vật thể cứng rơi tự do theo trọng trường ($g = 9.81\text{ m/s}^2$), văng xoay theo chiều lực ép, đập xuống sàn nảy lên và trượt dừng lại theo ma sát thật.
   - **Ẩn/loại khỏi lưới va chạm chủ động (`TrueMeshSurfaceContact`):** sợi cáp đang tỳ lên gương lập tức mất điểm đỡ và **tụt bật vào chạm bề mặt thân xe tiếp theo** kèm xung giật động (`DAF`) thật!

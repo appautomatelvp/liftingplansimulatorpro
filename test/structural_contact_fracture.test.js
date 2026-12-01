@@ -11,6 +11,8 @@ import {
 } from '../src/core/StructuralContactEngine.js';
 import { tagCargoStructuralParts } from '../src/graphics/CargoPartStrengthRegistry.js';
 import { buildCadSolidGroup } from '../src/graphics/CadViewportBuilder.js';
+import { detectStructuralPartContacts } from '../src/rigging/PartContactDetector.js';
+import { createFractureDebrisManager } from '../src/rigging/FractureDebrisPhysics.js';
 
 describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (SI)', () => {
   it('calculates F = 2*T*sin(theta/2) accurately and fractures a 0.08t car mirror when a 2.5t sling bends 15 deg over it', () => {
@@ -94,5 +96,51 @@ describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (
     const cadTagged = tagCargoStructuralParts(built.group, 'custom_composed', built.stats);
     expect(cadTagged).toHaveLength(1);
     expect(cadTagged[0].userData.structuralPart.breakForceT).toBe(0.09);
+  });
+
+  it('detects tensioned cable snagging car mirror, detaches mirror under gravity to floor y=0, and restores on reset', () => {
+    const scene = new THREE.Scene();
+    const carGroup = new THREE.Group();
+    carGroup.position.set(0, 1.0, 0);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.2, 1.8));
+    const mirrorL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.18));
+    mirrorL.position.set(0.35, 0.25, 0.96);
+    carGroup.add(body, mirrorL);
+    scene.add(carGroup);
+
+    const parts = tagCargoStructuralParts(carGroup, 'car', { L: 4.6, W: 1.8, H: 1.4 });
+    const manager = createFractureDebrisManager({ scene });
+
+    // Tensioned cable runs right across the protruding left mirror at z=0.96, y=1.25
+    const snagCable = [{
+      index: 0, label: 'LP1', tensionT: 2.2, broken: false, slack: false,
+      worldPts: [new THREE.Vector3(0.35, 0.4, 1.05), new THREE.Vector3(0.35, 1.25, 0.96), new THREE.Vector3(0.0, 3.8, 0.2)]
+    }];
+    const contacts = detectStructuralPartContacts({ parts, cables: snagCable, beams: [], floorY: 0 });
+    expect(contacts).toHaveLength(1);
+    expect(contacts[0].eval.state).toBe('fractured');
+
+    let brokenEvt = null;
+    manager.processContacts({ contacts, onPartBroken: (e) => { brokenEvt = e; } });
+    expect(brokenEvt).not.toBeNull();
+    expect(brokenEvt.labelVi).toContain('Gương chiếu hậu');
+    expect(mirrorL.visible).toBe(false);
+    expect(mirrorL.userData.structuralBroken).toBe(true);
+    expect(manager.getDamageSummary().brokenCount).toBe(1);
+
+    // Step detached mirror debris under gravity until it hits and settles on floor y=0
+    for (let i = 0; i < 300; i++) manager.stepDebris(1 / 60, 0);
+    const debris = manager.getActiveDebris()[0];
+    expect(debris.resting).toBe(true);
+    expect(debris.pos.y).toBeLessThan(0.15);
+
+    // Once broken, cable no longer hits the detached mirror!
+    expect(detectStructuralPartContacts({ parts, cables: snagCable, beams: [], floorY: 0 })).toHaveLength(0);
+
+    // Reset restores the car mirror intact
+    manager.resetAll(carGroup);
+    expect(mirrorL.visible).toBe(true);
+    expect(mirrorL.userData.structuralBroken).toBe(false);
+    expect(manager.getDamageSummary().hasDamage).toBe(false);
   });
 });

@@ -14,8 +14,7 @@ function stampPart(obj, specRaw) {
     obj.userData.origTransform = {
       pos: obj.position.clone(),
       quat: obj.quaternion.clone(),
-      scale: obj.scale.clone(),
-      parent: obj.parent
+      scale: obj.scale.clone()
     };
   }
   obj.userData.structuralBroken = false;

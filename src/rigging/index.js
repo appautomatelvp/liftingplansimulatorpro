@@ -21,6 +21,8 @@ export * from './WebbingSlingMeshBuilder.js';
 export * from './UnifiedHoistProfile.js';
 export * from './FlatRackLashingPhysics.js';
 export * from './ReplayRecorder.js';
+export * from './PartContactDetector.js';
+export * from './FractureDebrisPhysics.js';
 import * as RiggingPhysicsSolver from './RiggingPhysicsSolver.js';
 import * as riggingUIStore from './riggingUIStore.js';
 import * as CollisionMaterialSolver from './CollisionMaterialSolver.js';
