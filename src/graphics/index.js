@@ -73,3 +73,4 @@ export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';
 export * as PresetModules from '../sim/session/presets/index.js';
 export * as GearModules from '../sim/gear/modules/index.js';
+export * as HookPoolModules from '../sim/rigging/pool/index.js';
