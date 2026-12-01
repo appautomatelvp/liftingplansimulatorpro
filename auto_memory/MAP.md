@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-02 00:21 | Nhánh: feat/horizon-clouds | Commit cuối: 704c5be test(perf): step 6 - add regression suite for idle sleep, shadow freeze, lazy PBR and deferred WASM (18 minutes ago)
+Cập nhật: 2026-12-02 00:23 | Nhánh: feat/horizon-clouds | Commit cuối: e30da8d perf(idle): allow smart idle sleep under light breeze when grounded and skip redundant tab reframe (84 seconds ago)
 Tổng: 500 file, 92468 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

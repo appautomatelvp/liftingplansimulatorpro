@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-02 00:22 [feat] Hoan tat 6/6 buoc nang cap hieu nang & em quat laptop (IdleFrameGovernor 60FPS/Smart Idle Sleep 0% GPU, Shadow Freeze + iGPU Intel Arc, diet upload Canvas goc moi frame, cache cap chung, Lazy PBR + 512px + LRU 2 cau, hoan Rapier3D WASM khi ranh + tach 4 chunk Vite) va dong bo 20/20 Playwright E2E + 91/91 Vitest (524/524)
+- Nhánh: feat/horizon-clouds | Commit trước đó: e30da8d
+- File: src/graphics/IdleFrameGovernor.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/pbr/LazyPBRRegistry.js,src/rigging/SlingStaticDrawCache.js,src/rigging/UnifiedPhysicsRuntime.js,vite.config.js,e2e/layout.spec.js,test/performance_idle_and_ram.test.js
+
+## 2026-12-01 23:32 [docs] Kiem tra toan dien dong bo he thong sau 9 dot tai cau truc (144 module, 480 ham bridge 0 loi, 90/90 Vitest xanh, 11/11 E2E tinh nang xanh, phat hien e2e/layout.spec.js tro nham /) va lap ke hoach 6 buoc toi uu hieu nang toan dien (giam GPU Idle 73% -> 0-3%, giam RAM tab 764MB -> ~320MB, diet upload texture goc moi frame va Shadow Freeze).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7e45e7e
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 23:06 [refactor] Hoan tat Tai cau truc an toan Dot 9 (Strangler Fig Wave 9): tach mong file khung long cuoi cung tren 1500 dong src/sim/scene.js tu 1991 xuong 106 dong (-94.7%) thanh 12 module chuyen trach + index.js tai src/sim/scene/ (50-227 dong/file < 250) noi qua GFX.SceneModules, giu 100% khoi tao canh 3D/anh sang/4 loai cau 3D/vat lieu PBR, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
 - Nhánh: feat/horizon-clouds | Commit trước đó: 0f09ad6
 - File: src/sim/scene.js,src/sim/scene/index.js,src/graphics/index.js,test/optimize_horizon_cargo_perf.test.js,src/sim/scene/*
