@@ -14,3 +14,5 @@ export { updateCableQuickSelector, syncCableControlsSelection } from './CableSel
 export { syncSlingSlidersFromState } from './SlingSlidersSync.js';
 export { updateLiftingBeamModeUI, updateStsBeamDimUI, applyLiftingBeamModes } from './StsAndBeamModeUi.js';
 export { applyStsAttachMode, applyStsSpreaderSize } from './StsAttachAndSizeActions.js';
+export { bindSlingBeamAndStsControls } from './SlingBeamControlsBinder.js';
+export { bindSlingTierLengthControls } from './SlingTierLengthBinder.js';
