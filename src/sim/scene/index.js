@@ -15,3 +15,8 @@ export {
   supportNormal,
   boxCorners
 } from './TerrainGeometryAndSupport.js';
+export {
+  SCENE_LABELS,
+  GROUND_LABELS,
+  buildWorld
+} from './WorldEnvironmentBuilder.js';
