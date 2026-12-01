@@ -7,7 +7,10 @@ const _b = new THREE.Vector3();
 
 function buildSolidObbs(bridge) {
   const out = [];
-  for (const bodyId of ['cargo', 'oog_payload']) {
+  const beamIds = Array.isArray(bridge.beamBodyIds) && bridge.beamBodyIds.length
+    ? bridge.beamBodyIds
+    : (bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+  for (const bodyId of ['cargo', 'oog_payload', ...beamIds]) {
     const meta = bridge.bodyMeta.get(bodyId);
     if (!meta?.dims) continue;
     const tf = bridge.getTransform(bodyId);
@@ -189,11 +192,14 @@ export class DynamicRuptureHandler {
     if (speedDrop > this.peakFloorImpactMps) this.peakFloorImpactMps = speedDrop;
     this.prevCargoVelY = curVy;
 
-    const spreaderResting = this.bridge.bodyIds.has('spreader_beam') && (
-      this.bridge.backend.hasContactBetween('spreader_beam', 'cargo')
-      || this.bridge.backend.hasContactBetween('spreader_beam', 'oog_payload')
-      || this.bridge.backend.hasContactBetween('spreader_beam', 'floor')
-    );
+    const beamIds = Array.isArray(this.bridge.beamBodyIds) && this.bridge.beamBodyIds.length
+      ? this.bridge.beamBodyIds
+      : (this.bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+    const spreaderResting = beamIds.some((bId) => this.bridge.bodyIds.has(bId) && (
+      this.bridge.backend.hasContactBetween(bId, 'cargo')
+      || this.bridge.backend.hasContactBetween(bId, 'oog_payload')
+      || this.bridge.backend.hasContactBetween(bId, 'floor')
+    ));
 
     return { speedDrop, onFloor, spreaderResting, activeWhipCount: this.whipSimulators.size };
   }

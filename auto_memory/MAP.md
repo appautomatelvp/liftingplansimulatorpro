@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 15:14 | Nhánh: feat/horizon-clouds | Commit cuối: cf0eb2a fix(physics): align Flat Rack U-frame deckTopLocalY (>=0.35m deck, >=0.25m walls) & exact 6-DOF world-to-local OOG sync via UnifiedOogAndBeamSync (3 minutes ago)
-Tổng: 413 file, 196539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 15:16 | Nhánh: feat/horizon-clouds | Commit cuối: 613a3ec feat(physics): support dual-bar Basket Spreader (spreader_beam_0/1), solid Z-axis beam colliders, anti-helicopter angular limiter, and direct_hook Lifting Beam (2 minutes ago)
+Tổng: 413 file, 196560 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -46,7 +46,7 @@ Tổng: 413 file, 196539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/hoist_contacts.js (1118 dòng)
 - src/sim/physics/step_engine.js (852 dòng)
 - src/sim/plan_wizard.js (650 dòng)
-- src/sim/rigging/draw_update.js (866 dòng)
+- src/sim/rigging/draw_update.js (874 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
@@ -254,7 +254,7 @@ Tổng: 413 file, 196539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/constraints/HardwareConstraint.js` | 236 |  |
 | `src/rigging/constraints/UnilateralCableConstraint.js` | 151 |  |
 | `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
-| `src/rigging/DynamicRuptureHandler.js` | 213 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
+| `src/rigging/DynamicRuptureHandler.js` | 219 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
 | `src/rigging/FlatRackLashingPhysics.js` | 234 | Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý. |
 | `src/rigging/FractureDebrisPhysics.js` | 235 | Quản lý vật lý phá hủy chi tiết 3D thực tế: gãy rời rơi nảy trọng trường 6-DOF, móp biến dạng vỏ mỏng, điểm nóng ứng suất 3D, giải phóng vỏ va chạm & phục hồi khi Reset |
@@ -275,7 +275,7 @@ Tổng: 413 file, 196539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsSpreaderRealism.js` | 174 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 248 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng |
-| `src/rigging/UnifiedCableSync.js` | 198 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
+| `src/rigging/UnifiedCableSync.js` | 205 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
 | `src/rigging/UnifiedHandoverController.js` | 117 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedOogAndBeamSync.js` | 126 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
@@ -355,7 +355,7 @@ Tổng: 413 file, 196539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/step_engine.js` | 852 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
-| `src/sim/rigging/draw_update.js` | 866 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
+| `src/sim/rigging/draw_update.js` | 874 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |

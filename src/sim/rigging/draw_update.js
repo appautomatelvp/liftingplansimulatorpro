@@ -317,27 +317,35 @@
 
             if (isBrokenStub) {
                 slingObj.ropeSim = null;
-                const br = cable && cable.break;
-                const settleAmt = br
-                    ? (meta.brokenHalf === 'upper' ? (br.settleU || 0) : (br.settleL || 0))
-                    : 0;
-                const ageSettle = br ? THREE.MathUtils.clamp(((br.age || 0) - (br.wasTaut ? 0.45 : 0.12)) / 0.7, 0, 1) : 1;
-                const settle = Math.max(settleAmt, ageSettle);
-                rawPts = (typeof RIG !== 'undefined' && RIG.stepBrokenWhipPath)
-                    ? RIG.stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, look, state, phy.cargoPos, phy.cargoQuat, supportY(pointA.x, pointA.z))
+                const unifiedStubPts = unifiedCtrl && cable
+                    ? (meta.brokenHalf === 'lower' ? cable.unifiedWhipLowerPts : cable.unifiedWhipUpperPts)
                     : null;
-                if (!rawPts) rawPts = buildBrokenStubHangPath(pointA, end, renderLen, slingObj.numSegments, settle);
-                else if (settle > 0.05) {
-                    const hangPts = buildBrokenStubHangPath(pointA, end, renderLen, rawPts.length - 1, settle);
-                    const blend = THREE.MathUtils.clamp((settle - 0.05) / 0.95, 0, 1);
-                    for (let i = 1; i < rawPts.length && i < hangPts.length; i++) {
-                        rawPts[i].lerp(hangPts[i], blend);
+                if (Array.isArray(unifiedStubPts) && unifiedStubPts.length >= 2) {
+                    usedDynamicXPBD = true;
+                    rawPts = unifiedStubPts.map((p) => p.clone());
+                } else {
+                    const br = cable && cable.break;
+                    const settleAmt = br
+                        ? (meta.brokenHalf === 'upper' ? (br.settleU || 0) : (br.settleL || 0))
+                        : 0;
+                    const ageSettle = br ? THREE.MathUtils.clamp(((br.age || 0) - (br.wasTaut ? 0.45 : 0.12)) / 0.7, 0, 1) : 1;
+                    const settle = Math.max(settleAmt, ageSettle);
+                    rawPts = (typeof RIG !== 'undefined' && RIG.stepBrokenWhipPath)
+                        ? RIG.stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, look, state, phy.cargoPos, phy.cargoQuat, supportY(pointA.x, pointA.z))
+                        : null;
+                    if (!rawPts) rawPts = buildBrokenStubHangPath(pointA, end, renderLen, slingObj.numSegments, settle);
+                    else if (settle > 0.05) {
+                        const hangPts = buildBrokenStubHangPath(pointA, end, renderLen, rawPts.length - 1, settle);
+                        const blend = THREE.MathUtils.clamp((settle - 0.05) / 0.95, 0, 1);
+                        for (let i = 1; i < rawPts.length && i < hangPts.length; i++) {
+                            rawPts[i].lerp(hangPts[i], blend);
+                        }
                     }
-                }
-                for (let i = 1; i < rawPts.length - 1; i++) {
-                    if (typeof pushPointClear === 'function') {
-                        const cleared = pushPointClear(rawPts[i], simPad, new Set());
-                        if (cleared.y <= rawPts[i].y + 0.01) rawPts[i].copy(cleared);
+                    for (let i = 1; i < rawPts.length - 1; i++) {
+                        if (typeof pushPointClear === 'function') {
+                            const cleared = pushPointClear(rawPts[i], simPad, new Set());
+                            if (cleared.y <= rawPts[i].y + 0.01) rawPts[i].copy(cleared);
+                        }
                     }
                 }
             } else if (unifiedSlack && cable && Array.isArray(cable.xpbdNodes) && cable.xpbdNodes.length >= 3) {

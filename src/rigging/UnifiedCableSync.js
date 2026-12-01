@@ -179,20 +179,27 @@ export function syncLinksToSimCables({ coupler, rupture, phy, hwMeshes = [], fra
     // Update broken red cable remnants directly from gravity-driven BrokenCableWhipSimulator
     if (l.broken) {
       const whip = rupture?.getWhipPoints?.(l.id);
-      if (whip && simCable.break) {
-        const uPts = whip.upperPoints;
-        const lPts = whip.lowerPoints;
-        if (Array.isArray(uPts) && uPts.length >= 2 && simCable.break.tipU) {
-          simCable.break.tipU.copy(uPts[uPts.length - 1]);
+      if (whip) {
+        const uPts = Array.isArray(whip.upperPoints) && whip.upperPoints.length >= 2 ? whip.upperPoints : null;
+        const lPts = Array.isArray(whip.lowerPoints) && whip.lowerPoints.length >= 2 ? whip.lowerPoints : null;
+        simCable.unifiedWhipUpperPts = uPts;
+        simCable.unifiedWhipLowerPts = lPts;
+        if (!simCable.break) {
+          simCable.break = {
+            frac: 0.5, upperLen: l.restLengthM * 0.5, lowerLen: l.restLengthM * 0.5,
+            tipU: new THREE.Vector3(), tipL: new THREE.Vector3(), age: 0, settleU: 0, settleL: 0
+          };
         }
-        if (Array.isArray(lPts) && lPts.length >= 2 && simCable.break.tipL) {
-          simCable.break.tipL.copy(lPts[lPts.length - 1]);
-        }
+        if (uPts && simCable.break.tipU) simCable.break.tipU.copy(uPts[uPts.length - 1]);
+        if (lPts && simCable.break.tipL) simCable.break.tipL.copy(lPts[lPts.length - 1]);
         simCable.break.age = (simCable.break.age || 0) + frameDt;
         const settle = Math.min(1, simCable.break.age / 0.65);
         simCable.break.settleU = settle;
         simCable.break.settleL = settle;
       }
+    } else {
+      simCable.unifiedWhipUpperPts = null;
+      simCable.unifiedWhipLowerPts = null;
     }
   });
 }

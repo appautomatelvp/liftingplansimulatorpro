@@ -63,7 +63,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/rigging/DynamicRuptureHandler.js` (giữ `< 220` dòng): wake & hạ damping cho **mọi** thanh trong `bridge.beamBodyIds`; khi cắt `leg_*` dùng `angularDamping = 0.42` + xung H-Beam vừa đủ nghiêng `4°–15°` (bỏ thành phần gây xoáy trục Y) để `|angvel.y| < 2.5 rad/s`.
 - **Kiểm tra xong:** `npx vitest run test/rupture_no_pop_and_beam_twist.test.js test/taut_cable_and_pendulum_drop.test.js test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Ép 100% Dây Đứt Màu Đỏ Rơi Chạm Sàn / Nóc Hàng Theo Trọng Lực (`DynamicRuptureHandler.js`, `UnifiedCableSync.js`, `draw_update.js`)
+### [x] Bước 3: Ép 100% Dây Đứt Màu Đỏ Rơi Chạm Sàn / Nóc Hàng Theo Trọng Lực (`DynamicRuptureHandler.js`, `UnifiedCableSync.js`, `draw_update.js`)
 - **Mục tiêu:** Khi cắt/đứt bất kỳ cáp nào trong chế độ `dynamic_event`, cả 2 nửa dây đứt (`upperHalf`, `lowerHalf`) chạy trọng lực `g = -9.81 m/s²` liên tục mỗi khung hình, va chạm rắn với `cargo`, `oog_payload`, `spreader_beam*` và `floor` (`y = 0`) cho tới khi rũ thẳng xuống dưới điểm treo hoặc nằm hẳn lên nóc kiện/sàn — tuyệt đối không bao giờ treo lơ lửng giữa trời.
 - **Sửa:**
   - `src/rigging/DynamicRuptureHandler.js`: đưa toàn bộ `cargo`, `oog_payload` và `bridge.beamBodyIds` vào `buildSolidObbs(bridge)` khi bước `BrokenCableWhipSimulator` mỗi khung hình; đảm bảo khi một sợi cáp đứt có đầu tự do, trọng lực `g = -9.81 m/s²` kéo đầu tự do rơi thẳng xuống liên tục (không bị tắt theo thời gian).
