@@ -1,410 +1,61 @@
 /**
  * physics/cables_break — anchors, XPBD loads, snap stubs
- * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
+ * Split from legacy god-file (strangler Phase 2 + Wave 8). Shared scope via assemble.
  */
-        function placeLiftPoints() {
-            if (!cargoRootGroup) return;
-            // STS direct twistlock: hide cargo pad-eyes + shackles — pins lock into ISO castings.
-            if (typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
-                for (let i = 0; i < padEyeMeshes.length; i++) {
-                    if (padEyeMeshes[i]) padEyeMeshes[i].visible = false;
-                    if (hwMeshes[i]) hwMeshes[i].visible = false;
-                }
-                return;
-            }
-            cargoRootGroup.updateMatrixWorld(true);
-            const invQ = phy.cargoQuat.clone().invert();
-            for (let i = 0; i < state.lugs.length; i++) {
-                if (!state.lugs[i] || !padEyeMeshes[i] || !hwMeshes[i]) continue;
-                padEyeMeshes[i].visible = true;
-                hwMeshes[i].visible = true;
-                const sag = new THREE.Vector3(0, -(phy.cornerSag[i] || 0), 0).applyQuaternion(invQ);
-                padEyeMeshes[i].position.copy(state.lugs[i]).add(sag);
-                const fit = slingCrownWorld(i);
-                const anchor = state.beamType === 'none'
-                    ? new THREE.Vector3(phy.hookPos.x, phy.hookPos.y + HOOK_MASTER_OFFSET_Y, phy.hookPos.z)
-                    : slingAnchorWorld(i, computeRigPose());
-                const dir = pathLeaveArrive(anchor, fit.ring, legRestLength(i, getRigSpec())).arrive;
-                const worldQ = tensionQuaternion(fit.ring, fit.ring.clone().add(dir));
-                const pinW = fit.ring;
-                hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
-                hwMeshes[i].quaternion.copy(invQ.clone().multiply(worldQ));
-                const pinAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ);
-                orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), pinAxis);
-            }
-        }
+        const _cablesDeps = {
+            get THREE() { return THREE; },
+            get state() { return state; },
+            get phy() { return phy; },
+            get RIG() { return typeof RIG !== 'undefined' ? RIG : null; },
+            get CAE() { return typeof CAE !== 'undefined' ? CAE : null; },
+            get HOOK_MASTER_OFFSET_Y() { return typeof HOOK_MASTER_OFFSET_Y === 'number' ? HOOK_MASTER_OFFSET_Y : -0.56; },
+            get STS_TWISTLOCK_FOOT_Y() { return typeof STS_TWISTLOCK_FOOT_Y === 'number' ? STS_TWISTLOCK_FOOT_Y : -0.34; },
+            get cargoRootGroup() { return typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null; },
+            get padEyeMeshes() { return padEyeMeshes; },
+            get hwMeshes() { return hwMeshes; },
+            get isStsDirectAttach() { return typeof isStsDirectAttach === 'function' ? isStsDirectAttach : null; },
+            get computeRigPose() { return computeRigPose; },
+            get pathLeaveArrive() { return pathLeaveArrive; },
+            get legRestLength() { return legRestLength; },
+            get getRigSpec() { return typeof getRigSpec === 'function' ? getRigSpec : null; },
+            get tensionQuaternion() { return tensionQuaternion; },
+            get orientPadEyeToPin() { return orientPadEyeToPin; },
+            get tierPlan() { return tierPlan; },
+            get memberSpec() { return typeof memberSpec === 'function' ? memberSpec : null; },
+            get getLPBoundingSpan() { return getLPBoundingSpan; },
+            get spanBase() { return spanBase; },
+            get attachWorld() { return typeof attachWorld === 'function' ? attachWorld : null; },
+            get hardwareCrownOffset() { return hardwareCrownOffset; },
+            get getHitchFactor() { return typeof getHitchFactor === 'function' ? getHitchFactor : null; },
+            get activeUpperIndexes() { return typeof activeUpperIndexes === 'function' ? activeUpperIndexes : null; },
+            get cableIsBroken() { return typeof cableIsBroken === 'function' ? cableIsBroken : null; },
+            get gearCableRecord() { return typeof gearCableRecord === 'function' ? gearCableRecord : null; }
+        };
 
-        function spreaderLocalAnchor(i) {
-            const plan = tierPlan(state.beamType);
-            if (plan) {
-                const hit = plan.cables.find(c => c.role === 'leg' && c.index === i);
-                if (hit && hit.a && hit.a.kind === 'body') {
-                    const host = plan.bodies.find(b => b.id === hit.a.id);
-                    if (host) return host.origin.clone().add(new THREE.Vector3(hit.a.local[0], hit.a.local[1], hit.a.local[2]));
-                }
-            }
-            const type = state.beamType;
-            const posX = i === 0 || i === 3;
-            const posZ = i === 0 || i === 1;
-            if (type === 'spreader') {
-                const m = memberSpec('main');
-                return new THREE.Vector3(posX ? m.a : m.b, -0.22, posZ ? 0.065 : -0.065);
-            }
-            if (type === 'lifting_beam') {
-                const { spanX, spanZ } = getLPBoundingSpan();
-                const yOff = state.liftingBeamBottomMode === 'direct' ? STS_TWISTLOCK_FOOT_Y : -0.22;
-                return new THREE.Vector3(posX ? spanX * 0.5 : -spanX * 0.5, yOff, posZ ? spanZ * 0.5 : -spanZ * 0.5);
-            }
-            if (type === 'cascaded' || type === 'modular_truss') {
-                const top = memberSpec(type === 'modular_truss' ? 'truss' : 'top');
-                const bar = memberSpec(posX ? 'lowPlus' : 'lowMinus');
-                return new THREE.Vector3(posX ? top.a : top.b, -0.18, posZ ? bar.a : bar.b);
-            }
-            if (type === 'frame') {
-                const rail = memberSpec(posZ ? 'railPos' : 'railNeg');
-                const end = memberSpec(posX ? 'endPos' : 'endNeg');
-                return new THREE.Vector3(posX ? rail.a : rail.b, -0.18, posZ ? end.a : end.b);
-            }
-            if (type === 'basket') {
-                const bar = memberSpec(posX ? 'barPos' : 'barNeg');
-                const x = posX ? spanBase().spanX / 2 : -spanBase().spanX / 2;
-                return new THREE.Vector3(x, -0.14, posZ ? bar.a : bar.b);
-            }
-            const { spanX, spanZ } = getLPBoundingSpan();
-            const yOff = type === 'container_spreader' ? -0.28 : 0;
-            return new THREE.Vector3(posX ? spanX / 2 : -spanX / 2, yOff, posZ ? spanZ / 2 : -spanZ / 2);
-        }
-
-        function slingAnchorWorld(i, rig) {
-            const cable = (phy.cables || []).find(c => c.role === 'leg' && c.index === i);
-            if (cable) return attachWorld(cable.a);
-            if (state.beamType === 'none') return rig.master.clone();
-            return spreaderLocalAnchor(i).applyQuaternion(rig.frameQ).add(rig.spreaderPos);
-        }
-
-        function padEyeRingWorld(i) {
-            const fallenHalf = (phy && phy.twinFallen && (
-                (i === 1 || i === 2) ? phy.twinFallen.A
-                    : (i === 0 || i === 3) ? phy.twinFallen.B
-                        : null
-            )) || null;
-            if (fallenHalf && fallenHalf.x && fallenHalf.q) {
-                const loc = (fallenHalf.lugLocal && fallenHalf.lugLocal[i])
-                    ? fallenHalf.lugLocal[i].clone()
-                    : new THREE.Vector3(0, (fallenHalf.half && fallenHalf.half.hy) || 1.2, 0);
-                const n = new THREE.Vector3(0, 1, 0).applyQuaternion(fallenHalf.q).normalize();
-                const ring = loc.applyQuaternion(fallenHalf.q).add(fallenHalf.x);
-                const stsDirect = typeof isStsDirectAttach === 'function' && isStsDirectAttach();
-                if (!stsDirect) ring.addScaledVector(n, 0.12);
-                return { ring, n };
-            }
-            const rawNorm = (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : null;
-            const n = (rawNorm && typeof rawNorm.clone === 'function')
-                ? rawNorm.clone()
-                : new THREE.Vector3(rawNorm?.x || 0, rawNorm?.y !== undefined ? rawNorm.y : 1, rawNorm?.z || 0);
-            if (n.lengthSq() < 0.25) n.set(0, 1, 0);
-            const q = (phy && phy.cargoQuat) ? phy.cargoQuat : new THREE.Quaternion();
-            const pCargo = (phy && phy.cargoPos) ? phy.cargoPos : new THREE.Vector3();
-            n.normalize().applyQuaternion(q);
-
-            let rawLug = (state.lugs && state.lugs[i]) ? state.lugs[i] : null;
-            let lug = (rawLug && typeof rawLug.clone === 'function')
-                ? rawLug.clone()
-                : (rawLug ? new THREE.Vector3(rawLug.x || 0, rawLug.y || 0, rawLug.z || 0) : null);
-            if (!lug) {
-                const sx = (i === 0 || i === 3) ? 1 : -1;
-                const sz = (i === 0 || i === 1) ? 1 : -1;
-                const L = state.L || 6.0, W = state.W || 2.4, H = state.H || 2.5;
-                lug = new THREE.Vector3(sx * (L * 0.44), H * 0.48, sz * (W * 0.44));
-            }
-            const ring = lug.clone().applyQuaternion(q).add(pCargo);
-            if (phy && phy.cornerSag && phy.cornerSag[i]) ring.y -= phy.cornerSag[i];
-            const stsDirect = typeof isStsDirectAttach === 'function' && isStsDirectAttach();
-            if (!stsDirect) ring.addScaledVector(n, 0.12);
-            return { ring, n };
-        }
-
-        function cargoShackleScale(i) {
-            const jaw = state.gear && state.gear.shackles && state.gear.shackles[i] ? state.gear.shackles[i].jawMm : 44;
-            return THREE.MathUtils.clamp((jaw || 44) / 44, 0.45, 2.4);
-        }
-
-        function slingCrownWorld(i) {
-            const { ring, n } = padEyeRingWorld(i);
-            let dir = (n && typeof n.clone === 'function') ? n.clone() : new THREE.Vector3(0, 1, 0);
-            // STS direct: attachment IS the ISO casting face — no shackle crown stand-off.
-            if (typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
-                return { ring: ring || new THREE.Vector3(), dir, crown: (ring && ring.clone) ? ring.clone() : new THREE.Vector3() };
-            }
-            const target = state.beamType === 'none'
-                ? new THREE.Vector3(phy.hookPos.x, phy.hookPos.y + HOOK_MASTER_OFFSET_Y, phy.hookPos.z)
-                : slingAnchorWorld(i, computeRigPose());
-            const to = (target && ring) ? target.clone().sub(ring) : new THREE.Vector3(0, 1, 0);
-            if (to.lengthSq() > 0.04) dir = to.normalize();
-            const crownDist = hardwareCrownOffset(state.hwType || 'bow_shackle', cargoShackleScale(i));
-            const crown = (ring && typeof ring.clone === 'function') ? ring.clone().addScaledVector(dir, crownDist) : new THREE.Vector3();
-            return { ring: ring || new THREE.Vector3(), dir, crown };
-        }
-
-        function lugEyeWorld(i) {
-            return slingCrownWorld(i).crown;
-        }
-
-        // A factory/start-up presentation can contain convenient 8 m upper and
-        // 2 m lower strings.  They are *not* user engineering inputs once the
-        // operator returns a tier to Auto.  Keeping them silently was the root
-        // cause of impossible sling angles: the hook auto-lift was correctly
-        // refused by the angle guard, yet the UI looked as though it had hoisted.
-        //
-        // `userSet` is written by the detailed gear editor.  The final branch
-        // also keeps direct API/import values (for example a deliberate 12 m
-        // slack test) valid without treating the known factory placeholders as
-        // real manufactured cable lengths.
-        function hasExplicitCableLength(item, role) {
-            if (!item || item.lengthM == null) return false;
-            // holdCableLength must NOT imply explicit length — Nhớm stores the live
-            // pin-to-pin in heldCableL0; lengthM is only authoritative when userSet.
-            if (item.userSet || state.slingUserSet) return true;
-            const factoryPlaceholder = role === 'upper' ? 8.0 : 2.0;
-            return Math.abs(item.lengthM - factoryPlaceholder) > 0.005;
-        }
-
-        /**
-         * Cascaded / truss (2-4-4): each main-beam end drops TWO hangers to the
-         * TWO ends of its sub-beam (V), not a single centre drop.
-         * hangerSlingLength = pin-to-pin along each V leg; stack height is the
-         * vertical component + shackle eye clearance (~0.40 m).
-         */
-        function cascadedSubBeamHalfSpan() {
-            try {
-                if (typeof memberSpec === 'function') {
-                    const plus = memberSpec('lowPlus');
-                    if (plus) return Math.max(0.35, Math.abs(plus.a - plus.b) * 0.5);
-                }
-            } catch (_) { /* member catalog may not be ready during early boot */ }
-            return Math.max(0.50, (state.W || 2.438) * 0.45);
-        }
-        function cascadedTopOffsetY(hangerLenM) {
-            const hangerM = (hangerLenM != null)
-                ? hangerLenM
-                : ((state.hangerSlingLength != null)
-                    ? state.hangerSlingLength
-                    : ((typeof getRigSpec === 'function' && getRigSpec().hanger) || 2.0));
-            const halfZ = cascadedSubBeamHalfSpan();
-            const pinClear = 0.40;
-            const vert = Math.sqrt(Math.max(0.36, Number(hangerM) * Number(hangerM) - halfZ * halfZ));
-            const minY = (state.beamType === 'modular_truss') ? 1.25 : 1.40;
-            return Math.max(minY, vert + pinClear);
-        }
+        function placeLiftPoints() { return GFX.CableBreakModules.placeLiftPoints(_cablesDeps); }
+        function spreaderLocalAnchor(i) { return GFX.CableBreakModules.spreaderLocalAnchor(i, _cablesDeps); }
+        function slingAnchorWorld(i, rig) { return GFX.CableBreakModules.slingAnchorWorld(i, rig, _cablesDeps); }
+        function padEyeRingWorld(i) { return GFX.CableBreakModules.padEyeRingWorld(i, _cablesDeps); }
+        function cargoShackleScale(i) { return GFX.CableBreakModules.cargoShackleScale(i, _cablesDeps); }
+        function slingCrownWorld(i) { return GFX.CableBreakModules.slingCrownWorld(i, _cablesDeps); }
+        function lugEyeWorld(i) { return GFX.CableBreakModules.lugEyeWorld(i, _cablesDeps); }
+        function hasExplicitCableLength(item, role) { return GFX.CableBreakModules.hasExplicitCableLength(item, role, state); }
+        function cascadedSubBeamHalfSpan() { return GFX.CableBreakModules.cascadedSubBeamHalfSpan(_cablesDeps); }
+        function cascadedTopOffsetY(hangerLenM) { return GFX.CableBreakModules.cascadedTopOffsetY(hangerLenM, _cablesDeps); }
+        function effectiveSlingType(item) { return GFX.CableBreakModules.effectiveSlingType(item, state); }
+        function legRestLength(i, spec) { return GFX.CableBreakModules.legRestLength(i, spec, _cablesDeps); }
+        function autoSlingWll(rec, fallback) { return GFX.CableBreakModules.autoSlingWll(rec, fallback, state); }
+        function evenTon(x, lo = 2) { return GFX.CableBreakModules.evenTon(x, lo); }
+        function evenMm(x, lo = 8) { return GFX.CableBreakModules.evenMm(x, lo); }
+        function slingSafetyFactor(type) { return GFX.CableBreakModules.slingSafetyFactor(type); }
+        function autoSizeGearForLoad(weightT = state.weight, opts = {}) { return GFX.CableBreakModules.autoSizeGearForLoad(weightT, opts, _cablesDeps); }
+        function relieveCableOverstretch(opts = {}) { return GFX.CableBreakModules.relieveCableOverstretch(opts, _cablesDeps); }
         if (typeof window !== 'undefined') {
-            window.cascadedTopOffsetY = cascadedTopOffsetY;
-            window.cascadedSubBeamHalfSpan = cascadedSubBeamHalfSpan;
-        }
-
-        // Global sling selection applies to every uncustomised leg.  The
-        // start-up sample is intentionally a chain assembly, so treating its
-        // saved per-leg label as an individual override made a user-selected
-        // wire/round sling continue to render as chain.
-        function effectiveSlingType(item) {
-            if (item && item.slingType) return item.slingType;
-            return state.slingType || (item && item.slingType) || 'wire';
-        }
-
-        function legRestLength(i, spec) {
-            const item = state.gear && state.gear.legs && state.gear.legs[i];
-            const custom = hasExplicitCableLength(item, 'leg') ? item.lengthM : null;
-            const delta = (state.legDeltaL && state.legDeltaL[i]) || 0;
-            const floor = (typeof isStsDirectAttach === 'function' && isStsDirectAttach()) ? 0.04 : 0.35;
-            if (custom != null) return Math.max(floor, custom + delta);
-            if (state.lowerSlingLength != null) return Math.max(floor, state.lowerSlingLength + delta);
-            const base = spec ? spec.lower : 2.8;
-            return Math.max(floor, base + delta);
-        }
-
-        function autoSlingWll(rec, fallback) {
-            if (!rec) return fallback || 10;
-            const parts = Math.max(1, Math.min(4, rec.parts || 1));
-            const type = effectiveSlingType(rec);
-            const d = rec.diaMm || (type === 'web' ? 60 : (type === 'chain' ? 16 : 22));
-            let singleWll = 0;
-            if (type === 'chain') {
-                const factor = (rec.grade === 'g100') ? 0.040 : 0.032;
-                singleWll = factor * d * d;
-            } else if (type === 'web') {
-                singleWll = Math.max(0.5, d / 30);
-            } else if (type === 'round_sling') {
-                singleWll = (rec.grade === 'hmpe') ? (d * d / 120) : Math.max(0.5, d / 28);
-            } else if (type === 'grommet') {
-                singleWll = 1.8 * (0.0163 * d * d);
-            } else {
-                singleWll = 0.0163 * d * d;
-            }
-            return Math.max(0.2, Number((singleWll * parts).toFixed(2)));
-        }
-
-        /** Round up to an even positive integer (tonnes / mm) for readable field ratings. */
-        function evenTon(x, lo = 2) {
-            const n = Math.ceil(Math.max(lo, Number(x) || lo) / 2) * 2;
-            return n;
-        }
-        function evenMm(x, lo = 8) {
-            return evenTon(x, lo);
-        }
-
-        /** Design SF: wire/chain/grommet = 5, synthetic web/round = 7 (ASME B30.9). */
-        function slingSafetyFactor(type) {
-            const t = type || 'wire';
-            return (t === 'web' || t === 'round_sling') ? 7 : 5;
-        }
-
-        /**
-         * Auto-size WLL / diameter / beam / shackle / hook from cargo weight.
-         * Sizes for worst pull in the 40–55° working band (β = 40° → highest tension).
-         * WLL marked capacity; MBL = WLL × SF; SWL = WLL × hitch derating in the solver.
-         * Ratings are even integers and slightly oversized (~25% margin).
-         */
-        function autoSizeGearForLoad(weightT = state.weight, opts = {}) {
-            const W = Math.max(2, Number(weightT) || 22);
-            const margin = opts.margin != null ? opts.margin : 1.25;
-            const betaWorstDeg = opts.betaWorstDeg != null ? opts.betaWorstDeg : 40;
-            const hitchRaw = (typeof RIG !== 'undefined' && RIG.getHitchFactor)
-                ? RIG.getHitchFactor(state)
-                : ((typeof getHitchFactor === 'function') ? getHitchFactor(state) : 1.0);
-            const hitch = Math.max(0.5, Number(hitchRaw) || 1.0);
-            const nUpper = Math.max(1, (typeof activeUpperIndexes === 'function' ? activeUpperIndexes().length : 2) || 2);
-            const nLegs = Math.max(1, (state.lugs && state.lugs.length) || 4);
-            const sinB = Math.max(0.20, Math.sin(betaWorstDeg * Math.PI / 180));
-
-            // Upper bridle: each fall carries W/nUpper with vertical component sin(β)
-            const Tupper = (W / nUpper) / sinB;
-            // Legs under spreader ≈ vertical; direct bridle uses same angle factor
-            const Tleg = (state.beamType === 'none')
-                ? (W / nLegs) / sinB
-                : (W / nLegs);
-
-            const minDefaultSwl = opts.allowSmallSwl ? 2 : 12;
-            const wllLegRaw = evenTon((Tleg * margin) / hitch, 2);
-            const wllUpperRaw = evenTon((Tupper * margin) / hitch, 2);
-            const wllLeg = Math.max(minDefaultSwl, wllLegRaw);
-            const wllUpper = Math.max(minDefaultSwl, wllUpperRaw);
-            // Cascaded 2-4-4 hangers: 4 V-legs; each ~W/4 with cos from half-span
-            const nHanger = (state.beamType === 'cascaded' || state.beamType === 'modular_truss') ? 4
-                : ((state.beamType === 'inline4' || state.beamType === 'inline8' || state.beamType === 'spatial8') ? 2 : 2);
-            const halfZH = (typeof cascadedSubBeamHalfSpan === 'function') ? cascadedSubBeamHalfSpan() : 1.0;
-            const hangerLM = Math.max(halfZH + 0.5, state.hangerSlingLength || 2);
-            const cosHanger = Math.max(0.30, Math.sqrt(Math.max(0.05, 1 - Math.pow(halfZH / hangerLM, 2))));
-            const Thanger = (W / Math.max(1, nHanger)) / cosHanger;
-            const wllHangerRaw = evenTon((Thanger * margin) / hitch, 2);
-            const wllHanger = Math.max(minDefaultSwl, wllHangerRaw);
-            const wllBeam = evenTon(W * margin, 4);
-            const wllShackle = evenTon(Math.max(wllLeg, wllUpper, wllHanger), 4);
-            const wllHook = evenTon(W * margin * 1.25, 8);
-
-            const globalType = state.slingType || 'wire';
-            const getSpec = (typeof CAE !== 'undefined' && CAE.getSlingPhysicalSpec)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
-
-            const paint = (rec, wllT, sizeRefWllT, fallbackType) => {
-                if (!rec) return;
-                const type = (typeof effectiveSlingType === 'function')
-                    ? (effectiveSlingType(rec) || fallbackType || globalType)
-                    : (rec.slingType || fallbackType || globalType);
-                const sf = slingSafetyFactor(type);
-                rec.swlT = wllT;
-                rec.sf = sf;
-                rec.mblT = evenTon(wllT * sf, wllT * sf);
-                if (getSpec) {
-                    const spec = getSpec(type, sizeRefWllT, null, rec.grade || '');
-                    if (spec && spec.diaMm) rec.diaMm = evenMm(spec.diaMm, type === 'web' ? 30 : 8);
-                }
-            };
-
-            if (state.gear) {
-                (state.gear.legs || []).forEach(l => paint(l, wllLeg, wllLegRaw, globalType));
-                (state.gear.uppers || []).forEach(u => paint(u, wllUpper, wllUpperRaw, globalType));
-                (state.gear.hangers || []).forEach(h => paint(h, wllHanger, wllHangerRaw, globalType));
-                if (state.gear.beam) {
-                    state.gear.beam.swlT = wllBeam;
-                    state.gear.beam.sf = state.gear.beam.sf || 4;
-                    state.gear.beam.mblT = evenTon(wllBeam * (state.gear.beam.sf || 4));
-                }
-                (state.gear.shackles || []).forEach(s => {
-                    if (!s) return;
-                    s.swlT = wllShackle;
-                    s.sf = 6;
-                    s.mblT = evenTon(wllShackle * 6);
-                });
-                if (state.gear.hook) {
-                    state.gear.hook.swlT = wllHook;
-                    state.gear.hook.sf = state.gear.hook.sf || 4;
-                    state.gear.hook.mblT = evenTon(wllHook * (state.gear.hook.sf || 4));
-                }
-            }
-
-            state.wllPerLeg = wllLeg;
-            const sampleDia = (state.gear && state.gear.legs && state.gear.legs[0] && state.gear.legs[0].diaMm)
-                || (state.gear && state.gear.uppers && state.gear.uppers[0] && state.gear.uppers[0].diaMm);
-            if (sampleDia) state.slingDiaMm = sampleDia;
-
-            // Keep WLL UI widgets in sync when present
-            const inpWll = document.getElementById('inp-wll');
-            const numWll = document.getElementById('num-wll');
-            const vWll = document.getElementById('v-wll');
-            if (inpWll) inpWll.value = wllLeg;
-            if (numWll) numWll.value = wllLeg;
-            if (vWll) vWll.textContent = String(wllLeg);
-
-            return {
-                weightT: W, betaWorstDeg, hitch, margin,
-                Tupper, Tleg, wllLeg, wllUpper, wllBeam, wllShackle, wllHook
-            };
-        }
-        if (typeof window !== 'undefined') {
-            window.autoSizeGearForLoad = autoSizeGearForLoad;
-            window.evenTon = evenTon;
-            window.evenMm = evenMm;
-            window.slingSafetyFactor = slingSafetyFactor;
-        }
-
-        /**
-         * Prevent instant Zone-3 snaps when the winch rises after Nhớm: pin span can
-         * jump several centimetres before beam/cargo XPBD catches up. Soft-pay L0
-         * only when overstretch exceeds `trigger` (never shorten), and always leave
-         * `keepStretch` of elastic preload so releasing the winch does not catapult.
-         * Continuous L0=span+margin zeroed tension and caused bounce on hoist release.
-         */
-        function relieveCableOverstretch(opts = {}) {
-            if (typeof attachWorld !== 'function' || !phy.cables) return;
-            // Legacy callers pass `margin` as a payout pad; treat small margins as
-            // residual stretch to keep, not as extra slack beyond the pin span.
-            const keepStretch = opts.keepStretch != null
-                ? opts.keepStretch
-                : Math.min(0.02, Math.max(0.008, opts.margin != null ? opts.margin : 0.012));
-            const trigger = opts.trigger != null ? opts.trigger : 0.035;
-            (phy.cables || []).forEach(c => {
-                if (!c || (typeof cableIsBroken === 'function' && cableIsBroken(c))) return;
-                // Upper bridle lifts the beam off the cargo roof; paying it out while rising stalls the beam & catapults later
-                if (opts.rising && c.role === 'upper') return;
-                const span = attachWorld(c.a).distanceTo(attachWorld(c.b));
-                if (!(span > 0.05)) return;
-                const L0 = c.L0 || 0;
-                if (span - L0 <= trigger) return;
-                const need = Math.max(L0, span - keepStretch);
-                if (need <= L0 + 1e-4) return;
-                c.L0 = need;
-                c.designL0 = need;
-                c.slack = false;
-                if (state.heldCableL0) {
-                    if (!state.heldCableL0[c.role]) state.heldCableL0[c.role] = [];
-                    state.heldCableL0[c.role][c.index] = need;
-                }
-                const rec = (typeof gearCableRecord === 'function') ? gearCableRecord(c) : null;
-                if (rec && (rec.userSet || state.holdCableLength)) {
-                    rec.lengthM = need;
-                }
+            Object.assign(window, {
+                cascadedTopOffsetY, cascadedSubBeamHalfSpan, autoSizeGearForLoad,
+                evenTon, evenMm, slingSafetyFactor, relieveCableOverstretch
             });
         }
-        if (typeof window !== 'undefined') window.relieveCableOverstretch = relieveCableOverstretch;
 
         function legSwl(i) {
             const item = state.gear && state.gear.legs && state.gear.legs[i];

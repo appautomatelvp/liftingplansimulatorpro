@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:53 | Nhánh: feat/horizon-clouds | Commit cuối: 2858077 refactor(physics): wave 7 step 8 - extract XPBD frame orchestrator and structural deformation step (2 minutes ago)
-Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 22:14 | Nhánh: feat/horizon-clouds | Commit cuối: 7e58a40 docs(memory): mark Safe Monolith Refactoring Wave 7 (Strangler Fig) DONE (21 minutes ago)
+Tổng: 500 file, 96352 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -28,7 +28,7 @@ Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/physics/cables_break.js (1593 dòng)
+- src/sim/physics/cables_break.js (1244 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
@@ -186,7 +186,7 @@ Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/graphics/GroundHorizonFade.js` | 46 | Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời không lộ đường cắt |
 | `src/graphics/GtaAtmosphericSky.js` | 234 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio |
 | `src/graphics/HorizonSkyDome.js` | 131 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
-| `src/graphics/index.js` | 77 |  |
+| `src/graphics/index.js` | 78 |  |
 | `src/graphics/JobsiteSiteVisuals.js` | 298 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>250 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
@@ -385,7 +385,10 @@ Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/beams/XpbdGroundAndDamping.js` | 175 | Pha 2 substep XPBD: tiếp xúc mặt đất/đà kê, tách vật rắn, tích lũy lực căng và giảm chấn |
 | `src/sim/physics/beams/XpbdSubstepIntegrator.js` | 201 | Pha 1 substep XPBD: tích phân động lực kiện hàng/dầm ngáng và giải cáp Split-Impulse 8 lượt |
 | `src/sim/physics/beams_seed.js` | 185 |  |
-| `src/sim/physics/cables_break.js` | 1593 |  ⚠️>300 |
+| `src/sim/physics/cables/GearAutoSizingAndOverstretch.js` | 188 | Tự động chọn cỡ WLL/đường kính cáp/dầm/ma ní theo tải trọng và xả kéo giãn dư khi khởi nâng |
+| `src/sim/physics/cables/index.js` | 23 | Điểm gom xuất các module tách từ src/sim/physics/cables_break.js (Strangler Fig Wave 8) nối qua GFX.CableBreakModules |
+| `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` | 190 | Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng |
+| `src/sim/physics/cables_break.js` | 1244 |  ⚠️>300 |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 838 |  ⚠️>300 |
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
@@ -553,6 +556,3 @@ Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/solid_collision_and_settling.test.js` | 77 |  |
 | `test/solid_collision_and_sliding.test.js` | 106 |  |
 | `test/solid_stacking_and_gravity.test.js` | 176 | Bộ Golden Tests chống xuyên & chống bay (Full Solid-Body Collision & Strict Gravity): thả rơi Spreader 1.5t lên nóc kiện, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách đỏ không xuyên, và khóa cáp chùng lực = 0 rũ xuống sàn |
-| `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
-| `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
-| `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
