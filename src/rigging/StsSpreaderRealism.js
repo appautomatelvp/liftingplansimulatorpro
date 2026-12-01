@@ -115,7 +115,8 @@ export function syncStsHeadblockHoistRopes(vis, beamPos, beamQuat, hookPos, hbLo
   for (let i = 0; i < vis.ropes.length && i < hbLocals.length; i++) {
     const loc = hbLocals[i];
     _tmpBot.set(loc[0], loc[1], loc[2]).applyQuaternion(q).add(beamPos);
-    _tmpTop.set(loc[0] * 0.35, -0.14, loc[2] * 0.35).applyQuaternion(q).add(vis.block.position);
+    // Keep 4 corner twin-sheave hoist pairs strictly parallel & vertical (no * 0.35 center bunching!)
+    _tmpTop.set(loc[0], -0.14, loc[2]).applyQuaternion(q).add(vis.block.position);
     _tmpMid.copy(_tmpTop).add(_tmpBot).multiplyScalar(0.5);
     const len = Math.max(0.08, _tmpTop.distanceTo(_tmpBot));
     _tmpDir.subVectors(_tmpBot, _tmpTop);

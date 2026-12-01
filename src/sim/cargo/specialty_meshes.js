@@ -1549,6 +1549,12 @@
 
         function ensureStsHeadblockVisual() {
             if (phy._stsHbVis && phy._stsHbVis.root && phy._stsHbVis.root.parent) return phy._stsHbVis;
+            if (typeof RIG !== 'undefined' && RIG.buildBrommaHeadblockVisual) {
+                const vis = RIG.buildBrommaHeadblockVisual(THREE);
+                scene.add(vis.root);
+                phy._stsHbVis = vis;
+                return phy._stsHbVis;
+            }
             const root = new THREE.Group();
             root.name = 'STS_HeadblockVisual';
             const blockMat = new THREE.MeshStandardMaterial({
@@ -1598,7 +1604,7 @@
             const vis = ensureStsHeadblockVisual();
             vis.root.visible = true;
             if (typeof RIG !== 'undefined' && RIG.syncStsHeadblockHoistRopes) {
-                RIG.syncStsHeadblockHoistRopes(vis, b.x, b.q, phy.hookPos, STS_HB_VIS_LOCALS);
+                RIG.syncStsHeadblockHoistRopes(vis, b.x, b.q, phy.hookPos, RIG.BROMMA_SHEAVE_LOCALS || STS_HB_VIS_LOCALS);
                 return;
             }
             const q = b.q || new THREE.Quaternion();
@@ -2260,6 +2266,9 @@
 
                 // Twistlock feet follow selected STS pitch (visual telescopic size).
                 addIsoTwistlockFeet(spreaderRootGroup, halfX, halfZ, -0.22, state.stsTwinLift);
+                if (typeof RIG !== 'undefined' && RIG.applyBrommaStsChassisFinish) {
+                    RIG.applyBrommaStsChassisFinish(THREE, spreaderRootGroup, { outerL: targetOuterL, outerW: targetOuterW, halfX, halfZ });
+                }
 
                 // Cable hang: shackle / leg pick points sit above CARGO corner holes so the
                 // four legs hang near-vertical (normal hoist). Angled 40→20 outer-corner

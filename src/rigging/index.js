@@ -14,6 +14,7 @@ export * from './CableMaterialBehavior.js';
 export * from './RigidInertialDynamics.js';
 export * from './TrueMeshSurfaceContact.js';
 export * from './StsSpreaderRealism.js';
+export * from './StsBrommaVisualBuilder.js';
 export * from './StsUnifiedPhysicsAdapter.js';
 export * from './SlackCatenaryArc.js';
 export * from './HStyleLiftingBeam.js';

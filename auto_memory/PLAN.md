@@ -54,7 +54,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/sim/rigging/draw_update.js` (**hook mỏng `<= 5` dòng** trước `resampleSlingPath`): khi cáp `leg` đang chùng trên `container_spreader`, áp `RIG.pushPointsOutsideCargoBox(rawPts, phy.cargoPos, phy.cargoQuat, { hx: state.L * 0.5, hy: state.H * 0.5, hz: state.W * 0.5, pad: 0.03 })` để 100% điểm vẽ nằm ngoài hộp bao container.
 - **Kiểm tra xong:** `npx vitest run test/arc_length_invariance.test.js test/sts_basket_bridle_realism.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Nâng Cấp Thiết Kế 3D & Màu Sắc STS Spreader Chuẩn Cảng Quốc Tế Bromma / ZPMC (`src/rigging/StsBrommaVisualBuilder.js`, `StsSpreaderRealism.js`, `specialty_meshes.js`)
+### [x] Bước 3: Nâng Cấp Thiết Kế 3D & Màu Sắc STS Spreader Chuẩn Cảng Quốc Tế Bromma / ZPMC (`src/rigging/StsBrommaVisualBuilder.js`, `StsSpreaderRealism.js`, `specialty_meshes.js`)
 - **Tạo mới:**
   - `src/rigging/StsBrommaVisualBuilder.js` (`~165` dòng `< 250`, `@purpose: Dựng cụm Headblock 4 cụm puly đôi chuẩn Bromma/ZPMC (tách 8 cáp tời thành 4 cặp song song thẳng đứng) và nâng cấp màu sắc/chi tiết cơ khí STS Spreader (thân vàng nhám #D99B16, thanh ống lồng xám thép #2B3038, vạch cảnh báo đen-vàng, 4 cụm Twistlock & 4 cánh Flipper cam/vàng thủy lực)`):
     - `BROMMA_SHEAVE_LOCALS`: 8 điểm neo tách rõ thành **4 cụm puly đôi ở 4 góc Headblock** (`(±1.15 ± 0.07, 0.48, ±0.82)`) rộng chuẩn cảng quốc tế (hết chụm 1 bó ở giữa!).
