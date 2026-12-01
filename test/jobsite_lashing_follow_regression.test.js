@@ -148,7 +148,7 @@ describe('Flat Rack lashing tight hug & organic staggered rupture physics', () =
 describe('Camera Follow UI rename & pure tracking without unwanted zoom-in', () => {
   it('renames Auto camera button and labels to Follow and removes wantDist auto-zoom', () => {
     const root = path.resolve(import.meta.dirname, '..');
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
     expect(html).toContain('>Follow</button>');
     expect(html).not.toContain('id="btn-cam-cinema" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap !bg-sky-700 !border-sky-400 !text-white" title="Auto');
 

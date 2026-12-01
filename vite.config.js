@@ -83,6 +83,47 @@ function liftingSim() {
   };
 }
 
+function resolveMultiPageInputs() {
+  const candidates = {
+    main: 'index.html',
+    vi: 'vi/index.html',
+    app: 'app/index.html',
+    gallery: 'gallery/index.html',
+    gallery_vi: 'vi/thu-vien-mau/index.html',
+    tool_sling_en: 'tools/sling-tension-calculator/index.html',
+    tool_wll_en: 'tools/rigging-wll-lookup/index.html',
+    tool_ground_en: 'tools/ground-bearing-pressure/index.html',
+    tool_cog_en: 'tools/cog-asymmetric-lift/index.html',
+    tool_sling_vi: 'vi/cong-cu/tinh-luc-cang-cap/index.html',
+    tool_wll_vi: 'vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html',
+    tool_ground_vi: 'vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html',
+    tool_cog_vi: 'vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html'
+  };
+  const inputs = {};
+  for (const [key, rel] of Object.entries(candidates)) {
+    const abs = path.resolve(rel);
+    if (fs.existsSync(abs)) inputs[key] = abs;
+  }
+  return inputs;
+}
+
+function appSpaFallback() {
+  return {
+    name: 'safelift-app-spa-fallback',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = req.url || '/';
+        const clean = url.split('?')[0];
+        if (clean === '/app' || clean === '/admin' || clean.startsWith('/admin/') || clean.startsWith('/share/')) {
+          const qs = url.includes('?') ? url.slice(url.indexOf('?')) : '';
+          req.url = `/app/index.html${qs}`;
+        }
+        next();
+      });
+    }
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const deployment = validateDeploymentEnvironment({
@@ -95,11 +136,14 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [liftingSim()],
+    plugins: [liftingSim(), appSpaFallback()],
     build: {
       outDir: 'dist',
       sourcemap: mode === 'staging',
-      chunkSizeWarningLimit: 1200
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        input: resolveMultiPageInputs()
+      }
     },
     server: {
       port: 5173

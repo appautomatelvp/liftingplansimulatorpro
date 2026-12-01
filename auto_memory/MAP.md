@@ -1,8 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:00 | Nhánh: feat/horizon-clouds | Commit cuối: 9bdf4b9 fix(shadows): fix real GPU shadow projection, studio IBL blowout, sling shadow casting and contact AO footprint (27 minutes ago)
-Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:05 | Nhánh: feat/horizon-clouds | Commit cuối: 05ec0a1 Snapshot 100001122026 (test): truoc khi lam platform-v2-seo-composer-cms (5 minutes ago)
+Tổng: 343 file, 186809 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
+- app/index.html (3199 dòng)
 - backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
 - backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
 - backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
@@ -12,7 +13,6 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js (1139 dòng)
 - backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts (361 dòng)
 - e2e/layout.spec.js (313 dòng)
-- index.html (3199 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
 - src/core/AssetManager.js (325 dòng)
@@ -70,6 +70,7 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
+| `app/index.html` | 3199 |  ⚠️>300 |
 | `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
 | `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
 | `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
@@ -113,7 +114,7 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 279 |  |
-| `index.html` | 3199 |  ⚠️>300 |
+| `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
 | `package.json` | 42 |  |
 | `playwright.auth.config.js` | 28 |  |
@@ -287,6 +288,7 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/workspace_dashboard.js` | 260 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_views.js` | 184 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
+| `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
@@ -346,7 +348,7 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/architecture/runtime_boot.test.js` | 24 |  |
 | `test/assembly.test.js` | 172 |  |
 | `test/audio.test.js` | 265 |  ⚠️>250 |
-| `test/auth_screen.test.js` | 56 |  |
+| `test/auth_screen.test.js` | 58 |  |
 | `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
 | `test/cable_dynamics_xpbd.test.js` | 107 |  |
 | `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
@@ -393,7 +395,7 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/risk_assessment_pdf.test.js` | 65 | Tests cho Dynamic JSA/HSE Risk Assessment Matrix & PDF Branding/Watermark (Trial do dam vs Pro thanh manh) |
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/saas_access.test.js` | 59 |  |
-| `test/security_headers.test.js` | 44 |  |
+| `test/security_headers.test.js` | 48 |  |
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
 | `test/sling_angle_gizmo.test.js` | 57 |  |
@@ -408,4 +410,6 @@ Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 151 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/workspace_data.test.js` | 155 |  |
-| `vite.config.js` | 115 |  |
+| `vercel.json` | 10 |  |
+| `vi/index.html` | 170 |  |
+| `vite.config.js` | 159 |  |

@@ -43,7 +43,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 
 ### === GIAI ĐOẠN 1: SEO GOOGLE/BING ĐA NGÔN NGỮ + 4 CÔNG CỤ MIỄN PHÍ + THƯ VIỆN MẪU ===
 
-#### [ ] Bước 1: Kiến trúc Vite Multi-Page (`/` Trang chủ SEO EN, `/vi/` Trang chủ SEO VI, `/app/` Xưởng 3D) & Định tuyến Hosting
+#### [x] Bước 1: Kiến trúc Vite Multi-Page (`/` Trang chủ SEO EN, `/vi/` Trang chủ SEO VI, `/app/` Xưởng 3D) & Định tuyến Hosting
 - **Sửa / Tạo mới:**
   - Di chuyển nội dung ứng dụng 3D hiện tại từ `index.html` sang `app/index.html` (giữ nguyên 100% DOM ID, script `/src/main.js`, CSS).
   - Tạo mới `index.html` (< 240 dòng) — **Trang chủ SEO Tiếng Anh (`https://safelift3d.com/`)**: HTML tĩnh 100%, chuẩn `H1–H3`, từ khóa tự nhiên (*3D Lifting Plan Software*, *Rigging Simulator*, *Crane Lift Planner*, *ASME P30.1 / B30.9 / B30.20 / DNV-ST-N001*), thẻ `canonical`, `hreflang` (`en`, `vi`, `x-default`), `OpenGraph` + `Twitter Card`, `JSON-LD` (`SoftwareApplication` + `FAQPage`), nút nổi bật **"Launch 3D Studio →"** (`/app/`), liên kết tới 4 công cụ miễn phí & `/gallery/`.
