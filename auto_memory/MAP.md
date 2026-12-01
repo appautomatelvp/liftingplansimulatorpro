@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:22 | Nhánh: feat/horizon-clouds | Commit cuối: 27b975c feat(cad-studio): add 2D Sketch-to-Extrude drawer with 5 industrial presets (Step 4) (16 minutes ago)
-Tổng: 387 file, 191826 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:42 | Nhánh: feat/horizon-clouds | Commit cuối: 796df97 feat(cad-studio): complete Visual 3D CAD Studio UI, unified entrypoints & Chromium E2E (Steps 5-6) (20 minutes ago)
+Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -196,6 +196,7 @@ Tổng: 387 file, 191826 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/standards/steelGrades.js` | 99 |  |
 | `src/core/standards/syntheticSling.js` | 112 |  |
 | `src/core/standards/wireRope.js` | 101 |  |
+| `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
@@ -438,6 +439,7 @@ Tổng: 387 file, 191826 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/solid_collision_and_settling.test.js` | 77 |  |
 | `test/solid_collision_and_sliding.test.js` | 106 |  |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
+| `test/structural_contact_fracture.test.js` | 67 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |

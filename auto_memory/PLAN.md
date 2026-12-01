@@ -1,56 +1,48 @@
-# KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE (6/6 bước hoàn tất & kiểm thử thực tế trên Chromium xanh 100% — chốt: 1A, 2A + 2B Pro, 3B 1 tổng tải trọng, 4A đủ 3 nút)
-Tính năng: NÂNG CẤP TRÌNH THIẾT KẾ KHỐI 3D TRỰC QUAN — "SAFELIFT3D VISUAL CAD STUDIO" (Kéo-thả tay nắm Gizmo như Paint 3D + Vẽ phác 2D Đùn khối & Cây chi tiết như SolidCraft.io)
-Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-105601122026 (test - visual-3d-cad-studio).zip`)
-Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có sẵn: `OrbitControls`, `TransformControls`, `ExtrudeGeometry`, `OBJExporter`, `GLTFExporter`, `STLExporter` — 0 đồng, nhẹ, không phụ thuộc ngoài).
+# KẾ HOẠCH NÂNG CẤP TƯƠNG TÁC VẬT LÝ VA CHẠM & PHÁ HỦY CHI TIẾT 3D THỰC TẾ
+Trạng thái: ACTIVE (Founder chốt: 1A bật sẵn + công tắc, 2A tích hợp CAD Studio, 3A điểm nóng 3D + báo cáo tổn hại + gợi ý PDF)
+Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-113201122026 (test - real-world-3d-physics).zip`)
+Mục tiêu cốt lõi (theo đúng ví dụ thực tế của Founder): Mô phỏng **tương tác vật lý trọng trường & va chạm chịu lực giữa các vật thể 3D thực tế** — khi dây cáp, xích, dầm ngáng, ma ní hoặc mặt sàn ép/va vào chi tiết nhô ra mỏng yếu (như gương chiếu hậu ô tô, sứ cách điện máy biến áp, ống phụ bồn áp lực, tủ điện tự vẽ trong CAD Studio...), hệ thống tính **lực ép tiếp xúc thật (`F_contact`)** so với **ngưỡng bền chi tiết (`F_break`)**: vượt ngưỡng thì chi tiết **móp bẹp hoặc gãy rời thật, rơi nảy xuống sàn theo trọng trường**, và sợi cáp lập tức **tụt bật vào bề mặt chịu lực kế tiếp** kèm báo cáo tổn hại & hướng dẫn khắc phục!
+Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG sửa file `[LOCKED]` (`LOCK-01..06`), mọi file mới `< 245` dòng, 0 thư viện trả phí.
 
 ---
 
-## 1. BỆNH ÁN HIỆN TẠI (TẠI SAO CHƯA DỄ DÙNG NHƯ PAINT 3D / SOLIDCRAFT)
-1. Công cụ cũ (`3. Ghép Tổ Hợp 3D` trong Library và `3D Cargo Composer` trong Workspace) bị **tách làm 2 chỗ** và chỉ có **ô nhập số X/Y/Z khô khan**, chưa có khung 3D tương tác để bấm trực tiếp vào khối kéo-thả.
-2. Chưa có **tay nắm 3D (Transform Gizmo: Di chuyển / Xoay / Co giãn)** trực tiếp bằng chuột, chưa có **bắt dính mặt khối (Click-to-Attach)**, chưa có **bấm trực tiếp lên vỏ kiện để hàn Tai Cẩu (Padeye)**, chưa có **Undo/Redo** và chưa có **Vẽ mặt cắt 2D → Đùn thành khối 3D (Sketch & Extrude)**.
+## LỘ TRÌNH 6 BƯỚC THỰC HIỆN
 
----
+#### [x] Bước 1: Lõi Tính Lực Ép Tiếp Xúc, Biến Dạng & Ngưỡng Phá Hủy (`src/core/StructuralContactEngine.js`)
+- Định nghĩa 4 cấp độ bền vật liệu thực tế:
+  - `fragile` (**Dễ gãy — 0.05..0.35 tấn**): Gương ô tô (`0.08t`), kính, sứ cách điện (`0.25t`), đồng hồ, lan can.
+  - `thin_shell` (**Vỏ mỏng dễ móp — 0.5..2.5 tấn**): Cánh tản nhiệt, vỏ tôn, cửa/nóc xe, tủ điện mỏng, vách gỗ.
+  - `medium_frame` (**Khung phụ — 3..12 tấn**): Cản xe, thanh giằng, mái che.
+  - `structural` (**Kết cấu chịu lực chính — ≥ 25 tấn**): Khung gầm, sắt-xi, góc ISO, thân bồn dày, đế Skid thép I.
+- Công thức vật lý chuẩn SI:
+  - Lực ép cáp bẻ góc qua chi tiết: $F_{\text{contact}} = 2 \cdot T \cdot \sin(\theta / 2)$ (kN & tấn).
+  - Lực đè/va đập từ Dầm ngáng, Ma ní hoặc chạm đất: $F_{\text{impact}} = m \cdot g + m \cdot \Delta v / \Delta t$.
+  - 3 trạng thái: `safe` ($\eta < 0.6$), `bending_warning` ($0.6 \le \eta < 1.0$), `fractured` ($\eta \ge 1.0$).
+- Golden Test: `test/structural_contact_fracture.test.js`.
 
-## 2. LỘ TRÌNH 6 BƯỚC THỰC HIỆN (MỖI FILE < 250 DÒNG, KHÔNG ĐỤNG `[LOCKED]`)
+#### [ ] Bước 2: Gắn Thẻ Độ Bền Cho Từng Bộ Phận 3D & Tùy Chỉnh Trong Visual 3D CAD Studio (`src/graphics/CargoPartStrengthRegistry.js` + `CadSolidSchema.js`)
+- Tự động nhận diện & gắn thẻ `userData.structuralPart` (tên tiếng Việt/Anh, cấp bền, ngưỡng gãy tấn, kiểu hỏng `detach` gãy rời hay `crush` móp bẹp) cho từng bộ phận nhô ra trên các mẫu có sẵn: **Ô tô (`car`: gương trái/phải, thanh nóc, nóc cabin, cản)**, **Máy biến áp (`transformer`: trụ sứ, cánh tản nhiệt, bình dầu phụ)**, **Bồn áp lực (`vessel`: cổ ống/van, lan can)**, **Tàu (`boat`)**, **Máy xúc (`excavator`)**, **Kiện gỗ (`crate`)**, **Container**.
+- Mở rộng **Visual 3D CAD Studio** (`CadSolidSchema.js` + `cad_studio_panels.js`): cho phép người dùng chọn **Cấp độ bền** & **Ngưỡng chịu lực (tấn)** cho từng khối con khi tự vẽ kiện hàng 3D!
 
-#### [x] Bước 1: Lõi Dữ Liệu Khối 3D Tham Số, Khối Đùn 2D & Undo/Redo (`src/core/CadSolidSchema.js`)
-- Tạo `src/core/CadSolidSchema.js` (< 240 dòng, Vùng cách ly vật lý — không DOM/Three.js):
-  - Hỗ trợ 10+ loại khối: `box`, `cylinder`, `sphere`, `frustum` (nón/phễu), `torus` (vòng), `ibeam` (dầm chữ I), `skid` (khung đế), `pipe_hollow` (ống rỗng), `wedge` (chêm vát), `extrude_2d` (đa giác 2D đùn cao có vát cạnh).
-  - Tương thích ngược 100% với `CustomCargoSchema.js` (dữ liệu đã lưu trên Firestore đọc lên bình thường).
-  - Quản lý lịch sử `Undo / Redo` (50 bước), `Duplicate`, `Mirror X/Z`, `Snap to Floor`, và tính tự động `totalMassT`, kích thước bao `L × W × H`, tọa độ Trọng tâm `CoG (X, Y, Z)` chuẩn SI.
-- Test: `test/cad_solid_studio.test.js` (Golden Test CoG + Undo/Redo + Mirror + Extrude2D).
+#### [ ] Bước 3: Bộ Phát Hiện Va Chạm Trực Tiếp Cáp / Dầm Ngáng / Sàn Lên Từng Chi Tiết Nhô Ra (`src/rigging/PartContactDetector.js`)
+- Kiểm tra va chạm 3D theo từng đoạn dây cáp/xích (có lực căng thật `cable.tensionT`), dầm ngáng (`phy.beams`) và tiếp xúc sàn với hộp bao OBB của từng bộ phận `structuralPart` còn nguyên vẹn.
+- Xuất danh sách điểm ép thực tế (tọa độ va chạm 3D, hướng lực, lực ép `T`, tỷ số `%` ngưỡng gãy, tên dây/dầm gây ép).
 
-#### [x] Bước 2: Bộ Dựng Khối 3D CAD & Khung Nhìn Studio (`src/graphics/CadViewportBuilder.js`)
-- Tạo `src/graphics/CadViewportBuilder.js` (< 235 dòng):
-  - Dựng đủ 10+ loại khối + `THREE.ExtrudeGeometry` với vật liệu PBR công nghiệp (Thép sơn, Inox, Nhôm, Gỗ, Bê tông, Cao su) + đường viền cạnh CAD (`EdgesGeometry`) sắc nét cho khối đang chọn.
-  - Quả cầu Trọng tâm CoG 3D trực tiếp, lưới mét sàn CAD, chế độ nhìn xuyên thấu **X-Ray**, và hiển thị Tai cẩu (Padeye) chuẩn màu vàng công nghiệp.
-- Nối mở rộng vào `src/graphics/CustomCargoMeshBuilder.js` (≤ 18 dòng) để khi đưa sang Xưởng Cẩu 3D hiển thị y hệt 100% mọi khối mới kể cả khối đùn 2D!
+#### [ ] Bước 4: Vật Lý Gãy Rời Trọng Trường 6-DOF, Móp Biến Dạng & Giải Phóng Đường Cáp (`src/rigging/FractureDebrisPhysics.js`)
+- Khi chi tiết kiểu `detach` (VD: Gương chiếu hậu ô tô, Sứ máy biến áp, Cổ ống) vượt ngưỡng `F_break`:
+  - **Tách thật khỏi kiện hàng** thành vật thể cứng rơi tự do theo trọng trường ($g = 9.81\text{ m/s}^2$), văng xoay theo chiều lực ép, đập xuống sàn nảy lên và trượt dừng lại theo ma sát thật.
+  - **Ẩn/loại khỏi lưới va chạm chủ động (`TrueMeshSurfaceContact`):** sợi cáp đang tỳ lên gương lập tức mất điểm đỡ và **tụt bật vào chạm bề mặt thân xe tiếp theo** kèm xung giật động (`DAF`) thật!
+- Khi chi tiết kiểu `crush` (VD: Cánh tản nhiệt, Vỏ tôn, Nóc cabin) vượt ngưỡng: **móp lún biến dạng thật** theo chiều lực ép và đổi sắc thái hư hại.
+- Bấm **`↺ Reset`** khôi phục 100% chi tiết nguyên vẹn để kỹ sư đổi dầm ngáng rộng hơn và chạy thử lại!
 
-#### [x] Bước 3: Sân Khấu Tương Tác Chuột Kiểu Paint 3D / SolidCraft (`src/ui/cad_studio_viewport.js`)
-- Tạo `src/ui/cad_studio_viewport.js` (< 245 dòng):
-  - `OrbitControls` xoay/zoom mượt + **`TransformControls` Gizmo 3 chế độ**: `W` (Di chuyển mũi tên X/Y/Z), `E` (Xoay vòng tròn góc), `R` (Kéo co giãn trực tiếp Dài/Rộng/Cao), hỗ trợ bắt dính lưới (`0.1m / 0.25m / 0.5m` & `15°`).
-  - **Raycasting trực tiếp lên bề mặt 3D:**
-    - Bấm vào bất kỳ khối nào để chọn (giữ `Shift` chọn nhiều hoặc dùng cây danh sách).
-    - Chế độ **Gắn khối dính mặt**: bấm lên mặt trên/mặt bên của khối có sẵn để gắn khối mới khít 0mm.
-    - Chế độ **Gắn Tai Cẩu 1 chạm (`P`)**: bấm thẳng lên bề mặt khối 3D để đặt Padeye vuông góc đúng mặt phẳng đó.
-  - 5 nút góc máy nhanh 1 chạm: `3D Phối cảnh | Top | Front | Right | Iso`.
+#### [ ] Bước 5: Hiển Thị Điểm Nóng Ứng Suất 3D, Cảnh Báo Tổn Hại & Gợi Ý Khắc Phục (`src/ui/structural_damage_hud.js`)
+- Hiển thị vòng đỏ & mũi tên lực ép tại đúng vị trí dây/ngáng đang đè lên chi tiết dễ gãy (`⚠️ Gương trái: 1.4T / 0.08T → GÃY!`).
+- Thẻ **An Toàn Kết Cấu Kiện Hàng (Cargo Integrity)** liệt kê danh sách bộ phận bị móp/gãy + nút gợi ý cách xử lý kỹ thuật (VD: *"Dùng dầm ngáng Spreader rộng hơn kiện hoặc lắp đệm góc"*).
+- Âm thanh rạn/gãy nhẹ (tôn trọng nút Mute) + nút bật/tắt chế độ **Thử nghiệm phá hủy (Breakable Parts ON/OFF)**.
 
-#### [x] Bước 4: Vẽ Phác 2D → Đùn Khối 3D Kiểu SolidCraft (`src/ui/cad_sketch_extrude.js`)
-- Tạo `src/ui/cad_sketch_extrude.js` (< 210 dòng):
-  - Bảng vẽ 2D lưới mét: bấm chấm các điểm tạo đa giác kín + 5 hình mẫu công nghiệp 1 chạm (`Chữ L`, `Chữ U`, `Chữ T`, `Mặt bích lục giác`, `Khung máy vát`).
-  - Kéo thanh **Chiều cao đùn (Extrude)** + **Vát cạnh (Bevel)** → bấm **Tạo khối 3D** là xuất hiện ngay trên sân khấu để kéo-thả tiếp!
-
-#### [x] Bước 5: Giao Diện Toàn Màn Hình "Visual 3D CAD Studio" & Xuất File CAD (`src/ui/cad_studio_modal.js`, `src/styles/cad_studio.css`)
-- Tạo `src/ui/cad_studio_modal.js` (< 245 dòng) + `src/styles/cad_studio.css` (< 190 dòng):
-  - Bố cục 3 cột chuẩn Paint 3D / SolidCraft (tông Than chì – Vàng công nghiệp đồng bộ giao diện mới):
-    - **Cột trái:** 10 hình khối bấm thả 1 chạm + 4 bộ mẫu khởi điểm (Skid Máy Bơm, Máy Biến Áp, Bồn Ngang, Khung Thép) + Cây chi tiết (`Feature Tree`) ẩn/hiện/nhân bản/xóa.
-    - **Giữa:** Khung 3D lớn với Gizmo kéo-thả trực tiếp + thanh góc máy + hiển thị CoG & tổng tải trọng live.
-    - **Cột phải:** Chỉnh chính xác thông số khối đang chọn (L/W/H, X/Y/Z, góc xoay, tấn, chất liệu, màu sơn, `Đặt sát sàn`, `Căn giữa`, `Đối xứng X/Z`, `4 Tai cẩu góc tự động`).
-  - Xuất trực tiếp file **`.GLB` / `.OBJ` / `.STL`** (từ Three.js Exporter có sẵn) + **Lưu vào Kho 3D Cloud** + nút vàng nổi bật **`🚀 Đưa Thẳng Lên Cẩu 3D`**.
-
-#### [x] Bước 6: Hợp Nhất Cửa Vào, Kiểm Thử E2E Chromium & Nghiệm Thu
-- Gắn 1 nút mở **Visual 3D CAD Studio** thống nhất tại:
-  1. Tab **`3. Ghép Tổ Hợp 3D`** trong *3D Library Studio* (thay thế hoàn toàn trải nghiệm nhập số khô khan ở Ảnh 2).
-  2. Tab **`🧱 3D Cargo`** trong *Workspace* (`workspace_platform_ext.js`).
-- Chạy đầy đủ kiểm định: `vitest run`, `architecture:gate`, `vite build`, `check:dist`, `e2e/cad-studio.spec.js` trên Chromium thật, `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1`.
+#### [ ] Bước 6: Golden Tests Thực Tế, Kiểm Thử E2E Chromium & Nghiệm Thu
+- Golden Test + Playwright E2E kịch bản thật:
+  1. Cẩu **Ô tô** không có dầm ngáng rộng → dây ép gãy **Gương chiếu hậu**, gương rơi nảy xuống sàn `y = 0`, báo cáo tổn hại ghi nhận rõ.
+  2. Chuyển sang **Dầm ngáng Spreader rộng hơn thân xe** → lực ép lên gương = `0.00 T` → gương nguyên vẹn 100%!
+  3. Tự vẽ 1 kiện hàng có chi tiết dễ gãy `0.1t` trong **Visual 3D CAD Studio** → đưa lên cẩu 3D → kiểm tra tương tác va chạm phá hủy hoạt động y hệt.
+- Chạy `vitest run`, `architecture:gate`, `vite build`, `check:dist`, `auto_check.ps1`, `auto_log.ps1`.
