@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:44 | Nhánh: feat/horizon-clouds | Commit cuối: c708fec feat(sts): restore beefy 3D spreader proportions and add Stinis Long-Twin assembly (2 minutes ago)
-Tổng: 421 file, 198125 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 16:46 | Nhánh: feat/horizon-clouds | Commit cuối: b163e9b fix(sts): stabilize 8-fall STS uprighting (<12 deg) on asymmetric lower-leg cuts (88 seconds ago)
+Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -469,6 +469,7 @@ Tổng: 421 file, 198125 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
 | `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
+| `test/sts_stinis_and_shackle_sync.test.js` | 194 | Bộ 3 Golden Tests khóa chặt STS Stinis Long-Twin & Ma ní không bay lơ lửng: (1) cắt 4 cáp ở 40ft rồi đổi sang 20ft -> mọi ma ní bám sát <= 0.15 m tại 4 góc 20ft mới, (2) cắt 2 cáp dưới bên phải (leg_2 & leg_3) khi 8 cáp tời trên còn nguyên -> góc nghiêng ngáng STS < 15° (không ngửa 45°), (3) kiểm chứng lưới 3D Stinis Long-Twin (twinLiftBoxes, 4 Flipper đỏ chữ V #B91C1C, tủ thủy lực, thang bảo trì, Headblock gắn liền, khổ ISO <= 2.45 m) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/sts_zero_clipping_and_realism.test.js` | 173 | Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, 4 sợi cáp dưới chùng 0 điểm xuyên vỏ container & 8 cáp Headblock Bromma tách 4 cụm puly đứng song song |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
