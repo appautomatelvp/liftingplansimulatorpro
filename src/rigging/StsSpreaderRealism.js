@@ -84,7 +84,8 @@ export function calibrateStsCadToIsoEnvelope(cadGroup, spec) {
   const targetW = Math.min(2.438, spec.outerWidth || 2.438);
   const sx = THREE.MathUtils.clamp(targetL / Math.max(0.5, sz0.x), 0.35, 2.8);
   const sz = THREE.MathUtils.clamp(targetW / Math.max(0.5, sz0.z), 0.35, 2.8);
-  const sy = THREE.MathUtils.clamp(0.68 / Math.max(0.25, sz0.y), 0.45, 2.2);
+  // Preserve beefy industrial frame height (~1.10-1.25 m) even when retracted to 20ft — never squash flat!
+  const sy = THREE.MathUtils.clamp(Math.max(sz, 0.92), 0.85, 1.45);
   cadGroup.scale.set(sx, sy, sz);
 
   let box1 = measureYellowChassisBox(cadGroup);
@@ -100,9 +101,11 @@ export function calibrateStsCadToIsoEnvelope(cadGroup, spec) {
   cadGroup.position.x -= c1.x;
   cadGroup.position.z -= c1.z;
   const bottomTarget = spec.endBeamBottomY ?? -0.34;
-  cadGroup.position.y -= (box1.min.y - bottomTarget);
+  const shiftY = box1.min.y - bottomTarget;
+  cadGroup.position.y -= shiftY;
+  cadGroup.userData.spreaderTopY = box1.max.y - shiftY;
   cadGroup.updateMatrixWorld(true);
-  return { outerX: sz1.x, outerZ: sz1.z, scaleX: cadGroup.scale.x, scaleY: cadGroup.scale.y, scaleZ: cadGroup.scale.z };
+  return { outerX: sz1.x, outerZ: sz1.z, outerY: sz1.y, scaleX: cadGroup.scale.x, scaleY: cadGroup.scale.y, scaleZ: cadGroup.scale.z };
 }
 
 /**
