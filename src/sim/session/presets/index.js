@@ -33,3 +33,4 @@ export { bindDimensionsAndOogSteppers } from './DimensionsAndOogSteppersBinder.j
 export { bindRiggingStoreCards } from './RiggingStoreCardsBinder.js';
 export { bindHoistHeightAndSlew } from './HoistHeightAndSlewBinder.js';
 export { bindHoistPendantHold } from './HoistPendantHoldBinder.js';
+export { bindHoistTrialAndReset } from './HoistTrialAndResetBinder.js';

@@ -87,7 +87,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
 
     // Nhấc thử wiring must only clear _nhomAutoLen locks, NOT _manualLengthOverride
     const root = path.resolve(import.meta.dirname, '..');
-    const eventsSrc = fs.readFileSync(path.join(root, 'src/sim/session/presets_events.js'), 'utf8');
+    const eventsSrc = fs.readFileSync(path.join(root, 'src/sim/session/presets/HoistTrialAndResetBinder.js'), 'utf8');
     expect(eventsSrc).toContain('if (!rec || !rec.userSet || rec._manualLengthOverride) return;');
   });
 

@@ -107,7 +107,17 @@
                 attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
                 cableIsBroken: typeof cableIsBroken === 'function' ? cableIsBroken : null,
                 isStsDirectAttach: typeof isStsDirectAttach === 'function' ? isStsDirectAttach : null,
-                cargoAabbClearance: typeof cargoAabbClearance === 'function' ? cargoAabbClearance : null
+                cargoAabbClearance: typeof cargoAabbClearance === 'function' ? cargoAabbClearance : null,
+                replay: typeof replay !== 'undefined' ? replay : null,
+                getActiveCargoVisual: () => (typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null),
+                pretensionRig: typeof pretensionRig === 'function' ? pretensionRig : null,
+                autoPositionHookForLift: typeof autoPositionHookForLift === 'function' ? autoPositionHookForLift : null,
+                autoLevelTurnbuckles: typeof autoLevelTurnbuckles === 'function' ? autoLevelTurnbuckles : null,
+                resetToUserInitialBaselineState: typeof resetToUserInitialBaselineState === 'function' ? resetToUserInitialBaselineState : null,
+                saveUserInitialBaselineState: typeof saveUserInitialBaselineState === 'function' ? saveUserInitialBaselineState : null,
+                buildWorld: typeof buildWorld === 'function' ? buildWorld : null,
+                applyLockedPose: typeof applyLockedPose === 'function' ? applyLockedPose : null,
+                parkHookSlack: typeof parkHookSlack === 'function' ? parkHookSlack : null
             };
             GFX.PresetModules.bindThemeGraphicsAndPanels(_drawerState, uDeps);
             GFX.PresetModules.bindCargoAndOogCards(uDeps);
@@ -116,234 +126,7 @@
             GFX.PresetModules.bindRiggingStoreCards(uDeps);
             GFX.PresetModules.bindHoistHeightAndSlew(uDeps);
             GFX.PresetModules.bindHoistPendantHold(uDeps);
-
-            // Unified Simulation Controls
-            const handlePretension = () => {
-                pretensionRig();
-            };
-            document.querySelectorAll('#btn-pretension, .btn-action-pretension').forEach(btn => btn.addEventListener('click', handlePretension));
-
-            const handleTestLift = () => {
-                const curClearance = Math.max(
-                    phy.groundClearance || 0,
-                    (typeof cargoAabbClearance === 'function') ? cargoAabbClearance() : 0
-                );
-                // 1. If trial lift is already active, keep smoothly lifting without interruption or velocity reset
-                if (phy._trialLiftActive) {
-                    const st = document.getElementById('sim-status-text');
-                    if (st) {
-                        st.textContent = (typeof L === 'function')
-                            ? L('Trial lift in progress — lifting smoothly to 3.0 m above ground...',
-                                'Đang tiếp tục nhấc thử — nâng êm đến 3.0 m cách đất...')
-                            : 'Đang tiếp tục nhấc thử — nâng êm đến 3.0 m cách đất...';
-                    }
-                    return;
-                }
-                // 2. If already suspended at 3.0m or higher, keep steady hover hold
-                if (curClearance >= 2.95) {
-                    const st = document.getElementById('sim-status-text');
-                    if (st) {
-                        st.textContent = (typeof L === 'function')
-                            ? L('Cargo is already at 3.0 m trial height and stably suspended.',
-                                'Kiện hàng đã cách đất 3.0 m và đang giữ treo ổn định.')
-                            : 'Kiện hàng đã cách đất 3.0 m và đang giữ treo ổn định.';
-                    }
-                    return;
-                }
-                // 3. Cancel any set-down in progress
-                phy._setDownActive = false;
-                phy._nhomFreezeSpreader = false;
-
-                // 4. If cargo was on ground, seat spreader once and release poseLock.
-                // Cable STS: re-seat H-beam-style (high hook + lower stand-off) so the
-                // yellow frame cannot free-fall into the box on the first Kéo frames.
-                if (state.poseLock || curClearance < 0.05) {
-                    if (state.beamType === 'container_spreader'
-                        && typeof seatStsSpreaderToCargo === 'function') {
-                        seatStsSpreaderToCargo();
-                    }
-                    state.poseLock = false;
-                    syncPoseLockUI();
-                }
-
-                // 5. Soft-release length hold: keep snug L0 but relieve any overstretch
-                // so the first winch frames cannot Zone-3 snap after Nhớm.
-                if (typeof relieveCableOverstretch === 'function') {
-                    relieveCableOverstretch({ rising: true, margin: 0.025 });
-                }
-                state.holdCableLength = false;
-                state.heldCableL0 = null;
-                // Drop only Nhớm auto-snug locks — preserve manual user-entered cable lengths!
-                if (state.gear) {
-                    const unlock = (rec) => {
-                        if (!rec || !rec.userSet || rec._manualLengthOverride) return;
-                        rec.userSet = false;
-                        rec.lengthM = null;
-                    };
-                    (state.gear.uppers || []).forEach(unlock);
-                    (state.gear.legs || []).forEach(unlock);
-                    (state.gear.hangers || []).forEach(unlock);
-                }
-                if (typeof sling3DPool !== 'undefined' && Array.isArray(sling3DPool)) {
-                    sling3DPool.forEach(s => { if (s) s.ropeSim = null; });
-                }
-                phy._stsPinsSnug = true;
-                phy.hoistSpeed = 0;
-                phy._trialLiftActive = true;
-                phy.autoHoistActive = true;
-
-                // Prime initial hookTarget towards 3.0m clearance
-                autoPositionHookForLift(3.0);
-
-                const st = document.getElementById('sim-status-text');
-                if (st) {
-                    st.textContent = (typeof L === 'function')
-                        ? L('Trial lift — raising cargo smoothly to 3.0 m above ground, then hold.',
-                            'Nhấc thử — nâng kiện êm ái đến 3.0 m cách đất rồi giữ treo.')
-                        : 'Nhấc thử — nâng kiện êm ái đến 3.0 m cách đất rồi giữ treo.';
-                }
-            };
-            document.querySelectorAll('#btn-test-lift, .btn-action-test-lift').forEach(btn => btn.addEventListener('click', handleTestLift));
-
-            const handleSwingTest = () => {
-                if (phy.groundClearance < 0.15) autoPositionHookForLift(0.85);
-                const massScale = THREE.MathUtils.clamp(Math.sqrt(16 / Math.max(4, state.weight)), 0.45, 1.15);
-                phy.cargoVel.x += 0.38 * massScale;
-                phy.cargoVel.z += 0.24 * massScale;
-                phy.cargoOmega.y += 0.08 * massScale;
-                document.getElementById('sim-status-text').textContent = '💨 Đang thử đung đưa...';
-            };
-            document.querySelectorAll('#btn-swing-test, .btn-action-swing-test').forEach(btn => btn.addEventListener('click', handleSwingTest));
-
-            // Auto-level turnbuckles
-            const handleAutoLevel = () => {
-                autoLevelTurnbuckles();
-            };
-            document.querySelectorAll('#btn-auto-level, .btn-action-auto-level').forEach(btn => btn.addEventListener('click', handleAutoLevel));
-
-            // Reset Initial / Set Down — gradual lower until cargo touches quay
-            const handleResetInitial = () => {
-                beginSmoothSetDown();
-            };
-            document.querySelectorAll('#btn-reset-initial, .btn-action-reset-initial').forEach(btn => btn.addEventListener('click', handleResetInitial));
-
-            // Hard Reset / Reset to Baseline
-            const handleResetAll = () => {
-                if (state.userBaselineState) {
-                    resetToUserInitialBaselineState();
-                } else {
-                    resetToInitialPreLiftState();
-                }
-            };
-            document.querySelectorAll('#btn-hard-reset, #btn-reset-all, .btn-action-reset-all').forEach(btn => btn.addEventListener('click', handleResetAll));
-
-            // Set Baseline
-            const handleSetBaseline = () => {
-                saveUserInitialBaselineState();
-            };
-            document.querySelectorAll('#btn-set-baseline, #hdr-btn-set-baseline, .btn-action-set-baseline').forEach(btn => btn.addEventListener('click', handleSetBaseline));
-
-            const holdBtn = (id, onDown, onUp) => {
-                const el = document.getElementById(id);
-                el.addEventListener('pointerdown', e => { e.preventDefault(); onDown(); });
-                el.addEventListener('pointerup', onUp);
-                el.addEventListener('pointerleave', onUp);
-            };
-            holdBtn('btn-slew-left', () => { phy.slewRate = -32; }, () => { if (phy.slewRate < 0) phy.slewRate = 0; });
-            holdBtn('btn-slew-right', () => { phy.slewRate = 32; }, () => { if (phy.slewRate > 0) phy.slewRate = 0; });
-
-            document.getElementById('btn-rec').addEventListener('click', () => {
-                if (typeof RIG !== 'undefined' && RIG.startReplayRecording) {
-                    RIG.startReplayRecording({ replay, state, phy, activeCargoVisual });
-                } else {
-                    replay.recording = true;
-                    replay.playing = false;
-                    replay.frames = [];
-                    replay.t0 = performance.now() / 1000;
-                }
-                document.getElementById('lbl-replay').textContent = 'REC 0.0s/60s';
-                document.getElementById('btn-rec')?.classList.add('ring-2', 'ring-rose-400', 'animate-pulse');
-                document.getElementById('btn-replay')?.classList.remove('ring-2', 'ring-sky-400');
-                document.getElementById('sim-status-text').textContent = '⏺ Đang ghi toàn bộ trạng thái (tối đa 60 giây)...';
-            });
-            document.getElementById('btn-replay').addEventListener('click', () => {
-                document.getElementById('btn-rec')?.classList.remove('ring-2', 'ring-rose-400', 'animate-pulse');
-                if (!replay.frames.length) {
-                    document.getElementById('lbl-replay').textContent = 'Chưa có bản ghi';
-                    return;
-                }
-                replay.recording = false;
-                replay.playing = true;
-                replay.cursor = 0;
-                phy.slewRate = 0;
-                phy.hoistSpeed = 0;
-                phy.autoHoistActive = false;
-                phy._setDownActive = false;
-                phy._trialLiftActive = false;
-                phy._autoTargetClearanceM = 0;
-                if (typeof RIG !== 'undefined' && RIG.applyReplayFrame) {
-                    RIG.applyReplayFrame({ THREE, replay, state, phy, activeCargoVisual, a: replay.frames[0], b: replay.frames[0], u: 0 });
-                }
-                document.getElementById('btn-replay')?.classList.add('ring-2', 'ring-sky-400');
-                document.getElementById('sim-status-text').textContent = '▶ Đang quay lại quá khứ toàn bộ tình huống đã ghi...';
-            });
-            document.getElementById('btn-replay-stop').addEventListener('click', () => {
-                if (replay.recording && typeof RIG !== 'undefined' && RIG.captureReplayFrame) {
-                    RIG.captureReplayFrame({ replay, state, phy, activeCargoVisual, force: true });
-                }
-                replay.recording = false;
-                replay.playing = false;
-                if (phy?.hookPos && phy?.hookTarget) phy.hookTarget.copy(phy.hookPos);
-                document.getElementById('btn-rec')?.classList.remove('ring-2', 'ring-rose-400', 'animate-pulse');
-                document.getElementById('btn-replay')?.classList.remove('ring-2', 'ring-sky-400');
-                document.getElementById('lbl-replay').textContent = replay.frames.length ? `Đã dừng (${replay.frames[replay.frames.length - 1].t.toFixed(1)}s)` : 'Đã dừng';
-            });
-
-            document.querySelectorAll('#left-tabs button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('#left-tabs button').forEach(b => b.classList.toggle('active', b === btn));
-                    document.querySelectorAll('.left-page').forEach(page => page.classList.toggle('active', page.dataset.page === btn.dataset.page));
-                });
-            });
-            document.querySelectorAll('#scene-store .card-btn').forEach(card => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('#scene-store .card-btn').forEach(c => c.classList.remove('active'));
-                    card.classList.add('active');
-                    state.sceneId = card.dataset.scene;
-                    const sceneToPreset = { studio: 'liebherr_studio', yard: 'overcast', sheet: 'print_plan' };
-                    const targetPreset = sceneToPreset[state.sceneId] || 'liebherr_studio';
-                    if (selGfxPreset) selGfxPreset.value = targetPreset;
-                    buildWorld();
-                    if (state.poseLock) applyLockedPose();
-                });
-            });
-            document.querySelectorAll('#ground-store .card-btn').forEach(card => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('#ground-store .card-btn').forEach(c => c.classList.remove('active'));
-                    card.classList.add('active');
-                    state.groundId = card.dataset.ground;
-                    buildWorld();
-                    if (state.poseLock) applyLockedPose();
-                });
-            });
-            document.querySelectorAll('.pose-preset').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.cargoPitchTrimDeg = parseFloat(btn.dataset.pitch);
-                    state.cargoRollTrimDeg = parseFloat(btn.dataset.roll);
-                    state.poseLock = true;
-                    syncOrientationAndPullUI();
-                    applyLockedPose();
-                    parkHookSlack();
-                    syncPoseLockUI();
-                    document.getElementById('sim-status-text').textContent = 'Đã đặt góc sự cố trên nền. Bắt cáp rồi kéo — khi cáp căng, hàng xoay theo vật lý.';
-                });
-            });
-            document.getElementById('btn-pose-lock').addEventListener('click', () => {
-                state.poseLock = true;
-                applyLockedPose();
-                parkHookSlack();
-                syncPoseLockUI();
-            });
+            GFX.PresetModules.bindHoistTrialAndReset(uDeps);
 
             // 11. Granular Indicator Toggles (CAD Edges, Force Vectors, LP Labels, CoG Label & Master Hide All)
             // 11. Granular Technical Display Options & Popover (Lực, góc, ma ní, cáp, nền...)
