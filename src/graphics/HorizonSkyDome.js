@@ -96,6 +96,7 @@ export function createHorizonSkyDome(scene) {
       uTime: { value: 0.0 }
     },
     vertexShader: SKY_VERTEX_SHADER,
+    // Uses GTA_SKY_FRAGMENT_SHADER (Rayleigh/Mie scattering, dual-layer fbm4 clouds & dark-sky filmic dither)
     fragmentShader: GTA_SKY_FRAGMENT_SHADER
   });
   const mesh = new THREE.Mesh(geo, mat);

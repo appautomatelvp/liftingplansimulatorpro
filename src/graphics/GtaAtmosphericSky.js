@@ -186,7 +186,8 @@ export const GTA_SKY_FRAGMENT_SHADER = `
 
   void main() {
     vec3 dir = normalize(vSkyDir);
-    float elev = clamp(dir.y, 0.0, 1.0);
+    float y = dir.y;
+    float elev = clamp(y, 0.0, 1.0);
     vec3 sunD = normalize(uSunDir);
 
     // Rayleigh vertical gradient: warm/bright ONLY near horizon, transitioning cleanly into deep zenith blue
