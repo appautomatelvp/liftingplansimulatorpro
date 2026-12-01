@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 13:27 | Nhánh: feat/horizon-clouds | Commit cuối: 45b3c42 feat(physics): lock taut cables razor-straight (0mm jitter) & clamp <=1.01*L0 (Step 1) (2 minutes ago)
-Tổng: 405 file, 195189 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 13:33 | Nhánh: feat/horizon-clouds | Commit cuối: c136927 feat(physics): 1:1 phy.cables RopeJoint sync, true pendulum damping & gravity-falling broken stubs (Steps 2-3) (6 minutes ago)
+Tổng: 406 file, 195384 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -457,6 +457,7 @@ Tổng: 405 file, 195189 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
+| `test/taut_cable_and_pendulum_drop.test.js` | 195 | Bộ Golden Tests khóa chặt 3 lỗi thực tế: cáp căng thẳng tuyệt đối không rung rinh (< 1 mm lệch ngang), cắt 1 cáp trên Spreader làm đầu tự do chúi xuống > 3.0m & góc > 35° (con lắc thật + dây đứt rơi), và cáp nguyên vẹn luôn <= 1.01*L0 khi kiện nghiêng/rơi |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |
 | `test/telemetry_usage.test.js` | 50 |  |
 | `test/tier_entitlements_cms.test.js` | 109 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |

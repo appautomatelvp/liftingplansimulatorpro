@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 13:32 [feat] Hoan tat 4/4 buoc Zero-Jitter Taut Cables & True Pendulum Gravity (khoa thang cap cang <1mm, sua nguoc upper_0/upper_1 + damping 0.05/0.05 cho Spreader roi con lac + day do dut roi that + dong bo 1:1 L0)
+- Nhánh: feat/horizon-clouds | Commit trước đó: c136927
+- File: src/rigging/UnifiedCableSync.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/sim/rigging/draw_update.js,src/sim/physics/step_engine.js,test/taut_cable_and_pendulum_drop.test.js
+
+## 2026-12-01 13:24 [docs] Lap ke hoach 4 buoc Zero-Jitter Taut Cables & True Pendulum Gravity (khoa thang tuyet doi cap cang, sua nguoc upper_0/upper_1 & day dut roi that, dong bo 1:1 L0 tu phy.cables) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: a9b673f
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 13:16 [feat] Hoan tat 4/4 buoc Inextensible Rope Constraints (Rapier3D Hard RopeJoint khoa cung gian cap < 1%, noi suy toi theo substep chong ban ngang Spreader + Golden Test 25t)
 - Nhánh: feat/horizon-clouds | Commit trước đó: e3fb587
 - File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/inextensible_cable_lift.test.js

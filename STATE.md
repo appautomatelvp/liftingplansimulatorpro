@@ -59,13 +59,13 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt nâng cấp **Inextensible Rope Constraints (Hard Rapier3D `RopeJoint`, giãn `< 1%`, chống bắn ngáng Spreader)** trên nhánh `feat/horizon-clouds`: thay thế hoàn toàn Penalty Spring bằng `RAPIER.JointData.rope` + solver 16 vòng/4 PGS + nội suy tời theo từng substep + anti-bounce damping.
-- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/` (nút `⚡ Vật lý 3D` / `⚡ Unified 3D` sáng sẵn: thử nâng kiện 25 tấn qua Spreader để thấy cáp căng thẳng không giãn thun, thanh ngáng lên êm không bắn vọt, cắt 1 sợi cáp để thấy khớp dây ngắt tức thì); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
+- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt sửa triệt để **Zero-Jitter Taut Cables & True Pendulum Gravity** trên nhánh `feat/horizon-clouds`: khóa thẳng tuyệt đối cáp căng (`0 mm` rung), đồng bộ 1:1 `c.L0` + neo thật từ `phy.cables` (xóa sạch ngược `upper_0/upper_1` làm Spreader chổng lên trời & xóa dài thò cáp), hạ damping `0.05/0.05` khi đứt cáp trên để thanh ngáng rơi con lắc tự do và cập nhật 2 nửa dây đỏ đứt rơi thật theo trọng lực.
+- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: (1) kéo kiện 25t lên rồi dừng tời — cáp căng thẳng tắp không rung rinh; (2) cắt 1 cáp trên của Spreader — đầu không có cáp chúi thẳng xuống đất kiểu con lắc và 2 đoạn dây đỏ rơi rũ xuống; (3) cắt 1 nhánh dưới — các sợi còn lại giữ đúng `L0` không dài thò ra; khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
 - [x] Tất cả các file mới/vừa sửa trong đợt này đều dưới 250 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
-- [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, chỉ mở khóa `[LOCK-01]` theo duyệt Founder, không đụng `[LOCK-02..06]`) và qua `npm run architecture:gate`.
+- [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, không đụng `[LOCK-01..06]`) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 79 file test (`488/488` tests, gồm 3 Golden Tests `inextensible_cable_lift.test.js` giãn `< 1%`), Playwright `unified-physics` + `saas-accessibility` (`5/5` trên `fhd-1080p`), `npm run build` và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 80 file test (`491/491` tests, gồm 3 Golden Tests `taut_cable_and_pendulum_drop.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.
