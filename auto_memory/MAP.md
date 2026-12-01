@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 23:04 | Nhánh: feat/horizon-clouds | Commit cuối: 0a0dce5 refactor(scene): wave 9 step 5 - extract crane boom geometries, compass and home pad marks (4 minutes ago)
+Cập nhật: 2026-12-01 23:07 | Nhánh: feat/horizon-clouds | Commit cuối: 0f09ad6 refactor(scene): wave 9 step 6 - extract ground angle indicator and crane kinematics (facade 106L) (3 minutes ago)
 Tổng: 500 file, 93045 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

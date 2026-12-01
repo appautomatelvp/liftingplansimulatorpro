@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 23:06 [refactor] Hoan tat Tai cau truc an toan Dot 9 (Strangler Fig Wave 9): tach mong file khung long cuoi cung tren 1500 dong src/sim/scene.js tu 1991 xuong 106 dong (-94.7%) thanh 12 module chuyen trach + index.js tai src/sim/scene/ (50-227 dong/file < 250) noi qua GFX.SceneModules, giu 100% khoi tao canh 3D/anh sang/4 loai cau 3D/vat lieu PBR, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0f09ad6
+- File: src/sim/scene.js,src/sim/scene/index.js,src/graphics/index.js,test/optimize_horizon_cargo_perf.test.js,src/sim/scene/*
+
+## 2026-12-01 22:37 [docs] Lap ke hoach Tai cau truc an toan Dot 9 (6 buoc Strangler Fig Wave 9): tach mong file khung long cuoi cung tren 1500 dong src/sim/scene.js (1991 -> ~135 dong) thanh 12 module chuyen trach + index.js duoi src/sim/scene/ (<250 dong/file) noi qua GFX.SceneModules, giu 100% khoi tao canh 3D/anh sang/cau 3D/vat lieu PBR, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 111f2b8
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 22:32 [refactor] Hoan tat Tai cau truc an toan Dot 8 (Strangler Fig Wave 8): tach mong src/sim/physics/cables_break.js tu 1594 xuong 128 dong (-92.0%) thanh 9 module chuyen trach + index.js tai src/sim/physics/cables/ noi qua GFX.CableBreakModules, giu 100% hanh vi vat ly dut cap XPBD/Rapier3D va 16 window.*, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
 - Nhánh: feat/horizon-clouds | Commit trước đó: 9827372
 - File: src/sim/physics/cables_break.js,src/sim/physics/cables/index.js,src/graphics/index.js,src/sim/physics/cables/LiftPointAnchorsAndSpecs.js,src/sim/physics/cables/GearAutoSizingAndOverstretch.js,src/sim/physics/cables/CableSwlAndStaticShares.js,src/sim/physics/cables/CableBreakLifecycle.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/physics/cables/CableSnapImpulseAndNotice.js,src/sim/physics/cables/SnapSparksAndForceFlow.js,src/sim/physics/cables/XpbdLoadPublisher.js,src/sim/physics/cables/CableLoadAndInertiaHoist.js

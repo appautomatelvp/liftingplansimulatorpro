@@ -1,81 +1,91 @@
-# KẾ HOẠCH TRIỂN KHAI (PLAN) — TÁI CẤU TRÚC AN TOÀN ĐỢT 8 (WAVE 8: STRANGLER FIG)
-> **Mục đích:** Tách mỏng file khủng long vật lý đứt cáp `src/sim/physics/cables_break.js` (`1.594` dòng, 57 hàm + 16 gán `window.*`) xuống `< 250` dòng (thực tế: **`128` dòng**, giảm **`-92,0%`**) theo kiến trúc Strangler Fig (`ADR-001` & `ADR-002`) thành 9 module chuyên trách + `index.js` (`< 250` dòng/file) đặt tại `src/sim/physics/cables/`.
-> **Trạng thái:** `DONE` (Đã hoàn tất 5/5 bước, xanh 100% `90/90` Vitest `518/518`, `architecture:gate`, `vite build`, `check:dist` & Playwright E2E).
-> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-220601122026 (test - refactor-wave8-cables-break).zip`).
+# KẾ HOẠCH TRIỂN KHAI (PLAN) — TÁI CẤU TRÚC AN TOÀN ĐỢT 9 (WAVE 9: STRANGLER FIG)
+> **Mục đích:** Tách mỏng file khủng long cuối cùng trên 1.500 dòng trong `src/` là `src/sim/scene.js` (`1.991` dòng, 25 hàm + các biến dùng chung & gán `window.*`) xuống `< 250` dòng (thực tế: **`106` dòng**, giảm **`-94,7%`**) theo kiến trúc Strangler Fig (`ADR-001` & `ADR-002`) thành 12 module chuyên trách + `index.js` (`< 250` dòng/file) đặt tại `src/sim/scene/`.
+> **Trạng thái:** `DONE` (Đã hoàn tất 6/6 bước, xanh 100% `90/90` Vitest `518/518`, `architecture:gate`, `vite build`, `check:dist` & Playwright E2E).
+> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-223401122026 (test - refactor-wave9-scene).zip`).
 
 ---
 
 ## 1. GIẢ ĐỊNH ĐÃ CHỌN & KẾT QUẢ QUÉT PHỤ THUỘC TRƯỚC KHI TÁCH
-- **Kiểm tra bài test đọc thẳng mã nguồn `cables_break.js`:** Đã quét toàn bộ `test/` và `e2e/` → **0 bài test** đọc chuỗi mã nguồn tĩnh của `src/sim/physics/cables_break.js` (toàn bộ 90 file Vitest / 518 tests kiểm chứng hành vi vật lý đứt cáp, giật quật XPBD và Rapier3D thực tế).
-- **Kiểm tra `window.*` trong `cables_break.js`:** Có **16 gán `window.*`** (`cascadedTopOffsetY`, `cascadedSubBeamHalfSpan`, `autoSizeGearForLoad`, `evenTon`, `evenMm`, `slingSafetyFactor`, `relieveCableOverstretch`, `updateCableForceFlows`, `spawnCableForceFlow`, `syncCableForceFlowTriggers`, `hoistSpeedScaleFactor`, `cargoHoistRates`, `stsSpreaderHoistRates`, `hoistHoldSpeed`, `isHoistRising`, `isHoistLowering`) → **giữ nguyên 100%** ngay trong `cables_break.js`.
-- **Kiểm tra chéo toàn bộ `src/sim/` (35+ hàm được file khác gọi trực tiếp):**
-  - `step_engine.js`, `beams_seed.js`, `beams/*`, `hoist_contacts.js`, `footprint_rig.js`, `flatrack_payload.js`, `dynamics.js`: `cascadedTopOffsetY`, `effectiveSlingType`, `legRestLength`, `relieveCableOverstretch`, `legSwl`, `upperSwl`, `cableInvMass`, `solve3`, `upperAnchorWorld`, `initCableBreak`, `ensureCableBreakState`, `integrateBrokenCableStubs`, `releaseSnapImpulse`, `releaseRigForCableFailure`, `applyLostFrameBranchMoment`, `noteCableSnap`, `spawnSnapSparks`, `publishCableLoads`, `inertiaInverseAboutCog`, `alphaFromTorque`, `cargoHoistRates`, `hoistHoldSpeed`, `isHoistRising`, `isHoistLowering`.
-  - `gear/editor.js`, `gear/modules/*`, `session/*`, `library/*`, `cargo/*`, `compliance.js`, `telemetry.js`, `state.js`: `autoSlingWll`, `evenTon`, `evenMm`, `autoSizeGearForLoad`, `relieveCableOverstretch`, `gearCableRecord`, `clearCableBreak`, `noteCableSnap`, `updateCableForceFlows`, `hoistSpeedScaleFactor`, `hoistHoldSpeed`, `placeLiftPoints`, `spreaderLocalAnchor`, `padEyeRingWorld`, `slingCrownWorld`, `lugEyeWorld`, `hasExplicitCableLength`.
-- **Tái sử dụng đúng cầu nối sạch của Đợt 1–7 (KHÔNG đụng `[LOCK-05]` `src/sim/manifest.js`):**
-  1. Đặt toàn bộ 9 module con (`135–220` dòng/file, mở đầu `// @purpose: ...`) tại `src/sim/physics/cables/*.js`.
-  2. Gom xuất qua `src/sim/physics/cables/index.js` và thêm đúng **+1 dòng** `export * as CableBreakModules from '../sim/physics/cables/index.js';` vào `src/graphics/index.js` → cả trình duyệt Vite (`boot.js`) lẫn Vitest (`sim_test_harness.js`) tự nhận `GFX.CableBreakModules`.
-  3. **Zero-Allocation 60 FPS Hot Path:** Khởi tạo đúng 1 túi getter `_cablesDeps` duy nhất trong `cables_break.js` (không tạo object mới trong vòng lặp 60 FPS / 20 substeps XPBD); các hàm toán học thuần (`solve3`, `evenTon`, `evenMm`, `slingSafetyFactor`, `cableInvMass`, `inertiaInverseAboutCog`, `applyInertiaInverse`, `alphaFromTorque`) truyền trực tiếp tham số gốc.
+- **Kiểm tra bài test đọc thẳng mã nguồn `src/sim/scene.js`:** Đã quét toàn bộ `test/` và `e2e/` → phát hiện **đúng 1 bài test** là `test/optimize_horizon_cargo_perf.test.js` (dòng 177–180) kiểm tra chuỗi `'if (count > 8000) return;'` trong `applyCADFeatureEdges` (file test này **không** nằm trong `[LOCK-01..06]`). Ở Bước 1 khi chuyển `applyCADFeatureEdges` sang `src/sim/scene/CadEdgesAndStudioEnv.js`, cập nhật đúng 1 dòng đường dẫn đọc file trong `test/optimize_horizon_cargo_perf.test.js` để bài test tiếp tục kiểm chứng đúng mã nguồn thật đang chạy (giống chuẩn Đợt 4 & Đợt 5).
+- **Kiểm tra các hàm/biến dùng chung toàn `src/sim/` (11 hàm được nhiều file gọi trực tiếp):**
+  - `initMaterials`, `initScene` (`state.js`), `getDynamicSlingMaterial` (`draw_update.js`, `SlingLibraryPreviewBuilder.js`, `window.getDynamicSlingMaterial`, `MATS.getDynamicSlingMaterial`).
+  - `applyCADFeatureEdges` (9 file trong `cargo/`, `library/`, `session/`), `groundSurfaceY` (4 file `gear/`, `library/`), `supportY` (**23 file** trong `physics/`, `rigging/`, `dynamics.js`, `weather_fx.js`, `prelift_reset.js`), `supportNormal` (5 file `physics/`).
+  - `buildWorld` (`prelift_reset.js`, `presets/`), `buildCraneVehicle` (6 file `library/`, `plan_wizard.js`, `session/`, `state.js`), `invalidateContainerHomePad` (`shell_rebuild.js`, `prelift_reset.js`), `updateCargoGroundAngleIndicator3D` (5 file `session/`, `telemetry.js`), `createLatticeBoomMesh` (`cargo/`, `library/`), `updateCraneKinematics` (`prelift_reset.js`, `telemetry.js`).
+- **Giữ nguyên 100% các biến dùng chung ở shared scope (`state.js`) và `window.*`:**
+  - Túi `_sceneDeps` khởi tạo 1 lần duy nhất trong `src/sim/scene.js` cung cấp getter/setter tới các biến shared scope (`scene`, `camera`, `renderer`, `sceneRenderer`, `envManager`, `pbrFactory`, `keyLight`, `fillLight`, `controls`, `prevFollowWorldPos`, `cameraFollowMarker`, `floorMesh`, `gridHelper`, `envDressing`, `waterMesh`, `dunnageGroup`, `craneVehicleGroup`, `craneDynamicParts`, `raycaster`, `mouse`, `dragPlane`, `cadEdgeObjects`, `pullCompassGroup`, `pullDirectionArrow`, `cargoGroundAngleGroup`, `cargoYawGizmoHandle`, `hookAssemblyGroup`, `customCraneMeshes`, `MATS`, `state`, `phy`, `THREE`, `GFX`, `L`) và túi nội bộ `_sceneRt` (`craneVehicleCache`, `groundAngleBadgeTexture`, `groundAngleBadgeCanvas`, `groundAngleParts`, `containerHomePadGroup`).
+  - Giữ nguyên 100% các gán `window.*`: `window.pbrFactory`, `window.getDynamicSlingMaterial`, `MATS.getDynamicSlingMaterial`, `window.sceneRenderer`, `window.envManager`, `window._techGridFloor`, `window._cargoContactShadow`, cùng hook pre-warm `requestIdleCallback` / `load`.
+- **Tái sử dụng đúng cầu nối sạch của Đợt 1–8 (KHÔNG đụng `[LOCK-05]` `src/sim/manifest.js`):**
+  1. Đặt 12 module con (`90–225` dòng/file, mở đầu `// @purpose: ...`) tại `src/sim/scene/*.js`.
+  2. Gom xuất qua `src/sim/scene/index.js` và thêm đúng **+1 dòng** `export * as SceneModules from '../sim/scene/index.js';` vào `src/graphics/index.js` → cả Vite (`boot.js`) lẫn Vitest (`sim_test_harness.js`) tự nhận `GFX.SceneModules`.
+  3. **Zero-Allocation 60 FPS Hot Path:** `supportY`, `supportNormal`, `groundSurfaceY`, `updateCraneKinematics`, `updateCargoGroundAngleIndicator3D` đều dùng chung 1 object `_sceneDeps` duy nhất, không cấp phát object mới mỗi khung hình.
 
-## 2. RỦI RO & PHÒNG NGỪA (VẬT LÝ ĐỨT CÁP NHẠY CẢM)
-- **Tương tác Rapier3D (`UnifiedPhysicsRuntime` / `DynamicRuptureHandler`) & Hybrid Handover:** Giữ nguyên 100% thứ tự đánh dấu `broken = true`, gọi `initCableBreak`, `releaseSnapImpulse`, `releaseRigForCableFailure`, `applyLostFrameBranchMoment`, `noteCableSnap`, `checkTwinHalfDetachment` và mọi trường trạng thái trên `c.break` / `phy.breakHold` / `phy.shockFrames` / `phy.snapLog`.
-- **Tránh file sát trần 250 dòng ở cụm xuất tải trọng (`publishXpbdLoads` 134L + `publishCableLoads` 103L):** Tách tách biệt `XpbdLoadPublisher.js` (`~150` dòng) và `CableLoadAndInertiaHoist.js` (`~205` dòng) thay vì dồn chung 237+ dòng vào 1 file.
-- **Chống vòng lặp phụ thuộc (Acyclic DAG):** Sắp xếp 1 chiều tuyệt đối trong `src/sim/physics/cables/`:
-  `LiftPointAnchorsAndSpecs` → `GearAutoSizingAndOverstretch` → `CableSwlAndStaticShares` → `CableBreakLifecycle` → `BrokenCableStubDynamics` → `CableSnapImpulseAndNotice` → `SnapSparksAndForceFlow` → `XpbdLoadPublisher` → `CableLoadAndInertiaHoist`.
+## 2. RỦI RO & PHÒNG NGỪA (KHỞI TẠO CẢNH 3D & THỨ TỰ BOOT)
+- **Thứ tự boot nhạy cảm (`manifest.js`: `state.js` → `ui-layout.js` → `audio.js` → `scene.js` → `rigging/`...):** Giữ nguyên vị trí & phạm vi khai báo của tất cả 23 hàm wrapper mỏng trong `src/sim/scene.js`; `window.getDynamicSlingMaterial` và `MATS.getDynamicSlingMaterial` vẫn gán ngay lúc nạp module; `warmUpCraneModels` vẫn giữ đúng nhánh `requestIdleCallback` / `load`.
+- **Chống file phình > 250 dòng ở 2 cụm lớn (`buildCraneVehicle` 357L & `buildCargoGroundAngleIndicator3D` + `update` 442L):**
+  - Tách `buildCraneVehicle` thành `MobileAndCrawlerCraneBuilder.js` (~210L: xe cẩu lốp Liebherr LTM 1200 + cẩu xích LR 1300) và `CraneVehicleFactory.js` (~165L: `hook_only`, cầu trục Gantry, cẩu tùy chỉnh, cache & `warmUpCraneModels`).
+  - Tách cụm thước đo góc mặt đất thành `GroundAngleIndicatorBuilder.js` (~215L: dựng thước đo góc 360° & vạch vàng/đỏ/heading) và `GroundAngleIndicatorUpdater.js` (~210L: texture nhãn trục/badge độ & cập nhật realtime theo góc xoay hàng).
+- **Chống vòng lặp phụ thuộc (Acyclic DAG):** Các module trong `src/sim/scene/` chỉ gọi nhau 1 chiều hoặc qua `_sceneDeps` (không import chéo giữa `GroundAngleIndicatorBuilder` và `GroundAngleIndicatorUpdater`).
 
 ## 3. PHẠM VI MVP & BỔ SUNG SAU
-- **MVP (Làm trong Đợt 8 này):** Rút mỏng trọn bộ `src/sim/physics/cables_break.js` (`1.594` → `~140` dòng) qua 5 bước lát mỏng an toàn, giữ nguyên 100% vật lý đứt cáp, giật quật XPBD, tia lửa/dòng chảy lực, chia tải trọng, quán tính & tốc độ tời; nghiệm thu xanh 100% `90/90` Vitest (`518/518`), `architecture:gate`, `vite build`, `check:dist` và Playwright.
-- **BỔ SUNG SAU (Không làm trong Đợt 8):** Các file lớn còn lại ở `physics/` (`step_engine.js`, `hoist_contacts.js`, `footprint_rig.js`) và `rigging/draw_update.js` để sang các đợt tiếp theo.
+- **MVP (Làm trong Đợt 9 này):** Rút mỏng trọn bộ `src/sim/scene.js` (`1.991` → `~135` dòng) qua 6 bước lát mỏng an toàn, giữ nguyên 100% khởi tạo cảnh 3D, GTA Sky/Dark Studio, sàn lưới, địa hình/đà kê, 4 loại cẩu 3D, thước đo góc mặt đất, động học cần cẩu & vật liệu PBR; nghiệm thu xanh 100% `90/90` Vitest (`518/518`), `architecture:gate`, `vite build`, `check:dist` và Playwright.
+- **BỔ SUNG SAU (Không làm trong Đợt 9):** Các file còn lại `~1.000–1.500` dòng (`physics/step_engine.js`, `physics/hoist_contacts.js`, `rigging/draw_update.js`, `physics/footprint_rig.js`) để sang các đợt kế tiếp nếu Founder yêu cầu.
 
 ---
 
 ## 4. RÀNG BUỘC AN TOÀN TUYỆT ĐỐI (ZERO-REGRESSION)
-- **100% Behavior Preservation:** Không thay đổi công thức, ngưỡng quá tải MBL, phản ứng đứt cáp, tốc độ tời hay tương tác với `DynamicRuptureHandler` / `UnifiedPhysicsRuntime` (Rapier3D).
+- **100% Behavior Preservation:** Không thay đổi bất kỳ hành vi khởi tạo cảnh 3D, camera, ánh sáng GTA Sky/Dark Studio, sàn lưới, mô hình cẩu 3D, vật liệu PBR hay thứ tự boot nào.
 - **CẤM ĐỤNG `[LOCK-01..06]`:** Tuyệt đối không sửa `src/core/physics-world/*`, `src/core/standards/*`, `src/core/*` (`[LOCK-03]`), `firestore.rules`, `src/sim/manifest.js` + 6 shim, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`.
 - **Giữ nguyên Physics Quarantine:** Cấm import DOM/Three.js vào `src/core/`.
 - **Mỗi bước = 1 commit sạch** và bắt buộc đo số dòng `< 250` + chạy `npm run architecture:gate` + `npx vitest run` (`90/90` file, `518/518` tests) xanh 100% mới sang bước kế tiếp.
 
 ---
 
-## 5. BẢNG TỔNG HỢP LỘ TRÌNH 5 BƯỚC LÁT MỎNG (STRANGLER FIG WAVE 8)
+## 5. BẢNG TỔNG HỢP LỘ TRÌNH 6 BƯỚC LÁT MỎNG (STRANGLER FIG WAVE 9)
 
-| Bước | File mới / sửa (`< 250` dòng/file) | Hàm di chuyển | `cables_break.js` Trước → Sau |
+| Bước | File mới / sửa (`< 250` dòng/file) | Hàm di chuyển | `scene.js` Trước → Sau |
 |---|---|---|---|
-| **Bước 1** | `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` (~215 dòng)<br>`src/sim/physics/cables/GearAutoSizingAndOverstretch.js` (~215 dòng)<br>`src/sim/physics/cables/index.js` + `src/graphics/index.js` (+1 dòng) | `placeLiftPoints`, `spreaderLocalAnchor`, `slingAnchorWorld`, `padEyeRingWorld`, `cargoShackleScale`, `slingCrownWorld`, `lugEyeWorld`, `hasExplicitCableLength`, `cascadedSubBeamHalfSpan`, `cascadedTopOffsetY`, `effectiveSlingType`, `legRestLength`, `autoSlingWll`, `evenTon`, `evenMm`, `slingSafetyFactor`, `autoSizeGearForLoad`, `relieveCableOverstretch` | **1.594 → ~1.245 dòng** |
-| **Bước 2** | `src/sim/physics/cables/CableSwlAndStaticShares.js` (~140 dòng)<br>`src/sim/physics/cables/CableBreakLifecycle.js` (~190 dòng) | `legSwl`, `upperSwl`, `activeUpperIndexes`, `cableInvMass`, `solve3`, `verticalShares`, `upperAnchorWorld`, `gearCableRecord`, `estimateCableMassKg`, `estimateCableSnapRecoil`, `initCableBreak`, `ensureCableBreakState`, `clearCableBreak` | **~1.245 → ~965 dòng** |
-| **Bước 3** | `src/sim/physics/cables/BrokenCableStubDynamics.js` (~220 dòng)<br>`src/sim/physics/cables/CableSnapImpulseAndNotice.js` (~165 dòng) | `settleBrokenTipOnSolids`, `stepFreeRopeTip`, `applyHangingStubPull`, `integrateBrokenCableStubs`, `releaseSnapImpulse`, `releaseRigForCableFailure`, `applyLostFrameBranchMoment`, `noteCableSnap` | **~965 → ~625 dòng** |
-| **Bước 4** | `src/sim/physics/cables/SnapSparksAndForceFlow.js` (~215 dòng) | `spawnSnapSparks`, `ensureForceFlowGroup`, `cableForcePathPoints`, `spawnCableForceFlow`, `updateCableForceFlows`, `syncCableForceFlowTriggers` | **~625 → ~435 dòng** |
-| **Bước 5** | `src/sim/physics/cables/XpbdLoadPublisher.js` (~150 dòng)<br>`src/sim/physics/cables/CableLoadAndInertiaHoist.js` (~205 dòng) | `publishXpbdLoads`, `publishCableLoads`, `inertiaInverseAboutCog`, `applyInertiaInverse`, `alphaFromTorque`, `hoistSpeedScaleFactor`, `cargoHoistRates`, `winchSpeedForLoad`, `stsSpreaderHoistRates`, `hoistHoldSpeed`, `isHoistRising`, `isHoistLowering` | **~435 → ~140 dòng (`< 250`!)** |
+| **Bước 1** | `src/sim/scene/MaterialsAndSlingFactory.js` (~225 dòng)<br>`src/sim/scene/CadEdgesAndStudioEnv.js` (~90 dòng)<br>`src/sim/scene/index.js` + `src/graphics/index.js` (+1 dòng)<br>`test/optimize_horizon_cargo_perf.test.js` (1 dòng path) | `initMaterials`, `getDynamicSlingMaterial`, `applyCADFeatureEdges`, `createStudioEnvironmentMap` | **1.991 → ~1.715 dòng** |
+| **Bước 2** | `src/sim/scene/SceneBootstrap.js` (~195 dòng)<br>`src/sim/scene/TerrainGeometryAndSupport.js` (~135 dòng) | `initScene`, `createCircularGroundGeometry`, `groundSurfaceY`, `supportY`, `supportNormal`, `boxCorners` | **~1.715 → ~1.415 dòng** |
+| **Bước 3** | `src/sim/scene/WorldEnvironmentBuilder.js` (~175 dòng) | `SCENE_LABELS`, `GROUND_LABELS`, `buildWorld` | **~1.415 → ~1.255 dòng** |
+| **Bước 4** | `src/sim/scene/MobileAndCrawlerCraneBuilder.js` (~210 dòng)<br>`src/sim/scene/CraneVehicleFactory.js` (~165 dòng) | `buildMobileTelescopicCrane`, `buildCrawlerCrane`, `buildGantryCrane`, `buildCraneVehicle`, `warmUpCraneModels` | **~1.255 → ~885 dòng** |
+| **Bước 5** | `src/sim/scene/CraneBoomGeometryBuilders.js` (~135 dòng)<br>`src/sim/scene/CompassAndHomePadMarks.js` (~170 dòng) | `createTelescopicBoomMesh`, `createLatticeBoomMesh`, `buildPullDirectionCompass3D`, `isContainerFamilyCargo`, `invalidateContainerHomePad`, `ensureContainerHomePadGroup`, `updateContainerHomePadMarks` | **~885 → ~630 dòng** |
+| **Bước 6** | `src/sim/scene/GroundAngleIndicatorBuilder.js` (~215 dòng)<br>`src/sim/scene/GroundAngleIndicatorUpdater.js` (~210 dòng)<br>`src/sim/scene/CraneKinematicsUpdater.js` (~135 dòng) | `buildCargoGroundAngleIndicator3D`, `makeAxisTagTexture`, `getGroundAngleBadgeTexture`, `updateCargoGroundAngleIndicator3D`, `updateCraneKinematics` | **~630 → ~135 dòng (`< 250`!)** |
 
 ---
 
 ## 6. CHI TIẾT TỪNG BƯỚC & CHỐT KIỂM CHỨNG
 
-### Bước 1: Dựng cầu nối `GFX.CableBreakModules` + Tách Điểm Neo Lift Point, Khóa Nối Ma Ní & Tự Động Chọn Cỡ Thiết Bị (`5c6e069`)
-- [x] **Tạo mới:** `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` (`191` dòng), `src/sim/physics/cables/GearAutoSizingAndOverstretch.js` (`189` dòng), `src/sim/physics/cables/index.js`.
-- [x] **Sửa:** `src/graphics/index.js` (+1 dòng `export * as CableBreakModules`), `src/sim/physics/cables_break.js` (dựng túi `_cablesDeps` zero-alloc + wrapper mỏng Bước 1 + giữ nguyên 7 gán `window.*`).
+### Bước 1: Dựng cầu nối `GFX.SceneModules` + Tách Vật Liệu PBR, Dây Cáp EN 1492, Viền CAD & Môi Trường Studio (`b5d4caa`)
+- [x] **Tạo mới:** `src/sim/scene/MaterialsAndSlingFactory.js` (`221` dòng), `src/sim/scene/CadEdgesAndStudioEnv.js` (`78` dòng), `src/sim/scene/index.js`.
+- [x] **Sửa:** `src/graphics/index.js` (+1 dòng `export * as SceneModules`), `src/sim/scene.js` (dựng túi `_sceneDeps` zero-alloc + wrapper Bước 1 + giữ nguyên `window.getDynamicSlingMaterial` & `MATS.getDynamicSlingMaterial`), `test/optimize_horizon_cargo_perf.test.js` (cập nhật 1 dòng đọc `CadEdgesAndStudioEnv.js`).
 - [x] **CẤM đụng:** Toàn bộ `[LOCK-01..06]`.
-- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 1 (`5c6e069`).
+- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 1 (`b5d4caa`).
 
-### Bước 2: Tách Tính SWL / Chia Tải Tĩnh & Vòng Đời Đứt Cáp (`initCableBreak` / `clearCableBreak`) (`0981f28`)
-- [x] **Tạo mới:** `src/sim/physics/cables/CableSwlAndStaticShares.js` (`133` dòng), `src/sim/physics/cables/CableBreakLifecycle.js` (`176` dòng).
-- [x] **Sửa:** `src/sim/physics/cables/index.js`, `src/sim/physics/cables_break.js`.
-- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 2 (`0981f28`).
+### Bước 2: Tách Khởi Tạo Cảnh 3D (`initScene`) & Hình Học Mặt Sàn / Cao Độ Nâng Đỡ (`supportY` / `supportNormal`) (`9169db3`)
+- [x] **Tạo mới:** `src/sim/scene/SceneBootstrap.js` (`201` dòng), `src/sim/scene/TerrainGeometryAndSupport.js` (`129` dòng).
+- [x] **Sửa:** `src/sim/scene/index.js`, `src/sim/scene.js` (giữ nguyên toàn bộ khởi tạo `scene`, `camera`, `renderer`, `controls`, sự kiện chuột & Resize).
+- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 2 (`9169db3`).
 
-### Bước 3: Tách Động Lực Học Đầu Dây Đứt Rơi/Quật XPBD & Xung Giải Phóng Khi Đứt Cáp (`3917e90`)
-- [x] **Tạo mới:** `src/sim/physics/cables/BrokenCableStubDynamics.js` (`213` dòng), `src/sim/physics/cables/CableSnapImpulseAndNotice.js` (`162` dòng).
-- [x] **Sửa:** `src/sim/physics/cables/index.js`, `src/sim/physics/cables_break.js`.
-- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 3 (`3917e90`).
+### Bước 3: Tách Dựng Môi Trường, Preset Ánh Sáng/Trời VN & Đường Tâm Mặt Sàn (`buildWorld`) (`ac1a42e`)
+- [x] **Tạo mới:** `src/sim/scene/WorldEnvironmentBuilder.js` (`175` dòng).
+- [x] **Sửa:** `src/sim/scene/index.js`, `src/sim/scene.js`.
+- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 3 (`ac1a42e`).
 
-### Bước 4: Tách Tia Lửa Đứt Cáp & Hiệu Ứng Dòng Chảy Lực Căng Trên Cáp (`e2d0f4b`)
-- [x] **Tạo mới:** `src/sim/physics/cables/SnapSparksAndForceFlow.js` (`209` dòng).
-- [x] **Sửa:** `src/sim/physics/cables/index.js`, `src/sim/physics/cables_break.js` (giữ nguyên 3 gán `window.*`).
-- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 4 (`e2d0f4b`).
+### Bước 4: Tách Dựng 4 Loại Cần Cẩu 3D (`Mobile`, `Crawler`, `Gantry`, `Hook Only`, `Custom`) & Cache Pre-Warm (`248d138`)
+- [x] **Tạo mới:** `src/sim/scene/MobileAndCrawlerCraneBuilder.js` (`227` dòng), `src/sim/scene/CraneVehicleFactory.js` (`166` dòng).
+- [x] **Sửa:** `src/sim/scene/index.js`, `src/sim/scene.js` (giữ nguyên `craneVehicleCache` và hook `requestIdleCallback` / `load`).
+- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 4 (`248d138`).
 
-### Bước 5: Tách Xuất Tải Trọng XPBD/Tĩnh, Quán Tính & Tốc Độ Tời + Nghiệm Thu Cuối Đợt 8 (`9827372`)
-- [x] **Tạo mới:** `src/sim/physics/cables/XpbdLoadPublisher.js` (`142` dòng), `src/sim/physics/cables/CableLoadAndInertiaHoist.js` (`187` dòng).
-- [x] **Sửa:** `src/sim/physics/cables/index.js` (`75` dòng), `src/sim/physics/cables_break.js` (rút gọn còn **`128` dòng `< 250` — thoát hẳn danh sách `⚠️>300`!**, giữ nguyên đủ 57 wrapper & 16 gán `window.*`).
-- [x] **Nghiệm thu cuối Đợt 8 (chạy tuần tự, không chạy song song Vitest + Playwright):**
-  1. Kiểm tra số dòng 100% file trong `src/sim/physics/cables/` (10 file, `75–213` dòng) và `src/sim/physics/cables_break.js` (`128` dòng) đều `< 250` dòng.
+### Bước 5: Tách Cần Ống Lồng/Cần Giàn, La Bàn Hướng Kéo & Vạch Vàng Chân Container (`HomePad`) (`0a0dce5`)
+- [x] **Tạo mới:** `src/sim/scene/CraneBoomGeometryBuilders.js` (`122` dòng), `src/sim/scene/CompassAndHomePadMarks.js` (`165` dòng).
+- [x] **Sửa:** `src/sim/scene/index.js`, `src/sim/scene.js`.
+- [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 5 (`0a0dce5`).
+
+### Bước 6: Tách Thước Đo Góc Mặt Đất 360° & Động Học Cần Cẩu (`updateCraneKinematics`) + Nghiệm Thu Cuối Đợt 9 (`0f09ad6`)
+- [x] **Tạo mới:** `src/sim/scene/GroundAngleIndicatorBuilder.js` (`206` dòng), `src/sim/scene/GroundAngleIndicatorUpdater.js` (`211` dòng), `src/sim/scene/CraneKinematicsUpdater.js` (`125` dòng).
+- [x] **Sửa:** `src/sim/scene/index.js` (`50` dòng), `src/sim/scene.js` (rút gọn còn **`106` dòng `< 250` — xóa sạch file khủng long cuối cùng trên 1.500 dòng!**).
+- [x] **Nghiệm thu cuối Đợt 9 (chạy tuần tự, không chạy song song Vitest + Playwright):**
+  1. Kiểm tra số dòng 100% file trong `src/sim/scene/` (13 file, `50–227` dòng) và `src/sim/scene.js` (`106` dòng) đều `< 250` dòng.
   2. `npm run architecture:gate` PASSED.
   3. `npx vitest run` (`90/90` file, `518/518` tests xanh 100%).
   4. `npm run build` (13 trang) & `npm run check:dist` PASSED.
