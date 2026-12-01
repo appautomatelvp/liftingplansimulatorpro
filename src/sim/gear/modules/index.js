@@ -23,3 +23,22 @@ export {
   restoreUserRigs,
   appendSpreaderInspector
 } from './SpreaderInspectorAndRigLib.js';
+export {
+  selectedCargoSupportCables,
+  selectedRiggingCables,
+  selectedRiggingActionText,
+  cutSelectedRiggingCables,
+  ensureCutHoverMarker,
+  clearCutHoverVisual,
+  pickSlingCutHit,
+  updateCutToolHover
+} from './CutToolHoverAndPick.js';
+export {
+  syncCutToolButton,
+  setCutToolActive,
+  collapsePanelsForCanvasClick,
+  cutFractionAlongCable,
+  cutCableAtHit,
+  repairSelectedRiggingCables,
+  syncGearEditorActionLabels
+} from './CutToolActionsAndRepair.js';
