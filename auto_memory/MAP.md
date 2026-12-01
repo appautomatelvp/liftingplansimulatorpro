@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:13 | Nhánh: feat/horizon-clouds | Commit cuối: 5ad0b89 feat(seo): add robots.txt, bilingual hreflang sitemap.xml and 5-min Search Console guide (2 minutes ago)
-Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:16 | Nhánh: feat/horizon-clouds | Commit cuối: c036cac feat(cargo-composer): add parametric 3D cargo schema, PBR mesh builder, Firestore CRUD and rules (3 minutes ago)
+Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (3199 dòng)
+- app/index.html (3200 dòng)
 - backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
 - backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
 - backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
@@ -31,7 +31,7 @@ Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/rigging/RiggingPhysicsSolver.js (700 dòng)
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
-- src/sim/cargo/shell_rebuild.js (577 dòng)
+- src/sim/cargo/shell_rebuild.js (603 dòng)
 - src/sim/cargo/specialty_meshes.js (2515 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
@@ -72,7 +72,7 @@ Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
-| `app/index.html` | 3199 |  ⚠️>300 |
+| `app/index.html` | 3200 |  ⚠️>300 |
 | `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
 | `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
 | `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
@@ -293,8 +293,9 @@ Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 41 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
-| `src/saas/workspace_dashboard.js` | 260 |  ⚠️>250 |
+| `src/saas/workspace_dashboard.js` | 276 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
+| `src/saas/workspace_platform_ext.js` | 66 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 184 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
@@ -305,7 +306,7 @@ Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/shell_rebuild.js` | 577 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
+| `src/sim/cargo/shell_rebuild.js` | 603 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
 | `src/sim/cargo/specialty_meshes.js` | 2515 | --- HIGH-FIDELITY 3D REFRIGERATION MACHINERY UNIT (CARRIER TRANSICOLD / THERMO KING) --- ⚠️>300 |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
@@ -342,10 +343,12 @@ Tổng: 364 file, 188307 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
 | `src/styles/app.css` | 1018 |  |
 | `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
+| `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
 | `src/ui/controllers/index.js` | 35 |  |
+| `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/services/index.js` | 48 |  |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |

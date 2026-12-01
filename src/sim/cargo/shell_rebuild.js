@@ -425,8 +425,9 @@
             const protoKey = hasOwnCad ? '|cad'
                 : (uses40Cad && has40Cad ? '|cad40'
                     : (lengthensFrom20 && has22g1 ? '|cad20L' : '|proc'));
+            const ccKey = cargoType === 'custom_composed' ? `|cc:${state.customCargoRev || 0}` : '';
             const meshKey = cargoType + '|' + L.toFixed(3) + '|' + W.toFixed(3) + '|' + H.toFixed(3)
-                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + protoKey
+                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + protoKey + ccKey
                 + (twinLift ? '|twin20' : '');
             if (!activeCargoVisual || activeCargoVisual.userData.meshKey !== meshKey) {
                 if (activeCargoVisual) cargoRootGroup.remove(activeCargoVisual);
@@ -440,9 +441,15 @@
                     cargoMeshCache.delete(meshKey);
                     cargoMeshCache.set(meshKey, activeCargoVisual);
                 } else {
-                    activeCargoVisual = twinLift
-                        ? buildStsTwinTwentyVisual(H || 2.591)
-                        : buildCargoMesh(cargoType, L, W, H);
+                    if (cargoType === 'custom_composed' && state.customCargoDef && typeof GFX !== 'undefined' && GFX.buildCustomCargoGroup) {
+                        const built = GFX.buildCustomCargoGroup(THREE, state.customCargoDef, pbrFactory);
+                        activeCargoVisual = built.group;
+                        activeCargoVisual.userData.customLugLocals = built.lugLocals;
+                    } else {
+                        activeCargoVisual = twinLift
+                            ? buildStsTwinTwentyVisual(H || 2.591)
+                            : buildCargoMesh(cargoType, L, W, H);
+                    }
                     activeCargoVisual.userData.meshKey = meshKey;
                     // Keep glossy automotive paint only on vehicle models; enrich ISO/industrial CAD assets with weathered PBR maps
                     const cadProto = customCargoMeshes && customCargoMeshes[cargoType];
@@ -574,4 +581,23 @@
             draw2DFootprintMap();
 
             document.getElementById('lbl-vol').textContent = (L * W * H).toFixed(1) + ' m³';
+        }
+
+        if (typeof window !== 'undefined') {
+            window.applyCustomComposedCargoTo3D = function applyCustomComposedCargoTo3D(rawDef) {
+                if (!rawDef || typeof GFX === 'undefined' || !GFX.buildCustomCargoGroup) return false;
+                const built = GFX.buildCustomCargoGroup(THREE, rawDef, pbrFactory);
+                state.cargoType = 'custom_composed';
+                state.customCargoDef = built.def;
+                state.customCargoRev = (state.customCargoRev || 0) + 1;
+                state.L = built.stats.L; state.W = built.stats.W; state.H = built.stats.H;
+                state.weight = built.stats.totalMassT;
+                state.cogX = built.stats.cogX; state.cogY = built.stats.cogY; state.cogZ = built.stats.cogZ;
+                if (Array.isArray(built.lugLocals) && built.lugLocals.length >= 2) {
+                    state.lugs = built.lugLocals.map((l) => ({ x: l.x, y: l.y, z: l.z }));
+                }
+                rebuildCargoAndRig(false);
+                if (typeof resetToInitialPreLiftState === 'function') resetToInitialPreLiftState();
+                return true;
+            };
         }

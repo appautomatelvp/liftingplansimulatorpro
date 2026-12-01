@@ -105,7 +105,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/custom_cargo_composer.test.js` kiểm tra validate schema, công thức tính `totalMassT` & `CoG` lệch tâm (Golden Test), dựng mesh Three.js đủ khối + padeye.
 - **Kiểm tra xong:** `npx vitest run test/custom_cargo_composer.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 6: Giao Diện Trình Lắp Ghép `3D Cargo Composer` & Đưa Thẳng Lên Sân Khấu 3D
+#### [x] Bước 6: Giao Diện Trình Lắp Ghép `3D Cargo Composer` & Đưa Thẳng Lên Sân Khấu 3D
 - **Tạo mới:**
   - `src/ui/custom_cargo_composer.js` (< 245 dòng, `@purpose: Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/xóa/chỉnh khối con, gắn tai cẩu 2/4/6/8 điểm, xem trước CoG & bấm đưa thẳng lên Xưởng 3D)`):
     - Danh sách khối con + nút thêm nhanh (`+ Hộp`, `+ Ống/Bồn`, `+ Dầm chữ I`, `+ Chân đế`, `+ Nón cụt`), thanh chỉnh `Dài/Rộng/Cao`, `X/Y/Z`, góc xoay, khối lượng `tấn`, chất liệu (`Thép sơn`, `Inox`, `Gỗ`, `Bê tông`) & bảng màu công nghiệp.

@@ -10,6 +10,10 @@ import {
   readLegacyRigs, readMigratedRigIds, renderEquipmentCard,
   renderEquipmentFormHtml, renderPlanCard, renderWorkspaceDialogHtml
 } from './workspace_views.js';
+import {
+  applyCustomCargoItem, launchCargoComposer, loadCustomCargoItems,
+  removeCustomCargoItem, renderCustomCargoCard
+} from './workspace_platform_ext.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
@@ -59,7 +63,7 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
   function paintTab() {
     backdrop.querySelectorAll('[data-tab]').forEach((button) => button.classList.toggle('is-active', button.dataset.tab === tab));
     const create = backdrop.querySelector('[data-action="create"]');
-    if (create) create.textContent = tab === 'liftPlans' ? `＋ ${tr('wsSaveCurrentPlan')}` : `＋ ${tr('wsAddEquipment')}`;
+    if (create) create.textContent = tab === 'liftPlans' ? `＋ ${tr('wsSaveCurrentPlan')}` : (tab === 'customCargos' ? '＋ 🧱 3D Cargo Composer' : `＋ ${tr('wsAddEquipment')}`);
     const fromCatalog = backdrop.querySelector('[data-action="from-catalog"]');
     if (fromCatalog) fromCatalog.hidden = tab !== 'equipment';
     loadPage(true);
@@ -72,7 +76,9 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     if (!filtered.length) {
       list.innerHTML = `<div class="saas-workspace-empty"><span>▱</span><strong>${tr('wsEmptyTitle')}</strong><small>${tr('wsEmptyHint')}</small></div>`;
     } else {
-      list.innerHTML = filtered.map((item) => tab === 'liftPlans' ? renderPlanCard(item, { dataService, tr, timestamp }) : renderEquipmentCard(item, { tr })).join('');
+      list.innerHTML = filtered.map((item) => tab === 'liftPlans'
+        ? renderPlanCard(item, { dataService, tr, timestamp })
+        : (tab === 'customCargos' ? renderCustomCargoCard(item, { lang: getLang() }) : renderEquipmentCard(item, { tr }))).join('');
     }
     backdrop.querySelector('[data-count]').textContent = tr('wsPageCount', { count: items.length });
     backdrop.querySelector('[data-action="more"]').hidden = !hasMore;
@@ -97,7 +103,9 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     if (!items.length && list) list.innerHTML = `<div class="saas-workspace-loading">${tr('wsLoadingLibrary')}</div>`;
     try {
       const [page, quota] = await Promise.all([
-        dataService.listWorkspacePage(db, profile.uid, requestedTab, { cursor }),
+        requestedTab === 'customCargos'
+          ? loadCustomCargoItems(db, profile.uid, slotLimit)
+          : dataService.listWorkspacePage(db, profile.uid, requestedTab, { cursor }),
         db && typeof dataService.readUsageQuota === 'function' ? dataService.readUsageQuota(db, profile.uid).catch(() => null) : Promise.resolve(null)
       ]);
       if (requestedTab !== tab) return;
@@ -194,7 +202,12 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     const item = items.find((record) => record.id === id);
     try {
       if (actionName === 'close') { closeWorkspace(); return; }
-      if (actionName === 'create') { if (tab === 'equipment') await openEquipmentForm(); else await savePlan(); return; }
+      if (actionName === 'create') {
+        if (tab === 'equipment') await openEquipmentForm();
+        else if (tab === 'customCargos') launchCargoComposer({ db, profile, lang: getLang(), maxSlots: slotLimit, onSaved: () => loadPage(true), onApplied: closeWorkspace });
+        else await savePlan();
+        return;
+      }
       if (actionName === 'from-catalog') { await openCatalogPicker(); return; }
       if (actionName === 'import-legacy') { openLegacyRigPicker(); return; }
       if (actionName === 'export-all') {
@@ -210,6 +223,8 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (!item) return;
       button.disabled = true;
       if (actionName === 'apply') { await applyPlan(item); return; }
+      if (actionName === 'apply-cargo') { if (applyCustomCargoItem(item)) closeWorkspace(); return; }
+      if (actionName === 'edit-cargo') { launchCargoComposer({ db, profile, item, lang: getLang(), maxSlots: slotLimit, onSaved: () => loadPage(true), onApplied: closeWorkspace }); return; }
       if (actionName === 'export') {
         const data = JSON.stringify({ schemaVersion: item.schemaVersion, title: item.title, description: item.description, revision: item.revision, solverVersion: item.solverVersion, equipmentIds: item.equipmentIds || [], snapshot: dataService.parsePlanSnapshot(item.snapshot) }, null, 2);
         downloadJsonFile(`${String(item.title || 'safelift3d-lift-plan').replace(/[^a-z0-9-_]+/gi, '-').slice(0, 60)}.json`, data);
@@ -218,7 +233,8 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (actionName === 'edit') { await openEquipmentForm(item); return; }
       if (actionName === 'delete') {
         if (!window.confirm(tr('wsConfirmDelete', { name: item.title || item.name }))) return;
-        await dataService.deleteWorkspaceItem(db, profile.uid, tab, id);
+        if (tab === 'customCargos') await removeCustomCargoItem(db, profile.uid, id);
+        else await dataService.deleteWorkspaceItem(db, profile.uid, tab, id);
       } else if (actionName === 'archive') {
         await dataService.updateLiftPlan(db, profile.uid, id, { archived: button.dataset.archived === 'true' });
       } else if (actionName === 'duplicate') {
