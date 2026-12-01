@@ -59,13 +59,13 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 3 đợt nâng cấp lớn liên tiếp trên nhánh `feat/horizon-clouds`: (1) SafeLift3D Platform 2.0 (SEO song ngữ Google/Bing + 4 công cụ tính + 8 mẫu `/gallery/` + CMS Ma trận Gói 4 tầng); (2) Visual 3D CAD Studio kiểu Paint 3D / SolidCraft.io + bấm Logo về Trang chủ; (3) Vật Lý Va Chạm & Gãy Rời Chi Tiết 3D Thực Tế (gương ô tô, sứ biến áp, cổ ống, khối CAD tự gắn độ bền + HUD tổn hại + báo cáo PDF JSA/HSE).
-- **Bước tiếp theo:** Founder bấm thử thực tế trên `http://localhost:5173/app/` (thử chọn Ô tô không ngáng để thấy cáp ép gãy gương, hoặc tự vẽ khối dễ gãy trong CAD Studio rồi đưa lên cẩu 3D); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main` hoặc báo tôi kiểm tra Cloud trước khi deploy.
+- **Mục tiêu hiện tại:** Đã hoàn tất 4 đợt nâng cấp lớn liên tiếp trên nhánh `feat/horizon-clouds`: (1) SafeLift3D Platform 2.0 (SEO song ngữ Google/Bing + 4 công cụ tính + 8 mẫu `/gallery/` + CMS Ma trận Gói 4 tầng); (2) Visual 3D CAD Studio kiểu Paint 3D / SolidCraft.io + bấm Logo về Trang chủ; (3) Vật Lý Va Chạm & Gãy Rời Chi Tiết 3D Thực Tế (gương ô tô, sứ biến áp, cổ ống, khối CAD tự gắn độ bền + HUD tổn hại + PDF JSA/HSE); (4) **Hyper-Realistic Unified Physics Engine** (`Rapier3D WASM` + `Two-Way Coupled XPBD` + `Breakable Impulse Joints` + nút bật/tắt 1 chạm `⚡ Vật lý Rapier3D`).
+- **Bước tiếp theo:** Founder bấm thử thực tế trên `http://localhost:5173/app/` (bật nút `⚡ Vật lý Rapier3D` trên thanh điều khiển dưới để so sánh trực tiếp với chế độ chuẩn, thử lệch CoG / cắt cáp / va chạm gương ô tô); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main` hoặc báo tôi kiểm tra Cloud trước khi deploy.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Tất cả các file mới/vừa tách đều dưới 300 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
-- [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js) và qua `npm run architecture:gate`.
+- [x] Tất cả các file mới/vừa tách đều dưới 250 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
+- [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, giữ ADR-004 lazy-load WASM) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 74 file test (`470/470` tests), Playwright `seo-and-platform` + `saas-accessibility` (`8/8` trên `fhd-1080p`), `npm run build` (13 trang tĩnh + app) và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 77 file test (`482/482` tests, gồm 3 Golden Tests Rapier3D mới), Playwright `saas-accessibility` (`4/4` trên `fhd-1080p`), `npm run build` (13 trang tĩnh + app + chunk WASM tách riêng) và `npm run check:dist` đều chạy khớp 100%.

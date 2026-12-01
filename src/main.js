@@ -11,8 +11,10 @@ import { applyUrlLaunchParamsToSim } from './seo/url_launch_apply.js';
 import { openVisualCadStudioModal } from './ui/cad_studio_modal.js';
 import { saveCustomCargo } from './saas/custom_cargo_data.js';
 import { installStructuralDamageRuntimeBridge } from './ui/structural_damage_hud.js';
+import { installUnifiedPhysicsRuntime } from './rigging/UnifiedPhysicsRuntime.js';
 
 installStructuralDamageRuntimeBridge();
+installUnifiedPhysicsRuntime();
 
 window.__applySafeLiftUrlLaunch = applyUrlLaunchParamsToSim;
 window.openSafeLiftCadStudio = (opts = {}) => {

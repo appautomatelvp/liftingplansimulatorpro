@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 12:27 [feat] Hoan tat 5/5 buoc Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints + nut bat/tat Unified 3D + 3 Golden Tests)
+- Nhánh: feat/horizon-clouds | Commit trước đó: b193dd7
+- File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/BreakableJointFracture.js,src/rigging/UnifiedPhysicsRuntime.js,test/unified_multibody_physics.test.js
+
+## 2026-12-01 12:11 [docs] Lap ke hoach 5 buoc nang cap Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way Coupled XPBD + Breakable Joints) vao auto_memory/PLAN.md (chua viet code, cho Founder duyet mo khoa [LOCK-01] RapierBackend.js).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0563c85
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 11:53 [feat] Hoan tat 6/6 buoc Vat ly Va cham & Pha huy Chi tiet 3D Thuc te (1A, 2A, 3A): tinh luc ep cap 2*T*sin(theta/2) va luc va dap dam/san len guong o to (0.08t), su may bien ap (0.25t), co ong va khoi de gay tu ve trong CAD Studio; gay roi 6-DOF roi nay xuong san y=0, giai phong vo va cham, hien HUD ton hai + goi y khac phuc + ghi Bao cao PDF JSA/HSE (Chromium E2E va Vitest xanh 100%).
 - Nhánh: feat/horizon-clouds | Commit trước đó: 7b52f3d
 - File: src/core/StructuralContactEngine.js,src/graphics/CargoPartStrengthRegistry.js,src/rigging/PartContactDetector.js,src/rigging/FractureDebrisPhysics.js,src/ui/structural_damage_hud.js,src/core/RiskAssessmentReport.js,e2e/structural-fracture.spec.js

@@ -46,8 +46,8 @@ export class RapierBackend extends IPhysicsBackend {
             bodyDesc = RAPIER.RigidBodyDesc.fixed();
         } else {
             bodyDesc = RAPIER.RigidBodyDesc.dynamic();
-            if (desc.mass !== undefined) {
-                bodyDesc.setMass(desc.mass);
+            if (desc.mass !== undefined && typeof bodyDesc.setAdditionalMass === 'function') {
+                bodyDesc.setAdditionalMass(desc.mass);
             }
         }
 
@@ -156,6 +156,11 @@ export class RapierBackend extends IPhysicsBackend {
         }
 
         if (colDesc) {
+            if (shapeDesc.density !== undefined && typeof colDesc.setDensity === 'function') {
+                colDesc.setDensity(shapeDesc.density);
+            } else if (body.userData?.desc?.mass !== undefined && typeof colDesc.setDensity === 'function') {
+                colDesc.setDensity(0);
+            }
             if (shapeDesc.friction !== undefined) colDesc.setFriction(shapeDesc.friction);
             if (shapeDesc.restitution !== undefined) colDesc.setRestitution(shapeDesc.restitution);
             if (shapeDesc.offset) {

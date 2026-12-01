@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 12:17 | Nhánh: feat/horizon-clouds | Commit cuối: 230de14 feat(physics): add TwoWayCableCoupler linking CableDynamicsXPBD & Rapier3D (Step 2) (2 minutes ago)
-Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:27 | Nhánh: feat/horizon-clouds | Commit cuối: b193dd7 feat(physics): add DynamicRuptureHandler & BreakableJointFracture with vertex denting (Steps 3-4) (11 minutes ago)
+Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -44,7 +44,7 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (830 dòng)
+- src/sim/physics/step_engine.js (841 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (853 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
@@ -180,7 +180,7 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/IPhysicsBackend.js` | 106 |  |
 | `src/core/physics-world/PhysicsWorldManager.js` | 210 |  |
 | `src/core/physics-world/QUARANTINE.md` | 15 |  |
-| `src/core/physics-world/RapierBackend.js` | 221 |  |
+| `src/core/physics-world/RapierBackend.js` | 226 |  |
 | `src/core/physics-world/RiggingMultibodyBridge.js` | 243 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Cargo có CoG lệch tâm, Sàn/Đà kê) và Impulse Joints dễ gãy — thuần SI, không DOM/Three.js |
 | `src/core/physics-world/Units.js` | 46 |  |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
@@ -238,9 +238,9 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/contact_keys.js` | 73 | Bộ từ điển song ngữ VI/EN chuẩn công nghiệp cho hộp thoại Hỗ trợ kỹ thuật & Góp ý |
 | `src/i18n/index.js` | 134 |  |
 | `src/i18n/keys.js` | 598 |  ⚠️>300 |
-| `src/i18n/sim_ui_phrases.js` | 194 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
+| `src/i18n/sim_ui_phrases.js` | 196 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
-| `src/main.js` | 104 |  |
+| `src/main.js` | 106 |  |
 | `src/rigging/BreakableJointFracture.js` | 176 | Gắn các chi tiết dễ gãy (fragile) vào kiện hàng bằng Breakable FixedJoint trong Rapier3D để tự ngắt văng nảy va chạm lẫn nhau khi vượt F_break, kèm móp lưới cục bộ (local vertex denting) cho bề mặt thin_shell |
 | `src/rigging/BrokenCableWhipXPBD.js` | 252 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm CCD cho hai nửa cáp đứt hoặc cáp tháo chốt ⚠️>250 |
 | `src/rigging/CableDynamicsXPBD.js` | 271 | Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi ⚠️>250 |
@@ -273,6 +273,7 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 200 | Khớp nối lực hai chiều (Two-Way Coupling) giữa CableDynamicsXPBD và RiggingMultibodyBridge trong từng sub-step: tính lực căng thực đơn phương từ độ giãn EA + giảm chấn vận tốc trục dây và truyền ngược addForceAtPoint vào 2 Rigid Body |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 195 | Điều phối viên chế độ Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), đồng bộ position/quaternion sang Three.js (Móc, Ma ní xoay theo lực, Spreader, Kiện, Mảnh vỡ) và nút công tắc bật/tắt 1 chạm |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |
@@ -345,7 +346,7 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 830 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 841 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 853 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
@@ -455,6 +456,7 @@ Tổng: 398 file, 193986 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/telemetry_usage.test.js` | 50 |  |
 | `test/tier_entitlements_cms.test.js` | 109 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
 | `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
+| `test/unified_multibody_physics.test.js` | 163 | Golden Tests kiểm chứng Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints) trên 3 kịch bản: nâng kiện 20t lệch CoG, đứt 1/4 cáp ở 5m & rơi đập sàn gãy chi tiết fragile |
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 151 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/workspace_data.test.js` | 155 |  |

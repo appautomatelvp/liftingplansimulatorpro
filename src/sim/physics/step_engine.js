@@ -204,6 +204,17 @@
                 return;
             }
 
+            if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.enabled) {
+                const handled = window.SafeLiftUnifiedPhysics.stepFrame({ state, phy, hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [], frameDt });
+                if (handled) {
+                    if (cargoRootGroup && phy.cargoPos && phy.cargoQuat) {
+                        cargoRootGroup.position.copy(phy.cargoPos);
+                        cargoRootGroup.quaternion.copy(phy.cargoQuat);
+                    }
+                    publishCableLoads();
+                    return;
+                }
+            }
             runXpbdFrame(frameDt);
             if (!(phy.beams && phy.beams.length)) separateCargoFromBeam();
             stepCornerYield(frameDt);

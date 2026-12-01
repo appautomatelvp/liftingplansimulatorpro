@@ -1,8 +1,8 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT MỞ KHÓA `[LOCK-01]` `RapierBackend.js` + ADR-004 TRƯỚC KHI CHẠY BƯỚC 1)
+Trạng thái: DONE (Hoàn tất 5/5 bước — 77/77 file Vitest / 482/482 tests + architecture:gate + vite build + check:dist + Playwright 4/4 xanh 100%)
 Tính năng: **HYPER-REALISTIC UNIFIED PHYSICS ENGINE** — Rapier3D WASM + Two-Way Coupled XPBD Cables + Breakable Impulse Joints (chế độ `Unified Physics Mode` bật/tắt mượt mà, giữ tương thích ngược 100%)
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-... (test - unified-rapier-xpbd-physics).zip`)
-Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
+Người lập kế hoạch: Principal Engineer / CTO (Đã thực thi trọn gói 5/5 bước sau khi Founder duyệt mở khóa `[LOCK-01]` + ADR-004)
 
 ---
 
@@ -82,7 +82,7 @@ Nâng cấp tầng mô phỏng vật lý 3D của SafeLift3D sang kiến trúc *
 - **CẤM đụng:** `StructuralContactEngine.js`, `FractureDebrisPhysics.js`, `[LOCK-02..06]`.
 - **Kiểm tra xong:** `npx vitest run test/structural_contact_fracture.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 5: Đồng Bộ Hiển Thị Cơ Khí, Công Tắc `Unified Physics Mode` & Golden Tests (`test/unified_multibody_physics.test.js`)
+### [x] Bước 5: Đồng Bộ Hiển Thị Cơ Khí, Công Tắc `Unified Physics Mode` & Golden Tests (`test/unified_multibody_physics.test.js`)
 - **Tạo mới:**
   - `src/rigging/UnifiedPhysicsRuntime.js` (**~235 dòng**, `@purpose: Điều phối viên chế độ Unified Physics Mode (bật/tắt mượt mà), đồng bộ position + quaternion từ Rapier3D sang Three.js (Hook, Ma ní xoay theo lực kéo, Spreader, Cargo, mảnh vỡ) và nút công tắc giao diện`):
     - Đọc snapshot từ `RiggingMultibodyBridge` & `TwoWayCableCoupler`, cập nhật mượt `position` + `quaternion` cho `cargoRootGroup`, `spreaderRootGroup`, `hwMeshes` (ma ní tự xoay đúng phương véc-tơ lực căng), các mảnh vỡ Rapier3D và tọa độ node XPBD cho dây/mắt xích.
