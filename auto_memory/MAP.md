@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 15:16 | Nhánh: feat/horizon-clouds | Commit cuối: 613a3ec feat(physics): support dual-bar Basket Spreader (spreader_beam_0/1), solid Z-axis beam colliders, anti-helicopter angular limiter, and direct_hook Lifting Beam (2 minutes ago)
-Tổng: 413 file, 196560 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 15:21 | Nhánh: feat/horizon-clouds | Commit cuối: a1a1a7e fix(physics): stream gravity-falling broken cable whip arrays (upper/lower) directly to draw_update with full cargo+OOG+beam+floor CCD (5 minutes ago)
+Tổng: 414 file, 196783 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -419,6 +419,7 @@ Tổng: 413 file, 196560 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/feedback_mailto.test.js` | 144 |  |
 | `test/firestore-rules-emulator.mjs` | 351 |  |
 | `test/firestore-rules-trial-cms.mjs` | 55 | Emulator test bo sung cho rules 24h trial_devices anti-abuse va system_config/feature_locks |
+| `test/flatrack_oog_beam_containment.test.js` | 223 | Bộ 3 Golden Tests khóa chặt 4 lỗi video thực tế: Flat Rack + OOG không xuyên đáy/đâm chéo chữ X, Spreader/H-Beam/Basket 2 thanh không rơi xuyên nóc hàng & không quay chong chóng (|angvel.y| < 3 rad/s), và dây đứt màu đỏ rơi thật theo trọng lực |
 | `test/force_vector_field.test.js` | 54 |  |
 | `test/graphics.test.js` | 113 |  |
 | `test/h_style_lifting_beam.test.js` | 191 | Kiểm thử vàng cấu tạo H-Style Lifting Beam 4 góc và 4 tổ hợp liên kết Trên/Dưới |

@@ -59,13 +59,13 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt **Zero-Pop Rupture Handover & True 3D Beam Twist** trên nhánh `feat/horizon-clouds`: (1) triệt tiêu 100% hiện tượng kiện hàng "nảy pứng lên" khi cắt cáp lúc bàn giao (`jointMaxLength >= span + 2 mm`, khe hở OOG `>= 12 mm`, `backend.step(0)` chốt khối lượng Rapier3D tức thì, `flushQueuedCuts` trước `stepFrame` và khóa `armUpwardClamp`); (2) nhả lực cản xoay `0.04/0.08` + giảm cản ngang `0.12x` cho cả `spreader_beam` lẫn `cargo` ở mọi lệnh cắt và bảo toàn cánh tay đòn 3D `±halfW` của H-Beam; (3) tác dụng xung giải phóng lực căng chỉ hướng xuống tại đúng góc cắt + cặp lực vặn xoắn 3D trên H-Beam (`H-Beam nghiêng ~8.1°`, kiện 25t đối xứng chúi `~5.6°`).
-- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/` (chọn H-Beam / Flat Rack OOG, nâng kiện 25 tấn rồi bấm `✂ Cut` cắt 1–2 cáp dưới): kiểm tra kiện không còn nảy pứng ngược lên trời, thanh H-Beam ở trên vặn/nghiêng 3D rõ rệt, và góc kiện bị cắt chúi xuống tự nhiên. Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
+- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt **Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs** trên nhánh `feat/horizon-clouds`: (1) khớp mặt trên collider sàn Flat Rack 1:1 theo `oogMeta.deckTopY` (`>= 0.35 m` sàn, `>= 0.25 m` vách, khe hở OOG `>= 15 mm`, `ccdEnabled`) và chuẩn hóa công thức `world -> local` cho `flatRackOogCargo` qua `UnifiedOogAndBeamSync.js` (chấm dứt đâm chéo chữ X & tụt đáy); (2) va chạm rắn dầm ngáng (`>= 0.36 m`), hỗ trợ đủ **2 thân cứng Basket Spreader** (`spreader_beam_0/1`, trục Z), bộ kẹp chống xoay chong chóng H-Beam (`|angvel.y| < 3 rad/s`, nghiêng `3°–22°`) và mở khóa `Lifting Beam` (`direct_hook`, `restLengthM >= 0.08 m`); (3) truyền trực tiếp mảng đốt dây đứt rơi theo trọng lực (`unifiedWhipUpperPts/LowerPts`) từ `DynamicRuptureHandler` sang `draw_update.js` (+8 dòng) để 100% dây đỏ rơi thật xuống kiện/sàn.
+- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: kiểm tra 4 kịch bản từ 5 video cũ — (1) Flat Rack + OOG nâng & cắt 2 cáp một bên không xuyên đáy/không đâm chéo; (2) Basket 2 thanh rơi đủ cả 2 thanh lên nóc kiện, H-Beam nghiêng tự nhiên không quay chong chóng, Lifting Beam nghiêng khi cắt cáp dưới; (3) dây đứt màu đỏ rơi rũ thật theo trọng lực xuống kiện/sàn. Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Tất cả các file mới/vừa sửa trong đợt này đều dưới 250 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
+- [x] Tất cả các file mới/vừa sửa trong đợt này đều dưới 250 dòng (`draw_update.js` cũ chỉ thêm 8 dòng), có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, không đụng `[LOCK-01..06]`) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 84 file test (`500/500` tests, gồm 2 Golden Tests `rupture_no_pop_and_beam_twist.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 85 file test (`503/503` tests, gồm 3 Golden Tests `flatrack_oog_beam_containment.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.

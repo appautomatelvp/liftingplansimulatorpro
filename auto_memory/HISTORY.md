@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 15:20 [feat] Hoan tat 4/4 buoc Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs: chong xuyen day va dam cheo Flat Rack-OOG, ho tro du 2 thanh Basket Spreader (spreader_beam_0/1) va Lifting Beam direct_hook, chong quay chong chong H-Beam, ep day dut mau do roi that theo trong luc; 85/85 Vitest (503/503 tests) + build + Playwright xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: a1a1a7e
+- File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/UnifiedCableSync.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/rigging/draw_update.js,test/flatrack_oog_beam_containment.test.js
+
+## 2026-12-01 15:08 [docs] Lap ke hoach 4 buoc Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs (chong xuyen Flat Rack-OOG, chong dam xuyen noc & quay chong chong H-Beam, ho tro 2 thanh Basket + Lifting Beam, ep day dut roi theo trong luc) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: d5edc70
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 15:00 [feat] Hoan tat 3/3 buoc Zero-Pop Rupture Handover & True 3D Beam Twist: xoa 100% nay pung khi cat cap (jointMaxLength >= span+2mm, khe ho OOG 12mm, step(0) chot khoi luong Rapier3D, armUpwardClamp), nha damping 0.04/0.08 & giu canh tay don Z cho H-Beam van xoan 8.1 do va kien 25t chui 5.6 do, 84/84 Vitest (500/500 tests) + Playwright + build xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: 0636065
 - File: src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/rupture_no_pop_and_beam_twist.test.js

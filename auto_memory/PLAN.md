@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 4)
+Trạng thái: DONE (ĐÃ HOÀN TẤT 4/4 BƯỚC & NGHIỆM THU 85/85 VITEST / 503 TESTS + PLAYWRIGHT E2E + VITE BUILD)
 Tính năng: **SOLID CONTAINMENT, DUAL-BAR BASKET & GRAVITY-FALLING STUBS** — Chấm dứt hoàn toàn 4 lỗi vật lý trên 5 video kiểm thử: Flat Rack ↔ OOG đâm chéo chữ X / tụt đáy, Spreader/H-Beam rơi xuyên nóc hàng & quay chong chóng, Basket 2 thanh bị lơ lửng thanh 2 / Lifting Beam đứng đơ, và dây đứt màu đỏ treo lơ lửng giữa trời
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-150401122026 (test - solid-containment-dual-basket-stubs).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
@@ -71,7 +71,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/sim/rigging/draw_update.js` (**chỉ thêm 6 dòng `<= 25` dòng** trong nhánh `if (isBrokenStub)`): khi `unifiedCtrl` đang bật và `cable.unifiedWhipUpperPts` / `cable.unifiedWhipLowerPts` tồn tại (`length >= 2`), vẽ trực tiếp mảng tọa độ rơi trọng lực thật thay cho `RIG.stepBrokenWhipPath` bị ngắt ở `1.25 s`.
 - **Kiểm tra xong:** `npx vitest run test/taut_cable_and_pendulum_drop.test.js test/hybrid_handover_hoist.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 4: Golden Tests Khóa Chặt 4 Lỗi (`test/flatrack_oog_beam_containment.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [x] Bước 4: Golden Tests Khóa Chặt 4 Lỗi (`test/flatrack_oog_beam_containment.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
   - `test/flatrack_oog_beam_containment.test.js` (**~195 dòng `< 250`**, `@purpose: Bộ 3 Golden Tests khóa chặt 4 lỗi kiểm thử thực tế: Flat Rack + OOG không xuyên đáy/đâm chéo chữ X, Spreader/H-Beam/Basket 2 thanh không rơi xuyên nóc hàng & không quay chong chóng (|angvel.y| < 3 rad/s), và dây đứt màu đỏ rơi thật theo trọng lực xuống dưới điểm treo/sàn`):
     1. **Test 1 — Flat Rack + OOG không xuyên đáy / không đâm chéo:** Nâng Flat Rack + OOG 12 tấn lên 3 m (khớp `deckTopLocalY`), cắt 2 cáp một bên cho nghiêng & rơi → xác nhận tại **mọi khung hình**, `localOogBottomY >= deckTopLocalY - 0.05` (khi còn trên sàn) và `oogBottomWorldY >= -0.05` (không bao giờ tụt xuyên sàn đáy Flat Rack hay sàn `y = 0`).
