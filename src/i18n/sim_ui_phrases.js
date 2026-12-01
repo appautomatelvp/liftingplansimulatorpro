@@ -156,7 +156,10 @@ export const EXTRA_UI_EN = {
   'Chuyển nhanh giữa Dark Studio nền than chì và Light CAD Sheet nền sáng': 'Switch between Dark Studio and Light CAD Sheet',
   '🖤 Dark Studio (Lưới Kỹ Thuật)': '🖤 Dark Studio (Technical Grid)',
   '🌙 Chuyển về Dark Studio': '🌙 Switch to Dark Studio',
-  '☀️ Chuyển sang Light CAD Sheet': '☀️ Switch to Light CAD Sheet'
+  '☀️ Chuyển sang Light CAD Sheet': '☀️ Switch to Light CAD Sheet',
+  'Vẽ Khối 3D (CAD Studio)': '3D CAD Studio',
+  'Tự vẽ & ghép khối 3D trực quan kiểu Paint 3D / SolidCraft': 'Interactive 3D solid modeling studio (Paint 3D / SolidCraft style)',
+  'Về trang chủ SafeLift3D': 'Return to SafeLift3D Home'
 };
 
 const BADGE_PAIRS = [

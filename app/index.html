@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="/src/styles/app.css">
     <link rel="stylesheet" href="/src/styles/industrial_theme.css">
     <link rel="stylesheet" href="/src/styles/composer_modal.css">
+    <link rel="stylesheet" href="/src/styles/cad_studio.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
     <style>
         html, body {
@@ -552,10 +553,16 @@
                 <!-- Page 1: CARGO -->
                 <div id="drawer-page-cargo" class="drawer-page active space-y-3">
 
-                <button type="button" id="btn-open-plan-wizard-drawer" class="w-full py-2 px-3 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-500/60 text-sky-100 text-[11px] font-bold flex items-center justify-center gap-2 transition shadow" title="Tạo phương án kéo theo trình tự câu hỏi">
-                    <span>🧙</span>
-                    <span>Tạo phương án kéo hàng (Wizard)</span>
-                </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" id="btn-open-plan-wizard-drawer" class="w-full py-2 px-2 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-500/60 text-sky-100 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tạo phương án kéo theo trình tự câu hỏi">
+                        <span>🧙</span>
+                        <span>Tạo phương án kéo hàng (Wizard)</span>
+                    </button>
+                    <button type="button" id="btn-open-visual-cad-studio" class="w-full py-2 px-2 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/70 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tự vẽ & ghép khối 3D trực quan kiểu Paint 3D / SolidCraft">
+                        <span>✏️</span>
+                        <span>Vẽ Khối 3D (CAD Studio)</span>
+                    </button>
+                </div>
                     
 <!-- 1.1 Cargo Library (CARGO & LOAD TYPES) -->
                 <div>

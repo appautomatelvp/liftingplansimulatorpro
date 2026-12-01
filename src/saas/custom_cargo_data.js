@@ -4,14 +4,18 @@ import {
 } from 'firebase/firestore';
 import { prepareFirestorePayload } from '../utils/firestoreSanitize.js';
 import { computeCustomCargoMassAndCoG, validateCustomCargoDef } from '../core/CustomCargoSchema.js';
+import { computeCadSolidStats, normalizeCadSolidDef } from '../core/CadSolidSchema.js';
 import { recordUsageWrite } from './telemetry_usage.js';
 
 export const MAX_CUSTOM_CARGO_BYTES = 24 * 1024;
 export const DEFAULT_CUSTOM_CARGO_SLOTS = 20;
 
+const isCadV2 = (raw) => Boolean(raw && (raw.schemaVersion === 2 || (Array.isArray(raw.blocks) && raw.blocks[0]?.dims)));
+
 export function serializeCustomCargoRecord(rawDef, uid) {
-  const def = validateCustomCargoDef(rawDef);
-  const stats = computeCustomCargoMassAndCoG(def);
+  const v2 = isCadV2(rawDef);
+  const def = v2 ? normalizeCadSolidDef(rawDef) : validateCustomCargoDef(rawDef);
+  const stats = v2 ? computeCadSolidStats(def) : computeCustomCargoMassAndCoG(def);
   const payloadJson = JSON.stringify(def);
   if (payloadJson.length > MAX_CUSTOM_CARGO_BYTES) {
     throw new Error(`Custom 3D cargo exceeds ${Math.round(MAX_CUSTOM_CARGO_BYTES / 1024)} KB limit.`);
@@ -25,7 +29,7 @@ export function serializeCustomCargoRecord(rawDef, uid) {
     W: stats.W,
     H: stats.H,
     blockCount: def.blocks.length,
-    lugCount: def.lugs.length,
+    lugCount: v2 ? def.padeyes.length : def.lugs.length,
     payloadJson
   });
 }
@@ -34,7 +38,7 @@ export function parseCustomCargoRecord(record) {
   if (!record || typeof record !== 'object') return null;
   try {
     const raw = typeof record.payloadJson === 'string' ? JSON.parse(record.payloadJson) : record.def;
-    return validateCustomCargoDef(raw);
+    return isCadV2(raw) ? normalizeCadSolidDef(raw) : validateCustomCargoDef(raw);
   } catch (err) {
     console.error('❌ [CustomCargo - parseCustomCargoRecord]: Dữ liệu kiện 3D lỗi định dạng', err);
     return null;

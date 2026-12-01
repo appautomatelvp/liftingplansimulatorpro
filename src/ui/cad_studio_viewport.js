@@ -57,8 +57,7 @@ export function createCadStudioViewport(hostEl, {
   scene.add(axes);
 
   const orbit = new OrbitControls(camera, renderer.domElement);
-  orbit.enableDamping = true;
-  orbit.dampingFactor = 0.08;
+  orbit.enableDamping = false;
   orbit.target.set(0, 1.2, 0);
 
   const gizmo = new TransformControls(camera, renderer.domElement);
@@ -80,6 +79,16 @@ export function createCadStudioViewport(hostEl, {
   let isDraggingGizmo = false;
   let pointerDownPos = null;
   let rafId = 0;
+
+  const scheduleRender = () => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      renderer.render(scene, camera);
+    });
+  };
+  orbit.addEventListener('change', scheduleRender);
+  gizmo.addEventListener('change', scheduleRender);
 
   const applySnapSettings = () => {
     gizmo.setTranslationSnap(snapStep > 0 ? snapStep : null);
@@ -182,6 +191,7 @@ export function createCadStudioViewport(hostEl, {
     if (selectedId && blockObjects.has(selectedId) && toolMode === 'select') {
       gizmo.attach(blockObjects.get(selectedId));
     }
+    scheduleRender();
     return built.stats;
   };
 
@@ -194,6 +204,7 @@ export function createCadStudioViewport(hostEl, {
     else camera.position.set(7.5, 5.5, 8.2);
     orbit.target.copy(t);
     orbit.update();
+    scheduleRender();
   };
 
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
@@ -202,24 +213,20 @@ export function createCadStudioViewport(hostEl, {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    scheduleRender();
   }) : null;
   ro?.observe(hostEl);
-
-  const animate = () => {
-    rafId = requestAnimationFrame(animate);
-    orbit.update();
-    renderer.render(scene, camera);
-  };
-  animate();
+  scheduleRender();
 
   return {
     syncDef,
-    setGizmoMode(mode) { if (['translate', 'rotate', 'scale'].includes(mode)) gizmo.setMode(mode); },
+    setGizmoMode(mode) { if (['translate', 'rotate', 'scale'].includes(mode)) { gizmo.setMode(mode); scheduleRender(); } },
     setToolMode(mode) {
       toolMode = mode;
       renderer.domElement.style.cursor = mode === 'select' ? 'grab' : 'crosshair';
       if (mode !== 'select') gizmo.detach();
       else if (selectedId && blockObjects.has(selectedId)) gizmo.attach(blockObjects.get(selectedId));
+      scheduleRender();
     },
     setSnap(step) { snapStep = Number(step) || 0; applySnapSettings(); },
     setXray(flag) { xray = Boolean(flag); if (currentDef) syncDef(currentDef, selectedId); },

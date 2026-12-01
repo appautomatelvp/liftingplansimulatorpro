@@ -1,6 +1,6 @@
 // @purpose: Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D
 import { deleteCustomCargo, listCustomCargos, parseCustomCargoRecord, saveCustomCargo } from './custom_cargo_data.js';
-import { openCustomCargoComposerModal } from '../ui/custom_cargo_composer.js';
+import { openVisualCadStudioModal } from '../ui/cad_studio_modal.js';
 import { escapeHtml } from './workspace_views.js';
 
 export function renderCustomCargoCard(item, { lang = 'vi' } = {}) {
@@ -33,7 +33,7 @@ export async function loadCustomCargoItems(db, uid, maxSlots = 20) {
 
 export function launchCargoComposer({ db, profile, item = null, lang = 'vi', maxSlots = 20, onSaved, onApplied }) {
   const initialDef = item ? parseCustomCargoRecord(item) : null;
-  return openCustomCargoComposerModal({
+  return openVisualCadStudioModal({
     initialDef,
     existingId: item?.id || null,
     lang,

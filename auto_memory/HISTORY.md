@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 11:22 [feat] Hoan tat 6/6 buoc Visual 3D CAD Studio kieu Paint 3D & SolidCraft.io (10+ khoi + ve phac 2D dun khoi 3D, tay nam TransformControls Move/Rotate/Scale, bam gan mat khoi & han Tai cau, 1 tong tai trong chung 3B, nut Boolean Cut PRO trong CMS, xuat .GLB/.OBJ/.STL + Luu Cloud + Dua thang len Cau 3D, hop nhat 3 cua vao; E2E Chromium xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 27b975c
+- File: src/styles/cad_studio.css,src/ui/cad_studio_panels.js,src/ui/cad_studio_modal.js,src/ui/cad_studio_viewport.js,src/saas/custom_cargo_data.js,src/saas/workspace_platform_ext.js,src/main.js,app/index.html,src/i18n/sim_ui_phrases.js,e2e/cad-studio.spec.js
+
 ## 2026-12-01 10:58 [feat] Gan lien ket bam vao Logo SAFELIFT3D tren thanh tren cung Xưởng 3D (/app/), man hinh Dang nhap va /admin de quay ve ngay trang chu chinh (/ hoac /vi/ theo ngon ngu dang dung).
 - Nhánh: feat/horizon-clouds | Commit trước đó: 3789751
 - File: app/index.html,src/main.js,src/saas/auth_screen.js,src/saas/admin_panels.js

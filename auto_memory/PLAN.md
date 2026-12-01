@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (Founder chốt: 1A, 2A + 2B trong bản Pro, 3B nhập 1 tổng tải trọng chung, 4A đủ 3 nút Đưa lên 3D / Lưu Kho / Xuất GLB-OBJ-STL)
+Trạng thái: DONE (6/6 bước hoàn tất & kiểm thử thực tế trên Chromium xanh 100% — chốt: 1A, 2A + 2B Pro, 3B 1 tổng tải trọng, 4A đủ 3 nút)
 Tính năng: NÂNG CẤP TRÌNH THIẾT KẾ KHỐI 3D TRỰC QUAN — "SAFELIFT3D VISUAL CAD STUDIO" (Kéo-thả tay nắm Gizmo như Paint 3D + Vẽ phác 2D Đùn khối & Cây chi tiết như SolidCraft.io)
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-105601122026 (test - visual-3d-cad-studio).zip`)
 Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có sẵn: `OrbitControls`, `TransformControls`, `ExtrudeGeometry`, `OBJExporter`, `GLTFExporter`, `STLExporter` — 0 đồng, nhẹ, không phụ thuộc ngoài).
@@ -41,7 +41,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
   - Bảng vẽ 2D lưới mét: bấm chấm các điểm tạo đa giác kín + 5 hình mẫu công nghiệp 1 chạm (`Chữ L`, `Chữ U`, `Chữ T`, `Mặt bích lục giác`, `Khung máy vát`).
   - Kéo thanh **Chiều cao đùn (Extrude)** + **Vát cạnh (Bevel)** → bấm **Tạo khối 3D** là xuất hiện ngay trên sân khấu để kéo-thả tiếp!
 
-#### [ ] Bước 5: Giao Diện Toàn Màn Hình "Visual 3D CAD Studio" & Xuất File CAD (`src/ui/cad_studio_modal.js`, `src/styles/cad_studio.css`)
+#### [x] Bước 5: Giao Diện Toàn Màn Hình "Visual 3D CAD Studio" & Xuất File CAD (`src/ui/cad_studio_modal.js`, `src/styles/cad_studio.css`)
 - Tạo `src/ui/cad_studio_modal.js` (< 245 dòng) + `src/styles/cad_studio.css` (< 190 dòng):
   - Bố cục 3 cột chuẩn Paint 3D / SolidCraft (tông Than chì – Vàng công nghiệp đồng bộ giao diện mới):
     - **Cột trái:** 10 hình khối bấm thả 1 chạm + 4 bộ mẫu khởi điểm (Skid Máy Bơm, Máy Biến Áp, Bồn Ngang, Khung Thép) + Cây chi tiết (`Feature Tree`) ẩn/hiện/nhân bản/xóa.
@@ -49,7 +49,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
     - **Cột phải:** Chỉnh chính xác thông số khối đang chọn (L/W/H, X/Y/Z, góc xoay, tấn, chất liệu, màu sơn, `Đặt sát sàn`, `Căn giữa`, `Đối xứng X/Z`, `4 Tai cẩu góc tự động`).
   - Xuất trực tiếp file **`.GLB` / `.OBJ` / `.STL`** (từ Three.js Exporter có sẵn) + **Lưu vào Kho 3D Cloud** + nút vàng nổi bật **`🚀 Đưa Thẳng Lên Cẩu 3D`**.
 
-#### [ ] Bước 6: Hợp Nhất Cửa Vào, Kiểm Thử E2E Chromium & Nghiệm Thu
+#### [x] Bước 6: Hợp Nhất Cửa Vào, Kiểm Thử E2E Chromium & Nghiệm Thu
 - Gắn 1 nút mở **Visual 3D CAD Studio** thống nhất tại:
   1. Tab **`3. Ghép Tổ Hợp 3D`** trong *3D Library Studio* (thay thế hoàn toàn trải nghiệm nhập số khô khan ở Ảnh 2).
   2. Tab **`🧱 3D Cargo`** trong *Workspace* (`workspace_platform_ext.js`).
