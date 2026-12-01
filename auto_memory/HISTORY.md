@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 15:45 [feat] Hoan tat 4/4 buoc True STS Twistlock Physics, Locked Basket Anchors & Zero-Clipping Beams: StsUnifiedPhysicsAdapter 4 day song song + FixedJoint Twistlock + gioi han van toc 15m/s + auto-reset khi doi kich ban, khoa neo Basket 2 thanh theo end.local va bo OBB dam khoi day dut, mo rong bao H-Beam +4% va sua phan ung cat 1 day H-Beam/Bridle 4-Leg; 86/86 Vitest (506/506 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0b1c25f
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/physics-world/RiggingCompoundColliders.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/DynamicRuptureHandler.js,test/sts_basket_bridle_realism.test.js
+
+## 2026-12-01 15:36 [docs] Lap ke hoach 4 buoc True STS Twistlock Physics, Locked Basket Anchors & Zero-Clipping Beams (STS 4 day song song + FixedJoint Twistlock + gioi han van toc 15m/s, khoa neo Basket 2 thanh va chong day dut dong chum, mo rong bao H-Beam va sua phan ung cat 1 day H-Beam/Bridle 4-Leg) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 333ade8
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 15:20 [feat] Hoan tat 4/4 buoc Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs: chong xuyen day va dam cheo Flat Rack-OOG, ho tro du 2 thanh Basket Spreader (spreader_beam_0/1) va Lifting Beam direct_hook, chong quay chong chong H-Beam, ep day dut mau do roi that theo trong luc; 85/85 Vitest (503/503 tests) + build + Playwright xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: a1a1a7e
 - File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/UnifiedCableSync.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/rigging/draw_update.js,test/flatrack_oog_beam_containment.test.js

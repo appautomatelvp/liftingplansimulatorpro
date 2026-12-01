@@ -76,7 +76,7 @@ export class DynamicRuptureHandler {
       this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.05 : 0.45);
     });
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
-    this.bridge.armUpwardClamp?.('cargo', 180, 0.03);
+    this.bridge.armUpwardClamp?.('cargo', 180, 0.0);
 
     // On upper-sling cut: immediate downward release at the severed beam end so H-Beam dips within < 0.5s
     if (isUpperCut && link.bodyB.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyB)) {
@@ -92,16 +92,9 @@ export class DynamicRuptureHandler {
       const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
       const isDirectBridle = link.bodyA === 'hook_block';
       const dropImpulse = isDirectBridle
-        ? Math.min(cargoMass * 1.45, effTensionN * 0.20)
+        ? Math.min(cargoMass * 1.15, effTensionN * 0.14)
         : Math.min(cargoMass * 1.15, effTensionN * 0.09);
-      let jx = 0, jz = 0;
-      if (isDirectBridle) {
-        const cTf = this.bridge.getTransform('cargo');
-        const rx = link.worldB.x - cTf.position.x, rz = link.worldB.z - cTf.position.z;
-        const rH = Math.hypot(rx, rz);
-        if (rH > 0.1) { jx = (rx / rH) * dropImpulse * 0.35; jz = (rz / rH) * dropImpulse * 0.35; }
-      }
-      this.bridge.backend.applyImpulseAtPoint('cargo', { x: jx, y: -dropImpulse, z: jz }, link.worldB);
+      this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
       if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
         const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
         const beamTf = this.bridge.getTransform(link.bodyA);

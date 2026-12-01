@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 4)
+Trạng thái: DONE (ĐÃ HOÀN TẤT 4/4 BƯỚC & NGHIỆM THU 86/86 VITEST / 506 TESTS + PLAYWRIGHT E2E + VITE BUILD)
 Tính năng: **TRUE STS TWISTLOCK PHYSICS, LOCKED BASKET ANCHORS & ZERO-CLIPPING BEAMS** — Xử lý dứt điểm 4 lỗi từ 5 video kiểm thử thực tế: STS Container Spreader lật 90°/văng mất tích (`video_5`), Basket Spreader 2 thanh tách rời dây & dây đứt đóng chùm giữa trời (`video_4`), H-Beam cắt 1 cáp trên đứng ngang 7s & cắm lẹm vách Flat Rack/OOG (`video_1, video_2`), và Bridle 4-Leg cắt `LP1` đứng phẳng lì `0.0°` (`video_3`)
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-153301122026 (test - sts-twistlock-basket-bridle-realism).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
@@ -73,7 +73,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
     - Khi `!isUpperCut && link.bodyA === 'hook_block' && link.bodyB === 'cargo'` (Bridle Sling 4-Leg không có dầm): tính xung giải phóng 3D tại góc bị cắt `link.worldB` gồm thành phần xuống (`-Math.min(cargoMass * 1.4, effTensionN * 0.18)`) + thành phần đẩy ngang hướng ra ngoài góc bị cắt (`dx, dz` từ tâm kiện tới `worldB`, tỉ lệ `0.35`) để kiện 25 tấn chúi góc cắt `> 3.0°` mà tuyệt đối không nảy lên (`y <= y0 + 0.01`).
 - **Kiểm tra xong:** `npx vitest run test/rupture_no_pop_and_beam_twist.test.js test/unified_multibody_physics.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 4: Bộ 3 Golden Tests Khóa Chặt STS, Basket 2 Thanh & Bridle 4-Leg (`test/sts_basket_bridle_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [x] Bước 4: Bộ 3 Golden Tests Khóa Chặt STS, Basket 2 Thanh & Bridle 4-Leg (`test/sts_basket_bridle_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
   - `test/sts_basket_bridle_realism.test.js` (**~195 dòng `< 250`**, `@purpose: Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2 độ không xuyên nóc không văng), Basket Spreader 2 thanh bám chặt điểm neo dây không lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3 độ không nảy lên`):
     1. **Test 1 — STS Container Spreader (`Gắp trực tiếp` 40ft):** Nâng container 25 tấn lên 4 m và chạy 180 khung hình → xác nhận ngáng STS giữ thẳng ngang (`maxTiltDeg < 2.0°`), không lật 90°, không xuyên nóc container (`spreaderBottomY >= cargoTopY - 0.02`), và không văng mất tích (`|pos.y| < 30 m`, `|linvel| <= 15.5 m/s`).

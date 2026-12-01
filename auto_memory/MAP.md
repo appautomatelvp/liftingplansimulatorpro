@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 15:41 | Nhánh: feat/horizon-clouds | Commit cuối: 563c82e fix(physics): lock Basket 2-bar local anchors to exact end.local, keep broken cable stubs clear of overhead beam OBBs & cap whip recoil to 12 kN (69 seconds ago)
-Tổng: 415 file, 196944 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 15:45 | Nhánh: feat/horizon-clouds | Commit cuối: 0b1c25f feat(physics): expand H-Beam/Spreader bounding colliders (+4%), immediate H-Beam upper-cut dip & 3D tension-release impulse for Bridle 4-Leg cut (5 minutes ago)
+Tổng: 416 file, 197124 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -254,7 +254,7 @@ Tổng: 415 file, 196944 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/constraints/HardwareConstraint.js` | 236 |  |
 | `src/rigging/constraints/UnilateralCableConstraint.js` | 151 |  |
 | `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
-| `src/rigging/DynamicRuptureHandler.js` | 235 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
+| `src/rigging/DynamicRuptureHandler.js` | 228 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
 | `src/rigging/FlatRackLashingPhysics.js` | 234 | Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý. |
 | `src/rigging/FractureDebrisPhysics.js` | 235 | Quản lý vật lý phá hủy chi tiết 3D thực tế: gãy rời rơi nảy trọng trường 6-DOF, móp biến dạng vỏ mỏng, điểm nóng ứng suất 3D, giải phóng vỏ va chạm & phục hồi khi Reset |
@@ -464,6 +464,7 @@ Tổng: 415 file, 196944 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/solid_stacking_and_gravity.test.js` | 176 | Bộ Golden Tests chống xuyên & chống bay (Full Solid-Body Collision & Strict Gravity): thả rơi Spreader 1.5t lên nóc kiện, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách đỏ không xuyên, và khóa cáp chùng lực = 0 rũ xuống sàn |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
+| `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/taut_cable_and_pendulum_drop.test.js` | 195 | Bộ Golden Tests khóa chặt 3 lỗi thực tế: cáp căng thẳng tuyệt đối không rung rinh (< 1 mm lệch ngang), cắt 1 cáp trên Spreader làm đầu tự do chúi xuống > 3.0m & góc > 35° (con lắc thật + dây đứt rơi), và cáp nguyên vẹn luôn <= 1.01*L0 khi kiện nghiêng/rơi |
