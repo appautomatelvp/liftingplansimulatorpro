@@ -28,7 +28,7 @@ test.describe('SafeLift3D Platform 2.0 — SEO & 3D Authoring E2E', () => {
     await expect(page.locator('[data-launch-3d]')).toHaveAttribute('href', /\/app\/\?fromTool=sling/);
   });
 
-  test('renders 8 public 3D sample templates on /gallery/ and /vi/thu-vien-mau/ and launches exact 3D sample on click', async ({ page }) => {
+  test('renders 8 public 3D sample templates on /gallery/ and /vi/thu-vien-mau/ and launches all 8 exact 3D samples', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
@@ -38,24 +38,44 @@ test.describe('SafeLift3D Platform 2.0 — SEO & 3D Authoring E2E', () => {
     await page.goto('/vi/thu-vien-mau/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await expect(page.locator('article.card')).toHaveCount(8);
 
-    // Click "Mở chạy thử 3D →" on the 65t Transformer card and verify 3D state matches exactly!
-    await page.locator('a[href*="sample=oog-transformer-lift"]').click();
-    await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
-    const simState = await page.evaluate(() => {
-      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
-      return { cargoType: s?.cargoType, beamType: s?.beamType, weight: s?.weight, slingType: s?.slingType, cogX: s?.cogX, oogHasCargo: s?.oogHasCargo };
-    });
-    expect(simState).toMatchObject({ cargoType: 'transformer', beamType: 'frame', weight: 65, slingType: 'wire', oogHasCargo: false });
-    expect(simState.cogX).toBeCloseTo(0.35, 2);
+    const sampleUrls = await page.locator('article.card a[href^="/app/?sample="]').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+    expect(sampleUrls).toHaveLength(8);
 
-    // Also verify STS Port Gantry sample loads Gantry + ISO40 + Container Spreader cleanly
-    await page.goto('/app/?sample=sts-container-direct&cargo=iso40&beam=container_spreader&crane=gantry&load=30&L=12.19&W=2.44&H=2.59', { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
-    const stsState = await page.evaluate(() => {
-      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
-      return { cargoType: s?.cargoType, beamType: s?.beamType, craneType: s?.craneType, weight: s?.weight };
-    });
-    expect(stsState).toMatchObject({ cargoType: 'iso40', beamType: 'container_spreader', craneType: 'gantry', weight: 30 });
+    for (const url of sampleUrls) {
+      const qs = new URLSearchParams(url.split('?')[1] || '');
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
+      const actual = await page.evaluate(() => {
+        const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+        const activeCargo = document.querySelector('#cargo-library .card-btn.active')?.dataset?.cargo || null;
+        const activeBeam = document.querySelector('#beam-store .card-btn.active')?.dataset?.beam || null;
+        const activeCrane = document.querySelector('#crane-store .card-btn.active')?.dataset?.crane || null;
+        const activeSling = document.querySelector('#sling-store .card-btn.active')?.dataset?.sling || null;
+        return {
+          cargoType: s?.cargoType, beamType: s?.beamType, craneType: s?.craneType,
+          slingType: s?.slingType, weight: s?.weight, cogX: s?.cogX,
+          activeCargo, activeBeam, activeCrane, activeSling
+        };
+      });
+      if (qs.get('cargo')) {
+        expect(actual.cargoType).toBe(qs.get('cargo'));
+        expect(actual.activeCargo).toBe(qs.get('cargo'));
+      }
+      if (qs.get('beam')) {
+        expect(actual.beamType).toBe(qs.get('beam'));
+        expect(actual.activeBeam).toBe(qs.get('beam'));
+      }
+      if (qs.get('crane')) {
+        expect(actual.craneType).toBe(qs.get('crane'));
+        expect(actual.activeCrane).toBe(qs.get('crane'));
+      }
+      if (qs.get('slingType')) {
+        expect(actual.slingType).toBe(qs.get('slingType'));
+        expect(actual.activeSling).toBe(qs.get('slingType'));
+      }
+      if (qs.get('load')) expect(actual.weight).toBeCloseTo(Number(qs.get('load')), 1);
+      if (qs.get('cogX')) expect(actual.cogX).toBeCloseTo(Number(qs.get('cogX')), 2);
+    }
     expect(errors).toEqual([]);
   });
 

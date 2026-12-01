@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:43 | Nhánh: feat/horizon-clouds | Commit cuối: 7d158cb test(e2e): verify Platform 2.0 SEO, 3D Cargo Composer, CMS & sync project memory (Step 12) (9 minutes ago)
-Tổng: 378 file, 190072 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:48 | Nhánh: feat/horizon-clouds | Commit cuối: 545fabf fix(seo): apply ?sample= and ?fromTool= 3D launch parameters during bootSimulator (6 minutes ago)
+Tổng: 378 file, 190102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -114,7 +114,7 @@ Tổng: 378 file, 190072 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/emulator_helpers.js` | 65 |  |
 | `e2e/layout.spec.js` | 313 | Check that an element is actually visible and not clipped or covered. ⚠️>300 |
 | `e2e/saas-accessibility.spec.js` | 151 |  |
-| `e2e/seo-and-platform.spec.js` | 94 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
+| `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  |
@@ -307,7 +307,7 @@ Tổng: 378 file, 190072 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D mẫu công khai song ngữ EN/VI (kèm thông số ASME/DNV và đường dẫn mở trực tiếp trong /app/) |
-| `src/seo/url_launch_apply.js` | 103 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Thư viện 8 mẫu (/gallery/, /vi/thu-vien-mau/) và 4 công cụ tính miễn phí vào state khởi động Xưởng 3D |
+| `src/seo/url_launch_apply.js` | 113 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Thư viện 8 mẫu (/gallery/, /vi/thu-vien-mau/) và 4 công cụ tính miễn phí vào state khởi động Xưởng 3D |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |

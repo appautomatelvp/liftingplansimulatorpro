@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 10:48 [fix] Dong bo thanh truot tai trong chinh xac (#inp-Weight/#v-Weight) khi mo mau tu URL va bo sung E2E kiem thu tron bo 8/8 the mau 3D tren Chromium that (giu nguyen bat buoc dang nhap truoc khi vao 3D).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 545fabf
+- File: src/seo/url_launch_apply.js,e2e/seo-and-platform.spec.js
+
 ## 2026-12-01 10:43 [fix] Sua loi bam 'Mo chay thu 3D' tu Thu vien 8 mau (/gallery/, /vi/thu-vien-mau/) va 4 cong cu tinh mien phi khong nap dung mau 3D: chuyen doc tham so URL (cargo, beam, crane, slingType, load, L/W/H, cogX/Z) sang module url_launch_apply.js va goi ngay trong bootSimulator().
 - Nhánh: feat/horizon-clouds | Commit trước đó: 7d158cb
 - File: src/seo/url_launch_apply.js,src/main.js,src/sim/state.js,src/sim/session/prelift_reset.js,e2e/seo-and-platform.spec.js

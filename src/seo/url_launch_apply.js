@@ -84,7 +84,17 @@ export function applyUrlLaunchParamsToSim({ search, state, hooks = {}, doc = typ
   } else {
     Object.assign(state, { L: nextL, W: nextW, H: nextH, weight: nextWeight, cogX: nextCogX, cogY: nextCogY, cogZ: nextCogZ });
   }
-  if (params.load != null) { state.weight = nextWeight; state.weightUserSet = true; }
+  if (params.load != null) {
+    state.weight = nextWeight;
+    state.weightUserSet = true;
+    if (doc) {
+      const setVal = (id, val) => { const el = doc.getElementById(id); if (el) el.value = String(val); };
+      setVal('inp-Weight', nextWeight);
+      setVal('num-Weight', nextWeight);
+      const vw = doc.getElementById('v-Weight');
+      if (vw) vw.textContent = String(nextWeight);
+    }
+  }
   hooks.autoSizeGearForLoad?.(nextWeight, { betaWorstDeg: 40 });
   if (state.beamType === 'container_spreader') {
     hooks.resolveStsFitToCargo?.();
