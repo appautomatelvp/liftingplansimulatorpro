@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 18:01 [refactor] Hoan tat Tai cau truc an toan Dot 1 (Strangler Fig Wave 1): loai tru backsweep.com khoi auto_map.ps1 va tach mong specialty_meshes.js (2528 -> 228 dong) thanh 13 module 3D/dam + index.js duoi 250 dong qua GFX.SpecialtyMeshes, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
+- Nhánh: feat/horizon-clouds | Commit trước đó: 79d8923
+- File: scripts/auto_map.ps1,src/graphics/index.js,src/sim/cargo/specialty_meshes.js,src/sim/cargo/meshes/index.js,src/sim/cargo/meshes/*.js
+
+## 2026-12-01 17:35 [docs] Lap ke hoach Tai Cau Truc An Toan Dot 1 (6 buoc Strangler Fig): tach mong specialty_meshes.js tu 2.528 dong xuong ~235 dong thanh 12 module <250 dong duoi src/sim/cargo/meshes/ noi qua GFX.SpecialtyMeshes (khong dung LOCK-05 manifest.js) va loai backsweep.com khoi auto_map.ps1
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5670565
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 17:16 [feat] Hoan tat 4/4 buoc Ban Nang Cap Lon: khoa tran hanh trinh toi STS 18m (ham em, khong vut 60m) & chong xoan truc Y (<1 do), nang cap Bau troi/Anh sang chuan AAA GTA 6 theo 4 khung Gio VN (17:00 dinh troi xanh lam khong bet cam) + Den Pha Cao Ap Bai Cang 3 diem cho Dem & Dark Studio (workZoneLightIntensity >= 1.65), them PerformanceOptimizer (disposeObject3D, DOM throttle 18Hz, adaptive shadow governor); 90/90 Vitest (518/518 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: d33fc55
 - File: src/rigging/UnifiedHoistProfile.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/graphics/GtaAtmosphericSky.js,src/graphics/HorizonSkyDome.js,src/graphics/EnvironmentManager.js,src/graphics/PerformanceOptimizer.js,src/graphics/SceneRenderer.js,src/sim/physics/step_engine.js,test/sts_limits_atmosphere_perf.test.js

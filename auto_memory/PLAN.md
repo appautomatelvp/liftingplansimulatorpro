@@ -1,82 +1,74 @@
-# KẾ HOẠCH TRIỂN KHAI (PLAN) — BẢN NÂNG CẤP LỚN (MAJOR UPGRADE)
-> **Mục đích:** Bàn giao kế hoạch từng bước giữa phiên lập kế hoạch và phiên thực thi.
-> **Trạng thái:** `DONE` (Đã hoàn tất trọn gói 4/4 bước Bản Nâng Cấp Lớn & kiểm thử thực tế xanh 100%).
-> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-170001122026 (test - sts-limits-gta-sky-60fps).zip`).
+# KẾ HOẠCH TRIỂN KHAI (PLAN) — TÁI CẤU TRÚC AN TOÀN ĐỢT 1 (WAVE 1: STRANGLER FIG)
+> **Mục đích:** Tách mỏng file khủng long `src/sim/cargo/specialty_meshes.js` (2.528 dòng) xuống `< 250` dòng theo chuẩn Strangler Fig (`ADR-001` & `ADR-002`) và dọn sạch `backsweep.com/` khỏi `auto_memory/MAP.md`.
+> **Trạng thái:** `DONE` (Đã hoàn tất 6/6 bước ngày 2026-12-01 — `specialty_meshes.js` giảm từ `2.528` → `228` dòng `< 250`, toàn bộ 14 file con trong `src/sim/cargo/meshes/` đều `< 250` dòng; `90/90` Vitest `518/518` tests, `architecture:gate`, `vite build`, `check:dist` và Playwright `unified-physics` xanh 100%).
+> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-173401122026 (test - refactor-wave1-specialty-meshes).zip`).
 
 ---
 
-## TÓM TẮT VẤN ĐỀ & NGUYÊN NHÂN GỐC (ĐÃ SOI TRỰC TIẾP TRONG CODE)
-1. **Tời STS kéo vút lên `60.89 m` & ngáng STS tự xoay trục Y gây xoắn 4 cáp dưới:**
-   - Trong `src/sim/physics/step_engine.js:85-95`, trần nâng đang bị hardcode tới `MAX_CARGO_AGL_M = 50 m`, `MAX_HOOK_Y_M = 56 m` (khi kéo móc + ngáng vút lên tới `60.89 m`), không có giới hạn thực tế theo cẩu/ngáng và không hãm tốc êm khi chạm trần.
-   - Trong `src/rigging/StsUnifiedPhysicsAdapter.js`, cả `stabilizeStsVerticalHoist` (`normal_hoist`) lẫn bộ substep Rapier3D (`dynamic_event`) mới chỉ khóa nghiêng ngang/dọc (roll/pitch), **chưa khóa mô-men chống xoay trục Y (anti-twist yaw)** và chưa chặn dao động ngang khi treo cao → ngáng STS tự xoay làm 4 sợi cáp dưới vặn xoắn chéo nhau.
-2. **Giờ Việt Nam 16h–18h bệt cam toàn màn hình & `Dark Studio` / `Xưởng Đêm` tối đen mất ngáng:**
-   - Trong `src/graphics/HorizonSkyDome.js:69-72`, khung `golden/sunset` (16:30–18:00 VN) đang đặt cả `fog`, `solidBackground` lẫn `sun` thành màu cam rực bệt (`0xf08c36` / `0xff9436`) kèm `haze = 0.36`, nhuộm cam toàn bộ mặt sàn và dìm màu vàng của ngáng STS.
-   - Trong `src/graphics/EnvironmentManager.js:29,131-135`, mảng `nightSpotlights` để trống `[]`, chưa có hệ thống đèn pha cao áp khu vực làm việc (`Port Floodlight Rig + Rim Light`); chế độ `dark_studio` chỉ có `ambient = 0.24`, `fill = 0.40` nên phần ngáng STS và hệ dây cáp phía trên biến mất vào nền tối đen.
-3. **Hiệu năng lag & tiêu tốn RAM/VRAM:**
-   - `publishCableLoads()` ghi đè DOM liên tục `60` lần/giây mỗi khung hình ở `step_engine.js`; chưa có helper `disposeObject3D` dọn sạch geometry/material/texture khi rebuild vật thể; `SceneRenderer.js` chỉ hạ DPR mà chưa giảm tải động kích thước `shadowMap` / nhịp vẽ bóng khi FPS tụt dưới `50 FPS`.
+## CƠ CHẾ KẾT NỐI AN TOÀN KHÔNG ĐỤNG `[LOCK-05]` (`src/sim/manifest.js`)
+- `src/sim/manifest.js` (`[LOCK-05]`) ghép nối 28 file trong `src/sim/` vào cùng 1 closure (`new Function(...)`) nên bên trong `specialty_meshes.js` **không thể** dùng câu lệnh ES `import` trực tiếp.
+- **Giải pháp chuẩn đã có sẵn trong kiến trúc:** Cả `src/app/boot.js` (trình duyệt Vite) lẫn `test/sim_test_harness.js` (Vitest) đều đã nạp `GFX` từ `src/graphics/index.js`. Vì vậy:
+  1. Toàn bộ 12 module con mới đặt tại `src/sim/cargo/meshes/*.js` (mỗi file `< 250` dòng, có `// @purpose: ...`, nhận tường minh `{ THREE, MATS, state, phy, ... }` qua tham số — không phụ thuộc biến toàn cục ẩn).
+  2. Gom xuất qua 1 điểm `src/sim/cargo/meshes/index.js` (`~25` dòng) và re-export `export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js'` trong `src/graphics/index.js` (+1 dòng).
+  3. Giữ nguyên mọi tên hàm wrapper mỏng (`function ...(...) { return GFX.SpecialtyMeshes....(...); }`) và gắn `window.*` trong `src/sim/cargo/specialty_meshes.js` → **100% file khác gọi vào không bao giờ bị `undefined` hay circular dependency, không cần sửa `src/sim/manifest.js`!**
 
 ---
 
-## RÀNG BUỘC KIẾN TRÚC BẮT BUỘC
-- Giữ nguyên **Physics Quarantine** (`/src/core/physics-world/` thuần SI: `m, kg, s, N`; không import DOM, React, Three.js).
-- **KHÔNG sửa** bất kỳ file `[LOCKED]` nào (`[LOCK-01..06]`).
-- **KHÔNG nhồi code** vào `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`; chỉ dùng hook mỏng `<= 8` dòng ở `step_engine.js` và `<= 10` dòng ở `SceneRenderer.js`.
-- Mọi file mới/sửa giữ `< 250` dòng, có `// @purpose: ...`, giữ nguyên hợp đồng `QUALITY_TIERS`, `LIGHTING_PRESETS.dark_studio`, uniform `HorizonSkyDome` (`fbm4`) để 100% `89` file test cũ vẫn xanh.
+## RÀNG BUỘC AN TOÀN TUYỆT ĐỐI (ZERO-REGRESSION)
+- **100% Behavior Preservation:** Không thay đổi bất kỳ công thức vật lý, kích thước 3D, màu sắc hay UI nào.
+- **KHÔNG sửa** bất kỳ file `[LOCKED]` nào (`LOCK-01..06`, gồm `src/sim/manifest.js`, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`).
+- **Giữ nguyên Physics Quarantine:** Cấm import DOM/Three.js vào `src/core/`.
+- **Mọi file mới `< 250` dòng** (có `// @purpose: ...`), mỗi bước 1 commit sạch, và **sau MỖI bước bắt buộc chạy `npx vitest run` (`90/90`) + `npm run architecture:gate` xanh 100%** mới sang bước kế tiếp.
 
 ---
 
-## KẾ HOẠCH 4 BƯỚC CHI TIẾT
+## BẢNG TỔNG HỢP LỘ TRÌNH 6 BƯỚC LÁT MỎNG (STRANGLER FIG WAVE 1)
 
-### Bước 1: Khóa hành trình tời STS (`maxHoistY`) & Chống xoắn trục Y / vung vẩy cáp (Anti-Twist & Anti-Sway)
-- [x] **File sửa:**
-  - `src/rigging/UnifiedHoistProfile.js` (hiện 65 dòng → `< 140` dòng)
-  - `src/rigging/StsUnifiedPhysicsAdapter.js` (hiện 231 dòng → `< 248` dòng)
-  - `src/sim/physics/step_engine.js` (hook mỏng `<= 8` dòng tại vị trí dòng 84–96)
-- [x] **Chi tiết kỹ thuật:**
-  1. **Trần độ cao nâng thực tế (`UnifiedHoistProfile.js`):**
-     - Xuất hàm `computeHoistCeilingLimits({ state, phy })` tính trần hợp lý: mặc định `maxCargoClearance = 18.0 m` (hoặc bám theo chiều cao cần cẩu/Trolley trừ khoảng an toàn đầu móc nếu có cấu hình cần cụ thể), tính `maxHookY` tương ứng — **tuyệt đối không bao giờ chạy vút lên `50–60 m`**.
-     - Xuất hàm `stepClampedHoistTarget(...)`: hãm tốc độ nâng giảm dần mượt về `0 m/s` trong vùng đệm `1.5 m` dưới trần; khi chạm trần tự dừng `phy.hoistSpeed = 0` và khóa cứng `phy.hookTarget.y <= maxHookY`.
-  2. **Khóa Anti-Twist (chống xoay trục Y) & Anti-Sway cho STS (`StsUnifiedPhysicsAdapter.js`):**
-     - Trong `stabilizeStsVerticalHoist` (`normal_hoist`): khóa cả góc xoay trục Y (`yaw`) bám sát `targetYawRad = degToRad(state.cargoYawDeg || 0)`, triệt tiêu `b.w.y = 0` & `cargoOmega.y = 0`, dập dao động ngang ở mọi độ cao.
-     - Trong `registerStsLinksAndTwistlocks` (`dynamic_event` Rapier3D): bổ sung **mô-men khôi phục chống xoắn trục Y (8-fall Anti-Twist Yaw Couple)** lên `spreader_beam` khi 4 cụm cáp tời trên còn nguyên vẹn (`!anyUpperBroken`) và kẹp trần `maxHoistY` trên `bridge` → góc xoay yaw & dao động ngáng `< 1.0°`, 4 sợi cáp dưới tuyệt đối không bao giờ xoắn chéo nhau.
-- [x] **Tiêu chí đạt:** Kéo liên tục 600 khung hình tự hãm êm dừng tại `<= maxHoistY` (không lên 60 m), góc xoay yaw `< 1.0°`, 4 sợi cáp dưới song song không xoắn.
+| Bước | File mới / sửa | Hàm di chuyển | `specialty_meshes.js` Trước → Sau |
+|---|---|---|---|
+| **Bước 1** | `scripts/auto_map.ps1` (+1 mục loại trừ `"backsweep.com"`)<br>`src/sim/cargo/meshes/ReeferMachineryMesh.js` (~165 dòng)<br>`src/sim/cargo/meshes/OpenTopIsoMesh.js` (~215 dòng)<br>`src/sim/cargo/meshes/index.js` + `src/graphics/index.js` (+1 dòng) | `addReeferMachineryUnit`, `addOpenTopTopAssembly`, `addIsoFamily` | **2.528 → ~2.165 dòng** |
+| **Bước 2** | `src/sim/cargo/meshes/VehicleCarMesh.js` (~175 dòng)<br>`src/sim/cargo/meshes/VesselShipMesh.js` (~160 dòng) | `addRealisticCar`, `addRealisticShip` | **~2.165 → ~1.860 dòng** |
+| **Bước 3** | `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` (~230 dòng)<br>`src/sim/cargo/meshes/IndustrialCargoBuilder.js` (~235 dòng) | `applyXRayToCargo`, `CARGO_MESH_NAMES`, `buildCargoMesh` (nhánh ISO + nhánh thiết bị công nghiệp/tùy chỉnh) | **~1.860 → ~1.320 dòng** |
+| **Bước 4** | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` (~175 dòng)<br>`src/sim/cargo/meshes/StsFeetAndHeadblock.js` (~155 dòng) | `isoTwistlockSpan`, `stsFtFromCargoLength`, `stsSpreaderSizeIndependent`, `resolveStsFitToCargo`, `measureStsCadFramePlanSpan`, `measureStsCadTwistlockSpan`, `addIsoTwistlockFeet`, `ensureStsHeadblockVisual`, `clearStsHeadblockVisual`, `updateStsHeadblockVisual` | **~1.320 → ~1.030 dòng** |
+| **Bước 5** | `src/sim/cargo/meshes/BeamCatalogAndMass.js` (~230 dòng)<br>`src/sim/cargo/meshes/BeamHardwareDressing.js` (~150 dòng) | `memberCatalog`, `memberStore`, `memberSpec`, `getLPBoundingSpan`, `beamOuterDiameter`, `memberDiameter`, `estimateMemberStructuralMassKg`, `computeRiggingMassBreakdown`, `addLugPlate`, `addModuliftEnd`, `dressTubularStrut`, `tagMember`, `addPickMark`, `addJointShackle` | **~1.030 → ~640 dòng** |
+| **Bước 6** | `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` (~185 dòng)<br>`src/sim/cargo/meshes/MultiBeamMeshBuilder.js` (~235 dòng) | `BEAM_MESH_NAMES`, toàn bộ nhánh dựng ngáng trong `rebuildSpreaderVisuals` (`container_spreader`, `spreader`, `lifting_beam`, `cascaded`, `modular_truss`, `frame`, `basket`, `inline4/inline8/spatial8`) | **~640 → ~235 dòng (`< 250`!)** |
 
-### Bước 2: Nâng cấp Ánh sáng, Bầu trời & Thời tiết chuẩn AAA / GTA 6 + Đèn Pha Khu Vực Làm Việc
-- [x] **File mới / sửa:**
-  - `src/graphics/GtaAtmosphericSky.js` (file mới `< 220` dòng)
-  - `src/graphics/HorizonSkyDome.js` (rút gọn & dùng bảng khí quyển + shader tán xạ Rayleigh/Mie + mây đa tầng từ `GtaAtmosphericSky.js`, giữ `< 245` dòng và giữ nguyên `fbm4` + toàn bộ tên uniform cho test cũ)
-  - `src/graphics/EnvironmentManager.js` (gắn `ensureWorkZoneLightingRig` từ `GtaAtmosphericSky.js`, rút gọn xuống `< 248` dòng)
-- [x] **Chi tiết kỹ thuật:**
-  1. **Bảng Khí quyển Giờ Việt Nam thực tế (`GtaAtmosphericSky.js`):**
-     - **Sáng (`06:00–10:00`):** Xanh lam trong dịu (`#1464B4` → `#63ACE5` → `#CBE4F6`), nắng xiên ấm nhẹ (`#FFF3D6`).
-     - **Trưa (`10:00–15:00`):** Xanh thiên thanh chân thực (`#0F5FAF` → `#5AA4E3` → `#CFE7F8`), ánh sáng trung thực không cháy trắng (`exposure 1.12`).
-     - **Chiều/Hoàng hôn (`15:00–18:30`, gồm 17:00 VN):** Chuyển sắc điện ảnh từ **xanh lam sâu/tím dịu trên đỉnh trời (`#1B3F7A`)** → trung tầng xanh xám dịu (`#5575A8`) → **vàng hồng/cam dịu chỉ ở sát đường chân trời (`#D9B08C`)** kèm quầng tán xạ Mie mềm quanh mặt trời; ánh sáng mặt trời ấm tự nhiên (`#FFE4B8`, **KHÔNG nhuộm cam bệt cả bầu trời và mặt sàn**).
-     - **Tối/Đêm (`18:30–05:30` & preset `night`):** Bầu trời **xanh navy đậm thực tế (`#0B162C` → `#1B2D4D`)**, không đen kịt.
-  2. **Hệ thống Đèn Pha Cao Áp Bãi Cảng & 3-Point Studio Work-Zone Rig (`ensureWorkZoneLightingRig`):**
-     - Lắp cụm đèn chuyên biệt chiếu thẳng khu vực nâng hạ `(0, 5, 0)`: Đèn pha Key trên cao + Đèn viền Rim Light tách nền ngáng/cáp + Hemisphere Bounce mềm (không tăng chi phí shadow map).
-     - Tự động bật cường độ đủ sáng (`workZoneLightIntensity >= 1.5`) ở chế độ **Đêm (`night`), Chạng vạng (`dusk`) và `Dark Studio`**, bảo đảm ngáng STS, 8 sợi cáp, ma ní, kiện hàng và bảng thông số HUD luôn sắc nét, tương phản cao.
-- [x] **Tiêu chí đạt:** Tại 17:00 VN đỉnh trời thuộc dải xanh lam/tím dịu (không bệt cam); ở chế độ Đêm & `Dark Studio`, `workZoneLightIntensity >= 1.2` chiếu sáng rõ toàn bộ ngáng & cáp.
+---
 
-### Bước 3: Tối ưu Hiệu năng 60 FPS & Dọn dẹp Bộ nhớ GPU (Zero Leak)
-- [x] **File mới / sửa:**
-  - `src/graphics/PerformanceOptimizer.js` (file mới `< 180` dòng)
-  - `src/graphics/SceneRenderer.js` (chỉ hook mỏng `<= 10` dòng gắn `createAdaptivePerfGovernor` + `disposeObject3D`, không làm phình file cũ)
-  - `src/sim/physics/step_engine.js` (hook mỏng `<= 4` dòng bọc nhịp gọi `publishCableLoads()` qua `createDomThrottle(..., 55)` để giới hạn cập nhật DOM ở `~18 Hz` và tự `flush()` ngay khi có sự kiện đứt cáp)
-- [x] **Chi tiết kỹ thuật:**
-  1. **`disposeObject3D(root)`:** Duyệt đệ quy và giải phóng triệt để toàn bộ `.geometry`, `.material` (cả mảng material) và mọi texture (`map`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissiveMap`, `alphaMap`), trả về thống kê `{ geometries, materials, textures }`.
-  2. **`createDomThrottle(fn, intervalMs = 55)`:** Khống chế tần suất cập nhật DOM telemetry HUD ở mức `15–20 Hz` (`<= 25` lần/giây) thay vì ghi DOM 60 lần/giây, kèm hàm `.flush()` cho thay đổi đột ngột.
-  3. **`createAdaptivePerfGovernor(...)`:** Không cấp phát đối tượng mới trong vòng lặp render; khi FPS tụt `< 50 FPS`, tự động hạ nhịp cập nhật bóng đổ (`shadowUpdateStride = 2`) + bước DPR/kích thước `shadowMap` hợp lý và hồi phục mượt khi FPS `>= 57 FPS`.
-- [x] **Tiêu chí đạt:** DOM throttle giới hạn `<= 25` lần/giây; `disposeObject3D` giải phóng 100% geometry/material/texture không rò rỉ; không cấp phát rác trong vòng lặp render.
+## CHI TIẾT TỪNG BƯỚC & CHỐT KIỂM CHỨNG
 
-### Bước 4: Golden Tests `test/sts_limits_atmosphere_perf.test.js` & Kiểm chứng Toàn diện
-- [x] **File mới:** `test/sts_limits_atmosphere_perf.test.js` (`< 220` dòng, có `// @purpose: ...`)
-- [x] **3 bài kiểm thử bắt buộc pass 100%:**
-  1. **STS Hoist Limit & Anti-Twist:** Chạy lệnh Kéo liên tục `600` khung hình → xác nhận cao độ dừng êm tại `<= maxHoistY` (không bao giờ lên 60 m), góc xoay yaw & lắc ngáng `< 1.0°`, 4 sợi cáp dưới không xoắn chéo.
-  2. **Kiểm chứng Ánh sáng Giờ Việt Nam (17:00) & Chế độ Đêm / Dark Studio:** Kiểm tra khung `17:00` VN màu đỉnh trời có thành phần xanh lam trội hơn đỏ (`b > r`, không bệt cam toàn màn hình), và ở chế độ Đêm (`night`) lẫn `dark_studio` cường độ đèn chiếu khu vực làm việc `workZoneLightIntensity >= 1.2`.
-  3. **Kiểm chứng Performance Optimizer:** Chạy 60 khung hình liên tiếp (`1.0 s`) qua `createDomThrottle` → xác nhận số lần gọi DOM `<= 25` lần/giây; chạy `disposeObject3D` trên cụm mesh có geometry/material/CanvasTexture → xác nhận gọi `.dispose()` đủ 100% không rò rỉ.
-- [x] **Nghiệm thu cuối (chạy tuần tự, không chạy song song Vitest + Playwright):**
-  1. `npx vitest run` (toàn bộ `90/90` file test xanh 100%)
+### Bước 1: Dọn `backsweep.com/` khỏi `auto_map.ps1` + Tách cụm Container Lạnh & Open-Top (`ReeferMachineryMesh.js`, `OpenTopIsoMesh.js`)
+- [x] Thêm `"backsweep.com"` vào `$ExcludeDirs` trong `scripts/auto_map.ps1` (đã có trong `.gitignore`, giảm >100.000 dòng tham khảo khỏi `auto_memory/MAP.md`).
+- [x] Tạo `src/sim/cargo/meshes/ReeferMachineryMesh.js` (`< 180` dòng) & `src/sim/cargo/meshes/OpenTopIsoMesh.js` (`< 225` dòng) + `src/sim/cargo/meshes/index.js`, nối qua `src/graphics/index.js` (`GFX.SpecialtyMeshes`).
+- [x] Giữ wrapper mỏng trong `specialty_meshes.js`.
+- [x] Kiểm chứng: `npx vitest run` (`90/90`) + `npm run architecture:gate` + commit Bước 1.
+
+### Bước 2: Tách cụm Phương tiện & Tàu thuyền (`VehicleCarMesh.js`, `VesselShipMesh.js`)
+- [x] Tạo `src/sim/cargo/meshes/VehicleCarMesh.js` (`< 185` dòng) & `src/sim/cargo/meshes/VesselShipMesh.js` (`< 170` dòng).
+- [x] Giữ wrapper `addRealisticCar` / `addRealisticShip` trong `specialty_meshes.js`.
+- [x] Kiểm chứng: `npx vitest run` (`90/90`) + `npm run architecture:gate` + commit Bước 2.
+
+### Bước 3: Tách Bộ dựng Kiện hàng 3D (`IsoContainerCargoBuilder.js`, `IndustrialCargoBuilder.js`)
+- [x] Tách `applyXRayToCargo`, `CARGO_MESH_NAMES` và toàn bộ 530 dòng của `buildCargoMesh` thành 2 module `< 240` dòng theo ranh giới ISO Container/FlatRack/Tank vs Thiết bị công nghiệp/Máy biến áp/Tàu/Xe/Thùng gỗ/Custom.
+- [x] Giữ wrapper `applyXRayToCargo` / `buildCargoMesh` trong `specialty_meshes.js`.
+- [x] Kiểm chứng: `npx vitest run` (`90/90`) + `npm run architecture:gate` + commit Bước 3.
+
+### Bước 4: Tách cụm Đo & Căn chỉnh Ngáng STS + Headblock (`StsFitAndCadMeasure.js`, `StsFeetAndHeadblock.js`)
+- [x] Tách 10 hàm STS (`isoTwistlockSpan` → `updateStsHeadblockVisual`) thành 2 module `< 190` dòng.
+- [x] Giữ đầy đủ wrapper & gán `window.resolveStsFitToCargo`, `window.isStsDirectAttach`, `window.updateStsHeadblockVisual`, `window.clearStsHeadblockVisual` trong `specialty_meshes.js`.
+- [x] Kiểm chứng: `npx vitest run` (`90/90`) + `npm run architecture:gate` + commit Bước 4.
+
+### Bước 5: Tách Bộ tính Khối lượng Dầm & Phụ kiện Lắp ghép Ngáng (`BeamCatalogAndMass.js`, `BeamHardwareDressing.js`)
+- [x] Tách `memberCatalog`, `memberSpec`, `getLPBoundingSpan`, `estimateMemberStructuralMassKg`, `computeRiggingMassBreakdown` vào `BeamCatalogAndMass.js` (`< 240` dòng) và các hàm `addLugPlate`, `addModuliftEnd`, `dressTubularStrut`, `addPickMark`, `addJointShackle` vào `BeamHardwareDressing.js` (`< 165` dòng).
+- [x] Giữ nguyên wrapper & biến `jointLinks` dùng chung trong `specialty_meshes.js`.
+- [x] Kiểm chứng: `npx vitest run` (`90/90`) + `npm run architecture:gate` + commit Bước 5.
+
+### Bước 6: Tách Bộ dựng 3D Ngáng STS & Các Loại Ngáng Đa Dầm (`StsSpreaderMeshBuilder.js`, `MultiBeamMeshBuilder.js`) + Nghiệm thu cuối Đợt 1
+- [x] Tách nhánh `container_spreader` của `rebuildSpreaderVisuals` vào `StsSpreaderMeshBuilder.js` (`< 200` dòng) và các nhánh còn lại (`spreader`, `lifting_beam`, `cascaded`, `modular_truss`, `frame`, `basket`, `inline4/8`, `spatial8`) vào `MultiBeamMeshBuilder.js` (`< 245` dòng).
+- [x] `src/sim/cargo/specialty_meshes.js` gọn còn **`~235` dòng (`< 250` dòng — thoát khỏi danh sách `⚠️>300`!)**.
+- [x] **Nghiệm thu cuối Đợt 1 (chạy tuần tự, không chạy song song Vitest + Playwright):**
+  1. `npx vitest run` (`90/90` file, `518/518` tests xanh 100%)
   2. `npm run architecture:gate`
   3. `npm run build` & `npm run check:dist`
-  4. `npx playwright test e2e/unified-physics.spec.js` (0 lỗi console)
-  5. Cập nhật `auto_memory/PLAN.md` (`DONE`), `auto_memory/CONTEXT.md` (`<= 80` dòng), `STATE.md`, chạy `./scripts/auto_log.ps1` và `./scripts/auto_check.ps1`.
+  4. `npx playwright test e2e/unified-physics.spec.js`
+  5. Cập nhật `auto_memory/PLAN.md` (`DONE`), `auto_memory/CONTEXT.md` (`<= 80` dòng), `STATE.md`, chạy `./scripts/auto_log.ps1` (tự làm sạch `auto_memory/MAP.md`) và `./scripts/auto_check.ps1`.

@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:59 | Nhánh: feat/horizon-clouds | Commit cuối: 20a5cac refactor(cargo): wave 1 step 5 - extract beam catalog, mass breakdown, and hardware dressing modules (4 minutes ago)
+Cập nhật: 2026-12-01 18:01 | Nhánh: feat/horizon-clouds | Commit cuối: 79d8923 refactor(cargo): wave 1 step 6 - extract STS and multi-beam spreader builders (specialty_meshes 2528 -> 228 lines) (2 minutes ago)
 Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
