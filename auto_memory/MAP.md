@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 12:42 | Nhánh: feat/horizon-clouds | Commit cuối: 958fcd0 feat(physics): add RiggingCompoundColliders for Flat Rack U-frame, OOG crate & Spreader (Step 2) (76 seconds ago)
-Tổng: 401 file, 194692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:56 | Nhánh: feat/horizon-clouds | Commit cuối: 9f4168a feat(physics): enforce strict unilateral cable tension, gravity drape & spreader free-fall (Step 3) (13 minutes ago)
+Tổng: 403 file, 194914 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -117,6 +117,7 @@ Tổng: 401 file, 194692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/saas-accessibility.spec.js` | 151 |  |
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
+| `e2e/unified-physics.spec.js` | 46 | Kiểm thử trình duyệt Chromium xác nhận nút ⚡ Unified 3D hiển thị rõ cạnh 💥 Va chạm, bật mặc định không lỗi console và bật/tắt mượt mà |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  |
@@ -449,6 +450,7 @@ Tổng: 401 file, 194692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/sling_angle_gizmo.test.js` | 57 |  |
 | `test/solid_collision_and_settling.test.js` | 77 |  |
 | `test/solid_collision_and_sliding.test.js` | 106 |  |
+| `test/solid_stacking_and_gravity.test.js` | 176 | Bộ Golden Tests chống xuyên & chống bay (Full Solid-Body Collision & Strict Gravity): thả rơi Spreader 1.5t lên nóc kiện, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách đỏ không xuyên, và khóa cáp chùng lực = 0 rũ xuống sàn |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |

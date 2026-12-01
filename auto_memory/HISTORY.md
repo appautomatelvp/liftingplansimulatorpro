@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 12:55 [feat] Hoan tat 4/4 buoc Full Solid-Body Collision & Strict Gravity (chong xuyen Flat Rack U-frame/OOG/Spreader, chong bay lo lung, bat mac dinh nut Unified 3D + 3 Golden Tests + E2E Chromium)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9f4168a
+- File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/solid_stacking_and_gravity.test.js,e2e/unified-physics.spec.js
+
+## 2026-12-01 12:37 [docs] Lap ke hoach 4 buoc Full Solid-Body Collision & Strict Gravity (chong xuyen Flat Rack/OOG/Spreader, chong bay lo lung, sua nut Unified 3D) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 2aa2be2
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 12:27 [feat] Hoan tat 5/5 buoc Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints + nut bat/tat Unified 3D + 3 Golden Tests)
 - Nhánh: feat/horizon-clouds | Commit trước đó: b193dd7
 - File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/BreakableJointFracture.js,src/rigging/UnifiedPhysicsRuntime.js,test/unified_multibody_physics.test.js
