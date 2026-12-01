@@ -1,8 +1,16 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-11-17 14:10 | Nhánh: feat/horizon-clouds | Commit cuối: ab519be ci: use singular [allowlist] syntax for gitleaks v8.24.3 (35 minutes ago)
-Tổng: 310 file, 84152 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 08:54 | Nhánh: feat/horizon-clouds | Commit cuối: 639321b test(e2e): skip redundant layout queries before text filter to fix qhd-1440p CI timeout (2 weeks ago)
+Tổng: 331 file, 184723 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
+- backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
+- backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
+- backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
+- backsweep.com/backsweep.com/assets/index-CE_mS--q.js (11644 dòng)
+- backsweep.com/backsweep.com/assets/module-BTz9kJpb.js (12496 dòng)
+- backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js (32214 dòng)
+- backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js (1139 dòng)
+- backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts (361 dòng)
 - e2e/layout.spec.js (313 dòng)
 - index.html (3186 dòng)
 - scripts/generate_port_assets.js (477 dòng)
@@ -62,6 +70,25 @@ Tổng: 310 file, 84152 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
+| `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
+| `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css` | 304 | cc-main { |
+| `backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css` | 1657 | cc-main { |
+| `backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js` | 1210 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/index-C2R-9yT7.css` | 1 |  |
+| `backsweep.com/backsweep.com/assets/index-CE_mS--q.js` | 11644 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/module-BTz9kJpb.js` | 12496 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js` | 32214 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/Stage-FFo97o-l.css` | 102 |  |
+| `backsweep.com/backsweep.com/ingest/array/phc_rPHALsy27LnPwtcAC8iJ8X4FcnV7uvFxXA7Sbn9RG5Fs/config.js` | 76 |  |
+| `backsweep.com/backsweep.com/ingest/i/v0/e/index.html` | 1 |  |
+| `backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js` | 1139 |  ⚠️>300 |
+| `backsweep.com/backsweep.com/ingest/static/src/entrypoints/web-vitals-with-attribution.ts` | 56 |  |
+| `backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts` | 361 |  ⚠️>300 |
+| `backsweep.com/backsweep.com/studio/crust-brush-bar.html` | 289 |  ⚠️>250 |
+| `backsweep.com/static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092.html` | 124 |  |
+| `backsweep.com/wasm---wasm/9bb51b96.html` | 228 |  |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -96,14 +123,16 @@ Tổng: 310 file, 84152 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `public/safelift3d-icons/README.md` | 29 |  |
 | `README.md` | 81 |  |
 | `scripts/architecture-gate.mjs` | 45 |  |
-| `scripts/auto_backup.ps1` | 70 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
-| `scripts/auto_check.ps1` | 75 | KIỂM TRA SỨC KHỎE DỰ ÁN (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
+| `scripts/auto_backup.ps1` | 97 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
+| `scripts/auto_check.ps1` | 125 | KIỂM TRA SỨC KHỎE DỰ ÁN (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
+| `scripts/auto_cloud.ps1` | 305 | KIỂM TRA & LIÊN KẾT TÀI KHOẢN CLOUD CỦA THƯ MỤC DỰ ÁN (CHỐNG PUSH / DEPLOY NHẦM NICK) |
 | `scripts/auto_log.ps1` | 37 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên) rồi cập nhật MAP. |
 | `scripts/auto_map.ps1` | 101 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
 | `scripts/capture-screens.js` | 56 |  |
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
-| `scripts/manual_chot_ban.ps1` | 30 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về main -> gắn tag "stable-..." |
+| `scripts/manual_ban_giao.ps1` | 167 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
+| `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
 | `src/app/boot.js` | 70 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |

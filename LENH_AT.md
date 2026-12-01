@@ -23,6 +23,8 @@
 | `@plan` | Chỉ dùng khi muốn **Model mạnh lập kế hoạch trước** rồi dừng để mày đổi sang Model rẻ chạy cho tiết kiệm quota |
 | `làm tiếp` hoặc `@tiep` | Gõ **ĐÚNG 1 LẦN** sau `@plan`: Model rẻ sẽ **chạy một mạch từ đầu đến cuối kế hoạch** (tự test + tự commit ngầm từng bước, không bắt gõ lặp lại!) |
 | `@upgrade` | **Nâng cấp & tái cấu trúc dự án cũ** về chuẩn mới (tự backup → tự tách tuần tự từng file >300 dòng kèm cầu chì chống lỗi) |
+| `@cloud` | Kiểm tra máy đang đăng nhập nick GitHub/Vercel/Cloudflare/Firebase nào, có đúng dự án này không; tự mở trình duyệt để đổi/liên kết nick (luôn chạy trước khi push/deploy) |
+| `@bangiao` | Đóng gói bàn giao sạch cho khách (ZIP không lẫn bộ Kit, nick, đường dẫn nội bộ; có quét rò rỉ) |
 | `@debug` | Có lỗi: treo, trắng màn hình, tính sai |
 | `@secure` | Muốn soi bảo mật, đăng nhập, phân quyền |
 | `@ship` | Chuẩn bị cho khách thật dùng (chuyển PRODUCTION) |

@@ -13,6 +13,19 @@
 
 ---
 
+## 1B. HỒ SƠ TÀI KHOẢN TRIỂN KHAI (CLOUD TARGETS — CHỐNG ĐẨY NHẦM NICK)
+> AI đối chiếu bảng này với máy bằng `./scripts/auto_cloud.ps1` TRƯỚC mọi lần push/deploy (Mục 7B). Để trống thì AI sẽ hỏi và điền giúp.
+
+| Nền tảng | Tài khoản / Project ĐÚNG của dự án (điền vào đây) |
+| :--- | :--- |
+| GitHub (User / Email / Repo URL) |  |
+| Vercel (Account / Team / Project) |  |
+| Cloudflare (Email / Account / Pages Project) |  |
+| Firebase (Email Google / Project ID) | safelift3d |
+| Cloud khác (nếu có) |  |
+
+---
+
 ## 2. HỢP ĐỒNG KIẾN TRÚC & DỮ LIỆU (BACKWARD-COMPATIBLE 100%)
 - **Vùng cách ly vật lý (`Physics Quarantine`):**
   - Toàn bộ tính toán vật lý & tiêu chuẩn kỹ thuật nằm trong `/src/core/`. Không chứa DOM hay Three.js.

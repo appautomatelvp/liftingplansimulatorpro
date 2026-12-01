@@ -18,3 +18,6 @@ docs/ui-after/
 _BACKUPS_LOCAL/
 .env.local
 firebase.config.local.json
+
+_HANDOVER_EXPORT/
+backsweep.com/

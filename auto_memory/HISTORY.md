@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 08:52 [docs] Lap ke hoach 6 buoc nang cap my thuat 3D Studio (IBL Softbox, Dynamic DPR, PBR can bang cong nghiep, luoi ky thuat fwidth, che do 3D/2D Orthographic, doi nhanh Dark/Light) va phong cach nut bam cong nghiep lay cam hung tu backsweep.com (chua viet code, cho Founder duyet)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 639321b
+- File: auto_memory/PLAN.md
+
 ## 2026-11-17 11:56 [feat] Hoan tat 6/6 buoc: Dung thu 24h Pro Trial + chong lap Gmail (trial_devices), Ma tran khoa CMS realtime (system_config/feature_locks), Tem ban quyen 3D (BrandDecalHelper), Watermark man hinh Free/Trial va Trang Risk Assessment JSA/HSE dong khi xuat PDF.
 - Nhánh: feat/horizon-clouds | Commit trước đó: 0d1a7ad
 - File: src/saas/trial_access.js,src/saas/trial_banner.js,src/saas/feature_locks_cms.js,src/saas/admin_feature_locks_panel.js,src/graphics/BrandDecalHelper.js,src/saas/viewport_watermark.js,src/core/RiskAssessmentReport.js,firestore.rules

@@ -25,7 +25,7 @@ $AiDir = Join-Path $Root "auto_memory"
 if (-not (Test-Path $AiDir)) { New-Item -ItemType Directory -Path $AiDir | Out-Null }
 
 $ExcludeDirs = @(
-    "node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", ".next", ".vercel",
+    "node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", "_DRAFT", ".next", ".vercel",
     ".wrangler", "playwright-report", "test-results", "auto_kit", "auto_memory",
     ".cursor", ".agents", "coverage", "AppData", ".github", ".vscode"
 )
