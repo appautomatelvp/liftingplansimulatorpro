@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:48 | Nhánh: feat/horizon-clouds | Commit cuối: 414e2aa refactor(physics): wave 7 step 6 - extract cable end compliance, beam collision geometry, depenetration and contacts (5 minutes ago)
-Tổng: 500 file, 97304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 21:51 | Nhánh: feat/horizon-clouds | Commit cuối: 2041fef refactor(physics): wave 7 step 7 - extract XPBD substep bodies/cables integrator and ground contacts/damping (3 minutes ago)
+Tổng: 500 file, 96924 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -28,7 +28,6 @@ Tổng: 500 file, 97304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/physics/beams_seed.js (519 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
@@ -373,7 +372,8 @@ Tổng: 500 file, 97304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/beams/CableEndComplianceAndBeamGeo.js` | 201 | Tính độ mềm/xung đầu dây XPBD, hình học đoạn dầm ngáng và hộp va chạm thân cẩu |
 | `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 72 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
 | `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 202 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
-| `src/sim/physics/beams/index.js` | 112 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/index.js` | 118 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/StructuralDeformationStep.js` | 138 | Tính độ võng uốn Euler-Bernoulli và góc xoắn Saint-Venant cho dầm ngáng và sàn thép kiện hàng |
 | `src/sim/physics/beams/StsHeadblockAndTwistlock.js` | 187 | Điều khiển bám Trolley của Headblock STS và khóa chốt Twistlock trực tiếp vào container |
 | `src/sim/physics/beams/StsSpreaderSeating.js` | 222 | Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp hoặc treo cáp) |
 | `src/sim/physics/beams/StsTwinCableFlareStep.js` | 186 | Bước mô phỏng góc tách chữ V và độ mở khe giữa khi nâng đôi Twin-20ft bằng cáp ngoài |
@@ -381,9 +381,10 @@ Tổng: 500 file, 97304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/beams/TwinFlareVisualAndContacts.js` | 199 | Đồng bộ hình ảnh góc tách Twin-20ft, tọa độ tai cẩu ngoài và chống xuyên đất mép trong |
 | `src/sim/physics/beams/TwinHalfDetachmentPhysics.js` | 199 | Cơ học tách rơi tự do nửa container Twin-20ft khi đứt hết cáp góc ngoài |
 | `src/sim/physics/beams/TwinHalfKinematicsAndReset.js` | 133 | Tính toán động học góc tách Twin-20ft, ma trận xoay nửa container và đặt lại trạng thái flare |
+| `src/sim/physics/beams/XpbdFrameOrchestrator.js` | 209 | Điều phối khung hình vật lý XPBD (substeps + khớp STS/H-Beam/Basket + OOG + RiggingPhysicsSolver) |
 | `src/sim/physics/beams/XpbdGroundAndDamping.js` | 175 | Pha 2 substep XPBD: tiếp xúc mặt đất/đà kê, tách vật rắn, tích lũy lực căng và giảm chấn |
 | `src/sim/physics/beams/XpbdSubstepIntegrator.js` | 201 | Pha 1 substep XPBD: tích phân động lực kiện hàng/dầm ngáng và giải cáp Split-Impulse 8 lượt |
-| `src/sim/physics/beams_seed.js` | 519 |  ⚠️>300 |
+| `src/sim/physics/beams_seed.js` | 185 |  |
 | `src/sim/physics/cables_break.js` | 1593 |  ⚠️>300 |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 838 |  ⚠️>300 |
@@ -555,5 +556,3 @@ Tổng: 500 file, 97304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
-| `test/sts_limits_atmosphere_perf.test.js` | 181 | Bộ 3 Golden Tests khóa chặt Bản Nâng Cấp Lớn: (1) STS Hoist Limit <= maxHoistY (không vút 60m) + Anti-Twist yaw < 1.0° sau 600 khung Kéo, (2) Giờ VN 17:00 đỉnh trời xanh lam không bệt cam + Đêm/Dark Studio có workZoneLightIntensity >= 1.2, (3) DOM throttle <= 25 lần/giây + disposeObject3D giải phóng sạch GPU & adaptive shadow governor |
-| `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |

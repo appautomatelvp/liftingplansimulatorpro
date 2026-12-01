@@ -1,5 +1,5 @@
 /**
- * physics/beams_seed — seed beams, cable graph, contacts
+ * physics/beams_seed — seed beams, cable graph, contacts, XPBD solver façade
  * Split from legacy god-file (strangler Phase 2 + Wave 7). Shared scope via assemble.
  */
         const _beamsDeps = {
@@ -7,13 +7,26 @@
             get state() { return state; },
             get phy() { return phy; },
             get RIG() { return typeof RIG !== 'undefined' ? RIG : null; },
+            get GFX() { return typeof GFX !== 'undefined' ? GFX : null; },
+            get CAE() { return typeof CAE !== 'undefined' ? CAE : null; },
+            get G_EARTH() { return G_EARTH; },
             get HOOK_MASTER_OFFSET_Y() { return typeof HOOK_MASTER_OFFSET_Y === 'number' ? HOOK_MASTER_OFFSET_Y : -0.56; },
+            get STS_TWISTLOCK_FOOT_Y() { return typeof STS_TWISTLOCK_FOOT_Y === 'number' ? STS_TWISTLOCK_FOOT_Y : -0.34; },
+            get STS_TWISTLOCK_TIP_BELOW() { return typeof STS_TWISTLOCK_TIP_BELOW === 'number' ? STS_TWISTLOCK_TIP_BELOW : 0.08; },
+            get scene() { return typeof scene !== 'undefined' ? scene : null; },
             get spreaderRootGroup() { return typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null; },
+            get activeCargoVisual() { return typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null; },
+            get cargoRootGroup() { return typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null; },
+            get cogIndicatorGroup() { return typeof cogIndicatorGroup !== 'undefined' ? cogIndicatorGroup : null; },
+            get dunnageGroup() { return typeof dunnageGroup !== 'undefined' ? dunnageGroup : null; },
+            get customBeamMeshes() { return typeof customBeamMeshes !== 'undefined' ? customBeamMeshes : null; },
+            get simAudio() { return typeof simAudio !== 'undefined' ? simAudio : null; },
             get clampBeamAboveCargoRoof() { return clampBeamAboveCargoRoof; },
             get alignBasketBars() { return alignBasketBars; },
             get isStsDirectAttach() { return typeof isStsDirectAttach === 'function' ? isStsDirectAttach : null; },
             get seatStsSpreaderToCargo() { return typeof seatStsSpreaderToCargo === 'function' ? seatStsSpreaderToCargo : null; },
             get supportY() { return typeof supportY === 'function' ? supportY : null; },
+            get supportNormal() { return typeof supportNormal === 'function' ? supportNormal : null; },
             get kinematicRigPose() { return kinematicRigPose; },
             get cargoCeilingUnderBeam() { return cargoCeilingUnderBeam; },
             get depenetrateBeamFromCargo() { return depenetrateBeamFromCargo; },
@@ -28,8 +41,6 @@
             get getRigSpec() { return getRigSpec; },
             get hasExplicitCableLength() { return hasExplicitCableLength; },
             get updateStsHeadblockVisual() { return typeof updateStsHeadblockVisual === 'function' ? updateStsHeadblockVisual : null; },
-            get STS_TWISTLOCK_FOOT_Y() { return typeof STS_TWISTLOCK_FOOT_Y === 'number' ? STS_TWISTLOCK_FOOT_Y : -0.34; },
-            get STS_TWISTLOCK_TIP_BELOW() { return typeof STS_TWISTLOCK_TIP_BELOW === 'number' ? STS_TWISTLOCK_TIP_BELOW : 0.08; },
             get stsSpreaderSizeIndependent() { return typeof stsSpreaderSizeIndependent === 'function' ? stsSpreaderSizeIndependent : null; },
             get resolveStsFitToCargo() { return typeof resolveStsFitToCargo === 'function' ? resolveStsFitToCargo : null; },
             get rebuildSpreaderVisuals() { return typeof rebuildSpreaderVisuals === 'function' ? rebuildSpreaderVisuals : null; },
@@ -39,23 +50,17 @@
             get cargoShellTopRaw() { return cargoShellTopRaw; },
             get getLPBoundingSpan() { return typeof getLPBoundingSpan === 'function' ? getLPBoundingSpan : null; },
             get spanBase() { return spanBase; },
-            get customBeamMeshes() { return typeof customBeamMeshes !== 'undefined' ? customBeamMeshes : null; },
             get lowerPlanOffset() { return lowerPlanOffset; },
             get cableIsBroken() { return cableIsBroken; },
             get nominalSpreaderYawDeg() { return nominalSpreaderYawDeg; },
             get isoCornerHoleHalf() { return typeof isoCornerHoleHalf === 'function' ? isoCornerHoleHalf : null; },
-            get activeCargoVisual() { return typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null; },
-            get cogIndicatorGroup() { return typeof cogIndicatorGroup !== 'undefined' ? cogIndicatorGroup : null; },
             get clearTwinFallenHalves() { return clearTwinFallenHalves; },
-            get G_EARTH() { return G_EARTH; },
-            get scene() { return typeof scene !== 'undefined' ? scene : null; },
             get ensureCableBreakState() { return typeof ensureCableBreakState === 'function' ? ensureCableBreakState : null; },
             get syncPoseLockUI() { return typeof syncPoseLockUI === 'function' ? syncPoseLockUI : null; },
             get isHoistRising() { return typeof isHoistRising === 'function' ? isHoistRising : null; },
             get isHoistLowering() { return typeof isHoistLowering === 'function' ? isHoistLowering : null; },
             get cargoHoistRates() { return typeof cargoHoistRates === 'function' ? cargoHoistRates : null; },
             get L() { return typeof L === 'function' ? L : null; },
-            get GFX() { return typeof GFX !== 'undefined' ? GFX : null; },
             get hoistHookInvMass() { return hoistHookInvMass; },
             get hoistHookInvMassPos() { return hoistHookInvMassPos; },
             get hoistPushHook() { return hoistPushHook; },
@@ -64,7 +69,6 @@
             get alphaFromTorque() { return alphaFromTorque; },
             get beamOuterDiameter() { return beamOuterDiameter; },
             get memberDiameter() { return memberDiameter; },
-            get dunnageGroup() { return typeof dunnageGroup !== 'undefined' ? dunnageGroup : null; },
             get beamCargoContactPad() { return beamCargoContactPad; },
             get pushOutOfCargoShellWorld() { return pushOutOfCargoShellWorld; },
             get clampHookOutOfSolids() { return clampHookOutOfSolids; },
@@ -72,9 +76,15 @@
             get applyCargoAerodynamics() { return applyCargoAerodynamics; },
             get applyGyroscopicTerm() { return applyGyroscopicTerm; },
             get applyBeamAerodynamics() { return applyBeamAerodynamics; },
-            get supportNormal() { return typeof supportNormal === 'function' ? supportNormal : null; },
-            get simAudio() { return typeof simAudio !== 'undefined' ? simAudio : null; },
-            get integrateBrokenCableStubs() { return integrateBrokenCableStubs; }
+            get integrateBrokenCableStubs() { return integrateBrokenCableStubs; },
+            get inertiaInverseAboutCog() { return inertiaInverseAboutCog; },
+            get stepWindField() { return stepWindField; },
+            get resolveFlatRackFallenOogContacts() { return resolveFlatRackFallenOogContacts; },
+            get publishAeroTelemetry() { return publishAeroTelemetry; },
+            get publishHoistTelemetry() { return publishHoistTelemetry; },
+            get legSwl() { return legSwl; },
+            get noteCableSnap() { return typeof noteCableSnap === 'function' ? noteCableSnap : null; },
+            get initCableBreak() { return typeof initCableBreak === 'function' ? initCableBreak : null; }
         };
 
         function seedBeamsFromKinematic() { return GFX.BeamPhysicsModules.seedBeamsFromKinematic(_beamsDeps); }
@@ -86,11 +96,8 @@
         function holdCableLengths() { return GFX.BeamPhysicsModules.holdCableLengths(_beamsDeps); }
         function syncCableRest(captureDesign) { return GFX.BeamPhysicsModules.syncCableRest(captureDesign, _beamsDeps); }
         function applyBeamVisuals() { return GFX.BeamPhysicsModules.applyBeamVisuals(_beamsDeps); }
-
         function seatStsSpreaderToCargo() { return GFX.BeamPhysicsModules.seatStsSpreaderToCargo(_beamsDeps); }
-        if (typeof window !== 'undefined') window.seatStsSpreaderToCargo = seatStsSpreaderToCargo;
         function syncHookToRigTaut() { return GFX.BeamPhysicsModules.syncHookToRigTaut(_beamsDeps); }
-        window.syncHookToRigTaut = syncHookToRigTaut;
         function activeCogLocal() { return GFX.BeamPhysicsModules.activeCogLocal(_beamsDeps); }
         function cargoComNow() { return GFX.BeamPhysicsModules.cargoComNow(_beamsDeps); }
         function writeCargoCom(com) { return GFX.BeamPhysicsModules.writeCargoCom(com, _beamsDeps); }
@@ -101,7 +108,6 @@
         function lowerLegIsUnloadedByTopFailure(c) { return GFX.BeamPhysicsModules.lowerLegIsUnloadedByTopFailure(c, state); }
         function basketUsesKinematicPose() { return GFX.BeamPhysicsModules.basketUsesKinematicPose(_beamsDeps); }
         function beamIsSuspended(b) { return GFX.BeamPhysicsModules.beamIsSuspended(b, _beamsDeps); }
-
         function stsLockedYawRad() { return GFX.BeamPhysicsModules.stsLockedYawRad(_beamsDeps); }
         function softLockYawQuat(q, wantYaw, maxLean, blend) { return GFX.BeamPhysicsModules.softLockYawQuat(THREE, q, wantYaw, maxLean, blend); }
         function constrainStsSpreaderYaw(dt) { return GFX.BeamPhysicsModules.constrainStsSpreaderYaw(dt, _beamsDeps); }
@@ -122,7 +128,6 @@
         function placeTwinHalfAboutOuterPivot(box, restX, pivotX, pitchRad, lugY) { return GFX.BeamPhysicsModules.placeTwinHalfAboutOuterPivot(box, restX, pivotX, pitchRad, lugY); }
         function resetStsTwinCableFlareVisual() { return GFX.BeamPhysicsModules.resetStsTwinCableFlareVisual(_beamsDeps); }
         function clearStsTwinCableFlareState() { return GFX.BeamPhysicsModules.clearStsTwinCableFlareState(_beamsDeps); }
-
         function twinHalfLegIndices(side) { return GFX.BeamPhysicsModules.twinHalfLegIndices(side); }
         function twinHalfFullyCut(side) { return GFX.BeamPhysicsModules.twinHalfFullyCut(side, _beamsDeps); }
         function clearTwinFallenHalves() { return GFX.BeamPhysicsModules.clearTwinFallenHalves(_beamsDeps); }
@@ -137,24 +142,9 @@
         function twinPitchToPlantInner(sepExtra, layout) { return GFX.BeamPhysicsModules.twinPitchToPlantInner(sepExtra, layout, _beamsDeps); }
         function stsLegsGeometricallyTaut(eps) { return GFX.BeamPhysicsModules.stsLegsGeometricallyTaut(eps, _beamsDeps); }
         function clampTwinInnerToesPenetration(pitchAbs, sepExtra, layout) { return GFX.BeamPhysicsModules.clampTwinInnerToesPenetration(pitchAbs, sepExtra, layout, _beamsDeps); }
-
         function stepStsTwinCableFlare(frameDt) { return GFX.BeamPhysicsModules.stepStsTwinCableFlare(frameDt, _beamsDeps); }
         function enforceStsSpreaderAsHeadblock(frameDt) { return GFX.BeamPhysicsModules.enforceStsSpreaderAsHeadblock(frameDt, _beamsDeps); }
         function enforceStsDirectTwistlockCouple(frameDt) { return GFX.BeamPhysicsModules.enforceStsDirectTwistlockCouple(frameDt, _beamsDeps); }
-        if (typeof window !== 'undefined') {
-            Object.assign(window, {
-                ensureTwinCogMarkers, twinHalfLocalCog, twinOuterToCogLever,
-                stsTwinCableMode, stsLegsGeometricallyTaut, cargoHasIntactLoadLegs,
-                cargoAabbClearance, detachTwinHalfIfCut, checkTwinHalfDetachment,
-                stepTwinFallenHalves, twinCableFlareTargetPitch, twinCableInnerBottomOutward,
-                twinCableGeometricSep, twinCableFrictionParams, twinHalfPose, twinHalfMatrix,
-                placeTwinHalfAboutOuterPivot, applyStsTwinCableFlareVisual, syncTwinCableLugsFromFlare,
-                twinCableContactLocals, twinInnerBottomLocals, twinInnerBottomWorldMinY,
-                twinPitchToPlantInner, clampTwinInnerToesPenetration, stepStsTwinCableFlare,
-                clearStsTwinCableFlareState, twinTwentyLayout
-            });
-        }
-
         function endCompliance(end, n, invMass, invI) { return GFX.BeamPhysicsModules.endCompliance(end, n, invMass, invI, _beamsDeps); }
         function endCompliancePos(end, n, invMass, invI) { return GFX.BeamPhysicsModules.endCompliancePos(end, n, invMass, invI, _beamsDeps); }
         function pushEnd(end, n, dl, invMass, invI) { return GFX.BeamPhysicsModules.pushEnd(end, n, dl, invMass, invI, _beamsDeps); }
@@ -176,344 +166,20 @@
         function keepSolidsApart(invMass, invI, vCom, omega) { return GFX.BeamPhysicsModules.keepSolidsApart(invMass, invI, vCom, omega, _beamsDeps); }
         function contactLocals() { return GFX.BeamPhysicsModules.contactLocals(_beamsDeps); }
         function balanceBeamBridles() { return GFX.BeamPhysicsModules.balanceBeamBridles(); }
+        function runXpbdFrame(frameDt) { return GFX.BeamPhysicsModules.runXpbdFrame(frameDt, _beamsDeps); }
+        function stepStructuralDeformation(frameDt) { return GFX.BeamPhysicsModules.stepStructuralDeformation(frameDt, _beamsDeps); }
 
-        function runXpbdFrame(frameDt) {
-            phy.rigLive = true;
-            if ((phy.shockFrames || 0) > 0) phy.shockFrames -= 1;
-            // Adaptive substeps: quiet / editing → fewer; lively swing → full accuracy
-            const speedHint = (phy.cargoVel ? phy.cargoVel.length() : 0)
-                + (phy.hookVel ? phy.hookVel.length() * 0.5 : 0)
-                + ((phy.beams || []).reduce((s, b) => s + (b.v ? b.v.length() : 0), 0) * 0.25);
-            const perfLow = !!(state.renderPerf && state.renderPerf.level < 1);
-            let substeps = 20;
-            if (perfLow) substeps = 10;
-            else if (speedHint < 0.08 && (phy.groundClearance || 0) < 0.12) substeps = 10;
-            else if (speedHint < 0.35) substeps = 14;
-            substeps = Math.max(8, substeps);
-            const dt = frameDt / substeps;
-            const activeWeightT = phy.effectiveCargoWeightT != null ? phy.effectiveCargoWeightT : state.weight;
-            const mass = Math.max(80, activeWeightT * 1000);
-            const invMass = 1 / mass;
-            const { L, W, H, cogX, cogY, cogZ } = state;
-            const slideCogX = cogX + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.x * 0.72 : 0);
-            const slideCogZ = cogZ + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.z * 0.72 : 0);
-            const invI = inertiaInverseAboutCog(mass, L, W, H, slideCogX, cogY, slideCogZ);
-            const mu = state.groundId === 'soil' ? 0.62 : (state.groundId === 'rough' ? 0.48 : 0.5);
-            (phy.cables || []).forEach(c => { c._sum = 0; c._n = 0; });
-            let clearance = Infinity;
-
-            // Rest lengths change with gear edits, not every XPBD substep
-            syncCableRest(false);
-
-            // Site wind: mean + shear + stochastic turbulence, advanced once per frame
-            stepWindField(frameDt);
-
-            const rCog0 = new THREE.Vector3(slideCogX, cogY, slideCogZ).applyQuaternion(phy.cargoQuat);
-            const vCom = phy.cargoVel.clone().add(new THREE.Vector3().crossVectors(phy.cargoOmega, rCog0));
-            const omega = phy.cargoOmega.clone();
-
-            const stsDirectControlled = state.beamType === 'container_spreader'
-                && typeof isStsDirectAttach === 'function'
-                && isStsDirectAttach()
-                && cargoHasIntactLoadLegs();
-
-            const xpbdCtx = { dt, mass, invMass, invI, mu, slideCogX, cogY, slideCogZ, vCom, omega, stsDirectControlled, clearance };
-            for (let step = 0; step < substeps; step++) {
-                GFX.BeamPhysicsModules.stepXpbdSubstepBodiesAndCables(xpbdCtx, _beamsDeps);
-                GFX.BeamPhysicsModules.stepXpbdSubstepContactsAndDamping(xpbdCtx, _beamsDeps);
-            }
-            clearance = xpbdCtx.clearance;
-
-            (phy.cables || []).forEach(c => { c.tensionT = c._n ? c._sum / c._n : 0; });
-            // STS direct: soft couple once after XPBD (hard double-snap was the hoist jerk)
-            const stsDirectNow = (typeof isStsDirectAttach === 'function') && isStsDirectAttach();
-            if (state.beamType === 'container_spreader') enforceStsSpreaderAsHeadblock(frameDt);
-            if (stsDirectNow) {
-                enforceStsDirectTwistlockCouple(frameDt);
-                if (typeof RIG !== 'undefined' && RIG.populateStsDirectTensions) {
-                    const clrNow = (phy.groundClearance || 0) > 0.015 || (typeof isHoistRising === 'function' && isHoistRising());
-                    RIG.populateStsDirectTensions(phy.cables, state.weight || 0, phy.gearWeight || 9.5, clrNow);
-                }
-            }
-            if (state.beamType === 'lifting_beam' && typeof RIG !== 'undefined' && RIG.solveHBeamDirectCoupling) {
-                const topM = state.liftingBeamTopMode || 'bridle2';
-                const botM = state.liftingBeamBottomMode || 'cable';
-                const b0 = (phy.beams || [])[0];
-                if (b0 && (topM === 'direct_hook' || botM === 'direct')) {
-                    const gY = (typeof supportY === 'function') ? supportY(b0.x.x, b0.x.z) : 0;
-                    const upOk = !(phy.cables || []).some(c => c.role === 'upper' && cableIsBroken(c));
-                    if (topM === 'direct_hook' && upOk) {
-                        b0.x.x = THREE.MathUtils.lerp(b0.x.x, phy.hookPos.x, 0.5);
-                        b0.x.z = THREE.MathUtils.lerp(b0.x.z, phy.hookPos.z, 0.5);
-                    }
-                    const yawR = THREE.MathUtils.degToRad(state.cargoYawDeg || 0);
-                    const sol = RIG.solveHBeamDirectCoupling({
-                        beamPos: b0.x, beamQuat: b0.q, hookPos: phy.hookPos, cargoPos: phy.cargoPos,
-                        cargoDims: state, cogOffset: { x: state.cogX || 0, z: state.cogZ || 0 }, yawRad: yawR,
-                        floorY: gY, topMode: upOk ? topM : 'bridle2', bottomMode: botM, masterOffsetY: HOOK_MASTER_OFFSET_Y
-                    });
-                    if (topM === 'direct_hook' && upOk) b0.x.y = sol.nextBeamY;
-                    if (botM === 'direct' && !state.poseLock && (beamIsSuspended(b0) || (phy.groundClearance || 0) > 0.05 || sol.clearance > 0.02)) {
-                        phy.cargoPos.x = b0.x.x; phy.cargoPos.z = b0.x.z; phy.cargoPos.y = sol.cargoY;
-                        phy.cargoQuat.slerp(sol.quat, 0.25); b0.q.slerp(sol.quat, 0.25);
-                        phy.groundClearance = sol.clearance; b0.isRestingOnCargo = sol.seatedOnDeck;
-                    }
-                }
-            }
-            constrainStsSpreaderYaw(frameDt);
-            // Airborne: kill false slack flicker on load-bearing legs (chains looked hung)
-            if ((phy.groundClearance || 0) > 0.08) {
-                (phy.cables || []).forEach(c => {
-                    if (c.role !== 'leg' || cableIsBroken(c) || lowerLegIsUnloadedByTopFailure(c)) return;
-                    const span = attachWorld(c.a).distanceTo(attachWorld(c.b));
-                    if (span >= (c.L0 || 1) - 0.04 || (c.tensionT || 0) > 0.05) {
-                        c.slack = false;
-                        if ((c.tensionT || 0) < 0.08) c.tensionT = Math.max(c.tensionT || 0, 0.12);
-                    }
-                });
-            }
-            // Skip depenetration while STS is lifting / flared — beam↔cargo shoves
-            // fight outer cable picks and make the twin “nẩy tưng tưng”.
-            const stsBusy = state.beamType === 'container_spreader'
-                && (
-                    stsDirectNow
-                    || (phy.hoistSpeed || 0) > 0.01
-                    || (phy.hoistSpeed || 0) < -0.01
-                    || !!phy.autoHoistActive
-                    || (phy.groundClearance || 0) > 0.04
-                    || (phy.twinCableFlare && (
-                        phy.twinCableFlare.active
-                        || (phy.twinCableFlare.pitchA || 0) > 0.02
-                        || (phy.twinCableFlare.pitchB || 0) > 0.02
-                    ))
-                );
-            const lbDirectBusy = state.beamType === 'lifting_beam' && (state.liftingBeamBottomMode || 'cable') === 'direct' && (phy.groundClearance || 0) > 0.02;
-            if (!stsBusy && !lbDirectBusy && (state.beamType !== 'basket' || (phy.groundClearance || 0) <= 0.05)) {
-                (phy.beams || []).forEach(b => depenetrateBeamFromCargo(b, state.beamType === 'basket' ? 6 : 10));
-            }
-            if (basketUsesKinematicPose()) {
-                alignBasketBars();
-                if ((phy.groundClearance || 0) <= 0.05) {
-                    (phy.beams || []).forEach(b => depenetrateBeamFromCargo(b, 2));
-                }
-                (phy.cables || []).forEach(c => {
-                    const pA = attachWorld(c.a);
-                    const pB = attachWorld(c.b);
-                    const dir = pA.clone().sub(pB);
-                    if (dir.lengthSq() > 1e-6) c.n = dir.normalize();
-                });
-                const barShareT = ((phy.massBreakdown ? phy.massBreakdown.beamMassT : 0.25) || 0.25) * 0.25;
-                (phy.cables || []).forEach(cUp => {
-                    if (cUp.role !== 'upper') return;
-                    const cLeg = (phy.cables || []).find(cl => cl.role === 'leg' && cl.index === cUp.index);
-                    if (!cLeg || cableIsBroken(cUp) || cableIsBroken(cLeg)) {
-                        cUp.tensionT = 0;
-                        cUp.slack = true;
-                        return;
-                    }
-                    const cosPlay = Math.max(0.55, cUp.n && cLeg.n ? Math.abs(cUp.n.dot(cLeg.n)) : 0.92);
-                    cUp.slack = cLeg.slack;
-                    cUp.tensionT = cLeg.slack ? 0 : (cLeg.tensionT + barShareT) / cosPlay;
-                });
-            }
-            let comp = 0;
-            let compN = 0;
-            const topBeam = phy.beams && phy.beams.length ? phy.beams[0] : null;
-            const beamAxis = topBeam
-                ? new THREE.Vector3(topBeam.axis === 'z' ? 0 : 1, 0, topBeam.axis === 'z' ? 1 : 0).applyQuaternion(topBeam.q).normalize()
-                : null;
-            (phy.cables || []).forEach(c => {
-                if (c.role !== 'upper' || !(c.tensionT > 0.05) || !c.n) return;
-                const axialProj = beamAxis ? Math.abs(c.n.dot(beamAxis)) : Math.sqrt(Math.max(0, 1 - c.n.y * c.n.y));
-                comp += c.tensionT * axialProj;
-                compN += 1;
+        if (typeof window !== 'undefined') {
+            Object.assign(window, {
+                seatStsSpreaderToCargo, syncHookToRigTaut, ensureTwinCogMarkers,
+                twinHalfLocalCog, twinOuterToCogLever, stsTwinCableMode,
+                stsLegsGeometricallyTaut, cargoHasIntactLoadLegs, cargoAabbClearance,
+                detachTwinHalfIfCut, checkTwinHalfDetachment, stepTwinFallenHalves,
+                twinCableFlareTargetPitch, twinCableInnerBottomOutward, twinCableGeometricSep,
+                twinCableFrictionParams, twinHalfPose, twinHalfMatrix,
+                placeTwinHalfAboutOuterPivot, applyStsTwinCableFlareVisual, syncTwinCableLugsFromFlare,
+                twinCableContactLocals, twinInnerBottomLocals, twinInnerBottomWorldMinY,
+                twinPitchToPlantInner, clampTwinInnerToesPenetration, stepStsTwinCableFlare,
+                clearStsTwinCableFlareState, twinTwentyLayout
             });
-            phy.beamCompression = compN ? comp / compN : 0;
-            phy.groundClearance = isFinite(clearance) ? Math.max(0, clearance) : 0;
-
-            // After cable XPBD: force Flat Rack off the OOG outer skin (cables must not leave it buried)
-            if (phy.oogState && (phy.oogState.status === 'falling' || phy.oogState.status === 'grounded')) {
-                resolveFlatRackFallenOogContacts(frameDt);
-                resolveFlatRackFallenOogContacts(frameDt);
-            }
-            publishAeroTelemetry();
-            publishHoistTelemetry();
-            stepStructuralDeformation(frameDt);
-            // Twin + cable: outer-only picks → unsupported junction pries open
-            stepStsTwinCableFlare(frameDt);
-            // Detached twin 20fts after cable cut fall under gravity
-            if (typeof checkTwinHalfDetachment === 'function') checkTwinHalfDetachment();
-            if (typeof stepTwinFallenHalves === 'function') stepTwinFallenHalves(frameDt);
-
-            // === PHASE 1: Industrial rigging evaluate (topology / hitch / DNV / 3-zone) ===
-            // Sits atop XPBD — does not alter runXpbdFrame integration order.
-            const rigSolver = (typeof window !== 'undefined' && window.RIG && window.RIG.RiggingPhysicsSolver)
-                ? window.RIG.RiggingPhysicsSolver
-                : ((typeof RIG !== 'undefined' && RIG.RiggingPhysicsSolver) ? RIG.RiggingPhysicsSolver : null);
-            if (rigSolver && state.rigSolver && state.rigSolver.enabled !== false) {
-                try {
-                    rigSolver.evaluate(phy, state, {
-                        legSwl,
-                        attachWorld,
-                        cableIsBroken,
-                        breakCable: (cable, frac) => {
-                            // Zone 3 only: full snap path (impulse + free-fall + audio)
-                            if (typeof noteCableSnap === 'function') {
-                                noteCableSnap(
-                                    cable,
-                                    `Zone-3 MBL snap ${cable.role || 'leg'}${(cable.index != null) ? (' #' + (cable.index + 1)) : ''}: T ≥ MBL (cascade Kdyn≥2).`,
-                                    frac || 0.5
-                                );
-                            } else if (typeof initCableBreak === 'function') {
-                                initCableBreak(cable, frac || 0.5);
-                            }
-                        }
-                    });
-                } catch (e) {
-                    // Non-fatal evaluation guard
-                }
-            }
-            // === END PHASE 1 RIGGING EVALUATE ===
         }
-
-        function stepStructuralDeformation(frameDt) {
-            if (!phy.structuralDeformation) {
-                phy.structuralDeformation = {
-                    cargoDeflectionMm: 0,
-                    cargoTwistDeg: 0,
-                    beamDeflectionMm: 0,
-                    beamTwistDeg: 0,
-                    spreaderAmplification: 1.0,
-                    eccentricTorqueNm: 0
-                };
-            }
-            const StructClass = (typeof CAE !== 'undefined' && CAE.DeformableSteelStructure)
-                || (typeof globalThis !== 'undefined' && globalThis.CAE && globalThis.CAE.DeformableSteelStructure)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.DeformableSteelStructure);
-
-            const visScale = (state && typeof state.visualExaggerationScale === 'number')
-                ? state.visualExaggerationScale
-                : 5.0;
-
-            let targetCargoDeflectionMm = 0;
-            let targetCargoTwistDeg = 0;
-            let targetBeamDeflectionMm = 0;
-            let targetBeamTwistDeg = 0;
-            let targetSpreaderAmp = 1.0;
-            let targetTorqueNm = 0;
-
-            const airborne = !state.poseLock && (phy.groundClearance || 0) > 0.05;
-            const cargoMassKg = Math.max(80, (phy.effectiveCargoWeightT != null ? phy.effectiveCargoWeightT : state.weight) * 1000);
-            const totalCargoWeightN = cargoMassKg * 9.81;
-
-            // 1. BEAM DEFORMATION
-            if (phy.beams && phy.beams.length && state.beamType !== 'none') {
-                const topBeam = phy.beams[0];
-                const beamL = Math.max(1.0, topBeam.len || (state.beamLength || 6.0));
-                const swlRef = Math.max(10, (state.gear?.beam?.swlT) || topBeam.swl || 30);
-                const I_beam = Math.max(8.5e-4, beamL * beamL * swlRef * 4.5e-7); // m^4 (HEB / welded girder scaled with span & SWL)
-                const J_beam = I_beam * 0.45; // m^4
-                const P_compressionN = Math.max(0, (phy.beamCompression || 0) * 1000 * 9.81);
-
-                // Vertical bending force on the beam (lower legs pulling down while upper bridle pulls up)
-                let beamVerticalLoadN = 0;
-                let beamLeftTensionN = 0;
-                let beamRightTensionN = 0;
-                (phy.cables || []).forEach(c => {
-                    if (c.role === 'leg' && c.tensionT > 0.01 && !cableIsBroken(c)) {
-                        const tN = c.tensionT * 1000 * 9.81;
-                        beamVerticalLoadN += tN;
-                        if (c.index % 2 === 0) beamLeftTensionN += tN;
-                        else beamRightTensionN += tN;
-                    }
-                });
-
-                if (airborne && beamVerticalLoadN < 100) {
-                    beamVerticalLoadN = totalCargoWeightN;
-                }
-
-                const beamTorqueNm = Math.abs(beamLeftTensionN - beamRightTensionN) * (beamL * 0.25);
-
-                if (StructClass) {
-                    const beamStruct = new StructClass(beamL, I_beam, J_beam, 200, 79.3);
-                    const beamState = beamStruct.computeDeformationState(beamVerticalLoadN, P_compressionN, beamTorqueNm);
-                    targetBeamDeflectionMm = beamState.maxBendingDeflectionMm;
-                    targetBeamTwistDeg = beamState.maxTorsionalTwistDeg;
-                    targetSpreaderAmp = beamState.amplificationFactor;
-
-                    // Phase 2+5: bind Euler-Bernoulli + Saint-Venant flex for all beam assemblies;
-                    // apply subtle scale on CAD spreader fittings while keeping lifting beams full scale.
-                    const isFrameCad = state.beamType === 'spreader' || state.beamType === 'container_spreader' || state.beamType === 'hbeam';
-                    const canWarpBeam = state.beamType !== 'none' && state.beamType !== 'basket' && Boolean(topBeam.group);
-                    if (topBeam.group && typeof beamStruct.applyMeshDeformation === 'function') {
-                        if (canWarpBeam && airborne) {
-                            beamStruct.applyMeshDeformation(
-                                topBeam.group,
-                                beamVerticalLoadN,
-                                P_compressionN,
-                                beamTorqueNm,
-                                isFrameCad ? Math.min(1.0, visScale * 0.25) : Math.min(3.0, visScale),
-                                topBeam.axis === 'z' ? 'z' : 'x'
-                            );
-                        } else {
-                            beamStruct.applyMeshDeformation(
-                                topBeam.group, 0, 0, 0, 1.0,
-                                topBeam.axis === 'z' ? 'z' : 'x'
-                            );
-                        }
-                    }
-                }
-            }
-
-            // 2. CARGO DEFORMATION — only long steel decks (flat rack / platform). Closed ISO boxes
-            // stay rigid; applying Euler bending to nested pad-eyes/OOG crates tore the model apart.
-            const cargoL = Math.max(1.0, state.L || 12.0);
-            const I_cargo = 2.5e-4; // m^4 (longitudinal steel I-beams of flatrack / chassis)
-            const J_cargo = 1.0e-4; // m^4
-            const cargoFlexTypes = { flatrack: 1, platform: 1 };
-            const cargoCanFlex = !!cargoFlexTypes[state.cargoType];
-
-            if (airborne && cargoCanFlex) {
-                // Flat rack / platform decks: Euler-Bernoulli sag + Saint-Venant twist under eccentric CoG.
-                const F_cargoN = totalCargoWeightN;
-                const cogEccentricityM = Math.hypot(state.cogZ || 0, (state.cogX || 0) * 0.5);
-                targetTorqueNm = totalCargoWeightN * cogEccentricityM;
-
-                if (StructClass) {
-                    const cargoStruct = new StructClass(cargoL, I_cargo, J_cargo, 200, 79.3);
-                    const cargoState = cargoStruct.computeDeformationState(F_cargoN, 0, targetTorqueNm);
-                    targetCargoDeflectionMm = cargoState.maxBendingDeflectionMm;
-                    targetCargoTwistDeg = cargoState.maxTorsionalTwistDeg;
-                    // Warp only the named deck mesh if present; never the full cargoRoot (pad-eyes/OOG tear).
-                    const deck = (typeof cargoRootGroup !== 'undefined' && cargoRootGroup)
-                        ? (cargoRootGroup.getObjectByName('flatRackDeck')
-                            || cargoRootGroup.getObjectByName('FlatRack_Deck')
-                            || cargoRootGroup.getObjectByName('platformDeck'))
-                        : null;
-                    if (deck && typeof cargoStruct.applyMeshDeformation === 'function') {
-                        cargoStruct.applyMeshDeformation(
-                            deck, F_cargoN, 0, targetTorqueNm, Math.min(6, visScale), 'x'
-                        );
-                    }
-                }
-            } else if (StructClass && typeof cargoRootGroup !== 'undefined' && cargoRootGroup) {
-                const deck = cargoRootGroup.getObjectByName('flatRackDeck')
-                    || cargoRootGroup.getObjectByName('FlatRack_Deck')
-                    || cargoRootGroup.getObjectByName('platformDeck');
-                if (deck) {
-                    const cargoStruct = new StructClass(cargoL, I_cargo, J_cargo, 200, 79.3);
-                    cargoStruct.applyMeshDeformation(deck, 0, 0, 0, 1.0, 'x');
-                }
-            }
-
-            // Smooth updates to telemetry data
-            const smoothFactor = Math.min(1.0, 12 * (frameDt || 0.016));
-            const sd = phy.structuralDeformation;
-            sd.cargoDeflectionMm += (targetCargoDeflectionMm - sd.cargoDeflectionMm) * smoothFactor;
-            sd.cargoTwistDeg += (targetCargoTwistDeg - sd.cargoTwistDeg) * smoothFactor;
-            sd.beamDeflectionMm += (targetBeamDeflectionMm - sd.beamDeflectionMm) * smoothFactor;
-            sd.beamTwistDeg += (targetBeamTwistDeg - sd.beamTwistDeg) * smoothFactor;
-            sd.spreaderAmplification = targetSpreaderAmp;
-            sd.eccentricTorqueNm += (targetTorqueNm - sd.eccentricTorqueNm) * smoothFactor;
-        }
-

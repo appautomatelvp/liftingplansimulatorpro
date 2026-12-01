@@ -110,3 +110,9 @@ export {
 export {
   stepXpbdSubstepContactsAndDamping
 } from './XpbdGroundAndDamping.js';
+export {
+  stepStructuralDeformation
+} from './StructuralDeformationStep.js';
+export {
+  runXpbdFrame
+} from './XpbdFrameOrchestrator.js';
