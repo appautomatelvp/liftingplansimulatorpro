@@ -24,18 +24,20 @@ export function buildFlatRackColliders({
   W = 2.438,
   H = 2.591,
   deckThickness = 0.42,
-  wallThickness = 0.24,
+  deckTopLocalY = null,
+  wallThickness = 0.28,
   friction = DEFAULT_STEEL_WOOD_FRICTION,
   restitution = DEFAULT_STEEL_RESTITUTION
 } = {}) {
   const safeL = Math.max(2.0, L);
   const safeW = Math.max(1.2, W);
   const safeH = Math.max(0.8, H);
-  const deckH = Math.min(safeH * 0.4, Math.max(0.22, deckThickness));
-  const wallT = Math.min(safeL * 0.12, Math.max(0.14, wallThickness));
-  const wallH = Math.max(0.35, safeH - deckH);
+  const deckH = Math.min(safeH * 0.45, Math.max(0.35, deckThickness));
+  const wallT = Math.min(safeL * 0.14, Math.max(0.25, wallThickness));
   const baseBottomY = -safeH * 0.5;
-  const wallCenterY = baseBottomY + deckH + wallH * 0.5;
+  const resolvedDeckTop = Number.isFinite(deckTopLocalY) ? deckTopLocalY : (baseBottomY + deckH);
+  const wallH = Math.max(0.35, safeH * 0.5 - resolvedDeckTop);
+  const wallCenterY = resolvedDeckTop + wallH * 0.5;
 
   return [
     {
@@ -44,7 +46,7 @@ export function buildFlatRackColliders({
       hx: safeL * 0.5,
       hy: deckH * 0.5,
       hz: safeW * 0.5,
-      offset: { x: 0, y: baseBottomY + deckH * 0.5, z: 0 },
+      offset: { x: 0, y: resolvedDeckTop - deckH * 0.5, z: 0 },
       friction,
       restitution
     },
@@ -72,23 +74,24 @@ export function buildFlatRackColliders({
 }
 
 /**
- * Builds solid geometric collider(s) matching the Spreader or H-Style Lifting Beam cross-section.
+ * Builds solid geometric collider(s) matching the Spreader, Basket bar (axis Z), or H-Style Lifting Beam.
  */
 export function buildSpreaderColliders({
   type = 'spreader',
   L = 6.0,
   W = 0.45,
   H = 0.45,
+  axis = 'x',
   friction = 0.48,
   restitution = DEFAULT_STEEL_RESTITUTION
 } = {}) {
   const safeL = Math.max(1.0, L);
-  const safeW = Math.max(0.24, W);
-  const safeH = Math.max(0.24, H);
+  const safeW = Math.max(0.36, W);
+  const safeH = Math.max(0.36, H);
 
   if (type === 'lifting_beam' || type === 'h_beam') {
-    const spineHz = Math.min(0.22, safeW * 0.28);
-    const crossHx = Math.min(0.22, safeL * 0.1);
+    const spineHz = Math.min(0.26, Math.max(0.18, safeW * 0.24));
+    const crossHx = Math.min(0.26, Math.max(0.18, safeL * 0.1));
     const endX = Math.max(0.2, safeL * 0.5 - crossHx);
     return [
       {
@@ -124,13 +127,14 @@ export function buildSpreaderColliders({
     ];
   }
 
+  const alongZ = axis === 'z';
   return [
     {
       name: 'spreader_main_beam',
       type: 'box',
-      hx: safeL * 0.5,
+      hx: (alongZ ? safeW : safeL) * 0.5,
       hy: safeH * 0.5,
-      hz: safeW * 0.5,
+      hz: (alongZ ? safeL : safeW) * 0.5,
       offset: { x: 0, y: 0, z: 0 },
       friction,
       restitution
@@ -149,7 +153,8 @@ export function buildCargoColliders(cargo = {}) {
     return buildFlatRackColliders({
       L, W, H,
       deckThickness: cargo.deckThickness || 0.42,
-      wallThickness: cargo.wallThickness || 0.24,
+      deckTopLocalY: cargo.deckTopLocalY,
+      wallThickness: cargo.wallThickness || 0.28,
       friction: cargo.friction ?? DEFAULT_STEEL_WOOD_FRICTION,
       restitution: cargo.restitution ?? DEFAULT_STEEL_RESTITUTION
     });
@@ -174,16 +179,16 @@ export function buildCargoColliders(cargo = {}) {
 export function buildOogPayloadBodySpec({ cargo, oog }) {
   const cL = Math.max(2.0, cargo.L || 12.192);
   const cH = Math.max(0.8, cargo.H || 2.591);
-  const deckH = Math.min(cH * 0.4, Math.max(0.22, cargo.deckThickness || 0.42));
-  const wallT = Math.min(cL * 0.12, Math.max(0.14, cargo.wallThickness || 0.24));
-  const innerSpanX = Math.max(0.8, cL - wallT * 2 - 0.16);
+  const deckH = Math.min(cH * 0.45, Math.max(0.35, cargo.deckThickness || 0.42));
+  const wallT = Math.min(cL * 0.14, Math.max(0.25, cargo.wallThickness || 0.28));
+  const innerSpanX = Math.max(0.8, cL - wallT * 2 - 0.12);
 
   const pL = Math.min(innerSpanX, Math.max(0.6, oog.L || cL * 0.65));
   const pW = Math.max(0.5, oog.W || (cargo.W || 2.4) * 0.85);
   const pH = Math.max(0.4, oog.H || 1.6);
 
-  const deckTopLocalY = -cH * 0.5 + deckH;
-  const minCenterY = deckTopLocalY + pH * 0.5 + 0.012;
+  const deckTopLocalY = Number.isFinite(cargo.deckTopLocalY) ? cargo.deckTopLocalY : (-cH * 0.5 + deckH);
+  const minCenterY = deckTopLocalY + pH * 0.5 + 0.015;
   const reqCenter = oog.localCenter || { x: 0, y: minCenterY, z: 0 };
   const clampedX = Math.max(-(innerSpanX - pL) * 0.5, Math.min((innerSpanX - pL) * 0.5, reqCenter.x || 0));
   const localCenter = {

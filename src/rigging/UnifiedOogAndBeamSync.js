@@ -1,0 +1,126 @@
+// @purpose: Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D
+import * as THREE from 'three';
+
+const _qCargoInv = new THREE.Quaternion();
+const _qOog = new THREE.Quaternion();
+const _qRel = new THREE.Quaternion();
+const _vCenterW = new THREE.Vector3();
+const _vRel = new THREE.Vector3();
+
+/**
+ * Extracts exact non-penetrating Flat Rack deckTopY & OOG crate parameters from Three.js visual metadata.
+ */
+export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H }) {
+  const isFlatRack = state.cargoType === 'flatrack';
+  const oogGroup = isFlatRack && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
+  const oogMeta = oogGroup?.userData?.oogMeta || null;
+  const tareKg = isFlatRack ? Math.max(2500, (state.tareT || 4.8) * 1000) : Math.max(200, (state.weight || 20) * 1000);
+  const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || 4.8)) * 1000) : 0;
+
+  const deckThickness = Math.max(0.35, Number(oogMeta?.deckH) || 0.42);
+  const wallThickness = 0.28;
+  const deckTopLocalY = Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : (-H * 0.5 + deckThickness);
+
+  let oogPayload = null;
+  let oogVisualCenter = null;
+  if (isFlatRack && oogMeta && oogMassKg > 0) {
+    const cL = Math.max(0.6, Number(oogMeta.cL) || L * 0.72);
+    const cW = Math.max(0.5, Number(oogMeta.cW) || W * 0.85);
+    const cH = Math.max(0.4, Number(oogMeta.cH) || 1.8);
+    const centerY = Number.isFinite(oogMeta.centerY)
+      ? oogMeta.centerY
+      : ((Number.isFinite(oogMeta.cargoBottomY) ? oogMeta.cargoBottomY : (deckTopLocalY + 0.14)) + cH * 0.5);
+    oogVisualCenter = { x: Number(oogMeta.offsetX) || 0, y: centerY, z: Number(oogMeta.offsetZ) || 0 };
+    const oogSt = phy?.oogState;
+    const lashSecured = !(oogSt && (oogSt.strapsBroken || oogSt.status === 'sliding' || oogSt.status === 'falling' || oogSt.status === 'grounded'));
+    oogPayload = {
+      massKg: oogMassKg, L: cL, W: cW, H: cH,
+      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.015), z: oogVisualCenter.z },
+      lashSecured,
+      lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.42
+    };
+  }
+
+  return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
+}
+
+/**
+ * Extracts 1 or N beam rigid-body specs (supports single Spreader/H-Beam/Lifting Beam AND 2-bar Basket Spreader).
+ */
+export function extractBeamSpecsFromSim({ state, phy, L, W }) {
+  const hasBeam = Boolean(state.beamType && state.beamType !== 'none');
+  if (!hasBeam) return [];
+  const simBeams = Array.isArray(phy?.beams) && phy.beams.length ? phy.beams : [null];
+  const count = simBeams.length;
+  const totalBeamKg = Math.max(400, (state.beamMassT || 1.4) * 1000);
+  const perBeamKg = Math.max(200, totalBeamKg / count);
+
+  return simBeams.map((b, idx) => {
+    const id = count === 1 ? 'spreader_beam' : `spreader_beam_${idx}`;
+    const axis = b?.axis === 'z' || (state.beamType === 'basket' && count >= 2) ? 'z' : 'x';
+    const bLen = Number(b?.length) > 0.6
+      ? Number(b.length)
+      : (b?.half?.x && axis === 'x' ? b.half.x * 2 : (axis === 'z' ? Math.max(1.5, W * 1.1) : Math.max(1.5, L * 0.9)));
+    const bWidth = state.beamType === 'lifting_beam' || state.beamType === 'h_beam' || state.beamType === 'container_spreader'
+      ? Math.max(0.45, (b?.half?.z ? b.half.z * 2 : W * 0.88))
+      : Math.max(0.38, (b?.radius ? b.radius * 2 : 0.42));
+    const bHeight = Math.max(0.38, b?.half?.y ? b.half.y * 2 : (b?.radius ? b.radius * 2 : 0.44));
+    return {
+      id,
+      type: state.beamType,
+      axis,
+      L: bLen,
+      W: bWidth,
+      H: bHeight,
+      massKg: Number(b?.mass) > 80 ? Number(b.mass) : perBeamKg,
+      pos: b?.x ? { x: b.x.x, y: b.x.y, z: b.x.z } : undefined,
+      rotation: b?.q ? { x: b.q.x, y: b.q.y, z: b.q.z, w: b.q.w } : undefined
+    };
+  });
+}
+
+/**
+ * Exact 6-DOF world -> cargo-local inverse transform for flatRackOogCargo (zero flip or X-crossing at any tilt).
+ */
+export function syncOogVisualFromBridge({ bridge, cTf, cargoQuat, oogVisualCenter, activeCargoVisual }) {
+  if (!bridge.bodyIds.has('oog_payload') || !oogVisualCenter || !activeCargoVisual) return;
+  const oogGroup = activeCargoVisual.getObjectByName('flatRackOogCargo');
+  if (!oogGroup) return;
+  const oTf = bridge.getTransform('oog_payload');
+  _qCargoInv.copy(cargoQuat).invert();
+  _qOog.set(oTf.quaternion.x, oTf.quaternion.y, oTf.quaternion.z, oTf.quaternion.w);
+  _vCenterW.set(oogVisualCenter.x, oogVisualCenter.y, oogVisualCenter.z).applyQuaternion(_qOog);
+  _vRel.set(
+    oTf.position.x - _vCenterW.x - cTf.position.x,
+    oTf.position.y - _vCenterW.y - cTf.position.y,
+    oTf.position.z - _vCenterW.z - cTf.position.z
+  ).applyQuaternion(_qCargoInv);
+  _qRel.copy(_qCargoInv).multiply(_qOog);
+  oogGroup.position.copy(_vRel);
+  oogGroup.quaternion.copy(_qRel);
+}
+
+/**
+ * Syncs all 1 or N beam rigid bodies (including both Basket Spreader bars) back to Three.js & phy.beams[k].
+ */
+export function syncBeamsVisualFromBridge({ bridge, phy, spreaderRootGroup }) {
+  const beamIds = Array.isArray(bridge.beamBodyIds) && bridge.beamBodyIds.length
+    ? bridge.beamBodyIds
+    : (bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+  if (!beamIds.length) return;
+  const simBeams = Array.isArray(phy?.beams) ? phy.beams : [];
+  beamIds.forEach((id, idx) => {
+    if (!bridge.bodyIds.has(id)) return;
+    const bTf = bridge.getTransform(id);
+    const b = simBeams[idx];
+    if (b) {
+      b.x?.set?.(bTf.position.x, bTf.position.y, bTf.position.z);
+      b.q?.set?.(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
+      b.group?.position?.set(bTf.position.x, bTf.position.y, bTf.position.z);
+      b.group?.quaternion?.set(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
+    } else if (idx === 0 && spreaderRootGroup) {
+      spreaderRootGroup.position.set(bTf.position.x, bTf.position.y, bTf.position.z);
+      spreaderRootGroup.quaternion.set(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
+    }
+  });
+}

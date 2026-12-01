@@ -6,9 +6,7 @@ import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
-
-const _qCargoInv = new THREE.Quaternion(), _qOog = new THREE.Quaternion(), _qRel = new THREE.Quaternion();
-const _vRel = new THREE.Vector3(), _vLocal = new THREE.Vector3();
+import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
 
 export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
@@ -16,11 +14,11 @@ export function installUnifiedPhysicsRuntime() {
 
   let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null;
   let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null;
-  let oogLocalCenter = null, lastSnapshot = null, toggleBtn = null;
+  let oogVisualCenter = null, lastSnapshot = null, toggleBtn = null;
 
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
 
-  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogLocalCenter = null; };
+  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; };
 
   const syncToggleLabel = () => {
     if (!toggleBtn) return;
@@ -71,41 +69,25 @@ export function installUnifiedPhysicsRuntime() {
     const cPos = phy.cargoPos ? { x: phy.cargoPos.x, y: phy.cargoPos.y, z: phy.cargoPos.z } : { x: 0, y: H * 0.5 + 0.02, z: 0 };
     const cQuat = phy.cargoQuat ? { x: phy.cargoQuat.x, y: phy.cargoQuat.y, z: phy.cargoQuat.z, w: phy.cargoQuat.w } : { x: 0, y: 0, z: 0, w: 1 };
     const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
-    const hasBeam = Boolean(state.beamType && state.beamType !== 'none');
-    const isFlatRack = state.cargoType === 'flatrack';
-    const oogGroup = isFlatRack && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
-    const oogMeta = oogGroup?.userData?.oogMeta || null;
-    const tareKg = isFlatRack ? Math.max(2500, (state.tareT || 4.8) * 1000) : Math.max(200, (state.weight || 20) * 1000);
-    const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || 4.8)) * 1000) : 0;
+    const fr = extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H });
+    const beamSpecs = extractBeamSpecsFromSim({ state, phy, L, W });
+    oogVisualCenter = fr.oogVisualCenter;
 
-    let oogPayload = null;
-    if (isFlatRack && oogMeta && oogMassKg > 0) {
-      oogLocalCenter = { x: oogMeta.offsetX || 0, y: (oogMeta.cargoBottomY || 0.45) + (oogMeta.cH || 1.8) * 0.5, z: oogMeta.offsetZ || 0 };
-      oogPayload = {
-        massKg: oogMassKg, L: oogMeta.cL || L * 0.72, W: oogMeta.cW || W * 0.85, H: oogMeta.cH || 1.8,
-        localCenter: oogLocalCenter, lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.42
-      };
-    }
-
-    const b0 = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
     targetBridge.buildRiggingChain({
       hookPos: hPos,
-      cargo: { shape: isFlatRack ? 'flatrack' : 'box', massKg: tareKg, L, W, H, pos: cPos, rotation: cQuat, cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 } },
-      oogPayload,
-      beam: hasBeam ? {
-        type: state.beamType,
-        L: b0?.half?.x ? Math.max(1.5, b0.half.x * 2) : Math.max(1.5, L * 0.9),
-        W: b0?.half?.z ? Math.max(0.25, b0.half.z * 2) : (state.beamType === 'lifting_beam' ? W * 0.85 : 0.45),
-        H: b0?.half?.y ? Math.max(0.25, b0.half.y * 2) : 0.45,
-        massKg: Math.max(400, (state.beamMassT || 1.4) * 1000),
-        pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined,
-        rotation: b0?.q ? { x: b0.q.x, y: b0.q.y, z: b0.q.z, w: b0.q.w } : undefined
-      } : null,
+      cargo: {
+        shape: fr.isFlatRack ? 'flatrack' : 'box', massKg: fr.tareKg, L, W, H, pos: cPos, rotation: cQuat,
+        deckThickness: fr.deckThickness, wallThickness: fr.wallThickness, deckTopLocalY: fr.deckTopLocalY,
+        cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 }
+      },
+      oogPayload: fr.oogPayload,
+      beam: beamSpecs.length === 1 ? beamSpecs[0] : null,
+      beams: beamSpecs.length > 1 ? beamSpecs : null,
       floorY: 0
     });
 
     coupler = new TwoWayCableCoupler(targetBridge);
-    registerLinksFromSimCables({ bridge: targetBridge, coupler, state, phy, attachWorld, hasBeam, L, W, H });
+    registerLinksFromSimCables({ bridge: targetBridge, coupler, state, phy, attachWorld, hasBeam: beamSpecs.length > 0, L, W, H });
     rupture = new DynamicRuptureHandler({ bridge: targetBridge, coupler });
     fracture = new BreakableJointFracture({ bridge: targetBridge });
     bridge = targetBridge;
@@ -191,33 +173,8 @@ export function installUnifiedPhysicsRuntime() {
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);
-
-      if (bridge.bodyIds.has('spreader_beam')) {
-        const bTf = bridge.getTransform('spreader_beam');
-        if (Array.isArray(phy.beams) && phy.beams[0]) {
-          phy.beams[0].x?.set?.(bTf.position.x, bTf.position.y, bTf.position.z);
-          phy.beams[0].q?.set?.(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
-          phy.beams[0].group?.position?.set(bTf.position.x, bTf.position.y, bTf.position.z);
-          phy.beams[0].group?.quaternion?.set(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
-        } else if (spreaderRootGroup) {
-          spreaderRootGroup.position.set(bTf.position.x, bTf.position.y, bTf.position.z);
-          spreaderRootGroup.quaternion.set(bTf.quaternion.x, bTf.quaternion.y, bTf.quaternion.z, bTf.quaternion.w);
-        }
-      }
-
-      if (bridge.bodyIds.has('oog_payload') && oogLocalCenter && activeCargoVisual) {
-        const oogGroup = activeCargoVisual.getObjectByName('flatRackOogCargo');
-        if (oogGroup) {
-          const oTf = bridge.getTransform('oog_payload');
-          _qCargoInv.copy(phy.cargoQuat).invert();
-          _qOog.set(oTf.quaternion.x, oTf.quaternion.y, oTf.quaternion.z, oTf.quaternion.w);
-          _qRel.copy(_qCargoInv).multiply(_qOog);
-          _vRel.set(oTf.position.x - cTf.position.x, oTf.position.y - cTf.position.y, oTf.position.z - cTf.position.z).applyQuaternion(_qCargoInv);
-          _vLocal.set(oogLocalCenter.x, oogLocalCenter.y, oogLocalCenter.z).applyQuaternion(_qRel);
-          oogGroup.position.copy(_vRel).sub(_vLocal);
-          oogGroup.quaternion.copy(_qRel);
-        }
-      }
+      syncBeamsVisualFromBridge({ bridge, phy, spreaderRootGroup });
+      syncOogVisualFromBridge({ bridge, cTf, cargoQuat: phy.cargoQuat, oogVisualCenter, activeCargoVisual });
 
       syncLinksToSimCables({ coupler, rupture, phy, hwMeshes, frameDt });
       return true;
