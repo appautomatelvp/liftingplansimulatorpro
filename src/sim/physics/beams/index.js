@@ -12,3 +12,19 @@ export {
   syncCableRest,
   applyBeamVisuals
 } from './BeamRestAndVisuals.js';
+export {
+  seatStsSpreaderToCargo
+} from './StsSpreaderSeating.js';
+export {
+  syncHookToRigTaut,
+  activeCogLocal,
+  cargoComNow,
+  writeCargoCom,
+  spinQuat,
+  cableIsBroken,
+  cargoHasIntactLoadLegs,
+  cargoAabbClearance,
+  lowerLegIsUnloadedByTopFailure,
+  basketUsesKinematicPose,
+  beamIsSuspended
+} from './HookTautSyncAndStateHelpers.js';
