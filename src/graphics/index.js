@@ -31,6 +31,7 @@ export {
   createQuickStudioThemeController
 } from './OrthoCameraBridge.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
+export { buildCustomCargoGroup } from './CustomCargoMeshBuilder.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';
 export {
   clampToneSettings,

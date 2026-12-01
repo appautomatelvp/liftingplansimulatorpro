@@ -91,7 +91,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 
 ### === GIAI ĐOẠN 2: NỀN TẢNG SOẠN THẢO 3D CHỦ ĐỘNG (KIỂU WORD / POWERPOINT 3D) ===
 
-#### [ ] Bước 5: Mô Hình Dữ Liệu `Custom 3D Cargo`, Bộ Dựng Mesh 3D Tham Số & Luật Firestore `[LOCK-04]`
+#### [x] Bước 5: Mô Hình Dữ Liệu `Custom 3D Cargo`, Bộ Dựng Mesh 3D Tham Số & Luật Firestore `[LOCK-04]`
 - **Tạo mới:**
   - `src/core/CustomCargoSchema.js` (< 210 dòng, `@purpose: Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực — không phụ thuộc DOM/Three.js`):
     - `PRIMITIVE_KINDS = ['box', 'cylinder', 'ibeam', 'skid', 'frustum']`.
