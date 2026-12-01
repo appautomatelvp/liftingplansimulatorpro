@@ -118,7 +118,8 @@ describe('REALISM UPGRADE — 6 Industrial 3D Physics & Rigging Acceptance Tests
       [0.56, 0.48, 0.14], [-0.56, 0.48, 0.14], [-0.56, 0.48, -0.14], [0.56, 0.48, -0.14]
     ];
     syncStsHeadblockHoistRopes(vis, new THREE.Vector3(0, 6.0, 0), new THREE.Quaternion(), new THREE.Vector3(0, 10.5, 0), hbLocals);
-    expect(vis.block.position.y).toBeCloseTo(10.5, 2);
+    // Headblock sits directly on top of the Spreader center frame (6.0 + 0.44 = 6.44 m) while 8 ropes rise up to overhead Trolley
+    expect(vis.block.position.y).toBeCloseTo(6.44, 2);
     expect(vis.ropes[0].scale.y).toBeGreaterThan(3.5);
   });
 

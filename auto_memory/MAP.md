@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:20 | Nhánh: feat/horizon-clouds | Commit cuối: 547eded feat(sts): mount RAM/Bromma Headblock directly on spreader top with 8 vertical trolley ropes (2 minutes ago)
-Tổng: 418 file, 197739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 16:24 | Nhánh: feat/horizon-clouds | Commit cuối: 48a33b2 feat(sts): enforce exact ISO 2.438m end-beam envelope and RAM/Bromma industrial finish (4 minutes ago)
+Tổng: 419 file, 197958 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -447,7 +447,7 @@ Tổng: 418 file, 197739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/rigging_alarms_and_tolerances.test.js` | 213 |  |
 | `test/rigging_groups_and_dynamics.test.js` | 84 |  |
 | `test/rigging_physics_and_alarms.test.js` | 305 | test/rigging_physics_and_alarms.test.js ⚠️>300 |
-| `test/rigging_realism_sts_contact.test.js` | 186 | Bộ kiểm thử vàng xác minh tiếp xúc bề mặt 3D thực (0mm khe hở), dầm chữ H, kích thước STS ISO 668/1161 và vật lý đứt cáp |
+| `test/rigging_realism_sts_contact.test.js` | 187 | Bộ kiểm thử vàng xác minh tiếp xúc bề mặt 3D thực (0mm khe hở), dầm chữ H, kích thước STS ISO 668/1161 và vật lý đứt cáp |
 | `test/risk_assessment_pdf.test.js` | 65 | Tests cho Dynamic JSA/HSE Risk Assessment Matrix & PDF Branding/Watermark (Trial do dam vs Pro thanh manh) |
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/rupture_no_pop_and_beam_twist.test.js` | 186 | Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp lúc bàn giao span > L0 không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam nghiêng/vặn > 3° và kiện đối xứng chúi góc cắt > 2°) |
@@ -466,6 +466,7 @@ Tổng: 418 file, 197739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
+| `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/sts_zero_clipping_and_realism.test.js` | 173 | Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, 4 sợi cáp dưới chùng 0 điểm xuyên vỏ container & 8 cáp Headblock Bromma tách 4 cụm puly đứng song song |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |

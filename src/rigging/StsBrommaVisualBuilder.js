@@ -196,13 +196,13 @@ export function applyBrommaStsChassisFinish(THREE, rootGroup, { outerL = 12.192,
     const armGroup = new THREE.Group();
     armGroup.name = `Bromma_Flipper_${i}`;
     armGroup.userData.isFlipperGuide = true;
-    armGroup.position.set(sx * (halfOuterX - 0.13), -0.20, sz * (halfOuterZ - 0.025));
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.026), flipperRedMat);
-    plate.rotation.x = sz * 0.14;
+    armGroup.position.set(sx * (halfOuterX - 0.13), -0.20, sz * (halfOuterZ - 0.045));
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 0.024), flipperRedMat);
+    plate.rotation.x = sz * 0.10;
     plate.position.set(0, -0.04, 0);
-    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 8), graphiteSteel);
+    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.16, 8), graphiteSteel);
     hinge.rotation.z = Math.PI * 0.5;
-    hinge.position.set(0, 0.06, -sz * 0.015);
+    hinge.position.set(0, 0.05, -sz * 0.015);
     armGroup.add(plate, hinge);
     accents.add(armGroup);
   });
