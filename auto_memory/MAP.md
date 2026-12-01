@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:05 | Nhánh: feat/horizon-clouds | Commit cuối: 56dc4c6 refactor(rigging): wave 6 step 5 - extract cargo shell local/world push and top world Y (7 minutes ago)
-Tổng: 500 file, 99171 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 21:08 | Nhánh: feat/horizon-clouds | Commit cuối: 72c23f4 refactor(rigging): wave 6 step 6 - extract cargo wrap solid, rope clearance and cargo/beam routing (3 minutes ago)
+Tổng: 500 file, 99133 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -36,7 +36,6 @@ Tổng: 500 file, 99171 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/step_engine.js (859 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (877 dòng)
-- src/sim/rigging/hook_pool.js (944 dòng)
 - src/sim/scene.js (1991 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/state.js (625 dòng)
@@ -380,21 +379,25 @@ Tổng: 500 file, 99171 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 877 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
-| `src/sim/rigging/hook_pool.js` | 944 |  ⚠️>300 |
+| `src/sim/rigging/hook_pool.js` | 181 |  |
 | `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 77 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
 | `src/sim/rigging/pool/CargoShellLocalPushSpecials.js` | 215 | Đẩy điểm cáp ra ngoài vỏ kiện hàng đặc thù trong hệ tọa độ cục bộ (bồn áp lực/ống, Open Top, Flat Rack OOG, Platform, ISO Tank) |
 | `src/sim/rigging/pool/CargoShellPushAndTopY.js` | 128 | Đẩy điểm cáp khỏi vỏ 3D kiện hàng (cả hệ tọa độ cục bộ & thế giới) và tìm cao độ đỉnh vỏ kiện tại (X, Z) |
 | `src/sim/rigging/pool/CargoWrapSolidAndRoof.js` | 231 | Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp |
+| `src/sim/rigging/pool/CatenaryAndPolylineUtils.js` | 220 | Đường cong võng catenary, đoạn dây đứt rũ xuống, quaternion lực căng và làm mượt polyline |
+| `src/sim/rigging/pool/DrapedRopePathSolver.js` | 197 | Bộ giải quỹ đạo dây cáp mềm không giãn rủ quanh kiện hàng và điểm dây sling |
 | `src/sim/rigging/pool/ForgedHookAndCheeks.js` | 237 | Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu ASME BTH-1 có lỗ chốt |
 | `src/sim/rigging/pool/HardwareHooksAndClamps.js` | 168 | Dựng mô hình 3D các loại phụ kiện nâng hạ (móc mắt, móc xoay, master link, tăng đơ, cóc kẹp, bu-lông mắt, khuyên cáp, load cell, kẹp tôn, móc clevis) |
 | `src/sim/rigging/pool/HardwareOffsetsAndShackles.js` | 159 | Tính khoảng offset hình học các loại khóa nối/ma ní/mắt cáp và dựng 3D ma ní móng ngựa (Bow) & ma ní chữ D (Dee) |
 | `src/sim/rigging/pool/HookBlockAndPoolBuilder.js` | 232 | Dựng cụm Móc cẩu đa puly, quả cầu CoG, 8 tai cẩu/ma ní, dầm ngáng và pool 48 sợi cáp 3D tái sử dụng |
-| `src/sim/rigging/pool/index.js` | 83 | Điểm gom xuất các module tách từ src/sim/rigging/hook_pool.js (Strangler Fig Wave 6) nối qua GFX.HookPoolModules |
+| `src/sim/rigging/pool/index.js` | 110 | Điểm gom xuất các module tách từ src/sim/rigging/hook_pool.js (Strangler Fig Wave 6) nối qua GFX.HookPoolModules |
 | `src/sim/rigging/pool/RopeCargoAndBeamRouting.js` | 167 | Điều hướng đoạn dây cáp vòng qua thân hàng, dầm ngáng và cắt giới hạn chiều dài |
 | `src/sim/rigging/pool/RopeClearanceAndWrap.js` | 245 | Giải đẩy điểm dây cáp khỏi hộp, ống, cầu, móc, nóc hàng và tạo góc ôm căng |
+| `src/sim/rigging/pool/RopeLengthAndBendSolver.js` | 211 | Bộ giải chiều dài cố định, bán kính uốn tối thiểu, độ căng và đẩy điểm khỏi khối hàng |
 | `src/sim/rigging/pool/SharedSlingGeometries.js` | 118 | Tạo và chia sẻ bộ geometry tái sử dụng 60 FPS cho 5 loại dây cẩu (xích EN 818-2, cáp thép, cáp vải tròn, cáp bẹ, grommet) |
 | `src/sim/rigging/pool/SlingLibraryPreviewBuilder.js` | 137 | Dựng mô hình xem trước 3D độc lập cho thư viện dây cẩu (cáp thép, xích, cáp bẹ, cáp tròn, grommet, tagline, bridle) |
 | `src/sim/rigging/pool/SlingStrandAndEndHardware.js` | 221 | Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp, đốt cuối xích đỏ, thẻ an toàn và tăng đơ trên dây |
+| `src/sim/rigging/pool/SoftRopeSurfaceDrape.js` | 193 | Tạo đường dây rủ trên bề mặt nóc/cạnh hàng và lắng mềm theo trọng lực + bán kính uốn |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
@@ -555,7 +558,3 @@ Tổng: 500 file, 99171 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |
 | `tools/rigging-wll-lookup/index.html` | 37 |  |
-| `tools/sling-tension-calculator/index.html` | 40 |  |
-| `vercel.json` | 10 |  |
-| `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
-| `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |

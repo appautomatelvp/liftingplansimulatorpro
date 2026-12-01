@@ -81,3 +81,30 @@ export {
   routeRopeAroundBeams,
   trimRopeLength
 } from './RopeCargoAndBeamRouting.js';
+export {
+  fitPathToFixedLength,
+  resamplePolyline,
+  ropeTautness,
+  polylineLength,
+  ropeMinBendRadius,
+  enforceMinBendRadius,
+  ejectFromCargoSolid
+} from './RopeLengthAndBendSolver.js';
+export {
+  buildBrokenStubHangPath,
+  trueCatenaryPoints,
+  catenaryPoints,
+  tensionQuaternion,
+  pathLeaveArrive,
+  restRopeOnCargo,
+  smoothSlingPolyline,
+  resampleSlingPath
+} from './CatenaryAndPolylineUtils.js';
+export {
+  seedSurfaceDrape,
+  settleSoftRope
+} from './SoftRopeSurfaceDrape.js';
+export {
+  solveDrapedRopePath,
+  slingPathPoints
+} from './DrapedRopePathSolver.js';
