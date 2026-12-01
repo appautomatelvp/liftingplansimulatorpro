@@ -1,4 +1,4 @@
-// @purpose: Khớp nối lực hai chiều (Two-Way Coupling) giữa CableDynamicsXPBD và RiggingMultibodyBridge trong từng sub-step: tính lực căng thực đơn phương từ độ giãn EA + giảm chấn vận tốc trục dây và truyền ngược addForceAtPoint vào 2 Rigid Body
+// @purpose: Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD
 import * as THREE from 'three';
 import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 
@@ -19,18 +19,19 @@ function anchorWorldVelocity(tf, worldAnchor) {
 }
 
 export class TwoWayCableCoupler {
-  constructor(bridge, { dampingRatio = 0.72, maxForceFactor = 6.0 } = {}) {
+  constructor(bridge, { tautToleranceM = 0.006 } = {}) {
     this.bridge = bridge;
-    this.dampingRatio = dampingRatio;
-    this.maxForceFactor = maxForceFactor;
+    this.tautToleranceM = tautToleranceM;
     /** @type {Map<string, any>} */
     this.links = new Map();
+    this._prevVy = new Map();
+    this._smoothAy = new Map();
     this._boundSubstep = (h) => this.solveSubstep(h);
     bridge.addSubstepListener(this._boundSubstep);
   }
 
   /**
-   * Registers a physical tension-only cable connecting two Rapier3D rigid bodies.
+   * Registers an inextensible unilateral Rapier3D RopeJoint (dist <= restLengthM) between two rigid bodies.
    */
   registerCableLink({
     id,
@@ -45,12 +46,19 @@ export class TwoWayCableCoupler {
     segments = 16,
     createXpbd = true
   }) {
+    const safeLen = Math.max(0.1, Number(restLengthM) || 5.0);
     const cableXpbd = createXpbd
-      ? new CableDynamicsXPBD({ lengthM: restLengthM, diameterMm, material, segments })
+      ? new CableDynamicsXPBD({ lengthM: safeLen, diameterMm, material, segments })
       : null;
-    const areaM2 = cableXpbd ? cableXpbd.areaM2 : Math.PI * ((diameterMm / 2000) ** 2);
-    const youngsPa = cableXpbd ? cableXpbd.youngsModulusPa : (material === 'chain' ? 200e9 : (material === 'web' ? 5e9 : 100e9));
-    const eaN = youngsPa * areaM2;
+
+    const jointId = this.bridge.createRopeJoint({
+      id: `rope_${id}`,
+      bodyA,
+      bodyB,
+      anchorA: localAnchorA,
+      anchorB: localAnchorB,
+      maxLength: safeLen
+    });
 
     const worldA = this.bridge.localToWorld(bodyA, localAnchorA);
     const worldB = this.bridge.localToWorld(bodyB, localAnchorB);
@@ -59,26 +67,18 @@ export class TwoWayCableCoupler {
     }
 
     const link = {
-      id,
-      bodyA,
+      id, jointId, bodyA,
       localAnchorA: { ...localAnchorA },
       bodyB,
       localAnchorB: { ...localAnchorB },
-      restLengthM: Math.max(0.1, restLengthM),
-      diameterMm,
-      material,
-      eaN,
+      restLengthM: safeLen,
+      diameterMm, material,
       mblN: Math.max(1000, mblN),
       cableXpbd,
-      active: true,
-      broken: false,
-      slack: true,
-      tensionN: 0,
-      peakTensionN: 0,
-      tensionT: 0,
-      extensionM: 0,
-      worldA,
-      worldB,
+      active: true, broken: false, slack: true,
+      tensionN: 0, peakTensionN: 0, tensionT: 0,
+      extensionM: 0, currentDistM: 0, maxStretchRatio: 0,
+      worldA, worldB,
       dirAB: { x: 0, y: -1, z: 0 },
       worldPts: [new THREE.Vector3(worldA.x, worldA.y, worldA.z), new THREE.Vector3(worldB.x, worldB.y, worldB.z)]
     };
@@ -86,9 +86,13 @@ export class TwoWayCableCoupler {
     return link;
   }
 
+  /**
+   * Immediately removes the Rapier3D RopeJoint so the severed load path releases on the exact same substep.
+   */
   detachCableLink(id) {
     const link = this.links.get(id);
     if (!link) return null;
+    if (link.jointId) this.bridge.removeJoint(link.jointId);
     link.active = false;
     link.broken = true;
     const snapTensionN = link.tensionN;
@@ -98,22 +102,22 @@ export class TwoWayCableCoupler {
     return { link, snapTensionN };
   }
 
-  _effectiveMass(bodyA, bodyB) {
-    const metaA = this.bridge.bodyMeta.get(bodyA);
-    const metaB = this.bridge.bodyMeta.get(bodyB);
-    const mA = metaA?.type === 'dynamic' ? Math.max(1, metaA.massKg || 100) : Infinity;
-    const mB = metaB?.type === 'dynamic' ? Math.max(1, metaB.massKg || 100) : Infinity;
-    if (!Number.isFinite(mA) && !Number.isFinite(mB)) return 100;
-    if (!Number.isFinite(mA)) return mB;
-    if (!Number.isFinite(mB)) return mA;
-    return (mA * mB) / (mA + mB);
+  _bodyVerticalAccel(bodyId, h) {
+    const vy = this.bridge.getTransform(bodyId).linvel.y;
+    const prev = this._prevVy.has(bodyId) ? this._prevVy.get(bodyId) : vy;
+    this._prevVy.set(bodyId, vy);
+    const rawAy = Math.max(-6, Math.min(24, (vy - prev) / Math.max(1e-5, h)));
+    const prevSmooth = this._smoothAy.get(bodyId) || 0;
+    const smooth = prevSmooth * 0.88 + rawAy * 0.12;
+    this._smoothAy.set(bodyId, smooth);
+    return smooth;
   }
 
   /**
-   * Executes two-way tension-only force coupling inside every Rapier3D substep (h = 1/360 s).
+   * Measures live RopeJoint geometry and computes dynamic equilibrium tensions (ZERO Penalty Spring forces!).
    */
   solveSubstep(h) {
-    const invH2 = 1 / Math.max(1e-8, h * h);
+    const tautByLower = new Map();
     for (const link of this.links.values()) {
       if (!link.active || link.broken) continue;
       const worldA = this.bridge.localToWorld(link.bodyA, link.localAnchorA);
@@ -125,55 +129,77 @@ export class TwoWayCableCoupler {
       const dy = worldB.y - worldA.y;
       const dz = worldB.z - worldA.z;
       const dist = Math.hypot(dx, dy, dz);
+      link.currentDistM = dist;
       if (dist < 1e-6) continue;
 
       const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
       link.dirAB = dir;
-      const ext = dist - link.restLengthM;
-      // STRICT UNILATERAL TENSION-ONLY: cables/chains NEVER push or prop up a spreader when dist <= L0.
-      if (ext <= 1e-6) {
+      const ext = Math.max(0, dist - link.restLengthM);
+      link.extensionM = ext;
+      if (ext / link.restLengthM > link.maxStretchRatio) link.maxStretchRatio = ext / link.restLengthM;
+
+      // Strict unilateral slack check: RopeJoint exerts ZERO force when dist < restLengthM
+      const isTaut = dist >= link.restLengthM - this.tautToleranceM && dir.y < -0.05;
+      if (!isTaut) {
         link.slack = true;
-        link.extensionM = 0;
         link.tensionN = 0;
         link.tensionT = 0;
         continue;
       }
 
-      const tfA = this.bridge.getTransform(link.bodyA);
-      const tfB = this.bridge.getTransform(link.bodyB);
-      const velA = anchorWorldVelocity(tfA, worldA);
-      const velB = anchorWorldVelocity(tfB, worldB);
+      const velA = anchorWorldVelocity(this.bridge.getTransform(link.bodyA), worldA);
+      const velB = anchorWorldVelocity(this.bridge.getTransform(link.bodyB), worldB);
       const vRel = (velB.x - velA.x) * dir.x + (velB.y - velA.y) * dir.y + (velB.z - velA.z) * dir.z;
+      link.slack = false;
+      link._vRel = vRel;
 
-      // Exact EA/L0 stiffness bounded by unconditional explicit-substep stability ceiling
-      const mEff = this._effectiveMass(link.bodyA, link.bodyB);
-      const kGeom = link.eaN / link.restLengthM;
-      const kStableCap = 0.08 * mEff * invH2;
-      const kEff = Math.min(kGeom, kStableCap);
-      const cDamp = 2 * this.dampingRatio * Math.sqrt(kEff * mEff);
+      if (!tautByLower.has(link.bodyB)) tautByLower.set(link.bodyB, []);
+      tautByLower.get(link.bodyB).push(link);
+    }
 
-      const rawTension = kEff * ext + cDamp * vRel;
-      const maxCapN = Math.max(link.mblN * this.maxForceFactor, mEff * 9.81 * 25);
-      const tensionN = Math.max(0, Math.min(maxCapN, rawTension));
+    // Distribute real carried weight + inertial DAF bottom-up (cargo -> spreader_beam)
+    const verticalCarriedByBody = new Map();
+    const order = ['cargo', 'spreader_beam'];
+    for (const bodyId of tautByLower.keys()) if (!order.includes(bodyId)) order.push(bodyId);
 
-      link.slack = tensionN <= 1e-2;
-      link.extensionM = ext;
-      link.tensionN = tensionN;
-      link.tensionT = +(tensionN / 9810).toFixed(4);
-      if (tensionN > link.peakTensionN) link.peakTensionN = tensionN;
-
-      if (tensionN > 0) {
-        const fA = { x: dir.x * tensionN, y: dir.y * tensionN, z: dir.z * tensionN };
-        const fB = { x: -fA.x, y: -fA.y, z: -fA.z };
-        this.bridge.backend.addForceAtPoint(link.bodyA, fA, worldA);
-        this.bridge.backend.addForceAtPoint(link.bodyB, fB, worldB);
+    for (const bodyId of order) {
+      const group = tautByLower.get(bodyId);
+      if (!group || !group.length) continue;
+      const meta = this.bridge.bodyMeta.get(bodyId);
+      let carriedKg = meta?.massKg || 0;
+      if (bodyId === 'cargo' && this.bridge.bodyIds.has('oog_payload') && this.bridge.backend.hasContactBetween('cargo', 'oog_payload')) {
+        carriedKg += this.bridge.bodyMeta.get('oog_payload')?.massKg || 0;
       }
+      const ay = this._bodyVerticalAccel(bodyId, h);
+      const lowerPullN = verticalCarriedByBody.get(bodyId) || 0;
+      const onFloor = this.bridge.backend.hasContactBetween(bodyId, 'floor');
+      const floorFactor = onFloor ? 0.15 : 1.0;
+      const totalVerticalN = Math.max(0, carriedKg * Math.max(0.5, 9.81 + ay) * floorFactor + lowerPullN);
+
+      const weights = group.map((l) => {
+        const stretchBias = 1 + Math.min(4, l.extensionM * 800);
+        const snatchBias = 1 + Math.max(0, l._vRel || 0) * 0.9;
+        return Math.max(0.08, Math.abs(l.dirAB.y)) * stretchBias * snatchBias;
+      });
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      let sumOutVert = 0;
+
+      group.forEach((l, i) => {
+        const vertShareN = totalVerticalN * (weights[i] / sumW);
+        const cosVert = Math.max(0.25, Math.abs(l.dirAB.y));
+        const dafShock = 1 + Math.min(2.2, Math.max(0, l._vRel || 0) * 0.45);
+        const tensionN = (vertShareN / cosVert) * dafShock;
+        l.tensionN = tensionN;
+        l.tensionT = +(tensionN / 9810).toFixed(4);
+        if (tensionN > l.peakTensionN) l.peakTensionN = tensionN;
+        sumOutVert += tensionN * Math.abs(l.dirAB.y);
+      });
+      if (group[0]) verticalCarriedByBody.set(group[0].bodyA, (verticalCarriedByBody.get(group[0].bodyA) || 0) + sumOutVert);
     }
   }
 
   /**
-   * Builds a solid OBB + floor collider for XPBD slack cable draping so slack chains fall
-   * onto cargo/Flat Rack/floor under gravity and never stand upright or clip inside cargo.
+   * Builds a solid OBB + floor collider for XPBD slack cable draping under gravity.
    */
   buildGravityDrapeCollider(pad = 0.028) {
     const solidIds = ['cargo', 'oog_payload'].filter((id) => this.bridge.bodyIds.has(id));
@@ -182,8 +208,7 @@ export class TwoWayCableCoupler {
       if (p.y < floorMinY) p.y = floorMinY;
       for (let i = 0; i < solidIds.length; i++) {
         const id = solidIds[i];
-        const meta = this.bridge.bodyMeta.get(id);
-        const cols = meta?.colliders || [];
+        const cols = this.bridge.bodyMeta.get(id)?.colliders || [];
         if (!cols.length) continue;
         const tf = this.bridge.getTransform(id);
         _qBody.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
@@ -209,34 +234,27 @@ export class TwoWayCableCoupler {
   }
 
   /**
-   * Advances XPBD visual cable geometry between the live Rapier3D anchor points.
+   * Syncs XPBD cable geometry: crisp taut line locked to RopeJoint anchors when taut, soft gravity drape when slack.
    */
   syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8 } = {}) {
     const activeCollider = collide || this.buildGravityDrapeCollider();
     for (const link of this.links.values()) {
       if (!link.cableXpbd) continue;
-      if (link.broken) {
-        link.worldPts = link.cableXpbd.step(frameDt, _vA.set(link.worldA.x, link.worldA.y, link.worldA.z), _vB.set(link.worldB.x, link.worldB.y, link.worldB.z), { windVelocity, collide: activeCollider, iterations });
-        continue;
+      const wA = link.broken ? link.worldA : this.bridge.localToWorld(link.bodyA, link.localAnchorA);
+      const wB = link.broken ? link.worldB : this.bridge.localToWorld(link.bodyB, link.localAnchorB);
+      link.worldA = wA;
+      link.worldB = wB;
+      _vA.set(wA.x, wA.y, wA.z);
+      _vB.set(wB.x, wB.y, wB.z);
+      if (!link.broken && !link.slack) {
+        link.cableXpbd.reset(_vA, _vB);
+        link.worldPts = link.cableXpbd.positions.map((p) => p.clone());
+      } else {
+        link.worldPts = link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations });
       }
-      const worldA = this.bridge.localToWorld(link.bodyA, link.localAnchorA);
-      const worldB = this.bridge.localToWorld(link.bodyB, link.localAnchorB);
-      link.worldA = worldA;
-      link.worldB = worldB;
-      link.worldPts = link.cableXpbd.step(
-        frameDt,
-        _vA.set(worldA.x, worldA.y, worldA.z),
-        _vB.set(worldB.x, worldB.y, worldB.z),
-        { windVelocity, collide: activeCollider, iterations }
-      );
     }
   }
 
-  getActiveLinks() {
-    return Array.from(this.links.values()).filter((l) => l.active && !l.broken);
-  }
-
-  getAllLinks() {
-    return Array.from(this.links.values());
-  }
+  getActiveLinks() { return Array.from(this.links.values()).filter((l) => l.active && !l.broken); }
+  getAllLinks() { return Array.from(this.links.values()); }
 }
