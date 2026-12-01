@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 10:43 [fix] Sua loi bam 'Mo chay thu 3D' tu Thu vien 8 mau (/gallery/, /vi/thu-vien-mau/) va 4 cong cu tinh mien phi khong nap dung mau 3D: chuyen doc tham so URL (cargo, beam, crane, slingType, load, L/W/H, cogX/Z) sang module url_launch_apply.js va goi ngay trong bootSimulator().
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7d158cb
+- File: src/seo/url_launch_apply.js,src/main.js,src/sim/state.js,src/sim/session/prelift_reset.js,e2e/seo-and-platform.spec.js
+
 ## 2026-12-01 10:33 [feat] Hoan tat 12/12 buoc SafeLift3D Platform 2.0: SEO song ngu Google/Bing (/ va /vi/) + 4 cong cu tinh mien phi + thu vien 8 mau /gallery/ + sitemap; Nen tang soan thao 3D Cargo Composer + Kho Dung Cu 1 cham + Kho CAD IndexedDB + link chia se /share/:id; CMS Ma tran goi 4 tang va ngoai le tung user trong /admin (74/74 file Vitest 470 tests, 8/8 Chromium Playwright E2E, vite build 13 trang va check:dist xanh 100%).
 - Nhánh: feat/horizon-clouds | Commit trước đó: 699f892
 - File: index.html,vi/index.html,app/index.html,src/seo/*,src/core/CustomCargoSchema.js,src/graphics/CustomCargoMeshBuilder.js,src/ui/custom_cargo_composer.js,src/saas/tier_entitlements.js,src/saas/admin_tier_matrix_panel.js,src/saas/session_entitlements_bridge.js,src/saas/shared_plan_service.js,src/saas/equipment_3d_bridge.js,src/utils/localCadVault.js,firestore.rules,e2e/seo-and-platform.spec.js

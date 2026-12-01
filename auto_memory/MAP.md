@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:34 | Nhánh: feat/horizon-clouds | Commit cuối: 699f892 feat(saas): wire realtime tier entitlements and read-only /share/:id route (Step 11) (8 minutes ago)
-Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:43 | Nhánh: feat/horizon-clouds | Commit cuối: 7d158cb test(e2e): verify Platform 2.0 SEO, 3D Cargo Composer, CMS & sync project memory (Step 12) (9 minutes ago)
+Tổng: 378 file, 190072 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -49,10 +49,10 @@ Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/rigging/draw_update.js (853 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
-- src/sim/session/prelift_reset.js (1156 dòng)
+- src/sim/session/prelift_reset.js (1142 dòng)
 - src/sim/session/presets_events.js (3680 dòng)
 - src/sim/session/ui_units_bom.js (1967 dòng)
-- src/sim/state.js (608 dòng)
+- src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1168 dòng)
 - src/sim/weather_fx.js (596 dòng)
 - test/cable_morphology_and_deformation.test.js (426 dòng)
@@ -114,7 +114,7 @@ Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/emulator_helpers.js` | 65 |  |
 | `e2e/layout.spec.js` | 313 | Check that an element is actually visible and not clipped or covered. ⚠️>300 |
 | `e2e/saas-accessibility.spec.js` | 151 |  |
-| `e2e/seo-and-platform.spec.js` | 71 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
+| `e2e/seo-and-platform.spec.js` | 94 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  |
@@ -233,7 +233,7 @@ Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/keys.js` | 598 |  ⚠️>300 |
 | `src/i18n/sim_ui_phrases.js` | 189 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
-| `src/main.js` | 67 |  |
+| `src/main.js` | 70 |  |
 | `src/rigging/BrokenCableWhipXPBD.js` | 252 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm CCD cho hai nửa cáp đứt hoặc cáp tháo chốt ⚠️>250 |
 | `src/rigging/CableDynamicsXPBD.js` | 271 | Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi ⚠️>250 |
 | `src/rigging/CableMaterialBehavior.js` | 121 | Hành vi vật liệu XPBD (uốn cáp/xích/vải, lực cản gió ½ρCdAv²) và trạng thái bật giật hồi đàn hồi (whipPhase) khi đứt cáp |
@@ -307,6 +307,7 @@ Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D mẫu công khai song ngữ EN/VI (kèm thông số ASME/DNV và đường dẫn mở trực tiếp trong /app/) |
+| `src/seo/url_launch_apply.js` | 103 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Thư viện 8 mẫu (/gallery/, /vi/thu-vien-mau/) và 4 công cụ tính miễn phí vào state khởi động Xưởng 3D |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
@@ -339,10 +340,10 @@ Tổng: 377 file, 189940 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
-| `src/sim/session/prelift_reset.js` | 1156 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1142 |  ⚠️>300 |
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 1967 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
-| `src/sim/state.js` | 608 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
+| `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
 | `src/sim/telemetry.js` | 1168 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |

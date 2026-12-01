@@ -28,12 +28,35 @@ test.describe('SafeLift3D Platform 2.0 — SEO & 3D Authoring E2E', () => {
     await expect(page.locator('[data-launch-3d]')).toHaveAttribute('href', /\/app\/\?fromTool=sling/);
   });
 
-  test('renders 8 public 3D sample templates on /gallery/ and /vi/thu-vien-mau/', async ({ page }) => {
+  test('renders 8 public 3D sample templates on /gallery/ and /vi/thu-vien-mau/ and launches exact 3D sample on click', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
     await page.goto('/gallery/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await expect(page.locator('article.card')).toHaveCount(8);
 
     await page.goto('/vi/thu-vien-mau/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await expect(page.locator('article.card')).toHaveCount(8);
+
+    // Click "Mở chạy thử 3D →" on the 65t Transformer card and verify 3D state matches exactly!
+    await page.locator('a[href*="sample=oog-transformer-lift"]').click();
+    await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
+    const simState = await page.evaluate(() => {
+      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+      return { cargoType: s?.cargoType, beamType: s?.beamType, weight: s?.weight, slingType: s?.slingType, cogX: s?.cogX, oogHasCargo: s?.oogHasCargo };
+    });
+    expect(simState).toMatchObject({ cargoType: 'transformer', beamType: 'frame', weight: 65, slingType: 'wire', oogHasCargo: false });
+    expect(simState.cogX).toBeCloseTo(0.35, 2);
+
+    // Also verify STS Port Gantry sample loads Gantry + ISO40 + Container Spreader cleanly
+    await page.goto('/app/?sample=sts-container-direct&cargo=iso40&beam=container_spreader&crane=gantry&load=30&L=12.19&W=2.44&H=2.59', { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
+    const stsState = await page.evaluate(() => {
+      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+      return { cargoType: s?.cargoType, beamType: s?.beamType, craneType: s?.craneType, weight: s?.weight };
+    });
+    expect(stsState).toMatchObject({ cargoType: 'iso40', beamType: 'container_spreader', craneType: 'gantry', weight: 30 });
+    expect(errors).toEqual([]);
   });
 
   test('boots /app/ cleanly and mounts a custom composed 3D cargo onto the XPBD simulation stage', async ({ page }) => {

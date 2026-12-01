@@ -784,20 +784,6 @@
             syncPoseLockUI();
 
             applyStartupAssemblyPreset();
-            if (typeof window !== 'undefined' && window.location && window.location.search) {
-                const qs = new URLSearchParams(window.location.search);
-                const qNum = (k) => (qs.has(k) && Number.isFinite(Number(qs.get(k))) ? Number(qs.get(k)) : null);
-                if (qNum('load') > 0) state.weight = Math.max(0.5, Math.min(250, qNum('load')));
-                if (qNum('L') > 0.5) state.L = Math.max(1, Math.min(30, qNum('L')));
-                if (qNum('W') > 0.5) state.W = Math.max(0.6, Math.min(12, qNum('W')));
-                if (qNum('H') > 0.5) state.H = Math.max(0.5, Math.min(12, qNum('H')));
-                if (qNum('cogX') !== null) state.cogX = qNum('cogX');
-                if (qNum('cogZ') !== null) state.cogZ = qNum('cogZ');
-                if (qs.get('slingType')) state.slingType = qs.get('slingType');
-                if (qs.get('cargo')) state.cargoType = qs.get('cargo');
-                if (qs.get('beam')) state.beamType = qs.get('beam');
-                if (qs.get('crane')) state.craneType = qs.get('crane');
-            }
             // Size cable / chain / beam / shackle / hook from cargo weight (MBL = WLL×SF)
             if (typeof autoSizeGearForLoad === 'function') {
                 autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });

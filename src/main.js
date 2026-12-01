@@ -7,6 +7,9 @@ import { bootApp } from './app/boot.js';
 import { installUiControllers } from './ui/controllers/index.js';
 import { createUiServices } from './ui/services/index.js';
 import { installSaasSession } from './saas/session.js';
+import { applyUrlLaunchParamsToSim } from './seo/url_launch_apply.js';
+
+window.__applySafeLiftUrlLaunch = applyUrlLaunchParamsToSim;
 
 const i18n = createI18nApi();
 applyDocumentBrand(getLang());

@@ -532,6 +532,20 @@
                 'Khởi tạo thiết bị nâng, dầm Spreader & giải tích lực…',
                 'Initializing lifting gear, spreader beams & force analysis…'));
             applyStartupAssemblyPreset();
+            const launchedFromUrl = (typeof window !== 'undefined' && typeof window.__applySafeLiftUrlLaunch === 'function' && window.location?.search)
+                ? window.__applySafeLiftUrlLaunch({
+                    search: window.location.search,
+                    state,
+                    hooks: {
+                        setDimAndCoG: typeof setDimAndCoG === 'function' ? setDimAndCoG : null,
+                        autoSizeGearForLoad: typeof autoSizeGearForLoad === 'function' ? autoSizeGearForLoad : null,
+                        releaseBeamLengthOverrides: typeof releaseBeamLengthOverrides === 'function' ? releaseBeamLengthOverrides : null,
+                        resolveStsFitToCargo: typeof resolveStsFitToCargo === 'function' ? resolveStsFitToCargo : null,
+                        applyStsSpreaderSize: typeof applyStsSpreaderSize === 'function' ? applyStsSpreaderSize : null,
+                        syncOogCargoUI: typeof syncOogCargoUI === 'function' ? syncOogCargoUI : null
+                    }
+                })
+                : null;
             buildCraneVehicle();
             rebuildCargoAndRig(true);
             updateLoadingProgress(82, splashText('splashCatalog',
@@ -544,6 +558,9 @@
             initComplianceUI();
             setupUIEvents();
             resetToInitialPreLiftState();
+            if (launchedFromUrl && state.beamType === 'container_spreader' && typeof seatStsSpreaderToCargo === 'function') {
+                seatStsSpreaderToCargo();
+            }
             if (typeof pretensionRig === 'function') pretensionRig();
             if (typeof saveUserInitialBaselineState === 'function') saveUserInitialBaselineState();
             if (typeof window.bootstrapCameraFollow === 'function') {
