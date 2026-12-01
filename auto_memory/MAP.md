@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:58 | Nhánh: feat/horizon-clouds | Commit cuối: 3789751 Snapshot 105601122026 (test): truoc khi lam visual-3d-cad-studio (2 minutes ago)
-Tổng: 378 file, 190109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:02 | Nhánh: feat/horizon-clouds | Commit cuối: bccfce1 feat(ui): make SAFELIFT3D brand logo clickable back to home landing page (4 minutes ago)
+Tổng: 380 file, 190436 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -159,6 +159,7 @@ Tổng: 378 file, 190109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/AssetManager.js` | 325 |  ⚠️>300 |
 | `src/core/AssetPipeline.js` | 333 |  ⚠️>300 |
 | `src/core/AssetSpecs.js` | 446 |  ⚠️>300 |
+| `src/core/CadSolidSchema.js` | 253 | Lõi dữ liệu tham số chuẩn SI cho Visual 3D CAD Studio (10+ hình khối, khối đùn 2D Extrude, tổng tải trọng chung 3B, tính CoG theo thể tích, Undo/Redo 50 bước, nhân bản/gương đối xứng — cách ly tuyệt đối khỏi DOM/Three.js) ⚠️>250 |
 | `src/core/CraneLoadChartEngine.js` | 292 |  ⚠️>250 |
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
 | `src/core/DeformableSteelStructure.js` | 245 |  |
@@ -375,6 +376,7 @@ Tổng: 378 file, 190109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/cable_dynamics_xpbd.test.js` | 107 |  |
 | `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
 | `test/cable_whip_recoil.test.js` | 92 |  |
+| `test/cad_solid_studio.test.js` | 74 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
 | `test/cargo_labels.test.js` | 63 |  |
 | `test/catalog_client.test.js` | 94 |  |
 | `test/cms_data.test.js` | 187 |  |

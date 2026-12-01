@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: PLANNING (CHỜ FOUNDER DUYỆT)
+Trạng thái: ACTIVE (Founder chốt: 1A, 2A + 2B trong bản Pro, 3B nhập 1 tổng tải trọng chung, 4A đủ 3 nút Đưa lên 3D / Lưu Kho / Xuất GLB-OBJ-STL)
 Tính năng: NÂNG CẤP TRÌNH THIẾT KẾ KHỐI 3D TRỰC QUAN — "SAFELIFT3D VISUAL CAD STUDIO" (Kéo-thả tay nắm Gizmo như Paint 3D + Vẽ phác 2D Đùn khối & Cây chi tiết như SolidCraft.io)
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-105601122026 (test - visual-3d-cad-studio).zip`)
 Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có sẵn: `OrbitControls`, `TransformControls`, `ExtrudeGeometry`, `OBJExporter`, `GLTFExporter`, `STLExporter` — 0 đồng, nhẹ, không phụ thuộc ngoài).
@@ -14,7 +14,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
 
 ## 2. LỘ TRÌNH 6 BƯỚC THỰC HIỆN (MỖI FILE < 250 DÒNG, KHÔNG ĐỤNG `[LOCKED]`)
 
-#### [ ] Bước 1: Lõi Dữ Liệu Khối 3D Tham Số, Khối Đùn 2D & Undo/Redo (`src/core/CadSolidSchema.js`)
+#### [x] Bước 1: Lõi Dữ Liệu Khối 3D Tham Số, Khối Đùn 2D & Undo/Redo (`src/core/CadSolidSchema.js`)
 - Tạo `src/core/CadSolidSchema.js` (< 240 dòng, Vùng cách ly vật lý — không DOM/Three.js):
   - Hỗ trợ 10+ loại khối: `box`, `cylinder`, `sphere`, `frustum` (nón/phễu), `torus` (vòng), `ibeam` (dầm chữ I), `skid` (khung đế), `pipe_hollow` (ống rỗng), `wedge` (chêm vát), `extrude_2d` (đa giác 2D đùn cao có vát cạnh).
   - Tương thích ngược 100% với `CustomCargoSchema.js` (dữ liệu đã lưu trên Firestore đọc lên bình thường).
