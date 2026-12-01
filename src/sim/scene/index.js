@@ -1,0 +1,9 @@
+// @purpose: Điểm gom xuất các module tách từ src/sim/scene.js (Strangler Fig Wave 9) nối qua GFX.SceneModules
+export {
+  initMaterials,
+  getDynamicSlingMaterial
+} from './MaterialsAndSlingFactory.js';
+export {
+  applyCADFeatureEdges,
+  createStudioEnvironmentMap
+} from './CadEdgesAndStudioEnv.js';

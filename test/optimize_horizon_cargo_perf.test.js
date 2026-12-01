@@ -175,7 +175,7 @@ describe('Runtime & Asset performance helpers', () => {
   });
 
   it('skips EdgesGeometry for massive >8000 vertex CAD meshes in scene.js', () => {
-    const sceneSrc = fs.readFileSync(path.resolve('src/sim/scene.js'), 'utf8');
+    const sceneSrc = fs.readFileSync(path.resolve('src/sim/scene/CadEdgesAndStudioEnv.js'), 'utf8');
     expect(sceneSrc).toContain('if (count > 8000) return;');
   });
 

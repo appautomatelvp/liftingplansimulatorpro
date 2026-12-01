@@ -76,3 +76,4 @@ export * as GearModules from '../sim/gear/modules/index.js';
 export * as HookPoolModules from '../sim/rigging/pool/index.js';
 export * as BeamPhysicsModules from '../sim/physics/beams/index.js';
 export * as CableBreakModules from '../sim/physics/cables/index.js';
+export * as SceneModules from '../sim/scene/index.js';
