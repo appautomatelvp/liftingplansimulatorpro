@@ -59,8 +59,8 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt sửa **Stable Crane Hoisting & Zero False Slack** trên nhánh `feat/horizon-clouds`: chuyển `hook_block` sang Kinematic trực tiếp (xóa cộng hưởng 3 tầng), khóa `linearDamping <= 0.05` + giảm chấn ngang thuần X/Z (`F_y = 0`), thêm Hysteresis 3 khung hình chống nhấp nháy căng/chùng giữa trời, lọc EMA triệt tiêu báo quá tải ảo `1515%–2722%` và chuẩn hóa đối xứng neo Spreader để hạ chạm sàn `0.0°` cân bằng 2 đầu (`< 0.15 m`, `< 5°`).
-- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: hạ kiện 25 tấn giữa trời (cáp căng thẳng 100%, không nhấp nháy chùng ảo, tải ổn định `~100%` không báo `NGUY HIỂM` giả) rồi hạ chạm đất `0.0°` + hạ thêm 1 m (Spreader hạ ngang cân đối 2 đầu, 2 bên cáp dưới đối xứng); khi hài lòng thì chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
+- **Mục tiêu hiện tại:** Đã hoàn tất trọn gói đợt kiến trúc **Seamless Hybrid Handover (`normal_hoist` ↔ `dynamic_event`)** trên nhánh `feat/horizon-clouds`: khi bật `⚡ Vật lý 3D`, thao tác Kéo/Hạ bình thường giữ nguyên bộ giải chuẩn xác (`42° → 42°`, nghiêng `0.0°`, `L0` bất biến, không quá tải ảo `117%`) với `warmBridge` nạp sẵn trong RAM; ngay khi cắt/đứt cáp, gãy chi tiết hay rơi tự do, hệ thống bàn giao tức thì `< 1 mm` sang Rapier3D 6-DOF toàn phần và `↺ Reset` trả về `normal_hoist`.
+- **Bước tiếp theo:** Founder bấm `F5` kiểm thử thực tế trên `http://localhost:5173/app/`: (1) bật/tắt `⚡ Vật lý 3D` và bấm Kéo/Hạ kiện 25 tấn → góc cáp `42°` không sụt, kiện phẳng `0.0°`, không báo quá tải ảo; (2) bấm `✂ Cut` cắt 1 sợi cáp → Rapier3D lập tức tiếp quản 6-DOF làm kiện nghiêng/rơi không xuyên sàn; (3) bấm `↺ Reset` trở về mượt mà. Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 
@@ -68,4 +68,4 @@
 - [x] Tất cả các file mới/vừa sửa trong đợt này đều dưới 250 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, không đụng `[LOCK-01..06]`) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 82 file test (`496/496` tests, gồm 2 Golden Tests `smooth_hoist_lower_realism.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 83 file test (`498/498` tests, gồm 2 Golden Tests `hybrid_handover_hoist.test.js`), Playwright `unified-physics`, `npm run build` và `npm run check:dist` đều chạy khớp 100%.

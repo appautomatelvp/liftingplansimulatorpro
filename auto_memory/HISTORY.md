@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 14:31 [feat] Hoan tat 3/3 buoc Seamless Hybrid Handover (giu nguyen Keo/Ha chuan 0.0 do & 42 do trong normal_hoist, warm-sync Rapier3D ban giao 1:1 <1mm tuc thi sang dynamic_event khi dut cap/gay chi tiet/roi tu do + Reset hook)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9ebd4c1
+- File: src/rigging/UnifiedHandoverController.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/sim/session/prelift_reset.js,test/hybrid_handover_hoist.test.js
+
+## 2026-12-01 14:22 [docs] Lap ke hoach 3 buoc Seamless Hybrid Handover (Keo/Ha binh thuong giu nguyen bo giai chuan 0.0 do & 42 do, warm-sync Rapier3D ban giao tuc thi 0 khung tre khi dut cap/gay chi tiet/roi tu do) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 87895dd
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 14:15 [feat] Hoan tat 3/3 buoc Stable Crane Hoisting & Zero False Slack (Hook kinematic 2 tang, linearDamping<=0.05 + giam chan ngang X/Z, Hysteresis 3 khung, loc EMA xoa qua tai ao 2722% & can bang doi xung Spreader)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 6f17ffc
 - File: src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,test/smooth_hoist_lower_realism.test.js

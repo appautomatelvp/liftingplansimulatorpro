@@ -20,10 +20,7 @@ export function installUnifiedPhysicsRuntime() {
 
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
 
-  const disposeActiveBridge = () => {
-    bridge?.dispose?.();
-    bridge = null; coupler = null; rupture = null; fracture = null; oogLocalCenter = null;
-  };
+  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogLocalCenter = null; };
 
   const syncToggleLabel = () => {
     if (!toggleBtn) return;
@@ -138,10 +135,7 @@ export function installUnifiedPhysicsRuntime() {
     ensureUI: ensureToggleBtn,
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
     reset() {
-      disposeActiveBridge();
-      mode = 'normal_hoist';
-      eventReason = null;
-      lastSnapshot = null;
+      disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null;
       syncToggleLabel();
       if (enabled) warmUpBridge();
     },
