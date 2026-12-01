@@ -7,29 +7,15 @@ import { rotateVecByQuatSI, buildCargoColliders, buildSpreaderColliders, buildOo
 export class RiggingMultibodyBridge {
   constructor({ fixedDt = 1 / 60, substeps = 6, gravityY = -G_ACCEL } = {}) {
     this.backend = new RapierBackend({ gravityY, allowSleep: false });
-    this.fixedDt = fixedDt;
-    this.substeps = Math.max(1, substeps);
-    this.simTime = 0;
-    this.bodyIds = new Set();
-    this.bodyMeta = new Map();
-    this.jointMeta = new Map();
-    this.substepCallbacks = [];
-    this.floorY = 0;
-    this.ready = false;
-    this._hoistCurrentPos = null;
-    this._hoistGoalPos = null;
-    this._hoistMaxSpeedMps = 2.4;
-    this._swayDampingScale = 1.0;
-    this._upwardClamp = new Map();
+    this.fixedDt = fixedDt; this.substeps = Math.max(1, substeps); this.simTime = 0;
+    this.bodyIds = new Set(); this.beamBodyIds = []; this.bodyMeta = new Map(); this.jointMeta = new Map();
+    this.substepCallbacks = []; this.floorY = 0; this.ready = false;
+    this._hoistCurrentPos = null; this._hoistGoalPos = null; this._hoistMaxSpeedMps = 2.4;
+    this._swayDampingScale = 1.0; this._upwardClamp = new Map();
     this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
 
-  async init() {
-    await this.backend.init();
-    this.ready = true;
-    return this;
-  }
-
+  async init() { await this.backend.init(); this.ready = true; return this; }
   addSubstepListener(fn) { if (typeof fn === 'function') this.substepCallbacks.push(fn); }
   clearSubstepListeners() { this.substepCallbacks = []; }
 
@@ -49,14 +35,10 @@ export class RiggingMultibodyBridge {
   buildRiggingChain({
     hookPos = { x: 0, y: 8, z: 0 },
     cargo = { massKg: 20000, L: 6.0, W: 2.4, H: 2.4, pos: { x: 0, y: 1.2, z: 0 }, cogLocal: { x: 0, y: 0, z: 0 } },
-    oogPayload = null,
-    beam = null,
-    shackles = [],
-    floorY = 0,
-    dunnage = []
+    oogPayload = null, beam = null, beams = null, shackles = [], floorY = 0, dunnage = []
   } = {}) {
     if (!this.ready) throw new Error('RiggingMultibodyBridge.init() must be awaited first.');
-    this.floorY = floorY;
+    this.floorY = floorY; this.beamBodyIds = [];
 
     // 1. Static ground deck (y = floorY) + optional timber/steel dunnage sleepers
     this._registerBody(
@@ -80,15 +62,20 @@ export class RiggingMultibodyBridge {
       { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
     );
 
-    // 3. Optional Dynamic Spreader / H-Style Lifting Beam with true solid Compound Colliders (linearDamping <= 0.05!)
-    if (beam && beam.type !== 'none') {
-      const bL = Math.max(1.0, beam.L || cargo.L || 6.0), bW = Math.max(0.25, beam.W || 0.45), bH = Math.max(0.25, beam.H || 0.45);
-      const bPos = beam.pos || { x: hookPos.x, y: Math.max((cargo.pos?.y || 1.2) + (cargo.H || 2.4) * 0.5 + 1.4, hookPos.y - 2.6), z: hookPos.z };
+    // 3. Optional 1 or N Dynamic Spreader / H-Beam / Basket Bars with solid Compound Colliders (linearDamping <= 0.05!)
+    const beamList = Array.isArray(beams) && beams.length ? beams : (beam && beam.type !== 'none' ? [beam] : []);
+    beamList.forEach((bm, idx) => {
+      const id = bm.id || (beamList.length === 1 ? 'spreader_beam' : `spreader_beam_${idx}`);
+      const axis = bm.axis === 'z' ? 'z' : 'x';
+      const bL = Math.max(1.0, bm.L || cargo.L || 6.0), bW = Math.max(0.36, bm.W || 0.45), bH = Math.max(0.36, bm.H || 0.45);
+      const bPos = bm.pos || { x: hookPos.x, y: Math.max((cargo.pos?.y || 1.2) + (cargo.H || 2.4) * 0.5 + 1.4, hookPos.y - 2.6), z: hookPos.z };
+      const dims = axis === 'z' ? { l: bW, h: bH, w: bL } : { l: bL, h: bH, w: bW };
       this._registerBody(
-        { id: 'spreader_beam', type: 'dynamic', mass: Math.max(80, beam.massKg || 1400), position: bPos, rotation: beam.rotation, ccdEnabled: true, linearDamping: 0.04, angularDamping: 2.2 },
-        buildSpreaderColliders({ type: beam.type, L: bL, W: bW, H: bH }), { x: 0, y: 0, z: 0 }, { l: bL, h: bH, w: bW }
+        { id, type: 'dynamic', mass: Math.max(80, bm.massKg || 1400), position: bPos, rotation: bm.rotation, ccdEnabled: true, linearDamping: 0.04, angularDamping: 2.2 },
+        buildSpreaderColliders({ type: bm.type, L: bL, W: bW, H: bH, axis }), { x: 0, y: 0, z: 0 }, dims
       );
-    }
+      this.beamBodyIds.push(id);
+    });
 
     // 4. Dynamic Cargo (U-shaped 3-collider Flat Rack OR solid box) with TRUE eccentric CoG & zero vertical drag
     const cL = Math.max(0.5, cargo.L || 6.0), cW = Math.max(0.4, cargo.W || 2.4), cH = Math.max(0.4, cargo.H || 2.4);
@@ -200,14 +187,32 @@ export class RiggingMultibodyBridge {
   }
 
   _applyHorizontalSwayDamping() {
-    if (this._swayDampingScale <= 0.001) return;
-    for (const [id, rate] of [['spreader_beam', 1.4], ['cargo', 0.65]]) {
+    const entries = [...this.beamBodyIds.map((id) => [id, 1.4]), ['cargo', 0.65]];
+    if (this._swayDampingScale > 0.001) {
+      for (const [id, rate] of entries) {
+        const meta = this.bodyMeta.get(id);
+        if (!meta || meta.type !== 'dynamic' || !meta.massKg) continue;
+        const tf = this.backend.getTransform(id);
+        const eff = rate * this._swayDampingScale;
+        const fx = -meta.massKg * eff * tf.linvel.x, fz = -meta.massKg * eff * tf.linvel.z;
+        if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
+      }
+    }
+    // Anti-helicopter angular limiter on beams (pure zero-net-force counter-torque couple, keeps |angvel.y| <= 2.5 rad/s)
+    for (const id of this.beamBodyIds) {
       const meta = this.bodyMeta.get(id);
-      if (!meta || meta.type !== 'dynamic' || !meta.massKg) continue;
-      const tf = this.backend.getTransform(id);
-      const eff = rate * this._swayDampingScale;
-      const fx = -meta.massKg * eff * tf.linvel.x, fz = -meta.massKg * eff * tf.linvel.z;
-      if (Math.abs(fx) > 1e-3 || Math.abs(fz) > 1e-3) this.backend.addForceAtPoint(id, { x: fx, y: 0, z: fz }, tf.position);
+      if (!meta || !meta.massKg) continue;
+      const tf = this.backend.getTransform(id), av = tf.angvel, p = tf.position;
+      if (Math.abs(av.y) > 0.9) {
+        const fz = meta.massKg * 1.4 * av.y;
+        this.backend.addForceAtPoint(id, { x: 0, y: 0, z: fz }, { x: p.x + 1, y: p.y, z: p.z });
+        this.backend.addForceAtPoint(id, { x: 0, y: 0, z: -fz }, { x: p.x - 1, y: p.y, z: p.z });
+      }
+      if (Math.abs(av.x) > 2.4) {
+        const fy = meta.massKg * 0.9 * av.x;
+        this.backend.addForceAtPoint(id, { x: 0, y: fy, z: 0 }, { x: p.x, y: p.y, z: p.z + 1 });
+        this.backend.addForceAtPoint(id, { x: 0, y: -fy, z: 0 }, { x: p.x, y: p.y, z: p.z - 1 });
+      }
     }
   }
 
@@ -232,5 +237,5 @@ export class RiggingMultibodyBridge {
   stepFrame(frameDt = this.fixedDt) { return this.loop.advance(frameDt); }
   getTransform(bodyId) { return this.backend.getTransform(bodyId); }
   getSnapshot() { const bodies = {}; for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id); return { simTime: this.simTime, bodies }; }
-  dispose() { this.backend.dispose(); this.bodyIds.clear(); this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }
+  dispose() { this.backend.dispose(); this.bodyIds.clear(); this.beamBodyIds = []; this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }
 }

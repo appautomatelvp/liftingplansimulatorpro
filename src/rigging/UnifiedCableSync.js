@@ -7,9 +7,20 @@ const _qTmp = new THREE.Quaternion();
 const _qBodyInv = new THREE.Quaternion();
 const _vLocal = new THREE.Vector3();
 
-function mapEndKindToBodyId(kind, hasBeam) {
+function mapEndToBodyId(end, phy, bridge, hasBeam) {
+  const kind = end?.kind;
   if (kind === 'hook') return 'hook_block';
-  if (kind === 'body') return hasBeam ? 'spreader_beam' : 'hook_block';
+  if (kind === 'body') {
+    if (!hasBeam) return 'hook_block';
+    const simBeams = Array.isArray(phy?.beams) ? phy.beams : [];
+    if (simBeams.length > 1) {
+      let idx = end.body ? simBeams.indexOf(end.body) : -1;
+      if (idx < 0 && end.id) idx = simBeams.findIndex((b) => b && b.id === end.id);
+      const id = `spreader_beam_${idx >= 0 ? idx : 0}`;
+      if (bridge?.bodyIds?.has(id)) return id;
+    }
+    return bridge?.bodyIds?.has('spreader_beam') ? 'spreader_beam' : (bridge?.beamBodyIds?.[0] || 'hook_block');
+  }
   return 'cargo';
 }
 
@@ -73,8 +84,8 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       if (seenIds.has(id)) return;
       seenIds.add(id);
 
-      const bodyA = mapEndKindToBodyId(c.a.kind, hasBeam);
-      const bodyB = mapEndKindToBodyId(c.b.kind, hasBeam);
+      const bodyA = mapEndToBodyId(c.a, phy, bridge, hasBeam);
+      const bodyB = mapEndToBodyId(c.b, phy, bridge, hasBeam);
       if (!bridge.bodyIds.has(bodyA) || !bridge.bodyIds.has(bodyB) || bodyA === bodyB) return;
 
       const wA = attachWorld(c.a);
@@ -88,7 +99,7 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
         localAnchorA.x = -localAnchorA.x;
       }
       const span = wA.distanceTo(wB);
-      const restLengthM = Math.max(0.25, Number(c.L0) > 0.2 ? Number(c.L0) : Math.max(0.5, span));
+      const restLengthM = Math.max(0.08, Number(c.L0) > 0.05 ? Number(c.L0) : Math.max(0.15, span));
       const initialTensionN = Math.max(0, Number(c.tensionT) || 0) * 9810;
       specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, initialTensionN, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
     });

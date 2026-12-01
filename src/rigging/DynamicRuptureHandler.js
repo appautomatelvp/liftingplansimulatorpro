@@ -59,39 +59,45 @@ export class DynamicRuptureHandler {
     if (!detached) return null;
     const snapTensionN = Math.max(detached.snapTensionN, reason === 'overload' ? link.mblN : 5000);
 
-    // Wake up connected & stacked bodies and drop BOTH cargo & spreader damping immediately on ANY cut (upper OR leg)
+    // Wake up connected & stacked bodies and drop damping immediately on ANY cut (all beams including 2-bar Basket)
     const isUpperCut = link.id.startsWith('upper_');
     this.bridge.backend.wakeUp(link.bodyA);
     this.bridge.backend.wakeUp(link.bodyB);
     this.bridge.setBodyDamping?.('cargo', 0.04, 0.08);
-    this.bridge.setSwayDampingScale?.(0.12);
-    if (this.bridge.bodyIds.has('spreader_beam')) {
-      this.bridge.backend.wakeUp('spreader_beam');
-      this.bridge.setBodyDamping?.('spreader_beam', 0.04, 0.08);
-    }
+    this.bridge.setSwayDampingScale?.(0.15);
+    const beamIds = Array.isArray(this.bridge.beamBodyIds) && this.bridge.beamBodyIds.length
+      ? this.bridge.beamBodyIds
+      : (this.bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+    beamIds.forEach((bId) => {
+      if (!this.bridge.bodyIds.has(bId)) return;
+      this.bridge.backend.wakeUp(bId);
+      // Free pendulum drop on upper cut (0.06); controlled anti-spin angular damping on lower-leg cut (0.45)
+      this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.06 : 0.45);
+    });
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
     this.bridge.armUpwardClamp?.('cargo', 180, 0.03);
 
-    // On lower-leg cut: apply strictly DOWNWARD tension-release impulse at the severed corner (zero upward pop!)
-    // plus a zero-net-lift 3D pendulum-shift & twist couple on spreader_beam / H-Beam so both react visibly in 3D.
+    // On lower-leg cut: strictly DOWNWARD tension-release impulse at the severed corner (zero upward pop!)
+    // plus a controlled zero-yaw tilt reaction on spreader_beam / H-Beam / Lifting Beam (4-15 deg, NO helicopter spin!).
     if (!isUpperCut && link.bodyB === 'cargo') {
       const cargoMass = this.bridge.bodyMeta.get('cargo')?.massKg || 20000;
       const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
       const dropImpulse = Math.min(cargoMass * 1.15, effTensionN * 0.09);
       this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
-      if (link.bodyA === 'spreader_beam' && this.bridge.bodyIds.has('spreader_beam')) {
-        const beamMass = this.bridge.bodyMeta.get('spreader_beam')?.massKg || 1400;
-        const beamTf = this.bridge.getTransform('spreader_beam');
-        const beamCouple = Math.min(beamMass * 0.45, effTensionN * 0.011);
-        const beamShift = Math.min(beamMass * 1.6, effTensionN * 0.035);
+      if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
+        const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
+        const beamTf = this.bridge.getTransform(link.bodyA);
+        const beamCouple = Math.min(beamMass * 0.28, effTensionN * 0.007);
+        const beamShift = Math.min(beamMass * 1.05, effTensionN * 0.022);
         const dx = link.worldA.x - beamTf.position.x, dz = link.worldA.z - beamTf.position.z;
         const oppPt = { x: beamTf.position.x - dx, y: beamTf.position.y, z: beamTf.position.z - dz };
-        // Pendulum shift toward cut side lets the loaded end drop naturally under the inextensible upper bridle
+        // Pure X pendulum shift (shiftDirZ = 0 avoids yaw helicopter spin) + pure tilt couple
         const shiftDirX = Math.abs(dx) > 0.05 ? Math.sign(dx) : 0;
-        const shiftDirZ = Math.abs(dz) > 0.05 ? Math.sign(dz) * 0.45 : 0;
-        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: shiftDirX * beamShift, y: 0, z: shiftDirZ * beamShift }, beamTf.position);
-        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: -beamCouple, z: 0 }, oppPt);
-        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: beamCouple * 0.65, z: 0 }, link.worldA);
+        if (shiftDirX !== 0) {
+          this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: shiftDirX * beamShift, y: 0, z: 0 }, beamTf.position);
+        }
+        this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: 0, y: -beamCouple, z: 0 }, oppPt);
+        this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: 0, y: beamCouple * 0.65, z: 0 }, link.worldA);
       }
     }
 

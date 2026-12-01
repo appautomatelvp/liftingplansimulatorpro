@@ -27,7 +27,7 @@ export class TwoWayCableCoupler {
 
   /** Registers an inextensible unilateral Rapier3D RopeJoint (dist <= restLengthM) between two rigid bodies. */
   registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, jointMaxLength = null, initialTensionN = 0, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
-    const safeLen = Math.max(0.1, Number(restLengthM) || 5.0);
+    const safeLen = Math.max(0.08, Number(restLengthM) || 5.0);
     const cableXpbd = createXpbd ? new CableDynamicsXPBD({ lengthM: safeLen, diameterMm, material, segments }) : null;
     const jointId = this.bridge.createRopeJoint({ id: `rope_${id}`, bodyA, bodyB, anchorA: localAnchorA, anchorB: localAnchorB, maxLength: Math.max(safeLen, Number(jointMaxLength) || safeLen) });
     const worldA = this.bridge.localToWorld(bodyA, localAnchorA);

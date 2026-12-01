@@ -50,7 +50,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 235` dòng): gọi `UnifiedOogAndBeamSync.js` thay cho đoạn inline cũ.
 - **Kiểm tra xong:** `npx vitest run test/solid_stacking_and_gravity.test.js test/hybrid_handover_hoist.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Va Chạm Rắn Dầm Ngáng ↔ Kiện Hàng, Chống Xoay Chong Chóng H-Beam, Hỗ Trợ Basket 2 Thanh & Lifting Beam (`RiggingCompoundColliders.js`, `RiggingMultibodyBridge.js`, `UnifiedCableSync.js`, `DynamicRuptureHandler.js`)
+### [x] Bước 2: Va Chạm Rắn Dầm Ngáng ↔ Kiện Hàng, Chống Xoay Chong Chóng H-Beam, Hỗ Trợ Basket 2 Thanh & Lifting Beam (`RiggingCompoundColliders.js`, `RiggingMultibodyBridge.js`, `UnifiedCableSync.js`, `DynamicRuptureHandler.js`)
 - **Mục tiêu:**
   1. Dầm ngáng (Spreader / H-Beam / Lifting Beam / Basket 2 thanh) có collider đúng trục (`axis: 'x' | 'z'`) và độ dày tối thiểu `>= 0.36 m`, `ccdEnabled: true`, va chạm rắn 100% với `cargo`, `oog_payload` và `floor` (`y = 0`).
   2. Chống xoay chong chóng H-Beam: thêm bộ giới hạn tốc độ góc mềm `|angvel| <= 2.5 rad/s` trong `RiggingMultibodyBridge`, giữ `angularDamping >= 0.40` trên dầm khi cắt `leg_*` (và `0.06` khi cắt `upper_*`), điều chỉnh xung phản ứng H-Beam chỉ nghiêng tự nhiên `4°–15°` (không quay 360° quanh trục Y).

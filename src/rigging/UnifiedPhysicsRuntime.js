@@ -156,7 +156,7 @@ export function installUnifiedPhysicsRuntime() {
       if (!coupler.getAllLinks().some((l) => l.broken)) {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
         bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);
-        if (bridge.bodyIds.has('spreader_beam')) bridge.setBodyDamping('spreader_beam', 0.04, cargoOnFloor ? 4.2 : 2.8);
+        (bridge.beamBodyIds || []).forEach((bId) => bridge.setBodyDamping(bId, 0.04, cargoOnFloor ? 4.2 : 2.8));
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       bridge.stepFrame(frameDt);
