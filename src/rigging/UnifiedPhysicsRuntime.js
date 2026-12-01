@@ -1,35 +1,40 @@
-// @purpose: Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM Hard RopeJoint + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc ⚡ Vật lý 3D cạnh 💥 Va chạm
+// @purpose: Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do
 import * as THREE from 'three';
 import { loadRiggingMultibodyBridge } from '../core/physics-world/index.js';
 import { TwoWayCableCoupler } from './TwoWayCableCoupler.js';
 import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
+import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 
-const _qCargoInv = new THREE.Quaternion();
-const _qOog = new THREE.Quaternion();
-const _qRel = new THREE.Quaternion();
-const _vRel = new THREE.Vector3();
-const _vLocal = new THREE.Vector3();
+const _qCargoInv = new THREE.Quaternion(), _qOog = new THREE.Quaternion(), _qRel = new THREE.Quaternion();
+const _vRel = new THREE.Vector3(), _vLocal = new THREE.Vector3();
 
 export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
   if (window.SafeLiftUnifiedPhysics) return window.SafeLiftUnifiedPhysics;
 
-  let enabled = true, loading = false, bridge = null, coupler = null, rupture = null, fracture = null, syncSignature = '', oogLocalCenter = null, toggleBtn = null;
+  let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null;
+  let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null;
+  let oogLocalCenter = null, lastSnapshot = null, toggleBtn = null;
+
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
-  const disposeWorld = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; syncSignature = ''; oogLocalCenter = null; };
+
+  const disposeActiveBridge = () => {
+    bridge?.dispose?.();
+    bridge = null; coupler = null; rupture = null; fracture = null; oogLocalCenter = null;
+  };
 
   const syncToggleLabel = () => {
     if (!toggleBtn) return;
     const vi = getLang() !== 'en';
     toggleBtn.classList.toggle('active', enabled);
-    toggleBtn.disabled = loading;
-    toggleBtn.style.borderColor = enabled ? '#f59e0b' : '';
-    toggleBtn.textContent = loading ? '⏳ Rapier3D...' : (vi ? '⚡ Vật lý 3D' : '⚡ Unified 3D');
+    toggleBtn.disabled = false;
+    toggleBtn.style.borderColor = enabled ? (mode === 'dynamic_event' ? '#ef4444' : '#f59e0b') : '';
+    toggleBtn.textContent = vi ? '⚡ Vật lý 3D' : '⚡ Unified 3D';
     toggleBtn.title = vi
-      ? 'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM va chạm rắn toàn phần + Trọng lực tuyệt đối)'
-      : 'Toggle Unified Physics Mode (Rapier3D WASM full solid collision + strict gravity)';
+      ? 'Bật/tắt chế độ Seamless Hybrid 3D (Kéo/Hạ chuẩn xác + Rapier3D 6-DOF tức thì khi đứt cáp/va chạm/rơi)'
+      : 'Toggle Seamless Hybrid 3D (precision hoisting + instant Rapier3D 6-DOF on rupture/fracture/free-fall)';
   };
 
   const ensureToggleBtn = () => {
@@ -49,73 +54,64 @@ export function installUnifiedPhysicsRuntime() {
     host.append(toggleBtn);
   };
 
-  const makeSignature = (state, phy, hasOog) => {
-    const cableSig = (phy?.cables || []).map((c) => `${c.role}:${c.index}:${Number(c.L0 || 0).toFixed(2)}`).join(',');
-    return `${state.cargoType}|${state.beamType}|${state.weight}|${state.L || 6}|${state.cogX}|${state.cogZ}|${hasOog}|${cableSig}`;
-  };
-
-  async function rebuildFromSimState(state, phy, activeCargoVisual, attachWorld) {
-    if (loading) return;
+  async function warmUpBridge() {
+    if (loading || warmBridge?.ready || !enabled) return;
     loading = true;
-    syncToggleLabel();
     try {
       const BridgeClass = await loadRiggingMultibodyBridge();
-      disposeWorld();
-      bridge = await new BridgeClass({ fixedDt: 1 / 60, substeps: 6 }).init();
-      const L = state.L || 6, W = state.W || 2.4, H = state.H || 2.4;
-      const cPos = phy.cargoPos ? { x: phy.cargoPos.x, y: phy.cargoPos.y, z: phy.cargoPos.z } : { x: 0, y: H * 0.5 + 0.02, z: 0 };
-      const cQuat = phy.cargoQuat ? { x: phy.cargoQuat.x, y: phy.cargoQuat.y, z: phy.cargoQuat.z, w: phy.cargoQuat.w } : { x: 0, y: 0, z: 0, w: 1 };
-      const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
-      const hasBeam = Boolean(state.beamType && state.beamType !== 'none');
-      const isFlatRack = state.cargoType === 'flatrack';
-      const oogGroup = isFlatRack && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
-      const oogMeta = oogGroup?.userData?.oogMeta || null;
-      const tareKg = isFlatRack ? Math.max(2500, (state.tareT || 4.8) * 1000) : Math.max(200, (state.weight || 20) * 1000);
-      const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || 4.8)) * 1000) : 0;
-
-      let oogPayload = null;
-      if (isFlatRack && oogMeta && oogMassKg > 0) {
-        oogLocalCenter = { x: oogMeta.offsetX || 0, y: (oogMeta.cargoBottomY || 0.45) + (oogMeta.cH || 1.8) * 0.5, z: oogMeta.offsetZ || 0 };
-        oogPayload = {
-          massKg: oogMassKg, L: oogMeta.cL || L * 0.72, W: oogMeta.cW || W * 0.85, H: oogMeta.cH || 1.8,
-          localCenter: oogLocalCenter, lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.42
-        };
-      }
-
-      const b0 = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
-      bridge.buildRiggingChain({
-        hookPos: hPos,
-        cargo: {
-          shape: isFlatRack ? 'flatrack' : 'box', massKg: tareKg, L, W, H,
-          pos: cPos, rotation: cQuat,
-          cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 }
-        },
-        oogPayload,
-        beam: hasBeam ? {
-          type: state.beamType,
-          L: b0?.half?.x ? Math.max(1.5, b0.half.x * 2) : Math.max(1.5, L * 0.9),
-          W: b0?.half?.z ? Math.max(0.25, b0.half.z * 2) : (state.beamType === 'lifting_beam' ? W * 0.85 : 0.45),
-          H: b0?.half?.y ? Math.max(0.25, b0.half.y * 2) : 0.45,
-          massKg: Math.max(400, (state.beamMassT || 1.4) * 1000),
-          pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined,
-          rotation: b0?.q ? { x: b0.q.x, y: b0.q.y, z: b0.q.z, w: b0.q.w } : undefined
-        } : null,
-        floorY: 0
-      });
-
-      coupler = new TwoWayCableCoupler(bridge);
-      registerLinksFromSimCables({ bridge, coupler, state, phy, attachWorld, hasBeam, L, W, H });
-      rupture = new DynamicRuptureHandler({ bridge, coupler });
-      fracture = new BreakableJointFracture({ bridge });
-      syncSignature = makeSignature(state, phy, Boolean(oogPayload));
+      const fresh = await new BridgeClass({ fixedDt: 1 / 60, substeps: 6 }).init();
+      if (!enabled) { fresh.dispose(); return; }
+      warmBridge = fresh;
     } catch (err) {
-      console.error('❌ [UNIFIED_PHYSICS - rebuild]: Không khởi tạo được Rapier3D WASM', err);
-      enabled = false;
-      disposeWorld();
+      console.error('❌ [UNIFIED_PHYSICS - warmUp]: Không nạp sẵn được Rapier3D WASM', err);
     } finally {
       loading = false;
-      syncToggleLabel();
     }
+  }
+
+  function populateBridgeFromExactPose(targetBridge, state, phy, activeCargoVisual, attachWorld) {
+    const L = state.L || 6, W = state.W || 2.4, H = state.H || 2.4;
+    const cPos = phy.cargoPos ? { x: phy.cargoPos.x, y: phy.cargoPos.y, z: phy.cargoPos.z } : { x: 0, y: H * 0.5 + 0.02, z: 0 };
+    const cQuat = phy.cargoQuat ? { x: phy.cargoQuat.x, y: phy.cargoQuat.y, z: phy.cargoQuat.z, w: phy.cargoQuat.w } : { x: 0, y: 0, z: 0, w: 1 };
+    const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
+    const hasBeam = Boolean(state.beamType && state.beamType !== 'none');
+    const isFlatRack = state.cargoType === 'flatrack';
+    const oogGroup = isFlatRack && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
+    const oogMeta = oogGroup?.userData?.oogMeta || null;
+    const tareKg = isFlatRack ? Math.max(2500, (state.tareT || 4.8) * 1000) : Math.max(200, (state.weight || 20) * 1000);
+    const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || 4.8)) * 1000) : 0;
+
+    let oogPayload = null;
+    if (isFlatRack && oogMeta && oogMassKg > 0) {
+      oogLocalCenter = { x: oogMeta.offsetX || 0, y: (oogMeta.cargoBottomY || 0.45) + (oogMeta.cH || 1.8) * 0.5, z: oogMeta.offsetZ || 0 };
+      oogPayload = {
+        massKg: oogMassKg, L: oogMeta.cL || L * 0.72, W: oogMeta.cW || W * 0.85, H: oogMeta.cH || 1.8,
+        localCenter: oogLocalCenter, lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.42
+      };
+    }
+
+    const b0 = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
+    targetBridge.buildRiggingChain({
+      hookPos: hPos,
+      cargo: { shape: isFlatRack ? 'flatrack' : 'box', massKg: tareKg, L, W, H, pos: cPos, rotation: cQuat, cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 } },
+      oogPayload,
+      beam: hasBeam ? {
+        type: state.beamType,
+        L: b0?.half?.x ? Math.max(1.5, b0.half.x * 2) : Math.max(1.5, L * 0.9),
+        W: b0?.half?.z ? Math.max(0.25, b0.half.z * 2) : (state.beamType === 'lifting_beam' ? W * 0.85 : 0.45),
+        H: b0?.half?.y ? Math.max(0.25, b0.half.y * 2) : 0.45,
+        massKg: Math.max(400, (state.beamMassT || 1.4) * 1000),
+        pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined,
+        rotation: b0?.q ? { x: b0.q.x, y: b0.q.y, z: b0.q.z, w: b0.q.w } : undefined
+      } : null,
+      floorY: 0
+    });
+
+    coupler = new TwoWayCableCoupler(targetBridge);
+    registerLinksFromSimCables({ bridge: targetBridge, coupler, state, phy, attachWorld, hasBeam, L, W, H });
+    rupture = new DynamicRuptureHandler({ bridge: targetBridge, coupler });
+    fracture = new BreakableJointFracture({ bridge: targetBridge });
+    bridge = targetBridge;
   }
 
   const syncUiBreaks = (state, phy) => {
@@ -131,32 +127,67 @@ export function installUnifiedPhysicsRuntime() {
 
   const api = {
     get enabled() { return enabled; },
-    isControlling() { return Boolean(enabled && bridge?.ready); },
-    setEnabled(flag) { enabled = Boolean(flag); if (!enabled) disposeWorld(); syncToggleLabel(); },
+    get mode() { return mode; },
+    isControlling() { return Boolean(enabled && mode === 'dynamic_event' && bridge?.ready); },
+    setEnabled(flag) {
+      enabled = Boolean(flag);
+      if (!enabled) { disposeActiveBridge(); warmBridge?.dispose?.(); warmBridge = null; mode = 'normal_hoist'; eventReason = null; }
+      else { warmUpBridge(); }
+      syncToggleLabel();
+    },
     ensureUI: ensureToggleBtn,
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
-    reset() { disposeWorld(); },
+    reset() {
+      disposeActiveBridge();
+      mode = 'normal_hoist';
+      eventReason = null;
+      lastSnapshot = null;
+      syncToggleLabel();
+      if (enabled) warmUpBridge();
+    },
     stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
-      const hasOog = Boolean(state.cargoType === 'flatrack' && state.oogHasCargo !== false && activeCargoVisual?.getObjectByName?.('flatRackOogCargo')?.userData?.oogMeta);
-      const sig = makeSignature(state, phy, hasOog);
-      if (!bridge || sig !== syncSignature) {
-        if (!loading) rebuildFromSimState(state, phy, activeCargoVisual, attachWorld);
-        return false;
+
+      if (mode === 'normal_hoist') {
+        const dmgSum = window.SafeLiftStructuralDamage?.getSummary?.() || null;
+        const ev = detectDynamicEvent({ state, phy, structuralDamageSummary: dmgSum });
+        if (!ev.triggered) {
+          if (!warmBridge && !loading) warmUpBridge();
+          lastSnapshot = captureExactPoseSnapshot({ state, phy, attachWorld });
+          return false; // Precision crane hoist solver retains full control (0.0 deg tilt, locked cable angle!)
+        }
+        // Instant 0-frame handover into Rapier3D 6-DOF on real dynamic event!
+        mode = 'dynamic_event';
+        eventReason = ev.reason;
+        syncToggleLabel();
+        if (warmBridge?.ready) {
+          const readyBridge = warmBridge;
+          warmBridge = null;
+          populateBridgeFromExactPose(readyBridge, state, phy, activeCargoVisual, attachWorld);
+        } else if (!loading) {
+          warmUpBridge();
+          return false;
+        }
+      }
+
+      if (!bridge?.ready) {
+        if (warmBridge?.ready) {
+          const readyBridge = warmBridge;
+          warmBridge = null;
+          populateBridgeFromExactPose(readyBridge, state, phy, activeCargoVisual, attachWorld);
+        } else {
+          if (!loading) warmUpBridge();
+          return false;
+        }
       }
 
       phy.rigLive = true;
       syncUiBreaks(state, phy);
-      const allLinks = coupler.getAllLinks();
-      const anyBroken = allLinks.some((l) => l.broken);
-      if (!anyBroken) {
+      if (!coupler.getAllLinks().some((l) => l.broken)) {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
-        // NEVER apply high linearDamping while airborne — keep <= 0.05 so gravity pulls 25t cargo at 100% hoist lowering speed!
         bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);
-        if (bridge.bodyIds.has('spreader_beam')) {
-          bridge.setBodyDamping('spreader_beam', 0.04, cargoOnFloor ? 4.2 : 2.8);
-        }
+        if (bridge.bodyIds.has('spreader_beam')) bridge.setBodyDamping('spreader_beam', 0.04, cargoOnFloor ? 4.2 : 2.8);
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       bridge.stepFrame(frameDt);
@@ -170,7 +201,6 @@ export function installUnifiedPhysicsRuntime() {
       phy.cargoVel?.set(cTf.linvel.x, cTf.linvel.y, cTf.linvel.z);
       phy.groundClearance = Math.max(0, cTf.position.y - (state.H || 2.4) * 0.5);
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
-
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);
 
@@ -205,12 +235,16 @@ export function installUnifiedPhysicsRuntime() {
       return true;
     },
     getDiagnostics() {
-      return { enabled, controlling: Boolean(enabled && bridge?.ready), rupture: rupture?.getSummary?.() || null, fracture: fracture?.getSummary?.() || null };
+      return {
+        enabled, mode, eventReason, warmReady: Boolean(warmBridge?.ready),
+        controlling: api.isControlling(), lastSnapshot,
+        rupture: rupture?.getSummary?.() || null, fracture: fracture?.getSummary?.() || null
+      };
     }
   };
 
   window.SafeLiftUnifiedPhysics = api;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureToggleBtn, { once: true });
-  else setTimeout(ensureToggleBtn, 0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { ensureToggleBtn(); warmUpBridge(); }, { once: true });
+  else setTimeout(() => { ensureToggleBtn(); warmUpBridge(); }, 0);
   return api;
 }

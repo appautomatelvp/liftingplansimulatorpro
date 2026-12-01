@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 14:24 | Nhánh: feat/horizon-clouds | Commit cuối: 87895dd test(physics): add smooth 25t hoist/lower realism Golden Tests (Step 3) (8 minutes ago)
-Tổng: 410 file, 196012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 14:26 | Nhánh: feat/horizon-clouds | Commit cuối: 4692c78 feat(physics): add UnifiedHandoverController & <1mm 1:1 cable sync (Step 1) (2 minutes ago)
+Tổng: 410 file, 196049 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -49,7 +49,7 @@ Tổng: 410 file, 196012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/rigging/draw_update.js (866 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
-- src/sim/session/prelift_reset.js (1145 dòng)
+- src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/session/presets_events.js (3680 dòng)
 - src/sim/session/ui_units_bom.js (1967 dòng)
 - src/sim/state.js (625 dòng)
@@ -278,7 +278,7 @@ Tổng: 410 file, 196012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/UnifiedCableSync.js` | 172 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
 | `src/rigging/UnifiedHandoverController.js` | 117 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 216 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM Hard RopeJoint + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc ⚡ Vật lý 3D cạnh 💥 Va chạm |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 250 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |
@@ -358,7 +358,7 @@ Tổng: 410 file, 196012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
-| `src/sim/session/prelift_reset.js` | 1145 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1148 |  ⚠️>300 |
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 1967 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |

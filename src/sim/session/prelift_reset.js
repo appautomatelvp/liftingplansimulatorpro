@@ -229,6 +229,9 @@
             if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && typeof activeCargoVisual !== 'undefined') {
                 window.SafeLiftStructuralDamage.reset(activeCargoVisual);
             }
+            if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
+                window.SafeLiftUnifiedPhysics.reset();
+            }
             phy.autoHoistActive = false;
             phy.hoistSpeed = 0;
             phy._setDownActive = false;
