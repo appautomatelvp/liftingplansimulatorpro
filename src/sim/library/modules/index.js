@@ -66,3 +66,11 @@ export {
   startCinematicUiFrame,
   updateCameraCinema
 } from './CameraFocusAndCinema.js';
+export {
+  getCameraFollowTargetWorld,
+  centerCameraOnFollowTarget,
+  ensureUiPanBias,
+  refreshUiPanBias,
+  updateCameraFollowSystem
+} from './CameraFollowSystem.js';
+export { runAnimateFrame } from './MainAnimationLoop.js';
