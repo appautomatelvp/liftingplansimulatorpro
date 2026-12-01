@@ -31,3 +31,19 @@ export {
   easeInOutCubic,
   createCameraRuntimeState
 } from './ReplayAndResizeLoop.js';
+export {
+  invalidateUiSafeNdcCache,
+  computeUiSafeNdcCenter,
+  getUiSafeNdcCenter,
+  panVectorToPlaceWorldAtNdc,
+  applyUiSafePanNow,
+  reframeAutoToUiSafeCenter
+} from './CameraUiSafeFrame.js';
+export {
+  getCinematicFocusWorld,
+  ensureCameraFollowState,
+  bakeCameraLockedOffset,
+  getHeroCameraOffset,
+  computeCinematicHeroPose,
+  frameCinematicHeroShot
+} from './CameraHeroPoseController.js';

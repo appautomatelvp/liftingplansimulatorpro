@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:18 | Nhánh: feat/horizon-clouds | Commit cuối: 0d897fa refactor(library): wave 2 step 2 - extract Assembly 3D preview and parts UI renderer modules (3 minutes ago)
-Tổng: 427 file, 98821 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 18:22 | Nhánh: feat/horizon-clouds | Commit cuối: 96f2e22 refactor(library): wave 2 step 3 - extract custom assets persistence, studio state, and replay/resize modules (4 minutes ago)
+Tổng: 429 file, 98860 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -29,7 +29,7 @@ Tổng: 427 file, 98821 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/gear/editor.js (3664 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/library/reconstruction_export.js (1396 dòng)
+- src/sim/library/reconstruction_export.js (1048 dòng)
 - src/sim/physics/beams_seed.js (3004 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
@@ -335,13 +335,15 @@ Tổng: 427 file, 98821 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/library/core.js` | 641 |  ⚠️>300 |
 | `src/sim/library/modules/AssemblyPartsPreview.js` | 146 | Dựng mesh từng phần tử tổ hợp 3D, cập nhật khung xem trước tổ hợp và lưu tổ hợp vào thư viện/mô phỏng |
 | `src/sim/library/modules/AssemblyPartsUiRenderer.js` | 212 | Dựng giao diện danh sách phương tiện đỡ và các kiện hàng trong Studio Tổ hợp 3D |
+| `src/sim/library/modules/CameraHeroPoseController.js` | 169 | Quản lý trạng thái bám camera, điểm lấy nét điện ảnh và tư thế khung hình Hero chuẩn tỷ lệ 1/3 |
+| `src/sim/library/modules/CameraUiSafeFrame.js` | 198 | Tính toán vùng khung hình an toàn không bị UI che (Safe NDC) và pan camera mềm vào đúng tỷ lệ 1/3 |
 | `src/sim/library/modules/Custom3DLibraryExport.js` | 216 | Xem trước mô hình 3D tùy chỉnh, lưu vào thư viện thiết bị và xuất file 3D định dạng OBJ chuẩn CAE |
 | `src/sim/library/modules/CustomAssetsAndStudioState.js` | 176 | Lưu/nạp tài sản 3D tùy chỉnh vào localStorage, đổi chế độ Studio, hiệu chuẩn tự trọng kiện và cập nhật kích thước/CoG |
 | `src/sim/library/modules/Image2DTo3DReconstructor.js` | 172 | Dựng mô hình 3D dạng khối nổi (relief extrusion) từ ảnh 2D và gọi AI Vision nhận diện kích thước |
-| `src/sim/library/modules/index.js` | 33 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
+| `src/sim/library/modules/index.js` | 49 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 660 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
-| `src/sim/library/reconstruction_export.js` | 1396 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
+| `src/sim/library/reconstruction_export.js` | 1048 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
 | `src/sim/manifest.js` | 39 |  |
 | `src/sim/physics.js` | 6 |  |
 | `src/sim/physics/beams_seed.js` | 3004 |  ⚠️>300 |
@@ -429,7 +431,7 @@ Tổng: 427 file, 98821 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
 | `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
-| `test/jobsite_lashing_follow_regression.test.js` | 160 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
+| `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
 | `test/liftplan.test.js` | 153 |  |
 | `test/load_path_gravity.test.js` | 62 |  |
 | `test/localized_hardware_stress.test.js` | 88 |  |

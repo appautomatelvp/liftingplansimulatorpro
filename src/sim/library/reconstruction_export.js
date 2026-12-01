@@ -176,383 +176,52 @@
             return GFX.LibraryModules.easeInOutCubic(t);
         }
 
-        function invalidateUiSafeNdcCache() {
-            _uiNdcDirty = true;
-            _uiNdcStamp = -1e9;
+        function _camDeps() {
+            return {
+                THREE, state, phy, camera, controls, camRt,
+                cargoComNow: typeof cargoComNow === 'function' ? cargoComNow : null,
+                groundSurfaceY: typeof groundSurfaceY === 'function' ? groundSurfaceY : null,
+                getDragTarget: () => (typeof dragTarget !== 'undefined' ? dragTarget : null),
+                getCameraFollowMarker: () => (typeof cameraFollowMarker !== 'undefined' ? cameraFollowMarker : null),
+                getPrevFollowWorldPos: () => prevFollowWorldPos,
+                setPrevFollowWorldPos: (v) => { prevFollowWorldPos = v; camRt.prevFollowWorldPos = v; },
+                getCamCinema: () => camCinema,
+                setCamCinema: (v) => { camCinema = v; camRt.camCinema = v; },
+                getCinematicFocusWorld, ensureCameraFollowState, ensureUiPanBias,
+                startCinematicUiFrame: typeof startCinematicUiFrame === 'function' ? startCinematicUiFrame : null,
+                syncCameraFollowUI: typeof syncCameraFollowUI === 'function' ? syncCameraFollowUI : null,
+                getActivityCameraFocusWorld, getCameraFollowTargetWorld, centerCameraOnFollowTarget,
+                bakeCameraLockedOffset, seedFlycamFromView, cycleCargoAngleShot,
+                applyUiSafePanNow, panVectorToPlaceWorldAtNdc, getUiSafeNdcCenter, invalidateUiSafeNdcCache
+            };
         }
+
+        function invalidateUiSafeNdcCache() { return GFX.LibraryModules.invalidateUiSafeNdcCache(camRt); }
         if (typeof window !== 'undefined') {
             window.invalidateUiSafeNdcCache = invalidateUiSafeNdcCache;
             if (typeof window.addEventListener === 'function') {
                 window.addEventListener('resize', invalidateUiSafeNdcCache, { passive: true });
             }
         }
-
-        /**
-         * Visible 3D “stage” center in NDC — cached.
-         * DOM layout (getBoundingClientRect / getComputedStyle) is expensive; refresh
-         * only when dirty, layout classes change, or TTL expires.
-         */
-        function computeUiSafeNdcCenter() {
-            const safeGetStyle = (el) => {
-                if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && el) {
-                    try { return window.getComputedStyle(el); } catch (e) {}
-                }
-                return (el && el.style) || { getPropertyValue: () => '', display: '', visibility: '' };
-            };
-            const w = Math.max(1, (typeof window !== 'undefined' && window.innerWidth) || 1280);
-            const h = Math.max(1, (typeof window !== 'undefined' && window.innerHeight) || 720);
-            let left = 0;
-            let right = w;
-            let top = 0;
-            let bottom = h;
-            const topBar = document.getElementById('top-bar');
-            if (topBar) {
-                const tb = topBar.getBoundingClientRect();
-                if (tb.bottom > 0) top = Math.max(top, tb.bottom);
-            }
-            const dockBar = document.getElementById('bottom-dock-bar');
-            if (dockBar) {
-                const db = dockBar.getBoundingClientRect();
-                if (db.top > 0 && db.top < h) bottom = Math.min(bottom, db.top);
-            }
-
-            if (document.body.classList.contains('gear-editor-open')) {
-                const gear = document.getElementById('gear-editor');
-                let leftEdge = 360;
-                if (gear) {
-                    const st = safeGetStyle(gear);
-                    if (st.display !== 'none') {
-                        const r = gear.getBoundingClientRect();
-                        if (r.width > 40 && r.right > 40) leftEdge = Math.max(r.right, 120);
-                        else leftEdge = Math.max(gear.offsetWidth + 10, 120);
-                    }
-                }
-                left = Math.max(left, Math.min(right - 160, leftEdge + 10));
-            } else {
-                const compliance = document.getElementById('compliance-hud-panel');
-                if (compliance && !compliance.classList.contains('hidden')) {
-                    const r = compliance.getBoundingClientRect();
-                    if (r.width > 40 && r.right > 40 && r.left < w * 0.5) {
-                        left = Math.max(left, Math.min(right - 160, r.right + 8));
-                    }
-                }
-                const hud = document.getElementById('dock-hud');
-                if (hud) {
-                    const st = safeGetStyle(hud);
-                    if (st.display !== 'none' && st.visibility !== 'hidden') {
-                        const r = hud.getBoundingClientRect();
-                        if (r.width > 40 && r.right > 40 && r.right < w * 0.42) {
-                            left = Math.max(left, Math.min(right - 160, r.right + 6));
-                        }
-                    }
-                }
-            }
-
-            if (document.body.classList.contains('drawer-open')) {
-                let drawerW = 420;
-                const resolved = (safeGetStyle(document.body).getPropertyValue?.('--safe-right') || '').trim();
-                if (resolved.endsWith('px')) {
-                    const px = parseFloat(resolved);
-                    if (px > 80) drawerW = px;
-                } else {
-                    const dwVar = (safeGetStyle(document.documentElement).getPropertyValue?.('--drawer-w') || '').trim();
-                    if (dwVar.endsWith('px')) {
-                        const px = parseFloat(dwVar);
-                        if (px > 80) drawerW = px;
-                    } else if (dwVar.includes('vw')) {
-                        drawerW = Math.min(480, Math.max(360, w * 0.26));
-                    }
-                }
-                const drawer = document.getElementById('right-side-drawer');
-                if (drawer && drawer.classList.contains('drawer-open')) {
-                    const r = drawer.getBoundingClientRect();
-                    if (r.width > 80 && r.left < w - 20 && r.left > w * 0.35) {
-                        drawerW = Math.max(drawerW, w - r.left);
-                    } else if (drawer.offsetWidth > 80) {
-                        drawerW = Math.max(drawerW, drawer.offsetWidth);
-                    }
-                }
-                right = Math.min(right, Math.max(left + 160, w - drawerW));
-            }
-
-            // Cinematic rule-of-thirds inside the free stage:
-            // right drawer open → subject on LEFT third (matches boot reference shot)
-            // left gear open → subject on RIGHT third
-            // both / neither → slight left bias
-            const stageW = Math.max(1, right - left);
-            const stageH = Math.max(1, bottom - top);
-            const drawerOpen = document.body.classList.contains('drawer-open');
-            const gearOpen = document.body.classList.contains('gear-editor-open');
-            let hx = 0.42;
-            if (drawerOpen && !gearOpen) hx = 1 / 3;
-            else if (gearOpen && !drawerOpen) hx = 2 / 3;
-            else if (drawerOpen && gearOpen) hx = 0.5;
-            // Slightly below vertical mid — high-angle look keeps cargo grounded
-            const hy = 0.55;
-            const cx = left + stageW * hx;
-            const cy = top + stageH * hy;
-            _uiNdc.x = (cx / w) * 2 - 1;
-            _uiNdc.y = -((cy / h) * 2 - 1);
-            _uiNdc._left = left;
-            _uiNdc._right = right;
-            _uiNdc._hx = hx;
-            return _uiNdc;
-        }
-
-        function getUiSafeNdcCenter(force) {
-            const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
-            const layoutKey = (document.body.classList.contains('drawer-open') ? 'D' : '-')
-                + (document.body.classList.contains('gear-editor-open') ? 'G' : '-');
-            if (layoutKey !== _uiNdcLayoutKey) {
-                _uiNdcLayoutKey = layoutKey;
-                _uiNdcDirty = true;
-            }
-            if (force || _uiNdcDirty || (now - _uiNdcStamp) > UI_NDC_TTL_MS) {
-                computeUiSafeNdcCenter();
-                _uiNdcStamp = now;
-                _uiNdcDirty = false;
-            }
-            return _uiNdc;
-        }
-
-        /** Pan camera+target so focus lands on UI-safe NDC (full strength). */
-        function applyUiSafePanNow(focusWorld) {
-            if (!camera || !controls) return false;
-            const focus = focusWorld || getCinematicFocusWorld(_camFocus);
-            if (!focus) return false;
-            camera.updateMatrixWorld(true);
-            const pan = panVectorToPlaceWorldAtNdc(focus, getUiSafeNdcCenter(true), _camPan);
-            if (pan.lengthSq() < 1e-8) return false;
-            camera.position.add(pan);
-            controls.target.add(pan);
-            if (state.cameraFollow) {
-                if (!state.cameraFollow.lockedOffset) state.cameraFollow.lockedOffset = new THREE.Vector3();
-                state.cameraFollow.lockedOffset.copy(camera.position).sub(controls.target);
-                // Bias = look-at shift vs raw subject so Auto keeps the 1/3 framing
-                const bias = ensureUiPanBias(state.cameraFollow);
-                bias.copy(controls.target).sub(focus);
-            }
-            if (typeof prevFollowWorldPos !== 'undefined') prevFollowWorldPos = null;
-            return true;
-        }
-
-        /** Soft pan-only reframe so cargo sits in the free viewport (Auto / Fly). No orbit spin. */
-        function reframeAutoToUiSafeCenter(opts) {
-            if (!camera || !controls) return false;
-            const cf = ensureCameraFollowState();
-            if (cf.orbiting || cf.userManual) return false;
-            const behavior = cf.behavior || 'cinema';
-            // Hold or pure Follow: never yank or auto-zoom the user's current lens when opening/closing tabs
-            if (behavior === 'lock' || behavior === 'cinema' || !cf.enabled) return false;
-            invalidateUiSafeNdcCache();
-
-            if (behavior === 'flycam') {
-                // keep flycam orbit; only pan into free stage
-            } else if (behavior !== 'angleCycle') {
-                cf.behavior = 'cinema';
-                cf.enabled = true;
-                cf.stableView = true;
-            }
-            cf.paused = false;
-
-            const duration = (opts && opts.duration != null) ? opts.duration : 0.45;
-            if (typeof startCinematicUiFrame === 'function') {
-                startCinematicUiFrame({ duration, force: true });
-            }
-            const delay = (opts && opts.delay != null) ? opts.delay : 320;
-            setTimeout(() => {
-                if (!camera || !controls) return;
-                const cur = state.cameraFollow;
-                if (!cur || cur.orbiting || cur.userManual || cur.behavior === 'lock') return;
-                applyUiSafePanNow(getCinematicFocusWorld());
-                if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
-            }, delay);
-            return true;
-        }
+        function computeUiSafeNdcCenter() { return GFX.LibraryModules.computeUiSafeNdcCenter(camRt); }
+        function getUiSafeNdcCenter(force) { return GFX.LibraryModules.getUiSafeNdcCenter(force, camRt); }
+        function applyUiSafePanNow(focusWorld) { return GFX.LibraryModules.applyUiSafePanNow(focusWorld, _camDeps()); }
+        function reframeAutoToUiSafeCenter(opts) { return GFX.LibraryModules.reframeAutoToUiSafeCenter(opts, _camDeps()); }
         if (typeof window !== 'undefined') {
             window.getUiSafeNdcCenter = getUiSafeNdcCenter;
             window.reframeAutoToUiSafeCenter = reframeAutoToUiSafeCenter;
             window.applyUiSafePanNow = applyUiSafePanNow;
         }
 
-        /** @param {THREE.Vector3} [out] optional target buffer */
-        function getCinematicFocusWorld(out) {
-            const dest = out || _camFocus;
-            if (typeof cargoComNow === 'function') {
-                const cog = cargoComNow();
-                if (cog) dest.copy(cog);
-                else dest.set(0, 1.4, 0);
-            } else if (phy && phy.cargoPos) {
-                dest.copy(phy.cargoPos);
-            } else {
-                dest.set(0, 1.4, 0);
-            }
-            if (phy && phy.hookPos) {
-                _camV1.copy(phy.hookPos);
-            } else {
-                _camV1.copy(dest).y += 4;
-            }
-            // Bias slightly toward the hook so the whole lift reads in frame
-            dest.lerp(_camV1, 0.22);
-            dest.y += 0.35;
-            return dest;
-        }
-
-        function ensureCameraFollowState() {
-            if (!state.cameraFollow) {
-                state.cameraFollow = {
-                    enabled: true,
-                    behavior: 'cinema',
-                    mode: 'auto',
-                    smart: true,
-                    customOffset: new THREE.Vector3(),
-                    lockedOffset: null,
-                    angleIndex: 0,
-                    flycamPhase: 0,
-                    flycamPitch: 0.34,
-                    flycamDist: 22,
-                    flycamSeeded: false,
-                    flycamYawRate: 0.12,
-                    orbiting: false,
-                    paused: false,
-                    suppressUiReframe: true,
-                    stableView: true,
-                    userManual: false,
-                    focusOverride: null
-                };
-            }
-            if (state.cameraFollow.smart == null) state.cameraFollow.smart = true;
-            if (!state.cameraFollow.behavior) state.cameraFollow.behavior = state.cameraFollow.enabled ? 'cinema' : 'lock';
-            if (state.cameraFollow.behavior === 'holdAngle') state.cameraFollow.behavior = 'angleCycle';
-            if (state.cameraFollow.angleIndex == null) state.cameraFollow.angleIndex = 0;
-            if (state.cameraFollow.flycamPhase == null) state.cameraFollow.flycamPhase = 0;
-            if (state.cameraFollow.flycamPitch == null) state.cameraFollow.flycamPitch = 0.34;
-            if (state.cameraFollow.flycamDist == null) state.cameraFollow.flycamDist = 22;
-            if (state.cameraFollow.flycamSeeded == null) state.cameraFollow.flycamSeeded = false;
-            if (state.cameraFollow.flycamYawRate == null) state.cameraFollow.flycamYawRate = 0.12;
-            if (state.cameraFollow.suppressUiReframe == null) state.cameraFollow.suppressUiReframe = true;
-            if (state.cameraFollow.stableView == null) state.cameraFollow.stableView = true;
-            if (state.cameraFollow.userManual == null) state.cameraFollow.userManual = false;
-            if (state.cameraFollow.bootThirdsPending == null) state.cameraFollow.bootThirdsPending = false;
-            return state.cameraFollow;
-        }
-
-        /** Lock current camera−target as the cinematic angle (no snap). */
-        function bakeCameraLockedOffset() {
-            const cf = ensureCameraFollowState();
-            if (!camera || !controls) return null;
-            if (!cf.lockedOffset) cf.lockedOffset = new THREE.Vector3();
-            cf.lockedOffset.copy(camera.position).sub(controls.target);
-            return cf.lockedOffset;
-        }
-
-        /** Designed hero angle from scene boot camera (high ¾, cargo left / open stage right). */
-        function getHeroCameraOffset() {
-            // camera (-13.5, 9.2, 19.5) − target (3.2, 3.2, -0.6)
-            return new THREE.Vector3(-16.7, 6.0, 20.1);
-        }
-
-        /**
-         * Compute cinematic hero pose: photography rule-of-thirds in the free stage
-         * (LEFT third when right drawer is open).
-         */
-        function computeCinematicHeroPose(opts) {
-            if (!camera || !controls) return null;
-            invalidateUiSafeNdcCache();
-            const focus = getCinematicFocusWorld(_camFocus).clone();
-            const useHero = !(opts && opts.keepAngle);
-            let offset;
-            if (opts && opts.offset) {
-                offset = opts.offset.clone();
-            } else if (useHero) {
-                offset = getHeroCameraOffset();
-            } else {
-                offset = camera.position.clone().sub(controls.target);
-            }
-            if (offset.lengthSq() < 1e-6) offset = getHeroCameraOffset();
-
-            const midTarget = focus.clone();
-            const midPos = midTarget.clone().add(offset);
-
-            const savePos = camera.position.clone();
-            const saveTarget = controls.target.clone();
-            camera.position.copy(midPos);
-            controls.target.copy(midTarget);
-            camera.lookAt(midTarget);
-            camera.updateMatrixWorld(true);
-
-            const desired = getUiSafeNdcCenter(true);
-            const pan = panVectorToPlaceWorldAtNdc(focus, desired, _camPan);
-            const toTarget = midTarget.clone().add(pan);
-            let toPos = midPos.clone().add(pan);
-            const dolly = (opts && opts.dolly != null) ? opts.dolly : 1.04;
-            _camV1.copy(toPos).sub(toTarget);
-            toPos = toTarget.clone().addScaledVector(_camV1, dolly);
-
-            camera.position.copy(savePos);
-            controls.target.copy(saveTarget);
-            camera.updateMatrixWorld(true);
-
-            return { focus, offset, toPos, toTarget, desired };
-        }
-
-        /**
-         * Auto / Boot: frame cargo on the cinematic hero angle + rule of thirds.
-         * immediate:true → snap (for under-loader warm-up); else smooth tween.
-         */
-        function frameCinematicHeroShot(opts) {
-            const cf = ensureCameraFollowState();
-            if (!camera || !controls) return false;
-            // Explicit Auto/boot always wins; only block while user is mid-drag
-            if (cf.orbiting && !(opts && opts.force)) return false;
-
-            cf.userManual = false;
-            cf.orbiting = false;
-            cf.behavior = 'cinema';
-            cf.enabled = true;
-            cf.smart = true;
-            cf.stableView = true;
-            cf.suppressUiReframe = true;
-            cf.paused = false;
-            ensureUiPanBias(cf).set(0, 0, 0);
-            if (typeof camCinema !== 'undefined') camCinema = null;
-
-            const pose = computeCinematicHeroPose(opts);
-            if (!pose) return false;
-
-            cf.lockedOffset = pose.offset.clone();
-
-            if (opts && opts.immediate) {
-                camera.position.copy(pose.toPos);
-                controls.target.copy(pose.toTarget);
-                camera.lookAt(pose.toTarget);
-                camera.updateMatrixWorld(true);
-                cf.lockedOffset.copy(camera.position).sub(controls.target);
-                ensureUiPanBias(cf).copy(controls.target).sub(pose.focus);
-                cf.paused = false;
-                prevFollowWorldPos = null;
-                if (controls) controls.update();
-                if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
-                return true;
-            }
-
-            const duration = (opts && opts.duration != null) ? opts.duration : 0.95;
-            camCinema = {
-                t: 0,
-                dur: Math.max(0.45, duration),
-                fromPos: camera.position.clone(),
-                fromTarget: controls.target.clone(),
-                toPos: pose.toPos,
-                toTarget: pose.toTarget
-            };
-            cf.paused = true;
-            prevFollowWorldPos = null;
-            if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
-            return true;
-        }
+        function getCinematicFocusWorld(out) { return GFX.LibraryModules.getCinematicFocusWorld(out, _camDeps()); }
+        function ensureCameraFollowState() { return GFX.LibraryModules.ensureCameraFollowState(_camDeps()); }
+        function bakeCameraLockedOffset() { return GFX.LibraryModules.bakeCameraLockedOffset(_camDeps()); }
+        function getHeroCameraOffset() { return GFX.LibraryModules.getHeroCameraOffset(THREE); }
+        function computeCinematicHeroPose(opts) { return GFX.LibraryModules.computeCinematicHeroPose(opts, _camDeps()); }
+        function frameCinematicHeroShot(opts) { return GFX.LibraryModules.frameCinematicHeroShot(opts, _camDeps()); }
         if (typeof window !== 'undefined') {
             window.frameCinematicHeroShot = frameCinematicHeroShot;
-            window.playBootThirdsIntro = frameCinematicHeroShot; // alias
+            window.playBootThirdsIntro = frameCinematicHeroShot;
             window.computeCinematicHeroPose = computeCinematicHeroPose;
         }
 
@@ -890,25 +559,8 @@
             window.startCinematicFocusSubject = startCinematicFocusSubject;
         }
 
-        /** @param {THREE.Vector3} [out] optional target buffer */
         function panVectorToPlaceWorldAtNdc(worldPoint, desiredNdc, out) {
-            const dest = out || _camPan;
-            _camNdc.copy(worldPoint).project(camera);
-            if (!isFinite(_camNdc.x) || !isFinite(_camNdc.y)) {
-                return dest.set(0, 0, 0);
-            }
-            const dx = desiredNdc.x - _camNdc.x;
-            const dy = desiredNdc.y - _camNdc.y;
-            if (dx * dx + dy * dy < 1e-10) return dest.set(0, 0, 0);
-            const dist = Math.max(0.8, camera.position.distanceTo(worldPoint));
-            const vFov = (camera.fov || 50) * Math.PI / 180;
-            const halfH = Math.tan(vFov * 0.5) * dist;
-            const halfW = halfH * (camera.aspect || (window.innerWidth / Math.max(1, window.innerHeight)));
-            _camRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
-            _camUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
-            return dest
-                .copy(_camRight).multiplyScalar(-dx * halfW)
-                .addScaledVector(_camUp, -dy * halfH);
+            return GFX.LibraryModules.panVectorToPlaceWorldAtNdc(worldPoint, desiredNdc, out, _camDeps());
         }
 
         /**
