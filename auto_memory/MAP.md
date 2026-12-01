@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:08 | Nhánh: feat/horizon-clouds | Commit cuối: 9921804 feat(seo): split static bilingual SEO landing pages (/, /vi/) and 3D simulator (/app/) (4 minutes ago)
+Cập nhật: 2026-12-01 10:09 | Nhánh: feat/horizon-clouds | Commit cuối: 39fb4bb feat(seo): add 4 free bilingual rigging calculators backed by locked standards and /app/ launch handoff (37 seconds ago)
 Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

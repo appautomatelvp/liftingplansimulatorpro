@@ -37,9 +37,9 @@ export function calcSlingTensionTool({
   const horizontalForceT = legTensionT * Math.cos((alpha * Math.PI) / 180);
   const utilizationPct = (legTensionT / wll) * 100;
   const angleEval = evaluateAngleStatus(alpha);
-  const status = utilizationPct > 100 || angleEval.status === 'FORBIDDEN'
+  const status = utilizationPct > 100 || angleEval.isCritical
     ? 'FAIL'
-    : (utilizationPct >= 80 || angleEval.status === 'CAUTION' ? 'WARN' : 'SAFE');
+    : (utilizationPct >= 80 || angleEval.isWarning ? 'WARN' : 'SAFE');
 
   return {
     loadT: mass,
