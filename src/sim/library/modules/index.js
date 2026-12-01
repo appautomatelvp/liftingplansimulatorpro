@@ -47,3 +47,22 @@ export {
   computeCinematicHeroPose,
   frameCinematicHeroShot
 } from './CameraHeroPoseController.js';
+export {
+  bootstrapCameraFollow,
+  takeManualCameraControl,
+  markCameraViewSettled,
+  cycleCargoAngleShot,
+  bakeCinematicHoldAngle
+} from './CameraManualAndAngles.js';
+export {
+  seedFlycamFromView,
+  setCameraBehavior
+} from './CameraBehaviorModes.js';
+export {
+  resolveCameraFocusKind,
+  getActivityCameraFocusWorld,
+  startCinematicFocusSubject,
+  setCameraFocusOverride,
+  startCinematicUiFrame,
+  updateCameraCinema
+} from './CameraFocusAndCinema.js';

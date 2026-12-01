@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:22 | Nhánh: feat/horizon-clouds | Commit cuối: 96f2e22 refactor(library): wave 2 step 3 - extract custom assets persistence, studio state, and replay/resize modules (4 minutes ago)
-Tổng: 429 file, 98860 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 18:25 | Nhánh: feat/horizon-clouds | Commit cuối: 713b37e refactor(library): wave 2 step 4 - extract Camera UI Safe NDC and Hero Pose modules (4 minutes ago)
+Tổng: 432 file, 98891 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -29,7 +29,7 @@ Tổng: 429 file, 98860 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/gear/editor.js (3664 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/library/reconstruction_export.js (1048 dòng)
+- src/sim/library/reconstruction_export.js (644 dòng)
 - src/sim/physics/beams_seed.js (3004 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
@@ -335,15 +335,18 @@ Tổng: 429 file, 98860 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/library/core.js` | 641 |  ⚠️>300 |
 | `src/sim/library/modules/AssemblyPartsPreview.js` | 146 | Dựng mesh từng phần tử tổ hợp 3D, cập nhật khung xem trước tổ hợp và lưu tổ hợp vào thư viện/mô phỏng |
 | `src/sim/library/modules/AssemblyPartsUiRenderer.js` | 212 | Dựng giao diện danh sách phương tiện đỡ và các kiện hàng trong Studio Tổ hợp 3D |
+| `src/sim/library/modules/CameraBehaviorModes.js` | 86 | Chuyển đổi 4 chế độ hành vi camera (Follow, Giữ/Lock, Xoay Góc, Flycam) và đồng bộ góc quỹ đạo Flycam |
+| `src/sim/library/modules/CameraFocusAndCinema.js` | 194 | Xác định đối tượng lấy nét camera (Hook/CoG/LP/Cargo), ghi đè tiêu điểm tạm và chuyển cảnh tween điện ảnh |
 | `src/sim/library/modules/CameraHeroPoseController.js` | 169 | Quản lý trạng thái bám camera, điểm lấy nét điện ảnh và tư thế khung hình Hero chuẩn tỷ lệ 1/3 |
+| `src/sim/library/modules/CameraManualAndAngles.js` | 132 | Khởi tạo bám camera, tiếp quản điều khiển chuột thủ công, ổn định góc nhìn và xoay 12 góc quay quanh kiện hàng |
 | `src/sim/library/modules/CameraUiSafeFrame.js` | 198 | Tính toán vùng khung hình an toàn không bị UI che (Safe NDC) và pan camera mềm vào đúng tỷ lệ 1/3 |
 | `src/sim/library/modules/Custom3DLibraryExport.js` | 216 | Xem trước mô hình 3D tùy chỉnh, lưu vào thư viện thiết bị và xuất file 3D định dạng OBJ chuẩn CAE |
 | `src/sim/library/modules/CustomAssetsAndStudioState.js` | 176 | Lưu/nạp tài sản 3D tùy chỉnh vào localStorage, đổi chế độ Studio, hiệu chuẩn tự trọng kiện và cập nhật kích thước/CoG |
 | `src/sim/library/modules/Image2DTo3DReconstructor.js` | 172 | Dựng mô hình 3D dạng khối nổi (relief extrusion) từ ảnh 2D và gọi AI Vision nhận diện kích thước |
-| `src/sim/library/modules/index.js` | 49 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
+| `src/sim/library/modules/index.js` | 68 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 660 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
-| `src/sim/library/reconstruction_export.js` | 1048 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
+| `src/sim/library/reconstruction_export.js` | 644 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
 | `src/sim/manifest.js` | 39 |  |
 | `src/sim/physics.js` | 6 |  |
 | `src/sim/physics/beams_seed.js` | 3004 |  ⚠️>300 |
@@ -477,7 +480,7 @@ Tổng: 429 file, 98860 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/tier_entitlements_cms.test.js` | 109 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
 | `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
 | `test/unified_multibody_physics.test.js` | 163 | Golden Tests kiểm chứng Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints) trên 3 kịch bản: nâng kiện 20t lệch CoG, đứt 1/4 cáp ở 5m & rơi đập sàn gãy chi tiết fragile |
-| `test/v2_ux_dunnage_ruler_regression.test.js` | 151 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
+| `test/v2_ux_dunnage_ruler_regression.test.js` | 155 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
