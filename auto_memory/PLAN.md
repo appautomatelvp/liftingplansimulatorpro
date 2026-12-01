@@ -27,7 +27,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
   - Quả cầu Trọng tâm CoG 3D trực tiếp, lưới mét sàn CAD, chế độ nhìn xuyên thấu **X-Ray**, và hiển thị Tai cẩu (Padeye) chuẩn màu vàng công nghiệp.
 - Nối mở rộng vào `src/graphics/CustomCargoMeshBuilder.js` (≤ 18 dòng) để khi đưa sang Xưởng Cẩu 3D hiển thị y hệt 100% mọi khối mới kể cả khối đùn 2D!
 
-#### [ ] Bước 3: Sân Khấu Tương Tác Chuột Kiểu Paint 3D / SolidCraft (`src/ui/cad_studio_viewport.js`)
+#### [x] Bước 3: Sân Khấu Tương Tác Chuột Kiểu Paint 3D / SolidCraft (`src/ui/cad_studio_viewport.js`)
 - Tạo `src/ui/cad_studio_viewport.js` (< 245 dòng):
   - `OrbitControls` xoay/zoom mượt + **`TransformControls` Gizmo 3 chế độ**: `W` (Di chuyển mũi tên X/Y/Z), `E` (Xoay vòng tròn góc), `R` (Kéo co giãn trực tiếp Dài/Rộng/Cao), hỗ trợ bắt dính lưới (`0.1m / 0.25m / 0.5m` & `15°`).
   - **Raycasting trực tiếp lên bề mặt 3D:**
