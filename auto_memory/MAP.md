@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:11 | Nhánh: feat/horizon-clouds | Commit cuối: e5b57c2 fix(seo): align sling angle critical/warning status with locked slingAngle.js (2 minutes ago)
-Tổng: 357 file, 187713 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:12 | Nhánh: feat/horizon-clouds | Commit cuối: 18ff91d feat(seo): add bilingual 3D lifting plan public sample gallery (/gallery/, /vi/thu-vien-mau/) (58 seconds ago)
+Tổng: 360 file, 187861 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3199 dòng)
@@ -105,6 +105,7 @@ Tổng: 357 file, 187713 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `docs/architecture/UI_LAYER.md` | 18 |  |
 | `docs/PRODUCT_UPGRADE_PLAN.md` | 282 |  |
 | `docs/SECURITY_THREAT_MODEL.md` | 110 |  |
+| `docs/SEO_SEARCH_CONSOLE_GUIDE.md` | 33 |  |
 | `docs/ui-id-registry.md` | 453 |  |
 | `docs/UPGRADE_PLAN_V2_FOR_FLASH.md` | 269 |  |
 | `docs/UPGRADE_PLAN_V3_SUPPLEMENT.md` | 181 |  |
@@ -135,6 +136,7 @@ Tổng: 357 file, 187713 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/capture-screens.js` | 56 |  |
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
+| `scripts/generate-sitemap.mjs` | 54 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
 | `scripts/manual_ban_giao.ps1` | 167 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
 | `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
 | `src/app/boot.js` | 70 |  |
@@ -402,6 +404,7 @@ Tổng: 357 file, 187713 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/saas_access.test.js` | 59 |  |
 | `test/security_headers.test.js` | 48 |  |
+| `test/seo_assets.test.js` | 61 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
 | `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |

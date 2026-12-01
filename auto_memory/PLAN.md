@@ -79,7 +79,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Sửa mỏng (`≤ 15 dòng`):** `src/sim/session/presets_events.js` nhận `?sample=<id>` nạp đúng preset kiện hàng + ngáng + cẩu tương ứng.
 - **Kiểm tra xong:** `npm run build` + kiểm tra 8 sample ID khớp 100% trong `test/seo_mini_tools.test.js`.
 
-#### [ ] Bước 4: Bộ SEO Kỹ Thuật Hoàn Chỉnh (`robots.txt`, `sitemap.xml`, OG Image) & Tài Liệu Search Console 5 Phút
+#### [x] Bước 4: Bộ SEO Kỹ Thuật Hoàn Chỉnh (`robots.txt`, `sitemap.xml`, OG Image) & Tài Liệu Search Console 5 Phút
 - **Tạo mới:**
   - `public/robots.txt`: cho phép Googlebot/Bingbot lập chỉ mục toàn bộ trang công khai (`/`, `/vi/`, `/tools/`, `/vi/cong-cu/`, `/gallery/`, `/vi/thu-vien-mau/`), chặn `/admin`, khai báo `Sitemap: https://safelift3d.com/sitemap.xml`.
   - `public/sitemap.xml` (và script nhỏ `scripts/generate-sitemap.mjs` < 90 dòng tự đồng bộ ngày `lastmod` và cặp `xhtml:link hreflang` cho mọi URL `https://safelift3d.com/...`).
