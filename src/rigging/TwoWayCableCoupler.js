@@ -198,23 +198,39 @@ export class TwoWayCableCoupler {
   }
 
   /**
-   * Syncs XPBD cable geometry: crisp taut line locked to RopeJoint anchors when taut, soft gravity drape when slack.
+   * Syncs visual cable geometry: razor-straight collinear points (0.000 m transverse jitter)
+   * when taut (tensionT > 0.05) clamped to <= 1.01*L0; soft gravity-draped XPBD only when slack/broken.
    */
   syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8 } = {}) {
     const activeCollider = collide || this.buildGravityDrapeCollider();
     for (const link of this.links.values()) {
-      if (!link.cableXpbd) continue;
       const wA = link.broken ? link.worldA : this.bridge.localToWorld(link.bodyA, link.localAnchorA);
       const wB = link.broken ? link.worldB : this.bridge.localToWorld(link.bodyB, link.localAnchorB);
       link.worldA = wA;
       link.worldB = wB;
       _vA.set(wA.x, wA.y, wA.z);
       _vB.set(wB.x, wB.y, wB.z);
-      if (!link.broken && !link.slack) {
-        link.cableXpbd.reset(_vA, _vB);
-        link.worldPts = link.cableXpbd.positions.map((p) => p.clone());
-      } else {
+
+      // Lock drawn intact cable length strictly <= restLengthM * 1.01
+      if (!link.broken) {
+        const span = _vA.distanceTo(_vB);
+        const maxDrawLen = link.restLengthM * 1.01;
+        if (span > maxDrawLen && span > 1e-6) {
+          _vB.sub(_vA).multiplyScalar(maxDrawLen / span).add(_vA);
+        }
+      }
+
+      const isTaut = !link.broken && !link.slack && link.tensionT > 0.05;
+      if (isTaut) {
+        const segs = link.cableXpbd ? link.cableXpbd.segments : 12;
+        if (link.cableXpbd) link.cableXpbd.reset(_vA, _vB);
+        const pts = new Array(segs + 1);
+        for (let i = 0; i <= segs; i++) pts[i] = new THREE.Vector3().lerpVectors(_vA, _vB, i / segs);
+        link.worldPts = pts;
+      } else if (link.cableXpbd) {
         link.worldPts = link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations });
+      } else {
+        link.worldPts = [_vA.clone(), _vB.clone()];
       }
     }
   }

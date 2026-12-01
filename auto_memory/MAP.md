@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 13:17 | Nhánh: feat/horizon-clouds | Commit cuối: e3fb587 feat(physics): tune anti-bounce damping, soft hoist ramp & rupture damping release (Step 3) (9 minutes ago)
-Tổng: 404 file, 195064 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 13:26 | Nhánh: feat/horizon-clouds | Commit cuối: a9b673f test(physics): add <1% stretch inextensible RopeJoint Golden Tests & substep hoist interpolation (Step 4) (9 minutes ago)
+Tổng: 404 file, 195087 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -46,7 +46,7 @@ Tổng: 404 file, 195064 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/hoist_contacts.js (1118 dòng)
 - src/sim/physics/step_engine.js (851 dòng)
 - src/sim/plan_wizard.js (650 dòng)
-- src/sim/rigging/draw_update.js (853 dòng)
+- src/sim/rigging/draw_update.js (860 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
 - src/sim/session/prelift_reset.js (1145 dòng)
@@ -273,7 +273,7 @@ Tổng: 404 file, 195064 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
 | `src/rigging/StsSpreaderRealism.js` | 174 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
-| `src/rigging/TwoWayCableCoupler.js` | 224 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD |
+| `src/rigging/TwoWayCableCoupler.js` | 240 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedPhysicsRuntime.js` | 246 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
@@ -351,7 +351,7 @@ Tổng: 404 file, 195064 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/step_engine.js` | 851 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
-| `src/sim/rigging/draw_update.js` | 853 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
+| `src/sim/rigging/draw_update.js` | 860 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
