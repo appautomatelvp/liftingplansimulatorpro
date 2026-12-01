@@ -97,7 +97,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/ortho_camera_and_theme_toggle.test.js` kiểm tra bảo toàn tỉ lệ khung hình khi đổi `3D ↔ 2D`, `SceneRenderer.setSize` với `OrthographicCamera`, và chuyển trạng thái 1 chạm `Dark Studio ↔ Light CAD`.
 - **Kiểm tra xong:** `npx vitest run test/ortho_camera_and_theme_toggle.test.js test/v2_ux_dunnage_ruler_regression.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 5: Hệ Mỹ Thuật Nút Bấm Công Nghiệp (Than Chì Lì – Vàng Công Nghiệp – Độ Khối Tactile)
+### [x] Bước 5: Hệ Mỹ Thuật Nút Bấm Công Nghiệp (Than Chì Lì – Vàng Công Nghiệp – Độ Khối Tactile)
 - **Tạo mới:** `src/styles/industrial_theme.css` (< 245 dòng, `@purpose: Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ`):
   - Định nghĩa bộ biến màu sạch theo ngôn ngữ `backsweep.com`:
     - Nền panel than chì lì: `#141518` / `#1b1d21` (thay xanh tím đậm `#0b1120` chói viền xanh neon).

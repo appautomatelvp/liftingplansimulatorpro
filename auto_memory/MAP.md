@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 09:03 | Nhánh: feat/horizon-clouds | Commit cuối: db6166a feat(graphics): add fwidth TechGridFloor shader and soft contact shadow plane (3 minutes ago)
+Cập nhật: 2026-12-01 09:04 | Nhánh: feat/horizon-clouds | Commit cuối: 8e8655e feat(camera): add 3D/2D orthographic bridge, smooth camera easing and 1-tap Dark/Light toggle (31 seconds ago)
 Tổng: 339 file, 186183 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

@@ -16,8 +16,9 @@
     <link rel="apple-touch-icon" href="/safelift3d-icons/branding/app-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/src/styles/app.css">
+    <link rel="stylesheet" href="/src/styles/industrial_theme.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
     <style>
         html, body {
@@ -255,6 +256,8 @@
                     <span class="text-[8px] transition-transform" id="arrow-gfx-menu">▼</span>
                 </button>
             </div>
+            <!-- ĐỔI NHANH 1 CHẠM DARK STUDIO ↔ LIGHT CAD SHEET -->
+            <button id="btn-quick-studio-theme" type="button" class="pendant-btn !py-1 !px-2 text-[11px] font-bold whitespace-nowrap flex items-center justify-center shadow" data-testid="quick-studio-theme" title="Đổi nhanh 1 chạm: Dark Studio (tối) ↔ Light CAD Sheet (sáng in hồ sơ)" aria-label="Đổi nhanh chế độ Sáng / Tối">🌙</button>
 
             <!-- 4. MENU HỒ SƠ & TIÊU CHUẨN -->
             <div id="menu-docs" class="menu-dropdown relative inline-block dropdown-wrapper shrink-0">
@@ -2932,6 +2935,14 @@
             <span id="cam-follow-label" class="text-[9px] font-semibold text-sky-300/90">Follow</span>
         </div>
 
+        <div class="mb-2 pb-2 border-b border-slate-800">
+            <div class="text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Chế độ chiếu (Projection)</div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-proj-3d" type="button" class="pendant-btn !py-1 !px-2 text-[11px] justify-center active" title="Phối cảnh 3D trực quan (Perspective)">🧊 3D Phối Cảnh</button>
+                <button id="btn-proj-2d" type="button" class="pendant-btn !py-1 !px-2 text-[11px] justify-center" title="Bản vẽ kỹ thuật 2D phẳng không méo phối cảnh (Orthographic)">📐 Bản Vẽ 2D</button>
+            </div>
+        </div>
+
         <div class="mb-2">
             <div class="text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">1. Góc nhìn cố định</div>
             <div class="grid grid-cols-3 gap-1.5">
@@ -3085,10 +3096,12 @@
             <button id="btn-close-gfx-popover" type="button" class="text-[11px] text-slate-400 hover:text-white px-1.5">✕</button>
         </div>
         <div class="space-y-2 text-[11px]">
+            <button id="btn-gfx-quick-theme" type="button" class="w-full pendant-btn !py-1.5 !px-2.5 text-[11px] justify-center font-bold" title="Chuyển nhanh giữa Dark Studio nền than chì và Light CAD Sheet nền sáng">🌙 Chuyển nhanh Dark Studio ↔ Light CAD</button>
             <div>
                 <label class="block text-slate-400 text-[10px] uppercase font-bold mb-1">Ánh sáng &amp; Môi trường:</label>
                 <select id="sel-gfx-preset" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded px-2 py-1 text-xs font-medium cursor-pointer">
                     <option value="liebherr_studio" selected>🌤️ Theo Giờ Việt Nam (Thời Gian Thực)</option>
+                    <option value="dark_studio">🖤 Dark Studio (Lưới Kỹ Thuật)</option>
                     <option value="overcast">☁️ Bãi Thử Nghiệm (Day)</option>
                     <option value="print_plan">📄 Bản Vẽ CAD (Print)</option>
                     <option value="sunset">🌅 Chiều Nắng Hoàng Hôn</option>
