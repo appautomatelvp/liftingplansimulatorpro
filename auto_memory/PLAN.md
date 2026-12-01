@@ -1,105 +1,100 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE (Hoàn tất 4/4 bước — 78/78 file Vitest / 485/485 tests + architecture:gate + vite build + check:dist + Playwright 5/5 xanh 100%)
-Tính năng: **FULL SOLID-BODY COLLISION & STRICT GRAVITY** — Khắc phục triệt để 3 lỗi Xuyên vật thể (Clipping), Bay lơ lửng (Anti-Gravity) và Xung đột bộ giải (Split-Brain) cho Unified Physics Engine
-Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-123601122026 (test - solid-collision-strict-gravity).zip`)
-Người lập kế hoạch: Principal Engineer / CTO (Đã thực thi trọn gói 4/4 bước sau khi Founder duyệt)
+Trạng thái: DONE (Hoàn tất 4/4 bước — 79/79 file Vitest / 488/488 tests + architecture:gate + vite build + check:dist + Playwright 5/5 xanh 100%)
+Tính năng: **INEXTENSIBLE ROPE CONSTRAINTS (KHÓA CỨNG CHIỀU DÀI CÁP < 1%)** — Thay thế Penalty Spring mềm bằng Hard Unilateral `RopeJoint` của Rapier3D WASM, chống giãn thun & chống bắn ngáng Spreader
+Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-130301122026 (test - inextensible-rope-joints).zip`)
+Người lập kế hoạch: Principal Engineer / CTO (Đã thực thi trọn gói 4/4 bước sau khi Founder duyệt mở khóa `[LOCK-01]` `RapierBackend.js`)
 
 ---
 
-## 1. CHẨN ĐOÁN NGUYÊN NHÂN GỐC RỄ (ĐÃ XÁC MINH TRONG CODE & ẢNH CHỤP)
-1. **Lỗi Split-Brain & Nút `⚡ Unified 3D` tàng hình trên thanh công cụ:**
-   - Trong `src/sim/physics/step_engine.js:207`, hàm `SafeLiftUnifiedPhysics.stepFrame(...)` chỉ được gọi **khi `enabled === true`**, trong khi nút `⚡ Vật lý Rapier3D` (`ensureToggleBtn()`) lại nằm bên trong `stepFrame()` và `enabled` mặc định là `false` → **nút chưa bao giờ được gắn ra màn hình** (đúng như ảnh chụp thực tế ở thanh dưới cùng chỉ có tới nút `💥 Fracture`), nên trình duyệt thực tế vẫn chạy bộ giải cũ!
-   - Ngay cả khi bật Unified Physics, nhánh `if (state.poseLock)` ở `step_engine.js:116-205` (gọi `applyLockedPose`, `seedBeamsFromKinematic`, `clampBeamAboveCargoRoof`, `resetFlatRackPayloadState`) và `src/sim/telemetry.js:184-186` (`spreaderRootGroup.position.copy(...)`) vẫn có thể ghi đè tọa độ Spreader/Payload nếu không khóa quyền kiểm soát tuyệt đối (Single Source of Truth).
-2. **Lỗi Xuyên Vật Thể (Clipping) giữa Spreader, Flat Rack và Kiện gỗ OOG:**
-   - `RiggingMultibodyBridge.js` hiện mới dựng `cargo` bằng **1 khối hộp đặc duy nhất**, chưa ghép Compound Collider hình chữ U (1 sàn đáy + 2 vách đỏ đầu/cuối) cho Flat Rack, chưa tách **Kiện gỗ OOG (`oog_payload`)** thành Dynamic Rigid Body độc lập nằm trên sàn Flat Rack, và chưa khớp đúng hình học dầm Spreader/H-Beam để các khối tự tì, cấn góc, trượt và chồng đè lên nhau.
-3. **Lỗi Bay Lơ Lửng (Anti-Gravity) & Xích Dựng Đứng:**
-   - Ở bộ giải cũ, `beams_seed.js` / `hoist_contacts.js` ép Spreader dừng trên không khi cáp trên bị cắt hoặc chùng.
-   - Ở tầng Unified Physics mới, cần khóa cứng `gravityScale = 1.0`, kiểm chứng chặt lực cáp **tuyệt đối chỉ chịu kéo** (`dist <= restLengthM` ⇒ `T = 0`), đồng bộ lệnh cắt cáp (`state.gear.uppers/legs[i].broken`) từ UI sang `DynamicRuptureHandler`, và bơm ngược đường cong dây chùng XPBD (có va chạm mặt kiện & sàn `y=0`) sang lưới hiển thị `phy.cables` để dây/xích luôn rũ xuống tự nhiên, không bao giờ dựng đứng.
+## 1. MỤC TIÊU & CHẨN ĐOÁN GỐC RỄ (ĐÃ XÁC MINH API RAPIER3D THỰC TẾ)
+- **Nguyên nhân lỗi "cáp giãn như dây thun & ngáng bắn vọt lên":**
+  - Trong `TwoWayCableCoupler.js`, cơ chế Penalty Spring hiện phải kẹp độ cứng `kStableCap = 0.08 * mEff / h²` để không nổ số. Với chuỗi khối lượng chênh lệch tới **55:1** (`Hook 450 kg ↔ Spreader 1,500 kg ↔ Cargo 25,000 kg`), lực lò xo mềm bị giãn dài hàng chục cm đến >1 m khi chịu tải 25 tấn, rồi tích trữ năng lượng đàn hồi phóng vọt thanh ngáng Spreader nhẹ lên không trung.
+- **Giải pháp chuẩn công nghiệp (đã kiểm chứng tồn tại trong `@dimforge/rapier3d-compat` đang cài):**
+  - Chuyển sang **Hard Unilateral `RopeJoint` nội sinh của Rapier3D**: `RAPIER.JointData.rope(maxLength, anchorA, anchorB)` — đây là ràng buộc khoảng cách 1 chiều ẩn (`dist <= maxLength`, chỉ khóa khi căng, chùng tự do khi `dist < maxLength`) được giải trực tiếp bằng bộ giải PGS Rust/WASM!
+  - Nâng độ chính xác bộ giải Rapier3D (từ mặc định `4/1/1/0.005` lên):
+    - `world.numSolverIterations = 16`
+    - `world.numInternalPgsIterations = 4`
+    - `world.maxCcdSubsteps = 4`
+    - `world.integrationParameters.normalizedAllowedLinearError = 0.001` (sai số vị trí 1 mm)
 
 ---
 
 ## 2. GIẢ ĐỊNH ĐÃ CHỌN & RÀNG BUỘC KIẾN TRÚC
-- **KHÔNG ĐỤNG BẤT KỲ FILE `[LOCKED]` NÀO** (`LOCK-01..06`: kể cả `RapierBackend.js` vì `RapierBackend.addCollider` đã hỗ trợ gắn nhiều collider lên 1 thân cứng và Rapier3D mặc định `gravityScale = 1.0` + va chạm rắn toàn phần giữa mọi thân động).
-- **Physics Quarantine tuyệt đối:** Toàn bộ file mới trong `src/core/physics-world/` dùng đơn vị SI (`m, kg, s, N`), **CẤM** import DOM, React, Three.js.
-- **KHÔNG nhồi code vào file cũ phình to:** Cấm nhồi thêm > 20 dòng vào `step_engine.js` hay `telemetry.js`; **TUYỆT ĐỐI KHÔNG ĐỤNG** `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
-- **Mọi file mới `< 250` dòng**, mở đầu bằng `// @purpose: ...`.
-- **Tương thích ngược 100%:** Ở trình duyệt (`/app/`), Unified Physics **bật mặc định** kèm nút công tắc rõ ràng **`⚡ Unified 3D` / `⚡ Vật lý Rapier3D`** ngay cạnh `💥 Va chạm` (`💥 Fracture`) để bật/tắt so sánh bất cứ lúc nào. Ở môi trường headless Node Vitest (không có `window`), toàn bộ **482+ tests cũ** chạy bình thường và xanh 100%.
+- **YÊU CẦU DUYỆT MỞ KHÓA CÓ KIỂM SOÁT `[LOCK-01]`:**
+  - Cần sự đồng ý của Founder để cập nhật **+12 dòng** vào `src/core/physics-world/RapierBackend.js` (tổng **~238 dòng < 250 dòng**):
+    1. Trong `init()`: thiết lập `numSolverIterations = 16`, `numInternalPgsIterations = 4`, `maxCcdSubsteps = 4`, `normalizedAllowedLinearError = 0.001` (có tùy chọn cấu hình qua `options`).
+    2. Trong `createImpulseJoint()`: thêm nhánh `type === 'rope'` gọi `RAPIER.JointData.rope(maxLength, anchorA, anchorB)`.
+    3. Thêm 1 hàm tiện ích `setBodyDamping(bodyId, linear, angular)` để giảm chấn mượt thanh ngáng & kiện hàng khi đang chịu tải treo.
+- **CẤM ĐỤNG (Bất khả xâm phạm):**
+  - Toàn bộ `[LOCK-02..06]` (`src/core/standards/*`, `firestore.rules`, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`, `src/sim/manifest.js`).
+  - Toàn bộ file cũ lớn: `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
+- **Physics Quarantine tuyệt đối:** `src/core/physics-world/` thuần SI (`m, kg, s, N`), **KHÔNG** import DOM, React hay Three.js.
+- **Mọi file mới/sửa trong đợt này `< 250` dòng**, giữ xanh 100% toàn bộ **485+ Vitest tests** + **5/5 Playwright E2E** + `architecture:gate` + `vite build`.
 
 ---
 
 ## 3. RỦI RO & PHÒNG NGỪA
-1. **Rơi khởi tạo bị nảy/kẹt giữa Flat Rack và Kiện gỗ OOG:** Khi đặt `oog_payload` lên sàn Flat Rack, tính đúng độ dày sàn đáy `deckThickness` + khe hở tiếp xúc `0.005 m` để 2 collider không giao cắt ngay khung hình 0 (tránh bật văng giả).
-2. **Nút `⚡ Unified 3D` bị tràn khỏi thanh dưới cùng trên màn hình hẹp:** Gắn nút ngắn gọn (`⚡ 3D` / `⚡ Rapier3D`) cạnh `💥 Va chạm`, đảm bảo `flex-shrink: 0` và gắn ngay khi `installUnifiedPhysicsRuntime()` khởi chạy (kèm `MutationObserver` nhẹ hoặc gọi `ensureUI()` mỗi khung hình trước mọi nhánh `return`), không phụ thuộc vào `enabled`.
-3. **Đồng bộ hình ảnh Spreader & OOG Payload sang Three.js:** `UnifiedPhysicsRuntime` phải ghi trực tiếp vào `phy.beams[0].x / .q` lẫn `phy.beams[0].group` (`spreaderRootGroup`), đồng thời cập nhật `flatRackOogCargo` (`worldPos → local của cargoRootGroup`) khi `state.cargoType === 'flatrack'`, và cập nhật `phy.oogState` để HUD/telemetry khớp 100%.
+1. **Tính lực căng `tensionN` cho HUD & kiểm tra đứt quá tải `T >= MBL` khi bỏ Penalty Spring:**
+   - Vì JS wrapper của Rapier `ImpulseJoint` không trả trực tiếp lực phản ứng `reactionForce`, `TwoWayCableCoupler.js` sẽ tính `tensionN` theo **động lực học cân bằng tải thực + hệ số khuếch đại động (DAF)**:
+     - Cáp chùng (`dist < restLengthM - 0.004`) ⇒ `tensionN = 0` tuyệt đối (`slack = true`).
+     - Các sợi cáp đang căng trên cùng một vật treo (`cargo` hoặc `spreader_beam`) chia tải trọng thực `m·(g + a_y)` theo đúng phương thẳng đứng `|dir.y|`, phân bố lệch trọng tâm CoG và độ giãn vi mô `ext_i` — đảm bảo tổng thành phần dọc bằng đúng trọng lượng kiện (VD ~20t / ~25t) và nhảy vọt DAF khi đứt 1 nhánh để `DynamicRuptureHandler` bắt `T >= MBL` chính xác!
+2. **Sốc giật khi cáp chuyển đột ngột từ chùng sang căng (`slack → taut`):**
+   - Dùng **Soft Hoist Ramp** (nội suy mượt vị trí đích `hoist_anchor` với gia tốc/tốc độ tối đa có kiểm soát trong `RiggingMultibodyBridge.setHoistTarget`) + giảm chấn `linearDamping` / `angularDamping` tối ưu cho `hook_block`, `spreader_beam` và `cargo` để thanh ngáng căng đều, không nảy bắn.
+3. **Tỷ lệ khối lượng lớn giữa `hook_block` (450 kg) ↔ `spreader_beam` (1,500 kg) ↔ `cargo` (25,000 kg):**
+   - Trong `RiggingMultibodyBridge`, tăng khối lượng hiệu dụng của `hook_block` (hoặc gắn thẳng `upper` RopeJoint vào `hoist_anchor` / `hook_block` kèm damping cao + 16 vòng solver × 4 PGS × 6 substeps) để loại bỏ hoàn toàn rung cộng hưởng giữa móc và ngáng.
 
 ---
 
 ## 4. BỔ SUNG SAU (KHÔNG LÀM TRONG ĐỢT NÀY)
-- Lưới va chạm lõm tùy ý (trimesh) cho mọi mô hình `.OBJ/.GLB` người dùng tự tải lên (đợt này dùng Compound Cuboids chuẩn hình học cho Flat Rack chữ U, OOG Crate, Container và Spreader/H-Beam).
-- Mô phỏng ma sát xích quấn trực tiếp quanh thành thép có biến dạng dẻo thành container.
+- Mô phỏng độ giãn đàn hồi vi mô theo đường cong ứng suất-biến dạng phi tuyến của cáp vải mềm riêng so với cáp thép/xích (đợt này mọi nhánh cáp dùng Hard `RopeJoint` `< 1%` độ giãn).
+- Ròng rọc trượt liên tục (pulley reeving) cho dây tời nhiều nhánh trên cần trục.
 
 ---
 
 ## 5. MVP — LỘ TRÌNH 4 BƯỚC THỰC HIỆN CHI TIẾT
 
-### [x] Bước 1: Quyền Kiểm Soát Tuyệt Đối (Single Source of Truth) & Bật Mặc Định Unified Physics
-- **Mục tiêu:** Chấm dứt hoàn toàn tình trạng Split-Brain; đảm bảo nút `⚡ Unified 3D` luôn hiển thị rõ cạnh `💥 Va chạm` và **bật mặc định** trên trình duyệt; khi Unified Physics đang bật & sẵn sàng, mọi tọa độ của `Spreader`, `Cargo`, `FlatRack OOG Payload` và `Shackles` chỉ đọc duy nhất từ `RiggingMultibodyBridge` (Rapier3D), ngắt toàn bộ ghi đè kinematic cũ.
-- **Sửa (≤ 25 dòng/file):**
-  - `src/rigging/UnifiedPhysicsRuntime.js` (tổng **~238 dòng**, giữ `< 250` dòng):
-    - Đổi mặc định trên trình duyệt `enabled = true` (vẫn cho bấm nút để bật/tắt so sánh).
-    - Gắn nút `#btn-toggle-unified-physics` ngay khi khởi tạo DOM + trong `ensureUI()` (không phụ thuộc `enabled`).
-    - Đồng bộ đầy đủ trạng thái cắt cáp từ UI (`state.gear.uppers[i].broken`, `state.gear.legs[i].broken`, `phy.cables[i].broken`) vào `DynamicRuptureHandler`.
-    - Khi chạy `stepFrame(...)`, ghi trực tiếp transform từ Rapier3D ra `phy.cargoPos/cargoQuat`, `phy.hookPos`, `phy.beams[0].x/.q` + `spreaderRootGroup`, `flatRackOogCargo` (tọa độ world từ thân cứng `oog_payload` đổi về local của `cargoRootGroup`), và `phy.cables[i].xpbdNodes / tensionT / slack`.
-  - `src/sim/physics/step_engine.js` (+12 dòng mỏng):
-    - Gọi `window.SafeLiftUnifiedPhysics?.ensureUI?.()` ngay đầu `stepPhysicsEngine()` (trước cả `if (state.poseLock)`!).
-    - Khi `window.SafeLiftUnifiedPhysics?.enabled` và không ở trạng thái khóa đặt phẳng ban đầu (hoặc khi có lệnh nâng/hạ/cắt cáp/nghiêng), trao quyền kiểm soát **trước** các hàm ghi đè cũ (`seedBeamsFromKinematic`, `runXpbdFrame`, `separateCargoFromBeam`, `stepFlatRackPayloadPhysics`) để ngắt hoàn toàn Split-Brain.
-  - `src/sim/telemetry.js` (+4 dòng mỏng):
-    - Bảo vệ đoạn ghi đè `spreaderRootGroup.position.copy(...)` (`line 184-186`) và `alignLinkedHardware`: bỏ qua ghi đè vị trí Spreader nếu `window.SafeLiftUnifiedPhysics?.isControlling?.()` đang nắm quyền.
-- **CẤM đụng:** `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, toàn bộ `[LOCK-01..06]`.
-- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
+### [x] Bước 1: Bổ Sung `RopeJoint` Cứng & Tăng Vòng Lặp Solver (`RapierBackend.js` + `RiggingMultibodyBridge.js`)
+- **Sửa (cần Founder duyệt mở khóa `[LOCK-01]`):**
+  - `src/core/physics-world/RapierBackend.js` (+12 dòng, tổng **~238 dòng < 250 dòng**):
+    - Trong `init()`: cấu hình `world.numSolverIterations = this.solverIterations` (mặc định `16`), `world.numInternalPgsIterations = this.pgsIterations` (mặc định `4`), `world.maxCcdSubsteps = 4`, `world.integrationParameters.normalizedAllowedLinearError = 0.001`.
+    - Trong `createImpulseJoint()`: hỗ trợ `type === 'rope'` gọi `RAPIER.JointData.rope(Math.max(0.05, maxLength), anchorA, anchorB)`.
+    - Thêm `setBodyDamping(bodyId, linearDamping, angularDamping)`.
+  - `src/core/physics-world/RiggingMultibodyBridge.js` (+15 dòng, tổng **~228 dòng < 250 dòng**):
+    - Thêm hàm `createRopeJoint({ id, bodyA, bodyB, anchorA, anchorB, maxLength })` và `removeJoint(jointId)`.
+    - Thêm **Soft Hoist Ramp** trong `setHoistTarget(pos, { maxSpeedMps, instant })` để chuyển động kéo tời luôn mượt, không teleport làm giật `RopeJoint`.
+    - Tăng độ ổn định khớp treo `hook_block` (tăng damping + khối lượng cụm puly móc hợp lý cho tải nặng) chống rung cộng hưởng với Spreader.
+- **CẤM đụng:** `[LOCK-02..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
+- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js test/solid_stacking_and_gravity.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 2: Compound Colliders & Va Chạm Chồng Đè Giữa Mọi Vật Thể (`src/core/physics-world/RiggingCompoundColliders.js`)
-- **Mục tiêu:** Mọi vật thể rắn trong cảnh đều có hình học va chạm thật để tì, cấn góc, trượt và chồng đè lên nhau không bao giờ xuyên.
-- **Tạo mới:**
-  - `src/core/physics-world/RiggingCompoundColliders.js` (**~215 dòng**, thuần SI trong Physics Quarantine, KHÔNG import DOM/Three.js, `@purpose: Xây dựng Compound Collider chuẩn hình học trong Rapier3D cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam với ma sát thép-gỗ thật để chống xuyên và chồng đè chính xác`):
-    - `buildFlatRackColliders({ L, W, H, deckThickness, wallThickness, wallHeight })`: trả về mảng 3 collider ghép hình chữ U (1 sàn đáy + 2 vách đầu `-X/+X`, `friction = 0.55`, `restitution = 0.08`).
-    - `buildSpreaderColliders({ type, L, W, H })`: trả về Compound Collider đúng tiết diện dầm ống/chữ H (`main beam` + 2 `crossbars` đầu nếu là `lifting_beam` / `h_beam`, `friction = 0.45`, `restitution = 0.08`).
-    - `buildOogPayloadBodySpec({ flatRack, oog })`: tính tọa độ đặt sạch trên mặt sàn đáy Flat Rack (không kẹt giao cắt khung 0), kích thước hộp va chạm, khối lượng thật và vị trí neo lashing dễ gãy (`breakForceN`) nếu có chằng buộc.
+### [x] Bước 2: Thay Thế Penalty Spring Bằng Hard `RopeJoint` Trong `TwoWayCableCoupler.js`
 - **Sửa:**
-  - `src/core/physics-world/RiggingMultibodyBridge.js` (+20 dòng, giữ `< 250` dòng — tách helper nếu chạm 245 dòng):
-    - Hỗ trợ gắn **mảng Compound Colliders** (`Array.isArray(colliderDesc)`) trong `_registerBody`.
-    - Trong `buildRiggingChain({ ..., cargo, oogPayload, beam })`:
-      - Nếu `cargo.shape === 'flatrack'`, gắn 3 collider chữ U từ `buildFlatRackColliders`.
-      - Nếu có `oogPayload`, tạo **Dynamic Rigid Body độc lập `oog_payload`** (`ccdEnabled: true`, `friction = 0.55`, `restitution = 0.08`, tùy chọn `FixedJoint` lashing có `breakForceN`).
-      - Dầm `spreader_beam` dùng `buildSpreaderColliders` để va chạm rắn thật với cả Flat Rack, `oog_payload` và `floor` (`y = 0`).
-  - `src/core/physics-world/index.js` (+1 dòng export helper).
-- **CẤM đụng:** `RapierBackend.js` (`[LOCK-01]`), `[LOCK-02..06]`, `beams_seed.js`, `flatrack_payload.js`.
-- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
+  - `src/rigging/TwoWayCableCoupler.js` (tổng **~235 dòng < 250 dòng**):
+    - Trong `registerCableLink(...)`: gắn trực tiếp 1 **Rapier3D `RopeJoint`** (`jointId = 'rope_' + id`) với `maxLength = restLengthM` giữa `bodyA` và `bodyB` tại đúng `localAnchorA / localAnchorB`.
+    - **Loại bỏ hoàn toàn** lực lò xo mềm `addForceAtPoint` kéo giãn dài (không còn `kStableCap` bungee spring!).
+    - Trong `solveSubstep(h)`: đo khoảng cách thật `dist = |worldB - worldA|`, đánh dấu `slack = dist < restLengthM - 0.004`; với các nhánh đang căng (`!slack`), tính lực căng động lực học `tensionN` / `tensionT` (phân bố đúng trọng lượng vật treo `cargo`/`spreader_beam` theo phương thẳng đứng + vị trí lệch CoG + xung giật tốc độ tương đối `vRel` khi đứt nhánh) để cấp chuẩn cho HUD, PBR và `DynamicRuptureHandler`.
+    - Trong `detachCableLink(id)`: gọi `this.bridge.removeJoint(link.jointId)` lập tức để xóa `RopeJoint` ngay trong sub-step đó!
+- **CẤM đụng:** `CableDynamicsXPBD.js`, `[LOCK-02..06]`, `beams_seed.js`, `hoist_contacts.js`.
+- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js test/solid_stacking_and_gravity.test.js test/rigging_physics_and_alarms.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 3: Trọng Lực Tuyệt Đối & Cáp Chỉ Chịu Kéo (`Strict Gravity & Unilateral Tension`)
-- **Mục tiêu:** Xóa triệt để hiện tượng Spreader lơ lửng trên không hoặc xích dựng đứng lên trời khi chùng/đứt cáp.
+### [x] Bước 3: Chống Bắn Ngáng & Dập Vung Vẩy Phi Thực Tế (`Anti-Bounce & Hoist Ramp` + Đồng Bộ XPBD)
 - **Sửa:**
-  - `src/rigging/TwoWayCableCoupler.js` (+18 dòng, giữ `< 225` dòng):
-    - Khóa cứng quy tắc **Unilateral Tension-Only**: khi `dist <= restLengthM` thì `tensionN = 0`, `slack = true`, tuyệt đối không gọi `addForceAtPoint` (không bao giờ sinh lực đẩy nén chống ngược Spreader lên trời!).
-    - Khi `dist > restLengthM`, tính lực kéo `rawTension = kEff * ext + cDamp * vRel` và kẹp cứng `Math.max(0, ...)` — đảm bảo chiều lực trên `bodyA` luôn hướng vào `bodyB` và trên `bodyB` luôn hướng vào `bodyA`.
-    - Bổ sung hàm `buildGravityDrapeCollider(bridge)` truyền vào `syncXpbdVisuals(..., { collide })` để mọi node dây/xích chùng của `CableDynamicsXPBD` chịu trọng lực thật, tự đổ rũ xuống sàn `y = 0` và vắt lên bề mặt kiện hàng/Flat Rack/Spreader thay vì dựng đứng.
-  - `src/rigging/DynamicRuptureHandler.js` (+15 dòng, giữ `< 175` dòng):
-    - Khi cáp trên (`upper_*`) bị cắt hoặc đứt quá tải, ngắt tức thì lực kéo khỏi `spreader_beam` để dầm nặng rơi tự do thật dưới trọng lực `g = 9.81 m/s²` cho tới khi đập tì lên kiện hàng/vách Flat Rack/sàn `y = 0`, đồng thời kích hoạt dây quật rơi tự do cho 2 nửa cáp đứt.
-  - `src/rigging/UnifiedPhysicsRuntime.js` (trong giới hạn `< 250` dòng):
-    - Truyền đủ thông số `cargo.shape = 'flatrack'`, `oogPayload` (từ `oogGroup.userData.oogMeta`), và ghi ngược mảng điểm dây XPBD chùng (`worldPts`) về các đối tượng `phy.cables` để tầng vẽ Three.js hiển thị xích đổ rũ chính xác.
-- **CẤM đụng:** `RapierBackend.js` (`[LOCK-01]`), `CableDynamicsXPBD.js`, `[LOCK-02..06]`, `beams_seed.js`, `hoist_contacts.js`.
-- **Kiểm tra xong:** `npx vitest run test/rigging_physics_and_alarms.test.js test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
+  - `src/rigging/UnifiedPhysicsRuntime.js` (tổng **~242 dòng < 250 dòng**):
+    - Dùng Soft Hoist Ramp khi đẩy `phy.hookTarget` vào `bridge.setHoistTarget(...)` (khởi tạo khớp đúng vị trí hiện tại không giật khung 0).
+    - Tự động nâng nhẹ giảm chấn (`linearDamping`, `angularDamping`) của `spreader_beam` và `cargo` khi đang treo trên cáp căng (và trả về giảm chấn tự nhiên khi đứt cáp rơi tự do) để thanh ngáng lên êm, cân bằng tĩnh nhanh, không vung vẩy.
+    - Khi nhánh cáp đang căng (`!link.slack && !link.broken`), đồng bộ 2 đầu dây XPBD bám khít `worldAnchorA/B` (vẽ căng thẳng tắp đúng chiều dài `L0` của `RopeJoint`, không võng giả hay giãn dài).
+  - `src/rigging/DynamicRuptureHandler.js` (+6 dòng, tổng **~170 dòng < 250 dòng**):
+    - Khi có nhánh cáp đứt, hạ `linearDamping`/`angularDamping` của vật liên quan về mức rơi tự do thực (`0.15 / 0.25`) để vật lật/rơi thật không bị dính nhớt.
+- **CẤM đụng:** `[LOCK-02..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`.
+- **Kiểm tra xong:** `npx vitest run test/unified_multibody_physics.test.js test/solid_stacking_and_gravity.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 4: Golden Tests Chống Xuyên / Chống Bay & E2E Chromium (`test/solid_stacking_and_gravity.test.js`)
+### [x] Bước 4: Golden Test Khóa Cứng Độ Giãn Cáp `< 1%` (`test/inextensible_cable_lift.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
-  - `test/solid_stacking_and_gravity.test.js` (**~185 dòng**, `@purpose: Bộ Golden Tests kiểm chứng Full Solid-Body Collision & Strict Gravity: thả rơi Spreader 1.5t không xuyên/không bay, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách & chồng đè không xuyên, và xác nhận cáp chùng lực kéo = 0 tuyệt đối`):
-    1. **Test 1 — Thả rơi Spreader 1.5 tấn khi cáp trên chùng/đứt:** Tạo chuỗi có Spreader 1,500 kg treo phía trên kiện hàng → cắt cả 2 cáp trên (hoặc hạ móc làm chùng cáp trên) → bước 240 khung hình → xác nhận Spreader rơi tự do theo trọng lực, dừng nghỉ trên nóc kiện hàng hoặc sàn (`spreaderY >= cargoTopY - 0.05` và `spreaderY < startY - 0.5`), **không lơ lửng trên không** và **không xuyên vào lòng kiện hàng**; lực cáp chùng = `0 N` tuyệt đối.
-    2. **Test 2 — Flat Rack chữ U + Kiện gỗ OOG chồng đè khi nghiêng 35°:** Tạo Flat Rack 3-collider chữ U + Kiện gỗ OOG độc lập 12 tấn nằm trên sàn Flat Rack → nghiêng Flat Rack 35° (bằng lực cáp lệch / cắt 1 phía) → xác nhận kiện gỗ OOG trượt thật dọc mặt sàn, cấn vào vách đỏ đầu Flat Rack hoặc lật nhào rơi chạm sàn `y = 0`, **không xuyên qua sàn đáy Flat Rack**, **không xuyên qua vách đầu**, và **không xuyên sàn `y = 0`**.
-    3. **Test 3 — Cáp chùng chỉ chịu kéo & dây rũ xuống dưới trọng lực:** Hạ 2 đầu neo gần nhau hơn `restLengthM` → xác nhận `tensionN === 0` (tuyệt đối không có lực đẩy chống ngược) và điểm giữa dây XPBD võng thấp hơn cả 2 đầu neo dưới trọng lực.
-  - `e2e/unified-physics.spec.js` (**~75 dòng**, `@purpose: Kiểm thử trình duyệt Chromium xác nhận nút ⚡ Unified 3D hiển thị rõ cạnh 💥 Va chạm, bật mặc định chạy ổn không lỗi console và chuyển đổi ngôn ngữ VI/EN sạch`):
-    - Mở `/app/` trên Chromium `fhd-1080p`, xác nhận `#btn-toggle-unified-physics` hiển thị (`visible`) trong viewport, bật mặc định không phát sinh `pageerror` / `console.error`, bấm tắt/bật mượt mà và chạy xanh toàn bộ suite cũ.
+  - `test/inextensible_cable_lift.test.js` (**~175 dòng < 250 dòng**, `@purpose: Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và xóa RopeJoint tức thì khi đứt cáp`):
+    1. **Test 1 — Nhấc kiện 25 tấn qua Spreader 1.5 tấn (Độ giãn `< 1%`):** Kéo móc lên mượt 4 m trong 240 khung hình → tại **mọi khung hình đang chịu tải**, kiểm tra khoảng cách thực tế giữa 2 đầu neo của toàn bộ cáp (`upper_0`, `upper_1`, `leg_0..3`) **tuyệt đối `<= restLengthM * 1.01` (độ giãn `< 1%`)**, và kiện 25 tấn lên khỏi mặt đất > 2.5 m!
+    2. **Test 2 — Chống bắn ngáng & chống vung vẩy (No Shoot-Up / No Bounce):** Vận tốc dọc tối đa `|vy|` của `spreader_beam` trong quá trình nâng êm **không vượt quá `2.5x` tốc độ tời**; góc nghiêng cuối cùng của Spreader hội tụ ổn định (`< 3°`), không dao động vung vẩy.
+    3. **Test 3 — Đứt 1 sợi cáp (Xóa `RopeJoint` tức thì):** Gọi `detachCableLink` / `queueManualCut('leg_0')` → xác nhận `RopeJoint` bị gỡ khỏi Rapier3D ngay lập tức, kiện hàng nghiêng/rơi tự do đúng vật lý, và các sợi còn lại không bị giãn > 1%.
 - **Kiểm tra xong (toàn bộ):**
-  - `npx vitest run` (toàn bộ **78+ file test / 485+ tests** xanh 100%)
+  - `npx vitest run` (toàn bộ **79 file / 488+ tests** xanh 100%)
   - `npm run architecture:gate`
   - `npm run build` + `npm run check:dist`
   - `npx playwright test e2e/unified-physics.spec.js e2e/saas-accessibility.spec.js --project=fhd-1080p --reporter=line`

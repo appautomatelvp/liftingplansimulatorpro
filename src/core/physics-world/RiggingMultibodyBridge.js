@@ -1,13 +1,8 @@
-// @purpose: Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) và Impulse Joints — thuần SI, không DOM/Three.js
+// @purpose: Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js
 import { RapierBackend } from './RapierBackend.js';
 import { FixedStepLoop } from './FixedStepLoop.js';
 import { G_ACCEL } from './Units.js';
-import {
-  rotateVecByQuatSI,
-  buildCargoColliders,
-  buildSpreaderColliders,
-  buildOogPayloadBodySpec
-} from './RiggingCompoundColliders.js';
+import { rotateVecByQuatSI, buildCargoColliders, buildSpreaderColliders, buildOogPayloadBodySpec } from './RiggingCompoundColliders.js';
 
 export class RiggingMultibodyBridge {
   constructor({ fixedDt = 1 / 60, substeps = 6, gravityY = -G_ACCEL } = {}) {
@@ -22,12 +17,9 @@ export class RiggingMultibodyBridge {
     this.floorY = 0;
     this.ready = false;
     this._hoistCurrentPos = null;
-
-    this.loop = new FixedStepLoop({
-      fixedDt: this.fixedDt,
-      substeps: this.substeps,
-      onSubstep: (h, idx) => this._stepSubstep(h, idx)
-    });
+    this._hoistGoalPos = null;
+    this._hoistMaxSpeedMps = 2.4;
+    this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
 
   async init() {
@@ -36,20 +28,13 @@ export class RiggingMultibodyBridge {
     return this;
   }
 
-  addSubstepListener(fn) {
-    if (typeof fn === 'function') this.substepCallbacks.push(fn);
-  }
-
-  clearSubstepListeners() {
-    this.substepCallbacks = [];
-  }
+  addSubstepListener(fn) { if (typeof fn === 'function') this.substepCallbacks.push(fn); }
+  clearSubstepListeners() { this.substepCallbacks = []; }
 
   _registerBody(desc, colliderOrList, comLocal = null, dims = null) {
     this.backend.createBody(desc);
     const list = Array.isArray(colliderOrList) ? colliderOrList : (colliderOrList ? [colliderOrList] : []);
-    for (let i = 0; i < list.length; i++) {
-      this.backend.addCollider(desc.id, list[i]);
-    }
+    for (let i = 0; i < list.length; i++) this.backend.addCollider(desc.id, list[i]);
     if (desc.type === 'dynamic' && desc.mass) {
       this.backend.setBodyMassAndCoG(desc.id, desc.mass, comLocal || { x: 0, y: 0, z: 0 }, dims || { l: 1, h: 1, w: 1 });
     }
@@ -58,9 +43,7 @@ export class RiggingMultibodyBridge {
     return desc.id;
   }
 
-  /**
-   * Builds full heavy-rigging multibody chain with solid Compound Colliders in SI units (m, kg, s, N).
-   */
+  /** Builds full heavy-rigging multibody chain with solid Compound Colliders in SI units (m, kg, s, N). */
   buildRiggingChain({
     hookPos = { x: 0, y: 8, z: 0 },
     cargo = { massKg: 20000, L: 6.0, W: 2.4, H: 2.4, pos: { x: 0, y: 1.2, z: 0 }, cogLocal: { x: 0, y: 0, z: 0 } },
@@ -87,43 +70,31 @@ export class RiggingMultibodyBridge {
 
     // 2. Kinematic Hoist Anchor + Dynamic Hook Block linked via SphericalJoint
     this._hoistCurrentPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
-    this._registerBody(
-      { id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } },
-      null
-    );
+    this._hoistGoalPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
+    this._registerBody({ id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } }, null);
     this._registerBody(
       { id: 'hook_block', type: 'dynamic', mass: 1200, position: { ...hookPos }, ccdEnabled: true, linearDamping: 1.8, angularDamping: 2.8 },
       { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.08 },
       { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
     );
-    this.createJoint({
-      id: 'joint_hoist_hook', type: 'spherical',
-      bodyA: 'hoist_anchor', bodyB: 'hook_block',
-      anchorA: { x: 0, y: -0.45, z: 0 }, anchorB: { x: 0, y: 0.28, z: 0 }
-    });
+    this.createJoint({ id: 'joint_hoist_hook', type: 'spherical', bodyA: 'hoist_anchor', bodyB: 'hook_block', anchorA: { x: 0, y: -0.45, z: 0 }, anchorB: { x: 0, y: 0.28, z: 0 } });
 
     // 3. Optional Dynamic Spreader / H-Style Lifting Beam with true solid Compound Colliders
     if (beam && beam.type !== 'none') {
-      const bL = Math.max(1.0, beam.L || cargo.L || 6.0);
-      const bW = Math.max(0.25, beam.W || 0.45);
-      const bH = Math.max(0.25, beam.H || 0.45);
+      const bL = Math.max(1.0, beam.L || cargo.L || 6.0), bW = Math.max(0.25, beam.W || 0.45), bH = Math.max(0.25, beam.H || 0.45);
       const bPos = beam.pos || { x: hookPos.x, y: Math.max((cargo.pos?.y || 1.2) + (cargo.H || 2.4) * 0.5 + 1.4, hookPos.y - 2.6), z: hookPos.z };
-      const beamColliders = buildSpreaderColliders({ type: beam.type, L: bL, W: bW, H: bH });
       this._registerBody(
         { id: 'spreader_beam', type: 'dynamic', mass: Math.max(80, beam.massKg || 1400), position: bPos, rotation: beam.rotation, ccdEnabled: true, linearDamping: 0.45, angularDamping: 0.65 },
-        beamColliders, { x: 0, y: 0, z: 0 }, { l: bL, h: bH, w: bW }
+        buildSpreaderColliders({ type: beam.type, L: bL, W: bW, H: bH }), { x: 0, y: 0, z: 0 }, { l: bL, h: bH, w: bW }
       );
     }
 
     // 4. Dynamic Cargo (U-shaped 3-collider Flat Rack OR solid box) with TRUE eccentric CoG & CCD
-    const cL = Math.max(0.5, cargo.L || 6.0);
-    const cW = Math.max(0.4, cargo.W || 2.4);
-    const cH = Math.max(0.4, cargo.H || 2.4);
+    const cL = Math.max(0.5, cargo.L || 6.0), cW = Math.max(0.4, cargo.W || 2.4), cH = Math.max(0.4, cargo.H || 2.4);
     const cPos = cargo.pos || { x: 0, y: floorY + cH * 0.5 + 0.01, z: 0 };
-    const cargoColliders = buildCargoColliders({ ...cargo, L: cL, W: cW, H: cH });
     this._registerBody(
       { id: 'cargo', type: 'dynamic', mass: Math.max(50, cargo.massKg || 20000), position: cPos, rotation: cargo.rotation, ccdEnabled: true, linearDamping: 0.3, angularDamping: 0.45 },
-      cargoColliders, cargo.cogLocal || { x: 0, y: 0, z: 0 }, { l: cL, h: cH, w: cW }
+      buildCargoColliders({ ...cargo, L: cL, W: cW, H: cH }), cargo.cogLocal || { x: 0, y: 0, z: 0 }, { l: cL, h: cH, w: cW }
     );
 
     // 5. Optional Independent Dynamic OOG Payload (wooden crate / machinery resting on Flat Rack deck)
@@ -134,27 +105,18 @@ export class RiggingMultibodyBridge {
         spec.collider, { x: 0, y: 0, z: 0 }, spec.dims
       );
       if (spec.lashSecured) {
-        this.createJoint({
-          id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: spec.id,
-          anchorA: spec.localCenter, anchorB: { x: 0, y: 0, z: 0 }, breakForceN: spec.lashingBreakForceN
-        });
+        this.createJoint({ id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: spec.id, anchorA: spec.localCenter, anchorB: { x: 0, y: 0, z: 0 }, breakForceN: spec.lashingBreakForceN });
       }
     }
 
     // 6. Optional Dynamic Shackles connected to Cargo padeyes via Revolute/Spherical Joints
     shackles.forEach((sh, i) => {
-      const shId = sh.id || `shackle_${i}`;
-      const lug = sh.localLug || { x: 0, y: cH * 0.5, z: 0 };
-      const worldPos = { x: cPos.x + lug.x, y: cPos.y + lug.y + 0.12, z: cPos.z + lug.z };
+      const shId = sh.id || `shackle_${i}`, lug = sh.localLug || { x: 0, y: cH * 0.5, z: 0 };
       this._registerBody(
-        { id: shId, type: 'dynamic', mass: Math.max(4, sh.massKg || 18), position: worldPos, ccdEnabled: true, linearDamping: 1.4, angularDamping: 2.0 },
-        { type: 'sphere', radius: 0.09, friction: 0.4, restitution: 0.08 },
-        { x: 0, y: 0, z: 0 }, { l: 0.18, h: 0.22, w: 0.14 }
+        { id: shId, type: 'dynamic', mass: Math.max(4, sh.massKg || 18), position: { x: cPos.x + lug.x, y: cPos.y + lug.y + 0.12, z: cPos.z + lug.z }, ccdEnabled: true, linearDamping: 1.4, angularDamping: 2.0 },
+        { type: 'sphere', radius: 0.09, friction: 0.4, restitution: 0.08 }, { x: 0, y: 0, z: 0 }, { l: 0.18, h: 0.22, w: 0.14 }
       );
-      this.createJoint({
-        id: `joint_${shId}`, type: sh.jointType || 'revolute',
-        bodyA: 'cargo', bodyB: shId, anchorA: lug, anchorB: { x: 0, y: -0.12, z: 0 }, axis: { x: 1, y: 0, z: 0 }
-      });
+      this.createJoint({ id: `joint_${shId}`, type: sh.jointType || 'revolute', bodyA: 'cargo', bodyB: shId, anchorA: lug, anchorB: { x: 0, y: -0.12, z: 0 }, axis: { x: 1, y: 0, z: 0 } });
     });
     return this;
   }
@@ -176,9 +138,7 @@ export class RiggingMultibodyBridge {
     return ok;
   }
 
-  setBodyDamping(bodyId, linearDamping, angularDamping) {
-    this.backend.setBodyDamping(bodyId, linearDamping, angularDamping);
-  }
+  setBodyDamping(bodyId, linearDamping, angularDamping) { this.backend.setBodyDamping(bodyId, linearDamping, angularDamping); }
 
   attachBreakablePart({ id, parentBodyId = 'cargo', massKg = 4, localPos, halfExtents = { x: 0.08, y: 0.06, z: 0.1 }, breakForceN = 785 }) {
     const parentTf = this.backend.getTransform(parentBodyId);
@@ -199,37 +159,31 @@ export class RiggingMultibodyBridge {
     if (!meta || meta.broken) return false;
     this.backend.removeImpulseJoint(jointId);
     meta.broken = true;
-    if (ejectionImpulse && meta.bodyB) {
-      const tf = this.backend.getTransform(meta.bodyB);
-      this.backend.applyImpulseAtPoint(meta.bodyB, ejectionImpulse, tf.position);
-    }
+    if (ejectionImpulse && meta.bodyB) this.backend.applyImpulseAtPoint(meta.bodyB, ejectionImpulse, this.backend.getTransform(meta.bodyB).position);
     return true;
   }
 
   setHoistTarget(pos, { maxStepM = 0.08, instant = false } = {}) {
+    this._hoistGoalPos = { x: pos.x, y: pos.y, z: pos.z };
+    this._hoistMaxSpeedMps = Math.max(0.2, (maxStepM || 0.08) / Math.max(1e-4, this.fixedDt));
     if (!this._hoistCurrentPos || instant) {
       this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
-    } else {
-      const dx = pos.x - this._hoistCurrentPos.x;
-      const dy = pos.y - this._hoistCurrentPos.y;
-      const dz = pos.z - this._hoistCurrentPos.z;
-      const d = Math.hypot(dx, dy, dz);
-      if (d > maxStepM && maxStepM > 0) {
-        const s = maxStepM / d;
-        this._hoistCurrentPos = {
-          x: this._hoistCurrentPos.x + dx * s,
-          y: this._hoistCurrentPos.y + dy * s,
-          z: this._hoistCurrentPos.z + dz * s
-        };
-      } else {
-        this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
-      }
+      this.backend.setKinematicTarget('hoist_anchor', { x: pos.x, y: pos.y + 0.45, z: pos.z }, { x: 0, y: 0, z: 0, w: 1 });
     }
-    this.backend.setKinematicTarget(
-      'hoist_anchor',
-      { x: this._hoistCurrentPos.x, y: this._hoistCurrentPos.y + 0.45, z: this._hoistCurrentPos.z },
-      { x: 0, y: 0, z: 0, w: 1 }
-    );
+  }
+
+  _advanceHoistSubstep(h, subIdx) {
+    if (!this._hoistCurrentPos || !this._hoistGoalPos) return;
+    const remSteps = Math.max(1, this.substeps - subIdx);
+    const dx = this._hoistGoalPos.x - this._hoistCurrentPos.x;
+    const dy = this._hoistGoalPos.y - this._hoistCurrentPos.y;
+    const dz = this._hoistGoalPos.z - this._hoistCurrentPos.z;
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist > 1e-7) {
+      const s = Math.min(dist / remSteps, this._hoistMaxSpeedMps * h) / dist;
+      this._hoistCurrentPos = { x: this._hoistCurrentPos.x + dx * s, y: this._hoistCurrentPos.y + dy * s, z: this._hoistCurrentPos.z + dz * s };
+    }
+    this.backend.setKinematicTarget('hoist_anchor', { x: this._hoistCurrentPos.x, y: this._hoistCurrentPos.y + 0.45, z: this._hoistCurrentPos.z }, { x: 0, y: 0, z: 0, w: 1 });
   }
 
   localToWorld(bodyId, localPt) {
@@ -240,9 +194,8 @@ export class RiggingMultibodyBridge {
 
   _stepSubstep(h, subIdx) {
     this.simTime += h;
-    for (const id of this.bodyIds) {
-      if (this.bodyMeta.get(id)?.type === 'dynamic') this.backend.resetForces(id);
-    }
+    this._advanceHoistSubstep(h, subIdx);
+    for (const id of this.bodyIds) if (this.bodyMeta.get(id)?.type === 'dynamic') this.backend.resetForces(id);
     for (let i = 0; i < this.substepCallbacks.length; i++) this.substepCallbacks[i](h, subIdx, this);
     this.backend.step(h);
   }

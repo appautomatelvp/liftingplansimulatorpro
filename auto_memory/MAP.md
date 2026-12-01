@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 13:08 | Nhánh: feat/horizon-clouds | Commit cuối: c518305 feat(physics): replace Penalty Spring with inextensible Rapier3D Hard RopeJoint (Step 2) (29 seconds ago)
-Tổng: 403 file, 195007 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 13:17 | Nhánh: feat/horizon-clouds | Commit cuối: e3fb587 feat(physics): tune anti-bounce damping, soft hoist ramp & rupture damping release (Step 3) (9 minutes ago)
+Tổng: 404 file, 195064 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -183,7 +183,7 @@ Tổng: 403 file, 195007 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/QUARANTINE.md` | 15 |  |
 | `src/core/physics-world/RapierBackend.js` | 249 |  |
 | `src/core/physics-world/RiggingCompoundColliders.js` | 219 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật |
-| `src/core/physics-world/RiggingMultibodyBridge.js` | 264 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) và Impulse Joints — thuần SI, không DOM/Three.js ⚠️>250 |
+| `src/core/physics-world/RiggingMultibodyBridge.js` | 217 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js |
 | `src/core/physics-world/Units.js` | 46 |  |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
@@ -273,9 +273,9 @@ Tổng: 403 file, 195007 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
 | `src/rigging/StsSpreaderRealism.js` | 174 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
-| `src/rigging/TwoWayCableCoupler.js` | 260 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD ⚠️>250 |
+| `src/rigging/TwoWayCableCoupler.js` | 224 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 263 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm ⚠️>250 |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 246 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |
@@ -422,6 +422,7 @@ Tổng: 403 file, 195007 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/i18n_keys.test.js` | 56 |  |
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
+| `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
 | `test/jobsite_lashing_follow_regression.test.js` | 160 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
 | `test/liftplan.test.js` | 153 |  |
 | `test/load_path_gravity.test.js` | 62 |  |

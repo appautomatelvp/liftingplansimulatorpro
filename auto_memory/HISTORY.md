@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 13:16 [feat] Hoan tat 4/4 buoc Inextensible Rope Constraints (Rapier3D Hard RopeJoint khoa cung gian cap < 1%, noi suy toi theo substep chong ban ngang Spreader + Golden Test 25t)
+- Nhánh: feat/horizon-clouds | Commit trước đó: e3fb587
+- File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/inextensible_cable_lift.test.js
+
+## 2026-12-01 13:04 [docs] Lap ke hoach 4 buoc Inextensible Rope Constraints (Rapier3D Hard RopeJoint khoa cung do gian cap < 1%, chong ban ngang Spreader) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 61c5095
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 12:55 [feat] Hoan tat 4/4 buoc Full Solid-Body Collision & Strict Gravity (chong xuyen Flat Rack U-frame/OOG/Spreader, chong bay lo lung, bat mac dinh nut Unified 3D + 3 Golden Tests + E2E Chromium)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 9f4168a
 - File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/solid_stacking_and_gravity.test.js,e2e/unified-physics.spec.js

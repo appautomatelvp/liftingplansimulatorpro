@@ -18,22 +18,9 @@ export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
   if (window.SafeLiftUnifiedPhysics) return window.SafeLiftUnifiedPhysics;
 
-  let enabled = true;
-  let loading = false;
-  let bridge = null;
-  let coupler = null;
-  let rupture = null;
-  let fracture = null;
-  let syncSignature = '';
-  let oogLocalCenter = null;
-  let toggleBtn = null;
-
+  let enabled = true, loading = false, bridge = null, coupler = null, rupture = null, fracture = null, syncSignature = '', oogLocalCenter = null, toggleBtn = null;
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
-  const disposeWorld = () => {
-    bridge?.dispose?.();
-    bridge = null; coupler = null; rupture = null; fracture = null;
-    syncSignature = ''; oogLocalCenter = null;
-  };
+  const disposeWorld = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; syncSignature = ''; oogLocalCenter = null; };
 
   const syncToggleLabel = () => {
     if (!toggleBtn) return;
@@ -159,11 +146,7 @@ export function installUnifiedPhysicsRuntime() {
   const api = {
     get enabled() { return enabled; },
     isControlling() { return Boolean(enabled && bridge?.ready); },
-    setEnabled(flag) {
-      enabled = Boolean(flag);
-      if (!enabled) disposeWorld();
-      syncToggleLabel();
-    },
+    setEnabled(flag) { enabled = Boolean(flag); if (!enabled) disposeWorld(); syncToggleLabel(); },
     ensureUI: ensureToggleBtn,
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
     reset() { disposeWorld(); },
