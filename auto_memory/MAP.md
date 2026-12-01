@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:45 | Nhánh: feat/horizon-clouds | Commit cuối: 397327b feat(physics): add 3D PartContactDetector and 6-DOF FractureDebrisPhysics (Steps 3-4) (22 seconds ago)
-Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:49 | Nhánh: feat/horizon-clouds | Commit cuối: 7a52dcd feat(physics): wire structural fracture HUD, toggle button & JSA PDF risk logging (Step 5) (30 seconds ago)
+Tổng: 393 file, 193034 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -31,7 +31,7 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/rigging/RiggingPhysicsSolver.js (700 dòng)
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
-- src/sim/cargo/shell_rebuild.js (604 dòng)
+- src/sim/cargo/shell_rebuild.js (607 dòng)
 - src/sim/cargo/specialty_meshes.js (2515 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
@@ -44,12 +44,12 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (809 dòng)
+- src/sim/physics/step_engine.js (830 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (853 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
-- src/sim/session/prelift_reset.js (1142 dòng)
+- src/sim/session/prelift_reset.js (1145 dòng)
 - src/sim/session/presets_events.js (3680 dòng)
 - src/sim/session/ui_units_bom.js (1967 dòng)
 - src/sim/state.js (625 dòng)
@@ -184,7 +184,7 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
 | `src/core/RiggingPlanner.js` | 218 |  |
-| `src/core/RiskAssessmentReport.js` | 194 | Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF |
+| `src/core/RiskAssessmentReport.js` | 213 | Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF |
 | `src/core/RopeConstraint.js` | 115 |  |
 | `src/core/SimulationEngine.js` | 560 |  ⚠️>300 |
 | `src/core/standards/belowTheHook.js` | 141 |  |
@@ -236,9 +236,9 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/contact_keys.js` | 73 | Bộ từ điển song ngữ VI/EN chuẩn công nghiệp cho hộp thoại Hỗ trợ kỹ thuật & Góp ý |
 | `src/i18n/index.js` | 134 |  |
 | `src/i18n/keys.js` | 598 |  ⚠️>300 |
-| `src/i18n/sim_ui_phrases.js` | 192 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
+| `src/i18n/sim_ui_phrases.js` | 194 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
-| `src/main.js` | 101 |  |
+| `src/main.js` | 104 |  |
 | `src/rigging/BrokenCableWhipXPBD.js` | 252 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm CCD cho hai nửa cáp đứt hoặc cáp tháo chốt ⚠️>250 |
 | `src/rigging/CableDynamicsXPBD.js` | 271 | Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi ⚠️>250 |
 | `src/rigging/CableMaterialBehavior.js` | 121 | Hành vi vật liệu XPBD (uốn cáp/xích/vải, lực cản gió ½ρCdAv²) và trạng thái bật giật hồi đàn hồi (whipPhase) khi đứt cáp |
@@ -320,7 +320,7 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/shell_rebuild.js` | 604 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
+| `src/sim/cargo/shell_rebuild.js` | 607 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
 | `src/sim/cargo/specialty_meshes.js` | 2515 | --- HIGH-FIDELITY 3D REFRIGERATION MACHINERY UNIT (CARRIER TRANSICOLD / THERMO KING) --- ⚠️>300 |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
@@ -340,14 +340,14 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 809 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 830 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 853 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 3136 |  ⚠️>300 |
 | `src/sim/scene.js` | 1991 |  ⚠️>300 |
 | `src/sim/session.js` | 6 |  |
-| `src/sim/session/prelift_reset.js` | 1142 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1145 |  ⚠️>300 |
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 1967 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
@@ -369,6 +369,7 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/services/index.js` | 48 |  |
+| `src/ui/structural_damage_hud.js` | 178 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
 | `src/utils/localCadVault.js` | 109 | Lưu trữ bền vững file 3D nặng (.GLB/.OBJ/.STL) do người dùng upload bằng IndexedDB nội bộ trình duyệt (0 đồng, chống tràn localStorage 5MB) |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
@@ -442,7 +443,7 @@ Tổng: 392 file, 192794 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/solid_collision_and_settling.test.js` | 77 |  |
 | `test/solid_collision_and_sliding.test.js` | 106 |  |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
-| `test/structural_contact_fracture.test.js` | 146 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
+| `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |

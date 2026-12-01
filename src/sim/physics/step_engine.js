@@ -197,6 +197,9 @@
                 const hookLbl = document.getElementById('val-hook-y');
                 if (hookLbl) hookLbl.textContent = phy.hookPos.y.toFixed(1) + 'm';
                 const numHookY = document.getElementById('num-hook-y');
+                if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage) {
+                    window.SafeLiftStructuralDamage.stepDebrisOnly(frameDt, 0);
+                }
                 if (numHookY && document.activeElement !== numHookY) numHookY.value = phy.hookPos.y.toFixed(1);
                 return;
             }
@@ -220,6 +223,24 @@
                 phy.beamFreeFall = lpc.beamFreeFall;
             }
             publishCableLoads();
+            if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                const liveCables = (phy.cables || []).map((c, idx) => {
+                    if (cableIsBroken(c)) return null;
+                    const A = attachWorld(c.a), B = attachWorld(c.b);
+                    const pts = Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2 ? c.xpbdNodes : [A, B];
+                    return { index: c.index ?? idx, label: c.label || `LP${(c.index ?? idx) + 1}`, tensionT: c.tensionT || 0, broken: false, slack: Boolean(c.slack), worldPts: pts };
+                }).filter(Boolean);
+                window.SafeLiftStructuralDamage.stepFrame({
+                    cables: liveCables, beams: phy.beams || [], cargoVelY: phy.cargoVel?.y || 0,
+                    cargoMassT: state.weight || 10, floorY: 0, camera,
+                    onRebakeShell: () => {
+                        if (activeCargoVisual && typeof RIG !== 'undefined' && RIG.bakeCargoSurfaceField) {
+                            activeCargoVisual.userData.trueSurfaceField = RIG.bakeCargoSurfaceField(activeCargoVisual, { L: state.L, W: state.W, H: state.H }, state.cargoType);
+                        }
+                        phy.shock = Math.max(phy.shock || 1, 1.25);
+                    }
+                });
+            }
 
             const hookY = document.getElementById('inp-hook-y');
             if (hookY) {

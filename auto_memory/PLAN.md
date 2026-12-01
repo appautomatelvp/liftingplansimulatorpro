@@ -35,7 +35,7 @@ Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG s�
 - Khi chi tiết kiểu `crush` (VD: Cánh tản nhiệt, Vỏ tôn, Nóc cabin) vượt ngưỡng: **móp lún biến dạng thật** theo chiều lực ép và đổi sắc thái hư hại.
 - Bấm **`↺ Reset`** khôi phục 100% chi tiết nguyên vẹn để kỹ sư đổi dầm ngáng rộng hơn và chạy thử lại!
 
-#### [ ] Bước 5: Hiển Thị Điểm Nóng Ứng Suất 3D, Cảnh Báo Tổn Hại & Gợi Ý Khắc Phục (`src/ui/structural_damage_hud.js`)
+#### [x] Bước 5: Hiển Thị Điểm Nóng Ứng Suất 3D, Cảnh Báo Tổn Hại & Gợi Ý Khắc Phục (`src/ui/structural_damage_hud.js`)
 - Hiển thị vòng đỏ & mũi tên lực ép tại đúng vị trí dây/ngáng đang đè lên chi tiết dễ gãy (`⚠️ Gương trái: 1.4T / 0.08T → GÃY!`).
 - Thẻ **An Toàn Kết Cấu Kiện Hàng (Cargo Integrity)** liệt kê danh sách bộ phận bị móp/gãy + nút gợi ý cách xử lý kỹ thuật (VD: *"Dùng dầm ngáng Spreader rộng hơn kiện hoặc lắp đệm góc"*).
 - Âm thanh rạn/gãy nhẹ (tôn trọng nút Mute) + nút bật/tắt chế độ **Thử nghiệm phá hủy (Breakable Parts ON/OFF)**.

@@ -159,7 +159,9 @@ export const EXTRA_UI_EN = {
   '☀️ Chuyển sang Light CAD Sheet': '☀️ Switch to Light CAD Sheet',
   'Vẽ Khối 3D (CAD Studio)': '3D CAD Studio',
   'Tự vẽ & ghép khối 3D trực quan kiểu Paint 3D / SolidCraft': 'Interactive 3D solid modeling studio (Paint 3D / SolidCraft style)',
-  'Về trang chủ SafeLift3D': 'Return to SafeLift3D Home'
+  'Về trang chủ SafeLift3D': 'Return to SafeLift3D Home',
+  'Va chạm': 'Fracture',
+  'Bật/tắt vật lý va chạm gãy/móp chi tiết 3D (VD: gương ô tô, sứ biến áp)': 'Toggle 3D protruding-part crush & fracture physics'
 };
 
 const BADGE_PAIRS = [

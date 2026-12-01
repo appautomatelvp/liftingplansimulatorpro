@@ -496,6 +496,9 @@
             if (activeCargoVisual && !activeCargoVisual.userData.trueSurfaceField && typeof RIG !== 'undefined' && RIG.bakeCargoSurfaceField) {
                 activeCargoVisual.userData.trueSurfaceField = RIG.bakeCargoSurfaceField(activeCargoVisual, { L, W, H }, cargoType);
             }
+            if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                window.SafeLiftStructuralDamage.onCargoRebuilt(activeCargoVisual, cargoType, { L, W, H }, scene);
+            }
 
             const hasExactMountPreset = [
                 'opentop', 'opentop40', 'flatrack', 'flatrack20', 'isotank',

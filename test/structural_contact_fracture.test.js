@@ -13,6 +13,7 @@ import { tagCargoStructuralParts } from '../src/graphics/CargoPartStrengthRegist
 import { buildCadSolidGroup } from '../src/graphics/CadViewportBuilder.js';
 import { detectStructuralPartContacts } from '../src/rigging/PartContactDetector.js';
 import { createFractureDebrisManager } from '../src/rigging/FractureDebrisPhysics.js';
+import { evaluateLiveRiskMatrix } from '../src/core/RiskAssessmentReport.js';
 
 describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (SI)', () => {
   it('calculates F = 2*T*sin(theta/2) accurately and fractures a 0.08t car mirror when a 2.5t sling bends 15 deg over it', () => {
@@ -142,5 +143,15 @@ describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (
     expect(mirrorL.visible).toBe(true);
     expect(mirrorL.userData.structuralBroken).toBe(false);
     expect(manager.getDamageSummary().hasDamage).toBe(false);
+
+    // Risk Assessment PDF report flags CRITICAL cargo structural impact hazard (3A)
+    const report = evaluateLiveRiskMatrix({
+      structuralDamage: {
+        hasDamage: true, totalEvents: 1,
+        events: [{ labelEn: 'Left Side Mirror', contactForceT: 0.65, breakForceT: 0.08, fixEn: 'Use a wider Spreader Bar.' }]
+      }
+    });
+    expect(report.overallRisk).toBe('CRITICAL');
+    expect(report.items.some((it) => it.id === 'cargo_structural_contact')).toBe(true);
   });
 });

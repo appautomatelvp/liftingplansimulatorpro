@@ -226,6 +226,9 @@
         }
 
         function resetToInitialPreLiftState() {
+            if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && typeof activeCargoVisual !== 'undefined') {
+                window.SafeLiftStructuralDamage.reset(activeCargoVisual);
+            }
             phy.autoHoistActive = false;
             phy.hoistSpeed = 0;
             phy._setDownActive = false;
