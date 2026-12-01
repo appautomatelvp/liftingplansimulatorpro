@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 16:49 [feat] Hoan tat 4/4 buoc STS Stinis Long-Twin & Zero Floating Shackles: khoa chat ma ni theo tai cau that khi doi co 40ft->20ft va cat cap (0 ma ni bay lo lung), khoi phuc dang 3D ham ho + nang cap Stinis Long-Twin (cum Twin-Lift giua, 4 Flipper chu V do #B91C1C, tu dien/thuy luc, thang bao tri, Headblock gan lien tren dinh, phu bi ISO 2.438m), chong be nghieng ngua 45 do khi cat 2 cap duoi ben phai (<15 do); 89/89 Vitest (515/515 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 53bb496
+- File: src/rigging/UnifiedShackleSync.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsStinisDetailsBuilder.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/DynamicRuptureHandler.js,src/sim/physics/step_engine.js,src/sim/cargo/specialty_meshes.js,test/sts_stinis_and_shackle_sync.test.js
+
+## 2026-12-01 16:39 [docs] Lap ke hoach 4 buoc STS Stinis Long-Twin & Shackle Sync (chong ma ni bay lo lung khi doi co 40ft->20ft/cat cap, khoi phuc khoi 3D ham ho + nang cap Stinis Long-Twin Twin-Lift/Flipper chu V/tu thuy luc/thang bao tri, chong be nghieng ngua 45 do khi cat 2 cap duoi ben phai) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 309694e
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 16:28 [feat] Hoan tat 4/4 buoc STS RAM/Bromma Precision: khoa Gap truc tiep dinh khit 0.000m (<=0.005m) suot 0->5->0m, Dau cap 4 nhanh em theo L0 khong giat ngang (<0.5m/s) & khong troi ngang (<1.5m sau cat cap), gan Headblock (4 cum puly doi lon + lan can vang + 4 chot khoa) ngoi truc tiep len dinh Spreader (gap<=0.15m) voi 8 cap toi dung len Trolley, chuan hoa phu bi End-Beam ISO <=2.438m (0mm loi canh) & mau RAM/Bromma; 88/88 Vitest (512/512 tests), Playwright 4/4, architecture:gate, vite build & check:dist xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: 5db3dc2
 - File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/sim/cargo/specialty_meshes.js,test/sts_ram_bromma_precision.test.js,test/sts_zero_clipping_and_realism.test.js,test/rigging_realism_sts_contact.test.js

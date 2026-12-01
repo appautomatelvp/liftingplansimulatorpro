@@ -1,88 +1,86 @@
 # KẾ HOẠCH TRIỂN KHAI (PLAN)
 > **Mục đích:** Bàn giao kế hoạch từng bước giữa phiên lập kế hoạch và phiên thực thi.
 > **Trạng thái:** `DONE` (Đã hoàn tất trọn gói 4/4 bước & kiểm thử thực tế xanh 100%).
-> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-161201122026 (test - sts-ram-bromma-precision).zip`).
+> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-163701122026 (test - sts-stinis-shackle-sync).zip`).
 
 ---
 
-## TÓM TẮT VẤN ĐỀ & NGUYÊN NHÂN GỐC (ĐÃ ĐỌC CODE ĐỐI CHIẾU THỰC TẾ)
-1. **Hở khe ở chế độ `Gắp trực tiếp` (`Direct Twistlock`) & trễ đồng bộ khi Kéo/Hạ:**
-   - Trong `specialty_meshes.js`, đáy hộp Twistlock hiện nằm ở `y = -0.24 m`, trong khi bước hiệu chỉnh `box3.min.y + 0.34` tính cả tay Flipper rủ xuống dưới khiến gầm End-Beam bị nâng cao hơn mặt nóc container `~8–10 cm`; đồng thời `adjustStsNonPenetratingPose` cộng thêm `+ 0.004 m` và `enforceStsDirectTwistlockCouple` kẹp tốc độ `cargoPos.y` tách rời `beam.x.y` tạo khe hở khi nâng/hạ.
-2. **Giật cáp & trôi dạt ngang ở chế độ `Đấu cáp 4 nhánh` (`cable`):**
-   - Khi đổi `L0` và bấm Kéo/Hạ ở chế độ `cable`, thiếu hàm đồng bộ cao độ căng chuẩn `tautBeamY = cargoRoofY + L0 + twistlockOffset` & giảm chấn ngang mượt nên khi dây chuyển từ chùng sang căng dễ bị giật xung ngang.
-   - Trong `StsUnifiedPhysicsAdapter.js`, 4 `RopeJoint` phía trên chưa có lực giữ tâm trục tời `(trolleyX, trolleyZ)` cho hệ 8 cáp chống lắc (anti-sway reeving), khiến sau khi cắt 1 cáp dưới ngáng STS có thể trôi dạt ngang xa khỏi container.
-3. **Headblock bay tách lơ lửng trên trời 5–8 m cách Spreader:**
-   - Tại `StsSpreaderRealism.js:107-112`, `syncStsHeadblockHoistRopes` đang đặt `vis.block.position.y = Math.max(beamPos.y + 0.92, hookPos.y)` — tức là đẩy **cả cụm Headblock** bay lên cao theo `hookPos.y` thay vì đặt Headblock **ngồi trực tiếp trên đỉnh khung trung tâm của Spreader** và kéo 8 sợi cáp tời thẳng đứng từ 4 cụm puly Headblock lên Trolley trên cao (chuẩn RAM Spreaders / Bromma).
-4. **End-Beam lòi cạnh vượt khổ ISO Container (`> 2.438 m`):**
-   - Trong `specialty_meshes.js:2230-2232`, `end.position.x = ±(halfOuterX - 0.22)` với bề rộng `0.55 m` gây lòi đầu X thêm `+11 cm`; trong `StsBrommaVisualBuilder.js:151-168`, thanh sọc cảnh báo đặt ở `halfOuterX + 0.015` và Flipper đặt ở `halfZ + 0.09 + 0.06` làm tổng bề rộng vượt `2.62 m` (lòi khỏi container ISO `2.438 m`); và bước `box3.min.y` phía sau ghi đè lại kết quả chuẩn hóa ISO.
+## TÓM TẮT VẤN ĐỀ & NGUYÊN NHÂN GỐC (ĐÃ SOI TRỰC TIẾP TRONG CODE)
+1. **Ma ní (Shackles) bay lơ lửng giữa không trung khi đổi kích thước Spreader `40ft → 20ft` sau khi cắt cáp:**
+   - Trong `specialty_meshes.js:2279-2298`, ở chế độ STS `cable`, `addJointShackle` đang dùng `hangX = fit.cargoHalfX` (`±5.99 m` của cont 40ft) ngay cả khi người dùng thu ngáng về 20ft (`±2.926 m`), làm ma ní nằm ngoài trời.
+   - Trong `step_engine.js:668-672` (`alignLinkedHardware`), khi cáp đã cắt (`item.broken && cable.break`), ma ní `jointLinks` bị đẩy về `attachWorld(cable.a)` vốn còn lưu tọa độ neo 40ft cũ; đồng thời `UnifiedPhysicsRuntime.js:21` (`getScenarioKey`) chưa đưa `state.stsSizeFt` / `state.stsTwinLift` / `state.gear?.beam?.lengthM` vào khóa nhận diện nên Rapier3D không tự đồng bộ lại collider/anchor khi đổi kích thước Spreader.
+   - `UnifiedCableSync.js:173-177` chỉ xoay hướng `hwMeshes` khi cáp còn nguyên, chưa khóa lại vị trí world trực tiếp cho cả `jointLinks` và `hwMeshes` sau khi cắt cáp hoặc đổi cỡ Spreader.
+2. **STS Spreader 3D bị ép dẹt/thu bé & thiếu bộ nhận diện Stinis Long-Twin:**
+   - Tại `StsSpreaderRealism.js:87`, phép ép `sy = clamp(0.68 / sz0.y)` đã bóp dẹt chiều cao mô hình 3D CAD gốc (`~1.2 m`) xuống chỉ còn `0.68 m` khiến khung chính & thanh ống lồng trông mỏng dẹt, mất dáng hầm hố.
+   - Thiếu cụm mấu bắt **Twin-Lift** ở chính giữa khung chính, 4 cánh **Flipper hình phễu chữ V** màu đỏ đậm chuẩn Stinis (`#B91C1C`), hộp tủ thủy lực/điện xám trắng và thang trèo bảo trì trên thân chính.
+3. **Ngáng STS bị bẻ nghiêng ngửa ~45° khi cắt 2 cáp dưới bên phải dù 8 cáp tời trên còn nguyên:**
+   - Tại `StsUnifiedPhysicsAdapter.js:179`, hàm giữ thăng bằng tắt sạch ngay khi bất kỳ cáp nào đứt (`anyBroken`), không phân biệt đứt cáp dưới với đứt 8 cáp tời trên; kết hợp với `DynamicRuptureHandler.js:76,98-112` hạ `angularDamping` xuống `0.45` và bắn 2 lần xung `beamCouple` hất đầu bị cắt lên trời khiến ngáng STS bị bẻ ngửa ~45° phi thực tế.
 
 ---
 
 ## RÀNG BUỘC KIẾN TRÚC BẮT BUỘC
 - Giữ nguyên **Physics Quarantine** (`/src/core/physics-world/` thuần SI: `m, kg, s, N`; không import DOM, React, Three.js).
-- **KHÔNG sửa** bất kỳ file `[LOCKED]` nào (`[LOCK-01..06]`, bao gồm `RapierBackend.js`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`).
+- **KHÔNG sửa** bất kỳ file `[LOCKED]` nào (`[LOCK-01..06]`).
 - **KHÔNG sửa** `src/sim/physics/beams_seed.js` và `src/sim/physics/hoist_contacts.js`.
-- Chỉ dùng hook mỏng `<= 8` dòng ở `specialty_meshes.js` (và tối đa `<= 4` dòng ở `step_engine.js` nếu cần).
-- Mọi file mới/sửa phải `< 250` dòng, có comment `// @purpose: ...`, mỗi bước 1 commit sạch.
+- Chỉ dùng hook mỏng `<= 8` dòng ở `step_engine.js` và `specialty_meshes.js`.
+- Mọi file mới/sửa đều **`< 250` dòng** (tách module `StsStinisDetailsBuilder.js` để chống phình code), có `// @purpose: ...`, mỗi bước 1 commit sạch.
 
 ---
 
 ## KẾ HOẠCH 4 BƯỚC CHI TIẾT
 
-### Bước 1: Vật lý `Gắp trực tiếp` dính khít `0.000 m` & `Đấu cáp 4 nhánh` Kéo/Hạ êm không trôi ngáng
+### Bước 1: Sửa triệt để lỗi Ma ní (Shackles) bay lơ lửng khi đổi kích thước Spreader / cắt cáp
 - [x] **File sửa:**
-  - `src/rigging/StsUnifiedPhysicsAdapter.js` (giữ `< 245` dòng)
-  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 230` dòng)
-  - `src/sim/physics/step_engine.js` (hook mỏng `<= 4` dòng — cập nhật gọi hàm đồng bộ STS thay thế/bổ sung ngay vị trí dòng 230–233)
+  - `src/rigging/UnifiedCableSync.js` (giữ `< 245` dòng)
+  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 235` dòng)
+  - `src/sim/physics/step_engine.js` (hook mỏng `<= 6` dòng: truyền `jointLinks` vào `SafeLiftUnifiedPhysics.stepFrame` và gọi `syncShacklesToLiveAnchors` cuối `alignLinkedHardware`)
+  - `src/sim/cargo/specialty_meshes.js` (hook mỏng `<= 4` dòng: đặt 4 ma ní STS `cable` vào đúng 4 góc End-Beam hiện tại `±halfX, ±halfZ` thay vì lơ lửng theo `cargoHalfX` khi thu ngáng về 20ft)
 - [x] **Chi tiết kỹ thuật:**
-  1. Thống nhất hằng số chuẩn `STS_TWISTLOCK_OFFSET = 0.34` (`twistlockBottomY = beamPos.y - 0.34`).
-  2. **Chế độ `Gắp trực tiếp` (`direct`):**
-     - Bỏ khoảng hở cộng dư `+ 0.004 m` trong `adjustStsNonPenetratingPose` và `FixedJoint` Twistlock (`dy = bHy + H * 0.5`), đảm bảo đáy 4 cụm Twistlock áp khít `0.000 m` lên mặt nóc container (`twistlockBottomY === cargoRoofY`).
-     - Thêm `syncStsDirectAndCableHoist({ state, phy, frameDt })` trong `StsUnifiedPhysicsAdapter.js`: khi ở `direct` (chưa đứt cáp), khóa đồng bộ tuyệt đối `beam.x.set(cargoPos.x, cargoRoofY + 0.34, cargoPos.z)` và `beam.q.copy(cargoQuat)` (di chuyển êm ru 1 khối `0.0°` nghiêng, không có khe hở trễ khi Kéo/Hạ `0 → 5 → 0 m`).
-  3. **Chế độ `Đấu cáp 4 nhánh` (`cable`):**
-     - Tính chính xác `tautBeamY = cargoRoofY + verticalLegDrop(L0) + STS_TWISTLOCK_OFFSET` (hàm export thuần `computeStsCableTautBeamY`) để khi người dùng chỉnh `L0` và bấm Kéo/Hạ, quá trình chuyển từ chùng sang căng diễn ra êm mượt, dập triệt để xung vận tốc ngang (`|vx|, |vz| < 0.5 m/s`, không bắn cáp sang hai bên).
-     - Trong `registerStsLinksAndTwistlocks`: neo chặt 4 điểm Trolley phía trên cố định theo trục ngang `(trolleyX + cx, trolleyZ + cz)` và bổ sung bộ giảm chấn định tâm ngang nhẹ (mô phỏng hệ 8 cáp tời chống lắc STS) trên `spreader_beam` sao cho vẫn nghiêng thật khi cắt 1 cáp dưới nhưng **không bao giờ trôi dạt ngang quá `1.5 m`** khỏi trục cẩu.
-- [x] **Tiêu chí đạt:** Không còn khe hở ở chế độ `Gắp trực tiếp`, Kéo/Hạ `cable` theo `L0` không giật cáp, cắt 1 cáp dưới không trôi ngáng.
+  1. Thêm hàm export `syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup, spreaderRootGroup })` trong `UnifiedCableSync.js`:
+     - Mọi ma ní trong `jointLinks` (gắn trên Spreader) luôn được tính lại tọa độ trực tiếp từ điểm neo hiện hành trên thân cứng Spreader (khi là STS Spreader: kẹp chính xác theo 4 góc End-Beam của `state.stsSizeFt` hiện tại — `20ft / 30ft / 40ft / 45ft` — kể cả khi `c.broken === true`).
+     - Mọi ma ní trong `hwMeshes` (gắn trên tai cẩu Cargo) luôn bám chặt tọa độ lug thực tế trên `cargoRootGroup`.
+     - Ma ní nào thuộc đầu dây tự do tách rời (không có tai cẩu gắn kèm) sẽ tự rơi theo đầu dây xuống sàn `y = 0` hoặc ẩn gọn (`visible = false`), bảo đảm **0 ma ní bay lơ lửng giữa không trung**.
+  2. Trong `UnifiedPhysicsRuntime.js`: bổ sung `state.stsSizeFt`, `state.stsTwinLift`, `state.gear?.beam?.lengthM` vào `getScenarioKey(state, phy)` để khi người dùng đổi kích thước Spreader (`40ft ↔ 20ft`, `Twin-Lift`, `beamL`), hệ thống tự động đồng bộ lại `localAnchorA/B` + collider hoặc reset sạch trạng thái đứt cũ.
+- [x] **Tiêu chí đạt:** Cắt 4 cáp ở 40ft rồi đổi sang 20ft → mọi ma ní gắn Spreader nằm gọn `<= 0.15 m` tại 4 góc 20ft mới, không còn ma ní nào đứng ở tọa độ 40ft cũ.
 
-### Bước 2: Tái thiết kế 3D cụm Headblock gắn liền trực tiếp lên đỉnh khung trung tâm Spreader
+### Bước 2: Khôi phục khối 3D hầm hố của STS Spreader + Nâng cấp chi tiết chuẩn Stinis Long-Twin
+- [x] **File sửa / tạo mới:**
+  - `src/rigging/StsSpreaderRealism.js` (giữ `< 215` dòng)
+  - `src/rigging/StsStinisDetailsBuilder.js` (file mới `< 170` dòng — tách riêng cụm cơ khí Stinis để tránh phình `StsBrommaVisualBuilder.js` vượt 250 dòng)
+  - `src/rigging/StsBrommaVisualBuilder.js` (giữ `< 230` dòng)
+- [x] **Chi tiết kỹ thuật:**
+  1. **Khôi phục dáng 3D hầm hố, dày dặn (`StsSpreaderRealism.js`):**
+     - Bỏ phép ép dẹt `0.68 / sz0.y`; giữ tỷ lệ chiều cao khung chính & thanh ống lồng dày dặn chuẩn công nghiệp (`~1.10–1.25 m`, kể cả khi thu về 20ft), vẫn giữ mặt đáy End-Beam/Twistlock ở đúng `-0.340 m` (bảo toàn 0 mm tiếp xúc nóc container) và khóa chặt bề rộng phủ bì ISO `outerW === 2.438 m`.
+     - Lưu `cadGroup.userData.spreaderTopY` để cụm **Headblock** tự động ngồi khít trực tiếp lên đỉnh khung chính hầm hố (không chìm vào thân, không hở bay trên trời), giữ nguyên 4 cụm puly đôi cỡ lớn + lan can vàng + 8 sợi cáp tời chạy thẳng đứng lên Trolley.
+  2. **Bộ nhận diện Stinis Long-Twin (`StsStinisDetailsBuilder.js` + `StsBrommaVisualBuilder.js`):**
+     - **Cụm mấu bắt Twin-Lift đôi ở chính giữa** (`Stinis_TwinLift_Center` / `twinLiftBoxes`): 2 hộp Twistlock đôi đặt sát nhau ở tâm khung chính (`x = ±0.16 m`), có tấm ốp bảo vệ đỏ/vàng và chốt trượt khóa để gắp đôi `2×20ft`.
+     - **4 cánh Flipper dẫn hướng hình phễu chữ V màu đỏ đậm Stinis (`#B91C1C`)** gắn trên cụm trục xoay ở 4 góc ngoài End-Beam (tạo hình 2 cánh chữ V chuẩn phễu gom container, gọn gàng không phình quá bao hình ISO).
+     - **Chi tiết thực tế trên thân chính:** tủ điện & hộp thủy lực màu xám trắng (`#CBD5E1`), thang trèo bảo trì thép gắn cạnh khung chính, và vạch sọc cảnh báo đen-vàng sắc nét trên 2 đầu End-Beam.
+     - Màu sơn vàng công nghiệp Stinis đậm chắc (`#E5A910`), giữ đúng bề rộng phủ bì ISO `2.438 m`.
+- [x] **Tiêu chí đạt:** Khối 3D STS dày dặn bề thế ở cả 20ft & 40ft, có đủ `twinLiftBoxes`, 4 Flipper đỏ chữ V, tủ thủy lực + thang bảo trì, Headblock ngồi trực tiếp trên đỉnh, bề rộng phủ bì chuẩn ISO `2.438 m`.
+
+### Bước 3: Sửa vật lý STS khi cắt cáp dưới (Chống bẻ nghiêng ngửa 45°) & Chống vung vẩy cáp giả
 - [x] **File sửa:**
-  - `src/rigging/StsBrommaVisualBuilder.js` (giữ `< 245` dòng)
-  - `src/rigging/StsSpreaderRealism.js` (giữ `< 230` dòng)
+  - `src/rigging/StsUnifiedPhysicsAdapter.js` (giữ `< 248` dòng)
+  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 245` dòng)
 - [x] **Chi tiết kỹ thuật:**
-  1. **Headblock gắn trực tiếp lên đỉnh Spreader (giống RAM Spreaders / Bromma thực tế):**
-     - Trong `buildBrommaHeadblockVisual(THREE)`: dựng cụm Headblock công nghiệp đầy đủ gồm: khung thép chữ nhật nặng (`#2D333B` + viền vàng `#E5A910`), **4 cụm puly đôi cỡ lớn** (mỗi góc 2 bánh puly rãnh thép lớn kèm hộp che chắn an toàn), **lan can bảo vệ màu vàng** quanh sàn thao tác đỉnh Headblock, và **4 chốt khóa/chân đế thép** kết nối trực tiếp xuống đỉnh khung trung tâm Spreader.
-     - Trả kèm cấu trúc `headblockMountOffsetY` (~`0.42 m`, đáy Headblock tiếp xúc đỉnh Spreader ở `y ≈ +0.34 m`, khoảng hở `<= 0.05 m`) và danh sách 8 tọa độ đầu ra cáp trên đỉnh 4 cụm puly (`BROMMA_SHEAVE_TOP_LOCALS`).
-  2. **8 sợi cáp tời đứng nối từ Headblock lên Trolley trên cao:**
-     - Trong `syncStsHeadblockHoistRopes(vis, beamPos, beamQuat, hookPos, hbLocals)`:
-       - Đặt `vis.block` **gắn chặt vào đỉnh khung trung tâm Spreader** (`beamPos + beamQuat * (0, headblockMountOffsetY, 0)`, xoay đồng bộ theo `beamQuat`) — chấm dứt 100% lỗi Headblock bay tách 5–8 m trên trời!
-       - Kéo 8 sợi cáp tời chạy **thẳng đứng song song** từ 8 điểm đỉnh puly của Headblock (`vis.block`) lên tới cao độ Trolley phía trên (`trolleyY = Math.max(headblockTopY + 3.5, hookPos.y, beamPos.y + 8.0)`), giữ nguyên 4 cặp puly góc tách biệt rõ ràng, không chụm bó.
-- [x] **Tiêu chí đạt:** Khoảng cách dọc từ đỉnh Spreader tới đáy Headblock `<= 0.15 m` (gắn liền 1 cụm), 8 cáp tời chạy thẳng đứng từ 4 cụm puly Headblock lên Trolley.
+  1. **Giữ ổn định 8 cáp tời song song khi cắt 1–2 cáp dưới (`StsUnifiedPhysicsAdapter.js`):**
+     - Tách rõ kiểm tra `anyUpperBroken` (đứt cáp tời trên) và `anyLowerBroken` (đứt cáp dưới).
+     - Khi **cả 4 cụm cáp tời trên (`upper_0..3`) còn nguyên vẹn**, kể cả khi cắt 2 cáp dưới cùng một phía (`leg_2` & `leg_3`), duy trì mô-men giữ thăng bằng đàn hồi + giảm chấn thực tế của hệ 8 cáp tời Headblock → ngáng STS chỉ nghiêng nhẹ/lắc tự nhiên (`< 12°`), **tuyệt đối không bẻ nghiêng ngửa 45° lên trời**.
+     - Khi cắt cáp dưới trong `DynamicRuptureHandler.js`, nhận diện ngáng đa cáp treo 4 góc STS (`upperCount >= 4` còn nguyên) để giữ `angularDamping >= 1.5` và giảm xung hất ngược giả tạo `beamCouple` (trong khi vẫn cho kiện hàng bên dưới chúi/rơi tự nhiên 6-DOF).
+  2. **Chống vung vẩy cáp giả khi Kéo/Hạ STS:**
+     - Bảo đảm cáp dưới khi căng luôn thẳng tắp (`0.000 m` lệch ngang), cáp chùng rũ tự nhiên bên ngoài vỏ container đúng chiều dài `L0` (không vung vẩy ngang vô lý khi kéo/hạ thẳng đứng).
+- [x] **Tiêu chí đạt:** Cắt 2 cáp dưới bên phải (`leg_2` & `leg_3`) khi 4 cụm cáp tời trên còn nguyên → chạy 120 khung hình → góc nghiêng ngáng STS `< 15°`.
 
-### Bước 3: Chuẩn hóa kích thước phủ bì ISO Container (Không lòi cạnh) & Hoàn thiện thẩm mỹ RAM Spreaders / Bromma
-- [x] **File sửa:**
-  - `src/rigging/StsSpreaderRealism.js` (giữ `< 230` dòng)
-  - `src/rigging/StsBrommaVisualBuilder.js` (giữ `< 245` dòng)
-  - `src/sim/cargo/specialty_meshes.js` (chỉ hook mỏng `<= 8` dòng: căn End-Beam procedural `halfOuterX - 0.275`, đặt đáy Twistlock flush `-0.34`, bỏ dòng `box3.min.y` ghi đè sau khi đã hiệu chỉnh ISO)
-- [x] **Chi tiết kỹ thuật:**
-  1. **Khóa bao hình ISO chuẩn 100% (không lòi cạnh):**
-     - Trong `computeIsoContainerSpreaderSpec` & `calibrateStsCadToIsoEnvelope`: ép chặt `outerWidth = 2.438 m` (không vượt `2.438 m` đối với container ISO 20ft `6.058 m` / 40ft `12.192 m` / 45ft `13.716 m`), tính `measureYellowChassisBox` loại trừ flipper/aux, căn đáy mặt gầm End-Beam đúng `y = -0.340 m` để 4 hộp Twistlock ngồi phẳng lên 4 gù container.
-     - Trong `specialty_meshes.js` (hook mỏng `<= 8` dòng): sửa vị trí End-Beam procedural về `sx * (halfOuterX - 0.275)` (để phủ bì X bằng đúng `outerL`, không dư `+11 cm`), căn `addIsoTwistlockFeet` có mặt đáy hộp Twistlock chạm đúng `-0.340 m`, và không dịch lệch lại `cad.position.y` sau `calibrateStsCadToIsoEnvelope`.
-  2. **Hoàn thiện màu sắc & cơ khí chuẩn RAM Spreaders / Bromma:**
-     - Khung chính + thanh ống lồng sơn vàng công nghiệp nhám (`#E5A910`), chi tiết cơ khí/puly/khung ống trượt xám thép (`#2D333B`).
-     - Vạch sọc chéo đen-vàng sắc nét áp sát mặt đầu End-Beam (nằm gọn trong `±halfOuterX` và `<= 2.438 m`, không lòi cạnh).
-     - 4 hộp Twistlock thép tối ngồi phẳng tại đúng 4 góc `±halfX, ±halfZ` ở cao độ đáy `-0.340 m`.
-     - 4 cánh Flipper gọn gàng màu đỏ (`#DC2626`) có vạch sọc trắng đỏ + bản lề gắn gọn vào 4 góc End-Beam (tách rõ nhóm `isFlipperGuide`, không làm phình khổ phủ bì của End-Beam vượt quá `2.45 m`).
-- [x] **Tiêu chí đạt:** Bề rộng phủ bì End-Beam `<= 2.45 m` (khớp ISO `2.438 m`), 4 góc Twistlock trùng khít 4 góc container 20ft/40ft, ngoại hình sắc nét chuẩn RAM Spreaders / Bromma.
-
-### Bước 4: Golden Tests `test/sts_ram_bromma_precision.test.js` & Kiểm chứng Toàn diện
-- [x] **File mới:** `test/sts_ram_bromma_precision.test.js` (`< 220` dòng, có `// @purpose: ...`)
-- [x] **3 bài kiểm thử bắt buộc pass 100%:**
-  1. **`Gắp trực tiếp` dính khít `0.000 m`:** Nâng từ `0 m → 5 m → 0 m`, kiểm tra tại mọi khung hình `|twistlockBottomY - cargoRoofY| <= 0.005 m` và góc nghiêng `<= 0.3°` (không hở khe, không xuyên nóc).
-  2. **Kích thước phủ bì ISO chuẩn & Headblock gắn liền:** Dựng thực tế 3D Group STS Spreader + Headblock (`buildBrommaHeadblockVisual` + `applyBrommaStsChassisFinish` + `calibrateStsCadToIsoEnvelope` + `syncStsHeadblockHoistRopes`), kiểm tra bề rộng End-Beam `<= 2.45 m` (khớp `2.438 m`, không lòi cạnh) và khoảng cách dọc từ đỉnh Spreader tới đáy Headblock `<= 0.15 m` (gắn liền trực tiếp, 8 cáp chạy thẳng lên Trolley).
-  3. **`Đấu cáp 4 nhánh` Kéo/Hạ êm theo `L0` & không trôi ngáng:** Kiểm tra nâng/hạ với `L0 = 2.0 m` và `L0 = 4.0 m` đúng `tautBeamY`, vận tốc ngang `|vx|, |vz| < 0.5 m/s`, và sau khi cắt 1 cáp dưới trong Rapier3D, độ trôi ngang `hypot(dx, dz)` của STS Spreader `< 1.5 m` khỏi tâm cẩu.
-- [x] **Nghiệm thu cuối (chạy tuần tự, không chạy song song Vitest + Playwright để tránh nghẽn CPU):**
-  1. `npx vitest run` (toàn bộ `88/88` file test xanh 100%)
+### Bước 4: Golden Tests `test/sts_stinis_and_shackle_sync.test.js` & Kiểm chứng Toàn diện
+- [x] **File mới:** `test/sts_stinis_and_shackle_sync.test.js` (`< 230` dòng, có `// @purpose: ...`)
+- [x] **3 bài test bắt buộc pass 100%:**
+  1. **Đổi kích thước Spreader (`40ft → 20ft`) sau khi cắt cáp → `0` ma ní bay lơ lửng:** Cắt 4 cáp dưới ở 40ft, chuyển Spreader về 20ft → chạy đồng bộ ma ní → xác nhận mọi ma ní gắn Spreader nằm trong `<= 0.15 m` so với 4 góc End-Beam 20ft mới (không còn ma ní nào đứng ở tọa độ 40ft cũ).
+  2. **Cắt 2 cáp dưới bên phải của STS → Không nghiêng ngửa 45°:** Cắt `leg_2` & `leg_3` trong Rapier3D khi 4 cụm cáp tời trên còn nguyên → chạy 120 khung hình → xác nhận góc nghiêng tối đa của ngáng STS `< 15°`.
+  3. **Kiểm chứng cấu tạo 3D Stinis Long-Twin:** Xác nhận lưới 3D STS có cụm Twin-Lift ở giữa (`twinLiftBoxes`), 4 cánh Flipper đỏ chữ V (`#B91C1C`), tủ thủy lực + thang bảo trì, Headblock gắn liền trên đỉnh (`gap <= 0.15 m`) và bề rộng phủ bì End-Beam chuẩn ISO `<= 2.45 m` (`2.438 m`).
+- [x] **Nghiệm thu cuối (chạy tuần tự, không chạy song song Vitest + Playwright):**
+  1. `npx vitest run` (toàn bộ `89/89` file test xanh 100%)
   2. `npm run architecture:gate`
   3. `npm run build` & `npm run check:dist`
-  4. `npx playwright test e2e/unified-physics.spec.js` (0 lỗi console)
+  4. `npx playwright test e2e/unified-physics.spec.js`
   5. Cập nhật `auto_memory/PLAN.md` (`DONE`), `auto_memory/CONTEXT.md` (`<= 80` dòng), `STATE.md`, chạy `./scripts/auto_log.ps1` và `./scripts/auto_check.ps1`.

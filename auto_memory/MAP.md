@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:46 | Nhánh: feat/horizon-clouds | Commit cuối: b163e9b fix(sts): stabilize 8-fall STS uprighting (<12 deg) on asymmetric lower-leg cuts (88 seconds ago)
+Cập nhật: 2026-12-01 16:50 | Nhánh: feat/horizon-clouds | Commit cuối: 53bb496 test(sts): add 3 Stinis Long-Twin and zero floating shackle Golden Tests (4 minutes ago)
 Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
