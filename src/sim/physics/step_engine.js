@@ -214,6 +214,7 @@
                     spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
                     activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null,
                     hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [],
+                    attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
                     frameDt
                 });
                 if (handled) {

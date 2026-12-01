@@ -1,13 +1,11 @@
-// @purpose: Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm
+// @purpose: Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM Hard RopeJoint + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc ⚡ Vật lý 3D cạnh 💥 Va chạm
 import * as THREE from 'three';
 import { loadRiggingMultibodyBridge } from '../core/physics-world/index.js';
 import { TwoWayCableCoupler } from './TwoWayCableCoupler.js';
 import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
+import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
 
-const _up = new THREE.Vector3(0, 1, 0);
-const _dir = new THREE.Vector3();
-const _qTmp = new THREE.Quaternion();
 const _qCargoInv = new THREE.Quaternion();
 const _qOog = new THREE.Quaternion();
 const _qRel = new THREE.Quaternion();
@@ -51,7 +49,12 @@ export function installUnifiedPhysicsRuntime() {
     host.append(toggleBtn);
   };
 
-  async function rebuildFromSimState(state, phy, activeCargoVisual) {
+  const makeSignature = (state, phy, hasOog) => {
+    const cableSig = (phy?.cables || []).map((c) => `${c.role}:${c.index}:${Number(c.L0 || 0).toFixed(2)}`).join(',');
+    return `${state.cargoType}|${state.beamType}|${state.weight}|${state.L || 6}|${state.cogX}|${state.cogZ}|${hasOog}|${cableSig}`;
+  };
+
+  async function rebuildFromSimState(state, phy, activeCargoVisual, attachWorld) {
     if (loading) return;
     loading = true;
     syncToggleLabel();
@@ -91,37 +94,17 @@ export function installUnifiedPhysicsRuntime() {
         beam: hasBeam ? {
           type: state.beamType, L: Math.max(1.5, L * 0.9), W: state.beamType === 'lifting_beam' ? W * 0.85 : 0.45, H: 0.45,
           massKg: Math.max(400, (state.beamMassT || 1.4) * 1000),
-          pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined
+          pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined,
+          rotation: b0?.q ? { x: b0.q.x, y: b0.q.y, z: b0.q.z, w: b0.q.w } : undefined
         } : null,
         floorY: 0
       });
 
       coupler = new TwoWayCableCoupler(bridge);
-      const lugs = Array.isArray(state.lugs) && state.lugs.length ? state.lugs : [
-        { x: L * 0.42, y: H * 0.5, z: W * 0.42 }, { x: L * 0.42, y: H * 0.5, z: -W * 0.42 },
-        { x: -L * 0.42, y: H * 0.5, z: W * 0.42 }, { x: -L * 0.42, y: H * 0.5, z: -W * 0.42 }
-      ];
-      const topBody = hasBeam ? 'spreader_beam' : 'hook_block';
-      const legLen = Math.max(1.2, state.lowerSlingLength || state.slingLength || 4.0);
-      const mblN = Math.max(150000, (state.wllPerLeg || 16) * 5 * 9810);
-      const halfB = Math.max(0.8, L * 0.42);
-      if (hasBeam) {
-        const upLen = Math.max(1.5, state.upperSlingLength || 4.5);
-        coupler.registerCableLink({ id: 'upper_0', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblN * 2 });
-        coupler.registerCableLink({ id: 'upper_1', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: -halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblN * 2 });
-      }
-      lugs.forEach((l, i) => {
-        const topAnchor = hasBeam ? { x: l.x >= 0 ? halfB : -halfB, y: -0.22, z: 0 } : { x: 0, y: -0.25, z: 0 };
-        coupler.registerCableLink({
-          id: `leg_${i}`, bodyA: topBody, localAnchorA: topAnchor,
-          bodyB: 'cargo', localAnchorB: { x: l.x, y: l.y, z: l.z },
-          restLengthM: legLen, material: state.slingType || 'wire', mblN
-        });
-      });
-
+      registerLinksFromSimCables({ bridge, coupler, state, phy, attachWorld, hasBeam, L, W, H });
       rupture = new DynamicRuptureHandler({ bridge, coupler });
       fracture = new BreakableJointFracture({ bridge });
-      syncSignature = `${state.cargoType}|${state.beamType}|${state.weight}|${L}|${state.cogX}|${state.cogZ}|${Boolean(oogPayload)}`;
+      syncSignature = makeSignature(state, phy, Boolean(oogPayload));
     } catch (err) {
       console.error('❌ [UNIFIED_PHYSICS - rebuild]: Không khởi tạo được Rapier3D WASM', err);
       enabled = false;
@@ -150,18 +133,19 @@ export function installUnifiedPhysicsRuntime() {
     ensureUI: ensureToggleBtn,
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
     reset() { disposeWorld(); },
-    stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], frameDt = 1 / 60 } = {}) {
+    stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
       const hasOog = Boolean(state.cargoType === 'flatrack' && state.oogHasCargo !== false && activeCargoVisual?.getObjectByName?.('flatRackOogCargo')?.userData?.oogMeta);
-      const sig = `${state.cargoType}|${state.beamType}|${state.weight}|${state.L || 6}|${state.cogX}|${state.cogZ}|${hasOog}`;
+      const sig = makeSignature(state, phy, hasOog);
       if (!bridge || sig !== syncSignature) {
-        if (!loading) rebuildFromSimState(state, phy, activeCargoVisual);
+        if (!loading) rebuildFromSimState(state, phy, activeCargoVisual, attachWorld);
         return false;
       }
 
       syncUiBreaks(state, phy);
-      const anyBroken = coupler.getAllLinks().some((l) => l.broken);
+      const allLinks = coupler.getAllLinks();
+      const anyBroken = allLinks.some((l) => l.broken);
       if (!anyBroken) {
         const hasTautLeg = coupler.getActiveLinks().some((l) => l.id.startsWith('leg_') && !l.slack);
         bridge.setBodyDamping('cargo', hasTautLeg ? 0.85 : 0.3, hasTautLeg ? 1.25 : 0.45);
@@ -213,25 +197,7 @@ export function installUnifiedPhysicsRuntime() {
         }
       }
 
-      coupler.getAllLinks().forEach((l) => {
-        const isLeg = l.id.startsWith('leg_');
-        const idx = Number(l.id.split('_')[1] || 0);
-        if (isLeg) {
-          if (Array.isArray(phy.legTensions)) phy.legTensions[idx] = l.tensionT;
-          if (Array.isArray(phy.legSlacks)) phy.legSlacks[idx] = l.slack;
-          const sh = hwMeshes[idx];
-          if (sh && !l.broken && !l.slack) {
-            _dir.set(-l.dirAB.x, -l.dirAB.y, -l.dirAB.z).normalize();
-            sh.quaternion.copy(_qTmp.setFromUnitVectors(_up, _dir));
-          }
-        }
-        const simCable = (phy.cables || []).find((c) => c.role === (isLeg ? 'leg' : 'upper') && c.index === idx);
-        if (simCable) {
-          simCable.tensionT = l.tensionT;
-          simCable.slack = l.slack;
-          if (Array.isArray(l.worldPts) && l.worldPts.length >= 2) simCable.xpbdNodes = l.worldPts;
-        }
-      });
+      syncLinksToSimCables({ coupler, rupture, phy, hwMeshes, frameDt });
       return true;
     },
     getDiagnostics() {

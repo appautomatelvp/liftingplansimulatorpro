@@ -59,13 +59,14 @@ export class DynamicRuptureHandler {
     if (!detached) return null;
     const snapTensionN = Math.max(detached.snapTensionN, reason === 'overload' ? link.mblN : 5000);
 
-    // Wake up connected & stacked bodies and restore low free-fall damping immediately on rupture
+    // Wake up connected & stacked bodies and restore low free-fall/pendulum damping immediately on rupture
+    const isUpperCut = link.id.startsWith('upper_');
     this.bridge.backend.wakeUp(link.bodyA);
     this.bridge.backend.wakeUp(link.bodyB);
-    this.bridge.setBodyDamping?.('cargo', 0.15, 0.25);
+    this.bridge.setBodyDamping?.('cargo', isUpperCut ? 0.10 : 0.15, isUpperCut ? 0.15 : 0.25);
     if (this.bridge.bodyIds.has('spreader_beam')) {
       this.bridge.backend.wakeUp('spreader_beam');
-      this.bridge.setBodyDamping?.('spreader_beam', 0.25, 0.45);
+      this.bridge.setBodyDamping?.('spreader_beam', isUpperCut ? 0.05 : 0.25, isUpperCut ? 0.05 : 0.45);
     }
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
 

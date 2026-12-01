@@ -1,0 +1,134 @@
+// @purpose: Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js
+import * as THREE from 'three';
+
+const _up = new THREE.Vector3(0, 1, 0);
+const _dir = new THREE.Vector3();
+const _qTmp = new THREE.Quaternion();
+const _qBodyInv = new THREE.Quaternion();
+const _vLocal = new THREE.Vector3();
+
+function mapEndKindToBodyId(kind, hasBeam) {
+  if (kind === 'hook') return 'hook_block';
+  if (kind === 'body') return hasBeam ? 'spreader_beam' : 'hook_block';
+  return 'cargo';
+}
+
+function worldToBodyLocal(bridge, bodyId, worldPt) {
+  const tf = bridge.getTransform(bodyId);
+  _qBodyInv.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w).invert();
+  _vLocal.set(worldPt.x - tf.position.x, worldPt.y - tf.position.y, worldPt.z - tf.position.z).applyQuaternion(_qBodyInv);
+  return { x: _vLocal.x, y: _vLocal.y, z: _vLocal.z };
+}
+
+/**
+ * Registers 1:1 Rapier3D RopeJoint links matching phy.cables (exact L0 & millimeter-exact padeye anchors).
+ */
+export function registerLinksFromSimCables({ bridge, coupler, state, phy, attachWorld, hasBeam, L, W, H }) {
+  const mblBaseN = Math.max(150000, (state.wllPerLeg || 16) * 5 * 9810);
+  const simCables = Array.isArray(phy?.cables) ? phy.cables : [];
+
+  if (simCables.length && typeof attachWorld === 'function') {
+    const seenIds = new Set();
+    simCables.forEach((c, rawIdx) => {
+      if (!c || !c.a || !c.b) return;
+      const role = c.role === 'upper' ? 'upper' : (c.role === 'leg' ? 'leg' : (c.role === 'hanger' ? 'hanger' : null));
+      if (!role) return;
+      const idx = c.index != null ? c.index : rawIdx;
+      const id = `${role}_${idx}`;
+      if (seenIds.has(id)) return;
+      seenIds.add(id);
+
+      const bodyA = mapEndKindToBodyId(c.a.kind, hasBeam);
+      const bodyB = mapEndKindToBodyId(c.b.kind, hasBeam);
+      if (!bridge.bodyIds.has(bodyA) || !bridge.bodyIds.has(bodyB) || bodyA === bodyB) return;
+
+      const wA = attachWorld(c.a);
+      const wB = attachWorld(c.b);
+      if (!wA || !wB) return;
+      const localAnchorA = worldToBodyLocal(bridge, bodyA, wA);
+      const localAnchorB = worldToBodyLocal(bridge, bodyB, wB);
+      const span = wA.distanceTo(wB);
+      const restLengthM = Math.max(0.25, Number(c.L0) > 0.2 ? Number(c.L0) : Math.max(0.5, span));
+
+      coupler.registerCableLink({
+        id, bodyA, localAnchorA, bodyB, localAnchorB,
+        restLengthM,
+        material: state.slingType || 'wire',
+        mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN
+      });
+    });
+    if (seenIds.size > 0) return;
+  }
+
+  // Fallback when phy.cables has not been built yet: upper_0 = LEFT (-X), upper_1 = RIGHT (+X) matching telemetry.js
+  const lugs = Array.isArray(state.lugs) && state.lugs.length ? state.lugs : [
+    { x: L * 0.42, y: H * 0.5, z: W * 0.42 }, { x: L * 0.42, y: H * 0.5, z: -W * 0.42 },
+    { x: -L * 0.42, y: H * 0.5, z: W * 0.42 }, { x: -L * 0.42, y: H * 0.5, z: -W * 0.42 }
+  ];
+  const topBody = hasBeam ? 'spreader_beam' : 'hook_block';
+  const legLen = Math.max(1.2, state.lowerSlingLength || state.slingLength || 4.0);
+  const halfB = Math.max(0.8, L * 0.42);
+  if (hasBeam) {
+    const upLen = Math.max(1.5, state.upperSlingLength || 4.5);
+    coupler.registerCableLink({ id: 'upper_0', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: -halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
+    coupler.registerCableLink({ id: 'upper_1', bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: halfB, y: 0.22, z: 0 }, restLengthM: upLen, mblN: mblBaseN * 2 });
+  }
+  lugs.forEach((l, i) => {
+    const topAnchor = hasBeam ? { x: l.x >= 0 ? halfB : -halfB, y: -0.22, z: 0 } : { x: 0, y: -0.25, z: 0 };
+    coupler.registerCableLink({
+      id: `leg_${i}`, bodyA: topBody, localAnchorA: topAnchor,
+      bodyB: 'cargo', localAnchorB: { x: l.x, y: l.y, z: l.z },
+      restLengthM: legLen, material: state.slingType || 'wire', mblN: mblBaseN
+    });
+  });
+}
+
+/**
+ * Mirrors live RopeJoint tensions, slack flags, taut/draped nodes, shackle orientations,
+ * and gravity-falling broken cable tips (tipU / tipL) back into phy.cables & Three.js.
+ */
+export function syncLinksToSimCables({ coupler, rupture, phy, hwMeshes = [], frameDt = 1 / 60 }) {
+  coupler.getAllLinks().forEach((l) => {
+    const parts = l.id.split('_');
+    const role = parts[0];
+    const idx = Number(parts[1] || 0);
+    const isLeg = role === 'leg';
+
+    if (isLeg) {
+      if (Array.isArray(phy.legTensions)) phy.legTensions[idx] = l.tensionT;
+      if (Array.isArray(phy.legSlacks)) phy.legSlacks[idx] = l.slack;
+      const sh = hwMeshes[idx];
+      if (sh && !l.broken && !l.slack) {
+        _dir.set(-l.dirAB.x, -l.dirAB.y, -l.dirAB.z).normalize();
+        sh.quaternion.copy(_qTmp.setFromUnitVectors(_up, _dir));
+      }
+    } else if (role === 'upper' && Array.isArray(phy.upperTensions)) {
+      phy.upperTensions[idx] = l.tensionT;
+    }
+
+    const simCable = (phy.cables || []).find((c) => c.role === role && c.index === idx);
+    if (!simCable) return;
+    simCable.tensionT = l.tensionT;
+    simCable.slack = l.slack;
+    if (Array.isArray(l.worldPts) && l.worldPts.length >= 2) simCable.xpbdNodes = l.worldPts;
+
+    // Update broken red cable remnants directly from gravity-driven BrokenCableWhipSimulator
+    if (l.broken) {
+      const whip = rupture?.getWhipPoints?.(l.id);
+      if (whip && simCable.break) {
+        const uPts = whip.upperPoints;
+        const lPts = whip.lowerPoints;
+        if (Array.isArray(uPts) && uPts.length >= 2 && simCable.break.tipU) {
+          simCable.break.tipU.copy(uPts[uPts.length - 1]);
+        }
+        if (Array.isArray(lPts) && lPts.length >= 2 && simCable.break.tipL) {
+          simCable.break.tipL.copy(lPts[lPts.length - 1]);
+        }
+        simCable.break.age = (simCable.break.age || 0) + frameDt;
+        const settle = Math.min(1, simCable.break.age / 0.65);
+        simCable.break.settleU = settle;
+        simCable.break.settleL = settle;
+      }
+    }
+  });
+}
