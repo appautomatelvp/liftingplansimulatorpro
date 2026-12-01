@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:08 | Nhánh: feat/horizon-clouds | Commit cuối: 72c23f4 refactor(rigging): wave 6 step 6 - extract cargo wrap solid, rope clearance and cargo/beam routing (3 minutes ago)
+Cập nhật: 2026-12-01 21:10 | Nhánh: feat/horizon-clouds | Commit cuối: 99259bb refactor(rigging): wave 6 step 7 - extract rope length/bend solver, surface drape, draped path and catenary utils (2 minutes ago)
 Tổng: 500 file, 99133 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

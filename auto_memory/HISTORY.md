@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 21:10 [refactor] Hoan tat Dot 6 Strangler Fig (7/7 buoc): rut mong src/sim/rigging/hook_pool.js tu 3137 xuong 182 dong (-94.2%) thanh 17 module chuyen trach + index.js tai src/sim/rigging/pool/ (78-246 dong/file < 250) noi qua GFX.HookPoolModules; giu nguyen 100% hanh vi 3D, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
+- Nhánh: feat/horizon-clouds | Commit trước đó: 99259bb
+- File: src/sim/rigging/hook_pool.js,src/graphics/index.js,src/sim/rigging/pool/*
+
+## 2026-12-01 20:38 [docs] Lap ke hoach Tai cau truc an toan Dot 6 (7 buoc Strangler Fig Wave 6): tach mong src/sim/rigging/hook_pool.js (3.137 -> ~145 dong) thanh 17 module + index.js duoi src/sim/rigging/pool/ (<250 dong/file) noi qua GFX.HookPoolModules, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6cc5fa8
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 20:33 [refactor] Hoan tat 8/8 buoc Tai cau truc an toan Dot 5 (Strangler Fig Wave 5): rut mong src/sim/gear/editor.js tu 3.665 xuong 207 dong (-94.4%) thanh 21 module chuyen trach + index.js tai src/sim/gear/modules/ (moi file 90-230 dong < 250) noi qua GFX.GearModules; giu 100% hanh vi chon/multi-select, keo CoG/Thuoc/Moc, Inspector va cat/noi cap, KHONG sua [LOCK-01..06]; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: bcae0a7
 - File: src/sim/gear/editor.js,src/sim/gear/modules/index.js,src/graphics/index.js,test/v2_ux_dunnage_ruler_regression.test.js
