@@ -1,6 +1,9 @@
 // @purpose: Nhà máy dựng cầu trục Gantry, móc treo đơn, cẩu tùy chỉnh, cache chuyển đổi 0ms và pre-warm tách từ scene.js
 import { applyCADFeatureEdges } from './CadEdgesAndStudioEnv.js';
 import { buildMobileTelescopicCrane, buildCrawlerCrane } from './MobileAndCrawlerCraneBuilder.js';
+import { disposeGeometriesOnly } from '../../graphics/pbr/LazyPBRRegistry.js';
+
+const MAX_CACHED_CRANES = 2;
 
 export function buildGantryCrane(deps) {
   const { THREE, MATS, craneVehicleGroup } = deps;
@@ -72,9 +75,11 @@ export function buildCraneVehicle(deps) {
 
   const type = state.craneType;
 
-  // Instantaneous switch from cache (0ms overhead, avoids 40+ geometry rebuilds)
+  // Instantaneous switch from LRU cache (max 2 cranes in RAM/VRAM)
   if (craneVehicleCache.has(type)) {
     const cached = craneVehicleCache.get(type);
+    craneVehicleCache.delete(type);
+    craneVehicleCache.set(type, cached);
     craneVehicleGroup.add(cached.container);
     deps.craneDynamicParts = cached.dynamicParts;
     if (GFX && GFX.syncCraneOutriggerMats3D) {
@@ -146,6 +151,13 @@ export function buildCraneVehicle(deps) {
     container,
     dynamicParts: craneDynamicParts
   });
+  while (craneVehicleCache.size > MAX_CACHED_CRANES) {
+    const oldestKey = craneVehicleCache.keys().next().value;
+    if (oldestKey === type) break;
+    const evicted = craneVehicleCache.get(oldestKey);
+    craneVehicleCache.delete(oldestKey);
+    if (evicted && evicted.container) disposeGeometriesOnly(evicted.container);
+  }
 }
 
 // Idle pre-warming: constructs all standard crane models during browser idle time

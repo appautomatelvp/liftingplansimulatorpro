@@ -82,7 +82,7 @@ export class PBRMaterialFactory {
     const cacheKey = 'quay_concrete_pbr';
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
-    const { cvsBase, cvsNorm, cvsRough, cvsAO } = drawQuayConcreteMaps(1024, options.includeJoints !== false);
+    const { cvsBase, cvsNorm, cvsRough, cvsAO } = drawQuayConcreteMaps(options.size || 512, options.includeJoints !== false);
     const rx = options.repeatX || 115;
     const ry = options.repeatY || 115;
     const material = new THREE.MeshStandardMaterial({
@@ -148,7 +148,7 @@ export class PBRMaterialFactory {
     const cacheKey = `web_sling_${colorHex}_${stripeCount}`;
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
-    const { cvsBase, cvsNorm } = drawWebSlingMaps(1024, colorHex, stripeCount);
+    const { cvsBase, cvsNorm } = drawWebSlingMaps(512, colorHex, stripeCount);
     const material = new THREE.MeshStandardMaterial({
       map: this._buildRepeatTexture(cvsBase, true, 1, 6, true),
       normalMap: this._buildRepeatTexture(cvsNorm, false, 1, 6, false),

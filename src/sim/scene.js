@@ -95,11 +95,3 @@
         function updateCargoGroundAngleIndicator3D() { return GFX.SceneModules.updateCargoGroundAngleIndicator3D(_sceneDeps); }
         function createLatticeBoomMesh(boomLen, width, mat) { return GFX.SceneModules.createLatticeBoomMesh(boomLen, width, mat, _sceneDeps); }
         function updateCraneKinematics() { return GFX.SceneModules.updateCraneKinematics(_sceneDeps); }
-
-        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-            if ('requestIdleCallback' in window) {
-                window.requestIdleCallback(() => warmUpCraneModels(), { timeout: 2000 });
-            } else if (typeof window.addEventListener === 'function') {
-                window.addEventListener('load', () => setTimeout(warmUpCraneModels, 800));
-            }
-        }

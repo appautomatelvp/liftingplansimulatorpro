@@ -5,7 +5,7 @@
  * ============================================================================
  */
 
-export { SceneRenderer, QUALITY_TIERS } from './SceneRenderer.js';
+export { SceneRenderer, QUALITY_TIERS, disposeObject3D } from './SceneRenderer.js';
 export { EnvironmentManager, LIGHTING_PRESETS } from './EnvironmentManager.js';
 export {
   STUDIO_DARK_PRESET,
@@ -70,6 +70,7 @@ export {
 } from './BrandDecalHelper.js';
 export { createIdleFrameGovernor } from './IdleFrameGovernor.js';
 export { detectGpuHardwareProfile, createShadowFreezeController } from './ShadowFreezeAndGpuProfile.js';
+export { defineLazyMaterial, defineLazyMaterials, isMaterialInstantiated, disposeGeometriesOnly } from './pbr/LazyPBRRegistry.js';
 export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';
 export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';
