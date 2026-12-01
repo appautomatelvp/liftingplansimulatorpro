@@ -1,255 +1,44 @@
 /**
  * physics/beams_seed — seed beams, cable graph, contacts
- * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
+ * Split from legacy god-file (strangler Phase 2 + Wave 7). Shared scope via assemble.
  */
-        function seedBeamsFromKinematic() {
-            if (!phy.beams || !phy.beams.length) return;
-            // Nhớm cáp freeze: keep XY pose, but NEVER allow the beam through the roof.
-            if (phy._nhomFreezeSpreader && state.poseLock) {
-                phy.beams.forEach(b => {
-                    if (b.v) b.v.set(0, 0, 0);
-                    if (b.w) b.w.set(0, 0, 0);
-                    clampBeamAboveCargoRoof(b);
-                });
-                return;
-            }
-            if (state.beamType === 'basket') {
-                alignBasketBars();
-                return;
-            }
-            // Direct twistlock: seat as STS headblock. Cable hang: same kinematic path as H-beam.
-            if (state.beamType === 'container_spreader'
-                && typeof isStsDirectAttach === 'function' && isStsDirectAttach()
-                && typeof seatStsSpreaderToCargo === 'function') {
-                seatStsSpreaderToCargo();
-                return;
-            }
-            if (state.beamType === 'lifting_beam' && (state.liftingBeamBottomMode === 'direct' || state.liftingBeamTopMode === 'direct_hook')) {
-                const b0 = (phy.beams || [])[0];
-                if (b0 && state.liftingBeamBottomMode === 'direct') {
-                    const roof = (typeof supportY === 'function' ? supportY(phy.cargoPos.x, phy.cargoPos.z) : 0) + (state.H || 2.591);
-                    b0.x.set(phy.cargoPos.x, roof + 0.34, phy.cargoPos.z);
-                    b0.q.copy(phy.cargoQuat || new THREE.Quaternion());
-                    b0.isRestingOnCargo = true;
-                    if (state.liftingBeamTopMode === 'direct_hook') {
-                        const mOff = (typeof HOOK_MASTER_OFFSET_Y === 'number') ? HOOK_MASTER_OFFSET_Y : -0.56;
-                        phy.hookPos.set(b0.x.x, b0.x.y + 0.44 - mOff, b0.x.z);
-                        phy.hookTarget.copy(phy.hookPos);
-                    }
-                    return;
-                }
-            }
-            const rig = kinematicRigPose();
-            phy.beams.forEach(b => {
-                b.x.copy(b.origin.clone().applyQuaternion(rig.frameQ).add(rig.spreaderPos));
-                b.q.copy(rig.frameQ);
-                b.v.copy(rig.anchorVel);
-                b.w.set(0, 0, 0);
-                const floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, rig.spec, b);
-                if (rig.clamped || b.x.y < floorY + 0.02) {
-                    b.x.y = floorY;
-                    b.isRestingOnCargo = true;
-                } else {
-                    b.isRestingOnCargo = false;
-                }
-                depenetrateBeamFromCargo(b, 4);
-            });
-            settleBeamsToUpperBridle();
-        }
+        const _beamsDeps = {
+            get THREE() { return THREE; },
+            get state() { return state; },
+            get phy() { return phy; },
+            get RIG() { return typeof RIG !== 'undefined' ? RIG : null; },
+            get HOOK_MASTER_OFFSET_Y() { return typeof HOOK_MASTER_OFFSET_Y === 'number' ? HOOK_MASTER_OFFSET_Y : -0.56; },
+            get spreaderRootGroup() { return typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null; },
+            get clampBeamAboveCargoRoof() { return clampBeamAboveCargoRoof; },
+            get alignBasketBars() { return alignBasketBars; },
+            get isStsDirectAttach() { return typeof isStsDirectAttach === 'function' ? isStsDirectAttach : null; },
+            get seatStsSpreaderToCargo() { return typeof seatStsSpreaderToCargo === 'function' ? seatStsSpreaderToCargo : null; },
+            get supportY() { return typeof supportY === 'function' ? supportY : null; },
+            get kinematicRigPose() { return kinematicRigPose; },
+            get cargoCeilingUnderBeam() { return cargoCeilingUnderBeam; },
+            get depenetrateBeamFromCargo() { return depenetrateBeamFromCargo; },
+            get settleBeamsToUpperBridle() { return settleBeamsToUpperBridle; },
+            get dualHookOffsetX() { return dualHookOffsetX; },
+            get memberSpec() { return memberSpec; },
+            get cascadedTopOffsetY() { return typeof cascadedTopOffsetY === 'function' ? cascadedTopOffsetY : null; },
+            get memberCatalog() { return memberCatalog; },
+            get memberStore() { return memberStore; },
+            get addPickMark() { return addPickMark; },
+            get endOf() { return endOf; },
+            get getRigSpec() { return getRigSpec; },
+            get hasExplicitCableLength() { return hasExplicitCableLength; },
+            get updateStsHeadblockVisual() { return typeof updateStsHeadblockVisual === 'function' ? updateStsHeadblockVisual : null; }
+        };
 
-        function attachWorld(end) {
-            if (!end) return new THREE.Vector3();
-            if (end.kind === 'hook') {
-                const dual = (state.hookCount || 1) >= 2 && state.beamType !== 'container_spreader';
-                const ox = dual ? dualHookOffsetX((end.index || 0) === 1 ? -1 : 1) : 0;
-                return new THREE.Vector3(
-                    phy.hookPos.x + ox,
-                    phy.hookPos.y + HOOK_MASTER_OFFSET_Y,
-                    phy.hookPos.z
-                );
-            }
-            if (end.kind === 'cargo') {
-                const i = end.index || 0;
-                // Detached twin 20ft: lug rides with the free-falling half, not the fused COM.
-                const fallenHalf = (phy.twinFallen && (
-                    (i === 1 || i === 2) ? phy.twinFallen.A
-                        : (i === 0 || i === 3) ? phy.twinFallen.B
-                            : null
-                )) || null;
-                if (fallenHalf && fallenHalf.x && fallenHalf.q) {
-                    const loc = (fallenHalf.lugLocal && fallenHalf.lugLocal[i])
-                        ? fallenHalf.lugLocal[i].clone()
-                        : new THREE.Vector3(
-                            (i === 0 || i === 3 ? 1 : -1) * ((fallenHalf.half && fallenHalf.half.hx) || 2.9),
-                            (fallenHalf.half && fallenHalf.half.hy) || ((state.H || 2.591) * 0.5),
-                            (i === 0 || i === 1 ? 1 : -1) * ((fallenHalf.half && fallenHalf.half.hz) || 1.1)
-                        );
-                    const ring = loc.applyQuaternion(fallenHalf.q).add(fallenHalf.x);
-                    const n = new THREE.Vector3(0, 1, 0).applyQuaternion(fallenHalf.q).normalize();
-                    const stsDirect = typeof isStsDirectAttach === 'function' && isStsDirectAttach();
-                    if (!stsDirect) ring.addScaledVector(n, 0.12);
-                    return ring;
-                }
-                const lug = state.lugs[i];
-                if (!lug) return phy.cargoPos.clone();
-                const n = state.lugNormals[i] ? state.lugNormals[i].clone() : new THREE.Vector3(0, 1, 0);
-                if (n.lengthSq() < 0.25) n.set(0, 1, 0);
-                n.normalize().applyQuaternion(phy.cargoQuat);
-                const ring = lug.clone().applyQuaternion(phy.cargoQuat).add(phy.cargoPos);
-                if (phy.cornerSag && phy.cornerSag[i]) ring.y -= phy.cornerSag[i];
-                const directPin = (typeof isStsDirectAttach === 'function' && isStsDirectAttach())
-                    || (state.beamType === 'lifting_beam' && state.liftingBeamBottomMode === 'direct');
-                if (!directPin) ring.addScaledVector(n, 0.12);
-                return ring;
-            }
-            if (!end.body) return new THREE.Vector3();
-            return end.local.clone().applyQuaternion(end.body.q).add(end.body.x);
-        }
-
-        function preserveOtherCables() {
-            if (state.rigFit === 'auto') {
-                state.holdCableLength = false;
-                state.heldCableL0 = null;
-            } else holdCableLengths();
-        }
-
-        function pickSpreaderPos(memberId, off) {
-            const spec = memberSpec(memberId);
-            if (!spec) return null;
-            const type = state.beamType;
-            const topId = type === 'modular_truss' ? 'truss' : 'top';
-            if ((type === 'cascaded' || type === 'modular_truss') && (memberId === 'top' || memberId === 'truss')) {
-                const yTop = (typeof cascadedTopOffsetY === 'function')
-                    ? cascadedTopOffsetY()
-                    : Math.max(type === 'modular_truss' ? 1.25 : 1.40, (state.hangerSlingLength || 2) + 0.40);
-                return new THREE.Vector3(off, yTop, 0);
-            }
-            if ((type === 'cascaded' || type === 'modular_truss') && memberId === 'lowPlus') {
-                const top = memberSpec(topId);
-                return new THREE.Vector3(top ? top.a : 0, 0, off);
-            }
-            if ((type === 'cascaded' || type === 'modular_truss') && memberId === 'lowMinus') {
-                const top = memberSpec(topId);
-                return new THREE.Vector3(top ? top.b : 0, 0, off);
-            }
-            if (spec.axis === 'z') return new THREE.Vector3(0, 0, off);
-            return new THREE.Vector3(off, 0, 0);
-        }
-
-        function placeExtraPicks() {
-            memberCatalog().forEach(m => {
-                const picks = memberStore(m.id).picks || [];
-                picks.forEach(p => {
-                    const pos = pickSpreaderPos(m.id, p.off || 0);
-                    if (!pos) return;
-                    addPickMark(pos.x, pos.y + 0.12, pos.z, m.id);
-                });
-            });
-        }
-
-        function appendUserCables(plan) {
-            const bodies = plan.bodies || [];
-            (state.gear.extraCables || []).forEach((ex, i) => {
-                const spec = memberSpec(ex.memberId);
-                if (!spec) return;
-                const body = bodies.find(b => b.id === ex.memberId || (b.members && b.members.indexOf(ex.memberId) >= 0));
-                if (!body) return;
-                const off = ex.off || 0;
-                const local = spec.axis === 'z' ? [0, 0.08, off] : [off, 0.08, 0];
-                const a = endOf('body', body.id, local[0], local[1], local[2]);
-                const b = ex.to === 'cargo' ? endOf('cargo', null, 0, 0, 0, ex.lug || 0) : endOf('hook');
-                plan.cables.push({ role: 'extra', index: i, a: a, b: b });
-            });
-        }
-
-        function holdCableLengths() {
-            state.holdCableLength = true;
-            if (!state.heldCableL0) state.heldCableL0 = { upper: [], leg: [], hanger: [] };
-            (phy.cables || []).forEach(c => {
-                if (!state.heldCableL0[c.role]) state.heldCableL0[c.role] = [];
-                if (state.heldCableL0[c.role][c.index] == null) state.heldCableL0[c.role][c.index] = c.L0;
-            });
-        }
-
-        function syncCableRest(captureDesign) {
-            const spec = getRigSpec();
-            if (captureDesign) phy._stsPinsSnug = false;
-            if (typeof RIG !== 'undefined' && RIG.assignHierarchicalNames && phy.cables) {
-                RIG.assignHierarchicalNames(phy.cables, { bodies: phy.beams });
-                RIG.syncHierarchicalNamesToGear(phy.cables, state);
-            }
-            (phy.cables || []).forEach(c => {
-                if (c.role === 'extra') {
-                    const ex = (state.gear.extraCables || [])[c.index];
-                    const spanNow = Math.max(0.2, attachWorld(c.a).distanceTo(attachWorld(c.b)));
-                    // A loose auxiliary chain/rope cannot have its manufactured
-                    // length silently set to the pin-to-pin chord.  That creates an
-                    // impossible, horizontal "zero-length-sag" line over a void.
-                    // Preserve a user-entered length exactly; only the automatic
-                    // design value receives a small, documented installation slack
-                    // so gravity has real material length to form a catenary.
-                    const style = (ex && ex.slingType) || state.slingType || 'wire';
-                    const slackRatio = style === 'chain' ? 0.030
-                        : ((style === 'web' || style === 'round_sling' || style === 'grommet') ? 0.018 : 0.015);
-                    const installSlack = Math.min(0.22, Math.max(0.035, spanNow * slackRatio));
-                    if (ex && (ex.lengthM == null || (captureDesign && !ex.userSet))) {
-                        ex.lengthM = spanNow + installSlack;
-                    }
-                    c.L0 = Math.max(0.2, ex && ex.lengthM != null ? ex.lengthM : 1);
-                    c.designL0 = c.L0;
-                    return;
-                }
-                const item = c.role === 'leg' ? (state.gear.legs && state.gear.legs[c.index])
-                    : (c.role === 'upper' ? (state.gear.uppers && state.gear.uppers[c.index])
-                    : (c.role === 'hanger' ? (state.gear.hangers && state.gear.hangers[c.index])
-                    : null));
-                const turn = c.role === 'leg' ? (state.legDeltaL[c.index] || 0) : 0;
-                const held = state.holdCableLength && state.heldCableL0 && state.heldCableL0[c.role] ? state.heldCableL0[c.role][c.index] : null;
-                const customLength = hasExplicitCableLength(item, c.role);
-                const userEditedAfterHold = !!(customLength && item && item.userSet && !item._nhomAutoLen && item._manualLengthOverride);
-                if (captureDesign && c.role === 'hanger' && held == null && !customLength) {
-                    c.designL0 = Math.max(0.15, attachWorld(c.a).distanceTo(attachWorld(c.b)));
-                }
-                const isLbDirectTopPin = c.role === 'upper' && state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook';
-                const isLbDirectBotPin = c.role === 'leg' && state.beamType === 'lifting_beam' && state.liftingBeamBottomMode === 'direct';
-                let nominal;
-                // User-edited manual length overrides temporary held snapshot; Nhớm hold still wins for unedited cables.
-                if (isLbDirectTopPin) nominal = 0.04;
-                else if (isLbDirectBotPin) nominal = 0.12;
-                else if (userEditedAfterHold) nominal = item.lengthM;
-                else if (held != null) nominal = held;
-                else if (customLength) nominal = item.lengthM;
-                else if (c.role === 'upper') nominal = spec.topLeg;
-                else if (c.role === 'hanger') {
-                    nominal = (state.hangerSlingLength != null)
-                        ? state.hangerSlingLength
-                        : (spec.hanger || c.designL0 || Math.max(0.3, spec.mast || 2.0));
-                }
-                else nominal = spec.lower;
-                const directLink = isLbDirectTopPin || isLbDirectBotPin
-                    || (c.role === 'leg' && typeof isStsDirectAttach === 'function' && isStsDirectAttach());
-                const minL0 = directLink ? 0.04 : 0.2;
-                c.L0 = Math.max(minL0, nominal + turn);
-                if (c.role !== 'hanger' || customLength) c.designL0 = c.L0;
-            });
-        }
-
-        function applyBeamVisuals() {
-            if (!phy.rigLive) seedBeamsFromKinematic();
-            syncCableRest(false);
-            (phy.beams || []).forEach(b => {
-                if (!b.group) return;
-                b.group.position.copy(b.x);
-                b.group.quaternion.copy(b.q);
-                b.group.scale.set(1, 1, 1);
-            });
-            if (spreaderRootGroup && phy.beams && phy.beams.length) {
-                spreaderRootGroup.position.set(0, 0, 0);
-                spreaderRootGroup.quaternion.identity();
-                spreaderRootGroup.scale.set(1, 1, 1);
-            }
-            if (typeof updateStsHeadblockVisual === 'function') updateStsHeadblockVisual();
-        }
+        function seedBeamsFromKinematic() { return GFX.BeamPhysicsModules.seedBeamsFromKinematic(_beamsDeps); }
+        function attachWorld(end) { return GFX.BeamPhysicsModules.attachWorld(end, _beamsDeps); }
+        function preserveOtherCables() { return GFX.BeamPhysicsModules.preserveOtherCables(_beamsDeps); }
+        function pickSpreaderPos(memberId, off) { return GFX.BeamPhysicsModules.pickSpreaderPos(memberId, off, _beamsDeps); }
+        function placeExtraPicks() { return GFX.BeamPhysicsModules.placeExtraPicks(_beamsDeps); }
+        function appendUserCables(plan) { return GFX.BeamPhysicsModules.appendUserCables(plan, _beamsDeps); }
+        function holdCableLengths() { return GFX.BeamPhysicsModules.holdCableLengths(_beamsDeps); }
+        function syncCableRest(captureDesign) { return GFX.BeamPhysicsModules.syncCableRest(captureDesign, _beamsDeps); }
+        function applyBeamVisuals() { return GFX.BeamPhysicsModules.applyBeamVisuals(_beamsDeps); }
 
         /**
          * Seat STS spreader onto the cargo footprint:
