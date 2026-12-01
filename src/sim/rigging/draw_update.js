@@ -248,10 +248,11 @@
             const lowerCarryingSuspendedLoad = meta.role === 'leg' && !meta.broken
                 && cargoSuspended && actualTension > 0.05
                 && !(cable && typeof lowerLegIsUnloadedByTopFailure === 'function' && lowerLegIsUnloadedByTopFailure(cable));
-            const unifiedTaut = typeof window !== 'undefined'
-                && Boolean(window.SafeLiftUnifiedPhysics?.isControlling?.())
-                && !meta.broken && Boolean(cable && !cable.slack && (cable.tensionT || 0) > 0.05);
-            const physicallyTaut = !meta.broken && (
+            const unifiedCtrl = typeof window !== 'undefined' && Boolean(window.SafeLiftUnifiedPhysics?.isControlling?.());
+            const unifiedSlack = unifiedCtrl && !meta.broken && chord < workLen * 0.995;
+            const unifiedTaut = unifiedCtrl && !meta.broken && !unifiedSlack
+                && Boolean(cable && !cable.slack && (cable.tensionT || 0) > 0.05);
+            const physicallyTaut = !meta.broken && !unifiedSlack && (
                 unifiedTaut
                 || upperCarryingGear
                 || lowerCarryingSuspendedLoad
@@ -339,10 +340,15 @@
                         if (cleared.y <= rawPts[i].y + 0.01) rawPts[i].copy(cleared);
                     }
                 }
+            } else if (unifiedSlack && cable && Array.isArray(cable.xpbdNodes) && cable.xpbdNodes.length >= 3) {
+                slingObj.ropeSim = null;
+                rawPts = cable.xpbdNodes.map((p) => p.clone());
+                rawPts[0].copy(pointA);
+                rawPts[rawPts.length - 1].copy(end);
             } else if (unifiedTaut) {
                 slingObj.ropeSim = null;
                 rawPts = [pointA.clone(), end.clone()];
-            } else if (physicallyTaut || upperCarryingGear) {
+            } else if (!unifiedSlack && (physicallyTaut || upperCarryingGear)) {
                 // Phase 2 taut: razor-straight. Use PCS only when T is high enough for its
                 // taut branch (T>5 kN); otherwise a low-T call would wrongly droop.
                 slingObj.ropeSim = null;

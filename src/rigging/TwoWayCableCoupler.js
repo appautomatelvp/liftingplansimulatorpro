@@ -1,6 +1,7 @@
 // @purpose: Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) thay thế Penalty Spring mềm: khóa cứng khoảng cách dist <= L0 (<1% giãn), chùng tự do khi dist < L0, tính lực căng động lực học cho HUD/MBL và đồng bộ dây XPBD
 import * as THREE from 'three';
 import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
+import { computePolylineLength, solveArcConservedSlackCurve } from './SlackCatenaryArc.js';
 
 const _vA = new THREE.Vector3();
 const _vB = new THREE.Vector3();
@@ -41,28 +42,24 @@ export class TwoWayCableCoupler {
 
     const link = {
       id, jointId, bodyA, localAnchorA: { ...localAnchorA }, bodyB, localAnchorB: { ...localAnchorB },
-      restLengthM: safeLen, diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd,
+      diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd,
       active: true, broken: false, slack: true, tensionN: 0, peakTensionN: 0, tensionT: 0,
       extensionM: 0, currentDistM: 0, maxStretchRatio: 0, worldA, worldB, dirAB: { x: 0, y: -1, z: 0 },
       worldPts: [new THREE.Vector3(worldA.x, worldA.y, worldA.z), new THREE.Vector3(worldB.x, worldB.y, worldB.z)]
     };
+    // Lock restLengthM immutable for the lifetime of this cable link (never shrinks during Hoist/Lower/Set-Down)
+    Object.defineProperty(link, 'restLengthM', { value: safeLen, writable: false, enumerable: true, configurable: false });
     this.links.set(id, link);
     return link;
   }
 
-  /**
-   * Immediately removes the Rapier3D RopeJoint so the severed load path releases on the exact same substep.
-   */
+  /** Immediately removes the Rapier3D RopeJoint so the severed load path releases on the exact same substep. */
   detachCableLink(id) {
     const link = this.links.get(id);
     if (!link) return null;
     if (link.jointId) this.bridge.removeJoint(link.jointId);
-    link.active = false;
-    link.broken = true;
     const snapTensionN = link.tensionN;
-    link.tensionN = 0;
-    link.tensionT = 0;
-    link.slack = true;
+    link.active = false; link.broken = true; link.tensionN = 0; link.tensionT = 0; link.slack = true;
     return { link, snapTensionN };
   }
 
@@ -102,8 +99,8 @@ export class TwoWayCableCoupler {
       link.extensionM = ext;
       if (ext / link.restLengthM > link.maxStretchRatio) link.maxStretchRatio = ext / link.restLengthM;
 
-      // Strict unilateral slack check: RopeJoint exerts ZERO force when dist < restLengthM
-      const isTaut = dist >= link.restLengthM - this.tautToleranceM && dir.y < -0.05;
+      // STRICT UNILATERAL ARC-LENGTH LOCK: dist < 0.995 * L0 is ALWAYS slack (tension = 0, never draws straight!)
+      const isTaut = dist >= link.restLengthM * 0.995 && dir.y < -0.05;
       if (!isTaut) {
         link.slack = true;
         link.tensionN = 0;
@@ -162,9 +159,7 @@ export class TwoWayCableCoupler {
     }
   }
 
-  /**
-   * Builds a solid OBB + floor collider for XPBD slack cable draping under gravity.
-   */
+  /** Builds a solid OBB + floor collider for XPBD slack cable draping under gravity. */
   buildGravityDrapeCollider(pad = 0.028) {
     const solidIds = ['cargo', 'oog_payload'].filter((id) => this.bridge.bodyIds.has(id));
     const floorMinY = (this.bridge.floorY || 0) + pad;
@@ -211,21 +206,31 @@ export class TwoWayCableCoupler {
       _vA.set(wA.x, wA.y, wA.z);
       _vB.set(wB.x, wB.y, wB.z);
 
+      const span = _vA.distanceTo(_vB);
       // Lock drawn intact cable length strictly <= restLengthM * 1.01
-      if (!link.broken) {
-        const span = _vA.distanceTo(_vB);
-        const maxDrawLen = link.restLengthM * 1.01;
-        if (span > maxDrawLen && span > 1e-6) {
-          _vB.sub(_vA).multiplyScalar(maxDrawLen / span).add(_vA);
-        }
+      if (!link.broken && span > link.restLengthM * 1.01 && span > 1e-6) {
+        _vB.sub(_vA).multiplyScalar((link.restLengthM * 1.01) / span).add(_vA);
       }
 
-      const isTaut = !link.broken && !link.slack && link.tensionT > 0.05;
-      if (isTaut) {
-        const segs = link.cableXpbd ? link.cableXpbd.segments : 12;
+      const segs = link.cableXpbd ? link.cableXpbd.segments : 16;
+      const isStrictlyTaut = !link.broken && !link.slack && span >= link.restLengthM * 0.995 && link.tensionT > 0.05;
+      if (isStrictlyTaut) {
         if (link.cableXpbd) link.cableXpbd.reset(_vA, _vB);
         const pts = new Array(segs + 1);
         for (let i = 0; i <= segs; i++) pts[i] = new THREE.Vector3().lerpVectors(_vA, _vB, i / segs);
+        link.worldPts = pts;
+      } else if (!link.broken) {
+        // STRICT ARC-LENGTH CONSERVATION when dist < 0.995 * L0: always slack gravity curve with arcLen === L0!
+        link.slack = true;
+        let pts = link.cableXpbd ? link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations }) : null;
+        const arcLen = pts ? computePolylineLength(pts) : 0;
+        const midY = pts ? pts[Math.floor(pts.length / 2)].y : Infinity;
+        if (!pts || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01 || (span < link.restLengthM * 0.99 && midY >= (_vA.y + _vB.y) * 0.5 - 0.015)) {
+          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028 });
+          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) {
+            for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
+          }
+        }
         link.worldPts = pts;
       } else if (link.cableXpbd) {
         link.worldPts = link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations });
