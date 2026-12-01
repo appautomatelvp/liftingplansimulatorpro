@@ -9,6 +9,17 @@ import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverC
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 
+export function shouldWarmUpRapierNow(state, phy) {
+  if (!state || !phy) return false;
+  if (!state.poseLock) return true;
+  if (Math.abs(phy.hoistSpeed || 0) > 1e-4) return true;
+  if (phy.autoHoistActive || phy._trialLiftActive || phy._setDownActive || phy.rigLive) return true;
+  if (state.cutMode) return true;
+  if ((phy.groundClearance || 0) > 0.08) return true;
+  if (Array.isArray(phy.cables) && phy.cables.some((c) => c && c.broken)) return true;
+  return false;
+}
+
 export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
   if (window.SafeLiftUnifiedPhysics) return window.SafeLiftUnifiedPhysics;
@@ -123,7 +134,6 @@ export function installUnifiedPhysicsRuntime() {
     setEnabled(flag) {
       enabled = Boolean(flag);
       if (!enabled) { disposeActiveBridge(); warmBridge?.dispose?.(); warmBridge = null; mode = 'normal_hoist'; eventReason = null; }
-      else { warmUpBridge(); }
       syncToggleLabel();
     },
     ensureUI: ensureToggleBtn,
@@ -131,7 +141,6 @@ export function installUnifiedPhysicsRuntime() {
     reset() {
       disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null;
       syncToggleLabel();
-      if (enabled) warmUpBridge();
     },
     stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], jointLinks = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
@@ -146,7 +155,7 @@ export function installUnifiedPhysicsRuntime() {
         const dmgSum = window.SafeLiftStructuralDamage?.getSummary?.() || null;
         const ev = detectDynamicEvent({ state, phy, structuralDamageSummary: dmgSum });
         if (!ev.triggered) {
-          if (!warmBridge && !loading) warmUpBridge();
+          if (!warmBridge && !loading && shouldWarmUpRapierNow(state, phy)) warmUpBridge();
           lastSnapshot = captureExactPoseSnapshot({ state, phy, attachWorld });
           return false; // Precision crane hoist solver retains full control (0.0 deg tilt, locked cable angle!)
         }
@@ -207,7 +216,7 @@ export function installUnifiedPhysicsRuntime() {
   };
 
   window.SafeLiftUnifiedPhysics = api;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { ensureToggleBtn(); warmUpBridge(); }, { once: true });
-  else setTimeout(() => { ensureToggleBtn(); warmUpBridge(); }, 0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { ensureToggleBtn(); }, { once: true });
+  else setTimeout(() => { ensureToggleBtn(); }, 0);
   return api;
 }

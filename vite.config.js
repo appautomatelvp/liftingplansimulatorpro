@@ -142,7 +142,17 @@ export default defineConfig(({ mode }) => {
       sourcemap: mode === 'staging',
       chunkSizeWarningLimit: 1200,
       rollupOptions: {
-        input: resolveMultiPageInputs()
+        input: resolveMultiPageInputs(),
+        output: {
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (norm.includes('/node_modules/three/examples/')) return 'vendor-three-addons';
+            if (norm.includes('/node_modules/three/')) return 'vendor-three-core';
+            if (norm.includes('/node_modules/cannon-es/')) return 'vendor-cannon';
+            if (norm.includes('/node_modules/firebase/') || norm.includes('/node_modules/@firebase/')) return 'vendor-firebase';
+            return undefined;
+          }
+        }
       }
     },
     server: {
