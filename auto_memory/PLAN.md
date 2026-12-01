@@ -61,7 +61,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
     - Giới hạn lực bật đàn hồi truyền vào `BrokenCableWhipSimulator.triggerSnap` (`Math.min(snapTensionN, 12000)`) để 2 nửa dây đứt không cuộn xoắn thành chùm mà rơi thẳng xuống theo trọng lực `g = -9.81 m/s²` xuống dưới điểm treo hoặc chạm nóc hàng / sàn `y = 0`.
 - **Kiểm tra xong:** `npx vitest run test/flatrack_oog_beam_containment.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Bao Va Chạm Đầy Đủ Chống Dầm Cắm Xuyên & Sửa Phản Ứng Cắt 1 Cáp Trên H-Beam / Bridle 4-Leg (`RiggingCompoundColliders.js`, `DynamicRuptureHandler.js`)
+### [x] Bước 3: Bao Va Chạm Đầy Đủ Chống Dầm Cắm Xuyên & Sửa Phản Ứng Cắt 1 Cáp Trên H-Beam / Bridle 4-Leg (`RiggingCompoundColliders.js`, `DynamicRuptureHandler.js`)
 - **Mục tiêu:**
   1. Bao va chạm của H-Beam / Lifting Beam / Spreader phủ trọn 100% chiều dài, chiều rộng và 2 đầu thanh ngang chữ H để khi rơi xuống không bao giờ cắm lẹm vào vách Flat Rack hay nóc kiện gỗ OOG.
   2. Cắt 1 cáp trên của H-Beam (`upper_*`): nhả ngay `angularDamping = 0.05`, wake toàn bộ hệ và tác dụng xung giải phóng lực căng hướng xuống ngay tại đầu dầm bị cắt (`link.worldB`) để khung chúi ngay lập tức (`< 0.5 s`), hết đứng ngang bất động 7 giây.

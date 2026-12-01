@@ -85,13 +85,15 @@ export function buildSpreaderColliders({
   friction = 0.48,
   restitution = DEFAULT_STEEL_RESTITUTION
 } = {}) {
-  const safeL = Math.max(1.0, L);
-  const safeW = Math.max(0.36, W);
-  const safeH = Math.max(0.36, H);
+  const isBasket = type === 'basket';
+  const safeL = Math.max(1.0, L) * (isBasket ? 1.0 : 1.04);
+  const minCross = isBasket ? 0.24 : 0.40;
+  const safeW = Math.max(minCross, W) * (isBasket ? 1.0 : 1.04);
+  const safeH = Math.max(isBasket ? 0.24 : 0.42, H);
 
   if (type === 'lifting_beam' || type === 'h_beam') {
-    const spineHz = Math.min(0.26, Math.max(0.18, safeW * 0.24));
-    const crossHx = Math.min(0.26, Math.max(0.18, safeL * 0.1));
+    const spineHz = Math.min(0.28, Math.max(0.20, safeW * 0.24));
+    const crossHx = Math.min(0.32, Math.max(0.24, safeL * 0.11));
     const endX = Math.max(0.2, safeL * 0.5 - crossHx);
     return [
       {

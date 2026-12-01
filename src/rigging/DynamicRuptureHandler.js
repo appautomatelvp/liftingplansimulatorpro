@@ -72,19 +72,36 @@ export class DynamicRuptureHandler {
     beamIds.forEach((bId) => {
       if (!this.bridge.bodyIds.has(bId)) return;
       this.bridge.backend.wakeUp(bId);
-      // Free pendulum drop on upper cut (0.06); controlled anti-spin angular damping on lower-leg cut (0.45)
-      this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.06 : 0.45);
+      // Free pendulum drop on upper cut (0.05); controlled anti-spin angular damping on lower-leg cut (0.45)
+      this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.05 : 0.45);
     });
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
     this.bridge.armUpwardClamp?.('cargo', 180, 0.03);
 
-    // On lower-leg cut: strictly DOWNWARD tension-release impulse at the severed corner (zero upward pop!)
-    // plus a controlled zero-yaw tilt reaction on spreader_beam / H-Beam / Lifting Beam (4-15 deg, NO helicopter spin!).
+    // On upper-sling cut: immediate downward release at the severed beam end so H-Beam dips within < 0.5s
+    if (isUpperCut && link.bodyB.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyB)) {
+      const beamMass = this.bridge.bodyMeta.get(link.bodyB)?.massKg || 1400;
+      const effUpN = Math.max(snapTensionN, beamMass * 9.81 * 0.5);
+      const beamDropImp = Math.min(beamMass * 1.6, effUpN * 0.04);
+      this.bridge.backend.applyImpulseAtPoint(link.bodyB, { x: 0, y: -beamDropImp, z: 0 }, link.worldB);
+    }
+
+    // On lower-leg cut: strictly DOWNWARD (+ outward on direct 4-Leg Bridle) tension-release at the severed corner
     if (!isUpperCut && link.bodyB === 'cargo') {
       const cargoMass = this.bridge.bodyMeta.get('cargo')?.massKg || 20000;
       const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
-      const dropImpulse = Math.min(cargoMass * 1.15, effTensionN * 0.09);
-      this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
+      const isDirectBridle = link.bodyA === 'hook_block';
+      const dropImpulse = isDirectBridle
+        ? Math.min(cargoMass * 1.45, effTensionN * 0.20)
+        : Math.min(cargoMass * 1.15, effTensionN * 0.09);
+      let jx = 0, jz = 0;
+      if (isDirectBridle) {
+        const cTf = this.bridge.getTransform('cargo');
+        const rx = link.worldB.x - cTf.position.x, rz = link.worldB.z - cTf.position.z;
+        const rH = Math.hypot(rx, rz);
+        if (rH > 0.1) { jx = (rx / rH) * dropImpulse * 0.35; jz = (rz / rH) * dropImpulse * 0.35; }
+      }
+      this.bridge.backend.applyImpulseAtPoint('cargo', { x: jx, y: -dropImpulse, z: jz }, link.worldB);
       if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
         const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
         const beamTf = this.bridge.getTransform(link.bodyA);
