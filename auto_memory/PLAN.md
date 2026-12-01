@@ -48,7 +48,7 @@ Nâng cấp tầng mô phỏng vật lý 3D của SafeLift3D sang kiến trúc *
 - **CẤM đụng:** `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `[LOCK-02..06]`.
 - **Kiểm tra xong:** `npx vitest run test/physics_world*.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Liên kết 2 Chiều Two-Way Coupling (`src/rigging/TwoWayCableCoupler.js`)
+### [x] Bước 2: Liên kết 2 Chiều Two-Way Coupling (`src/rigging/TwoWayCableCoupler.js`)
 - **Tạo mới:**
   - `src/rigging/TwoWayCableCoupler.js` (**~220 dòng**, `@purpose: Khớp nối hai chiều trong từng sub-step giữa CableDynamicsXPBD và RiggingMultibodyBridge: đọc tọa độ thế giới 2 đầu neo trên Rigid Body, tính lực căng thực T từ độ giãn EA + giảm chấn trục dây và truyền ngược addForceAtPoint vào cả 2 vật thể`):
     - `registerCableLink({ id, cableXpbd, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, eaN, mblN, dampingRatio })`.
