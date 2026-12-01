@@ -28,3 +28,6 @@ export {
 } from './UiI18nEngine.js';
 export { bindThemeGraphicsAndPanels } from './ThemeGraphicsAndPanelsBinder.js';
 export { bindCargoAndOogCards } from './CargoAndOogCardsBinder.js';
+export { bindLpAndCogMap } from './LpAndCogMapBinder.js';
+export { bindDimensionsAndOogSteppers } from './DimensionsAndOogSteppersBinder.js';
+export { bindRiggingStoreCards } from './RiggingStoreCardsBinder.js';
