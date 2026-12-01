@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 22:29 | Nhánh: feat/horizon-clouds | Commit cuối: e2d0f4b refactor(physics): wave 8 step 4 - extract snap sparks and cable force-flow FX (4 minutes ago)
+Cập nhật: 2026-12-01 22:32 | Nhánh: feat/horizon-clouds | Commit cuối: 9827372 refactor(physics): wave 8 step 5 - extract XPBD load publisher, inertia and hoist rates (facade 128L) (3 minutes ago)
 Tổng: 500 file, 95650 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

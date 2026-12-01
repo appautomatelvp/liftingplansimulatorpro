@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 22:32 [refactor] Hoan tat Tai cau truc an toan Dot 8 (Strangler Fig Wave 8): tach mong src/sim/physics/cables_break.js tu 1594 xuong 128 dong (-92.0%) thanh 9 module chuyen trach + index.js tai src/sim/physics/cables/ noi qua GFX.CableBreakModules, giu 100% hanh vi vat ly dut cap XPBD/Rapier3D va 16 window.*, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9827372
+- File: src/sim/physics/cables_break.js,src/sim/physics/cables/index.js,src/graphics/index.js,src/sim/physics/cables/LiftPointAnchorsAndSpecs.js,src/sim/physics/cables/GearAutoSizingAndOverstretch.js,src/sim/physics/cables/CableSwlAndStaticShares.js,src/sim/physics/cables/CableBreakLifecycle.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/physics/cables/CableSnapImpulseAndNotice.js,src/sim/physics/cables/SnapSparksAndForceFlow.js,src/sim/physics/cables/XpbdLoadPublisher.js,src/sim/physics/cables/CableLoadAndInertiaHoist.js
+
+## 2026-12-01 22:07 [docs] Lap ke hoach Tai cau truc an toan Dot 8 (5 buoc Strangler Fig Wave 8): tach mong file vat ly dut cap src/sim/physics/cables_break.js (1594 -> ~140 dong) thanh 9 module + index.js duoi src/sim/physics/cables/ (<250 dong/file) noi qua GFX.CableBreakModules, giu 100% hanh vi XPBD/Rapier3D va 16 window.*, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7e58a40
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 21:52 [refactor] Hoan tat Dot 7 Strangler Fig (8/8 buoc): rut mong file vat ly cuoi cung >3000 dong src/sim/physics/beams_seed.js tu 3005 xuong 186 dong (-93.8%) thanh 17 module chuyen trach + index.js tai src/sim/physics/beams/ (73-237 dong/file < 250) noi qua GFX.BeamPhysicsModules; giu nguyen 100% hanh vi XPBD/STS/Rapier3D va 29 window.*, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
 - Nhánh: feat/horizon-clouds | Commit trước đó: 2858077
 - File: src/sim/physics/beams_seed.js,src/graphics/index.js,src/sim/physics/beams/*
