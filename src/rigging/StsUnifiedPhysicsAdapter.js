@@ -63,6 +63,35 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
 }
 
 /**
+ * Eliminates spurious 2.4-2.6 deg roll/pitch wobble during straight vertical STS hoisting/lowering
+ * (both direct & cable modes) when no cable is broken and CoG is balanced (|cogX|, |cogZ| < 0.05 m).
+ */
+export function stabilizeStsVerticalHoist({ state, phy } = {}) {
+  if (!isStsSpreaderBeam(state) || !phy) return false;
+  const anyBroken = (phy.cables || []).some((c) => Boolean(c?.broken))
+    || (state.gear?.legs || []).some((l) => Boolean(l?.broken))
+    || (state.gear?.uppers || []).some((u) => Boolean(u?.broken));
+  if (anyBroken) return false;
+  if (Math.abs(Number(state.cogX) || 0) >= 0.05 || Math.abs(Number(state.cogZ) || 0) >= 0.05) return false;
+
+  const q = phy.cargoQuat;
+  const sinY = q ? 2 * (q.w * q.y + q.x * q.z) : 0;
+  const cosY = q ? 1 - 2 * (q.y * q.y + q.z * q.z) : 1;
+  const yaw = Math.atan2(sinY, cosY);
+  const qy = Math.sin(yaw * 0.5), qw = Math.cos(yaw * 0.5);
+
+  if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
+  if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.z = 0; }
+  const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
+  if (b) {
+    if (b.q?.set) b.q.set(0, qy, 0, qw);
+    if (b.w) { b.w.x = 0; b.w.z = 0; }
+    if (b.group?.quaternion?.set) b.group.quaternion.set(0, qy, 0, qw);
+  }
+  return true;
+}
+
+/**
  * Registers 4 parallel vertical Trolley-to-Spreader RopeJoints (eliminating single-point 90 deg tipping)
  * plus a rigid non-penetrating Twistlock FixedJoint in Direct mode (or 4 lower corner legs in Cable mode).
  */

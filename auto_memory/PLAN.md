@@ -40,7 +40,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/sim/physics/step_engine.js` (**hook mỏng `<= 5` dòng** sau `runXpbdFrame(frameDt)`): gọi `RIG.enforceStsRoofContainment` + `RIG.stabilizeStsVerticalHoist` (xuất qua `src/rigging/index.js`) khi `state.beamType === 'container_spreader'`.
 - **Kiểm tra xong:** `npx vitest run test/sts_basket_bridle_realism.test.js test/hybrid_handover_hoist.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Triệt Tiêu 100% Rung Lắc `2.5°` Khi Kéo/Hạ STS & Chống Cáp 4 Nhánh Chùng Xuyên Vỏ Container (`StsUnifiedPhysicsAdapter.js`, `SlackCatenaryArc.js`, `draw_update.js`)
+### [x] Bước 2: Triệt Tiêu 100% Rung Lắc `2.5°` Khi Kéo/Hạ STS & Chống Cáp 4 Nhánh Chùng Xuyên Vỏ Container (`StsUnifiedPhysicsAdapter.js`, `SlackCatenaryArc.js`, `draw_update.js`)
 - **Mục tiêu:**
   1. Ở cả `direct` lẫn `cable` khi Kéo/Hạ thẳng đứng bình thường (chưa đứt cáp, `|cogX| < 0.05 && |cogZ| < 0.05`), container và khung STS giữ **thẳng tuyệt đối `< 0.2°`** (xóa sạch nghiêng `2.4°–2.6°` và giật lắc).
   2. Khi hạ STS làm chùng 4 sợi cáp dưới ở chế độ `cable`, mọi điểm trung gian của đường cong cáp chùng đều cong **hướng ra ngoài** thành container và nằm tuyệt đối ngoài hộp bao container (`|x| >= halfL + 0.03` hoặc `|z| >= halfW + 0.03` hoặc `y >= cargoRoofY + 0.02`), **0 điểm xuyên vỏ container**, không bẻ khúc gãy góc.

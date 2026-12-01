@@ -1,6 +1,42 @@
 // @purpose: Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten
 import * as THREE from 'three';
 
+const _qBox = new THREE.Quaternion();
+const _qBoxInv = new THREE.Quaternion();
+const _locPt = new THREE.Vector3();
+
+/**
+ * Pushes every interior slack cable point strictly outside an oriented cargo bounding box
+ * (|x| >= hx + pad OR |z| >= hz + pad OR y >= hy + pad), eliminating shell clipping & sharp kinks.
+ */
+export function pushPointsOutsideCargoBox(pts, cargoCenter, cargoQuat, { hx = 3, hy = 1.2, hz = 1.2, pad = 0.03 } = {}) {
+  if (!Array.isArray(pts) || pts.length < 3 || !cargoCenter) return pts;
+  const cx = cargoCenter.x || 0, cy = cargoCenter.y || 0, cz = cargoCenter.z || 0;
+  _qBox.set(cargoQuat?.x || 0, cargoQuat?.y || 0, cargoQuat?.z || 0, cargoQuat?.w !== undefined ? cargoQuat.w : 1);
+  _qBoxInv.copy(_qBox).invert();
+  const ex = Math.max(0.2, hx) + pad, ey = Math.max(0.2, hy) + pad, ez = Math.max(0.2, hz) + pad;
+
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i];
+    _locPt.set(p.x - cx, p.y - cy, p.z - cz).applyQuaternion(_qBoxInv);
+    if (Math.abs(_locPt.x) < ex && Math.abs(_locPt.y) < ey && Math.abs(_locPt.z) < ez) {
+      const px = ex - Math.abs(_locPt.x);
+      const py = ey - _locPt.y; // prefer lifting above roof rather than pushing downward into floor
+      const pz = ez - Math.abs(_locPt.z);
+      if (py >= 0 && py <= px && py <= pz && _locPt.y >= hy - 0.12) {
+        _locPt.y = ey;
+      } else if (px <= pz) {
+        _locPt.x = (_locPt.x >= 0 ? 1 : -1) * ex;
+      } else {
+        _locPt.z = (_locPt.z >= 0 ? 1 : -1) * ez;
+      }
+      _locPt.applyQuaternion(_qBox);
+      p.set(cx + _locPt.x, cy + _locPt.y, cz + _locPt.z);
+    }
+  }
+  return pts;
+}
+
 /**
  * Computes exact total polyline arc length sum(|pts[i+1] - pts[i]|).
  */
@@ -89,7 +125,7 @@ function projectPolylineToTargetLength(pts, a, b, targetLen, collide, floorY) {
  * Generates a gravity-draped slack cable curve between anchors `a` and `b`
  * whose total polyline arc length strictly conserves `restLengthM` (within [0.98*L0, 1.01*L0]).
  */
-export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, collide = null, floorY = 0.028 } = {}) {
+export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, collide = null, floorY = 0.028, outwardOrigin = null, cargoBox = null } = {}) {
   const targetLen = Math.max(0.1, Number(restLengthM) || 1.0);
   const chord = a.distanceTo(b);
   const n = Math.max(8, segments);
@@ -100,13 +136,30 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
     if (chord > maxLen && chord > 1e-6) endB.sub(a).multiplyScalar(maxLen / chord).add(a);
     const pts = new Array(n + 1);
     for (let i = 0; i <= n; i++) pts[i] = new THREE.Vector3().lerpVectors(a, endB, i / n);
+    if (cargoBox) pushPointsOutsideCargoBox(pts, cargoBox.center, cargoBox.quat, cargoBox);
     return pts;
   }
 
+  const combinedCollide = cargoBox
+    ? (p) => {
+        if (collide) collide(p);
+        const tmp = [a, p, b];
+        pushPointsOutsideCargoBox(tmp, cargoBox.center, cargoBox.quat, cargoBox);
+      }
+    : collide;
+
+  // Prefer outward radial bow away from cargo center so corner slings drape outside container walls
   const horiz = new THREE.Vector3(b.x - a.x, 0, b.z - a.z);
-  const sideAxis = horiz.lengthSq() > 1e-6
-    ? new THREE.Vector3(-horiz.z, 0, horiz.x).normalize()
-    : new THREE.Vector3(1, 0, 0);
+  let sideAxis;
+  const originRef = outwardOrigin || cargoBox?.center || null;
+  if (originRef) {
+    const rad = new THREE.Vector3((a.x + b.x) * 0.5 - (originRef.x || 0), 0, (a.z + b.z) * 0.5 - (originRef.z || 0));
+    sideAxis = rad.lengthSq() > 1e-5 ? rad.normalize() : new THREE.Vector3(1, 0, 0);
+  } else {
+    sideAxis = horiz.lengthSq() > 1e-6
+      ? new THREE.Vector3(-horiz.z, 0, horiz.x).normalize()
+      : new THREE.Vector3(1, 0, 0);
+  }
 
   let lo = 0;
   let hi = Math.max(0.25, Math.sqrt(Math.max(0.01, targetLen * targetLen - chord * chord)) * 0.65);
@@ -114,7 +167,7 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
 
   for (let iter = 0; iter < 12; iter++) {
     const mid = (lo + hi) * 0.5;
-    const pts = buildSlackCandidate(a, b, mid, 0, sideAxis, n, collide, floorY);
+    const pts = buildSlackCandidate(a, b, mid, 0, sideAxis, n, combinedCollide, floorY);
     const len = computePolylineLength(pts);
     const err = Math.abs(len - targetLen);
     if (err < bestErr) { bestErr = err; bestPts = pts; bestSag = mid; }
@@ -126,7 +179,7 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
     let latLo = 0, latHi = Math.max(0.25, targetLen * 0.75);
     for (let iter = 0; iter < 12; iter++) {
       const latMid = (latLo + latHi) * 0.5;
-      const pts = buildSlackCandidate(a, b, bestSag, latMid, sideAxis, n, collide, floorY);
+      const pts = buildSlackCandidate(a, b, bestSag, latMid, sideAxis, n, combinedCollide, floorY);
       const len = computePolylineLength(pts);
       const err = Math.abs(len - targetLen);
       if (err < bestErr) { bestErr = err; bestPts = pts; }
@@ -137,7 +190,8 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
 
   const finalLen = computePolylineLength(bestPts);
   if (finalLen < targetLen * 0.985 || finalLen > targetLen * 1.008) {
-    projectPolylineToTargetLength(bestPts, a, b, targetLen, collide, floorY);
+    projectPolylineToTargetLength(bestPts, a, b, targetLen, combinedCollide, floorY);
   }
+  if (cargoBox) pushPointsOutsideCargoBox(bestPts, cargoBox.center, cargoBox.quat, cargoBox);
   return bestPts;
 }

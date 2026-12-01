@@ -229,7 +229,8 @@ export class TwoWayCableCoupler {
         const arcLen = pts ? computePolylineLength(pts) : 0;
         const midY = pts ? pts[Math.floor(pts.length / 2)].y : Infinity;
         if (!pts || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01 || (span < link.restLengthM * 0.99 && midY >= (_vA.y + _vB.y) * 0.5 - 0.015)) {
-          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028 });
+          const outRef = this.bridge.bodyIds.has('cargo') ? this.bridge.getTransform('cargo').position : null;
+          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028, outwardOrigin: outRef });
           if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) {
             for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
           }

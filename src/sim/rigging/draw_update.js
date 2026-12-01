@@ -415,6 +415,9 @@
             }
             const segCount = slingObj.numSegments;
             let pts = resampleSlingPath(rawPts, segCount);
+            if (!physicallyTaut && !isBrokenStub && meta.role === 'leg' && state.beamType === 'container_spreader' && typeof RIG !== 'undefined' && RIG.pushPointsOutsideCargoBox) {
+                RIG.pushPointsOutsideCargoBox(pts, phy.cargoPos, phy.cargoQuat, { hx: (state.L || 12.192) * 0.5, hy: (state.H || 2.591) * 0.5, hz: (state.W || 2.438) * 0.5, pad: 0.03 });
+            }
             if (!usedDynamicXPBD && !isBrokenStub && !physicallyTaut && pts && pts.length >= 3 && typeof fitPathToFixedLength === 'function') {
                 const solid = typeof cargoWrapSolid === 'function' ? cargoWrapSolid(simPad) : null;
                 pts = fitPathToFixedLength(pts, pointA, end, workLen, solid, simPad);
