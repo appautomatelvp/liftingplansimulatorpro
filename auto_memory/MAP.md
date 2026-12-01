@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:40 | Nhánh: feat/horizon-clouds | Commit cuối: 5670565 docs(memory): mark Major Upgrade (STS limits, GTA sky/lighting, 60 FPS) DONE (24 minutes ago)
-Tổng: 409 file, 98766 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:44 | Nhánh: feat/horizon-clouds | Commit cuối: 24cba23 refactor(cargo): wave 1 step 1 - exclude backsweep from MAP and extract Reefer/OpenTop meshes (4 minutes ago)
+Tổng: 411 file, 98746 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -24,7 +24,7 @@ Tổng: 409 file, 98766 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
 - src/sim/cargo/shell_rebuild.js (607 dòng)
-- src/sim/cargo/specialty_meshes.js (2172 dòng)
+- src/sim/cargo/specialty_meshes.js (1863 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/gear/editor.js (3664 dòng)
@@ -311,11 +311,13 @@ Tổng: 409 file, 98766 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/meshes/index.js` | 3 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
+| `src/sim/cargo/meshes/index.js` | 5 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
 | `src/sim/cargo/meshes/OpenTopIsoMesh.js` | 189 | Dựng cụm mui bạt Open-Top (xà gồ mui cong, bạt PVC, dây chằng TIR, sàn gỗ/lốp) và bộ điều phối dựng họ Container ISO |
 | `src/sim/cargo/meshes/ReeferMachineryMesh.js` | 126 | Dựng cụm máy lạnh công nghiệp 3D (Carrier Transicold / Thermo King) cho Container Reefer |
+| `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
+| `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 607 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
-| `src/sim/cargo/specialty_meshes.js` | 2172 |  ⚠️>300 |
+| `src/sim/cargo/specialty_meshes.js` | 1863 |  ⚠️>300 |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |
