@@ -58,3 +58,17 @@ export {
   updateCableForceFlows,
   syncCableForceFlowTriggers
 } from './SnapSparksAndForceFlow.js';
+export { publishXpbdLoads } from './XpbdLoadPublisher.js';
+export {
+  publishCableLoads,
+  inertiaInverseAboutCog,
+  applyInertiaInverse,
+  alphaFromTorque,
+  hoistSpeedScaleFactor,
+  cargoHoistRates,
+  winchSpeedForLoad,
+  stsSpreaderHoistRates,
+  hoistHoldSpeed,
+  isHoistRising,
+  isHoistLowering
+} from './CableLoadAndInertiaHoist.js';
