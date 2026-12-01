@@ -58,8 +58,8 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Hoàn tất 6/6 bước **Gói Dùng Thử 24h Pro, Ma Trận Khóa CMS Realtime (`system_config/feature_locks`), Tem Bản Quyền 3D (`BrandDecalHelper.js`), Watermark Màn Hình & Báo Cáo JSA/HSE Risk Assessment PDF (`RiskAssessmentReport.js`)** trên nhánh `feat/horizon-clouds`.
-- **Bước tiếp theo:** Founder kiểm tra thực tế trên trình duyệt (thanh đếm ngược 24h, tab Khóa Tính Năng trong `/admin`, tem 3D trên cần/móc/dầm/hàng, xuất PDF kiểm tra JSA/HSE & watermark); khi muốn đẩy lên GitHub/deploy thì báo AI cho phép `git push`.
+- **Mục tiêu hiện tại:** Hoàn tất 6/6 bước **Nâng cấp Mỹ thuật 3D Studio (Softbox IBL, `Dark Studio`, Dynamic DPR, PBR Cân bằng công nghiệp, Lưới `fwidth`, Chế độ `3D ↔ Bản vẽ 2D Orthographic`, Đổi nhanh 1 chạm `Dark/Light`) & Hệ Nút Bấm Công Nghiệp (`industrial_theme.css`)** trên nhánh `feat/horizon-clouds` (đã giữ nguyên 100% vị trí bố cục nút cũ & thêm `backsweep.com/` vào `.gitignore`).
+- **Bước tiếp theo:** Founder tự mở trình duyệt kiểm tra thực tế độ nét 3D, nút 1 chạm `🌙/☀️` (`Dark Studio ↔ Light CAD Sheet`), nút `3D Phối Cảnh | Bản Vẽ 2D` trong menu Camera, và chất liệu kim loại/lưới kỹ thuật; nếu hài lòng có thể chốt bản bằng `./scripts/manual_chot_ban.ps1` hoặc cho phép `git push`.
 
 ---
 
@@ -67,4 +67,4 @@
 - [x] Tất cả các file mới/vừa tách đều dưới 300 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 60 file test (`npm test`), Playwright `fhd-1080p`, Golden Test (`@test`) và `npm run build` chạy khớp 100%.
+- [x] Toàn bộ 68 file test (`451/451` tests), Playwright `saas-accessibility` (`fhd-1080p`), `npm run build` và `npm run check:dist` đều chạy khớp 100%.

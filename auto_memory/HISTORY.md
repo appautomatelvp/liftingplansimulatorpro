@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 09:15 [feat] Hoan tat 6/6 buoc nang cap my thuat 3D Studio (Softbox IBL, Dark Studio, Dynamic DPR, PBR underside shading & chong moire, luoi fwidth & bong mem, che do 3D/2D Orthographic, doi nhanh 1 cham Dark/Light) va phong cach nut bam cong nghiep (industrial_theme.css, giu nguyen 100% vi tri bo cuc cu)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 644a1f4
+- File: src/graphics/StudioLightingRig.js,src/graphics/pbr/StudioFinishUpgrader.js,src/graphics/TechGridFloor.js,src/graphics/OrthoCameraBridge.js,src/styles/industrial_theme.css,src/i18n/sim_ui_phrases.js
+
 ## 2026-12-01 08:52 [docs] Lap ke hoach 6 buoc nang cap my thuat 3D Studio (IBL Softbox, Dynamic DPR, PBR can bang cong nghiep, luoi ky thuat fwidth, che do 3D/2D Orthographic, doi nhanh Dark/Light) va phong cach nut bam cong nghiep lay cam hung tu backsweep.com (chua viet code, cho Founder duyet)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 639321b
 - File: auto_memory/PLAN.md

@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE
+Trạng thái: DONE
 Tính năng: NÂNG CẤP MỸ THUẬT 3D STUDIO (IBL Softbox, Dynamic DPR, PBR Cân Bằng Công Nghiệp, Lưới Kỹ Thuật `fwidth`, Chế Độ `3D ↔ Bản Vẽ 2D`, Nút Đổi Nhanh Dark/Light 1 Chạm) & PHONG CÁCH NÚT BẤM CÔNG NGHIỆP (Cảm hứng từ `backsweep.com`)
 Nhánh Git: feat/horizon-clouds (Chờ Founder duyệt — chạy `./scripts/auto_backup.ps1 -FeatureName "backsweep-studio-visual-ui"` ngay trước khi bắt đầu Bước 1, sau khi thêm `backsweep.com/` vào `.gitignore` để không đóng gói thư mục tham khảo vào Git)
 Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước này — chờ Founder duyệt kế hoạch rồi gõ `làm tiếp`).
@@ -109,7 +109,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
   - `index.html`: tải thêm `<link rel="stylesheet" href="/src/styles/industrial_theme.css">` sau `app.css` (và thêm Google Font `Barlow Condensed:wght@600;700;800` cho tiêu đề kỹ thuật).
 - **Kiểm tra xong:** `npm run build` + kiểm tra CSS không đè hỏng `tablet.css` hoặc `saas.css`.
 
-### [ ] Bước 6: Kiểm Thử Toàn Diện, Đo Hiệu Năng & Nghiệm Thu Cuối
+### [x] Bước 6: Kiểm Thử Toàn Diện, Đo Hiệu Năng & Nghiệm Thu Cuối
 - Chạy đầy đủ bộ kiểm định:
   - `npx vitest run` (toàn bộ ~65+ file test, yêu cầu xanh 100%).
   - `npm run architecture:gate` (xác nhận không vi phạm Physics Quarantine).
