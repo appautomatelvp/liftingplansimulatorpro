@@ -2212,8 +2212,10 @@
                         });
                     }
 
-                    const box3 = new THREE.Box3().setFromObject(cad);
-                    cad.position.y -= (box3.min.y + 0.34);
+                    if (!(typeof RIG !== 'undefined' && RIG.calibrateStsCadToIsoEnvelope)) {
+                        const box3 = new THREE.Box3().setFromObject(cad);
+                        cad.position.y -= (box3.min.y + 0.34);
+                    }
 
                     cad.userData.gearKind = 'member';
                     cad.userData.memberId = 'spreader_main';
@@ -2227,9 +2229,9 @@
                     bar.userData.memberBody = true;
                     spreaderRootGroup.add(bar);
                     [-1, 1].forEach(sx => {
-                        const end = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, outerW), yellow);
-                        // End beams span full container width — corners = cont corners
-                        end.position.set(sx * (halfOuterX - 0.22), 0, 0);
+                        const end = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, Math.min(2.438, outerW)), yellow);
+                        // End beams flush to exact ISO container outer corners (zero overhang, underside at -0.34)
+                        end.position.set(sx * (halfOuterX - 0.275), -0.09, 0);
                         end.userData.gearKind = 'member';
                         end.userData.memberId = sx > 0 ? 'endPlus' : 'endMinus';
                         end.userData.memberBody = true;
@@ -2264,8 +2266,8 @@
                     spreaderRootGroup.add(pads);
                 }
 
-                // Twistlock feet follow selected STS pitch (visual telescopic size).
-                addIsoTwistlockFeet(spreaderRootGroup, halfX, halfZ, -0.22, state.stsTwinLift);
+                // Twistlock feet follow selected STS pitch (housing bottom flush at -0.34 m).
+                addIsoTwistlockFeet(spreaderRootGroup, halfX, halfZ, -0.32, state.stsTwinLift);
                 if (typeof RIG !== 'undefined' && RIG.applyBrommaStsChassisFinish) {
                     RIG.applyBrommaStsChassisFinish(THREE, spreaderRootGroup, { outerL: targetOuterL, outerW: targetOuterW, halfX, halfZ });
                 }

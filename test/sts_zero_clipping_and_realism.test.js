@@ -161,13 +161,13 @@ describe('STS Spreader Zero-Clipping, Zero-Wobble & Bromma/ZPMC Realism', () => 
       expect(Math.abs(dir.y)).toBeGreaterThan(0.999);
     });
 
-    // Verify Bromma industrial chassis finish adds accents & re-colors harsh red flippers to amber
+    // Verify RAM/Bromma industrial chassis finish adds accents & applies crisp RAM red-white safety flipper finish
     const mockSpreader = new THREE.Group();
     const redFlip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.1), new THREE.MeshStandardMaterial({ color: 0xdd1111 }));
     redFlip.name = 'Flipper_Red_CAD';
     mockSpreader.add(redFlip);
     const accents = applyBrommaStsChassisFinish(THREE, mockSpreader, { outerL: L, outerW: W, halfX: 5.99, halfZ: 1.13 });
     expect(accents).toBeTruthy();
-    expect(redFlip.material.color.getHex()).toBe(0xf59e0b);
+    expect(redFlip.material.color.getHex()).toBe(0xdc2626);
   });
 });

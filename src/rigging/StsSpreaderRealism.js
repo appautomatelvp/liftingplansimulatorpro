@@ -27,7 +27,7 @@ export function computeIsoContainerSpreaderSpec(cargoLength = 12.192, cargoWidth
   }
   const base = ft <= 20 ? ISO_CLASSES[20] : (ft >= 45 ? ISO_CLASSES[45] : ISO_CLASSES[40]);
   const outerLength = base.outerLength;
-  const outerWidth = THREE.MathUtils.clamp(cargoWidth || base.outerWidth, 2.2, 2.59);
+  const outerWidth = cargoWidth ? THREE.MathUtils.clamp(cargoWidth, 2.2, base.outerWidth) : base.outerWidth;
   const pinSpanX = base.pinSpanX;
   const pinSpanZ = outerWidth === base.outerWidth ? base.pinSpanZ : Math.max(0.8, outerWidth - 0.179);
   return {
@@ -39,7 +39,7 @@ export function computeIsoContainerSpreaderSpec(cargoLength = 12.192, cargoWidth
     halfX: pinSpanX * 0.5,
     halfZ: pinSpanZ * 0.5,
     endBeamBottomY: -0.34,
-    twistlockFootY: -0.22
+    twistlockFootY: -0.34
   };
 }
 
@@ -80,22 +80,29 @@ export function calibrateStsCadToIsoEnvelope(cadGroup, spec) {
   box0.getCenter(c0);
   cadGroup.position.sub(c0);
 
-  const sx = THREE.MathUtils.clamp((spec.outerLength || 12.192) / Math.max(0.5, sz0.x), 0.35, 2.8);
-  const sz = THREE.MathUtils.clamp((spec.outerWidth || 2.438) / Math.max(0.5, sz0.z), 0.35, 2.8);
-  const sy = THREE.MathUtils.clamp((sx + sz) * 0.5, 0.35, 2.8);
+  const targetL = spec.outerLength || 12.192;
+  const targetW = Math.min(2.438, spec.outerWidth || 2.438);
+  const sx = THREE.MathUtils.clamp(targetL / Math.max(0.5, sz0.x), 0.35, 2.8);
+  const sz = THREE.MathUtils.clamp(targetW / Math.max(0.5, sz0.z), 0.35, 2.8);
+  const sy = THREE.MathUtils.clamp(0.68 / Math.max(0.25, sz0.y), 0.45, 2.2);
   cadGroup.scale.set(sx, sy, sz);
 
-  const box1 = measureYellowChassisBox(cadGroup);
+  let box1 = measureYellowChassisBox(cadGroup);
   const c1 = new THREE.Vector3();
   const sz1 = new THREE.Vector3();
-  box1.getCenter(c1);
   box1.getSize(sz1);
+  if (sz1.z > targetW + 0.002) {
+    cadGroup.scale.z *= (targetW / sz1.z);
+    box1 = measureYellowChassisBox(cadGroup);
+    box1.getSize(sz1);
+  }
+  box1.getCenter(c1);
   cadGroup.position.x -= c1.x;
   cadGroup.position.z -= c1.z;
   const bottomTarget = spec.endBeamBottomY ?? -0.34;
   cadGroup.position.y -= (box1.min.y - bottomTarget);
   cadGroup.updateMatrixWorld(true);
-  return { outerX: sz1.x, outerZ: sz1.z, scaleX: sx, scaleY: sy, scaleZ: sz };
+  return { outerX: sz1.x, outerZ: sz1.z, scaleX: cadGroup.scale.x, scaleY: cadGroup.scale.y, scaleZ: cadGroup.scale.z };
 }
 
 /**
