@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 16:04 [feat] Hoan tat 4/4 buoc STS Zero-Clipping Containment, Zero-Wobble Hoisting & Bromma/ZPMC Industrial Realism: khoa cung chong xuyen noc container o moi che do (spreaderBottomY >= cargoRoofY - 0.005 ke ca khi ha y=0.5m), giu thang < 0.3 do khi Keo/Ha, day 4 cap duoi chung ra ngoai vo container (0 diem xuyen), nang cap 3D chuan Bromma/ZPMC (4 cum puly doi Headblock 8 cap dung + vang nham + ong long xam + 4 flipper cam); 87/87 Vitest (509/509 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 30b4802
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/SlackCatenaryArc.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/physics/step_engine.js,src/sim/rigging/draw_update.js,src/sim/cargo/specialty_meshes.js,test/sts_zero_clipping_and_realism.test.js
+
+## 2026-12-01 15:51 [docs] Lap ke hoach 4 buoc STS Zero-Clipping Containment, Zero-Wobble Hoisting & Bromma/ZPMC Industrial Realism (chan xuyen noc container o moi che do, giu thang < 0.2 do khi Keo/Ha, chong 4 cap chung xuyen vo, nang cap 4 cum puly Headblock 8 cap dung + mau sac Bromma/ZPMC) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6217255
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 15:45 [feat] Hoan tat 4/4 buoc True STS Twistlock Physics, Locked Basket Anchors & Zero-Clipping Beams: StsUnifiedPhysicsAdapter 4 day song song + FixedJoint Twistlock + gioi han van toc 15m/s + auto-reset khi doi kich ban, khoa neo Basket 2 thanh theo end.local va bo OBB dam khoi day dut, mo rong bao H-Beam +4% va sua phan ung cat 1 day H-Beam/Bridle 4-Leg; 86/86 Vitest (506/506 tests) + Playwright + build xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: 0b1c25f
 - File: src/rigging/StsUnifiedPhysicsAdapter.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/physics-world/RiggingCompoundColliders.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/DynamicRuptureHandler.js,test/sts_basket_bridle_realism.test.js

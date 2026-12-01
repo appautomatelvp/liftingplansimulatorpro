@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 4)
+Trạng thái: DONE (ĐÃ HOÀN TẤT 4/4 BƯỚC & NGHIỆM THU 87/87 VITEST / 509 TESTS + PLAYWRIGHT E2E + VITE BUILD)
 Tính năng: **STS ZERO-CLIPPING CONTAINMENT, ZERO-WOBBLE HOISTING & BROMMA/ZPMC INDUSTRIAL REALISM** — Xử lý dứt điểm 4 lỗi từ video 93 giây trên Ngáng STS Container Spreader: chặn 100% hạ xuyên vào trong lòng Container (`01:05–01:20`), xóa sạch nghiêng lắc `2.4°–2.6°` khi Kéo/Hạ thẳng đứng (`00:05–00:37`), chống 4 cáp chùng bẻ khúc/xuyên mép container (`00:42–01:02`), và nâng cấp thiết kế 3D 4 cụm puly Headblock + màu sắc Bromma/ZPMC chuẩn cảng
 Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-154901122026 (test - sts-zero-clipping-bromma-realism).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
@@ -69,7 +69,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
   - `src/sim/cargo/specialty_meshes.js` (**chỉ 2 hook mỏng tổng `<= 8` dòng**): gọi `RIG.buildBrommaHeadblockVisual(THREE)` trong `ensureStsHeadblockVisual`, dùng `RIG.BROMMA_SHEAVE_LOCALS` trong `updateStsHeadblockVisual`, và gọi `RIG.applyBrommaStsChassisFinish(...)` sau khi lắp khung `container_spreader`.
 - **Kiểm tra xong:** `npx vitest run test/rigging.test.js test/graphics.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 4: Bộ 3 Golden Tests Khóa Chặt STS Zero-Clipping & Realism (`test/sts_zero_clipping_and_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [x] Bước 4: Bộ 3 Golden Tests Khóa Chặt STS Zero-Clipping & Realism (`test/sts_zero_clipping_and_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
   - `test/sts_zero_clipping_and_realism.test.js` (**~195 dòng `< 250`**, `@purpose: Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không bao giờ xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, và 4 sợi cáp dưới chùng ở chế độ cable có 0 điểm xuyên vào vỏ container + kiểm chứng 4 cụm puly Bromma 8 cáp đứng song song`):
     1. **Test 1 — Hạ STS Spreader quá thấp (`y = 0.5 m`) ở cả `cable` & `direct`:** Đặt container 40ft trên sàn `y = 0`, hạ móc xuống sát đất `y = 0.5 m` → chạy 120 khung hình ở cả `normal_hoist` (enforceStsRoofContainment) lẫn `dynamic_event` (Rapier3D) → xác nhận tại **100% khung hình**: `spreaderBottomY >= cargoRoofY - 0.005` (`0.000 m` xuyên vào lòng container!).

@@ -87,6 +87,7 @@ export function installUnifiedPhysicsRuntime() {
       oogPayload: fr.oogPayload,
       beam: beamSpecs.length === 1 ? beamSpecs[0] : null,
       beams: beamSpecs.length > 1 ? beamSpecs : null,
+      skipHookCollider: isStsSpreaderBeam(state),
       floorY: 0
     });
 

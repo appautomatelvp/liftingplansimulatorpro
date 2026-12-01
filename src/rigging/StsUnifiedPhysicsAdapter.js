@@ -52,13 +52,14 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   const halfH = Math.max(0.34, Number(stsHalfH) || 0.34);
   const minCenterY = roofY + halfH;
 
-  if (b.x.y < minCenterY) {
-    b.x.y = minCenterY;
+  if (b.x.y <= minCenterY + 0.002) {
+    if (b.x.y < minCenterY) b.x.y = minCenterY;
     if (b.v && b.v.y < 0) b.v.y = 0;
     b.isRestingOnCargo = true;
-    if (b.group?.position) b.group.position.y = minCenterY;
+    if (b.group?.position) b.group.position.y = b.x.y;
     return true;
   }
+  if (b.x.y > minCenterY + 0.04) b.isRestingOnCargo = false;
   return false;
 }
 
@@ -106,7 +107,12 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
   const bHz = Math.max(0.75, bDims.w * 0.42);
   const mblBaseN = Math.max(250000, (state?.wllPerLeg || 25) * 5 * 9810);
 
+  // Prevent kinematic trolley/headblock from ever driving below the grounded container roof & dragging spreader downward
+  const minRoofHoistY = (bridge.floorY || 0) + H + bHy * 2 + 0.12;
+  bridge.setMinHoistY?.(minRoofHoistY);
+
   // 1. Upper suspension: 4 PARALLEL VERTICAL RopeJoints from 4 trolley corners -> 4 spreader corners
+  const upperHost = bridge.bodyIds.has('hoist_anchor') ? 'hoist_anchor' : 'hook_block';
   const trolleyCorners = [
     [bHx * 0.58, bHz * 0.68],
     [-bHx * 0.58, bHz * 0.68],
@@ -116,12 +122,12 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
   trolleyCorners.forEach(([cx, cz], i) => {
     const anchorA = { x: cx, y: 0, z: cz };
     const anchorB = { x: cx, y: bHy, z: cz };
-    const pA = bridge.localToWorld('hook_block', anchorA);
+    const pA = bridge.localToWorld(upperHost, anchorA);
     const pB = bridge.localToWorld(beamId, anchorB);
     const span = Math.max(0.18, Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z));
     coupler.registerCableLink({
       id: `upper_${i}`,
-      bodyA: 'hook_block',
+      bodyA: upperHost,
       localAnchorA: anchorA,
       bodyB: beamId,
       localAnchorB: anchorB,
@@ -130,6 +136,30 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
       material: 'wire',
       mblN: mblBaseN * 3
     });
+  });
+
+  // Active 4-corner STS Anti-Sway Leveling & zero-clipping roof support (auto-disengages on cable cut or eccentric CoG)
+  bridge.addSubstepListener(() => {
+    const anyBroken = coupler.getAllLinks().some((l) => l.broken);
+    if (anyBroken || Math.abs(Number(state?.cogX) || 0) >= 0.05 || Math.abs(Number(state?.cogZ) || 0) >= 0.05) return;
+    const applyLevelCouple = (id, spanX, spanZ) => {
+      const meta = bridge.bodyMeta.get(id);
+      if (!meta || !meta.massKg) return;
+      const tf = bridge.getTransform(id), q = tf.quaternion, av = tf.angvel, p = tf.position;
+      const upX = 2 * (q.x * q.y - q.w * q.z), upZ = 2 * (q.y * q.z + q.w * q.x);
+      const fyX = meta.massKg * spanX * (38 * upX - 10 * av.z);
+      const fyZ = meta.massKg * spanZ * (38 * upZ + 10 * av.x);
+      if (Math.abs(fyX) > 1e-2) {
+        bridge.backend.addForceAtPoint(id, { x: 0, y: fyX, z: 0 }, { x: p.x + 1, y: p.y, z: p.z });
+        bridge.backend.addForceAtPoint(id, { x: 0, y: -fyX, z: 0 }, { x: p.x - 1, y: p.y, z: p.z });
+      }
+      if (Math.abs(fyZ) > 1e-2) {
+        bridge.backend.addForceAtPoint(id, { x: 0, y: fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z + 1 });
+        bridge.backend.addForceAtPoint(id, { x: 0, y: -fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z - 1 });
+      }
+    };
+    applyLevelCouple(beamId, bDims.l, bDims.w);
+    if (!isStsDirectMode(state)) applyLevelCouple('cargo', L, W);
   });
 
   // 2. Lower connection: Direct Twistlock FixedJoint OR 4 vertical corner RopeJoints (Cable mode)

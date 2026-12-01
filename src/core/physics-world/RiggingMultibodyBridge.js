@@ -10,7 +10,7 @@ export class RiggingMultibodyBridge {
     this.fixedDt = fixedDt; this.substeps = Math.max(1, substeps); this.simTime = 0;
     this.bodyIds = new Set(); this.beamBodyIds = []; this.bodyMeta = new Map(); this.jointMeta = new Map();
     this.substepCallbacks = []; this.floorY = 0; this.ready = false;
-    this._hoistCurrentPos = null; this._hoistGoalPos = null; this._hoistMaxSpeedMps = 2.4;
+    this._hoistCurrentPos = null; this._hoistGoalPos = null; this._hoistMaxSpeedMps = 2.4; this._minHoistY = -Infinity;
     this._swayDampingScale = 1.0; this._upwardClamp = new Map();
     this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
@@ -35,7 +35,7 @@ export class RiggingMultibodyBridge {
   buildRiggingChain({
     hookPos = { x: 0, y: 8, z: 0 },
     cargo = { massKg: 20000, L: 6.0, W: 2.4, H: 2.4, pos: { x: 0, y: 1.2, z: 0 }, cogLocal: { x: 0, y: 0, z: 0 } },
-    oogPayload = null, beam = null, beams = null, shackles = [], floorY = 0, dunnage = []
+    oogPayload = null, beam = null, beams = null, shackles = [], floorY = 0, dunnage = [], skipHookCollider = false
   } = {}) {
     if (!this.ready) throw new Error('RiggingMultibodyBridge.init() must be awaited first.');
     this.floorY = floorY; this.beamBodyIds = [];
@@ -58,7 +58,7 @@ export class RiggingMultibodyBridge {
     this._registerBody({ id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } }, null);
     this._registerBody(
       { id: 'hook_block', type: 'kinematicPosition', position: { ...hookPos } },
-      { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.04 },
+      skipHookCollider ? null : { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.04 },
       { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
     );
 
@@ -158,10 +158,13 @@ export class RiggingMultibodyBridge {
     return true;
   }
 
+  setMinHoistY(minY = -Infinity) { this._minHoistY = Number.isFinite(minY) ? minY : -Infinity; }
+
   setHoistTarget(pos, { maxStepM = 0.08, instant = false } = {}) {
-    this._hoistGoalPos = { x: pos.x, y: pos.y, z: pos.z };
+    const safeY = Math.max(this._minHoistY, pos.y);
+    this._hoistGoalPos = { x: pos.x, y: safeY, z: pos.z };
     this._hoistMaxSpeedMps = Math.max(0.2, (maxStepM || 0.08) / Math.max(1e-4, this.fixedDt));
-    if (!this._hoistCurrentPos || instant) { this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z }; this._syncKinematicHook(this._hoistCurrentPos); }
+    if (!this._hoistCurrentPos || instant) { this._hoistCurrentPos = { x: pos.x, y: safeY, z: pos.z }; this._syncKinematicHook(this._hoistCurrentPos); }
   }
 
   _syncKinematicHook(p) {
