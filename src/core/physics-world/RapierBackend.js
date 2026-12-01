@@ -15,6 +15,9 @@ export class RapierBackend extends IPhysicsBackend {
         super();
         this.gravityY = options.gravityY !== undefined ? options.gravityY : -G_ACCEL;
         this.allowSleep = options.allowSleep !== undefined ? options.allowSleep : false;
+        this.solverIterations = options.solverIterations !== undefined ? options.solverIterations : 16;
+        this.pgsIterations = options.pgsIterations !== undefined ? options.pgsIterations : 4;
+        this.maxCcdSubsteps = options.maxCcdSubsteps !== undefined ? options.maxCcdSubsteps : 4;
         this.world = null;
 
         /** @type {Map<string, any>} */
@@ -33,6 +36,12 @@ export class RapierBackend extends IPhysicsBackend {
             await RAPIER.init();
         }
         this.world = new RAPIER.World({ x: 0, y: this.gravityY, z: 0 });
+        this.world.numSolverIterations = this.solverIterations;
+        this.world.numInternalPgsIterations = this.pgsIterations;
+        this.world.maxCcdSubsteps = this.maxCcdSubsteps;
+        if (this.world.integrationParameters) {
+            this.world.integrationParameters.normalizedAllowedLinearError = 0.001;
+        }
         this.isInitialized = true;
     }
 
@@ -105,15 +114,29 @@ export class RapierBackend extends IPhysicsBackend {
         body.resetTorques(true);
     }
 
-    createImpulseJoint({ id, type = 'spherical', bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, axis = { x: 1, y: 0, z: 0 }, breakForceN = Infinity }) {
+    setBodyDamping(bodyId, linearDamping, angularDamping) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        if (linearDamping !== undefined) body.setLinearDamping(linearDamping);
+        if (angularDamping !== undefined) body.setAngularDamping(angularDamping);
+    }
+
+    createImpulseJoint({ id, type = 'spherical', bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, axis = { x: 1, y: 0, z: 0 }, maxLength = 1.0, breakForceN = Infinity }) {
         const bA = this.bodies.get(bodyA), bB = this.bodies.get(bodyB);
         if (!this.world || !bA || !bB) return null;
         const idQ = { x: 0, y: 0, z: 0, w: 1 };
-        const data = type === 'fixed'
-            ? RAPIER.JointData.fixed(anchorA, idQ, anchorB, idQ)
-            : (type === 'revolute' ? RAPIER.JointData.revolute(anchorA, anchorB, axis) : RAPIER.JointData.spherical(anchorA, anchorB));
+        let data;
+        if (type === 'rope') {
+            data = RAPIER.JointData.rope(Math.max(0.05, Number(maxLength) || 1.0), anchorA, anchorB);
+        } else if (type === 'fixed') {
+            data = RAPIER.JointData.fixed(anchorA, idQ, anchorB, idQ);
+        } else if (type === 'revolute') {
+            data = RAPIER.JointData.revolute(anchorA, anchorB, axis);
+        } else {
+            data = RAPIER.JointData.spherical(anchorA, anchorB);
+        }
         const handle = this.world.createImpulseJoint(data, bA, bB, true);
-        this.joints.set(id, { handle, meta: { id, type, bodyA, bodyB, anchorA, anchorB, breakForceN, broken: false } });
+        this.joints.set(id, { handle, meta: { id, type, bodyA, bodyB, anchorA, anchorB, maxLength, breakForceN, broken: false } });
         return id;
     }
 

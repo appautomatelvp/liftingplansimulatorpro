@@ -21,6 +21,7 @@ export class RiggingMultibodyBridge {
     this.substepCallbacks = [];
     this.floorY = 0;
     this.ready = false;
+    this._hoistCurrentPos = null;
 
     this.loop = new FixedStepLoop({
       fixedDt: this.fixedDt,
@@ -85,12 +86,13 @@ export class RiggingMultibodyBridge {
     });
 
     // 2. Kinematic Hoist Anchor + Dynamic Hook Block linked via SphericalJoint
+    this._hoistCurrentPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
     this._registerBody(
       { id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } },
       null
     );
     this._registerBody(
-      { id: 'hook_block', type: 'dynamic', mass: 450, position: { ...hookPos }, ccdEnabled: true, linearDamping: 0.8, angularDamping: 1.2 },
+      { id: 'hook_block', type: 'dynamic', mass: 1200, position: { ...hookPos }, ccdEnabled: true, linearDamping: 1.8, angularDamping: 2.8 },
       { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.08 },
       { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
     );
@@ -163,6 +165,21 @@ export class RiggingMultibodyBridge {
     return id;
   }
 
+  createRopeJoint({ id, bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, maxLength = 1.0 }) {
+    return this.createJoint({ id, type: 'rope', bodyA, bodyB, anchorA, anchorB, maxLength });
+  }
+
+  removeJoint(jointId) {
+    const ok = this.backend.removeImpulseJoint(jointId);
+    const meta = this.jointMeta.get(jointId);
+    if (meta) meta.broken = true;
+    return ok;
+  }
+
+  setBodyDamping(bodyId, linearDamping, angularDamping) {
+    this.backend.setBodyDamping(bodyId, linearDamping, angularDamping);
+  }
+
   attachBreakablePart({ id, parentBodyId = 'cargo', massKg = 4, localPos, halfExtents = { x: 0.08, y: 0.06, z: 0.1 }, breakForceN = 785 }) {
     const parentTf = this.backend.getTransform(parentBodyId);
     const offsetW = rotateVecByQuatSI(localPos, parentTf.quaternion);
@@ -189,8 +206,30 @@ export class RiggingMultibodyBridge {
     return true;
   }
 
-  setHoistTarget(pos) {
-    this.backend.setKinematicTarget('hoist_anchor', { x: pos.x, y: pos.y + 0.45, z: pos.z }, { x: 0, y: 0, z: 0, w: 1 });
+  setHoistTarget(pos, { maxStepM = 0.08, instant = false } = {}) {
+    if (!this._hoistCurrentPos || instant) {
+      this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
+    } else {
+      const dx = pos.x - this._hoistCurrentPos.x;
+      const dy = pos.y - this._hoistCurrentPos.y;
+      const dz = pos.z - this._hoistCurrentPos.z;
+      const d = Math.hypot(dx, dy, dz);
+      if (d > maxStepM && maxStepM > 0) {
+        const s = maxStepM / d;
+        this._hoistCurrentPos = {
+          x: this._hoistCurrentPos.x + dx * s,
+          y: this._hoistCurrentPos.y + dy * s,
+          z: this._hoistCurrentPos.z + dz * s
+        };
+      } else {
+        this._hoistCurrentPos = { x: pos.x, y: pos.y, z: pos.z };
+      }
+    }
+    this.backend.setKinematicTarget(
+      'hoist_anchor',
+      { x: this._hoistCurrentPos.x, y: this._hoistCurrentPos.y + 0.45, z: this._hoistCurrentPos.z },
+      { x: 0, y: 0, z: 0, w: 1 }
+    );
   }
 
   localToWorld(bodyId, localPt) {
