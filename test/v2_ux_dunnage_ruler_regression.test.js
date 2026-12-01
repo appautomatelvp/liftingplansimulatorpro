@@ -44,7 +44,11 @@ describe('7 UX & 3D Physics Enhancements Regression', () => {
 
   it('3. Multi-select Gear Editor groups matching equipment for simultaneous spec editing', () => {
     const root = path.resolve(import.meta.dirname, '..');
-    const editorSrc = fs.readFileSync(path.join(root, 'src/sim/gear/editor.js'), 'utf8');
+    const gearModDir = path.join(root, 'src/sim/gear/modules');
+    const gearModFiles = fs.existsSync(gearModDir)
+      ? fs.readdirSync(gearModDir).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(gearModDir, f), 'utf8'))
+      : [];
+    const editorSrc = [fs.readFileSync(path.join(root, 'src/sim/gear/editor.js'), 'utf8'), ...gearModFiles].join('\n');
     expect(editorSrc).toContain('Multi-select: group similar kinds together');
     expect(editorSrc).toContain('if (kind === \'sling\') renderSlingInspector(body, items);');
     expect(editorSrc).toContain('sel.forEach(s => {');

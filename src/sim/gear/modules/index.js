@@ -78,3 +78,13 @@ export {
   appendSlingTelemetryAndSyncSection,
   renderSlingInspector
 } from './SlingInspectorFieldSync.js';
+export {
+  renderGenericGearFields,
+  renderGearFields
+} from './GenericGearAndFieldsRenderer.js';
+export {
+  commitTargetsFromInput,
+  commitGearField,
+  openGearEditor,
+  closeGearEditor
+} from './GearFieldCommitAndModal.js';
