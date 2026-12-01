@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 10:33 [feat] Hoan tat 12/12 buoc SafeLift3D Platform 2.0: SEO song ngu Google/Bing (/ va /vi/) + 4 cong cu tinh mien phi + thu vien 8 mau /gallery/ + sitemap; Nen tang soan thao 3D Cargo Composer + Kho Dung Cu 1 cham + Kho CAD IndexedDB + link chia se /share/:id; CMS Ma tran goi 4 tang va ngoai le tung user trong /admin (74/74 file Vitest 470 tests, 8/8 Chromium Playwright E2E, vite build 13 trang va check:dist xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 699f892
+- File: index.html,vi/index.html,app/index.html,src/seo/*,src/core/CustomCargoSchema.js,src/graphics/CustomCargoMeshBuilder.js,src/ui/custom_cargo_composer.js,src/saas/tier_entitlements.js,src/saas/admin_tier_matrix_panel.js,src/saas/session_entitlements_bridge.js,src/saas/shared_plan_service.js,src/saas/equipment_3d_bridge.js,src/utils/localCadVault.js,firestore.rules,e2e/seo-and-platform.spec.js
+
+## 2026-12-01 10:00 [docs] Lap ke hoach 12 buoc (3 giai doan) nang cap SafeLift3D Platform 2.0: SEO da ngon ngu + 4 cong cu mien phi + Thu vien mau; 3D Cargo Composer + Kho dung cu 1 cham + IndexedDB CAD + Link chia se 3D; va CMS Enterprise Plan & Entitlement Matrix (Founder da duyet mo khoa firestore.rules LOCK-04)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 05ec0a1
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 09:33 [fix] Sua triet de do bong 3D thuc: them GPU ShadowMaterial catcher tren san TechGridFloor, gan sunLight.target vao scene, hieu chinh goc den & cuong do Softbox chong chay trang, sua loi doc kich thuoc/goc xoay bong tiep xuc (state.L/W/H + quaternion yaw) va bat castShadow lien tuc cho day cap/xich/dai vai
 - Nhánh: feat/horizon-clouds | Commit trước đó: 8436549
 - File: src/graphics/StudioLightingRig.js,src/graphics/EnvironmentManager.js,src/graphics/HorizonSkyDome.js,src/graphics/TechGridFloor.js,src/graphics/JobsiteSiteVisuals.js,src/sim/telemetry.js,src/sim/rigging/hook_pool.js,src/styles/industrial_theme.css,test/tech_grid_floor.test.js

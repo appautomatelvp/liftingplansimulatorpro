@@ -31,13 +31,14 @@
   - Toàn bộ tính toán vật lý & tiêu chuẩn kỹ thuật nằm trong `/src/core/`. Không chứa DOM hay Three.js.
   - Lớp `/src/graphics/` chỉ nhận tọa độ `(position, quaternion)` đã nội suy để vẽ.
 - **Đường dẫn Firestore (`firestore.rules`):**
-  - `users/{uid}`: Hồ sơ & quyền truy cập (`role`, `tier`, `status`, `createdAt`, `lastLogin`).
-  - `users/{uid}/equipment/{itemId}`: Thiết bị nâng hạ cá nhân (`schemaVersion: 1`, slot `1..20` free / `1..200` premium).
+  - `users/{uid}`: Hồ sơ & quyền truy cập (`role`, `tier`, `status`, `entitlementOverrides`, `createdAt`, `lastLogin`).
+  - `users/{uid}/equipment/{itemId}`: Thiết bị nâng hạ cá nhân (`schemaVersion: 1`, hạn mức động từ `system_config/tier_entitlements`).
   - `users/{uid}/liftPlans/{itemId}`: Phương án nâng hạ (`schemaVersion: 1`, `revision`, `snapshot` JSON ≤ 48 KB).
+  - `users/{uid}/customCargos/{itemId}`: Kiện hàng 3D tự lắp ghép từ `3D Cargo Composer` (`schemaVersion: 1`, JSON ≤ 48 KB).
+  - `sharedPlans/{shareId}`: Link xem trước 3D chỉ đọc (`/share/:id`, ẩn PII, payload ≤ 48 KB).
+  - `system_config/tier_entitlements`: Ma trận gói 4 tầng (`free/trial/pro/enterprise`) đồng bộ realtime từ `/admin`.
   - `users/{uid}/meta/usage`: Quota ghi hàng ngày (`dayKey`, `writesToday <= 200`, `plansCount`, `equipmentCount`).
-  - `config/featureFlags`: Cấu hình hệ thống (`maintenanceMode`, `freePlanLimit`, `disabledModules`).
-  - `adminAuditLogs/{logId}`: Nhật ký kiểm toán quản trị (`USER_ACCESS_UPDATE`, `FLAGS_UPDATE`, `CATALOG_UPSERT`, `CATALOG_DELETE`).
-  - `catalog/{itemId}`: Danh mục thiết bị mẫu toàn hệ thống.
+  - `config/featureFlags`, `system_config/feature_locks`, `adminAuditLogs/{logId}`, `catalog/{itemId}`.
 - **Khóa `localStorage` đang dùng:**
   - `safelift_lang`, `safelift_auth_attempts_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 - **Bản đồ cấu trúc:** Xem `auto_memory/MAP.md` (234 file đã được đánh chỉ mục tự động).
@@ -58,8 +59,8 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Hoàn tất 6/6 bước **Nâng cấp Mỹ thuật 3D Studio (Softbox IBL, `Dark Studio`, Dynamic DPR, PBR Cân bằng công nghiệp, Lưới `fwidth`, Chế độ `3D ↔ Bản vẽ 2D Orthographic`, Đổi nhanh 1 chạm `Dark/Light`) & Hệ Nút Bấm Công Nghiệp (`industrial_theme.css`)** trên nhánh `feat/horizon-clouds` (đã giữ nguyên 100% vị trí bố cục nút cũ & thêm `backsweep.com/` vào `.gitignore`).
-- **Bước tiếp theo:** Founder tự mở trình duyệt kiểm tra thực tế độ nét 3D, nút 1 chạm `🌙/☀️` (`Dark Studio ↔ Light CAD Sheet`), nút `3D Phối Cảnh | Bản Vẽ 2D` trong menu Camera, và chất liệu kim loại/lưới kỹ thuật; nếu hài lòng có thể chốt bản bằng `./scripts/manual_chot_ban.ps1` hoặc cho phép `git push`.
+- **Mục tiêu hiện tại:** Hoàn tất 12/12 bước **SafeLift3D Platform 2.0** (SEO Song Ngữ Google/Bing `/` & `/vi/` + 4 công cụ tính miễn phí + 8 mẫu `/gallery/` + `sitemap.xml`; Nền tảng soạn thảo `3D Cargo Composer` + Kho Dụng Cụ 1 Chạm + Kho CAD `IndexedDB` + Link chia sẻ 3D chỉ đọc `/share/:id`; CMS Enterprise Ma Trận Gói 4 Tầng & Ngoại lệ từng User trong `/admin`) trên nhánh `feat/horizon-clouds`.
+- **Bước tiếp theo:** Founder bấm kiểm tra trực tiếp trên máy (`http://localhost:5173/`, `/vi/`, `/tools/sling-tension-calculator/`, `/gallery/`, `/app/` và `/admin`), xem hướng dẫn 5 phút kết nối Google Search Console & Bing Webmaster trong `docs/SEO_SEARCH_CONSOLE_GUIDE.md`; nếu hài lòng thì chạy `./scripts/manual_chot_ban.ps1` hoặc ra lệnh deploy (sẽ chạy chốt chặn `./scripts/auto_cloud.ps1` trước khi đẩy).
 
 ---
 
@@ -67,4 +68,4 @@
 - [x] Tất cả các file mới/vừa tách đều dưới 300 dòng, có `@purpose`, không sinh ra file `patch*.js` hay `fix.js` nào.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ 68 file test (`451/451` tests), Playwright `saas-accessibility` (`fhd-1080p`), `npm run build` và `npm run check:dist` đều chạy khớp 100%.
+- [x] Toàn bộ 74 file test (`470/470` tests), Playwright `seo-and-platform` + `saas-accessibility` (`8/8` trên `fhd-1080p`), `npm run build` (13 trang tĩnh + app) và `npm run check:dist` đều chạy khớp 100%.

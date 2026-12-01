@@ -594,8 +594,9 @@
                 state.weight = built.stats.totalMassT;
                 state.cogX = built.stats.cogX; state.cogY = built.stats.cogY; state.cogZ = built.stats.cogZ;
                 if (Array.isArray(built.lugLocals) && built.lugLocals.length >= 2) {
-                    state.lugs = built.lugLocals.map((l) => ({ x: l.x, y: l.y, z: l.z }));
+                    state.lugs = built.lugLocals.map((l) => new THREE.Vector3(l.x, l.y, l.z));
                 }
+                state.pendingConform = 'skip';
                 rebuildCargoAndRig(false);
                 if (typeof resetToInitialPreLiftState === 'function') resetToInitialPreLiftState();
                 return true;

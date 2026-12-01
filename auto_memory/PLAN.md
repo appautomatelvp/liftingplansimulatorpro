@@ -1,5 +1,5 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: ACTIVE
+Trạng thái: DONE
 Tính năng: NÂNG CẤP LỚN SAFELIFT3D PLATFORM 2.0 — (1) SEO Đa Ngôn Ngữ Google/Bing + 4 Công Cụ Tính Nhanh Miễn Phí + Thư Viện Mẫu; (2) Nền Tảng Soạn Thảo 3D Chủ Động (3D Cargo Composer, Kho Dụng Cụ 1 Chạm, IndexedDB CAD Vault, Link Chia Sẻ 3D); (3) CMS Enterprise Plan & Entitlement Matrix (`/admin`)
 Nhánh Git: feat/horizon-clouds (Backup kép tạo bởi `./scripts/auto_backup.ps1 -FeatureName "platform-v2-seo-composer-cms"`)
 Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước này — Founder đã duyệt cả 3 giai đoạn và đồng ý mở khóa `firestore.rules` `[LOCK-04]` cho Giai đoạn 2 & 3).
@@ -183,7 +183,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** bổ sung test realtime cập nhật hạn mức trong `test/tier_entitlements_cms.test.js` và chạy lại `test/feature_locks_cms.test.js` + `test/workspace_data.test.js`.
 - **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/feature_locks_cms.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 12: Kiểm Thử Toàn Diện E2E, Build Đa Trang, Kiểm Tra SEO & Nghiệm Thu Cuối
+#### [x] Bước 12: Kiểm Thử Toàn Diện E2E, Build Đa Trang, Kiểm Tra SEO & Nghiệm Thu Cuối
 - **Tạo mới:** `e2e/seo-and-platform.spec.js` (< 140 dòng): kiểm thử trên Chromium thật:
   1. Trang chủ `/` (EN) & `/vi/` (VI) tải sạch, có đủ thẻ SEO & JSON-LD, nút mở `/app/` hoạt động.
   2. 4 công cụ miễn phí tính ra số đúng và bấm nút mở sang `/app/` nạp đúng tham số.
