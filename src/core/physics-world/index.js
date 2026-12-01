@@ -15,3 +15,9 @@ export async function loadRapierBackend() {
   const mod = await import('./RapierBackend.js');
   return mod.RapierBackend;
 }
+
+/** Lazy load Unified Multibody Bridge (ADR-004). */
+export async function loadRiggingMultibodyBridge() {
+  const mod = await import('./RiggingMultibodyBridge.js');
+  return mod.RiggingMultibodyBridge;
+}

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:53 | Nhánh: feat/horizon-clouds | Commit cuối: 7b52f3d feat(physics): wire structural fracture HUD, toggle button & JSA PDF risk logging (Step 5) (5 minutes ago)
-Tổng: 394 file, 193178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:14 | Nhánh: feat/horizon-clouds | Commit cuối: 0563c85 test(e2e): verify 3D car mirror fracture physics, fused CAD proxies & sync memory (Step 6) (21 minutes ago)
+Tổng: 395 file, 193454 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -176,11 +176,12 @@ Tổng: 394 file, 193178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/CannonBackend.js` | 185 |  |
 | `src/core/physics-world/ConstraintGraph.js` | 158 |  |
 | `src/core/physics-world/FixedStepLoop.js` | 73 |  |
-| `src/core/physics-world/index.js` | 17 |  |
+| `src/core/physics-world/index.js` | 23 |  |
 | `src/core/physics-world/IPhysicsBackend.js` | 106 |  |
 | `src/core/physics-world/PhysicsWorldManager.js` | 210 |  |
-| `src/core/physics-world/QUARANTINE.md` | 12 |  |
-| `src/core/physics-world/RapierBackend.js` | 197 |  |
+| `src/core/physics-world/QUARANTINE.md` | 15 |  |
+| `src/core/physics-world/RapierBackend.js` | 221 |  |
+| `src/core/physics-world/RiggingMultibodyBridge.js` | 243 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Cargo có CoG lệch tâm, Sàn/Đà kê) và Impulse Joints dễ gãy — thuần SI, không DOM/Three.js |
 | `src/core/physics-world/Units.js` | 46 |  |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
