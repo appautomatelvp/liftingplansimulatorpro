@@ -59,7 +59,7 @@ export class RiggingMultibodyBridge {
     // 1. Static ground deck (y = floorY) + optional timber/steel dunnage sleepers
     this._registerBody(
       { id: 'floor', type: 'fixed', position: { x: 0, y: floorY - 0.5, z: 0 } },
-      { type: 'box', hx: 40, hy: 0.5, hz: 40, friction: 0.65, restitution: 0.1 }
+      { type: 'box', hx: 40, hy: 0.5, hz: 40, friction: 0.65, restitution: 0.04 }
     );
     dunnage.forEach((d, i) => {
       this._registerBody(

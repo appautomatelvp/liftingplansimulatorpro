@@ -47,6 +47,12 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       if (!wA || !wB) return;
       const localAnchorA = worldToBodyLocal(bridge, bodyA, wA);
       const localAnchorB = worldToBodyLocal(bridge, bodyB, wB);
+      // Guard against cross-wired lower legs between Spreader ends and Cargo padeyes
+      if (role === 'leg' && bodyA === 'spreader_beam' && bodyB === 'cargo'
+        && Math.abs(localAnchorA.x) > 0.15 && Math.abs(localAnchorB.x) > 0.15
+        && Math.sign(localAnchorA.x) !== Math.sign(localAnchorB.x)) {
+        localAnchorA.x = -localAnchorA.x;
+      }
       const span = wA.distanceTo(wB);
       const restLengthM = Math.max(0.25, Number(c.L0) > 0.2 ? Number(c.L0) : Math.max(0.5, span));
 

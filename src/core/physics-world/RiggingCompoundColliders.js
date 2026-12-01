@@ -1,6 +1,6 @@
 // @purpose: Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật
 export const DEFAULT_STEEL_WOOD_FRICTION = 0.55;
-export const DEFAULT_STEEL_RESTITUTION = 0.08;
+export const DEFAULT_STEEL_RESTITUTION = 0.04;
 
 export function rotateVecByQuatSI(v, q = { x: 0, y: 0, z: 0, w: 1 }) {
   const qx = q.x || 0, qy = q.y || 0, qz = q.z || 0, qw = q.w !== undefined ? q.w : 1;

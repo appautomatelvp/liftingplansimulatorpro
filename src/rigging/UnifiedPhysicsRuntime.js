@@ -92,7 +92,10 @@ export function installUnifiedPhysicsRuntime() {
         },
         oogPayload,
         beam: hasBeam ? {
-          type: state.beamType, L: Math.max(1.5, L * 0.9), W: state.beamType === 'lifting_beam' ? W * 0.85 : 0.45, H: 0.45,
+          type: state.beamType,
+          L: b0?.half?.x ? Math.max(1.5, b0.half.x * 2) : Math.max(1.5, L * 0.9),
+          W: b0?.half?.z ? Math.max(0.25, b0.half.z * 2) : (state.beamType === 'lifting_beam' ? W * 0.85 : 0.45),
+          H: b0?.half?.y ? Math.max(0.25, b0.half.y * 2) : 0.45,
           massKg: Math.max(400, (state.beamMassT || 1.4) * 1000),
           pos: b0?.x ? { x: b0.x.x, y: b0.x.y, z: b0.x.z } : undefined,
           rotation: b0?.q ? { x: b0.q.x, y: b0.q.y, z: b0.q.z, w: b0.q.w } : undefined
@@ -143,15 +146,21 @@ export function installUnifiedPhysicsRuntime() {
         return false;
       }
 
+      phy.rigLive = true;
       syncUiBreaks(state, phy);
       const allLinks = coupler.getAllLinks();
       const anyBroken = allLinks.some((l) => l.broken);
       if (!anyBroken) {
+        const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
         const hasTautLeg = coupler.getActiveLinks().some((l) => l.id.startsWith('leg_') && !l.slack);
-        bridge.setBodyDamping('cargo', hasTautLeg ? 0.85 : 0.3, hasTautLeg ? 1.25 : 0.45);
+        bridge.setBodyDamping('cargo', cargoOnFloor ? 1.8 : (hasTautLeg ? 0.85 : 0.35), cargoOnFloor ? 2.6 : (hasTautLeg ? 1.25 : 0.55));
         if (bridge.bodyIds.has('spreader_beam')) {
           const hasTautUpper = coupler.getActiveLinks().some((l) => l.id.startsWith('upper_') && !l.slack);
-          bridge.setBodyDamping('spreader_beam', hasTautUpper ? 2.4 : 0.35, hasTautUpper ? 3.2 : 0.55);
+          bridge.setBodyDamping(
+            'spreader_beam',
+            cargoOnFloor ? 1.8 : (hasTautUpper ? 2.4 : 0.45),
+            cargoOnFloor ? 4.2 : (hasTautUpper ? 3.2 : 0.85)
+          );
         }
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
