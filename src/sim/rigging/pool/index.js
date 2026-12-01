@@ -56,3 +56,28 @@ export {
   pushOutOfCargoShellWorld,
   cargoShellTopWorldY
 } from './CargoShellPushAndTopY.js';
+export {
+  cargoLocalFromWorld,
+  cargoWorldFromLocal,
+  cargoWrapSolid,
+  cargoLocalRoofY,
+  cargoRoofAtXZ
+} from './CargoWrapSolidAndRoof.js';
+export {
+  releaseBox,
+  releaseCapsule,
+  releaseSphere,
+  endSolidId,
+  liftRopeOntoCargoRoof,
+  pushPointClear,
+  chordNeedsRoofDrape,
+  ropeSkip,
+  keepRopeClear,
+  settleRope,
+  seedTautCornerWrap
+} from './RopeClearanceAndWrap.js';
+export {
+  routeRopeAroundCargo,
+  routeRopeAroundBeams,
+  trimRopeLength
+} from './RopeCargoAndBeamRouting.js';
