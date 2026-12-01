@@ -18,6 +18,7 @@ import { EnvironmentManager } from './EnvironmentManager.js';
 import { PBRMaterialFactory } from './PBRMaterialFactory.js';
 import { applyToneSettingsToCanvas, loadSavedToneSettings } from './GraphicsToneHelper.js';
 import { createAdaptiveDprController } from './StudioLightingRig.js';
+import { syncCameraProjectionSize } from './OrthoCameraBridge.js';
 
 export const QUALITY_TIERS = {
     ultra: {
@@ -250,12 +251,18 @@ export class SceneRenderer {
         });
     }
 
+    setCamera(nextCamera) {
+        if (!nextCamera) return;
+        this.camera = nextCamera;
+        if (this.renderPass) this.renderPass.camera = nextCamera;
+        if (this.aoPass && 'camera' in this.aoPass) this.aoPass.camera = nextCamera;
+    }
+
     /**
      * Resizes renderer, camera, composer, and all post-processing passes.
      */
     setSize(width, height) {
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
+        syncCameraProjectionSize(this.camera, width, height);
 
         this.renderer.setSize(width, height);
 

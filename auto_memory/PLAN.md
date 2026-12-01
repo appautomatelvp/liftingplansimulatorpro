@@ -83,7 +83,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/tech_grid_floor.test.js` kiểm tra chuyển theme `dark/light/quay`, độ mờ bóng tiếp xúc theo cao độ nâng `cargoY` và `dispose()` sạch tài nguyên GPU.
 - **Kiểm tra xong:** `npx vitest run test/tech_grid_floor.test.js test/optimize_horizon_cargo_perf.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 4: Chế Độ `3D ↔ Bản Vẽ 2D (Orthographic)`, Chuyển Góc Camera Êm & Nút 1 Chạm `Dark / Light`
+### [x] Bước 4: Chế Độ `3D ↔ Bản Vẽ 2D (Orthographic)`, Chuyển Góc Camera Êm & Nút 1 Chạm `Dark / Light`
 - **Tạo mới:** `src/graphics/OrthoCameraBridge.js` (< 220 dòng, `@purpose: Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast và nội suy chuyển góc camera êm ái`):
   - `createDualProjectionController({ THREE, perspectiveCamera, controls, sceneRenderer })`: quản lý song song 1 `OrthographicCamera`, chuyển qua lại `setProjectionMode('3d' | '2d')` giữ nguyên khung hình (tính `frustumSize = 2 * dist * tan(fov/2)` sao cho chuyển `3D ↔ 2D` không bị nhảy kích thước vật thể!), tự cập nhật `controls.object`, `sceneRenderer.camera`, và `resize(w, h)`.
   - `animateCameraPose(camera, controls, targetPos, targetLookAt, durationMs = 420)`: nội suy `cubicEaseOut` êm ái (như `cameraMoves` của Backsweep), tự hủy ngay nếu người dùng chạm chuột xoay tay.

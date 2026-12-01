@@ -1448,14 +1448,37 @@
                 applyLang();
             });
 
-            // Photorealistic Graphics & HDRI Atmosphere Controls
+            // Photorealistic Graphics, HDRI Atmosphere & Quick Dark/Light Studio Theme Controls
+            const syncQuickThemeButtons = ({ presetId, isLight }) => {
+                const btnTop = document.getElementById('btn-quick-studio-theme');
+                if (btnTop) { btnTop.textContent = isLight ? '☀️' : '🌙'; btnTop.classList.toggle('active', presetId === 'dark_studio' || isLight); }
+                const btnPop = document.getElementById('btn-gfx-quick-theme');
+                if (btnPop) btnPop.textContent = isLight ? '🌙 Chuyển về Dark Studio' : '☀️ Chuyển sang Light CAD Sheet';
+                const sel = document.getElementById('sel-gfx-preset');
+                if (sel && sel.value !== presetId) sel.value = presetId;
+            };
+            const studioThemeCtl = (typeof GFX !== 'undefined' && GFX.createQuickStudioThemeController)
+                ? GFX.createQuickStudioThemeController({
+                    getEnvManager: () => window.envManager || envManager,
+                    getTechGrid: () => window._techGridFloor,
+                    getFloorMesh: () => floorMesh,
+                    getQuayMaterial: () => MATS.quayConcrete,
+                    applyGroundFade: GFX.applyGroundHorizonFade,
+                    onModeChange: syncQuickThemeButtons
+                }) : null;
+            window._studioTheme = studioThemeCtl;
             const selGfxPreset = document.getElementById('sel-gfx-preset');
             if (selGfxPreset) {
                 selGfxPreset.addEventListener('change', e => {
                     const em = window.envManager || envManager;
                     if (em) em.applyPreset(e.target.value);
+                    if (studioThemeCtl) studioThemeCtl.syncFromPreset(e.target.value);
                 });
             }
+            ['btn-quick-studio-theme', 'btn-gfx-quick-theme'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && studioThemeCtl) el.addEventListener('click', () => studioThemeCtl.toggleDarkLight());
+            });
             const selGfxQuality = document.getElementById('sel-gfx-quality');
             if (selGfxQuality) {
                 selGfxQuality.addEventListener('change', e => {
@@ -3249,21 +3272,39 @@
                 applyYawChange(0);
             });
 
+            const dualProj = (typeof GFX !== 'undefined' && GFX.createDualProjectionController)
+                ? GFX.createDualProjectionController({
+                    THREE, perspectiveCamera: camera, controls, sceneRenderer: window.sceneRenderer || sceneRenderer,
+                    onCameraSwap: (nextCam, projMode) => {
+                        camera = nextCam;
+                        document.getElementById('btn-proj-3d')?.classList.toggle('active', projMode === '3d');
+                        document.getElementById('btn-proj-2d')?.classList.toggle('active', projMode === '2d');
+                    }
+                }) : null;
+            const camAnim = (typeof GFX !== 'undefined' && GFX.createSmoothCameraAnimator) ? GFX.createSmoothCameraAnimator() : null;
+            window._dualProj = dualProj;
+            if (controls && camAnim) controls.addEventListener('start', () => camAnim.cancel());
+            document.getElementById('btn-proj-3d')?.addEventListener('click', () => dualProj?.setMode('3d'));
+            document.getElementById('btn-proj-2d')?.addEventListener('click', () => dualProj?.setMode('2d'));
+
             document.querySelectorAll('.cam-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     const mode = btn.dataset.cam;
-                    if (mode === 'iso') { camera.position.set(-13.5, 9.2, 19.5); controls.target.set(3.2, 3.2, -0.6); }
-                    if (mode === 'hook') {
-                        camera.position.set(phy.hookPos.x + 2.6, phy.hookPos.y - 0.5, phy.hookPos.z + 3.0);
-                        controls.target.set(phy.hookPos.x, phy.hookPos.y - 1.0, phy.hookPos.z);
-                    }
-                    if (mode === 'front') { camera.position.set(0, 3.4, 12.5); controls.target.set(0, 2.6, 0); }
-                    if (mode === 'side') { camera.position.set(12.5, 3.4, 0); controls.target.set(0, 2.6, 0); }
-                    if (mode === 'top') { camera.position.set(0, 18.5, 0.01); controls.target.set(0, 1.0, 0); }
-                    if (mode === 'crane') { camera.position.set(15.5, 9.5, 17.5); controls.target.set(-2.0, 4.5, -2.0); }
-                    controls.update();
+                    const tPos = camera.position.clone();
+                    const tLook = controls.target.clone();
+                    if (mode === 'iso') { tPos.set(-13.5, 9.2, 19.5); tLook.set(3.2, 3.2, -0.6); }
+                    if (mode === 'hook') { tPos.set(phy.hookPos.x + 2.6, phy.hookPos.y - 0.5, phy.hookPos.z + 3.0); tLook.set(phy.hookPos.x, phy.hookPos.y - 1.0, phy.hookPos.z); }
+                    if (mode === 'front') { tPos.set(0, 3.4, 12.5); tLook.set(0, 2.6, 0); }
+                    if (mode === 'side') { tPos.set(12.5, 3.4, 0); tLook.set(0, 2.6, 0); }
+                    if (mode === 'top') { tPos.set(0, 18.5, 0.01); tLook.set(0, 1.0, 0); }
+                    if (mode === 'crane') { tPos.set(15.5, 9.5, 17.5); tLook.set(-2.0, 4.5, -2.0); }
+                    const finalizeCam = () => {
+                        if (state.cameraFollow) state.cameraFollow.lockedOffset = camera.position.clone().sub(controls.target);
+                    };
+                    if (camAnim) camAnim.animateTo({ getCamera: () => camera, controls, targetPos: tPos, targetLookAt: tLook, durationMs: 360, onDone: finalizeCam });
+                    else { camera.position.copy(tPos); controls.target.copy(tLook); controls.update(); }
                     if (typeof prevFollowWorldPos !== 'undefined') prevFollowWorldPos = null;
                     // Preset angles freeze into manual hold so auto cinema won't override
                     if (state.cameraFollow) {
@@ -3273,7 +3314,7 @@
                         state.cameraFollow.smart = false;
                         state.cameraFollow.suppressUiReframe = true;
                         state.cameraFollow.stableView = true;
-                        state.cameraFollow.lockedOffset = camera.position.clone().sub(controls.target);
+                        state.cameraFollow.lockedOffset = tPos.clone().sub(tLook);
                         state.cameraFollow.orbiting = false;
                         state.cameraFollow.paused = false;
                     }

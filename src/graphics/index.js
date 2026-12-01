@@ -24,6 +24,12 @@ export {
 } from './pbr/StudioFinishUpgrader.js';
 export { applyGroundHorizonFade } from './GroundHorizonFade.js';
 export { TECH_GRID_THEMES, createTechGridFloor, createSoftContactShadowPlane } from './TechGridFloor.js';
+export {
+  syncCameraProjectionSize,
+  createDualProjectionController,
+  createSmoothCameraAnimator,
+  createQuickStudioThemeController
+} from './OrthoCameraBridge.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';
 export {

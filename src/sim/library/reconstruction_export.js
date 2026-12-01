@@ -870,8 +870,14 @@
         }
 
         function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
+            if (window._dualProj && typeof window._dualProj.resize === 'function') {
+                window._dualProj.resize(window.innerWidth, window.innerHeight);
+            } else if (typeof GFX !== 'undefined' && GFX.syncCameraProjectionSize) {
+                GFX.syncCameraProjectionSize(camera, window.innerWidth, window.innerHeight);
+            } else {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+            }
             if (sceneRenderer) {
                 sceneRenderer.setSize(window.innerWidth, window.innerHeight);
             } else {
