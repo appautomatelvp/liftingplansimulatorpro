@@ -27,6 +27,9 @@
             get createSlingEyeTerminationGroup() { return createSlingEyeTerminationGroup; },
             get RIG() { return typeof RIG !== 'undefined' ? RIG : null; },
             get CHAIN_NOMINAL_PITCH() { return CHAIN_NOMINAL_PITCH; },
+            get CHAIN_LINK_GEO() { return CHAIN_LINK_GEO; },
+            get CHAIN_NEST_PITCH() { return CHAIN_NEST_PITCH; },
+            get WIRE_SEG_GEO() { return WIRE_SEG_GEO; },
             get createOvalChainLinkGroup() { return createOvalChainLinkGroup; }
         };
 
@@ -77,179 +80,28 @@
         function createInlineTurnbuckleGroup() { return GFX.HookPoolModules.createInlineTurnbuckleGroup(_hookPoolDeps); }
         function buildSlingLibraryPreviewMesh(presetId) { return GFX.HookPoolModules.buildSlingLibraryPreviewMesh(presetId, _hookPoolDeps); }
 
-        // Helper: Stadium Curve for Grade-80 Oval Links (EN 818-2 Standard)
-        // straightHalf default = 13 mm → inside length 2*(sH+R-tubeR) = 3d @ 16 mm stock
-        class StadiumCurve extends THREE.Curve {
-            constructor(straightHalf = 0.013, radius = 0.019) {
-                super();
-                this.sH = straightHalf;
-                this.R = radius;
-                this.arcLen = Math.PI * radius;
-                this.straightLen = 2 * straightHalf;
-                this.totalLen = 2 * this.straightLen + 2 * this.arcLen;
-            }
-            getPoint(t, optionalTarget = new THREE.Vector3()) {
-                const s = t * this.totalLen;
-                const R = this.R;
-                const sH = this.sH;
-                if (s <= this.straightLen) {
-                    const u = s / this.straightLen;
-                    return optionalTarget.set(R, -sH + u * 2 * sH, 0);
-                }
-                const s2 = s - this.straightLen;
-                if (s2 <= this.arcLen) {
-                    const ang = (s2 / this.arcLen) * Math.PI;
-                    return optionalTarget.set(R * Math.cos(ang), sH + R * Math.sin(ang), 0);
-                }
-                const s3 = s2 - this.arcLen;
-                if (s3 <= this.straightLen) {
-                    const u = s3 / this.straightLen;
-                    return optionalTarget.set(-R, sH - u * 2 * sH, 0);
-                }
-                const s4 = s3 - this.straightLen;
-                const ang = Math.PI + (s4 / this.arcLen) * Math.PI;
-                return optionalTarget.set(R * Math.cos(ang), -sH + R * Math.sin(ang), 0);
-            }
-        }
+        const _hookPoolGeo = GFX.HookPoolModules.createSharedSlingGeometries(THREE);
+        const {
+            StadiumCurve,
+            CHAIN_LINK_MAJOR,
+            CHAIN_LINK_TUBE,
+            CHAIN_LINK_STRAIGHT,
+            CHAIN_LINK_GEO,
+            CHAIN_NOMINAL_PITCH,
+            CHAIN_NEST_PITCH,
+            WIRE_SEG_GEO,
+            ROUND_SEG_GEO,
+            WEB_SEG_GEO,
+            GROMMET_SEG_GEO
+        } = _hookPoolGeo;
 
-        function mergeBufferGeometries(geos) {
-            let totalPos = 0, totalIdx = 0;
-            geos.forEach(g => {
-                totalPos += g.attributes.position.count;
-                totalIdx += g.index ? g.index.count : 0;
-            });
-            const positions = new Float32Array(totalPos * 3);
-            const normals = new Float32Array(totalPos * 3);
-            const uvs = new Float32Array(totalPos * 2);
-            const indices = totalIdx > 0 ? (totalPos > 65535 ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx)) : null;
-
-            let posOffset = 0, idxOffset = 0, vertexOffset = 0;
-            geos.forEach(g => {
-                positions.set(g.attributes.position.array, posOffset * 3);
-                if (g.attributes.normal) normals.set(g.attributes.normal.array, posOffset * 3);
-                if (g.attributes.uv) uvs.set(g.attributes.uv.array, posOffset * 2);
-                if (indices && g.index) {
-                    for (let i = 0; i < g.index.count; i++) {
-                        indices[idxOffset + i] = g.index.array[i] + vertexOffset;
-                    }
-                    idxOffset += g.index.count;
-                }
-                vertexOffset += g.attributes.position.count;
-                posOffset += g.attributes.position.count;
-            });
-            const merged = new THREE.BufferGeometry();
-            merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-            merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-            if (indices) merged.setIndex(new THREE.BufferAttribute(indices, 1));
-            return merged;
-        }
-
+        function mergeBufferGeometries(geos) { return GFX.HookPoolModules.mergeBufferGeometries(THREE, geos); }
         function createGrommetDoubleStrandGeometry(radius = 0.013, length = 1.0, sep = 0.024) {
-            const geo1 = createHelicalWireStrandGeometry(radius, length, 12, 4);
-            geo1.translate(-sep * 0.5, 0, 0);
-            const geo2 = createHelicalWireStrandGeometry(radius, length, 12, 4);
-            geo2.translate(sep * 0.5, 0, 0);
-            return mergeBufferGeometries([geo1, geo2]);
+            return GFX.HookPoolModules.createGrommetDoubleStrandGeometry(THREE, radius, length, sep);
         }
-
-        // Grade-80 / Grade-100 short-link chain per EN 818-2 / ASME B30.9 @ 16 mm nominal stock:
-        //   d = 16 mm, inside pitch p = 3d = 48 mm, inside width w = 22 mm (~1.38d)
-        //   centerline radius R = (w + d) / 2 = (22 + 16) / 2 = 19 mm = 0.019 m
-        //   stock radius tubeR = d / 2 = 8 mm = 0.008 m
-        //   straight half sH = p / 2 - (R - tubeR) = 24 - 11 = 13 mm = 0.013 m
-        // Center-to-center pitch under tension:
-        //   Adjacent links pull taut against each other until inner saddle contacts kiss metal-on-metal:
-        //   p_taut = 2 * (sH + R - tubeR) = 2 * (13 + 19 - 8) = 48 mm = 0.048 m = 3d.
-        const CHAIN_LINK_MAJOR = 0.019;     // centerline half-width (m) @ 16 mm stock
-        const CHAIN_LINK_TUBE = 0.008;      // stock radius (m) @ 16 mm stock
-        const CHAIN_LINK_STRAIGHT = 0.013;  // stadium straight half → inside length = 48 mm
-        const CHAIN_LINK_GEO = new THREE.TubeGeometry(
-            new StadiumCurve(CHAIN_LINK_STRAIGHT, CHAIN_LINK_MAJOR), 28, CHAIN_LINK_TUBE, 12, true
-        );
-        const CHAIN_NOMINAL_PITCH = 2 * (CHAIN_LINK_STRAIGHT + CHAIN_LINK_MAJOR - CHAIN_LINK_TUBE); // 0.048 m (EN 818-2 pitch p = 3d @ 16mm stock)
-        const CHAIN_NEST_PITCH = CHAIN_NOMINAL_PITCH;
-
-        function createOvalChainLinkGroup() {
-            const mesh = new THREE.Mesh(CHAIN_LINK_GEO, MATS.chainDark);
-            mesh.castShadow = false;
-            mesh.receiveShadow = false;
-            mesh.userData.linkPitch = CHAIN_NEST_PITCH;
-            return mesh;
-        }
-
-        // Shared reusable geometries for high-performance 60fps rendering across all 5 sling types
-        const WIRE_SEG_GEO = createHelicalWireStrandGeometry(0.018, 1.0, 18, 6);
-        const ROUND_SEG_GEO = createRoundSlingWrinkleGeometry(0.018, 1.0, 16, 6);
-        // Unit webbing strap: local Y = length, X = width, Z = thickness (thin fabric)
-        const WEB_SEG_GEO = new THREE.BoxGeometry(1.0, 1.0, 1.0);
-        const GROMMET_SEG_GEO = createGrommetDoubleStrandGeometry(0.013, 1.0, 0.024);
-
+        function createOvalChainLinkGroup() { return GFX.HookPoolModules.createOvalChainLinkGroup(_hookPoolDeps); }
         function createArticulated3DSling(numSegments, numLinks) {
-            const group = new THREE.Group();
-            const segments = [];
-            const nSeg = Math.max(8, numSegments | 0);
-            const nLink = Math.max(nSeg, Math.max(numLinks | 0, 500));
-
-            const endEyeA = createSlingEyeTerminationGroup();
-            const endEyeB = createSlingEyeTerminationGroup();
-            const webEyeA = createWebEyeSleeveGroup();
-            const webEyeB = createWebEyeSleeveGroup();
-            const chainTopA = createChainEndHardwareGroup(true);
-            const chainBotB = createChainEndHardwareGroup(false);
-            const roundTag = createRoundSlingTagGroup();
-            const grommetEyeA = createGrommetSeizingEyeGroup();
-            const grommetEyeB = createGrommetSeizingEyeGroup();
-            const turnbuckle = createInlineTurnbuckleGroup();
-            group.add(endEyeA, endEyeB, webEyeA, webEyeB, chainTopA, chainBotB, roundTag, grommetEyeA, grommetEyeB, turnbuckle);
-
-            const segGeo = WIRE_SEG_GEO;
-            for (let i = 0; i < nSeg; i++) {
-                const segMesh = new THREE.Mesh(segGeo, MATS.wireRope);
-                segMesh.castShadow = true;
-                segMesh.receiveShadow = false;
-                group.add(segMesh);
-                segments.push(segMesh);
-            }
-            const pickMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-            const pickers = [0.25, 0.5, 0.75].map(() => {
-                const picker = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), pickMat);
-                picker.visible = false;
-                group.add(picker);
-                return picker;
-            });
-            const linkInstances = new THREE.InstancedMesh(CHAIN_LINK_GEO, MATS.chainDark, nLink);
-            linkInstances.count = 0;
-            linkInstances.castShadow = true;
-            linkInstances.receiveShadow = false;
-            linkInstances.frustumCulled = false;
-            group.add(linkInstances);
-            const webRibbon = (typeof RIG !== 'undefined' && RIG.createContinuousWebRibbonMesh)
-                ? RIG.createContinuousWebRibbonMesh(THREE, MATS.webGreen, 64)
-                : null;
-            if (webRibbon) { webRibbon.castShadow = true; group.add(webRibbon); }
-            return {
-                group,
-                segments,
-                webRibbon,
-                endEyeA,
-                endEyeB,
-                webEyeA,
-                webEyeB,
-                chainTopA,
-                chainBotB,
-                roundTag,
-                grommetEyeA,
-                grommetEyeB,
-                turnbuckle,
-                links: [],
-                linkInstances,
-                numSegments: nSeg,
-                numLinks: nLink,
-                pickers,
-                drawMeta: null,
-                lastMid: new THREE.Vector3()
-            };
+            return GFX.HookPoolModules.createArticulated3DSling(numSegments, numLinks, _hookPoolDeps);
         }
 
         function releaseLocalBox(q, cx, cy, cz, hx, hy, hz, biasUp) {

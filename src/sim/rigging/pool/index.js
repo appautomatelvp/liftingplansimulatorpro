@@ -38,3 +38,12 @@ export {
 export {
   buildSlingLibraryPreviewMesh
 } from './SlingLibraryPreviewBuilder.js';
+export {
+  mergeBufferGeometries,
+  createGrommetDoubleStrandGeometry,
+  createSharedSlingGeometries,
+  createOvalChainLinkGroup
+} from './SharedSlingGeometries.js';
+export {
+  createArticulated3DSling
+} from './ArticulatedSlingPoolFactory.js';
