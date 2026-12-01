@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:16 | Nhánh: feat/horizon-clouds | Commit cuối: c036cac feat(cargo-composer): add parametric 3D cargo schema, PBR mesh builder, Firestore CRUD and rules (3 minutes ago)
-Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:17 | Nhánh: feat/horizon-clouds | Commit cuối: 4aa40d3 feat(cargo-composer): add 3D Cargo Composer UI modal, Workspace 3D Cargo tab and live 3D stage mount (82 seconds ago)
+Tổng: 370 file, 188970 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -278,6 +278,7 @@ Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/custom_cargo_data.js` | 100 | CRUD đọc/lưu/nhân bản/xóa kiện hàng 3D tự tạo trong Firestore users/{uid}/customCargos/{slot} qua bộ giáp prepareFirestorePayload |
 | `src/saas/deployment_environment.js` | 22 |  |
 | `src/saas/dialog_accessibility.js` | 45 |  |
+| `src/saas/equipment_3d_bridge.js` | 91 | Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên thông số 3D hiện tại và đánh giá hạn kiểm định an toàn |
 | `src/saas/feature_access_ui.js` | 256 |  ⚠️>250 |
 | `src/saas/feature_locks_cms.js` | 114 | Danh mục Asset 3D & Tính năng CMS, đồng bộ realtime system_config/feature_locks với 3 trạng thái Active / Tier Locked / Under Upgrade |
 | `src/saas/feedback.js` | 194 | Giải mã động địa chỉ nhận góp ý và xác thực hành vi thao tác chống bot/spam đa lớp |
@@ -293,10 +294,10 @@ Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 41 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
-| `src/saas/workspace_dashboard.js` | 276 |  ⚠️>250 |
+| `src/saas/workspace_dashboard.js` | 283 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_platform_ext.js` | 66 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
-| `src/saas/workspace_views.js` | 184 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
+| `src/saas/workspace_views.js` | 187 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
@@ -351,6 +352,7 @@ Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/services/index.js` | 48 |  |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
+| `src/utils/localCadVault.js` | 109 | Lưu trữ bền vững file 3D nặng (.GLB/.OBJ/.STL) do người dùng upload bằng IndexedDB nội bộ trình duyệt (0 đồng, chống tràn localStorage 5MB) |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
 | `tailwind.config.js` | 12 |  |
 | `test/admin_users.test.js` | 56 |  |
@@ -379,6 +381,7 @@ Tổng: 367 file, 188691 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/dnv_four_point_lift.test.js` | 93 |  |
 | `test/elastic_four_point_torsion.test.js` | 79 |  |
 | `test/engineering.test.js` | 410 |  ⚠️>300 |
+| `test/equipment_bridge_and_cad_vault.test.js` | 69 | Kiểm thử cầu nối lắp dụng cụ 1 chạm vào 3D, cảnh báo hạn kiểm định và Kho CAD nội bộ IndexedDB (localCadVault) |
 | `test/feature_locks_cms.test.js` | 63 | Tests cho Dynamic CMS Feature & 3D Asset Locks (system_config/feature_locks 3-state resolution & matrix HTML) |
 | `test/feedback_mailto.test.js` | 144 |  |
 | `test/firestore-rules-emulator.mjs` | 351 |  |

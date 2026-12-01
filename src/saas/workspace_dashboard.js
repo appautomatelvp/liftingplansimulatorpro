@@ -14,6 +14,7 @@ import {
   applyCustomCargoItem, launchCargoComposer, loadCustomCargoItems,
   removeCustomCargoItem, renderCustomCargoCard
 } from './workspace_platform_ext.js';
+import { applyEquipmentItemTo3DScene } from './equipment_3d_bridge.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
@@ -223,6 +224,12 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (!item) return;
       button.disabled = true;
       if (actionName === 'apply') { await applyPlan(item); return; }
+      if (actionName === 'mount-equipment') {
+        const res = applyEquipmentItemTo3DScene(item);
+        if (res.applied) { notice(`✅ ${res.summary}`); closeWorkspace(); }
+        else notice(res.reason || tr('wsActionFailed'), true);
+        return;
+      }
       if (actionName === 'apply-cargo') { if (applyCustomCargoItem(item)) closeWorkspace(); return; }
       if (actionName === 'edit-cargo') { launchCargoComposer({ db, profile, item, lang: getLang(), maxSlots: slotLimit, onSaved: () => loadPage(true), onApplied: closeWorkspace }); return; }
       if (actionName === 'export') {

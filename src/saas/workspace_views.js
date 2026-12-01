@@ -1,6 +1,7 @@
 // @purpose: Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS
 import { safeReadLocalStore, safeWriteLocalStore } from '../utils/localDataStore.js';
 import { trapDialogFocus } from './dialog_accessibility.js';
+import { evaluateInspectionStatus } from './equipment_3d_bridge.js';
 
 export const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
@@ -78,7 +79,9 @@ export function renderPlanCard(item, { dataService, tr, timestamp }) {
 }
 
 export function renderEquipmentCard(item, { tr }) {
-  return `<article class="saas-workspace-card"><div class="saas-workspace-card-icon">⚙</div><div class="saas-workspace-card-main"><div class="saas-workspace-card-title"><strong>${escapeHtml(item.name)}</strong><span class="saas-workspace-version">${escapeHtml(item.category)}</span></div><small>${escapeHtml([item.manufacturer, item.model, item.wllT != null ? `${item.wllT} t WLL` : '', item.lengthM != null ? `${item.lengthM} m` : ''].filter(Boolean).join(' · ') || tr('wsNoSpecs'))}</small>${item.certificateNo || item.inspectionExpiry ? `<small>${tr('wsCertificate')}: ${escapeHtml(item.certificateNo || '—')} · ${tr('wsInspectionExpiry')}: ${escapeHtml(item.inspectionExpiry || '—')}</small>` : ''}</div><div class="saas-workspace-card-actions"><button type="button" data-action="edit" data-id="${escapeHtml(item.id)}">${tr('wsEdit')}</button><button type="button" class="is-danger" data-action="delete" data-id="${escapeHtml(item.id)}">${tr('wsDelete')}</button></div></article>`;
+  const insp = evaluateInspectionStatus(item.inspectionExpiry);
+  const inspBadge = item.inspectionExpiry ? ` · <span class="${insp.cssClass}">${escapeHtml(insp.labelVi)}</span>` : '';
+  return `<article class="saas-workspace-card"><div class="saas-workspace-card-icon">⚙</div><div class="saas-workspace-card-main"><div class="saas-workspace-card-title"><strong>${escapeHtml(item.name)}</strong><span class="saas-workspace-version">${escapeHtml(item.category)}</span></div><small>${escapeHtml([item.manufacturer, item.model, item.wllT != null ? `${item.wllT} t WLL` : '', item.lengthM != null ? `${item.lengthM} m` : ''].filter(Boolean).join(' · ') || tr('wsNoSpecs'))}</small>${item.certificateNo || item.inspectionExpiry ? `<small>${tr('wsCertificate')}: ${escapeHtml(item.certificateNo || '—')} · ${tr('wsInspectionExpiry')}: ${escapeHtml(item.inspectionExpiry || '—')}${inspBadge}</small>` : ''}</div><div class="saas-workspace-card-actions"><button type="button" data-action="mount-equipment" data-id="${escapeHtml(item.id)}">⚡ 3D</button><button type="button" data-action="edit" data-id="${escapeHtml(item.id)}">${tr('wsEdit')}</button><button type="button" class="is-danger" data-action="delete" data-id="${escapeHtml(item.id)}">${tr('wsDelete')}</button></div></article>`;
 }
 
 export function renderEquipmentFormHtml(item, { tr }) {

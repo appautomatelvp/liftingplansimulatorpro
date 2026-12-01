@@ -118,7 +118,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** bổ sung kiểm thử áp dụng `custom_composed` vào headless sim trong `test/custom_cargo_composer.test.js`.
 - **Kiểm tra xong:** `npx vitest run test/custom_cargo_composer.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 7: Kho Dụng Cụ Nâng Hạ 1 Chạm (`My Rigging Warehouse`) & Kho CAD Nội Bộ (`IndexedDB`)
+#### [x] Bước 7: Kho Dụng Cụ Nâng Hạ 1 Chạm (`My Rigging Warehouse`) & Kho CAD Nội Bộ (`IndexedDB`)
 - **Tạo mới:**
   - `src/saas/equipment_3d_bridge.js` (< 190 dòng, `@purpose: Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên đúng thông số 3D hiện tại và kiểm tra hạn kiểm định an toàn`):
     - `evaluateInspectionStatus(expiryDateStr, nowMs)` → trả `'valid' | 'expiring_soon' | 'expired'` (cảnh báo đỏ rõ ràng nếu hết hạn kiểm định!).
