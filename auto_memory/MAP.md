@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 20:10 | Nhánh: feat/horizon-clouds | Commit cuối: 19442a7 refactor(gear): wave 5 step 3 - extract sling auto-math/widgets and cargo ISO/OOG actions (4 minutes ago)
-Tổng: 478 file, 99208 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 20:14 | Nhánh: feat/horizon-clouds | Commit cuối: 212df8e refactor(gear): wave 5 step 4 - extract Cargo Inspector ISO/CoG and OOG sections (4 minutes ago)
+Tổng: 481 file, 99194 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -26,7 +26,7 @@ Tổng: 478 file, 99208 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/cargo/shell_rebuild.js (607 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
-- src/sim/gear/editor.js (2315 dòng)
+- src/sim/gear/editor.js (1788 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
 - src/sim/physics/beams_seed.js (3004 dòng)
@@ -326,7 +326,7 @@ Tổng: 478 file, 99208 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |
-| `src/sim/gear/editor.js` | 2315 |  ⚠️>300 |
+| `src/sim/gear/editor.js` | 1788 |  ⚠️>300 |
 | `src/sim/gear/modules/CargoInspectorIsoAndCog.js` | 206 | Dựng Cargo Inspector phần khung container ISO/kích thước tự do, trọng lượng/tare và cụm chỉnh trọng tâm CoG trong Gear Editor |
 | `src/sim/gear/modules/CargoInspectorOogSection.js` | 138 | Dựng phần chỉnh kiện hàng quá khổ OOG (Flat Rack / Open Top / Platform) trong Cargo Inspector của Gear Editor |
 | `src/sim/gear/modules/CargoIsoAndOogActions.js` | 229 | Nhận diện họ container ISO, xử lý cấu hình hàng OOG, kích thước kiện hàng và kéo tâm CoG trên bản đồ 2D trong Gear Editor |
@@ -334,7 +334,10 @@ Tổng: 478 file, 99208 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/gear/modules/CutToolHoverAndPick.js` | 191 | Xác định cáp được chọn để cắt, đánh dấu điểm cắt 3D khi di chuột và ray-pick sợi cáp gần con trỏ |
 | `src/sim/gear/modules/GearAutoMathAndWidgets.js` | 184 | Tính toán tự động SWL/khối lượng cáp cẩu và tạo widget Stepper/Slider chuẩn cho Gear Editor |
 | `src/sim/gear/modules/GearCoreAndOverrides.js` | 158 | Khởi tạo trạng thái thiết bị nâng (freshGear), tra cứu bản ghi, nhãn phân cấp & reset khóa chiều dài dầm/cáp |
-| `src/sim/gear/modules/index.js` | 69 | Điểm gom xuất các module tách từ src/sim/gear/editor.js (Strangler Fig Wave 5) nối qua GFX.GearModules |
+| `src/sim/gear/modules/index.js` | 80 | Điểm gom xuất các module tách từ src/sim/gear/editor.js (Strangler Fig Wave 5) nối qua GFX.GearModules |
+| `src/sim/gear/modules/SlingInspectorFieldSync.js` | 103 | Điều phối Sling Inspector đầy đủ (Sections 1–3), hiển thị đo đạc thực địa và nút đồng bộ toàn bộ cáp cùng tầng |
+| `src/sim/gear/modules/SlingInspectorSpecsAndSwl.js` | 190 | Tạo ô nhập Auto/Manual và dựng Mục 2 của Sling Inspector (chiều dài, SWL, khối lượng, SF, tăng đơ & độ giãn Hooke) |
+| `src/sim/gear/modules/SlingInspectorTypeAndDia.js` | 209 | Dựng Mục 1 của Sling Inspector (chủng loại dây cẩu, cấp bền, số sợi chập & đường kính/bản rộng) trong Gear Editor |
 | `src/sim/gear/modules/SpreaderInspectorAndRigLib.js` | 210 | Bảng chỉnh sửa thanh dầm ngáng (Spreader Inspector), thêm điểm bắt/cáp phụ và lưu/nạp bộ treo vào Thư viện người dùng |
 | `src/sim/gear/park_apply.js` | 81 |  |
 | `src/sim/library.js` | 6 |  |

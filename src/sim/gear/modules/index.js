@@ -67,3 +67,14 @@ export {
 export {
   appendCargoOogSection
 } from './CargoInspectorOogSection.js';
+export {
+  appendSlingTypeAndDiaSection
+} from './SlingInspectorTypeAndDia.js';
+export {
+  createAutoField,
+  appendSlingSpecsAndSwlSection
+} from './SlingInspectorSpecsAndSwl.js';
+export {
+  appendSlingTelemetryAndSyncSection,
+  renderSlingInspector
+} from './SlingInspectorFieldSync.js';
