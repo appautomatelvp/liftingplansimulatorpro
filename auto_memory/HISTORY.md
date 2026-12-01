@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 19:01 [refactor] Hoan tat Tai cau truc an toan Dot 3 (Strangler Fig Wave 3): rut mong src/sim/session/ui_units_bom.js tu 1968 xuong 85 dong (-95.7%) thanh 13 module chuyen trach + index.js tai src/sim/session/modules/ (moi file 21-232 dong <250), noi qua GFX.SessionModules, khong sua LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5427256
+- File: src/sim/session/ui_units_bom.js,src/sim/session/modules/index.js,src/graphics/index.js
+
 ## 2026-12-01 18:32 [refactor] Hoan tat Tai cau truc an toan Dot 2 (Strangler Fig Wave 2): tach mong reconstruction_export.js (2149 -> 158 dong) thanh 13 module 2D->3D/OBJ/Assembly/Replay/Camera/Animate + index.js duoi 250 dong qua GFX.LibraryModules, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
 - Nhánh: feat/horizon-clouds | Commit trước đó: 077d9b2
 - File: src/graphics/index.js,src/sim/library/reconstruction_export.js,src/sim/library/modules/index.js,src/sim/library/modules/*.js,test/jobsite_lashing_follow_regression.test.js,test/v2_ux_dunnage_ruler_regression.test.js

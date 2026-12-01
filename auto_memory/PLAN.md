@@ -1,83 +1,84 @@
-# KẾ HOẠCH TRIỂN KHAI (PLAN) — TÁI CẤU TRÚC AN TOÀN ĐỢT 2 (WAVE 2: STRANGLER FIG)
-> **Mục đích:** Tách mỏng file khủng long `src/sim/library/reconstruction_export.js` (`2.149` dòng) xuống `< 250` dòng theo kiến trúc Strangler Fig (`ADR-001` & `ADR-002`) thành các module chuyên trách `< 250` dòng/file tại `src/sim/library/modules/`.
-> **Trạng thái:** `DONE` (Đã hoàn tất 6/6 bước ngày 2026-12-01 — `reconstruction_export.js` giảm từ `2.149` → `158` dòng `< 250`, toàn bộ 14 file con trong `src/sim/library/modules/` đều `67–217` dòng `< 250`; `90/90` Vitest `518/518` tests, `architecture:gate`, `vite build`, `check:dist` và Playwright `unified-physics` xanh 100%).
-> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-180401122026 (test - refactor-wave2-reconstruction-export).zip`).
+# KẾ HOẠCH TRIỂN KHAI (PLAN) — TÁI CẤU TRÚC AN TOÀN ĐỢT 3 (WAVE 3: STRANGLER FIG)
+> **Mục đích:** Tách mỏng file khủng long `src/sim/session/ui_units_bom.js` (`1.968` dòng) xuống `< 250` dòng theo kiến trúc Strangler Fig (`ADR-001` & `ADR-002`) thành 13 module chuyên trách (`< 250` dòng/file) đặt tại `src/sim/session/modules/`.
+> **Trạng thái:** `DONE` (Hoàn tất 6/6 bước — `ui_units_bom.js`: `1.968` → **`85` dòng**, `-95,7%`; toàn bộ 15 file `< 250` dòng; `90/90` Vitest, `architecture:gate`, `vite build`, `check:dist` & Playwright xanh 100%).
+> **Nhánh làm việc:** `feat/horizon-clouds` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-183501122026 (test - refactor-wave3-ui-units-bom).zip`).
 
 ---
 
 ## 1. GIẢ ĐỊNH ĐÃ CHỌN & CƠ CHẾ KẾT NỐI KHÔNG ĐỤNG `[LOCK-05]` (`src/sim/manifest.js`)
-- `src/sim/manifest.js` (`[LOCK-05]`) nối 28 file `src/sim/` vào cùng 1 closure (`new Function(...)`) nên không thể đặt câu lệnh ES `import` trực tiếp trong `reconstruction_export.js`.
-- **Tái sử dụng đúng cầu nối đã kiểm chứng thành công ở Đợt 1:**
-  1. Tạo các module ES con `< 250` dòng tại `src/sim/library/modules/*.js` (mỗi file mở đầu bằng `// @purpose: ...`, nhận tường minh `{ THREE, state, phy, camRt, ... }` qua tham số).
-  2. Gom xuất qua `src/sim/library/modules/index.js` (`~30` dòng) và thêm đúng 1 dòng `export * as LibraryModules from '../sim/library/modules/index.js';` trong `src/graphics/index.js` → cả `src/app/boot.js` (trình duyệt Vite) lẫn `test/sim_test_harness.js` (Vitest) tự nhận `GFX.LibraryModules` mà **KHÔNG cần sửa `src/sim/manifest.js`**.
-  3. Gom các biến trạng thái camera/vòng lặp (`prevFollowWorldPos`, `camCinema`, `_uiNdc`, `simAccumulator`, 11 vector nháp `_camV1.._camPan`) vào 1 túi trạng thái `camRt` tạo một lần trong `reconstruction_export.js` → vừa **không cấp phát object mới trong vòng lặp 60 FPS** (đúng luật 3D 8B.4), vừa an toàn tuyệt đối khi nhiều phiên test Vitest chạy song song.
-  4. Giữ lại đầy đủ các hàm wrapper mỏng và gán `window.*` trong `src/sim/library/reconstruction_export.js` (`~185` dòng `< 250`) để mọi file khác gọi vào không bị `undefined` hay circular dependency.
+- **Kết quả kiểm tra trước khi lập kế hoạch:**
+  - Quét toàn bộ `test/` và `e2e/`: **0 bài test nào đọc thẳng mã nguồn `ui_units_bom.js`** (100% kiểm thử qua hành vi runtime).
+  - Quét toàn bộ `src/sim/`: **0 file nào dùng trực tiếp hằng `M_TO_FT`/`FT_TO_M`** bên ngoài `ui_units_bom.js`; mọi tương tác bên ngoài đều gọi qua 21 hàm và 10 hàm `window.*` (`getRiggingTopology`, `getRiggingBOM`, `updateRiggingBOMUI`, `syncCableControlsSelection`, `syncSlingSlidersFromState`, `updateCableQuickSelector`, `updateStsBeamDimUI`, `applyStsAttachMode`, `applyLiftingBeamModes`, `applyStsSpreaderSize`).
+- **Tái sử dụng đúng cầu nối đã thành công tuyệt đối ở Đợt 1 & Đợt 2:**
+  1. Đặt toàn bộ 13 module con (`105–220` dòng/file, mở đầu `// @purpose: ...`) tại `src/sim/session/modules/*.js`, truyền tường minh phụ thuộc qua tham số `deps` (`{ THREE, CAE, state, phy, ... }`).
+  2. Gom xuất qua `src/sim/session/modules/index.js` (`~45` dòng) và thêm đúng **+1 dòng** `export * as SessionModules from '../sim/session/modules/index.js';` vào `src/graphics/index.js` → cả trình duyệt Vite (`boot.js`) lẫn Vitest (`sim_test_harness.js`) tự nhận `GFX.SessionModules` mà **KHÔNG sửa `src/sim/manifest.js` (`[LOCK-05]`)**.
+  3. Giữ đầy đủ 21 hàm wrapper mỏng + 10 gán `window.*` trong `src/sim/session/ui_units_bom.js` (`~145` dòng `< 250`) với 1 hàm gom `_sessionDeps()` duy nhất để mọi file khác gọi vào không bao giờ bị `undefined` hay circular dependency.
 
-## 2. RỦI RO ĐÃ PHÁT HIỆN & CÁCH PHÒNG NGỪA
-- **2 bài test hồi quy đọc thẳng mã nguồn `reconstruction_export.js`:** Quét toàn bộ `test/` phát hiện `test/jobsite_lashing_follow_regression.test.js` (dòng 155–158) và `test/v2_ux_dunnage_ruler_regression.test.js` (dòng 98–101) đang `fs.readFileSync('src/sim/library/reconstruction_export.js')` để kiểm tra logic `Camera Follow` và `cf.angleBlend` (cả 2 file test này KHÔNG nằm trong `[LOCKED]`).
-  - **Cách xử lý trung thực & không gian lận:** Ở **Bước 5 & Bước 6** khi chuyển hàm camera thật sang `CameraManualAndAngles.js`, `CameraBehaviorModes.js` và `CameraFollowSystem.js`, cập nhật 2 dòng đọc nguồn trong 2 bài test hồi quy này để đọc trực tiếp các module camera mới tách (nhằm tiếp tục kiểm chứng đúng code sống đang chạy).
-- **Chạm ngưỡng 250 dòng/file:** Mỗi bước tách tối đa 2–3 module với định mức `75–225` dòng/file (dư biên an toàn trước trần 250 dòng); đo tự động số dòng mọi file trước khi chạy Vitest ở từng bước.
+## 2. RỦI RO & PHÒNG NGỪA
+- **2 hàm lớn trong file gốc (`syncOogCargoUI` 291 dòng & `initSlingControls` 601 dòng):** Không bê nguyên khối >250 dòng sang 1 file mới mà chia theo ranh giới nghiệp vụ rõ ràng:
+  - `syncOogCargoUI` → tách thành `LpCogAndOogDefaults.js` (khởi tạo mặc định OOG + badge + LP/CoG sliders) và `OogCargoUiSync.js` (đồng bộ giao diện Flat Rack/Platform/Open Top).
+  - `initSlingControls` → tách thành 4 binder chuyên trách (`SlingBeamControlsBinder.js`, `SlingTierLengthBinder.js`, `SlingSelectionAndHangerBinder.js`, `SlingWllUnitSafetyBinder.js`), nối tiếp hàm `onUpperChange`/`onLowerChange` trả về để nút bước/preset dùng lại 100% logic cũ, không lặp code.
 
 ## 3. PHẠM VI MVP & BỔ SUNG SAU
-- **MVP (Làm trong Đợt 2 này):** Tách trọn bộ 48 hàm trong `src/sim/library/reconstruction_export.js` (`2.149` → `~185` dòng) qua 6 bước lát mỏng an toàn, giữ 100% hành vi hiện có, nghiệm thu xanh 100% Vitest + `architecture:gate` + `vite build` + `check:dist` + Playwright.
-- **BỔ SUNG SAU (Không làm trong Đợt 2):** Tách các file phình còn lại (`step_engine.js`, `draw_update.js`, `beams_seed.js`, `hoist_contacts.js`) sẽ để sang Đợt 3 sau khi Đợt 2 ổn định.
+- **MVP (Làm trong Đợt 3 này):** Rút mỏng trọn bộ 21 hàm trong `src/sim/session/ui_units_bom.js` (`1.968` → `~145` dòng) qua 6 bước lát mỏng an toàn, giữ 100% hành vi hiện có, nghiệm thu xanh 100% Vitest + `architecture:gate` + `vite build` + `check:dist` + Playwright.
+- **BỔ SUNG SAU (Không làm trong Đợt 3):** Các file phình lớn khác (`step_engine.js`, `draw_update.js`, `beams_seed.js`, `hoist_contacts.js`) sẽ để sang các đợt tiếp theo.
 
 ---
 
 ## 4. RÀNG BUỘC AN TOÀN TUYỆT ĐỐI (ZERO-REGRESSION)
-- **100% Behavior Preservation:** Không đổi hành vi dựng 3D từ ảnh 2D, tổ hợp 3D, xuất OBJ, lưu `localStorage`, Replay, Camera Follow/Cinema, thước đo cao độ hay vòng lặp `animate()`.
+- **100% Behavior Preservation:** Không đổi bất kỳ hành vi UI, đổi đơn vị `m ⇄ ft`, bảng vật tư BOM, điều khiển OOG, STS/H-Beam, thanh kéo cáp, WLL/đường kính cáp hay nút preset an toàn ASME B30.9 nào.
 - **CẤM ĐỤNG `[LOCK-01..06]`:** Tuyệt đối không sửa `src/core/physics-world/*`, `src/core/standards/*`, `src/core/*` (`[LOCK-03]`), `firestore.rules`, `src/sim/manifest.js` + 6 shim, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`.
 - **Giữ nguyên Physics Quarantine:** Cấm import DOM/Three.js vào `src/core/`.
-- **Mỗi bước = 1 commit sạch** và bắt buộc chạy `npm run architecture:gate` + `npx vitest run` (`90/90` file, `518/518` tests) xanh 100% mới sang bước kế tiếp.
+- **Mỗi bước = 1 commit sạch** và bắt buộc đo số dòng `< 250` + chạy `npm run architecture:gate` + `npx vitest run` (`90/90` file, `518/518` tests) xanh 100% mới sang bước kế tiếp.
 
 ---
 
-## 5. BẢNG TỔNG HỢP LỘ TRÌNH 6 BƯỚC LÁT MỎNG (STRANGLER FIG WAVE 2)
+## 5. BẢNG TỔNG HỢP LỘ TRÌNH 6 BƯỚC LÁT MỎNG (STRANGLER FIG WAVE 3)
 
-| Bước | File mới / sửa | Hàm di chuyển | `reconstruction_export.js` Trước → Sau |
+| Bước | File mới / sửa | Hàm di chuyển | `ui_units_bom.js` Trước → Sau |
 |---|---|---|---|
-| **Bước 1** | `src/sim/library/modules/Image2DTo3DReconstructor.js` (~175 dòng)<br>`src/sim/library/modules/Custom3DLibraryExport.js` (~195 dòng)<br>`src/sim/library/modules/index.js` + `src/graphics/index.js` (+1 dòng) | `drawDefaultSampleSilhouetteAndExtrude`, `handle2DImageUploadFor3D`, `rebuild3DFromUploadedImage`, `runAIVision3DReconstruction`, `showPendingGroupInPreview`, `savePendingCustom3DToLibrary`, `downloadTextFile`, `exportCurrentActive3DToOBJ` | **2.149 → ~1.825 dòng** |
-| **Bước 2** | `src/sim/library/modules/AssemblyPartsPreview.js` (~155 dòng)<br>`src/sim/library/modules/AssemblyPartsUiRenderer.js` (~215 dòng) | `buildAssemblyPartMesh`, `updateAssembly3DPreview`, `renderAssemblyPartsUI`, `saveAssemblyToLibraryAndSim` | **~1.825 → ~1.515 dòng** |
-| **Bước 3** | `src/sim/library/modules/CustomAssetsAndStudioState.js` (~190 dòng)<br>`src/sim/library/modules/ReplayAndResizeLoop.js` (~75 dòng) | `saveCustomAssetsToLocalStorage`, `restoreCustomAssetsFromLocalStorage`, `switchStudioMode`, `calibratedWeight`, `setDimAndCoG`, `onWindowResize`, `pushReplaySample`, `stepReplay`, `easeInOutCubic` | **~1.515 → ~1.300 dòng** |
-| **Bước 4** | `src/sim/library/modules/CameraUiSafeFrame.js` (~215 dòng)<br>`src/sim/library/modules/CameraHeroPoseController.js` (~195 dòng) | `invalidateUiSafeNdcCache`, `computeUiSafeNdcCenter`, `getUiSafeNdcCenter`, `applyUiSafePanNow`, `reframeAutoToUiSafeCenter`, `panVectorToPlaceWorldAtNdc`, `getCinematicFocusWorld`, `ensureCameraFollowState`, `bakeCameraLockedOffset`, `getHeroCameraOffset`, `computeCinematicHeroPose`, `frameCinematicHeroShot` | **~1.300 → ~930 dòng** |
-| **Bước 5** | `src/sim/library/modules/CameraManualAndAngles.js` (~150 dòng)<br>`src/sim/library/modules/CameraBehaviorModes.js` (~110 dòng)<br>`src/sim/library/modules/CameraFocusAndCinema.js` (~205 dòng)<br>+ cập nhật đường dẫn đọc nguồn tại `test/v2_ux_dunnage_ruler_regression.test.js` & `test/jobsite_lashing_follow_regression.test.js` | `bootstrapCameraFollow`, `takeManualCameraControl`, `markCameraViewSettled`, `cycleCargoAngleShot`, `bakeCinematicHoldAngle`, `seedFlycamFromView`, `setCameraBehavior`, `resolveCameraFocusKind`, `getActivityCameraFocusWorld`, `startCinematicFocusSubject`, `setCameraFocusOverride`, `startCinematicUiFrame`, `updateCameraCinema` | **~930 → ~535 dòng** |
-| **Bước 6** | `src/sim/library/modules/CameraFollowSystem.js` (~220 dòng)<br>`src/sim/library/modules/MainAnimationLoop.js` (~175 dòng) | `getCameraFollowTargetWorld`, `centerCameraOnFollowTarget`, `ensureUiPanBias`, `refreshUiPanBias`, `updateCameraFollowSystem`, `animate` | **~535 → ~185 dòng (`< 250`!)** |
+| **Bước 1** | `src/sim/session/modules/LpCogAndOogDefaults.js` (~135 dòng)<br>`src/sim/session/modules/OogCargoUiSync.js` (~195 dòng)<br>`src/sim/session/modules/index.js` + `src/graphics/index.js` (+1 dòng) | `selectLPTab`, `syncLPSlidersFromState`, `syncCoGSlidersFromState`, `syncOogCargoUI` (chia sạch phần mặc định/badge vs đồng bộ slider OOG) | **1.968 → ~1.675 dòng** |
+| **Bước 2** | `src/sim/session/modules/UnitConversionUi.js` (~105 dòng)<br>`src/sim/session/modules/RiggingTopologyResolver.js` (~160 dòng)<br>`src/sim/session/modules/RiggingBomUiRenderer.js` (~105 dòng) | `M_TO_FT`, `FT_TO_M`, `isImperial`, `toDisplayLen`, `fromInputLen`, `getLenUnit`, `updateUnitDisplayElements`, `getRiggingTopology`, `getRiggingBOM`, `updateRiggingBOMUI` | **~1.675 → ~1.365 dòng** |
+| **Bước 3** | `src/sim/session/modules/CableSelectorAndSelection.js` (~145 dòng)<br>`src/sim/session/modules/SlingSlidersSync.js` (~205 dòng) | `updateCableQuickSelector`, `syncCableControlsSelection`, `syncSlingSlidersFromState` | **~1.365 → ~1.050 dòng** |
+| **Bước 4** | `src/sim/session/modules/StsAndBeamModeUi.js` (~155 dòng)<br>`src/sim/session/modules/StsAttachAndSizeActions.js` (~220 dòng) | `updateLiftingBeamModeUI`, `updateStsBeamDimUI`, `applyLiftingBeamModes`, `applyStsAttachMode`, `applyStsSpreaderSize` | **~1.050 → ~705 dòng** |
+| **Bước 5** | `src/sim/session/modules/SlingBeamControlsBinder.js` (~125 dòng)<br>`src/sim/session/modules/SlingTierLengthBinder.js` (~175 dòng) | `initSlingControls` phần 0–2 (thanh kéo/preset chiều dài Dầm, nút STS/H-Beam/Auto-fit, thanh kéo & góc cáp Tầng 1 Upper + Tầng 2 Lower) | **~705 → ~445 dòng** |
+| **Bước 6** | `src/sim/session/modules/SlingSelectionAndHangerBinder.js` (~215 dòng)<br>`src/sim/session/modules/SlingWllUnitSafetyBinder.js` (~130 dòng) | `initSlingControls` phần 3–7 (cáp đang chọn, cáp giữa Hanger, nút bước/preset Tier 1/2/Selected, Sync/Reset/Clear, WLL/SWL, đường kính cáp, nút đổi `m ⇄ ft`, nút preset ASME B30.9) | **~445 → ~145 dòng (`< 250`!)** |
 
 ---
 
 ## 6. CHI TIẾT TỪNG BƯỚC & CHỐT KIỂM CHỨNG
 
-### Bước 1: Dựng cầu nối `GFX.LibraryModules` + Tách cụm Dựng 3D từ Ảnh 2D & Xuất OBJ
-- [x] **Tạo mới:** `src/sim/library/modules/Image2DTo3DReconstructor.js` (`< 195` dòng), `src/sim/library/modules/Custom3DLibraryExport.js` (`< 210` dòng), `src/sim/library/modules/index.js`.
-- [x] **Sửa:** `src/graphics/index.js` (+1 dòng `export * as LibraryModules`), `src/sim/library/reconstruction_export.js` (thay dòng `6–364` bằng wrapper mỏng).
+### Bước 1: Dựng cầu nối `GFX.SessionModules` + Tách cụm LP/CoG & Bảng Hàng Quá Khổ OOG
+- [x] **Tạo mới:** `src/sim/session/modules/LpCogAndOogDefaults.js` (`< 160` dòng), `src/sim/session/modules/OogCargoUiSync.js` (`< 220` dòng), `src/sim/session/modules/index.js`.
+- [x] **Sửa:** `src/graphics/index.js` (+1 dòng `export * as SessionModules`), `src/sim/session/ui_units_bom.js` (thay dòng `6–354` bằng wrapper mỏng + `_sessionDeps()`).
 - [x] **CẤM đụng:** Toàn bộ `[LOCK-01..06]`.
 - [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 1.
 
-### Bước 2: Tách cụm Tổ hợp Khối 3D & Giao diện Bảng Danh sách Chi tiết
-- [x] **Tạo mới:** `src/sim/library/modules/AssemblyPartsPreview.js` (`< 175` dòng) và `src/sim/library/modules/AssemblyPartsUiRenderer.js` (`< 230` dòng).
-- [x] **Sửa:** `src/sim/library/modules/index.js`, `src/sim/library/reconstruction_export.js` (thay dòng `365–705` gốc bằng wrapper mỏng).
+### Bước 2: Tách cụm Đổi Đơn vị (`m ⇄ ft`) + Phân tích Cấu trúc Cáp (`Topology`) & Bảng Vật tư BOM
+- [x] **Tạo mới:** `src/sim/session/modules/UnitConversionUi.js` (`< 120` dòng), `src/sim/session/modules/RiggingTopologyResolver.js` (`< 175` dòng), `src/sim/session/modules/RiggingBomUiRenderer.js` (`< 120` dòng).
+- [x] **Sửa:** `src/sim/session/modules/index.js`, `src/sim/session/ui_units_bom.js` (giữ đầy đủ wrapper & `window.getRiggingTopology`, `window.getRiggingBOM`, `window.updateRiggingBOMUI`).
 - [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 2.
 
-### Bước 3: Tách cụm Lưu Tài sản Tùy chỉnh, Hiệu chuẩn Khối lượng & Vòng lặp Replay/Resize
-- [x] **Tạo mới:** `src/sim/library/modules/CustomAssetsAndStudioState.js` (`< 210` dòng) và `src/sim/library/modules/ReplayAndResizeLoop.js` (`< 95` dòng).
-- [x] **Sửa:** `src/sim/library/modules/index.js`, `src/sim/library/reconstruction_export.js` (thay dòng `706–930` gốc bằng wrapper mỏng + khởi tạo `camRt`).
+### Bước 3: Tách cụm Bộ chọn Cáp Nhanh & Đồng bộ Thanh Kéo Cáp (`SlingSlidersSync`)
+- [x] **Tạo mới:** `src/sim/session/modules/CableSelectorAndSelection.js` (`< 165` dòng), `src/sim/session/modules/SlingSlidersSync.js` (`< 225` dòng).
+- [x] **Sửa:** `src/sim/session/modules/index.js`, `src/sim/session/ui_units_bom.js` (giữ đầy đủ wrapper & `window.syncCableControlsSelection`, `window.syncSlingSlidersFromState`, `window.updateCableQuickSelector`).
 - [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 3.
 
-### Bước 4: Tách cụm Khung An toàn UI (Safe NDC) & Tư thế Camera Hero
-- [x] **Tạo mới:** `src/sim/library/modules/CameraUiSafeFrame.js` (`< 230` dòng) và `src/sim/library/modules/CameraHeroPoseController.js` (`< 215` dòng).
-- [x] **Sửa:** `src/sim/library/modules/index.js`, `src/sim/library/reconstruction_export.js` (thay 12 hàm Safe NDC + Hero Pose bằng wrapper mỏng, giữ đầy đủ `window.invalidateUiSafeNdcCache`, `window.getUiSafeNdcCenter`, `window.reframeAutoToUiSafeCenter`, `window.applyUiSafePanNow`, `window.frameCinematicHeroShot`, `window.playBootThirdsIntro`, `window.computeCinematicHeroPose`).
+### Bước 4: Tách cụm Giao diện & Hành động Chuyển Chế độ H-Beam / STS Spreader
+- [x] **Tạo mới:** `src/sim/session/modules/StsAndBeamModeUi.js` (`< 175` dòng), `src/sim/session/modules/StsAttachAndSizeActions.js` (`< 235` dòng).
+- [x] **Sửa:** `src/sim/session/modules/index.js`, `src/sim/session/ui_units_bom.js` (giữ đầy đủ wrapper & `window.updateStsBeamDimUI`, `window.applyStsAttachMode`, `window.applyLiftingBeamModes`, `window.applyStsSpreaderSize`).
 - [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 4.
 
-### Bước 5: Tách cụm Chế độ Camera (Manual/Angle/Flycam) & Điều khiển Tiêu điểm Điện ảnh
-- [x] **Tạo mới:** `src/sim/library/modules/CameraManualAndAngles.js` (`< 170` dòng), `src/sim/library/modules/CameraBehaviorModes.js` (`< 130` dòng), `src/sim/library/modules/CameraFocusAndCinema.js` (`< 225` dòng).
-- [x] **Sửa:** `src/sim/library/modules/index.js`, `src/sim/library/reconstruction_export.js` (giữ đầy đủ wrapper & `window.setCameraBehavior`, `window.bakeCinematicHoldAngle`, `window.cycleCargoAngleShot`, `window.setCameraFocusOverride`, `window.startCinematicFocusSubject`, `window.startCinematicUiFrame`), và cập nhật đường dẫn đọc mã nguồn camera trong `test/v2_ux_dunnage_ruler_regression.test.js` + `test/jobsite_lashing_follow_regression.test.js` (chưa chạm phần Follow cho đến Bước 6 nếu cần đọc kết hợp).
+### Bước 5: Tách Phần đầu `initSlingControls` (Điều khiển Dầm/STS & Cáp Tầng 1/Tầng 2)
+- [x] **Tạo mới:** `src/sim/session/modules/SlingBeamControlsBinder.js` (`< 145` dòng), `src/sim/session/modules/SlingTierLengthBinder.js` (`< 195` dòng).
+- [x] **Sửa:** `src/sim/session/modules/index.js`, `src/sim/session/ui_units_bom.js` (gọi 2 binder trong `initSlingControls` và truyền các hàm `onUpperChange`/`onLowerChange` sang phần còn lại).
 - [x] **Kiểm tra xong:** Đo số dòng `< 250` + `npm run architecture:gate` + `npx vitest run` (`90/90`) + commit Bước 5.
 
-### Bước 6: Tách Hệ thống Bám Camera (`CameraFollowSystem`) & Vòng lặp Render Chính (`MainAnimationLoop`) + Nghiệm thu cuối Đợt 2
-- [x] **Tạo mới:** `src/sim/library/modules/CameraFollowSystem.js` (`< 235` dòng) và `src/sim/library/modules/MainAnimationLoop.js` (`< 195` dòng).
-- [x] **Sửa:** `src/sim/library/modules/index.js`, `src/sim/library/reconstruction_export.js` (gọn còn **`~185` dòng `< 250` — thoát khỏi `⚠️>300`!**), hoàn thiện đường dẫn đọc nguồn trong `test/jobsite_lashing_follow_regression.test.js` sang `CameraFollowSystem.js` + `CameraBehaviorModes.js`.
-- [x] **Nghiệm thu cuối Đợt 2 (chạy tuần tự, không chạy song song Vitest + Playwright):**
-  1. Kiểm tra số dòng 100% file trong `src/sim/library/modules/` và `src/sim/library/reconstruction_export.js` đều `< 250` dòng.
+### Bước 6: Tách Phần cuối `initSlingControls` (Cáp Chọn, Hanger, Nút Bước/Preset, WLL/Đường kính, Đổi Đơn vị & ASME B30.9) + Nghiệm thu cuối Đợt 3
+- [x] **Tạo mới:** `src/sim/session/modules/SlingSelectionAndHangerBinder.js` (`< 235` dòng), `src/sim/session/modules/SlingWllUnitSafetyBinder.js` (`< 150` dòng).
+- [x] **Sửa:** `src/sim/session/modules/index.js`, `src/sim/session/ui_units_bom.js` (rút gọn còn **`~145` dòng `< 250` — thoát hẳn danh sách `⚠️>300`!**).
+- [x] **Nghiệm thu cuối Đợt 3 (chạy tuần tự, không chạy song song Vitest + Playwright):**
+  1. Kiểm tra số dòng 100% file trong `src/sim/session/modules/` và `src/sim/session/ui_units_bom.js` đều `< 250` dòng.
   2. `npm run architecture:gate`
   3. `npx vitest run` (`90/90` file, `518/518` tests xanh 100%)
   4. `npm run build` & `npm run check:dist`

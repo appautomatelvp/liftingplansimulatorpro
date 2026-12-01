@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:59 | Nhánh: feat/horizon-clouds | Commit cuối: 38fe497 refactor(session): wave 3 step 5 - extract sling beam/STS and tier length control binders (4 minutes ago)
+Cập nhật: 2026-12-01 19:02 | Nhánh: feat/horizon-clouds | Commit cuối: 5427256 refactor(session): wave 3 step 6 - extract selection/hanger and WLL/unit/safety binders (ui_units_bom 1968 -> 85 lines) (3 minutes ago)
 Tổng: 448 file, 98851 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
