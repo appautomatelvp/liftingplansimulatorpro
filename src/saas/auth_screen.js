@@ -4,8 +4,9 @@ import { openDeveloperContact } from './contact_dialog.js';
 
 export { consumeRateLimit, messageFor };
 
-function renderBrandLockup() {
-  return `<div class="saas-auth-brand"><div class="saas-brand-lockup"><img class="saas-brand-icon" src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><div class="saas-brand-wordmark"><strong>SAFELIFT<span>3D</span></strong><small>HEAVY RIGGING &amp; LIFT PLANNER</small></div></div></div>`;
+function renderBrandLockup(activeLang = 'en') {
+  const homeHref = activeLang === 'vi' ? '/vi/' : '/';
+  return `<div class="saas-auth-brand"><a href="${homeHref}" class="saas-brand-lockup" style="text-decoration:none;color:inherit;cursor:pointer" title="SafeLift3D Home"><img class="saas-brand-icon" src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><div class="saas-brand-wordmark"><strong>SAFELIFT<span>3D</span></strong><small>HEAVY RIGGING &amp; LIFT PLANNER</small></div></a></div>`;
 }
 
 export function restoreAuthActions(root, mode, copy) {
@@ -39,7 +40,7 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
         : copy.verifyResend;
       root.innerHTML = `
       <div class="saas-auth-card">
-        ${renderBrandLockup()}
+        ${renderBrandLockup(lang())}
         <button class="saas-language-button" type="button" data-action="language">${copy.toggle}</button>
         <div class="saas-auth-kicker">${saasT('authVerifyKicker', null, lang())}</div>
         <h1 id="saas-auth-title">${copy.verifyPendingTitle}</h1>
@@ -108,7 +109,7 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
     }
     root.innerHTML = `
       <div class="saas-auth-card">
-        ${renderBrandLockup()}
+        ${renderBrandLockup(lang())}
         <button class="saas-language-button" type="button" data-action="language">${copy.toggle}</button>
         <div class="saas-auth-kicker">${saasT('authWorkspaceKicker', null, lang())}</div>
         <h1 id="saas-auth-title">${copy.title}</h1>

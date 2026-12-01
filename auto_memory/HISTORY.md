@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 10:58 [feat] Gan lien ket bam vao Logo SAFELIFT3D tren thanh tren cung Xưởng 3D (/app/), man hinh Dang nhap va /admin de quay ve ngay trang chu chinh (/ hoac /vi/ theo ngon ngu dang dung).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 3789751
+- File: app/index.html,src/main.js,src/saas/auth_screen.js,src/saas/admin_panels.js
+
 ## 2026-12-01 10:48 [fix] Dong bo thanh truot tai trong chinh xac (#inp-Weight/#v-Weight) khi mo mau tu URL va bo sung E2E kiem thu tron bo 8/8 the mau 3D tren Chromium that (giu nguyen bat buoc dang nhap truoc khi vao 3D).
 - Nhánh: feat/horizon-clouds | Commit trước đó: 545fabf
 - File: src/seo/url_launch_apply.js,e2e/seo-and-platform.spec.js

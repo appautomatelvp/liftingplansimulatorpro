@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:56 | Nhánh: feat/horizon-clouds | Commit cuối: 0f525f5 test(e2e): verify all 8 gallery 3D sample launches and exact weight UI sync (8 minutes ago)
-Tổng: 378 file, 190108 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:58 | Nhánh: feat/horizon-clouds | Commit cuối: 3789751 Snapshot 105601122026 (test): truoc khi lam visual-3d-cad-studio (2 minutes ago)
+Tổng: 378 file, 190109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -272,7 +272,7 @@ Tổng: 378 file, 190108 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/admin_tier_matrix_panel.js` | 213 | Giao diện tab "Plan & Entitlement Matrix" chuẩn Enterprise trong /admin cho phép Admin chỉnh trực tiếp hạn mức số lượng, quyền tính năng của 4 gói (Free / Trial 24h / Pro / Enterprise) và ngoại lệ riêng từng user |
 | `src/saas/app_check_config.js` | 15 |  |
 | `src/saas/auth_rate_limit.js` | 85 | Kiểm soát giới hạn tốc độ thử đăng nhập và chuẩn hóa thông báo lỗi xác thực (VI/EN) |
-| `src/saas/auth_screen.js` | 241 |  |
+| `src/saas/auth_screen.js` | 242 |  |
 | `src/saas/branding.js` | 49 |  |
 | `src/saas/catalog_client.js` | 87 |  |
 | `src/saas/cms_data.js` | 247 |  |
