@@ -12,3 +12,13 @@ export {
   STS_HB_VIS_LOCALS, isStsDirectAttach, addIsoTwistlockFeet,
   ensureStsHeadblockVisual, clearStsHeadblockVisual, updateStsHeadblockVisual
 } from './StsFeetAndHeadblock.js';
+export {
+  memberCatalog, memberStore, memberSpec, getLPBoundingSpan,
+  beamOuterDiameter, memberDiameter
+} from './BeamCatalogAndMass.js';
+export {
+  estimateMemberStructuralMassKg, markMassBreakdownDirty, computeRiggingMassBreakdown
+} from './RiggingMassBreakdown.js';
+export {
+  tagMember, addLugPlate, addModuliftEnd, dressTubularStrut, addPickMark, addJointShackle
+} from './BeamHardwareDressing.js';
