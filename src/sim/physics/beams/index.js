@@ -52,3 +52,21 @@ export {
   resetStsTwinCableFlareVisual,
   clearStsTwinCableFlareState
 } from './TwinHalfKinematicsAndReset.js';
+export {
+  twinHalfLegIndices,
+  twinHalfFullyCut,
+  clearTwinFallenHalves,
+  detachTwinHalfIfCut,
+  checkTwinHalfDetachment,
+  stepTwinFallenHalves
+} from './TwinHalfDetachmentPhysics.js';
+export {
+  applyStsTwinCableFlareVisual,
+  syncTwinCableLugsFromFlare,
+  twinCableContactLocals,
+  twinInnerBottomLocals,
+  twinInnerBottomWorldMinY,
+  twinPitchToPlantInner,
+  stsLegsGeometricallyTaut,
+  clampTwinInnerToesPenetration
+} from './TwinFlareVisualAndContacts.js';
