@@ -11,15 +11,16 @@ import {
   renderEquipmentFormHtml, renderPlanCard, renderWorkspaceDialogHtml
 } from './workspace_views.js';
 import {
-  applyCustomCargoItem, launchCargoComposer, loadCustomCargoItems,
-  removeCustomCargoItem, renderCustomCargoCard
+  applyCustomCargoItem, checkWorkspaceFeatureState, launchCargoComposer,
+  loadCustomCargoItems, removeCustomCargoItem, renderCustomCargoCard, resolveWorkspaceEntitlements
 } from './workspace_platform_ext.js';
 import { applyEquipmentItemTo3DScene } from './equipment_3d_bridge.js';
 import { createSharedPlanLink } from './shared_plan_service.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
-  const slotLimit = getTierSlotLimit(profile, activeFlags);
+  const wsEnt = resolveWorkspaceEntitlements(getTierSlotLimit(profile, activeFlags));
+  const slotLimit = wsEnt.maxLiftPlans;
   document.getElementById('saas-workspace-backdrop')?.remove();
   const backdrop = document.createElement('div');
   backdrop.id = 'saas-workspace-backdrop';
@@ -106,7 +107,7 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     try {
       const [page, quota] = await Promise.all([
         requestedTab === 'customCargos'
-          ? loadCustomCargoItems(db, profile.uid, slotLimit)
+          ? loadCustomCargoItems(db, profile.uid, wsEnt.maxCustomCargos)
           : dataService.listWorkspacePage(db, profile.uid, requestedTab, { cursor }),
         db && typeof dataService.readUsageQuota === 'function' ? dataService.readUsageQuota(db, profile.uid).catch(() => null) : Promise.resolve(null)
       ]);
@@ -206,8 +207,11 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (actionName === 'close') { closeWorkspace(); return; }
       if (actionName === 'create') {
         if (tab === 'equipment') await openEquipmentForm();
-        else if (tab === 'customCargos') launchCargoComposer({ db, profile, lang: getLang(), maxSlots: slotLimit, onSaved: () => loadPage(true), onApplied: closeWorkspace });
-        else await savePlan();
+        else if (tab === 'customCargos') {
+          const g = checkWorkspaceFeatureState(wsEnt.entitlements, 'customCargoComposer', getLang());
+          if (!g.allowed) { notice(g.message, true); return; }
+          launchCargoComposer({ db, profile, lang: getLang(), maxSlots: wsEnt.maxCustomCargos, onSaved: () => loadPage(true), onApplied: closeWorkspace });
+        } else await savePlan();
         return;
       }
       if (actionName === 'from-catalog') { await openCatalogPicker(); return; }
@@ -226,19 +230,23 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       button.disabled = true;
       if (actionName === 'apply') { await applyPlan(item); return; }
       if (actionName === 'share') {
-        const res = await createSharedPlanLink(db, profile, { title: item.title, description: item.description, snapshot: item.snapshot }, { origin: window.location.origin });
+        const g = checkWorkspaceFeatureState(wsEnt.entitlements, 'readOnlyShareLink', getLang());
+        if (!g.allowed) { notice(g.message, true); return; }
+        const res = await createSharedPlanLink(db, profile, { title: item.title, description: item.description, snapshot: item.snapshot }, { origin: window.location.origin, maxLinks: wsEnt.maxSharedLinks });
         await navigator.clipboard?.writeText?.(res.url).catch(() => {});
         notice(`🔗 ${res.url}`);
         return;
       }
       if (actionName === 'mount-equipment') {
+        const g = checkWorkspaceFeatureState(wsEnt.entitlements, 'oneClickRiggingWarehouse', getLang());
+        if (!g.allowed) { notice(g.message, true); return; }
         const res = applyEquipmentItemTo3DScene(item);
         if (res.applied) { notice(`✅ ${res.summary}`); closeWorkspace(); }
         else notice(res.reason || tr('wsActionFailed'), true);
         return;
       }
       if (actionName === 'apply-cargo') { if (applyCustomCargoItem(item)) closeWorkspace(); return; }
-      if (actionName === 'edit-cargo') { launchCargoComposer({ db, profile, item, lang: getLang(), maxSlots: slotLimit, onSaved: () => loadPage(true), onApplied: closeWorkspace }); return; }
+      if (actionName === 'edit-cargo') { launchCargoComposer({ db, profile, item, lang: getLang(), maxSlots: wsEnt.maxCustomCargos, onSaved: () => loadPage(true), onApplied: closeWorkspace }); return; }
       if (actionName === 'export') {
         const data = JSON.stringify({ schemaVersion: item.schemaVersion, title: item.title, description: item.description, revision: item.revision, solverVersion: item.solverVersion, equipmentIds: item.equipmentIds || [], snapshot: dataService.parsePlanSnapshot(item.snapshot) }, null, 2);
         downloadJsonFile(`${String(item.title || 'safelift3d-lift-plan').replace(/[^a-z0-9-_]+/gi, '-').slice(0, 60)}.json`, data);

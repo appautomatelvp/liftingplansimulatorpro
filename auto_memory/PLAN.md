@@ -175,7 +175,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** thêm test render ma trận 4 gói & đọc payload form vào `test/tier_entitlements_cms.test.js`.
 - **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/cms_data.test.js test/i18n_keys.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 11: Đấu Nối Thực Thi Hạn Mức Realtime Trên Toàn Xưởng 3D & Workspace
+#### [x] Bước 11: Đấu Nối Thực Thi Hạn Mức Realtime Trên Toàn Xưởng 3D & Workspace
 - **Sửa mỏng (`≤ 20 dòng/file`):**
   - `src/saas/session.js`: đăng ký `subscribeTierEntitlements`, cập nhật `window.SafeLift.saas.entitlements = evaluateUserEntitlements(...)` mỗi khi Admin lưu ma trận hoặc khi gói Trial hết hạn; đồng bộ `syncViewportWatermark` theo quyền `hideWatermark`.
   - `src/saas/workspace_data.js` & `src/saas/custom_cargo_data.js`: dùng `entitlements.quotas.maxLiftPlans`, `maxEquipmentItems`, `maxCustomCargos`, `maxSharedLinks` thay cho số cố định cũ.

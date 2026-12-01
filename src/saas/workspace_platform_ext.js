@@ -64,3 +64,25 @@ export function applyCustomCargoItem(item) {
 export async function removeCustomCargoItem(db, uid, id) {
   await deleteCustomCargo(db, uid, id);
 }
+
+export function resolveWorkspaceEntitlements(fallbackLimit = 20) {
+  const ent = typeof window !== 'undefined' ? window.SafeLift?.saas?.entitlements : null;
+  const q = ent?.quotas || {};
+  return {
+    entitlements: ent,
+    maxLiftPlans: Number.isFinite(q.maxLiftPlans) ? q.maxLiftPlans : fallbackLimit,
+    maxCustomCargos: Number.isFinite(q.maxCustomCargos) ? q.maxCustomCargos : fallbackLimit,
+    maxEquipmentItems: Number.isFinite(q.maxEquipmentItems) ? q.maxEquipmentItems : fallbackLimit,
+    maxSharedLinks: Number.isFinite(q.maxSharedLinks) ? q.maxSharedLinks : 3
+  };
+}
+
+export function checkWorkspaceFeatureState(entitlements, featureKey, lang = 'vi') {
+  const state = entitlements?.features?.[featureKey] || 'active';
+  if (state === 'active') return { allowed: true, state, message: '' };
+  const vi = lang !== 'en';
+  if (state === 'upgrading') {
+    return { allowed: false, state, message: vi ? '🛠️ Tính năng này đang được nâng cấp bởi quản trị viên.' : '🛠️ This feature is currently being upgraded by administrators.' };
+  }
+  return { allowed: false, state, message: vi ? '🔒 Tính năng này không khả dụng ở gói dịch vụ hiện tại của bạn.' : '🔒 This feature is locked on your current subscription tier.' };
+}

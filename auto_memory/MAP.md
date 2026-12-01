@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:23 | Nhánh: feat/horizon-clouds | Commit cuối: c90efe8 feat(cms): add tier entitlements matrix truth source and firestore rules (Step 9) (2 minutes ago)
-Tổng: 375 file, 189722 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:25 | Nhánh: feat/horizon-clouds | Commit cuối: 2c8d241 feat(cms): add 4-tier Plan & Entitlement Matrix and per-user overrides in /admin (Step 10) (2 minutes ago)
+Tổng: 376 file, 189868 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -280,7 +280,7 @@ Tổng: 375 file, 189722 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/deployment_environment.js` | 22 |  |
 | `src/saas/dialog_accessibility.js` | 45 |  |
 | `src/saas/equipment_3d_bridge.js` | 91 | Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên thông số 3D hiện tại và đánh giá hạn kiểm định an toàn |
-| `src/saas/feature_access_ui.js` | 256 |  ⚠️>250 |
+| `src/saas/feature_access_ui.js` | 266 |  ⚠️>250 |
 | `src/saas/feature_locks_cms.js` | 114 | Danh mục Asset 3D & Tính năng CMS, đồng bộ realtime system_config/feature_locks với 3 trạng thái Active / Tier Locked / Under Upgrade |
 | `src/saas/feedback.js` | 194 | Giải mã động địa chỉ nhận góp ý và xác thực hành vi thao tác chống bot/spam đa lớp |
 | `src/saas/firebase.js` | 95 |  |
@@ -289,17 +289,18 @@ Tổng: 375 file, 189722 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/plan_snapshot.js` | 170 | Chuẩn hóa dữ liệu thiết bị và đóng gói/giải mã/di trú snapshot phương án nâng hạ |
 | `src/saas/runtime_flags.js` | 63 |  |
 | `src/saas/saas.css` | 295 | saas-root[hidden] { display: none !important; } |
-| `src/saas/session.js` | 299 |  ⚠️>250 |
+| `src/saas/session.js` | 297 |  ⚠️>250 |
+| `src/saas/session_entitlements_bridge.js` | 107 | Cầu nối đồng bộ Ma trận Gói Dịch vụ realtime (system_config/tier_entitlements) vào phiên làm việc 3D và xử lý tuyến xem trước chỉ đọc /share/:id không cần đăng nhập |
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
 | `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
 | `src/saas/tier_entitlements.js` | 200 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
-| `src/saas/viewport_watermark.js` | 41 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
-| `src/saas/workspace_dashboard.js` | 290 |  ⚠️>250 |
+| `src/saas/viewport_watermark.js` | 42 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
+| `src/saas/workspace_dashboard.js` | 298 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
-| `src/saas/workspace_platform_ext.js` | 66 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
+| `src/saas/workspace_platform_ext.js` | 88 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 187 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |

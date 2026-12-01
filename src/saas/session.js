@@ -20,6 +20,7 @@ import { syncViewportWatermark } from './viewport_watermark.js';
 import { getTrialState, hasProAccess } from './trial_access.js';
 import { openDeveloperContact } from './contact_dialog.js';
 import { clearAppSplash, ensureSaasRoot, installSessionShellUI, mountAccountWidget, playCinemaWorkspaceReveal } from './session_ui_bindings.js';
+import { createSessionEntitlementsController, tryBootSharedPlanPreview } from './session_entitlements_bridge.js';
 
 function createGoogleProvider() {
   const provider = new GoogleAuthProvider();
@@ -32,22 +33,12 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
   installBoundedErrorCounter();
   const root = ensureSaasRoot();
   const featureAccess = installFeatureAccessUI();
-  let authScreen = null;
-  let adminScreen = null;
-  let accountWidget = null;
-  let workspaceDashboard = null;
-  let trialBanner = null;
-  let unsubscribeAuth = null;
-  let unsubscribeProfile = null;
-  let unsubscribeFeatureLocks = null;
-  let currentUser = null;
-  let workspaceStarted = false;
-  let authRun = 0;
-  let lastProfileKey = '';
-  let pendingAuthNotice = null;
-  let sessionFlags = null;
-  let loadSessionFlags = null;
-  let firebase = null;
+  const entitlementsCtrl = createSessionEntitlementsController({ featureAccess });
+  let authScreen = null; let adminScreen = null; let accountWidget = null;
+  let workspaceDashboard = null; let trialBanner = null; let sharedPreview = null;
+  let unsubscribeAuth = null; let unsubscribeProfile = null; let unsubscribeFeatureLocks = null;
+  let currentUser = null; let workspaceStarted = false; let authRun = 0; let lastProfileKey = '';
+  let pendingAuthNotice = null; let sessionFlags = null; let loadSessionFlags = null; let firebase = null;
   const onAdminRoute = window.location.pathname.replace(/\/$/, '') === '/admin';
   const { syncMaintenanceBanner, dispose: disposeShellUI } = installSessionShellUI({ getProfile: () => window.SafeLift?.saas?.profile, getFlags: () => sessionFlags });
 
@@ -143,12 +134,14 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
     if (!unsubscribeFeatureLocks && firebase?.db) {
       unsubscribeFeatureLocks = subscribeFeatureLocks(firebase.db, (locks) => featureAccess.setFeatureLocks(locks));
     }
+    entitlementsCtrl.connect(firebase?.db);
+    entitlementsCtrl.syncProfile(profile);
     if (!trialBanner) {
       trialBanner = mountTrialCountdownBanner({
         getProfile: () => window.SafeLift?.saas?.profile,
         onExpired: (expiredProfile) => {
           featureAccess.setProfile(expiredProfile);
-          syncViewportWatermark(expiredProfile);
+          entitlementsCtrl.syncProfile(expiredProfile);
           onProfileChange?.(expiredProfile, authUser);
           window.dispatchEvent(new CustomEvent('safelift:trial-expired', { detail: { uid: expiredProfile?.uid } }));
         },
@@ -157,7 +150,6 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
     } else {
       trialBanner.sync();
     }
-    syncViewportWatermark(profile);
     if (!workspaceStarted) {
       workspaceStarted = true;
       onWorkspaceAuthorized?.({ profile, authUser, db: firebase.db, auth: firebase.auth, featureAccess });
@@ -166,10 +158,9 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
 
   function showSignedOut() {
     authRun++;
-    unsubscribeProfile?.();
-    unsubscribeProfile = null;
-    unsubscribeFeatureLocks?.();
-    unsubscribeFeatureLocks = null;
+    unsubscribeProfile?.(); unsubscribeProfile = null;
+    unsubscribeFeatureLocks?.(); unsubscribeFeatureLocks = null;
+    entitlementsCtrl.reset();
     currentUser = null;
     lastProfileKey = '';
     sessionFlags = null;
@@ -220,6 +211,11 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
   if (!firebase.configured) {
     showInitial();
     return { dispose() { featureAccess.dispose(); } };
+  }
+
+  sharedPreview = tryBootSharedPlanPreview({ db: firebase.db, root, featureAccess, onWorkspaceAuthorized });
+  if (sharedPreview) {
+    return { dispose() { sharedPreview?.dispose?.(); entitlementsCtrl.dispose(); featureAccess.dispose(); } };
   }
 
   async function completeAuthorizedSession(authUser, run) {
@@ -287,6 +283,8 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
       unsubscribeAuth?.();
       unsubscribeProfile?.();
       unsubscribeFeatureLocks?.();
+      entitlementsCtrl.dispose();
+      sharedPreview?.dispose?.();
       disposeShellUI();
       authScreen?.dispose();
       adminScreen?.dispose();
