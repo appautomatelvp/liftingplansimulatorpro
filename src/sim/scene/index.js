@@ -29,3 +29,14 @@ export {
   buildCraneVehicle,
   warmUpCraneModels
 } from './CraneVehicleFactory.js';
+export {
+  createTelescopicBoomMesh,
+  createLatticeBoomMesh
+} from './CraneBoomGeometryBuilders.js';
+export {
+  buildPullDirectionCompass3D,
+  isContainerFamilyCargo,
+  invalidateContainerHomePad,
+  ensureContainerHomePadGroup,
+  updateContainerHomePadMarks
+} from './CompassAndHomePadMarks.js';

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 22:56 | Nhánh: feat/horizon-clouds | Commit cuối: ac1a42e refactor(scene): wave 9 step 3 - extract WorldEnvironmentBuilder (4 minutes ago)
-Tổng: 500 file, 95201 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 23:00 | Nhánh: feat/horizon-clouds | Commit cuối: 248d138 refactor(scene): wave 9 step 4 - extract 3D crane vehicle builders and pre-warm cache (4 minutes ago)
+Tổng: 500 file, 94743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -34,7 +34,7 @@ Tổng: 500 file, 95201 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/step_engine.js (859 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (877 dòng)
-- src/sim/scene.js (944 dòng)
+- src/sim/scene.js (682 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1171 dòng)
@@ -44,7 +44,6 @@ Tổng: 500 file, 95201 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - test/engineering.test.js (410 dòng)
 - test/physics_master_blueprint.test.js (524 dòng)
 - test/rigging.test.js (1370 dòng)
-- test/rigging_physics_and_alarms.test.js (305 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
 - src/seo/mini_tools_engine.js
@@ -422,10 +421,12 @@ Tổng: 500 file, 95201 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/rigging/pool/SlingLibraryPreviewBuilder.js` | 137 | Dựng mô hình xem trước 3D độc lập cho thư viện dây cẩu (cáp thép, xích, cáp bẹ, cáp tròn, grommet, tagline, bridle) |
 | `src/sim/rigging/pool/SlingStrandAndEndHardware.js` | 221 | Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp, đốt cuối xích đỏ, thẻ an toàn và tăng đơ trên dây |
 | `src/sim/rigging/pool/SoftRopeSurfaceDrape.js` | 193 | Tạo đường dây rủ trên bề mặt nóc/cạnh hàng và lắng mềm theo trọng lực + bán kính uốn |
-| `src/sim/scene.js` | 944 |  ⚠️>300 |
+| `src/sim/scene.js` | 682 |  ⚠️>300 |
 | `src/sim/scene/CadEdgesAndStudioEnv.js` | 77 | Tạo viền nét CAD có cache chống tràn RAM và bản đồ phản chiếu Studio HDRI dự phòng tách từ scene.js |
+| `src/sim/scene/CompassAndHomePadMarks.js` | 164 | La bàn 3D chỉ hướng kéo trên sàn và 4 dấu góc chữ L màu vàng định vị chân container tách từ scene.js |
+| `src/sim/scene/CraneBoomGeometryBuilders.js` | 121 | Dựng hình học cần ống lồng thủy lực 4 đốt và cần giàn không gian Lattice 3D tách từ scene.js |
 | `src/sim/scene/CraneVehicleFactory.js` | 165 | Nhà máy dựng cầu trục Gantry, móc treo đơn, cẩu tùy chỉnh, cache chuyển đổi 0ms và pre-warm tách từ scene.js |
-| `src/sim/scene/index.js` | 31 | Điểm gom xuất các module tách từ src/sim/scene.js (Strangler Fig Wave 9) nối qua GFX.SceneModules |
+| `src/sim/scene/index.js` | 42 | Điểm gom xuất các module tách từ src/sim/scene.js (Strangler Fig Wave 9) nối qua GFX.SceneModules |
 | `src/sim/scene/MaterialsAndSlingFactory.js` | 220 | Khởi tạo thư viện vật liệu PBR công nghiệp và vật liệu dây cẩu EN 1492 động theo WLL tách từ scene.js |
 | `src/sim/scene/MobileAndCrawlerCraneBuilder.js` | 226 | Dựng mô hình 3D cẩu lốp địa hình Liebherr LTM 1200-5.1 và cẩu xích cần giàn Liebherr LR 1300 tách từ scene.js |
 | `src/sim/scene/SceneBootstrap.js` | 200 | Khởi tạo Scene, PerspectiveCamera, WebGLRenderer/SceneRenderer, OrbitControls, sàn bê tông, lưới kỹ thuật và sự kiện chuột tách từ scene.js |
@@ -552,5 +553,3 @@ Tổng: 500 file, 95201 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/rigging.test.js` | 1370 |  ⚠️>300 |
 | `test/rigging_alarms_and_tolerances.test.js` | 213 |  |
 | `test/rigging_groups_and_dynamics.test.js` | 84 |  |
-| `test/rigging_physics_and_alarms.test.js` | 305 | test/rigging_physics_and_alarms.test.js ⚠️>300 |
-| `test/rigging_realism_sts_contact.test.js` | 187 | Bộ kiểm thử vàng xác minh tiếp xúc bề mặt 3D thực (0mm khe hở), dầm chữ H, kích thước STS ISO 668/1161 và vật lý đứt cáp |

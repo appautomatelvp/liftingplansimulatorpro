@@ -64,7 +64,13 @@
             get craneVehicleCache() { return craneVehicleCache; },
             get customCraneMeshes() { return customCraneMeshes; },
             get createTelescopicBoomMesh() { return createTelescopicBoomMesh; },
-            get createLatticeBoomMesh() { return createLatticeBoomMesh; }
+            get createLatticeBoomMesh() { return createLatticeBoomMesh; },
+            get pullCompassGroup() { return pullCompassGroup; },
+            set pullCompassGroup(v) { pullCompassGroup = v; },
+            get pullDirectionArrow() { return pullDirectionArrow; },
+            set pullDirectionArrow(v) { pullDirectionArrow = v; },
+            get containerHomePadGroup() { return containerHomePadGroup; },
+            set containerHomePadGroup(v) { containerHomePadGroup = v; }
         };
 
         function initMaterials() { return GFX.SceneModules.initMaterials(_sceneDeps); }
@@ -97,220 +103,18 @@
             }
         }
 
-        // Helper: Builds a 4-section Nested Octagonal Telescopic Hydraulic Boom along local +Y from 0 to boomLen
-        function createTelescopicBoomMesh(boomLen, mat) {
-            const group = new THREE.Group();
-            const sections = 4;
-            const secLen = (boomLen * 1.08) / sections;
+        function createTelescopicBoomMesh(boomLen, mat) { return GFX.SceneModules.createTelescopicBoomMesh(boomLen, mat, _sceneDeps); }
+        function buildPullDirectionCompass3D() { return GFX.SceneModules.buildPullDirectionCompass3D(_sceneDeps); }
 
-            for (let s = 0; s < sections; s++) {
-                const frac = s / sections;
-                const rBot = 0.56 - s * 0.085;
-                const rTop = rBot - 0.015;
-                const yStart = frac * (boomLen - secLen * 0.35);
-                const actualLen = s === sections - 1 ? (boomLen - yStart) : secLen;
-
-                const tube = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, actualLen, 8), s === 0 ? mat : MATS.forgedAlloy);
-                tube.rotation.y = Math.PI / 8;
-                tube.scale.set(0.88, 1, 1.06); // Authentic Liebherr Oviform oval-octagonal cross section
-                tube.position.set(0, yStart + actualLen / 2, 0);
-                tube.castShadow = true;
-                group.add(tube);
-
-                if (s < sections - 1) {
-                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(rTop + 0.035, rTop + 0.035, 0.28, 8), MATS.darkSteel);
-                    collar.rotation.y = Math.PI / 8;
-                    collar.scale.set(0.88, 1, 1.06);
-                    collar.position.set(0, yStart + actualLen - 0.1, 0);
-                    group.add(collar);
-                }
-            }
-
-            // Luffing Cylinder Upper Pin Boss on Base Section (at y = 6.2m)
-            const lugBoss = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.45), MATS.darkSteel);
-            lugBoss.position.set(0, 6.2, 0.42);
-            group.add(lugBoss);
-
-            // Boom Nose Multi-Sheave Headblock Assembly at y = boomLen
-            const headCheek = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.05, 0.86), MATS.darkSteel);
-            headCheek.position.set(0, boomLen - 0.1, 0.18);
-            headCheek.castShadow = true;
-            group.add(headCheek);
-
-            [-0.18, 0.18].forEach(sx => {
-                const sheave = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 24), MATS.craneYellow);
-                sheave.rotation.z = Math.PI / 2;
-                sheave.position.set(sx, boomLen + 0.02, 0.36);
-                group.add(sheave);
-            });
-
-            return group;
-        }
-
-        // Builds a 3D Compass Rose & Pulling Vector Arrow around the Cargo so users see exact Rotation & Pull Direction
-        function buildPullDirectionCompass3D() {
-            pullCompassGroup = new THREE.Group();
-            pullCompassGroup.position.set(0, 0.02, 0);
-
-            const outerRing = new THREE.Mesh(
-                new THREE.RingGeometry(4.2, 4.30, 64),
-                new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
-            );
-            outerRing.rotation.x = -Math.PI / 2;
-            outerRing.userData.noCADEdge = true;
-            pullCompassGroup.add(outerRing);
-
-            const innerRing = new THREE.Mesh(
-                new THREE.RingGeometry(2.8, 2.85, 48),
-                new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
-            );
-            innerRing.rotation.x = -Math.PI / 2;
-            innerRing.userData.noCADEdge = true;
-            pullCompassGroup.add(innerRing);
-
-            pullDirectionArrow = new THREE.ArrowHelper(
-                new THREE.Vector3(1, 0, 0),
-                new THREE.Vector3(0, 0.12, 0),
-                3.5,
-                0x10b981,
-                0.55,
-                0.32
-            );
-            pullDirectionArrow.visible = false;
-            pullCompassGroup.add(pullDirectionArrow);
-
-            scene.add(pullCompassGroup);
-        }
-
-        // ============================================================================
-        // 9C. ULTRA-CLEAR 3D GROUND ANGLE INDICATOR & SPREADER REFERENCE AXES
-        // Yellow Ribbon (Parallel to Spreader) & Red Ribbon (Perpendicular to Spreader),
-        // Swept Arc, and Large Clean Degree Readout outside the cargo.
-        // ============================================================================
         let groundAngleBadgeTexture = null;
         let groundAngleBadgeCanvas = null;
         let groundAngleParts = {};
         let containerHomePadGroup = null;
 
-        /** ISO / container-family cargo — yellow home-pad L marks apply. */
-        function isContainerFamilyCargo(type) {
-            const t = String(type || state.cargoType || '').toLowerCase();
-            if (!t || t === 'excavator') return false;
-            return /container|iso|opentop|flatrack|platform|reefer|isotank|halfheight|drybulk/.test(t);
-        }
-
-        /** Clear frozen home pad so the next grounded pose becomes the new reference. */
-        function invalidateContainerHomePad() {
-            if (phy) phy.containerHomePad = null;
-            if (containerHomePadGroup) containerHomePadGroup.visible = false;
-        }
-
-        function ensureContainerHomePadGroup() {
-            if (containerHomePadGroup && containerHomePadGroup.parent && containerHomePadGroup.userData.thickLegs) {
-                return containerHomePadGroup;
-            }
-            if (containerHomePadGroup && containerHomePadGroup.parent) {
-                scene.remove(containerHomePadGroup);
-            }
-            containerHomePadGroup = new THREE.Group();
-            containerHomePadGroup.name = 'ContainerHomePadMarks';
-            const mat = new THREE.MeshBasicMaterial({
-                color: 0xfacc15,
-                transparent: true,
-                opacity: 0.92,
-                depthWrite: false,
-                fog: false
-            });
-            // 4 corners × 2 legs — solid ribbons (~20 cm thick), not hairline GL lines
-            const legs = [];
-            for (let i = 0; i < 8; i++) {
-                const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
-                mesh.frustumCulled = false;
-                mesh.renderOrder = 28;
-                mesh.userData.noCADEdge = true;
-                containerHomePadGroup.add(mesh);
-                legs.push(mesh);
-            }
-            containerHomePadGroup.userData.thickLegs = legs;
-            scene.add(containerHomePadGroup);
-            return containerHomePadGroup;
-        }
-
-        /**
-         * Yellow L chalk marks at the four ground corners of a container, offset 30 cm
-         * outside each corner, ~20 cm stroke thickness. Stamped while seated; frozen on
-         * first lift so set-down drift from wind/rain is visible against the original pad.
-         */
-        function updateContainerHomePadMarks() {
-            if (!scene || !phy) return;
-            if (!isContainerFamilyCargo(state.cargoType)) {
-                if (containerHomePadGroup) containerHomePadGroup.visible = false;
-                return;
-            }
-            const g = ensureContainerHomePadGroup();
-            const grounded = !!(state.poseLock || (phy.groundClearance || 0) < 0.08);
-            let pad = phy.containerHomePad;
-
-            if ((!pad || !pad.frozen) && grounded && phy.cargoPos) {
-                const yaw = THREE.MathUtils.degToRad(state.cargoYawDeg || 0);
-                pad = phy.containerHomePad = {
-                    frozen: false,
-                    x: phy.cargoPos.x,
-                    z: phy.cargoPos.z,
-                    yaw,
-                    L: Math.max(0.5, state.L || 6),
-                    W: Math.max(0.5, state.W || 2.4)
-                };
-            }
-            if (pad && !pad.frozen && !grounded) {
-                pad.frozen = true;
-            }
-            if (!pad) {
-                g.visible = false;
-                return;
-            }
-
-            const OFF = 0.30;   // inner edge of L is 30 cm outside container corner
-            const THICK = 0.20; // ~20 cm chalk stroke width
-            const ARM = 0.85;   // L leg length along each edge (excludes corner block)
-            const HGT = 0.025;
-            const y = HGT * 0.5;
-            const halfL = pad.L * 0.5;
-            const halfW = pad.W * 0.5;
-            const cy = Math.cos(pad.yaw);
-            const sy = Math.sin(pad.yaw);
-            const toWorld = (lx, lz) => ({
-                x: pad.x + lx * cy + lz * sy,
-                z: pad.z - lx * sy + lz * cy
-            });
-
-            const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-            const legs = g.userData.thickLegs;
-            for (let c = 0; c < 4; c++) {
-                const sx = corners[c][0];
-                const sz = corners[c][1];
-                // Both legs include the THICK×THICK corner block so the outer
-                // corner meets as a clean square (no stepped / broken notch).
-                // Along-L: x ∈ [halfL+OFF-ARM, halfL+OFF+THICK], z ∈ [halfW+OFF, halfW+OFF+THICK]
-                const alongL = legs[c * 2];
-                const lx0 = sx * (halfL + OFF + (THICK - ARM) * 0.5);
-                const lz0 = sz * (halfW + OFF + THICK * 0.5);
-                const w0 = toWorld(lx0, lz0);
-                alongL.position.set(w0.x, y, w0.z);
-                alongL.rotation.set(0, pad.yaw, 0);
-                alongL.scale.set(ARM + THICK, HGT, THICK);
-
-                // Along-W: x ∈ [halfL+OFF, halfL+OFF+THICK], z ∈ [halfW+OFF-ARM, halfW+OFF+THICK]
-                const alongW = legs[c * 2 + 1];
-                const lx1 = sx * (halfL + OFF + THICK * 0.5);
-                const lz1 = sz * (halfW + OFF + (THICK - ARM) * 0.5);
-                const w1 = toWorld(lx1, lz1);
-                alongW.position.set(w1.x, y, w1.z);
-                alongW.rotation.set(0, pad.yaw, 0);
-                alongW.scale.set(THICK, HGT, ARM + THICK);
-            }
-            g.visible = true;
-        }
+        function isContainerFamilyCargo(type) { return GFX.SceneModules.isContainerFamilyCargo(type, state); }
+        function invalidateContainerHomePad() { return GFX.SceneModules.invalidateContainerHomePad(_sceneDeps); }
+        function ensureContainerHomePadGroup() { return GFX.SceneModules.ensureContainerHomePadGroup(_sceneDeps); }
+        function updateContainerHomePadMarks() { return GFX.SceneModules.updateContainerHomePadMarks(_sceneDeps); }
 
         function makeAxisTagTexture(text, color, bgColor = 'rgba(15, 23, 42, 0.94)') {
             const canvas = document.createElement('canvas');
@@ -753,73 +557,7 @@
             }
         }
 
-        // Helper to generate a realistic 3D Lattice Crane Boom / Truss along local +Y axis from 0 to boomLen
-        function createLatticeBoomMesh(boomLen, width, mat) {
-            const group = new THREE.Group();
-            const halfW = width / 2;
-            const chordMat = mat || MATS.yellowHazard;
-            // Unique geometries per chord so deformation / UV never share torn buffers
-            const makeChord = (cx, cz) => {
-                const chord = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, boomLen, 10), chordMat);
-                chord.position.set(cx, boomLen / 2, cz);
-                chord.castShadow = true;
-                chord.receiveShadow = true;
-                group.add(chord);
-            };
-            makeChord(-halfW, -halfW);
-            makeChord(halfW, -halfW);
-            makeChord(-halfW, halfW);
-            makeChord(halfW, halfW);
-
-            const numBays = Math.max(6, Math.round(boomLen / 1.4));
-            const bayH = boomLen / numBays;
-            const strutLen = Math.hypot(width, bayH);
-
-            for (let i = 0; i < numBays; i++) {
-                const yMid = (i + 0.5) * bayH;
-                // Bay frames (box) + diagonal lacing — full 3D volume, not a flat X
-                [[-halfW, -halfW, halfW, -halfW], [-halfW, halfW, halfW, halfW],
-                 [-halfW, -halfW, -halfW, halfW], [halfW, -halfW, halfW, halfW]].forEach(([x0, z0, x1, z1]) => {
-                    const dx = x1 - x0, dz = z1 - z0;
-                    const len = Math.hypot(dx, dz) || 0.01;
-                    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 6), chordMat);
-                    rail.position.set((x0 + x1) * 0.5, yMid, (z0 + z1) * 0.5);
-                    rail.quaternion.setFromUnitVectors(
-                        new THREE.Vector3(0, 1, 0),
-                        new THREE.Vector3(dx, 0, dz).normalize()
-                    );
-                    rail.castShadow = true;
-                    group.add(rail);
-                });
-                [-halfW, halfW].forEach(fz => {
-                    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, strutLen, 6), chordMat);
-                    s.position.set(0, yMid, fz);
-                    s.rotation.z = Math.atan2(width, bayH) * (i % 2 === 0 ? 1 : -1);
-                    s.castShadow = true;
-                    group.add(s);
-                });
-                [-halfW, halfW].forEach(fx => {
-                    const sSide = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, strutLen, 6), chordMat);
-                    sSide.position.set(fx, yMid, 0);
-                    sSide.rotation.x = Math.atan2(width, bayH) * (i % 2 === 0 ? -1 : 1);
-                    sSide.castShadow = true;
-                    group.add(sSide);
-                });
-            }
-
-            // End plates at both tips so the lattice reads as a closed compression beam
-            [0, boomLen].forEach(yTip => {
-                const tipHead = new THREE.Mesh(
-                    new THREE.BoxGeometry(width + 0.08, 0.10, width + 0.08),
-                    MATS.yellowHazard || chordMat
-                );
-                tipHead.position.set(0, yTip, 0);
-                tipHead.castShadow = true;
-                group.add(tipHead);
-            });
-
-            return group;
-        }
+        function createLatticeBoomMesh(boomLen, width, mat) { return GFX.SceneModules.createLatticeBoomMesh(boomLen, width, mat, _sceneDeps); }
 
         // Updates the 3D Crane Boom / Trolley & 4-Part Hoist Ropes to dynamically track `phy.hookPos`
         function updateCraneKinematics() {
