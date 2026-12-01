@@ -12,3 +12,5 @@ export { getRiggingTopology, getRiggingBOM } from './RiggingTopologyResolver.js'
 export { updateRiggingBOMUI } from './RiggingBomUiRenderer.js';
 export { updateCableQuickSelector, syncCableControlsSelection } from './CableSelectorAndSelection.js';
 export { syncSlingSlidersFromState } from './SlingSlidersSync.js';
+export { updateLiftingBeamModeUI, updateStsBeamDimUI, applyLiftingBeamModes } from './StsAndBeamModeUi.js';
+export { applyStsAttachMode, applyStsSpreaderSize } from './StsAttachAndSizeActions.js';
