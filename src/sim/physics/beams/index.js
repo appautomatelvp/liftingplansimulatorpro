@@ -104,3 +104,9 @@ export {
   depenetrateBeamFromCargo,
   keepSolidsApart
 } from './BeamSolidDepenetration.js';
+export {
+  stepXpbdSubstepBodiesAndCables
+} from './XpbdSubstepIntegrator.js';
+export {
+  stepXpbdSubstepContactsAndDamping
+} from './XpbdGroundAndDamping.js';
