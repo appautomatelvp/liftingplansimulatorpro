@@ -122,3 +122,17 @@ export {
   screenDistToBox3,
   pickGearNearPointer
 } from './GearRaycastPicker.js';
+export {
+  bindGearEditor,
+  getInteractiveGizmos,
+  hookDragNowMs,
+  setHookDragCommand
+} from './GearEditorBinderAndGizmos.js';
+export {
+  onPointerDown
+} from './ViewportPointerDownHandler.js';
+export {
+  onPointerMove,
+  finishPendingCtrlClick,
+  onPointerUp
+} from './ViewportPointerMoveUpHandler.js';
