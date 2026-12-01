@@ -1,120 +1,197 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE
-Tính năng: NÂNG CẤP MỸ THUẬT 3D STUDIO (IBL Softbox, Dynamic DPR, PBR Cân Bằng Công Nghiệp, Lưới Kỹ Thuật `fwidth`, Chế Độ `3D ↔ Bản Vẽ 2D`, Nút Đổi Nhanh Dark/Light 1 Chạm) & PHONG CÁCH NÚT BẤM CÔNG NGHIỆP (Cảm hứng từ `backsweep.com`)
-Nhánh Git: feat/horizon-clouds (Chờ Founder duyệt — chạy `./scripts/auto_backup.ps1 -FeatureName "backsweep-studio-visual-ui"` ngay trước khi bắt đầu Bước 1, sau khi thêm `backsweep.com/` vào `.gitignore` để không đóng gói thư mục tham khảo vào Git)
-Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước này — chờ Founder duyệt kế hoạch rồi gõ `làm tiếp`).
+Trạng thái: ACTIVE
+Tính năng: NÂNG CẤP LỚN SAFELIFT3D PLATFORM 2.0 — (1) SEO Đa Ngôn Ngữ Google/Bing + 4 Công Cụ Tính Nhanh Miễn Phí + Thư Viện Mẫu; (2) Nền Tảng Soạn Thảo 3D Chủ Động (3D Cargo Composer, Kho Dụng Cụ 1 Chạm, IndexedDB CAD Vault, Link Chia Sẻ 3D); (3) CMS Enterprise Plan & Entitlement Matrix (`/admin`)
+Nhánh Git: feat/horizon-clouds (Backup kép tạo bởi `./scripts/auto_backup.ps1 -FeatureName "platform-v2-seo-composer-cms"`)
+Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước này — Founder đã duyệt cả 3 giai đoạn và đồng ý mở khóa `firestore.rules` `[LOCK-04]` cho Giai đoạn 2 & 3).
 
 ---
 
-## 0. KẾT QUẢ KHÁM CODE & ĐỐI CHIẾU `backsweep.com` vs `SafeLift3D`
-1. **Độ nét & Bộ kết xuất (`src/graphics/SceneRenderer.js`):**
-   - Mức mặc định `QUALITY_TIERS.high` đang khóa trần `maxDPR: 1.0`, làm hình 3D kém sắc trên màn hình 2K/4K/Retina so với `backsweep.com` (dùng DPR động `1.0 → 2.0` theo năng lực GPU).
-   - `SceneRenderer.setSize(width, height)` hiện chỉ cập nhật `this.camera.aspect` (dành cho `PerspectiveCamera`), chưa xử lý `left/right/top/bottom` cho `OrthographicCamera`.
-2. **Ánh sáng môi trường & Nền sân khấu (`src/graphics/EnvironmentManager.js`, `src/graphics/HorizonSkyDome.js`, `src/sim/scene.js`):**
-   - `EnvironmentManager.generateProceduralSkyHDR()` hiện dùng gradient bầu trời êm, thiếu các mảng đèn hộp phản quang (Softbox / Ring Lightformer như `RoomEnvironment` của `backsweep.com`), nên vật liệu kim loại (móc cẩu, ma ní, dầm thép, cáp) chưa có dải phản chiếu sáng-tối sắc sâu.
-   - Lưới sàn hiện tại trong `src/sim/scene.js` (dòng 432–471) dùng `THREE.GridHelper` dạng đường line 1px cố định, dễ răng cưa và không có độ mịn phân cấp như lưới shader `fwidth` của `backsweep.com`.
-3. **Vật liệu PBR (`src/graphics/PBRMaterialFactory.js`, `src/graphics/pbr/*`):**
-   - Đã có đầy đủ bản đồ PBR hao mòn công nghiệp (`IndustrialWearPBR.js`, `StressPBRMaterials.js`), nhưng chưa có hiệu ứng tối dịu mặt gầm (`underside shading`: `skyLight = mix(underside, 1.0, smoothstep(-0.9, 0.5, upness))`) và hàm giảm nhấp nháy moiré theo khoảng cách (`dFdx/dFdy` fade) như `backsweep.com`.
-4. **Giao diện nút bấm (`src/styles/app.css`, `index.html`):**
-   - Bố cục hiện tại gồm `#top-bar`, `#dock-hud`, `#bottom-dock-bar`, `#right-side-drawer` và 5 popover nổi (`#dropdown-panel-camera`, `#display-options-popover`, `#gfx-menu-popover`, `#dropdown-panel-docs`, `#dropdown-panel-system`) đã được kiểm thử chặt bởi `e2e/layout.spec.js` và `e2e/saas-accessibility.spec.js`.
-   - Giao diện hiện có nhiều viền xanh dương/neon phát sáng (`sky-500`, `emerald`), chưa đồng bộ chất lì than chì + điểm nhấn vàng công nghiệp + độ khối tactile & chữ số chống rung `tabular-nums`.
+## 0. QUYẾT ĐỊNH FOUNDER ĐÃ CHỐT (10 CÂU HỎI + MỞ KHÓA)
+1. **(1C)** SEO Song ngữ Anh & Việt có đường dẫn riêng biệt (`/` cho EN, `/vi/` cho VI, kèm cặp `hreflang` + `canonical`).
+2. **(2A)** Trang gốc `/` là **Trang chủ giới thiệu sản phẩm chuẩn SEO (HTML tĩnh 100% cho Googlebot/Bingbot)**; Xưởng 3D SafeLift3D + Auth + `/admin` chạy tại `/app/` (có nút **"Launch 3D Studio / Mở Xưởng 3D"** nổi bật, kèm `_redirects` Cloudflare Pages & `vercel.json`).
+3. **(3A)** Bộ **4 trang công cụ tính nhanh miễn phí (không cần đăng nhập)** dùng trực tiếp công thức chuẩn trong `src/core/standards/` & `src/core/GroundPressureEngine.js` (`[LOCKED]`, không viết trùng lặp), mỗi trang có nút **"🚀 Chạy mô phỏng 3D phương án này trong SafeLift3D"** đẩy thẳng tham số vào `/app/?...`.
+4. **(4)** Tên miền chính: **`https://safelift3d.com`** (Cloudflare Pages / Vercel). Sinh sẵn `public/robots.txt`, `public/sitemap.xml`, `JSON-LD` (`SoftwareApplication`, `FAQPage`, `HowTo`), ảnh OG + soạn hướng dẫn 5 phút `docs/SEO_SEARCH_CONSOLE_GUIDE.md` để Founder tự nối Google Search Console & Bing Webmaster Tools.
+5. **(5A)** **Thư viện Phương án Mẫu công khai (`/gallery/`)** cho Google index + tính năng **Chia sẻ Link Xem Trước 3D Chỉ Đọc (`/share/:id`)** có dấu thương hiệu SafeLift3D và nút *"Tạo bản sao để chỉnh sửa"*.
+6. **(6A)** **Trình Lắp Ghép Kiện Hàng 3D Chủ Động (`3D Cargo Composer`)**: ghép khối cơ bản (Hộp, Ống trụ/Bồn, Khung chữ I, Chân đế skid, Nón cụt), chỉnh kích thước/vị trí/xoay/màu/vật liệu, bấm gắn **Tai cẩu (Padeye)** tự do (2/4/6/8 điểm), nhập khối lượng từng khối tự tính **Trọng tâm `CoG`**, lưu JSON nhẹ lên Firestore (`users/{uid}/customCargos/{slot}`) và nạp thẳng lên sân khấu 3D chạy vật lý XPBD.
+7. **(7A)** **Kho Dụng Cụ Nâng Hạ 1 Chạm (`My Rigging Warehouse`)**: 3 nhóm thiết bị công trường thực tế (Cáp/Xích/Cáp vải · Ma ní/Tăng đơ/Vòng khuyên · Dầm ngáng/Khung cẩu riêng) kèm hạn kiểm định; bấm **"⚡ Lắp vào 3D"** áp dụng thẳng thông số thật lên cảnh 3D & BOM xuất PDF.
+8. **(8B)** Đăng nhập xong vẫn **vào thẳng Xưởng 3D** như hiện nay; mở Hub Dự án / Kho Kiện hàng 3D / Kho Dụng cụ bằng nút nổi bật trên thanh trên cùng (không xáo trộn bố cục nút hiện có).
+9. **(9A)** File 3D nặng `.GLB/.OBJ/.STL` người dùng tự upload lưu bền vững nội bộ trên trình duyệt bằng **IndexedDB (`Local CAD Vault`)** (0 đồng, không tràn `localStorage` 5MB); toàn bộ mô hình ghép khối tham số JSON, Kho dụng cụ & Phương án nâng hạ lưu trên **Firestore miễn phí**.
+10. **(10 + A2)** Test chức năng thật ngon cho tài khoản cá nhân trước, đồng thời xây **CMS Enterprise Plan & Entitlement Matrix** trong `/admin` (`system_config/tier_entitlements`) để Admin toàn quyền điều chỉnh chi tiết mọi hạn mức số lượng, quyền tính năng và ngoại lệ từng user theo thời gian thực. **Founder đã đồng ý mở khóa `firestore.rules` (`[LOCK-04]`)** cho 3 tập dữ liệu mới (`users/{uid}/customCargos`, `sharedPlans`, `system_config/tier_entitlements`) với luật bảo mật chặt + kiểm chứng Emulator test.
 
 ---
 
-## 1. QUYẾT ĐỊNH FOUNDER ĐÃ CHỐT (A1–A5)
-1. **(A1) Không gian bối cảnh 3D:** **Giữ cả 2** — bổ sung chế độ mới **`Dark Studio`** (nền than chì tối giản + phòng đèn Softbox + lưới kỹ thuật mảnh kiểu Backsweep) song song với chế độ **Bãi cảng / Trời thực Việt Nam** hiện có.
-2. **(A2) Bố cục & Nút bấm UI:** **CHỈ nâng cấp màu sắc, độ khối tactile & font chữ của hệ nút bấm hiện có — TUYỆT ĐỐI KHÔNG di chuyển vị trí bất kỳ cụm nút nào** (giữ nguyên toàn bộ ID, cấu trúc `#top-bar`, `#bottom-dock-bar`, `#dock-hud`, `#right-side-drawer`).
-3. **(A3) Chế độ `3D ↔ Bản vẽ phẳng 2D (Orthographic)`:** **Có** — bổ sung nút chuyển nhanh giữa phối cảnh `3D` và hình chiếu phẳng `2D CAD` (tắt méo phối cảnh), hoạt động mượt cùng các góc `Đứng / Bên / Bằng / Iso` để soi kích thước và chụp ảnh xuất hồ sơ Lift Plan.
-4. **(A4) Phong cách chất liệu bề mặt 3D:** **Cân bằng công nghiệp** — tăng độ sáng sâu kim loại kiểu Studio (IBL Softbox + `underside shading` + `clearcoat` chuẩn) ở móc cẩu, ma ní, ống thép, dầm ngáng, nhưng **vẫn giữ vân sơn & độ hao mòn thực tế công trường** (không biến thành đồ chơi nhựa bóng lộn).
-5. **(A5) Đổi nhanh Sáng / Tối 1 chạm:** **Có** — bổ sung 1 nút nhỏ đổi nhanh **`Dark Studio` ↔ `Light CAD Sheet`** (nền sáng sạch chuẩn bản vẽ để xem/chụp in hồ sơ PDF) mà không cần mở sâu nhiều tầng menu.
-
----
+## 1. FILE CẤM ĐỤNG (`[LOCKED]` BẤT KHẢ XÂM PHẠM)
+- `src/core/physics-world/*` (`LOCK-01`), `src/core/standards/*` (`LOCK-02` — chỉ **import đọc** vào 4 công cụ SEO, CẤM sửa công thức), `src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` (`LOCK-03`), `src/sim/manifest.js` & các shim (`LOCK-05`), `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js` (`LOCK-06`), toàn bộ `src/sim/physics/*`.
+- **Chỉ được phép sửa `firestore.rules` (`LOCK-04`)** tại Bước 5 & Bước 9 theo đúng phạm vi Founder đã duyệt, bắt buộc chạy kiểm chứng `test/firestore-rules-emulator.mjs`.
 
 ## 2. RỦI RO & PHÒNG NGỪA
-- **Rủi ro 1 — Lộ thư mục tham khảo `backsweep.com/` vào Git/build:** Thêm `backsweep.com/` vào `.gitignore` ở đầu Bước 1 (trước khi chạy `auto_backup.ps1` commit snapshot) để giữ repo và bản build `dist/` sạch 100%.
-- **Rủi ro 2 — Phá vỡ test bố cục Playwright (`e2e/layout.spec.js`) hoặc che khuất nút trên Tablet/1080p:** Mọi style giao diện mới viết trong file riêng `src/styles/industrial_theme.css` (< 250 dòng), chỉ thay màu sắc/đổ bóng/bo viền/typography — KHÔNG đổi kích thước khung, chiều cao `#top-bar` (`44px`), chiều rộng `#right-side-drawer` hay vị trí dock.
-- **Rủi ro 3 — Tụt FPS trên máy văn phòng / Tablet khi nâng DPR:** Cơ chế Dynamic DPR khóa trần theo thiết bị (PC `high` tối đa `1.5x` mặc định, `studio`/`ultra` tới `2.0x`, Tablet cảm ứng vẫn khóa `≤ 1.5x`) và tự hạ xuống `1.0x` nếu trung bình khung hình rớt dưới `42 FPS`.
-- **Rủi ro 4 — Lỗi chọn điểm/kéo CoG/thước đo khi ở chế độ `2D Orthographic`:** Đồng bộ đầy đủ `camera` vào `controls.object`, `sceneRenderer.camera`, `raycaster.setFromCamera` và `setSize(w, h)` (hỗ trợ cả `isPerspectiveCamera` lẫn `isOrthographicCamera`).
+- **Rủi ro 1 — Di chuyển Xưởng 3D từ `/` sang `/app/` làm gãy link/test cũ:** Dùng Vite Multi-Page (`rollupOptions.input`), cập nhật `playwright.config.js` (`baseURL` hoặc route `/app/`), thêm `_redirects` (Cloudflare Pages) + `vercel.json` để `/app`, `/app/`, `/admin`, `/share/*` đều định tuyến sạch về `app/index.html`, và cập nhật `test/auth_screen.test.js` kiểm tra cả `index.html` lẫn `app/index.html`.
+- **Rủi ro 2 — Phình file cũ `⚠️>300` (`workspace_dashboard.js`, `admin_dashboard.js`, `shell_rebuild.js`, `presets_events.js`):** Mọi logic & UI mới bắt buộc tách thành module riêng **`< 250 dòng/file`** có `// @purpose:` ở dòng 1; file cũ chỉ thêm tối đa `≤ 25 dòng` import + gọi hàm.
+- **Rủi ro 3 — Cháy quota Firebase Spark:** Không dùng `onSnapshot` trên danh sách lớn (`customCargos`, `equipment`, `sharedPlans` đều dùng `getDocs` phân trang `limit(20)`), chỉ `onSnapshot` 1 tài liệu cấu hình duy nhất `system_config/tier_entitlements` (nhỏ < 4KB).
 
 ## 3. BỔ SUNG SAU (KHÔNG LÀM Ở LƯỢT NÀY)
-- Tái cấu trúc bố cục thanh công cụ thành các viên thuốc nổi rải quanh viewport (Founder đã chốt giữ nguyên vị trí cụm nút hiện có).
-- Thêm vật thể trang trí studio (cốc cà phê, hiệu ứng quét tia sáng tự động chạy qua thân thép kiểu showcase sản phẩm).
-- Xuất trực tiếp bản vẽ vector `.DXF / .SVG` từ chế độ `2D Orthographic`.
-
-## 4. FILE CẤM ĐỤNG (`[LOCKED]` & VÙNG CÁCH LY)
-- Toàn bộ `src/core/physics-world/*` (`LOCK-01`), `src/core/standards/*` (`LOCK-02`), `src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` (`LOCK-03`), `firestore.rules` (`LOCK-04`), `src/sim/manifest.js` & các shim (`LOCK-05`), `src/utils/firestoreSanitize.js` & `localDataStore.js` (`LOCK-06`), toàn bộ `src/sim/physics/*` (bảo toàn 100% XPBD solver).
+- Đồng bộ file `.GLB/.OBJ` nặng lên Cloudflare R2 đa thiết bị (đã chốt dùng IndexedDB 0 đồng trước).
+- Kho dùng chung đa thành viên cho Doanh nghiệp / Team RBAC (làm sau khi chốt mô hình giá gói dịch vụ).
+- Cổng thanh toán tự động VietQR / Stripe webhook (làm sau khi test xong chức năng và chốt bảng giá trong CMS).
 
 ---
 
-## 5. CÁC BƯỚC THỰC HIỆN TUẦN TỰ (MVP — Chạy 1 mạch Bước 1 → 6 sau khi Founder duyệt)
+## 4. CÁC BƯỚC THỰC HIỆN TUẦN TỰ (12 BƯỚC — 3 GIAI ĐOẠN)
+*(Mỗi bước xong: chạy lệnh kiểm tra + `npm run architecture:gate` → tick `[x]` → `git commit` 1 việc/commit. Không tự `git push`/deploy.)*
 
-### [x] Bước 1: Phòng Đèn Studio Softbox (`RoomEnvironment`), Preset `Dark Studio` & Dynamic DPR
-- **Chuẩn bị an toàn:** Thêm `backsweep.com/` vào `.gitignore` rồi chạy `./scripts/auto_backup.ps1 -FeatureName "backsweep-studio-visual-ui"`.
-- **Tạo mới:** `src/graphics/StudioLightingRig.js` (< 220 dòng, `@purpose: Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS`):
-  - `createStudioSoftboxEnvMap(THREE, renderer, options)`: dựng phòng đèn mềm (trần rect intensity cao, 2 dải đèn sườn trái/phải, vòng đèn phía trước — truyền cảm hứng từ `RoomEnvironment` của Backsweep) lọc qua `PMREMGenerator` và cache theo `WeakMap(renderer)` để dùng chung 0ms mỗi khung.
-  - `createAdaptiveDprController({ minDpr, maxDpr, targetFps })`: theo dõi khung hình thực tế để giữ nét `1.5x–2.0x` trên màn hình đẹp và tự hạ êm khi máy yếu (giữ trần `≤ 1.5x` trên Tablet cảm ứng).
-  - `STUDIO_DARK_PRESET`: cấu hình ánh sáng cho chế độ **`dark_studio`** (nền than chì `#14161a`, đèn chính sắc nét không gắt, đèn viền tách khối kim loại, `envIntensity: 1.45`).
-- **Sửa (≤ 25 dòng/file):**
-  - `src/graphics/HorizonSkyDome.js`: thêm preset `dark_studio` vào `LIGHTING_PRESETS` (giữ nguyên toàn bộ preset `liebherr_studio`, `overcast`, `print_plan`, `sunset`, `night`).
-  - `src/graphics/EnvironmentManager.js`: hỗ trợ `dark_studio` & `print_plan` dùng IBL Softbox từ `StudioLightingRig.js` (và trộn nhẹ dải phản quang softbox vào `generateProceduralSkyHDR` để kim loại sáng sâu hơn ngay cả ở chế độ Bãi cảng/Trời thực).
-  - `src/graphics/SceneRenderer.js` + `src/graphics/index.js`: nâng `QUALITY_TIERS.high.maxDPR` từ `1.0` lên `1.5` kèm `AdaptiveDprController` nhẹ; export `StudioLightingRig`.
-- **Tạo test:** `test/studio_lighting_and_dpr.test.js` kiểm tra preset `dark_studio`, cache Softbox envMap, giới hạn DPR theo PC/Tablet và hạ DPR khi FPS thấp.
-- **Kiểm tra xong:** `npx vitest run test/studio_lighting_and_dpr.test.js test/graphics.test.js` + `npm run architecture:gate`.
+---
 
-### [x] Bước 2: Nâng Cấp Bề Mặt PBR Cân Bằng Công Nghiệp (Bóng Mặt Gầm + Phay Kim Loại + Chống Nhấp Nháy Xa)
-- **Tạo mới:** `src/graphics/pbr/StudioFinishUpgrader.js` (< 210 dòng, `@purpose: Bổ sung shader bóng mặt gầm (underside shading), độ sâu clearcoat cân bằng công nghiệp và giảm nhấp nháy moiré theo khoảng cách cho vật liệu PBR`):
-  - `applyUndersideShading(material, undersideFactor = 0.55)`: gắn `onBeforeCompile` an toàn (bảo toàn hook cũ + `customProgramCacheKey`) để mặt hướng xuống sàn tự tối dịu theo `upness = inverseTransformDirection(normal, viewMatrix).y`, tạo cảm giác khối kim loại/hàng có sức nặng thật.
-  - `applyDistanceDetailFade(material, fadeRange = [0.08, 0.35])`: dùng `dFdx/dFdy` trên UV để làm mịn dần độ gồ ghề/nhám mịn khi camera zoom xa, triệt tiêu rỗ nhấp nháy trên cáp thép, xích và tôn sóng container.
-  - `applyBalancedIndustrialFinish(material, role)`: tinh chỉnh `envMapIntensity`, `clearcoat`, `clearcoatRoughness` theo vai trò (`forged_hardware`, `painted_steel`, `wire_rope`, `cargo_shell`) — đảm bảo ma ní/móc/dầm sáng sâu kiểu Studio nhưng vẫn giữ vân sơn & hao mòn công trường.
-- **Sửa (≤ 25 dòng/file):**
-  - `src/graphics/PBRMaterialFactory.js`: áp dụng `applyBalancedIndustrialFinish` & `applyUndersideShading` cho `createForgedShackleMaterial`, `createPaintedSteelBeamMaterial`, `createWireRopeMaterial`, `createChainAlloyMaterial`, `createIndustrialCargoMaterial` (bọc bảo vệ an toàn khi chạy trong môi trường test headless).
-  - `src/graphics/index.js`: export các helper từ `StudioFinishUpgrader.js`.
-- **Cập nhật / tạo test:** cập nhật `test/industrial_pbr_materials.test.js` kiểm tra idempotency (`customProgramCacheKey`), không ghi đè mất hook shader cũ, và thông số cân bằng công nghiệp.
-- **Kiểm tra xong:** `npx vitest run test/industrial_pbr_materials.test.js test/hyper_realistic_physics_pbr.test.js test/graphics.test.js` + `npm run architecture:gate`.
+### === GIAI ĐOẠN 1: SEO GOOGLE/BING ĐA NGÔN NGỮ + 4 CÔNG CỤ MIỄN PHÍ + THƯ VIỆN MẪU ===
 
-### [x] Bước 3: Sàn Lưới Kỹ Thuật Mảnh (`fwidth` Shader Grid) & Bóng Tiếp Xúc Mềm
-- **Tạo mới:** `src/graphics/TechGridFloor.js` (< 230 dòng, `@purpose: Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng`):
-  - `createTechGridFloor(THREE, options)`: mặt phẳng `ShaderMaterial` dùng công thức `abs(fract(r - 0.5) - 0.5) / fwidth(r)` vẽ 2 cấp lưới (`1m` mảnh + `5m` chính + trục tọa độ tâm `X/Z`), làm mờ mềm hình tròn về chân trời không lộ góc cắt, có `setTheme('dark' | 'light' | 'quay')` để hòa khớp tức thì với `Dark Studio`, `Light CAD Sheet` và `Bãi cảng`.
-  - `createSoftContactShadowPlane(THREE)`: tạo lớp bóng tiếp xúc radial mượt (`CanvasTexture` mờ đa tầng, `depthWrite: false`, `polygonOffset`) tự co giãn bám theo `(L, W)` và chiều cao nâng `y` của kiện hàng (nhạt dần khi kiện nhấc lên khỏi mặt đất → tăng cảm nhận chiều cao thực tế rõ rệt, chi phí GPU ~0 ms).
-- **Sửa (≤ 25 dòng/file):**
-  - `src/graphics/index.js`: export `createTechGridFloor`, `createSoftContactShadowPlane`.
-  - `src/sim/scene.js`: thay thế/đồng bộ `gridHelper` bằng `TechGridFloor` + gắn `SoftContactShadowPlane` dưới nhóm sàn, cập nhật tự động khi đổi preset (`dark_studio` ẩn bề mặt bê tông thô để lộ nền than chì studio + lưới kỹ thuật sắc nét; `liebherr_studio`/`overcast`/`sunset` vẫn giữ trọn mặt sân bê tông cảng + lưới mảnh).
-  - `src/sim/telemetry.js` (≤ 12 dòng): cập nhật độ mờ & tọa độ `(x, z)` của bóng tiếp xúc theo vị trí kiện hàng thực tế.
-- **Tạo test:** `test/tech_grid_floor.test.js` kiểm tra chuyển theme `dark/light/quay`, độ mờ bóng tiếp xúc theo cao độ nâng `cargoY` và `dispose()` sạch tài nguyên GPU.
-- **Kiểm tra xong:** `npx vitest run test/tech_grid_floor.test.js test/optimize_horizon_cargo_perf.test.js` + `npm run architecture:gate`.
+#### [ ] Bước 1: Kiến trúc Vite Multi-Page (`/` Trang chủ SEO EN, `/vi/` Trang chủ SEO VI, `/app/` Xưởng 3D) & Định tuyến Hosting
+- **Sửa / Tạo mới:**
+  - Di chuyển nội dung ứng dụng 3D hiện tại từ `index.html` sang `app/index.html` (giữ nguyên 100% DOM ID, script `/src/main.js`, CSS).
+  - Tạo mới `index.html` (< 240 dòng) — **Trang chủ SEO Tiếng Anh (`https://safelift3d.com/`)**: HTML tĩnh 100%, chuẩn `H1–H3`, từ khóa tự nhiên (*3D Lifting Plan Software*, *Rigging Simulator*, *Crane Lift Planner*, *ASME P30.1 / B30.9 / B30.20 / DNV-ST-N001*), thẻ `canonical`, `hreflang` (`en`, `vi`, `x-default`), `OpenGraph` + `Twitter Card`, `JSON-LD` (`SoftwareApplication` + `FAQPage`), nút nổi bật **"Launch 3D Studio →"** (`/app/`), liên kết tới 4 công cụ miễn phí & `/gallery/`.
+  - Tạo mới `vi/index.html` (< 240 dòng) — **Trang chủ SEO Tiếng Việt (`https://safelift3d.com/vi/`)**: tối ưu từ khóa *"Phần mềm lập phương án nâng hạ 3D"*, *"Mô phỏng cẩu hàng 3D"*, *"Tính toán lực căng góc cáp sling"*, song ngữ đầy đủ với `/`.
+  - Tạo mới `src/seo/landing.css` (< 220 dòng, `@purpose: Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu`).
+  - Cập nhật `vite.config.js`: khai báo `build.rollupOptions.input` đa trang (`main`, `vi`, `app`, `gallery`, và 4 cặp công cụ).
+  - Tạo `public/_redirects` (Cloudflare Pages) & `vercel.json`: định tuyến sạch `/app`, `/app/*`, `/admin`, `/share/*` → `/app/index.html` (giữ nguyên security headers trong `public/_headers`).
+- **Cập nhật test:** Cập nhật đường dẫn kiểm tra trong `test/auth_screen.test.js` (kiểm tra cả `index.html`, `vi/index.html`, `app/index.html` không lộ SĐT/email thô) và `playwright.config.js` (`baseURL` trỏ `/app/` cho bộ test simulator hiện có).
+- **Kiểm tra xong:** `npm run build` + `npx vitest run test/auth_screen.test.js test/security_headers.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 4: Chế Độ `3D ↔ Bản Vẽ 2D (Orthographic)`, Chuyển Góc Camera Êm & Nút 1 Chạm `Dark / Light`
-- **Tạo mới:** `src/graphics/OrthoCameraBridge.js` (< 220 dòng, `@purpose: Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast và nội suy chuyển góc camera êm ái`):
-  - `createDualProjectionController({ THREE, perspectiveCamera, controls, sceneRenderer })`: quản lý song song 1 `OrthographicCamera`, chuyển qua lại `setProjectionMode('3d' | '2d')` giữ nguyên khung hình (tính `frustumSize = 2 * dist * tan(fov/2)` sao cho chuyển `3D ↔ 2D` không bị nhảy kích thước vật thể!), tự cập nhật `controls.object`, `sceneRenderer.camera`, và `resize(w, h)`.
-  - `animateCameraPose(camera, controls, targetPos, targetLookAt, durationMs = 420)`: nội suy `cubicEaseOut` êm ái (như `cameraMoves` của Backsweep), tự hủy ngay nếu người dùng chạm chuột xoay tay.
-  - `createQuickStudioThemeController({ envManager, techGrid, onModeChange })`: chuyển 1 chạm giữa **`Dark Studio`** (`dark_studio` + giao diện tối) và **`Light CAD Sheet`** (`print_plan` + `body.theme-light-cad`), đồng thời ghi nhớ chế độ trước đó và đồng bộ dropdown `#sel-gfx-preset`.
-- **Sửa (≤ 25 dòng/file — KHÔNG di chuyển vị trí cụm nút cũ):**
-  - `src/graphics/SceneRenderer.js`: cập nhật `setSize(width, height)` hỗ trợ cả `camera.isOrthographicCamera` (cập nhật `left/right/top/bottom`) và `setCamera(cam)` đồng bộ `renderPass.camera` / `aoPass.camera`.
-  - `index.html`:
-    - Thêm `<option value="dark_studio">🖤 Dark Studio (Lưới Kỹ Thuật)</option>` vào `#sel-gfx-preset`.
-    - Thêm 2 nút nhỏ nằm GỌN bên trong cấu trúc có sẵn (KHÔNG đổi vị trí nút cũ): (1) cặp nút chuyển `3D | Bản vẽ 2D` ngay đầu `#dropdown-panel-camera` (và 1 nút nhỏ `#btn-toggle-ortho` cạnh cụm nút Cam trong `#bottom-dock-bar` nếu đủ chỗ không tràn 1080p), (2) nút 1 chạm `#btn-toggle-studio-theme` (`🌙/☀️`) nằm trong `#gfx-menu-popover` và cạnh `#btn-toggle-gfx` (cỡ icon vuông gọn `26px`, kiểm tra không tràn `#top-bar`).
-  - `src/sim/session/presets_events.js`: đấu nối sự kiện `setProjectionMode`, `animateCameraPose` cho các nút `.cam-btn`, và nút 1 chạm `Dark Studio ↔ Light CAD` (kèm cập nhật nhãn song ngữ VI/EN trong `src/i18n/sim_ui_phrases.js`).
-- **Tạo test:** `test/ortho_camera_and_theme_toggle.test.js` kiểm tra bảo toàn tỉ lệ khung hình khi đổi `3D ↔ 2D`, `SceneRenderer.setSize` với `OrthographicCamera`, và chuyển trạng thái 1 chạm `Dark Studio ↔ Light CAD`.
-- **Kiểm tra xong:** `npx vitest run test/ortho_camera_and_theme_toggle.test.js test/v2_ux_dunnage_ruler_regression.test.js` + `npm run architecture:gate`.
+#### [ ] Bước 2: Động cơ Tính Toán Dùng Chung & 4 Trang Công Cụ Tính Nhanh Miễn Phí (EN + VI)
+- **Tạo mới:**
+  - `src/seo/mini_tools_engine.js` (< 210 dòng, `@purpose: Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/`):
+    - `calcSlingTensionTool({ loadT, legs, angleDeg, slingType, diameterMm })` → gọi `src/core/standards/slingAngle.js` + `wireRope.js`/`chain.js`/`syntheticSling.js`.
+    - `lookupRiggingWllTool({ category, grade, sizeMm, hitch })` → tra bảng SWL/MBL chuẩn ASME B30.9 / EN 1492-1 / B30.26.
+    - `calcGroundPressureTool({ outriggerLoadT, matLengthM, matWidthM, soilType })` → gọi `src/core/GroundPressureEngine.js`.
+    - `calcCogAsymmetricTool({ loadT, L, W, cogX, cogZ })` → tính tải 4 điểm lệch trọng tâm & cảnh báo vượt SWL.
+    - `buildLaunch3dUrl(toolParams)` → sinh URL `/app/?fromTool=...&load=...&L=...&W=...&angle=...` để người dùng bấm **"🚀 Chạy mô phỏng 3D ngay"** là Xưởng 3D tự nạp đúng thông số đó!
+  - `src/seo/mini_tools_ui.js` (< 220 dòng, `@purpose: Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI`).
+  - Tạo 4 trang công cụ Tiếng Anh & 4 trang Tiếng Việt (HTML tĩnh gọn < 180 dòng/trang, có bảng FAQ + `JSON-LD` `HowTo` + nút mở 3D):
+    - `tools/sling-tension-calculator/index.html` & `vi/cong-cu/tinh-luc-cang-cap/index.html`
+    - `tools/rigging-wll-lookup/index.html` & `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html`
+    - `tools/ground-bearing-pressure/index.html` & `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html`
+    - `tools/cog-asymmetric-lift/index.html` & `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html`
+- **Sửa mỏng (`≤ 18 dòng`):** `src/sim/session/presets_events.js` đọc query param `?fromTool=...` khi Xưởng 3D khởi động để nạp sẵn trọng lượng/kích thước/CoG từ công cụ SEO sang!
+- **Tạo test:** `test/seo_mini_tools.test.js` (Golden Test kiểm chứng số liệu 4 công cụ khớp 100% tiêu chuẩn `[LOCKED]` & URL truyền tham số sang `/app/`).
+- **Kiểm tra xong:** `npx vitest run test/seo_mini_tools.test.js` + `npm run build` + `npm run architecture:gate`.
 
-### [x] Bước 5: Hệ Mỹ Thuật Nút Bấm Công Nghiệp (Than Chì Lì – Vàng Công Nghiệp – Độ Khối Tactile)
-- **Tạo mới:** `src/styles/industrial_theme.css` (< 245 dòng, `@purpose: Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ`):
-  - Định nghĩa bộ biến màu sạch theo ngôn ngữ `backsweep.com`:
-    - Nền panel than chì lì: `#141518` / `#1b1d21` (thay xanh tím đậm `#0b1120` chói viền xanh neon).
-    - Viền hairline tinh gọn: `rgba(255, 255, 255, 0.11)` và rãnh lõm nội bộ (`inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.45)`).
-    - Nút `.pendant-btn` kiểu phím bấm máy công nghiệp tactile (mặt nút nâng nhẹ, nhấn xuống lún `1px`, trạng thái `.active` dùng **vàng công nghiệp `#f5c518` chữ than đen `#111317`** cực rõ nét; giữ màu cảnh báo đỏ/xanh lá dịu chuẩn an toàn công nghiệp).
-    - Typography: áp dụng `font-variant-numeric: tabular-nums` cho toàn bộ `#dock-hud`, `.hud-val`, `.label-3d`, và badge tải trọng `#top-bar` để số chạy mượt không rung lắc; tiêu đề ngắn dùng độ đậm cô đọng (`letter-spacing` chuẩn kỹ thuật).
-    - Chế độ `body.theme-light-cad`: chuyển nền HUD/nhãn 3D/popover sang tông giấy bản vẽ kỹ thuật trắng xám sạch (`#f4f5f7` / mực `#181b20`) khi bấm nút 1 chạm Light CAD Sheet, vẫn đảm bảo độ tương phản WCAG ≥ 4.5:1.
-- **Sửa (≤ 10 dòng/file):**
-  - `index.html`: tải thêm `<link rel="stylesheet" href="/src/styles/industrial_theme.css">` sau `app.css` (và thêm Google Font `Barlow Condensed:wght@600;700;800` cho tiêu đề kỹ thuật).
-- **Kiểm tra xong:** `npm run build` + kiểm tra CSS không đè hỏng `tablet.css` hoặc `saas.css`.
+#### [ ] Bước 3: Thư Viện Phương Án Mẫu Công Khai (`/gallery/` & `/vi/thu-vien-mau/`)
+- **Tạo mới:**
+  - `src/seo/sample_gallery_data.js` (< 190 dòng, `@purpose: Danh mục 8 phương án nâng hạ 3D tiêu biểu (Flat Rack 40ft, Transformer OOG, H-Beam Spreader, Steel Pipe, STS Container, Crane Tandem...) kèm thông số ASME & link mở 3D trực tiếp`).
+  - `gallery/index.html` & `vi/thu-vien-mau/index.html` (< 190 dòng/trang): trang HTML tĩnh trình bày 8 thẻ phương án mẫu (có bảng tải, góc sling, chuẩn ASME/DNV, JSON-LD `CollectionPage`), mỗi thẻ có nút **"Mở chạy thử 3D trong SafeLift3D →"** (`/app/?sample=<id>`).
+- **Sửa mỏng (`≤ 15 dòng`):** `src/sim/session/presets_events.js` nhận `?sample=<id>` nạp đúng preset kiện hàng + ngáng + cẩu tương ứng.
+- **Kiểm tra xong:** `npm run build` + kiểm tra 8 sample ID khớp 100% trong `test/seo_mini_tools.test.js`.
 
-### [x] Bước 6: Kiểm Thử Toàn Diện, Đo Hiệu Năng & Nghiệm Thu Cuối
-- Chạy đầy đủ bộ kiểm định:
-  - `npx vitest run` (toàn bộ ~65+ file test, yêu cầu xanh 100%).
-  - `npm run architecture:gate` (xác nhận không vi phạm Physics Quarantine).
-  - `npm run build` và `npm run check:dist` (xác nhận không rò rỉ dữ liệu hay kéo nhầm file trong `backsweep.com/`).
-  - `npx playwright test e2e/layout.spec.js e2e/saas-accessibility.spec.js --project=fhd-1080p` (chứng minh KHÔNG làm lệch/che khuất bất kỳ nút bấm nào trên bố cục hiện có).
-  - `./scripts/auto_check.ps1` (kiểm tra mọi file mới < 300 dòng, có `@purpose`, không key lộ).
-- Cập nhật `auto_memory/CONTEXT.md`, `STATE.md`, đổi `PLAN.md` sang `DONE`, và chạy `./scripts/auto_log.ps1`.
-- **KHÔNG tự `git push` hay deploy** khi chưa có lệnh cho phép từ Founder.
+#### [ ] Bước 4: Bộ SEO Kỹ Thuật Hoàn Chỉnh (`robots.txt`, `sitemap.xml`, OG Image) & Tài Liệu Search Console 5 Phút
+- **Tạo mới:**
+  - `public/robots.txt`: cho phép Googlebot/Bingbot lập chỉ mục toàn bộ trang công khai (`/`, `/vi/`, `/tools/`, `/vi/cong-cu/`, `/gallery/`, `/vi/thu-vien-mau/`), chặn `/admin`, khai báo `Sitemap: https://safelift3d.com/sitemap.xml`.
+  - `public/sitemap.xml` (và script nhỏ `scripts/generate-sitemap.mjs` < 90 dòng tự đồng bộ ngày `lastmod` và cặp `xhtml:link hreflang` cho mọi URL `https://safelift3d.com/...`).
+  - `docs/SEO_SEARCH_CONSOLE_GUIDE.md` (< 150 dòng): hướng dẫn từng bước bằng tiếng Việt đời thường cách xác minh `https://safelift3d.com` trên **Google Search Console** & **Bing Webmaster Tools**, gửi `sitemap.xml` và kiểm tra index sau deploy.
+- **Tạo test:** `test/seo_assets.test.js` kiểm tra `robots.txt`, `sitemap.xml` hợp lệ XML, mọi URL đều là `https://safelift3d.com/...`, tất cả trang SEO có đủ `<title>`, `meta description`, `canonical`, `hreflang`, `JSON-LD` và **0 chuỗi lộ SĐT/email thô**.
+- **Kiểm tra xong:** `npx vitest run test/seo_assets.test.js test/seo_mini_tools.test.js` + `npm run build` + `npm run check:dist`.
+
+---
+
+### === GIAI ĐOẠN 2: NỀN TẢNG SOẠN THẢO 3D CHỦ ĐỘNG (KIỂU WORD / POWERPOINT 3D) ===
+
+#### [ ] Bước 5: Mô Hình Dữ Liệu `Custom 3D Cargo`, Bộ Dựng Mesh 3D Tham Số & Luật Firestore `[LOCK-04]`
+- **Tạo mới:**
+  - `src/core/CustomCargoSchema.js` (< 210 dòng, `@purpose: Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực — không phụ thuộc DOM/Three.js`):
+    - `PRIMITIVE_KINDS = ['box', 'cylinder', 'ibeam', 'skid', 'frustum']`.
+    - `validateCustomCargoDef(raw)` (kẹp giới hạn tối đa 32 khối con, 16 tai cẩu, chuẩn hóa tên/màu/vật liệu, chống lỗi NaN/âm).
+    - `computeCustomCargoMassAndCoG(def)` → tính tổng khối lượng `totalMassT`, hộp bao `{ L, W, H }` và tọa độ Trọng tâm `{ cogX, cogY, cogZ }` bằng trung bình gia quyền theo từng khối con!
+  - `src/graphics/CustomCargoMeshBuilder.js` (< 230 dòng, `@purpose: Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema`):
+    - `buildCustomCargoGroup(THREE, cargoDef, pbrFactory)` → trả về `{ group, bounds, lugLocals }`, tự gắn padeye thép có lỗ chốt vào đúng tọa độ `(x, y, z)` người dùng đặt.
+  - `src/saas/custom_cargo_data.js` (< 180 dòng, `@purpose: CRUD đọc/lưu/nhân bản/xóa kiện hàng 3D tự tạo trong Firestore users/{uid}/customCargos/{slot} qua bộ giáp prepareFirestorePayload`).
+- **Sửa (`firestore.rules` `[LOCK-04]` — Founder đã đồng ý mở khóa):**
+  - Thêm luật chặt cho `users/{uid}/customCargos/{itemId}` (kiểm tra `activeOwner(uid)`, `validCustomCargo(uid)`, giới hạn JSON `<= 24 KB`, slot hợp lệ) và cập nhật `test/firestore-rules-emulator.mjs`.
+- **Tạo test:** `test/custom_cargo_composer.test.js` kiểm tra validate schema, công thức tính `totalMassT` & `CoG` lệch tâm (Golden Test), dựng mesh Three.js đủ khối + padeye.
+- **Kiểm tra xong:** `npx vitest run test/custom_cargo_composer.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 6: Giao Diện Trình Lắp Ghép `3D Cargo Composer` & Đưa Thẳng Lên Sân Khấu 3D
+- **Tạo mới:**
+  - `src/ui/custom_cargo_composer.js` (< 245 dòng, `@purpose: Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/xóa/chỉnh khối con, gắn tai cẩu 2/4/6/8 điểm, xem trước CoG & bấm đưa thẳng lên Xưởng 3D)`):
+    - Danh sách khối con + nút thêm nhanh (`+ Hộp`, `+ Ống/Bồn`, `+ Dầm chữ I`, `+ Chân đế`, `+ Nón cụt`), thanh chỉnh `Dài/Rộng/Cao`, `X/Y/Z`, góc xoay, khối lượng `tấn`, chất liệu (`Thép sơn`, `Inox`, `Gỗ`, `Bê tông`) & bảng màu công nghiệp.
+    - Trình quản lý **Tai cẩu (Padeyes)**: nút chọn nhanh mẫu `4 góc đỉnh`, `4 góc đáy`, `2 điểm đối xứng` hoặc nhập tọa độ `(x, y, z)` tự do.
+    - Live readout: Tổng tải trọng, kích thước `L × W × H`, tọa độ `CoG` tự động + 2 nút hành động: **"💾 Lưu vào Kho 3D"** và **"🚀 Đưa lên Sân khấu 3D"**.
+  - `src/styles/composer_modal.css` (< 140 dòng, `@purpose: Giao diện gọn chuẩn Than chì – Vàng công nghiệp cho 3D Cargo Composer và Kho Dụng Cụ 1 Chạm`).
+- **Sửa mỏng (`≤ 22 dòng/file`):**
+  - `src/sim/cargo/shell_rebuild.js`: hỗ trợ `state.cargoType === 'custom_composed'` gọi `GFX.buildCustomCargoGroup(THREE, state.customCargoDef, pbrFactory)` và đồng bộ danh sách tai cẩu `lugLocals` + `L, W, H, mass, cogX, cogZ` vào mô phỏng XPBD!
+  - `src/saas/workspace_views.js` & `src/saas/workspace_dashboard.js`: thêm tab thứ 3 **`📦 Kiện hàng 3D của tôi`** (cạnh *Phương án* và *Kho Dụng cụ*) kèm nút **"+ Tạo Kiện 3D mới"** và nút **"⚡ Đưa vào 3D"** trên từng thẻ kiện hàng.
+- **Tạo test:** bổ sung kiểm thử áp dụng `custom_composed` vào headless sim trong `test/custom_cargo_composer.test.js`.
+- **Kiểm tra xong:** `npx vitest run test/custom_cargo_composer.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 7: Kho Dụng Cụ Nâng Hạ 1 Chạm (`My Rigging Warehouse`) & Kho CAD Nội Bộ (`IndexedDB`)
+- **Tạo mới:**
+  - `src/saas/equipment_3d_bridge.js` (< 190 dòng, `@purpose: Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên đúng thông số 3D hiện tại và kiểm tra hạn kiểm định an toàn`):
+    - `evaluateInspectionStatus(expiryDateStr, nowMs)` → trả `'valid' | 'expiring_soon' | 'expired'` (cảnh báo đỏ rõ ràng nếu hết hạn kiểm định!).
+    - `applyEquipmentItemTo3DScene(item, simApi)` → bấm **"⚡ Lắp vào 3D"** trên thẻ thiết bị sẽ cập nhật ngay `slingType`/`slingLength`/`SWL`/`diameter` (cho cáp/xích/đai vải), thông số ma ní (cho shackle), hoặc `beamType`/`span`/`selfWeight` (cho dầm ngáng) và kích hoạt `rebuildCargoAndRig()`.
+  - `src/utils/localCadVault.js` (< 195 dòng, `@purpose: Lưu trữ bền vững file 3D nặng (.GLB/.OBJ/.STL) do người dùng upload bằng IndexedDB nội bộ trình duyệt (0 đồng, chống tràn localStorage 5MB) kèm kiểm tra hạn mức số file`):
+    - `saveLocalCadFile({ id, name, format, blobOrBuffer, meta })`, `listLocalCadFiles()`, `loadLocalCadFile(id)`, `deleteLocalCadFile(id)` (bọc `try/catch` đầy đủ + fallback an toàn trong môi trường test Node).
+- **Sửa mỏng (`≤ 22 dòng/file`):**
+  - `src/saas/workspace_views.js` & `src/saas/workspace_dashboard.js`: nâng cấp form tạo thiết bị cho đủ 3 nhóm (Cáp/Xích/Vải · Ma ní/Tăng đơ · Dầm ngáng), hiển thị badge hạn kiểm định + nút **"⚡ Lắp vào 3D"** trên từng thẻ, và tab/mục **"🗂️ File CAD trên máy (IndexedDB)"** cho phép mở lại file `.GLB/.OBJ/.STL` đã tải sau F5.
+  - `src/sim/library/parsers.js` (`≤ 12 dòng`): khi người dùng tải file `.GLB/.OBJ/.STL` mới, có tùy chọn lưu ngay bản sao vào `localCadVault`.
+- **Tạo test:** `test/equipment_bridge_and_cad_vault.test.js` kiểm tra lắp 3 loại thiết bị vào state 3D, cảnh báo hết hạn kiểm định, và đọc/ghi/xóa `localCadVault`.
+- **Kiểm tra xong:** `npx vitest run test/equipment_bridge_and_cad_vault.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 8: Chia Sẻ Link Xem Trước 3D Chỉ Đọc (`Read-Only Share Link`)
+- **Tạo mới:**
+  - `src/saas/shared_plan_service.js` (< 210 dòng, `@purpose: Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch thông tin cá nhân và hỗ trợ tạo bản sao chỉnh sửa`):
+    - `createSharedPlanLink(db, profile, { title, snapshot, customCargoDef, entitlements })` → kiểm tra hạn mức `maxSharedLinks`, lọc bỏ email/UID nhạy cảm qua `prepareFirestorePayload`, sinh mã ngắn `shareId` và trả link `https://safelift3d.com/share/<id>`.
+    - `readSharedPlanById(db, shareId)` & `revokeSharedPlan(db, uid, shareId)`.
+    - `mountReadOnlyShareBanner({ plan, onCloneToWorkspace })`: thanh gọn ở đầu Xưởng 3D khi mở qua `/share/:id` hiển thị tên phương án, dấu bản quyền SafeLift3D, khóa nút sửa cấu trúc gốc và có nút **"📋 Tạo bản sao vào tài khoản của tôi"**.
+- **Sửa mỏng (`≤ 20 dòng/file`):**
+  - **`firestore.rules` (`[LOCK-04]` — đã duyệt):** thêm `match /sharedPlans/{shareId}` (`allow get: if resource.data.active == true; allow list: if false; allow create/update/delete: if activeOwner(...)`, giới hạn payload `<= 48 KB`, cấm chứa trường `email`/`phone`).
+  - `src/saas/session.js`: nhận diện đường dẫn `/share/:id` để cho phép mở xem 3D chỉ đọc không bắt buộc đăng nhập (giữ nguyên khóa đăng nhập cho toàn bộ `/app/` và `/admin`!).
+  - `src/saas/workspace_dashboard.js`: thêm nút **"🔗 Chia sẻ 3D"** trên thẻ Phương án nâng hạ (copy link vào clipboard + báo Toast).
+- **Tạo test:** `test/shared_plan_preview.test.js` kiểm tra lọc sạch PII khi chia sẻ, tạo/thu hồi link và chế độ chỉ đọc `/share/:id`.
+- **Kiểm tra xong:** `npx vitest run test/shared_plan_preview.test.js` + `npm run architecture:gate`.
+
+---
+
+### === GIAI ĐOẠN 3: CMS ENTERPRISE PLAN & ENTITLEMENT MATRIX (`/admin`) ===
+
+#### [ ] Bước 9: Nguồn Chân Lý Ma Trận Gói Dịch Vụ (`tier_entitlements.js`) & Luật Firestore `[LOCK-04]`
+- **Tạo mới:**
+  - `src/saas/tier_entitlements.js` (< 235 dòng, `@purpose: Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức số lượng + quyền tính năng theo gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user`):
+    - `ENTITLEMENT_QUOTA_KEYS`: `maxLiftPlans`, `maxCustomCargos`, `maxEquipmentItems`, `maxSharedLinks`, `maxLocalCadFiles`, `maxPdfExportsPerDay`.
+    - `ENTITLEMENT_FEATURE_KEYS`: `customCargoComposer`, `oneClickRiggingWarehouse`, `readOnlyShareLink`, `cadUploadVault`, `darkStudioAnd2dOrtho`, `windSimulation`, `riskAssessmentPdf`, `replay60s`, `hideWatermark`.
+    - `DEFAULT_TIER_MATRIX`: cấu hình mặc định hợp lý cho 4 gói (`free`, `trial`, `pro`, `enterprise`) — đặt mở rộng rãi trong giai đoạn test sản phẩm nhưng Admin đổi bất kỳ con số/công tắc nào là có hiệu lực tức thì.
+    - `normalizeTierEntitlementsDoc(raw)` & `evaluateUserEntitlements({ profile, tierMatrix, nowMs })` → trả đầy đủ `{ effectiveTier, quotas, features, hasOverride }` (ưu tiên: `admin` toàn quyền → `user.entitlementOverrides` nếu Admin cấp riêng → gói hiệu lực `enterprise | pro | trial | free`).
+    - `subscribeTierEntitlements(db, onChange, onError)` & `saveTierEntitlements(db, adminUid, docData, reason)` (ghi kèm audit log `TIER_MATRIX_UPDATE`).
+- **Sửa (`firestore.rules` `[LOCK-04]` — Founder đã duyệt):**
+  - Mở rộng `match /system_config/{docId}` cho `docId in ['feature_locks', 'tier_entitlements']` (`get` cho signed-in, chỉ `activeAdmin()` được ghi).
+  - Cho phép `activeAdmin()` cập nhật thêm trường `entitlementOverrides` (ngoại lệ riêng từng user) trên `users/{uid}` (giữ cấm user tự sửa!).
+  - Cập nhật `test/firestore-rules-trial-cms.mjs` & `test/firestore-rules-emulator.mjs`.
+- **Tạo test:** `test/tier_entitlements_cms.test.js` kiểm tra đánh giá hạn mức cho 4 gói, hết hạn Trial tự rớt về hạn mức Free, và ưu tiên Per-User Override.
+- **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/trial_access.test.js test/saas_access.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 10: Giao Diện Bảng Ma Trận Gói Dịch Vụ & Ngoại Lệ User Trong `/admin`
+- **Tạo mới:**
+  - `src/saas/admin_tier_matrix_panel.js` (< 240 dòng, `@purpose: Giao diện tab "Plan & Entitlement Matrix" chuẩn Enterprise trong /admin cho phép Admin chỉnh trực tiếp toàn bộ hạn mức số lượng, quyền tính năng của 4 gói (Free / Trial 24h / Pro / Enterprise) và ngoại lệ riêng từng user`):
+    - Bảng ma trận 4 cột rõ nét: nhập trực tiếp số hạn mức (`maxLiftPlans`, `maxCustomCargos`, `maxEquipmentItems`, `maxSharedLinks`, `maxLocalCadFiles`, `maxPdfExportsPerDay`) và bật/tắt 3 trạng thái (`Active / Locked / Upgrading`) cho từng tính năng theo từng gói.
+    - Thanh công cụ: ô nhập Lý do kiểm toán (bắt buộc/chip nhanh), nút **"💾 Lưu & Đồng bộ Realtime"**, nút **"↺ Khôi phục mặc định"**, và bộ mô phỏng **"👁️ Xem trước quyền của gói..."**.
+    - Phần **"Ngoại lệ riêng (Per-User Override)"** nhúng vào Modal chi tiết tài khoản để Admin tặng thêm slot hoặc mở/khóa tính năng riêng cho 1 user cụ thể.
+- **Sửa mỏng (`≤ 22 dòng/file`):**
+  - `src/saas/admin_dashboard.js` & `src/saas/admin_panels.js`: thêm tab **`💎 Gói & Hạn Mức (Plans)`** (`activeSection === 'plans'`) nối tới `subscribeTierEntitlements` + `saveTierEntitlements`.
+  - `src/i18n/cms_keys.js`: bổ sung khóa song ngữ VI/EN cho bảng Ma trận Gói & Hạn mức.
+- **Tạo test:** thêm test render ma trận 4 gói & đọc payload form vào `test/tier_entitlements_cms.test.js`.
+- **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/cms_data.test.js test/i18n_keys.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 11: Đấu Nối Thực Thi Hạn Mức Realtime Trên Toàn Xưởng 3D & Workspace
+- **Sửa mỏng (`≤ 20 dòng/file`):**
+  - `src/saas/session.js`: đăng ký `subscribeTierEntitlements`, cập nhật `window.SafeLift.saas.entitlements = evaluateUserEntitlements(...)` mỗi khi Admin lưu ma trận hoặc khi gói Trial hết hạn; đồng bộ `syncViewportWatermark` theo quyền `hideWatermark`.
+  - `src/saas/workspace_data.js` & `src/saas/custom_cargo_data.js`: dùng `entitlements.quotas.maxLiftPlans`, `maxEquipmentItems`, `maxCustomCargos`, `maxSharedLinks` thay cho số cố định cũ.
+  - `src/saas/feature_access_ui.js`: kiểm tra quyền theo `entitlements.features` cho các nút mới (`3D Cargo Composer`, `Lắp dụng cụ 1 chạm`, `Chia sẻ link 3D`, `Upload CAD`, `Xuất PDF JSA/HSE`) và hiển thị thông báo rõ ràng bằng tiếng Việt/Anh khi vượt hạn mức hoặc đang bảo trì.
+- **Tạo test:** bổ sung test realtime cập nhật hạn mức trong `test/tier_entitlements_cms.test.js` và chạy lại `test/feature_locks_cms.test.js` + `test/workspace_data.test.js`.
+- **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/feature_locks_cms.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
+
+#### [ ] Bước 12: Kiểm Thử Toàn Diện E2E, Build Đa Trang, Kiểm Tra SEO & Nghiệm Thu Cuối
+- **Tạo mới:** `e2e/seo-and-platform.spec.js` (< 140 dòng): kiểm thử trên Chromium thật:
+  1. Trang chủ `/` (EN) & `/vi/` (VI) tải sạch, có đủ thẻ SEO & JSON-LD, nút mở `/app/` hoạt động.
+  2. 4 công cụ miễn phí tính ra số đúng và bấm nút mở sang `/app/` nạp đúng tham số.
+  3. Trong `/app/`: mở `3D Cargo Composer` ghép khối + gắn tai cẩu đưa lên cảnh 3D, lắp thiết bị từ Kho Dụng Cụ 1 chạm, kiểm tra không lỗi Console.
+- **Chạy đầy đủ bộ kiểm định cuối:**
+  - `npx vitest run` (toàn bộ ~75+ file test xanh 100%).
+  - `npm run architecture:gate`, `npm run build`, `npm run check:dist`.
+  - `npx playwright test e2e/seo-and-platform.spec.js e2e/saas-accessibility.spec.js --project=fhd-1080p`.
+  - `./scripts/auto_check.ps1` (mọi file mới < 300 dòng, có `@purpose`, không key lộ).
+- Cập nhật `auto_memory/CONTEXT.md`, `STATE.md`, chuyển `auto_memory/PLAN.md` sang `DONE`, chạy `./scripts/auto_log.ps1`.
+- **KHÔNG tự `git push`/deploy** khi chưa có lệnh cho phép + chạy chốt chặn `./scripts/auto_cloud.ps1` theo Mục 7B.

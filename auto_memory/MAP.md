@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 09:33 | Nhánh: feat/horizon-clouds | Commit cuối: 8436549 chore(i18n,docs): add bilingual labels for studio controls and finalize 6-step visual upgrade (18 minutes ago)
+Cập nhật: 2026-12-01 10:00 | Nhánh: feat/horizon-clouds | Commit cuối: 9bdf4b9 fix(shadows): fix real GPU shadow projection, studio IBL blowout, sling shadow casting and contact AO footprint (27 minutes ago)
 Tổng: 339 file, 186239 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
