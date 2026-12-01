@@ -16,3 +16,5 @@ export { updateLiftingBeamModeUI, updateStsBeamDimUI, applyLiftingBeamModes } fr
 export { applyStsAttachMode, applyStsSpreaderSize } from './StsAttachAndSizeActions.js';
 export { bindSlingBeamAndStsControls } from './SlingBeamControlsBinder.js';
 export { bindSlingTierLengthControls } from './SlingTierLengthBinder.js';
+export { bindSlingSelectionAndHangerControls } from './SlingSelectionAndHangerBinder.js';
+export { bindSlingWllUnitSafetyControls } from './SlingWllUnitSafetyBinder.js';
