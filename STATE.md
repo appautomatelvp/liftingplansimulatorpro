@@ -59,13 +59,13 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Tái cấu trúc an toàn Đợt 1 (Safe Monolith Refactoring — Wave 1, Strangler Fig `ADR-001/002`)** trên nhánh `feat/horizon-clouds`: (1) loại trừ thư mục tham khảo `backsweep.com/` khỏi `scripts/auto_map.ps1` giúp `auto_memory/MAP.md` gọn sạch (giảm >100.000 dòng nhiễu); (2) tách sạch file khủng long `src/sim/cargo/specialty_meshes.js` từ **2.528 dòng xuống còn 228 dòng (`-91%`, thoát hẳn danh sách `⚠️>300`)** thành 13 module 3D/dầm chuyên biệt + 1 điểm gom xuất `src/sim/cargo/meshes/index.js` nối qua `GFX.SpecialtyMeshes` (tất cả 15 file liên quan đều `< 250` dòng, có `// @purpose`, KHÔNG đụng `[LOCK-01..06]`, giữ nguyên 100% hành vi vật lý/đồ họa/UI).
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` kiểm thử nhanh vài loại kiện hàng (Container ISO/Reefer/Open-Top/Flat Rack, Ô tô, Tàu thủy, Máy biến áp) và vài loại ngáng (STS Spreader, Modulift, H-Beam, Cascaded, Frame, Basket) để xác nhận mọi mô hình 3D hiển thị & tính tự trọng y nguyên như trước. Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`, hoặc tiếp tục sang Đợt 2 (tách file phình tiếp theo).
+- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Tái cấu trúc an toàn Đợt 2 (Safe Monolith Refactoring — Wave 2, Strangler Fig `ADR-001/002`)** trên nhánh `feat/horizon-clouds`: rút sạch file khủng long `src/sim/library/reconstruction_export.js` từ **2.149 dòng xuống còn 158 dòng (`-92,6%`, thoát hẳn danh sách `⚠️>300`)** thành 13 module chuyên biệt (dựng 3D từ ảnh 2D, xuất OBJ, Studio tổ hợp 3D, lưu `localStorage`, Replay/Resize, Camera Safe NDC/Hero/Angle/Flycam/Follow & vòng lặp 60Hz `animate()`) + 1 điểm gom xuất `src/sim/library/modules/index.js` nối qua `GFX.LibraryModules` (cả 15 file liên quan đều `67–217` dòng `< 250`, có `// @purpose`, KHÔNG đụng `[LOCK-01..06]`, giữ nguyên 100% hành vi).
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` kiểm thử nhanh: (1) chuyển qua lại 4 nút Camera (`Follow`, `Góc`, `Fly`, `Giữ`) và kéo xoay chuột tự do; (2) bấm `Ghi / Xem / Dừng` (Replay 60s) + bật/tắt Thước cao độ 3D (`Ruler`) & góc cáp; (3) mở Thư viện 3D (chế độ Ảnh 2D → 3D, Tổ hợp 3D, xuất `.OBJ`). Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`, hoặc tiếp tục sang Đợt 3 nếu muốn.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ 14 file trong `src/sim/cargo/meshes/` và file facade `src/sim/cargo/specialty_meshes.js` (`228` dòng) đều `< 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ 14 file trong `src/sim/library/modules/` (`67–217` dòng) và file facade `src/sim/library/reconstruction_export.js` (`158` dòng) đều `< 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, không đụng `[LOCK-01..06]` gồm `src/sim/manifest.js`) và qua `npm run architecture:gate`.
-- [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + làm sạch `auto_memory/MAP.md` (đã loại `backsweep.com/`).
+- [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
 - [x] Toàn bộ 90 file test Vitest (`518/518` tests), Playwright `e2e/unified-physics.spec.js`, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.

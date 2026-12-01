@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:31 | Nhánh: feat/horizon-clouds | Commit cuối: d3a15e1 refactor(library): wave 2 step 5 - extract Camera manual/angle, behavior mode, and focus/cinema modules (5 minutes ago)
+Cập nhật: 2026-12-01 18:33 | Nhánh: feat/horizon-clouds | Commit cuối: 077d9b2 refactor(library): wave 2 step 6 - extract CameraFollowSystem and MainAnimationLoop (reconstruction_export 2149 -> 158 lines) (2 minutes ago)
 Tổng: 434 file, 98791 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

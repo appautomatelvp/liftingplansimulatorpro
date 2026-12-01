@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 18:32 [refactor] Hoan tat Tai cau truc an toan Dot 2 (Strangler Fig Wave 2): tach mong reconstruction_export.js (2149 -> 158 dong) thanh 13 module 2D->3D/OBJ/Assembly/Replay/Camera/Animate + index.js duoi 250 dong qua GFX.LibraryModules, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
+- Nhánh: feat/horizon-clouds | Commit trước đó: 077d9b2
+- File: src/graphics/index.js,src/sim/library/reconstruction_export.js,src/sim/library/modules/index.js,src/sim/library/modules/*.js,test/jobsite_lashing_follow_regression.test.js,test/v2_ux_dunnage_ruler_regression.test.js
+
 ## 2026-12-01 18:01 [refactor] Hoan tat Tai cau truc an toan Dot 1 (Strangler Fig Wave 1): loai tru backsweep.com khoi auto_map.ps1 va tach mong specialty_meshes.js (2528 -> 228 dong) thanh 13 module 3D/dam + index.js duoi 250 dong qua GFX.SpecialtyMeshes, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
 - Nhánh: feat/horizon-clouds | Commit trước đó: 79d8923
 - File: scripts/auto_map.ps1,src/graphics/index.js,src/sim/cargo/specialty_meshes.js,src/sim/cargo/meshes/index.js,src/sim/cargo/meshes/*.js
