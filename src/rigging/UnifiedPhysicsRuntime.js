@@ -143,6 +143,7 @@ export function installUnifiedPhysicsRuntime() {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
 
+      let justHandedOver = false;
       if (mode === 'normal_hoist') {
         const dmgSum = window.SafeLiftStructuralDamage?.getSummary?.() || null;
         const ev = detectDynamicEvent({ state, phy, structuralDamageSummary: dmgSum });
@@ -152,32 +153,24 @@ export function installUnifiedPhysicsRuntime() {
           return false; // Precision crane hoist solver retains full control (0.0 deg tilt, locked cable angle!)
         }
         // Instant 0-frame handover into Rapier3D 6-DOF on real dynamic event!
-        mode = 'dynamic_event';
-        eventReason = ev.reason;
-        syncToggleLabel();
+        mode = 'dynamic_event'; eventReason = ev.reason; justHandedOver = true; syncToggleLabel();
         if (warmBridge?.ready) {
-          const readyBridge = warmBridge;
-          warmBridge = null;
+          const readyBridge = warmBridge; warmBridge = null;
           populateBridgeFromExactPose(readyBridge, state, phy, activeCargoVisual, attachWorld);
-        } else if (!loading) {
-          warmUpBridge();
-          return false;
-        }
+        } else if (!loading) { warmUpBridge(); return false; }
       }
 
       if (!bridge?.ready) {
         if (warmBridge?.ready) {
-          const readyBridge = warmBridge;
-          warmBridge = null;
+          const readyBridge = warmBridge; warmBridge = null; justHandedOver = true;
           populateBridgeFromExactPose(readyBridge, state, phy, activeCargoVisual, attachWorld);
-        } else {
-          if (!loading) warmUpBridge();
-          return false;
-        }
+        } else { if (!loading) warmUpBridge(); return false; }
       }
 
       phy.rigLive = true;
       syncUiBreaks(state, phy);
+      rupture.flushQueuedCuts?.();
+      if (justHandedOver) bridge.armUpwardClamp?.('cargo', 36, 0.02);
       if (!coupler.getAllLinks().some((l) => l.broken)) {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
         bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);
@@ -185,6 +178,7 @@ export function installUnifiedPhysicsRuntime() {
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       bridge.stepFrame(frameDt);
+      if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
       const rInfo = rupture.stepFrame(frameDt);
       fracture.evaluateFrame({ cargoFloorImpactMps: rInfo.speedDrop });
       coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.() || null });

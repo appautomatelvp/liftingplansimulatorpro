@@ -59,16 +59,38 @@ export class DynamicRuptureHandler {
     if (!detached) return null;
     const snapTensionN = Math.max(detached.snapTensionN, reason === 'overload' ? link.mblN : 5000);
 
-    // Wake up connected & stacked bodies and restore low free-fall/pendulum damping immediately on rupture
+    // Wake up connected & stacked bodies and drop BOTH cargo & spreader damping immediately on ANY cut (upper OR leg)
     const isUpperCut = link.id.startsWith('upper_');
     this.bridge.backend.wakeUp(link.bodyA);
     this.bridge.backend.wakeUp(link.bodyB);
-    this.bridge.setBodyDamping?.('cargo', isUpperCut ? 0.10 : 0.15, isUpperCut ? 0.15 : 0.25);
+    this.bridge.setBodyDamping?.('cargo', 0.04, 0.08);
     if (this.bridge.bodyIds.has('spreader_beam')) {
       this.bridge.backend.wakeUp('spreader_beam');
-      this.bridge.setBodyDamping?.('spreader_beam', isUpperCut ? 0.05 : 0.25, isUpperCut ? 0.05 : 0.45);
+      this.bridge.setBodyDamping?.('spreader_beam', 0.04, 0.08);
     }
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
+    this.bridge.armUpwardClamp?.('cargo', 36, 0.02);
+
+    // On lower-leg cut: apply strictly DOWNWARD tension-release impulse at the severed corner (zero upward pop!)
+    // plus a zero-net-lift 3D twist couple on spreader_beam / H-Beam so both beam & cargo react visibly in 3D.
+    if (!isUpperCut && link.bodyB === 'cargo') {
+      const cargoMass = this.bridge.bodyMeta.get('cargo')?.massKg || 20000;
+      const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
+      const dropImpulse = Math.min(cargoMass * 1.15, effTensionN * 0.09);
+      this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
+      if (link.bodyA === 'spreader_beam' && this.bridge.bodyIds.has('spreader_beam')) {
+        const beamMass = this.bridge.bodyMeta.get('spreader_beam')?.massKg || 1400;
+        const beamTf = this.bridge.getTransform('spreader_beam');
+        const beamCouple = Math.min(beamMass * 0.22, effTensionN * 0.0045);
+        const oppPt = {
+          x: 2 * beamTf.position.x - link.worldA.x,
+          y: beamTf.position.y,
+          z: 2 * beamTf.position.z - link.worldA.z
+        };
+        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: -beamCouple, z: 0 }, oppPt);
+        this.bridge.backend.applyImpulseAtPoint('spreader_beam', { x: 0, y: beamCouple * 0.65, z: 0 }, link.worldA);
+      }
+    }
 
     const sim = new BrokenCableWhipSimulator({
       totalLengthM: link.restLengthM,
@@ -94,6 +116,20 @@ export class DynamicRuptureHandler {
     this.events.push(evt);
     onRupture?.(evt);
     return evt;
+  }
+
+  /** Immediately detaches queued manual cuts before bridge.stepFrame so substep 0 sees the exact post-cut state. */
+  flushQueuedCuts(onRupture = null) {
+    if (!this.manualCutQueue.size) return 0;
+    const simTime = this.bridge.simTime;
+    let count = 0;
+    for (const link of this.coupler.getActiveLinks()) {
+      if (!this.manualCutQueue.has(link.id)) continue;
+      this.manualCutQueue.delete(link.id);
+      this._triggerLinkBreak(link, 'manual_cut', simTime, onRupture);
+      count++;
+    }
+    return count;
   }
 
   /**

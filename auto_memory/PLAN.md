@@ -54,7 +54,7 @@ Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lư
 - **CẤM đụng:** `[LOCK-01..06]`, `beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `flatrack_payload.js`, `draw_update.js`.
 - **Kiểm tra xong:** `npx vitest run test/hybrid_handover_hoist.test.js test/smooth_hoist_lower_realism.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Giải Phóng Damping & Xung Giải Phóng Lực Căng 3D Cho H-Beam / Spreader & Kiện Hàng (`DynamicRuptureHandler.js` & `UnifiedPhysicsRuntime.js`)
+### [x] Bước 2: Giải Phóng Damping & Xung Giải Phóng Lực Căng 3D Cho H-Beam / Spreader & Kiện Hàng (`DynamicRuptureHandler.js` & `UnifiedPhysicsRuntime.js`)
 - **Mục tiêu:** Khi cắt **BẤT KỲ** cáp nào (`upper_*` HOẶC `leg_*`), lập tức nhả damping (`linearDamping = 0.04, angularDamping = 0.08`) cho cả `spreader_beam` lẫn `cargo`, khóa `vy <= 0` sau cắt cáp, và tác dụng xung giải phóng lực căng hướng xuống tại đúng góc bị cắt (`worldB` trên `cargo` + lực lệch phản ứng trên `spreader_beam` tạo mô-men vặn xoắn thật) để cả H-Beam lẫn kiện hàng nghiêng/vặn tự nhiên rõ rệt (`beamTiltDeg > 3°`, `cargoTiltDeg > 2°`).
 - **Sửa:**
   - `src/rigging/DynamicRuptureHandler.js` (giữ `< 190` dòng):
