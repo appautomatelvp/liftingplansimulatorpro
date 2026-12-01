@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 16:28 [feat] Hoan tat 4/4 buoc STS RAM/Bromma Precision: khoa Gap truc tiep dinh khit 0.000m (<=0.005m) suot 0->5->0m, Dau cap 4 nhanh em theo L0 khong giat ngang (<0.5m/s) & khong troi ngang (<1.5m sau cat cap), gan Headblock (4 cum puly doi lon + lan can vang + 4 chot khoa) ngoi truc tiep len dinh Spreader (gap<=0.15m) voi 8 cap toi dung len Trolley, chuan hoa phu bi End-Beam ISO <=2.438m (0mm loi canh) & mau RAM/Bromma; 88/88 Vitest (512/512 tests), Playwright 4/4, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5db3dc2
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/sim/cargo/specialty_meshes.js,test/sts_ram_bromma_precision.test.js,test/sts_zero_clipping_and_realism.test.js,test/rigging_realism_sts_contact.test.js
+
+## 2026-12-01 16:14 [docs] Lap ke hoach 4 buoc STS RAM/Bromma Precision (Gap truc tiep dinh khit 0.000m, Dau cap 4 nhanh em theo L0 khong troi ngang, Headblock gan lien truc tiep len dinh Spreader 8 cap dung len Trolley, kich thuoc End-Beam chuan ISO 2.438m khong loi canh) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5b68bde
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 16:04 [feat] Hoan tat 4/4 buoc STS Zero-Clipping Containment, Zero-Wobble Hoisting & Bromma/ZPMC Industrial Realism: khoa cung chong xuyen noc container o moi che do (spreaderBottomY >= cargoRoofY - 0.005 ke ca khi ha y=0.5m), giu thang < 0.3 do khi Keo/Ha, day 4 cap duoi chung ra ngoai vo container (0 diem xuyen), nang cap 3D chuan Bromma/ZPMC (4 cum puly doi Headblock 8 cap dung + vang nham + ong long xam + 4 flipper cam); 87/87 Vitest (509/509 tests) + Playwright + build xanh 100%
 - Nhánh: feat/horizon-clouds | Commit trước đó: 30b4802
 - File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/SlackCatenaryArc.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/physics/step_engine.js,src/sim/rigging/draw_update.js,src/sim/cargo/specialty_meshes.js,test/sts_zero_clipping_and_realism.test.js

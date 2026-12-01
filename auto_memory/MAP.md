@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:24 | Nhánh: feat/horizon-clouds | Commit cuối: 48a33b2 feat(sts): enforce exact ISO 2.438m end-beam envelope and RAM/Bromma industrial finish (4 minutes ago)
+Cập nhật: 2026-12-01 16:28 | Nhánh: feat/horizon-clouds | Commit cuối: 5db3dc2 test(sts): add 3 RAM/Bromma precision Golden Tests and align integrated Headblock check (4 minutes ago)
 Tổng: 419 file, 197958 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
