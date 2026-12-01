@@ -60,3 +60,10 @@ export {
   applyCargoDimFromEditor,
   bindGearCogMapCanvas
 } from './CargoIsoAndOogActions.js';
+export {
+  renderCargoInspector,
+  renderCargoInspectorBody
+} from './CargoInspectorIsoAndCog.js';
+export {
+  appendCargoOogSection
+} from './CargoInspectorOogSection.js';
