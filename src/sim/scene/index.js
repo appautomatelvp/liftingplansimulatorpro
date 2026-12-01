@@ -20,3 +20,12 @@ export {
   GROUND_LABELS,
   buildWorld
 } from './WorldEnvironmentBuilder.js';
+export {
+  buildMobileTelescopicCrane,
+  buildCrawlerCrane
+} from './MobileAndCrawlerCraneBuilder.js';
+export {
+  buildGantryCrane,
+  buildCraneVehicle,
+  warmUpCraneModels
+} from './CraneVehicleFactory.js';
