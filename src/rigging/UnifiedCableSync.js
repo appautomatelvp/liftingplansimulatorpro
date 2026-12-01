@@ -6,6 +6,7 @@ const _dir = new THREE.Vector3();
 const _qTmp = new THREE.Quaternion();
 const _qBodyInv = new THREE.Quaternion();
 const _vLocal = new THREE.Vector3();
+export { syncShacklesToLiveAnchors } from './UnifiedShackleSync.js';
 
 function mapEndToBodyId(end, phy, bridge, hasBeam) {
   const kind = end?.kind;

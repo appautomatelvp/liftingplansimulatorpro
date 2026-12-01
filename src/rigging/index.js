@@ -29,6 +29,7 @@ export * from './FractureDebrisPhysics.js';
 export * from './TwoWayCableCoupler.js';
 export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
+export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 import * as RiggingPhysicsSolver from './RiggingPhysicsSolver.js';
 import * as riggingUIStore from './riggingUIStore.js';
 import * as CollisionMaterialSolver from './CollisionMaterialSolver.js';

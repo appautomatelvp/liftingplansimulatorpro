@@ -214,6 +214,7 @@
                     spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
                     activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null,
                     hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [],
+                    jointLinks: typeof jointLinks !== 'undefined' ? jointLinks : [],
                     attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
                     frameDt
                 });
@@ -742,6 +743,9 @@
                 hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
                 hwMeshes[i].quaternion.copy(invCargo).multiply(worldQ);
                 orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ));
+            }
+            if (typeof RIG !== 'undefined' && RIG.syncShacklesToLiveAnchors) {
+                RIG.syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });
             }
         }
 

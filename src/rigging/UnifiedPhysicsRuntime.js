@@ -4,7 +4,7 @@ import { loadRiggingMultibodyBridge } from '../core/physics-world/index.js';
 import { TwoWayCableCoupler } from './TwoWayCableCoupler.js';
 import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
-import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
+import { registerLinksFromSimCables, syncLinksToSimCables, syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
@@ -18,7 +18,7 @@ export function installUnifiedPhysicsRuntime() {
   let oogVisualCenter = null, lastSnapshot = null, toggleBtn = null;
 
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
-  const getScenarioKey = (s, p) => `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${s?.stsAttachMode || 'direct'}|${(p?.beams || []).length}`;
+  const getScenarioKey = (s, p) => `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${Math.round((s?.gear?.beam?.lengthM || s?.beamL || 0) * 100)}|${(p?.beams || []).length}`;
   const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
 
   const syncToggleLabel = () => {
@@ -133,7 +133,7 @@ export function installUnifiedPhysicsRuntime() {
       syncToggleLabel();
       if (enabled) warmUpBridge();
     },
-    stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
+    stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], jointLinks = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
       if (mode === 'dynamic_event' && activeScenarioKey && getScenarioKey(state, phy) !== activeScenarioKey) {
@@ -194,6 +194,7 @@ export function installUnifiedPhysicsRuntime() {
       syncOogVisualFromBridge({ bridge, cTf, cargoQuat: phy.cargoQuat, oogVisualCenter, activeCargoVisual });
 
       syncLinksToSimCables({ coupler, rupture, phy, hwMeshes, frameDt });
+      syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });
       return true;
     },
     getDiagnostics() {

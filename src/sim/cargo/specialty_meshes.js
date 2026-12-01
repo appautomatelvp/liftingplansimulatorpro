@@ -2291,9 +2291,10 @@
                 addPickMark(hangX, 0, -hangZ, 'corner3');
 
                 if (cableHang) {
+                    // Always mount STS shackles directly on the Spreader's actual End-Beam corners (never float outside a 20ft spreader)
                     [
-                        [hangX, hangZ, 0], [-hangX, hangZ, 1],
-                        [-hangX, -hangZ, 2], [hangX, -hangZ, 3]
+                        [halfX, halfZ, 0], [-halfX, halfZ, 1],
+                        [-halfX, -halfZ, 2], [halfX, -halfZ, 3]
                     ].forEach(row => {
                         addJointShackle(row[0], -0.28, row[1], 'spreader_main', { role: 'leg', index: row[2] });
                     });
