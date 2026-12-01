@@ -42,3 +42,21 @@ export {
   repairSelectedRiggingCables,
   syncGearEditorActionLabels
 } from './CutToolActionsAndRepair.js';
+export {
+  calculateAutoSlingSWL,
+  calculateAutoSlingMass,
+  createStepperControl,
+  createSliderRow
+} from './GearAutoMathAndWidgets.js';
+export {
+  cargoIsoFamily,
+  isOogCapableCargo,
+  isDeckOogCargo,
+  isoSiblingPresets,
+  shortIsoChipLabel,
+  applyIsoCargoPresetFromEditor,
+  toggleOogHasCargoFromEditor,
+  applyOogFieldFromEditor,
+  applyCargoDimFromEditor,
+  bindGearCogMapCanvas
+} from './CargoIsoAndOogActions.js';

@@ -37,7 +37,23 @@
                 syncSheetButtons: typeof syncSheetButtons === 'function' ? syncSheetButtons : null,
                 attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
                 gearCableRecord: typeof gearCableRecord === 'function' ? gearCableRecord : null,
-                clearCableBreak: typeof clearCableBreak === 'function' ? clearCableBreak : null
+                clearCableBreak: typeof clearCableBreak === 'function' ? clearCableBreak : null,
+                autoSlingWll: typeof autoSlingWll === 'function' ? autoSlingWll : null,
+                libraryCatalog: typeof libraryCatalog !== 'undefined' ? libraryCatalog : null,
+                calibratedWeight: typeof calibratedWeight === 'function' ? calibratedWeight : null,
+                setDimAndCoG: typeof setDimAndCoG === 'function' ? setDimAndCoG : null,
+                syncOogCargoUI: typeof syncOogCargoUI === 'function' ? syncOogCargoUI : null,
+                stsSpreaderSizeIndependent: typeof stsSpreaderSizeIndependent === 'function' ? stsSpreaderSizeIndependent : null,
+                resolveStsFitToCargo: typeof resolveStsFitToCargo === 'function' ? resolveStsFitToCargo : null,
+                applyStsSpreaderSize: typeof applyStsSpreaderSize === 'function' ? applyStsSpreaderSize : null,
+                updateStsBeamDimUI: typeof updateStsBeamDimUI === 'function' ? updateStsBeamDimUI : null,
+                autoSizeGearForLoad: typeof autoSizeGearForLoad === 'function' ? autoSizeGearForLoad : null,
+                rebuildCargoAndRig: typeof rebuildCargoAndRig === 'function' ? rebuildCargoAndRig : null,
+                draw2DFootprintMap: typeof draw2DFootprintMap === 'function' ? draw2DFootprintMap : null,
+                refreshGearLive: typeof refreshGearLive === 'function' ? refreshGearLive : null,
+                resolveDeckOogGeometry: typeof resolveDeckOogGeometry === 'function' ? resolveDeckOogGeometry : null,
+                applyCombinedOogCoGDefault: typeof applyCombinedOogCoGDefault === 'function' ? applyCombinedOogCoGDefault : null,
+                syncCoGSlidersFromState: typeof syncCoGSlidersFromState === 'function' ? syncCoGSlidersFromState : null
             };
         }
 
@@ -81,395 +97,21 @@
         function repairSelectedRiggingCables() { return GFX.GearModules.repairSelectedRiggingCables(_gearDeps()); }
         function syncGearEditorActionLabels() { return GFX.GearModules.syncGearEditorActionLabels(_gearDeps()); }
 
-        function calculateAutoSlingSWL(rec) {
-            const resolver = (typeof CAE !== 'undefined' && CAE.resolveSling)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.resolveSling);
-            if (resolver) {
-                const spec = resolver(rec, { globalType: state.slingType });
-                if (spec && isFinite(spec.wllEffectiveT)) return spec.wllEffectiveT;
-                if (spec && isFinite(spec.wllT)) return spec.wllT;
-            }
-            if (typeof autoSlingWll === 'function') {
-                return autoSlingWll(rec, state.wllPerLeg || 15.0);
-            }
-            const parts = Math.max(1, Math.min(4, (rec && rec.parts) || 1));
-            const type = (rec && rec.slingType) || state.slingType || 'wire';
-            const d = (rec && rec.diaMm) || 22;
-            let singleWll = (type === 'chain') ? 0.0315 * d * d : 0.0163 * d * d;
-            return Math.max(0.2, Number((singleWll * parts).toFixed(2)));
-        }
+        function calculateAutoSlingSWL(rec) { return GFX.GearModules.calculateAutoSlingSWL(rec, _gearDeps()); }
+        function calculateAutoSlingMass(rec, lengthM) { return GFX.GearModules.calculateAutoSlingMass(rec, lengthM, _gearDeps()); }
+        function createStepperControl(opts) { return GFX.GearModules.createStepperControl(opts); }
+        function createSliderRow(opts) { return GFX.GearModules.createSliderRow(opts); }
 
-        function calculateAutoSlingMass(rec, lengthM) {
-            const resolver = (typeof CAE !== 'undefined' && CAE.resolveSling)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.resolveSling);
-            if (resolver) {
-                const spec = resolver(rec, {
-                    globalType: state.slingType,
-                    lengthMFallback: lengthM || (rec && rec.lengthM) || state.slingLength || 2.5
-                });
-                if (spec && isFinite(spec.massKg)) return spec.massKg;
-            }
-            const parts = Math.max(1, Math.min(4, (rec && rec.parts) || 1));
-            const look = (rec && rec.slingType) || state.slingType || 'wire';
-            const d = Math.max(6, (rec && rec.diaMm) || (look === 'web' || look === 'round_sling' ? 60 : 20));
-            const L = Math.max(0.3, Number(lengthM) || (rec && rec.lengthM) || state.slingLength || 2.5);
-            let baseKg = (look === 'chain') ? (0.0218 * d * d * L + 0.0085 * d * d) : (0.0040 * d * d * L + 0.0028 * d * d);
-            return Number((baseKg * parts).toFixed(1));
-        }
-
-        function createStepperControl({ value, min, max, step, decimals = 2, onChange }) {
-            const wrap = document.createElement('div');
-            wrap.className = 'flex items-center gap-1';
-
-            const decBtn = document.createElement('button');
-            decBtn.type = 'button';
-            decBtn.className = 'w-6 h-6 flex items-center justify-center rounded bg-slate-800 hover:bg-sky-700 active:bg-sky-800 text-slate-200 border border-slate-700 text-xs font-bold leading-none select-none transition-colors';
-            decBtn.textContent = '−';
-
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.step = String(step);
-            if (min != null) input.min = String(min);
-            if (max != null) input.max = String(max);
-            input.value = Number(value).toFixed(decimals);
-            input.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 hover:border-sky-500 rounded px-1.5 py-0.5 text-right font-mono text-[11px] text-sky-200 focus:outline-none focus:border-sky-400';
-
-            const incBtn = document.createElement('button');
-            incBtn.type = 'button';
-            incBtn.className = 'w-6 h-6 flex items-center justify-center rounded bg-slate-800 hover:bg-sky-700 active:bg-sky-800 text-slate-200 border border-slate-700 text-xs font-bold leading-none select-none transition-colors';
-            incBtn.textContent = '+';
-
-            decBtn.addEventListener('click', () => {
-                let cur = parseFloat(input.value) || 0;
-                cur = Math.max(min != null ? min : -Infinity, cur - step);
-                input.value = cur.toFixed(decimals);
-                onChange(cur);
-            });
-
-            incBtn.addEventListener('click', () => {
-                let cur = parseFloat(input.value) || 0;
-                cur = Math.min(max != null ? max : Infinity, cur + step);
-                input.value = cur.toFixed(decimals);
-                onChange(cur);
-            });
-
-            input.addEventListener('change', () => {
-                let cur = parseFloat(input.value);
-                if (!isFinite(cur)) return;
-                if (min != null) cur = Math.max(min, cur);
-                if (max != null) cur = Math.min(max, cur);
-                input.value = cur.toFixed(decimals);
-                onChange(cur);
-            });
-
-            wrap.appendChild(decBtn);
-            wrap.appendChild(input);
-            wrap.appendChild(incBtn);
-            return { wrap, input, decBtn, incBtn };
-        }
-
-        /**
-         * Unified horizontal slider + live readout (matches main drawer §1.2 / §1.3).
-         * Prefer this for all dimension / CoG / capacity edits in popups.
-         */
-        function createSliderRow({
-            label, value, min, max, step = 0.05, decimals = 2, unit = '',
-            accent = 'sky', showNumber = true, nullable = false, placeholder = '',
-            onInput, onChange
-        }) {
-            const wrap = document.createElement('div');
-            wrap.className = `param-slider-row accent-${accent || 'sky'}`;
-
-            const head = document.createElement('div');
-            head.className = 'param-slider-head';
-            const lab = document.createElement('span');
-            lab.textContent = label;
-            const right = document.createElement('div');
-            right.className = 'flex items-center gap-1';
-            const valEl = document.createElement('span');
-            valEl.className = `param-slider-val ${accent === 'amber' ? 'text-amber-300' : accent === 'yellow' ? 'text-yellow-400' : accent === 'emerald' ? 'text-emerald-300' : 'text-sky-300'}`;
-            const fmt = (v) => {
-                if (v == null || !isFinite(v)) return placeholder || '—';
-                return decimals <= 0 ? String(Math.round(v)) : Number(v).toFixed(decimals);
-            };
-            valEl.textContent = `${fmt(value)}${unit ? unit : ''}`;
-
-            const num = document.createElement('input');
-            num.type = 'number';
-            num.className = 'param-slider-num';
-            num.step = String(step);
-            if (min != null) num.min = String(min);
-            if (max != null) num.max = String(max);
-            if (value != null && isFinite(value)) num.value = fmt(value);
-            else num.placeholder = placeholder || 'Auto';
-            if (!showNumber) num.style.display = 'none';
-
-            right.appendChild(valEl);
-            if (showNumber) right.appendChild(num);
-            head.appendChild(lab);
-            head.appendChild(right);
-
-            const range = document.createElement('input');
-            range.type = 'range';
-            range.min = String(min != null ? min : 0);
-            range.max = String(max != null ? max : 100);
-            range.step = String(step);
-            range.value = String(value != null && isFinite(value) ? value : (min != null ? min : 0));
-
-            const emit = (raw, final) => {
-                let v = parseFloat(raw);
-                if (!isFinite(v)) {
-                    if (nullable && final && String(raw).trim() === '') {
-                        valEl.textContent = `${placeholder || 'Auto'}${unit || ''}`;
-                        if (onChange) onChange(null);
-                    }
-                    return;
-                }
-                if (min != null) v = Math.max(min, v);
-                if (max != null) v = Math.min(max, v);
-                range.value = String(v);
-                num.value = fmt(v);
-                valEl.textContent = `${fmt(v)}${unit || ''}`;
-                if (final) {
-                    if (onChange) onChange(v);
-                } else if (onInput) onInput(v);
-                else if (onChange) onChange(v);
-            };
-
-            range.addEventListener('input', () => emit(range.value, false));
-            range.addEventListener('change', () => emit(range.value, true));
-            num.addEventListener('change', () => emit(num.value, true));
-            num.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') { e.preventDefault(); emit(num.value, true); num.blur(); }
-            });
-
-            wrap.appendChild(head);
-            wrap.appendChild(range);
-            return { wrap, range, num, valEl, setValue: (v) => {
-                if (v == null || !isFinite(v)) {
-                    valEl.textContent = `${placeholder || 'Auto'}${unit || ''}`;
-                    num.value = '';
-                    return;
-                }
-                range.value = String(v);
-                num.value = fmt(v);
-                valEl.textContent = `${fmt(v)}${unit || ''}`;
-            } };
-        }
-
-        function cargoIsoFamily(type) {
-            const t = type || state.cargoType;
-            if (['container', 'iso20hc', 'iso40', 'iso40hc', 'iso45hc', 'container10', 'iso53hc',
-                'container_20ft_glb', 'container_40ft_glb'].includes(t)) return 'dry';
-            if (t === 'opentop' || t === 'opentop40') return 'opentop';
-            if (t === 'flatrack' || t === 'flatrack20') return 'flatrack';
-            if (t === 'platform' || t === 'platform20') return 'platform';
-            if (t === 'reefer' || t === 'reefer20') return 'reefer';
-            if (t === 'isotank') return 'isotank';
-            if (t === 'halfheight') return 'halfheight';
-            if (t === 'drybulk') return 'drybulk';
-            return null;
-        }
-
-        function isOogCapableCargo(type) {
-            const t = type || state.cargoType;
-            return t === 'opentop' || t === 'opentop40'
-                || t === 'flatrack' || t === 'flatrack20'
-                || t === 'platform' || t === 'platform20';
-        }
-
-        function isDeckOogCargo(type) {
-            const t = type || state.cargoType;
-            return t === 'flatrack' || t === 'flatrack20'
-                || t === 'platform' || t === 'platform20';
-        }
-
-        function isoSiblingPresets(type) {
-            const fam = cargoIsoFamily(type);
-            const ids = {
-                dry: ['container10', 'container', 'iso20hc', 'iso40', 'iso40hc', 'iso45hc'],
-                opentop: ['opentop', 'opentop40'],
-                flatrack: ['flatrack20', 'flatrack'],
-                platform: ['platform20', 'platform'],
-                reefer: ['reefer20', 'reefer'],
-                isotank: ['isotank'],
-                halfheight: ['halfheight'],
-                drybulk: ['drybulk']
-            }[fam] || [];
-            const cat = (typeof libraryCatalog !== 'undefined' && libraryCatalog.cargo) ? libraryCatalog.cargo : [];
-            return ids.map(id => cat.find(item => item.id === id)).filter(Boolean);
-        }
-
-        function shortIsoChipLabel(preset) {
-            if (!preset) return '';
-            const code = preset.isoCode || preset.badge || preset.id;
-            const ft = preset.L >= 15 ? '53′'
-                : preset.L >= 13 ? '45′'
-                    : preset.L >= 9 ? '40′'
-                        : preset.L >= 4 ? '20′'
-                            : '10′';
-            const hc = preset.H >= 2.85 ? ' HC' : (preset.H <= 0.7 ? '' : '');
-            return `${ft}${hc} · ${code}`;
-        }
-
-        function applyIsoCargoPresetFromEditor(presetId) {
-            const cat = (typeof libraryCatalog !== 'undefined' && libraryCatalog.cargo) ? libraryCatalog.cargo : [];
-            const preset = cat.find(item => item.id === presetId);
-            if (!preset || !preset.L) return;
-            state.cargoType = presetId;
-            state.isoCode = preset.isoCode || null;
-            state.tareT = preset.tareT != null ? preset.tareT : null;
-            state.maxPayloadT = preset.maxPayloadT != null ? preset.maxPayloadT : null;
-            state.maxGrossT = preset.maxGrossT != null ? preset.maxGrossT : null;
-            if (!state.weightUserSet) {
-                state.weight = calibratedWeight(presetId, preset.L, preset.W, preset.H) || preset.weight;
-            }
-            setDimAndCoG({
-                L: preset.L, W: preset.W, H: preset.H,
-                weight: state.weight,
-                cogX: preset.cogX != null ? preset.cogX : state.cogX,
-                cogY: preset.cogY != null ? preset.cogY : state.cogY,
-                cogZ: preset.cogZ != null ? preset.cogZ : state.cogZ
-            });
-            // Keep main library card highlight in sync
-            document.querySelectorAll('#cargo-library .card-btn').forEach(card => {
-                card.classList.toggle('active', card.dataset.cargo === presetId);
-            });
-            if (typeof syncOogCargoUI === 'function') syncOogCargoUI(true);
-            // Linked direct STS: match spreader to this ISO box. Cable/unlinked: keep ngáng.
-            {
-                const indep = (typeof stsSpreaderSizeIndependent === 'function')
-                    ? stsSpreaderSizeIndependent()
-                    : (state.stsSizeLinked === false || (state.stsAttachMode || 'direct') === 'cable');
-                if (state.beamType === 'container_spreader' && !state.stsTwinLift && !indep
-                    && typeof resolveStsFitToCargo === 'function'
-                    && typeof applyStsSpreaderSize === 'function') {
-                    resolveStsFitToCargo();
-                    applyStsSpreaderSize(state.stsSizeFt || 40, { skipCargo: true });
-                } else if (typeof updateStsBeamDimUI === 'function') {
-                    updateStsBeamDimUI();
-                }
-            }
-            if (typeof autoSizeGearForLoad === 'function') {
-                autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
-            }
-            rebuildCargoAndRig(true);
-            if (typeof draw2DFootprintMap === 'function') draw2DFootprintMap();
-            refreshGearLive();
-            renderGearFields();
-        }
-
-        function toggleOogHasCargoFromEditor() {
-            state.oogHasCargo = !state.oogHasCargo;
-            if (!state.weightUserSet) {
-                const tare = state.tareT != null ? state.tareT
-                    : ((state.cargoType === 'flatrack' || state.cargoType === 'flatrack20') ? 4.8
-                        : ((state.cargoType === 'platform' || state.cargoType === 'platform20') ? 5.5 : 2.4));
-                const loadedW = (typeof calibratedWeight === 'function')
-                    ? (calibratedWeight(state.cargoType, state.L, state.W, state.H) || 20)
-                    : 20;
-                const evenW = Math.max(2, Math.round(loadedW / 2) * 2);
-                const evenTare = Math.max(2, Math.round((Number(tare) || 2) / 2) * 2);
-                state.weight = state.oogHasCargo ? evenW : evenTare;
-                setDimAndCoG({
-                    L: state.L, W: state.W, H: state.H, weight: state.weight,
-                    cogX: state.cogX, cogY: state.cogY, cogZ: state.cogZ
-                });
-                if (typeof autoSizeGearForLoad === 'function') {
-                    autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
-                }
-            }
-            if (typeof syncOogCargoUI === 'function') syncOogCargoUI(false);
-            rebuildCargoAndRig(false);
-            refreshGearLive();
-            renderGearFields();
-        }
-
-        function applyOogFieldFromEditor(key, value) {
-            state[key] = value;
-            if (isDeckOogCargo()) {
-                if (typeof resolveDeckOogGeometry === 'function') {
-                    const g = resolveDeckOogGeometry(state.L, state.W, state.H);
-                    if (typeof applyCombinedOogCoGDefault === 'function') {
-                        applyCombinedOogCoGDefault(state.L, state.W, state.H, g);
-                    }
-                }
-                if (typeof syncCoGSlidersFromState === 'function') syncCoGSlidersFromState();
-            }
-            if (typeof syncOogCargoUI === 'function') syncOogCargoUI(false);
-            rebuildCargoAndRig(false);
-            if (typeof draw2DFootprintMap === 'function') draw2DFootprintMap();
-            refreshGearLive();
-        }
-
-        function applyCargoDimFromEditor(partial) {
-            const c = gearRecord({ kind: 'cargo' }) || {};
-            // ISO boxes: never free-drag outer L/W/H — only weight / CoG / tare / OOG fields
-            if (cargoIsoFamily() && (partial.L != null || partial.W != null || partial.H != null)) {
-                delete partial.L;
-                delete partial.W;
-                delete partial.H;
-            }
-            Object.assign(c, partial);
-            state.gear.cargo = c;
-            if (partial.weight != null) state.weightUserSet = true;
-            if (partial.tareT !== undefined) state.tareT = partial.tareT;
-            setDimAndCoG({
-                L: c.L != null ? c.L : state.L,
-                W: c.W != null ? c.W : state.W,
-                H: c.H != null ? c.H : state.H,
-                weight: c.weight != null ? c.weight : state.weight,
-                cogX: c.cogX != null ? c.cogX : state.cogX,
-                cogY: c.cogY != null ? c.cogY : state.cogY,
-                cogZ: c.cogZ != null ? c.cogZ : state.cogZ
-            });
-            rebuildCargoAndRig(partial.L != null || partial.W != null || partial.H != null);
-            if (typeof draw2DFootprintMap === 'function') draw2DFootprintMap();
-            refreshGearLive();
-        }
-
-        function bindGearCogMapCanvas(canvas) {
-            if (!canvas || canvas.dataset.boundCog === '1') return;
-            canvas.dataset.boundCog = '1';
-            let dragging = false;
-            const applyFromEvent = (ev) => {
-                const rect = canvas.getBoundingClientRect();
-                const mx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
-                const mz = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
-                const L = Math.max(0.5, state.L || 1);
-                const W = Math.max(0.5, state.W || 1);
-                const scaleX = (canvas.width - 20) / L;
-                const scaleZ = (canvas.height - 18) / W;
-                const sc = Math.min(scaleX, scaleZ);
-                const cx = canvas.width / 2;
-                const cz = canvas.height / 2;
-                const cogX = THREE.MathUtils.clamp((mx - cx) / sc, -L * 0.45, L * 0.45);
-                const cogZ = THREE.MathUtils.clamp((mz - cz) / sc, -W * 0.45, W * 0.45);
-                applyCargoDimFromEditor({ cogX, cogZ });
-                if (typeof syncCoGSlidersFromState === 'function') syncCoGSlidersFromState();
-                const vx = canvas.parentElement && canvas.parentElement.querySelector('[data-gear-cog="X"]');
-                const vz = canvas.parentElement && canvas.parentElement.querySelector('[data-gear-cog="Z"]');
-                // Live spans refreshed via render only when needed — update nearby rows if present
-                const panel = document.getElementById('gear-editor-fields');
-                if (panel) {
-                    panel.querySelectorAll('[data-gear-cog-key]').forEach(el => {
-                        const key = el.getAttribute('data-gear-cog-key');
-                        if (key === 'cogX') el.dispatchEvent(new CustomEvent('gear-sync', { detail: state.cogX }));
-                        if (key === 'cogZ') el.dispatchEvent(new CustomEvent('gear-sync', { detail: state.cogZ }));
-                    });
-                }
-                void vx; void vz;
-            };
-            canvas.addEventListener('pointerdown', (ev) => {
-                dragging = true;
-                try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
-                applyFromEvent(ev);
-            });
-            canvas.addEventListener('pointermove', (ev) => { if (dragging) applyFromEvent(ev); });
-            const end = () => { dragging = false; };
-            canvas.addEventListener('pointerup', end);
-            canvas.addEventListener('pointercancel', end);
-        }
+        function cargoIsoFamily(type) { return GFX.GearModules.cargoIsoFamily(type, state); }
+        function isOogCapableCargo(type) { return GFX.GearModules.isOogCapableCargo(type, state); }
+        function isDeckOogCargo(type) { return GFX.GearModules.isDeckOogCargo(type, state); }
+        function isoSiblingPresets(type) { return GFX.GearModules.isoSiblingPresets(type, _gearDeps()); }
+        function shortIsoChipLabel(preset) { return GFX.GearModules.shortIsoChipLabel(preset); }
+        function applyIsoCargoPresetFromEditor(presetId) { return GFX.GearModules.applyIsoCargoPresetFromEditor(presetId, _gearDeps()); }
+        function toggleOogHasCargoFromEditor() { return GFX.GearModules.toggleOogHasCargoFromEditor(_gearDeps()); }
+        function applyOogFieldFromEditor(key, value) { return GFX.GearModules.applyOogFieldFromEditor(key, value, _gearDeps()); }
+        function applyCargoDimFromEditor(partial) { return GFX.GearModules.applyCargoDimFromEditor(partial, _gearDeps()); }
+        function bindGearCogMapCanvas(canvas) { return GFX.GearModules.bindGearCogMapCanvas(canvas, _gearDeps()); }
 
         function renderCargoInspector(box) {
             try {
