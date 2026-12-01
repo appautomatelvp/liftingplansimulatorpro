@@ -1,5 +1,6 @@
 // @purpose: Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn)
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import {
   buildStructuralFixRecommendation,
   computeCableRadialContactForce,
@@ -8,6 +9,8 @@ import {
   normalizeStructuralSpec,
   stepFracturedDebrisBody
 } from '../src/core/StructuralContactEngine.js';
+import { tagCargoStructuralParts } from '../src/graphics/CargoPartStrengthRegistry.js';
+import { buildCadSolidGroup } from '../src/graphics/CadViewportBuilder.js';
 
 describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (SI)', () => {
   it('calculates F = 2*T*sin(theta/2) accurately and fractures a 0.08t car mirror when a 2.5t sling bends 15 deg over it', () => {
@@ -63,5 +66,33 @@ describe('StructuralContactEngine — Real 3D Contact Crush & Fracture Physics (
     expect(debris.pos.y).toBeCloseTo(0.06, 3);
     expect(debris.pos.z).toBeGreaterThan(1.1);
     expect(debris.resting).toBe(true);
+  });
+
+  it('auto-tags protruding car mirrors as 0.08t fragile detach parts and preserves CAD Studio custom strength grades', () => {
+    const carGroup = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.3, 1.9));
+    const mirrorL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.16));
+    mirrorL.position.set(0.35, 0.25, 0.96);
+    const mirrorR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.16));
+    mirrorR.position.set(0.35, 0.25, -0.96);
+    carGroup.add(body, mirrorL, mirrorR);
+
+    const tagged = tagCargoStructuralParts(carGroup, 'car', { L: 4.6, W: 1.9, H: 1.5 });
+    const mirrors = tagged.filter((o) => o.userData?.structuralPart?.grade === 'fragile');
+    expect(mirrors).toHaveLength(2);
+    expect(mirrors[0].userData.structuralPart.breakForceT).toBe(0.08);
+    expect(mirrors[0].userData.structuralPart.mode).toBe('detach');
+
+    // CAD Studio custom fragile block
+    const built = buildCadSolidGroup(THREE, {
+      name: 'Custom Mirror Box', totalWeightT: 15,
+      blocks: [
+        { id: 'chassis', name: 'Main Chassis', shape: 'box', dims: { l: 4, w: 2, h: 1.4 }, pos: { x: 0, y: 0.7, z: 0 }, structuralGrade: 'structural' },
+        { id: 'sensor', name: 'Side Mirror', shape: 'box', dims: { l: 0.2, w: 0.25, h: 0.15 }, pos: { x: 0.4, y: 1.1, z: 1.15 }, structuralGrade: 'fragile', breakForceT: 0.09 }
+      ]
+    }, { centered: true });
+    const cadTagged = tagCargoStructuralParts(built.group, 'custom_composed', built.stats);
+    expect(cadTagged).toHaveLength(1);
+    expect(cadTagged[0].userData.structuralPart.breakForceT).toBe(0.09);
   });
 });

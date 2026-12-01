@@ -251,7 +251,12 @@ export function openVisualCadStudioModal({
           if (b.id !== selectedId) return b;
           const next = { ...b, dims: { ...b.dims }, pos: { ...b.pos }, rotDeg: { ...b.rotDeg } };
           if (prop.includes('.')) { const [g, k] = prop.split('.'); next[g][k] = val; }
-          else next[prop] = val;
+          else {
+            next[prop] = val;
+            if (prop === 'structuralGrade') {
+              next.breakForceT = val === 'fragile' ? 0.12 : (val === 'thin_shell' ? 1.2 : (val === 'medium_frame' ? 5.0 : 60));
+            }
+          }
           return next;
         })
       });

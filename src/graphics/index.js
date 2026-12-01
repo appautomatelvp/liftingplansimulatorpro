@@ -32,6 +32,7 @@ export {
 } from './OrthoCameraBridge.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
 export { buildCustomCargoGroup } from './CustomCargoMeshBuilder.js';
+export { tagCargoStructuralParts, collectBreakableParts } from './CargoPartStrengthRegistry.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';
 export {
   clampToneSettings,

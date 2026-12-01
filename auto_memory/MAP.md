@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:42 | Nhánh: feat/horizon-clouds | Commit cuối: 796df97 feat(cad-studio): complete Visual 3D CAD Studio UI, unified entrypoints & Chromium E2E (Steps 5-6) (20 minutes ago)
-Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:43 | Nhánh: feat/horizon-clouds | Commit cuối: 95b42b0 feat(physics): add SI StructuralContactEngine for radial crush, impact & debris gravity (Step 1) (2 minutes ago)
+Tổng: 390 file, 192317 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -160,7 +160,7 @@ Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/AssetManager.js` | 325 |  ⚠️>300 |
 | `src/core/AssetPipeline.js` | 333 |  ⚠️>300 |
 | `src/core/AssetSpecs.js` | 446 |  ⚠️>300 |
-| `src/core/CadSolidSchema.js` | 253 | Lõi dữ liệu tham số chuẩn SI cho Visual 3D CAD Studio (10+ hình khối, khối đùn 2D Extrude, tổng tải trọng chung 3B, tính CoG theo thể tích, Undo/Redo 50 bước, nhân bản/gương đối xứng — cách ly tuyệt đối khỏi DOM/Three.js) ⚠️>250 |
+| `src/core/CadSolidSchema.js` | 257 | Lõi dữ liệu tham số chuẩn SI cho Visual 3D CAD Studio (10+ hình khối, khối đùn 2D Extrude, tổng tải trọng chung 3B, tính CoG theo thể tích, Undo/Redo 50 bước, nhân bản/gương đối xứng — cách ly tuyệt đối khỏi DOM/Three.js) ⚠️>250 |
 | `src/core/CraneLoadChartEngine.js` | 292 |  ⚠️>250 |
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
 | `src/core/DeformableSteelStructure.js` | 245 |  |
@@ -204,7 +204,8 @@ Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/domain/site/types.js` | 9 | Site / quay domain vocabulary (pure). |
 | `src/domain/standards/index.js` | 26 |  |
 | `src/graphics/BrandDecalHelper.js` | 172 | Tạo CanvasTexture tem bản quyền công nghiệp cache 1 lần và gắn decal 3D lên Cần cẩu, Móc cẩu, Dầm/Spreader & Kiện hàng |
-| `src/graphics/CadViewportBuilder.js` | 240 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL |
+| `src/graphics/CadViewportBuilder.js` | 247 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL |
+| `src/graphics/CargoPartStrengthRegistry.js` | 174 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
@@ -215,7 +216,7 @@ Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GraphicsToneHelper.js` | 114 | Điều chỉnh và lưu độ sáng tối (Brightness) và tương phản (Contrast) cho khung hình 3D như game |
 | `src/graphics/GroundHorizonFade.js` | 46 | Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời không lộ đường cắt |
 | `src/graphics/HorizonSkyDome.js` | 288 | Dựng vòm bầu trời HorizonSkyDome với mây chân trời 3D Gradient Quintic mềm mại và màu khí quyển thực tế ⚠️>250 |
-| `src/graphics/index.js` | 69 |  |
+| `src/graphics/index.js` | 70 |  |
 | `src/graphics/JobsiteSiteVisuals.js` | 298 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>250 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
@@ -360,8 +361,8 @@ Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
 | `src/ui/cad_sketch_extrude.js` | 180 | Bảng vẽ mặt cắt 2D lưới mét rồi đùn thành khối 3D (Sketch -> Extrude kiểu SolidCraft.io) kèm 5 hình mẫu công nghiệp 1 chạm |
-| `src/ui/cad_studio_modal.js` | 264 | Điều khiển cửa sổ toàn màn hình Visual 3D CAD Studio (kết nối Viewport Gizmo, Sketch 2D Extrude, Undo/Redo, khóa Pro Boolean CMS, xuất .GLB/.OBJ/.STL, Lưu Cloud & Đưa thẳng lên Cẩu 3D) ⚠️>250 |
-| `src/ui/cad_studio_panels.js` | 176 | Dựng các khung HTML (Thanh công cụ, Kho hình khối, Cây chi tiết, Bảng thuộc tính & Tai cẩu) cho Visual 3D CAD Studio |
+| `src/ui/cad_studio_modal.js` | 269 | Điều khiển cửa sổ toàn màn hình Visual 3D CAD Studio (kết nối Viewport Gizmo, Sketch 2D Extrude, Undo/Redo, khóa Pro Boolean CMS, xuất .GLB/.OBJ/.STL, Lưu Cloud & Đưa thẳng lên Cẩu 3D) ⚠️>250 |
+| `src/ui/cad_studio_panels.js` | 185 | Dựng các khung HTML (Thanh công cụ, Kho hình khối, Cây chi tiết, Bảng thuộc tính & Tai cẩu) cho Visual 3D CAD Studio |
 | `src/ui/cad_studio_viewport.js` | 246 | Sân khấu thiết kế 3D tương tác chuột trực tiếp kiểu Paint 3D / SolidCraft (OrbitControls + TransformControls Move/Rotate/Scale + Raycast gắn khối dính mặt & bấm hàn Tai Cẩu + 5 góc máy nhanh) |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
@@ -439,7 +440,7 @@ Tổng: 389 file, 192086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/solid_collision_and_settling.test.js` | 77 |  |
 | `test/solid_collision_and_sliding.test.js` | 106 |  |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
-| `test/structural_contact_fracture.test.js` | 67 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
+| `test/structural_contact_fracture.test.js` | 98 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |

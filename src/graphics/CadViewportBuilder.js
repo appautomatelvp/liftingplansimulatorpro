@@ -1,5 +1,6 @@
 // @purpose: Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL
 import { computeCadSolidStats, normalizeCadSolidDef } from '../core/CadSolidSchema.js';
+import { normalizeStructuralSpec } from '../core/StructuralContactEngine.js';
 import { applyBalancedIndustrialFinish } from './pbr/StudioFinishUpgrader.js';
 
 function createCadMaterial(THREE, block, { pbrFactory = null, xray = false } = {}) {
@@ -56,6 +57,12 @@ export function buildCadBlockObject(THREE, block, opts = {}) {
   const grp = new THREE.Group();
   grp.name = `CadPart_${block.id}`;
   grp.userData.cadBlockId = block.id;
+  if (block.structuralGrade && block.structuralGrade !== 'structural') {
+    grp.userData.structuralPart = normalizeStructuralSpec({
+      partId: block.id, labelVi: block.name, labelEn: block.name,
+      grade: block.structuralGrade, breakForceT: block.breakForceT
+    });
+  }
   const mat = createCadMaterial(THREE, block, opts);
   const { l, w, h } = block.dims;
   const edgeMat = opts.selected

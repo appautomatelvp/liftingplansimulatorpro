@@ -82,6 +82,10 @@ export function normalizeCadBlock(raw, idx = 0) {
     },
     material: CAD_MATERIALS.includes(raw?.material) ? raw.material : 'painted_steel',
     color: sanitizeHexColor(raw?.color, '#3b82f6'),
+    structuralGrade: ['fragile', 'thin_shell', 'medium_frame', 'structural'].includes(raw?.structuralGrade) ? raw.structuralGrade : 'structural',
+    breakForceT: Number.isFinite(Number(raw?.breakForceT)) && Number(raw?.breakForceT) > 0
+      ? +clamp(raw.breakForceT, 0.02, 500, 60).toFixed(3)
+      : (raw?.structuralGrade === 'fragile' ? 0.12 : (raw?.structuralGrade === 'thin_shell' ? 1.2 : (raw?.structuralGrade === 'medium_frame' ? 5.0 : 60))),
     visible: raw?.visible !== false,
     profile2d,
     depth: shape === 'extrude_2d' ? +clamp(raw?.depth ?? h, 0.08, 15, h).toFixed(3) : null,

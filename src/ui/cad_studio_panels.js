@@ -148,6 +148,15 @@ export function renderCadRightInspectorHtml({ def, selectedId, lang = 'vi' }) {
         <label class="cad-field">${vi ? 'Chất liệu bề mặt' : 'Material'}<select data-prop="material">${CAD_MATERIALS.map((m) => `<option value="${m}" ${b.material === m ? 'selected' : ''}>${esc(MAT_LABELS[m]?.[lang] || m)}</option>`).join('')}</select></label>
         <label class="cad-field">${vi ? 'Màu' : 'Color'}<input type="color" data-prop="color" value="${esc(b.color)}" style="height:31px;padding:2px"></label>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 78px;gap:6px;margin-bottom:8px">
+        <label class="cad-field">💥 ${vi ? 'Độ bền va chạm' : 'Strength Grade'}<select data-prop="structuralGrade">
+          <option value="structural" ${b.structuralGrade === 'structural' ? 'selected' : ''}>🟢 ${vi ? 'Chịu lực chính' : 'Structural'}</option>
+          <option value="medium_frame" ${b.structuralGrade === 'medium_frame' ? 'selected' : ''}>🟡 ${vi ? 'Khung phụ' : 'Sec. Frame'}</option>
+          <option value="thin_shell" ${b.structuralGrade === 'thin_shell' ? 'selected' : ''}>🟠 ${vi ? 'Vỏ mỏng (Móp)' : 'Thin Shell'}</option>
+          <option value="fragile" ${b.structuralGrade === 'fragile' ? 'selected' : ''}>🔴 ${vi ? 'Dễ gãy (Rời)' : 'Fragile'}</option>
+        </select></label>
+        <label class="cad-field">${vi ? 'Ngưỡng (T)' : 'Limit (T)'}<input type="number" step="0.02" min="0.02" max="500" data-prop="breakForceT" value="${b.breakForceT ?? 60}"></label>
+      </div>
       <div class="cad-chip-row">
         <button type="button" class="cad-chip" data-cad-act="snap-floor">⬇ ${vi ? 'Đặt sát sàn' : 'Snap Floor'}</button>
         <button type="button" class="cad-chip" data-cad-act="mirror-x">↔ ${vi ? 'Đối xứng X' : 'Mirror X'}</button>

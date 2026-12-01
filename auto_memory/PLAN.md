@@ -20,7 +20,7 @@ Kiến trúc: Giữ 100% Physics Quarantine (`src/core/` thuần SI), KHÔNG s�
   - 3 trạng thái: `safe` ($\eta < 0.6$), `bending_warning` ($0.6 \le \eta < 1.0$), `fractured` ($\eta \ge 1.0$).
 - Golden Test: `test/structural_contact_fracture.test.js`.
 
-#### [ ] Bước 2: Gắn Thẻ Độ Bền Cho Từng Bộ Phận 3D & Tùy Chỉnh Trong Visual 3D CAD Studio (`src/graphics/CargoPartStrengthRegistry.js` + `CadSolidSchema.js`)
+#### [x] Bước 2: Gắn Thẻ Độ Bền Cho Từng Bộ Phận 3D & Tùy Chỉnh Trong Visual 3D CAD Studio (`src/graphics/CargoPartStrengthRegistry.js` + `CadSolidSchema.js`)
 - Tự động nhận diện & gắn thẻ `userData.structuralPart` (tên tiếng Việt/Anh, cấp bền, ngưỡng gãy tấn, kiểu hỏng `detach` gãy rời hay `crush` móp bẹp) cho từng bộ phận nhô ra trên các mẫu có sẵn: **Ô tô (`car`: gương trái/phải, thanh nóc, nóc cabin, cản)**, **Máy biến áp (`transformer`: trụ sứ, cánh tản nhiệt, bình dầu phụ)**, **Bồn áp lực (`vessel`: cổ ống/van, lan can)**, **Tàu (`boat`)**, **Máy xúc (`excavator`)**, **Kiện gỗ (`crate`)**, **Container**.
 - Mở rộng **Visual 3D CAD Studio** (`CadSolidSchema.js` + `cad_studio_panels.js`): cho phép người dùng chọn **Cấp độ bền** & **Ngưỡng chịu lực (tấn)** cho từng khối con khi tự vẽ kiện hàng 3D!
 
