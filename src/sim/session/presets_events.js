@@ -2,309 +2,39 @@
  * session/presets_events — ASME presets, drawers, i18n, setupUIEvents
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
-        // --- ASME B30.9 RIGGING SAFETY PRESET ENGINES ---
-        function applyPullAnglePreset(betaDeg) {
-            const beta = THREE.MathUtils.clamp(Number(betaDeg) || 50, 40, 55);
-            const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
-            const horizU = spec ? spec.horizU : Math.max(0.5, (state.L || 6.0) / 4);
-            const cosB = Math.cos(beta * Math.PI / 180);
-            if (cosB <= 0.01) return beta;
-            let len = horizU / cosB;
-            len = Math.max(2, Math.ceil(len / 2) * 2);
-            state.upperSlingLength = len;
-            state.slingLength = len;
-            state.slingUserSet = true;
-            markCableAdjustMode();
-            if (state.heldCableL0) state.heldCableL0.upper = [];
-            if (state.gear && state.gear.uppers) {
-                state.gear.uppers.forEach(u => {
-                    if (u) { u.lengthM = len; u.userSet = true; }
-                });
-            }
-            const inp = document.getElementById('inp-upper-angle');
-            const lbl = document.getElementById('lbl-upper-angle-val');
-            if (inp) inp.value = beta;
-            if (lbl) lbl.textContent = String(beta);
-            return beta;
-        }
-
-        function applyMinSafeRiggingPreset() {
-            const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
-            const evenInt = (raw, lo, hi) => {
-                let e = Math.round(raw / 2) * 2;
-                if (e < lo) e = lo;
-                if (e > hi) e = Math.ceil(raw / 2) * 2;
-                return Math.max(lo, e);
+        // --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS ---
+        function _presetDeps() {
+            return {
+                THREE, state, phy, L,
+                CAE: typeof CAE !== 'undefined' ? CAE : null,
+                RIG: typeof RIG !== 'undefined' ? RIG : null,
+                getRigSpec: typeof getRigSpec === 'function' ? getRigSpec : null,
+                evenTon: typeof evenTon === 'function' ? evenTon : null,
+                markCableAdjustMode, hasCascadedHangerTier,
+                autoSizeGearForLoad: typeof autoSizeGearForLoad === 'function' ? autoSizeGearForLoad : null,
+                syncHookToRigTaut: typeof syncHookToRigTaut === 'function' ? syncHookToRigTaut : null,
+                rebuildCargoAndRig, syncSlingSlidersFromState, syncCableControlsSelection, updateRiggingBOMUI
             };
-            // Low end of working band: β = 40° (more headroom, higher tension — gear sized for this)
-            const beta = applyPullAnglePreset(40);
-            const minSafeUpper = evenInt(state.upperSlingLength || (spec ? spec.recUpper : 8), 8, 14);
-            const minSafeLower = evenInt(spec ? spec.recLower : 2, 2, 4);
-            const minSafeHanger = evenInt(spec ? (spec.recHanger || 2) : 2, 2, 4);
-
-            state.upperSlingLength = minSafeUpper;
-            state.slingLength = minSafeUpper;
-            state.slingUserSet = true;
-            markCableAdjustMode();
-            if (state.heldCableL0) state.heldCableL0.upper = [];
-
-            if (state.gear && state.gear.uppers) {
-                state.gear.uppers.forEach(u => {
-                    if (u) { u.lengthM = minSafeUpper; u.userSet = true; }
-                });
-            }
-
-            if (state.beamType !== 'none') {
-                state.lowerSlingLength = minSafeLower;
-                if (state.heldCableL0) state.heldCableL0.leg = [];
-                if (state.gear && state.gear.legs) {
-                    state.gear.legs.forEach(l => {
-                        if (l) { l.lengthM = minSafeLower; l.userSet = true; }
-                    });
-                }
-            }
-            if (hasCascadedHangerTier()) {
-                state.hangerSlingLength = minSafeHanger;
-                if (state.heldCableL0) state.heldCableL0.hanger = [];
-                if (state.gear && state.gear.hangers) {
-                    state.gear.hangers.forEach(h => {
-                        if (h) { h.lengthM = minSafeHanger; h.userSet = true; }
-                    });
-                }
-            }
-
-            if (typeof autoSizeGearForLoad === 'function') autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
-            if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
-            rebuildCargoAndRig(false);
-            syncSlingSlidersFromState();
-            syncCableControlsSelection();
-            updateRiggingBOMUI();
-
-            const status = document.getElementById('sim-status-text');
-            if (status) {
-                status.textContent = state.lang === 'en'
-                    ? `🛡️ Preset: β = ${beta}°, upper ${minSafeUpper} m, lower ${minSafeLower} m (even). Gear auto-sized for load.`
-                    : `🛡️ Đã áp dụng: góc kéo β = ${beta}°, cáp trên ${minSafeUpper} m, cáp dưới ${minSafeLower} m (số chẵn). Gear tự chọn theo tải.`;
-            }
         }
 
-        function applyAbsoluteSafeRiggingPreset() {
-            const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
-            // Mid/high of working band: β = 50° (even)
-            const beta = applyPullAnglePreset(50);
-            const idealUpper = (typeof evenTon === 'function')
-                ? evenTon(state.upperSlingLength || (spec && spec.recUpper) || 8, 8)
-                : Math.max(8, Math.ceil((state.upperSlingLength || 8) / 2) * 2);
-            const idealLower = (spec && spec.recLower) ? spec.recLower : 2;
-            const idealHanger = (spec && spec.recHanger) ? spec.recHanger : 2;
-
-            state.upperSlingLength = idealUpper;
-            state.slingLength = idealUpper;
-            state.slingUserSet = true;
-            markCableAdjustMode();
-            if (state.heldCableL0) state.heldCableL0.upper = [];
-
-            if (state.gear && state.gear.uppers) {
-                state.gear.uppers.forEach(u => {
-                    if (u) { u.lengthM = idealUpper; u.userSet = true; }
-                });
-            }
-
-            if (state.beamType !== 'none') {
-                state.lowerSlingLength = idealLower;
-                if (state.heldCableL0) state.heldCableL0.leg = [];
-                if (state.gear && state.gear.legs) {
-                    state.gear.legs.forEach(l => {
-                        if (l) { l.lengthM = idealLower; l.userSet = true; }
-                    });
-                }
-            }
-            if (hasCascadedHangerTier()) {
-                state.hangerSlingLength = idealHanger;
-                if (state.heldCableL0) state.heldCableL0.hanger = [];
-                if (state.gear && state.gear.hangers) {
-                    state.gear.hangers.forEach(h => {
-                        if (h) { h.lengthM = idealHanger; h.userSet = true; }
-                    });
-                }
-            }
-
-            if (typeof autoSizeGearForLoad === 'function') autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
-            if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
-            rebuildCargoAndRig(false);
-            syncSlingSlidersFromState();
-            syncCableControlsSelection();
-            updateRiggingBOMUI();
-
-            const status = document.getElementById('sim-status-text');
-            if (status) {
-                status.textContent = state.lang === 'en'
-                    ? `⭐ Default plan: β = ${beta}°, upper ${idealUpper} m, lower ${idealLower} m` + (hasCascadedHangerTier() ? `, hanger ${idealHanger} m` : '') + '. Gear auto-sized (WLL/SWL/MBL).'
-                    : `⭐ Mặc định: góc kéo β = ${beta}°, cáp trên ${idealUpper} m, cáp dưới ${idealLower} m` + (hasCascadedHangerTier() ? `, treo ${idealHanger} m` : '') + '. Gear tự chọn (WLL/SWL/MBL).';
-            }
-        }
+        function applyPullAnglePreset(betaDeg) { return GFX.PresetModules.applyPullAnglePreset(betaDeg, _presetDeps()); }
+        function applyMinSafeRiggingPreset() { return GFX.PresetModules.applyMinSafeRiggingPreset(_presetDeps()); }
+        function applyAbsoluteSafeRiggingPreset() { return GFX.PresetModules.applyAbsoluteSafeRiggingPreset(_presetDeps()); }
 
         window.applyMinSafeRiggingPreset = applyMinSafeRiggingPreset;
         window.applyAbsoluteSafeRiggingPreset = applyAbsoluteSafeRiggingPreset;
-
         window.initSlingControls = initSlingControls;
 
-        // 25% RIGHT-SIDE SLIDE-OVER DRAWER ARCHITECTURE
-        let currentDrawerTab = 'cargo';
-        let isDrawerOpen = false;
+        const _drawerState = GFX.PresetModules.createDrawerState();
+        GFX.PresetModules.bindDrawerResizeListener(_drawerState);
 
-        function syncDrawerHeaderLanguage() {
-            const tabTitles = {
-                cargo: { icon: '📦', title: '1. Hàng Hóa & Trọng Tâm', sub: 'Kích thước, Khối lượng, Trọng tâm CoG & Hướng xoay', titleEn: '1. Cargo & Centre of Gravity', subEn: 'Dimensions, mass, centre of gravity (CoG) and orientation' },
-                lugs: { icon: '📍', title: '2. Điểm Nâng & Tai Cẩu', sub: 'Vị trí Pad-eye, Bích hàn & Bảo vệ góc cáp', titleEn: '2. Lifting Points & Pad-eyes', subEn: 'Pad-eye locations, welded plates and sling corner protection' },
-                rig: { icon: '🟠', title: '3. Dầm Ngáng & Đòn Gánh', sub: 'Spreader, Lifting Beam, Tầng 1 & Tầng 2', titleEn: '3. Spreaders & Lifting Beams', subEn: 'Spreader beams, lifting beams, tiers 1 and 2' },
-                gear: { icon: '⛓️', title: '4. Cáp Treo & Phụ Kiện', sub: 'Sling cáp/xích, Shackle ma ní & Tải an toàn WLL', titleEn: '4. Slings & Hardware', subEn: 'Wire-rope and chain slings, shackles and rated working loads (WLL)' },
-                crane: { icon: '🏗️', title: '5. Thiết Bị Cẩu & Móc', sub: 'Cần trục Liebherr, Móc cẩu & Biểu đồ tải LMI', titleEn: '5. Crane & Hook Block', subEn: 'Liebherr cranes, hook blocks and live load charts (LMI)' },
-                site: { icon: '🌍', title: '6. Hiện Trường & Sàn Kê', sub: 'Nền đất, Đà kê dunnage & Tải trọng gió', titleEn: '6. Jobsite & Ground Support', subEn: 'Ground conditions, timber dunnage and wind loads' }
-            };
-            const t = tabTitles[currentDrawerTab] || tabTitles.cargo;
-            const titleEl = document.getElementById('drawer-header-title');
-            const iconEl = document.getElementById('drawer-header-icon');
-            const subEl = document.getElementById('drawer-header-sub');
-            if (titleEl) titleEl.textContent = state.lang === 'en' ? t.titleEn : t.title;
-            if (iconEl) iconEl.textContent = t.icon;
-            if (subEl) subEl.textContent = state.lang === 'en' ? t.subEn : t.sub;
-        }
-
-        function openRightDrawer(tabName) {
-            if (tabName) currentDrawerTab = tabName;
-            const drawer = document.getElementById('right-side-drawer');
-            if (!drawer) return;
-
-            // Close all dropdown menus to prevent overlap
-            if (window.UI?.layout) window.UI.layout.closeAllMenus();
-
-            // Dynamically fit drawer cleanly between top-bar and bottom of screen
-            const topBar = document.getElementById('top-bar');
-            const topH = (topBar ? topBar.offsetHeight : 44) || 44;
-            drawer.style.top = `${topH}px`;
-            drawer.style.bottom = '0px';
-
-            // Switch page
-            document.querySelectorAll('.drawer-page').forEach(page => page.classList.remove('active'));
-            const targetPage = document.getElementById(`drawer-page-${currentDrawerTab}`);
-            if (targetPage) targetPage.classList.add('active');
-
-            const bodyContainer = drawer.querySelector('.drawer-body-container') || drawer.querySelector('div:last-child');
-            if (bodyContainer) bodyContainer.scrollTop = 0;
-            drawer.scrollTop = 0;
-            if (targetPage) targetPage.scrollTop = 0;
-
-            // Switch inner pills
-            document.querySelectorAll('.drawer-inner-tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.drawerTab === currentDrawerTab);
-            });
-
-            // Switch footer nav buttons
-            document.querySelectorAll('.drawer-nav-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.drawerTab === currentDrawerTab);
-            });
-
-            // Header titles & icons follow the selected language.
-            syncDrawerHeaderLanguage();
-
-            drawer.classList.remove('drawer-closed');
-            drawer.classList.add('drawer-open');
-            if (typeof document !== 'undefined' && document.body) {
-                document.body.classList.add('drawer-open');
-            }
-            isDrawerOpen = true;
-
-            state.leftCollapsed = (currentDrawerTab !== 'cargo' && currentDrawerTab !== 'lugs');
-            state.rightCollapsed = !state.leftCollapsed;
-            syncSheetButtons();
-            // Settle Auto framing into free-stage LEFT third (boot snap is handled under loader)
-            requestAnimationFrame(() => {
-                if (typeof window.invalidateUiSafeNdcCache === 'function') {
-                    window.invalidateUiSafeNdcCache();
-                }
-                if (typeof window.markCameraViewSettled === 'function') {
-                    window.markCameraViewSettled();
-                } else if (state.cameraFollow) {
-                    state.cameraFollow.suppressUiReframe = true;
-                    state.cameraFollow.stableView = true;
-                    if (state.cameraFollow.behavior === 'flycam') state.cameraFollow.behavior = 'cinema';
-                    if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
-                }
-                // Skip visible boot tween here — bootSimulator pre-frames under the loading screen
-                if (state.cameraFollow && state.cameraFollow.bootThirdsPending) return;
-                if (typeof window.reframeAutoToUiSafeCenter === 'function') {
-                    window.reframeAutoToUiSafeCenter({ duration: 0.65, delay: 320 });
-                }
-            });
-        }
-
-        function closeRightDrawer() {
-            const drawer = document.getElementById('right-side-drawer');
-            if (!drawer) return;
-            const wasOpen = isDrawerOpen || drawer.classList.contains('drawer-open');
-            drawer.classList.add('drawer-closed');
-            drawer.classList.remove('drawer-open');
-            if (typeof document !== 'undefined' && document.body) {
-                document.body.classList.remove('drawer-open');
-            }
-            isDrawerOpen = false;
-
-            document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
-            state.leftCollapsed = true;
-            state.rightCollapsed = true;
-            syncSheetButtons();
-            if (wasOpen && typeof window.reframeAutoToUiSafeCenter === 'function') {
-                window.reframeAutoToUiSafeCenter({ duration: 0.4, delay: 300 });
-            }
-        }
-
-        function toggleRightDrawer(tabName) {
-            if (isDrawerOpen && currentDrawerTab === tabName) {
-                closeRightDrawer();
-            } else {
-                openRightDrawer(tabName);
-            }
-        }
-
-        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-            window.addEventListener('resize', () => {
-                if (isDrawerOpen) {
-                    const topBar = document.getElementById('top-bar');
-                    const drawer = document.getElementById('right-side-drawer');
-                    if (drawer && topBar) {
-                        const topH = (topBar ? topBar.offsetHeight : 44) || 44;
-                        drawer.style.top = `${topH}px`;
-                        drawer.style.bottom = '0px';
-                    }
-                }
-            });
-        }
-
-        function syncSheetButtons() {
-            const leftBtn = document.getElementById('btn-collapse-left');
-            const rightBtn = document.getElementById('btn-collapse-right');
-            if (leftBtn) leftBtn.textContent = state.leftCollapsed ? (state.lang === 'en' ? 'Shapes' : 'Hình thái') : (state.lang === 'en' ? 'Close' : 'Đóng kiện');
-            if (rightBtn) rightBtn.textContent = state.rightCollapsed ? (state.lang === 'en' ? 'Arrange' : 'Bố trí') : (state.lang === 'en' ? 'Close' : 'Đóng dụng cụ');
-        }
-
-        function toggleLeftPanel(forceState) {
-            if (typeof forceState === 'boolean') {
-                if (forceState) closeRightDrawer();
-                else openRightDrawer('cargo');
-            } else {
-                toggleRightDrawer('cargo');
-            }
-        }
-
-        function toggleRightPanel(forceState) {
-            if (typeof forceState === 'boolean') {
-                if (forceState) closeRightDrawer();
-                else openRightDrawer('rig');
-            } else {
-                toggleRightDrawer('rig');
-            }
-        }
+        function syncDrawerHeaderLanguage() { return GFX.PresetModules.syncDrawerHeaderLanguage(_drawerState, _presetDeps()); }
+        function openRightDrawer(tabName) { return GFX.PresetModules.openRightDrawer(tabName, _drawerState, _presetDeps()); }
+        function closeRightDrawer() { return GFX.PresetModules.closeRightDrawer(_drawerState, _presetDeps()); }
+        function toggleRightDrawer(tabName) { return GFX.PresetModules.toggleRightDrawer(tabName, _drawerState, _presetDeps()); }
+        function syncSheetButtons() { return GFX.PresetModules.syncSheetButtons(_presetDeps()); }
+        function toggleLeftPanel(forceState) { return GFX.PresetModules.toggleLeftPanel(forceState, _drawerState, _presetDeps()); }
+        function toggleRightPanel(forceState) { return GFX.PresetModules.toggleRightPanel(forceState, _drawerState, _presetDeps()); }
 
         const UI_EN = {
             'Sẵn sàng mô phỏng': 'Ready',

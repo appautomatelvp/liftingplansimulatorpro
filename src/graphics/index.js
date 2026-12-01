@@ -71,3 +71,4 @@ export {
 export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';
 export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';
+export * as PresetModules from '../sim/session/presets/index.js';
