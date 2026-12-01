@@ -10,3 +10,5 @@ export {
 } from './UnitConversionUi.js';
 export { getRiggingTopology, getRiggingBOM } from './RiggingTopologyResolver.js';
 export { updateRiggingBOMUI } from './RiggingBomUiRenderer.js';
+export { updateCableQuickSelector, syncCableControlsSelection } from './CableSelectorAndSelection.js';
+export { syncSlingSlidersFromState } from './SlingSlidersSync.js';
