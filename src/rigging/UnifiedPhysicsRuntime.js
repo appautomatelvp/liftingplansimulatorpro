@@ -7,18 +7,19 @@ import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
+import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks } from './StsUnifiedPhysicsAdapter.js';
 
 export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
   if (window.SafeLiftUnifiedPhysics) return window.SafeLiftUnifiedPhysics;
 
-  let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null;
+  let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null, activeScenarioKey = null;
   let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null;
   let oogVisualCenter = null, lastSnapshot = null, toggleBtn = null;
 
   const getLang = () => window.SafeLift?.i18n?.getLang?.() || document.documentElement.lang || 'vi';
-
-  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; };
+  const getScenarioKey = (s, p) => `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${s?.stsAttachMode || 'direct'}|${(p?.beams || []).length}`;
+  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
 
   const syncToggleLabel = () => {
     if (!toggleBtn) return;
@@ -71,6 +72,9 @@ export function installUnifiedPhysicsRuntime() {
     const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
     const fr = extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H });
     const beamSpecs = extractBeamSpecsFromSim({ state, phy, L, W });
+    if (isStsDirectMode(state) && beamSpecs[0]) {
+      beamSpecs[0] = adjustStsNonPenetratingPose({ beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W });
+    }
     oogVisualCenter = fr.oogVisualCenter;
 
     targetBridge.buildRiggingChain({
@@ -87,10 +91,15 @@ export function installUnifiedPhysicsRuntime() {
     });
 
     coupler = new TwoWayCableCoupler(targetBridge);
-    registerLinksFromSimCables({ bridge: targetBridge, coupler, state, phy, attachWorld, hasBeam: beamSpecs.length > 0, L, W, H });
+    if (isStsSpreaderBeam(state)) {
+      registerStsLinksAndTwistlocks({ bridge: targetBridge, coupler, state, phy, L, W, H });
+    } else {
+      registerLinksFromSimCables({ bridge: targetBridge, coupler, state, phy, attachWorld, hasBeam: beamSpecs.length > 0, L, W, H });
+    }
     rupture = new DynamicRuptureHandler({ bridge: targetBridge, coupler });
     fracture = new BreakableJointFracture({ bridge: targetBridge });
     bridge = targetBridge;
+    activeScenarioKey = getScenarioKey(state, phy);
   }
 
   const syncUiBreaks = (state, phy) => {
@@ -124,6 +133,10 @@ export function installUnifiedPhysicsRuntime() {
     stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, hwMeshes = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
+      if (mode === 'dynamic_event' && activeScenarioKey && getScenarioKey(state, phy) !== activeScenarioKey) {
+        api.reset();
+        return false;
+      }
 
       let justHandedOver = false;
       if (mode === 'normal_hoist') {

@@ -1,87 +1,86 @@
 # KẾ HOẠCH THỰC HIỆN (PLAN.md)
-Trạng thái: DONE (ĐÃ HOÀN TẤT 4/4 BƯỚC & NGHIỆM THU 85/85 VITEST / 503 TESTS + PLAYWRIGHT E2E + VITE BUILD)
-Tính năng: **SOLID CONTAINMENT, DUAL-BAR BASKET & GRAVITY-FALLING STUBS** — Chấm dứt hoàn toàn 4 lỗi vật lý trên 5 video kiểm thử: Flat Rack ↔ OOG đâm chéo chữ X / tụt đáy, Spreader/H-Beam rơi xuyên nóc hàng & quay chong chóng, Basket 2 thanh bị lơ lửng thanh 2 / Lifting Beam đứng đơ, và dây đứt màu đỏ treo lơ lửng giữa trời
-Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-150401122026 (test - solid-containment-dual-basket-stubs).zip`)
+Trạng thái: ACTIVE (CHỜ FOUNDER DUYỆT ĐỂ CHẠY TỪ BƯỚC 1 ĐẾN BƯỚC 4)
+Tính năng: **TRUE STS TWISTLOCK PHYSICS, LOCKED BASKET ANCHORS & ZERO-CLIPPING BEAMS** — Xử lý dứt điểm 4 lỗi từ 5 video kiểm thử thực tế: STS Container Spreader lật 90°/văng mất tích (`video_5`), Basket Spreader 2 thanh tách rời dây & dây đứt đóng chùm giữa trời (`video_4`), H-Beam cắt 1 cáp trên đứng ngang 7s & cắm lẹm vách Flat Rack/OOG (`video_1, video_2`), và Bridle 4-Leg cắt `LP1` đứng phẳng lì `0.0°` (`video_3`)
+Nhánh Git: feat/horizon-clouds (Backup đã tạo: `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-153301122026 (test - sts-twistlock-basket-bridle-realism).zip`)
 Người lập kế hoạch: Principal Engineer / CTO (CHƯA viết code ở lượt này)
 
 ---
 
 ## 1. CHẨN ĐOÁN 4 NGUYÊN NHÂN GỐC RỄ (ĐÃ XÁC MINH TRỰC TIẾP TRONG CODE)
-1. **Flat Rack ↔ Kiện gỗ OOG đâm xuyên chéo chữ X & tụt đáy (`UnifiedPhysicsRuntime.js:83, 93, 214-226` & `RiggingCompoundColliders.js:22-72, 174-219`):**
-   - `containers_iso.js:994-1002` lưu chính xác mặt sàn `oogMeta.deckTopY`, độ dày sàn `deckH`, đáy kiện `cargoBottomY` và tâm hình học `centerY = cargoBottomY + cH/2` trong hệ tọa độ địa phương của `cargoRootGroup`.
-   - Nhưng `UnifiedPhysicsRuntime.js` chưa truyền `deckTopLocalY = oogMeta.deckTopY` vào `buildFlatRackColliders` (nên collider sàn đáy dùng mặc định `-H/2 + 0.42` lệch hẳn với mặt sàn thật → kiện gỗ OOG sinh ra đã **cắm lồng vào trong sàn** nên Rapier3D bắn tung thành chữ X hoặc đẩy tụt qua đáy!), đồng thời không bật lashing ban đầu khi `oogState.status === 'secured'`, và đồng bộ `oogGroup` ngược lại chưa dùng đúng tâm hình học `oogVisualCenter = (offsetX, centerY, offsetZ)` với nghịch đảo `cargoQuat`.
-2. **Spreader / H-Beam rơi xuyên kiện hàng, H-Beam quay chong chóng & Basket 2 thanh bị lơ lửng thanh 2 (`UnifiedPhysicsRuntime.js:90-103, 201-212`, `hoist_contacts.js:829-859`, `DynamicRuptureHandler.js:66-92`):**
-   - `UnifiedPhysicsRuntime.js` chỉ tạo đúng **1 thân cứng** `'spreader_beam'` từ `phy.beams[0]` và bỏ mặc hoàn toàn `phy.beams[1]` → với Basket Spreader 2 thanh, thanh thứ 2 không có thân cứng nên bay lơ lửng mãi mãi; ngoài ra không đọc `b.axis` (`'z'` cho thanh Basket) và `b.length` nên collider dầm bị sai hướng/quá mỏng dễ rơi xuyên vào nóc kiện gỗ.
-   - Khi cắt cáp dưới trên H-Beam, `angularDamping` bị hạ xuống tận `0.08` kết hợp xung `beamShift = 2146 N·s` (có thành phần chéo XZ) và `beamCouple = 675 N·s` khiến H-Beam nhẹ 1.4 tấn quay tít 360° như chong chóng.
-   - Với `Lifting Beam` kiểu móc trực tiếp (`direct_hook`), độ dài khớp trên `L0 ≈ 0.14 m` bị `UnifiedCableSync.js:91` kẹp lên `>= 0.25 m` hoặc không truyền phản ứng nghiêng khi cắt cáp dưới nên dầm đứng đơ ngang giữa trời.
-3. **Đoạn cáp đứt màu đỏ treo lơ lửng giữa không trung (`draw_update.js:318-336`, `RigidInertialDynamics.js:185`, `UnifiedCableSync.js:154-170`):**
-   - `UnifiedCableSync.js` chỉ chép duy nhất 1 điểm đầu mút `tipU/tipL` (và bỏ qua nếu `simCable.break` chưa khởi tạo vì `step_engine.js` đã return sớm), không truyền mảng các đốt rơi theo trọng lực `upperPoints / lowerPoints` từ `BrokenCableWhipSimulator` sang `draw_update.js`.
-   - Tầng vẽ `draw_update.js:326-336` lại gọi `RIG.stepBrokenWhipPath` cũ (tự ngắt tại `age >= 1.25 s`) rồi nội suy sang `end` đóng băng giữa trời → dây đỏ lơ lửng giữa không trung!
+1. **STS Container Spreader lật 90° & văng mất tích (`hoist_contacts.js:642-655`, `UnifiedPhysicsRuntime.js:129-151`):**
+   - Trong `container_spreader` (`sts_spreader`) chế độ `Gắp trực tiếp`, 4 sợi cáp trên (`upper_0..3`) bị nối gom về **1 điểm móc duy nhất (`hook_block` tâm `(0,0,0)`)** thay vì 4 dây song song thẳng đứng lên 4 góc Trolley/Headblock → làm khung dài 12m mất hoàn toàn ổn định lật ngang 90°!
+   - 4 chốt Twistlock dưới có `L0 = 0.04 m` kéo khối va chạm rắn của ngáng STS **cắm lồng vào trong khối va chạm nóc container** → Rapier3D bắn văng ngáng bay lên trời (`+100 m/s`), cộng thêm `UnifiedPhysicsRuntime` chưa tự `reset()` khi đổi kịch bản (`beamType`/`cargoType`/`stsAttachMode`) khiến thân cứng cũ đâm nhau nổ văng.
+2. **Basket Spreader 2 thanh tách rời dây & Dây đứt màu đỏ đóng chùm lơ lửng (`UnifiedCableSync.js:83-92`, `DynamicRuptureHandler.js:8-24, 116`):**
+   - Khi chuyển sang Basket 2 thanh (`phy.beams.length === 2`), `UnifiedCableSync.js` tự tính lại `worldToBodyLocal` thay vì đọc thẳng tọa độ neo cục bộ chính xác `end.local` trên từng thanh `phy.beams[0..1]` (`barPos`, `barNeg`).
+   - Dây đứt màu đỏ bị đóng chùm giữa trời vì 2 lỗi: (a) đưa OBB của dầm ngáng vào `buildSolidObbs` làm các đốt dây xuất phát từ chính dầm ngáng bị kẹt ma sát dính chặt trên không; (b) truyền nguyên `snapTensionN > 60 kN` vào `BrokenCableWhipSimulator` sinh vận tốc bật ngược `35 m/s` làm 10 đốt dây cuộn xoắn thành chùm quanh điểm neo.
+3. **H-Beam cắt 1 cáp trên đứng ngang nhiều giây & Đầu dầm cắm xuyên vách Flat Rack / nóc OOG (`DynamicRuptureHandler.js:68-95`, `RiggingCompoundColliders.js:90-125`):**
+   - Khi cắt `upper_*` trên H-Beam, chưa có xung giải phóng lực căng hướng xuống tại đầu dầm bị cắt (`link.worldB`) nên hệ 4 dây dọc đỡ kiện 25 tấn giữ H-Beam gần như đứng ngang nhiều giây trước khi sập.
+   - Bao va chạm của H-Beam / Spreader (`W * 0.88`, `crossHx`) còn hẹp hơn cánh dầm và thanh ngang chữ H ngoài hình ảnh 3D nên khi rơi chạm đất đầu thanh ngang vẫn lẹm vào vách Flat Rack / nóc kiện OOG.
+4. **Bridle Sling 4-Leg cắt 1 dây (`LP1`) đứng phẳng lì `0.0°` (`DynamicRuptureHandler.js:80-84`):**
+   - Ở cấu hình Bridle 4 nhánh nối thẳng vào 1 móc (`bodyA === 'hook_block'`), 2 dây chéo còn lại đi qua đúng tâm trọng lực `CoG` và giữ thế con lắc cứng (`m*g*1.2 = 294 kN·m/rad`). Xung giải phóng cũ (`0.09 * T`, thuần trục Y) quá nhỏ và thiếu thành phần bật ngang hướng ra ngoài góc bị cắt (`-dirAB`), khiến kiện 25 tấn chỉ nghiêng ~`0.1°`.
 
 ---
 
 ## 2. RÀNG BUỘC KIẾN TRÚC BẮT BUỘC
 - **TUYỆT ĐỐI KHÔNG SỬA BẤT KỲ FILE `[LOCKED]` NÀO** (`LOCK-01..06`, kể cả `RapierBackend.js`).
 - **Physics Quarantine tuyệt đối:** `src/core/physics-world/` thuần SI (`m, kg, s, N`), không import DOM, React, Three.js.
-- **Không phình file cũ:** `draw_update.js` (`866` dòng) chỉ thêm `<= 6` dòng đọc mảng `unifiedWhipUpperPts / unifiedWhipLowerPts`. Nếu `UnifiedPhysicsRuntime.js` hoặc `RiggingMultibodyBridge.js` chạm 240 dòng, tách helper gọn sang module mới `src/rigging/UnifiedOogAndBeamSync.js` (`< 140` dòng) để **mọi file sửa/mới đều `< 250` dòng**.
-- Giữ xanh 100% toàn bộ **84 file Vitest (500 tests)** + Golden Tests mới + Playwright E2E + `architecture:gate` + `vite build` + `check:dist`.
+- **Không phình file cũ:** Mọi file sửa/mới **strictly `< 250` dòng** (có `// @purpose: ...`). Không sửa các file cũ lớn (`beams_seed.js`, `hoist_contacts.js`, `cables_break.js`, `draw_update.js`).
+- Giữ xanh 100% toàn bộ **85 file Vitest (503 tests)** + Golden Tests mới + Playwright E2E + `architecture:gate` + `vite build` + `check:dist`.
 
 ---
 
-## 3. RỦI RO & PHÒNG NGỪA
-1. **Giữ tương thích ngược 100% với tất cả bài test đơn-dầm cũ:** Trong `RiggingMultibodyBridge.buildRiggingChain`, khi chỉ có 1 dầm (`beam` hoặc `beams.length === 1`), ID thân cứng vẫn là `'spreader_beam'`; chỉ khi `beams.length >= 2` (Basket Spreader 2 thanh) mới tạo `'spreader_beam_0'`, `'spreader_beam_1'`.
-2. **Chống quay chong chóng mà vẫn giữ nghiêng thật `4°–15°`:** Không sửa `[LOCK-01]` — dùng bộ kẹp mô-men cản xoay mềm theo từng substep bằng `addForceAtPoint` (cặp lực triệt tiêu `|angvel| > 2.5 rad/s` trên dầm) kết hợp `angularDamping = 0.45` khi cắt cáp dưới (`leg_*`) và giữ `0.06` khi cắt cáp trên (`upper_*`) để giữ nguyên 100% bài test rơi con lắc `taut_cable_and_pendulum_drop.test.js` và `rupture_no_pop_and_beam_twist.test.js`!
+## 3. LỘ TRÌNH 4 BƯỚC THỰC HIỆN CHI TIẾT
 
----
-
-## 4. LỘ TRÌNH 4 BƯỚC THỰC HIỆN CHI TIẾT
-
-### [x] Bước 1: Chống Xuyên Đáy & Đâm Chéo Chữ X Flat Rack ↔ Kiện Gỗ OOG (`RiggingCompoundColliders.js`, `UnifiedOogAndBeamSync.js`, `UnifiedPhysicsRuntime.js`)
-- **Mục tiêu:** Khớp mặt trên collider sàn đáy Flat Rack 1:1 với `oogMeta.deckTopY` (độ dày sàn `>= 0.35 m`, 2 vách đầu đỏ `>= 0.25 m`, `ccdEnabled: true` cho cả `cargo` & `oog_payload`), không bao giờ sinh kiện OOG xuyên sàn/vách, và sửa công thức đổi tọa độ `world → local` khi đẩy `oog_payload` về `flatRackOogCargo`.
+### [x] Bước 1: Vật Lý Chuẩn Cho STS Container Spreader & Chống Văng Mất Tích (`src/rigging/StsUnifiedPhysicsAdapter.js`, `RiggingMultibodyBridge.js`, `UnifiedPhysicsRuntime.js`)
 - **Tạo mới:**
-  - `src/rigging/UnifiedOogAndBeamSync.js` (`~135` dòng `< 250`, `@purpose: Trích xuất cấu hình đa dầm (kể cả Basket 2 thanh) và OOG Flat Rack chính xác từ Three.js, đồng bộ ngược world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D`):
-    - `extractOogAndFlatRackConfig({ state, activeCargoVisual, L, W, H })`: đọc đúng `oogMeta.deckTopY`, `deckThickness = Math.max(0.35, oogMeta.deckH || 0.42)`, `wallThickness = 0.28`, `oogVisualCenter = { x: offsetX, y: centerY, z: offsetZ }`, `lashSecured`.
-    - `syncOogVisualFromBridge({ bridge, cTf, cargoQuat, oogVisualCenter, activeCargoVisual })`: dùng đúng `invCargoQ = cargoQuat.clone().invert()`, `pCenter = oogVisualCenter.clone().applyQuaternion(oogWorldQ)`, `oWorld = oogWorldPos - pCenter` → `oogGroup.position = (oWorld - cargoWorldPos).applyQuaternion(invCargoQ)`, `oogGroup.quaternion = invCargoQ.multiply(oogWorldQ)`.
-    - `extractBeamSpecsFromSim({ state, phy, L, W })` và `syncBeamsVisualFromBridge({ bridge, phy, spreaderRootGroup })` (sẵn sàng cho Bước 2).
+  - `src/rigging/StsUnifiedPhysicsAdapter.js` (`~115` dòng `< 250`, `@purpose: Bộ thích ứng vật lý Rapier3D chuẩn cho STS Container Spreader (4 dây treo song song thẳng đứng từ Trolley/Headblock, khóa Twistlock FixedJoint không xuyên nóc ở chế độ Gắp trực tiếp, chống lật 90 độ & chống văng)`):
+    - `isStsSpreaderBeam(state)`: nhận diện cả `state.beamType === 'container_spreader'` lẫn `'sts_spreader'`.
+    - `isStsDirectMode(state)`: trả về `true` khi là STS và `(state.stsAttachMode || 'direct') !== 'cable'`.
+    - `adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH })`: ở chế độ `direct`, đặt đáy khung STS không bao giờ lồng vào nóc container (`beamCenterY >= cargoTopY + beamSpec.H * 0.5 + 0.005`), bảo đảm `spreaderBottomY >= cargoTopY`.
+    - `registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L, W, H })`:
+      - **Hệ treo trên:** Tạo **4 `RopeJoint` song song thẳng đứng** từ 4 góc Trolley trên `hook_block` (`(±hx, topOffY, ±hz)`) xuống 4 góc tương ứng trên `spreader_beam` (`(±hx, +beamH*0.5, ±hz)`) — tuyệt đối không gom về 1 điểm móc duy nhất!
+      - **Chế độ `Gắp trực tiếp` (`direct`):** Tạo **`FixedJoint` (`joint_sts_twistlock`)** khóa cứng `spreader_beam` vào mặt trên `cargo` tại đúng điểm tiếp xúc (`anchorA = (0, -beamH*0.5, 0)`, `anchorB = (0, +cargoH*0.5 + 0.005, 0)`), tuyệt đối không lật 90° hay đâm xuyên nóc!
+      - **Chế độ cáp (`cable`):** Dùng 4 dây treo song song trên + 4 `RopeJoint` nhánh dưới nối 4 góc STS xuống 4 tai cẩu `cargo`.
 - **Sửa:**
-  - `src/core/physics-world/RiggingCompoundColliders.js` (giữ `< 230` dòng):
-    - Trong `buildFlatRackColliders`: nhận `deckTopLocalY`, ép `deckH = Math.max(0.35, deckThickness)`, `wallT = Math.max(0.25, wallThickness)`, đặt `offset.y = resolvedDeckTop - deckH * 0.5` để mặt trên collider sàn khớp **từng milimét** với `deckTopLocalY`.
-    - Trong `buildOogPayloadBodySpec`: tính `minCenterY = resolvedDeckTop + pH * 0.5 + 0.015`, kẹp `pL` & `clampedX` nằm gọn tuyệt đối giữa 2 vách đầu (`innerSpanX = cL - wallT * 2 - 0.12`), trả về `localCenter` không xuyên.
-  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 235` dòng): gọi `UnifiedOogAndBeamSync.js` thay cho đoạn inline cũ.
-- **Kiểm tra xong:** `npx vitest run test/solid_stacking_and_gravity.test.js test/hybrid_handover_hoist.test.js` + `npm run architecture:gate`.
+  - `src/core/physics-world/RiggingMultibodyBridge.js` (giữ `< 248` dòng):
+    - Thêm `clampLinearVelocity(bodyId, maxSpeedMps = 15)` (dùng `applyImpulseAtPoint` tại CoG, không đụng `[LOCK-01]`) gọi cho tất cả `beamBodyIds` và `cargo` sau mỗi substep → tuyệt đối không bao giờ văng bay mất tích khỏi khung hình (`|v| <= 15 m/s`).
+  - `src/rigging/UnifiedPhysicsRuntime.js` (giữ `< 220` dòng):
+    - Theo dõi chữ ký kịch bản `scenarioKey = "${beamType}|${cargoType}|${stsAttachMode}|${beams.length}"`: hễ người dùng đổi ngáng/hàng/chế độ STS khi đang ở `dynamic_event`, tự động `api.reset()` sạch sẽ để không bao giờ va chạm nổ với thân cứng cũ.
+    - Khi `isStsSpreaderBeam(state)` là `true`, gọi `adjustStsNonPenetratingPose` & `registerStsLinksAndTwistlocks` từ `StsUnifiedPhysicsAdapter.js`.
+- **Kiểm tra xong:** `npx vitest run test/hybrid_handover_hoist.test.js test/flatrack_oog_beam_containment.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 2: Va Chạm Rắn Dầm Ngáng ↔ Kiện Hàng, Chống Xoay Chong Chóng H-Beam, Hỗ Trợ Basket 2 Thanh & Lifting Beam (`RiggingCompoundColliders.js`, `RiggingMultibodyBridge.js`, `UnifiedCableSync.js`, `DynamicRuptureHandler.js`)
+### [ ] Bước 2: Khóa Chặt Điểm Neo Basket Spreader 2 Thanh & Chống Dây Đứt Đóng Chùm Lơ Lửng (`UnifiedCableSync.js`, `UnifiedOogAndBeamSync.js`, `DynamicRuptureHandler.js`)
+- **Mục tiêu:** 2 thanh `spreader_beam_0` & `spreader_beam_1` của Basket Spreader luôn khớp từng milimét với `RopeJoint` cáp trên & cáp dưới (không bao giờ tách rời bay lơ lửng); 100% dây đứt màu đỏ rơi rũ gọn xuống sàn `y = 0` hoặc thẳng đứng dưới điểm treo (không đóng chùm lơ lửng giữa trời).
+- **Sửa:**
+  - `src/rigging/UnifiedCableSync.js` (giữ `< 215` dòng):
+    - Khi `end.kind === 'body'` và `end.local` tồn tại (như Basket `barPos`/`barNeg`), ưu tiên lấy đúng `end.local` (trừ khi lệch quá `0.15 m` so với `worldToBodyLocal`) để tọa độ neo Rapier3D khớp `0.000 mm` với thanh ngáng 3D; giữ nguyên đường dẫn đa thanh `spreader_beam_0/1` không bị `normalizeSymmetricSpreaderAnchors` ghi đè.
+  - `src/rigging/UnifiedOogAndBeamSync.js` (giữ `< 140` dòng):
+    - Với `state.beamType === 'basket'`, dùng đúng độ dày thanh thực tế (`0.22–0.26 m`) thay vì phồng quá cỡ gây tự đẩy nhau, đồng thời đảm bảo `syncBeamsVisualFromBridge` luôn cập nhật `b.x`, `b.q`, `b.group.position/quaternion` cho cả 2 thanh `0` & `1`.
+  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 230` dòng):
+    - Trong `buildSolidObbs(bridge)` cho `BrokenCableWhipSimulator`: chỉ va chạm với `cargo` và `oog_payload` (cộng sàn `floorY = 0`), **không** đưa thanh dầm mỏng trên cao vào OBB dây đứt để nút dây không bị kẹt ma sát dính lơ lửng trên không.
+    - Giới hạn lực bật đàn hồi truyền vào `BrokenCableWhipSimulator.triggerSnap` (`Math.min(snapTensionN, 12000)`) để 2 nửa dây đứt không cuộn xoắn thành chùm mà rơi thẳng xuống theo trọng lực `g = -9.81 m/s²` xuống dưới điểm treo hoặc chạm nóc hàng / sàn `y = 0`.
+- **Kiểm tra xong:** `npx vitest run test/flatrack_oog_beam_containment.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
+
+### [ ] Bước 3: Bao Va Chạm Đầy Đủ Chống Dầm Cắm Xuyên & Sửa Phản Ứng Cắt 1 Cáp Trên H-Beam / Bridle 4-Leg (`RiggingCompoundColliders.js`, `DynamicRuptureHandler.js`)
 - **Mục tiêu:**
-  1. Dầm ngáng (Spreader / H-Beam / Lifting Beam / Basket 2 thanh) có collider đúng trục (`axis: 'x' | 'z'`) và độ dày tối thiểu `>= 0.36 m`, `ccdEnabled: true`, va chạm rắn 100% với `cargo`, `oog_payload` và `floor` (`y = 0`).
-  2. Chống xoay chong chóng H-Beam: thêm bộ giới hạn tốc độ góc mềm `|angvel| <= 2.5 rad/s` trong `RiggingMultibodyBridge`, giữ `angularDamping >= 0.40` trên dầm khi cắt `leg_*` (và `0.06` khi cắt `upper_*`), điều chỉnh xung phản ứng H-Beam chỉ nghiêng tự nhiên `4°–15°` (không quay 360° quanh trục Y).
-  3. Hỗ trợ đầy đủ **Basket Spreader 2 thanh (`phy.beams.length === 2`)**: tạo 2 thân cứng `spreader_beam_0` & `spreader_beam_1`, ánh xạ chính xác từng dây `c.a.body / c.b.body` sang đúng thanh `0` hoặc `1` trong `UnifiedCableSync.js`, đồng bộ cả 2 thanh về `phy.beams[0]` & `phy.beams[1]`.
-  4. Sửa `Lifting Beam` (`direct_hook`): cho phép `restLengthM >= 0.08 m` và đảm bảo khi cắt cáp dưới, `spreader_beam` nghiêng tự do quanh móc thay vì đứng đơ ngang giữa trời.
+  1. Bao va chạm của H-Beam / Lifting Beam / Spreader phủ trọn 100% chiều dài, chiều rộng và 2 đầu thanh ngang chữ H để khi rơi xuống không bao giờ cắm lẹm vào vách Flat Rack hay nóc kiện gỗ OOG.
+  2. Cắt 1 cáp trên của H-Beam (`upper_*`): nhả ngay `angularDamping = 0.05`, wake toàn bộ hệ và tác dụng xung giải phóng lực căng hướng xuống ngay tại đầu dầm bị cắt (`link.worldB`) để khung chúi ngay lập tức (`< 0.5 s`), hết đứng ngang bất động 7 giây.
+  3. Cắt 1 trong 4 sợi cáp của **Bridle Sling 4-Leg** (`bodyA === 'hook_block'`, `bodyB === 'cargo'`): tác dụng xung giải phóng lực căng 3D hướng xuống + hướng ra ngoài góc cắt (theo `-link.dirAB` với thành phần `y < 0`, không đẩy lên trời) đủ vượt thế con lắc `m*g*h_lug` để kiện 25 tấn chúi rõ rệt **`> 3.0°`** (hết phẳng lì `0.0°`) mà vẫn giữ `cargoPos.y <= y0 + 0.01`.
 - **Sửa:**
-  - `src/core/physics-world/RiggingCompoundColliders.js`: hỗ trợ `axis: 'z'` (cho thanh Basket) và nâng kích thước tối thiểu mặt cắt dầm `>= 0.36 m`.
-  - `src/core/physics-world/RiggingMultibodyBridge.js` (giữ `< 245` dòng): nhận `beams` (mảng 1 hoặc 2 thanh) song song với `beam` cũ, lưu `this.beamBodyIds`, bổ sung `_clampBeamAngularSpeed(maxRadPerSec = 2.5)` bằng cặp lực `addForceAtPoint` không đụng `[LOCK-01]`.
-  - `src/rigging/UnifiedCableSync.js` (giữ `< 215` dòng): ánh xạ `end.body` theo đúng `phy.beams.indexOf(end.body)` (`spreader_beam` hoặc `spreader_beam_0/1`), hạ ngưỡng `restLengthM` xuống `0.08 m` cho `direct_hook`.
-  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 220` dòng): wake & hạ damping cho **mọi** thanh trong `bridge.beamBodyIds`; khi cắt `leg_*` dùng `angularDamping = 0.42` + xung H-Beam vừa đủ nghiêng `4°–15°` (bỏ thành phần gây xoáy trục Y) để `|angvel.y| < 2.5 rad/s`.
-- **Kiểm tra xong:** `npx vitest run test/rupture_no_pop_and_beam_twist.test.js test/taut_cable_and_pendulum_drop.test.js test/unified_multibody_physics.test.js` + `npm run architecture:gate`.
+  - `src/core/physics-world/RiggingCompoundColliders.js` (giữ `< 230` dòng): mở rộng nhẹ bao collider H-Beam / Spreader (`safeL * 1.04`, `safeW * 1.04`, `safeH >= 0.42 m`, `crossHx >= 0.24 m`) phủ kín 100% cánh thép và 2 thanh ngang chữ H.
+  - `src/rigging/DynamicRuptureHandler.js` (giữ `< 240` dòng):
+    - Khi `isUpperCut && link.bodyB.startsWith('spreader_beam')`: đặt `angularDamping = 0.05` và tác dụng xung giải phóng hướng xuống `{ x: 0, y: -Math.min(beamMass * 1.8, effUpN * 0.03), z: 0 }` tại chính đầu dầm bị cắt `link.worldB` để đầu tự do chúi sập tức thì (`< 0.5 s`).
+    - Khi `!isUpperCut && link.bodyA === 'hook_block' && link.bodyB === 'cargo'` (Bridle Sling 4-Leg không có dầm): tính xung giải phóng 3D tại góc bị cắt `link.worldB` gồm thành phần xuống (`-Math.min(cargoMass * 1.4, effTensionN * 0.18)`) + thành phần đẩy ngang hướng ra ngoài góc bị cắt (`dx, dz` từ tâm kiện tới `worldB`, tỉ lệ `0.35`) để kiện 25 tấn chúi góc cắt `> 3.0°` mà tuyệt đối không nảy lên (`y <= y0 + 0.01`).
+- **Kiểm tra xong:** `npx vitest run test/rupture_no_pop_and_beam_twist.test.js test/unified_multibody_physics.test.js test/taut_cable_and_pendulum_drop.test.js` + `npm run architecture:gate`.
 
-### [x] Bước 3: Ép 100% Dây Đứt Màu Đỏ Rơi Chạm Sàn / Nóc Hàng Theo Trọng Lực (`DynamicRuptureHandler.js`, `UnifiedCableSync.js`, `draw_update.js`)
-- **Mục tiêu:** Khi cắt/đứt bất kỳ cáp nào trong chế độ `dynamic_event`, cả 2 nửa dây đứt (`upperHalf`, `lowerHalf`) chạy trọng lực `g = -9.81 m/s²` liên tục mỗi khung hình, va chạm rắn với `cargo`, `oog_payload`, `spreader_beam*` và `floor` (`y = 0`) cho tới khi rũ thẳng xuống dưới điểm treo hoặc nằm hẳn lên nóc kiện/sàn — tuyệt đối không bao giờ treo lơ lửng giữa trời.
-- **Sửa:**
-  - `src/rigging/DynamicRuptureHandler.js`: đưa toàn bộ `cargo`, `oog_payload` và `bridge.beamBodyIds` vào `buildSolidObbs(bridge)` khi bước `BrokenCableWhipSimulator` mỗi khung hình; đảm bảo khi một sợi cáp đứt có đầu tự do, trọng lực `g = -9.81 m/s²` kéo đầu tự do rơi thẳng xuống liên tục (không bị tắt theo thời gian).
-  - `src/rigging/UnifiedCableSync.js`: gắn trực tiếp `simCable.unifiedWhipUpperPts = whip.upperPoints` và `simCable.unifiedWhipLowerPts = whip.lowerPoints` lên `simCable` (đồng thời khởi tạo & cập nhật `simCable.break` gồm `tipU`, `tipL`, `age`, `settleU`, `settleL` để ma ní và telemetry đồng bộ).
-  - `src/sim/rigging/draw_update.js` (**chỉ thêm 6 dòng `<= 25` dòng** trong nhánh `if (isBrokenStub)`): khi `unifiedCtrl` đang bật và `cable.unifiedWhipUpperPts` / `cable.unifiedWhipLowerPts` tồn tại (`length >= 2`), vẽ trực tiếp mảng tọa độ rơi trọng lực thật thay cho `RIG.stepBrokenWhipPath` bị ngắt ở `1.25 s`.
-- **Kiểm tra xong:** `npx vitest run test/taut_cable_and_pendulum_drop.test.js test/hybrid_handover_hoist.test.js` + `npm run architecture:gate`.
-
-### [x] Bước 4: Golden Tests Khóa Chặt 4 Lỗi (`test/flatrack_oog_beam_containment.test.js`) & Nghiệm Thu Toàn Hệ Thống
+### [ ] Bước 4: Bộ 3 Golden Tests Khóa Chặt STS, Basket 2 Thanh & Bridle 4-Leg (`test/sts_basket_bridle_realism.test.js`) & Nghiệm Thu Toàn Hệ Thống
 - **Tạo mới:**
-  - `test/flatrack_oog_beam_containment.test.js` (**~195 dòng `< 250`**, `@purpose: Bộ 3 Golden Tests khóa chặt 4 lỗi kiểm thử thực tế: Flat Rack + OOG không xuyên đáy/đâm chéo chữ X, Spreader/H-Beam/Basket 2 thanh không rơi xuyên nóc hàng & không quay chong chóng (|angvel.y| < 3 rad/s), và dây đứt màu đỏ rơi thật theo trọng lực xuống dưới điểm treo/sàn`):
-    1. **Test 1 — Flat Rack + OOG không xuyên đáy / không đâm chéo:** Nâng Flat Rack + OOG 12 tấn lên 3 m (khớp `deckTopLocalY`), cắt 2 cáp một bên cho nghiêng & rơi → xác nhận tại **mọi khung hình**, `localOogBottomY >= deckTopLocalY - 0.05` (khi còn trên sàn) và `oogBottomWorldY >= -0.05` (không bao giờ tụt xuyên sàn đáy Flat Rack hay sàn `y = 0`).
-    2. **Test 2 — Spreader / H-Beam / Basket 2 thanh không rơi xuyên kiện & không quay chong chóng:**
-       - (a) Cắt hết cáp trên → Spreader rơi xuống dừng vững trên nóc kiện (`spreaderBottomY >= cargoTopY - 0.05`).
-       - (b) Cắt 1 cáp dưới trên H-Beam → H-Beam nghiêng thực tế (`3° <= maxBeamTiltDeg <= 22°`) và `max(|angvel.y|) < 3.0 rad/s` (hết quay chong chóng!).
-       - (c) Dựng Basket Spreader 2 thanh (`beams.length === 2`) → cắt cáp trên → **CẢ 2 thanh** `spreader_beam_0` & `spreader_beam_1` đều rơi thật theo trọng lực xuống nóc kiện/sàn (không thanh nào lơ lửng!).
-    3. **Test 3 — Dây đứt rơi thật theo trọng lực:** Cắt cáp ở độ cao 8 m → chạy 90 khung hình → xác nhận đầu tự do nửa trên rũ thẳng xuống dưới điểm treo (`upperTip.y < anchorA.y - 0.5 * halfLen`) và nửa dưới rơi sát xuống kiện/sàn (`lowerTip.y < anchorB.y + 0.15` hoặc `<= cargoTopY + 0.25`), không lơ lửng ngang giữa trời.
+  - `test/sts_basket_bridle_realism.test.js` (**~195 dòng `< 250`**, `@purpose: Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2 độ không xuyên nóc không văng), Basket Spreader 2 thanh bám chặt điểm neo dây không lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3 độ không nảy lên`):
+    1. **Test 1 — STS Container Spreader (`Gắp trực tiếp` 40ft):** Nâng container 25 tấn lên 4 m và chạy 180 khung hình → xác nhận ngáng STS giữ thẳng ngang (`maxTiltDeg < 2.0°`), không lật 90°, không xuyên nóc container (`spreaderBottomY >= cargoTopY - 0.02`), và không văng mất tích (`|pos.y| < 30 m`, `|linvel| <= 15.5 m/s`).
+    2. **Test 2 — Basket Spreader 2 thanh:** Nâng 25 tấn với 2 thanh `spreader_beam_0` & `spreader_beam_1` rồi cắt 1 cáp trên (`upper_0`) → chạy 90 khung hình → xác nhận mọi dây còn nguyên giữ khít điểm neo (`|anchorDist - L0| <= 0.02 * L0` khi căng, `<= 1.02 * L0` mọi khung), và thanh bị cắt rơi theo trọng lực không tách rời bay lơ lửng.
+    3. **Test 3 — Bridle Sling 4-Leg cắt 1 dây (`LP1` / `leg_0`):** Cắt 1 trong 4 dây treo trực tiếp từ móc xuống kiện 25 tấn đối xứng → chạy 60 khung hình → xác nhận góc nghiêng kiện **`maxCargoTiltDeg > 3.0°`** (không phẳng lì `0.0°`), góc bị cắt tụt thấp hơn góc đối diện, và tuyệt đối không nảy lên trời (`maxCargoY <= y0 + 0.01`).
 - **Nghiệm thu toàn bộ:**
-  - `npx vitest run` (**85/85 file / 503+ tests** xanh 100%)
+  - `npx vitest run` (**86/86 file / 506+ tests** xanh 100%)
   - `npm run architecture:gate`
   - `npm run build` + `npm run check:dist`
   - `npx playwright test e2e/unified-physics.spec.js --project=fhd-1080p --reporter=line`
