@@ -23,20 +23,25 @@ function worldToBodyLocal(bridge, bodyId, worldPt) {
 function normalizeSymmetricSpreaderAnchors(specs) {
   const uppers = specs.filter((s) => s.role === 'upper' && s.bodyB === 'spreader_beam');
   if (uppers.length === 2 && Math.abs(uppers[0].restLengthM - uppers[1].restLengthM) < 0.02) {
-    const avgX = (Math.abs(uppers[0].localAnchorB.x) + Math.abs(uppers[1].localAnchorB.x)) * 0.5;
-    const avgY = (uppers[0].localAnchorB.y + uppers[1].localAnchorB.y) * 0.5;
-    uppers.forEach((u) => {
-      u.localAnchorB.x = (u.localAnchorB.x < 0 ? -1 : 1) * avgX;
-      u.localAnchorB.y = avgY;
-      u.localAnchorB.z = 0;
-    });
+    const diffX = Math.abs(Math.abs(uppers[0].localAnchorB.x) - Math.abs(uppers[1].localAnchorB.x));
+    const diffY = Math.abs(uppers[0].localAnchorB.y - uppers[1].localAnchorB.y);
+    if (diffX < 0.05 && diffY < 0.05) {
+      const avgX = (Math.abs(uppers[0].localAnchorB.x) + Math.abs(uppers[1].localAnchorB.x)) * 0.5;
+      const avgY = (uppers[0].localAnchorB.y + uppers[1].localAnchorB.y) * 0.5;
+      uppers.forEach((u) => {
+        u.localAnchorB.x = (u.localAnchorB.x < 0 ? -1 : 1) * avgX;
+        u.localAnchorB.y = avgY;
+      });
+    }
   }
   const legs = specs.filter((s) => s.role === 'leg' && s.bodyA === 'spreader_beam');
   if (legs.length === 4) {
     const lens = legs.map((l) => l.restLengthM);
-    if (Math.max(...lens) - Math.min(...lens) < 0.02) {
-      const avgX = legs.reduce((s, l) => s + Math.abs(l.localAnchorA.x), 0) / 4;
-      const avgY = legs.reduce((s, l) => s + l.localAnchorA.y, 0) / 4;
+    const xs = legs.map((l) => Math.abs(l.localAnchorA.x));
+    const ys = legs.map((l) => l.localAnchorA.y);
+    if (Math.max(...lens) - Math.min(...lens) < 0.02 && Math.max(...xs) - Math.min(...xs) < 0.05 && Math.max(...ys) - Math.min(...ys) < 0.05) {
+      const avgX = xs.reduce((a, b) => a + b, 0) / 4;
+      const avgY = ys.reduce((a, b) => a + b, 0) / 4;
       const avgZ = legs.reduce((s, l) => s + Math.abs(l.localAnchorA.z), 0) / 4;
       legs.forEach((l) => {
         const sx = l.localAnchorB.x < 0 ? -1 : 1;
