@@ -5,17 +5,19 @@ import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 
-function buildCargoObb(bridge, bodyId = 'cargo') {
-  const meta = bridge.bodyMeta.get(bodyId);
-  if (!meta?.dims) return [];
-  const tf = bridge.getTransform(bodyId);
-  const center = new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z);
-  const quat = new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
-  return [{
-    center,
-    halfExtents: new THREE.Vector3(meta.dims.l * 0.5, meta.dims.h * 0.5, meta.dims.w * 0.5),
-    quat
-  }];
+function buildSolidObbs(bridge) {
+  const out = [];
+  for (const bodyId of ['cargo', 'oog_payload']) {
+    const meta = bridge.bodyMeta.get(bodyId);
+    if (!meta?.dims) continue;
+    const tf = bridge.getTransform(bodyId);
+    out.push({
+      center: new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z),
+      halfExtents: new THREE.Vector3(meta.dims.l * 0.5, meta.dims.h * 0.5, meta.dims.w * 0.5),
+      quat: new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w)
+    });
+  }
+  return out;
 }
 
 export class DynamicRuptureHandler {
@@ -57,9 +59,11 @@ export class DynamicRuptureHandler {
     if (!detached) return null;
     const snapTensionN = Math.max(detached.snapTensionN, reason === 'overload' ? link.mblN : 5000);
 
-    // Wake up both bodies immediately so 6-DOF tilt/free-fall starts on the exact same substep
+    // Wake up connected & stacked bodies immediately so strict gravity free-fall starts on the exact same substep
     this.bridge.backend.wakeUp(link.bodyA);
     this.bridge.backend.wakeUp(link.bodyB);
+    if (this.bridge.bodyIds.has('spreader_beam')) this.bridge.backend.wakeUp('spreader_beam');
+    if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
 
     const sim = new BrokenCableWhipSimulator({
       totalLengthM: link.restLengthM,
@@ -115,9 +119,9 @@ export class DynamicRuptureHandler {
       }
     }
 
-    // Step broken cable halves with swept-sphere CCD against cargo & floor
+    // Step broken cable halves with swept-sphere CCD against cargo, OOG crate & floor
     if (this.whipSimulators.size > 0) {
-      const obbBoxes = buildCargoObb(this.bridge, 'cargo');
+      const obbBoxes = buildSolidObbs(this.bridge);
       for (const entry of this.whipSimulators.values()) {
         const wA = this.bridge.localToWorld(entry.link.bodyA, entry.link.localAnchorA);
         const wB = this.bridge.localToWorld(entry.link.bodyB, entry.link.localAnchorB);
@@ -135,7 +139,13 @@ export class DynamicRuptureHandler {
     if (speedDrop > this.peakFloorImpactMps) this.peakFloorImpactMps = speedDrop;
     this.prevCargoVelY = curVy;
 
-    return { speedDrop, onFloor, activeWhipCount: this.whipSimulators.size };
+    const spreaderResting = this.bridge.bodyIds.has('spreader_beam') && (
+      this.bridge.backend.hasContactBetween('spreader_beam', 'cargo')
+      || this.bridge.backend.hasContactBetween('spreader_beam', 'oog_payload')
+      || this.bridge.backend.hasContactBetween('spreader_beam', 'floor')
+    );
+
+    return { speedDrop, onFloor, spreaderResting, activeWhipCount: this.whipSimulators.size };
   }
 
   getWhipPoints(linkId) {

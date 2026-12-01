@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 12:41 | Nhánh: feat/horizon-clouds | Commit cuối: 35ced81 feat(physics): enforce UnifiedPhysicsRuntime single source of truth & visible toggle (Step 1) (71 seconds ago)
-Tổng: 401 file, 194640 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:42 | Nhánh: feat/horizon-clouds | Commit cuối: 958fcd0 feat(physics): add RiggingCompoundColliders for Flat Rack U-frame, OOG crate & Spreader (Step 2) (76 seconds ago)
+Tổng: 401 file, 194692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -253,7 +253,7 @@ Tổng: 401 file, 194640 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/constraints/HardwareConstraint.js` | 236 |  |
 | `src/rigging/constraints/UnilateralCableConstraint.js` | 151 |  |
 | `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
-| `src/rigging/DynamicRuptureHandler.js` | 153 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
+| `src/rigging/DynamicRuptureHandler.js` | 163 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
 | `src/rigging/FlatRackLashingPhysics.js` | 234 | Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý. |
 | `src/rigging/FractureDebrisPhysics.js` | 235 | Quản lý vật lý phá hủy chi tiết 3D thực tế: gãy rời rơi nảy trọng trường 6-DOF, móp biến dạng vỏ mỏng, điểm nóng ứng suất 3D, giải phóng vỏ va chạm & phục hồi khi Reset |
@@ -272,7 +272,7 @@ Tổng: 401 file, 194640 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
 | `src/rigging/StsSpreaderRealism.js` | 174 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
-| `src/rigging/TwoWayCableCoupler.js` | 200 | Khớp nối lực hai chiều (Two-Way Coupling) giữa CableDynamicsXPBD và RiggingMultibodyBridge trong từng sub-step: tính lực căng thực đơn phương từ độ giãn EA + giảm chấn vận tốc trục dây và truyền ngược addForceAtPoint vào 2 Rigid Body |
+| `src/rigging/TwoWayCableCoupler.js` | 242 | Khớp nối lực hai chiều (Two-Way Coupling) giữa CableDynamicsXPBD và RiggingMultibodyBridge trong từng sub-step: tính lực căng thực đơn phương từ độ giãn EA + giảm chấn vận tốc trục dây và truyền ngược addForceAtPoint vào 2 Rigid Body |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedPhysicsRuntime.js` | 254 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm ⚠️>250 |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |

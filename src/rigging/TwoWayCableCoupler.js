@@ -4,6 +4,9 @@ import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 
 const _vA = new THREE.Vector3();
 const _vB = new THREE.Vector3();
+const _qInv = new THREE.Quaternion();
+const _qBody = new THREE.Quaternion();
+const _locP = new THREE.Vector3();
 
 function cross(a, b) {
   return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
@@ -127,7 +130,8 @@ export class TwoWayCableCoupler {
       const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
       link.dirAB = dir;
       const ext = dist - link.restLengthM;
-      if (ext <= 0) {
+      // STRICT UNILATERAL TENSION-ONLY: cables/chains NEVER push or prop up a spreader when dist <= L0.
+      if (ext <= 1e-6) {
         link.slack = true;
         link.extensionM = 0;
         link.tensionN = 0;
@@ -168,13 +172,51 @@ export class TwoWayCableCoupler {
   }
 
   /**
+   * Builds a solid OBB + floor collider for XPBD slack cable draping so slack chains fall
+   * onto cargo/Flat Rack/floor under gravity and never stand upright or clip inside cargo.
+   */
+  buildGravityDrapeCollider(pad = 0.028) {
+    const solidIds = ['cargo', 'oog_payload'].filter((id) => this.bridge.bodyIds.has(id));
+    const floorMinY = (this.bridge.floorY || 0) + pad;
+    return (p) => {
+      if (p.y < floorMinY) p.y = floorMinY;
+      for (let i = 0; i < solidIds.length; i++) {
+        const id = solidIds[i];
+        const meta = this.bridge.bodyMeta.get(id);
+        const cols = meta?.colliders || [];
+        if (!cols.length) continue;
+        const tf = this.bridge.getTransform(id);
+        _qBody.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
+        _qInv.copy(_qBody).invert();
+        for (let c = 0; c < cols.length; c++) {
+          const box = cols[c];
+          if (box.type !== 'box') continue;
+          const ox = box.offset?.x || 0, oy = box.offset?.y || 0, oz = box.offset?.z || 0;
+          _locP.set(p.x - tf.position.x, p.y - tf.position.y, p.z - tf.position.z).applyQuaternion(_qInv);
+          const dx = _locP.x - ox, dy = _locP.y - oy, dz = _locP.z - oz;
+          const ex = (box.hx || 0.5) + pad, ey = (box.hy || 0.5) + pad, ez = (box.hz || 0.5) + pad;
+          if (Math.abs(dx) < ex && Math.abs(dy) < ey && Math.abs(dz) < ez) {
+            const px = ex - Math.abs(dx), py = ey - Math.abs(dy), pz = ez - Math.abs(dz);
+            if (py <= px && py <= pz) _locP.y = oy + (dy >= 0 ? ey : -ey);
+            else if (px <= pz) _locP.x = ox + (dx >= 0 ? ex : -ex);
+            else _locP.z = oz + (dz >= 0 ? ez : -ez);
+            _locP.applyQuaternion(_qBody);
+            p.set(tf.position.x + _locP.x, Math.max(floorMinY, tf.position.y + _locP.y), tf.position.z + _locP.z);
+          }
+        }
+      }
+    };
+  }
+
+  /**
    * Advances XPBD visual cable geometry between the live Rapier3D anchor points.
    */
   syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8 } = {}) {
+    const activeCollider = collide || this.buildGravityDrapeCollider();
     for (const link of this.links.values()) {
       if (!link.cableXpbd) continue;
       if (link.broken) {
-        link.worldPts = link.cableXpbd.step(frameDt, _vA.set(link.worldA.x, link.worldA.y, link.worldA.z), _vB.set(link.worldB.x, link.worldB.y, link.worldB.z), { windVelocity, collide, iterations });
+        link.worldPts = link.cableXpbd.step(frameDt, _vA.set(link.worldA.x, link.worldA.y, link.worldA.z), _vB.set(link.worldB.x, link.worldB.y, link.worldB.z), { windVelocity, collide: activeCollider, iterations });
         continue;
       }
       const worldA = this.bridge.localToWorld(link.bodyA, link.localAnchorA);
@@ -185,7 +227,7 @@ export class TwoWayCableCoupler {
         frameDt,
         _vA.set(worldA.x, worldA.y, worldA.z),
         _vB.set(worldB.x, worldB.y, worldB.z),
-        { windVelocity, collide, iterations }
+        { windVelocity, collide: activeCollider, iterations }
       );
     }
   }
