@@ -178,7 +178,16 @@ export function installUnifiedPhysicsRuntime() {
       }
 
       syncUiBreaks(state, phy);
-      if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget);
+      const anyBroken = coupler.getAllLinks().some((l) => l.broken);
+      if (!anyBroken) {
+        const hasTautLeg = coupler.getActiveLinks().some((l) => l.id.startsWith('leg_') && !l.slack);
+        bridge.setBodyDamping('cargo', hasTautLeg ? 0.85 : 0.3, hasTautLeg ? 1.25 : 0.45);
+        if (bridge.bodyIds.has('spreader_beam')) {
+          const hasTautUpper = coupler.getActiveLinks().some((l) => l.id.startsWith('upper_') && !l.slack);
+          bridge.setBodyDamping('spreader_beam', hasTautUpper ? 2.4 : 0.35, hasTautUpper ? 3.2 : 0.55);
+        }
+      }
+      if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       bridge.stepFrame(frameDt);
       const rInfo = rupture.stepFrame(frameDt);
       fracture.evaluateFrame({ cargoFloorImpactMps: rInfo.speedDrop });
