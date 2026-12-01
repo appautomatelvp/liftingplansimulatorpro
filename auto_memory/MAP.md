@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 12:27 | Nhánh: feat/horizon-clouds | Commit cuối: b193dd7 feat(physics): add DynamicRuptureHandler & BreakableJointFracture with vertex denting (Steps 3-4) (11 minutes ago)
-Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 12:40 | Nhánh: feat/horizon-clouds | Commit cuối: 2aa2be2 feat(physics): wire UnifiedPhysicsRuntime, UI toggle & 3-scenario Rapier3D Golden Tests (Step 5) (13 minutes ago)
+Tổng: 400 file, 194438 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -44,7 +44,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (841 dòng)
+- src/sim/physics/step_engine.js (851 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (853 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
@@ -53,7 +53,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/session/presets_events.js (3680 dòng)
 - src/sim/session/ui_units_bom.js (1967 dòng)
 - src/sim/state.js (625 dòng)
-- src/sim/telemetry.js (1168 dòng)
+- src/sim/telemetry.js (1171 dòng)
 - src/sim/weather_fx.js (596 dòng)
 - test/cable_morphology_and_deformation.test.js (426 dòng)
 - test/custom_slings.test.js (712 dòng)
@@ -238,7 +238,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/contact_keys.js` | 73 | Bộ từ điển song ngữ VI/EN chuẩn công nghiệp cho hộp thoại Hỗ trợ kỹ thuật & Góp ý |
 | `src/i18n/index.js` | 134 |  |
 | `src/i18n/keys.js` | 598 |  ⚠️>300 |
-| `src/i18n/sim_ui_phrases.js` | 196 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
+| `src/i18n/sim_ui_phrases.js` | 198 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
 | `src/main.js` | 106 |  |
 | `src/rigging/BreakableJointFracture.js` | 176 | Gắn các chi tiết dễ gãy (fragile) vào kiện hàng bằng Breakable FixedJoint trong Rapier3D để tự ngắt văng nảy va chạm lẫn nhau khi vượt F_break, kèm móp lưới cục bộ (local vertex denting) cho bề mặt thin_shell |
@@ -273,7 +273,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 200 | Khớp nối lực hai chiều (Two-Way Coupling) giữa CableDynamicsXPBD và RiggingMultibodyBridge trong từng sub-step: tính lực căng thực đơn phương từ độ giãn EA + giảm chấn vận tốc trục dây và truyền ngược addForceAtPoint vào 2 Rigid Body |
 | `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 195 | Điều phối viên chế độ Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), đồng bộ position/quaternion sang Three.js (Móc, Ma ní xoay theo lực, Spreader, Kiện, Mảnh vỡ) và nút công tắc bật/tắt 1 chạm |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 254 | Điều phối viên Single Source of Truth cho Unified Physics Mode (Rapier3D WASM + Two-Way XPBD + Breakable Joints), bật mặc định trên trình duyệt kèm nút công tắc rõ ràng ⚡ Unified 3D cạnh 💥 Va chạm ⚠️>250 |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |
@@ -346,7 +346,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 841 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 851 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 853 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
@@ -357,7 +357,7 @@ Tổng: 400 file, 194364 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/presets_events.js` | 3680 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 1967 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- ⚠️>300 |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
-| `src/sim/telemetry.js` | 1168 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
+| `src/sim/telemetry.js` | 1171 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |

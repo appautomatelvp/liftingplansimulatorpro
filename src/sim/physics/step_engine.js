@@ -7,6 +7,9 @@
             const substeps = 16;
             const dt = frameDt / substeps;
             phy.simFrame = (phy.simFrame || 0) + 1;
+            if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
+                window.SafeLiftUnifiedPhysics.ensureUI();
+            }
 
             // A cable can also be marked broken by an external control, an
             // imported scenario, or an automatic overload rule.  Do this check
@@ -205,13 +208,20 @@
             }
 
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.enabled) {
-                const handled = window.SafeLiftUnifiedPhysics.stepFrame({ state, phy, hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [], frameDt });
+                const handled = window.SafeLiftUnifiedPhysics.stepFrame({
+                    state, phy,
+                    cargoRootGroup: typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null,
+                    spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
+                    activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null,
+                    hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [],
+                    frameDt
+                });
                 if (handled) {
-                    if (cargoRootGroup && phy.cargoPos && phy.cargoQuat) {
-                        cargoRootGroup.position.copy(phy.cargoPos);
-                        cargoRootGroup.quaternion.copy(phy.cargoQuat);
-                    }
                     publishCableLoads();
+                    const hookY = document.getElementById('inp-hook-y');
+                    if (hookY) { phy.suppressHookInput = true; hookY.value = phy.hookPos.y.toFixed(2); phy.suppressHookInput = false; }
+                    const hookLbl = document.getElementById('val-hook-y');
+                    if (hookLbl) hookLbl.textContent = phy.hookPos.y.toFixed(1) + 'm';
                     return;
                 }
             }

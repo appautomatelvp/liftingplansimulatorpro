@@ -162,7 +162,9 @@ export const EXTRA_UI_EN = {
   'Về trang chủ SafeLift3D': 'Return to SafeLift3D Home',
   'Va chạm': 'Fracture',
   'Bật/tắt vật lý va chạm gãy/móp chi tiết 3D (VD: gương ô tô, sứ biến áp)': 'Toggle 3D protruding-part crush & fracture physics',
+  'Vật lý 3D': 'Unified 3D',
   'Vật lý Rapier3D': 'Unified 3D',
+  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM va chạm rắn toàn phần + Trọng lực tuyệt đối)': 'Toggle Unified Physics Mode (Rapier3D WASM full solid collision + strict gravity)',
   'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)'
 };
 

@@ -181,9 +181,12 @@
                     noteSlingAngle(masterLinkWorld, wPos);
                 });
             } else if (!(phy.beams && phy.beams.length)) {
-                const spreaderPos = rigNow.spreaderPos;
-                spreaderRootGroup.position.copy(spreaderPos);
-                spreaderRootGroup.quaternion.copy(frameQ);
+                const unifiedControlling = typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.isControlling?.();
+                if (!unifiedControlling) {
+                    const spreaderPos = rigNow.spreaderPos;
+                    spreaderRootGroup.position.copy(spreaderPos);
+                    spreaderRootGroup.quaternion.copy(frameQ);
+                }
 
                 if (beamType === 'spreader' || beamType === 'lifting_beam' || beamType === 'cascaded' || beamType === 'modular_truss') {
                     const leftTop = upperAnchorWorld(0, rigNow);
