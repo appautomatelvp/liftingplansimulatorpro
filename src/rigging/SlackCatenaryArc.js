@@ -21,9 +21,7 @@ function buildSlackCandidate(a, b, sag, lateralAmp, sideAxis, segments, collide,
     if (i > 0 && i < segments) {
       const env = Math.sin(Math.PI * t);
       p.y -= sag * env;
-      if (lateralAmp > 1e-5) {
-        p.addScaledVector(sideAxis, lateralAmp * env);
-      }
+      if (lateralAmp > 1e-5) p.addScaledVector(sideAxis, lateralAmp * env);
       if (p.y < floorY) p.y = floorY;
       if (collide) collide(p);
       if (p.y < floorY) p.y = floorY;
@@ -34,60 +32,112 @@ function buildSlackCandidate(a, b, sag, lateralAmp, sideAxis, segments, collide,
 }
 
 /**
+ * Projects interior vertices with PBD uniform segment constraints + overshoot trim so polyline
+ * arc length strictly stays inside [0.985*L0, 1.008*L0] without ever clipping floorY.
+ */
+function projectPolylineToTargetLength(pts, a, b, targetLen, collide, floorY) {
+  const n = pts.length - 1;
+  if (n < 2) return pts;
+  const segTarget = targetLen / n;
+  const delta = new THREE.Vector3();
+  const chordPt = new THREE.Vector3();
+
+  for (let iter = 0; iter < 24; iter++) {
+    pts[0].copy(a);
+    pts[n].copy(b);
+    for (let i = 1; i < n; i++) {
+      if (pts[i].y < floorY) pts[i].y = floorY;
+      if (collide && iter < 16) collide(pts[i]);
+      if (pts[i].y < floorY) pts[i].y = floorY;
+    }
+    for (let i = 0; i < n; i++) {
+      delta.subVectors(pts[i + 1], pts[i]);
+      const d = delta.length();
+      if (d < 1e-7) continue;
+      const err = (d - segTarget) / d;
+      if (i === 0) pts[i + 1].addScaledVector(delta, -err);
+      else if (i === n - 1) pts[i].addScaledVector(delta, err);
+      else {
+        pts[i].addScaledVector(delta, 0.5 * err);
+        pts[i + 1].addScaledVector(delta, -0.5 * err);
+      }
+    }
+    for (let i = 1; i < n; i++) if (pts[i].y < floorY) pts[i].y = floorY;
+  }
+
+  // Final guaranteed binary-search trim if collision ejection still left arc > 1.008 * L0
+  if (computePolylineLength(pts) > targetLen * 1.008) {
+    const snap = pts.map((p) => p.clone());
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 12; k++) {
+      const alpha = (lo + hi) * 0.5;
+      for (let i = 1; i < n; i++) {
+        chordPt.lerpVectors(a, b, i / n);
+        pts[i].lerpVectors(snap[i], chordPt, alpha);
+        if (pts[i].y < floorY) pts[i].y = floorY;
+      }
+      if (computePolylineLength(pts) > targetLen) lo = alpha;
+      else hi = alpha;
+    }
+  }
+  pts[0].copy(a);
+  pts[n].copy(b);
+  return pts;
+}
+
+/**
  * Generates a gravity-draped slack cable curve between anchors `a` and `b`
- * whose total polyline arc length strictly conserves `restLengthM` (within < 1%).
+ * whose total polyline arc length strictly conserves `restLengthM` (within [0.98*L0, 1.01*L0]).
  */
 export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, collide = null, floorY = 0.028 } = {}) {
   const targetLen = Math.max(0.1, Number(restLengthM) || 1.0);
   const chord = a.distanceTo(b);
   const n = Math.max(8, segments);
 
-  // Taut or nearly taut: straight line clamped strictly <= 1.01 * L0
   if (chord >= targetLen * 0.995) {
     const endB = b.clone();
     const maxLen = targetLen * 1.01;
-    if (chord > maxLen && chord > 1e-6) {
-      endB.sub(a).multiplyScalar(maxLen / chord).add(a);
-    }
+    if (chord > maxLen && chord > 1e-6) endB.sub(a).multiplyScalar(maxLen / chord).add(a);
     const pts = new Array(n + 1);
     for (let i = 0; i <= n; i++) pts[i] = new THREE.Vector3().lerpVectors(a, endB, i / n);
     return pts;
   }
 
-  // Deterministic lateral normal perpendicular to vertical plane for vertical/floor-resting slack fold
   const horiz = new THREE.Vector3(b.x - a.x, 0, b.z - a.z);
   const sideAxis = horiz.lengthSq() > 1e-6
     ? new THREE.Vector3(-horiz.z, 0, horiz.x).normalize()
     : new THREE.Vector3(1, 0, 0);
 
-  // Pass 1: Binary search pure vertical gravity sag (with floor & cargo collision)
   let lo = 0;
-  let hi = Math.max(0.25, targetLen * 0.95);
-  let bestPts = null;
-  for (let iter = 0; iter < 14; iter++) {
+  let hi = Math.max(0.25, Math.sqrt(Math.max(0.01, targetLen * targetLen - chord * chord)) * 0.65);
+  let bestPts = null, bestErr = Infinity, bestSag = 0;
+
+  for (let iter = 0; iter < 12; iter++) {
     const mid = (lo + hi) * 0.5;
     const pts = buildSlackCandidate(a, b, mid, 0, sideAxis, n, collide, floorY);
     const len = computePolylineLength(pts);
-    bestPts = pts;
+    const err = Math.abs(len - targetLen);
+    if (err < bestErr) { bestErr = err; bestPts = pts; bestSag = mid; }
     if (len < targetLen) lo = mid;
     else hi = mid;
   }
 
-  // Pass 2: If floor/cargo roof arrests downward sag before arc reaches targetLen,
-  // allow excess chain/cable slack to pool laterally on the resting surface while keeping exact L0.
-  if (computePolylineLength(bestPts) < targetLen * 0.988) {
-    const sagAtRest = hi;
-    let latLo = 0;
-    let latHi = Math.max(0.25, targetLen * 0.85);
-    for (let iter = 0; iter < 14; iter++) {
+  if (computePolylineLength(bestPts) < targetLen * 0.985) {
+    let latLo = 0, latHi = Math.max(0.25, targetLen * 0.75);
+    for (let iter = 0; iter < 12; iter++) {
       const latMid = (latLo + latHi) * 0.5;
-      const pts = buildSlackCandidate(a, b, sagAtRest, latMid, sideAxis, n, collide, floorY);
+      const pts = buildSlackCandidate(a, b, bestSag, latMid, sideAxis, n, collide, floorY);
       const len = computePolylineLength(pts);
-      bestPts = pts;
+      const err = Math.abs(len - targetLen);
+      if (err < bestErr) { bestErr = err; bestPts = pts; }
       if (len < targetLen) latLo = latMid;
       else latHi = latMid;
     }
   }
 
+  const finalLen = computePolylineLength(bestPts);
+  if (finalLen < targetLen * 0.985 || finalLen > targetLen * 1.008) {
+    projectPolylineToTargetLength(bestPts, a, b, targetLen, collide, floorY);
+  }
   return bestPts;
 }

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 13:45 | Nhánh: feat/horizon-clouds | Commit cuối: b5c2f81 feat(physics): enforce 100% arc-length conservation & immutable L0 on slack cables (Step 1) (63 seconds ago)
-Tổng: 407 file, 195503 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 13:54 | Nhánh: feat/horizon-clouds | Commit cuối: c3d433d feat(physics): set phy.rigLive, verify same-side legs & smooth touchdown damping (Step 2) (9 minutes ago)
+Tổng: 408 file, 195714 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -270,7 +270,7 @@ Tổng: 407 file, 195503 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/RiggingPhysicsSolver.js` | 700 | src/rigging/RiggingPhysicsSolver.js ⚠️>300 |
 | `src/rigging/riggingUIStore.js` | 100 | src/rigging/riggingUIStore.js |
 | `src/rigging/RigidInertialDynamics.js` | 212 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
-| `src/rigging/SlackCatenaryArc.js` | 93 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
+| `src/rigging/SlackCatenaryArc.js` | 143 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
 | `src/rigging/StsSpreaderRealism.js` | 174 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
@@ -386,6 +386,7 @@ Tổng: 407 file, 195503 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `tailwind.config.js` | 12 |  |
 | `test/admin_users.test.js` | 56 |  |
 | `test/app_check_config.test.js` | 29 |  |
+| `test/arc_length_invariance.test.js` | 161 | Bộ Golden Tests khóa cứng bảo toàn tổng chiều dài cung dây 100% (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) khi hạ móc chùng cáp, Smooth Touchdown 25t không bật dựng Spreader (< 15 deg) và restLengthM bất biến 100% |
 | `test/architecture/characterization_baseline.test.js` | 62 |  |
 | `test/architecture/content_and_port.test.js` | 76 |  |
 | `test/architecture/domain_facade.test.js` | 26 |  |
