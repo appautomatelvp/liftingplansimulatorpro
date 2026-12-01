@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 19:24 | Nhánh: feat/horizon-clouds | Commit cuối: 149b399 refactor(session): wave 4 step 1 - extract ASME safety presets and drawer/panel controller (9 minutes ago)
-Tổng: 456 file, 98950 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 19:28 | Nhánh: feat/horizon-clouds | Commit cuối: 5752bab refactor(session): wave 4 step 2 - extract bilingual UI_EN dictionaries and i18n engine (4 minutes ago)
+Tổng: 458 file, 98994 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -40,7 +40,7 @@ Tổng: 456 file, 98950 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/rigging/hook_pool.js (3136 dòng)
 - src/sim/scene.js (1991 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
-- src/sim/session/presets_events.js (2311 dòng)
+- src/sim/session/presets_events.js (1959 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1171 dòng)
 - src/sim/weather_fx.js (596 dòng)
@@ -379,14 +379,16 @@ Tổng: 456 file, 98950 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1148 |  ⚠️>300 |
 | `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo chuẩn ASME B30.9 (góc kéo, an toàn tối thiểu & an toàn tối ưu) |
+| `src/sim/session/presets/CargoAndOogCardsBinder.js` | 204 | Gắn sự kiện X-Ray, chọn Cẩu 3D, thẻ Thư viện Kiện hàng và bảng điều khiển OOG/Bạt phủ |
 | `src/sim/session/presets/DrawerAndPanelController.js` | 155 | Điều khiển ngăn kéo phải (Right-Side Drawer) 6 tab và nút thu gọn bảng trái/phải |
-| `src/sim/session/presets/index.js` | 28 | Điểm gom xuất các module tách từ presets_events.js (Strangler Fig Wave 4) nối qua GFX.PresetModules |
+| `src/sim/session/presets/index.js` | 30 | Điểm gom xuất các module tách từ presets_events.js (Strangler Fig Wave 4) nối qua GFX.PresetModules |
+| `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 190 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/UiDictCargoRigging.js` | 225 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
 | `src/sim/session/presets/UiDictCoreNav.js` | 229 | Từ điển song ngữ VI -> EN (phần 1/4: điều hướng chính, kiện hàng cơ bản, CoG, LP, hiện trường & thông số cốt lõi) |
 | `src/sim/session/presets/UiDictPhysicsControls.js` | 227 | Từ điển song ngữ VI -> EN (phần 3/4: thiết bị cẩu 3D, bảng tải LMI, đà gỗ, nền đất, gió/mưa & thư viện CAD) |
 | `src/sim/session/presets/UiDictToolsAndMisc.js` | 224 | Từ điển song ngữ VI -> EN (phần 4/4: xưởng tổ hợp 3D, camera, hiển thị 3D, đồ họa CAE, hồ sơ & chú giải tooltip) |
 | `src/sim/session/presets/UiI18nEngine.js` | 229 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
-| `src/sim/session/presets_events.js` | 2311 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- ⚠️>300 |
+| `src/sim/session/presets_events.js` | 1959 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- ⚠️>300 |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
 | `src/sim/telemetry.js` | 1171 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |

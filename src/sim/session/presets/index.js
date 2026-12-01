@@ -26,3 +26,5 @@ export {
   applyLang,
   syncSoundButton
 } from './UiI18nEngine.js';
+export { bindThemeGraphicsAndPanels } from './ThemeGraphicsAndPanelsBinder.js';
+export { bindCargoAndOogCards } from './CargoAndOogCardsBinder.js';
