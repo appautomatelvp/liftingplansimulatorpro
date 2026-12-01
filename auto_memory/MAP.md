@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:55 | Nhánh: feat/horizon-clouds | Commit cuối: 227e13a refactor(cargo): wave 1 step 4 - extract STS fit, CAD measure, and Headblock modules (5 minutes ago)
-Tổng: 418 file, 98544 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:59 | Nhánh: feat/horizon-clouds | Commit cuối: 20a5cac refactor(cargo): wave 1 step 5 - extract beam catalog, mass breakdown, and hardware dressing modules (4 minutes ago)
+Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -24,7 +24,6 @@ Tổng: 418 file, 98544 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
 - src/sim/cargo/shell_rebuild.js (607 dòng)
-- src/sim/cargo/specialty_meshes.js (648 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/gear/editor.js (3664 dòng)
@@ -311,20 +310,22 @@ Tổng: 418 file, 98544 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/meshes/BeamCatalogAndMass.js` | 130 | Danh mục thanh dầm, cấu hình nhịp LP và đường kính ống tiêu chuẩn cho các loại ngáng |
+| `src/sim/cargo/meshes/BeamCatalogAndMass.js` | 163 | Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống và từ điển dự phòng cho bộ ngáng |
 | `src/sim/cargo/meshes/BeamHardwareDressing.js` | 116 | Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích Modulift, vòng gân, điểm chọn, ma ní khớp) |
-| `src/sim/cargo/meshes/index.js` | 24 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
+| `src/sim/cargo/meshes/index.js` | 26 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
 | `src/sim/cargo/meshes/IndustrialCargoBuilder.js` | 225 | Điều phối dựng mọi loại kiện hàng 3D (chế độ X-Ray, ISO procedural, thùng gỗ, bồn áp lực, máy biến áp, tuabin gió, máy xúc, giàn khoan & CAD tùy chỉnh) |
 | `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 157 | Dựng nhánh CAD chuẩn ISO Container (20ft/40ft/HC/Reefer/OpenTop/FlatRack/Platform/ISO Tank) với tỷ lệ & vật liệu nguyên bản |
+| `src/sim/cargo/meshes/MultiBeamMeshBuilder.js` | 223 | Bảng tên chuẩn ngáng và dựng mô hình 3D cho các cấu hình ngáng đơn, chữ H, đa tầng, giàn, khung và basket |
 | `src/sim/cargo/meshes/OpenTopIsoMesh.js` | 189 | Dựng cụm mui bạt Open-Top (xà gồ mui cong, bạt PVC, dây chằng TIR, sàn gỗ/lốp) và bộ điều phối dựng họ Container ISO |
 | `src/sim/cargo/meshes/ReeferMachineryMesh.js` | 126 | Dựng cụm máy lạnh công nghiệp 3D (Carrier Transicold / Thermo King) cho Container Reefer |
 | `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 145 | Ước tính tự trọng kết cấu dầm và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu) |
 | `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 111 | Dựng 4/8 chốt gù Twistlock ISO và vòng đời cụm đồ họa Headblock + 8 sợi cáp tời cho Ngáng STS |
 | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 110 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |
+| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 170 | Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Bromma/Stinis, chân twistlock & ma ní) |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 607 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
-| `src/sim/cargo/specialty_meshes.js` | 648 |  ⚠️>300 |
+| `src/sim/cargo/specialty_meshes.js` | 227 |  |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |

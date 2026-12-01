@@ -13,7 +13,7 @@ export {
   ensureStsHeadblockVisual, clearStsHeadblockVisual, updateStsHeadblockVisual
 } from './StsFeetAndHeadblock.js';
 export {
-  memberCatalog, memberStore, memberSpec, getLPBoundingSpan,
+  I18N_FALLBACK, memberCatalog, memberStore, memberSpec, getLPBoundingSpan,
   beamOuterDiameter, memberDiameter
 } from './BeamCatalogAndMass.js';
 export {
@@ -22,3 +22,5 @@ export {
 export {
   tagMember, addLugPlate, addModuliftEnd, dressTubularStrut, addPickMark, addJointShackle
 } from './BeamHardwareDressing.js';
+export { buildStsSpreaderMeshes } from './StsSpreaderMeshBuilder.js';
+export { BEAM_MESH_NAMES, buildMultiBeamSpreaderMeshes } from './MultiBeamMeshBuilder.js';
