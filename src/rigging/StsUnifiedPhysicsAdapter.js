@@ -17,14 +17,15 @@ export function isStsDirectMode(state) {
 
 /**
  * Ensures the STS Spreader rigid body sits flush on top of the container roof without overlapping colliders.
+ * Matches visual endBeamBottomY = -0.34 m (total solid height >= 0.68 m) so bottom stops at exact cargoRoofY.
  */
 export function adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH, L, W }) {
   if (!beamSpec) return beamSpec;
   const safeL = Math.max(4.0, beamSpec.L || L || 12.192);
   const safeW = Math.max(2.2, beamSpec.W || W || 2.438);
-  const safeH = Math.max(0.42, beamSpec.H || 0.44);
+  const safeH = Math.max(0.68, beamSpec.H || 0.68);
   const cargoTopY = (cargoPos?.y || 1.3) + (cargoH || 2.591) * 0.5;
-  const minCenterY = cargoTopY + safeH * 0.5 + 0.008;
+  const minCenterY = cargoTopY + safeH * 0.5 + 0.004;
   const curPos = beamSpec.pos || { x: cargoPos?.x || 0, y: minCenterY, z: cargoPos?.z || 0 };
   return {
     ...beamSpec,
@@ -33,6 +34,32 @@ export function adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH, L, W }
     H: safeH,
     pos: { x: curPos.x, y: Math.max(curPos.y, minCenterY), z: curPos.z }
   };
+}
+
+/**
+ * Hard roof-containment guard for STS Spreader in BOTH normal_hoist and dynamic_event (direct & cable):
+ * guarantees spreaderBottomY >= cargoRoofY (0.000 m clipping even when operator keeps lowering past ground).
+ */
+export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHalfH = 0.34 } = {}) {
+  if (!isStsSpreaderBeam(state) || !phy) return false;
+  const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
+  if (!b || !b.x) return false;
+
+  const cargoH = Math.max(0.5, Number(state.H) || 2.591);
+  const baseRoofY = (phy.cargoPos ? phy.cargoPos.y : cargoH * 0.5) + cargoH * 0.5;
+  const oogExtra = (state.cargoType === 'flatrack' && state.oogHasCargo !== false) ? Math.max(0, Number(state.oogOh) || 0) : 0;
+  const roofY = Number.isFinite(cargoRoofY) ? Math.max(baseRoofY + oogExtra, cargoRoofY) : (baseRoofY + oogExtra);
+  const halfH = Math.max(0.34, Number(stsHalfH) || 0.34);
+  const minCenterY = roofY + halfH;
+
+  if (b.x.y < minCenterY) {
+    b.x.y = minCenterY;
+    if (b.v && b.v.y < 0) b.v.y = 0;
+    b.isRestingOnCargo = true;
+    if (b.group?.position) b.group.position.y = minCenterY;
+    return true;
+  }
+  return false;
 }
 
 /**

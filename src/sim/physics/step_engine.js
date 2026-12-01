@@ -227,6 +227,10 @@
                 }
             }
             runXpbdFrame(frameDt);
+            if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
+                RIG.enforceStsRoofContainment({ state, phy });
+                RIG.stabilizeStsVerticalHoist?.({ state, phy });
+            }
             if (!(phy.beams && phy.beams.length)) separateCargoFromBeam();
             stepCornerYield(frameDt);
             stepFlatRackPayloadPhysics(frameDt);

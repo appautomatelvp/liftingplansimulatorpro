@@ -7,7 +7,7 @@ import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
-import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks } from './StsUnifiedPhysicsAdapter.js';
+import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 
 export function installUnifiedPhysicsRuntime() {
   if (typeof window === 'undefined') return null;
@@ -72,7 +72,7 @@ export function installUnifiedPhysicsRuntime() {
     const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
     const fr = extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H });
     const beamSpecs = extractBeamSpecsFromSim({ state, phy, L, W });
-    if (isStsDirectMode(state) && beamSpecs[0]) {
+    if (isStsSpreaderBeam(state) && beamSpecs[0]) {
       beamSpecs[0] = adjustStsNonPenetratingPose({ beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W });
     }
     oogVisualCenter = fr.oogVisualCenter;
@@ -187,6 +187,7 @@ export function installUnifiedPhysicsRuntime() {
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);
       syncBeamsVisualFromBridge({ bridge, phy, spreaderRootGroup });
+      if (isStsSpreaderBeam(state)) enforceStsRoofContainment({ state, phy });
       syncOogVisualFromBridge({ bridge, cTf, cargoQuat: phy.cargoQuat, oogVisualCenter, activeCargoVisual });
 
       syncLinksToSimCables({ coupler, rupture, phy, hwMeshes, frameDt });
