@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:24 | Nhánh: feat/horizon-clouds | Commit cuối: f8f3f18 refactor(physics): wave 7 step 1 - extract beam seeding, attachWorld, syncCableRest and applyBeamVisuals (4 minutes ago)
-Tổng: 500 file, 98527 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 21:28 | Nhánh: feat/horizon-clouds | Commit cuối: 4397b2f refactor(physics): wave 7 step 2 - extract STS spreader seating, syncHookToRigTaut and state helpers (4 minutes ago)
+Tổng: 500 file, 98259 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -28,7 +28,7 @@ Tổng: 500 file, 98527 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/physics/beams_seed.js (2396 dòng)
+- src/sim/physics/beams_seed.js (2087 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
@@ -370,9 +370,11 @@ Tổng: 500 file, 98527 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/beams/BeamRestAndVisuals.js` | 79 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
 | `src/sim/physics/beams/BeamSeedingAndAttach.js` | 182 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
 | `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 202 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
-| `src/sim/physics/beams/index.js` | 30 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/index.js` | 54 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
 | `src/sim/physics/beams/StsSpreaderSeating.js` | 222 | Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp hoặc treo cáp) |
-| `src/sim/physics/beams_seed.js` | 2396 |  ⚠️>300 |
+| `src/sim/physics/beams/StsYawAndTwinLayout.js` | 206 | Khóa góc xoay Yaw ngáng STS, bố cục Twin-20ft và cụm hiển thị CoG đôi |
+| `src/sim/physics/beams/TwinHalfKinematicsAndReset.js` | 133 | Tính toán động học góc tách Twin-20ft, ma trận xoay nửa container và đặt lại trạng thái flare |
+| `src/sim/physics/beams_seed.js` | 2087 |  ⚠️>300 |
 | `src/sim/physics/cables_break.js` | 1593 |  ⚠️>300 |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 838 |  ⚠️>300 |
@@ -555,5 +557,3 @@ Tổng: 500 file, 98527 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/telemetry_usage.test.js` | 50 |  |
 | `test/tier_entitlements_cms.test.js` | 109 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
 | `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
-| `test/unified_multibody_physics.test.js` | 163 | Golden Tests kiểm chứng Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints) trên 3 kịch bản: nâng kiện 20t lệch CoG, đứt 1/4 cáp ở 5m & rơi đập sàn gãy chi tiết fragile |
-| `test/v2_ux_dunnage_ruler_regression.test.js` | 159 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |

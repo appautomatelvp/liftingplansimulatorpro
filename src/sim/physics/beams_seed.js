@@ -41,7 +41,12 @@
             get spanBase() { return spanBase; },
             get customBeamMeshes() { return typeof customBeamMeshes !== 'undefined' ? customBeamMeshes : null; },
             get lowerPlanOffset() { return lowerPlanOffset; },
-            get cableIsBroken() { return cableIsBroken; }
+            get cableIsBroken() { return cableIsBroken; },
+            get nominalSpreaderYawDeg() { return nominalSpreaderYawDeg; },
+            get isoCornerHoleHalf() { return typeof isoCornerHoleHalf === 'function' ? isoCornerHoleHalf : null; },
+            get activeCargoVisual() { return typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null; },
+            get cogIndicatorGroup() { return typeof cogIndicatorGroup !== 'undefined' ? cogIndicatorGroup : null; },
+            get clearTwinFallenHalves() { return clearTwinFallenHalves; }
         };
 
         function seedBeamsFromKinematic() { return GFX.BeamPhysicsModules.seedBeamsFromKinematic(_beamsDeps); }
@@ -69,345 +74,31 @@
         function basketUsesKinematicPose() { return GFX.BeamPhysicsModules.basketUsesKinematicPose(_beamsDeps); }
         function beamIsSuspended(b) { return GFX.BeamPhysicsModules.beamIsSuspended(b, _beamsDeps); }
 
-        /** STS headblock/trolley heading — no free hook-block swivel. */
-        function stsLockedYawRad() {
-            if (phy._stsYawLockRad == null || !isFinite(phy._stsYawLockRad)) {
-                phy._stsYawLockRad = THREE.MathUtils.degToRad(nominalSpreaderYawDeg());
-            }
-            return phy._stsYawLockRad;
-        }
-
-        /** Soft-blend a body's quaternion yaw toward trolley heading (no hard snap → no giật). */
-        function softLockYawQuat(q, wantYaw, maxLean, blend) {
-            if (!q) return;
-            const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
-            let dy = wantYaw - e.y;
-            while (dy > Math.PI) dy -= Math.PI * 2;
-            while (dy < -Math.PI) dy += Math.PI * 2;
-            const k = THREE.MathUtils.clamp(blend != null ? blend : 0.22, 0.05, 1);
-            e.y += dy * k;
-            e.x = THREE.MathUtils.clamp(e.x, -maxLean, maxLean);
-            e.z = THREE.MathUtils.clamp(e.z, -maxLean, maxLean);
-            q.setFromEuler(e);
-        }
-
-        /**
-         * STS can sway (pitch/roll) but must not spin about vertical like a hook.
-         * Soft-locks yaw of spreader + cargo to the trolley heading.
-         */
-        function constrainStsSpreaderYaw(dt) {
-            if (state.beamType !== 'container_spreader') return;
-            const want = stsLockedYawRad();
-            const damp = Math.exp(-(dt || 0.016) * 8.0);
-            // Headblock stays level — asymmetric twin/cut load lists the cargo, not the yellow beam.
-            const blend = Math.min(1, 18.0 * (dt || 0.016));
-            if (phy.cargoOmega) {
-                phy.cargoOmega.y *= damp;
-                if (Math.abs(phy.cargoOmega.y) < 0.015) phy.cargoOmega.y = 0;
-            }
-            softLockYawQuat(phy.cargoQuat, want, 0.12, 0.18);
-            (phy.beams || []).forEach(b => {
-                if (!b || !b.q) return;
-                if (b.w) {
-                    b.w.x *= Math.exp(-(dt || 0.016) * 22);
-                    b.w.y *= damp;
-                    b.w.z *= Math.exp(-(dt || 0.016) * 22);
-                    if (Math.abs(b.w.y) < 0.015) b.w.y = 0;
-                    if (Math.abs(b.w.x) < 0.02) b.w.x = 0;
-                    if (Math.abs(b.w.z) < 0.02) b.w.z = 0;
-                }
-                softLockYawQuat(b.q, want, 0.06, 0.16);
-                const e = new THREE.Euler().setFromQuaternion(b.q, 'YXZ');
-                e.x *= (1 - blend);
-                e.z *= (1 - blend);
-                if (Math.abs(e.x) < 0.012) e.x = 0;
-                if (Math.abs(e.z) < 0.012) e.z = 0;
-                e.y = want;
-                b.q.setFromEuler(e);
-            });
-        }
-
-        /**
-         * Twin-lift + outer-only cable was retired: real STS twin uses 8 twistlocks
-         * (incl. mid-junction). Outer-cable “bửa ra” is not an offered mode anymore.
-         * Kept as a permanent false so flare/step paths stay inert.
-         */
-        function stsTwinCableMode() {
-            return false;
-        }
-
-        function twinTwentyLayout() {
-            const cL = 6.058;
-            const gap = 0.076;
-            const halfSep = (cL + gap) * 0.5;
-            const holes = (typeof isoCornerHoleHalf === 'function')
-                ? isoCornerHoleHalf(state.L || 12.192, state.W || 2.438)
-                : { hx: 5.9925, hz: 1.1295 };
-            const H = state.H || 2.591;
-            return {
-                cL,
-                gap,
-                halfSep,
-                hx: holes.hx,
-                hz: holes.hz,
-                lugY: H * 0.5
-            };
-        }
-
-        function ensureTwinCableFlareState() {
-            if (!phy.twinCableFlare) {
-                phy.twinCableFlare = {
-                    pitchA: 0,
-                    pitchB: 0,
-                    // Extra junction opening beyond the nominal 76 mm twin gap (m).
-                    // Locked by ground friction at the inner corners when the pair pries open.
-                    sepExtra: 0,
-                    peakSep: 0,
-                    peakPitch: 0,
-                    warned: false,
-                    gapWarned: false,
-                    active: false
-                };
-            }
-            const st = phy.twinCableFlare;
-            if (st.sepExtra == null) st.sepExtra = 0;
-            if (st.peakSep == null) st.peakSep = 0;
-            if (st.peakPitch == null) st.peakPitch = 0;
-            if (st.gapWarned == null) st.gapWarned = false;
-            return st;
-        }
-
-        /**
-         * Per-20ft CoG offset in that half's local frame (origin = geometric centre).
-         * Twin-lift: each box has its OWN mass centre — never one fused assembly CoG.
-         * state.cogX/Y/Z = same relative offset inside each 20ft (ISO default ≈ 0).
-         */
-        function twinHalfLocalCog(layout) {
-            const lay = layout || twinTwentyLayout();
-            const halfW = (state.W || 2.438) * 0.45;
-            return new THREE.Vector3(
-                THREE.MathUtils.clamp(state.cogX || 0, -lay.cL * 0.45, lay.cL * 0.45),
-                state.cogY || 0,
-                THREE.MathUtils.clamp(state.cogZ || 0, -halfW, halfW)
-            );
-        }
-
-        /** Outer cable pick → that half's CoG lever (m). CoG toward junction → longer pry arm. */
-        function twinOuterToCogLever(layout) {
-            const lay = layout || twinTwentyLayout();
-            const cx = twinHalfLocalCog(lay).x;
-            return Math.max(0.55, lay.hx - lay.halfSep + cx);
-        }
-
-        /** Target pry angle (rad) from unsupported mid-span — grows with lift-off. */
-        function twinCableFlareTargetPitch(clearanceM) {
-            const layout = twinTwentyLayout();
-            const lever = twinOuterToCogLever(layout); // each box tips about its outer pick around its own CoG
-            const rise = Math.max(0, clearanceM || 0);
-            // Light lift → small pry; full hoist → strong open (biến thiên theo độ cao).
-            const raw = Math.atan2(rise * 1.25, lever);
-            return THREE.MathUtils.clamp(raw, 0, 1.05);
-        }
-
-        function makeTwinCogMarker(name, color) {
-            const g = new THREE.Group();
-            g.name = name;
-            const sphere = new THREE.Mesh(
-                new THREE.SphereGeometry(0.14, 18, 18),
-                new THREE.MeshBasicMaterial({ color: color, depthTest: false })
-            );
-            sphere.renderOrder = 999;
-            sphere.name = name + '_Sphere';
-            const ring = new THREE.Mesh(
-                new THREE.RingGeometry(0.18, 0.24, 24),
-                new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, depthTest: false })
-            );
-            ring.renderOrder = 999;
-            const drop = new THREE.Line(
-                new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(0, -1.6, 0),
-                    new THREE.Vector3(0, 1.6, 0)
-                ]),
-                new THREE.LineBasicMaterial({ color: color, depthTest: false })
-            );
-            drop.renderOrder = 998;
-            g.add(sphere, ring, drop);
-            g.userData.twinCog = true;
-            return g;
-        }
-
-        /** Attach / sync one CoG gizmo per 20ft so each tips about its own mass centre. */
-        function ensureTwinCogMarkers() {
-            if (!activeCargoVisual) return null;
-            const boxA = activeCargoVisual.getObjectByName('Twin_20ft_A');
-            const boxB = activeCargoVisual.getObjectByName('Twin_20ft_B');
-            if (!boxA || !boxB) return null;
-            let mA = boxA.getObjectByName('Twin_CoG_A');
-            let mB = boxB.getObjectByName('Twin_CoG_B');
-            if (!mA) {
-                mA = makeTwinCogMarker('Twin_CoG_A', 0xfacc15);
-                boxA.add(mA);
-            }
-            if (!mB) {
-                mB = makeTwinCogMarker('Twin_CoG_B', 0xfbbf24);
-                boxB.add(mB);
-            }
-            const local = twinHalfLocalCog();
-            mA.position.copy(local);
-            mB.position.copy(local);
-            const show = !(state.displayOptions && state.displayOptions.showCoG === false)
-                && state.showCoGLabel !== false;
-            mA.visible = show;
-            mB.visible = show;
-            // Fused single CoG is wrong for twin — hide while dual markers are live
-            if (typeof cogIndicatorGroup !== 'undefined' && cogIndicatorGroup) {
-                cogIndicatorGroup.visible = false;
-            }
-            return { mA, mB, local };
-        }
-
-        function clearTwinCogMarkers() {
-            if (!activeCargoVisual) return;
-            ['Twin_20ft_A', 'Twin_20ft_B'].forEach(n => {
-                const box = activeCargoVisual.getObjectByName(n);
-                if (!box) return;
-                ['Twin_CoG_A', 'Twin_CoG_B'].forEach(cn => {
-                    const m = box.getObjectByName(cn);
-                    if (m) box.remove(m);
-                });
-            });
-        }
+        function stsLockedYawRad() { return GFX.BeamPhysicsModules.stsLockedYawRad(_beamsDeps); }
+        function softLockYawQuat(q, wantYaw, maxLean, blend) { return GFX.BeamPhysicsModules.softLockYawQuat(THREE, q, wantYaw, maxLean, blend); }
+        function constrainStsSpreaderYaw(dt) { return GFX.BeamPhysicsModules.constrainStsSpreaderYaw(dt, _beamsDeps); }
+        function stsTwinCableMode() { return GFX.BeamPhysicsModules.stsTwinCableMode(); }
+        function twinTwentyLayout() { return GFX.BeamPhysicsModules.twinTwentyLayout(_beamsDeps); }
+        function ensureTwinCableFlareState() { return GFX.BeamPhysicsModules.ensureTwinCableFlareState(phy); }
+        function twinHalfLocalCog(layout) { return GFX.BeamPhysicsModules.twinHalfLocalCog(layout, _beamsDeps); }
+        function twinOuterToCogLever(layout) { return GFX.BeamPhysicsModules.twinOuterToCogLever(layout, _beamsDeps); }
+        function twinCableFlareTargetPitch(clearanceM) { return GFX.BeamPhysicsModules.twinCableFlareTargetPitch(clearanceM, _beamsDeps); }
+        function makeTwinCogMarker(name, color) { return GFX.BeamPhysicsModules.makeTwinCogMarker(THREE, name, color); }
+        function ensureTwinCogMarkers() { return GFX.BeamPhysicsModules.ensureTwinCogMarkers(_beamsDeps); }
+        function clearTwinCogMarkers() { return GFX.BeamPhysicsModules.clearTwinCogMarkers(_beamsDeps); }
         if (typeof window !== 'undefined') {
             window.ensureTwinCogMarkers = ensureTwinCogMarkers;
             window.twinHalfLocalCog = twinHalfLocalCog;
             window.twinOuterToCogLever = twinOuterToCogLever;
         }
-
-        /**
-         * How far one half's inner bottom toe walks outward when pitched about the
-         * outer cable pick. Both halves → total junction gap increase ≈ 2× this.
-         */
-        function twinCableInnerBottomOutward(pitchRad, layout) {
-            const a = Math.max(0, pitchRad || 0);
-            if (!(a > 1e-6)) return 0;
-            const innerX0 = (layout.gap || 0.076) * 0.5; // +X box inner face at rest
-            const botY0 = -(layout.lugY || 1.3);
-            const pivotX = layout.hx;
-            const pivotY = layout.lugY;
-            const dx = innerX0 - pivotX;
-            const dy = botY0 - pivotY;
-            const nx = pivotX + dx * Math.cos(a) - dy * Math.sin(a);
-            return Math.max(0, nx - innerX0);
-        }
-
-        function twinCableGeometricSep(pitchRad, layout) {
-            return 2 * twinCableInnerBottomOutward(pitchRad, layout || twinTwentyLayout());
-        }
-
-        /** Friction retain [0..1] + creep (m/s): heavier + steeper contact → less slide-back. */
-        function twinCableFrictionParams(peakPitchRad, weightT) {
-            const ang = Math.sin(THREE.MathUtils.clamp(peakPitchRad || 0, 0, 1.05));
-            const wF = THREE.MathUtils.clamp((weightT || 40) / 40, 0.35, 1.8);
-            // After first toe scrape, keep most of the opened gap (realistic set-down).
-            const retain = THREE.MathUtils.clamp(0.72 + 0.22 * ang + 0.10 * Math.min(1.25, wF), 0.78, 0.97);
-            const creep = (0.07 / Math.max(0.45, wF)) * (1.15 - 0.80 * ang);
-            return { retain, creep, ang, wF };
-        }
-
-        /**
-         * Pose of one 20ft half in cargo-root frame.
-         * side +1 = Twin_20ft_B (+X), −1 = Twin_20ft_A (−X).
-         */
-        function twinHalfPose(side, pitchAbs, sepExtra, layout) {
-            const lay = layout || twinTwentyLayout();
-            const a = (side >= 0 ? 1 : -1) * Math.max(0, pitchAbs || 0);
-            // Always apply drag-open sepExtra — old blend→0 at high pitch hid the gap
-            // so fully lifted twins looked “quá gần” vs reality.
-            const halfOut = lay.halfSep + 0.5 * Math.max(0, sepExtra || 0);
-            const restX = (side >= 0 ? 1 : -1) * halfOut;
-            const pivotX = (side >= 0 ? 1 : -1) * lay.hx;
-            const lugY = lay.lugY;
-            if (!(Math.abs(a) > 1e-5)) {
-                return { x: restX, y: 0, z: 0, rotZ: 0 };
-            }
-            const cos = Math.cos(a);
-            const sin = Math.sin(a);
-            const dx = restX - pivotX;
-            const dy = 0 - lugY;
-            return {
-                x: pivotX + dx * cos - dy * sin,
-                y: lugY + dx * sin + dy * cos,
-                z: 0,
-                rotZ: a
-            };
-        }
-
-        function twinHalfMatrix(side, pitchAbs, sepExtra, layout) {
-            const p = twinHalfPose(side, pitchAbs, sepExtra, layout);
-            const m = new THREE.Matrix4();
-            m.makeRotationZ(p.rotZ);
-            m.setPosition(p.x, p.y, p.z);
-            return m;
-        }
-
-        /**
-         * Place one 20ft half so it pivots about its outer top casting (cable pick),
-         * dropping the inner end toward the twin junction.
-         */
-        function placeTwinHalfAboutOuterPivot(box, restX, pivotX, pitchRad, lugY) {
-            if (!box) return;
-            const a = pitchRad || 0;
-            if (!(Math.abs(a) > 1e-5)) {
-                box.position.set(restX, 0, 0);
-                box.rotation.set(0, 0, 0);
-                return;
-            }
-            const cos = Math.cos(a);
-            const sin = Math.sin(a);
-            const dx = restX - pivotX;
-            const dy = 0 - lugY;
-            box.position.set(
-                pivotX + dx * cos - dy * sin,
-                lugY + dx * sin + dy * cos,
-                0
-            );
-            box.rotation.set(0, 0, a);
-        }
-
-        function resetStsTwinCableFlareVisual() {
-            if (!activeCargoVisual) return;
-            const a = activeCargoVisual.getObjectByName('Twin_20ft_A');
-            const b = activeCargoVisual.getObjectByName('Twin_20ft_B');
-            const layout = twinTwentyLayout();
-            const st = phy.twinCableFlare;
-            const halfOut = layout.halfSep + 0.5 * Math.max(0, (st && st.sepExtra) || 0);
-            if (a) {
-                a.position.set(-halfOut, 0, 0);
-                a.rotation.set(0, 0, 0);
-            }
-            if (b) {
-                b.position.set(halfOut, 0, 0);
-                b.rotation.set(0, 0, 0);
-            }
-        }
-
-        function clearStsTwinCableFlareState() {
-            const st = ensureTwinCableFlareState();
-            st.pitchA = 0;
-            st.pitchB = 0;
-            st.sepExtra = 0;
-            st.peakSep = 0;
-            st.peakPitch = 0;
-            st.targetSmooth = 0;
-            st._lugKey = '';
-            st._slideLocked = false;
-            st._slideBudget = 0;
-            st.warned = false;
-            st.gapWarned = false;
-            resetStsTwinCableFlareVisual();
-            st.active = false;
-            clearTwinFallenHalves();
-        }
+        function twinCableInnerBottomOutward(pitchRad, layout) { return GFX.BeamPhysicsModules.twinCableInnerBottomOutward(pitchRad, layout); }
+        function twinCableGeometricSep(pitchRad, layout) { return GFX.BeamPhysicsModules.twinCableGeometricSep(pitchRad, layout, _beamsDeps); }
+        function twinCableFrictionParams(peakPitchRad, weightT) { return GFX.BeamPhysicsModules.twinCableFrictionParams(THREE, peakPitchRad, weightT); }
+        function twinHalfPose(side, pitchAbs, sepExtra, layout) { return GFX.BeamPhysicsModules.twinHalfPose(side, pitchAbs, sepExtra, layout, _beamsDeps); }
+        function twinHalfMatrix(side, pitchAbs, sepExtra, layout) { return GFX.BeamPhysicsModules.twinHalfMatrix(side, pitchAbs, sepExtra, layout, _beamsDeps); }
+        function placeTwinHalfAboutOuterPivot(box, restX, pivotX, pitchRad, lugY) { return GFX.BeamPhysicsModules.placeTwinHalfAboutOuterPivot(box, restX, pivotX, pitchRad, lugY); }
+        function resetStsTwinCableFlareVisual() { return GFX.BeamPhysicsModules.resetStsTwinCableFlareVisual(_beamsDeps); }
+        function clearStsTwinCableFlareState() { return GFX.BeamPhysicsModules.clearStsTwinCableFlareState(_beamsDeps); }
 
         /** Lug indices on each twin 20ft: A (−X)=1,2 ; B (+X)=0,3 */
         function twinHalfLegIndices(side) {
