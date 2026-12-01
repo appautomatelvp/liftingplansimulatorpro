@@ -27,7 +27,7 @@ if (-not (Test-Path $AiDir)) { New-Item -ItemType Directory -Path $AiDir | Out-N
 $ExcludeDirs = @(
     "node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", "_DRAFT", ".next", ".vercel",
     ".wrangler", "playwright-report", "test-results", "auto_kit", "auto_memory",
-    ".cursor", ".agents", "coverage", "AppData", ".github", ".vscode"
+    ".cursor", ".agents", "coverage", "AppData", ".github", ".vscode", "backsweep.com"
 )
 $CodeExt = @(".js", ".jsx", ".ts", ".tsx", ".html", ".css", ".vue", ".svelte", ".mjs", ".json", ".ps1", ".md", ".rules")
 $Skip = @("package-lock.json", "GEMINI.md", "AGENTS.md", "STATE.md", "SPEC.md", "LENH_AT.md")

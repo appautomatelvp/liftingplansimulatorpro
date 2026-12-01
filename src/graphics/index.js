@@ -68,3 +68,4 @@ export {
   stampSpreaderBrandDecals,
   stampCargoBrandPlate
 } from './BrandDecalHelper.js';
+export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';

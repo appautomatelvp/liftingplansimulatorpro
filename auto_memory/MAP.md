@@ -1,17 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 17:16 | Nhánh: feat/horizon-clouds | Commit cuối: d33fc55 fix(graphics): preserve y->elev shader variable and dither doc compatibility (2 minutes ago)
-Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:40 | Nhánh: feat/horizon-clouds | Commit cuối: 5670565 docs(memory): mark Major Upgrade (STS limits, GTA sky/lighting, 60 FPS) DONE (24 minutes ago)
+Tổng: 409 file, 98766 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
-- backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
-- backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
-- backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
-- backsweep.com/backsweep.com/assets/index-CE_mS--q.js (11644 dòng)
-- backsweep.com/backsweep.com/assets/module-BTz9kJpb.js (12496 dòng)
-- backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js (32214 dòng)
-- backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js (1139 dòng)
-- backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts (361 dòng)
 - e2e/layout.spec.js (313 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -32,7 +24,7 @@ Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1453 dòng)
 - src/sim/cargo/shell_rebuild.js (607 dòng)
-- src/sim/cargo/specialty_meshes.js (2527 dòng)
+- src/sim/cargo/specialty_meshes.js (2172 dòng)
 - src/sim/compliance.js (635 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/gear/editor.js (3664 dòng)
@@ -73,25 +65,6 @@ Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | File | Dòng | Mục đích |
 |---|---|---|
 | `app/index.html` | 3207 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
-| `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css` | 304 | cc-main { |
-| `backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css` | 1657 | cc-main { |
-| `backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js` | 1210 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/index-C2R-9yT7.css` | 1 |  |
-| `backsweep.com/backsweep.com/assets/index-CE_mS--q.js` | 11644 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/module-BTz9kJpb.js` | 12496 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js` | 32214 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/Stage-FFo97o-l.css` | 102 |  |
-| `backsweep.com/backsweep.com/ingest/array/phc_rPHALsy27LnPwtcAC8iJ8X4FcnV7uvFxXA7Sbn9RG5Fs/config.js` | 76 |  |
-| `backsweep.com/backsweep.com/ingest/i/v0/e/index.html` | 1 |  |
-| `backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js` | 1139 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/ingest/static/src/entrypoints/web-vitals-with-attribution.ts` | 56 |  |
-| `backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts` | 361 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/studio/crust-brush-bar.html` | 289 |  ⚠️>250 |
-| `backsweep.com/static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092.html` | 124 |  |
-| `backsweep.com/wasm---wasm/9bb51b96.html` | 228 |  |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -221,7 +194,7 @@ Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GroundHorizonFade.js` | 46 | Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời không lộ đường cắt |
 | `src/graphics/GtaAtmosphericSky.js` | 234 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio |
 | `src/graphics/HorizonSkyDome.js` | 131 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
-| `src/graphics/index.js` | 70 |  |
+| `src/graphics/index.js` | 71 |  |
 | `src/graphics/JobsiteSiteVisuals.js` | 298 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>250 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
@@ -338,8 +311,11 @@ Tổng: 425 file, 198797 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
+| `src/sim/cargo/meshes/index.js` | 3 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
+| `src/sim/cargo/meshes/OpenTopIsoMesh.js` | 189 | Dựng cụm mui bạt Open-Top (xà gồ mui cong, bạt PVC, dây chằng TIR, sàn gỗ/lốp) và bộ điều phối dựng họ Container ISO |
+| `src/sim/cargo/meshes/ReeferMachineryMesh.js` | 126 | Dựng cụm máy lạnh công nghiệp 3D (Carrier Transicold / Thermo King) cho Container Reefer |
 | `src/sim/cargo/shell_rebuild.js` | 607 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
-| `src/sim/cargo/specialty_meshes.js` | 2527 | --- HIGH-FIDELITY 3D REFRIGERATION MACHINERY UNIT (CARRIER TRANSICOLD / THERMO KING) --- ⚠️>300 |
+| `src/sim/cargo/specialty_meshes.js` | 2172 |  ⚠️>300 |
 | `src/sim/compliance.js` | 635 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  |
