@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:05 | Nhánh: feat/horizon-clouds | Commit cuối: ff62442 feat(cad-studio): add 3D CAD mesh builder, GLB/OBJ/STL exporter & Pro Boolean entitlement (Step 2) (44 seconds ago)
+Cập nhật: 2026-12-01 11:06 | Nhánh: feat/horizon-clouds | Commit cuối: 14253fc feat(cad-studio): add interactive 3D Gizmo viewport with TransformControls & Raycast picking (Step 3) (2 minutes ago)
 Tổng: 383 file, 191130 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

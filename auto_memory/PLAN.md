@@ -36,7 +36,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
     - Chế độ **Gắn Tai Cẩu 1 chạm (`P`)**: bấm thẳng lên bề mặt khối 3D để đặt Padeye vuông góc đúng mặt phẳng đó.
   - 5 nút góc máy nhanh 1 chạm: `3D Phối cảnh | Top | Front | Right | Iso`.
 
-#### [ ] Bước 4: Vẽ Phác 2D → Đùn Khối 3D Kiểu SolidCraft (`src/ui/cad_sketch_extrude.js`)
+#### [x] Bước 4: Vẽ Phác 2D → Đùn Khối 3D Kiểu SolidCraft (`src/ui/cad_sketch_extrude.js`)
 - Tạo `src/ui/cad_sketch_extrude.js` (< 210 dòng):
   - Bảng vẽ 2D lưới mét: bấm chấm các điểm tạo đa giác kín + 5 hình mẫu công nghiệp 1 chạm (`Chữ L`, `Chữ U`, `Chữ T`, `Mặt bích lục giác`, `Khung máy vát`).
   - Kéo thanh **Chiều cao đùn (Extrude)** + **Vát cạnh (Bevel)** → bấm **Tạo khối 3D** là xuất hiện ngay trên sân khấu để kéo-thả tiếp!
