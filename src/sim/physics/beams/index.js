@@ -77,3 +77,30 @@ export {
   enforceStsSpreaderAsHeadblock,
   enforceStsDirectTwistlockCouple
 } from './StsHeadblockAndTwistlock.js';
+export {
+  endCompliance,
+  endCompliancePos,
+  pushEnd,
+  kickEnd,
+  endVelocity,
+  solidRadius,
+  beamCollisionRadius,
+  calibrateBeamCollisionProxy,
+  beamAxis,
+  segmentEnds,
+  beamSegments,
+  closestOnSegments,
+  craneSolids
+} from './CableEndComplianceAndBeamGeo.js';
+export {
+  boxExit,
+  stopClosing,
+  shoveBody,
+  contactLocals,
+  balanceBeamBridles
+} from './CargoContactsAndBridleBalance.js';
+export {
+  beamContactSamples,
+  depenetrateBeamFromCargo,
+  keepSolidsApart
+} from './BeamSolidDepenetration.js';

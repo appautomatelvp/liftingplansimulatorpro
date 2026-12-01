@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 21:37 | Nhánh: feat/horizon-clouds | Commit cuối: 932cd0b refactor(physics): wave 7 step 4 - extract twin-20ft detachment physics and flare visual/contact helpers (5 minutes ago)
-Tổng: 500 file, 97942 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 21:43 | Nhánh: feat/horizon-clouds | Commit cuối: 2f9c435 refactor(physics): wave 7 step 5 - extract twin-cable flare step and STS headblock/twistlock couplers (6 minutes ago)
+Tổng: 500 file, 97577 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -28,7 +28,7 @@ Tổng: 500 file, 97942 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/physics/beams_seed.js (1331 dòng)
+- src/sim/physics/beams_seed.js (874 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
@@ -369,8 +369,11 @@ Tổng: 500 file, 97942 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics.js` | 6 |  |
 | `src/sim/physics/beams/BeamRestAndVisuals.js` | 79 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
 | `src/sim/physics/beams/BeamSeedingAndAttach.js` | 182 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
+| `src/sim/physics/beams/BeamSolidDepenetration.js` | 236 | Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu |
+| `src/sim/physics/beams/CableEndComplianceAndBeamGeo.js` | 201 | Tính độ mềm/xung đầu dây XPBD, hình học đoạn dầm ngáng và hộp va chạm thân cẩu |
+| `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 72 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
 | `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 202 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
-| `src/sim/physics/beams/index.js` | 79 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/index.js` | 106 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
 | `src/sim/physics/beams/StsHeadblockAndTwistlock.js` | 187 | Điều khiển bám Trolley của Headblock STS và khóa chốt Twistlock trực tiếp vào container |
 | `src/sim/physics/beams/StsSpreaderSeating.js` | 222 | Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp hoặc treo cáp) |
 | `src/sim/physics/beams/StsTwinCableFlareStep.js` | 186 | Bước mô phỏng góc tách chữ V và độ mở khe giữa khi nâng đôi Twin-20ft bằng cáp ngoài |
@@ -378,7 +381,7 @@ Tổng: 500 file, 97942 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/beams/TwinFlareVisualAndContacts.js` | 199 | Đồng bộ hình ảnh góc tách Twin-20ft, tọa độ tai cẩu ngoài và chống xuyên đất mép trong |
 | `src/sim/physics/beams/TwinHalfDetachmentPhysics.js` | 199 | Cơ học tách rơi tự do nửa container Twin-20ft khi đứt hết cáp góc ngoài |
 | `src/sim/physics/beams/TwinHalfKinematicsAndReset.js` | 133 | Tính toán động học góc tách Twin-20ft, ma trận xoay nửa container và đặt lại trạng thái flare |
-| `src/sim/physics/beams_seed.js` | 1331 |  ⚠️>300 |
+| `src/sim/physics/beams_seed.js` | 874 |  ⚠️>300 |
 | `src/sim/physics/cables_break.js` | 1593 |  ⚠️>300 |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 838 |  ⚠️>300 |
@@ -554,6 +557,3 @@ Tổng: 500 file, 97942 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
 | `test/sts_stinis_and_shackle_sync.test.js` | 194 | Bộ 3 Golden Tests khóa chặt STS Stinis Long-Twin & Ma ní không bay lơ lửng: (1) cắt 4 cáp ở 40ft rồi đổi sang 20ft -> mọi ma ní bám sát <= 0.15 m tại 4 góc 20ft mới, (2) cắt 2 cáp dưới bên phải (leg_2 & leg_3) khi 8 cáp tời trên còn nguyên -> góc nghiêng ngáng STS < 15° (không ngửa 45°), (3) kiểm chứng lưới 3D Stinis Long-Twin (twinLiftBoxes, 4 Flipper đỏ chữ V #B91C1C, tủ thủy lực, thang bảo trì, Headblock gắn liền, khổ ISO <= 2.45 m) |
 | `test/sts_twin_cable_flare.test.js` | 106 |  |
-| `test/sts_zero_clipping_and_realism.test.js` | 173 | Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, 4 sợi cáp dưới chùng 0 điểm xuyên vỏ container & 8 cáp Headblock Bromma tách 4 cụm puly đứng song song |
-| `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
-| `test/taut_cable_and_pendulum_drop.test.js` | 195 | Bộ Golden Tests khóa chặt 3 lỗi thực tế: cáp căng thẳng tuyệt đối không rung rinh (< 1 mm lệch ngang), cắt 1 cáp trên Spreader làm đầu tự do chúi xuống > 3.0m & góc > 35° (con lắc thật + dây đứt rơi), và cáp nguyên vẹn luôn <= 1.01*L0 khi kiện nghiêng/rơi |
