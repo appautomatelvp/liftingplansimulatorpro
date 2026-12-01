@@ -233,6 +233,11 @@ body.theme-light-cad #sim-status-text {
   color: #0f172a !important;
 }
 
+body.theme-light-cad #top-bar > div.rounded-full {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
 body.theme-light-cad .pendant-btn {
   background: linear-gradient(180deg, #ffffff 0%, #e9edf3 100%) !important;
   border-color: rgba(15, 23, 42, 0.22) !important;

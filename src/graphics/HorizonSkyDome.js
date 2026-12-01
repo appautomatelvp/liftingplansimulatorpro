@@ -18,9 +18,9 @@ export const LIGHTING_PRESETS = {
   },
   print_plan: {
     id: 'print_plan', name: 'Lift Plan CAD Sheet (Bản Vẽ ASME Nền Sáng)',
-    skyColor: 0xe5ebf2, horizonColor: 0xeef2f6, sunColor: 0xffffff, sunIntensity: 1.75, sunPosition: [20, 52, 22],
-    fillColor: 0xcbd5e1, fillIntensity: 0.85, fogNear: 110, fogFar: 260, fogDensity: 0.00005,
-    exposure: 1.08, envIntensity: 0.95, backgroundBlur: 0.0, solidBackground: 0xeef2f6
+    skyColor: 0xe5ebf2, horizonColor: 0xeef2f6, sunColor: 0xffffff, sunIntensity: 2.05, sunPosition: [22, 36, -16],
+    fillColor: 0xcbd5e1, fillIntensity: 0.42, fogNear: 110, fogFar: 260, fogDensity: 0.00005,
+    exposure: 1.05, envIntensity: 0.62, backgroundBlur: 0.0, solidBackground: 0xeef2f6
   },
   sunset: {
     id: 'sunset', name: 'Warm Industrial Bay (Ánh Sáng Xưởng Ấm / Hoàng Hôn)',
@@ -89,7 +89,7 @@ const ATMOSPHERE_BANDS = {
   day: {
     fog: 0xcfe7f7, mid: 0x4ea0e6, sky: 0x0c63b8, glow: 0.44, haze: 0.30, near: 72, far: 215,
     cloudLight: 0xffffff, cloudShade: 0x9ec5e8, cloudOpacity: 0.72,
-    sun: [0xfff8e6, 2.80], fill: [0x8ec5f8, 0.88, [-24, 22, -18]], amb: [0xfffcf5, 0.72], exposure: 1.18
+    sun: [0xfff8e6, 2.85], fill: [0x8ec5f8, 0.52, [-22, 20, 18]], amb: [0xfffcf5, 0.42], exposure: 1.12
   }
 };
 
@@ -99,7 +99,7 @@ export function resolveAtmosphereConfig(preset, { band, t }) {
     : (band === 'golden' ? 'sunset' : (ATMOSPHERE_BANDS[band] ? band : 'day'));
   const cfg = ATMOSPHERE_BANDS[key];
   if (key !== 'day') return cfg;
-  const sunPos = t < 11.5 ? [28, 44, 24] : (t <= 14.0 ? [14, 52, 16] : [30, 38, -24]);
+  const sunPos = t < 11.5 ? [22, 36, -16] : (t <= 14.0 ? [18, 40, -14] : [26, 32, -20]);
   return { ...cfg, sun: [cfg.sun[0], cfg.sun[1], sunPos] };
 }
 

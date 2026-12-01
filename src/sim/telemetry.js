@@ -65,11 +65,14 @@
             cargoRootGroup.position.copy(phy.cargoPos);
             cargoRootGroup.quaternion.copy(phy.cargoQuat);
             if (window._cargoContactShadow) {
-                const cH = (state.dims?.H || 2.5);
+                const cL = state.L || 6.0;
+                const cW = state.W || 2.5;
+                const cH = state.H || 2.5;
+                const q = phy.cargoQuat;
+                const yawRad = Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z));
                 window._cargoContactShadow.update({
                     x: phy.cargoPos.x, z: phy.cargoPos.z, bottomY: phy.cargoPos.y - cH * 0.5,
-                    lengthM: state.dims?.L || 6, widthM: state.dims?.W || 2.5,
-                    yawRad: cargoRootGroup.rotation.y, theme: window._techGridFloor?.getTheme?.() || 'quay'
+                    lengthM: cL, widthM: cW, yawRad, theme: window._techGridFloor?.getTheme?.() || 'quay'
                 });
             }
             applyCornerYieldVisual();

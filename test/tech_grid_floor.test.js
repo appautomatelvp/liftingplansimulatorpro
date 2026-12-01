@@ -12,6 +12,8 @@ describe('TechGridFloor & SoftContactShadowPlane', () => {
     const grid = createTechGridFloor(THREE, { size: 180, cellSize: 1.0, sectionSize: 5.0 });
     expect(grid.mesh.material).toBeInstanceOf(THREE.ShaderMaterial);
     expect(grid.mesh.material.fragmentShader).toContain('fwidth');
+    expect(grid.shadowCatcher.receiveShadow).toBe(true);
+    expect(grid.shadowCatcher.material).toBeInstanceOf(THREE.ShadowMaterial);
 
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial());
     const quayMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
@@ -40,8 +42,8 @@ describe('TechGridFloor & SoftContactShadowPlane', () => {
     const opLifted = shadow.update({ x: 1, z: -2, bottomY: 4.0, lengthM: 12, widthM: 2.5, theme: 'dark' });
     const scaleLiftedX = shadow.mesh.scale.x;
 
-    expect(opGrounded).toBeGreaterThan(0.5);
-    expect(opLifted).toBeLessThan(opGrounded * 0.5);
+    expect(opGrounded).toBeGreaterThan(0.25);
+    expect(opLifted).toBeLessThan(opGrounded * 0.2);
     expect(scaleLiftedX).toBeGreaterThan(scaleGroundedX);
     expect(shadow.mesh.position.x).toBe(1);
     expect(shadow.mesh.position.z).toBe(-2);

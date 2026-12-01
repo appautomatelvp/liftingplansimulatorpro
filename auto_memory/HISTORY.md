@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 09:33 [fix] Sua triet de do bong 3D thuc: them GPU ShadowMaterial catcher tren san TechGridFloor, gan sunLight.target vao scene, hieu chinh goc den & cuong do Softbox chong chay trang, sua loi doc kich thuoc/goc xoay bong tiep xuc (state.L/W/H + quaternion yaw) va bat castShadow lien tuc cho day cap/xich/dai vai
+- Nhánh: feat/horizon-clouds | Commit trước đó: 8436549
+- File: src/graphics/StudioLightingRig.js,src/graphics/EnvironmentManager.js,src/graphics/HorizonSkyDome.js,src/graphics/TechGridFloor.js,src/graphics/JobsiteSiteVisuals.js,src/sim/telemetry.js,src/sim/rigging/hook_pool.js,src/styles/industrial_theme.css,test/tech_grid_floor.test.js
+
 ## 2026-12-01 09:15 [feat] Hoan tat 6/6 buoc nang cap my thuat 3D Studio (Softbox IBL, Dark Studio, Dynamic DPR, PBR underside shading & chong moire, luoi fwidth & bong mem, che do 3D/2D Orthographic, doi nhanh 1 cham Dark/Light) va phong cach nut bam cong nghiep (industrial_theme.css, giu nguyen 100% vi tri bo cuc cu)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 644a1f4
 - File: src/graphics/StudioLightingRig.js,src/graphics/pbr/StudioFinishUpgrader.js,src/graphics/TechGridFloor.js,src/graphics/OrthoCameraBridge.js,src/styles/industrial_theme.css,src/i18n/sim_ui_phrases.js

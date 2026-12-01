@@ -1345,7 +1345,7 @@
             const segGeo = WIRE_SEG_GEO;
             for (let i = 0; i < nSeg; i++) {
                 const segMesh = new THREE.Mesh(segGeo, MATS.wireRope);
-                segMesh.castShadow = (i % 4 === 0);
+                segMesh.castShadow = true;
                 segMesh.receiveShadow = false;
                 group.add(segMesh);
                 segments.push(segMesh);
@@ -1359,14 +1359,14 @@
             });
             const linkInstances = new THREE.InstancedMesh(CHAIN_LINK_GEO, MATS.chainDark, nLink);
             linkInstances.count = 0;
-            linkInstances.castShadow = false;
+            linkInstances.castShadow = true;
             linkInstances.receiveShadow = false;
             linkInstances.frustumCulled = false;
             group.add(linkInstances);
             const webRibbon = (typeof RIG !== 'undefined' && RIG.createContinuousWebRibbonMesh)
                 ? RIG.createContinuousWebRibbonMesh(THREE, MATS.webGreen, 64)
                 : null;
-            if (webRibbon) group.add(webRibbon);
+            if (webRibbon) { webRibbon.castShadow = true; group.add(webRibbon); }
             return {
                 group,
                 segments,

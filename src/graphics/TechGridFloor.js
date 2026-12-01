@@ -6,21 +6,24 @@ export const TECH_GRID_THEMES = {
     sectionColor: 0x626b7a,
     axisColor: 0xe5b822,
     opacity: 0.72,
-    floorColor: 0x16191f
+    floorColor: 0x1a1e25,
+    shadowOpacity: 0.58
   },
   light: {
     cellColor: 0xcbd5e1,
     sectionColor: 0x64748b,
     axisColor: 0x334155,
     opacity: 0.66,
-    floorColor: 0xe8edf3
+    floorColor: 0xe8edf3,
+    shadowOpacity: 0.24
   },
   quay: {
     cellColor: 0x334155,
     sectionColor: 0x64748b,
     axisColor: 0x38bdf8,
     opacity: 0.44,
-    floorColor: null
+    floorColor: null,
+    shadowOpacity: 0.20
   }
 };
 
@@ -107,13 +110,26 @@ export function createTechGridFloor(THREE, options = {}) {
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'TechGridFloorMesh';
-  mesh.renderOrder = 1;
+  mesh.renderOrder = 2;
   mesh.userData.noShadow = true;
+
+  // Real GPU directional shadow catcher plane so every 3D object casts geometrically exact shadows on all themes
+  const shadowCatcherMat = new THREE.ShadowMaterial({
+    color: 0x000000,
+    opacity: initTheme.shadowOpacity ?? 0.22,
+    depthWrite: false
+  });
+  const shadowCatcher = new THREE.Mesh(geo, shadowCatcherMat);
+  shadowCatcher.name = 'TechGridShadowCatcher';
+  shadowCatcher.position.y = -0.003;
+  shadowCatcher.receiveShadow = true;
+  shadowCatcher.renderOrder = 1;
+  shadowCatcher.userData.noShadow = true;
 
   const group = new THREE.Group();
   group.name = 'TechGridFloorGroup';
   group.position.y = 0.008;
-  group.add(mesh);
+  group.add(shadowCatcher, mesh);
 
   let studioDarkMat = null;
   let studioLightMat = null;
@@ -127,6 +143,7 @@ export function createTechGridFloor(THREE, options = {}) {
     mat.uniforms.uSectionColor.value.setHex(t.sectionColor);
     mat.uniforms.uAxisColor.value.setHex(t.axisColor);
     mat.uniforms.uOpacity.value = t.opacity;
+    shadowCatcherMat.opacity = t.shadowOpacity ?? 0.22;
     return key;
   };
 
@@ -136,12 +153,16 @@ export function createTechGridFloor(THREE, options = {}) {
     if (!floorMesh) return themeKey;
     if (themeKey === 'dark') {
       if (!studioDarkMat) {
-        studioDarkMat = new THREE.MeshStandardMaterial({ color: TECH_GRID_THEMES.dark.floorColor, roughness: 0.94, metalness: 0.04 });
+        studioDarkMat = new THREE.MeshStandardMaterial({
+          color: TECH_GRID_THEMES.dark.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.22
+        });
       }
       floorMesh.material = studioDarkMat;
     } else if (themeKey === 'light') {
       if (!studioLightMat) {
-        studioLightMat = new THREE.MeshStandardMaterial({ color: TECH_GRID_THEMES.light.floorColor, roughness: 0.94, metalness: 0.02 });
+        studioLightMat = new THREE.MeshStandardMaterial({
+          color: TECH_GRID_THEMES.light.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.28
+        });
       }
       floorMesh.material = studioLightMat;
     } else if (quayMaterial) {
@@ -156,6 +177,7 @@ export function createTechGridFloor(THREE, options = {}) {
   return {
     group,
     mesh,
+    shadowCatcher,
     material: mat,
     getTheme: () => currentTheme,
     setTheme,
@@ -163,6 +185,7 @@ export function createTechGridFloor(THREE, options = {}) {
     dispose() {
       geo.dispose();
       mat.dispose();
+      shadowCatcherMat.dispose();
       if (studioDarkMat) studioDarkMat.dispose();
       if (studioLightMat) studioLightMat.dispose();
     }
@@ -176,20 +199,28 @@ function buildSoftShadowTexture(THREE) {
   cvs.height = 256;
   const ctx = cvs.getContext('2d');
   if (!ctx) return null;
-  const grad = ctx.createRadialGradient(128, 128, 18, 128, 128, 124);
-  grad.addColorStop(0.0, 'rgba(0, 0, 0, 0.72)');
-  grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.42)');
-  grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.14)');
-  grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
+  // Soft rectangular contact AO footprint (matches cargo base without oval bulge on sides)
+  ctx.clearRect(0, 0, 256, 256);
+  const steps = 18;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const pad = 8 + t * 28;
+    const w = 256 - pad * 2;
+    const h = 256 - pad * 2;
+    const r = 18 * (1 - t * 0.55);
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.045 + t * 0.032).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(pad, pad, w, h, r) : ctx.rect(pad, pad, w, h);
+    ctx.fill();
+  }
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Lightweight soft contact shadow under cargo that attenuates and spreads with lift elevation.
+ * Subtle ground-contact ambient occlusion directly beneath cargo base; fades rapidly on lift
+ * so the real directional GPU shadow carries full geometric fidelity in the air.
  */
 export function createSoftContactShadowPlane(THREE) {
   const geo = new THREE.PlaneGeometry(1, 1);
@@ -199,7 +230,7 @@ export function createSoftContactShadowPlane(THREE) {
     color: 0x000000,
     map: tex,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.24,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
@@ -207,22 +238,22 @@ export function createSoftContactShadowPlane(THREE) {
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'CargoSoftContactShadow';
-  mesh.position.y = 0.012;
+  mesh.position.y = 0.011;
   mesh.renderOrder = 2;
   mesh.userData.noShadow = true;
 
   const update = ({ x = 0, z = 0, bottomY = 0, lengthM = 6, widthM = 2.5, yawRad = 0, theme = 'quay' } = {}) => {
     const h = Math.max(0, Number(bottomY) || 0);
-    const spread = 1.0 + Math.min(0.42, h * 0.065);
-    const baseOp = theme === 'dark' ? 0.68 : (theme === 'light' ? 0.36 : 0.46);
-    const opacity = baseOp * Math.exp(-h * 0.28);
+    const spread = 1.0 + Math.min(0.22, h * 0.045);
+    const baseOp = theme === 'dark' ? 0.34 : (theme === 'light' ? 0.16 : 0.20);
+    const opacity = baseOp * Math.exp(-h * 0.95);
 
-    mesh.position.set(Number(x) || 0, 0.012, Number(z) || 0);
+    mesh.position.set(Number(x) || 0, 0.011, Number(z) || 0);
     mesh.rotation.y = Number(yawRad) || 0;
     mesh.scale.set(
-      Math.max(1.2, (Number(lengthM) || 4) * 1.30 * spread),
+      Math.max(1.0, (Number(lengthM) || 4) * 1.06 * spread),
       1,
-      Math.max(1.2, (Number(widthM) || 2.4) * 1.42 * spread)
+      Math.max(1.0, (Number(widthM) || 2.4) * 1.08 * spread)
     );
     mat.opacity = opacity;
     mesh.visible = opacity > 0.015;

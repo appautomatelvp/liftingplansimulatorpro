@@ -4,19 +4,19 @@ export const STUDIO_DARK_PRESET = {
   id: 'dark_studio',
   name: 'Dark Studio (Nền Than Chì & Đèn Hộp Công Nghiệp)',
   skyColor: 0x111317,
-  horizonColor: 0x171a20,
-  sunColor: 0xfffaf0,
-  sunIntensity: 2.15,
-  sunPosition: [18, 36, 22],
-  fillColor: 0xc2d8f2,
-  fillIntensity: 0.72,
+  horizonColor: 0x181b21,
+  sunColor: 0xfff8eb,
+  sunIntensity: 2.35,
+  sunPosition: [22, 34, -18],
+  fillColor: 0x9ec5f0,
+  fillIntensity: 0.40,
   fogNear: 78,
   fogFar: 225,
   fogDensity: 0.0001,
-  exposure: 1.15,
-  envIntensity: 1.48,
+  exposure: 1.06,
+  envIntensity: 0.78,
   backgroundBlur: 0.0,
-  solidBackground: 0x16191f,
+  solidBackground: 0x181b21,
   useSoftboxIBL: true
 };
 
@@ -57,20 +57,20 @@ export function buildStudioSoftboxScene(THREE, variant = 'dark') {
   shell.scale.set(32, 26, 30);
   envScene.add(shell);
 
-  // Studio softbox panels (top overhead strip + left/right side strips + back kicker + front ring)
+  // Studio softbox panels calibrated for crisp metallic catchlights without blowing out diffuse/shadows
   const specs = isLight
     ? [
-        { pos: [0, 19.5, 0], scale: [12, 0.18, 4.6], color: 0xffffff, intensity: 28 },
-        { pos: [-14.5, 11.5, 4.0], scale: [0.18, 4.8, 10.0], color: 0xf4f8ff, intensity: 16 },
-        { pos: [14.5, 10.5, -3.0], scale: [0.18, 4.2, 9.0], color: 0xfff8ee, intensity: 14 },
-        { pos: [0, 9.5, -13.5], scale: [8.5, 2.8, 0.18], color: 0xeaf2ff, intensity: 12 }
+        { pos: [0, 19.5, 0], scale: [12, 0.18, 4.6], color: 0xffffff, intensity: 4.5 },
+        { pos: [-14.5, 11.5, 4.0], scale: [0.18, 4.8, 10.0], color: 0xf4f8ff, intensity: 2.6 },
+        { pos: [14.5, 10.5, -3.0], scale: [0.18, 4.2, 9.0], color: 0xfff8ee, intensity: 2.2 },
+        { pos: [0, 9.5, -13.5], scale: [8.5, 2.8, 0.18], color: 0xeaf2ff, intensity: 2.0 }
       ]
     : [
-        { pos: [0, 19.5, 0], scale: [13.5, 0.18, 4.2], color: 0xffffff, intensity: 42 },
-        { pos: [-14.8, 12.0, 5.0], scale: [0.18, 3.6, 10.5], color: 0xeaf3ff, intensity: 22 },
-        { pos: [14.8, 10.5, -4.0], scale: [0.18, 3.2, 9.5], color: 0xfff3e0, intensity: 18 },
-        { pos: [1.5, 8.8, 13.8], scale: [7.2, 3.4, 0.18], color: 0xf5f9ff, intensity: 16 },
-        { pos: [-2.0, 12.8, -13.2], scale: [5.5, 2.4, 0.18], color: 0xdbeafe, intensity: 14 }
+        { pos: [0, 19.5, 0], scale: [13.5, 0.18, 4.2], color: 0xffffff, intensity: 5.5 },
+        { pos: [-14.8, 12.0, 5.0], scale: [0.18, 3.6, 10.5], color: 0xeaf3ff, intensity: 3.4 },
+        { pos: [14.8, 10.5, -4.0], scale: [0.18, 3.2, 9.5], color: 0xfff3e0, intensity: 2.8 },
+        { pos: [1.5, 8.8, 13.8], scale: [7.2, 3.4, 0.18], color: 0xf5f9ff, intensity: 2.4 },
+        { pos: [-2.0, 12.8, -13.2], scale: [5.5, 2.4, 0.18], color: 0xdbeafe, intensity: 2.0 }
       ];
 
   const disposables = new Set([boxGeo, ringGeo, shellMat]);
@@ -84,7 +84,7 @@ export function buildStudioSoftboxScene(THREE, variant = 'dark') {
   });
 
   // Subtle front ring lightformer for crisp circular catchlights on forged shackles & hooks
-  const ringMat = makeEmitterMaterial(THREE, 0xffffff, isLight ? 14 : 24);
+  const ringMat = makeEmitterMaterial(THREE, 0xffffff, isLight ? 2.4 : 3.6);
   ringMat.side = THREE.DoubleSide;
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.position.set(0, 12.2, 12.6);
@@ -93,7 +93,7 @@ export function buildStudioSoftboxScene(THREE, variant = 'dark') {
   disposables.add(ringMat);
 
   // Overhead point fill inside the studio box for natural gradient on walls
-  const roomPoint = new THREE.PointLight(0xffffff, isLight ? 420 : 320, 34, 2);
+  const roomPoint = new THREE.PointLight(0xffffff, isLight ? 52 : 42, 34, 2);
   roomPoint.position.set(0.5, 16.5, 0.5);
   envScene.add(roomPoint);
 

@@ -119,6 +119,7 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
     color: cfg.groundId === 'soil' ? 0x6b4f32 : soil.color,
     roughness: Math.max(0.86, soil.roughness || 0.9),
     metalness: 0.04,
+    envMapIntensity: 0.25,
     normalMap: MATS?.quayConcrete?.normalMap || null,
     roughnessMap: MATS?.quayConcrete?.roughnessMap || null
   });

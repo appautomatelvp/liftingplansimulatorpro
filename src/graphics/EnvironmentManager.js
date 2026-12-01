@@ -62,24 +62,25 @@ export class EnvironmentManager {
 
   initLights() {
     this.sunLight = new THREE.DirectionalLight(0xfff6dc, 2.75);
-    this.sunLight.position.set(28, 44, 24);
+    this.sunLight.position.set(22, 36, -16);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(1024, 1024);
-    this.sunLight.shadow.camera.near = 2.0;
-    this.sunLight.shadow.camera.far = 180.0;
-    this.sunLight.shadow.camera.left = -30;
-    this.sunLight.shadow.camera.right = 30;
-    this.sunLight.shadow.camera.top = 30;
-    this.sunLight.shadow.camera.bottom = -30;
-    this.sunLight.shadow.bias = -0.00012;
-    this.sunLight.shadow.normalBias = 0.016;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 1.5;
+    this.sunLight.shadow.camera.far = 150.0;
+    this.sunLight.shadow.camera.left = -26;
+    this.sunLight.shadow.camera.right = 26;
+    this.sunLight.shadow.camera.top = 26;
+    this.sunLight.shadow.camera.bottom = -26;
+    this.sunLight.shadow.bias = -0.00025;
+    this.sunLight.shadow.normalBias = 0.024;
+    this.sunLight.shadow.radius = 2.4;
     this.scene.add(this.sunLight);
+    this.scene.add(this.sunLight.target);
 
-    this.fillLight = new THREE.DirectionalLight(0x9ec8f5, 0.85);
-    this.fillLight.position.set(-24, 22, -18);
+    this.fillLight = new THREE.DirectionalLight(0x9ec8f5, 0.55);
+    this.fillLight.position.set(-22, 20, 18);
     this.scene.add(this.fillLight);
-
-    this.ambientLight = new THREE.AmbientLight(0xfffcf2, 0.70);
+    this.ambientLight = new THREE.AmbientLight(0xfffcf2, 0.42);
     this.scene.add(this.ambientLight);
   }
 
@@ -128,14 +129,15 @@ export class EnvironmentManager {
   applyVietnamHorizonAtmosphere(basePreset) {
     const preset = basePreset || LIGHTING_PRESETS[this.currentPresetId] || LIGHTING_PRESETS.liebherr_studio;
     if (preset.id === 'dark_studio') {
-      this.applyMatchedHorizonFog(preset.solidBackground || 0x16191f, preset.fogNear || 78, preset.fogFar || 225);
-      this.updateSkyDome({ horizonColor: 0x171a20, midSkyColor: 0x14171d, skyColor: 0x111317, sunGlow: 0.0, horizonHaze: 0.25, cloudOpacity: 0.0, visible: true });
-      if (this.ambientLight) { this.ambientLight.color.setHex(0xdbe4f0); this.ambientLight.intensity = 0.42; }
+      this.applyMatchedHorizonFog(preset.solidBackground || 0x181b21, preset.fogNear || 78, preset.fogFar || 225);
+      this.updateSkyDome({ horizonColor: 0x181b21, midSkyColor: 0x14171d, skyColor: 0x111317, sunGlow: 0.0, horizonHaze: 0.25, cloudOpacity: 0.0, visible: true });
+      if (this.ambientLight) { this.ambientLight.color.setHex(0xcbd5e1); this.ambientLight.intensity = 0.24; }
       return 'studio';
     }
     if (preset.id === 'print_plan') {
       this.applyMatchedHorizonFog(preset.solidBackground || 0xeef2f6, preset.fogNear || 110, preset.fogFar || 260);
       this.updateSkyDome({ horizonColor: 0xeef2f6, midSkyColor: 0xebf0f5, skyColor: 0xe5ebf2, sunGlow: 0.0, horizonHaze: 0.40, cloudOpacity: 0.0, visible: true });
+      if (this.ambientLight) { this.ambientLight.color.setHex(0xffffff); this.ambientLight.intensity = 0.34; }
       return 'day';
     }
     const timeInfo = getVietnamTimeInfo();
@@ -277,7 +279,7 @@ export class EnvironmentManager {
     sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = sunGlow;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
-    drawStudioSoftboxHighlightsOnCanvas(ctx, cvs.width, cvs.height, 0.34);
+    drawStudioSoftboxHighlightsOnCanvas(ctx, cvs.width, cvs.height, 0.18);
 
     const canvasTexture = new THREE.CanvasTexture(cvs);
     canvasTexture.mapping = THREE.EquirectangularReflectionMapping;
