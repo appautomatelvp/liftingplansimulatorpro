@@ -40,3 +40,10 @@ export {
   ensureContainerHomePadGroup,
   updateContainerHomePadMarks
 } from './CompassAndHomePadMarks.js';
+export { buildCargoGroundAngleIndicator3D } from './GroundAngleIndicatorBuilder.js';
+export {
+  makeAxisTagTexture,
+  getGroundAngleBadgeTexture,
+  updateCargoGroundAngleIndicator3D
+} from './GroundAngleIndicatorUpdater.js';
+export { updateCraneKinematics } from './CraneKinematicsUpdater.js';
