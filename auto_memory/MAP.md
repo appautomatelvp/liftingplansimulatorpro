@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 16:50 | Nhánh: feat/horizon-clouds | Commit cuối: 53bb496 test(sts): add 3 Stinis Long-Twin and zero floating shackle Golden Tests (4 minutes ago)
-Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 17:07 | Nhánh: feat/horizon-clouds | Commit cuối: 7c986ed docs(memory): mark STS Stinis Long-Twin & shackle sync plan DONE (18 minutes ago)
+Tổng: 422 file, 198388 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -44,7 +44,7 @@ Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (860 dòng)
+- src/sim/physics/step_engine.js (857 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (877 dòng)
 - src/sim/rigging/hook_pool.js (3136 dòng)
@@ -275,12 +275,12 @@ Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsBrommaVisualBuilder.js` | 172 | Dựng cụm Headblock RAM/Bromma/Stinis gắn trực tiếp lên đỉnh Spreader (4 cụm puly đôi cỡ lớn + lan can vàng + 4 chốt khóa + 8 cáp tời thẳng đứng lên Trolley) và phối hợp StsStinisDetailsBuilder nâng cấp bao hình/màu sắc Stinis Long-Twin chuẩn ISO 2.438 m |
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsStinisDetailsBuilder.js` | 151 | Dựng bộ chi tiết cơ khí 3D chuẩn Stinis Long-Twin cho Ngáng STS: khung chính & thanh ống lồng dày dặn, cụm mấu bắt Twin-Lift đôi ở chính giữa, 4 cánh Flipper hình phễu chữ V màu đỏ đậm #B91C1C, tủ điện/thủy lực xám trắng, thang trèo bảo trì & sọc cảnh báo đen-vàng đúng chuẩn phủ bì ISO 2.438 m |
-| `src/rigging/StsUnifiedPhysicsAdapter.js` | 230 | Bộ thích ứng vật lý STS chuẩn RAM/Bromma: Gắp trực tiếp dính khít 0.000 m lên 4 gù ISO, Đấu cáp 4 nhánh kéo/hạ êm theo đúng L0 không giật cáp, 4 cặp cáp tời giữ trục chống trôi ngang < 1.5 m & khóa chống xuyên nóc tuyệt đối |
+| `src/rigging/StsUnifiedPhysicsAdapter.js` | 246 | Bộ thích ứng vật lý STS chuẩn RAM/Bromma: Gắp trực tiếp dính khít 0.000 m lên 4 gù ISO, Đấu cáp 4 nhánh kéo/hạ êm theo đúng L0 không giật cáp, 4 cặp cáp tời giữ trục chống trôi ngang < 1.5 m & khóa chống xuyên nóc tuyệt đối |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 249 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng |
 | `src/rigging/UnifiedCableSync.js` | 215 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
 | `src/rigging/UnifiedHandoverController.js` | 117 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
-| `src/rigging/UnifiedHoistProfile.js` | 65 | Quy chuẩn tốc độ nâng/hạ kiện hàng đồng nhất (0.85 m/s * scale) và chống giật bắn cho mọi phương án cáp & STS Spreader |
+| `src/rigging/UnifiedHoistProfile.js` | 121 | Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedOogAndBeamSync.js` | 129 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
 | `src/rigging/UnifiedPhysicsRuntime.js` | 213 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/UnifiedShackleSync.js` | 66 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào điểm neo tai cẩu thực tế trên Spreader/Cargo kể cả khi cắt cáp hoặc đổi kích thước Spreader (40ft <-> 20ft), triệt tiêu 100% ma ní bay lơ lửng giữa không trung |
@@ -356,7 +356,7 @@ Tổng: 422 file, 198319 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 860 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 857 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 877 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |

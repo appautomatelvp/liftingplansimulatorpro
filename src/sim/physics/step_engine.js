@@ -79,21 +79,18 @@
 
             if (phy.hoistSpeed !== 0) {
                 phy.autoHoistActive = false;
-                // Standardized constant cargo hoist speed regardless of cargo weight or spreader type
-                const actualSpeed = phy.hoistSpeed;
-                // Cargo ground clearance hard cap = 50 m AGL (hook ceiling leaves headroom for sling/spreader).
-                const MAX_CARGO_AGL_M = 50;
-                const MAX_HOOK_Y_M = 56;
-                if (actualSpeed > 0 && (phy.groundClearance || 0) >= MAX_CARGO_AGL_M - 0.02) {
-                    phy.hoistSpeed = 0;
-                    phy.hookTarget.y = Math.min(phy.hookTarget.y, phy.hookPos ? phy.hookPos.y : phy.hookTarget.y);
-                } else {
-                    phy.hookTarget.y = THREE.MathUtils.clamp(
-                        phy.hookTarget.y + actualSpeed * frameDt,
-                        0.8,
-                        MAX_HOOK_Y_M
-                    );
-                }
+                const limits = (typeof RIG !== 'undefined' && RIG.computeHoistCeilingLimits)
+                    ? RIG.computeHoistCeilingLimits({ state, phy })
+                    : { maxCargoClearance: 18.0, maxHookY: 24.0 };
+                const stepRes = (typeof RIG !== 'undefined' && RIG.stepClampedHoistTarget)
+                    ? RIG.stepClampedHoistTarget({
+                        currentY: phy.hookTarget.y, hoistSpeed: phy.hoistSpeed,
+                        groundClearance: phy.groundClearance || 0,
+                        maxCargoClearance: limits.maxCargoClearance, maxHookY: limits.maxHookY, dt: frameDt
+                    })
+                    : { nextY: THREE.MathUtils.clamp(phy.hookTarget.y + phy.hoistSpeed * frameDt, 0.8, limits.maxHookY), nextSpeed: phy.hoistSpeed, hitCeiling: false };
+                phy.hookTarget.y = stepRes.nextY;
+                if (stepRes.hitCeiling) phy.hoistSpeed = 0;
             }
 
             if (phy.slewRate !== 0) {

@@ -71,23 +71,32 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   return false;
 }
 
+function extractYawRad(q) {
+  if (!q) return 0;
+  return Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z));
+}
+
+function wrapAngleRad(rad) {
+  let a = rad;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
 /**
- * Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) and damps sideways slack->taut cable jerk
- * in both Direct and 4-Leg Cable modes when no cable is broken and CoG is balanced.
+ * Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) AND locks Y-axis yaw (Anti-Twist < 1 deg)
+ * while damping sideways cable jerk in both Direct and 4-Leg Cable modes.
  */
 export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (!isStsSpreaderBeam(state) || !phy) return false;
   if (hasAnyBrokenStsCable(state, phy)) return false;
   if (Math.abs(Number(state.cogX) || 0) >= 0.05 || Math.abs(Number(state.cogZ) || 0) >= 0.05) return false;
 
-  const q = phy.cargoQuat;
-  const sinY = q ? 2 * (q.w * q.y + q.x * q.z) : 0;
-  const cosY = q ? 1 - 2 * (q.y * q.y + q.z * q.z) : 1;
-  const yaw = Math.atan2(sinY, cosY);
-  const qy = Math.sin(yaw * 0.5), qw = Math.cos(yaw * 0.5);
+  const targetYaw = ((Number(state.cargoYawDeg) || 0) * Math.PI) / 180;
+  const qy = Math.sin(targetYaw * 0.5), qw = Math.cos(targetYaw * 0.5);
 
   if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
-  if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.z = 0; }
+  if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.y = 0; phy.cargoOmega.z = 0; }
   if (phy.cargoVel) {
     phy.cargoVel.x = Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.35));
     phy.cargoVel.z = Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.35));
@@ -95,7 +104,7 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
   if (b) {
     if (b.q?.set) b.q.set(0, qy, 0, qw);
-    if (b.w) { b.w.x = 0; b.w.z = 0; }
+    if (b.w) { b.w.x = 0; b.w.y = 0; b.w.z = 0; }
     if (b.v) {
       b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25));
       b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25));
@@ -146,7 +155,8 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
     });
   });
 
-  // 2. Substep 8-fall crane-axis anti-drift centering & Headblock uprighting (stays active while all 4 upper falls are intact!)
+  // 2. Substep 8-fall crane-axis anti-drift, anti-twist yaw lock (< 1 deg) & Headblock uprighting
+  const targetYaw = ((Number(state?.cargoYawDeg) || 0) * Math.PI) / 180;
   bridge.addSubstepListener(() => {
     const allLinks = coupler.getAllLinks();
     const anyUpperBroken = allLinks.some((l) => l.id.startsWith('upper_') && l.broken);
@@ -157,15 +167,14 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
     if (bMetaNow?.massKg && !anyUpperBroken) {
       const hTf = bridge.getTransform(upperHost);
       const bTf = bridge.getTransform(beamId);
-      const dx = bTf.position.x - hTf.position.x;
-      const dz = bTf.position.z - hTf.position.z;
+      const dx = bTf.position.x - hTf.position.x, dz = bTf.position.z - hTf.position.z;
       bridge.backend.addForceAtPoint(beamId, {
-        x: -bMetaNow.massKg * (16 * dx + 6.5 * bTf.linvel.x), y: 0,
-        z: -bMetaNow.massKg * (16 * dz + 6.5 * bTf.linvel.z)
+        x: -bMetaNow.massKg * (18 * dx + 7.5 * bTf.linvel.x), y: 0,
+        z: -bMetaNow.massKg * (18 * dz + 7.5 * bTf.linvel.z)
       }, bTf.position);
     }
 
-    const applyLevelAndDamp = (id, spanX, spanZ, kTilt, kDamp, dampHoriz) => {
+    const applyLevelAndAntiTwist = (id, spanX, spanZ, kTilt, kDamp, dampHoriz, lockYaw) => {
       const meta = bridge.bodyMeta.get(id);
       if (!meta || !meta.massKg) return;
       const tf = bridge.getTransform(id), q = tf.quaternion, av = tf.angvel, p = tf.position, lv = tf.linvel;
@@ -180,18 +189,25 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
         bridge.backend.addForceAtPoint(id, { x: 0, y: fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z + 1 });
         bridge.backend.addForceAtPoint(id, { x: 0, y: -fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z - 1 });
       }
+      if (lockYaw) {
+        const yawErr = wrapAngleRad(extractYawRad(q) - targetYaw);
+        const fYaw = -meta.massKg * spanX * (22 * yawErr + 8.0 * av.y);
+        if (Math.abs(fYaw) > 1e-2) {
+          bridge.backend.addForceAtPoint(id, { x: fYaw, y: 0, z: 0 }, { x: p.x, y: p.y, z: p.z + 1 });
+          bridge.backend.addForceAtPoint(id, { x: -fYaw, y: 0, z: 0 }, { x: p.x, y: p.y, z: p.z - 1 });
+        }
+      }
       if (dampHoriz && (Math.abs(lv.x) > 1e-3 || Math.abs(lv.z) > 1e-3)) {
         bridge.backend.addForceAtPoint(id, { x: -meta.massKg * 12 * lv.x, y: 0, z: -meta.massKg * 12 * lv.z }, p);
       }
     };
 
     if (!anyUpperBroken) {
-      // Intact 8-fall Headblock keeps STS spreader upright (< 12 deg even if 2 lower legs snap on one side)
-      if (!anyLowerBroken && cogBalanced) applyLevelAndDamp(beamId, bDims.l, bDims.w, 38, 10, true);
-      else if (anyLowerBroken) applyLevelAndDamp(beamId, bDims.l, bDims.w, 26, 9.5, false);
+      if (!anyLowerBroken && cogBalanced) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 38, 10, true, true);
+      else if (anyLowerBroken) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 26, 9.5, false, true);
     }
     if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state)) {
-      applyLevelAndDamp('cargo', L, W, 38, 10, true);
+      applyLevelAndAntiTwist('cargo', L, W, 38, 10, true, true);
     }
   });
 
