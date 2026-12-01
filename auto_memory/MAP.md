@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 23:51 | Nhánh: feat/horizon-clouds | Commit cuối: 71234c3 perf(render): step 1 - add 60 FPS cap and Smart Idle Sleep governor + fix layout E2E URL (4 minutes ago)
-Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 23:55 | Nhánh: feat/horizon-clouds | Commit cuối: bf53fe4 perf(gpu): step 2 - cache angle badge texture, add Shadow Freeze and iGPU profile cap (4 minutes ago)
+Tổng: 500 file, 92501 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -33,7 +33,7 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/hoist_contacts.js (1118 dòng)
 - src/sim/physics/step_engine.js (859 dòng)
 - src/sim/plan_wizard.js (650 dòng)
-- src/sim/rigging/draw_update.js (877 dòng)
+- src/sim/rigging/draw_update.js (869 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1171 dòng)
@@ -41,7 +41,6 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - test/cable_morphology_and_deformation.test.js (426 dòng)
 - test/custom_slings.test.js (712 dòng)
 - test/engineering.test.js (410 dòng)
-- test/physics_master_blueprint.test.js (524 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
 - src/seo/mini_tools_engine.js
@@ -225,7 +224,7 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/HardwareBearingTracker.js` | 64 | Truy vết vị trí dây tựa thực tế trên ma ní (Pin vs Bow) và góc tải lệch bên (side-loading angle) theo ASME B30.26 |
 | `src/rigging/HierarchicalNaming.js` | 177 | Thuật toán đệ quy đặt tên cáp & phụ kiện theo Cây Phân Cấp (LP1 -> LP11, LP12 -> LP111...) truy xuất nguồn gốc lực |
 | `src/rigging/HStyleLiftingBeam.js` | 188 | Cấu tạo 3D và thông số khớp nối H-Style Lifting Beam (tùy chọn trên Direct Hook/2-Cáp và dưới 4-Cáp/Twistlock) |
-| `src/rigging/index.js` | 41 | src/rigging/index.js |
+| `src/rigging/index.js` | 42 | src/rigging/index.js |
 | `src/rigging/LoadPathGravity.js` | 163 | Kết nối đường tải trọng lực (rơi tự do g=-9.81 khi mất cáp), mô-men lật τ=r×mg trên mặt đỡ và võng uốn dầm Euler-Bernoulli |
 | `src/rigging/PartContactDetector.js` | 193 | Phát hiện va chạm 3D thực thời giữa từng sợi dây cáp đang căng, dầm ngáng và mặt sàn lên từng bộ phận nhô ra dễ tổn thương của kiện hàng (tính lực ép tiếp xúc thật) |
 | `src/rigging/PretensionSolver.js` | 297 | Giải cao độ móc cẩu và dầm ngáng tại trạng thái Nhớm Cáp (kiện chạm đất, toàn bộ cáp căng đúng chiều dài thực) ⚠️>250 |
@@ -236,6 +235,7 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/RigidInertialDynamics.js` | 212 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
 | `src/rigging/SlackCatenaryArc.js` | 197 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
+| `src/rigging/SlingStaticDrawCache.js` | 63 | Bộ nhớ đệm hình học cho cả cáp căng lẫn cáp chùng đã nằm yên trên sàn (zero-alloc, tránh tính lại hàng trăm ma trận mắt xích mỗi khung hình) |
 | `src/rigging/StsBrommaVisualBuilder.js` | 172 | Dựng cụm Headblock RAM/Bromma/Stinis gắn trực tiếp lên đỉnh Spreader (4 cụm puly đôi cỡ lớn + lan can vàng + 4 chốt khóa + 8 cáp tời thẳng đứng lên Trolley) và phối hợp StsStinisDetailsBuilder nâng cấp bao hình/màu sắc Stinis Long-Twin chuẩn ISO 2.438 m |
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsStinisDetailsBuilder.js` | 151 | Dựng bộ chi tiết cơ khí 3D chuẩn Stinis Long-Twin cho Ngáng STS: khung chính & thanh ống lồng dày dặn, cụm mấu bắt Twin-Lift đôi ở chính giữa, 4 cánh Flipper hình phễu chữ V màu đỏ đậm #B91C1C, tủ điện/thủy lực xám trắng, thang trèo bảo trì & sọc cảnh báo đen-vàng đúng chuẩn phủ bì ISO 2.438 m |
@@ -360,7 +360,7 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/library/modules/MainAnimationLoop.js` | 185 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 660 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
-| `src/sim/library/reconstruction_export.js` | 157 |  |
+| `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
 | `src/sim/manifest.js` | 39 |  |
 | `src/sim/physics.js` | 6 |  |
 | `src/sim/physics/beams/BeamRestAndVisuals.js` | 79 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
@@ -401,7 +401,7 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/step_engine.js` | 859 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
-| `src/sim/rigging/draw_update.js` | 877 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
+| `src/sim/rigging/draw_update.js` | 869 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 181 |  |
 | `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 77 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
 | `src/sim/rigging/pool/CargoShellLocalPushSpecials.js` | 215 | Đẩy điểm cáp ra ngoài vỏ kiện hàng đặc thù trong hệ tọa độ cục bộ (bồn áp lực/ống, Open Top, Flat Rack OOG, Platform, ISO Tank) |
@@ -550,4 +550,3 @@ Tổng: 500 file, 92927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/ortho_camera_and_theme_toggle.test.js` | 98 | Kiểm thử chuyển đổi 3D Perspective <-> 2D Orthographic, resize chuẩn và đổi nhanh 1 chạm Dark Studio <-> Light CAD Sheet |
 | `test/phase1_core_safety.test.js` | 208 |  |
 | `test/physics_destruction.test.js` | 69 |  |
-| `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |

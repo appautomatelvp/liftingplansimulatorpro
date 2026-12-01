@@ -282,28 +282,20 @@
             }
             let rawPts;
             let usedDynamicXPBD = false;
-            const SLING_DRAW_CACHE_VER = 10;
-            const flashBusy = !!(cable && (cable._isFlashing || cable._angleDanger));
-            if (!meta.broken && !meta.selected && !meta.ctrlHover && !isOverloaded && !flashBusy
-                && slingObj.ropeSim == null && physicallyTaut
-                && slingObj._cacheVer === SLING_DRAW_CACHE_VER
-                && slingObj._cacheA && slingObj._cacheB
-                && slingObj._cacheA.distanceToSquared(pointA) < 2.5e-5
-                && slingObj._cacheB.distanceToSquared(end) < 2.5e-5
-                && Math.abs((slingObj._cacheLen || 0) - renderLen) < 0.003
-                && slingObj._cacheTaut === physicallyTaut
-                && slingObj._cacheRest === beamResting
-                && slingObj._cacheCtrlHover === !!meta.ctrlHover) {
+            const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
+            if (typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
+                slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
+                physicallyTaut, beamResting, isOverloaded, state, phy, actualTension
+            })) {
                 slingObj.group.visible = true;
                 return;
             }
-            slingObj._cacheVer = SLING_DRAW_CACHE_VER;
-            slingObj._cacheA = pointA.clone();
-            slingObj._cacheB = end.clone();
-            slingObj._cacheLen = renderLen;
-            slingObj._cacheTaut = physicallyTaut;
-            slingObj._cacheRest = beamResting;
-            slingObj._cacheCtrlHover = !!meta.ctrlHover;
+            if (typeof RIG !== 'undefined' && RIG.recordStaticSlingDraw) {
+                RIG.recordStaticSlingDraw({
+                    slingObj, pointA, end, renderLen, look, diaMm: diaForCache,
+                    physicallyTaut, beamResting, meta, state, actualTension
+                });
+            }
 
             const isBrokenStub = !!meta.broken && !!meta.brokenHalf;
             const drapeOntoSolids = (pts) => {
