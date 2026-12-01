@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:17 | Nhánh: feat/horizon-clouds | Commit cuối: 4aa40d3 feat(cargo-composer): add 3D Cargo Composer UI modal, Workspace 3D Cargo tab and live 3D stage mount (82 seconds ago)
-Tổng: 370 file, 188970 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:18 | Nhánh: feat/horizon-clouds | Commit cuối: 356d290 feat(warehouse): add 1-click equipment-to-3D bridge with inspection alerts and IndexedDB CAD vault (71 seconds ago)
+Tổng: 372 file, 189140 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -116,7 +116,7 @@ Tổng: 370 file, 188970 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/saas-accessibility.spec.js` | 151 |  |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
-| `firestore.rules` | 293 |  |
+| `firestore.rules` | 307 |  |
 | `gallery/index.html` | 36 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
@@ -290,11 +290,12 @@ Tổng: 370 file, 188970 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/saas.css` | 295 | saas-root[hidden] { display: none !important; } |
 | `src/saas/session.js` | 299 |  ⚠️>250 |
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
+| `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 41 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
-| `src/saas/workspace_dashboard.js` | 283 |  ⚠️>250 |
+| `src/saas/workspace_dashboard.js` | 290 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_platform_ext.js` | 66 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 187 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
@@ -416,6 +417,7 @@ Tổng: 370 file, 188970 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/security_headers.test.js` | 48 |  |
 | `test/seo_assets.test.js` | 61 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
 | `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
+| `test/shared_plan_preview.test.js` | 40 | Kiểm thử tính năng Chia sẻ Link Xem Trước 3D Chỉ Đọc (lọc sạch PII, parse /share/:id, giới hạn 48KB) |
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
 | `test/sling_angle_gizmo.test.js` | 57 |  |

@@ -131,7 +131,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/equipment_bridge_and_cad_vault.test.js` kiểm tra lắp 3 loại thiết bị vào state 3D, cảnh báo hết hạn kiểm định, và đọc/ghi/xóa `localCadVault`.
 - **Kiểm tra xong:** `npx vitest run test/equipment_bridge_and_cad_vault.test.js test/workspace_data.test.js` + `npm run architecture:gate`.
 
-#### [ ] Bước 8: Chia Sẻ Link Xem Trước 3D Chỉ Đọc (`Read-Only Share Link`)
+#### [x] Bước 8: Chia Sẻ Link Xem Trước 3D Chỉ Đọc (`Read-Only Share Link`)
 - **Tạo mới:**
   - `src/saas/shared_plan_service.js` (< 210 dòng, `@purpose: Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch thông tin cá nhân và hỗ trợ tạo bản sao chỉnh sửa`):
     - `createSharedPlanLink(db, profile, { title, snapshot, customCargoDef, entitlements })` → kiểm tra hạn mức `maxSharedLinks`, lọc bỏ email/UID nhạy cảm qua `prepareFirestorePayload`, sinh mã ngắn `shareId` và trả link `https://safelift3d.com/share/<id>`.

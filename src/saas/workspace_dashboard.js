@@ -15,6 +15,7 @@ import {
   removeCustomCargoItem, renderCustomCargoCard
 } from './workspace_platform_ext.js';
 import { applyEquipmentItemTo3DScene } from './equipment_3d_bridge.js';
+import { createSharedPlanLink } from './shared_plan_service.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
@@ -224,6 +225,12 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (!item) return;
       button.disabled = true;
       if (actionName === 'apply') { await applyPlan(item); return; }
+      if (actionName === 'share') {
+        const res = await createSharedPlanLink(db, profile, { title: item.title, description: item.description, snapshot: item.snapshot }, { origin: window.location.origin });
+        await navigator.clipboard?.writeText?.(res.url).catch(() => {});
+        notice(`🔗 ${res.url}`);
+        return;
+      }
       if (actionName === 'mount-equipment') {
         const res = applyEquipmentItemTo3DScene(item);
         if (res.applied) { notice(`✅ ${res.summary}`); closeWorkspace(); }
