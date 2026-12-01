@@ -7,6 +7,13 @@
 
 export { SceneRenderer, QUALITY_TIERS } from './SceneRenderer.js';
 export { EnvironmentManager, LIGHTING_PRESETS } from './EnvironmentManager.js';
+export {
+  STUDIO_DARK_PRESET,
+  buildStudioSoftboxScene,
+  createStudioSoftboxEnvMap,
+  drawStudioSoftboxHighlightsOnCanvas,
+  createAdaptiveDprController
+} from './StudioLightingRig.js';
 export { PBRMaterialFactory } from './PBRMaterialFactory.js';
 export { computeMechanicalStressVisual, resolveStressTintedMaterial } from './pbr/StressPBRMaterials.js';
 export { applyGroundHorizonFade } from './GroundHorizonFade.js';

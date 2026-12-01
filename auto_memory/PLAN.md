@@ -48,7 +48,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 
 ## 5. CÁC BƯỚC THỰC HIỆN TUẦN TỰ (MVP — Chạy 1 mạch Bước 1 → 6 sau khi Founder duyệt)
 
-### [ ] Bước 1: Phòng Đèn Studio Softbox (`RoomEnvironment`), Preset `Dark Studio` & Dynamic DPR
+### [x] Bước 1: Phòng Đèn Studio Softbox (`RoomEnvironment`), Preset `Dark Studio` & Dynamic DPR
 - **Chuẩn bị an toàn:** Thêm `backsweep.com/` vào `.gitignore` rồi chạy `./scripts/auto_backup.ps1 -FeatureName "backsweep-studio-visual-ui"`.
 - **Tạo mới:** `src/graphics/StudioLightingRig.js` (< 220 dòng, `@purpose: Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS`):
   - `createStudioSoftboxEnvMap(THREE, renderer, options)`: dựng phòng đèn mềm (trần rect intensity cao, 2 dải đèn sườn trái/phải, vòng đèn phía trước — truyền cảm hứng từ `RoomEnvironment` của Backsweep) lọc qua `PMREMGenerator` và cache theo `WeakMap(renderer)` để dùng chung 0ms mỗi khung.

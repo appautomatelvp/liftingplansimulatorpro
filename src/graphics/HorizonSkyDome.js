@@ -1,7 +1,9 @@
 // @purpose: Dựng vòm bầu trời HorizonSkyDome với mây chân trời 3D Gradient Quintic mềm mại và màu khí quyển thực tế
 import * as THREE from 'three';
+import { STUDIO_DARK_PRESET } from './StudioLightingRig.js';
 
 export const LIGHTING_PRESETS = {
+  dark_studio: STUDIO_DARK_PRESET,
   liebherr_studio: {
     id: 'liebherr_studio', name: 'Engineering Studio (Thời Gian Thực Việt Nam)',
     skyColor: 0x0d65b8, horizonColor: 0xcfe7f7, sunColor: 0xfff8e6, sunIntensity: 2.8, sunPosition: [28, 44, 24],

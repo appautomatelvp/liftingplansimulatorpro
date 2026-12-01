@@ -2,14 +2,8 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
-import {
-  LIGHTING_PRESETS,
-  createHorizonSkyDome,
-  getVietnamHorizonBand,
-  getVietnamTimeInfo,
-  resolveAtmosphereConfig,
-  updateHorizonSkyDome
-} from './HorizonSkyDome.js';
+import { LIGHTING_PRESETS, createHorizonSkyDome, getVietnamHorizonBand, getVietnamTimeInfo, resolveAtmosphereConfig, updateHorizonSkyDome } from './HorizonSkyDome.js';
+import { createStudioSoftboxEnvMap, drawStudioSoftboxHighlightsOnCanvas } from './StudioLightingRig.js';
 
 export { LIGHTING_PRESETS, getVietnamTimeInfo, getVietnamHorizonBand };
 
@@ -133,6 +127,12 @@ export class EnvironmentManager {
 
   applyVietnamHorizonAtmosphere(basePreset) {
     const preset = basePreset || LIGHTING_PRESETS[this.currentPresetId] || LIGHTING_PRESETS.liebherr_studio;
+    if (preset.id === 'dark_studio') {
+      this.applyMatchedHorizonFog(preset.solidBackground || 0x16191f, preset.fogNear || 78, preset.fogFar || 225);
+      this.updateSkyDome({ horizonColor: 0x171a20, midSkyColor: 0x14171d, skyColor: 0x111317, sunGlow: 0.0, horizonHaze: 0.25, cloudOpacity: 0.0, visible: true });
+      if (this.ambientLight) { this.ambientLight.color.setHex(0xdbe4f0); this.ambientLight.intensity = 0.42; }
+      return 'studio';
+    }
     if (preset.id === 'print_plan') {
       this.applyMatchedHorizonFog(preset.solidBackground || 0xeef2f6, preset.fogNear || 110, preset.fogFar || 260);
       this.updateSkyDome({ horizonColor: 0xeef2f6, midSkyColor: 0xebf0f5, skyColor: 0xe5ebf2, sunGlow: 0.0, horizonHaze: 0.40, cloudOpacity: 0.0, visible: true });
@@ -180,7 +180,13 @@ export class EnvironmentManager {
     this.scene.environmentIntensity = preset.envIntensity;
 
     if (!this.currentHDREnvMap) {
-      this.generateProceduralSkyHDR(preset);
+      if (preset.id === 'dark_studio' || preset.id === 'print_plan') {
+        const softboxTex = createStudioSoftboxEnvMap(THREE, this.renderer, this.pmremGenerator, preset.id === 'print_plan' ? 'light' : 'dark');
+        if (softboxTex) this.scene.environment = softboxTex;
+        else this.generateProceduralSkyHDR(preset);
+      } else {
+        this.generateProceduralSkyHDR(preset);
+      }
     } else if (preset.solidBackground === undefined) {
       if (this.skyDome) this.skyDome.visible = false;
       this.scene.background = this.currentHDREnvMap;
@@ -271,6 +277,7 @@ export class EnvironmentManager {
     sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = sunGlow;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
+    drawStudioSoftboxHighlightsOnCanvas(ctx, cvs.width, cvs.height, 0.34);
 
     const canvasTexture = new THREE.CanvasTexture(cvs);
     canvasTexture.mapping = THREE.EquirectangularReflectionMapping;

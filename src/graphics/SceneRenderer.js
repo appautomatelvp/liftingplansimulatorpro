@@ -17,17 +17,18 @@ import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
 import { PBRMaterialFactory } from './PBRMaterialFactory.js';
 import { applyToneSettingsToCanvas, loadSavedToneSettings } from './GraphicsToneHelper.js';
+import { createAdaptiveDprController } from './StudioLightingRig.js';
 
 export const QUALITY_TIERS = {
     ultra: {
         id: 'ultra', name: 'Ultra (AAA Photoreal)', shadowMapSize: 4096, shadowType: 'soft',
         aoEnabled: true, aoType: 'gtao', bloomEnabled: true, smaaEnabled: true, msaaSamples: 4, maxDPR: 2.0
     },
-    // Default interactive tier — 1080p ~60 FPS + native MSAA
+    // Default interactive tier — crisp adaptive DPR up to 1.5x + native MSAA
     high: {
         id: 'high', name: 'High (1080p / Cân bằng)', shadowMapSize: 4096, shadowType: 'pcf',
         aoEnabled: false, aoType: 'gtao', bloomEnabled: false, smaaEnabled: false,
-        antialias: true, msaaSamples: 0, maxDPR: 1.0, bypassComposer: true
+        antialias: true, msaaSamples: 0, maxDPR: 1.5, bypassComposer: true
     },
     studio: {
         id: 'studio', name: 'CAD / Liebherr Studio (Sắc Nét)', shadowMapSize: 2048, shadowType: 'pcf',
@@ -100,10 +101,13 @@ export class SceneRenderer {
             window.matchMedia?.('(pointer: coarse)')?.matches
             || ((navigator?.maxTouchPoints || 0) > 0 && window.innerWidth <= 1366)
         );
-        const maxDprCap = isTabletTouch ? Math.min(quality.maxDPR || 1.5, 1.5) : quality.maxDPR;
-
+        this._isTabletTouch = isTabletTouch;
+        this.dprController = createAdaptiveDprController({
+            minDpr: 1.0, maxDpr: quality.maxDPR || 1.5,
+            devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch
+        });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDprCap));
+        this.renderer.setPixelRatio(this.dprController.getCurrentDpr());
 
         // Color Management & Tone Mapping (Three.js r152+)
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -207,6 +211,10 @@ export class SceneRenderer {
         if (this.envManager && typeof this.envManager.syncFrameAtmosphere === 'function') {
             this.envManager.syncFrameAtmosphere(dt);
         }
+        if (this.dprController && !force) {
+            const sample = this.dprController.sampleFrame(dt);
+            if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
+        }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
         const useComposer = Boolean(this.composer && !quality.bypassComposer);
         const needGizmoMask = Boolean(useComposer && quality.aoEnabled);
@@ -268,7 +276,10 @@ export class SceneRenderer {
         this.currentQuality = qualityKey;
         const q = QUALITY_TIERS[qualityKey];
 
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.maxDPR));
+        const nextDpr = this.dprController
+            ? this.dprController.setBounds({ maxDpr: q.maxDPR, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch })
+            : Math.min(window.devicePixelRatio || 1, q.maxDPR);
+        this.renderer.setPixelRatio(nextDpr);
         this.applyShadowType(q.shadowType || 'pcf');
         if (this.envManager && this.envManager.sunLight) {
             this.envManager.sunLight.shadow.mapSize.set(q.shadowMapSize, q.shadowMapSize);
