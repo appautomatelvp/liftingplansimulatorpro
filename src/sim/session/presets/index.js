@@ -31,3 +31,5 @@ export { bindCargoAndOogCards } from './CargoAndOogCardsBinder.js';
 export { bindLpAndCogMap } from './LpAndCogMapBinder.js';
 export { bindDimensionsAndOogSteppers } from './DimensionsAndOogSteppersBinder.js';
 export { bindRiggingStoreCards } from './RiggingStoreCardsBinder.js';
+export { bindHoistHeightAndSlew } from './HoistHeightAndSlewBinder.js';
+export { bindHoistPendantHold } from './HoistPendantHoldBinder.js';
