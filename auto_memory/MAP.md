@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 18:01 | Nhánh: feat/horizon-clouds | Commit cuối: 79d8923 refactor(cargo): wave 1 step 6 - extract STS and multi-beam spreader builders (specialty_meshes 2528 -> 228 lines) (2 minutes ago)
-Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 18:11 | Nhánh: feat/horizon-clouds | Commit cuối: 12db6db docs(memory): mark Safe Monolith Refactoring Wave 1 (Strangler Fig) DONE (10 minutes ago)
+Tổng: 423 file, 98654 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -29,7 +29,7 @@ Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/gear/editor.js (3664 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/library/reconstruction_export.js (2148 dòng)
+- src/sim/library/reconstruction_export.js (1849 dòng)
 - src/sim/physics/beams_seed.js (3004 dòng)
 - src/sim/physics/cables_break.js (1593 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
@@ -193,7 +193,7 @@ Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/graphics/GroundHorizonFade.js` | 46 | Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời không lộ đường cắt |
 | `src/graphics/GtaAtmosphericSky.js` | 234 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio |
 | `src/graphics/HorizonSkyDome.js` | 131 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
-| `src/graphics/index.js` | 71 |  |
+| `src/graphics/index.js` | 72 |  |
 | `src/graphics/JobsiteSiteVisuals.js` | 298 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>250 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
@@ -333,8 +333,11 @@ Tổng: 420 file, 98551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/gear/park_apply.js` | 81 |  |
 | `src/sim/library.js` | 6 |  |
 | `src/sim/library/core.js` | 641 |  ⚠️>300 |
+| `src/sim/library/modules/Custom3DLibraryExport.js` | 216 | Xem trước mô hình 3D tùy chỉnh, lưu vào thư viện thiết bị và xuất file 3D định dạng OBJ chuẩn CAE |
+| `src/sim/library/modules/Image2DTo3DReconstructor.js` | 172 | Dựng mô hình 3D dạng khối nổi (relief extrusion) từ ảnh 2D và gọi AI Vision nhận diện kích thước |
+| `src/sim/library/modules/index.js` | 13 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
 | `src/sim/library/parsers.js` | 660 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
-| `src/sim/library/reconstruction_export.js` | 2148 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
+| `src/sim/library/reconstruction_export.js` | 1849 | --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE --- ⚠️>300 |
 | `src/sim/manifest.js` | 39 |  |
 | `src/sim/physics.js` | 6 |  |
 | `src/sim/physics/beams_seed.js` | 3004 |  ⚠️>300 |

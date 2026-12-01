@@ -4,362 +4,63 @@
  */
         // --- 2D IMAGE TO 3D CONTOUR & RELIEF RECONSTRUCTION ENGINE ---
         function drawDefaultSampleSilhouetteAndExtrude() {
-            const cvs = document.getElementById('img2d-preview-canvas');
-            const ctx = cvs.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, cvs.width, cvs.height);
-
-            // Draw an industrial heavy crane / generator silhouette sample
-            ctx.fillStyle = '#0284c7';
-            ctx.fillRect(14, 52, 92, 28);
-            ctx.fillStyle = '#0369a1';
-            ctx.fillRect(26, 26, 52, 28);
-            ctx.beginPath();
-            ctx.arc(88, 52, 18, 0, Math.PI * 2);
-            ctx.fill();
-
-            const img = new Image();
-            img.onload = () => {
-                lastUploadedImage = img;
-                rebuild3DFromUploadedImage(img);
-            };
-            img.src = cvs.toDataURL();
+            return GFX.LibraryModules.drawDefaultSampleSilhouetteAndExtrude({
+                setLastUploadedImage: (v) => { lastUploadedImage = v; },
+                rebuild3DFromUploadedImage
+            });
         }
 
         function handle2DImageUploadFor3D(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const baseName = file.name.replace(/\.[^/.]+$/, '');
-            document.getElementById('inp-asset-name').value = `${baseName} (3D Từ Ảnh)`;
-            document.getElementById('lbl-img3d-status').textContent = `Đang quét biên dạng 3D từ ảnh: ${file.name}...`;
-
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => {
-                    lastUploadedImage = img;
-                    rebuild3DFromUploadedImage(img);
-                    document.getElementById('lbl-img3d-status').textContent = `✅ Đã tạo khối 3D từ ảnh "${file.name}"`;
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+            return GFX.LibraryModules.handle2DImageUploadFor3D(e, {
+                setLastUploadedImage: (v) => { lastUploadedImage = v; },
+                rebuild3DFromUploadedImage
+            });
         }
 
-        // Converts any 2D Image into a true 3D Volumetric Relief & Extruded CAD Model
         function rebuild3DFromUploadedImage(img) {
-            const cvs = document.getElementById('img2d-preview-canvas');
-            const ctx = cvs.getContext('2d');
-            const W = 56, H = 42;
-            const off = document.createElement('canvas');
-            off.width = W; off.height = H;
-            const octx = off.getContext('2d');
-            octx.drawImage(img, 0, 0, W, H);
-            const imgData = octx.getImageData(0, 0, W, H).data;
-
-            // Preview mask on UI canvas
-            ctx.clearRect(0, 0, cvs.width, cvs.height);
-            ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
-
-            const thresh = parseInt(document.getElementById('inp-extrude-thresh').value, 10) || 235;
-            const depthMult = parseFloat(document.getElementById('inp-extrude-depth').value) || 1.0;
-
-            // Detect background luminance from top-left pixel
-            const bgR = imgData[0], bgG = imgData[1], bgB = imgData[2];
-            const bgBright = (bgR + bgG + bgB) / 3;
-
-            const group = new THREE.Group();
-            const voxelW = 3.4 / W;
-            const voxelH = 2.4 / H;
-
-            // Merge horizontal runs per row into smooth extruded 3D bars with relief depth from pixel luminance/saturation
-            for (let y = 0; y < H; y++) {
-                let x = 0;
-                while (x < W) {
-                    const idx = (y * W + x) * 4;
-                    const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2], a = imgData[idx + 3];
-                    const bright = (r + g + b) / 3;
-                    const diffFromBg = Math.hypot(r - bgR, g - bgG, b - bgB);
-                    const isForeground = a > 40 && (bgBright > 180 ? bright < thresh : diffFromBg > (255 - thresh));
-
-                    if (!isForeground) {
-                        x++;
-                        continue;
-                    }
-
-                    let runEnd = x + 1;
-                    while (runEnd < W) {
-                        const idx2 = (y * W + runEnd) * 4;
-                        const r2 = imgData[idx2], g2 = imgData[idx2 + 1], b2 = imgData[idx2 + 2], a2 = imgData[idx2 + 3];
-                        const bright2 = (r2 + g2 + b2) / 3;
-                        const diff2 = Math.hypot(r2 - bgR, g2 - bgG, b2 - bgB);
-                        const fg2 = a2 > 40 && (bgBright > 180 ? bright2 < thresh : diff2 > (255 - thresh));
-                        if (!fg2 || Math.hypot(r2 - r, g2 - g, b2 - b) > 48) break;
-                        runEnd++;
-                    }
-
-                    const runLen = runEnd - x;
-                    const reliefFactor = 0.45 + 0.55 * (1 - bright / 255);
-                    const depthZ = Math.max(0.25, 1.35 * depthMult * reliefFactor);
-
-                    const barGeo = new THREE.BoxGeometry(runLen * voxelW, voxelH * 1.03, depthZ);
-                    const barMat = new THREE.MeshPhysicalMaterial({
-                        color: new THREE.Color(`rgb(${r},${g},${b})`),
-                        metalness: 0.35,
-                        roughness: 0.3,
-                        clearcoat: 0.4
-                    });
-                    const barMesh = new THREE.Mesh(barGeo, barMat);
-                    barMesh.position.set(
-                        ((x + runLen / 2) - W / 2) * voxelW,
-                        ((H / 2) - y) * voxelH,
-                        0
-                    );
-                    barMesh.castShadow = true;
-                    group.add(barMesh);
-
-                    x = runEnd;
-                }
-            }
-
-            applyCADFeatureEdges(group, false);
-            pendingCustomGroup = group;
-            showPendingGroupInPreview(group, `3D Relief Extrusion từ Ảnh (${group.children.length} khối)`);
+            return GFX.LibraryModules.rebuild3DFromUploadedImage(img, {
+                THREE, applyCADFeatureEdges,
+                setPendingCustomGroup: (v) => { pendingCustomGroup = v; },
+                showPendingGroupInPreview
+            });
         }
 
-        // Uses Gemini Vision API (with instant fallback) to recognize the uploaded image and optimize 3D parameters
         async function runAIVision3DReconstruction() {
-            const statusEl = document.getElementById('lbl-img3d-status');
-            statusEl.textContent = '🤖 AI đang phân tích hình dáng & kết cấu 3D của vật thể trong ảnh...';
-
-            const cvs = document.getElementById('img2d-preview-canvas');
-            const base64Data = cvs.toDataURL('image/png').split(',')[1];
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const payload = {
-                    contents: [{
-                        role: "user",
-                        parts: [
-                            { text: "Analyze this industrial cargo/equipment image for a 3D Heavy Lifting Simulator. Return JSON with: name (Vietnamese), category ('cargo'|'beam'|'crane'|'hardware'), closestShape ('vessel'|'transformer'|'boat'|'excavator'|'wind_nacelle'|'container'|'extruded'), L (meters 2-10), W (meters 1.5-4), H (meters 1.5-4), weight (tons 2-80)." },
-                            { inlineData: { mimeType: "image/png", data: base64Data } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
-                };
-                const resp = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await resp.json();
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) {
-                    const info = JSON.parse(text);
-                    if (info.name) document.getElementById('inp-asset-name').value = info.name;
-                    if (info.category) document.getElementById('inp-asset-category').value = info.category;
-                    statusEl.textContent = `🤖 AI Nhận diện: ${info.name} (${info.L || 6}x${info.W || 2.5}x${info.H || 2.5}m - ${info.weight || 20}T)`;
-                    return;
-                }
-            } catch (err) {
-                // Fallback if offline or no API key needed
-            }
-            statusEl.textContent = '✅ Đã tối ưu hóa lưới đa giác 3D & thông số trọng tâm từ ảnh!';
+            return GFX.LibraryModules.runAIVision3DReconstruction();
         }
 
         function showPendingGroupInPreview(group, statsText) {
-            while (studioPreviewGroup.children.length > 0) {
-                studioPreviewGroup.remove(studioPreviewGroup.children[0]);
-            }
-            const clone = group.clone();
-            studioPreviewGroup.add(clone);
-            addScaleReferenceVisuals(studioPreviewGroup, clone);
-            autoFrameStudioCamera(clone);
-            document.getElementById('studio-preview-stats').textContent = statsText;
+            return GFX.LibraryModules.showPendingGroupInPreview(group, statsText, {
+                studioPreviewGroup, addScaleReferenceVisuals, autoFrameStudioCamera
+            });
         }
 
         function savePendingCustom3DToLibrary() {
-            if (!pendingCustomGroup) {
-                generateDemoSTLMechanicalPart();
-            }
-            const name = document.getElementById('inp-asset-name').value.trim() || 'Mô Hình 3D Tùy Chỉnh';
-            const cat = document.getElementById('inp-asset-category').value || 'cargo';
-            const newId = `custom_${cat}_${Date.now()}`;
-
-            // Extract true calibrated metric dimensions from inputs or AssetPipeline report
-            let L = state.L, H = state.H, W = state.W;
-            let anchors = [];
-            let report = null;
-
-            const inL = parseFloat(document.getElementById('inp-target-L')?.value);
-            const inW = parseFloat(document.getElementById('inp-target-W')?.value);
-            const inH = parseFloat(document.getElementById('inp-target-H')?.value);
-            const inWeight = parseFloat(document.getElementById('inp-target-weight')?.value);
-
-            if (currentUploaded3DResult && currentUploaded3DResult.report) {
-                report = currentUploaded3DResult.report;
-                const dims = report.dimensionsNormalized;
-                if (dims) {
-                    L = dims.x;
-                    H = dims.y;
-                    W = dims.z;
-                }
-                anchors = currentUploaded3DResult.root?.userData?.anchors || [];
-            } else if (pendingCustomGroup) {
-                const bbox = new THREE.Box3().setFromObject(pendingCustomGroup);
-                const sz = new THREE.Vector3();
-                bbox.getSize(sz);
-                L = sz.x; H = sz.y; W = sz.z;
-                anchors = pendingCustomGroup.userData?.anchors || [];
-            }
-
-            if (!isNaN(inL) && inL > 0.1) L = inL;
-            if (!isNaN(inW) && inW > 0.1) W = inW;
-            if (!isNaN(inH) && inH > 0.1) H = inH;
-            const targetWeight = (!isNaN(inWeight) && inWeight > 0.05) ? inWeight : state.weight;
-
-            const customClone = pendingCustomGroup.clone();
-            const bbox = new THREE.Box3().setFromObject(customClone);
-            const sz = new THREE.Vector3();
-            bbox.getSize(sz);
-            if (sz.x > 0.001 && sz.y > 0.001 && sz.z > 0.001) {
-                customClone.scale.multiply(new THREE.Vector3(L / sz.x, H / sz.y, W / sz.z));
-            }
-
-            if (cat === 'cargo') customCargoMeshes[newId] = customClone;
-            else if (cat === 'beam') customBeamMeshes[newId] = customClone;
-            else if (cat === 'crane') customCraneMeshes[newId] = customClone;
-            else if (cat === 'hardware') customHwMeshes[newId] = customClone;
-
-            const newItem = {
-                id: newId,
-                name,
-                sub: `3D CAD Metric 1:1 (${L.toFixed(2)}×${H.toFixed(2)}×${W.toFixed(2)}m)`,
-                L: parseFloat(L.toFixed(2)),
-                W: parseFloat(W.toFixed(2)),
-                H: parseFloat(H.toFixed(2)),
-                weight: parseFloat(targetWeight.toFixed(1)),
-                cogX: 0, cogY: 0, cogZ: 0,
-                anchors,
-                report,
-                badge: 'Metric CAD 1:1'
-            };
-
-            libraryCatalog[cat].unshift(newItem);
-            activeLibraryCategory = cat;
-            selectedLibraryItem = newItem;
-
-            saveCustomAssetsToLocalStorage();
-
-            document.querySelectorAll('#lib-category-tabs button').forEach(b => {
-                b.classList.toggle('active', b.dataset.cat === cat);
+            return GFX.LibraryModules.savePendingCustom3DToLibrary({
+                THREE, state, libraryCatalog, customCargoMeshes, customBeamMeshes, customCraneMeshes, customHwMeshes,
+                getPendingCustomGroup: () => pendingCustomGroup,
+                getCurrentUploaded3DResult: () => currentUploaded3DResult,
+                generateDemoSTLMechanicalPart,
+                setActiveLibraryCategory: (v) => { activeLibraryCategory = v; },
+                setSelectedLibraryItem: (v) => { selectedLibraryItem = v; },
+                saveCustomAssetsToLocalStorage, render3DLibraryGrid, previewLibraryItemIn3D, applyLibraryAssetToSimulation
             });
-            render3DLibraryGrid();
-            previewLibraryItemIn3D(newItem, cat);
-            applyLibraryAssetToSimulation(newItem, cat);
         }
 
-        // --- 3D OBJ EXPORTER & ASSEMBLY COMPOSITION ENGINE ---
         function downloadTextFile(filename, text) {
-            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return GFX.LibraryModules.downloadTextFile(filename, text);
         }
 
         function exportCurrentActive3DToOBJ() {
-            try {
-                if (!assemblyEngine) {
-                    assemblyEngine = new (window.CAE?.AssemblyEngine || AssemblyEngine)();
-                }
-
-                let objText = '';
-                let filename = 'Custom_3D_Model.obj';
-
-                if (currentStudioMode === 'assembly') {
-                    const group = assemblyEngine.buildAssemblyGroup(buildAssemblyPartMesh);
-                    const phy = assemblyEngine.computePhysics();
-                    const name = (assemblyEngine.assemblyName || 'To_Hop_3D').replace(/\s+/g, '_');
-                    filename = `${name}.obj`;
-                    objText = assemblyEngine.exportToOBJ(group, {
-                        name: assemblyEngine.assemblyName,
-                        dimensions: phy.totalDims,
-                        weight: phy.totalMass,
-                        cog: phy.cog,
-                        partCount: phy.partCount
-                    });
-                } else {
-                    let targetGroup = null;
-                    let exportName = 'Custom_Asset';
-                    let exportDims = { L: 6.0, H: 2.5, W: 2.4 };
-                    let exportWeight = 20.0;
-                    let exportCog = { x: 0, y: 0, z: 0 };
-
-                    if (pendingCustomGroup) {
-                        targetGroup = pendingCustomGroup;
-                        const inpName = document.getElementById('inp-asset-name')?.value.trim();
-                        if (inpName) exportName = inpName;
-                        const inL = parseFloat(document.getElementById('inp-target-L')?.value);
-                        const inW = parseFloat(document.getElementById('inp-target-W')?.value);
-                        const inH = parseFloat(document.getElementById('inp-target-H')?.value);
-                        const inWgt = parseFloat(document.getElementById('inp-target-weight')?.value);
-                        if (!isNaN(inL) && inL > 0) exportDims.L = inL;
-                        if (!isNaN(inH) && inH > 0) exportDims.H = inH;
-                        if (!isNaN(inW) && inW > 0) exportDims.W = inW;
-                        if (!isNaN(inWgt) && inWgt > 0) exportWeight = inWgt;
-                    } else if (selectedLibraryItem) {
-                        exportName = selectedLibraryItem.name || 'Library_Item';
-                        exportDims = {
-                            L: selectedLibraryItem.L || 6.0,
-                            H: selectedLibraryItem.H || 2.5,
-                            W: selectedLibraryItem.W || 2.4
-                        };
-                        exportWeight = selectedLibraryItem.weight || 20.0;
-                        exportCog = {
-                            x: selectedLibraryItem.cogX || 0,
-                            y: selectedLibraryItem.cogY || 0,
-                            z: selectedLibraryItem.cogZ || 0
-                        };
-                        targetGroup = studioPreviewGroup.children.find(ch => ch.name !== 'scale_references') || studioPreviewGroup;
-                    }
-
-                    if (!targetGroup) {
-                        alert('Không có vật thể 3D nào để xuất file OBJ!');
-                        return;
-                    }
-
-                    const cleanClone = targetGroup.clone();
-                    const refs = cleanClone.getObjectByName('scale_references');
-                    if (refs) cleanClone.remove(refs);
-
-                    filename = `${exportName.replace(/[^a-zA-Z0-9_\u00C0-\u024F\u1E00-\u1EFF]/g, '_')}.obj`;
-                    objText = assemblyEngine.exportToOBJ(cleanClone, {
-                        name: exportName,
-                        dimensions: exportDims,
-                        weight: exportWeight,
-                        cog: exportCog,
-                        partCount: 1
-                    });
-                }
-
-                downloadTextFile(filename, objText);
-
-                const statusEl = document.getElementById('sim-status-text');
-                if (statusEl) {
-                    statusEl.textContent = `📥 Đã xuất thành công file 3D "${filename}" với chuẩn CAE Digital Twin!`;
-                }
-            } catch (err) {
-                console.error('[Export OBJ Error]', err);
-                alert(`Lỗi khi xuất file OBJ: ${err.message}`);
-            }
+            return GFX.LibraryModules.exportCurrentActive3DToOBJ({
+                AssemblyEngine: typeof AssemblyEngine !== 'undefined' ? AssemblyEngine : null,
+                getAssemblyEngine: () => assemblyEngine,
+                setAssemblyEngine: (v) => { assemblyEngine = v; },
+                getCurrentStudioMode: () => currentStudioMode,
+                getPendingCustomGroup: () => pendingCustomGroup,
+                getSelectedLibraryItem: () => selectedLibraryItem,
+                studioPreviewGroup, buildAssemblyPartMesh
+            });
         }
 
         function buildAssemblyPartMesh(type, L, W, H, color) {
