@@ -50,3 +50,11 @@ export {
   applyLostFrameBranchMoment,
   noteCableSnap
 } from './CableSnapImpulseAndNotice.js';
+export {
+  spawnSnapSparks,
+  ensureForceFlowGroup,
+  cableForcePathPoints,
+  spawnCableForceFlow,
+  updateCableForceFlows,
+  syncCableForceFlowTriggers
+} from './SnapSparksAndForceFlow.js';

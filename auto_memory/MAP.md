@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 22:23 | Nhánh: feat/horizon-clouds | Commit cuối: 0981f28 refactor(physics): wave 8 step 2 - extract cable SWL, static shares and cable break lifecycle (5 minutes ago)
-Tổng: 500 file, 95961 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 22:26 | Nhánh: feat/horizon-clouds | Commit cuối: 3917e90 refactor(physics): wave 8 step 3 - extract broken cable stub dynamics and snap impulse (3 minutes ago)
+Tổng: 500 file, 95928 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -28,7 +28,7 @@ Tổng: 500 file, 95961 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (641 dòng)
 - src/sim/library/parsers.js (660 dòng)
-- src/sim/physics/cables_break.js (635 dòng)
+- src/sim/physics/cables_break.js (443 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
@@ -390,9 +390,10 @@ Tổng: 500 file, 95961 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/cables/CableSnapImpulseAndNotice.js` | 161 | Xung giật khi đứt cáp, mở khóa pose động, mô-men mất nhánh khung và thông báo sự cố đứt cáp tách từ cables_break.js |
 | `src/sim/physics/cables/CableSwlAndStaticShares.js` | 132 | Tính tải làm việc SWL, khối lượng nghịch đảo cáp, chia tải tĩnh 3x3 và khối lượng sợi cáp |
 | `src/sim/physics/cables/GearAutoSizingAndOverstretch.js` | 188 | Tự động chọn cỡ WLL/đường kính cáp/dầm/ma ní theo tải trọng và xả kéo giãn dư khi khởi nâng |
-| `src/sim/physics/cables/index.js` | 52 | Điểm gom xuất các module tách từ src/sim/physics/cables_break.js (Strangler Fig Wave 8) nối qua GFX.CableBreakModules |
+| `src/sim/physics/cables/index.js` | 60 | Điểm gom xuất các module tách từ src/sim/physics/cables_break.js (Strangler Fig Wave 8) nối qua GFX.CableBreakModules |
 | `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` | 190 | Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng |
-| `src/sim/physics/cables_break.js` | 635 |  ⚠️>300 |
+| `src/sim/physics/cables/SnapSparksAndForceFlow.js` | 208 | Hiệu ứng tia lửa khi đứt cáp và luồng lực màu đỏ chạy dọc dây cáp khi căng tách từ cables_break.js |
+| `src/sim/physics/cables_break.js` | 443 |  ⚠️>300 |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 838 |  ⚠️>300 |
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
@@ -555,4 +556,3 @@ Tổng: 500 file, 95961 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/shared_plan_preview.test.js` | 40 | Kiểm thử tính năng Chia sẻ Link Xem Trước 3D Chỉ Đọc (lọc sạch PII, parse /share/:id, giới hạn 48KB) |
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
-| `test/sling_angle_gizmo.test.js` | 57 |  |
