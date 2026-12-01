@@ -62,7 +62,7 @@ Nâng cấp tầng mô phỏng vật lý 3D của SafeLift3D sang kiến trúc *
 - **CẤM đụng:** `CableDynamicsXPBD.js` (chỉ gọi API sẵn có), `beams_seed.js`, `[LOCK-02..06]`.
 - **Kiểm tra xong:** `npx vitest run test/rigging_physics_and_alarms.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 3: Mô Phỏng Đứt Cáp, Quật Dây & Rơi Tự Do 6-DOF (`src/rigging/DynamicRuptureHandler.js`)
+### [x] Bước 3: Mô Phỏng Đứt Cáp, Quật Dây & Rơi Tự Do 6-DOF (`src/rigging/DynamicRuptureHandler.js`)
 - **Tạo mới:**
   - `src/rigging/DynamicRuptureHandler.js` (**~210 dòng**, `@purpose: Giám sát quá tải T >= MBL & lệnh cắt cáp thủ công: ngắt ràng buộc lực khỏi TwoWayCableCoupler tức thì để Rigid Body mất cân bằng rơi/lật 6-DOF theo trọng lực và kích hoạt BrokenCableWhipXPBD với đúng năng lượng đàn hồi tại thời điểm đứt`):
     - `evaluateRuptures({ coupler, bridge, simTime, manualCutIds })`: kiểm tra `link.tensionN >= link.mblN` hoặc `manualCutIds.has(link.id)`.
@@ -72,7 +72,7 @@ Nâng cấp tầng mô phỏng vật lý 3D của SafeLift3D sang kiến trúc *
 - **CẤM đụng:** `cables_break.js`, `BrokenCableWhipXPBD.js`, `[LOCK-02..06]`.
 - **Kiểm tra xong:** `npx vitest run test/broken_cable_whip*.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 4: Phá Hủy Va Chạm Kiểu Game & Móp Lưới Cục Bộ (`src/rigging/BreakableJointFracture.js`)
+### [x] Bước 4: Phá Hủy Va Chạm Kiểu Game & Móp Lưới Cục Bộ (`src/rigging/BreakableJointFracture.js`)
 - **Tạo mới:**
   - `src/rigging/BreakableJointFracture.js` (**~235 dòng**, `@purpose: Gắn các chi tiết dễ gãy (fragile: gương ô tô, sứ biến áp, khối CAD) vào thân kiện hàng bằng Breakable FixedJoint trong Rapier3D, tự ngắt joint văng thành mảnh cứng va chạm nhau khi vượt F_break, và tạo vết móp cục bộ trên đỉnh lưới thin_shell tại điểm va chạm`):
     - `attachFragilePartsToBridge({ bridge, cargoBodyId, parts })`: tạo Dynamic Rigid Body + `FixedJoint` (lưu `breakForceN = breakForceT * 9810`) cho từng chi tiết `fragile`.

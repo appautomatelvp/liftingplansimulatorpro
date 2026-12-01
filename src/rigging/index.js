@@ -24,6 +24,8 @@ export * from './ReplayRecorder.js';
 export * from './PartContactDetector.js';
 export * from './FractureDebrisPhysics.js';
 export * from './TwoWayCableCoupler.js';
+export * from './DynamicRuptureHandler.js';
+export * from './BreakableJointFracture.js';
 import * as RiggingPhysicsSolver from './RiggingPhysicsSolver.js';
 import * as riggingUIStore from './riggingUIStore.js';
 import * as CollisionMaterialSolver from './CollisionMaterialSolver.js';
