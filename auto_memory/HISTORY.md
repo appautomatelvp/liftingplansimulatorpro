@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-01 20:33 [refactor] Hoan tat 8/8 buoc Tai cau truc an toan Dot 5 (Strangler Fig Wave 5): rut mong src/sim/gear/editor.js tu 3.665 xuong 207 dong (-94.4%) thanh 21 module chuyen trach + index.js tai src/sim/gear/modules/ (moi file 90-230 dong < 250) noi qua GFX.GearModules; giu 100% hanh vi chon/multi-select, keo CoG/Thuoc/Moc, Inspector va cat/noi cap, KHONG sua [LOCK-01..06]; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: bcae0a7
+- File: src/sim/gear/editor.js,src/sim/gear/modules/index.js,src/graphics/index.js,test/v2_ux_dunnage_ruler_regression.test.js
+
+## 2026-12-01 19:53 [docs] Lap ke hoach Tai cau truc an toan Dot 5 (8 buoc Strangler Fig Wave 5): tach mong file khung long src/sim/gear/editor.js (3.665 -> ~150 dong) thanh 21 module + index.js duoi src/sim/gear/modules/ (<250 dong/file) noi qua GFX.GearModules, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: ed61960
+- File: auto_memory/PLAN.md
+
 ## 2026-12-01 19:47 [refactor] Hoan tat Tai cau truc an toan Dot 4 (Strangler Fig Wave 4): rut mong file khung long lon nhat src/sim/session/presets_events.js tu 3.681 xuong 156 dong (-95.8%) thanh 20 module chuyen trach + index.js tai src/sim/session/presets/ (moi file 42-230 dong <250), noi qua GFX.PresetModules, khong sua LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
 - Nhánh: feat/horizon-clouds | Commit trước đó: f94032b
 - File: src/sim/session/presets_events.js,src/sim/session/presets/index.js,src/graphics/index.js,test/v3_ruler_drag_hoist_sts_gear_regression.test.js,test/cog_gizmo_drag.test.js

@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 20:31 | Nhánh: feat/horizon-clouds | Commit cuối: 49165ad refactor(gear): wave 5 step 7 - extract Ctrl-pick, selection rings, marquee and raycast picker (4 minutes ago)
+Cập nhật: 2026-12-01 20:33 | Nhánh: feat/horizon-clouds | Commit cuối: bcae0a7 refactor(gear): wave 5 step 8 - extract binder, gizmos and viewport pointer handlers (editor.js -> 207 lines) (2 minutes ago)
 Tổng: 491 file, 99383 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
