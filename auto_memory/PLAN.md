@@ -61,7 +61,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/studio_lighting_and_dpr.test.js` kiểm tra preset `dark_studio`, cache Softbox envMap, giới hạn DPR theo PC/Tablet và hạ DPR khi FPS thấp.
 - **Kiểm tra xong:** `npx vitest run test/studio_lighting_and_dpr.test.js test/graphics.test.js` + `npm run architecture:gate`.
 
-### [ ] Bước 2: Nâng Cấp Bề Mặt PBR Cân Bằng Công Nghiệp (Bóng Mặt Gầm + Phay Kim Loại + Chống Nhấp Nháy Xa)
+### [x] Bước 2: Nâng Cấp Bề Mặt PBR Cân Bằng Công Nghiệp (Bóng Mặt Gầm + Phay Kim Loại + Chống Nhấp Nháy Xa)
 - **Tạo mới:** `src/graphics/pbr/StudioFinishUpgrader.js` (< 210 dòng, `@purpose: Bổ sung shader bóng mặt gầm (underside shading), độ sâu clearcoat cân bằng công nghiệp và giảm nhấp nháy moiré theo khoảng cách cho vật liệu PBR`):
   - `applyUndersideShading(material, undersideFactor = 0.55)`: gắn `onBeforeCompile` an toàn (bảo toàn hook cũ + `customProgramCacheKey`) để mặt hướng xuống sàn tự tối dịu theo `upness = inverseTransformDirection(normal, viewMatrix).y`, tạo cảm giác khối kim loại/hàng có sức nặng thật.
   - `applyDistanceDetailFade(material, fadeRange = [0.08, 0.35])`: dùng `dFdx/dFdy` trên UV để làm mịn dần độ gồ ghề/nhám mịn khi camera zoom xa, triệt tiêu rỗ nhấp nháy trên cáp thép, xích và tôn sóng container.

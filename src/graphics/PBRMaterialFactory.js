@@ -20,6 +20,7 @@ import {
   drawTimberWoodMaps
 } from './pbr/IndustrialWearPBR.js';
 import { upgradeLoadedModelGroup } from './pbr/SurfacePBRUpgrader.js';
+import { applyBalancedIndustrialFinish } from './pbr/StudioFinishUpgrader.js';
 
 export class PBRMaterialFactory {
   constructor(renderer = null) {
@@ -111,6 +112,7 @@ export class PBRMaterialFactory {
       roughness: 0.62,
       metalness: 0.86
     });
+    applyBalancedIndustrialFinish(material, 'wire_rope');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -137,6 +139,7 @@ export class PBRMaterialFactory {
       metalness: 0.90,
       roughness: 0.50
     });
+    applyBalancedIndustrialFinish(mat, 'forged_chain');
     this.cachedMaterials.set(cacheKey, mat);
     return mat;
   }
@@ -216,6 +219,7 @@ export class PBRMaterialFactory {
       clearcoat: 0.06,
       clearcoatRoughness: 0.56
     });
+    applyBalancedIndustrialFinish(material, 'painted_steel');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -259,6 +263,7 @@ export class PBRMaterialFactory {
       clearcoat: 0.24,
       clearcoatRoughness: 0.26
     });
+    applyBalancedIndustrialFinish(material, 'forged_hardware');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -278,6 +283,7 @@ export class PBRMaterialFactory {
       roughness: 1.0,
       metalness: 1.0
     });
+    applyBalancedIndustrialFinish(material, 'cargo_shell');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }

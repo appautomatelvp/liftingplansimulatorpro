@@ -16,6 +16,12 @@ export {
 } from './StudioLightingRig.js';
 export { PBRMaterialFactory } from './PBRMaterialFactory.js';
 export { computeMechanicalStressVisual, resolveStressTintedMaterial } from './pbr/StressPBRMaterials.js';
+export {
+  INDUSTRIAL_FINISH_PROFILES,
+  applyUndersideShading,
+  applyDistanceDetailFade,
+  applyBalancedIndustrialFinish
+} from './pbr/StudioFinishUpgrader.js';
 export { applyGroundHorizonFade } from './GroundHorizonFade.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';
