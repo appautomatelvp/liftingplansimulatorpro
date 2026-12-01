@@ -29,7 +29,15 @@
             get getHitchFactor() { return typeof getHitchFactor === 'function' ? getHitchFactor : null; },
             get activeUpperIndexes() { return typeof activeUpperIndexes === 'function' ? activeUpperIndexes : null; },
             get cableIsBroken() { return typeof cableIsBroken === 'function' ? cableIsBroken : null; },
-            get gearCableRecord() { return typeof gearCableRecord === 'function' ? gearCableRecord : null; }
+            get gearCableRecord() { return typeof gearCableRecord === 'function' ? gearCableRecord : null; },
+            get customBeamMeshes() { return typeof customBeamMeshes !== 'undefined' ? customBeamMeshes : null; },
+            get alphaFromTorque() { return alphaFromTorque; },
+            get G_EARTH() { return G_EARTH; },
+            get pushPointClear() { return typeof pushPointClear === 'function' ? pushPointClear : null; },
+            get simRandom() { return simRandom; },
+            get endVelocity() { return endVelocity; },
+            get releaseSnapImpulse() { return releaseSnapImpulse; },
+            get simAudio() { return typeof simAudio !== 'undefined' ? simAudio : null; }
         };
 
         function placeLiftPoints() { return GFX.CableBreakModules.placeLiftPoints(_cablesDeps); }
@@ -57,303 +65,19 @@
             });
         }
 
-        function legSwl(i) {
-            const item = state.gear && state.gear.legs && state.gear.legs[i];
-            if (item && item.swlT != null) return item.swlT;
-            return autoSlingWll(item, state.wllPerLeg);
-        }
-
-        function upperSwl(i) {
-            const item = state.gear && state.gear.uppers && state.gear.uppers[i];
-            if (item && item.swlT != null) return item.swlT;
-            return autoSlingWll(item, state.wllPerLeg * 2);
-        }
-
-        function activeUpperIndexes() {
-            if (state.beamType === 'none') return [];
-            if (state.beamType === 'frame' || state.beamType === 'container_spreader' || state.beamType === 'basket' || customBeamMeshes[state.beamType]) return [0, 1, 2, 3];
-            return [0, 1];
-        }
-
-        function cableInvMass(r, n, quat, invI, invMass) {
-            const rxn = new THREE.Vector3().crossVectors(r, n);
-            const ang = alphaFromTorque(rxn, quat, invI);
-            const w = invMass + rxn.dot(ang);
-            return Math.max(w, invMass * 0.25);
-        }
-
-        function solve3(A, b) {
-            const M = A.map((row, i) => [row[0], row[1], row[2], b[i]]);
-            for (let k = 0; k < 3; k++) {
-                let piv = k;
-                for (let i = k + 1; i < 3; i++) if (Math.abs(M[i][k]) > Math.abs(M[piv][k])) piv = i;
-                if (Math.abs(M[piv][k]) < 1e-8) return null;
-                if (piv !== k) { const tmp = M[k]; M[k] = M[piv]; M[piv] = tmp; }
-                for (let i = k + 1; i < 3; i++) {
-                    const f = M[i][k] / M[k][k];
-                    for (let j = k; j < 4; j++) M[i][j] -= f * M[k][j];
-                }
-            }
-            const x = [0, 0, 0];
-            for (let i = 2; i >= 0; i--) {
-                let s = M[i][3];
-                for (let j = i + 1; j < 3; j++) s -= M[i][j] * x[j];
-                x[i] = s / M[i][i];
-            }
-            return x;
-        }
-
-        function verticalShares(legs, weightT) {
-            const n = legs.length;
-            if (!n) return [];
-            if (n === 1) return [weightT];
-            let sx = 0, sz = 0, sxx = 0, szz = 0, sxz = 0;
-            legs.forEach(L => {
-                sx += L.rx; sz += L.rz; sxx += L.rx * L.rx; szz += L.rz * L.rz; sxz += L.rx * L.rz;
-            });
-            const coef = solve3(
-                [[n, sx, sz], [sx, sxx + 1e-4, sxz], [sz, sxz, szz + 1e-4]],
-                [weightT, 0, 0]
-            );
-            let V = legs.map(L => coef ? Math.max(0, coef[0] + coef[1] * L.rx + coef[2] * L.rz) : weightT / n);
-            const sum = V.reduce((a, b) => a + b, 0);
-            if (sum < 1e-4) V = legs.map(() => weightT / n);
-            else V = V.map(v => v * weightT / sum);
-            if (n >= 3) {
-                const equal = weightT / n;
-                const floorShare = equal * 0.34;
-                if (V.some(v => v < floorShare)) {
-                    V = V.map(v => Math.max(v, floorShare));
-                    const lifted = V.reduce((a, b) => a + b, 0);
-                    V = V.map(v => v * weightT / lifted);
-                }
-            }
-            return V;
-        }
-
-        function upperAnchorWorld(i, rig) {
-            const cable = (phy.cables || []).find(c => c.role === 'upper' && c.index === i);
-            if (cable) return attachWorld(cable.b);
-            const { beamType } = state;
-            if (beamType === 'spreader' || beamType === 'lifting_beam') {
-                const m = memberSpec('main');
-                const x = i === 0 ? m.b : m.a;
-                const y = beamType === 'lifting_beam' ? 0.24 : 0.22;
-                return new THREE.Vector3(x, y, 0).applyQuaternion(rig.frameQ).add(rig.spreaderPos);
-            }
-            if (beamType === 'cascaded' || beamType === 'modular_truss') {
-                const top = memberSpec(beamType === 'modular_truss' ? 'truss' : 'top');
-                const x = i === 0 ? top.b : top.a;
-                const yTop = (typeof cascadedTopOffsetY === 'function')
-                    ? cascadedTopOffsetY()
-                    : Math.max(beamType === 'modular_truss' ? 1.25 : 1.40, (state.hangerSlingLength || 2) + 0.40);
-                return new THREE.Vector3(x, yTop + 0.22, 0).applyQuaternion(rig.frameQ).add(rig.spreaderPos);
-            }
-            const low = spreaderLocalAnchor(i);
-            return new THREE.Vector3(low.x, Math.abs(low.y), low.z).applyQuaternion(rig.frameQ).add(rig.spreaderPos);
-        }
-
-        function gearCableRecord(cable) {
-            if (!cable) return null;
-            if (cable.role === 'upper') return (state.gear.uppers && state.gear.uppers[cable.index]) || null;
-            if (cable.role === 'leg') return (state.gear.legs && state.gear.legs[cable.index]) || null;
-            if (cable.role === 'hanger') return (state.gear.hangers && state.gear.hangers[cable.index]) || null;
-            if (cable.role === 'extra') return ((state.gear.extraCables || [])[cable.index]) || null;
-            return null;
-        }
-
-        function estimateCableMassKg(cable) {
-            const rec = gearCableRecord(cable);
-            if (rec && rec.massKg != null && rec.massKg > 0) return rec.massKg;
-            const len = Math.max(0.4, (cable && cable.L0) || state.slingLength || 2.5);
-            let look = effectiveSlingType(rec);
-
-            const parts = Math.max(1, Math.min(4, (rec && rec.parts) || 1));
-            const d = Math.max(8, (rec && rec.diaMm) || (look === 'web' || look === 'round_sling' ? 60 : 20));
-            let baseKg = 0;
-            if (look === 'chain') baseKg = 0.022 * d * d * len + 1.8;
-            else if (look === 'web') baseKg = 0.018 * d * len + 0.9;
-            else if (look === 'round_sling') baseKg = 0.016 * d * len + 1.1;
-            else if (look === 'grommet') baseKg = 0.0072 * d * d * len + 2.8;
-            else baseKg = 0.0041 * d * d * len + 2.2;
-            return baseKg * parts;
-        }
-
-        function estimateCableSnapRecoil(cable, tensionT, massKg) {
-            const rec = gearCableRecord(cable);
-            const type = effectiveSlingType(rec);
-            const diameterM = Math.max(0.008, ((rec && rec.diaMm) || (type === 'web' || type === 'round_sling' ? 60 : 20)) / 1000);
-            const circularArea = Math.PI * diameterM * diameterM / 4;
-            const youngsModulusPa = type === 'web' || type === 'round_sling' ? 5e9 : type === 'chain' ? 200e9 : 100e9;
-            // Effective load-bearing area accounts for the voids between wire-rope strands,
-            // chain links, and the thin textile section of a web sling.
-            const effectiveArea = type === 'web' || type === 'round_sling'
-                ? Math.max(1e-6, diameterM * diameterM * 0.04)
-                : circularArea * (type === 'chain' ? 0.72 : 0.22);
-            const forceN = Math.max(0, tensionT) * 1000 * G_EARTH;
-            const extensionM = forceN * Math.max(0.35, cable.L0 || 2) / (youngsModulusPa * effectiveArea);
-            const elasticEnergyJ = 0.5 * forceN * extensionM;
-            const recoilSpeedMps = Math.sqrt((2 * elasticEnergyJ) / Math.max(0.4, massKg));
-            return {
-                elasticEnergyJ,
-                recoilSpeedMps: THREE.MathUtils.clamp(recoilSpeedMps, 0, 28)
-            };
-        }
-
-        // Split a snapped cable into two free-hanging stubs. Upper stub hangs from end A
-        // under its own mass only; lower stub hangs from end B. No A↔B tension remains.
-        function initCableBreak(cable, frac) {
-            if (!cable) return null;
-            const pA = cable.a ? attachWorld(cable.a) : phy.hookPos.clone();
-            const pB = cable.b ? attachWorld(cable.b) : phy.cargoPos.clone();
-            const span = Math.max(0.25, pA.distanceTo(pB));
-            const L0 = Math.max(0.35, cable.L0 || span);
-            const f = THREE.MathUtils.clamp(frac != null ? frac : 0.48, 0.22, 0.78);
-            const mid = pA.clone().lerp(pB, f);
-            const along = pB.clone().sub(pA);
-            if (along.lengthSq() < 1e-8) along.set(0, -1, 0);
-            else along.normalize();
-            const massKg = Math.max(0.4, estimateCableMassKg(cable));
-            const upperLen = Math.max(0.16, L0 * f);
-            const lowerLen = Math.max(0.16, L0 * (1 - f));
-
-            // Was the sling carrying load when it parted?
-            const seenT = Math.max(
-                cable.tensionT || 0,
-                cable.role === 'leg' ? (phy.legTensions[cable.index] || 0) : 0,
-                cable.role === 'upper' ? (phy.upperTensions[cable.index] || 0) : 0
-            );
-            const wasTaut = !cable.slack && (seenT > 0.12 || span >= L0 - 0.03);
-            const snapEnergy = estimateCableSnapRecoil(cable, seenT, massKg);
-
-            const down = new THREE.Vector3(0, -1, 0);
-            const lat = new THREE.Vector3(along.x, 0, along.z);
-            if (lat.lengthSq() > 1e-6) lat.normalize();
-            else lat.set(1, 0, 0);
-
-            // Seed tip in free air beside/below the pin — never onto the cargo roof above the pin
-            // (that made cut ends "chổng trời"). Prefer lateral hang clear of the shell.
-            const hangTip = (pin, len, sideSign) => {
-                // Nearly full hang length — short drop left a U-curl with tip "ngóc đầu"
-                const drop = Math.min(len * 0.96, Math.max(0.22, len * 0.90));
-                const side = 0.08 + Math.min(0.18, len * 0.06);
-                let tip = pin.clone()
-                    .addScaledVector(down, drop)
-                    .addScaledVector(lat, sideSign * side);
-                if (typeof pushPointClear === 'function') {
-                    for (let attempt = 0; attempt < 4; attempt++) {
-                        const cleared = pushPointClear(tip, 0.032, new Set());
-                        tip.copy(cleared);
-                        if (tip.y <= pin.y + 0.02) break;
-                        // Ejected upward onto a roof — try further sideways/down
-                        tip.copy(pin)
-                            .addScaledVector(down, drop * (0.5 + attempt * 0.15))
-                            .addScaledVector(lat, sideSign * side * (1.4 + attempt * 0.5));
-                    }
-                }
-                if (tip.y > pin.y) tip.y = pin.y - 0.05;
-                const rel = tip.clone().sub(pin);
-                const d = rel.length();
-                if (d > len && d > 1e-6) tip.copy(pin).addScaledVector(rel.multiplyScalar(1 / d), len * 0.95);
-                if (d < 0.08) tip.copy(pin).addScaledVector(down, Math.min(len * 0.5, 0.3));
-                return tip;
-            };
-
-            let tipU;
-            let tipL;
-            const jitter = () => (simRandom() - 0.5) * (wasTaut ? 0.20 : 0.05);
-            const vA = endVelocity(cable.a, phy.cargoVel.clone(), phy.cargoOmega.clone());
-            const vB = endVelocity(cable.b, phy.cargoVel.clone(), phy.cargoOmega.clone());
-            const vMid = vA.clone().lerp(vB, f);
-            let velU;
-            let velL;
-
-            if (wasTaut) {
-                // TAUT SNAP: tips start near the cut, then whip apart along the cable axis.
-                // Stored tension → impulsive recoil; gravity takes over after the whip.
-                tipU = mid.clone().addScaledVector(along, -0.04).addScaledVector(down, 0.02);
-                tipL = mid.clone().addScaledVector(along, 0.04).addScaledVector(down, 0.02);
-                if (typeof pushPointClear === 'function') {
-                    tipU.copy(pushPointClear(tipU, 0.03, new Set()));
-                    tipL.copy(pushPointClear(tipL, 0.03, new Set()));
-                }
-                // Clamp tips to rest lengths from their pins
-                const clampToPin = (tip, pin, len) => {
-                    const r = tip.clone().sub(pin);
-                    const d = r.length();
-                    if (d > len && d > 1e-6) tip.copy(pin).addScaledVector(r.multiplyScalar(1 / d), len * 0.98);
-                    return tip;
-                };
-                tipU = clampToPin(tipU, pA, upperLen);
-                tipL = clampToPin(tipL, pB, lowerLen);
-                const whip = snapEnergy.recoilSpeedMps;
-                velU = vMid.clone()
-                    .addScaledVector(along, -whip)
-                    .add(new THREE.Vector3(jitter(), -0.8 - simRandom() * 0.6, jitter()));
-                velL = vMid.clone()
-                    .addScaledVector(along, whip)
-                    .add(new THREE.Vector3(jitter(), -1.0 - simRandom() * 0.7, jitter()));
-                const velCap = 30;
-                if (velU.length() > velCap) velU.setLength(velCap);
-                if (velL.length() > velCap) velL.setLength(velCap);
-            } else {
-                // SLACK CUT: no stored energy — stubs simply droop under gravity.
-                tipU = hangTip(pA, upperLen, -1);
-                tipL = hangTip(pB, lowerLen, 1);
-                velU = vMid.clone().add(new THREE.Vector3(jitter(), -0.25 - simRandom() * 0.15, jitter()));
-                velL = vMid.clone().add(new THREE.Vector3(jitter(), -0.30 - simRandom() * 0.15, jitter()));
-                if (velU.length() > 0.32) velU.setLength(0.32);
-                if (velL.length() > 0.32) velL.setLength(0.32);
-            }
-
-            cable.break = {
-                frac: f,
-                upperLen,
-                lowerLen,
-                tipU,
-                tipL,
-                velU,
-                velL,
-                massU: massKg * f,
-                massL: massKg * (1 - f),
-                wasTaut: !!wasTaut,
-                snapTensionT: seenT,
-                snapElasticEnergyJ: wasTaut ? snapEnergy.elasticEnergyJ : 0,
-                recoilSpeedMps: wasTaut ? snapEnergy.recoilSpeedMps : 0,
-                age: 0,
-                settleU: 0,
-                settleL: 0
-            };
-            cable.tensionT = 0;
-            cable.slack = true;
-            cable._j = 0;
-            return cable.break;
-        }
-
-        function ensureCableBreakState(cable) {
-            if (!cable || !cableIsBroken(cable)) {
-                if (cable && cable.break) cable.break = null;
-                return null;
-            }
-            if (!cable.break) {
-                // Manual broken=true (UI/test) still gets unload impulse + split stubs
-                releaseSnapImpulse(cable);
-                initCableBreak(cable);
-            }
-            return cable.break;
-        }
-
-        function clearCableBreak(cable) {
-            if (cable) cable.break = null;
-            if (typeof simAudio !== 'undefined') {
-                const rec = gearCableRecord(cable);
-                const reeveType = (rec && (rec.slingType || (rec.grade === 'g80' || rec.grade === 'g100' ? 'chain' : (rec.grade === 'poly' ? 'web' : (rec.grade === 'hmpe' ? 'round_sling' : 'wire'))))) || state.slingType || 'wire';
-                simAudio.playCableReeve({
-                    role: cable ? cable.role : 'leg',
-                    type: reeveType
-                });
-            }
-        }
+        function legSwl(i) { return GFX.CableBreakModules.legSwl(i, state); }
+        function upperSwl(i) { return GFX.CableBreakModules.upperSwl(i, state); }
+        function activeUpperIndexes() { return GFX.CableBreakModules.activeUpperIndexes(_cablesDeps); }
+        function cableInvMass(r, n, quat, invI, invMass) { return GFX.CableBreakModules.cableInvMass(r, n, quat, invI, invMass, _cablesDeps); }
+        function solve3(A, b) { return GFX.CableBreakModules.solve3(A, b); }
+        function verticalShares(legs, weightT) { return GFX.CableBreakModules.verticalShares(legs, weightT); }
+        function upperAnchorWorld(i, rig) { return GFX.CableBreakModules.upperAnchorWorld(i, rig, _cablesDeps); }
+        function gearCableRecord(cable) { return GFX.CableBreakModules.gearCableRecord(cable, state); }
+        function estimateCableMassKg(cable) { return GFX.CableBreakModules.estimateCableMassKg(cable, state); }
+        function estimateCableSnapRecoil(cable, tensionT, massKg) { return GFX.CableBreakModules.estimateCableSnapRecoil(cable, tensionT, massKg, _cablesDeps); }
+        function initCableBreak(cable, frac) { return GFX.CableBreakModules.initCableBreak(cable, frac, _cablesDeps); }
+        function ensureCableBreakState(cable) { return GFX.CableBreakModules.ensureCableBreakState(cable, _cablesDeps); }
+        function clearCableBreak(cable) { return GFX.CableBreakModules.clearCableBreak(cable, _cablesDeps); }
 
         function settleBrokenTipOnSolids(tip, vel, previous, pad) {
             const radius = Math.max(0.018, pad || 0.024);

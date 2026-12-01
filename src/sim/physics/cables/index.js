@@ -21,3 +21,20 @@ export {
   autoSizeGearForLoad,
   relieveCableOverstretch
 } from './GearAutoSizingAndOverstretch.js';
+export {
+  legSwl,
+  upperSwl,
+  activeUpperIndexes,
+  cableInvMass,
+  solve3,
+  verticalShares,
+  upperAnchorWorld,
+  gearCableRecord,
+  estimateCableMassKg
+} from './CableSwlAndStaticShares.js';
+export {
+  estimateCableSnapRecoil,
+  initCableBreak,
+  ensureCableBreakState,
+  clearCableBreak
+} from './CableBreakLifecycle.js';
