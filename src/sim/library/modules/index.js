@@ -11,3 +11,9 @@ export {
   downloadTextFile,
   exportCurrentActive3DToOBJ
 } from './Custom3DLibraryExport.js';
+export {
+  buildAssemblyPartMesh,
+  updateAssembly3DPreview,
+  saveAssemblyToLibraryAndSim
+} from './AssemblyPartsPreview.js';
+export { renderAssemblyPartsUI } from './AssemblyPartsUiRenderer.js';
