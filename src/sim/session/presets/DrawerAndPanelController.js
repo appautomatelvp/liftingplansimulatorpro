@@ -32,6 +32,7 @@ export function syncSheetButtons(deps) {
 
 export function openRightDrawer(tabName, drawerState, deps) {
     const { state } = deps;
+    const wasOpen = Boolean(drawerState.isDrawerOpen);
     if (tabName) drawerState.currentDrawerTab = tabName;
     const drawer = document.getElementById('right-side-drawer');
     if (!drawer) return;
@@ -84,6 +85,7 @@ export function openRightDrawer(tabName, drawerState, deps) {
             if (state.cameraFollow.behavior === 'flycam') state.cameraFollow.behavior = 'cinema';
             if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
         }
+        if (wasOpen) return;
         if (state.cameraFollow && state.cameraFollow.bootThirdsPending) return;
         if (typeof window.reframeAutoToUiSafeCenter === 'function') {
             window.reframeAutoToUiSafeCenter({ duration: 0.65, delay: 320 });

@@ -56,7 +56,7 @@ export function createIdleFrameGovernor({
     if (state) {
       const rain = state.weather?.rainMmH || 0;
       const wind = state.wind?.speedMs || 0;
-      if (rain > 0.5 || wind > 0.5 || state.wind?.vary) return true;
+      if (rain > 0.5 || (!state.poseLock && (wind > 0.5 || state.wind?.vary))) return true;
       const cf = state.cameraFollow;
       if (cf && (cf.orbiting || cf.behavior === 'flycam')) return true;
     }

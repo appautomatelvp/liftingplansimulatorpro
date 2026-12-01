@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-02 00:03 | Nhánh: feat/horizon-clouds | Commit cuối: 415886f perf(wasm,build): step 5 - defer Rapier3D WASM while idle and split Vite vendor chunks (56 seconds ago)
-Tổng: 500 file, 92466 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-02 00:21 | Nhánh: feat/horizon-clouds | Commit cuối: 704c5be test(perf): step 6 - add regression suite for idle sleep, shadow freeze, lazy PBR and deferred WASM (18 minutes ago)
+Tổng: 500 file, 92468 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -457,7 +457,7 @@ Tổng: 500 file, 92466 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/CargoAndOogCardsBinder.js` | 204 | Gắn sự kiện X-Ray, chọn Cẩu 3D, thẻ Thư viện Kiện hàng và bảng điều khiển OOG/Bạt phủ |
 | `src/sim/session/presets/DimensionsAndOogSteppersBinder.js` | 192 | Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers và khởi tạo bộ chỉnh cáp |
 | `src/sim/session/presets/DisplayOptionsSyncBinder.js` | 89 | Đồng bộ tùy chọn hiển thị kỹ thuật 3D (lực, góc, CAD edges, CoG, thước, HUD) và lưu localStorage |
-| `src/sim/session/presets/DrawerAndPanelController.js` | 155 | Điều khiển ngăn kéo phải (Right-Side Drawer) 6 tab và nút thu gọn bảng trái/phải |
+| `src/sim/session/presets/DrawerAndPanelController.js` | 157 | Điều khiển ngăn kéo phải (Right-Side Drawer) 6 tab và nút thu gọn bảng trái/phải |
 | `src/sim/session/presets/HoistHeightAndSlewBinder.js` | 84 | Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew |
 | `src/sim/session/presets/HoistPendantHoldBinder.js` | 220 | Gắn sự kiện tay bấm nhấn giữ Kéo/Hạ (Pendant), double-click nâng 10m/hạ chùng và thanh tốc độ tời |
 | `src/sim/session/presets/HoistTrialAndResetBinder.js` | 216 | Gắn sự kiện nút Nhớm cáp, Nhấc thử, Đong đưa, Cân bằng, Hạ đất, Reset, Replay Ghi/Xem/Dừng và Bối cảnh/Góc sự cố |

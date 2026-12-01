@@ -13,7 +13,7 @@ describe('SafeLift3D Turbo & Quiet Laptop Performance Guards', () => {
     let t = 0;
     const gov = createIdleFrameGovernor({ minFrameMs: 13.5, idleDelayMs: 1200, now: () => t });
     const ctx = {
-      state: { poseLock: true, cargoYawDeg: 0, weather: { rainMmH: 0 }, wind: { speedMs: 0, vary: false } },
+      state: { poseLock: true, cargoYawDeg: 0, weather: { rainMmH: 0 }, wind: { speedMs: 3.5, vary: true } },
       phy: { hoistSpeed: 0, slewRate: 0, hookPos: { y: 12 }, cargoPos: { y: 1.2 } },
       camera: { position: { x: 10, y: 8, z: 12 } },
       controls: { target: { x: 0, y: 2, z: 0 } }
