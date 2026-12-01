@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 11:02 | Nhánh: feat/horizon-clouds | Commit cuối: bccfce1 feat(ui): make SAFELIFT3D brand logo clickable back to home landing page (4 minutes ago)
-Tổng: 380 file, 190436 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 11:04 | Nhánh: feat/horizon-clouds | Commit cuối: cf52dbf feat(cad-studio): add CadSolidSchema with 10+ shapes, Extrude2D, 3B single weight & Undo/Redo (Step 1) (2 minutes ago)
+Tổng: 381 file, 190711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3200 dòng)
@@ -202,9 +202,10 @@ Tổng: 380 file, 190436 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/domain/site/types.js` | 9 | Site / quay domain vocabulary (pure). |
 | `src/domain/standards/index.js` | 26 |  |
 | `src/graphics/BrandDecalHelper.js` | 172 | Tạo CanvasTexture tem bản quyền công nghiệp cache 1 lần và gắn decal 3D lên Cần cẩu, Móc cẩu, Dầm/Spreader & Kiện hàng |
+| `src/graphics/CadViewportBuilder.js` | 240 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
-| `src/graphics/CustomCargoMeshBuilder.js` | 118 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
+| `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
 | `src/graphics/ElevationRulerMath.js` | 117 | Thuật toán bắt điểm 3D cho thước đo cao độ (lưới khối + dây cáp mảnh + ma ní) |
 | `src/graphics/ElevationRulerTool.js` | 301 | Vẽ cây thước đo cao độ 3D so với mặt đất, cho phép kéo đặt vị trí và điểm đỏ rà chuột mọi chi tiết. ⚠️>300 |
 | `src/graphics/EnvironmentManager.js` | 300 | Quản lý ánh sáng IBL, sương mù chân trời, HDR và đồng bộ thời gian thực cho cảnh 3D ⚠️>250 |
@@ -296,7 +297,7 @@ Tổng: 380 file, 190436 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
 | `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
-| `src/saas/tier_entitlements.js` | 200 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
+| `src/saas/tier_entitlements.js` | 201 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 42 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
@@ -376,7 +377,7 @@ Tổng: 380 file, 190436 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/cable_dynamics_xpbd.test.js` | 107 |  |
 | `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
 | `test/cable_whip_recoil.test.js` | 92 |  |
-| `test/cad_solid_studio.test.js` | 74 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
+| `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
 | `test/cargo_labels.test.js` | 63 |  |
 | `test/catalog_client.test.js` | 94 |  |
 | `test/cms_data.test.js` | 187 |  |

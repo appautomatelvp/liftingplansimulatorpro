@@ -21,7 +21,7 @@ Thư viện mới: **KHÔNG CẦN CÀI THÊM** (dùng 100% `Three.js r170` có s
   - Quản lý lịch sử `Undo / Redo` (50 bước), `Duplicate`, `Mirror X/Z`, `Snap to Floor`, và tính tự động `totalMassT`, kích thước bao `L × W × H`, tọa độ Trọng tâm `CoG (X, Y, Z)` chuẩn SI.
 - Test: `test/cad_solid_studio.test.js` (Golden Test CoG + Undo/Redo + Mirror + Extrude2D).
 
-#### [ ] Bước 2: Bộ Dựng Khối 3D CAD & Khung Nhìn Studio (`src/graphics/CadViewportBuilder.js`)
+#### [x] Bước 2: Bộ Dựng Khối 3D CAD & Khung Nhìn Studio (`src/graphics/CadViewportBuilder.js`)
 - Tạo `src/graphics/CadViewportBuilder.js` (< 235 dòng):
   - Dựng đủ 10+ loại khối + `THREE.ExtrudeGeometry` với vật liệu PBR công nghiệp (Thép sơn, Inox, Nhôm, Gỗ, Bê tông, Cao su) + đường viền cạnh CAD (`EdgesGeometry`) sắc nét cho khối đang chọn.
   - Quả cầu Trọng tâm CoG 3D trực tiếp, lưới mét sàn CAD, chế độ nhìn xuyên thấu **X-Ray**, và hiển thị Tai cẩu (Padeye) chuẩn màu vàng công nghiệp.

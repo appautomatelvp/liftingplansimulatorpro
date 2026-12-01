@@ -1,6 +1,7 @@
 // @purpose: Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema
 import { computeCustomCargoMassAndCoG, validateCustomCargoDef } from '../core/CustomCargoSchema.js';
 import { applyBalancedIndustrialFinish } from './pbr/StudioFinishUpgrader.js';
+import { buildCadSolidGroup } from './CadViewportBuilder.js';
 
 function resolveBlockMaterial(THREE, block, pbrFactory) {
   if (pbrFactory) {
@@ -85,6 +86,9 @@ function buildPadeyeVisual(THREE, lugMat) {
  * ready to drop directly into SafeLift3D's cargoRootGroup & XPBD physics solver.
  */
 export function buildCustomCargoGroup(THREE, rawDef, pbrFactory = null) {
+  if (rawDef && (rawDef.schemaVersion === 2 || (Array.isArray(rawDef.blocks) && rawDef.blocks[0]?.dims))) {
+    return buildCadSolidGroup(THREE, rawDef, { pbrFactory, centered: true, showEdges: false });
+  }
   const def = validateCustomCargoDef(rawDef);
   const stats = computeCustomCargoMassAndCoG(def);
   const root = new THREE.Group();

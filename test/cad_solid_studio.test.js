@@ -1,5 +1,6 @@
 // @purpose: Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor)
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import {
   autoGenerateFourCornerPadeyes,
   buildCadStarterPreset,
@@ -11,6 +12,8 @@ import {
   polygonArea2D,
   snapCadBlockToFloor
 } from '../src/core/CadSolidSchema.js';
+import { buildCadSolidGroup } from '../src/graphics/CadViewportBuilder.js';
+import { buildCustomCargoGroup } from '../src/graphics/CustomCargoMeshBuilder.js';
 
 describe('Visual 3D CAD Studio Core Schema (3B single total weight + Extrude 2D)', () => {
   it('computes volume-weighted CoG accurately under single totalWeightT (3B)', () => {
@@ -70,5 +73,32 @@ describe('Visual 3D CAD Studio Core Schema (3B single total weight + Extrude 2D)
 
     const withLugs = autoGenerateFourCornerPadeyes(def, 'top');
     expect(withLugs.padeyes).toHaveLength(4);
+  });
+
+  it('builds Three.js meshes for all 10 CAD shapes including extrude_2d and mounts via CustomCargoMeshBuilder', () => {
+    const def = normalizeCadSolidDef({
+      name: 'All Shapes Showcase',
+      totalWeightT: 40,
+      blocks: [
+        { id: 'b1', shape: 'box', dims: { l: 2, w: 2, h: 1 }, pos: { x: 0, y: 0.5, z: 0 } },
+        { id: 'b2', shape: 'cylinder', dims: { l: 2, w: 1, h: 1 }, pos: { x: 2, y: 0.5, z: 0 } },
+        { id: 'b3', shape: 'sphere', dims: { l: 1, w: 1, h: 1 }, pos: { x: -2, y: 0.5, z: 0 } },
+        { id: 'b4', shape: 'frustum', dims: { l: 1, w: 1, h: 1 }, pos: { x: 0, y: 1.5, z: 0 } },
+        { id: 'b5', shape: 'torus', dims: { l: 1.2, w: 1.2, h: 0.4 }, pos: { x: 0, y: 2.2, z: 0 } },
+        { id: 'b6', shape: 'ibeam', dims: { l: 3, w: 0.4, h: 0.5 }, pos: { x: 0, y: 0.25, z: 2 } },
+        { id: 'b7', shape: 'skid', dims: { l: 4, w: 2, h: 0.3 }, pos: { x: 0, y: 0.15, z: 0 } },
+        { id: 'b8', shape: 'pipe_hollow', dims: { l: 3, w: 1, h: 1 }, pos: { x: 0, y: 1.0, z: -2 } },
+        { id: 'b9', shape: 'wedge', dims: { l: 2, w: 1, h: 1 }, pos: { x: 2, y: 1.0, z: 2 } },
+        { id: 'b10', shape: 'extrude_2d', dims: { l: 2, w: 2, h: 1 }, depth: 1.2, profile2d: [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1.5 }], pos: { x: -2, y: 1, z: -2 } }
+      ],
+      padeyes: [{ id: 'p1', label: 'LP1', pos: { x: 1, y: 2, z: 1 } }, { id: 'p2', label: 'LP2', pos: { x: -1, y: 2, z: -1 } }]
+    });
+    const studioBuilt = buildCadSolidGroup(THREE, def, { centered: false, selectedId: 'b1', showEdges: true });
+    expect(studioBuilt.blockObjects.size).toBe(10);
+    expect(studioBuilt.lugLocals).toHaveLength(2);
+
+    const mounted = buildCustomCargoGroup(THREE, def);
+    expect(mounted.stats.totalMassT).toBe(40);
+    expect(mounted.lugLocals).toHaveLength(2);
   });
 });

@@ -25,6 +25,7 @@ export const ENTITLEMENT_FEATURE_META = Object.freeze([
   { key: 'windSimulation', labelVi: 'Mô phỏng gió & dao động động lực', labelEn: '3D Wind Aerodynamics' },
   { key: 'riskAssessmentPdf', labelVi: 'Báo cáo đánh giá rủi ro JSA / HSE PDF', labelEn: 'JSA / HSE Risk Assessment PDF' },
   { key: 'replay60s', labelVi: 'Ghi & xem lại mô phỏng 60 giây', labelEn: '60s Simulation Replay' },
+  { key: 'cadBooleanPro', labelVi: 'Đục lỗ / Cắt khối 3D Boolean CSG (Pro)', labelEn: '3D CAD Boolean Cut / Hollow (Pro)' },
   { key: 'hideWatermark', labelVi: 'Ẩn Watermark màn hình & PDF', labelEn: 'Clean Viewport & PDF (No Watermark)' }
 ]);
 
@@ -35,7 +36,7 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'tier_locked',
-        riskAssessmentPdf: 'active', replay60s: 'active', hideWatermark: 'tier_locked'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'tier_locked'
       }
     },
     trial: {
@@ -43,7 +44,7 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', hideWatermark: 'tier_locked'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'tier_locked'
       }
     },
     pro: {
@@ -51,7 +52,7 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', hideWatermark: 'active'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active'
       }
     },
     enterprise: {
@@ -59,7 +60,7 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', hideWatermark: 'active'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active'
       }
     }
   };
