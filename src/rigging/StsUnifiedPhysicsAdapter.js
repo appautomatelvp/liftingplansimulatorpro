@@ -1,52 +1,26 @@
 // @purpose: Bộ thích ứng vật lý STS chuẩn RAM/Bromma: Gắp trực tiếp dính khít 0.000 m lên 4 gù ISO, Đấu cáp 4 nhánh kéo/hạ êm theo đúng L0 không giật cáp, 4 cặp cáp tời giữ trục chống trôi ngang < 1.5 m & khóa chống xuyên nóc tuyệt đối
 
 export const STS_TWISTLOCK_OFFSET = 0.34;
+export const isStsSpreaderBeam = (state) => state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
+export const isStsDirectMode = (state) => isStsSpreaderBeam(state) && (state?.stsAttachMode || 'direct') !== 'cable';
 
-export function isStsSpreaderBeam(state) {
-  const t = state?.beamType;
-  return t === 'container_spreader' || t === 'sts_spreader';
-}
-
-export function isStsDirectMode(state) {
-  return isStsSpreaderBeam(state) && (state?.stsAttachMode || 'direct') !== 'cable';
-}
-
-/**
- * Computes the exact spreader center Y where 4 lower slings of length L0 become taut above cargoRoofY.
- */
-export function computeStsCableTautBeamY({
-  cargoRoofY = 2.591,
-  lowerSlingL0 = 2.0,
-  twistlockOffset = STS_TWISTLOCK_OFFSET,
-  horizDx = 0,
-  horizDz = 0
-} = {}) {
+/** Computes exact spreader center Y where 4 lower slings of length L0 become taut above cargoRoofY. */
+export function computeStsCableTautBeamY({ cargoRoofY = 2.591, lowerSlingL0 = 2.0, twistlockOffset = STS_TWISTLOCK_OFFSET, horizDx = 0, horizDz = 0 } = {}) {
   const L0 = Math.max(0.25, Number(lowerSlingL0) || 2.0);
-  const horizSq = horizDx * horizDx + horizDz * horizDz;
-  const vertDrop = Math.sqrt(Math.max(0.04, L0 * L0 - horizSq));
+  const vertDrop = Math.sqrt(Math.max(0.04, L0 * L0 - horizDx * horizDx - horizDz * horizDz));
   return cargoRoofY + vertDrop + Math.max(0.20, Number(twistlockOffset) || STS_TWISTLOCK_OFFSET);
 }
 
-/**
- * Seats STS Spreader rigid body flush on top of container roof (0.000 m air gap, 0.000 m penetration).
- */
+/** Seats STS Spreader rigid body flush on top of container roof (2 mm solver margin, 0 mm visual gap). */
 export function adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH, L, W, directMode = false }) {
   if (!beamSpec) return beamSpec;
   const safeL = Math.max(4.0, beamSpec.L || L || 12.192);
   const safeW = Math.min(2.438, Math.max(2.2, beamSpec.W || W || 2.438));
   const safeH = Math.max(STS_TWISTLOCK_OFFSET * 2, beamSpec.H || STS_TWISTLOCK_OFFSET * 2);
-  const cargoTopY = (cargoPos?.y || 1.3) + (cargoH || 2.591) * 0.5;
-  // 2 mm solver margin prevents box-vs-FixedJoint fighting while keeping |gap| <= 0.002 m (visually flush 0mm)
-  const exactFlushY = cargoTopY + safeH * 0.5 + 0.002;
+  const exactFlushY = (cargoPos?.y || 1.3) + (cargoH || 2.591) * 0.5 + safeH * 0.5 + 0.002;
   const curPos = beamSpec.pos || { x: cargoPos?.x || 0, y: exactFlushY, z: cargoPos?.z || 0 };
   const targetY = directMode ? exactFlushY : Math.max(curPos.y, exactFlushY);
-  return {
-    ...beamSpec,
-    L: safeL,
-    W: safeW,
-    H: safeH,
-    pos: { x: directMode ? (cargoPos?.x || 0) : curPos.x, y: targetY, z: directMode ? (cargoPos?.z || 0) : curPos.z }
-  };
+  return { ...beamSpec, L: safeL, W: safeW, H: safeH, pos: { x: directMode ? (cargoPos?.x || 0) : curPos.x, y: targetY, z: directMode ? (cargoPos?.z || 0) : curPos.z } };
 }
 
 function hasAnyBrokenStsCable(state, phy) {
@@ -172,29 +146,32 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
     });
   });
 
-  // 2. Substep 8-fall crane-axis anti-drift centering (ALWAYS active) + intact anti-sway leveling
+  // 2. Substep 8-fall crane-axis anti-drift centering & Headblock uprighting (stays active while all 4 upper falls are intact!)
   bridge.addSubstepListener(() => {
+    const allLinks = coupler.getAllLinks();
+    const anyUpperBroken = allLinks.some((l) => l.id.startsWith('upper_') && l.broken);
+    const anyLowerBroken = allLinks.some((l) => l.id.startsWith('leg_') && l.broken);
+    const cogBalanced = Math.abs(Number(state?.cogX) || 0) < 0.05 && Math.abs(Number(state?.cogZ) || 0) < 0.05;
+
     const bMetaNow = bridge.bodyMeta.get(beamId);
-    if (bMetaNow?.massKg) {
+    if (bMetaNow?.massKg && !anyUpperBroken) {
       const hTf = bridge.getTransform(upperHost);
       const bTf = bridge.getTransform(beamId);
       const dx = bTf.position.x - hTf.position.x;
       const dz = bTf.position.z - hTf.position.z;
-      const fx = -bMetaNow.massKg * (16 * dx + 6.5 * bTf.linvel.x);
-      const fz = -bMetaNow.massKg * (16 * dz + 6.5 * bTf.linvel.z);
-      bridge.backend.addForceAtPoint(beamId, { x: fx, y: 0, z: fz }, bTf.position);
+      bridge.backend.addForceAtPoint(beamId, {
+        x: -bMetaNow.massKg * (16 * dx + 6.5 * bTf.linvel.x), y: 0,
+        z: -bMetaNow.massKg * (16 * dz + 6.5 * bTf.linvel.z)
+      }, bTf.position);
     }
 
-    const anyBroken = coupler.getAllLinks().some((l) => l.broken);
-    if (anyBroken || Math.abs(Number(state?.cogX) || 0) >= 0.05 || Math.abs(Number(state?.cogZ) || 0) >= 0.05) return;
-
-    const applyLevelAndDamp = (id, spanX, spanZ) => {
+    const applyLevelAndDamp = (id, spanX, spanZ, kTilt, kDamp, dampHoriz) => {
       const meta = bridge.bodyMeta.get(id);
       if (!meta || !meta.massKg) return;
       const tf = bridge.getTransform(id), q = tf.quaternion, av = tf.angvel, p = tf.position, lv = tf.linvel;
       const upX = 2 * (q.x * q.y - q.w * q.z), upZ = 2 * (q.y * q.z + q.w * q.x);
-      const fyX = meta.massKg * spanX * (38 * upX - 10 * av.z);
-      const fyZ = meta.massKg * spanZ * (38 * upZ + 10 * av.x);
+      const fyX = meta.massKg * spanX * (kTilt * upX - kDamp * av.z);
+      const fyZ = meta.massKg * spanZ * (kTilt * upZ + kDamp * av.x);
       if (Math.abs(fyX) > 1e-2) {
         bridge.backend.addForceAtPoint(id, { x: 0, y: fyX, z: 0 }, { x: p.x + 1, y: p.y, z: p.z });
         bridge.backend.addForceAtPoint(id, { x: 0, y: -fyX, z: 0 }, { x: p.x - 1, y: p.y, z: p.z });
@@ -203,12 +180,19 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
         bridge.backend.addForceAtPoint(id, { x: 0, y: fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z + 1 });
         bridge.backend.addForceAtPoint(id, { x: 0, y: -fyZ, z: 0 }, { x: p.x, y: p.y, z: p.z - 1 });
       }
-      if (Math.abs(lv.x) > 1e-3 || Math.abs(lv.z) > 1e-3) {
+      if (dampHoriz && (Math.abs(lv.x) > 1e-3 || Math.abs(lv.z) > 1e-3)) {
         bridge.backend.addForceAtPoint(id, { x: -meta.massKg * 12 * lv.x, y: 0, z: -meta.massKg * 12 * lv.z }, p);
       }
     };
-    applyLevelAndDamp(beamId, bDims.l, bDims.w);
-    if (!isStsDirectMode(state)) applyLevelAndDamp('cargo', L, W);
+
+    if (!anyUpperBroken) {
+      // Intact 8-fall Headblock keeps STS spreader upright (< 12 deg even if 2 lower legs snap on one side)
+      if (!anyLowerBroken && cogBalanced) applyLevelAndDamp(beamId, bDims.l, bDims.w, 38, 10, true);
+      else if (anyLowerBroken) applyLevelAndDamp(beamId, bDims.l, bDims.w, 26, 9.5, false);
+    }
+    if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state)) {
+      applyLevelAndDamp('cargo', L, W, 38, 10, true);
+    }
   });
 
   // 3. Lower connection: flush Twistlock FixedJoint (2 mm solver margin, zero initial joint shock) OR 4 Cable Legs

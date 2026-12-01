@@ -69,11 +69,13 @@ export class DynamicRuptureHandler {
     const beamIds = Array.isArray(this.bridge.beamBodyIds) && this.bridge.beamBodyIds.length
       ? this.bridge.beamBodyIds
       : (this.bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+    const isMultiFallSts = !isUpperCut
+      && this.coupler.getAllLinks().filter((l) => l.id.startsWith('upper_') && !l.broken).length >= 4;
     beamIds.forEach((bId) => {
       if (!this.bridge.bodyIds.has(bId)) return;
       this.bridge.backend.wakeUp(bId);
-      // Free pendulum drop on upper cut (0.05); controlled anti-spin angular damping on lower-leg cut (0.45)
-      this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.05 : 0.45);
+      // Free pendulum drop on upper cut (0.05); 8-fall STS stays damped (1.6); H-Beam controlled anti-spin (0.45)
+      this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.05 : (isMultiFallSts ? 1.6 : 0.45));
     });
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
     this.bridge.armUpwardClamp?.('cargo', 180, 0.0);
@@ -98,8 +100,9 @@ export class DynamicRuptureHandler {
       if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
         const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
         const beamTf = this.bridge.getTransform(link.bodyA);
-        const beamCouple = Math.min(beamMass * 0.28, effTensionN * 0.007);
-        const beamShift = Math.min(beamMass * 1.05, effTensionN * 0.022);
+        const stsScale = isMultiFallSts ? 0.22 : 1.0;
+        const beamCouple = Math.min(beamMass * 0.28, effTensionN * 0.007) * stsScale;
+        const beamShift = Math.min(beamMass * 1.05, effTensionN * 0.022) * stsScale;
         const dx = link.worldA.x - beamTf.position.x, dz = link.worldA.z - beamTf.position.z;
         const oppPt = { x: beamTf.position.x - dx, y: beamTf.position.y, z: beamTf.position.z - dz };
         // Pure X pendulum shift (shiftDirZ = 0 avoids yaw helicopter spin) + pure tilt couple
