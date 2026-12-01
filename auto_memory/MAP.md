@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 10:09 | Nhánh: feat/horizon-clouds | Commit cuối: 39fb4bb feat(seo): add 4 free bilingual rigging calculators backed by locked standards and /app/ launch handoff (37 seconds ago)
-Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 10:11 | Nhánh: feat/horizon-clouds | Commit cuối: e5b57c2 fix(seo): align sling angle critical/warning status with locked slingAngle.js (2 minutes ago)
+Tổng: 357 file, 187713 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3199 dòng)
@@ -116,6 +116,7 @@ Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 279 |  |
+| `gallery/index.html` | 36 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
 | `package.json` | 42 |  |
@@ -293,6 +294,7 @@ Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
+| `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D mẫu công khai song ngữ EN/VI (kèm thông số ASME/DNV và đường dẫn mở trực tiếp trong /app/) |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
@@ -425,4 +427,5 @@ Tổng: 354 file, 187551 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
 | `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 37 |  |
 | `vi/index.html` | 170 |  |
+| `vi/thu-vien-mau/index.html` | 36 |  |
 | `vite.config.js` | 159 |  |

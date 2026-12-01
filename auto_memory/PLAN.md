@@ -72,7 +72,7 @@ Người lập kế hoạch: Model cao nhất (CHƯA viết code ở bước nà
 - **Tạo test:** `test/seo_mini_tools.test.js` (Golden Test kiểm chứng số liệu 4 công cụ khớp 100% tiêu chuẩn `[LOCKED]` & URL truyền tham số sang `/app/`).
 - **Kiểm tra xong:** `npx vitest run test/seo_mini_tools.test.js` + `npm run build` + `npm run architecture:gate`.
 
-#### [ ] Bước 3: Thư Viện Phương Án Mẫu Công Khai (`/gallery/` & `/vi/thu-vien-mau/`)
+#### [x] Bước 3: Thư Viện Phương Án Mẫu Công Khai (`/gallery/` & `/vi/thu-vien-mau/`)
 - **Tạo mới:**
   - `src/seo/sample_gallery_data.js` (< 190 dòng, `@purpose: Danh mục 8 phương án nâng hạ 3D tiêu biểu (Flat Rack 40ft, Transformer OOG, H-Beam Spreader, Steel Pipe, STS Container, Crane Tandem...) kèm thông số ASME & link mở 3D trực tiếp`).
   - `gallery/index.html` & `vi/thu-vien-mau/index.html` (< 190 dòng/trang): trang HTML tĩnh trình bày 8 thẻ phương án mẫu (có bảng tải, góc sling, chuẩn ASME/DNV, JSON-LD `CollectionPage`), mỗi thẻ có nút **"Mở chạy thử 3D trong SafeLift3D →"** (`/app/?sample=<id>`).
