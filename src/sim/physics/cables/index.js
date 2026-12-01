@@ -38,3 +38,15 @@ export {
   ensureCableBreakState,
   clearCableBreak
 } from './CableBreakLifecycle.js';
+export {
+  settleBrokenTipOnSolids,
+  stepFreeRopeTip,
+  applyHangingStubPull,
+  integrateBrokenCableStubs
+} from './BrokenCableStubDynamics.js';
+export {
+  releaseSnapImpulse,
+  releaseRigForCableFailure,
+  applyLostFrameBranchMoment,
+  noteCableSnap
+} from './CableSnapImpulseAndNotice.js';
