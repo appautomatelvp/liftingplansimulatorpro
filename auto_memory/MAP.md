@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-01 22:46 | Nhánh: feat/horizon-clouds | Commit cuối: 111f2b8 docs(memory): mark Safe Monolith Refactoring Wave 8 (Strangler Fig) DONE (14 minutes ago)
-Tổng: 500 file, 95515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-01 22:49 | Nhánh: feat/horizon-clouds | Commit cuối: b5d4caa refactor(scene): wave 9 step 1 - extract PBR materials, sling factory and CAD edges (4 minutes ago)
+Tổng: 500 file, 95492 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -34,7 +34,7 @@ Tổng: 500 file, 95515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/step_engine.js (859 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (877 dòng)
-- src/sim/scene.js (1719 dòng)
+- src/sim/scene.js (1467 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1171 dòng)
@@ -422,10 +422,12 @@ Tổng: 500 file, 95515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/rigging/pool/SlingLibraryPreviewBuilder.js` | 137 | Dựng mô hình xem trước 3D độc lập cho thư viện dây cẩu (cáp thép, xích, cáp bẹ, cáp tròn, grommet, tagline, bridle) |
 | `src/sim/rigging/pool/SlingStrandAndEndHardware.js` | 221 | Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp, đốt cuối xích đỏ, thẻ an toàn và tăng đơ trên dây |
 | `src/sim/rigging/pool/SoftRopeSurfaceDrape.js` | 193 | Tạo đường dây rủ trên bề mặt nóc/cạnh hàng và lắng mềm theo trọng lực + bán kính uốn |
-| `src/sim/scene.js` | 1719 |  ⚠️>300 |
+| `src/sim/scene.js` | 1467 |  ⚠️>300 |
 | `src/sim/scene/CadEdgesAndStudioEnv.js` | 77 | Tạo viền nét CAD có cache chống tràn RAM và bản đồ phản chiếu Studio HDRI dự phòng tách từ scene.js |
-| `src/sim/scene/index.js` | 9 | Điểm gom xuất các module tách từ src/sim/scene.js (Strangler Fig Wave 9) nối qua GFX.SceneModules |
+| `src/sim/scene/index.js` | 17 | Điểm gom xuất các module tách từ src/sim/scene.js (Strangler Fig Wave 9) nối qua GFX.SceneModules |
 | `src/sim/scene/MaterialsAndSlingFactory.js` | 220 | Khởi tạo thư viện vật liệu PBR công nghiệp và vật liệu dây cẩu EN 1492 động theo WLL tách từ scene.js |
+| `src/sim/scene/SceneBootstrap.js` | 200 | Khởi tạo Scene, PerspectiveCamera, WebGLRenderer/SceneRenderer, OrbitControls, sàn bê tông, lưới kỹ thuật và sự kiện chuột tách từ scene.js |
+| `src/sim/scene/TerrainGeometryAndSupport.js` | 128 | Dựng hình học mặt sàn tròn, địa hình gồ ghề/đất đầm, cao độ & pháp tuyến bề mặt đỡ tách từ scene.js |
 | `src/sim/session.js` | 6 |  |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
 | `src/sim/session/modules/index.js` | 20 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
@@ -552,5 +554,3 @@ Tổng: 500 file, 95515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/risk_assessment_pdf.test.js` | 65 | Tests cho Dynamic JSA/HSE Risk Assessment Matrix & PDF Branding/Watermark (Trial do dam vs Pro thanh manh) |
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/rupture_no_pop_and_beam_twist.test.js` | 186 | Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp lúc bàn giao span > L0 không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam nghiêng/vặn > 3° và kiện đối xứng chúi góc cắt > 2°) |
-| `test/saas_access.test.js` | 59 |  |
-| `test/security_headers.test.js` | 48 |  |

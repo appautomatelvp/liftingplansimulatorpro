@@ -7,3 +7,11 @@ export {
   applyCADFeatureEdges,
   createStudioEnvironmentMap
 } from './CadEdgesAndStudioEnv.js';
+export { initScene } from './SceneBootstrap.js';
+export {
+  createCircularGroundGeometry,
+  groundSurfaceY,
+  supportY,
+  supportNormal,
+  boxCorners
+} from './TerrainGeometryAndSupport.js';

@@ -12,7 +12,51 @@
             get pbrFactory() { return pbrFactory; },
             set pbrFactory(v) { pbrFactory = v; },
             get cadEdgeObjects() { return cadEdgeObjects; },
-            set cadEdgeObjects(v) { cadEdgeObjects = v; }
+            set cadEdgeObjects(v) { cadEdgeObjects = v; },
+            get scene() { return scene; },
+            set scene(v) { scene = v; },
+            get camera() { return camera; },
+            set camera(v) { camera = v; },
+            get sceneRenderer() { return sceneRenderer; },
+            set sceneRenderer(v) { sceneRenderer = v; },
+            get renderer() { return renderer; },
+            set renderer(v) { renderer = v; },
+            get envManager() { return envManager; },
+            set envManager(v) { envManager = v; },
+            get keyLight() { return keyLight; },
+            set keyLight(v) { keyLight = v; },
+            get fillLight() { return fillLight; },
+            set fillLight(v) { fillLight = v; },
+            get controls() { return controls; },
+            set controls(v) { controls = v; },
+            set prevFollowWorldPos(v) { if (typeof prevFollowWorldPos !== 'undefined') prevFollowWorldPos = v; },
+            get cameraFollowMarker() { return cameraFollowMarker; },
+            set cameraFollowMarker(v) { cameraFollowMarker = v; },
+            get floorMesh() { return floorMesh; },
+            set floorMesh(v) { floorMesh = v; },
+            get gridHelper() { return gridHelper; },
+            set gridHelper(v) { gridHelper = v; },
+            get envDressing() { return envDressing; },
+            set envDressing(v) { envDressing = v; },
+            get waterMesh() { return waterMesh; },
+            set waterMesh(v) { waterMesh = v; },
+            get dunnageGroup() { return typeof dunnageGroup !== 'undefined' ? dunnageGroup : null; },
+            set dunnageGroup(v) { dunnageGroup = v; },
+            get craneVehicleGroup() { return typeof craneVehicleGroup !== 'undefined' ? craneVehicleGroup : null; },
+            set craneVehicleGroup(v) { craneVehicleGroup = v; },
+            get raycaster() { return raycaster; },
+            set raycaster(v) { raycaster = v; },
+            get mouse() { return mouse; },
+            set mouse(v) { mouse = v; },
+            get dragPlane() { return dragPlane; },
+            set dragPlane(v) { dragPlane = v; },
+            get buildPullDirectionCompass3D() { return buildPullDirectionCompass3D; },
+            get buildCargoGroundAngleIndicator3D() { return buildCargoGroundAngleIndicator3D; },
+            get onPointerDown() { return onPointerDown; },
+            get onPointerMove() { return onPointerMove; },
+            get onPointerUp() { return onPointerUp; },
+            get onWindowResize() { return onWindowResize; },
+            get buildWorld() { return buildWorld; }
         };
 
         function initMaterials() { return GFX.SceneModules.initMaterials(_sceneDeps); }
@@ -22,308 +66,12 @@
         function applyCADFeatureEdges(rootGroup, useLightEdge = false) { return GFX.SceneModules.applyCADFeatureEdges(rootGroup, useLightEdge, _sceneDeps); }
         function createStudioEnvironmentMap(rendererInstance) { return GFX.SceneModules.createStudioEnvironmentMap(rendererInstance, THREE); }
 
-        function initScene() {
-            scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.15, 1200);
-            // Perspective framing on Flat Rack Container + Spreader Beam + Hook (1/3 left offset for open right drawer)
-            // High-angle 1/3 composition (cargo left of free stage when right drawer opens)
-            camera.position.set(-13.5, 9.2, 19.5);
-
-            const container = document.getElementById('canvas-container');
-            const GfxRendererClass = window.GFX?.SceneRenderer || GFX?.SceneRenderer;
-            if (GfxRendererClass) {
-                // Default 'high' = 1080p-tuned (DPR≤1, 2048 PCF shadows, no post FX)
-                sceneRenderer = new GfxRendererClass(container, scene, camera, { quality: 'high' });
-                renderer = sceneRenderer.renderer;
-                envManager = sceneRenderer.envManager;
-                pbrFactory = sceneRenderer.pbrFactory;
-                keyLight = envManager.sunLight;
-                fillLight = envManager.fillLight;
-            } else {
-                renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                // Cap DPR at 1 for 1080p smoothness without jagged edges from upscale
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
-                renderer.shadowMap.enabled = true;
-                renderer.shadowMap.type = THREE.PCFShadowMap;
-                renderer.outputColorSpace = THREE.SRGBColorSpace;
-                renderer.toneMapping = THREE.ACESFilmicToneMapping;
-                renderer.toneMappingExposure = 1.18;
-                container.appendChild(renderer.domElement);
-                scene.environment = createStudioEnvironmentMap(renderer);
-
-                keyLight = new THREE.DirectionalLight(0xfff6dc, 2.75);
-                keyLight.position.set(28, 44, 24);
-                keyLight.castShadow = true;
-                keyLight.shadow.mapSize.width = 2048;
-                keyLight.shadow.mapSize.height = 2048;
-                keyLight.shadow.camera.left = -30;
-                keyLight.shadow.camera.right = 30;
-                keyLight.shadow.camera.top = 30;
-                keyLight.shadow.camera.bottom = -30;
-                keyLight.shadow.bias = -0.0002;
-                scene.add(keyLight);
-
-                fillLight = new THREE.DirectionalLight(0x9ec8f5, 0.85);
-                fillLight.position.set(-24, 22, -18);
-                scene.add(fillLight);
-                scene.add(new THREE.AmbientLight(0xfffcf2, 0.70));
-            }
-
-            window.sceneRenderer = sceneRenderer;
-            window.envManager = envManager;
-            window.pbrFactory = pbrFactory;
-
-            controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            // Slightly higher damping = smoother hand-orbit, less micro-jitter
-            controls.dampingFactor = 0.12;
-            controls.rotateSpeed = 0.88;
-            controls.panSpeed = 1.0;
-            controls.zoomSpeed = 1.0;
-            controls.minDistance = 1.2;
-            controls.maxDistance = 120.0;
-            controls.maxPolarAngle = Math.PI / 2 - 0.004;
-            controls.target.set(3.2, 3.2, -0.6);
-            // Default THREE OrbitControls:
-            //   LMB = orbit, Shift+LMB = pan (left/right + up/down), wheel = zoom.
-            // Ctrl is reserved for pick/marquee — do not remap Shift away from pan.
-            controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
-            controls.mouseButtons.MIDDLE = THREE.MOUSE.DOLLY;
-            controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
-            controls.enablePan = true;
-            controls.screenSpacePanning = true;
-            controls.update();
-            // Bake initial pose so Auto/Fly never snap from an unseeded orbit
-            if (state.cameraFollow) {
-                state.cameraFollow.behavior = 'cinema';
-                state.cameraFollow.enabled = true;
-                state.cameraFollow.stableView = true;
-                state.cameraFollow.suppressUiReframe = true;
-                state.cameraFollow.flycamSeeded = false;
-                state.cameraFollow.lockedOffset = camera.position.clone().sub(controls.target);
-            }
-            // Mouse drag: kill ALL auto modes — user owns the view until a cam button is pressed
-            controls.addEventListener('start', () => {
-                if (typeof window.takeManualCameraControl === 'function') {
-                    window.takeManualCameraControl({ orbiting: true });
-                } else if (state.cameraFollow) {
-                    state.cameraFollow.userManual = true;
-                    state.cameraFollow.orbiting = true;
-                    state.cameraFollow.behavior = 'lock';
-                    state.cameraFollow.enabled = false;
-                    state.cameraFollow.smart = false;
-                    state.cameraFollow.suppressUiReframe = true;
-                    state.cameraFollow.stableView = true;
-                }
-            });
-            controls.addEventListener('end', () => {
-                if (state.cameraFollow) {
-                    state.cameraFollow.orbiting = false;
-                    // Stay in user lock after release — do not revive Auto/Fly
-                    state.cameraFollow.userManual = true;
-                    state.cameraFollow.behavior = 'lock';
-                    state.cameraFollow.enabled = false;
-                    state.cameraFollow.smart = false;
-                    state.cameraFollow.suppressUiReframe = true;
-                    state.cameraFollow.stableView = true;
-                    if (camera && controls) {
-                        state.cameraFollow.lockedOffset = camera.position.clone().sub(controls.target);
-                    }
-                    if (typeof prevFollowWorldPos !== 'undefined') prevFollowWorldPos = null;
-                    if (typeof window.syncCameraFollowUI === 'function') window.syncCameraFollowUI();
-                }
-            });
-
-            // Camera Follow Target 3D Reticle Marker
-            cameraFollowMarker = new THREE.Group();
-            cameraFollowMarker.name = 'CameraFollowMarker';
-            const ringGeo = new THREE.RingGeometry(0.18, 0.23, 32);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
-            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-            ringMesh.rotation.x = Math.PI / 2;
-            const coreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-            cameraFollowMarker.add(ringMesh, coreMesh);
-            cameraFollowMarker.visible = false;
-            scene.add(cameraFollowMarker);
-
-            // Wide Circular Engineered Concrete Testbed Slab (radius 460m, zero square corners)
-            floorMesh = new THREE.Mesh(
-                createCircularGroundGeometry(460, 'flat'),
-                MATS.quayConcrete || new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.88, metalness: 0.06 })
-            );
-            floorMesh.receiveShadow = true;
-            scene.add(floorMesh);
-
-            // Dual-Scale Engineering Metric Grid (fwidth anti-aliased shader grid + soft contact shadow)
-            if (typeof GFX !== 'undefined' && GFX.createTechGridFloor) {
-                window._techGridFloor = GFX.createTechGridFloor(THREE, { size: 180, cellSize: 1.0, sectionSize: 5.0, theme: 'quay' });
-                gridHelper = window._techGridFloor.group;
-                scene.add(gridHelper);
-                window._cargoContactShadow = GFX.createSoftContactShadowPlane(THREE);
-                scene.add(window._cargoContactShadow.mesh);
-            } else {
-                gridHelper = new THREE.Group();
-                const minorGrid = new THREE.GridHelper(140, 140, 0x334155, 0x1e293b);
-                const majorGrid = new THREE.GridHelper(140, 28, 0x475569, 0x334155);
-                majorGrid.position.y = 0.002;
-                gridHelper.add(minorGrid, majorGrid);
-                gridHelper.position.y = 0.006;
-                scene.add(gridHelper);
-            }
-
-            envDressing = new THREE.Group();
-            scene.add(envDressing);
-            waterMesh = null; // No maritime water plane in Rigging Testbed
-
-            // Timber Dunnage Cribbing Blocks (Đà gỗ kê tải chuẩn kỹ thuật trên sàn phẳng)
-            dunnageGroup = new THREE.Group();
-            scene.add(dunnageGroup);
-
-            // Crane / Overhead Hoist Root Group
-            craneVehicleGroup = new THREE.Group();
-            scene.add(craneVehicleGroup);
-
-            // 3D Pulling Direction Compass Rose & Vector Indicator on Floor
-            buildPullDirectionCompass3D();
-
-            // 3D Ground Cargo Heading Angle Indicator & Floor Protractor
-            buildCargoGroundAngleIndicator3D();
-
-            raycaster = new THREE.Raycaster();
-            mouse = new THREE.Vector2();
-            dragPlane = new THREE.Plane();
-
-            renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
-            window.addEventListener('pointermove', onPointerMove);
-            window.addEventListener('pointerup', onPointerUp);
-            window.addEventListener('resize', onWindowResize);
-            buildWorld();
-        }
-
-        function createCircularGroundGeometry(radius = 460, groundId = 'flat') {
-            if (groundId === 'flat') {
-                const geo = new THREE.CircleGeometry(radius, 128);
-                geo.rotateX(-Math.PI / 2);
-                const pos = geo.attributes.position;
-                const uv = geo.attributes.uv;
-                if (uv) {
-                    for (let i = 0; i < pos.count; i++) {
-                        uv.setXY(i, pos.getX(i) / 180 + 0.5, pos.getZ(i) / 180 + 0.5);
-                    }
-                    uv.needsUpdate = true;
-                }
-                return geo;
-            }
-
-            // Circular polar-ring heightfield so soil/rough terrain has zero square corners
-            const angularSegs = 72;
-            const ringRadii = [0];
-            const innerRings = 28;
-            const innerRadius = 70;
-            for (let i = 1; i <= innerRings; i++) {
-                ringRadii.push((i / innerRings) * innerRadius);
-            }
-            const outerRings = 14;
-            for (let j = 1; j <= outerRings; j++) {
-                const f = j / outerRings;
-                ringRadii.push(innerRadius + Math.pow(f, 1.55) * (radius - innerRadius));
-            }
-
-            const positions = [0, groundSurfaceY(0, 0), 0];
-            const uvs = [0.5, 0.5];
-            const indices = [];
-
-            for (let rIdx = 1; rIdx < ringRadii.length; rIdx++) {
-                const r = ringRadii[rIdx];
-                const horizonAtten = r <= 95 ? 1 : Math.max(0, 1 - (r - 95) / 110);
-                for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
-                    const theta = (aIdx / angularSegs) * Math.PI * 2;
-                    const x = Math.cos(theta) * r;
-                    const z = Math.sin(theta) * r;
-                    const y = groundSurfaceY(x, z) * horizonAtten;
-                    positions.push(x, y, z);
-                    uvs.push(x / 180 + 0.5, z / 180 + 0.5);
-                }
-            }
-
-            for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
-                const next = (aIdx + 1) % angularSegs;
-                indices.push(0, 1 + next, 1 + aIdx);
-            }
-            for (let rIdx = 1; rIdx < ringRadii.length - 1; rIdx++) {
-                const ringStart = 1 + (rIdx - 1) * angularSegs;
-                const nextRingStart = ringStart + angularSegs;
-                for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
-                    const next = (aIdx + 1) % angularSegs;
-                    const a = ringStart + aIdx;
-                    const b = ringStart + next;
-                    const c = nextRingStart + aIdx;
-                    const d = nextRingStart + next;
-                    indices.push(a, b, d);
-                    indices.push(a, d, c);
-                }
-            }
-
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-            geo.setIndex(indices);
-            geo.computeVertexNormals();
-            return geo;
-        }
-
-        function groundSurfaceY(x, z) {
-            if (state.groundId === 'soil') {
-                return 0.05 * Math.sin(x * 0.42) * Math.cos(z * 0.36) + 0.02 * Math.sin((x + z) * 0.9);
-            }
-            if (state.groundId === 'rough') {
-                return 0.22 * Math.sin(x * 0.72 + 0.4) * Math.cos(z * 0.64)
-                    + 0.11 * Math.sin(x * 1.55 + z * 1.2)
-                    + 0.05 * Math.cos(z * 2.1);
-            }
-            return 0;
-        }
-
-        function supportY(x, z) {
-            const base = groundSurfaceY(x, z);
-            if (typeof dunnageGroup !== 'undefined' && dunnageGroup && typeof GFX !== 'undefined' && GFX.evaluateDunnageSupportSurface) {
-                return GFX.evaluateDunnageSupportSurface(x, z, dunnageGroup, base).y;
-            }
-            return base;
-        }
-
-        // Unit normal for the height-field used by the contact solver. Using the
-        // terrain/dunnage normal lets a load settle and slide on a slope realistically.
-        function supportNormal(x, z) {
-            if (typeof dunnageGroup !== 'undefined' && dunnageGroup && typeof GFX !== 'undefined' && GFX.evaluateDunnageSupportSurface) {
-                const surf = GFX.evaluateDunnageSupportSurface(x, z, dunnageGroup, groundSurfaceY(x, z));
-                if (surf && surf.normal) return new THREE.Vector3(surf.normal.x, surf.normal.y, surf.normal.z).normalize();
-            }
-            let dx = 0;
-            let dz = 0;
-            if (state.groundId === 'soil') {
-                dx = 0.05 * 0.42 * Math.cos(x * 0.42) * Math.cos(z * 0.36)
-                    + 0.02 * 0.9 * Math.cos((x + z) * 0.9);
-                dz = -0.05 * 0.36 * Math.sin(x * 0.42) * Math.sin(z * 0.36)
-                    + 0.02 * 0.9 * Math.cos((x + z) * 0.9);
-            } else if (state.groundId === 'rough') {
-                dx = 0.22 * 0.72 * Math.cos(x * 0.72 + 0.4) * Math.cos(z * 0.64)
-                    + 0.11 * 1.55 * Math.cos(x * 1.55 + z * 1.2);
-                dz = -0.22 * 0.64 * Math.sin(x * 0.72 + 0.4) * Math.sin(z * 0.64)
-                    + 0.11 * 1.2 * Math.cos(x * 1.55 + z * 1.2)
-                    - 0.05 * 2.1 * Math.sin(z * 2.1);
-            }
-            return new THREE.Vector3(-dx, 1, -dz).normalize();
-        }
-
-        function boxCorners(L, W, H) {
-            const pts = [];
-            [-1, 1].forEach(sx => [-1, 1].forEach(sy => [-1, 1].forEach(sz => {
-                pts.push(new THREE.Vector3(sx * L / 2, sy * H / 2, sz * W / 2));
-            })));
-            return pts;
-        }
+        function initScene() { return GFX.SceneModules.initScene(_sceneDeps); }
+        function createCircularGroundGeometry(radius = 460, groundId = 'flat') { return GFX.SceneModules.createCircularGroundGeometry(radius, groundId, _sceneDeps); }
+        function groundSurfaceY(x, z) { return GFX.SceneModules.groundSurfaceY(x, z, state); }
+        function supportY(x, z) { return GFX.SceneModules.supportY(x, z, _sceneDeps); }
+        function supportNormal(x, z) { return GFX.SceneModules.supportNormal(x, z, _sceneDeps); }
+        function boxCorners(L, W, H) { return GFX.SceneModules.boxCorners(L, W, H, THREE); }
 
         const SCENE_LABELS = {
             studio: 'Thời Gian Thực VN (Real-Time)',
