@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 13:26 [feat] Nang cap chuan mo phong vat ly AAA: khop noi Master Link-xich EN 818-2 (xoe >=2.4*r_C, Parallel Transport 0/90), cap dut Node+Segment CCD nay dan hoi e=0.28, Demo khoa cung kien hang goc, Frustum-Fit 14%, S-Curve nang ha va dong bo thu tu khung hinh translate3d
+- Nhánh: feat/horizon-clouds | Commit trước đó: aa2c8d4
+- File: src/sim/rigging/pool/ChainLinkInterlockMath.js,src/sim/rigging/pool/SharedSlingGeometries.js,src/sim/rigging/pool/index.js,src/sim/rigging/draw_update.js,src/sim/physics/step_engine.js,src/rigging/BrokenCableSegmentCCD.js,src/rigging/BrokenCableWhipXPBD.js,src/rigging/index.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/session/prelift_reset.js,src/sim/library/modules/MainAnimationLoop.js,src/sim/telemetry.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,test/chain_interlock_and_whip_ccd.test.js,test/demo_mode_beat_sync.test.js
+
 ## 2026-12-03 12:51 [feat] Tinh chinh Demo 3D Zero-Rebuild 60 FPS: Time-Lapse bau troi 19s dau (DemoTimeLapseSky), 4 che do camera em ai <=0.22 rad/s chong chong mat, Section-Scoped Mouse Override theo Hoi va don sach overlay Show-Then-Hide
 - Nhánh: feat/horizon-clouds | Commit trước đó: c14f098
 - File: src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,test/demo_mode_beat_sync.test.js

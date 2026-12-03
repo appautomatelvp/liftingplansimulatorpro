@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 13:27 | Nhánh: feat/horizon-clouds | Commit cuối: aa2c8d4 docs(memory): record Demo 3D Time-Lapse, 4-mode camera & mouse override upgrade (36 minutes ago)
+Cập nhật: 2026-12-03 13:27 | Nhánh: feat/horizon-clouds | Commit cuối: e1735c0 feat(physics,demo): AAA EN 818-2 chain/master-link interlock, broken cable Segment-CCD, Frustum-Fit & S-Curve Demo (7 seconds ago)
 Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
