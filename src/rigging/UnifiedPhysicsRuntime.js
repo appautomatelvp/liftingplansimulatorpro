@@ -14,6 +14,7 @@ import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
 import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush } from './CargoShapeColliderFactory.js';
 import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
+import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -176,6 +177,7 @@ export function installUnifiedPhysicsRuntime() {
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
       const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });
       enforceBeamCargoNonPenetration({ bridge, phy });
+      enforceCraneCargoCollisionGuard({ bridge, craneDynamicParts: window._craneDynamicParts, state, phy, impactFx });
       const rInfo = rupture.stepFrame(frameDt);
       const impactMps = Math.max(rInfo.speedDrop || 0, floorRes.impactSpeedMps || 0);
       stepCylindricalSlopeRolling({ bridge, coupler, state, phy, dunnageGroup, dt: frameDt });

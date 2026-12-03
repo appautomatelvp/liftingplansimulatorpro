@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 10:45 | Nhánh: feat/horizon-clouds | Commit cuối: 94d19bc feat(physics): step 4 - add cylindrical slope rolling, thick 1:1 sloped ramp collider, and dunnage crush/settlement (3 minutes ago)
-Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 10:50 | Nhánh: feat/horizon-clouds | Commit cuối: faf4b41 feat(physics,fx): step 5 - add Unreal-style kinetic damage%, instanced sparks/dust, 6-DOF debris stepping, and visual OOG strap snap (5 minutes ago)
+Tổng: 500 file, 92945 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3216 dòng)
@@ -37,7 +37,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/rigging/draw_update.js (879 dòng)
 - src/sim/session/prelift_reset.js (1164 dòng)
 - src/sim/state.js (625 dòng)
-- src/sim/telemetry.js (1196 dòng)
+- src/sim/telemetry.js (1197 dòng)
 - src/sim/weather_fx.js (596 dòng)
 - test/cable_morphology_and_deformation.test.js (426 dòng)
 - test/custom_slings.test.js (712 dòng)
@@ -220,6 +220,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/constraints/CornerProtectorModel.js` | 51 |  |
 | `src/rigging/constraints/HardwareConstraint.js` | 236 |  |
 | `src/rigging/constraints/UnilateralCableConstraint.js` | 151 |  |
+| `src/rigging/CraneTippingAndCollision.js` | 169 | Vật lý cẩu 3D thực tế: tính góc nhấc chân chống/lật cẩu khi quá tải biểu đồ (>100%), chặn va chạm thân cẩu/cabin với kiện hàng (cấm cắt xuyên buồng lái) và quán tính đong đưa khi quay cần Slew |
 | `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
 | `src/rigging/DynamicRuptureHandler.js` | 238 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
@@ -229,7 +230,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/HierarchicalNaming.js` | 177 | Thuật toán đệ quy đặt tên cáp & phụ kiện theo Cây Phân Cấp (LP1 -> LP11, LP12 -> LP111...) truy xuất nguồn gốc lực |
 | `src/rigging/HStyleLiftingBeam.js` | 188 | Cấu tạo 3D và thông số khớp nối H-Style Lifting Beam (tùy chọn trên Direct Hook/2-Cáp và dưới 4-Cáp/Twistlock) |
 | `src/rigging/ImpactDestructionFX.js` | 190 | Hệ thống phá hủy & va đập chuẩn Unreal/BeamNG: tính Hư Hại % theo động năng rơi 0.5*m*v^2, tia lửa kim loại & bụi bê tông InstancedMesh zero-GC, đứt dây chằng OOG trực quan |
-| `src/rigging/index.js` | 49 | src/rigging/index.js |
+| `src/rigging/index.js` | 50 | src/rigging/index.js |
 | `src/rigging/InextensibleCableGuard.js` | 93 | Bộ bảo vệ chiều dài bất biến cho cáp/xích (cấm giãn như dây thun: tính lực dọc trục thật theo độ giãn và kích hoạt đứt quá tải MBL khi bị kéo giằng vượt giới hạn đàn hồi) |
 | `src/rigging/LoadPathGravity.js` | 163 | Kết nối đường tải trọng lực (rơi tự do g=-9.81 khi mất cáp), mô-men lật τ=r×mg trên mặt đỡ và võng uốn dầm Euler-Bernoulli |
 | `src/rigging/PartContactDetector.js` | 193 | Phát hiện va chạm 3D thực thời giữa từng sợi dây cáp đang căng, dầm ngáng và mặt sàn lên từng bộ phận nhô ra dễ tổn thương của kiện hàng (tính lực ép tiếp xúc thật) |
@@ -255,7 +256,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/UnifiedHandoverController.js` | 132 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
 | `src/rigging/UnifiedHoistProfile.js` | 121 | Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedOogAndBeamSync.js` | 159 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 239 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 241 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/UnifiedShackleSync.js` | 66 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào điểm neo tai cẩu thực tế trên Spreader/Cargo kể cả khi cắt cáp hoặc đổi kích thước Spreader (40ft <-> 20ft), triệt tiêu 100% ma ní bay lơ lửng giữa không trung |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
@@ -434,7 +435,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/scene/CadEdgesAndStudioEnv.js` | 77 | Tạo viền nét CAD có cache chống tràn RAM và bản đồ phản chiếu Studio HDRI dự phòng tách từ scene.js |
 | `src/sim/scene/CompassAndHomePadMarks.js` | 164 | La bàn 3D chỉ hướng kéo trên sàn và 4 dấu góc chữ L màu vàng định vị chân container tách từ scene.js |
 | `src/sim/scene/CraneBoomGeometryBuilders.js` | 121 | Dựng hình học cần ống lồng thủy lực 4 đốt và cần giàn không gian Lattice 3D tách từ scene.js |
-| `src/sim/scene/CraneKinematicsUpdater.js` | 124 | Cập nhật động học quay toa, nâng cần, xi-lanh thủy lực, xe con cầu trục và 4 nhánh cáp tời bám theo vị trí móc cẩu tách từ scene.js |
+| `src/sim/scene/CraneKinematicsUpdater.js` | 138 | Cập nhật động học quay toa, nâng cần, xi-lanh thủy lực, xe con cầu trục và 4 nhánh cáp tời bám theo vị trí móc cẩu tách từ scene.js |
 | `src/sim/scene/CraneVehicleFactory.js` | 177 | Nhà máy dựng cầu trục Gantry, móc treo đơn, cẩu tùy chỉnh, cache chuyển đổi 0ms và pre-warm tách từ scene.js |
 | `src/sim/scene/GroundAngleIndicatorBuilder.js` | 205 | Dựng thước đo góc xoay 360° trên mặt sàn với trục song song/vuông góc ngáng và tay kéo xoay hàng tách từ scene.js |
 | `src/sim/scene/GroundAngleIndicatorUpdater.js` | 227 | Tạo texture nhãn trục, bảng hiển thị góc độ lớn và cập nhật thước đo góc mặt đất theo thời gian thực tách từ scene.js |
@@ -467,7 +468,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/DimensionsAndOogSteppersBinder.js` | 192 | Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers và khởi tạo bộ chỉnh cáp |
 | `src/sim/session/presets/DisplayOptionsSyncBinder.js` | 89 | Đồng bộ tùy chọn hiển thị kỹ thuật 3D (lực, góc, CAD edges, CoG, thước, HUD) và lưu localStorage |
 | `src/sim/session/presets/DrawerAndPanelController.js` | 157 | Điều khiển ngăn kéo phải (Right-Side Drawer) 6 tab và nút thu gọn bảng trái/phải |
-| `src/sim/session/presets/HoistHeightAndSlewBinder.js` | 95 | Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew |
+| `src/sim/session/presets/HoistHeightAndSlewBinder.js` | 102 | Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew |
 | `src/sim/session/presets/HoistPendantHoldBinder.js` | 220 | Gắn sự kiện tay bấm nhấn giữ Kéo/Hạ (Pendant), double-click nâng 10m/hạ chùng và thanh tốc độ tời |
 | `src/sim/session/presets/HoistTrialAndResetBinder.js` | 216 | Gắn sự kiện nút Nhớm cáp, Nhấc thử, Đong đưa, Cân bằng, Hạ đất, Reset, Replay Ghi/Xem/Dừng và Bối cảnh/Góc sự cố |
 | `src/sim/session/presets/index.js` | 41 | Điểm gom xuất các module tách từ presets_events.js (Strangler Fig Wave 4) nối qua GFX.PresetModules |
@@ -485,7 +486,7 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets_events.js` | 155 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
 | `src/sim/state.js` | 625 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
-| `src/sim/telemetry.js` | 1196 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
+| `src/sim/telemetry.js` | 1197 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
@@ -550,4 +551,3 @@ Tổng: 500 file, 92807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/hierarchical_naming.test.js` | 168 |  |
 | `test/hybrid_handover_hoist.test.js` | 152 | Bộ Golden Tests kiểm chứng Seamless Hybrid Handover: bật ⚡ Vật lý 3D + Kéo lên 3m không sụt góc (< 0.5°), L0 bất biến 100%, nghiêng < 0.5°; cắt 1 cáp chuyển tức thì sang dynamic_event cho Rapier3D giải 6-DOF thật không xuyên sàn |
 | `test/hyper_realistic_physics_pbr.test.js` | 184 | Kiểm thử Vàng 3 trụ cột: Va chạm CCD & Ma sát, Cẩu 20 tấn lệch tâm + Cắt cáp quật XPBD, và Vật liệu PBR Ứng suất |
-| `test/i18n_keys.test.js` | 56 |  |

@@ -64,12 +64,19 @@ export function bindHoistHeightAndSlew(deps) {
 
     document.querySelectorAll('.btn-slew-step').forEach(btn => {
         btn.addEventListener('click', () => {
+            const prevSlew = state.slewDeg || 0;
             const slewVal = parseFloat(btn.dataset.slew || 0);
-            state.slewDeg = ((state.slewDeg || 0) + slewVal) % 360;
+            state.slewDeg = (prevSlew + slewVal) % 360;
             if (state.slewDeg > 180) state.slewDeg -= 360;
             if (state.slewDeg < -180) state.slewDeg += 360;
             const valSlew = document.getElementById('val-slew');
             if (valSlew) valSlew.textContent = Math.round(state.slewDeg) + '°';
+            // Inject real centrifugal/pendulum swing kick when slewing suspended cargo
+            if ((phy.groundClearance || 0) > 0.05 && phy.cargoVel && typeof window !== 'undefined' && window.RIG?.computeSlewPendulumKick) {
+                const kick = window.RIG.computeSlewPendulumKick({ prevSlewDeg: prevSlew, curSlewDeg: state.slewDeg, radiusM: Math.max(4, Math.hypot(phy.hookPos?.x || 0, phy.hookPos?.z || 0)), dt: 0.25 });
+                phy.cargoVel.x += kick.vx;
+                phy.cargoVel.z += kick.vz;
+            }
         });
     });
 

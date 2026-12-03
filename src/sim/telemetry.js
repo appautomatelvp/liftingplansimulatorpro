@@ -491,8 +491,8 @@
                     }
                 }
                 const risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
-                    ? RIG.evaluateSafetyRiskScore({ anyBroken, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
-                    : (anyBroken ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
+                    ? RIG.evaluateSafetyRiskScore({ anyBroken, craneOverloadPct: phy.craneUtilPct || 0, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
+                    : (anyBroken || (phy.craneUtilPct || 0) > 100 ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
                 const riskEl = document.getElementById('hud-risk');
                 const riskBar = document.getElementById('hud-riskbar');
                 riskBar.style.width = risk.toFixed(0) + '%';
@@ -880,9 +880,7 @@
             const craneR = Math.max(3.0, Math.hypot(dx, dz));
             // Slew angle: 0° over front (+X), 90° over right (+Z), 180° over rear (-X), 270° over left (-Z)
             const slewAngleDeg = (Math.atan2(dz, dx) * (180 / Math.PI) + 360) % 360;
-            const boomLenM = (craneDynamicParts && craneDynamicParts.boomLen)
-                ? craneDynamicParts.boomLen
-                : (state.craneBoomLengthM || 35.8);
+            const boomLenM = Math.max(12, Number(state.craneBoomLengthM) || (craneDynamicParts && craneDynamicParts.boomLen) || 35.8);
 
             const grossLoadT = (mb && mb.grossCraneLoadT != null)
                 ? mb.grossCraneLoadT
@@ -906,6 +904,9 @@
 
             const elUtil = document.getElementById('lmi-util-pct');
             const utilPct = lmi.utilizationPct || 0;
+            const hasPhysicalCrane = Boolean(state.craneType && state.craneType !== 'hook_only');
+            phy.craneUtilPct = hasPhysicalCrane ? utilPct : 0;
+            phy.craneOverloaded = Boolean(hasPhysicalCrane && (lmi.isOverloaded || utilPct > 100));
             if (elUtil) {
                 elUtil.textContent = `${utilPct.toFixed(1)}%`;
                 elUtil.className = `font-extrabold ${lmi.isOverloaded ? 'text-red-400' : (lmi.isCriticalLift ? 'text-amber-300' : 'text-emerald-400')}`;

@@ -3,6 +3,7 @@
 // Updates the 3D Crane Boom / Trolley & 4-Part Hoist Ropes to dynamically track `phy.hookPos`
 export function updateCraneKinematics(deps) {
   const { THREE, phy, hookAssemblyGroup, craneDynamicParts } = deps;
+  if (typeof window !== 'undefined') window._craneDynamicParts = craneDynamicParts;
   const hookNow = phy.hookPos;
   // The crane structure (trolley / boom nose) sits over the winch-driven
   // suspension point; the physical hook block hangs from it on the elastic
@@ -81,7 +82,9 @@ export function updateCraneKinematics(deps) {
     const horizFromSlew = Math.hypot(dx, dz);
     const pivotZ = craneDynamicParts.pivotLocal.z; // -0.65
     const horizFromPivot = Math.max(2.5, horizFromSlew - pivotZ);
-    const boomLen = craneDynamicParts.boomLen;
+    const baseLen = craneDynamicParts.boomLen || 22.0;
+    const boomLen = Math.max(12, Number(deps.state?.craneBoomLengthM) || baseLen);
+    craneDynamicParts.boomPivot.scale.y = THREE.MathUtils.clamp(boomLen / baseLen, 0.55, 3.2);
     const clampedR = Math.min(boomLen * 0.90, horizFromPivot);
     const tiltFromVert = Math.asin(clampedR / boomLen);
     craneDynamicParts.boomPivot.rotation.x = tiltFromVert;
@@ -110,7 +113,9 @@ export function updateCraneKinematics(deps) {
     const horizDist = Math.hypot(dx, dz);
     craneDynamicParts.slewGroup.rotation.y = Math.atan2(dx, dz);
 
-    const boomLen = craneDynamicParts.boomLen;
+    const baseLen = craneDynamicParts.boomLen || 22.0;
+    const boomLen = Math.max(12, Number(deps.state?.craneBoomLengthM) || baseLen);
+    craneDynamicParts.boomPivot.scale.y = THREE.MathUtils.clamp(boomLen / baseLen, 0.55, 3.4);
     const clampedR = Math.min(boomLen * 0.92, Math.max(2.5, horizDist));
     const tiltFromVert = Math.asin(clampedR / boomLen);
     craneDynamicParts.boomPivot.rotation.x = tiltFromVert;
@@ -120,5 +125,14 @@ export function updateCraneKinematics(deps) {
 
   } else if (craneDynamicParts.type === 'custom_static') {
     updateHoistFalls(craneDynamicParts.topY);
+  }
+
+  // Real physical crane tipping pitch when chart utilization exceeds 100% + solid cabin collision guard
+  const RIG = typeof window !== 'undefined' ? window.RIG : null;
+  if (RIG?.applyCraneTippingVisual && deps.craneVehicleGroup) {
+    RIG.applyCraneTippingVisual({ craneVehicleGroup: deps.craneVehicleGroup, craneDynamicParts, phy, state: deps.state });
+  }
+  if (RIG?.enforceCraneCargoCollisionGuard && deps.state && !window.SafeLiftUnifiedPhysics?.isControlling?.()) {
+    RIG.enforceCraneCargoCollisionGuard({ craneDynamicParts, state: deps.state, phy });
   }
 }
