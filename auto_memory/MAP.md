@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 09:24 | Nhánh: feat/horizon-clouds | Commit cuối: 473d89d fix(physics): step 1 - enforce inextensible cable guard, axial overstretch tension and MBL rupture (77 seconds ago)
-Tổng: 500 file, 92380 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 09:25 | Nhánh: feat/horizon-clouds | Commit cuối: 30abe4c feat(physics): step 2 - add natural floor-resting S-coil/heap shaping for unloaded slack cables (82 seconds ago)
+Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -35,7 +35,7 @@ Tổng: 500 file, 92380 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/step_engine.js (881 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (869 dòng)
-- src/sim/session/prelift_reset.js (1148 dòng)
+- src/sim/session/prelift_reset.js (1164 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1192 dòng)
 - src/sim/weather_fx.js (596 dòng)
@@ -442,7 +442,8 @@ Tổng: 500 file, 92380 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/scene/WorldEnvironmentBuilder.js` | 174 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
 | `src/sim/session.js` | 6 |  |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
-| `src/sim/session/modules/index.js` | 20 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
+| `src/sim/session/modules/FullResetHealHelper.js` | 126 | Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt và xả sạch mọi cờ khóa vật lý khi bấm Reset để luôn kéo lại được ngay |
+| `src/sim/session/modules/index.js` | 21 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
 | `src/sim/session/modules/LpCogAndOogDefaults.js` | 139 | Đồng bộ thanh kéo LP/CoG, khởi tạo thông số mặc định hàng quá khổ OOG và cập nhật nhãn trạng thái OOG |
 | `src/sim/session/modules/OogCargoUiSync.js` | 209 | Đồng bộ bảng điều khiển hàng quá khổ OOG (Open Top, Flat Rack, Platform) và giới hạn thanh kéo |
 | `src/sim/session/modules/RiggingBomUiRenderer.js` | 94 | Hiển thị bảng kê vật tư nâng hạ (BOM: móc cẩu, cáp, ma ní, dầm ngáng, tăng đơ) lên giao diện UI |
@@ -455,7 +456,7 @@ Tổng: 500 file, 92380 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/modules/StsAndBeamModeUi.js` | 137 | Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO |
 | `src/sim/session/modules/StsAttachAndSizeActions.js` | 205 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
-| `src/sim/session/prelift_reset.js` | 1148 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1164 |  ⚠️>300 |
 | `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo chuẩn ASME B30.9 (góc kéo, an toàn tối thiểu & an toàn tối ưu) |
 | `src/sim/session/presets/CameraModesBinder.js` | 140 | Gắn sự kiện chế độ bám Camera (Follow / Giữ / Góc / Flycam) và chọn điểm focus Camera |
 | `src/sim/session/presets/CargoAndOogCardsBinder.js` | 204 | Gắn sự kiện X-Ray, chọn Cẩu 3D, thẻ Thư viện Kiện hàng và bảng điều khiển OOG/Bạt phủ |
@@ -550,4 +551,3 @@ Tổng: 500 file, 92380 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
 | `test/liftplan.test.js` | 153 |  |
 | `test/load_path_gravity.test.js` | 62 |  |
-| `test/localized_hardware_stress.test.js` | 88 |  |

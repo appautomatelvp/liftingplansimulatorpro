@@ -226,12 +226,21 @@
         }
 
         function resetToInitialPreLiftState() {
+            const hadBroken = (typeof GFX !== 'undefined' && GFX.SessionModules?.healAllBrokenCablesAndResetFlags)
+                ? GFX.SessionModules.healAllBrokenCablesAndResetFlags({
+                    state, phy,
+                    sling3DPool: typeof sling3DPool !== 'undefined' ? sling3DPool : null,
+                    activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null
+                })
+                : false;
             if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && typeof activeCargoVisual !== 'undefined') {
                 window.SafeLiftStructuralDamage.reset(activeCargoVisual);
             }
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
                 window.SafeLiftUnifiedPhysics.reset();
             }
+            if (hadBroken && typeof seedBeamsFromKinematic === 'function') seedBeamsFromKinematic();
+            if (hadBroken && typeof syncCableRest === 'function') syncCableRest(true);
             phy.autoHoistActive = false;
             phy.hoistSpeed = 0;
             phy._setDownActive = false;
@@ -669,7 +678,14 @@
             }
             syncOrientationAndPullUI();
 
-            // 7. Reset Damages & Velocities
+            // 7. Reset Damages, Broken Cables & Velocities
+            if (typeof GFX !== 'undefined' && GFX.SessionModules?.healAllBrokenCablesAndResetFlags) {
+                GFX.SessionModules.healAllBrokenCablesAndResetFlags({
+                    state, phy,
+                    sling3DPool: typeof sling3DPool !== 'undefined' ? sling3DPool : null,
+                    activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null
+                });
+            }
             phy.damagePct = 0;
             if (phy.cargoVel) phy.cargoVel.set(0, 0, 0);
             if (phy.cargoOmega) phy.cargoOmega.set(0, 0, 0);
