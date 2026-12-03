@@ -59,16 +59,16 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Chế Độ Trình Diễn 3D Cinematic Demo Khớp Nhịp Nhạc (`🎬 Demo` trên `#top-bar`)** trên nhánh `feat/horizon-clouds`:
-  - Nhạc nền `public/audio/safelift-demo-theme.mp3` (`02:23`, tải lười) + bộ phân tích beat Web Audio (`DemoAudioBeatEngine.js` 243L) đo trống Bass & 8 cột sóng EQ thời gian thực, dùng `audio.currentTime` làm đồng hồ tổng chống lệch nhịp.
-  - Kịch bản 7 Hồi (`DemoTimelineScript.js` 192L + `DemoSceneActions.js` 206L) giữ `hook_only` không dùng cẩu 3D: Studio Intro → Hoán đổi liên hoàn bộ treo/cáp/kiện → Morph thông số sống & 2D Ortho/Light CAD → Bão Đêm gió 20 m/s mưa 85 mm/h → Cắt cáp 6-DOF & đứt dây chằng OOG → Rơi tự do H-Beam `0.00 t` & bão đêm vỡ chi tiết → Hero Showcase an toàn & Outro khôi phục sạch.
-  - Đạo diễn Flycam (`DemoDirector.js` 242L) tăng tốc/giảm tốc mượt theo năng lượng trống Bass + thanh Cinema HUD (`DemoHudOverlay.js` 170L, `demo_cinematic.css` 210L) hỗ trợ nhảy Hồi, Tạm dừng, Tắt nhạc, thoát `Esc` tức thì.
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` rồi bấm nút **`🎬 Demo`** trên Thanh Đỉnh để thưởng thức trọn bản trình diễn 3D Cinematic khớp beat! Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
+- **Mục tiêu hiện tại:** Đã hoàn tất nâng cấp **Chế Độ Trình Diễn 3D Cinematic Demo (`🎬 Demo`) lên Kiến Trúc Zero-Rebuild 60 FPS** trên nhánh `feat/horizon-clouds`:
+  - **Zero-Rebuild 100%:** Giữ nguyên kiện hàng, dầm ngáng, điểm nâng và loại cáp đang mở của người dùng (tuyệt đối không rebuild mesh/collider gây drop FPS); toàn bộ 143s nhạc (`public/audio/safelift-demo-theme.mp3`) trình diễn Showreel 7 Hồi trực tiếp trên chính phương án đó (`DemoTimelineScript.js` 157L).
+  - **Pure Cinema Mode & Camera giảm chấn mượt:** Thêm class `body.demo-cinema-active` (`demo_cinematic.css` 182L) ẩn mượt toàn bộ `#top-bar`, `#dock-hud`, `#bottom-dock-bar`, `#right-side-drawer` + viền letterbox 22px + thanh HUD 880px bán trong suốt với 8 cột sóng EQ Bass. `DemoCameraRig.js` (125L) + `DemoDirector.js` (224L) nội suy giảm chấn mượt (`damp`) từ Dolly Zoom-In `2.4x→1.15x`, xoay quỹ đạo theo trống Bass (`base + bass*0.25`), cận cảnh móc/cáp và Crane-Out.
+  - **Cắt cáp động mọi cấu hình & Khôi phục 100%:** `DemoSceneActions.js` (225L) có `cutNextLiveCable(preferTier)` tự quét cáp sống trên mọi cấu hình (2/4 nhánh, Spreader, H-Beam, STS, Basket) + `captureWorkspaceSnapshot`/`restoreWorkspaceSnapshot` gọi `FullResetHealHelper` nối lành 100% cáp và trả nguyên trạng ánh sáng/overlay/thời tiết/đà kê/độ dốc/camera/drawer.
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/`, chọn bất kỳ phương án nâng hạ nào rồi bấm nút **`🎬 Demo`** để thưởng thức Showreel 60 FPS Pure Cinema! Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / chỉnh sửa (`DemoAudioBeatEngine` 243L, `DemoTimelineScript` 192L, `DemoSceneActions` 206L, `DemoDirector` 242L, `DemoHudOverlay` 170L, `demo/index.js` 30L, `demo_cinematic.css` 210L, `demo_mode_beat_sync.test.js` 110L) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ file tạo mới / chỉnh sửa (`DemoAudioBeatEngine` 243L, `DemoCameraRig` 125L, `DemoDirector` 224L, `DemoHudOverlay` 170L, `DemoSceneActions` 225L, `DemoTimelineScript` 157L, `demo/index.js` 30L, `demo_cinematic.css` 182L, `MainAnimationLoop` 191L, `UiDictToolsAndMisc` 246L, `demo_mode_beat_sync.test.js` 185L) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, kiểm tra `git diff` xác nhận `0` file `[LOCK-01..06]` bị đụng) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`demo_mode_beat_sync.test.js` (`4/4`, tổng `95` bộ Vitest)**, **`13/13` Playwright E2E (`layout` + `saas-accessibility` song ngữ EN)**, kiểm thử trực quan 3D trực tiếp trên trình duyệt, `npm run build` (`dist/audio/safelift-demo-theme.mp3` sẵn sàng) và `npm run check:dist` đều xanh 100%.
+- [x] Toàn bộ **`demo_mode_beat_sync.test.js` (`5/5`) + `performance_idle_and_ram.test.js` (`6/6`) + `i18n_keys.test.js` (`4/4`)**, **`13/13` Playwright E2E (`layout` + `saas-accessibility` song ngữ EN)**, kiểm thử trực quan 3D Pure Cinema trực tiếp trên trình duyệt, `npm run build` và `npm run check:dist` đều xanh 100%.

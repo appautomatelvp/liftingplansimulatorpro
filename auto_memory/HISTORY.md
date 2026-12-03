@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 12:24 [feat] Nang cap Che Do 3D Cinematic Demo sang kien truc Zero-Rebuild 60 FPS (giu nguyen 100% phuong an nguoi dung, Pure Cinema Mode an toan bo UI, DemoCameraRig Dolly Zoom-In 2.4x->1.15x giam chan theo Bass, cat cap dong moi cau hinh & Snapshot/Restore 100%)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 89958a7
+- File: src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/styles/demo_cinematic.css,src/sim/library/modules/MainAnimationLoop.js,src/sim/session/presets/UiDictToolsAndMisc.js,app/index.html,test/demo_mode_beat_sync.test.js
+
 ## 2026-12-03 12:00 [feat] Hoan tat 6/6 buoc Che Do 3D Cinematic Demo khop nhip nhac (nut Demo tren thanh dinh, Web Audio Bass EQ, 7 Hoi khong cau 3D, thoi tiet bao mua, Flycam nhanh/cham theo nhac, thoat Esc sach)
 - Nhánh: feat/horizon-clouds | Commit trước đó: b60c149
 - File: public/audio/safelift-demo-theme.mp3,src/ui/demo/DemoAudioBeatEngine.js,src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoHudOverlay.js,src/ui/demo/index.js,src/styles/demo_cinematic.css,src/graphics/IdleFrameGovernor.js,src/sim/library/modules/MainAnimationLoop.js,src/sim/session/presets/UiDictToolsAndMisc.js,src/app/boot.js,app/index.html,test/demo_mode_beat_sync.test.js

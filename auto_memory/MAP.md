@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 12:32 | Nhánh: feat/horizon-clouds | Commit cuối: 89958a7 docs(memory): mark Cinematic 3D Demo Mode plan DONE (32 minutes ago)
+Cập nhật: 2026-12-03 12:32 | Nhánh: feat/horizon-clouds | Commit cuối: 289f575 feat(demo): upgrade 3D Cinematic Demo to Zero-Rebuild 60 FPS Pure Cinema architecture (9 seconds ago)
 Tổng: 500 file, 93018 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
