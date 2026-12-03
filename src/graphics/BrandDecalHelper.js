@@ -81,14 +81,18 @@ function makeDecalPlate(THREE, { width, height, pos, rotY = 0, name = 'brand_dec
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   mesh.userData.isBrandDecal = true;
+  mesh.userData.noCADEdge = true;
   return mesh;
 }
 
 export function clearBrandDecals(group) {
   if (!group || !Array.isArray(group.children)) return;
   for (let i = group.children.length - 1; i >= 0; i--) {
-    if (group.children[i]?.userData?.isBrandDecal) {
-      group.remove(group.children[i]);
+    const child = group.children[i];
+    if (child?.userData?.isBrandDecal) {
+      group.remove(child);
+    } else if (child?.children?.length) {
+      clearBrandDecals(child);
     }
   }
 }
@@ -106,10 +110,16 @@ export function stampHookBrandDecals(THREE, hookAssemblyGroup) {
 
 export function stampCraneBrandDecals(THREE, craneVehicleGroup, dynamicParts, type) {
   if (!THREE || !craneVehicleGroup) return [];
-  const targetParent = dynamicParts?.boomPivot || craneVehicleGroup;
-  clearBrandDecals(targetParent);
+  clearBrandDecals(craneVehicleGroup);
+  if (dynamicParts?.boomPivot) clearBrandDecals(dynamicParts.boomPivot);
+  if (dynamicParts?.bridgeGroup) clearBrandDecals(dynamicParts.bridgeGroup);
+  // Pure hook-only mode has no crane chassis/boom — never stamp a floating decal on the floor
+  if (!type || type === 'hook_only') return [];
+
   const decals = [];
+  let targetParent = craneVehicleGroup;
   if (type === 'mobile_telescopic' || type === 'crawler') {
+    targetParent = dynamicParts?.boomPivot || craneVehicleGroup;
     const zOffset = type === 'crawler' ? 0.6 : 0.44;
     const xPos = 4.6;
     const yPos = 0.04;
@@ -118,29 +128,35 @@ export function stampCraneBrandDecals(THREE, craneVehicleGroup, dynamicParts, ty
       makeDecalPlate(THREE, { width: 3.4, height: 0.52, pos: [xPos, yPos, -zOffset], rotY: Math.PI, name: 'crane_boom_brand_left' })
     );
   } else if (type === 'gantry' || type === 'rtg' || type === 'sts_crane_glb') {
+    targetParent = dynamicParts?.bridgeGroup || craneVehicleGroup;
+    const yPos = dynamicParts?.bridgeGroup ? 0 : 19.05;
     decals.push(
-      makeDecalPlate(THREE, { width: 4.2, height: 0.64, pos: [0, 21.8, 0.72], rotY: 0, name: 'gantry_girder_brand_front' }),
-      makeDecalPlate(THREE, { width: 4.2, height: 0.64, pos: [0, 21.8, -0.72], rotY: Math.PI, name: 'gantry_girder_brand_back' })
+      makeDecalPlate(THREE, { width: 4.0, height: 0.58, pos: [0, yPos, 1.28], rotY: 0, name: 'gantry_girder_brand_front' }),
+      makeDecalPlate(THREE, { width: 4.0, height: 0.58, pos: [0, yPos, -1.28], rotY: Math.PI, name: 'gantry_girder_brand_back' })
     );
   } else {
-    decals.push(
-      makeDecalPlate(THREE, { width: 1.8, height: 0.28, pos: [0, 0.25, 0.26], rotY: 0, name: 'crane_overhead_brand' })
-    );
+    return [];
   }
   decals.forEach((d) => targetParent.add(d));
   return decals;
 }
 
 export function stampSpreaderBrandDecals(THREE, spreaderRootGroup, beamType, spanX = 4) {
-  if (!THREE || !spreaderRootGroup || beamType === 'none') return [];
+  if (!THREE || !spreaderRootGroup || !beamType || beamType === 'none' || beamType === 'basket' || beamType === 'frame') {
+    if (spreaderRootGroup) clearBrandDecals(spreaderRootGroup);
+    return [];
+  }
   clearBrandDecals(spreaderRootGroup);
   const cleanSpan = Math.max(1.6, Number(spanX) || 4);
-  const decalW = Math.min(3.6, Math.max(1.2, cleanSpan * 0.46));
-  const decalH = decalW * 0.16;
-  const zOffset = beamType === 'container_spreader' ? 1.26 : (beamType === 'frame' || beamType === 'h_beam' ? 0.24 : 0.22);
+  const isSts = beamType === 'container_spreader' || beamType === 'sts_spreader';
+  const decalW = isSts
+    ? Math.min(2.8, Math.max(1.2, cleanSpan * 0.28))
+    : Math.min(1.6, Math.max(0.85, cleanSpan * 0.22));
+  const decalH = isSts ? Math.min(0.36, decalW * 0.16) : Math.min(0.16, decalW * 0.14);
+  const zOffset = isSts ? 1.24 : (beamType === 'h_beam' ? 0.22 : 0.13);
   const decals = [
-    makeDecalPlate(THREE, { width: decalW, height: decalH, pos: [0, 0.02, zOffset], rotY: 0, name: 'spreader_brand_front' }),
-    makeDecalPlate(THREE, { width: decalW, height: decalH, pos: [0, 0.02, -zOffset], rotY: Math.PI, name: 'spreader_brand_back' })
+    makeDecalPlate(THREE, { width: decalW, height: decalH, pos: [0, 0.01, zOffset], rotY: 0, name: 'spreader_brand_front' }),
+    makeDecalPlate(THREE, { width: decalW, height: decalH, pos: [0, 0.01, -zOffset], rotY: Math.PI, name: 'spreader_brand_back' })
   ];
   decals.forEach((d) => spreaderRootGroup.add(d));
   return decals;

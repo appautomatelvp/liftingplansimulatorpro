@@ -1,4 +1,5 @@
 // @purpose: Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6.
+import { getCargoDunnageXPositions } from '../rigging/CargoPhysicsProfileRegistry.js';
 
 const SOIL_STYLES = {
   concrete: { color: 0x64748b, roughness: 0.90, metalness: 0.04, border: 0x94a3b8 },
@@ -119,6 +120,7 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
     color: cfg.groundId === 'soil' ? 0x6b4f32 : soil.color,
     roughness: Math.max(0.86, soil.roughness || 0.9),
     metalness: 0.04,
+    envMapIntensity: 0.25,
     normalMap: MATS?.quayConcrete?.normalMap || null,
     roughnessMap: MATS?.quayConcrete?.roughnessMap || null
   });
@@ -126,12 +128,15 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   const siteContainer = new THREE.Group();
   siteContainer.name = 'DunnageSiteAssembly';
   const slopeRad = THREE.MathUtils.degToRad(cfg.slopeDeg);
-  siteContainer.rotation.z = -slopeRad;
-
-  const padL = Math.max(L + 1.2, 4.4);
-  const padW = Math.max(cfg.lengthM + 1.1, W + 1.2);
+  const padL = Math.max(L + 3.2, 6.4);
+  const padW = Math.max(cfg.lengthM + 1.6, W + 2.0);
   const padH = cfg.groundId === 'soil' ? 0.08 : 0.045;
   const baseTopY = cfg.groundId === 'soil' ? 0.015 : 0.004;
+  // Elevate tilted pad so its lowest edge sits cleanly ON y = 0 (zero underground floor penetration)
+  const slopeLiftY = slopeRad > 1e-4 ? (Math.sin(slopeRad) * (padL * 0.5) + padH * 0.5) : 0;
+  siteContainer.rotation.z = -slopeRad;
+  siteContainer.position.y = slopeLiftY;
+
   const sitePad = new THREE.Mesh(new THREE.BoxGeometry(padL, padH, padW), padMat);
   sitePad.position.y = baseTopY - padH * 0.5;
   sitePad.receiveShadow = true;
@@ -139,13 +144,21 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   siteContainer.add(sitePad);
 
   if (cfg.slopeDeg > 0.05) {
-    const wedge = new THREE.Mesh(
-      new THREE.BoxGeometry(padL, Math.sin(slopeRad) * padL * 0.5 + 0.03, padW * 0.98),
-      new THREE.MeshStandardMaterial({ color: soil.border, roughness: 0.9, metalness: 0.1 })
-    );
-    wedge.position.set(0, -0.025, 0);
+    // Grounded earthen/concrete ramp wedge flush between y = 0 and the tilted pad underside
+    const rampShape = new THREE.Shape();
+    const hLeft = Math.max(0.02, slopeLiftY + Math.sin(slopeRad) * (padL * 0.5) - padH * 0.5);
+    const hRight = Math.max(0.01, slopeLiftY - Math.sin(slopeRad) * (padL * 0.5) - padH * 0.5);
+    rampShape.moveTo(-padL * 0.5, 0);
+    rampShape.lineTo(padL * 0.5, 0);
+    rampShape.lineTo(padL * 0.5, hRight);
+    rampShape.lineTo(-padL * 0.5, hLeft);
+    rampShape.closePath();
+    const rampGeo = new THREE.ExtrudeGeometry(rampShape, { depth: padW * 0.98, bevelEnabled: false });
+    rampGeo.translate(0, 0, -padW * 0.49);
+    const wedge = new THREE.Mesh(rampGeo, new THREE.MeshStandardMaterial({ color: soil.border, roughness: 0.92, metalness: 0.08 }));
+    wedge.receiveShadow = true;
     wedge.userData.noCADEdge = true;
-    siteContainer.add(wedge);
+    dunnageGroup.add(wedge);
   }
 
   const xSpan = L * 0.78;
@@ -170,9 +183,10 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   }
 
   const topLayerOffsetY = isGridMat ? cfg.secH * 0.75 : 0;
+  const xCoords = getCargoDunnageXPositions(state?.cargoType, L, beamCount);
   for (let i = 0; i < beamCount; i++) {
     const t = beamCount <= 1 ? 0.5 : i / (beamCount - 1);
-    const bx = (t - 0.5) * xSpan;
+    const bx = xCoords[i] != null ? xCoords[i] : (t - 0.5) * xSpan;
     const beam = createSleeperBeam({
       THREE, lenZ: cfg.lengthM, secW: cfg.secW, secH: cfg.secH,
       woodType: cfg.woodType, beamMat, capMat
@@ -199,6 +213,7 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
     padHalfW: padW * 0.5,
     baseTopY,
     slopeRad,
+    slopeLiftY,
     beams: profileBeams
   };
   return cfg;
@@ -217,7 +232,8 @@ export function evaluateDunnageSupportSurface(worldX, worldZ, dunnageGroup, fall
     return { y: fallbackBaseY, normal: null, onBeam: false };
   }
   const slope = profile.slopeRad || 0;
-  const ySlope = -Math.sin(slope) * lx;
+  const liftY = profile.slopeLiftY || 0;
+  const ySlope = liftY - Math.sin(slope) * lx;
   let bestY = Math.max(fallbackBaseY, profile.baseTopY * Math.cos(slope) + ySlope);
   let onBeam = false;
   for (const b of profile.beams) {

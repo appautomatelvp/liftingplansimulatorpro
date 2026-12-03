@@ -144,7 +144,28 @@ export const EXTRA_UI_EN = {
   'Bật/tắt nhanh cung góc Sling 3D': 'Toggle 3D Sling Angle Gizmo',
   'Bật/tắt nhanh nhãn lực căng cáp': 'Toggle Sling Tension Labels',
   'Bật/tắt nhanh thước đo độ cao 3D': 'Toggle 3D Elevation Ruler',
-  'Bật/tắt nhanh trục trọng tâm CoG': 'Toggle Center of Gravity (CoG) Gizmo'
+  'Bật/tắt nhanh trục trọng tâm CoG': 'Toggle Center of Gravity (CoG) Gizmo',
+  'Đổi nhanh 1 chạm: Dark Studio (tối) ↔ Light CAD Sheet (sáng in hồ sơ)': 'One-tap toggle: Dark Studio ↔ Light CAD Sheet',
+  'Đổi nhanh chế độ Sáng / Tối': 'Toggle Dark / Light theme',
+  'Chế độ chiếu (Projection)': 'Projection Mode',
+  '🧊 3D Phối Cảnh': '🧊 3D Perspective',
+  '📐 Bản Vẽ 2D': '📐 2D Drawing',
+  'Phối cảnh 3D trực quan (Perspective)': '3D Perspective view',
+  'Bản vẽ kỹ thuật 2D phẳng không méo phối cảnh (Orthographic)': 'Flat 2D Technical Drawing (Orthographic)',
+  '🌙 Chuyển nhanh Dark Studio ↔ Light CAD': '🌙 Quick Switch Dark Studio ↔ Light CAD',
+  'Chuyển nhanh giữa Dark Studio nền than chì và Light CAD Sheet nền sáng': 'Switch between Dark Studio and Light CAD Sheet',
+  '🖤 Dark Studio (Lưới Kỹ Thuật)': '🖤 Dark Studio (Technical Grid)',
+  '🌙 Chuyển về Dark Studio': '🌙 Switch to Dark Studio',
+  '☀️ Chuyển sang Light CAD Sheet': '☀️ Switch to Light CAD Sheet',
+  'Vẽ Khối 3D (CAD Studio)': '3D CAD Studio',
+  'Tự vẽ & ghép khối 3D trực quan kiểu Paint 3D / SolidCraft': 'Interactive 3D solid modeling studio (Paint 3D / SolidCraft style)',
+  'Về trang chủ SafeLift3D': 'Return to SafeLift3D Home',
+  'Va chạm': 'Fracture',
+  'Bật/tắt vật lý va chạm gãy/móp chi tiết 3D (VD: gương ô tô, sứ biến áp)': 'Toggle 3D protruding-part crush & fracture physics',
+  'Vật lý 3D': 'Unified 3D',
+  'Vật lý Rapier3D': 'Unified 3D',
+  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM va chạm rắn toàn phần + Trọng lực tuyệt đối)': 'Toggle Unified Physics Mode (Rapier3D WASM full solid collision + strict gravity)',
+  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)'
 };
 
 const BADGE_PAIRS = [

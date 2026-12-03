@@ -2,7 +2,7 @@
 
 Chạy checklist, báo bảng ✅/❌. Chưa xong hết thì KHÔNG push/deploy.
 1. `npm run build` qua, không cảnh báo lạ. `./scripts/auto_check.ps1` không có 🔴.
-2. Chạy toàn bộ `@secure`.
+2. Chạy toàn bộ `@secure`, và **chạy `@cloud` (`./scripts/auto_cloud.ps1`) — bắt buộc**: phải ✅ KHỚP cho GitHub/Vercel/Cloudflare/Firebase mà dự án dùng (Mục 7B) trước khi tới bước push/deploy.
 3. `STATE.md` đổi giai đoạn sang PRODUCTION; `.env` production đặt `VITE_APP_ENV=production`.
 4. `firestore.rules` = bản chặt (`templates/firestore.rules`), đã có doc `admins/{UID}` đầu tiên; hướng dẫn founder dán lên Firebase Console → Rules → Publish.
 5. Có màn hình đăng nhập thật (Email/Google); không còn đăng nhập ẩn danh.

@@ -64,6 +64,17 @@
             }
             cargoRootGroup.position.copy(phy.cargoPos);
             cargoRootGroup.quaternion.copy(phy.cargoQuat);
+            if (window._cargoContactShadow) {
+                const cL = state.L || 6.0;
+                const cW = state.W || 2.5;
+                const cH = state.H || 2.5;
+                const q = phy.cargoQuat;
+                const yawRad = Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z));
+                window._cargoContactShadow.update({
+                    x: phy.cargoPos.x, z: phy.cargoPos.z, bottomY: phy.cargoPos.y - cH * 0.5,
+                    lengthM: cL, widthM: cW, yawRad, theme: window._techGridFloor?.getTheme?.() || 'quay'
+                });
+            }
             applyCornerYieldVisual();
             // Twin+cable pry: each 20ft pivots about its outer cable picks after root pose
             if (typeof applyStsTwinCableFlareVisual === 'function') applyStsTwinCableFlareVisual();
@@ -170,9 +181,12 @@
                     noteSlingAngle(masterLinkWorld, wPos);
                 });
             } else if (!(phy.beams && phy.beams.length)) {
-                const spreaderPos = rigNow.spreaderPos;
-                spreaderRootGroup.position.copy(spreaderPos);
-                spreaderRootGroup.quaternion.copy(frameQ);
+                const unifiedControlling = typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.isControlling?.();
+                if (!unifiedControlling) {
+                    const spreaderPos = rigNow.spreaderPos;
+                    spreaderRootGroup.position.copy(spreaderPos);
+                    spreaderRootGroup.quaternion.copy(frameQ);
+                }
 
                 if (beamType === 'spreader' || beamType === 'lifting_beam' || beamType === 'cascaded' || beamType === 'modular_truss') {
                     const leftTop = upperAnchorWorld(0, rigNow);
@@ -216,6 +230,13 @@
             const tautHoriz = phy.legAngleDeg
                 .filter((_, i) => state.gear.legs[i] && !phy.legSlacks[i] && !state.gear.legs[i].broken)
                 .map(deg => Math.max(0, Math.min(90, Number(deg) || 0)));
+            if (state.beamType && state.beamType !== 'none' && state.beamType !== 'container_spreader' && Array.isArray(phy.upperAngleDeg)) {
+                phy.upperAngleDeg.forEach((deg, i) => {
+                    if (state.gear.uppers?.[i] && !state.gear.uppers[i].broken && (phy.upperTensions?.[i] || 0) > 0.02 && Number.isFinite(deg)) {
+                        tautHoriz.push(Math.max(0, Math.min(90, Number(deg))));
+                    }
+                });
+            }
             phy.maxAngleVert = tautHoriz.length ? Math.max(0, Math.min(90, 90 - Math.min(...tautHoriz))) : Math.max(0, Math.min(90, maxAngleVertDeg));
 
             // Update 3D Floor Compass Rose & Pulling Direction Vector Arrow
@@ -323,9 +344,11 @@
             document.getElementById('out-clearance').textContent = L(`Clearance ${phy.groundClearance.toFixed(2)} m`, `Cách sàn: ${phy.groundClearance.toFixed(2)} m`);
 
             const mb = computeRiggingMassBreakdown();
-            const totalHookLoad = (phy.groundClearance > 0.02)
-                ? mb.grossHookLoadT
-                : (allSlack ? mb.belowHookRiggingT : (phy.legTensions.reduce((a, b) => a + b, 0) * Math.cos(vertAng * Math.PI / 180) + mb.belowHookRiggingT));
+            const totalHookLoad = (typeof RIG !== 'undefined' && RIG.computeLiveHookLoadT)
+                ? RIG.computeLiveHookLoadT({ phy, state, mb, vertAngDeg: vertAng, allSlack, anyBroken })
+                : ((phy.groundClearance > 0.02)
+                    ? mb.grossHookLoadT
+                    : (allSlack ? mb.belowHookRiggingT : (phy.legTensions.reduce((a, b) => a + b, 0) * Math.cos(vertAng * Math.PI / 180) + mb.belowHookRiggingT)));
             document.getElementById('out-total-load').textContent = totalHookLoad.toFixed(2) + ' T';
 
             // Update Top Bar Live Rigging Mass Capsule & Right Panel Deductions Table
@@ -355,6 +378,13 @@
                 const tautAngles = phy.legAngleDeg
                     .filter((deg, i) => !state.gear.legs[i].broken && !phy.legSlacks[i])
                     .map(deg => Math.max(0, Math.min(90, Number(deg) || 0)));
+                if (state.beamType && state.beamType !== 'none' && state.beamType !== 'container_spreader' && Array.isArray(phy.upperAngleDeg)) {
+                    phy.upperAngleDeg.forEach((deg, i) => {
+                        if (state.gear.uppers?.[i] && !state.gear.uppers[i].broken && (phy.upperTensions?.[i] || 0) > 0.02 && Number.isFinite(deg)) {
+                            tautAngles.push(Math.max(0, Math.min(90, Number(deg))));
+                        }
+                    });
+                }
                 const beta = tautAngles.length ? Math.min(...tautAngles) : 90;
                 const tf = 1 / Math.max(0.5, Math.sin(beta * Math.PI / 180));
                 let mblMin = Infinity;
@@ -371,16 +401,28 @@
                     hookUtilEl.className = 'font-mono font-bold text-sm leading-none ' + (hookUtil > 100 ? 'text-red-400' : (hookUtil > 80 ? 'text-amber-300' : 'text-amber-200'));
                 }
                 const grossEl = document.getElementById('hud-gross');
-                if (grossEl) grossEl.textContent = mb.grossCraneLoadT.toFixed(2) + ' t';
+                if (grossEl) {
+                    const isPureHook = !state.craneType || state.craneType === 'hook_only';
+                    const grossDisplayT = isPureHook ? mb.grossHookLoadT : mb.grossCraneLoadT;
+                    grossEl.textContent = grossDisplayT.toFixed(2) + ' t';
+                    grossEl.title = isPureHook
+                        ? L(`Cargo (${mb.cargoNetT.toFixed(2)} t) + Below-hook rigging (${mb.belowHookRiggingT.toFixed(2)} t)`, `Hàng (${mb.cargoNetT.toFixed(2)} t) + Bộ treo (${mb.belowHookRiggingT.toFixed(2)} t)`)
+                        : L(`Hook load (${mb.grossHookLoadT.toFixed(2)} t) + Hook block & wire (${mb.hookBlockT.toFixed(2)} t)`, `Tải móc (${mb.grossHookLoadT.toFixed(2)} t) + Cụm móc & cáp tời (${mb.hookBlockT.toFixed(2)} t)`);
+                }
                 const rigEl = document.getElementById('hud-rig');
                 if (rigEl) rigEl.textContent = mb.belowHookRiggingT.toFixed(2) + ' t';
                 const betaEl = document.getElementById('hud-beta');
                 if (betaEl) {
-                    betaEl.textContent = beta.toFixed(0) + '°';
-                    betaEl.className = 'font-mono font-bold text-sm leading-none ' + (beta < 30 ? 'text-red-400' : (beta < 45 ? 'text-amber-300' : 'text-sky-200'));
+                    if (allSlack) {
+                        betaEl.textContent = L('Slack', 'Chùng');
+                        betaEl.className = 'font-mono font-bold text-sm leading-none text-slate-400';
+                    } else {
+                        betaEl.textContent = beta.toFixed(0) + '°';
+                        betaEl.className = 'font-mono font-bold text-sm leading-none ' + (beta < 30 ? 'text-red-400' : (beta < 45 ? 'text-amber-300' : 'text-sky-200'));
+                    }
                 }
                 const tfEl = document.getElementById('hud-tf');
-                if (tfEl) tfEl.textContent = tf.toFixed(2);
+                if (tfEl) tfEl.textContent = allSlack ? '—' : tf.toFixed(2);
                 const legPct = Math.round((maxT / Math.max(0.1, wllPerLeg)) * 100);
                 const legEl = document.getElementById('hud-leg-util');
                 if (legEl) {
@@ -397,7 +439,11 @@
                 if (spanEl) spanEl.textContent = state.lang === 'en'
                     ? `${span.spanX.toFixed(2)} × ${span.spanZ.toFixed(2)} m · compression ${(phy.beamCompression || 0).toFixed(1)} t`
                     : `${span.spanX.toFixed(2)} × ${span.spanZ.toFixed(2)} m · nén ${(phy.beamCompression || 0).toFixed(1)} t`;
-                document.getElementById('hud-tilt').textContent = phy.tiltDeg.toFixed(1) + '°';
+                const liveTiltDeg = (typeof RIG !== 'undefined' && RIG.computeTiltDegFromQuat && phy.cargoQuat)
+                    ? RIG.computeTiltDegFromQuat(phy.cargoQuat)
+                    : (phy.tiltDeg || 0);
+                phy.tiltDeg = liveTiltDeg;
+                document.getElementById('hud-tilt').textContent = liveTiltDeg.toFixed(1) + '°';
                 document.getElementById('hud-clear').textContent = phy.groundClearance.toFixed(2) + ' m';
                 const dmg = document.getElementById('hud-damage');
                 if (dmg) dmg.textContent = (phy.damagePct || 0).toFixed(0) + '%';
@@ -449,11 +495,10 @@
                         rainValLive.textContent = `${rainMm.toFixed(0)} mm/h · ${rainLabel}`;
                     }
                 }
-                let risk = Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40);
-                risk += Math.min(30, Math.max(0, vertAng - 25) * 0.8);
-                if (phy.groundClearance > 0.05) risk += Math.min(25, phy.tiltDeg * 1.4);
-                if (state.groundId === 'rough') risk += 8;
-                risk = Math.max(0, Math.min(100, risk));
+                let risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
+                    ? RIG.evaluateSafetyRiskScore({ anyBroken, craneOverloadPct: phy.craneUtilPct || 0, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
+                    : (anyBroken || (phy.craneUtilPct || 0) > 100 ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
+                if (legPct > 100 || (phy.damagePct || 0) >= 25) risk = Math.max(risk, 85);
                 const riskEl = document.getElementById('hud-risk');
                 const riskBar = document.getElementById('hud-riskbar');
                 riskBar.style.width = risk.toFixed(0) + '%';
@@ -841,9 +886,7 @@
             const craneR = Math.max(3.0, Math.hypot(dx, dz));
             // Slew angle: 0° over front (+X), 90° over right (+Z), 180° over rear (-X), 270° over left (-Z)
             const slewAngleDeg = (Math.atan2(dz, dx) * (180 / Math.PI) + 360) % 360;
-            const boomLenM = (craneDynamicParts && craneDynamicParts.boomLen)
-                ? craneDynamicParts.boomLen
-                : (state.craneBoomLengthM || 35.8);
+            const boomLenM = Math.max(12, Number(state.craneBoomLengthM) || (craneDynamicParts && craneDynamicParts.boomLen) || 35.8);
 
             const grossLoadT = (mb && mb.grossCraneLoadT != null)
                 ? mb.grossCraneLoadT
@@ -867,6 +910,9 @@
 
             const elUtil = document.getElementById('lmi-util-pct');
             const utilPct = lmi.utilizationPct || 0;
+            const hasPhysicalCrane = Boolean(state.craneType && state.craneType !== 'hook_only');
+            phy.craneUtilPct = hasPhysicalCrane ? utilPct : 0;
+            phy.craneOverloaded = Boolean(hasPhysicalCrane && (lmi.isOverloaded || utilPct > 100));
             if (elUtil) {
                 elUtil.textContent = `${utilPct.toFixed(1)}%`;
                 elUtil.className = `font-extrabold ${lmi.isOverloaded ? 'text-red-400' : (lmi.isCriticalLift ? 'text-amber-300' : 'text-emerald-400')}`;
@@ -1061,10 +1107,14 @@
                 domElem._cOpacity = opacityStr;
             }
             if (opacityStr === '0') return;
-            const lx = `${Math.round(xPx * 2) * 0.5}px`;
-            const ty = `${Math.round(yPx * 2) * 0.5}px`;
-            if (domElem._cLeft !== lx) { domElem.style.left = lx; domElem._cLeft = lx; }
-            if (domElem._cTop !== ty) { domElem.style.top = ty; domElem._cTop = ty; }
+            if (!domElem._cAnchored) {
+                domElem.style.left = '0px';
+                domElem.style.top = '0px';
+                domElem.style.willChange = 'transform';
+                domElem._cAnchored = true;
+            }
+            const tf = `translate3d(${xPx.toFixed(2)}px, ${yPx.toFixed(2)}px, 0) translate(-50%, -50%)`;
+            if (domElem._cTransform !== tf) { domElem.style.transform = tf; domElem._cTransform = tf; }
         }
         function _setElemTextCached(domElem, text, className) {
             if (!domElem) return;

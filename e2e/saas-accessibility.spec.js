@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('SafeLift3D dialog accessibility', () => {
   test('traps keyboard focus and restores it when released', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.evaluate(async () => {
       const { trapDialogFocus } = await import('/src/saas/dialog_accessibility.js');
       document.body.insertAdjacentHTML('beforeend', '<button id="dialog-trigger">Open</button><section id="test-dialog" role="dialog" aria-modal="true" aria-label="Test dialog" style="position:fixed;inset:0;background:#111"><button id="first">First</button><button id="last">Last</button></section>');
@@ -23,7 +23,7 @@ test.describe('SafeLift3D dialog accessibility', () => {
 
   test('honors reduced-motion preferences for workspace dialogs', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     const transitionDuration = await page.evaluate(() => {
       const dialog = document.createElement('section');
       dialog.className = 'saas-workspace-dialog';
@@ -41,7 +41,7 @@ test.describe('SafeLift3D dialog accessibility', () => {
       slingLength: 8, rigFit: 'fixed', members: { main: { lengthM: 8 } }, extraCables: []
     };
     await page.addInitScript((rig) => localStorage.setItem('lp-user-rigs', JSON.stringify([rig])), legacyRig);
-    await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.evaluate(async () => {
       const [{ mountWorkspaceDashboard }, workspaceData] = await Promise.all([
         import('/src/saas/workspace_dashboard.js'), import('/src/saas/workspace_data.js')
@@ -95,7 +95,7 @@ test.describe('SafeLift3D dialog accessibility', () => {
   test('switches visible application text and accessibility labels to English', async ({ page }) => {
     test.setTimeout(process.env.CI ? 300000 : 120000);
     await page.addInitScript(() => localStorage.setItem('safelift3d.lang', 'vi'));
-    await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.locator('#btn-menu-system').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#btn-menu-system').click();
     await page.locator('#btn-lang').click();

@@ -186,10 +186,10 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin'])
         && request.resource.data.lastLogin == request.time;
 
-      // Admins may manage tier/status of other users only; prevents self-lockout and role escalation.
+      // Admins may manage tier/status/entitlementOverrides of other users only; prevents self-lockout and role escalation.
       allow update: if activeAdmin()
         && request.auth.uid != uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier', 'status'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier', 'status', 'entitlementOverrides'])
         && request.resource.data.tier in ['free', 'premium', 'pro', 'enterprise']
         && request.resource.data.status in ['active', 'locked', 'banned'];
 
@@ -214,6 +214,20 @@ service cloud.firestore {
           && validLiftPlan(uid) && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.revision == resource.data.revision + 1
           && request.resource.data.updatedAt == request.time;
+        allow delete: if activeOwner(uid) && resource.data.ownerUid == uid;
+      }
+
+      match /customCargos/{itemId} {
+        allow get, list: if activeOwner(uid);
+        allow create: if activeOwner(uid) && allowedSlot(uid, itemId)
+          && request.resource.data.ownerUid == uid
+          && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+          && request.resource.data.payloadJson is string && request.resource.data.payloadJson.size() >= 2 && request.resource.data.payloadJson.size() <= 24576
+          && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+        allow update: if activeOwner(uid) && allowedSlot(uid, itemId) && resource.data.ownerUid == uid
+          && request.resource.data.ownerUid == uid
+          && request.resource.data.payloadJson is string && request.resource.data.payloadJson.size() <= 24576
+          && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time;
         allow delete: if activeOwner(uid) && resource.data.ownerUid == uid;
       }
 
@@ -251,9 +265,9 @@ service cloud.firestore {
     }
 
     match /system_config/{docId} {
-      allow get: if signedIn() && docId == 'feature_locks';
+      allow get: if signedIn() && docId in ['feature_locks', 'tier_entitlements'];
       allow list: if false;
-      allow create, update: if activeAdmin() && docId == 'feature_locks';
+      allow create, update: if activeAdmin() && docId in ['feature_locks', 'tier_entitlements'];
       allow delete: if false;
     }
 
@@ -270,6 +284,20 @@ service cloud.firestore {
       allow list: if signedIn() && request.query.limit != null && request.query.limit <= 50;
       allow create, update: if activeRole(['admin', 'catalog-editor']) && validCatalogItem(itemId);
       allow delete: if activeRole(['admin', 'catalog-editor']);
+    }
+
+    match /sharedPlans/{shareId} {
+      allow get: if resource.data.active == true;
+      allow list: if false;
+      allow create: if signedIn()
+        && activeOwner(request.resource.data.ownerUid)
+        && shareId.matches('^[a-zA-Z0-9_-]{8,32}$')
+        && !request.resource.data.keys().hasAny(['email', 'phone', 'authorEmail', 'deviceFingerprint'])
+        && request.resource.data.active == true
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 100
+        && request.resource.data.snapshot is string && request.resource.data.snapshot.size() <= 49152
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update, delete: if signedIn() && activeOwner(resource.data.ownerUid);
     }
 
     match /{document=**} {

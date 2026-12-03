@@ -7,6 +7,9 @@
             const substeps = 16;
             const dt = frameDt / substeps;
             phy.simFrame = (phy.simFrame || 0) + 1;
+            if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
+                window.SafeLiftUnifiedPhysics.ensureUI();
+            }
 
             // A cable can also be marked broken by an external control, an
             // imported scenario, or an automatic overload rule.  Do this check
@@ -42,13 +45,17 @@
                 const aabbClr = (typeof cargoAabbClearance === 'function')
                     ? cargoAabbClearance()
                     : (phy.groundClearance || 0);
-                const seated = (phy.groundClearance || 0) < 0.008 && aabbClr < 0.012;
+                const stsMode = state.beamType === 'container_spreader';
+                const seatTol = stsMode ? 0.035 : 0.012;
+                const seated = (phy.groundClearance || 0) < seatTol && aabbClr < seatTol + 0.008;
                 if (seated && !phy._setDownFullSlack) {
                     if (typeof finishSmoothSetDown === 'function') finishSmoothSetDown();
                 } else if (seated && phy._setDownFullSlack) {
-                    const stsDirectDown = state.beamType === 'container_spreader'
+                    const stsDirectDown = stsMode
                         && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
-                    const allSlackNow = stsDirectDown || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
+                    const stsRoofFloor = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.59) * 0.5) + (state.H || 2.59) * 0.5 + 0.72;
+                    const stsAtRoof = stsMode && !stsDirectDown && phy.beams?.[0]?.x && phy.beams[0].x.y <= stsRoofFloor;
+                    const allSlackNow = stsDirectDown || stsAtRoof || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
                         if (typeof cableIsBroken === 'function' && cableIsBroken(c)) return true;
                         return c.slack || attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
                     }));
@@ -76,21 +83,18 @@
 
             if (phy.hoistSpeed !== 0) {
                 phy.autoHoistActive = false;
-                // Standardized constant cargo hoist speed regardless of cargo weight or spreader type
-                const actualSpeed = phy.hoistSpeed;
-                // Cargo ground clearance hard cap = 50 m AGL (hook ceiling leaves headroom for sling/spreader).
-                const MAX_CARGO_AGL_M = 50;
-                const MAX_HOOK_Y_M = 56;
-                if (actualSpeed > 0 && (phy.groundClearance || 0) >= MAX_CARGO_AGL_M - 0.02) {
-                    phy.hoistSpeed = 0;
-                    phy.hookTarget.y = Math.min(phy.hookTarget.y, phy.hookPos ? phy.hookPos.y : phy.hookTarget.y);
-                } else {
-                    phy.hookTarget.y = THREE.MathUtils.clamp(
-                        phy.hookTarget.y + actualSpeed * frameDt,
-                        0.8,
-                        MAX_HOOK_Y_M
-                    );
-                }
+                const limits = (typeof RIG !== 'undefined' && RIG.computeHoistCeilingLimits)
+                    ? RIG.computeHoistCeilingLimits({ state, phy })
+                    : { maxCargoClearance: 18.0, maxHookY: 24.0 };
+                const stepRes = (typeof RIG !== 'undefined' && RIG.stepClampedHoistTarget)
+                    ? RIG.stepClampedHoistTarget({
+                        currentY: phy.hookTarget.y, hoistSpeed: phy.hoistSpeed,
+                        groundClearance: phy.groundClearance || 0,
+                        maxCargoClearance: limits.maxCargoClearance, maxHookY: limits.maxHookY, dt: frameDt
+                    })
+                    : { nextY: THREE.MathUtils.clamp(phy.hookTarget.y + phy.hoistSpeed * frameDt, 0.8, limits.maxHookY), nextSpeed: phy.hoistSpeed, hitCeiling: false };
+                phy.hookTarget.y = stepRes.nextY;
+                if (stepRes.hitCeiling) phy.hoistSpeed = 0;
             }
 
             if (phy.slewRate !== 0) {
@@ -139,6 +143,9 @@
                 }
                 // Hard roof clamp every pose-lock frame (safety net).
                 if (Array.isArray(phy.beams)) phy.beams.forEach(clampBeamAboveCargoRoof);
+                if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
+                    RIG.enforceStsRoofContainment({ state, phy });
+                }
                 advanceHook(frameDt);
                 if (phy._nhomFreezeSpreader && !phy.autoHoistActive
                     && Math.abs(phy.hoistSpeed || 0) < 0.01 && !(dragTarget && dragTarget.type === 'hook')
@@ -197,11 +204,55 @@
                 const hookLbl = document.getElementById('val-hook-y');
                 if (hookLbl) hookLbl.textContent = phy.hookPos.y.toFixed(1) + 'm';
                 const numHookY = document.getElementById('num-hook-y');
+                if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage) {
+                    window.SafeLiftStructuralDamage.stepDebrisOnly(frameDt, 0);
+                }
                 if (numHookY && document.activeElement !== numHookY) numHookY.value = phy.hookPos.y.toFixed(1);
                 return;
             }
 
+            if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.enabled) {
+                const handled = window.SafeLiftUnifiedPhysics.stepFrame({
+                    state, phy,
+                    cargoRootGroup: typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null,
+                    spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
+                    activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null,
+                    dunnageGroup: typeof dunnageGroup !== 'undefined' ? dunnageGroup : null,
+                    hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [],
+                    jointLinks: typeof jointLinks !== 'undefined' ? jointLinks : [],
+                    attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
+                    frameDt
+                });
+                if (handled) {
+                    if (typeof stepWindField === 'function') stepWindField(frameDt);
+                    if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
+                    else publishCableLoads();
+                    if (phy._structuralDmgUnifiedHandled) {
+                        phy._structuralDmgUnifiedHandled = false;
+                    } else if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                        const liveCables = (phy.cables || []).map((c, idx) => {
+                            if (cableIsBroken(c)) return null;
+                            const A = attachWorld(c.a), B = attachWorld(c.b);
+                            const pts = Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2 ? c.xpbdNodes : [A, B];
+                            return { index: c.index ?? idx, label: c.label || `LP${(c.index ?? idx) + 1}`, tensionT: c.tensionT || 0, broken: false, slack: Boolean(c.slack), worldPts: pts };
+                        }).filter(Boolean);
+                        window.SafeLiftStructuralDamage.stepFrame({
+                            cables: liveCables, beams: phy.beams || [], cargoVelY: phy.cargoVel?.y || 0,
+                            cargoMassT: state.weight || 10, floorY: 0, camera
+                        });
+                    }
+                    const hookY = document.getElementById('inp-hook-y');
+                    if (hookY) { phy.suppressHookInput = true; hookY.value = phy.hookPos.y.toFixed(2); phy.suppressHookInput = false; }
+                    const hookLbl = document.getElementById('val-hook-y');
+                    if (hookLbl) hookLbl.textContent = phy.hookPos.y.toFixed(1) + 'm';
+                    return;
+                }
+            }
             runXpbdFrame(frameDt);
+            if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
+                RIG.enforceStsRoofContainment({ state, phy });
+                RIG.stabilizeStsVerticalHoist?.({ state, phy });
+            }
             if (!(phy.beams && phy.beams.length)) separateCargoFromBeam();
             stepCornerYield(frameDt);
             stepFlatRackPayloadPhysics(frameDt);
@@ -219,7 +270,26 @@
                 phy.freeFall = lpc.cargoFreeFall && (phy.groundClearance || 0) > 0.04;
                 phy.beamFreeFall = lpc.beamFreeFall;
             }
-            publishCableLoads();
+            if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
+            else publishCableLoads();
+            if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                const liveCables = (phy.cables || []).map((c, idx) => {
+                    if (cableIsBroken(c)) return null;
+                    const A = attachWorld(c.a), B = attachWorld(c.b);
+                    const pts = Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2 ? c.xpbdNodes : [A, B];
+                    return { index: c.index ?? idx, label: c.label || `LP${(c.index ?? idx) + 1}`, tensionT: c.tensionT || 0, broken: false, slack: Boolean(c.slack), worldPts: pts };
+                }).filter(Boolean);
+                window.SafeLiftStructuralDamage.stepFrame({
+                    cables: liveCables, beams: phy.beams || [], cargoVelY: phy.cargoVel?.y || 0,
+                    cargoMassT: state.weight || 10, floorY: 0, camera,
+                    onRebakeShell: () => {
+                        if (activeCargoVisual && typeof RIG !== 'undefined' && RIG.bakeCargoSurfaceField) {
+                            activeCargoVisual.userData.trueSurfaceField = RIG.bakeCargoSurfaceField(activeCargoVisual, { L: state.L, W: state.W, H: state.H }, state.cargoType);
+                        }
+                        phy.shock = Math.max(phy.shock || 1, 1.25);
+                    }
+                });
+            }
 
             const hookY = document.getElementById('inp-hook-y');
             if (hookY) {
@@ -244,10 +314,11 @@
         }
 
         function applyLockedPose() {
+            const slopeDeg = Math.max(0, Math.min(5, Number(state.groundSlopeDeg) || 0));
             const eul = new THREE.Euler(
                 THREE.MathUtils.degToRad(state.cargoPitchTrimDeg),
                 THREE.MathUtils.degToRad(state.cargoYawDeg),
-                THREE.MathUtils.degToRad(state.cargoRollTrimDeg),
+                THREE.MathUtils.degToRad((state.cargoRollTrimDeg || 0) - slopeDeg),
                 'YXZ'
             );
             phy.cargoQuat.setFromEuler(eul);
@@ -354,15 +425,35 @@
             let dirA = dirs.leave.clone();
             let dirB = dirs.arrive.clone();
 
-            // Fan multiple hook-hung legs along the master-link bottom bar (side-by-side rings)
-            let hookFan = 0;
-            if (cable && cable.a && cable.a.kind === 'hook' && (role === 'upper' || role === 'leg')) {
+            // Fan multiple hook-hung legs along the REAL Master Link bottom semicircle arc (0mm Ring-Through-Ring interlock)
+            let masterSeat = null;
+            if (cable && cable.a && cable.a.kind === 'hook' && (role === 'upper' || role === 'leg') && !isBrokenStub) {
                 const hookCables = (phy.cables || []).filter(c =>
                     c.role === role && c.a && c.a.kind === 'hook' && !(typeof cableIsBroken === 'function' && cableIsBroken(c)));
-                const nFan = Math.max(1, hookCables.length);
-                const fanIdx = Math.max(0, hookCables.findIndex(c => c.index === index));
-                hookFan = (fanIdx - (nFan - 1) * 0.5) * 0.034;
-                sling.drawMeta.hookFanOffset = hookFan;
+                const mqTmp = new THREE.Quaternion();
+                const masterNVec = new THREE.Vector3(1, 0, 0);
+                if (typeof hookAssemblyGroup !== 'undefined' && hookAssemblyGroup) {
+                    hookAssemblyGroup.getWorldQuaternion(mqTmp);
+                    masterNVec.applyQuaternion(mqTmp);
+                }
+                const mlBearing = (typeof masterLinkMesh !== 'undefined' && masterLinkMesh?.userData?.bearing) || null;
+                const arcR = mlBearing?.arcRadius || 0.090;
+                const rM = mlBearing?.tubeR || 0.022;
+                const endSc = THREE.MathUtils.clamp(((sling.drawMeta.diaMm || 16) / 16) * 0.82, 0.72, 1.12);
+                const rC = (typeof chainEndLinkTubeRadius === 'function' ? chainEndLinkTubeRadius(endSc) : 0.014 * endSc);
+                const aC = 0.0435 * endSc;
+                const arcCtr = (typeof hookAssemblyGroup !== 'undefined' && hookAssemblyGroup && mlBearing?.arcCenterY != null)
+                    ? new THREE.Vector3(0, mlBearing.arcCenterY, 0).applyQuaternion(mqTmp).add(hookAssemblyGroup.position)
+                    : new THREE.Vector3(pointA.x, pointA.y + 0.020, pointA.z);
+                const branches = hookCables.map(hc => ({
+                    index: hc.index,
+                    dir: (typeof attachWorld === 'function' ? attachWorld(hc.b).sub(attachWorld(hc.a)) : dirA.clone())
+                }));
+                const seats = (typeof RIG !== 'undefined' && RIG.computeMasterLinkSaddleSeats)
+                    ? RIG.computeMasterLinkSaddleSeats(branches, { arcCenter: arcCtr, center: pointA, planeNormal: masterNVec, upAxis: { x: 0, y: 1, z: 0 }, arcRadius: arcR, masterTubeR: rM, couplingTubeR: rC, couplingInnerHalf: aC })
+                    : [];
+                masterSeat = seats.find(s => s.index === index) || null;
+                if (masterSeat) sling.drawMeta.hookFanOffset = masterSeat.offsetFromCenter.z;
             }
 
             const slingLook = itemSlingType || 'wire';
@@ -470,11 +561,23 @@
                 }
             }
 
-            // Visual seat on the master-link bottom bar: fan along link width.
-            // Master is so le with the hook (opening in YZ) → width spans local Z.
-            const seatA = pointA.clone();
-            if (Math.abs(hookFan) > 1e-6 && !isBrokenStub) seatA.z += hookFan;
+            // True Ring-Through-Ring 0mm seat: pinA = Coupling Link/Eye top inner crown; visA = Link #0 (chain) or ferrule exit (wire)
+            const seatA = masterSeat ? new THREE.Vector3(masterSeat.crownOrigin.x, masterSeat.crownOrigin.y, masterSeat.crownOrigin.z) : pointA.clone();
+            if (masterSeat && !isBrokenStub) {
+                const prevInsetA = visA.distanceTo(pointA);
+                if (slingLook === 'chain') {
+                    visA.set(masterSeat.chainStart.x, masterSeat.chainStart.y, masterSeat.chainStart.z);
+                    const deltaA = Math.max(0, visA.distanceTo(pointA) - prevInsetA);
+                    if (deltaA > 1e-4) visLen = Math.max(0.16, visLen - deltaA);
+                } else {
+                    visA.copy(seatA).addScaledVector(dirA, prevInsetA);
+                }
+                sling.masterCouplingNormal = new THREE.Vector3(masterSeat.planeNormal.x, masterSeat.planeNormal.y, masterSeat.planeNormal.z);
+            } else {
+                sling.masterCouplingNormal = null;
+            }
             sling.pinA = seatA;
+            sling.masterSeatDirect = Boolean(masterSeat && !isBrokenStub);
             // True hardware pin for end-B (cargo/beam) — never the path tip after insets
             sling.pinB = pointB.clone();
             // Hardware leave through the bow (pin → sling). Keep SEPARATE from draped
@@ -528,12 +631,6 @@
                     : ((cable && cable.b && cable.b.kind === 'cargo')
                         ? hardwareCrownOffset(hwTypeNow, cargoShackleScale(cable.b.index || 0))
                         : 0);
-            }
-
-            // Keep rendered path start on the fanned seat axis
-            if (Math.abs(hookFan) > 1e-6 && !isBrokenStub) {
-                const shift = seatA.clone().sub(pointA);
-                visA.add(shift);
             }
 
             // Pass 1: solve path so pinA/pinB + hwLeave* are set (needed for so-le nesting)
@@ -665,6 +762,9 @@
                 g.quaternion.copy(invP).multiply(worldQ);
             });
             if (!cargoRootGroup) return;
+            if (typeof RIG !== 'undefined' && RIG.syncStayOnGroundCradles && typeof activeCargoVisual !== 'undefined') {
+                RIG.syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup, phy, state, typeof supportY === 'function' ? supportY(0, 0) : 0);
+            }
             const invCargo = phy.cargoQuat.clone().invert();
             for (let i = 0; i < state.lugs.length; i++) {
                 if (!state.lugs[i] || !hwMeshes[i] || !padEyeMeshes[i]) continue;
@@ -695,6 +795,9 @@
                 hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
                 hwMeshes[i].quaternion.copy(invCargo).multiply(worldQ);
                 orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ));
+            }
+            if (typeof RIG !== 'undefined' && RIG.syncShacklesToLiveAnchors) {
+                RIG.syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });
             }
         }
 

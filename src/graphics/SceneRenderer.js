@@ -17,17 +17,23 @@ import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
 import { PBRMaterialFactory } from './PBRMaterialFactory.js';
 import { applyToneSettingsToCanvas, loadSavedToneSettings } from './GraphicsToneHelper.js';
+import { createAdaptiveDprController } from './StudioLightingRig.js';
+import { createAdaptivePerfGovernor, disposeObject3D } from './PerformanceOptimizer.js';
+import { createShadowFreezeController, detectGpuHardwareProfile } from './ShadowFreezeAndGpuProfile.js';
+import { syncCameraProjectionSize } from './OrthoCameraBridge.js';
+
+export { disposeObject3D };
 
 export const QUALITY_TIERS = {
     ultra: {
         id: 'ultra', name: 'Ultra (AAA Photoreal)', shadowMapSize: 4096, shadowType: 'soft',
         aoEnabled: true, aoType: 'gtao', bloomEnabled: true, smaaEnabled: true, msaaSamples: 4, maxDPR: 2.0
     },
-    // Default interactive tier — 1080p ~60 FPS + native MSAA
+    // Default interactive tier — crisp adaptive DPR up to 1.5x + native MSAA
     high: {
         id: 'high', name: 'High (1080p / Cân bằng)', shadowMapSize: 4096, shadowType: 'pcf',
         aoEnabled: false, aoType: 'gtao', bloomEnabled: false, smaaEnabled: false,
-        antialias: true, msaaSamples: 0, maxDPR: 1.0, bypassComposer: true
+        antialias: true, msaaSamples: 0, maxDPR: 1.5, bypassComposer: true
     },
     studio: {
         id: 'studio', name: 'CAD / Liebherr Studio (Sắc Nét)', shadowMapSize: 2048, shadowType: 'pcf',
@@ -62,11 +68,16 @@ export class SceneRenderer {
         // 2. Initialize PBR Engine & Environment Manager
         this.pbrFactory = new PBRMaterialFactory(this.renderer);
         this.envManager = new EnvironmentManager(this.scene, this.renderer);
-        // Align shadow map with selected quality tier (EnvironmentManager defaults are overridden)
+        // Align shadow map with selected quality tier (cap iGPU/software GPUs for cool laptop operation)
         if (this.envManager.sunLight) {
             const q0 = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-            this.envManager.sunLight.shadow.mapSize.set(q0.shadowMapSize, q0.shadowMapSize);
+            const cappedShadow = this.currentQuality === 'ultra'
+                ? q0.shadowMapSize
+                : Math.min(q0.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q0.shadowMapSize);
+            this.envManager.sunLight.shadow.mapSize.set(cappedShadow, cappedShadow);
         }
+        this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager });
+        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager });
 
         // 3. Initialize Post-Processing EffectComposer
         this.composer = null;
@@ -100,10 +111,17 @@ export class SceneRenderer {
             window.matchMedia?.('(pointer: coarse)')?.matches
             || ((navigator?.maxTouchPoints || 0) > 0 && window.innerWidth <= 1366)
         );
-        const maxDprCap = isTabletTouch ? Math.min(quality.maxDPR || 1.5, 1.5) : quality.maxDPR;
-
+        this._isTabletTouch = isTabletTouch;
+        this.gpuProfile = detectGpuHardwareProfile(this.renderer);
+        const effMaxDpr = this.currentQuality === 'ultra'
+            ? (quality.maxDPR || 2.0)
+            : Math.min(quality.maxDPR || 1.5, this.gpuProfile.recommendedMaxDpr || 1.5);
+        this.dprController = createAdaptiveDprController({
+            minDpr: 1.0, maxDpr: effMaxDpr,
+            devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch
+        });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDprCap));
+        this.renderer.setPixelRatio(this.dprController.getCurrentDpr());
 
         // Color Management & Tone Mapping (Three.js r152+)
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -123,6 +141,7 @@ export class SceneRenderer {
         else if (shadowType === 'basic') this.renderer.shadowMap.type = THREE.BasicShadowMap;
         else this.renderer.shadowMap.type = THREE.PCFShadowMap;
         this.renderer.shadowMap.needsUpdate = true;
+        this.shadowFreeze?.invalidate?.(4);
     }
 
     /**
@@ -200,12 +219,21 @@ export class SceneRenderer {
      * Executes the rendering loop for each frame.
      * Automatically handles gizmo layer isolation to avoid ambient occlusion artifacts.
      */
-    render(dt = 0.016, { force = false } = {}) {
+    render(dt = 0.016, { force = false, state = null, phy = null } = {}) {
         if (!force && typeof document !== 'undefined' && (document.body?.classList?.contains('saas-locked') || document.getElementById('saas-workspace-backdrop'))) {
             return;
         }
         if (this.envManager && typeof this.envManager.syncFrameAtmosphere === 'function') {
             this.envManager.syncFrameAtmosphere(dt);
+        }
+        if (this.dprController && !force) {
+            const sample = this.dprController.sampleFrame(dt);
+            if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
+            this.perfGovernor?.onBeforeRender(dt);
+        }
+        if (this.shadowFreeze) {
+            if (force) this.shadowFreeze.invalidate(1);
+            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
         const useComposer = Boolean(this.composer && !quality.bypassComposer);
@@ -242,12 +270,18 @@ export class SceneRenderer {
         });
     }
 
+    setCamera(nextCamera) {
+        if (!nextCamera) return;
+        this.camera = nextCamera;
+        if (this.renderPass) this.renderPass.camera = nextCamera;
+        if (this.aoPass && 'camera' in this.aoPass) this.aoPass.camera = nextCamera;
+    }
+
     /**
      * Resizes renderer, camera, composer, and all post-processing passes.
      */
     setSize(width, height) {
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
+        syncCameraProjectionSize(this.camera, width, height);
 
         this.renderer.setSize(width, height);
 
@@ -268,7 +302,10 @@ export class SceneRenderer {
         this.currentQuality = qualityKey;
         const q = QUALITY_TIERS[qualityKey];
 
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.maxDPR));
+        const nextDpr = this.dprController
+            ? this.dprController.setBounds({ maxDpr: q.maxDPR, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch })
+            : Math.min(window.devicePixelRatio || 1, q.maxDPR);
+        this.renderer.setPixelRatio(nextDpr);
         this.applyShadowType(q.shadowType || 'pcf');
         if (this.envManager && this.envManager.sunLight) {
             this.envManager.sunLight.shadow.mapSize.set(q.shadowMapSize, q.shadowMapSize);
@@ -277,6 +314,7 @@ export class SceneRenderer {
                 this.envManager.sunLight.shadow.map = null;
             }
         }
+        this.shadowFreeze?.invalidate?.(4);
 
         // Rebuild composer pipeline with new passes
         this.initComposer();

@@ -253,18 +253,23 @@ body.drawer-open {
             left: 50%;
             transform: translateX(-50%);
             right: auto;
+            max-width: calc(100vw - 16px);
+            overflow-x: auto;
+            scrollbar-width: none;
             min-height: var(--dock-h);
             max-height: calc(var(--dock-h) * 2);
             z-index: var(--z-dock);
             pointer-events: none;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
             box-sizing: border-box;
             transition: left 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        #bottom-dock-bar::-webkit-scrollbar { display: none; }
         body.drawer-open #bottom-dock-bar {
             left: calc((100vw - var(--safe-right, 420px)) / 2);
+            max-width: calc(100vw - var(--safe-right, 420px) - 16px);
             transform: translateX(-50%);
         }
         #bottom-dock-bar > * {

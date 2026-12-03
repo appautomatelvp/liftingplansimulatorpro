@@ -620,21 +620,32 @@
         /** Raw cargo roof world Y under (x,z) — true lid, no lug-post / air-gap boost. */
         function cargoShellTopRaw(x, z, spec) {
             if (!activeCargoVisual || state.beamType === 'none') return -1e9;
-            // Prefer wrap-solid roof (OOG lid / box top) — matches what the user sees
+            // True geometric top including protruding nozzles, HV bushings, radar masts, coolers & OOG crates
+            let trueBoundWorldY = -1e9;
+            if (typeof RIG !== 'undefined' && RIG.computeCargoTrueBounds && phy.cargoPos && phy.cargoQuat) {
+                const tb = RIG.computeCargoTrueBounds(state.cargoType, state);
+                if (tb.overHeightAboveBox > 0.01 && typeof cargoLocalFromWorld === 'function' && typeof cargoWorldFromLocal === 'function') {
+                    const loc = cargoLocalFromWorld(new THREE.Vector3(x, phy.cargoPos.y, z));
+                    if (Math.abs(loc.x) <= tb.maxHalfX + 0.25 && Math.abs(loc.z) <= tb.maxHalfZ + 0.25) {
+                        trueBoundWorldY = cargoWorldFromLocal(new THREE.Vector3(loc.x, tb.topY, loc.z)).y;
+                    }
+                }
+            }
+            // Prefer wrap-solid roof (OOG lid / box top) — combined with trueBoundWorldY so protrusions are NEVER clipped
             if (typeof cargoWrapSolid === 'function' && typeof cargoLocalFromWorld === 'function') {
                 const solid = cargoWrapSolid(0.01);
                 if (solid) {
                     const loc = cargoLocalFromWorld(new THREE.Vector3(x, phy.cargoPos.y, z));
                     if (Math.abs(loc.x - solid.ox) <= solid.hx + 0.05
                         && Math.abs(loc.z - solid.oz) <= solid.hz + 0.05) {
-                        const roofLocal = solid.roofY - 0.01; // strip the pad baked into wrap solid
-                        return cargoWorldFromLocal(new THREE.Vector3(loc.x, roofLocal, loc.z)).y;
+                        const roofLocal = solid.roofY - 0.01;
+                        return Math.max(trueBoundWorldY, cargoWorldFromLocal(new THREE.Vector3(loc.x, roofLocal, loc.z)).y);
                     }
                 }
             }
             const hx = Math.max(0.12, (spec ? spec.spanX : state.L) * 0.18);
             const hz = Math.max(0.08, (spec ? spec.spanZ : state.W) * 0.18);
-            let maxShellY = -1e9;
+            let maxShellY = trueBoundWorldY;
             const samples = [[0, 0], [-hx * 0.4, 0], [hx * 0.4, 0], [0, -hz * 0.4], [0, hz * 0.4]];
             for (let i = 0; i < samples.length; i++) {
                 const sy = cargoShellTopWorldY(x + samples[i][0], z + samples[i][1], 0.04);

@@ -1,0 +1,259 @@
+/* @purpose: Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ */
+
+:root {
+  --ind-bg: #111316;
+  --ind-surface: rgba(21, 23, 27, 0.96);
+  --ind-surface-solid: #17191d;
+  --ind-raised: #22262d;
+  --ind-raised-hover: #2c313a;
+  --ind-recessed: #0e1013;
+  --ind-border: rgba(255, 255, 255, 0.11);
+  --ind-border-strong: rgba(255, 255, 255, 0.22);
+  --ind-ink: #f1f3f5;
+  --ind-muted: #9aa2b1;
+  --ind-accent: #f5c518;
+  --ind-accent-deep: #d9a90c;
+  --ind-accent-ink: #111316;
+  --ind-ok: #22c55e;
+  --ind-danger: #ef4444;
+  --ind-bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ind-bevel-btn: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.48);
+  --ind-shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.62);
+}
+
+/* Tabular figures across all live engineering readouts so numbers never jitter */
+#dock-hud,
+.hud-val,
+.label-3d,
+#top-bar b,
+#bottom-dock-bar .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.section-title,
+#dock-hud .uppercase,
+#top-bar .uppercase {
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  letter-spacing: 0.055em;
+}
+
+/* Matte Charcoal Surfaces (replacing neon cyan glow, preserving all geometry/positions) */
+#top-bar {
+  background: var(--ind-surface) !important;
+  border-bottom: 1px solid var(--ind-border) !important;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.55) !important;
+}
+
+#right-side-drawer {
+  background: var(--ind-surface) !important;
+  border-left: 1px solid var(--ind-border-strong) !important;
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+.dock-station,
+.cad-panel {
+  background: var(--ind-surface) !important;
+  border: 1px solid var(--ind-border-strong) !important;
+  box-shadow: var(--ind-bevel-top), var(--ind-shadow-panel) !important;
+}
+
+.hud-shell {
+  background: linear-gradient(180deg, rgba(25, 28, 33, 0.96), rgba(16, 18, 22, 0.98)) !important;
+  border: 1px solid var(--ind-border-strong) !important;
+  box-shadow: var(--ind-bevel-top), var(--ind-shadow-panel) !important;
+}
+
+.hud-card {
+  background: rgba(14, 16, 19, 0.72) !important;
+  border: 1px solid var(--ind-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+
+.hud-card .hud-label {
+  color: var(--ind-muted) !important;
+}
+
+.topbar-popover-panel,
+#dropdown-panel-camera,
+#display-options-popover,
+#gfx-menu-popover,
+#dropdown-panel-docs,
+#dropdown-panel-system {
+  background: var(--ind-surface-solid) !important;
+  border: 1px solid var(--ind-border-strong) !important;
+  box-shadow: var(--ind-bevel-top), 0 18px 44px rgba(0, 0, 0, 0.85) !important;
+  color: var(--ind-ink) !important;
+}
+
+.label-3d {
+  background: rgba(20, 22, 26, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
+}
+
+.section-title {
+  color: var(--ind-accent) !important;
+  border-bottom-color: var(--ind-border) !important;
+}
+
+/* Tactile Industrial Push-Buttons (Backsweep Studio Precision Feel) */
+.pendant-btn {
+  background: linear-gradient(180deg, #282c34 0%, #1d2026 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--ind-ink) !important;
+  box-shadow: var(--ind-bevel-btn) !important;
+  border-radius: 7px !important;
+  letter-spacing: 0.01em;
+}
+
+.pendant-btn:hover {
+  background: linear-gradient(180deg, #323842 0%, #242830 100%) !important;
+  border-color: rgba(245, 197, 24, 0.65) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(0, 0, 0, 0.55) !important;
+}
+
+.pendant-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55) !important;
+}
+
+.pendant-btn.active,
+.pendant-btn.yellow {
+  background: linear-gradient(180deg, #fbd138 0%, #e5b30f 100%) !important;
+  border-color: #fde068 !important;
+  color: var(--ind-accent-ink) !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(245, 197, 24, 0.28) !important;
+}
+
+.pendant-btn.active:hover,
+.pendant-btn.yellow:hover {
+  background: linear-gradient(180deg, #ffe066 0%, #f0be18 100%) !important;
+  color: #0b0d10 !important;
+}
+
+.pendant-btn.emerald {
+  background: linear-gradient(180deg, #1f7a4c 0%, #165b38 100%) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  color: #ecfdf5 !important;
+}
+
+.pendant-btn.red {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  color: #fef2f2 !important;
+}
+
+.pendant-btn.blue {
+  background: linear-gradient(180deg, #2b4c7e 0%, #1d3559 100%) !important;
+  border-color: rgba(147, 197, 253, 0.4) !important;
+  color: #f0f9ff !important;
+}
+
+.drawer-inner-tab-btn {
+  background: var(--ind-recessed) !important;
+  border: 1px solid var(--ind-border) !important;
+  color: var(--ind-muted) !important;
+  border-radius: 7px !important;
+}
+
+.drawer-inner-tab-btn:hover {
+  background: var(--ind-raised) !important;
+  color: var(--ind-ink) !important;
+  border-color: var(--ind-border-strong) !important;
+}
+
+.drawer-inner-tab-btn.active {
+  background: linear-gradient(180deg, #fbd138 0%, #e5b30f 100%) !important;
+  border-color: #fde068 !important;
+  color: var(--ind-accent-ink) !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.card-btn {
+  background: var(--ind-raised) !important;
+  border: 1px solid var(--ind-border) !important;
+  box-shadow: var(--ind-bevel-top) !important;
+}
+
+.card-btn:hover {
+  background: var(--ind-raised-hover) !important;
+  border-color: var(--ind-border-strong) !important;
+}
+
+.card-btn.active {
+  background: rgba(245, 197, 24, 0.14) !important;
+  border-color: var(--ind-accent) !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 197, 24, 0.35) !important;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  background: var(--ind-accent) !important;
+  border: 2px solid #14161a !important;
+  box-shadow: 0 0 6px rgba(245, 197, 24, 0.45) !important;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  background: #2f343e !important;
+}
+
+/* Light CAD Sheet One-Tap Theme (high-contrast engineering drawing sheet) */
+body.theme-light-cad #top-bar,
+body.theme-light-cad #right-side-drawer,
+body.theme-light-cad .dock-station,
+body.theme-light-cad .hud-shell,
+body.theme-light-cad .topbar-popover-panel,
+body.theme-light-cad #dropdown-panel-camera,
+body.theme-light-cad #display-options-popover,
+body.theme-light-cad #gfx-menu-popover,
+body.theme-light-cad #dropdown-panel-docs,
+body.theme-light-cad #dropdown-panel-system {
+  background: rgba(244, 246, 249, 0.96) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  color: #14171c !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.theme-light-cad .hud-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: none !important;
+}
+
+body.theme-light-cad .hud-card .hud-label,
+body.theme-light-cad .topbar-popover-panel label {
+  color: #475569 !important;
+}
+
+body.theme-light-cad .hud-card .hud-val,
+body.theme-light-cad #top-bar .text-white,
+body.theme-light-cad #sim-status-text {
+  color: #0f172a !important;
+}
+
+body.theme-light-cad #top-bar > div.rounded-full {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
+body.theme-light-cad .pendant-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e9edf3 100%) !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+  color: #14171c !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+}
+
+body.theme-light-cad .pendant-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #dde3ec 100%) !important;
+  border-color: #d9a90c !important;
+  color: #0b0d10 !important;
+}
+
+body.theme-light-cad .label-3d {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.28) !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15) !important;
+}

@@ -137,23 +137,23 @@ export function renderUsersAndFlagsSections(props) {
 }
 
 export function renderAdminShell({
-  tr, profile, status, error, usersSection = '', catalogSection = '', locksSection = '', kpiSection = '',
+  tr, profile, status, error, usersSection = '', catalogSection = '', locksSection = '', plansSection = '', kpiSection = '',
   activeSection = 'all', flags = null, envLabel = 'development', canViewUsersAudit = true, canEditCatalog = true,
   modalHtml = ''
 }) {
   const navItems = [{ id: 'all', label: tr('cmsNavAll') }];
-  if (canViewUsersAudit) navItems.push({ id: 'users', label: tr('cmsNavUsers') }, { id: 'locks', label: tr('cmsMatrixNav') }, { id: 'config', label: tr('cmsNavConfig') }, { id: 'audit', label: tr('cmsNavAudit') });
+  if (canViewUsersAudit) navItems.push({ id: 'users', label: tr('cmsNavUsers') }, { id: 'plans', label: tr('cmsNavPlans') }, { id: 'locks', label: tr('cmsMatrixNav') }, { id: 'config', label: tr('cmsNavConfig') }, { id: 'audit', label: tr('cmsNavAudit') });
   if (canEditCatalog) navItems.push({ id: 'catalog', label: tr('cmsNavCatalog') });
   const maint = Boolean(flags?.maintenanceMode);
   const kpiHtml = kpiSection || renderKpiRibbon({ tr, kpi: computeAdminKpiSummary({ flags: flags || {} }) });
   return `<header class="saas-admin-header">
     <div class="saas-cms-header-top">
-      <div class="saas-cms-brand"><img class="saas-cms-brand-logo" src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><div class="saas-cms-title-stack"><strong>${tr('cmsCommandTitle')}</strong><div class="saas-cms-badges"><span class="saas-cms-badge">${escapeHtml(tr('adminRoleLabel', { role: profile.role }))}</span><span class="saas-cms-badge is-env">${escapeHtml(tr('cmsEnvBadge', { env: String(envLabel).toUpperCase() }))}</span><span class="saas-cms-badge ${maint ? 'is-maint' : 'is-live'}">${maint ? tr('cmsStatusMaint') : tr('cmsStatusLive')}</span></div></div></div>
-      <div class="saas-admin-actions"><a href="/">${tr('adminWorkspaceLink')}</a><button type="button" data-action="language">${tr('adminToggleLang')}</button><button type="button" data-action="signout">${tr('adminSignOut')}</button></div>
+      <a href="/" class="saas-cms-brand" style="text-decoration:none;color:inherit;cursor:pointer" title="SafeLift3D Home"><img class="saas-cms-brand-logo" src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><div class="saas-cms-title-stack"><strong>${tr('cmsCommandTitle')}</strong><div class="saas-cms-badges"><span class="saas-cms-badge">${escapeHtml(tr('adminRoleLabel', { role: profile.role }))}</span><span class="saas-cms-badge is-env">${escapeHtml(tr('cmsEnvBadge', { env: String(envLabel).toUpperCase() }))}</span><span class="saas-cms-badge ${maint ? 'is-maint' : 'is-live'}">${maint ? tr('cmsStatusMaint') : tr('cmsStatusLive')}</span></div></div></a>
+      <div class="saas-admin-actions"><a href="/app/">${tr('adminWorkspaceLink')}</a><button type="button" data-action="language">${tr('adminToggleLang')}</button><button type="button" data-action="signout">${tr('adminSignOut')}</button></div>
     </div>
     <nav class="saas-cms-nav">${navItems.map((n) => `<button type="button" class="saas-cms-nav-btn ${activeSection === n.id ? 'is-active' : ''}" data-nav-section="${n.id}">${n.label}</button>`).join('')}</nav>
   </header>
   ${status ? `<div class="saas-admin-notice ${error ? 'is-error' : ''}" role="status">${escapeHtml(status)}</div>` : ''}
-  <div class="saas-cms-container">${kpiHtml}${usersSection}${locksSection}${catalogSection}</div>
+  <div class="saas-cms-container">${kpiHtml}${usersSection}${plansSection}${locksSection}${catalogSection}</div>
   ${modalHtml}`;
 }

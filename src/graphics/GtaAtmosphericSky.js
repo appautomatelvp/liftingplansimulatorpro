@@ -1,0 +1,234 @@
+// @purpose: Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio
+
+export const GTA_ATMOSPHERE_BANDS = Object.freeze({
+  dawn: Object.freeze({
+    fog: 0xdfbaa0, mid: 0x678ec4, sky: 0x1e4378, glow: 0.54, haze: 0.24, near: 70, far: 210,
+    cloudLight: 0xffe4cc, cloudShade: 0x6b7fa8, cloudOpacity: 0.70,
+    sun: [0xffd8b0, 2.35, [-30, 18, 22]], fill: [0x6eb0f5, 0.72], amb: [0xf2f4f8, 0.52],
+    exposure: 1.15, workZoneLightIntensity: 0.65
+  }),
+  morning: Object.freeze({
+    fog: 0xcbe4f6, mid: 0x62ace5, sky: 0x1464b4, glow: 0.40, haze: 0.24, near: 74, far: 220,
+    cloudLight: 0xffffff, cloudShade: 0x9ac2e6, cloudOpacity: 0.68,
+    sun: [0xfff3d6, 2.65, [28, 32, -18]], fill: [0x8ec5f8, 0.70], amb: [0xf7fbff, 0.48],
+    exposure: 1.14, workZoneLightIntensity: 0.35
+  }),
+  day: Object.freeze({
+    fog: 0xcfe7f8, mid: 0x5aa4e3, sky: 0x0f5faf, glow: 0.34, haze: 0.22, near: 76, far: 225,
+    cloudLight: 0xffffff, cloudShade: 0x99c0e4, cloudOpacity: 0.68,
+    sun: [0xfffdf5, 2.75, [18, 42, -14]], fill: [0x90c6f8, 0.66], amb: [0xfcfdff, 0.46],
+    exposure: 1.12, workZoneLightIntensity: 0.25
+  }),
+  // 15:00-18:30 VN Golden Hour: deep cobalt zenith -> lavender mid -> soft warm peach horizon ONLY (no neon orange wash!)
+  sunset: Object.freeze({
+    fog: 0xd9b08c, mid: 0x5575a8, sky: 0x1b3f7a, glow: 0.60, haze: 0.22, near: 72, far: 215,
+    cloudLight: 0xffe2c4, cloudShade: 0x4b5c82, cloudOpacity: 0.74,
+    sun: [0xffe4b8, 2.55, [36, 17, 24]], fill: [0x7eb5e8, 0.76], amb: [0xf0f4fa, 0.52],
+    exposure: 1.14, workZoneLightIntensity: 0.55
+  }),
+  dusk: Object.freeze({
+    fog: 0x3b4d70, mid: 0x243b61, sky: 0x102040, glow: 0.24, haze: 0.24, near: 66, far: 195,
+    cloudLight: 0x7c6f94, cloudShade: 0x22304d, cloudOpacity: 0.42,
+    sun: [0xd9b89c, 1.50, [30, 14, 22]], fill: [0x60a5fa, 0.74], amb: [0x334866, 0.52],
+    exposure: 1.18, workZoneLightIntensity: 1.45
+  }),
+  // Maritime deep-navy night sky (not pitch black) + automatic high-mast Port Floodlight Rig (>= 1.85)
+  night: Object.freeze({
+    fog: 0x1b2d4d, mid: 0x14233f, sky: 0x0b162c, glow: 0.10, haze: 0.24, near: 64, far: 195,
+    cloudLight: 0x3b5378, cloudShade: 0x121f38, cloudOpacity: 0.30,
+    sun: [0xdbe8fa, 1.85, [-20, 38, 22]], fill: [0x60a5fa, 0.85], amb: [0x2c3f5e, 0.58],
+    exposure: 1.24, workZoneLightIntensity: 1.85
+  }),
+  overcast: Object.freeze({
+    fog: 0xd6e8f5, mid: 0x7cb2df, sky: 0x2b6cb0, glow: 0.26, haze: 0.32, near: 72, far: 215,
+    cloudLight: 0xf8fbff, cloudShade: 0x9abde0, cloudOpacity: 0.68,
+    sun: [0xfffbeb, 2.55, [24, 46, 28]], fill: [0x93c5fd, 0.82], amb: [0xffffff, 0.64],
+    exposure: 1.15, workZoneLightIntensity: 0.30
+  })
+});
+
+export function classifyVietnamGtaBand(t = 12) {
+  if (t >= 5.5 && t < 6.0) return 'dawn';
+  if (t >= 6.0 && t < 10.0) return 'morning';
+  if (t >= 10.0 && t < 15.0) return 'day';
+  if (t >= 15.0 && t < 18.5) return 'golden';
+  if (t >= 18.5 && t < 19.5) return 'dusk';
+  return 'night';
+}
+
+export function resolveGtaVietnamAtmosphere(preset, { band, t = 12 } = {}) {
+  const id = preset?.id || 'liebherr_studio';
+  if (id === 'dark_studio') {
+    return {
+      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, glow: 0.0, haze: 0.22, near: 78, far: 225,
+      cloudLight: 0x2a3140, cloudShade: 0x171c24, cloudOpacity: 0.0,
+      sun: [0xfff8eb, 2.45, [22, 34, -18]], fill: [0xa6cdf5, 0.72], amb: [0xdbe4f0, 0.42],
+      exposure: 1.14, workZoneLightIntensity: 1.65
+    };
+  }
+  if (id === 'print_plan') {
+    return {
+      fog: 0xeef2f6, mid: 0xebf0f5, sky: 0xe5ebf2, glow: 0.0, haze: 0.36, near: 110, far: 260,
+      cloudLight: 0xffffff, cloudShade: 0xdbe3ec, cloudOpacity: 0.0,
+      sun: [0xffffff, 2.05, [22, 36, -16]], fill: [0xcbd5e1, 0.46], amb: [0xffffff, 0.42],
+      exposure: 1.05, workZoneLightIntensity: 0.25
+    };
+  }
+  const effectiveBand = band || classifyVietnamGtaBand(t);
+  const key = (id === 'night' || id === 'sunset' || id === 'overcast')
+    ? id
+    : (effectiveBand === 'golden' ? 'sunset' : (GTA_ATMOSPHERE_BANDS[effectiveBand] ? effectiveBand : 'day'));
+  const cfg = GTA_ATMOSPHERE_BANDS[key];
+  if (key !== 'day' && key !== 'morning') return cfg;
+  const sunPos = t < 10.0 ? [28, 30, -18] : (t <= 14.0 ? [18, 42, -14] : [26, 32, -20]);
+  return { ...cfg, sun: [cfg.sun[0], cfg.sun[1], sunPos] };
+}
+
+/**
+ * Installs or updates the dedicated zero-shadow-cost 3-point Port Floodlight & Rim Rig over the lifting work-zone
+ * so STS spreader, Headblock, cables, shackles & cargo stay crystal-clear in Night & Dark Studio modes.
+ */
+export function ensureWorkZoneLightingRig(THREE, scene, { workZoneLightIntensity = 0.35 } = {}) {
+  if (!THREE || !scene) return { rig: null, workZoneLightIntensity: 0 };
+  const intensity = Math.max(0, Number(workZoneLightIntensity) || 0);
+
+  let rig = scene.userData?._workZoneRig || scene.getObjectByName?.('PortWorkZoneLightingRig') || null;
+  if (!rig) {
+    rig = new THREE.Group();
+    rig.name = 'PortWorkZoneLightingRig';
+
+    const keyFlood = new THREE.DirectionalLight(0xf8fafc, 1.0);
+    keyFlood.name = 'WorkZone_OverheadFlood';
+    keyFlood.position.set(8, 26, 16);
+    keyFlood.target.position.set(0, 5, 0);
+    keyFlood.castShadow = false;
+
+    const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.65);
+    rimLight.name = 'WorkZone_CableRim';
+    rimLight.position.set(-16, 18, -18);
+    rimLight.target.position.set(0, 5, 0);
+    rimLight.castShadow = false;
+
+    const bounceHemi = new THREE.HemisphereLight(0xdceeff, 0x475569, 0.45);
+    bounceHemi.name = 'WorkZone_SoftBounce';
+
+    rig.add(keyFlood, keyFlood.target, rimLight, rimLight.target, bounceHemi);
+    rig.userData = { keyFlood, rimLight, bounceHemi, intensity };
+    scene.add(rig);
+    if (scene.userData) scene.userData._workZoneRig = rig;
+  }
+
+  const { keyFlood, rimLight, bounceHemi } = rig.userData || {};
+  if (keyFlood) keyFlood.intensity = intensity * 0.72;
+  if (rimLight) rimLight.intensity = intensity * 0.48;
+  if (bounceHemi) bounceHemi.intensity = Math.max(0.22, intensity * 0.36);
+  rig.visible = intensity > 0.01;
+  rig.userData.intensity = intensity;
+  return { rig, workZoneLightIntensity: intensity };
+}
+
+export const GTA_SKY_FRAGMENT_SHADER = `
+  uniform vec3 uHorizonColor;
+  uniform vec3 uMidSkyColor;
+  uniform vec3 uSkyColor;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform vec3 uCloudLightColor;
+  uniform vec3 uCloudShadeColor;
+  uniform float uSunGlow;
+  uniform float uHorizonHaze;
+  uniform float uCloudOpacity;
+  uniform float uTime;
+  varying vec3 vSkyDir;
+
+  vec3 hash33(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return -1.0 + 2.0 * fract((p.xxy + p.yxx) * p.zyx);
+  }
+
+  float gnoise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(
+      mix(
+        mix(dot(hash33(i + vec3(0,0,0)), f - vec3(0,0,0)), dot(hash33(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
+        mix(dot(hash33(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(hash33(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x),
+        u.y
+      ),
+      mix(
+        mix(dot(hash33(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(hash33(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
+        mix(dot(hash33(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(hash33(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x),
+        u.y
+      ),
+      u.z
+    );
+  }
+
+  const mat3 OCT_ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+
+  float fbm2(vec3 p) {
+    float v = 0.56 * gnoise3(p);
+    p = OCT_ROT * p * 2.04 + vec3(11.3, 5.9, 17.7);
+    return v + 0.28 * gnoise3(p);
+  }
+
+  float fbm4(vec3 p) {
+    float v = 0.0; float amp = 0.52;
+    for (int i = 0; i < 4; i++) {
+      v += amp * gnoise3(p);
+      p = OCT_ROT * p * 2.02 + vec3(13.7, 7.3, 19.1);
+      amp *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 dir = normalize(vSkyDir);
+    float y = dir.y;
+    float elev = clamp(y, 0.0, 1.0);
+    vec3 sunD = normalize(uSunDir);
+
+    // Rayleigh vertical gradient: warm/bright ONLY near horizon, transitioning cleanly into deep zenith blue
+    float hazeCurve = smoothstep(0.0, max(0.24, uHorizonHaze * 1.1), elev);
+    float upperCurve = smoothstep(0.08, 0.58, elev);
+    vec3 lowerGrad = mix(uHorizonColor, mix(uHorizonColor, uMidSkyColor, 0.78), pow(hazeCurve, 1.18));
+    vec3 upperGrad = mix(uMidSkyColor, uSkyColor, smoothstep(0.14, 0.78, elev));
+    vec3 col = mix(lowerGrad, upperGrad, pow(upperCurve, 1.25));
+
+    // Directional Mie forward scattering & crisp sun disc glow localized around sun azimuth
+    float sunCos = max(dot(dir, sunD), 0.0);
+    float mieBand = pow(sunCos, 5.0) * 0.24 * (1.0 - smoothstep(0.04, 0.42, elev));
+    float sunDisc = pow(sunCos, 16.0) * 0.14 + pow(sunCos, 180.0) * 0.42;
+    col += uSunColor * ((mieBand + sunDisc) * uSunGlow * smoothstep(0.01, 0.14, elev));
+
+    // Volumetric dual-layer cumulus + wispy cirrus clouds with silver-lining rim scattering
+    if (elev > 0.02 && elev < 0.46 && uCloudOpacity > 0.01) {
+      vec3 drift = vec3(uTime * 0.0032, 0.0, uTime * 0.0016);
+      vec3 pCum = vec3(dir.x * 2.5, elev * 10.2, dir.z * 2.5) + drift;
+      float warp = gnoise3(pCum * 0.65 + vec3(4.2, 1.5, -3.1));
+      float nCum = fbm4(pCum + vec3(warp * 0.45, warp * 0.2, -warp * 0.45));
+      float cumShape = pow(smoothstep(-0.06, 0.46, nCum), 1.42);
+      float cumAlpha = cumShape * smoothstep(0.025, 0.08, elev) * (1.0 - smoothstep(0.09, 0.23, elev));
+
+      vec3 pCir = vec3(dir.x * 1.85, elev * 13.5, dir.z * 1.85) + drift * 0.6 + vec3(warp * 0.65, 0.0, warp * 0.45);
+      float cirAlpha = pow(smoothstep(0.02, 0.48, fbm2(pCir)), 1.65)
+        * smoothstep(0.06, 0.14, elev) * (1.0 - smoothstep(0.20, 0.42, elev)) * 0.34;
+
+      float totalCloud = clamp(cumAlpha + cirAlpha * (1.0 - cumAlpha * 0.65), 0.0, 1.0);
+      float lightGrad = smoothstep(-0.18, 0.38, nCum) * 0.55 + smoothstep(0.02, 0.15, elev) * 0.45;
+      vec3 cloudCol = mix(uCloudShadeColor, uCloudLightColor, clamp(lightGrad, 0.0, 1.0));
+      cloudCol += uSunColor * (pow(sunCos, 6.0) * uSunGlow * (1.0 - cumShape * 0.35) * 0.28);
+
+      float mistBlend = smoothstep(0.02, 0.11, elev);
+      cloudCol = mix(uHorizonColor, cloudCol, 0.28 + 0.72 * mistBlend);
+      col = mix(col, cloudCol, totalCloud * uCloudOpacity * mistBlend);
+    }
+
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+    float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * (1.25 / 255.0);
+    gl_FragColor.rgb = clamp(gl_FragColor.rgb + vec3(dither), 0.0, 1.0);
+  }
+`;

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Sling Angle &amp; Tension Calculator (ASME B30.9) — SafeLift3D</title>
+  <meta name="description" content="Free online sling tension and angle factor (LAF) calculator per ASME B30.9 &amp; DNV-ST-N001. Compute 1–4 leg sling tension, horizontal force, and launch 3D rigging simulation.">
+  <link rel="canonical" href="https://safelift3d.com/tools/sling-tension-calculator/">
+  <link rel="alternate" hreflang="en" href="https://safelift3d.com/tools/sling-tension-calculator/">
+  <link rel="alternate" hreflang="vi" href="https://safelift3d.com/vi/cong-cu/tinh-luc-cang-cap/">
+  <link rel="icon" href="/safelift3d-icons/branding/favicon.ico">
+  <link rel="stylesheet" href="/src/seo/landing.css">
+  <script type="application/ld+json">
+  { "@context":"https://schema.org", "@type":"HowTo", "name":"How to Calculate Sling Tension and Angle Factor", "step":[{"@type":"HowToStep","text":"Enter gross lifted load in metric tonnes and number of sling legs (1 to 4)."},{"@type":"HowToStep","text":"Enter horizontal sling angle (30 to 90 degrees) and sling WLL rating."},{"@type":"HowToStep","text":"Check LAF, leg tension, horizontal compression, then open the 3D Lift Simulator."}] }
+  </script>
+</head>
+<body>
+  <header class="seo-nav"><div class="wrap seo-nav-in"><a class="brand" href="/"><img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><span>SAFELIFT<b>3D</b></span></a><nav class="nav-links"><a href="/">Home</a><a href="/gallery/">3D Samples</a><a href="/vi/cong-cu/tinh-luc-cang-cap/" hreflang="vi">Tiếng Việt</a></nav><a class="btn btn-primary btn-sm" href="/app/">Launch 3D Studio →</a></div></header>
+  <main class="wrap section" data-mini-tool="sling">
+    <span class="kicker">FREE RIGGING CALCULATOR · ASME B30.9 / DNV-ST-N001</span>
+    <h1>Sling Angle &amp; Leg Tension Calculator</h1>
+    <p class="sub">Calculate exact sling load amplification factor (LAF = 1 / sin α), dynamic leg tension, and horizontal inward compression before lifting.</p>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="field"><label for="s-load">Gross Load Weight (metric tonnes)</label><input id="s-load" name="loadT" type="number" step="0.5" min="0.1" value="20"></div>
+        <div class="field"><label for="s-legs">Number of Sling Legs</label><select id="s-legs" name="legs"><option value="1">1-Leg Vertical</option><option value="2">2-Leg Bridle</option><option value="3">3-Leg Bridle</option><option value="4" selected>4-Leg Bridle (Rigid DNV)</option></select></div>
+        <div class="field"><label for="s-ang">Horizontal Sling Angle α (degrees)</label><input id="s-ang" name="angleDeg" type="number" step="1" min="15" max="90" value="60"></div>
+        <div class="field"><label for="s-wll">Single Sling Leg WLL (tonnes)</label><input id="s-wll" name="slingWllT" type="number" step="0.5" min="0.5" value="12"></div>
+        <div class="field"><label for="s-dyn">Dynamic Amplification Factor (DAF)</label><input id="s-dyn" name="kDyn" type="number" step="0.05" min="1.0" max="2.0" value="1.10"></div>
+      </div>
+      <div class="card">
+        <h3>Live Engineering Results</h3>
+        <div class="result-box" data-tool-output></div>
+        <a class="btn btn-primary" data-launch-3d href="/app/?fromTool=sling">🚀 Simulate This Lift in 3D →</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/seo/mini_tools_ui.js"></script>
+</body>
+</html>

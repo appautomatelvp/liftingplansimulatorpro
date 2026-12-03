@@ -1,7 +1,8 @@
 // @purpose: Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial
 import { getTrialState, hasProAccess } from './trial_access.js';
 
-export function resolveWatermarkMode(profile, nowMs = Date.now()) {
+export function resolveWatermarkMode(profile, nowMs = Date.now(), entitlements = null) {
+  if (entitlements?.features?.hideWatermark === 'active') return 'pro';
   if (!profile) return 'free';
   const state = getTrialState(profile, nowMs);
   if (state.isPaidPro) return 'pro';
@@ -16,9 +17,9 @@ export function buildWatermarkSvgDataUrl(labelText = 'SAFELIFT3D.COM \u2022 L\u0
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }
 
-export function syncViewportWatermark(profile, { doc = typeof document !== 'undefined' ? document : null, nowMs = Date.now() } = {}) {
+export function syncViewportWatermark(profile, { doc = typeof document !== 'undefined' ? document : null, nowMs = Date.now(), entitlements = null } = {}) {
   if (!doc || !doc.body) return { visible: false, mode: 'none' };
-  const mode = resolveWatermarkMode(profile, nowMs);
+  const mode = resolveWatermarkMode(profile, nowMs, entitlements);
   const existing = doc.getElementById('saas-viewport-watermark');
   if (mode === 'pro') {
     existing?.remove();

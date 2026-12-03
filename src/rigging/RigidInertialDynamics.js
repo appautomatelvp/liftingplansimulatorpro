@@ -1,6 +1,13 @@
 // @purpose: Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s²
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
+import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
+import {
+  resolveSweptCableNodeCCD,
+  applyBrokenCableBounceAndFriction,
+  BROKEN_CABLE_RESTITUTION,
+  BROKEN_CABLE_SLIDE_MU
+} from './BrokenCableSegmentCCD.js';
 import {
   applyMaterialCoulombContact,
   resolveInterCableCapsuleCollisions,
@@ -165,19 +172,24 @@ export function stepDetachedBodyUnderGravity(bodyState, dt = 1 / 60, {
 
 function buildCargoObbList(cargoPos, cargoQuat, dims) {
   if (!cargoPos) return [];
-  return [{
-    center: cargoPos,
-    half: new THREE.Vector3(((dims && dims.L) || 6) * 0.5, ((dims && dims.H) || 2.5) * 0.5, ((dims && dims.W) || 2.4) * 0.5),
-    quat: cargoQuat || new THREE.Quaternion()
-  }];
+  const q = cargoQuat || new THREE.Quaternion();
+  const parts = buildCargoCompoundSubParts(dims && dims.cargoType, dims || {});
+  return parts.map((p) => {
+    const center = new THREE.Vector3(p.cx, p.cy, p.cz).applyQuaternion(q).add(cargoPos);
+    const half = new THREE.Vector3(p.hx, p.hy, p.hz);
+    return { center, half, halfExtents: half, quat: q, shapeType: p.kind, radius: p.radius, halfLen: p.halfLen };
+  });
 }
 
 export function applyBrokenTipCCD(tip, vel, previous, radius, cargoPos, cargoQuat, dims, groundY = 0) {
   if (!previous) return { collided: false, normal: null };
-  const ccd = resolveSweptSphereObbCCD(previous, tip, radius, buildCargoObbList(cargoPos, cargoQuat, dims), groundY);
+  const ccd = resolveSweptCableNodeCCD(previous, tip, radius, buildCargoObbList(cargoPos, cargoQuat, dims), groundY);
   if (!ccd.collided) return { collided: false, normal: null };
   tip.copy(ccd.position);
-  vel.copy(applyMaterialCoulombContact(vel, ccd.normal, 'steel_on_steel', 12, 1 / 60).velocity);
+  vel.copy(applyBrokenCableBounceAndFriction(vel, ccd.normal, {
+    restitution: BROKEN_CABLE_RESTITUTION,
+    muKinetic: BROKEN_CABLE_SLIDE_MU
+  }).velocity);
   return { collided: true, normal: ccd.normal };
 }
 
@@ -190,7 +202,7 @@ export function stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, loo
       breakFraction: br.frac || 0.5,
       diameterMm: (meta && meta.diaMm) || 16,
       material: look,
-      segmentsPerHalf: Math.max(8, (slingObj && slingObj.numSegments) || 10)
+      segmentsPerHalf: Math.max(18, (slingObj && slingObj.numSegments) || 18)
     });
     slingObj._whipHalf = half;
   }
@@ -206,7 +218,25 @@ export function stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, loo
 export function applySlingPoolCapsuleSeparation(slingObj, pool, pts, simPad) {
   slingObj._renderedPts = pts;
   slingObj._renderedRad = simPad;
-  if (!Array.isArray(pool)) return;
-  const peer = pool.find((s) => s !== slingObj && s.group?.visible && Array.isArray(s._renderedPts));
-  if (peer) resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
+  const n = Array.isArray(pts) ? pts.length : 0;
+  if (n < 2 || !Array.isArray(pool)) return;
+  const aabb = slingObj._renderedAabb || (slingObj._renderedAabb = [0, 0, 0, 0, 0, 0]);
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let k = 0; k < n; k++) {
+    const p = pts[k];
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  }
+  aabb[0] = minX; aabb[1] = minY; aabb[2] = minZ; aabb[3] = maxX; aabb[4] = maxY; aabb[5] = maxZ;
+  for (let i = 0, hits = 0; i < pool.length && hits < 4; i++) {
+    const peer = pool[i];
+    if (peer === slingObj) break;
+    const pb = peer && peer.group?.visible ? peer._renderedAabb : null;
+    if (!pb || !Array.isArray(peer._renderedPts)) continue;
+    const pad = (simPad || 0.02) + (peer._renderedRad || simPad || 0.02) + 0.02;
+    if (maxX + pad < pb[0] || minX - pad > pb[3] || maxY + pad < pb[1] || minY - pad > pb[4] || maxZ + pad < pb[2] || minZ - pad > pb[5]) continue;
+    resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
+    hits++;
+  }
 }

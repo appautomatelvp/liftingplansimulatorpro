@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { PBRMaterialFactory } from '../src/graphics/PBRMaterialFactory.js';
 import { ensureTriplanarBoxUVs, upgradeLoadedModelGroup } from '../src/graphics/pbr/SurfacePBRUpgrader.js';
+import { applyBalancedIndustrialFinish, applyUndersideShading } from '../src/graphics/pbr/StudioFinishUpgrader.js';
 
 describe('Industrial Wear & Tear PBR Materials (Section 4)', () => {
   it('builds weathered corrugated container material with roughnessMap, normalMap, and metalnessMap', () => {
@@ -59,5 +60,37 @@ describe('Industrial Wear & Tear PBR Materials (Section 4)', () => {
 
     // Ensure non-UV helper works idempotently
     expect(ensureTriplanarBoxUVs(THREE, geoNoUv)).toBe(false);
+  });
+
+  it('applies underside shading, distance detail fade & balanced studio finish idempotently without clobbering existing shader hooks', () => {
+    const factory = new PBRMaterialFactory(null);
+    const shackle = factory.createForgedShackleMaterial();
+    const beam = factory.createPaintedSteelBeamMaterial('#d97706');
+    const rope = factory.createWireRopeMaterial();
+
+    expect(shackle.envMapIntensity).toBeGreaterThanOrEqual(1.4);
+    expect(shackle.clearcoat).toBeGreaterThanOrEqual(0.3);
+    expect(beam.envMapIntensity).toBeGreaterThanOrEqual(1.2);
+    expect(rope.customProgramCacheKey()).toContain('underside_');
+    expect(rope.customProgramCacheKey()).toContain('distfade_');
+
+    // Chaining onto an existing onBeforeCompile preserves both hooks
+    let prevCalled = false;
+    const customMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff });
+    customMat.onBeforeCompile = () => { prevCalled = true; };
+    applyBalancedIndustrialFinish(customMat, 'painted_steel');
+    const keyBefore = customMat.customProgramCacheKey();
+    applyUndersideShading(customMat, 0.58);
+    expect(customMat.customProgramCacheKey()).toBe(keyBefore);
+
+    const fakeShader = {
+      uniforms: {},
+      fragmentShader: '#include <common>\n#include <aomap_fragment>\n#include <roughnessmap_fragment>'
+    };
+    customMat.onBeforeCompile(fakeShader, null);
+    expect(prevCalled).toBe(true);
+    expect(fakeShader.uniforms.uStudioUnderside.value).toBeCloseTo(0.58, 2);
+    expect(fakeShader.fragmentShader).toContain('uStudioUnderside');
+    expect(fakeShader.fragmentShader).toContain('_detailFade');
   });
 });

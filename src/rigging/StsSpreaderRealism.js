@@ -27,7 +27,7 @@ export function computeIsoContainerSpreaderSpec(cargoLength = 12.192, cargoWidth
   }
   const base = ft <= 20 ? ISO_CLASSES[20] : (ft >= 45 ? ISO_CLASSES[45] : ISO_CLASSES[40]);
   const outerLength = base.outerLength;
-  const outerWidth = THREE.MathUtils.clamp(cargoWidth || base.outerWidth, 2.2, 2.59);
+  const outerWidth = cargoWidth ? THREE.MathUtils.clamp(cargoWidth, 2.2, base.outerWidth) : base.outerWidth;
   const pinSpanX = base.pinSpanX;
   const pinSpanZ = outerWidth === base.outerWidth ? base.pinSpanZ : Math.max(0.8, outerWidth - 0.179);
   return {
@@ -39,7 +39,7 @@ export function computeIsoContainerSpreaderSpec(cargoLength = 12.192, cargoWidth
     halfX: pinSpanX * 0.5,
     halfZ: pinSpanZ * 0.5,
     endBeamBottomY: -0.34,
-    twistlockFootY: -0.22
+    twistlockFootY: -0.34
   };
 }
 
@@ -80,46 +80,62 @@ export function calibrateStsCadToIsoEnvelope(cadGroup, spec) {
   box0.getCenter(c0);
   cadGroup.position.sub(c0);
 
-  const sx = THREE.MathUtils.clamp((spec.outerLength || 12.192) / Math.max(0.5, sz0.x), 0.35, 2.8);
-  const sz = THREE.MathUtils.clamp((spec.outerWidth || 2.438) / Math.max(0.5, sz0.z), 0.35, 2.8);
-  const sy = THREE.MathUtils.clamp((sx + sz) * 0.5, 0.35, 2.8);
+  const targetL = spec.outerLength || 12.192;
+  const targetW = Math.min(2.438, spec.outerWidth || 2.438);
+  const sx = THREE.MathUtils.clamp(targetL / Math.max(0.5, sz0.x), 0.35, 2.8);
+  const sz = THREE.MathUtils.clamp(targetW / Math.max(0.5, sz0.z), 0.35, 2.8);
+  // Preserve beefy industrial frame height (~1.10-1.25 m) even when retracted to 20ft — never squash flat!
+  const sy = THREE.MathUtils.clamp(Math.max(sz, 0.92), 0.85, 1.45);
   cadGroup.scale.set(sx, sy, sz);
 
-  const box1 = measureYellowChassisBox(cadGroup);
+  let box1 = measureYellowChassisBox(cadGroup);
   const c1 = new THREE.Vector3();
   const sz1 = new THREE.Vector3();
-  box1.getCenter(c1);
   box1.getSize(sz1);
+  if (sz1.z > targetW + 0.002) {
+    cadGroup.scale.z *= (targetW / sz1.z);
+    box1 = measureYellowChassisBox(cadGroup);
+    box1.getSize(sz1);
+  }
+  box1.getCenter(c1);
   cadGroup.position.x -= c1.x;
   cadGroup.position.z -= c1.z;
   const bottomTarget = spec.endBeamBottomY ?? -0.34;
-  cadGroup.position.y -= (box1.min.y - bottomTarget);
+  const shiftY = box1.min.y - bottomTarget;
+  cadGroup.position.y -= shiftY;
+  cadGroup.userData.spreaderTopY = box1.max.y - shiftY;
   cadGroup.updateMatrixWorld(true);
-  return { outerX: sz1.x, outerZ: sz1.z, scaleX: sx, scaleY: sy, scaleZ: sz };
+  return { outerX: sz1.x, outerZ: sz1.z, outerY: sz1.y, scaleX: cadGroup.scale.x, scaleY: cadGroup.scale.y, scaleZ: cadGroup.scale.z };
 }
 
 /**
- * Đồng bộ cụm Headblock & 8 sợi cáp tời đứng nối liền từ thân ngáng STS lên tới puly cẩu/trolley (`hookPos`).
+ * Gắn trực tiếp cụm Headblock (4 cụm puly + lan can + chốt khóa) ngồi lên đỉnh khung trung tâm Spreader,
+ * đồng thời kéo 8 sợi cáp tời đứng song song từ 4 cụm puly Headblock lên tới Trolley trên cao.
  */
 export function syncStsHeadblockHoistRopes(vis, beamPos, beamQuat, hookPos, hbLocals) {
   if (!vis || !vis.block || !Array.isArray(vis.ropes) || !beamPos || !Array.isArray(hbLocals)) return;
   const q = beamQuat || new THREE.Quaternion();
-  const minHeadY = beamPos.y + 0.92;
-  const targetHeadY = hookPos ? Math.max(minHeadY, hookPos.y) : minHeadY;
-  const headX = hookPos ? THREE.MathUtils.lerp(beamPos.x, hookPos.x, 0.85) : beamPos.x;
-  const headZ = hookPos ? THREE.MathUtils.lerp(beamPos.z, hookPos.z, 0.85) : beamPos.z;
+  const mountOffsetY = Number.isFinite(vis.mountOffsetY) ? vis.mountOffsetY : 0.44;
 
-  vis.block.position.set(headX, targetHeadY, headZ);
+  // Headblock sits DIRECTLY on top of Spreader center frame (zero 5-8m floating gap!)
+  _tmpBot.set(0, mountOffsetY, 0).applyQuaternion(q).add(beamPos);
+  vis.block.position.copy(_tmpBot);
   vis.block.quaternion.copy(q);
+
+  // 8 vertical hoist falls rise straight UP from Headblock's 4 twin-sheave clusters to overhead Trolley
+  const trolleyY = Math.max(vis.block.position.y + 4.5, hookPos ? hookPos.y : 0, 14.0);
+  const trolleyX = hookPos ? hookPos.x : beamPos.x;
+  const trolleyZ = hookPos ? hookPos.z : beamPos.z;
 
   for (let i = 0; i < vis.ropes.length && i < hbLocals.length; i++) {
     const loc = hbLocals[i];
-    _tmpBot.set(loc[0], loc[1], loc[2]).applyQuaternion(q).add(beamPos);
-    _tmpTop.set(loc[0] * 0.35, -0.14, loc[2] * 0.35).applyQuaternion(q).add(vis.block.position);
+    _tmpBot.set(loc[0], loc[1], loc[2]).applyQuaternion(q).add(vis.block.position);
+    _tmpTop.set(loc[0], 0, loc[2]).applyQuaternion(q);
+    _tmpTop.set(trolleyX + _tmpTop.x, trolleyY, trolleyZ + _tmpTop.z);
     _tmpMid.copy(_tmpTop).add(_tmpBot).multiplyScalar(0.5);
-    const len = Math.max(0.08, _tmpTop.distanceTo(_tmpBot));
-    _tmpDir.subVectors(_tmpBot, _tmpTop);
-    if (_tmpDir.lengthSq() < 1e-8) _tmpDir.set(0, -1, 0);
+    const len = Math.max(0.25, _tmpTop.distanceTo(_tmpBot));
+    _tmpDir.subVectors(_tmpTop, _tmpBot);
+    if (_tmpDir.lengthSq() < 1e-8) _tmpDir.set(0, 1, 0);
     else _tmpDir.normalize();
 
     const rope = vis.ropes[i];
