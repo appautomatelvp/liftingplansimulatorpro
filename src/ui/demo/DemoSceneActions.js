@@ -6,11 +6,7 @@ import { createDemoSmoothTransitions } from './DemoSmoothTransitions.js';
 
 export { sampleTimeLapseAtmosphere };
 
-function clickEl(sel) {
-  const el = typeof document !== 'undefined' ? document.querySelector(sel) : null;
-  if (el && typeof el.click === 'function') { el.click(); return true; }
-  return false;
-}
+function clickEl(sel) { const el = typeof document !== 'undefined' ? document.querySelector(sel) : null; if (el?.click) { el.click(); return true; } return false; }
 function setInputVal(id, value, ev = 'input') {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
@@ -22,10 +18,7 @@ function setInputVal(id, value, ev = 'input') {
 function setCheckbox(id, checked) {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
-  if (Boolean(el.checked) !== Boolean(checked)) {
-    el.checked = Boolean(checked);
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+  if (Boolean(el.checked) !== Boolean(checked)) { el.checked = Boolean(checked); el.dispatchEvent(new Event('change', { bubbles: true })); }
   return true;
 }
 function setToggleButton(id, wantActive) {
@@ -108,9 +101,14 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const setWeather = ({ windMs, gust, rainMmH, fractureOn, rampSec = 0 } = {}) => {
-    if (windMs !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-wind-speed', windMs, rampSec) : setInputVal('rng-wind-speed', windMs, 'input'));
     if (gust !== undefined) setCheckbox('chk-wind-gust', gust);
-    if (rainMmH !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-rain-mmh', rainMmH, rampSec) : setInputVal('rng-rain-mmh', rainMmH, 'input'));
+    if (windMs !== undefined || rainMmH !== undefined) {
+      if (rampSec > 0) transitions.startWeatherRamp({ windMs, rainMmH, durSec: rampSec });
+      else {
+        if (windMs !== undefined) setInputVal('rng-wind-speed', windMs, 'input');
+        if (rainMmH !== undefined) setInputVal('rng-rain-mmh', rainMmH, 'input');
+      }
+    }
     if (fractureOn !== undefined && typeof window !== 'undefined') window.SafeLiftStructuralDamage?.setEnabled?.(Boolean(fractureOn));
   };
 
@@ -118,7 +116,11 @@ export function createDemoSceneActions(runtime = null) {
     if (dunnageQty !== undefined) setInputVal('sel-dunnage-qty', dunnageQty, 'change');
     if (dunnageSection !== undefined) setInputVal('sel-dunnage-section', dunnageSection, 'change');
     if (cargoSoil !== undefined) setInputVal('sel-cargo-soil', cargoSoil, 'change');
-    if (slopeDeg !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-ground-slope', slopeDeg, rampSec) : setInputVal('rng-ground-slope', slopeDeg, 'input'));
+    if (slopeDeg !== undefined) {
+      if (rampSec > 0) transitions.startSlopeRamp(slopeDeg, rampSec);
+      else if (typeof window !== 'undefined' && window.setGroundSlopeVisualSmooth) window.setGroundSlopeVisualSmooth(slopeDeg, { syncUi: true });
+      else setInputVal('rng-ground-slope', slopeDeg, 'input');
+    }
   };
 
   const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');

@@ -45,8 +45,8 @@ export function settleBrokenTipOnSolids(tip, vel, previous, pad, deps) {
   if (!touching || !normal) return;
   const into = vel.dot(normal);
   if (into < 0) {
-    // Elastic metallic/concrete bounce (e ≈ 0.28) when fast; quiet settle below 0.08 m/s
-    const bounceE = Math.abs(into) < 0.08 ? 0 : 0.28;
+    // Elastic metallic/concrete bounce (e = 0.30) when fast; quiet settle below 0.08 m/s
+    const bounceE = Math.abs(into) < 0.08 ? 0 : 0.30;
     vel.addScaledVector(normal, -(1 + bounceE) * into);
   }
   // Kinetic slide friction (mu ≈ 0.45) kills tangential jitter without pinning on steep slopes

@@ -98,11 +98,13 @@ export function buildHookAndRiggingPool(deps) {
     forgedHook.name = 'Swivel_Hook';
     hookAssemblyGroup.add(forgedHook);
 
-    // 6. Interlocked Forged Red Oval Master Link
+    // 6. Interlocked Forged Red Oval Master Link (exact Ring-Through-Ring: P_M = P_barHook + (a_M - r_hook)*(-Y))
     const ML_H = 0.300, ML_W = 0.180, ML_R = 0.022;
     const mlInnerHalf = ML_H * 0.5 - ML_R;
-    const hookSaddleY = -0.340;
-    const mlCenterY = hookSaddleY - mlInnerHalf - 0.012;
+    const hookBarCenterY = -0.386;
+    const hookBarR = 0.047;
+    const mlCenterY = hookBarCenterY - (mlInnerHalf - hookBarR);
+    const mlArcHalfH = Math.max(0.01, (ML_H - ML_W) * 0.5);
     const masterLinkMesh = createOvalMasterLink(ML_H, ML_W, ML_R, deps);
     masterLinkMesh.name = 'Master_Link';
     masterLinkMesh.position.set(0, mlCenterY, 0);
@@ -110,6 +112,9 @@ export function buildHookAndRiggingPool(deps) {
     masterLinkMesh.userData.bearing = {
         topY: mlCenterY + mlInnerHalf,
         bottomY: mlCenterY - mlInnerHalf,
+        bottomBarCenterY: mlCenterY - ML_H * 0.5,
+        arcCenterY: mlCenterY - mlArcHalfH,
+        arcRadius: ML_W * 0.5,
         tubeR: ML_R,
         height: ML_H,
         width: ML_W,

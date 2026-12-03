@@ -4,6 +4,7 @@ import {
   resolveSweptCableNodeCCD,
   applyBrokenCableBounceAndFriction,
   resolveBranchSegmentMidpointsCCD,
+  enforcePostSolveSurfaceGuard,
   settleBranchSleepIfCalm
 } from './BrokenCableSegmentCCD.js';
 
@@ -72,7 +73,7 @@ function solveDistancePass(branch) {
  * Multi-node XPBD whip simulator for snapped lifting slings (upper and lower stubs).
  */
 export class BrokenCableWhipSimulator {
-  constructor({ totalLengthM = 4, breakFraction = 0.5, diameterMm = 16, material = 'wire', segmentsPerHalf = 12 } = {}) {
+  constructor({ totalLengthM = 4, breakFraction = 0.5, diameterMm = 16, material = 'wire', segmentsPerHalf = 20 } = {}) {
     const matKey = normalizeCableMaterial(material);
     this.profile = CABLE_MATERIAL_PROFILES[matKey];
     this.material = matKey;
@@ -178,13 +179,9 @@ export class BrokenCableWhipSimulator {
       solveDistancePass(branch);
       if (branch.pinStart && anchorWorld) branch.positions[0].copy(anchorWorld);
     }
-    // Post-constraint Node + Segment-Midpoint Swept CCD vs Cargo/Beam OBB & floor
-    resolveBranchSegmentMidpointsCCD(branch, this.radiusM, obbBoxes, groundY);
-    for (let i = 0; i < branch.positions.length; i++) {
-      if (branch.invMasses[i] === 0) continue;
-      const hit = resolveSweptCableNodeCCD(branch.previous[i], branch.positions[i], this.radiusM, obbBoxes, groundY);
-      if (hit.collided) { contactCount++; branch.positions[i].copy(hit.position); }
-    }
+    // Post-constraint Segment-Midpoint CCD + Post-Solve Hard Surface Guard
+    contactCount += resolveBranchSegmentMidpointsCCD(branch, this.radiusM, obbBoxes, groundY);
+    contactCount += enforcePostSolveSurfaceGuard(branch.positions, this.radiusM, obbBoxes, groundY, branch.pinStart);
     settleBranchSleepIfCalm(branch, subDt, contactCount);
   }
 

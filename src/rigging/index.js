@@ -42,7 +42,9 @@ export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export {
   getEn818ChainSpec,
+  computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
+  smoothAndResampleChainPolyline,
   computeParallelTransportChainFrames
 } from '../sim/rigging/pool/ChainLinkInterlockMath.js';
 import * as RiggingPhysicsSolver from './RiggingPhysicsSolver.js';

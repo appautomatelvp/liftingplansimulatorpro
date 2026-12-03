@@ -333,10 +333,9 @@
                             rawPts[i].lerp(hangPts[i], blend);
                         }
                     }
-                    for (let i = 1; i < rawPts.length - 1; i++) {
+                    for (let i = 1; i < rawPts.length; i++) {
                         if (typeof pushPointClear === 'function') {
-                            const cleared = pushPointClear(rawPts[i], simPad, new Set());
-                            if (cleared.y <= rawPts[i].y + 0.01) rawPts[i].copy(cleared);
+                            rawPts[i].copy(pushPointClear(rawPts[i], simPad + 0.02, new Set()));
                         }
                     }
                 }
@@ -417,6 +416,13 @@
             }
             const segCount = slingObj.numSegments;
             let pts = resampleSlingPath(rawPts, segCount);
+            if (isBrokenStub && phy.cargoPos && typeof RIG !== 'undefined' && RIG.enforcePostSolveSurfaceGuard) {
+                const half = new THREE.Vector3((state.L || 6) * 0.5, (state.H || 2.5) * 0.5, (state.W || 2.4) * 0.5);
+                RIG.enforcePostSolveSurfaceGuard(pts, Math.max(simPad, 0.02), [{
+                    center: phy.cargoPos, half, halfExtents: half, quat: phy.cargoQuat || new THREE.Quaternion(),
+                    shapeType: RIG.resolveCargoColliderShapeType ? RIG.resolveCargoColliderShapeType(state.cargoType) : 'box'
+                }], typeof supportY === 'function' ? supportY(phy.cargoPos.x, phy.cargoPos.z) : 0);
+            }
             if (!physicallyTaut && !isBrokenStub && meta.role === 'leg' && state.beamType === 'container_spreader' && typeof RIG !== 'undefined' && RIG.pushPointsOutsideCargoBox) {
                 RIG.pushPointsOutsideCargoBox(pts, phy.cargoPos, phy.cargoQuat, { hx: (state.L || 12.192) * 0.5, hy: (state.H || 2.591) * 0.5, hz: (state.W || 2.438) * 0.5, pad: 0.03 });
             }
@@ -571,12 +577,15 @@
             // When taut, adjacent links rest metal-on-metal with ZERO air gap and zero penetration:
             // link i's top inner crown kisses link i+1's bottom inner crown snugly (tì vào nhau).
             if (chain && slingObj.linkInstances && (!meta.broken || meta.brokenHalf)) {
-                const acc = [0];
-                for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + pts[k].distanceTo(pts[k - 1]));
-                const total = acc[acc.length - 1] || 1;
-
                 const stockScale = THREE.MathUtils.clamp((dia || 16) / 16, 0.5, 3.5);
                 const nominalPitch = CHAIN_NOMINAL_PITCH * stockScale;
+                // 2-pass Laplacian smoothing + uniform arc-length resampling on slack/broken chains (zero wrinkles!)
+                const chainPts = (!physicallyTaut && typeof RIG !== 'undefined' && RIG.smoothAndResampleChainPolyline)
+                    ? RIG.smoothAndResampleChainPolyline(THREE, pts, nominalPitch)
+                    : pts;
+                const acc = [0];
+                for (let k = 1; k < chainPts.length; k++) acc.push(acc[k - 1] + chainPts[k].distanceTo(chainPts[k - 1]));
+                const total = acc[acc.length - 1] || 1;
                 const linkCount = Math.max(3, Math.round(total / nominalPitch));
 
                 // Chain links share one GPU draw call; grow the buffer only if a longer chain needs it.
@@ -594,37 +603,33 @@
                 const instances = slingObj.linkInstances;
                 instances.material = mat;
 
-                // Exact physical pitch step along the path:
-                // Spacing = total / linkCount ensures exact integer closure with zero accumulated drift.
                 const step = total / linkCount;
-                // Longitudinal scale: matches the exact step so each link's inside pitch equals step
                 const sy = step / CHAIN_NOMINAL_PITCH;
                 const sx = stockScale;
 
-                // First black link so le to the red end-link / parent ring (same basis as orientEndLink)
-                const nParentA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3
-                    && slingObj.parentNormalA.lengthSq() > 1e-8)
-                    ? slingObj.parentNormalA.clone().normalize()
-                    : new THREE.Vector3(0, 0, 1);
-                const leave0 = new THREE.Vector3().subVectors(pts[Math.min(1, pts.length - 1)], pts[0]);
+                const leave0 = new THREE.Vector3().subVectors(chainPts[Math.min(1, chainPts.length - 1)], chainPts[0]);
                 if (leave0.lengthSq() < 1e-8) leave0.copy(upY).negate();
                 else leave0.normalize();
-                let zEnd = new THREE.Vector3().crossVectors(nParentA, leave0);
-                if (zEnd.lengthSq() < 1e-8) {
-                    zEnd = Math.abs(leave0.y) < 0.92
-                        ? new THREE.Vector3(0, 1, 0).cross(leave0)
-                        : new THREE.Vector3(1, 0, 0).cross(leave0);
+                let zEnd;
+                if (slingObj.masterCouplingNormal && slingObj.masterCouplingNormal.isVector3 && slingObj.masterCouplingNormal.lengthSq() > 1e-8) {
+                    zEnd = slingObj.masterCouplingNormal.clone().normalize();
+                } else {
+                    const nParentA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3 && slingObj.parentNormalA.lengthSq() > 1e-8)
+                        ? slingObj.parentNormalA.clone().normalize() : new THREE.Vector3(0, 0, 1);
+                    zEnd = new THREE.Vector3().crossVectors(nParentA, leave0);
+                    if (zEnd.lengthSq() < 1e-8) {
+                        zEnd = Math.abs(leave0.y) < 0.92 ? new THREE.Vector3(0, 1, 0).cross(leave0) : new THREE.Vector3(1, 0, 0).cross(leave0);
+                    }
+                    zEnd.normalize();
                 }
-                zEnd.normalize(); // red end-link plane normal
-                // Black link 0 plane ⊥ end-link: normal ≈ zEnd × leave (so le / ngoắc, not coplanar weld)
                 let zLink0 = new THREE.Vector3().crossVectors(zEnd, leave0);
-                if (zLink0.lengthSq() < 1e-8) zLink0 = nParentA.clone();
+                if (zLink0.lengthSq() < 1e-8) zLink0 = new THREE.Vector3(1, 0, 0);
                 zLink0.normalize();
 
                 const writeLink = (typeof RIG !== 'undefined' && RIG.writeChainLinkInstanceMatrix)
                     ? RIG.writeChainLinkInstanceMatrix : null;
                 const bishopFrames = (typeof RIG !== 'undefined' && RIG.computeParallelTransportChainFrames)
-                    ? RIG.computeParallelTransportChainFrames(THREE, pts, acc, total, linkCount, zEnd, upY) : null;
+                    ? RIG.computeParallelTransportChainFrames(THREE, chainPts, acc, total, linkCount, zEnd, upY) : null;
                 if (writeLink && bishopFrames) {
                     for (let i = 0; i < linkCount; i++) {
                         const f = bishopFrames[i];
@@ -637,7 +642,7 @@
                         while (kCursor < acc.length - 1 && acc[kCursor] < d) kCursor++;
                         const span = Math.max(1e-6, acc[kCursor] - acc[kCursor - 1]);
                         const t = THREE.MathUtils.clamp((d - acc[kCursor - 1]) / span, 0, 1);
-                        if (writeLink) writeLink(THREE, instances, i, pts[kCursor - 1], pts[kCursor], t, (i % 2 === 0) ? zLink0 : zEnd, sx, sy, upY);
+                        if (writeLink) writeLink(THREE, instances, i, chainPts[kCursor - 1], chainPts[kCursor], t, (i % 2 === 0) ? zLink0 : zEnd, sx, sy, upY);
                     }
                 }
                 instances.count = linkCount;
@@ -762,18 +767,25 @@
                     ? hardwareTubeRadius(state.hwType || 'bow_shackle', endScale)
                     : (0.0185 * endScale);
                 const masterTubeR = 0.022 * endScale;
-                const orientEndLink = (mesh, seat, leave, parentNormal) => {
+                const orientEndLink = (mesh, seat, leave, parentNormal, directNormal = null) => {
                     const yAxis = leave.clone().normalize();
-                    const nParent = (parentNormal && parentNormal.lengthSq() > 1e-8)
-                        ? parentNormal.clone().normalize()
-                        : new THREE.Vector3(0, 0, 1);
-                    let zAxis = new THREE.Vector3().crossVectors(nParent, yAxis);
-                    if (zAxis.lengthSq() < 1e-8) {
-                        zAxis = Math.abs(yAxis.y) < 0.92
-                            ? new THREE.Vector3(0, 1, 0).cross(yAxis)
-                            : new THREE.Vector3(1, 0, 0).cross(yAxis);
+                    let zAxis;
+                    if (directNormal && directNormal.lengthSq() > 1e-8) {
+                        zAxis = directNormal.clone().addScaledVector(yAxis, -directNormal.dot(yAxis));
+                        if (zAxis.lengthSq() < 1e-8) zAxis.set(0, 0, 1);
+                        zAxis.normalize();
+                    } else {
+                        const nParent = (parentNormal && parentNormal.lengthSq() > 1e-8)
+                            ? parentNormal.clone().normalize()
+                            : new THREE.Vector3(0, 0, 1);
+                        zAxis = new THREE.Vector3().crossVectors(nParent, yAxis);
+                        if (zAxis.lengthSq() < 1e-8) {
+                            zAxis = Math.abs(yAxis.y) < 0.92
+                                ? new THREE.Vector3(0, 1, 0).cross(yAxis)
+                                : new THREE.Vector3(1, 0, 0).cross(yAxis);
+                        }
+                        zAxis.normalize();
                     }
-                    zAxis.normalize();
                     const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
                     zAxis.crossVectors(xAxis, yAxis).normalize();
                     mesh.position.copy(seat);
@@ -781,16 +793,13 @@
                     mesh.scale.setScalar(endScale);
                 };
                 if (showChainEndA) {
-                    // Prefer hwLeave (pin→through bow); never draped belly tangent
                     const leaveA = (slingObj.hwLeaveA && slingObj.hwLeaveA.lengthSq() > 1e-8)
                         ? slingObj.hwLeaveA.clone().normalize()
                         : ((slingObj.shackleDirA && slingObj.shackleDirA.lengthSq() > 1e-8)
                             ? slingObj.shackleDirA.clone().normalize() : dirFromA.clone());
                     const crownA = (typeof slingObj.bearingInsetA === 'number') ? slingObj.bearingInsetA : 0;
-                    // Hook master crown (inset 0) uses master tube; otherwise shackle bow stock
                     const parentRA = (crownA < 1e-6) ? masterTubeR : shackleTubeR;
                     const pullA = childTubeR + parentRA;
-                    // Master Link bottom-arc seat already includes steel-on-steel bearing contact (r_M + r_C)
                     const seatA = slingObj.masterSeatDirect && slingObj.pinA?.isVector3
                         ? slingObj.pinA.clone()
                         : ((slingObj.pinA && slingObj.pinA.isVector3)
@@ -798,7 +807,7 @@
                             : pts[0].clone().addScaledVector(leaveA, -(topLen - pullA)));
                     const nA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3)
                         ? slingObj.parentNormalA : new THREE.Vector3(0, 0, 1);
-                    orientEndLink(slingObj.chainTopA, seatA, leaveA, nA);
+                    orientEndLink(slingObj.chainTopA, seatA, leaveA, nA, slingObj.masterSeatDirect ? slingObj.masterCouplingNormal : null);
                 }
                 if (showChainEndB) {
                     const leaveB = (slingObj.hwLeaveB && slingObj.hwLeaveB.lengthSq() > 1e-8)

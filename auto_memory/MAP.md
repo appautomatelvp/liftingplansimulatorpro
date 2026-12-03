@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 13:27 | Nhánh: feat/horizon-clouds | Commit cuối: e1735c0 feat(physics,demo): AAA EN 818-2 chain/master-link interlock, broken cable Segment-CCD, Frustum-Fit & S-Curve Demo (7 seconds ago)
-Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 19:35 | Nhánh: feat/horizon-clouds | Commit cuối: f8ec16a docs(memory): record AAA rigging interlock, Segment-CCD & smooth Demo upgrade (6 hours ago)
+Tổng: 500 file, 93431 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3222 dòng)
@@ -32,9 +32,9 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (895 dòng)
+- src/sim/physics/step_engine.js (907 dòng)
 - src/sim/plan_wizard.js (650 dòng)
-- src/sim/rigging/draw_update.js (888 dòng)
+- src/sim/rigging/draw_update.js (897 dòng)
 - src/sim/session/prelift_reset.js (1165 dòng)
 - src/sim/state.js (625 dòng)
 - src/sim/telemetry.js (1201 dòng)
@@ -181,7 +181,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/graphics/GtaAtmosphericSky.js` | 234 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio |
 | `src/graphics/HorizonSkyDome.js` | 131 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
-| `src/graphics/index.js` | 82 |  |
+| `src/graphics/index.js` | 83 |  |
 | `src/graphics/JobsiteSiteVisuals.js` | 311 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
@@ -195,6 +195,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/graphics/SceneRenderer.js` | 351 |  ⚠️>300 |
 | `src/graphics/ShadowFreezeAndGpuProfile.js` | 123 | Nhận diện iGPU laptop (Intel Arc/Iris/UHD, SwiftShader) để tối ưu shadow/DPR và đóng băng Shadow Map khi vật thể đứng yên (Shadow Freeze) |
 | `src/graphics/SlingAngleGizmo.js` | 200 | Gizmo 3D cung góc dây cáp tương tác (hover/chọn): đường ngang đứt nét, vector dây, quạt cung xanh/vàng/đỏ, nhãn độ |
+| `src/graphics/SmoothGroundSlope.js` | 75 | Cập nhật góc nghiêng nền dốc mượt 60 FPS trực tiếp bằng transform (Zero-Rebuild, không tạo lại geometry và không spam DOM event) |
 | `src/graphics/SolidShellSealer.js` | 109 | Bịt kín lõi/đáy rỗng và bật hai mặt vật liệu cho xe 3D và kiện hàng tránh nhìn xuyên |
 | `src/graphics/SpecialtyCargoMeshes.js` | 158 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
@@ -208,8 +209,8 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/i18n/trial_cms_keys.js` | 47 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
 | `src/main.js` | 106 |  |
 | `src/rigging/BreakableJointFracture.js` | 176 | Gắn các chi tiết dễ gãy (fragile) vào kiện hàng bằng Breakable FixedJoint trong Rapier3D để tự ngắt văng nảy va chạm lẫn nhau khi vượt F_break, kèm móp lưới cục bộ (local vertex denting) cho bề mặt thin_shell |
-| `src/rigging/BrokenCableSegmentCCD.js` | 179 | Bộ giải va chạm liên tục (Node + Segment Midpoint CCD) chống xuyên góc OBB kiện hàng/dầm cho cáp đứt, kèm phản xạ đàn hồi (e=0.28), ma sát trượt (mu=0.45) và ngủ chống vi rung (<0.04 m/s) |
-| `src/rigging/BrokenCableWhipXPBD.js` | 246 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm Node+Segment CCD kèm nảy đàn hồi (e=0.28), ma sát trượt (mu=0.45) & ngủ chống rung cho cáp đứt |
+| `src/rigging/BrokenCableSegmentCCD.js` | 220 | Bộ giải va chạm liên tục (Node + Segment Midpoint CCD) hỗ trợ cả OBB hộp lẫn Hình Trụ (Bồn áp lực/Ống thép) với biên radius+0.03m, Post-Solve Surface Guard, nảy e=0.30, ma sát mu=0.45 & ngủ |
+| `src/rigging/BrokenCableWhipXPBD.js` | 243 | Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm Node+Segment CCD kèm nảy đàn hồi (e=0.28), ma sát trượt (mu=0.45) & ngủ chống rung cho cáp đứt |
 | `src/rigging/CableDynamicsXPBD.js` | 271 | Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi ⚠️>250 |
 | `src/rigging/CableMaterialBehavior.js` | 121 | Hành vi vật liệu XPBD (uốn cáp/xích/vải, lực cản gió ½ρCdAv²) và trạng thái bật giật hồi đàn hồi (whipPhase) khi đứt cáp |
 | `src/rigging/CableSurfaceWrapSolver.js` | 139 | Quấn đường cáp 4 nhánh quanh vỏ kiện hàng đặc biệt (Biến áp, Bồn, Xe) chống đâm xuyên thân kim loại, tính lực ép hướng tâm 2T*sin(theta/2) và tác dụng mô-men lệch tâm CoG thật trong Rapier3D |
@@ -222,7 +223,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/constraints/UnilateralCableConstraint.js` | 151 |  |
 | `src/rigging/CraneTippingAndCollision.js` | 169 | Vật lý cẩu 3D thực tế: tính góc nhấc chân chống/lật cẩu khi quá tải biểu đồ (>100%), chặn va chạm thân cẩu/cabin với kiện hàng (cấm cắt xuyên buồng lái) và quán tính đong đưa khi quay cần Slew |
 | `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
-| `src/rigging/DynamicRuptureHandler.js` | 238 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
+| `src/rigging/DynamicRuptureHandler.js` | 242 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
 | `src/rigging/FlatRackLashingPhysics.js` | 234 | Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý. |
 | `src/rigging/FractureDebrisPhysics.js` | 235 | Quản lý vật lý phá hủy chi tiết 3D thực tế: gãy rời rơi nảy trọng trường 6-DOF, móp biến dạng vỏ mỏng, điểm nóng ứng suất 3D, giải phóng vỏ va chạm & phục hồi khi Reset |
@@ -230,7 +231,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/HierarchicalNaming.js` | 177 | Thuật toán đệ quy đặt tên cáp & phụ kiện theo Cây Phân Cấp (LP1 -> LP11, LP12 -> LP111...) truy xuất nguồn gốc lực |
 | `src/rigging/HStyleLiftingBeam.js` | 188 | Cấu tạo 3D và thông số khớp nối H-Style Lifting Beam (tùy chọn trên Direct Hook/2-Cáp và dưới 4-Cáp/Twistlock) |
 | `src/rigging/ImpactDestructionFX.js` | 190 | Hệ thống phá hủy & va đập chuẩn Unreal/BeamNG: tính Hư Hại % theo động năng rơi 0.5*m*v^2, tia lửa kim loại & bụi bê tông InstancedMesh zero-GC, đứt dây chằng OOG trực quan |
-| `src/rigging/index.js` | 56 | src/rigging/index.js |
+| `src/rigging/index.js` | 58 | src/rigging/index.js |
 | `src/rigging/InextensibleCableGuard.js` | 93 | Bộ bảo vệ chiều dài bất biến cho cáp/xích (cấm giãn như dây thun: tính lực dọc trục thật theo độ giãn và kích hoạt đứt quá tải MBL khi bị kéo giằng vượt giới hạn đàn hồi) |
 | `src/rigging/LoadPathGravity.js` | 163 | Kết nối đường tải trọng lực (rơi tự do g=-9.81 khi mất cáp), mô-men lật τ=r×mg trên mặt đỡ và võng uốn dầm Euler-Bernoulli |
 | `src/rigging/PartContactDetector.js` | 193 | Phát hiện va chạm 3D thực thời giữa từng sợi dây cáp đang căng, dầm ngáng và mặt sàn lên từng bộ phận nhô ra dễ tổn thương của kiện hàng (tính lực ép tiếp xúc thật) |
@@ -239,7 +240,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/riggingConstants.js` | 69 | src/rigging/riggingConstants.js |
 | `src/rigging/RiggingPhysicsSolver.js` | 700 | src/rigging/RiggingPhysicsSolver.js ⚠️>300 |
 | `src/rigging/riggingUIStore.js` | 100 | src/rigging/riggingUIStore.js |
-| `src/rigging/RigidInertialDynamics.js` | 212 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
+| `src/rigging/RigidInertialDynamics.js` | 225 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
 | `src/rigging/RuptureTelemetryCalculator.js` | 131 | Tính khoảng sáng gầm theo 8 góc xoay thật, tải móc thực khi hàng chạm sàn/đứt cáp và khóa cứng trạng thái NGUY HIỂM khi có bất kỳ sợi cáp nào đứt |
 | `src/rigging/SlackCatenaryArc.js` | 210 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |
@@ -408,23 +409,23 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 895 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 907 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
-| `src/sim/rigging/draw_update.js` | 888 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
+| `src/sim/rigging/draw_update.js` | 897 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 181 |  |
 | `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 77 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
 | `src/sim/rigging/pool/CargoShellLocalPushSpecials.js` | 215 | Đẩy điểm cáp ra ngoài vỏ kiện hàng đặc thù trong hệ tọa độ cục bộ (bồn áp lực/ống, Open Top, Flat Rack OOG, Platform, ISO Tank) |
 | `src/sim/rigging/pool/CargoShellPushAndTopY.js` | 128 | Đẩy điểm cáp khỏi vỏ 3D kiện hàng (cả hệ tọa độ cục bộ & thế giới) và tìm cao độ đỉnh vỏ kiện tại (X, Z) |
 | `src/sim/rigging/pool/CargoWrapSolidAndRoof.js` | 231 | Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp |
 | `src/sim/rigging/pool/CatenaryAndPolylineUtils.js` | 220 | Đường cong võng catenary, đoạn dây đứt rũ xuống, quaternion lực căng và làm mượt polyline |
-| `src/sim/rigging/pool/ChainLinkInterlockMath.js` | 203 | Toán học cơ khí lồng móc Master Link–Coupling Link (tiếp xúc thép-thép r_M+r_C, xòe cung đáy >=2.4*r_C), kích thước xích EN 818-2 và khung Parallel Transport (Bishop) xoay 0°/90° |
+| `src/sim/rigging/pool/ChainLinkInterlockMath.js` | 242 | Toán học lồng móc vòng-qua-lỗ 0mm xuyên thép (P_B = P_barA + (a_B - r_A)*u), xòe cung đáy Master Link, chuẩn EN 818-2, làm mượt đường xích chùng 2 lượt & Parallel Transport 0°/90° |
 | `src/sim/rigging/pool/DrapedRopePathSolver.js` | 197 | Bộ giải quỹ đạo dây cáp mềm không giãn rủ quanh kiện hàng và điểm dây sling |
 | `src/sim/rigging/pool/ForgedHookAndCheeks.js` | 237 | Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu ASME BTH-1 có lỗ chốt |
 | `src/sim/rigging/pool/HardwareHooksAndClamps.js` | 168 | Dựng mô hình 3D các loại phụ kiện nâng hạ (móc mắt, móc xoay, master link, tăng đơ, cóc kẹp, bu-lông mắt, khuyên cáp, load cell, kẹp tôn, móc clevis) |
 | `src/sim/rigging/pool/HardwareOffsetsAndShackles.js` | 159 | Tính khoảng offset hình học các loại khóa nối/ma ní/mắt cáp và dựng 3D ma ní móng ngựa (Bow) & ma ní chữ D (Dee) |
-| `src/sim/rigging/pool/HookBlockAndPoolBuilder.js` | 232 | Dựng cụm Móc cẩu đa puly, quả cầu CoG, 8 tai cẩu/ma ní, dầm ngáng và pool 48 sợi cáp 3D tái sử dụng |
-| `src/sim/rigging/pool/index.js` | 115 | Điểm gom xuất các module tách từ src/sim/rigging/hook_pool.js (Strangler Fig Wave 6) nối qua GFX.HookPoolModules |
+| `src/sim/rigging/pool/HookBlockAndPoolBuilder.js` | 237 | Dựng cụm Móc cẩu đa puly, quả cầu CoG, 8 tai cẩu/ma ní, dầm ngáng và pool 48 sợi cáp 3D tái sử dụng |
+| `src/sim/rigging/pool/index.js` | 117 | Điểm gom xuất các module tách từ src/sim/rigging/hook_pool.js (Strangler Fig Wave 6) nối qua GFX.HookPoolModules |
 | `src/sim/rigging/pool/RopeCargoAndBeamRouting.js` | 167 | Điều hướng đoạn dây cáp vòng qua thân hàng, dầm ngáng và cắt giới hạn chiều dài |
 | `src/sim/rigging/pool/RopeClearanceAndWrap.js` | 245 | Giải đẩy điểm dây cáp khỏi hộp, ống, cầu, móc, nóc hàng và tạo góc ôm căng |
 | `src/sim/rigging/pool/RopeLengthAndBendSolver.js` | 211 | Bộ giải chiều dài cố định, bán kính uốn tối thiểu, độ căng và đẩy điểm khỏi khối hàng |
@@ -476,7 +477,7 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/LpAndCogMapBinder.js` | 104 | Gắn sự kiện tab tai cẩu LP1-LP4, bản đồ kéo thả trọng tâm 2D CoG và nút đưa CoG về tâm |
 | `src/sim/session/presets/OrientationAndDualProjBinder.js` | 203 | Gắn sự kiện xoay góc Yaw/Pitch/Roll, hướng kéo Pull Vector, chế độ 3D/2D Dual Projection và nút góc nhìn Camera Preset |
 | `src/sim/session/presets/RiggingStoreCardsBinder.js` | 140 | Gắn sự kiện chọn thẻ Dầm ngáng (Spreader/H-Beam/STS), chủng loại Cáp treo và Phụ kiện Ma ní/Móc |
-| `src/sim/session/presets/SiteEngineeringCalculator.js` | 201 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
+| `src/sim/session/presets/SiteEngineeringCalculator.js` | 218 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
 | `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 190 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/TopDropdownsAndTogglesBinder.js` | 184 | Quản lý menu dropdown thanh trên, nút HUD mở rộng, checkbox hiển thị 3D và 4 nút bật/tắt nhanh (Quick Toggles) |
 | `src/sim/session/presets/UiDictCargoRigging.js` | 225 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
@@ -511,8 +512,8 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/ui/demo/DemoCameraRig.js` | 204 | Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (bao trọn y=0..hookY với bottomPadding 14% cho Demo HUD), 4 chế độ êm ái (<=0.22 rad/s) & đồng bộ chuột mượt |
 | `src/ui/demo/DemoDirector.js` | 217 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoHudOverlay.js` | 170 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột theo Bass, phụ đề 7 Hồi song ngữ VI/EN, nút tua nhanh chương, Tạm dừng, Nhạc và Thoát Esc) |
-| `src/ui/demo/DemoSceneActions.js` | 244 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động) |
-| `src/ui/demo/DemoSmoothTransitions.js` | 145 | Bộ điều khiển nâng hạ S-Curve mượt (tốc độ đỉnh <=0.7 m/s, không nhảy hookY quá 0.025m/khung hình) và nội suy liên tục gió/mưa/độ dốc cho Chế Độ Demo |
+| `src/ui/demo/DemoSceneActions.js` | 246 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động) |
+| `src/ui/demo/DemoSmoothTransitions.js` | 210 | Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng (tự tính tautHookY cho mọi kiện hàng kể cả bồn 19.75m) và nội suy mượt 60 FPS gió/mưa/độ dốc không spam DOM event cho Demo |
 | `src/ui/demo/DemoTimeLapseSky.js` | 79 | Nội suy liên tục Time-Lapse bầu trời & góc mặt trời GTA 6 cho 19 giây đầu Hồi 1 (0–4s Dark Studio → 4–19s Bình minh 05:30 → Sáng 10:00 → Hoàng hôn 16:45 → Chạng vạng 19:00) |
 | `src/ui/demo/DemoTimelineScript.js` | 167 | Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, Frustum-Fit toàn cảnh không khuất đáy, nâng hạ S-Curve mượt, cận cảnh duy nhất 3.3s lúc đứt cáp Hồi 5 & Show-Then-Hide) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
@@ -540,13 +541,12 @@ Tổng: 500 file, 93181 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
 | `test/cargo_labels.test.js` | 63 |  |
 | `test/catalog_client.test.js` | 94 |  |
-| `test/chain_interlock_and_whip_ccd.test.js` | 137 | Kiểm chứng hình học khớp nối Master Link–Coupling Link (>=2.4*r_C), chuẩn mắt xích EN 818-2 + Parallel Transport 0°/90° và va chạm cáp đứt Node+Segment CCD nảy đàn hồi |
+| `test/chain_interlock_and_whip_ccd.test.js` | 158 | Kiểm chứng công thức lồng vòng xuyên lỗ rỗng 0mm xuyên (Hook→Master→Coupling→Xích), làm mượt xích chùng Laplacian+Resampling & CCD cáp đứt hình Hộp + Hình Trụ (Pressure Vessel 19.75m) |
 | `test/cms_data.test.js` | 187 |  |
 | `test/cog_gizmo_drag.test.js` | 131 |  |
 | `test/cog_tilt_stability.test.js` | 231 |  |
 | `test/compound_collider_zero_penetration.test.js` | 67 |  |
 | `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
-| `test/demo_mode_beat_sync.test.js` | 210 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
+| `test/demo_mode_beat_sync.test.js` | 248 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
 | `test/deployment_environment.test.js` | 21 |  |
-| `test/dnv_four_point_lift.test.js` | 93 |  |

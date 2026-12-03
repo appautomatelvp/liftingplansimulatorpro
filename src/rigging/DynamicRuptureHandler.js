@@ -1,6 +1,7 @@
 // @purpose: Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
+import { resolveCargoColliderShapeType } from './BrokenCableSegmentCCD.js';
 import { shouldForceOverstretchSnap } from './InextensibleCableGuard.js';
 
 const _a = new THREE.Vector3();
@@ -8,14 +9,17 @@ const _b = new THREE.Vector3();
 
 function buildSolidObbs(bridge) {
   const out = [];
-  // Collide severed cable stubs against cargo & OOG crate (plus floor y=0), NOT overhead beams that trap stub anchors
+  const cargoType = typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state?.cargoType : null;
   for (const bodyId of ['cargo', 'oog_payload']) {
     const meta = bridge.bodyMeta.get(bodyId);
     if (!meta?.dims) continue;
     const tf = bridge.getTransform(bodyId);
+    const half = new THREE.Vector3(meta.dims.l * 0.5, meta.dims.h * 0.5, meta.dims.w * 0.5);
     out.push({
+      shapeType: bodyId === 'cargo' ? resolveCargoColliderShapeType(meta.cargoType || cargoType) : 'box',
       center: new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z),
-      halfExtents: new THREE.Vector3(meta.dims.l * 0.5, meta.dims.h * 0.5, meta.dims.w * 0.5),
+      half,
+      halfExtents: half,
       quat: new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w)
     });
   }
@@ -123,7 +127,7 @@ export class DynamicRuptureHandler {
       breakFraction: 0.5,
       diameterMm: link.diameterMm || 24,
       material: link.material || 'wire',
-      segmentsPerHalf: 10
+      segmentsPerHalf: 20
     });
     _a.set(link.worldA.x, link.worldA.y, link.worldA.z);
     _b.set(link.worldB.x, link.worldB.y, link.worldB.z);

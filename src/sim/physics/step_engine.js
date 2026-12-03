@@ -423,33 +423,35 @@
             let dirA = dirs.leave.clone();
             let dirB = dirs.arrive.clone();
 
-            // Fan multiple hook-hung legs along the Master Link bottom saddle arc (steel-on-steel r_M + r_C, >= 2.4 * r_C spacing)
-            let masterSeatWorld = null;
+            // Fan multiple hook-hung legs along the REAL Master Link bottom semicircle arc (0mm Ring-Through-Ring interlock)
+            let masterSeat = null;
             if (cable && cable.a && cable.a.kind === 'hook' && (role === 'upper' || role === 'leg') && !isBrokenStub) {
                 const hookCables = (phy.cables || []).filter(c =>
                     c.role === role && c.a && c.a.kind === 'hook' && !(typeof cableIsBroken === 'function' && cableIsBroken(c)));
+                const mqTmp = new THREE.Quaternion();
                 const masterNVec = new THREE.Vector3(1, 0, 0);
                 if (typeof hookAssemblyGroup !== 'undefined' && hookAssemblyGroup) {
-                    const mqTmp = new THREE.Quaternion();
                     hookAssemblyGroup.getWorldQuaternion(mqTmp);
                     masterNVec.applyQuaternion(mqTmp);
                 }
                 const mlBearing = (typeof masterLinkMesh !== 'undefined' && masterLinkMesh?.userData?.bearing) || null;
-                const rIn = mlBearing ? Math.max(0.045, mlBearing.width * 0.5 - mlBearing.tubeR) : 0.068;
-                const rM = mlBearing ? mlBearing.tubeR : 0.022;
-                const rC = (typeof chainEndLinkTubeRadius === 'function' ? chainEndLinkTubeRadius(THREE.MathUtils.clamp(((sling.drawMeta.diaMm || 16) / 16) * 0.82, 0.72, 1.12)) : 0.014);
+                const arcR = mlBearing?.arcRadius || 0.090;
+                const rM = mlBearing?.tubeR || 0.022;
+                const endSc = THREE.MathUtils.clamp(((sling.drawMeta.diaMm || 16) / 16) * 0.82, 0.72, 1.12);
+                const rC = (typeof chainEndLinkTubeRadius === 'function' ? chainEndLinkTubeRadius(endSc) : 0.014 * endSc);
+                const aC = 0.0435 * endSc;
+                const arcCtr = (typeof hookAssemblyGroup !== 'undefined' && hookAssemblyGroup && mlBearing?.arcCenterY != null)
+                    ? new THREE.Vector3(0, mlBearing.arcCenterY, 0).applyQuaternion(mqTmp).add(hookAssemblyGroup.position)
+                    : new THREE.Vector3(pointA.x, pointA.y + 0.020, pointA.z);
                 const branches = hookCables.map(hc => ({
                     index: hc.index,
                     dir: (typeof attachWorld === 'function' ? attachWorld(hc.b).sub(attachWorld(hc.a)) : dirA.clone())
                 }));
                 const seats = (typeof RIG !== 'undefined' && RIG.computeMasterLinkSaddleSeats)
-                    ? RIG.computeMasterLinkSaddleSeats(branches, { center: pointA, planeNormal: masterNVec, upAxis: { x: 0, y: 1, z: 0 }, innerRadius: rIn, masterTubeR: rM, couplingTubeR: rC })
+                    ? RIG.computeMasterLinkSaddleSeats(branches, { arcCenter: arcCtr, center: pointA, planeNormal: masterNVec, upAxis: { x: 0, y: 1, z: 0 }, arcRadius: arcR, masterTubeR: rM, couplingTubeR: rC, couplingInnerHalf: aC })
                     : [];
-                const mine = seats.find(s => s.index === index);
-                if (mine) {
-                    masterSeatWorld = new THREE.Vector3(mine.seatPoint.x, mine.seatPoint.y, mine.seatPoint.z);
-                    sling.drawMeta.hookFanOffset = mine.offsetFromCenter.z;
-                }
+                masterSeat = seats.find(s => s.index === index) || null;
+                if (masterSeat) sling.drawMeta.hookFanOffset = masterSeat.offsetFromCenter.z;
             }
 
             const slingLook = itemSlingType || 'wire';
@@ -557,13 +559,23 @@
                 }
             }
 
-            // Visual seat on the master-link bottom saddle arc (shifts both pinA and visA uniformly so chain exits cleanly)
-            const seatA = masterSeatWorld ? masterSeatWorld.clone() : pointA.clone();
-            if (masterSeatWorld && !isBrokenStub) {
-                visA.add(masterSeatWorld.clone().sub(pointA));
+            // True Ring-Through-Ring 0mm seat: pinA = Coupling Link/Eye top inner crown; visA = Link #0 (chain) or ferrule exit (wire)
+            const seatA = masterSeat ? new THREE.Vector3(masterSeat.crownOrigin.x, masterSeat.crownOrigin.y, masterSeat.crownOrigin.z) : pointA.clone();
+            if (masterSeat && !isBrokenStub) {
+                const prevInsetA = visA.distanceTo(pointA);
+                if (slingLook === 'chain') {
+                    visA.set(masterSeat.chainStart.x, masterSeat.chainStart.y, masterSeat.chainStart.z);
+                    const deltaA = Math.max(0, visA.distanceTo(pointA) - prevInsetA);
+                    if (deltaA > 1e-4) visLen = Math.max(0.16, visLen - deltaA);
+                } else {
+                    visA.copy(seatA).addScaledVector(dirA, prevInsetA);
+                }
+                sling.masterCouplingNormal = new THREE.Vector3(masterSeat.planeNormal.x, masterSeat.planeNormal.y, masterSeat.planeNormal.z);
+            } else {
+                sling.masterCouplingNormal = null;
             }
             sling.pinA = seatA;
-            sling.masterSeatDirect = Boolean(masterSeatWorld && !isBrokenStub);
+            sling.masterSeatDirect = Boolean(masterSeat && !isBrokenStub);
             // True hardware pin for end-B (cargo/beam) — never the path tip after insets
             sling.pinB = pointB.clone();
             // Hardware leave through the bow (pin → sling). Keep SEPARATE from draped

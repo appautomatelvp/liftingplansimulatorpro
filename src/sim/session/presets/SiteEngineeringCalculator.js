@@ -149,17 +149,34 @@ export function bindSiteAndBoomControls(deps) {
         document.getElementById(id)?.addEventListener('change', runSiteCalc);
     });
 
+    if (typeof window !== 'undefined' && deps.GFX?.setGroundSlopeVisualSmooth) {
+        window.setGroundSlopeVisualSmooth = (angleDeg, opts = {}) => deps.GFX.setGroundSlopeVisualSmooth(angleDeg, {
+            dunnageGroup: typeof deps.getDunnageGroup === 'function' ? deps.getDunnageGroup() : null,
+            state: deps.state,
+            applyLockedPose: deps.applyLockedPose,
+            ...opts
+        });
+    }
+
     const rngSlope = document.getElementById('rng-ground-slope');
     const valSlope = document.getElementById('val-ground-slope');
     if (rngSlope && valSlope) {
         rngSlope.addEventListener('input', () => {
             const slopeVal = parseFloat(rngSlope.value) || 0;
-            if (deps.state) deps.state.groundSlopeDeg = slopeVal;
             valSlope.textContent = `${slopeVal.toFixed(1)}°`;
-            runSiteCalc();
-            if (deps.state?.poseLock && typeof deps.applyLockedPose === 'function') {
-                deps.applyLockedPose();
+            if (typeof window !== 'undefined' && typeof window.setGroundSlopeVisualSmooth === 'function') {
+                window.setGroundSlopeVisualSmooth(slopeVal, { syncUi: false });
+            } else {
+                if (deps.state) deps.state.groundSlopeDeg = slopeVal;
+                runSiteCalc();
+                if (deps.state?.poseLock && typeof deps.applyLockedPose === 'function') deps.applyLockedPose();
             }
+        });
+        rngSlope.addEventListener('change', () => {
+            const slopeVal = parseFloat(rngSlope.value) || 0;
+            if (deps.state) deps.state.groundSlopeDeg = slopeVal;
+            runSiteCalc();
+            if (deps.state?.poseLock && typeof deps.applyLockedPose === 'function') deps.applyLockedPose();
         });
     }
 

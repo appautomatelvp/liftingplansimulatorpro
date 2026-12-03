@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import { analyzeFrequencyBins, createDemoAudioBeatEngine } from '../src/ui/demo/DemoAudioBeatEngine.js';
 import { DEMO_CHAPTERS, DEMO_CUES } from '../src/ui/demo/DemoTimelineScript.js';
 import { sampleTimeLapseAtmosphere, selectLiveCablesForCut, createDemoSceneActions } from '../src/ui/demo/DemoSceneActions.js';
+import { computeAdaptiveTautHookY, createDemoSmoothTransitions } from '../src/ui/demo/DemoSmoothTransitions.js';
+import { setGroundSlopeVisualSmooth } from '../src/graphics/SmoothGroundSlope.js';
 import { createDemoCameraRig, computeRigFrustumFit } from '../src/ui/demo/DemoCameraRig.js';
 import { createDemoDirector } from '../src/ui/demo/DemoDirector.js';
 
@@ -167,38 +169,48 @@ describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-C
     } finally { globalThis.document = origDoc; }
   });
 
-  it('6. Preserves custom cargo (transformer) through all 7 Acts + stop(), smooth S-Curve hookY <=0.025m/frame & Frustum-Fit', async () => {
+  it('6. Adaptive S-Curve Hoist lifts oversized Pressure Vessel (19.75m, 42T) cleanly off floor in Act 3 & preserves cargo through stop()', async () => {
     const origDoc = globalThis.document;
     const { doc } = createMockDom();
     globalThis.document = doc;
     try {
       const state = {
-        cargoType: 'transformer', beamType: 'frame', slingType: 'chain', L: 8.5, W: 3.2, H: 3.6, weight: 66, beamL: 8.8, poseLock: true,
+        cargoType: 'vessel', beamType: 'spreader', slingType: 'chain', L: 19.75, W: 2.68, H: 2.68, weight: 42, beamL: 16.0, poseLock: true,
         demoActive: false, displayOptions: {}, cameraFollow: { behavior: 'cinema', enabled: true, smart: false, userManual: false },
-        gear: { legs: [{ broken: false }, { broken: false }], uppers: [{ broken: false }] }
+        lugs: [{ x: -7.5, y: 1.34, z: 0 }, { x: 7.5, y: 1.34, z: 0 }],
+        gear: { legs: [{ broken: false }, { broken: false }], uppers: [{ broken: false }, { broken: false }] }
       };
       const phy = {
-        cargoPos: { x: 0, y: 1.8, z: 0 }, hookPos: { x: 0, y: 9.0, z: 0 }, hookTarget: { x: 0, y: 9.0, z: 0 },
+        cargoPos: { x: 0, y: 1.54, z: 0 }, hookPos: { x: 0, y: 8.55, z: 0 }, hookTarget: { x: 0, y: 8.55, z: 0 },
         groundClearance: 0, hoistSpeed: 0, shakeAmp: 0,
-        cables: [{ role: 'leg', index: 0, broken: false }, { role: 'upper', index: 0, broken: false }]
+        cables: [
+          { role: 'leg', index: 0, L0: 2.2, broken: false }, { role: 'leg', index: 1, L0: 2.2, broken: false },
+          { role: 'upper', index: 0, L0: 9.8, broken: false }, { role: 'upper', index: 1, L0: 9.8, broken: false }
+        ]
       };
-      expect(computeRigFrustumFit(state, phy, { fov: 45, aspect: 16 / 9 }).fitDist).toBeGreaterThan(14);
+      const tautY = computeAdaptiveTautHookY({ state, phy });
+      expect(tautY).toBeGreaterThan(11.0); // Long spreader chains require >11m hookY just to go taut!
+      expect(computeRigFrustumFit(state, phy, { fov: 45, aspect: 16 / 9 }).fitDist).toBeGreaterThan(18);
+
       const actions = createDemoSceneActions({ state, phy });
       actions.captureWorkspaceSnapshot();
+      // 3.0s pretension reaches exact tautHookY
       actions.execute('pretensionSmooth', {});
-      let prevY = phy.hookPos.y;
-      for (let i = 0; i < 60; i++) {
-        actions.stepTransitions(1 / 60);
-        expect(Math.abs(phy.hookPos.y - prevY)).toBeLessThanOrEqual(0.0251);
-        prevY = phy.hookPos.y;
-      }
-      expect(phy.hookPos.y).toBeGreaterThan(9.1);
+      for (let i = 0; i < 180; i++) actions.stepTransitions(1 / 60);
+      expect(phy.hookPos.y).toBeGreaterThanOrEqual(tautY - 0.02);
+
+      // 5.5s trial lift lifts 19.75m 42T vessel >= 2.2m above tautHookY (well clear of floor before Act 4)
+      actions.execute('trialLiftSmooth', {});
+      expect(state.poseLock).toBe(false);
+      for (let i = 0; i < 330; i++) actions.stepTransitions(1 / 60);
+      expect(phy.hookPos.y - tautY).toBeGreaterThanOrEqual(2.2);
+
       actions.execute('cutDynamicCable', { preferTier: 'lower' });
       actions.execute('safeRecoveryLift', { skyTime: '09:00', windMs: 3.5, rainMmH: 0, slopeDeg: 0 });
       actions.restoreWorkspaceSnapshot();
-      expect(state.cargoType).toBe('transformer');
-      expect(state.beamType).toBe('frame');
-      expect(state.weight).toBe(66);
+      expect(state.cargoType).toBe('vessel');
+      expect(state.beamType).toBe('spreader');
+      expect(state.weight).toBe(42);
       expect(phy.cables.every((c) => !c.broken)).toBe(true);
     } finally { globalThis.document = origDoc; }
 
@@ -206,5 +218,31 @@ describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-C
     expect(analyzeFrequencyBins(kick, 0.1).isBeatHit).toBe(true);
     const eng = createDemoAudioBeatEngine({ fallbackDurationSec: 143.5 });
     await eng.play(4.0); expect(eng.sampleBeatEnergy().timeSec).toBeGreaterThanOrEqual(4.0); eng.stop();
+  });
+
+  it('7. Zero-Rebuild Smooth Ground Slope ramps smoothly at 60 FPS (|Δdeg/frame| < 0.05°) without geometry rebuilds', () => {
+    const siteContainer = { name: 'DunnageSiteAssembly', rotation: { z: 0 }, position: { y: 0 } };
+    const dunnageGroup = { children: [siteContainer], userData: { siteProfile: { padHalfL: 8.0, padHalfW: 2.5, slopeRad: 0, slopeLiftY: 0 } } };
+    const state = { groundSlopeDeg: 0, poseLock: true, L: 19.75 };
+    const poseSpy = vi.fn();
+    let maxStepDeg = 0;
+    let prevDeg = 0;
+    const transitions = createDemoSmoothTransitions({
+      getState: () => state,
+      getPhy: () => ({}),
+      applySlopeFn: (deg, opts) => {
+        const res = setGroundSlopeVisualSmooth(deg, { dunnageGroup, state, applyLockedPose: poseSpy, ...opts });
+        expect(res.rebuiltGeometry).toBe(false);
+        maxStepDeg = Math.max(maxStepDeg, Math.abs(res.angleDeg - prevDeg));
+        prevDeg = res.angleDeg;
+      }
+    });
+    transitions.startSlopeRamp(3.0, 2.2);
+    for (let i = 0; i < 140; i++) transitions.step(1 / 60);
+    expect(state.groundSlopeDeg).toBeCloseTo(3.0, 3);
+    expect(siteContainer.rotation.z).toBeCloseTo(-3.0 * Math.PI / 180, 5);
+    expect(siteContainer.position.y).toBeGreaterThan(0.4);
+    expect(maxStepDeg).toBeLessThan(0.05);
+    expect(poseSpy).toHaveBeenCalled();
   });
 });

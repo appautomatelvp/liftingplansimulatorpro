@@ -50,6 +50,7 @@ export {
   evaluateDunnageSupportSurface,
   sampleDunnageContactPointsForCargo
 } from './JobsiteSiteVisuals.js';
+export { setGroundSlopeVisualSmooth } from './SmoothGroundSlope.js';
 export {
   computeElevationMarkers,
   createElevationRulerTool

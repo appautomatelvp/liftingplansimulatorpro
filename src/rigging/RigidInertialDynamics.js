@@ -2,6 +2,13 @@
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
 import {
+  resolveCargoColliderShapeType,
+  resolveSweptCableNodeCCD,
+  applyBrokenCableBounceAndFriction,
+  BROKEN_CABLE_RESTITUTION,
+  BROKEN_CABLE_SLIDE_MU
+} from './BrokenCableSegmentCCD.js';
+import {
   applyMaterialCoulombContact,
   resolveInterCableCapsuleCollisions,
   resolveSweptSphereObbCCD
@@ -165,19 +172,25 @@ export function stepDetachedBodyUnderGravity(bodyState, dt = 1 / 60, {
 
 function buildCargoObbList(cargoPos, cargoQuat, dims) {
   if (!cargoPos) return [];
+  const half = new THREE.Vector3(((dims && dims.L) || 6) * 0.5, ((dims && dims.H) || 2.5) * 0.5, ((dims && dims.W) || 2.4) * 0.5);
   return [{
     center: cargoPos,
-    half: new THREE.Vector3(((dims && dims.L) || 6) * 0.5, ((dims && dims.H) || 2.5) * 0.5, ((dims && dims.W) || 2.4) * 0.5),
-    quat: cargoQuat || new THREE.Quaternion()
+    half,
+    halfExtents: half,
+    quat: cargoQuat || new THREE.Quaternion(),
+    shapeType: resolveCargoColliderShapeType(dims && dims.cargoType)
   }];
 }
 
 export function applyBrokenTipCCD(tip, vel, previous, radius, cargoPos, cargoQuat, dims, groundY = 0) {
   if (!previous) return { collided: false, normal: null };
-  const ccd = resolveSweptSphereObbCCD(previous, tip, radius, buildCargoObbList(cargoPos, cargoQuat, dims), groundY);
+  const ccd = resolveSweptCableNodeCCD(previous, tip, radius, buildCargoObbList(cargoPos, cargoQuat, dims), groundY);
   if (!ccd.collided) return { collided: false, normal: null };
   tip.copy(ccd.position);
-  vel.copy(applyMaterialCoulombContact(vel, ccd.normal, 'steel_on_steel', 12, 1 / 60).velocity);
+  vel.copy(applyBrokenCableBounceAndFriction(vel, ccd.normal, {
+    restitution: BROKEN_CABLE_RESTITUTION,
+    muKinetic: BROKEN_CABLE_SLIDE_MU
+  }).velocity);
   return { collided: true, normal: ccd.normal };
 }
 
@@ -190,7 +203,7 @@ export function stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, loo
       breakFraction: br.frac || 0.5,
       diameterMm: (meta && meta.diaMm) || 16,
       material: look,
-      segmentsPerHalf: Math.max(8, (slingObj && slingObj.numSegments) || 10)
+      segmentsPerHalf: Math.max(18, (slingObj && slingObj.numSegments) || 18)
     });
     slingObj._whipHalf = half;
   }

@@ -110,6 +110,8 @@ export {
 } from './DrapedRopePathSolver.js';
 export {
   getEn818ChainSpec,
+  computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
+  smoothAndResampleChainPolyline,
   computeParallelTransportChainFrames
 } from './ChainLinkInterlockMath.js';

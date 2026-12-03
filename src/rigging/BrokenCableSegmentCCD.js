@@ -1,26 +1,75 @@
-// @purpose: Bộ giải va chạm liên tục (Node + Segment Midpoint CCD) chống xuyên góc OBB kiện hàng/dầm cho cáp đứt, kèm phản xạ đàn hồi (e=0.28), ma sát trượt (mu=0.45) và ngủ chống vi rung (<0.04 m/s)
+// @purpose: Bộ giải va chạm liên tục (Node + Segment Midpoint CCD) hỗ trợ cả OBB hộp lẫn Hình Trụ (Bồn áp lực/Ống thép) với biên radius+0.03m, Post-Solve Surface Guard, nảy e=0.30, ma sát mu=0.45 & ngủ
 import * as THREE from 'three';
 
-export const BROKEN_CABLE_CCD_MARGIN = 0.025;
-export const BROKEN_CABLE_RESTITUTION = 0.28;
+export const BROKEN_CABLE_CCD_MARGIN = 0.03;
+export const BROKEN_CABLE_RESTITUTION = 0.30;
 export const BROKEN_CABLE_SLIDE_MU = 0.45;
 export const BROKEN_CABLE_SLEEP_SPEED = 0.04;
+
+const CYLINDER_CARGO_TYPES = new Set(['vessel', 'pressure_vessel', 'pipe', 'steel_pipe', 'isotank', 'tank', 'cylindrical']);
+
+export function resolveCargoColliderShapeType(cargoType) {
+  return CYLINDER_CARGO_TYPES.has(String(cargoType || '').toLowerCase()) ? 'cylinder' : 'box';
+}
 
 const _invQ = new THREE.Quaternion();
 const _local = new THREE.Vector3();
 const _tmpN = new THREE.Vector3();
 const _midPrev = new THREE.Vector3();
 const _midCurr = new THREE.Vector3();
+const _ccdStart = new THREE.Vector3();
+const _ccdStep = new THREE.Vector3();
+const _ccdCur = new THREE.Vector3();
+const _ccdHitN = new THREE.Vector3();
+const _ccdNorm = new THREE.Vector3();
 
-function pushPointOutOfObbLocal(point, margin, box, normalOut) {
-  if (!box?.center || !box?.half || !box?.quat) return 0;
-  _invQ.copy(box.quat).invert();
-  _local.copy(point).sub(box.center).applyQuaternion(_invQ);
+function pushPointOutOfCylinderLocal(point, margin, shape, normalOut) {
+  const half = shape.half || shape.halfExtents;
+  if (!shape?.center || !half || !shape?.quat) return 0;
+  _invQ.copy(shape.quat).invert();
+  _local.copy(point).sub(shape.center).applyQuaternion(_invQ);
 
-  const hx = box.half.x ?? box.half.hx ?? 0.1;
-  const hy = box.half.y ?? box.half.hy ?? 0.1;
-  const hz = box.half.z ?? box.half.hz ?? 0.1;
+  const hx = half.x ?? half.hx ?? 1.0;
+  const hy = half.y ?? half.hy ?? 0.5;
+  const hz = half.z ?? half.hz ?? 0.5;
+  const cylR = Math.max(hy, hz);
+  const bodyHalfX = Math.max(0.05, hx - cylR * 0.45);
+  const clampedX = THREE.MathUtils.clamp(_local.x, -bodyHalfX, bodyHalfX);
+  const dx = _local.x - clampedX;
+  const radial = Math.hypot(_local.y, _local.z);
+  const distToAxis = Math.hypot(dx, radial);
+  const effR = cylR + margin;
 
+  // Finite capped cylinder / capsule test along local X axis (matches Pressure Vessel & Pipe)
+  if (Math.abs(_local.x) <= bodyHalfX) {
+    if (radial >= effR) return 0;
+    const depth = effR - radial;
+    if (radial > 1e-6) _tmpN.set(0, _local.y / radial, _local.z / radial);
+    else _tmpN.set(0, 1, 0);
+    normalOut.copy(_tmpN).applyQuaternion(shape.quat).normalize();
+    point.addScaledVector(normalOut, depth);
+    return depth;
+  }
+  if (distToAxis >= effR) return 0;
+  const depth = effR - distToAxis;
+  if (distToAxis > 1e-6) _tmpN.set(dx / distToAxis, _local.y / distToAxis, _local.z / distToAxis);
+  else _tmpN.set(Math.sign(_local.x) || 1, 0, 0);
+  normalOut.copy(_tmpN).applyQuaternion(shape.quat).normalize();
+  point.addScaledVector(normalOut, depth);
+  return depth;
+}
+
+function pushPointOutOfSolid(point, margin, shape, normalOut) {
+  if (!shape) return 0;
+  if (shape.shapeType === 'cylinder') return pushPointOutOfCylinderLocal(point, margin, shape, normalOut);
+  const half = shape.half || shape.halfExtents;
+  if (!shape.center || !half || !shape.quat) return 0;
+  _invQ.copy(shape.quat).invert();
+  _local.copy(point).sub(shape.center).applyQuaternion(_invQ);
+
+  const hx = half.x ?? half.hx ?? 0.1;
+  const hy = half.y ?? half.hy ?? 0.1;
+  const hz = half.z ?? half.hz ?? 0.1;
   const cx = THREE.MathUtils.clamp(_local.x, -hx, hx);
   const cy = THREE.MathUtils.clamp(_local.y, -hy, hy);
   const cz = THREE.MathUtils.clamp(_local.z, -hz, hz);
@@ -37,64 +86,39 @@ function pushPointOutOfObbLocal(point, margin, box, normalOut) {
     const penX = hx - Math.abs(_local.x);
     const penY = hy - Math.abs(_local.y);
     const penZ = hz - Math.abs(_local.z);
-    if (penY <= penX && penY <= penZ) {
-      _tmpN.set(0, _local.y >= 0 ? 1 : -1, 0);
-      depth = penY + margin;
-    } else if (penX <= penZ) {
-      _tmpN.set(_local.x >= 0 ? 1 : -1, 0, 0);
-      depth = penX + margin;
-    } else {
-      _tmpN.set(0, 0, _local.z >= 0 ? 1 : -1);
-      depth = penZ + margin;
-    }
+    if (penY <= penX && penY <= penZ) { _tmpN.set(0, _local.y >= 0 ? 1 : -1, 0); depth = penY + margin; }
+    else if (penX <= penZ) { _tmpN.set(_local.x >= 0 ? 1 : -1, 0, 0); depth = penX + margin; }
+    else { _tmpN.set(0, 0, _local.z >= 0 ? 1 : -1); depth = penZ + margin; }
   }
-  normalOut.copy(_tmpN).applyQuaternion(box.quat).normalize();
+  normalOut.copy(_tmpN).applyQuaternion(shape.quat).normalize();
   point.addScaledVector(normalOut, depth);
   return depth;
 }
 
-/**
- * Swept CCD check for a single point (`prevPos -> nextPos`) against OBB array & ground plane
- * using expanded safety margin (`cableRadius + 0.025 m`) to eliminate corner tunneling.
- */
-export function resolveSweptCableNodeCCD(prevPos, nextPos, cableRadius = 0.016, obbBoxes = [], groundY = 0) {
+/** Swept CCD check (`prevPos -> nextPos`) against Box OBB & Cylinder colliders + ground plane (`margin = r + 0.03m`). */
+export function resolveSweptCableNodeCCD(prevPos, nextPos, cableRadius = 0.016, colliders = [], groundY = 0) {
   const margin = Math.max(0.012, cableRadius) + BROKEN_CABLE_CCD_MARGIN;
-  const start = prevPos ? prevPos.clone() : nextPos.clone();
-  const target = nextPos.clone();
-  const travel = target.distanceTo(start);
-  const steps = Math.max(1, Math.min(28, Math.ceil(travel / Math.max(0.012, margin * 0.45))));
-  const stepVec = target.clone().sub(start).multiplyScalar(1 / steps);
-
-  const cur = start.clone();
-  const normal = new THREE.Vector3(0, 1, 0);
-  const hitN = new THREE.Vector3();
-  let collided = false;
-  let maxDepth = 0;
+  _ccdStart.copy(prevPos || nextPos);
+  const travel = nextPos.distanceTo(_ccdStart);
+  const steps = Math.max(1, Math.min(8, Math.ceil(travel / Math.max(0.03, margin * 0.85))));
+  _ccdStep.subVectors(nextPos, _ccdStart).multiplyScalar(1 / steps);
+  _ccdCur.copy(_ccdStart);
+  _ccdNorm.set(0, 1, 0);
+  let collided = false, maxDepth = 0;
+  const minY = (Number.isFinite(groundY) ? groundY : 0) + margin;
 
   for (let s = 0; s < steps; s++) {
-    cur.add(stepVec);
-    for (let i = 0; i < obbBoxes.length; i++) {
-      const depth = pushPointOutOfObbLocal(cur, margin, obbBoxes[i], hitN);
-      if (depth > 0) {
-        collided = true;
-        maxDepth = Math.max(maxDepth, depth);
-        normal.copy(hitN);
-      }
+    _ccdCur.add(_ccdStep);
+    for (let i = 0; i < colliders.length; i++) {
+      const depth = pushPointOutOfSolid(_ccdCur, margin, colliders[i], _ccdHitN);
+      if (depth > 0) { collided = true; maxDepth = Math.max(maxDepth, depth); _ccdNorm.copy(_ccdHitN); }
     }
-    const minY = (Number.isFinite(groundY) ? groundY : 0) + margin;
-    if (cur.y < minY) {
-      maxDepth = Math.max(maxDepth, minY - cur.y);
-      cur.y = minY;
-      collided = true;
-      normal.set(0, 1, 0);
-    }
+    if (_ccdCur.y < minY) { maxDepth = Math.max(maxDepth, minY - _ccdCur.y); _ccdCur.y = minY; collided = true; _ccdNorm.set(0, 1, 0); }
   }
-  return { position: cur, collided, normal, depth: maxDepth, margin };
+  return { position: collided ? _ccdCur.clone() : nextPos, collided, normal: collided ? _ccdNorm.clone() : _ccdNorm, depth: maxDepth, margin };
 }
 
-/**
- * Elastic metallic/concrete bounce (e ≈ 0.28) + Coulomb sliding friction (μ ≈ 0.45) + sleep guard (< 0.04 m/s).
- */
+/** Elastic bounce (e ≈ 0.30) + Coulomb sliding friction (μ ≈ 0.45) + sleep guard (< 0.04 m/s). */
 export function applyBrokenCableBounceAndFriction(vel, normal, {
   restitution = BROKEN_CABLE_RESTITUTION,
   muKinetic = BROKEN_CABLE_SLIDE_MU,
@@ -106,10 +130,8 @@ export function applyBrokenCableBounceAndFriction(vel, normal, {
   if (vn < 0) {
     const e = Math.abs(vn) < 0.08 ? 0 : restitution;
     const tangent = out.clone().addScaledVector(n, -vn);
-    const vt = tangent.length();
-    if (vt > 1e-6) {
-      const damp = Math.max(0, 1 - muKinetic * Math.min(1, Math.abs(vn) * 0.65 + 0.45));
-      tangent.multiplyScalar(damp);
+    if (tangent.length() > 1e-6) {
+      tangent.multiplyScalar(Math.max(0, 1 - muKinetic * Math.min(1, Math.abs(vn) * 0.65 + 0.45)));
     }
     out.copy(tangent).addScaledVector(n, -e * vn);
   }
@@ -118,50 +140,71 @@ export function applyBrokenCableBounceAndFriction(vel, normal, {
   return { velocity: out, sleeping };
 }
 
-/**
- * Enforces Segment-Midpoint Swept CCD across every segment (i, i+1) in a broken cable branch
- * so straight links between two outside nodes NEVER clip through sharp cargo/beam OBB corners.
- */
-export function resolveBranchSegmentMidpointsCCD(branch, cableRadius, obbBoxes = [], groundY = 0) {
+/** Segment-Midpoint Swept CCD across every segment (i, i+1) so straight links never clip corners or curved hulls. */
+export function resolveBranchSegmentMidpointsCCD(branch, cableRadius, colliders = [], groundY = 0) {
   if (!branch?.positions || branch.positions.length < 2) return 0;
   const { positions, previous, invMasses } = branch;
   let corrections = 0;
-
   for (let i = 0; i < positions.length - 1; i++) {
-    const wa = invMasses[i], wb = invMasses[i + 1];
-    const wSum = wa + wb;
+    const wa = invMasses[i], wb = invMasses[i + 1], wSum = wa + wb;
     if (wSum <= 0) continue;
-
     _midPrev.addVectors(previous[i], previous[i + 1]).multiplyScalar(0.5);
     _midCurr.addVectors(positions[i], positions[i + 1]).multiplyScalar(0.5);
-    const hit = resolveSweptCableNodeCCD(_midPrev, _midCurr, cableRadius, obbBoxes, groundY);
+    const hit = resolveSweptCableNodeCCD(_midPrev, _midCurr, cableRadius, colliders, groundY);
     if (hit.collided) {
-      const corrX = hit.position.x - _midCurr.x;
-      const corrY = hit.position.y - _midCurr.y;
-      const corrZ = hit.position.z - _midCurr.z;
-      const fa = wa / wSum;
-      const fb = wb / wSum;
-      if (fa > 0) {
-        positions[i].x += corrX * fa * 1.15;
-        positions[i].y += corrY * fa * 1.15;
-        positions[i].z += corrZ * fa * 1.15;
-      }
-      if (fb > 0) {
-        positions[i + 1].x += corrX * fb * 1.15;
-        positions[i + 1].y += corrY * fb * 1.15;
-        positions[i + 1].z += corrZ * fb * 1.15;
-      }
+      const cx = hit.position.x - _midCurr.x, cy = hit.position.y - _midCurr.y, cz = hit.position.z - _midCurr.z;
+      const fa = wa / wSum, fb = wb / wSum;
+      if (fa > 0) { positions[i].x += cx * fa * 1.15; positions[i].y += cy * fa * 1.15; positions[i].z += cz * fa * 1.15; }
+      if (fb > 0) { positions[i + 1].x += cx * fb * 1.15; positions[i + 1].y += cy * fb * 1.15; positions[i + 1].z += cz * fb * 1.15; }
       corrections++;
     }
   }
   return corrections;
 }
 
-/** Damps micro-jitter to exact zero when the whole resting cable chain is below sleepSpeed (< 0.04 m/s). */
+/**
+ * Post-Solve Hard Surface Guard immediately prior to Three.js rendering:
+ * projects every free node and segment midpoint strictly outside ALL box OBB & cylinder colliders.
+ */
+export function enforcePostSolveSurfaceGuard(positions, cableRadius = 0.016, colliders = [], groundY = 0, pinFirst = true) {
+  if (!Array.isArray(positions) || positions.length < 2) return 0;
+  const margin = Math.max(0.012, cableRadius) + BROKEN_CABLE_CCD_MARGIN;
+  const minY = (Number.isFinite(groundY) ? groundY : 0) + margin;
+  let fixes = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = pinFirst ? 1 : 0; i < positions.length; i++) {
+      const p = positions[i];
+      for (let c = 0; c < colliders.length; c++) {
+        if (pushPointOutOfSolid(p, margin, colliders[c], _ccdHitN) > 0) fixes++;
+      }
+      if (p.y < minY) { p.y = minY; fixes++; }
+    }
+    for (let i = 0; i < positions.length - 1; i++) {
+      _midCurr.addVectors(positions[i], positions[i + 1]).multiplyScalar(0.5);
+      const origX = _midCurr.x, origY = _midCurr.y, origZ = _midCurr.z;
+      let pushed = false;
+      for (let c = 0; c < colliders.length; c++) {
+        if (pushPointOutOfSolid(_midCurr, margin, colliders[c], _ccdHitN) > 0) pushed = true;
+      }
+      if (_midCurr.y < minY) { _midCurr.y = minY; pushed = true; }
+      if (pushed) {
+        const dx = _midCurr.x - origX, dy = _midCurr.y - origY, dz = _midCurr.z - origZ;
+        const canA = !(pinFirst && i === 0);
+        if (canA) { positions[i].x += dx * 0.55; positions[i].y += dy * 0.55; positions[i].z += dz * 0.55; }
+        positions[i + 1].x += dx * (canA ? 0.55 : 1.05);
+        positions[i + 1].y += dy * (canA ? 0.55 : 1.05);
+        positions[i + 1].z += dz * (canA ? 0.55 : 1.05);
+        fixes++;
+      }
+    }
+  }
+  return fixes;
+}
+
+/** Damps micro-jitter to exact zero when the resting cable chain is below sleepSpeed (< 0.04 m/s). */
 export function settleBranchSleepIfCalm(branch, subDt, contactCount, sleepSpeed = BROKEN_CABLE_SLEEP_SPEED) {
   if (!branch?.positions || !(subDt > 0)) return false;
-  let freeNodes = 0;
-  let maxSpdSq = 0;
+  let freeNodes = 0, maxSpdSq = 0;
   const threshSq = sleepSpeed * sleepSpeed;
   for (let i = 0; i < branch.positions.length; i++) {
     if (branch.invMasses[i] === 0) continue;
@@ -170,9 +213,7 @@ export function settleBranchSleepIfCalm(branch, subDt, contactCount, sleepSpeed 
     if (spdSq > maxSpdSq) maxSpdSq = spdSq;
   }
   if (freeNodes > 0 && contactCount >= Math.max(1, Math.floor(freeNodes * 0.35)) && maxSpdSq < threshSq) {
-    for (let i = 0; i < branch.positions.length; i++) {
-      if (branch.invMasses[i] !== 0) branch.previous[i].copy(branch.positions[i]);
-    }
+    for (let i = 0; i < branch.positions.length; i++) if (branch.invMasses[i] !== 0) branch.previous[i].copy(branch.positions[i]);
     return true;
   }
   return false;
