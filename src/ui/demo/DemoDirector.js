@@ -1,92 +1,103 @@
-// @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Pure Cinema Mode ẩn UI, khớp audio.currentTime, nối DemoCameraRig theo Bass & khôi phục 100% trạng thái gốc)
+// @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { DEMO_CHAPTERS, DEMO_CUES } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
 
 export function createDemoDirector({
-  runtime = null,
-  audioEngine = null,
-  actions = null,
-  cameraRig = null,
-  cues = DEMO_CUES,
-  chapters = DEMO_CHAPTERS,
-  onUpdate = null,
-  onStateChange = null
+  runtime = null, audioEngine = null, actions = null, cameraRig = null,
+  cues = DEMO_CUES, chapters = DEMO_CHAPTERS, onUpdate = null, onStateChange = null
 } = {}) {
   const audio = audioEngine || createDemoAudioBeatEngine();
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
 
-  let active = false;
-  let paused = false;
-  let nextCueIdx = 0;
-  let currentCue = null;
-  let currentChapterIdx = 0;
-  let snapCaptured = false;
-  let beatPulseDecay = 0;
+  let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
+  let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
   let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
-  let lastCtx = { camera: null, controls: null };
-  let prevMutedSimAudio = null;
+  let lastCtx = { camera: null, controls: null, envManager: null };
+  let attachedControls = null, attachedCanvas = null, prevMutedSimAudio = null;
 
   const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
   const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
 
-  const emitState = () => {
-    onStateChange?.({
-      active, paused, muted: audio.isMuted(),
-      chapterIndex: currentChapterIdx, chapters, cue: currentCue
-    });
+  const emitState = () => onStateChange?.({
+    active, paused, muted: audio.isMuted(), chapterIndex: currentChapterIdx,
+    userOverrideActive: userOverrideChapter === currentChapterIdx, chapters, cue: currentCue
+  });
+
+  const configureDemoCameraHandsOff = (ctx = lastCtx) => {
+    const cf = getState()?.cameraFollow;
+    if (cf) { cf.behavior = 'lock'; cf.enabled = false; cf.smart = false; cf.userManual = false; }
+    if (ctx?.controls) ctx.controls.enabled = true; // Keep OrbitControls 100% unlocked!
   };
 
-  const lockRegularCamera = (ctx = lastCtx) => {
-    const st = getState();
-    if (st?.cameraFollow) {
-      st.cameraFollow.behavior = 'lock';
-      st.cameraFollow.enabled = false;
-      st.cameraFollow.smart = false;
-      st.cameraFollow.userManual = false;
+  const markUserCameraOverride = () => {
+    if (!active) return false;
+    if (userOverrideChapter !== currentChapterIdx) { userOverrideChapter = currentChapterIdx; emitState(); }
+    return true;
+  };
+  const onCanvasInteract = (ev) => { if (active && !ev?.target?.closest?.('#demo-cinema-hud')) markUserCameraOverride(); };
+
+  const attachInteractionListeners = (ctx = lastCtx) => {
+    const controls = ctx?.controls || null;
+    if (controls && controls !== attachedControls) {
+      attachedControls?.removeEventListener?.('start', markUserCameraOverride);
+      controls.addEventListener?.('start', markUserCameraOverride);
+      attachedControls = controls;
     }
-    if (ctx?.controls) ctx.controls.enabled = false;
+    const canvas = typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : null;
+    if (canvas && canvas !== attachedCanvas) {
+      canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true });
+      canvas.addEventListener('wheel', onCanvasInteract, { passive: true });
+      attachedCanvas = canvas;
+    }
+  };
+
+  const detachInteractionListeners = () => {
+    attachedControls?.removeEventListener?.('start', markUserCameraOverride);
+    if (attachedCanvas) {
+      attachedCanvas.removeEventListener('pointerdown', onCanvasInteract);
+      attachedCanvas.removeEventListener('wheel', onCanvasInteract);
+    }
+    attachedControls = null;
+    attachedCanvas = null;
+  };
+
+  const reclaimCameraForNewChapter = (nextChapter) => {
+    const wasOverridden = userOverrideChapter !== -1;
+    userOverrideChapter = -1;
+    currentChapterIdx = nextChapter;
+    if (wasOverridden && lastCtx.camera && lastCtx.controls) camRig.syncFromCamera(lastCtx.camera, lastCtx.controls);
   };
 
   const fireCue = (cue) => {
+    const nextChap = cue.chapter ?? currentChapterIdx;
+    if (nextChap !== currentChapterIdx) reclaimCameraForNewChapter(nextChap);
     currentCue = cue;
-    currentChapterIdx = cue.chapter ?? currentChapterIdx;
-    try {
-      sceneActions.execute(cue.action, cue.params || {});
-    } catch (err) {
-      console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err);
-    }
-    if (cue.beatPunch) camRig.punchAngle(0.32);
-    lockRegularCamera(lastCtx);
+    try { sceneActions.execute(cue.action, cue.params || {}); }
+    catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
+    configureDemoCameraHandsOff(lastCtx);
     emitState();
   };
 
   const start = async (startSec = 0) => {
     if (active) { stop({ restore: true }); return false; }
-    active = true;
-    paused = false;
-    nextCueIdx = 0;
-    currentCue = cues[0] || null;
-    currentChapterIdx = 0;
-    snapCaptured = false;
+    active = true; paused = false; nextCueIdx = 0; currentCue = cues[0] || null;
+    currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
 
     sceneActions.captureWorkspaceSnapshot?.(lastCtx);
     snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
     const st = getState();
     if (st) st.demoActive = true;
-    if (typeof document !== 'undefined') {
-      document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');
-    }
+    if (typeof document !== 'undefined') document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');
 
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
-    if (simAudio && typeof simAudio.setMuted === 'function') {
-      prevMutedSimAudio = Boolean(simAudio.muted);
-    }
+    if (simAudio && typeof simAudio.setMuted === 'function') prevMutedSimAudio = Boolean(simAudio.muted);
 
-    lockRegularCamera(lastCtx);
+    configureDemoCameraHandsOff(lastCtx);
+    attachInteractionListeners(lastCtx);
     await audio.play(startSec);
 
     while (nextCueIdx < cues.length && cues[nextCueIdx].tSec <= startSec + 0.05) {
@@ -99,30 +110,22 @@ export function createDemoDirector({
 
   const togglePause = async () => {
     if (!active) return false;
-    if (paused) { paused = false; await audio.resume(); }
-    else { paused = true; audio.pause(); }
+    if (paused) { paused = false; await audio.resume(); } else { paused = true; audio.pause(); }
     emitState();
     return paused;
   };
 
-  const toggleMute = () => {
-    const next = !audio.isMuted();
-    audio.setMuted(next);
-    emitState();
-    return next;
-  };
+  const toggleMute = () => { const next = !audio.isMuted(); audio.setMuted(next); emitState(); return next; };
 
   const jumpToChapter = (chapterIndex) => {
-    if (!active) return false;
+    if (!active || !chapters[chapterIndex]) return false;
     const ch = chapters[chapterIndex];
-    if (!ch) return false;
     audio.seek(ch.tSec);
     let targetIdx = cues.findIndex((c) => c.tSec >= ch.tSec - 0.05);
     if (targetIdx < 0) targetIdx = 0;
     nextCueIdx = targetIdx;
-    currentChapterIdx = chapterIndex;
-    const phy = getPhy();
-    if (chapterIndex >= 3 && chapterIndex <= 5 && (phy?.groundClearance || 0) < 0.35) {
+    reclaimCameraForNewChapter(chapterIndex);
+    if (chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) {
       sceneActions.execute('trialLift', {});
     }
     fireCue(cues[nextCueIdx]);
@@ -133,30 +136,22 @@ export function createDemoDirector({
 
   const stop = ({ restore = true } = {}) => {
     if (!active) return false;
-    active = false;
-    paused = false;
+    active = false; paused = false; userOverrideChapter = -1;
     audio.stop(220);
+    detachInteractionListeners();
 
     const st = getState();
     if (st) st.demoActive = false;
-    if (typeof document !== 'undefined') {
-      document.body?.classList?.remove('demo-cinema-active', 'demo-mode-active');
-    }
+    if (typeof document !== 'undefined') document.body?.classList?.remove('demo-cinema-active', 'demo-mode-active');
 
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') {
       simAudio.setMuted(prevMutedSimAudio);
       prevMutedSimAudio = null;
     }
-
     if (restore) {
-      try {
-        (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx);
-      } catch (err) {
-        console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err);
-      }
-    } else if (lastCtx.controls) {
-      lastCtx.controls.enabled = true;
+      try { (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
+      catch (err) { console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err); }
     }
     emitState();
     return true;
@@ -166,10 +161,10 @@ export function createDemoDirector({
 
   const applyCameraFrame = (dt = 1 / 60, ctx = null) => {
     if (!active) return false;
-    const camera = ctx?.camera || lastCtx.camera;
-    const controls = ctx?.controls || lastCtx.controls;
+    const camera = ctx?.camera || lastCtx.camera, controls = ctx?.controls || lastCtx.controls;
     if (camera) lastCtx.camera = camera;
-    if (controls) lastCtx.controls = controls;
+    if (controls) { lastCtx.controls = controls; attachInteractionListeners(lastCtx); }
+    if (userOverrideChapter === currentChapterIdx) return { overridden: true, chapterIndex: currentChapterIdx };
     return camRig.step({
       dt, paused, cue: currentCue || cues[0], beat: lastBeat,
       camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
@@ -179,30 +174,28 @@ export function createDemoDirector({
   const onFrame = (dt = 1 / 60, ctx = null) => {
     if (ctx?.camera) lastCtx.camera = ctx.camera;
     if (ctx?.controls) lastCtx.controls = ctx.controls;
+    if (ctx?.envManager) lastCtx.envManager = ctx.envManager;
     if (!active) return false;
     if (!snapCaptured && (lastCtx.camera || lastCtx.controls)) {
       sceneActions.captureCameraPoseIfMissing?.(lastCtx);
       snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
-      lockRegularCamera(lastCtx);
+      configureDemoCameraHandsOff(lastCtx);
+      attachInteractionListeners(lastCtx);
     }
 
     const beat = audio.sampleBeatEnergy();
     lastBeat = beat;
-    const t = beat.timeSec;
-    const duration = audio.getDuration();
+    const t = beat.timeSec, duration = audio.getDuration();
 
     if (!paused) {
-      while (nextCueIdx < cues.length && t >= cues[nextCueIdx].tSec) {
-        fireCue(cues[nextCueIdx]);
-        nextCueIdx++;
+      while (nextCueIdx < cues.length && t >= cues[nextCueIdx].tSec) { fireCue(cues[nextCueIdx]); nextCueIdx++; }
+      if (currentChapterIdx === 0 && t < 19.0) {
+        timeLapseAccum += dt;
+        if (timeLapseAccum >= 0.04) { timeLapseAccum = 0; sceneActions.applyTimeLapseAt?.(t, lastCtx.envManager); }
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
       if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);
-
-      if (t >= duration - 0.15 && duration > 10) {
-        stop({ restore: true });
-        return true;
-      }
+      if (t >= duration - 0.15 && duration > 10) { stop({ restore: true }); return true; }
     }
 
     onUpdate?.({
@@ -214,11 +207,10 @@ export function createDemoDirector({
   };
 
   return {
-    start, stop,
-    toggle: () => (active ? stop({ restore: true }) : start(0)),
-    togglePause, toggleMute, jumpToChapter, onFrame, applyCameraFrame,
+    start, stop, toggle: () => (active ? stop({ restore: true }) : start(0)),
+    togglePause, toggleMute, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
+    isUserOverriding: () => active && userOverrideChapter === currentChapterIdx,
     isActive: () => active, isPaused: () => paused,
-    getCurrentChapterIndex: () => currentChapterIdx,
-    getChapters: () => chapters, getCues: () => cues
+    getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => chapters, getCues: () => cues
   };
 }

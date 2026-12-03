@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 12:32 | Nhánh: feat/horizon-clouds | Commit cuối: 289f575 feat(demo): upgrade 3D Cinematic Demo to Zero-Rebuild 60 FPS Pure Cinema architecture (9 seconds ago)
-Tổng: 500 file, 93018 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 12:51 | Nhánh: feat/horizon-clouds | Commit cuối: c14f098 docs(memory): record Zero-Rebuild 60 FPS Cinematic Demo upgrade (19 minutes ago)
+Tổng: 500 file, 93081 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3222 dòng)
@@ -507,11 +507,12 @@ Tổng: 500 file, 93018 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
-| `src/ui/demo/DemoCameraRig.js` | 125 | Bộ điều khiển Camera Cinematic giảm chấn mượt cho Showreel Demo (Dolly Zoom-In 2.4x→1.15x, xoay quỹ đạo theo trống Bass, cận cảnh móc cẩu & Crane-Out) |
-| `src/ui/demo/DemoDirector.js` | 224 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Pure Cinema Mode ẩn UI, khớp audio.currentTime, nối DemoCameraRig theo Bass & khôi phục 100% trạng thái gốc) |
+| `src/ui/demo/DemoCameraRig.js` | 185 | Bộ điều khiển Camera Cinematic 4 chế độ (fly 2 chiều, follow, lock, angle), tốc độ chậm chống chóng mặt (<=0.22 rad/s), bán kính bao toàn hệ treo & đồng bộ mượt từ góc chuột người dùng |
+| `src/ui/demo/DemoDirector.js` | 216 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoHudOverlay.js` | 170 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột theo Bass, phụ đề 7 Hồi song ngữ VI/EN, nút tua nhanh chương, Tạm dừng, Nhạc và Thoát Esc) |
-| `src/ui/demo/DemoSceneActions.js` | 225 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (không đổi hàng/dầm/cáp, cắt cáp động thông minh theo mọi cấu hình, chụp và khôi phục 100% trạng thái gốc) |
-| `src/ui/demo/DemoTimelineScript.js` | 157 | Kịch bản Showreel 7 Hồi Zero-Rebuild (giữ nguyên 100% kiện hàng/dầm/cáp hiện tại, không rebuild mesh, khớp chính xác 143s bản nhạc safelift-demo-theme.mp3) |
+| `src/ui/demo/DemoSceneActions.js` | 229 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (dọn sạch overlay Show-Then-Hide, cắt cáp động mọi cấu hình, Time-Lapse Hồi 1 & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoTimeLapseSky.js` | 79 | Nội suy liên tục Time-Lapse bầu trời & góc mặt trời GTA 6 cho 19 giây đầu Hồi 1 (0–4s Dark Studio → 4–19s Bình minh 05:30 → Sáng 10:00 → Hoàng hôn 16:45 → Chạng vạng 19:00) |
+| `src/ui/demo/DemoTimelineScript.js` | 174 | Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, 4 chế độ camera fly/follow/lock/angle êm ái chống chóng mặt, cận cảnh ngắn 3.5s và hiển thị sạch Show-Then-Hide) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 179 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
@@ -543,11 +544,10 @@ Tổng: 500 file, 93018 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/compound_collider_zero_penetration.test.js` | 67 |  |
 | `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
-| `test/demo_mode_beat_sync.test.js` | 185 | Kiểm chứng kiến trúc Zero-Rebuild 60 FPS của Chế Độ 3D Cinematic Demo (không đổi hàng/dầm/cáp, cắt cáp động mọi cấu hình, Pure Cinema ẩn UI, Dolly Zoom-In & khôi phục 100%) |
+| `test/demo_mode_beat_sync.test.js` | 240 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s đầu, 4 chế độ camera êm ái <=0.22 rad/s, Section-Scoped Mouse Override theo Hồi & Show-Then-Hide clearAllTechOverlays |
 | `test/deployment_environment.test.js` | 21 |  |
 | `test/dnv_four_point_lift.test.js` | 93 |  |
 | `test/elastic_four_point_torsion.test.js` | 79 |  |
 | `test/engineering.test.js` | 410 |  ⚠️>300 |
 | `test/equipment_bridge_and_cad_vault.test.js` | 69 | Kiểm thử cầu nối lắp dụng cụ 1 chạm vào 3D, cảnh báo hạn kiểm định và Kho CAD nội bộ IndexedDB (localCadVault) |
 | `test/feature_locks_cms.test.js` | 63 | Tests cho Dynamic CMS Feature & 3D Asset Locks (system_config/feature_locks 3-state resolution & matrix HTML) |
-| `test/feedback_mailto.test.js` | 144 |  |

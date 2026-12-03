@@ -1,22 +1,23 @@
-// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (không đổi hàng/dầm/cáp, cắt cáp động thông minh theo mọi cấu hình, chụp và khôi phục 100% trạng thái gốc)
+// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (dọn sạch overlay Show-Then-Hide, cắt cáp động mọi cấu hình, Time-Lapse Hồi 1 & Snapshot/Restore 100%)
 import { healAllBrokenCablesAndResetFlags } from '../../sim/session/modules/FullResetHealHelper.js';
 import { LIGHTING_PRESETS } from '../../graphics/HorizonSkyDome.js';
+import { sampleTimeLapseAtmosphere, applyTimeLapseAtmosphere } from './DemoTimeLapseSky.js';
 
-function clickEl(selector) {
-  const el = typeof document !== 'undefined' ? document.querySelector(selector) : null;
+export { sampleTimeLapseAtmosphere };
+
+function clickEl(sel) {
+  const el = typeof document !== 'undefined' ? document.querySelector(sel) : null;
   if (el && typeof el.click === 'function') { el.click(); return true; }
   return false;
 }
-
-function setInputVal(id, value, eventName = 'input') {
+function setInputVal(id, value, ev = 'input') {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
   el.value = String(value);
-  el.dispatchEvent(new Event(eventName, { bubbles: true }));
-  if (eventName !== 'change') el.dispatchEvent(new Event('change', { bubbles: true }));
+  el.dispatchEvent(new Event(ev, { bubbles: true }));
+  if (ev !== 'change') el.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 }
-
 function setCheckbox(id, checked) {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
@@ -26,7 +27,6 @@ function setCheckbox(id, checked) {
   }
   return true;
 }
-
 function setToggleButton(id, wantActive) {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
@@ -65,6 +65,25 @@ export function createDemoSceneActions(runtime = null) {
     if (drawer?.classList.contains('drawer-open')) clickEl('#btn-close-drawer');
   };
 
+  /** Turns off all overlapping technical visual overlays cleanly before switching showcase topics. */
+  const clearAllTechOverlays = () => {
+    setToggleButton('btn-toggle-cad-edges', false);
+    setToggleButton('btn-xray', false);
+    setToggleButton('btn-toggle-vectors', false);
+    setCheckbox('chk-disp-cog', false);
+    setCheckbox('chk-disp-angle-gizmo', false);
+    setCheckbox('chk-disp-ruler', false);
+    const st = getState();
+    if (st?.displayOptions) {
+      Object.assign(st.displayOptions, {
+        showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off',
+        showVectors: false, showForces: false, showRuler: false
+      });
+      if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
+    }
+    if (st) st.xrayCargo = false;
+  };
+
   const applySkyTime = (skyTime) => {
     setInputVal('sel-gfx-preset', 'liebherr_studio', 'change');
     const em = typeof window !== 'undefined' ? window.envManager : null;
@@ -74,7 +93,8 @@ export function createDemoSceneActions(runtime = null) {
     }
   };
 
-  const setOverlays = ({ preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler } = {}) => {
+  const setOverlays = ({ clearFirst, preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler } = {}) => {
+    if (clearFirst) clearAllTechOverlays();
     if (skyTime) applySkyTime(skyTime);
     else if (preset) setInputVal('sel-gfx-preset', preset, 'change');
     if (cad !== undefined) setToggleButton('btn-toggle-cad-edges', cad);
@@ -101,14 +121,13 @@ export function createDemoSceneActions(runtime = null) {
 
   const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
 
-  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.36, fractureOn } = {}) => {
-    const st = getState();
-    const phy = getPhy();
+  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.34, fractureOn, clearFirst } = {}) => {
+    if (clearFirst) clearAllTechOverlays();
+    const st = getState(), phy = getPhy();
     if (!st && !phy) return { cut: false, cutList: [] };
     if (fractureOn !== undefined) setWeather({ fractureOn });
     const targets = selectLiveCablesForCut({ phy, state: st, preferTier, cutAllTier });
     if (!targets.length) return { cut: false, cutList: [] };
-
     const cutList = [];
     for (const item of targets) {
       const gearArr = item.role === 'upper' ? st?.gear?.uppers : (item.role === 'hanger' ? st?.gear?.hangers : st?.gear?.legs);
@@ -127,8 +146,7 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const st = getState();
-    const doc = typeof document !== 'undefined' ? document : null;
+    const st = getState(), doc = typeof document !== 'undefined' ? document : null;
     const val = (id, fb) => doc?.getElementById(id)?.value ?? fb;
     const chk = (id, fb) => (doc?.getElementById(id) ? Boolean(doc.getElementById(id).checked) : fb);
     snapshot = {
@@ -136,18 +154,13 @@ export function createDemoSceneActions(runtime = null) {
       mode2D: Boolean(doc?.getElementById('btn-proj-2d')?.classList?.contains('active')),
       displayOptions: st?.displayOptions ? { ...st.displayOptions } : null,
       xrayCargo: Boolean(st?.xrayCargo),
-      windMs: parseFloat(val('rng-wind-speed', 3.5)),
-      gust: chk('chk-wind-gust', false),
-      rainMmH: parseFloat(val('rng-rain-mmh', 0)),
+      windMs: parseFloat(val('rng-wind-speed', 3.5)), gust: chk('chk-wind-gust', false), rainMmH: parseFloat(val('rng-rain-mmh', 0)),
       fractureOn: typeof window !== 'undefined' ? window.SafeLiftStructuralDamage?.isEnabled?.() : undefined,
-      dunnageQty: val('sel-dunnage-qty', '2'),
-      dunnageSection: val('sel-dunnage-section', '200x200'),
-      cargoSoil: val('sel-cargo-soil', 'concrete'),
-      slopeDeg: parseFloat(val('rng-ground-slope', 0)),
+      dunnageQty: val('sel-dunnage-qty', '2'), dunnageSection: val('sel-dunnage-section', '200x200'),
+      cargoSoil: val('sel-cargo-soil', 'concrete'), slopeDeg: parseFloat(val('rng-ground-slope', 0)),
       drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
       cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
       controlsTarget: controls?.target ? { x: controls.target.x, y: controls.target.y, z: controls.target.z } : null,
-      controlsEnabled: controls ? controls.enabled : true,
       camFollow: st?.cameraFollow ? {
         behavior: st.cameraFollow.behavior, enabled: st.cameraFollow.enabled,
         smart: st.cameraFollow.smart, userManual: st.cameraFollow.userManual
@@ -158,21 +171,14 @@ export function createDemoSceneActions(runtime = null) {
 
   const captureCameraPoseIfMissing = ({ camera = null, controls = null } = {}) => {
     if (!snapshot) return;
-    if (!snapshot.cameraPos && camera?.position) {
-      snapshot.cameraPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-    }
-    if (!snapshot.controlsTarget && controls?.target) {
-      snapshot.controlsTarget = { x: controls.target.x, y: controls.target.y, z: controls.target.z };
-    }
-    if (controls && snapshot.controlsEnabled === undefined) snapshot.controlsEnabled = controls.enabled;
+    if (!snapshot.cameraPos && camera?.position) snapshot.cameraPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    if (!snapshot.controlsTarget && controls?.target) snapshot.controlsTarget = { x: controls.target.x, y: controls.target.y, z: controls.target.z };
   };
 
   const restoreWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const snap = snapshot;
-    const st = getState();
+    const snap = snapshot, st = getState();
     setProjection(false);
     healAndResetRig();
-
     if (snap) {
       setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg });
       setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn });
@@ -185,18 +191,12 @@ export function createDemoSceneActions(runtime = null) {
       if (snap.mode2D) setProjection(true);
       if (camera?.position && snap.cameraPos) camera.position.set(snap.cameraPos.x, snap.cameraPos.y, snap.cameraPos.z);
       if (controls?.target && snap.controlsTarget) controls.target.set(snap.controlsTarget.x, snap.controlsTarget.y, snap.controlsTarget.z);
-      if (controls) controls.enabled = snap.controlsEnabled !== false;
+      if (controls) controls.enabled = true;
       if (st?.cameraFollow && snap.camFollow) {
         Object.assign(st.cameraFollow, snap.camFollow);
         if (typeof window !== 'undefined') window.syncCameraFollowUI?.();
       }
       if (snap.drawerOpen) clickEl('#btn-toggle-drawer');
-    } else {
-      setWeather({ windMs: 3.5, gust: false, rainMmH: 0 });
-      setSiteControls({ slopeDeg: 0 });
-      setOverlays({ preset: 'liebherr_studio', cad: false, xray: false, vectors: false, ruler: false });
-      if (controls) controls.enabled = true;
-      clickEl('#btn-cam-cinema');
     }
     snapshot = null;
   };
@@ -221,5 +221,9 @@ export function createDemoSceneActions(runtime = null) {
     }
   };
 
-  return { execute, cutNextLiveCable, captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot, restoreCleanWorkspace: restoreWorkspaceSnapshot, closeUiPanels };
+  return {
+    execute, clearAllTechOverlays, applyTimeLapseAt: applyTimeLapseAtmosphere, cutNextLiveCable,
+    captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot,
+    restoreCleanWorkspace: restoreWorkspaceSnapshot, closeUiPanels
+  };
 }
