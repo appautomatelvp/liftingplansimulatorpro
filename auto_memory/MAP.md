@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 09:25 | Nhánh: feat/horizon-clouds | Commit cuối: 30abe4c feat(physics): step 2 - add natural floor-resting S-coil/heap shaping for unloaded slack cables (82 seconds ago)
-Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 09:30 | Nhánh: feat/horizon-clouds | Commit cuối: d0ad367 fix(reset): step 3 - heal all broken cables, disarm cut mode, and reset beams/Rapier on Reset (5 minutes ago)
+Tổng: 500 file, 92561 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (3207 dòng)
+- app/index.html (3219 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -51,7 +51,7 @@ Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
-| `app/index.html` | 3207 |  ⚠️>300 |
+| `app/index.html` | 3219 |  ⚠️>300 |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -103,7 +103,7 @@ Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `scripts/generate-sitemap.mjs` | 54 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
 | `scripts/manual_ban_giao.ps1` | 167 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
 | `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
-| `src/app/boot.js` | 70 |  |
+| `src/app/boot.js` | 75 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -488,6 +488,7 @@ Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/styles/app.css` | 1023 |  |
 | `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
 | `src/styles/cad_studio.css` | 141 | Giao diện toàn màn hình Visual 3D CAD Studio (Than chì lì + Vàng công nghiệp, bố cục 3 cột chuẩn Paint 3D & SolidCraft.io) |
+| `src/styles/compact_hud_dock.css` | 204 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
 | `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
@@ -496,6 +497,7 @@ Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/ui/cad_studio_modal.js` | 269 | Điều khiển cửa sổ toàn màn hình Visual 3D CAD Studio (kết nối Viewport Gizmo, Sketch 2D Extrude, Undo/Redo, khóa Pro Boolean CMS, xuất .GLB/.OBJ/.STL, Lưu Cloud & Đưa thẳng lên Cẩu 3D) ⚠️>250 |
 | `src/ui/cad_studio_panels.js` | 185 | Dựng các khung HTML (Thanh công cụ, Kho hình khối, Cây chi tiết, Bảng thuộc tính & Tai cẩu) cho Visual 3D CAD Studio |
 | `src/ui/cad_studio_viewport.js` | 246 | Sân khấu thiết kế 3D tương tác chuột trực tiếp kiểu Paint 3D / SolidCraft (OrbitControls + TransformControls Move/Rotate/Scale + Raycast gắn khối dính mặt & bấm hàn Tai Cẩu + 5 góc máy nhanh) |
+| `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/services/index.js` | 48 |  |
@@ -549,5 +551,3 @@ Tổng: 500 file, 92435 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/industrial_pbr_materials.test.js` | 96 |  |
 | `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
-| `test/liftplan.test.js` | 153 |  |
-| `test/load_path_gravity.test.js` | 62 |  |

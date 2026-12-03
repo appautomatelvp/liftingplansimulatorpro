@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/src/styles/app.css">
     <link rel="stylesheet" href="/src/styles/industrial_theme.css">
+    <link rel="stylesheet" href="/src/styles/compact_hud_dock.css">
     <link rel="stylesheet" href="/src/styles/composer_modal.css">
     <link rel="stylesheet" href="/src/styles/cad_studio.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
@@ -290,23 +291,23 @@
     <!-- Main UI Layer -->
     <div id="ui-layer">
 
-        <!-- BẢNG CHỈ SỐ KỸ THUẬT & AN TOÀN (COMPACT TELEMETRY WIDGET - GÓC TRÊN BÊN TRÁI GẦN HEADER) -->
+        <!-- BẢNG CHỈ SỐ KỸ THUẬT & AN TOÀN (COMPACT 3x2 INDUSTRIAL TELEMETRY WIDGET) -->
         <div id="dock-hud" class="fixed top-[52px] left-3 z-[var(--z-hud)] pointer-events-auto" data-testid="dock-hud">
-            <div class="hud-shell rounded-xl shadow-2xl p-2 select-none border border-sky-500/40 bg-slate-900/96 backdrop-blur-xl w-[276px] box-border">
-                <!-- Header của Widget: Tiêu đề & Trạng thái an toàn -->
-                <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
+            <div class="hud-shell rounded-xl shadow-2xl select-none border border-sky-500/40 bg-slate-900/96 backdrop-blur-xl box-border">
+                <!-- Header: Tiêu đề & Badge an toàn -->
+                <div class="hud-header-row">
                     <span class="font-bold text-[10px] uppercase tracking-wider text-sky-400 flex items-center gap-1">
-                        <span>📊</span> <span>Chỉ Số Tải &amp; An Toàn</span>
+                        <span>📊</span> <span>An Toàn Nâng Hạ</span>
                     </span>
-                    <span id="hud-risk" class="hud-val text-[8.5px] font-black text-emerald-300 px-1 py-0.2 rounded bg-emerald-950/80 border border-emerald-500/40">AN TOÀN</span>
+                    <span id="hud-risk" class="hud-val text-[8.5px] font-black text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40">AN TOÀN</span>
                 </div>
                 <!-- Risk Track -->
                 <div class="risk-track h-1 w-full rounded-full bg-slate-800 mb-1.5 overflow-hidden">
                     <div id="hud-riskbar" class="risk-fill h-full bg-emerald-500 transition-all duration-200" style="width: 0%;"></div>
                 </div>
 
-                <!-- Lưới 4 cột x 3 hàng hiển thị 12 chỉ số gọn gàng -->
-                <div class="grid grid-cols-4 gap-1 text-center py-0.5">
+                <!-- Lưới chính 3x2: 6 chỉ số vận hành cốt lõi -->
+                <div class="hud-kpi-grid">
                     <div class="hud-card">
                         <span class="hud-label" data-i18n="hudHook">Tải Móc</span>
                         <span id="hud-load" class="hud-val text-amber-300">0.0 T</span>
@@ -316,38 +317,13 @@
                         <span id="hud-hook-util" class="hud-val text-amber-200">0%</span>
                     </div>
                     <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudGross">Tổng Tải</span>
-                        <span id="hud-gross" class="hud-val text-white">0.0 t</span>
-                    </div>
-                    <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudRig">Bộ Treo</span>
-                        <span id="hud-rig" class="hud-val text-slate-200">0.0 t</span>
-                    </div>
-
-                    <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudBeta">Góc β</span>
-                        <span id="hud-beta" class="hud-val text-sky-200">90°</span>
-                    </div>
-                    <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudTf">Hệ Số TF</span>
-                        <span id="hud-tf" class="hud-val text-sky-200">1.00</span>
-                    </div>
-                    <div class="hud-card">
                         <span class="hud-label" data-i18n="hudLeg">% Cáp</span>
                         <span id="hud-leg-util" class="hud-val text-emerald-300">0%</span>
                     </div>
-                    <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudMbl">MBL Min</span>
-                        <span id="hud-mbl" class="hud-val text-slate-200">—</span>
-                    </div>
 
                     <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudRadius">Bán Kính</span>
-                        <span id="hud-radius" class="hud-val text-white">0.0 m</span>
-                    </div>
-                    <div class="hud-card">
-                        <span class="hud-label" data-i18n="hudCog">Lệch CoG</span>
-                        <span id="hud-cog" class="hud-val text-yellow-200">0 / 0</span>
+                        <span class="hud-label" data-i18n="hudBeta">Góc β / TF</span>
+                        <span class="hud-val text-sky-200"><span id="hud-beta">90°</span><span class="hud-sep">·</span><span id="hud-tf">1.00</span></span>
                     </div>
                     <div class="hud-card">
                         <span class="hud-label" data-i18n="hudTilt">Nghiêng</span>
@@ -359,11 +335,47 @@
                     </div>
                 </div>
 
-                <!-- Footer của box: Hư hại -->
-                <div class="flex items-center justify-between gap-2 pt-1 mt-1 border-t border-slate-800/80 text-[9.5px]">
-                    <span class="text-slate-400 whitespace-nowrap">Hư hại tải động: <span id="hud-damage" class="hud-val font-mono font-bold text-rose-300">0%</span></span>
-                    <span class="text-slate-400 whitespace-nowrap" title="Hệ số tải động cáp cẩu (lực căng cáp cẩu / tải tĩnh) · đỉnh">DAF cáp cẩu: <span id="hud-daf" class="hud-val font-mono font-bold text-amber-200">—</span></span>
-                    <span class="text-slate-400 whitespace-nowrap" title="Lực khí động thực tế lên kiện hàng (gió + mưa biến thiên) và góc dạt đo được">Thời tiết: <span id="hud-wind" class="hud-val font-mono font-bold text-sky-300">—</span></span>
+                <!-- Nút mở rộng chi tiết phụ 1 chạm -->
+                <button id="btn-hud-details" type="button" class="hud-toggle-btn" aria-expanded="false" aria-controls="hud-details-panel">Chi tiết ▾</button>
+
+                <!-- Khối chỉ số phụ thu gọn mặc định -->
+                <div id="hud-details-panel" class="hud-details-panel is-collapsed">
+                    <div class="hud-kpi-grid">
+                        <div class="hud-card">
+                            <span class="hud-label" data-i18n="hudGross">Tổng Tải</span>
+                            <span id="hud-gross" class="hud-val text-white">0.0 t</span>
+                        </div>
+                        <div class="hud-card">
+                            <span class="hud-label" data-i18n="hudRig">Bộ Treo</span>
+                            <span id="hud-rig" class="hud-val text-slate-200">0.0 t</span>
+                        </div>
+                        <div class="hud-card">
+                            <span class="hud-label" data-i18n="hudMbl">MBL Min</span>
+                            <span id="hud-mbl" class="hud-val text-slate-200">—</span>
+                        </div>
+                        <div class="hud-card">
+                            <span class="hud-label" data-i18n="hudRadius">Bán Kính</span>
+                            <span id="hud-radius" class="hud-val text-white">0.0 m</span>
+                        </div>
+                        <div class="hud-card">
+                            <span class="hud-label" data-i18n="hudCog">Lệch CoG</span>
+                            <span id="hud-cog" class="hud-val text-yellow-200">0 / 0</span>
+                        </div>
+                        <div class="hud-card">
+                            <span class="hud-label">Hư Hại</span>
+                            <span id="hud-damage" class="hud-val text-rose-300">0%</span>
+                        </div>
+                    </div>
+                    <div class="hud-detail-lines">
+                        <div class="hud-detail-line" title="Hệ số tải động cáp cẩu (lực căng cáp cẩu / tải tĩnh) · đỉnh">
+                            <span>DAF cáp:</span>
+                            <span id="hud-daf" class="hud-val font-mono font-bold text-amber-200">—</span>
+                        </div>
+                        <div class="hud-detail-line" title="Lực khí động thực tế lên kiện hàng (gió + mưa biến thiên) và góc dạt đo được">
+                            <span>Thời tiết:</span>
+                            <span id="hud-wind" class="hud-val font-mono font-bold text-sky-300">—</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
