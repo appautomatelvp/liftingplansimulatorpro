@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 11:43 | Nhánh: feat/horizon-clouds | Commit cuối: ded6ded docs(memory): mark Unreal-Grade 3D Physics & Realism 7-step plan DONE (21 minutes ago)
-Tổng: 500 file, 93223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 11:56 | Nhánh: feat/horizon-clouds | Commit cuối: 8cbfa3c feat(demo): add beat-synced 7-act 3D Cinematic Demo Mode with Web Audio EQ, storm weather & music-reactive Flycam (13 minutes ago)
+Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3222 dòng)
@@ -495,7 +495,7 @@ Tổng: 500 file, 93223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/styles/cad_studio.css` | 141 | Giao diện toàn màn hình Visual 3D CAD Studio (Than chì lì + Vàng công nghiệp, bố cục 3 cột chuẩn Paint 3D & SolidCraft.io) |
 | `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
 | `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |
-| `src/styles/demo_cinematic.css` | 207 | Giao diện nút Demo trên thanh đỉnh, thanh Cinema Demo HUD với 8 cột sóng EQ theo nhịp Bass và hiệu ứng chế độ trình diễn điện ảnh |
+| `src/styles/demo_cinematic.css` | 210 | Giao diện nút Demo trên thanh đỉnh, thanh Cinema Demo HUD với 8 cột sóng EQ theo nhịp Bass và hiệu ứng chế độ trình diễn điện ảnh |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
