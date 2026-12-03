@@ -179,6 +179,13 @@
   gap: 4px !important;
 }
 
+/* Streamlined dock fits comfortably above 900px, so keep labels visible on 1024-1280px laptops */
+@media (min-width: 901px) and (max-width: 1280px) {
+  #bottom-dock-bar .dock-label {
+    display: inline !important;
+  }
+}
+
 /* ── 3. LIGHT CAD SHEET OVERRIDES ── */
 body.theme-light-cad #dock-hud .hud-header-row,
 body.theme-light-cad #dock-hud .hud-details-panel,

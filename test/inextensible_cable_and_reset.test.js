@@ -111,6 +111,7 @@ describe('SlackCatenaryArc — natural floor coil & arc conservation', () => {
 describe('FullResetHealHelper — 100% cable healing & unlock on Reset', () => {
   it('heals broken gear/phy cables, turns off cutMode, and clears failure locks so re-hoisting works', () => {
     const state = {
+      cutToolActive: true,
       cutMode: true,
       gear: {
         legs: [{ id: 'leg-0', broken: true }, { id: 'leg-1', broken: false }],
@@ -150,6 +151,7 @@ describe('FullResetHealHelper — 100% cable healing & unlock on Reset', () => {
     const hadBroken = healAllBrokenCablesAndResetFlags({ state, phy });
 
     expect(hadBroken).toBe(true);
+    expect(state.cutToolActive).toBe(false);
     expect(state.cutMode).toBe(false);
     expect(state.gear.legs[0].broken).toBe(false);
     expect(state.gear.uppers[0].broken).toBe(false);

@@ -59,16 +59,21 @@ export function healAllBrokenCablesAndResetFlags({
 
   // Disarm Cut Mode cleanly so subsequent clicks hoist/orbit normally
   if (state) {
+    state.cutToolActive = false;
     state.cutMode = false;
     state.holdCableLength = false;
     state.heldCableL0 = null;
   }
   if (typeof document !== 'undefined') {
     const cutBtn = document.getElementById('btn-cut-tool');
-    if (cutBtn) cutBtn.classList.remove('active', 'ring-2', 'ring-rose-400', '!bg-rose-600', '!text-white');
+    if (cutBtn) {
+      cutBtn.classList.remove('active', 'ring-2', 'ring-rose-400', 'bg-rose-700', '!bg-rose-700', '!bg-rose-600', '!text-white');
+      cutBtn.setAttribute('aria-pressed', 'false');
+    }
     const setDownBtn = document.getElementById('btn-reset-initial');
     if (setDownBtn) setDownBtn.classList.remove('active');
     document.body?.classList?.remove('cut-mode', 'cut-tool-active');
+    if (document.body?.style) document.body.style.cursor = '';
     const canvasBox = document.getElementById('canvas-container');
     if (canvasBox && canvasBox.style) canvasBox.style.cursor = '';
   }
