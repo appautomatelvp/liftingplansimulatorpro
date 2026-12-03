@@ -59,17 +59,17 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 7/7 bước **Hợp nhất 1 Bộ máy Vật lý Duy nhất & Nâng chuẩn Mô phỏng 3D Thực tế (Unified Physics & 3D Realism Upgrade)** trên nhánh `feat/horizon-clouds`:
-  - Gỡ nút Bật/Tắt `#btn-toggle-unified-physics` — hợp nhất thành 1 bộ máy vật lý duy nhất đồng bộ đà gỗ kê, nền dốc, gió bão & phá hủy chi tiết (`UnifiedEnvironmentSync.js` 114L).
-  - Chuẩn hóa Telemetry đứt cáp (`RuptureTelemetryCalculator.js` 109L): `Cách Sàn` theo 8 góc xoay thật, `Tải Móc` theo phản lực cáp sống, khóa cứng trạng thái `NGUY HIỂM` khi có bất kỳ cáp nào đứt.
-  - Diệt sạch 3 lỗi xuyên vật thể 3D: mở rộng thanh ngáng `Basket` (`BeamCatalogAndMass.js` 169L), bỏ dính khóa `Hạ đất` + khóa đáy STS không cắm nóc, nâng mặt nền dốc `5.0°` nổi hoàn toàn trên sàn `y>=0` (`JobsiteSiteVisuals.js`).
-  - Hiệu chỉnh đứt dây chằng OOG Flat Rack theo ma sát Coulomb (`UnifiedOogAndBeamSync.js` 159L), xóa biển tên bay lơ lửng (`BrandDecalHelper.js` 188L), chuẩn hóa góc bất lợi H-Beam & STS `90° / TF 1.00`, responsive thanh công cụ đáy & dọn Console local dev.
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` kiểm thử nhanh (đã hết nút chia đôi Bật/Tắt 3D, không còn biển tên bay dưới sàn, thử nền dốc 5°, Basket Spreader, STS và cắt cáp). Khi hài lòng toàn bộ đợt tái cấu trúc + hiệu năng + hợp nhất vật lý, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
+- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Chống Giãn Cáp Dây Thun, Chữa Lành Reset & Tinh Gọn Giao Diện Công Nghiệp** trên nhánh `feat/horizon-clouds`:
+  - Khóa chống giãn dây thun (`InextensibleCableGuard.js` 93L) nối vào `TwoWayCableCoupler.js` & `DynamicRuptureHandler.js`: tính lực đàn hồi dọc trục thật, xung khôi phục ngược chiều & tự đứt quá tải MBL thay vì giãn từ `2 m` lên `14 m` ở `0% SWL`.
+  - Cáp chùng nằm trên sàn tự uốn thành cuộn/đống chữ S bảo toàn chiều dài `L0` và không xuyên sàn (`SlackCatenaryArc.js` 210L).
+  - Nút `↺ Reset` chữa lành 100% cáp/xích đã cắt, tắt chế độ Cắt (`cutToolActive`), dựng thẳng dầm/hàng & xả sạch cờ khóa Rapier3D/XPBD (`FullResetHealHelper.js` 131L) để bấm `Nhấc Thử` / `Kéo` lại mượt ngay lập tức.
+  - Thu gọn bảng `An Toàn Nâng Hạ` (`#dock-hud`) thành lưới `3 × 2` siêu gọn (`262 × 152 px`, giảm ~74% chiều cao) kèm nút `Chi tiết ▾` (`CompactHudController.js` 120L + `compact_hud_dock.css` 189L), tinh gọn `#bottom-dock-bar` (bỏ nút trùng, dời `Follow/Giữ/Góc/Fly` vào `🎥 Camera ▼`, gom công cụ phụ vào `⋯ Thêm`, gắn `💥 Va chạm` cạnh `✂️ Cắt`, bỏ nút Wizard lặp ở Tab 1).
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` để tự trải nghiệm bảng HUD 3×2 gọn, thanh dock sạch chuẩn công nghiệp, cắt cáp H-Beam + tời cao không giãn dây thun và bấm `↺ Reset` rồi `▶ Nhấc Thử` lại ngay. Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / chỉnh sửa (`UnifiedEnvironmentSync` 114L, `RuptureTelemetryCalculator` 109L, `UnifiedPhysicsRuntime` 209L, `UnifiedOogAndBeamSync` 159L, `BrandDecalHelper` 188L, `BeamCatalogAndMass` 169L, `unified_physics_realism_audit.test.js` 170L) đều `< 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ file tạo mới / chỉnh sửa (`InextensibleCableGuard` 93L, `TwoWayCableCoupler` 250L, `DynamicRuptureHandler` 238L, `SlackCatenaryArc` 210L, `FullResetHealHelper` 131L, `CompactHudController` 120L, `compact_hud_dock.css` 189L, `structural_damage_hud` 179L, `UiDictToolsAndMisc` 242L, `inextensible_cable_and_reset.test.js` 240L) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, kiểm tra `git diff` xác nhận `0` file `[LOCK-01..06]` bị đụng) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **92/92 file Vitest (`530/530` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.
+- [x] Toàn bộ **93/93 file Vitest (`535/535` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, kiểm thử trực quan 3D trên trình duyệt, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.

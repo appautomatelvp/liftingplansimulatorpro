@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 09:54 [feat] Hoan tat 6/6 buoc chong gian cap day thun (dut MBL), cuon cap san, Reset chua lanh 100% cap da cat, thu gon HUD 3x2 cong nghiep va tinh gon thanh dock day (93/93 Vitest, 20/20 E2E, live 3D visual PASS)
+- Nhánh: feat/horizon-clouds | Commit trước đó: cdcc374
+- File: src/rigging/InextensibleCableGuard.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/SlackCatenaryArc.js,src/sim/session/modules/FullResetHealHelper.js,src/sim/session/prelift_reset.js,src/ui/CompactHudController.js,src/styles/compact_hud_dock.css,src/ui/structural_damage_hud.js,app/index.html,src/app/boot.js,src/sim/session/presets/UiDictToolsAndMisc.js,test/inextensible_cable_and_reset.test.js
+
 ## 2026-12-03 09:01 [feat] Hoan tat 7/7 buoc hop nhat 1 bo may vat ly duy nhat & chuan hoa mo phong 3D (go nut Bat/Tat 3D, dong bo da ke/nen doc 5 do/gio/va cham, khoa NGUY HIEM khi dut cap, Basket khong xuyen goc, xoa decal bay lo lung, chuan hoa goc bat loi H-Beam & STS 90 do, 92/92 Vitest 530/530 & 20/20 Playwright E2E)
 - Nhánh: feat/horizon-clouds | Commit trước đó: c598370
 - File: src/rigging/UnifiedEnvironmentSync.js,src/rigging/RuptureTelemetryCalculator.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedOogAndBeamSync.js,src/graphics/JobsiteSiteVisuals.js,src/graphics/BrandDecalHelper.js,src/sim/telemetry.js,test/unified_physics_realism_audit.test.js

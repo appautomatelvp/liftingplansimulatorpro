@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 09:52 | Nhánh: feat/horizon-clouds | Commit cuối: 07d67da fix(i18n): add EN translations for compact HUD, More popover, and camera popover labels (6 minutes ago)
+Cập nhật: 2026-12-03 09:54 | Nhánh: feat/horizon-clouds | Commit cuối: cdcc374 fix(reset,ui): disarm cutToolActive & aria-pressed on Reset and keep dock labels visible above 900px (2 minutes ago)
 Tổng: 500 file, 92672 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
