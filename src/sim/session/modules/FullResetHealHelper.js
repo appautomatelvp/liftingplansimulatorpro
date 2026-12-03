@@ -68,7 +68,7 @@ export function healAllBrokenCablesAndResetFlags({
     if (cutBtn) cutBtn.classList.remove('active', 'ring-2', 'ring-rose-400', '!bg-rose-600', '!text-white');
     const setDownBtn = document.getElementById('btn-reset-initial');
     if (setDownBtn) setDownBtn.classList.remove('active');
-    document.body?.classList?.remove('cut-mode');
+    document.body?.classList?.remove('cut-mode', 'cut-tool-active');
     const canvasBox = document.getElementById('canvas-container');
     if (canvasBox && canvasBox.style) canvasBox.style.cursor = '';
   }

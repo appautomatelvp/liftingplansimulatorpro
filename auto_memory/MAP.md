@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 09:33 | Nhánh: feat/horizon-clouds | Commit cuối: 7114abf feat(ui): compact 3x2 industrial safety HUD with collapsible details (3 minutes ago)
-Tổng: 500 file, 92565 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 09:37 | Nhánh: feat/horizon-clouds | Commit cuối: 00dce23 feat(ui): streamline bottom dock bar, move camera modes to popover, remove duplicates (4 minutes ago)
+Tổng: 500 file, 92640 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3216 dòng)
@@ -549,5 +549,5 @@ Tổng: 500 file, 92565 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/i18n_keys.test.js` | 56 |  |
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
+| `test/inextensible_cable_and_reset.test.js` | 239 | Kiểm chứng chống giãn dây thun cáp (đứt MBL), cuộn cáp tự nhiên trên sàn, Reset chữa lành 100% cáp đã cắt và điều khiển HUD gọn 3x2 |
 | `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
-| `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
