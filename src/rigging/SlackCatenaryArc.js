@@ -49,15 +49,27 @@ export function computePolylineLength(pts) {
   return total;
 }
 
-function buildSlackCandidate(a, b, sag, lateralAmp, sideAxis, segments, collide, floorY) {
+function buildSlackCandidate(a, b, sag, lateralAmp, sideAxis, segments, collide, floorY, coilMode = false) {
   const pts = new Array(segments + 1);
+  const perpAxis = coilMode ? new THREE.Vector3(-sideAxis.z, 0, sideAxis.x) : null;
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const p = new THREE.Vector3().lerpVectors(a, b, t);
     if (i > 0 && i < segments) {
       const env = Math.sin(Math.PI * t);
       p.y -= sag * env;
-      if (lateralAmp > 1e-5) p.addScaledVector(sideAxis, lateralAmp * env);
+      const onFloor = p.y <= floorY + 0.04;
+      if (lateralAmp > 1e-5) {
+        if (coilMode && onFloor) {
+          // Natural floor-resting serpentine coil / slack pile instead of a stiff giant hoop
+          const coilSide = (0.55 * Math.sin(2 * Math.PI * t) + 0.45 * env) * lateralAmp;
+          const coilCross = 0.35 * Math.sin(3 * Math.PI * t) * env * lateralAmp;
+          p.addScaledVector(sideAxis, coilSide);
+          p.addScaledVector(perpAxis, coilCross);
+        } else {
+          p.addScaledVector(sideAxis, lateralAmp * env);
+        }
+      }
       if (p.y < floorY) p.y = floorY;
       if (collide) collide(p);
       if (p.y < floorY) p.y = floorY;
@@ -176,10 +188,11 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
   }
 
   if (computePolylineLength(bestPts) < targetLen * 0.985) {
+    const useFloorCoil = chord < targetLen * 0.82;
     let latLo = 0, latHi = Math.max(0.25, targetLen * 0.75);
     for (let iter = 0; iter < 12; iter++) {
       const latMid = (latLo + latHi) * 0.5;
-      const pts = buildSlackCandidate(a, b, bestSag, latMid, sideAxis, n, combinedCollide, floorY);
+      const pts = buildSlackCandidate(a, b, bestSag, latMid, sideAxis, n, combinedCollide, floorY, useFloorCoil);
       const len = computePolylineLength(pts);
       const err = Math.abs(len - targetLen);
       if (err < bestErr) { bestErr = err; bestPts = pts; }
