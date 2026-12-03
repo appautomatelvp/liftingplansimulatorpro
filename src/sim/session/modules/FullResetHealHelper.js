@@ -67,11 +67,11 @@ export function healAllBrokenCablesAndResetFlags({
   if (typeof document !== 'undefined') {
     const cutBtn = document.getElementById('btn-cut-tool');
     if (cutBtn) {
-      cutBtn.classList.remove('active', 'ring-2', 'ring-rose-400', 'bg-rose-700', '!bg-rose-700', '!bg-rose-600', '!text-white');
-      cutBtn.setAttribute('aria-pressed', 'false');
+      cutBtn.classList?.remove?.('active', 'ring-2', 'ring-rose-400', 'bg-rose-700', '!bg-rose-700', '!bg-rose-600', '!text-white');
+      cutBtn.setAttribute?.('aria-pressed', 'false');
     }
     const setDownBtn = document.getElementById('btn-reset-initial');
-    if (setDownBtn) setDownBtn.classList.remove('active');
+    if (setDownBtn) setDownBtn.classList?.remove?.('active');
     document.body?.classList?.remove('cut-mode', 'cut-tool-active');
     if (document.body?.style) document.body.style.cursor = '';
     const canvasBox = document.getElementById('canvas-container');

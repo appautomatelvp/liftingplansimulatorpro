@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 10:52 | Nhánh: feat/horizon-clouds | Commit cuối: 352ae43 feat(crane,physics): step 6 - add crane tipping angle, cabin collision guard, boom length sync, and slew pendulum kick (87 seconds ago)
+Cập nhật: 2026-12-03 10:55 | Nhánh: feat/horizon-clouds | Commit cuối: 2bd486e test(physics): step 7 - add Unreal Physics Chaos Golden Suite (9 invariants) (3 minutes ago)
 Tổng: 500 file, 92945 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
