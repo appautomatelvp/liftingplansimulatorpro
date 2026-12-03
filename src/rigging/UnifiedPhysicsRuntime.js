@@ -6,7 +6,7 @@ import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables, syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
-import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
+import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from './UnifiedEnvironmentSync.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
@@ -181,6 +181,7 @@ export function installUnifiedPhysicsRuntime() {
       });
       phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
       phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || phy.groundClearance <= 0.03);
+      evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: rInfo.speedDrop });
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);

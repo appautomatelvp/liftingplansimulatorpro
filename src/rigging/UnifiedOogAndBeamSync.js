@@ -37,7 +37,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
       massKg: oogMassKg, L: cL, W: cW, H: cH,
       localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.015), z: oogVisualCenter.z },
       lashSecured,
-      lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.42
+      lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.22
     };
   }
 
@@ -101,6 +101,36 @@ export function syncOogVisualFromBridge({ bridge, cTf, cargoQuat, oogVisualCente
   _qRel.copy(_qCargoInv).multiply(_qOog);
   oogGroup.position.copy(_vRel);
   oogGroup.quaternion.copy(_qRel);
+}
+
+/**
+ * Evaluates IMO CSS Code Annex 13 Coulomb sliding friction & floor-impact shock on Flat Rack OOG lashing straps.
+ * Releases `joint_oog_lashing` dynamically when tilt shear or impact deceleration exceeds strap capacity.
+ */
+export function evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg = 0, floorImpactMps = 0 } = {}) {
+  if (!bridge?.ready || !bridge.bodyIds?.has('oog_payload')) return false;
+  const meta = bridge.jointMeta?.get('joint_oog_lashing');
+  if (!meta || meta.broken) return false;
+
+  const oogMeta = bridge.bodyMeta?.get('oog_payload');
+  const massKg = Math.max(500, oogMeta?.massKg || 10000);
+  const theta = THREE.MathUtils.degToRad(Math.max(0, Math.min(89, Number(cargoTiltDeg) || 0)));
+  const mu = 0.25; // dry timber-on-steel friction per IMO CSS Code Annex 13
+  const gravityShearN = Math.max(0, massKg * 9.81 * (Math.sin(theta) - mu * Math.cos(theta)));
+  const impactShearN = floorImpactMps > 0.7 ? massKg * (floorImpactMps / 0.08) * 0.45 : 0;
+  const totalStrapLoadN = gravityShearN + impactShearN;
+  const breakN = Math.max(1000, Number(meta.breakForceN) || massKg * 9.81 * 0.22);
+
+  if (totalStrapLoadN < breakN) return false;
+
+  bridge.breakJoint('joint_oog_lashing');
+  bridge.backend?.wakeUp?.('oog_payload');
+  if (phy) {
+    if (!phy.oogState) phy.oogState = {};
+    phy.oogState.strapsBroken = true;
+    phy.oogState.status = 'sliding';
+  }
+  return true;
 }
 
 /**
