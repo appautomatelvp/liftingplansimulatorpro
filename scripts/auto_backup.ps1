@@ -12,7 +12,22 @@ param (
 )
 
 $ErrorActionPreference = "Stop"
-$ProjectRoot = (Get-Location).Path
+$ProjectRoot = (Get-Location).Path.TrimEnd('\')
+
+$BlockedRoots = @(
+    $env:USERPROFILE.TrimEnd('\'),
+    (Join-Path $env:USERPROFILE "AppData"),
+    $env:SystemRoot.TrimEnd('\'),
+    "C:", "D:", "E:",
+    "D:\APP PROJECT",
+    "D:\APP PROJECT\PHUONG PROJECT",
+    "D:\APP PROJECT\CMIT"
+)
+if ($BlockedRoots -contains $ProjectRoot) {
+    Write-Host "DỪNG auto_backup: '$ProjectRoot' là thư mục hệ thống/thư mục cha, không phải thư mục dự án!" -ForegroundColor Red
+    exit 1
+}
+
 $ProjectName = Split-Path $ProjectRoot -Leaf
 $Stamp = Get-Date -Format "HHmmddMMyyyy"
 $CleanFeature = $FeatureName -replace '[^a-zA-Z0-9_-]', '-'
@@ -22,23 +37,33 @@ $BackupDir = Join-Path $ProjectRoot "_BACKUPS_LOCAL"
 if (-not (Test-Path $BackupDir)) { New-Item -ItemType Directory -Path $BackupDir | Out-Null }
 $ZipPath = Join-Path $BackupDir "${ProjectName}-${Stamp} (${CleanMode} - ${CleanFeature}).zip"
 
-Write-Host "[1/3] Nén backup..." -ForegroundColor Yellow
-# Dùng .NET (không lỗi với file khoá/đường dẫn dài như Compress-Archive); bỏ thư mục nặng.
+Write-Host "[1/3] Nén backup (bỏ qua node_modules/.git/_BACKUPS_LOCAL/_HANDOVER_EXPORT)..." -ForegroundColor Yellow
+$Exclude = @("node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", ".next", ".vercel", ".wrangler", "playwright-report", "test-results", "coverage")
+
+function Get-BackupFiles($dir) {
+    foreach ($item in (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
+        if ($item.PSIsContainer) {
+            if ($Exclude -notcontains $item.Name) { Get-BackupFiles $item.FullName }
+        } else { $item }
+    }
+}
+
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$Exclude = @("node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", ".next", ".vercel", ".wrangler", "playwright-report", "test-results")
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
-$zip = [System.IO.Compression.ZipFile]::Open($ZipPath, "Create")
+$zipStream = [System.IO.File]::Open($ZipPath, [System.IO.FileMode]::Create)
+$zip = New-Object System.IO.Compression.ZipArchive($zipStream, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
-    Get-ChildItem -Path $ProjectRoot -Recurse -File -Force | Where-Object {
-        $parts = $_.FullName.Substring($ProjectRoot.Length + 1).Split("\")
-        -not ($parts | Where-Object { $Exclude -contains $_ })
-    } | ForEach-Object {
-        $rel = $_.FullName.Substring($ProjectRoot.Length + 1)
+    foreach ($f in (Get-BackupFiles $ProjectRoot)) {
+        $rel = $f.FullName.Substring($ProjectRoot.Length + 1).Replace("\", "/")
         try {
-            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, "Optimal")
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)
         } catch { Write-Host "  (bỏ qua file đang bị khoá: $rel)" -ForegroundColor DarkGray }
     }
-} finally { $zip.Dispose() }
+} finally {
+    $zip.Dispose()
+    $zipStream.Dispose()
+}
 Write-Host "  -> $ZipPath ($([math]::Round((Get-Item $ZipPath).Length/1KB,1)) KB)" -ForegroundColor Green
 
 if ($ExtraCopyDir) {
@@ -57,14 +82,16 @@ if (-not (Test-Path (Join-Path $ProjectRoot ".git"))) { git init -b main | Out-N
 
 $Current = (git branch --show-current)
 $Branch = "draft/${CleanFeature}-${Stamp}"
-if ($Current -eq "main" -or [string]::IsNullOrEmpty($Current)) {
-    # Tách nhánh nháp TRƯỚC (mang theo thay đổi chưa commit), rồi mới commit -> main không bị đụng
+if ($Current -eq "main" -or $Current -eq "master" -or [string]::IsNullOrEmpty($Current)) {
     git checkout -b $Branch
 }
-git add -A
-git commit -m "Snapshot ${Stamp} (${CleanMode}): truoc khi lam ${CleanFeature}" 2>$null | Out-Null
+$dirty = git status --porcelain 2>$null
+if ($dirty) {
+    git add -A
+    git commit -m "Snapshot ${Stamp} (${CleanMode}): truoc khi lam ${CleanFeature}" 2>$null | Out-Null
+}
 
 Write-Host "[3/3] Xong." -ForegroundColor Yellow
-Write-Host "HOÀN TẤT. Đang đứng ở nhánh: $(git branch --show-current)  (main được giữ nguyên)" -ForegroundColor Green
-Write-Host "Làm xong & chạy ổn -> ./scripts/manual_chot_ban.ps1 để gộp về main." -ForegroundColor Cyan
+Write-Host "HOÀN TẤT. Đang đứng ở nhánh: $(git branch --show-current)  (nhánh chính được giữ nguyên)" -ForegroundColor Green
+Write-Host "Làm xong & chạy ổn -> ./scripts/manual_chot_ban.ps1 để gộp về nhánh chính." -ForegroundColor Cyan
 Write-Host "Làm hỏng muốn bỏ   -> git checkout main  (nhánh nháp vẫn còn, không mất gì)." -ForegroundColor Cyan

@@ -42,9 +42,15 @@ async function assertTrulyVisibleAndClickable(page, selector, label = selector) 
 test.describe('SafeLift3D - Layout & Collision Avoidance E2E', () => {
 
   test.beforeEach(async ({ page }) => {
-    // Navigate to simulator app
-    await page.goto('/');
-    // Wait for the main canvas or bottom dock to be visible
+    // Navigate to simulator app and wait until loading overlay clears
+    await page.goto('/app/', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => {
+      if (!document.body.classList.contains('app-ready')) return false;
+      const overlay = document.getElementById('app-loading-screen');
+      if (!overlay) return true;
+      const st = getComputedStyle(overlay);
+      return st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05 || st.pointerEvents === 'none';
+    }, null, { timeout: 30000 });
     await expect(page.locator('#bottom-dock-bar')).toBeVisible({ timeout: 15000 });
   });
 

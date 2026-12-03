@@ -109,7 +109,26 @@ export function evaluateLiveRiskMatrix(planModel = {}) {
     }
   ];
 
-  const maxScore = Math.max(groundScore, angleScore, cogScore, windScore, inspectionScore);
+  const structDmg = planModel.structuralDamage || (typeof globalThis !== 'undefined' ? globalThis.window?.SafeLiftStructuralDamage?.getSummary?.() : null);
+  let structScore = 1;
+  if (structDmg && structDmg.hasDamage) {
+    structScore = 4;
+    const summaryText = (structDmg.events || []).slice(0, 3)
+      .map((e) => `${e.labelEn || e.labelVi}: ${e.contactForceT}T / ${e.breakForceT}T`)
+      .join('; ');
+    const fixText = structDmg.events?.[0]?.fixEn || 'Use a wider Spreader Bar or corner softeners to eliminate sling contact on fragile parts.';
+    items.push({
+      id: 'cargo_structural_contact',
+      factor: 'Cargo Fragile-Part Contact & Structural Fracture',
+      parameterValue: `${structDmg.totalEvents} damaged (${summaryText})`,
+      probability: 'HIGH',
+      severity: 'CRITICAL',
+      riskLevel: 'CRITICAL',
+      mitigation: fixText
+    });
+  }
+
+  const maxScore = Math.max(groundScore, angleScore, cogScore, windScore, inspectionScore, structScore);
   return {
     overallRisk: classifyScore(maxScore),
     evaluatedAt: new Date().toISOString(),

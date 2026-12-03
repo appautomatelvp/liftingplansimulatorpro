@@ -103,8 +103,8 @@ describe('CoG 3D Axis Handles & Drag Behavior (Section 3)', () => {
 
   it('exposes all 4 taskbar quick toggles with bindings and EN/VI translations', () => {
     const root = path.resolve(import.meta.dirname, '..');
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const eventsSrc = fs.readFileSync(path.join(root, 'src/sim/session/presets_events.js'), 'utf8');
+    const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+    const eventsSrc = fs.readFileSync(path.join(root, 'src/sim/session/presets/TopDropdownsAndTogglesBinder.js'), 'utf8');
     for (const id of ['btn-qt-angle', 'btn-qt-tension', 'btn-qt-ruler', 'btn-qt-cog']) {
       expect(html).toContain(`id="${id}"`);
       expect(eventsSrc).toContain(id);

@@ -1,0 +1,195 @@
+// @purpose: Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render)
+const SIM_STEP = 1 / 60;
+
+export function runAnimateFrame(deps) {
+    const {
+        THREE, GFX, state, phy, replay, simClock, camRt,
+        scene, camera, controls, renderer, sceneRenderer, envManager, simAudio,
+        studioRenderer, studioControls, studioPreviewGroup, studioScene, studioCamera,
+        cargoRootGroup, spreaderRootGroup, craneVehicleGroup, dunnageGroup,
+        hookAssemblyGroup, padEyeMeshes, hwMeshes, sling3DPool, attachWorld,
+        stepReplay, stepPhysicsEngine, pushReplaySample, updateSceneAndTelemetry,
+        updateWeatherFx, updateCameraCinema, updateCameraFollowSystem, updateCableForceFlows
+    } = deps;
+
+    const modal = typeof document !== 'undefined' ? document.getElementById('library-studio-modal') : null;
+    const studioModalOpen = Boolean(modal && modal.classList.contains('open') && studioRenderer);
+    if (GFX && GFX.createIdleFrameGovernor && typeof window !== 'undefined') {
+        if (!camRt.idleGovernor) {
+            camRt.idleGovernor = GFX.createIdleFrameGovernor();
+            camRt.idleGovernor.attachWakeListeners({ canvas: renderer?.domElement || null, state });
+        }
+        const gate = camRt.idleGovernor.shouldRenderFrame({
+            state, phy, replay, camera, controls, camRt, studioModalOpen
+        });
+        if (!gate.shouldRun) {
+            if (gate.sleeping) simClock.getDelta();
+            return;
+        }
+    }
+
+    const dt = Math.min(0.05, simClock.getDelta());
+    if (typeof window !== 'undefined' && window.SafeLiftDemo?.onFrame) {
+        window.SafeLiftDemo.onFrame(dt, { camera, controls, scene, envManager, state, phy, deferCamera: true });
+    }
+    if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
+    const rp = state.renderPerf;
+    const frameMs = dt * 1000;
+    rp.emaMs = rp.emaMs * 0.88 + frameMs * 0.12;
+    const nowPerf = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    if (nowPerf < (rp.burstUntil || 0)) rp.level = 0;
+    else if (rp.emaMs > 22) rp.level = 0;
+    else if (rp.emaMs > 17.8) rp.level = 1;
+    else rp.level = 2;
+
+    if (replay.playing) stepReplay(dt);
+    else {
+        const maxCatchUp = rp.level < 1 ? SIM_STEP : SIM_STEP * 2;
+        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, maxCatchUp);
+        while (camRt.simAccumulator >= SIM_STEP) {
+            stepPhysicsEngine();
+            camRt.simAccumulator -= SIM_STEP;
+        }
+        pushReplaySample();
+    }
+
+    // Step 2: Update Camera FIRST & lock world matrix so 2D labels/gizmos have ZERO 1-frame lag!
+    if (typeof updateWeatherFx === 'function') updateWeatherFx(dt);
+    updateCameraCinema(dt);
+
+    const cfNow = state.cameraFollow;
+    const userDriving = !cfNow || cfNow.userManual || cfNow.behavior === 'lock'
+        || !cfNow.enabled || cfNow.orbiting;
+    if (controls) {
+        controls.enableDamping = !!userDriving;
+        controls.update();
+    }
+    updateCameraFollowSystem(dt);
+    if (state.demoActive && typeof window !== 'undefined' && window.SafeLiftDemo?.applyCameraFrame) {
+        window.SafeLiftDemo.applyCameraFrame(dt, { camera, controls, state, phy });
+    }
+    if (phy.shakeOff) camera.position.sub(phy.shakeOff);
+    if (!phy.shakeOff) phy.shakeOff = new THREE.Vector3();
+    else phy.shakeOff.set(0, 0, 0);
+    if ((phy.shakeAmp || 0) > 0.004) {
+        phy.shakeOff.set(
+            (Math.random() - 0.5) * phy.shakeAmp,
+            (Math.random() - 0.5) * phy.shakeAmp * 0.6,
+            (Math.random() - 0.5) * phy.shakeAmp
+        );
+        camera.position.add(phy.shakeOff);
+        phy.shakeAmp *= 0.86;
+    }
+    if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
+
+    // Step 3: Project 2D DOM labels, telemetry & 3D gizmos AFTER camera matrix is finalized
+    updateSceneAndTelemetry();
+
+    if (simAudio) {
+        const winchSpeed = phy.hoistSpeed || 0;
+        const isAuto = !!phy.autoHoistActive;
+        const grossT = (phy.massBreakdown && phy.massBreakdown.grossCraneLoadT)
+            ? phy.massBreakdown.grossCraneLoadT
+            : (state.weight + (phy.gearWeight || 0));
+        const loadRatio = Math.min(1.0, (grossT * 1000 * 9.81) / 650000);
+        simAudio.updateWinch(winchSpeed, isAuto, loadRatio);
+
+        let maxFallSpeed = 0;
+        if (phy.groundClearance > 0.08 && phy.cargoVel && phy.cargoVel.y < -0.8) {
+            maxFallSpeed = Math.max(maxFallSpeed, -phy.cargoVel.y);
+        }
+        if (phy.oogState && (phy.oogState.status === 'falling' || phy.oogState.status === 'sliding') && phy.oogState.worldVel && phy.oogState.worldVel.y < -0.8) {
+            maxFallSpeed = Math.max(maxFallSpeed, -phy.oogState.worldVel.y);
+        }
+        simAudio.updateFallWind(maxFallSpeed);
+    }
+
+    [phy.sparkGroup, phy.dustGroup].forEach(group => {
+        if (!group) return;
+        for (let i = group.children.length - 1; i >= 0; i--) {
+            const p = group.children[i];
+            p.userData.life -= 1;
+            p.userData.vel.y -= 9.8 * dt;
+            p.position.addScaledVector(p.userData.vel, dt);
+            if (p.material) p.material.opacity = Math.max(0, p.userData.life / 40);
+            if (p.userData.life <= 0) group.remove(p);
+        }
+    });
+
+    if (typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
+
+    if (!phy._elevationRuler && GFX && GFX.createElevationRulerTool && scene && renderer?.domElement) {
+        phy._elevationRuler = GFX.createElevationRulerTool({ THREE, scene });
+        const onRulerMove = (ev) => {
+            if (!phy._elevationRuler || !state.displayOptions?.showRuler) return;
+            const hoverData = GFX.buildRulerHoverInputs
+                ? GFX.buildRulerHoverInputs({
+                    THREE, phy, cargoRootGroup, spreaderRootGroup, craneVehicleGroup,
+                    dunnageGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, sling3DPool, attachWorld
+                })
+                : { targets: [cargoRootGroup, spreaderRootGroup, craneVehicleGroup, dunnageGroup], segments: [] };
+            phy._elevationRuler.updateHover({
+                clientX: ev.clientX, clientY: ev.clientY, domElement: renderer.domElement, camera,
+                targets: hoverData.targets, segments: hoverData.segments
+            });
+        };
+        renderer.domElement.addEventListener('pointermove', onRulerMove);
+        renderer.domElement.addEventListener('pointerleave', () => phy._elevationRuler?.clearHover());
+    }
+    if (phy._elevationRuler) {
+        phy._elevationRuler.update({ visible: Boolean(state.displayOptions?.showRuler), state, phy });
+    }
+
+    if (!phy._slingAngleGizmo && GFX && GFX.createSlingAngleGizmo && scene && renderer?.domElement) {
+        phy._slingAngleGizmo = GFX.createSlingAngleGizmo({ THREE, scene });
+        renderer.domElement.addEventListener('pointermove', (ev) => {
+            const rect = renderer.domElement.getBoundingClientRect();
+            const mx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+            const my = -((ev.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+            let best = -1;
+            let bestD = 0.08;
+            (phy.cables || []).forEach((c, idx) => {
+                if (!c || c.broken || typeof attachWorld !== 'function') return;
+                const mid = attachWorld(c.a).clone().add(attachWorld(c.b)).multiplyScalar(0.5).project(camera);
+                const d = Math.hypot(mid.x - mx, mid.y - my);
+                if (mid.z <= 1 && d < bestD) { bestD = d; best = idx; }
+            });
+            phy._hoverSlingCableIdx = best;
+        });
+    }
+    if (phy._slingAngleGizmo) {
+        const dOpt = state.displayOptions || {};
+        const mode = dOpt.showSlingAngleGizmo || 'always';
+        const gizmoOn = mode !== 'off';
+        let idx = phy._hoverSlingCableIdx >= 0 ? phy._hoverSlingCableIdx : (phy._selectedSlingCableIdx ?? -1);
+        if (idx < 0 && mode === 'always' && Array.isArray(phy.cables)) {
+            idx = phy.cables.findIndex(cb => cb && !cb.broken && !cb.slack);
+            if (idx < 0) idx = phy.cables.findIndex(cb => cb && !cb.broken);
+        }
+        const c = (idx >= 0 && phy.cables) ? phy.cables[idx] : null;
+        phy._angleGizmoData = (c && !c.broken && gizmoOn && typeof attachWorld === 'function')
+            ? phy._slingAngleGizmo.update({ visible: true, qualityTier: state.qualityTier || 'high', pointA: attachWorld(c.a), pointB: attachWorld(c.b) })
+            : phy._slingAngleGizmo.update({ visible: false });
+    }
+
+    camRt.shadowTick++;
+    if (envManager && phy.cargoPos && (camRt.shadowTick % 4 === 0)) {
+        envManager.updateShadowFrustum(phy.cargoPos);
+    }
+
+    if (sceneRenderer) {
+        sceneRenderer.render(dt, { state, phy });
+    } else {
+        renderer.render(scene, camera);
+    }
+
+    if (studioModalOpen) {
+        studioControls.update();
+        studioPreviewGroup.rotation.y += 0.0045;
+        studioRenderer.render(studioScene, studioCamera);
+    }
+
+    if (camRt.idleGovernor) {
+        camRt.idleGovernor.recordPose({ state, phy, camera, controls });
+    }
+}

@@ -1,6 +1,262 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 20:09 [feat] Nâng cấp vật lý siêu thực 6 Pha toàn bộ 16 loại hàng + Resize + Lồng móc xích 0mm xuyên + Demo 60 FPS: hồ sơ biên thật 16 hàng & đà kê đúng trục, collider ghép & nền dốc khớp Rapier3D, diệt báo gãy giả, quấn cáp & CCD toàn cảnh, tời S-Curve thích nghi & khôi phục sạch Esc
+- Nhánh: feat/horizon-clouds | Commit trước đó: d8f327c
+- File: CargoPhysicsProfileRegistry.js,SmoothGroundSlope.js,RiggingMultibodyBridge.js,RiggingCompoundColliders.js,SolidCollisionGuard.js,CargoShapeColliderFactory.js,PartContactDetector.js,DynamicRuptureHandler.js,TwoWayCableCoupler.js,BrokenCableSegmentCCD.js,ChainLinkInterlockMath.js,DemoSmoothTransitions.js,DemoSceneActions.js,all_16_cargos_hyper_realism.test.js
+
+## 2026-12-03 13:26 [feat] Nang cap chuan mo phong vat ly AAA: khop noi Master Link-xich EN 818-2 (xoe >=2.4*r_C, Parallel Transport 0/90), cap dut Node+Segment CCD nay dan hoi e=0.28, Demo khoa cung kien hang goc, Frustum-Fit 14%, S-Curve nang ha va dong bo thu tu khung hinh translate3d
+- Nhánh: feat/horizon-clouds | Commit trước đó: aa2c8d4
+- File: src/sim/rigging/pool/ChainLinkInterlockMath.js,src/sim/rigging/pool/SharedSlingGeometries.js,src/sim/rigging/pool/index.js,src/sim/rigging/draw_update.js,src/sim/physics/step_engine.js,src/rigging/BrokenCableSegmentCCD.js,src/rigging/BrokenCableWhipXPBD.js,src/rigging/index.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/session/prelift_reset.js,src/sim/library/modules/MainAnimationLoop.js,src/sim/telemetry.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,test/chain_interlock_and_whip_ccd.test.js,test/demo_mode_beat_sync.test.js
+
+## 2026-12-03 12:51 [feat] Tinh chinh Demo 3D Zero-Rebuild 60 FPS: Time-Lapse bau troi 19s dau (DemoTimeLapseSky), 4 che do camera em ai <=0.22 rad/s chong chong mat, Section-Scoped Mouse Override theo Hoi va don sach overlay Show-Then-Hide
+- Nhánh: feat/horizon-clouds | Commit trước đó: c14f098
+- File: src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,test/demo_mode_beat_sync.test.js
+
+## 2026-12-03 12:24 [feat] Nang cap Che Do 3D Cinematic Demo sang kien truc Zero-Rebuild 60 FPS (giu nguyen 100% phuong an nguoi dung, Pure Cinema Mode an toan bo UI, DemoCameraRig Dolly Zoom-In 2.4x->1.15x giam chan theo Bass, cat cap dong moi cau hinh & Snapshot/Restore 100%)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 89958a7
+- File: src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/styles/demo_cinematic.css,src/sim/library/modules/MainAnimationLoop.js,src/sim/session/presets/UiDictToolsAndMisc.js,app/index.html,test/demo_mode_beat_sync.test.js
+
+## 2026-12-03 12:00 [feat] Hoan tat 6/6 buoc Che Do 3D Cinematic Demo khop nhip nhac (nut Demo tren thanh dinh, Web Audio Bass EQ, 7 Hoi khong cau 3D, thoi tiet bao mua, Flycam nhanh/cham theo nhac, thoat Esc sach)
+- Nhánh: feat/horizon-clouds | Commit trước đó: b60c149
+- File: public/audio/safelift-demo-theme.mp3,src/ui/demo/DemoAudioBeatEngine.js,src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoHudOverlay.js,src/ui/demo/index.js,src/styles/demo_cinematic.css,src/graphics/IdleFrameGovernor.js,src/sim/library/modules/MainAnimationLoop.js,src/sim/session/presets/UiDictToolsAndMisc.js,src/app/boot.js,app/index.html,test/demo_mode_beat_sync.test.js
+
+## 2026-12-03 11:21 [feat] Hoan tat 7/7 buoc nang cap vat ly trong truong & tuong tac 3D chuan Unreal/BeamNG: diet cap gian ma 10m & o vuong bong do nen, chong xuyen san/dam, CoG that & HUD 0 so ma, lan ong tron doc 5 do, pha huy dong nang & tia lua/bui, lat cau qua tai & chan xuyen cabin (94/94 Vitest 544/544, 20/20 E2E, live 3D visual PASS)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 4518ad1
+- File: src/rigging/UnifiedCableSync.js,src/rigging/TwoWayCableCoupler.js,src/rigging/SolidCollisionGuard.js,src/rigging/BrokenCableWhipXPBD.js,src/rigging/CableSurfaceWrapSolver.js,src/rigging/RuptureTelemetryCalculator.js,src/rigging/UnifiedHandoverController.js,src/rigging/CargoShapeColliderFactory.js,src/rigging/UnifiedEnvironmentSync.js,src/rigging/ImpactDestructionFX.js,src/rigging/CraneTippingAndCollision.js,src/rigging/UnifiedPhysicsRuntime.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/SceneRenderer.js,src/graphics/EnvironmentManager.js,src/graphics/TechGridFloor.js,src/sim/scene/CraneKinematicsUpdater.js,src/sim/session/presets/HoistHeightAndSlewBinder.js,src/sim/session/presets/SiteEngineeringCalculator.js,src/sim/telemetry.js,src/sim/rigging/draw_update.js,test/unreal_physics_chaos_suite.test.js
+
+## 2026-12-03 09:54 [feat] Hoan tat 6/6 buoc chong gian cap day thun (dut MBL), cuon cap san, Reset chua lanh 100% cap da cat, thu gon HUD 3x2 cong nghiep va tinh gon thanh dock day (93/93 Vitest, 20/20 E2E, live 3D visual PASS)
+- Nhánh: feat/horizon-clouds | Commit trước đó: cdcc374
+- File: src/rigging/InextensibleCableGuard.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/SlackCatenaryArc.js,src/sim/session/modules/FullResetHealHelper.js,src/sim/session/prelift_reset.js,src/ui/CompactHudController.js,src/styles/compact_hud_dock.css,src/ui/structural_damage_hud.js,app/index.html,src/app/boot.js,src/sim/session/presets/UiDictToolsAndMisc.js,test/inextensible_cable_and_reset.test.js
+
+## 2026-12-03 09:01 [feat] Hoan tat 7/7 buoc hop nhat 1 bo may vat ly duy nhat & chuan hoa mo phong 3D (go nut Bat/Tat 3D, dong bo da ke/nen doc 5 do/gio/va cham, khoa NGUY HIEM khi dut cap, Basket khong xuyen goc, xoa decal bay lo lung, chuan hoa goc bat loi H-Beam & STS 90 do, 92/92 Vitest 530/530 & 20/20 Playwright E2E)
+- Nhánh: feat/horizon-clouds | Commit trước đó: c598370
+- File: src/rigging/UnifiedEnvironmentSync.js,src/rigging/RuptureTelemetryCalculator.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedOogAndBeamSync.js,src/graphics/JobsiteSiteVisuals.js,src/graphics/BrandDecalHelper.js,src/sim/telemetry.js,test/unified_physics_realism_audit.test.js
+
+## 2026-12-02 00:22 [feat] Hoan tat 6/6 buoc nang cap hieu nang & em quat laptop (IdleFrameGovernor 60FPS/Smart Idle Sleep 0% GPU, Shadow Freeze + iGPU Intel Arc, diet upload Canvas goc moi frame, cache cap chung, Lazy PBR + 512px + LRU 2 cau, hoan Rapier3D WASM khi ranh + tach 4 chunk Vite) va dong bo 20/20 Playwright E2E + 91/91 Vitest (524/524)
+- Nhánh: feat/horizon-clouds | Commit trước đó: e30da8d
+- File: src/graphics/IdleFrameGovernor.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/pbr/LazyPBRRegistry.js,src/rigging/SlingStaticDrawCache.js,src/rigging/UnifiedPhysicsRuntime.js,vite.config.js,e2e/layout.spec.js,test/performance_idle_and_ram.test.js
+
+## 2026-12-01 23:32 [docs] Kiem tra toan dien dong bo he thong sau 9 dot tai cau truc (144 module, 480 ham bridge 0 loi, 90/90 Vitest xanh, 11/11 E2E tinh nang xanh, phat hien e2e/layout.spec.js tro nham /) va lap ke hoach 6 buoc toi uu hieu nang toan dien (giam GPU Idle 73% -> 0-3%, giam RAM tab 764MB -> ~320MB, diet upload texture goc moi frame va Shadow Freeze).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7e45e7e
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 23:06 [refactor] Hoan tat Tai cau truc an toan Dot 9 (Strangler Fig Wave 9): tach mong file khung long cuoi cung tren 1500 dong src/sim/scene.js tu 1991 xuong 106 dong (-94.7%) thanh 12 module chuyen trach + index.js tai src/sim/scene/ (50-227 dong/file < 250) noi qua GFX.SceneModules, giu 100% khoi tao canh 3D/anh sang/4 loai cau 3D/vat lieu PBR, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0f09ad6
+- File: src/sim/scene.js,src/sim/scene/index.js,src/graphics/index.js,test/optimize_horizon_cargo_perf.test.js,src/sim/scene/*
+
+## 2026-12-01 22:37 [docs] Lap ke hoach Tai cau truc an toan Dot 9 (6 buoc Strangler Fig Wave 9): tach mong file khung long cuoi cung tren 1500 dong src/sim/scene.js (1991 -> ~135 dong) thanh 12 module chuyen trach + index.js duoi src/sim/scene/ (<250 dong/file) noi qua GFX.SceneModules, giu 100% khoi tao canh 3D/anh sang/cau 3D/vat lieu PBR, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 111f2b8
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 22:32 [refactor] Hoan tat Tai cau truc an toan Dot 8 (Strangler Fig Wave 8): tach mong src/sim/physics/cables_break.js tu 1594 xuong 128 dong (-92.0%) thanh 9 module chuyen trach + index.js tai src/sim/physics/cables/ noi qua GFX.CableBreakModules, giu 100% hanh vi vat ly dut cap XPBD/Rapier3D va 16 window.*, khong dung LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9827372
+- File: src/sim/physics/cables_break.js,src/sim/physics/cables/index.js,src/graphics/index.js,src/sim/physics/cables/LiftPointAnchorsAndSpecs.js,src/sim/physics/cables/GearAutoSizingAndOverstretch.js,src/sim/physics/cables/CableSwlAndStaticShares.js,src/sim/physics/cables/CableBreakLifecycle.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/physics/cables/CableSnapImpulseAndNotice.js,src/sim/physics/cables/SnapSparksAndForceFlow.js,src/sim/physics/cables/XpbdLoadPublisher.js,src/sim/physics/cables/CableLoadAndInertiaHoist.js
+
+## 2026-12-01 22:07 [docs] Lap ke hoach Tai cau truc an toan Dot 8 (5 buoc Strangler Fig Wave 8): tach mong file vat ly dut cap src/sim/physics/cables_break.js (1594 -> ~140 dong) thanh 9 module + index.js duoi src/sim/physics/cables/ (<250 dong/file) noi qua GFX.CableBreakModules, giu 100% hanh vi XPBD/Rapier3D va 16 window.*, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7e58a40
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 21:52 [refactor] Hoan tat Dot 7 Strangler Fig (8/8 buoc): rut mong file vat ly cuoi cung >3000 dong src/sim/physics/beams_seed.js tu 3005 xuong 186 dong (-93.8%) thanh 17 module chuyen trach + index.js tai src/sim/physics/beams/ (73-237 dong/file < 250) noi qua GFX.BeamPhysicsModules; giu nguyen 100% hanh vi XPBD/STS/Rapier3D va 29 window.*, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
+- Nhánh: feat/horizon-clouds | Commit trước đó: 2858077
+- File: src/sim/physics/beams_seed.js,src/graphics/index.js,src/sim/physics/beams/*
+
+## 2026-12-01 21:15 [docs] Lap ke hoach Tai cau truc an toan Dot 7 (8 buoc Strangler Fig Wave 7): tach mong file vat ly src/sim/physics/beams_seed.js (3005 -> ~195 dong) thanh 17 module + index.js duoi src/sim/physics/beams/ (<250 dong/file) noi qua GFX.BeamPhysicsModules, giu 100% hanh vi XPBD/STS/Rapier3D va khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 62eabc1
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 21:10 [refactor] Hoan tat Dot 6 Strangler Fig (7/7 buoc): rut mong src/sim/rigging/hook_pool.js tu 3137 xuong 182 dong (-94.2%) thanh 17 module chuyen trach + index.js tai src/sim/rigging/pool/ (78-246 dong/file < 250) noi qua GFX.HookPoolModules; giu nguyen 100% hanh vi 3D, khong sua file [LOCKED], xanh 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright
+- Nhánh: feat/horizon-clouds | Commit trước đó: 99259bb
+- File: src/sim/rigging/hook_pool.js,src/graphics/index.js,src/sim/rigging/pool/*
+
+## 2026-12-01 20:38 [docs] Lap ke hoach Tai cau truc an toan Dot 6 (7 buoc Strangler Fig Wave 6): tach mong src/sim/rigging/hook_pool.js (3.137 -> ~145 dong) thanh 17 module + index.js duoi src/sim/rigging/pool/ (<250 dong/file) noi qua GFX.HookPoolModules, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6cc5fa8
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 20:33 [refactor] Hoan tat 8/8 buoc Tai cau truc an toan Dot 5 (Strangler Fig Wave 5): rut mong src/sim/gear/editor.js tu 3.665 xuong 207 dong (-94.4%) thanh 21 module chuyen trach + index.js tai src/sim/gear/modules/ (moi file 90-230 dong < 250) noi qua GFX.GearModules; giu 100% hanh vi chon/multi-select, keo CoG/Thuoc/Moc, Inspector va cat/noi cap, KHONG sua [LOCK-01..06]; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: bcae0a7
+- File: src/sim/gear/editor.js,src/sim/gear/modules/index.js,src/graphics/index.js,test/v2_ux_dunnage_ruler_regression.test.js
+
+## 2026-12-01 19:53 [docs] Lap ke hoach Tai cau truc an toan Dot 5 (8 buoc Strangler Fig Wave 5): tach mong file khung long src/sim/gear/editor.js (3.665 -> ~150 dong) thanh 21 module + index.js duoi src/sim/gear/modules/ (<250 dong/file) noi qua GFX.GearModules, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: ed61960
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 19:47 [refactor] Hoan tat Tai cau truc an toan Dot 4 (Strangler Fig Wave 4): rut mong file khung long lon nhat src/sim/session/presets_events.js tu 3.681 xuong 156 dong (-95.8%) thanh 20 module chuyen trach + index.js tai src/sim/session/presets/ (moi file 42-230 dong <250), noi qua GFX.PresetModules, khong sua LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: f94032b
+- File: src/sim/session/presets_events.js,src/sim/session/presets/index.js,src/graphics/index.js,test/v3_ruler_drag_hoist_sts_gear_regression.test.js,test/cog_gizmo_drag.test.js
+
+## 2026-12-01 19:09 [docs] Lap ke hoach Tai cau truc an toan Dot 4 (8 buoc Strangler Fig Wave 4): tach mong file khung long lon nhat src/sim/session/presets_events.js (3.681 -> ~120 dong) thanh 19 module + index.js duoi src/sim/session/presets/ (<250 dong/file) noi qua GFX.PresetModules, khong sua LOCK-01..06.
+- Nhánh: feat/horizon-clouds | Commit trước đó: fa15f5c
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 19:01 [refactor] Hoan tat Tai cau truc an toan Dot 3 (Strangler Fig Wave 3): rut mong src/sim/session/ui_units_bom.js tu 1968 xuong 85 dong (-95.7%) thanh 13 module chuyen trach + index.js tai src/sim/session/modules/ (moi file 21-232 dong <250), noi qua GFX.SessionModules, khong sua LOCK-01..06; 90/90 Vitest (518/518), architecture:gate, vite build, check:dist va Playwright xanh 100%.
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5427256
+- File: src/sim/session/ui_units_bom.js,src/sim/session/modules/index.js,src/graphics/index.js
+
+## 2026-12-01 18:32 [refactor] Hoan tat Tai cau truc an toan Dot 2 (Strangler Fig Wave 2): tach mong reconstruction_export.js (2149 -> 158 dong) thanh 13 module 2D->3D/OBJ/Assembly/Replay/Camera/Animate + index.js duoi 250 dong qua GFX.LibraryModules, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
+- Nhánh: feat/horizon-clouds | Commit trước đó: 077d9b2
+- File: src/graphics/index.js,src/sim/library/reconstruction_export.js,src/sim/library/modules/index.js,src/sim/library/modules/*.js,test/jobsite_lashing_follow_regression.test.js,test/v2_ux_dunnage_ruler_regression.test.js
+
+## 2026-12-01 18:01 [refactor] Hoan tat Tai cau truc an toan Dot 1 (Strangler Fig Wave 1): loai tru backsweep.com khoi auto_map.ps1 va tach mong specialty_meshes.js (2528 -> 228 dong) thanh 13 module 3D/dam + index.js duoi 250 dong qua GFX.SpecialtyMeshes, giu nguyen 100% hanh vi va 90/90 test + build + Playwright xanh
+- Nhánh: feat/horizon-clouds | Commit trước đó: 79d8923
+- File: scripts/auto_map.ps1,src/graphics/index.js,src/sim/cargo/specialty_meshes.js,src/sim/cargo/meshes/index.js,src/sim/cargo/meshes/*.js
+
+## 2026-12-01 17:35 [docs] Lap ke hoach Tai Cau Truc An Toan Dot 1 (6 buoc Strangler Fig): tach mong specialty_meshes.js tu 2.528 dong xuong ~235 dong thanh 12 module <250 dong duoi src/sim/cargo/meshes/ noi qua GFX.SpecialtyMeshes (khong dung LOCK-05 manifest.js) va loai backsweep.com khoi auto_map.ps1
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5670565
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 17:16 [feat] Hoan tat 4/4 buoc Ban Nang Cap Lon: khoa tran hanh trinh toi STS 18m (ham em, khong vut 60m) & chong xoan truc Y (<1 do), nang cap Bau troi/Anh sang chuan AAA GTA 6 theo 4 khung Gio VN (17:00 dinh troi xanh lam khong bet cam) + Den Pha Cao Ap Bai Cang 3 diem cho Dem & Dark Studio (workZoneLightIntensity >= 1.65), them PerformanceOptimizer (disposeObject3D, DOM throttle 18Hz, adaptive shadow governor); 90/90 Vitest (518/518 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: d33fc55
+- File: src/rigging/UnifiedHoistProfile.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/graphics/GtaAtmosphericSky.js,src/graphics/HorizonSkyDome.js,src/graphics/EnvironmentManager.js,src/graphics/PerformanceOptimizer.js,src/graphics/SceneRenderer.js,src/sim/physics/step_engine.js,test/sts_limits_atmosphere_perf.test.js
+
+## 2026-12-01 17:02 [docs] Lap ke hoach Ban Nang Cap Lon 4 buoc: Khoa tran hanh trinh toi STS (18m) & chong xoan truc Y (<1 do), nang cap Bau troi/Anh sang chuan AAA GTA 6 + Den Pha Khu Vuc Lam Viec (sua hoang hon bet cam & che do toi), toi uu 60 FPS & don GPU/DOM throttle vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7c986ed
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 16:49 [feat] Hoan tat 4/4 buoc STS Stinis Long-Twin & Zero Floating Shackles: khoa chat ma ni theo tai cau that khi doi co 40ft->20ft va cat cap (0 ma ni bay lo lung), khoi phuc dang 3D ham ho + nang cap Stinis Long-Twin (cum Twin-Lift giua, 4 Flipper chu V do #B91C1C, tu dien/thuy luc, thang bao tri, Headblock gan lien tren dinh, phu bi ISO 2.438m), chong be nghieng ngua 45 do khi cat 2 cap duoi ben phai (<15 do); 89/89 Vitest (515/515 tests), Playwright, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 53bb496
+- File: src/rigging/UnifiedShackleSync.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsStinisDetailsBuilder.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/DynamicRuptureHandler.js,src/sim/physics/step_engine.js,src/sim/cargo/specialty_meshes.js,test/sts_stinis_and_shackle_sync.test.js
+
+## 2026-12-01 16:39 [docs] Lap ke hoach 4 buoc STS Stinis Long-Twin & Shackle Sync (chong ma ni bay lo lung khi doi co 40ft->20ft/cat cap, khoi phuc khoi 3D ham ho + nang cap Stinis Long-Twin Twin-Lift/Flipper chu V/tu thuy luc/thang bao tri, chong be nghieng ngua 45 do khi cat 2 cap duoi ben phai) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 309694e
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 16:28 [feat] Hoan tat 4/4 buoc STS RAM/Bromma Precision: khoa Gap truc tiep dinh khit 0.000m (<=0.005m) suot 0->5->0m, Dau cap 4 nhanh em theo L0 khong giat ngang (<0.5m/s) & khong troi ngang (<1.5m sau cat cap), gan Headblock (4 cum puly doi lon + lan can vang + 4 chot khoa) ngoi truc tiep len dinh Spreader (gap<=0.15m) voi 8 cap toi dung len Trolley, chuan hoa phu bi End-Beam ISO <=2.438m (0mm loi canh) & mau RAM/Bromma; 88/88 Vitest (512/512 tests), Playwright 4/4, architecture:gate, vite build & check:dist xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5db3dc2
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/sim/cargo/specialty_meshes.js,test/sts_ram_bromma_precision.test.js,test/sts_zero_clipping_and_realism.test.js,test/rigging_realism_sts_contact.test.js
+
+## 2026-12-01 16:14 [docs] Lap ke hoach 4 buoc STS RAM/Bromma Precision (Gap truc tiep dinh khit 0.000m, Dau cap 4 nhanh em theo L0 khong troi ngang, Headblock gan lien truc tiep len dinh Spreader 8 cap dung len Trolley, kich thuoc End-Beam chuan ISO 2.438m khong loi canh) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 5b68bde
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 16:04 [feat] Hoan tat 4/4 buoc STS Zero-Clipping Containment, Zero-Wobble Hoisting & Bromma/ZPMC Industrial Realism: khoa cung chong xuyen noc container o moi che do (spreaderBottomY >= cargoRoofY - 0.005 ke ca khi ha y=0.5m), giu thang < 0.3 do khi Keo/Ha, day 4 cap duoi chung ra ngoai vo container (0 diem xuyen), nang cap 3D chuan Bromma/ZPMC (4 cum puly doi Headblock 8 cap dung + vang nham + ong long xam + 4 flipper cam); 87/87 Vitest (509/509 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 30b4802
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/StsBrommaVisualBuilder.js,src/rigging/StsSpreaderRealism.js,src/rigging/SlackCatenaryArc.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/physics/step_engine.js,src/sim/rigging/draw_update.js,src/sim/cargo/specialty_meshes.js,test/sts_zero_clipping_and_realism.test.js
+
+## 2026-12-01 15:51 [docs] Lap ke hoach 4 buoc STS Zero-Clipping Containment, Zero-Wobble Hoisting & Bromma/ZPMC Industrial Realism (chan xuyen noc container o moi che do, giu thang < 0.2 do khi Keo/Ha, chong 4 cap chung xuyen vo, nang cap 4 cum puly Headblock 8 cap dung + mau sac Bromma/ZPMC) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6217255
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 15:45 [feat] Hoan tat 4/4 buoc True STS Twistlock Physics, Locked Basket Anchors & Zero-Clipping Beams: StsUnifiedPhysicsAdapter 4 day song song + FixedJoint Twistlock + gioi han van toc 15m/s + auto-reset khi doi kich ban, khoa neo Basket 2 thanh theo end.local va bo OBB dam khoi day dut, mo rong bao H-Beam +4% va sua phan ung cat 1 day H-Beam/Bridle 4-Leg; 86/86 Vitest (506/506 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0b1c25f
+- File: src/rigging/StsUnifiedPhysicsAdapter.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/physics-world/RiggingCompoundColliders.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/DynamicRuptureHandler.js,test/sts_basket_bridle_realism.test.js
+
+## 2026-12-01 15:36 [docs] Lap ke hoach 4 buoc True STS Twistlock Physics, Locked Basket Anchors & Zero-Clipping Beams (STS 4 day song song + FixedJoint Twistlock + gioi han van toc 15m/s, khoa neo Basket 2 thanh va chong day dut dong chum, mo rong bao H-Beam va sua phan ung cat 1 day H-Beam/Bridle 4-Leg) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 333ade8
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 15:20 [feat] Hoan tat 4/4 buoc Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs: chong xuyen day va dam cheo Flat Rack-OOG, ho tro du 2 thanh Basket Spreader (spreader_beam_0/1) va Lifting Beam direct_hook, chong quay chong chong H-Beam, ep day dut mau do roi that theo trong luc; 85/85 Vitest (503/503 tests) + build + Playwright xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: a1a1a7e
+- File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedOogAndBeamSync.js,src/rigging/UnifiedCableSync.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/rigging/draw_update.js,test/flatrack_oog_beam_containment.test.js
+
+## 2026-12-01 15:08 [docs] Lap ke hoach 4 buoc Solid Containment, Dual-Bar Basket & Gravity-Falling Stubs (chong xuyen Flat Rack-OOG, chong dam xuyen noc & quay chong chong H-Beam, ho tro 2 thanh Basket + Lifting Beam, ep day dut roi theo trong luc) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: d5edc70
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 15:00 [feat] Hoan tat 3/3 buoc Zero-Pop Rupture Handover & True 3D Beam Twist: xoa 100% nay pung khi cat cap (jointMaxLength >= span+2mm, khe ho OOG 12mm, step(0) chot khoi luong Rapier3D, armUpwardClamp), nha damping 0.04/0.08 & giu canh tay don Z cho H-Beam van xoan 8.1 do va kien 25t chui 5.6 do, 84/84 Vitest (500/500 tests) + Playwright + build xanh 100%
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0636065
+- File: src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/rupture_no_pop_and_beam_twist.test.js
+
+## 2026-12-01 14:40 [docs] Lap ke hoach 3 buoc Zero-Pop Rupture Handover & True 3D Beam Twist (chong nay pung khi cat cap, nha damping 0.04/0.08 va giu canh tay don Z cho H-Beam van xoan, xung giai phong luc cang tai goc cat) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: b48b7bc
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 14:31 [feat] Hoan tat 3/3 buoc Seamless Hybrid Handover (giu nguyen Keo/Ha chuan 0.0 do & 42 do trong normal_hoist, warm-sync Rapier3D ban giao 1:1 <1mm tuc thi sang dynamic_event khi dut cap/gay chi tiet/roi tu do + Reset hook)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9ebd4c1
+- File: src/rigging/UnifiedHandoverController.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/sim/session/prelift_reset.js,test/hybrid_handover_hoist.test.js
+
+## 2026-12-01 14:22 [docs] Lap ke hoach 3 buoc Seamless Hybrid Handover (Keo/Ha binh thuong giu nguyen bo giai chuan 0.0 do & 42 do, warm-sync Rapier3D ban giao tuc thi 0 khung tre khi dut cap/gay chi tiet/roi tu do) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 87895dd
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 14:15 [feat] Hoan tat 3/3 buoc Stable Crane Hoisting & Zero False Slack (Hook kinematic 2 tang, linearDamping<=0.05 + giam chan ngang X/Z, Hysteresis 3 khung, loc EMA xoa qua tai ao 2722% & can bang doi xung Spreader)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 6f17ffc
+- File: src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedCableSync.js,test/smooth_hoist_lower_realism.test.js
+
+## 2026-12-01 14:03 [docs] Lap ke hoach 3 buoc Stable Crane Hoisting & Zero False Slack (Hook kinematic 2 tang, linearDamping<=0.05 khong ghi truc Y, Hysteresis chong nhap nhay cang/chung, loc EMA xoa qua tai ao 2722% & can bang Spreader) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 476d080
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 13:53 [feat] Hoan tat 3/3 buoc Strict Arc-Length Conservation & Smooth Touchdown (bao toan 100% tong chieu dai cung day L0, khoa bat bien restLengthM, dat phy.rigLive=true chong bat dung Spreader khi cham san)
+- Nhánh: feat/horizon-clouds | Commit trước đó: c3d433d
+- File: src/rigging/SlackCatenaryArc.js,src/rigging/TwoWayCableCoupler.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedCableSync.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/physics-world/RiggingCompoundColliders.js,src/sim/rigging/draw_update.js,test/arc_length_invariance.test.js
+
+## 2026-12-01 13:41 [docs] Lap ke hoach 3 buoc Strict Arc-Length Conservation & Smooth Touchdown (bao toan 100% tong chieu dai cung day L0, sua phy.rigLive chong bat dung Spreader 45 do khi ha cham san) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 30dc5d0
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 13:32 [feat] Hoan tat 4/4 buoc Zero-Jitter Taut Cables & True Pendulum Gravity (khoa thang cap cang <1mm, sua nguoc upper_0/upper_1 + damping 0.05/0.05 cho Spreader roi con lac + day do dut roi that + dong bo 1:1 L0)
+- Nhánh: feat/horizon-clouds | Commit trước đó: c136927
+- File: src/rigging/UnifiedCableSync.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/sim/rigging/draw_update.js,src/sim/physics/step_engine.js,test/taut_cable_and_pendulum_drop.test.js
+
+## 2026-12-01 13:24 [docs] Lap ke hoach 4 buoc Zero-Jitter Taut Cables & True Pendulum Gravity (khoa thang tuyet doi cap cang, sua nguoc upper_0/upper_1 & day dut roi that, dong bo 1:1 L0 tu phy.cables) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: a9b673f
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 13:16 [feat] Hoan tat 4/4 buoc Inextensible Rope Constraints (Rapier3D Hard RopeJoint khoa cung gian cap < 1%, noi suy toi theo substep chong ban ngang Spreader + Golden Test 25t)
+- Nhánh: feat/horizon-clouds | Commit trước đó: e3fb587
+- File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/inextensible_cable_lift.test.js
+
+## 2026-12-01 13:04 [docs] Lap ke hoach 4 buoc Inextensible Rope Constraints (Rapier3D Hard RopeJoint khoa cung do gian cap < 1%, chong ban ngang Spreader) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 61c5095
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 12:55 [feat] Hoan tat 4/4 buoc Full Solid-Body Collision & Strict Gravity (chong xuyen Flat Rack U-frame/OOG/Spreader, chong bay lo lung, bat mac dinh nut Unified 3D + 3 Golden Tests + E2E Chromium)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 9f4168a
+- File: src/core/physics-world/RiggingCompoundColliders.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/UnifiedPhysicsRuntime.js,test/solid_stacking_and_gravity.test.js,e2e/unified-physics.spec.js
+
+## 2026-12-01 12:37 [docs] Lap ke hoach 4 buoc Full Solid-Body Collision & Strict Gravity (chong xuyen Flat Rack/OOG/Spreader, chong bay lo lung, sua nut Unified 3D) vao auto_memory/PLAN.md
+- Nhánh: feat/horizon-clouds | Commit trước đó: 2aa2be2
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 12:27 [feat] Hoan tat 5/5 buoc Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints + nut bat/tat Unified 3D + 3 Golden Tests)
+- Nhánh: feat/horizon-clouds | Commit trước đó: b193dd7
+- File: src/core/physics-world/RapierBackend.js,src/core/physics-world/RiggingMultibodyBridge.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/BreakableJointFracture.js,src/rigging/UnifiedPhysicsRuntime.js,test/unified_multibody_physics.test.js
+
+## 2026-12-01 12:11 [docs] Lap ke hoach 5 buoc nang cap Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way Coupled XPBD + Breakable Joints) vao auto_memory/PLAN.md (chua viet code, cho Founder duyet mo khoa [LOCK-01] RapierBackend.js).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 0563c85
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 11:53 [feat] Hoan tat 6/6 buoc Vat ly Va cham & Pha huy Chi tiet 3D Thuc te (1A, 2A, 3A): tinh luc ep cap 2*T*sin(theta/2) va luc va dap dam/san len guong o to (0.08t), su may bien ap (0.25t), co ong va khoi de gay tu ve trong CAD Studio; gay roi 6-DOF roi nay xuong san y=0, giai phong vo va cham, hien HUD ton hai + goi y khac phuc + ghi Bao cao PDF JSA/HSE (Chromium E2E va Vitest xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7b52f3d
+- File: src/core/StructuralContactEngine.js,src/graphics/CargoPartStrengthRegistry.js,src/rigging/PartContactDetector.js,src/rigging/FractureDebrisPhysics.js,src/ui/structural_damage_hud.js,src/core/RiskAssessmentReport.js,e2e/structural-fracture.spec.js
+
+## 2026-12-01 11:22 [feat] Hoan tat 6/6 buoc Visual 3D CAD Studio kieu Paint 3D & SolidCraft.io (10+ khoi + ve phac 2D dun khoi 3D, tay nam TransformControls Move/Rotate/Scale, bam gan mat khoi & han Tai cau, 1 tong tai trong chung 3B, nut Boolean Cut PRO trong CMS, xuat .GLB/.OBJ/.STL + Luu Cloud + Dua thang len Cau 3D, hop nhat 3 cua vao; E2E Chromium xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 27b975c
+- File: src/styles/cad_studio.css,src/ui/cad_studio_panels.js,src/ui/cad_studio_modal.js,src/ui/cad_studio_viewport.js,src/saas/custom_cargo_data.js,src/saas/workspace_platform_ext.js,src/main.js,app/index.html,src/i18n/sim_ui_phrases.js,e2e/cad-studio.spec.js
+
+## 2026-12-01 10:58 [feat] Gan lien ket bam vao Logo SAFELIFT3D tren thanh tren cung Xưởng 3D (/app/), man hinh Dang nhap va /admin de quay ve ngay trang chu chinh (/ hoac /vi/ theo ngon ngu dang dung).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 3789751
+- File: app/index.html,src/main.js,src/saas/auth_screen.js,src/saas/admin_panels.js
+
+## 2026-12-01 10:48 [fix] Dong bo thanh truot tai trong chinh xac (#inp-Weight/#v-Weight) khi mo mau tu URL va bo sung E2E kiem thu tron bo 8/8 the mau 3D tren Chromium that (giu nguyen bat buoc dang nhap truoc khi vao 3D).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 545fabf
+- File: src/seo/url_launch_apply.js,e2e/seo-and-platform.spec.js
+
+## 2026-12-01 10:43 [fix] Sua loi bam 'Mo chay thu 3D' tu Thu vien 8 mau (/gallery/, /vi/thu-vien-mau/) va 4 cong cu tinh mien phi khong nap dung mau 3D: chuyen doc tham so URL (cargo, beam, crane, slingType, load, L/W/H, cogX/Z) sang module url_launch_apply.js va goi ngay trong bootSimulator().
+- Nhánh: feat/horizon-clouds | Commit trước đó: 7d158cb
+- File: src/seo/url_launch_apply.js,src/main.js,src/sim/state.js,src/sim/session/prelift_reset.js,e2e/seo-and-platform.spec.js
+
+## 2026-12-01 10:33 [feat] Hoan tat 12/12 buoc SafeLift3D Platform 2.0: SEO song ngu Google/Bing (/ va /vi/) + 4 cong cu tinh mien phi + thu vien 8 mau /gallery/ + sitemap; Nen tang soan thao 3D Cargo Composer + Kho Dung Cu 1 cham + Kho CAD IndexedDB + link chia se /share/:id; CMS Ma tran goi 4 tang va ngoai le tung user trong /admin (74/74 file Vitest 470 tests, 8/8 Chromium Playwright E2E, vite build 13 trang va check:dist xanh 100%).
+- Nhánh: feat/horizon-clouds | Commit trước đó: 699f892
+- File: index.html,vi/index.html,app/index.html,src/seo/*,src/core/CustomCargoSchema.js,src/graphics/CustomCargoMeshBuilder.js,src/ui/custom_cargo_composer.js,src/saas/tier_entitlements.js,src/saas/admin_tier_matrix_panel.js,src/saas/session_entitlements_bridge.js,src/saas/shared_plan_service.js,src/saas/equipment_3d_bridge.js,src/utils/localCadVault.js,firestore.rules,e2e/seo-and-platform.spec.js
+
+## 2026-12-01 10:00 [docs] Lap ke hoach 12 buoc (3 giai doan) nang cap SafeLift3D Platform 2.0: SEO da ngon ngu + 4 cong cu mien phi + Thu vien mau; 3D Cargo Composer + Kho dung cu 1 cham + IndexedDB CAD + Link chia se 3D; va CMS Enterprise Plan & Entitlement Matrix (Founder da duyet mo khoa firestore.rules LOCK-04)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 05ec0a1
+- File: auto_memory/PLAN.md
+
+## 2026-12-01 09:33 [fix] Sua triet de do bong 3D thuc: them GPU ShadowMaterial catcher tren san TechGridFloor, gan sunLight.target vao scene, hieu chinh goc den & cuong do Softbox chong chay trang, sua loi doc kich thuoc/goc xoay bong tiep xuc (state.L/W/H + quaternion yaw) va bat castShadow lien tuc cho day cap/xich/dai vai
+- Nhánh: feat/horizon-clouds | Commit trước đó: 8436549
+- File: src/graphics/StudioLightingRig.js,src/graphics/EnvironmentManager.js,src/graphics/HorizonSkyDome.js,src/graphics/TechGridFloor.js,src/graphics/JobsiteSiteVisuals.js,src/sim/telemetry.js,src/sim/rigging/hook_pool.js,src/styles/industrial_theme.css,test/tech_grid_floor.test.js
+
+## 2026-12-01 09:15 [feat] Hoan tat 6/6 buoc nang cap my thuat 3D Studio (Softbox IBL, Dark Studio, Dynamic DPR, PBR underside shading & chong moire, luoi fwidth & bong mem, che do 3D/2D Orthographic, doi nhanh 1 cham Dark/Light) va phong cach nut bam cong nghiep (industrial_theme.css, giu nguyen 100% vi tri bo cuc cu)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 644a1f4
+- File: src/graphics/StudioLightingRig.js,src/graphics/pbr/StudioFinishUpgrader.js,src/graphics/TechGridFloor.js,src/graphics/OrthoCameraBridge.js,src/styles/industrial_theme.css,src/i18n/sim_ui_phrases.js
+
+## 2026-12-01 08:52 [docs] Lap ke hoach 6 buoc nang cap my thuat 3D Studio (IBL Softbox, Dynamic DPR, PBR can bang cong nghiep, luoi ky thuat fwidth, che do 3D/2D Orthographic, doi nhanh Dark/Light) va phong cach nut bam cong nghiep lay cam hung tu backsweep.com (chua viet code, cho Founder duyet)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 639321b
+- File: auto_memory/PLAN.md
+
 ## 2026-11-17 11:56 [feat] Hoan tat 6/6 buoc: Dung thu 24h Pro Trial + chong lap Gmail (trial_devices), Ma tran khoa CMS realtime (system_config/feature_locks), Tem ban quyen 3D (BrandDecalHelper), Watermark man hinh Free/Trial va Trang Risk Assessment JSA/HSE dong khi xuat PDF.
 - Nhánh: feat/horizon-clouds | Commit trước đó: 0d1a7ad
 - File: src/saas/trial_access.js,src/saas/trial_banner.js,src/saas/feature_locks_cms.js,src/saas/admin_feature_locks_panel.js,src/graphics/BrandDecalHelper.js,src/saas/viewport_watermark.js,src/core/RiskAssessmentReport.js,firestore.rules

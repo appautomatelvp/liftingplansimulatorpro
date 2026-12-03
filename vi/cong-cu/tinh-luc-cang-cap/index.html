@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tính Lực Căng &amp; Góc Cáp Sling Miễn Phí (ASME B30.9) — SafeLift3D</title>
+  <meta name="description" content="Công cụ tính miễn phí lực căng từng nhánh dây cáp, hệ số góc sling (LAF = 1/sin α), lực ép ngang và kiểm tra an toàn SWL theo ASME B30.9 / DNV-ST-N001.">
+  <link rel="canonical" href="https://safelift3d.com/vi/cong-cu/tinh-luc-cang-cap/">
+  <link rel="alternate" hreflang="vi" href="https://safelift3d.com/vi/cong-cu/tinh-luc-cang-cap/">
+  <link rel="alternate" hreflang="en" href="https://safelift3d.com/tools/sling-tension-calculator/">
+  <link rel="icon" href="/safelift3d-icons/branding/favicon.ico">
+  <link rel="stylesheet" href="/src/seo/landing.css">
+</head>
+<body>
+  <header class="seo-nav"><div class="wrap seo-nav-in"><a class="brand" href="/vi/"><img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><span>SAFELIFT<b>3D</b></span></a><nav class="nav-links"><a href="/vi/">Trang chủ</a><a href="/vi/thu-vien-mau/">Thư viện mẫu</a><a href="/tools/sling-tension-calculator/" hreflang="en">English</a></nav><a class="btn btn-primary btn-sm" href="/app/">Mở Xưởng 3D →</a></div></header>
+  <main class="wrap section" data-mini-tool="sling">
+    <span class="kicker">CÔNG CỤ TÍNH MIỄN PHÍ · ASME B30.9 / DNV-ST-N001</span>
+    <h1>Tính Lực Căng Dây &amp; Hệ Số Góc Cáp Sling</h1>
+    <p class="sub">Tính nhanh lực kéo thực tế trên từng nhánh cáp theo góc nghiêng ngang α, hệ số động và kiểm tra độ an toàn so với SWL của dây.</p>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="field"><label for="s-load">Tổng trọng lượng hàng nâng (tấn)</label><input id="s-load" name="loadT" type="number" step="0.5" min="0.1" value="20"></div>
+        <div class="field"><label for="s-legs">Số nhánh dây sling</label><select id="s-legs" name="legs"><option value="1">1 nhánh thẳng đứng</option><option value="2">2 nhánh cáp</option><option value="3">3 nhánh cáp</option><option value="4" selected>4 nhánh cáp (chia tải DNV)</option></select></div>
+        <div class="field"><label for="s-ang">Góc ngang của dây sling α (độ)</label><input id="s-ang" name="angleDeg" type="number" step="1" min="15" max="90" value="60"></div>
+        <div class="field"><label for="s-wll">Tải làm việc an toàn 1 dây SWL (tấn)</label><input id="s-wll" name="slingWllT" type="number" step="0.5" min="0.5" value="12"></div>
+        <div class="field"><label for="s-dyn">Hệ số xung động (DAF)</label><input id="s-dyn" name="kDyn" type="number" step="0.05" min="1.0" max="2.0" value="1.10"></div>
+      </div>
+      <div class="card">
+        <h3>Kết Quả Tính Toán Kỹ Thuật</h3>
+        <div class="result-box" data-tool-output></div>
+        <a class="btn btn-primary" data-launch-3d href="/app/?fromTool=sling">🚀 Chạy Mô Phỏng 3D Phương Án Này →</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/seo/mini_tools_ui.js"></script>
+</body>
+</html>

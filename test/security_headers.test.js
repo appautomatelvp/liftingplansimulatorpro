@@ -35,10 +35,14 @@ describe('public/_headers security policy', () => {
     expect(raw).toContain('Cache-Control: public, max-age=86400');
   });
 
-  it('keeps index.html free of inline scripts and inline event handlers for strict script-src readiness', () => {
-    const html = readFileSync(path.resolve('index.html'), 'utf8');
-    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
-    expect(html).not.toMatch(/\son[a-z]+\s*=\s*["']/i);
-    expect(html).toContain('src="/loading-screen-init.js"');
+  it('keeps app/index.html and landing index.html free of inline executable scripts and inline event handlers', () => {
+    const appHtml = readFileSync(path.resolve('app/index.html'), 'utf8');
+    const landingHtml = readFileSync(path.resolve('index.html'), 'utf8');
+    expect(appHtml).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
+    expect(appHtml).not.toMatch(/\son[a-z]+\s*=\s*["']/i);
+    expect(appHtml).toContain('src="/loading-screen-init.js"');
+    // Landing HTML may only contain declarative JSON-LD scripts (never executable inline JS)
+    expect(landingHtml).not.toMatch(/<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))[^>]*>/i);
+    expect(landingHtml).not.toMatch(/\son[a-z]+\s*=\s*["']/i);
   });
 });

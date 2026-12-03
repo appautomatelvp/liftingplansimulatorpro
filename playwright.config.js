@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: 'html',
   use: {
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://127.0.0.1:5178',
+    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://127.0.0.1:5178/app/',
     trace: 'on-first-retry',
     viewport: { width: 1920, height: 1080 }
   },

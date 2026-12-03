@@ -15,12 +15,17 @@ export class RapierBackend extends IPhysicsBackend {
         super();
         this.gravityY = options.gravityY !== undefined ? options.gravityY : -G_ACCEL;
         this.allowSleep = options.allowSleep !== undefined ? options.allowSleep : false;
+        this.solverIterations = options.solverIterations !== undefined ? options.solverIterations : 16;
+        this.pgsIterations = options.pgsIterations !== undefined ? options.pgsIterations : 4;
+        this.maxCcdSubsteps = options.maxCcdSubsteps !== undefined ? options.maxCcdSubsteps : 4;
         this.world = null;
 
         /** @type {Map<string, any>} */
         this.bodies = new Map();
         /** @type {Map<string, any[]>} */
         this.colliders = new Map();
+        /** @type {Map<string, { handle: any, meta: any }>} */
+        this.joints = new Map();
         this.isInitialized = false;
     }
 
@@ -31,6 +36,12 @@ export class RapierBackend extends IPhysicsBackend {
             await RAPIER.init();
         }
         this.world = new RAPIER.World({ x: 0, y: this.gravityY, z: 0 });
+        this.world.numSolverIterations = this.solverIterations;
+        this.world.numInternalPgsIterations = this.pgsIterations;
+        this.world.maxCcdSubsteps = this.maxCcdSubsteps;
+        if (this.world.integrationParameters) {
+            this.world.integrationParameters.normalizedAllowedLinearError = 0.001;
+        }
         this.isInitialized = true;
     }
 
@@ -44,8 +55,8 @@ export class RapierBackend extends IPhysicsBackend {
             bodyDesc = RAPIER.RigidBodyDesc.fixed();
         } else {
             bodyDesc = RAPIER.RigidBodyDesc.dynamic();
-            if (desc.mass !== undefined) {
-                bodyDesc.setMass(desc.mass);
+            if (desc.mass !== undefined && typeof bodyDesc.setAdditionalMass === 'function') {
+                bodyDesc.setAdditionalMass(desc.mass);
             }
         }
 
@@ -62,15 +73,93 @@ export class RapierBackend extends IPhysicsBackend {
         }
 
         bodyDesc.setCanSleep(desc.canSleep || false);
-        if (desc.ccdEnabled) {
-            bodyDesc.setCcdEnabled(true);
-        }
+        if (desc.ccdEnabled) bodyDesc.setCcdEnabled(true);
+        if (desc.linearDamping !== undefined) bodyDesc.setLinearDamping(desc.linearDamping);
+        if (desc.angularDamping !== undefined) bodyDesc.setAngularDamping(desc.angularDamping);
 
         const body = this.world.createRigidBody(bodyDesc);
         body.userData = { id: desc.id, desc };
         this.bodies.set(desc.id, body);
         this.colliders.set(desc.id, []);
         return desc.id;
+    }
+
+    setBodyMassAndCoG(bodyId, massKg, comLocal = { x: 0, y: 0, z: 0 }, dims = { l: 2, h: 1.5, w: 1.5 }) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        const m = Math.max(0.5, Number(massKg) || 100);
+        const l = Math.max(0.1, dims.l || 2), h = Math.max(0.1, dims.h || 1.5), w = Math.max(0.1, dims.w || 1.5);
+        const ix = (m / 12) * (h * h + w * w);
+        const iy = (m / 12) * (l * l + w * w);
+        const iz = (m / 12) * (l * l + h * h);
+        body.setAdditionalMassProperties(
+            m,
+            { x: comLocal.x || 0, y: comLocal.y || 0, z: comLocal.z || 0 },
+            { x: ix, y: iy, z: iz },
+            { x: 0, y: 0, z: 0, w: 1 },
+            true
+        );
+    }
+
+    addForceAtPoint(bodyId, force, worldPoint) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        body.addForceAtPoint({ x: force.x, y: force.y, z: force.z }, { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z }, true);
+    }
+
+    resetForces(bodyId) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        body.resetForces(true);
+        body.resetTorques(true);
+    }
+
+    setBodyDamping(bodyId, linearDamping, angularDamping) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        if (linearDamping !== undefined) body.setLinearDamping(linearDamping);
+        if (angularDamping !== undefined) body.setAngularDamping(angularDamping);
+    }
+
+    createImpulseJoint({ id, type = 'spherical', bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, axis = { x: 1, y: 0, z: 0 }, maxLength = 1.0, breakForceN = Infinity }) {
+        const bA = this.bodies.get(bodyA), bB = this.bodies.get(bodyB);
+        if (!this.world || !bA || !bB) return null;
+        const idQ = { x: 0, y: 0, z: 0, w: 1 };
+        let data;
+        if (type === 'rope') {
+            data = RAPIER.JointData.rope(Math.max(0.05, Number(maxLength) || 1.0), anchorA, anchorB);
+        } else if (type === 'fixed') {
+            data = RAPIER.JointData.fixed(anchorA, idQ, anchorB, idQ);
+        } else if (type === 'revolute') {
+            data = RAPIER.JointData.revolute(anchorA, anchorB, axis);
+        } else {
+            data = RAPIER.JointData.spherical(anchorA, anchorB);
+        }
+        const handle = this.world.createImpulseJoint(data, bA, bB, true);
+        this.joints.set(id, { handle, meta: { id, type, bodyA, bodyB, anchorA, anchorB, maxLength, breakForceN, broken: false } });
+        return id;
+    }
+
+    removeImpulseJoint(jointId) {
+        const entry = this.joints.get(jointId);
+        if (!entry || !this.world) return false;
+        this.world.removeImpulseJoint(entry.handle, true);
+        entry.meta.broken = true;
+        this.joints.delete(jointId);
+        return true;
+    }
+
+    hasContactBetween(bodyA, bodyB) {
+        if (!this.world) return false;
+        const cA = this.colliders.get(bodyA) || [], cB = this.colliders.get(bodyB) || [];
+        let hit = false;
+        for (const a of cA) {
+            for (const b of cB) {
+                this.world.contactPair(a, b, () => { hit = true; });
+                if (hit) return true;
+            }
+        }
+        return false;
     }
 
     addCollider(bodyId, shapeDesc) {
@@ -90,6 +179,11 @@ export class RapierBackend extends IPhysicsBackend {
         }
 
         if (colDesc) {
+            if (shapeDesc.density !== undefined && typeof colDesc.setDensity === 'function') {
+                colDesc.setDensity(shapeDesc.density);
+            } else if (body.userData?.desc?.mass !== undefined && typeof colDesc.setDensity === 'function') {
+                colDesc.setDensity(0);
+            }
             if (shapeDesc.friction !== undefined) colDesc.setFriction(shapeDesc.friction);
             if (shapeDesc.restitution !== undefined) colDesc.setRestitution(shapeDesc.restitution);
             if (shapeDesc.offset) {
@@ -113,85 +207,43 @@ export class RapierBackend extends IPhysicsBackend {
 
     removeBody(bodyId) {
         const body = this.bodies.get(bodyId);
-        if (body && this.world) {
-            this.world.removeRigidBody(body);
-            this.bodies.delete(bodyId);
-            this.colliders.delete(bodyId);
-        }
+        if (body && this.world) { this.world.removeRigidBody(body); this.bodies.delete(bodyId); this.colliders.delete(bodyId); }
     }
 
     wakeUp(bodyId) {
         const body = this.bodies.get(bodyId);
-        if (body) {
-            body.wakeUp(true);
-        }
+        if (body) body.wakeUp(true);
     }
 
     applyImpulseAtPoint(bodyId, impulse, worldPoint) {
         const body = this.bodies.get(bodyId);
         if (!body || !body.isDynamic()) return;
-
-        body.applyImpulseAtPoint(
-            { x: impulse.x, y: impulse.y, z: impulse.z },
-            { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z },
-            true
-        );
+        body.applyImpulseAtPoint({ x: impulse.x, y: impulse.y, z: impulse.z }, { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z }, true);
     }
 
     setKinematicTarget(bodyId, position, quaternion) {
         const body = this.bodies.get(bodyId);
         if (!body) return;
-
-        if (position) {
-            body.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
-        }
-        if (quaternion) {
-            body.setNextKinematicRotation({
-                x: quaternion.x,
-                y: quaternion.y,
-                z: quaternion.z,
-                w: quaternion.w
-            });
-        }
+        if (position) body.setNextKinematicTranslation({ x: position.x, y: position.y, z: position.z });
+        if (quaternion) body.setNextKinematicRotation({ x: quaternion.x, y: quaternion.y, z: quaternion.z, w: quaternion.w });
     }
 
     step(h) {
-        if (this.world) {
-            this.world.timestep = h;
-            this.world.step();
-        }
+        if (this.world) { this.world.timestep = h; this.world.step(); }
     }
 
     getTransform(bodyId) {
         const body = this.bodies.get(bodyId);
-        if (!body) {
-            return {
-                position: { x: 0, y: 0, z: 0 },
-                quaternion: { x: 0, y: 0, z: 0, w: 1 },
-                linvel: { x: 0, y: 0, z: 0 },
-                angvel: { x: 0, y: 0, z: 0 }
-            };
-        }
-
-        const t = body.translation();
-        const r = body.rotation();
-        const lv = body.linvel();
-        const av = body.angvel();
-
+        if (!body) return { position: { x: 0, y: 0, z: 0 }, quaternion: { x: 0, y: 0, z: 0, w: 1 }, linvel: { x: 0, y: 0, z: 0 }, angvel: { x: 0, y: 0, z: 0 } };
+        const t = body.translation(), r = body.rotation(), lv = body.linvel(), av = body.angvel();
         return {
-            position: { x: t.x, y: t.y, z: t.z },
-            quaternion: { x: r.x, y: r.y, z: r.z, w: r.w },
-            linvel: { x: lv.x, y: lv.y, z: lv.z },
-            angvel: { x: av.x, y: av.y, z: av.z }
+            position: { x: t.x, y: t.y, z: t.z }, quaternion: { x: r.x, y: r.y, z: r.z, w: r.w },
+            linvel: { x: lv.x, y: lv.y, z: lv.z }, angvel: { x: av.x, y: av.y, z: av.z }
         };
     }
 
     dispose() {
-        if (this.world) {
-            this.world.free();
-            this.world = null;
-        }
-        this.bodies.clear();
-        this.colliders.clear();
+        if (this.world) { this.world.free(); this.world = null; }
+        this.bodies.clear(); this.colliders.clear(); this.joints.clear();
     }
 }

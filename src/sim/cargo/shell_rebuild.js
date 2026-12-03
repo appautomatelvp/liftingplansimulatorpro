@@ -230,9 +230,10 @@
             if (customCargoMeshes && customCargoMeshes[cargoType] && !isoTypes.includes(cargoType)) {
                 if (cargoType === 'car') {
                     const ly = lugElevPreset === 'bottom' ? (-H / 2 + 0.16)
-                        : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.08));
+                        : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.04));
+                    const lz = lugElevPreset === 'bottom' ? (W * 0.45) : (W * 0.44);
                     for (let i = 0; i < Math.min(4, wantN); i++) {
-                        state.lugs[i].set(signs[i][0] * (L * 0.38), ly, signs[i][1] * (W * 0.52));
+                        state.lugs[i].set(signs[i][0] * (L * 0.36), ly, signs[i][1] * lz);
                         state.lugNormals[i].set(0, lugElevPreset === 'bottom' ? -1 : 1, 0);
                     }
                     return;
@@ -247,7 +248,7 @@
 
             if (isoTypes.includes(cargoType) && lugElevPreset !== 'mid') {
                 const topY = (cargoType === 'platform' || cargoType === 'platform20')
-                    ? (-H / 2 + Math.min(H * 0.24, 0.36))
+                    ? (H / 2 - 0.03)
                     : (H / 2);
                 const ly = lugElevPreset === 'bottom' ? (-H / 2 + 0.08) : topY;
                 const ny = lugElevPreset === 'bottom' ? -1 : 1;
@@ -264,12 +265,12 @@
                 return;
             }
             if (cargoType === 'car' || cargoType === 'boat') {
-                // Vehicle: chassis mounts just outside the body flanks so lower legs wrap the exterior
+                // Vehicle: roof cant-rail / chassis mounts anchored strictly on body metal (never floating outboard)
                 const ly = cargoType === 'car'
-                    ? (lugElevPreset === 'bottom' ? (-H / 2 + 0.16) : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.08)))
+                    ? (lugElevPreset === 'bottom' ? (-H / 2 + 0.16) : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.04)))
                     : (-H * 0.42);
-                const lx = cargoType === 'car' ? (L * 0.38) : (L * 0.25);
-                const lz = cargoType === 'car' ? (W * 0.52) : (W * 0.46);
+                const lx = cargoType === 'car' ? (L * 0.36) : (L * 0.25);
+                const lz = cargoType === 'car' ? (W * 0.44) : (W * 0.46);
                 for (let i = 0; i < 4; i++) {
                     state.lugs[i].set(signs[i][0] * lx, ly, signs[i][1] * lz);
                     state.lugNormals[i].set(0, lugElevPreset === 'bottom' ? -1 : 1, 0);
@@ -425,8 +426,9 @@
             const protoKey = hasOwnCad ? '|cad'
                 : (uses40Cad && has40Cad ? '|cad40'
                     : (lengthensFrom20 && has22g1 ? '|cad20L' : '|proc'));
+            const ccKey = cargoType === 'custom_composed' ? `|cc:${state.customCargoRev || 0}` : '';
             const meshKey = cargoType + '|' + L.toFixed(3) + '|' + W.toFixed(3) + '|' + H.toFixed(3)
-                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + protoKey
+                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + protoKey + ccKey
                 + (twinLift ? '|twin20' : '');
             if (!activeCargoVisual || activeCargoVisual.userData.meshKey !== meshKey) {
                 if (activeCargoVisual) cargoRootGroup.remove(activeCargoVisual);
@@ -440,9 +442,15 @@
                     cargoMeshCache.delete(meshKey);
                     cargoMeshCache.set(meshKey, activeCargoVisual);
                 } else {
-                    activeCargoVisual = twinLift
-                        ? buildStsTwinTwentyVisual(H || 2.591)
-                        : buildCargoMesh(cargoType, L, W, H);
+                    if (cargoType === 'custom_composed' && state.customCargoDef && typeof GFX !== 'undefined' && GFX.buildCustomCargoGroup) {
+                        const built = GFX.buildCustomCargoGroup(THREE, state.customCargoDef, pbrFactory);
+                        activeCargoVisual = built.group;
+                        activeCargoVisual.userData.customLugLocals = built.lugLocals;
+                    } else {
+                        activeCargoVisual = twinLift
+                            ? buildStsTwinTwentyVisual(H || 2.591)
+                            : buildCargoMesh(cargoType, L, W, H);
+                    }
                     activeCargoVisual.userData.meshKey = meshKey;
                     // Keep glossy automotive paint only on vehicle models; enrich ISO/industrial CAD assets with weathered PBR maps
                     const cadProto = customCargoMeshes && customCargoMeshes[cargoType];
@@ -488,6 +496,9 @@
             cargoRootGroup.updateMatrixWorld(true);
             if (activeCargoVisual && !activeCargoVisual.userData.trueSurfaceField && typeof RIG !== 'undefined' && RIG.bakeCargoSurfaceField) {
                 activeCargoVisual.userData.trueSurfaceField = RIG.bakeCargoSurfaceField(activeCargoVisual, { L, W, H }, cargoType);
+            }
+            if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                window.SafeLiftStructuralDamage.onCargoRebuilt(activeCargoVisual, cargoType, { L, W, H }, scene);
             }
 
             const hasExactMountPreset = [
@@ -574,4 +585,24 @@
             draw2DFootprintMap();
 
             document.getElementById('lbl-vol').textContent = (L * W * H).toFixed(1) + ' m³';
+        }
+
+        if (typeof window !== 'undefined') {
+            window.applyCustomComposedCargoTo3D = function applyCustomComposedCargoTo3D(rawDef) {
+                if (!rawDef || typeof GFX === 'undefined' || !GFX.buildCustomCargoGroup) return false;
+                const built = GFX.buildCustomCargoGroup(THREE, rawDef, pbrFactory);
+                state.cargoType = 'custom_composed';
+                state.customCargoDef = built.def;
+                state.customCargoRev = (state.customCargoRev || 0) + 1;
+                state.L = built.stats.L; state.W = built.stats.W; state.H = built.stats.H;
+                state.weight = built.stats.totalMassT;
+                state.cogX = built.stats.cogX; state.cogY = built.stats.cogY; state.cogZ = built.stats.cogZ;
+                if (Array.isArray(built.lugLocals) && built.lugLocals.length >= 2) {
+                    state.lugs = built.lugLocals.map((l) => new THREE.Vector3(l.x, l.y, l.z));
+                }
+                state.pendingConform = 'skip';
+                rebuildCargoAndRig(false);
+                if (typeof resetToInitialPreLiftState === 'function') resetToInitialPreLiftState();
+                return true;
+            };
         }

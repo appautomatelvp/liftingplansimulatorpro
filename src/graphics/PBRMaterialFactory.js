@@ -20,6 +20,7 @@ import {
   drawTimberWoodMaps
 } from './pbr/IndustrialWearPBR.js';
 import { upgradeLoadedModelGroup } from './pbr/SurfacePBRUpgrader.js';
+import { applyBalancedIndustrialFinish } from './pbr/StudioFinishUpgrader.js';
 
 export class PBRMaterialFactory {
   constructor(renderer = null) {
@@ -81,7 +82,7 @@ export class PBRMaterialFactory {
     const cacheKey = 'quay_concrete_pbr';
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
-    const { cvsBase, cvsNorm, cvsRough, cvsAO } = drawQuayConcreteMaps(1024, options.includeJoints !== false);
+    const { cvsBase, cvsNorm, cvsRough, cvsAO } = drawQuayConcreteMaps(options.size || 512, options.includeJoints !== false);
     const rx = options.repeatX || 115;
     const ry = options.repeatY || 115;
     const material = new THREE.MeshStandardMaterial({
@@ -111,6 +112,7 @@ export class PBRMaterialFactory {
       roughness: 0.62,
       metalness: 0.86
     });
+    applyBalancedIndustrialFinish(material, 'wire_rope');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -137,6 +139,7 @@ export class PBRMaterialFactory {
       metalness: 0.90,
       roughness: 0.50
     });
+    applyBalancedIndustrialFinish(mat, 'forged_chain');
     this.cachedMaterials.set(cacheKey, mat);
     return mat;
   }
@@ -145,7 +148,7 @@ export class PBRMaterialFactory {
     const cacheKey = `web_sling_${colorHex}_${stripeCount}`;
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
-    const { cvsBase, cvsNorm } = drawWebSlingMaps(1024, colorHex, stripeCount);
+    const { cvsBase, cvsNorm } = drawWebSlingMaps(512, colorHex, stripeCount);
     const material = new THREE.MeshStandardMaterial({
       map: this._buildRepeatTexture(cvsBase, true, 1, 6, true),
       normalMap: this._buildRepeatTexture(cvsNorm, false, 1, 6, false),
@@ -216,6 +219,7 @@ export class PBRMaterialFactory {
       clearcoat: 0.06,
       clearcoatRoughness: 0.56
     });
+    applyBalancedIndustrialFinish(material, 'painted_steel');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -259,6 +263,7 @@ export class PBRMaterialFactory {
       clearcoat: 0.24,
       clearcoatRoughness: 0.26
     });
+    applyBalancedIndustrialFinish(material, 'forged_hardware');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }
@@ -278,6 +283,7 @@ export class PBRMaterialFactory {
       roughness: 1.0,
       metalness: 1.0
     });
+    applyBalancedIndustrialFinish(material, 'cargo_shell');
     this.cachedMaterials.set(cacheKey, material);
     return material;
   }

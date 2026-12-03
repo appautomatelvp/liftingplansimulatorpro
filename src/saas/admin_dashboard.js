@@ -18,6 +18,8 @@ import {
 } from './admin_panels.js';
 import { normalizeFeatureLocksDoc, readFeatureLocks, saveFeatureLocks, subscribeFeatureLocks } from './feature_locks_cms.js';
 import { renderFeatureLocksSection } from './admin_feature_locks_panel.js';
+import { normalizeTierEntitlementsDoc, readTierEntitlements, subscribeTierEntitlements } from './tier_entitlements.js';
+import { bindTierMatrixEvents, renderTierMatrixSection, renderUserOverrideFieldsHtml } from './admin_tier_matrix_panel.js';
 
 export function mountAdminDashboard(container, { db, profile, authUser, signOut }) {
   const root = document.createElement('main');
@@ -27,6 +29,7 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
   let emailPrefix = ''; let loading = false; let status = ''; let error = false;
   let accessReason = ''; let flagsReason = ''; let flags = normalizeFeatureFlags({}); let flagsBusy = false;
   let featureLocks = normalizeFeatureLocksDoc({}); let locksBusy = false; let unsubLocks = null;
+  let tierEntitlements = normalizeTierEntitlementsDoc({}); let tierBusy = false; let tierReason = ''; let previewTier = 'free'; let unsubTiers = null;
   let auditLogs = []; let auditLoading = false; let catalogItems = []; let catalogLoading = false; let catalogBusy = false;
   let catalogDraft = EMPTY_CATALOG_DRAFT();
   let activeSection = 'all'; let inspectedUser = null;
@@ -75,10 +78,12 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
       ? renderCatalogSection({ tr, catalogLoading, catalogDraft, catalogBusy, catalogItems, catalogFilters }) : '';
     const locksSection = canViewUsersAudit && (activeSection === 'all' || activeSection === 'locks')
       ? renderFeatureLocksSection({ tr, canEditUsers, featureLocks, locksBusy }) : '';
+    const plansSection = canViewUsersAudit && (activeSection === 'all' || activeSection === 'plans')
+      ? renderTierMatrixSection({ tr, lang, canEditUsers, tierEntitlements, tierBusy, tierReason, previewTier }) : '';
     root.innerHTML = renderAdminShell({
-      tr, profile, status, error, usersSection, catalogSection, locksSection, kpiSection,
+      tr, profile, status, error, usersSection, catalogSection, locksSection, plansSection, kpiSection,
       activeSection, flags, envLabel, canViewUsersAudit, canEditCatalog,
-      modalHtml: renderUserDetailModal({ tr, user: inspectedUser })
+      modalHtml: renderUserDetailModal({ tr, user: inspectedUser, extraHtml: renderUserOverrideFieldsHtml({ tr, lang, user: inspectedUser, canEditUsers }) })
     });
 
     const on = (sel, evt, fn) => root.querySelector(sel)?.addEventListener(evt, fn);
@@ -249,6 +254,12 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
         await loadCatalog(false); if (canViewUsersAudit) loadAudit();
       });
     });
+    bindTierMatrixEvents(root, {
+      db, authUser, canEditUsers, tr, render, onReloadUsers: loadUsers, onReloadAudit: loadAudit,
+      getBusy: () => tierBusy, setBusy: (v) => { tierBusy = v; }, setDoc: (d) => { tierEntitlements = d; },
+      setReason: (r) => { tierReason = r; }, setPreview: (p) => { previewTier = p; },
+      setStatus: (msg, isErr) => { status = msg; error = Boolean(isErr); }
+    });
   };
 
   async function loadUsers(showLoading = true) {
@@ -277,7 +288,9 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
     readFeatureFlags(db).then((loaded) => { flags = loaded; render(); }).catch(() => {});
     readFeatureLocks(db).then((loaded) => { featureLocks = loaded; render(); }).catch(() => {});
     unsubLocks = subscribeFeatureLocks(db, (fresh) => { featureLocks = fresh; render(); });
+    readTierEntitlements(db).then((loaded) => { tierEntitlements = loaded; render(); }).catch(() => {});
+    unsubTiers = subscribeTierEntitlements(db, (fresh) => { tierEntitlements = fresh; render(); });
   }
   if (canEditCatalog) loadCatalog();
-  return { dispose() { unsubLocks?.(); root.remove(); } };
+  return { dispose() { unsubLocks?.(); unsubTiers?.(); root.remove(); } };
 }

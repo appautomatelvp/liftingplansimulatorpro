@@ -69,7 +69,7 @@ export function renderAuditSection({
   </section>`;
 }
 
-export function renderUserDetailModal({ tr, user }) {
+export function renderUserDetailModal({ tr, user, extraHtml = '' }) {
   if (!user) return '';
   const uid = user.uid || user.id || '';
   return `<div class="saas-cms-modal-backdrop" data-user-modal-backdrop="true"><section class="saas-cms-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(tr('cmsModalKicker'))}">
@@ -84,6 +84,7 @@ export function renderUserDetailModal({ tr, user }) {
       <div class="saas-cms-detail-item"><span>${tr('cmsModalCreated')}</span><strong>${escapeHtml(formatAuditTime(user.createdAt))}</strong></div>
       <div class="saas-cms-detail-item"><span>${tr('cmsModalLastLogin')}</span><strong>${escapeHtml(formatAuditTime(user.lastLogin))}</strong></div>
     </div>
+    ${extraHtml}
     <div class="saas-cms-btn-row"><button type="button" class="saas-secondary-button saas-cms-primary-btn" data-copy-uid="${escapeHtml(uid)}">${tr('cmsCopyUid')}</button><button type="button" class="saas-secondary-button" data-action="close-user-modal">${tr('saasClose')}</button></div>
   </section></div>`;
 }

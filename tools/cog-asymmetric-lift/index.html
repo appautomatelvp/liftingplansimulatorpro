@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Center of Gravity (CoG) &amp; 4-Point Asymmetric Lift Calculator — SafeLift3D</title>
+  <meta name="description" content="Calculate asymmetric 4-point rigging load distribution from eccentric Center of Gravity (CoG) offsets per DNV-ST-N001 and test tilt balance in 3D.">
+  <link rel="canonical" href="https://safelift3d.com/tools/cog-asymmetric-lift/">
+  <link rel="alternate" hreflang="en" href="https://safelift3d.com/tools/cog-asymmetric-lift/">
+  <link rel="alternate" hreflang="vi" href="https://safelift3d.com/vi/cong-cu/kiem-tra-lech-trong-tam-cog/">
+  <link rel="icon" href="/safelift3d-icons/branding/favicon.ico">
+  <link rel="stylesheet" href="/src/seo/landing.css">
+</head>
+<body>
+  <header class="seo-nav"><div class="wrap seo-nav-in"><a class="brand" href="/"><img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D"><span>SAFELIFT<b>3D</b></span></a><nav class="nav-links"><a href="/">Home</a><a href="/gallery/">3D Samples</a><a href="/vi/cong-cu/kiem-tra-lech-trong-tam-cog/" hreflang="vi">Tiếng Việt</a></nav><a class="btn btn-primary btn-sm" href="/app/">Launch 3D Studio →</a></div></header>
+  <main class="wrap section" data-mini-tool="cog">
+    <span class="kicker">FREE RIGGING CALCULATOR · DNV-ST-N001 4-POINT LIFT</span>
+    <h1>Center of Gravity (CoG) &amp; 4-Point Lift Checker</h1>
+    <p class="sub">Predict corner load distribution and DNV diagonal amplification when your cargo's Center of Gravity is shifted off-center.</p>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="field"><label for="c-load">Cargo Mass (tonnes)</label><input id="c-load" name="loadT" type="number" step="0.5" min="0.5" value="24"></div>
+        <div class="field"><label for="c-l">Lug Span Length L (m)</label><input id="c-l" name="lengthM" type="number" step="0.5" min="1" value="12"></div>
+        <div class="field"><label for="c-w">Lug Span Width W (m)</label><input id="c-w" name="widthM" type="number" step="0.1" min="0.6" value="2.44"></div>
+        <div class="field"><label for="c-x">CoG Offset Longitudinal X (m)</label><input id="c-x" name="cogX" type="number" step="0.1" value="0.8"></div>
+        <div class="field"><label for="c-z">CoG Offset Lateral Z (m)</label><input id="c-z" name="cogZ" type="number" step="0.05" value="0.15"></div>
+      </div>
+      <div class="card">
+        <h3>4-Point CoG Distribution</h3>
+        <div class="result-box" data-tool-output></div>
+        <a class="btn btn-primary" data-launch-3d href="/app/?fromTool=cog">🚀 Test CoG Shift &amp; Tilt in 3D →</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/seo/mini_tools_ui.js"></script>
+</body>
+</html>

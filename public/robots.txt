@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /vi/
+Allow: /tools/
+Allow: /vi/cong-cu/
+Allow: /gallery/
+Allow: /vi/thu-vien-mau/
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://safelift3d.com/sitemap.xml

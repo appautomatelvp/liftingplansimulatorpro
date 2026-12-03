@@ -12,6 +12,8 @@ import { attachSimBundle } from 'virtual:lifting-sim';
 import { createPhysicsPort } from '../sim/physics/port.js';
 import { installCommandBus } from './commands/index.js';
 import { createScenarioRuntime } from './scenarios/ScenarioRuntime.js';
+import { initCompactHudController } from '../ui/CompactHudController.js';
+import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
  * Application boot — wires dependencies, creates runtime, attaches sim bundle,
@@ -64,6 +66,11 @@ export function bootApp(options = {}) {
     loadScenario: (id) => scenarios.load(id)
   });
   runtime.commands = commands;
+
+  if (typeof document !== 'undefined') {
+    runtime.compactHud = initCompactHudController(document, window);
+    runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
+  }
 
   runtime.emit('app:booted', { runtime });
   return runtime;

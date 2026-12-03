@@ -1,0 +1,134 @@
+// @purpose: Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt và xả sạch mọi cờ khóa vật lý khi bấm Reset để luôn kéo lại được ngay
+/**
+ * Completely heals all broken cables/chains, disarms cut mode, resets cargo & beam
+ * orientations/velocities, and clears all Rapier3D / XPBD failure locks on Reset.
+ * Returns `true` if at least one cable had been broken prior to reset (caller should rebuild meshes).
+ */
+export function healAllBrokenCablesAndResetFlags({
+  state,
+  phy,
+  sling3DPool = null,
+  activeCargoVisual = null
+} = {}) {
+  let hadBroken = false;
+
+  if (state?.gear) {
+    const healArr = (arr) => {
+      if (!Array.isArray(arr)) return;
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i]?.broken) {
+          arr[i].broken = false;
+          hadBroken = true;
+        }
+      }
+    };
+    healArr(state.gear.legs);
+    healArr(state.gear.uppers);
+    healArr(state.gear.hangers);
+    healArr(state.gear.extraCables);
+  }
+
+  if (Array.isArray(phy?.cables)) {
+    for (let i = 0; i < phy.cables.length; i++) {
+      const c = phy.cables[i];
+      if (!c) continue;
+      if (c.broken || c.break) hadBroken = true;
+      c.broken = false;
+      c._failureProcessed = false;
+      c.break = null;
+      c._alarmZone = 1;
+      c._isFlashing = false;
+      c._angleDanger = false;
+      c._unifiedWhipUpperPts = null;
+      c._unifiedWhipLowerPts = null;
+      c.xpbdNodes = null;
+      c.tensionT = 0;
+      c.slack = true;
+    }
+  }
+
+  if (Array.isArray(sling3DPool)) {
+    for (let i = 0; i < sling3DPool.length; i++) {
+      const s = sling3DPool[i];
+      if (!s) continue;
+      s.ropeSim = null;
+      s._cacheVer = 0;
+      s._settledFrames = 0;
+    }
+  }
+
+  // Disarm Cut Mode cleanly so subsequent clicks hoist/orbit normally
+  if (state) {
+    state.cutToolActive = false;
+    state.cutMode = false;
+    state.holdCableLength = false;
+    state.heldCableL0 = null;
+  }
+  if (typeof document !== 'undefined') {
+    const cutBtn = document.getElementById('btn-cut-tool');
+    if (cutBtn) {
+      cutBtn.classList?.remove?.('active', 'ring-2', 'ring-rose-400', 'bg-rose-700', '!bg-rose-700', '!bg-rose-600', '!text-white');
+      cutBtn.setAttribute?.('aria-pressed', 'false');
+    }
+    const setDownBtn = document.getElementById('btn-reset-initial');
+    if (setDownBtn) setDownBtn.classList?.remove?.('active');
+    document.body?.classList?.remove('cut-mode', 'cut-tool-active');
+    if (document.body?.style) document.body.style.cursor = '';
+    const canvasBox = document.getElementById('canvas-container');
+    if (canvasBox && canvasBox.style) canvasBox.style.cursor = '';
+  }
+
+  if (phy) {
+    phy.freeFall = false;
+    phy.beamFreeFall = false;
+    phy.autoHoistActive = false;
+    phy.hoistSpeed = 0;
+    phy.slewRate = 0;
+    phy._setDownActive = false;
+    phy._setDownFullSlack = false;
+    phy._trialLiftActive = false;
+    phy._autoTargetClearanceM = 0;
+    phy._nhomFreezeSpreader = false;
+    phy._unifiedCargoOnFloor = false;
+    phy.rigLive = false;
+    phy.damagePct = 0;
+    phy.shock = 1;
+    phy.shockFrames = 0;
+    phy.breakHold = [0, 0, 0, 0, 0, 0, 0, 0];
+    phy.upperBreakHold = [0, 0, 0, 0, 0, 0, 0, 0];
+    phy.hangerBreakHold = [0, 0, 0, 0];
+    phy.legSlacks = [true, true, true, true, true, true, true, true];
+    phy.legTensions = [0, 0, 0, 0, 0, 0, 0, 0];
+    phy.upperTensions = [0, 0, 0, 0, 0, 0, 0, 0];
+
+    if (phy.cargoPos) { phy.cargoPos.x = 0; phy.cargoPos.z = 0; }
+    if (phy.cargoQuat?.identity) phy.cargoQuat.identity();
+    if (phy.cargoVel?.set) phy.cargoVel.set(0, 0, 0);
+    if (phy.cargoOmega?.set) phy.cargoOmega.set(0, 0, 0);
+    if (phy.hookVel?.set) phy.hookVel.set(0, 0, 0);
+    if (Array.isArray(phy.beams)) {
+      phy.beams.forEach((b) => {
+        if (!b) return;
+        if (b.v?.set) b.v.set(0, 0, 0);
+        if (b.w?.set) b.w.set(0, 0, 0);
+        if (b.q?.identity) b.q.identity();
+        if (b.x) { b.x.x = 0; b.x.z = 0; }
+        if (b.group?.quaternion?.identity) b.group.quaternion.identity();
+      });
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    if (window.SafeLiftStructuralDamage && activeCargoVisual) {
+      window.SafeLiftStructuralDamage.reset(activeCargoVisual);
+    }
+    if (window.RIG?.syncOogBrokenStrapsVisual && activeCargoVisual) {
+      window.RIG.syncOogBrokenStrapsVisual(activeCargoVisual, false);
+    }
+    if (window.SafeLiftUnifiedPhysics) {
+      window.SafeLiftUnifiedPhysics.reset();
+    }
+  }
+
+  return hadBroken;
+}

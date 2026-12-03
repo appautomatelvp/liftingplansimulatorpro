@@ -1,0 +1,57 @@
+/* @purpose: Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm */
+.cc-backdrop {
+  position: fixed; inset: 0; z-index: 1200;
+  background: rgba(8, 10, 14, 0.82); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.cc-dialog {
+  width: min(980px, 96vw); max-height: 90vh; display: flex; flex-direction: column;
+  background: #171a20; color: #f3f4f6; border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75); overflow: hidden;
+  font-family: 'Inter', sans-serif;
+}
+.cc-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; background: #12151a; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cc-head h3 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.02em; }
+.cc-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 18px;
+  background: #0f1116; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-variant-numeric: tabular-nums;
+}
+.cc-stats span { background: #1c2028; border: 1px solid rgba(255, 255, 255, 0.1); padding: 4px 10px; border-radius: 6px; }
+.cc-stats b { color: #f5c518; }
+.cc-body { padding: 14px 18px; overflow-y: auto; flex: 1; display: grid; grid-template-columns: 1.45fr 0.95fr; gap: 16px; }
+.cc-sec { background: #12151a; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 10px; padding: 12px; }
+.cc-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.cc-sec-head h4 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #f5c518; }
+.cc-add-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cc-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  padding: 8px; margin-bottom: 8px; border-radius: 8px;
+  background: #1b1f27; border: 1px solid rgba(255, 255, 255, 0.09); font-size: 0.75rem;
+}
+.cc-row label { display: flex; flex-direction: column; gap: 2px; color: #9ca3af; }
+.cc-row input, .cc-row select {
+  width: 100%; padding: 4px 6px; border-radius: 5px; font-size: 0.78rem;
+  background: #0e1014; color: #f3f4f6; border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: 'JetBrains Mono', monospace;
+}
+.cc-row-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 18px; background: #12151a; border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cc-btn {
+  min-height: 36px; padding: 0 13px; border-radius: 7px; font-size: 0.8rem; font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: #232730; color: #f3f4f6; cursor: pointer;
+}
+.cc-btn:hover { border-color: #f5c518; }
+.cc-btn.primary { background: linear-gradient(180deg, #fbd138, #e5b30f); color: #111316; border-color: #fde068; font-weight: 800; }
+.cc-btn.danger { background: #7f1d1d; border-color: #ef4444; color: #fef2f2; }
+.cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.cc-badge-valid { color: #4ade80; font-weight: 700; }
+.cc-badge-soon { color: #fbbf24; font-weight: 700; }
+.cc-badge-expired { color: #f87171; font-weight: 800; }
+@media (max-width: 820px) { .cc-body { grid-template-columns: 1fr; } }

@@ -44,7 +44,11 @@ describe('7 UX & 3D Physics Enhancements Regression', () => {
 
   it('3. Multi-select Gear Editor groups matching equipment for simultaneous spec editing', () => {
     const root = path.resolve(import.meta.dirname, '..');
-    const editorSrc = fs.readFileSync(path.join(root, 'src/sim/gear/editor.js'), 'utf8');
+    const gearModDir = path.join(root, 'src/sim/gear/modules');
+    const gearModFiles = fs.existsSync(gearModDir)
+      ? fs.readdirSync(gearModDir).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(gearModDir, f), 'utf8'))
+      : [];
+    const editorSrc = [fs.readFileSync(path.join(root, 'src/sim/gear/editor.js'), 'utf8'), ...gearModFiles].join('\n');
     expect(editorSrc).toContain('Multi-select: group similar kinds together');
     expect(editorSrc).toContain('if (kind === \'sling\') renderSlingInspector(body, items);');
     expect(editorSrc).toContain('sel.forEach(s => {');
@@ -95,7 +99,11 @@ describe('7 UX & 3D Physics Enhancements Regression', () => {
 
   it('6. Camera Góc uses live non-paused angleBlend around moving target without freezing', () => {
     const root = path.resolve(import.meta.dirname, '..');
-    const rec = fs.readFileSync(path.join(root, 'src/sim/library/reconstruction_export.js'), 'utf8');
+    const modDir = path.join(root, 'src/sim/library/modules');
+    const camModFiles = fs.existsSync(modDir)
+      ? fs.readdirSync(modDir).filter(f => f.startsWith('Camera') && f.endsWith('.js')).map(f => fs.readFileSync(path.join(modDir, f), 'utf8'))
+      : [];
+    const rec = [fs.readFileSync(path.join(root, 'src/sim/library/reconstruction_export.js'), 'utf8'), ...camModFiles].join('\n');
     expect(rec).toContain('cf.angleBlend = {');
     expect(rec).toContain('Track live moving worldTarget delta');
     expect(rec).not.toContain('cf.paused = true;\n            prevFollowWorldPos = null;\n            return offset;');

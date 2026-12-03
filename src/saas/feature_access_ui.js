@@ -21,6 +21,8 @@ export function installFeatureAccessUI() {
   let activeProfile = null;
   let activeFlags = null;
   let activeFeatureLocks = normalizeFeatureLocksDoc({});
+  let activeEntitlements = null;
+  const ENTITLEMENT_MAP = { wind: 'windSimulation', 'sim.wind': 'windSimulation', 'pdf.risk': 'riskAssessmentPdf', 'sim.replay': 'replay60s', 'studio.ortho': 'darkStudioAnd2dOrtho' };
   const applyLocks = (profile) => {
     LOCKED_SELECTOR_FEATURES.forEach(([selector, featureId]) => {
       document.querySelectorAll(selector).forEach((card) => decorateCard(card, featureId, profile, activeFlags));
@@ -117,6 +119,10 @@ export function installFeatureAccessUI() {
   window.addEventListener('safelift:language-changed', refreshLocalizedBadges);
 
   const canAccess = (featureId) => {
+    const mappedKey = ENTITLEMENT_MAP[featureId] || (activeEntitlements?.features?.[featureId] ? featureId : null);
+    if (mappedKey && activeEntitlements?.features?.[mappedKey] && activeEntitlements.features[mappedKey] !== 'active') {
+      return false;
+    }
     const cmsMatch = CMS_LOCK_ITEMS.find((i) => i.id === featureId || i.featureId === featureId);
     if (cmsMatch) {
       const cmsEval = evaluateItemLockState({ itemId: cmsMatch.id, profile: activeProfile, featureLocks: activeFeatureLocks });
@@ -144,6 +150,10 @@ export function installFeatureAccessUI() {
       window.SafeLift.saas.featureLocks = activeFeatureLocks;
       window.SafeLift.saas.canAccessFeature = canAccess;
       applyLocks(activeProfile);
+    },
+    setEntitlements(entitlements) {
+      activeEntitlements = entitlements || null;
+      window.SafeLift.saas.canAccessFeature = canAccess;
     },
     dispose() {
       document.removeEventListener('click', onClick, true);

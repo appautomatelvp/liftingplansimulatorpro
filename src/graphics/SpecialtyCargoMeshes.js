@@ -60,22 +60,27 @@ export function buildSteelPipeCargoMesh(THREE, L = 12.0, W = 2.2, H = 2.2, mats 
     });
   });
 
-  // Two heavy timber + steel saddle cradles keeping pipe stable on quay
+  // Two heavy timber + steel saddle cradles tagged `stayOnGround` so they remain on quay when pipe lifts
+  const cradleGroup = new THREE.Group();
+  cradleGroup.name = 'PipeGroundCradles';
+  cradleGroup.userData.stayOnGround = true;
   [-L * 0.26, L * 0.26].forEach((sx) => {
     const baseBeam = new THREE.Mesh(new THREE.BoxGeometry(0.32, cradleH * 0.85, W * 0.92), boreMat);
     baseBeam.position.set(sx, -H * 0.5 + cradleH * 0.425, 0);
     baseBeam.castShadow = true;
     baseBeam.receiveShadow = true;
-    group.add(baseBeam);
+    cradleGroup.add(baseBeam);
 
     [-W * 0.28, W * 0.28].forEach((cz) => {
       const chock = new THREE.Mesh(new THREE.BoxGeometry(0.28, cradleH * 1.25, 0.22), timberMat);
       chock.position.set(sx, -H * 0.5 + cradleH * 0.85, cz);
       chock.rotation.x = cz < 0 ? 0.35 : -0.35;
       chock.castShadow = true;
-      group.add(chock);
+      cradleGroup.add(chock);
     });
   });
+  group.add(cradleGroup);
+  group.userData._groundCradleGroup = cradleGroup;
 
   return group;
 }

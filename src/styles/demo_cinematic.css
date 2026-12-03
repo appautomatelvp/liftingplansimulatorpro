@@ -1,0 +1,182 @@
+/* @purpose: Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ */
+
+#btn-start-demo {
+  background: linear-gradient(180deg, #4338ca 0%, #312e81 100%) !important;
+  border: 1px solid rgba(129, 140, 248, 0.72) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 10px rgba(67, 56, 202, 0.45) !important;
+}
+#btn-start-demo:hover {
+  background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%) !important;
+  border-color: #f5c518 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 14px rgba(245, 197, 24, 0.45) !important;
+}
+#btn-start-demo.is-demo-running {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+  border-color: #fca5a5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.65) !important;
+}
+
+/* Smooth fade when entering/exiting Pure Cinema Mode */
+#top-bar, #dock-hud, #bottom-dock-bar, #dock-more-popover, #right-side-drawer,
+#left-panel, #right-panel, #gear-editor, #top-telemetry-hud, #sim-status-toast {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* PURE CINEMA MODE: hide ALL regular UI panels, bars & overlays cleanly */
+body.demo-cinema-active #top-bar,
+body.demo-cinema-active #dock-hud,
+body.demo-cinema-active #bottom-dock-bar,
+body.demo-cinema-active #dock-more-popover,
+body.demo-cinema-active #right-side-drawer,
+body.demo-cinema-active #left-panel,
+body.demo-cinema-active #right-panel,
+body.demo-cinema-active #gear-editor,
+body.demo-cinema-active #top-telemetry-hud,
+body.demo-cinema-active #sim-status-toast,
+body.demo-cinema-active #dropdown-panel-camera,
+body.demo-cinema-active #display-options-popover,
+body.demo-cinema-active #gfx-menu-popover,
+body.demo-cinema-active #dropdown-panel-docs,
+body.demo-cinema-active #dropdown-panel-system {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.demo-cinema-active #top-bar { transform: translateY(-14px) !important; }
+body.demo-cinema-active #bottom-dock-bar,
+body.demo-cinema-active #dock-more-popover { transform: translate(-50%, 24px) !important; }
+
+/* Thin Cinema Letterbox Framing (top & bottom 22px) */
+body.demo-cinema-active::before,
+body.demo-cinema-active::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: rgba(5, 7, 11, 0.86);
+  pointer-events: none;
+  z-index: 48;
+}
+body.demo-cinema-active::before { top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+/* Minimalist Translucent Floating Cinema Demo HUD */
+#demo-cinema-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: min(880px, calc(100vw - 24px));
+  z-index: var(--z-popover, 65);
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 7px;
+  border-radius: 12px;
+  background: rgba(10, 13, 19, 0.72);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 197, 24, 0.38);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  pointer-events: auto !important;
+  transition: border-color 0.08s ease, box-shadow 0.08s ease, opacity 0.35s ease;
+}
+#demo-cinema-hud.is-visible { display: flex !important; }
+#demo-cinema-hud.beat-hit {
+  border-color: rgba(245, 197, 24, 0.92);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 22px rgba(245, 197, 24, 0.34);
+}
+
+.demo-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.demo-hud-caption-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.demo-live-badge {
+  flex: none;
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(245, 197, 24, 0.16);
+  color: #f5c518;
+  border: 1px solid rgba(245, 197, 24, 0.45);
+}
+.demo-caption-text {
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 18px; padding: 0 4px; flex: none; }
+.demo-eq-bar {
+  width: 3.5px;
+  height: 20%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f5c518 0%, #38bdf8 100%);
+  transition: height 0.05s linear;
+}
+.demo-hud-controls { display: flex; align-items: center; gap: 5px; flex: none; }
+.demo-time-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-progress-track { width: 100%; height: 3.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.demo-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #f5c518 65%, #ef4444 100%);
+  transition: width 0.1s linear;
+}
+
+.demo-chapters-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.demo-chapters-row::-webkit-scrollbar { display: none; }
+.demo-chapter-pill {
+  flex: 1 1 0;
+  padding: 2.5px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9aa2b1;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s ease;
+}
+.demo-chapter-pill:hover { color: #ffffff; border-color: rgba(245, 197, 24, 0.55); }
+.demo-chapter-pill.active { background: rgba(245, 197, 24, 0.20); border-color: #f5c518; color: #fde047; }
+
+body.theme-light-cad #demo-cinema-hud {
+  background: rgba(244, 246, 249, 0.84) !important;
+  border-color: rgba(180, 83, 9, 0.45) !important;
+  color: #0f172a !important;
+}
+body.theme-light-cad .demo-caption-text { color: #0f172a !important; }
+body.theme-light-cad .demo-chapter-pill {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #475569;
+}
+body.theme-light-cad .demo-chapter-pill.active {
+  background: rgba(245, 197, 24, 0.28);
+  border-color: #d97706;
+  color: #0f172a;
+}
