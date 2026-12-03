@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 import { computePolylineLength, solveArcConservedSlackCurve } from './SlackCatenaryArc.js';
+import { computeAxialOverstretchTensionN, applyOverstretchRestoringImpulse } from './InextensibleCableGuard.js';
 
 const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _qInv = new THREE.Quaternion(), _qBody = new THREE.Quaternion(), _locP = new THREE.Vector3();
 
@@ -92,21 +93,20 @@ export class TwoWayCableCoupler {
       link.dirAB = dir;
       const ext = Math.max(0, dist - link.restLengthM);
       link.extensionM = ext;
-      if (ext / link.restLengthM > link.maxStretchRatio) link.maxStretchRatio = ext / link.restLengthM;
+      const strain = ext / link.restLengthM;
+      if (strain > link.maxStretchRatio) link.maxStretchRatio = strain;
+      link._overstretchSubsteps = strain > 0.07 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.03 ? 0 : (link._overstretchSubsteps || 0));
 
-      // HYSTERESIS: prevents mid-air taut/slack flickering while guaranteeing instant slack on floor touchdown
       const lowerSeated = this.bridge.backend.hasContactBetween(link.bodyB, 'floor')
         || (link.bodyB === 'spreader_beam' && cargoOnFloor && this.bridge.backend.hasContactBetween('spreader_beam', 'cargo'));
       let isTaut;
-      if (!link.slack) {
-        if (lowerSeated && dist < link.restLengthM * 0.995) {
-          isTaut = false; link._slackSubsteps = 0;
-        } else if (dist < link.restLengthM * 0.985 || dir.y >= -0.05) {
-          link._slackSubsteps++;
-          isTaut = link._slackSubsteps < this.slackHysteresisSubsteps;
-        } else {
-          link._slackSubsteps = 0; isTaut = true;
-        }
+      if (strain > 0.02) {
+        isTaut = true; link._slackSubsteps = 0;
+        applyOverstretchRestoringImpulse({ bridge: this.bridge, link, dt: h });
+      } else if (!link.slack) {
+        if (lowerSeated && dist < link.restLengthM * 0.995) { isTaut = false; link._slackSubsteps = 0; }
+        else if (dist < link.restLengthM * 0.985 || dir.y >= -0.05) { link._slackSubsteps++; isTaut = link._slackSubsteps < this.slackHysteresisSubsteps; }
+        else { link._slackSubsteps = 0; isTaut = true; }
       } else {
         isTaut = dist >= link.restLengthM * 0.995 && dir.y < -0.05;
         if (isTaut) link._slackSubsteps = 0;
@@ -159,8 +159,9 @@ export class TwoWayCableCoupler {
         const vertShareN = totalVerticalN * (weights[i] / sumW);
         const cosVert = Math.max(0.28, Math.abs(l.dirAB.y));
         const dafShock = anyRupture ? (1 + Math.min(1.8, Math.max(0, l._vRel || 0) * 0.45)) : 1.0;
-        const targetN = (vertShareN / cosVert) * dafShock;
-        const tensionN = (!anyRupture && l.tensionN > 0) ? (l.tensionN * 0.85 + targetN * 0.15) : targetN;
+        const axialN = computeAxialOverstretchTensionN({ dist: l.currentDistM, restLengthM: l.restLengthM, mblN: l.mblN, material: l.material });
+        const targetN = Math.max((vertShareN / cosVert) * dafShock, axialN);
+        const tensionN = (!anyRupture && axialN <= 0 && l.tensionN > 0) ? (l.tensionN * 0.85 + targetN * 0.15) : targetN;
         l.tensionN = tensionN;
         l.tensionT = +(tensionN / 9810).toFixed(4);
         if (tensionN > l.peakTensionN) l.peakTensionN = tensionN;

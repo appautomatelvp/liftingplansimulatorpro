@@ -1,6 +1,7 @@
 // @purpose: Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
+import { shouldForceOverstretchSnap } from './InextensibleCableGuard.js';
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -168,7 +169,11 @@ export class DynamicRuptureHandler {
 
     for (const link of this.coupler.getActiveLinks()) {
       const manual = this.manualCutQueue.has(link.id);
-      const overloaded = link.tensionN >= link.mblN;
+      const overstretched = shouldForceOverstretchSnap({
+        dist: link.currentDistM, restLengthM: link.restLengthM, tensionN: link.tensionN,
+        mblN: link.mblN, material: link.material, overstretchSubsteps: link._overstretchSubsteps || 0
+      });
+      const overloaded = link.tensionN >= link.mblN || overstretched;
       if (manual || overloaded) {
         this.manualCutQueue.delete(link.id);
         this._triggerLinkBreak(link, manual ? 'manual_cut' : 'overload', simTime, onRupture);
