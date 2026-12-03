@@ -26,6 +26,7 @@ export * from './UnifiedEnvironmentSync.js';
 export * from './InextensibleCableGuard.js';
 export * from './SolidCollisionGuard.js';
 export * from './CableSurfaceWrapSolver.js';
+export * from './CargoShapeColliderFactory.js';
 export * from './WebbingSlingMeshBuilder.js';
 export * from './UnifiedHoistProfile.js';
 export * from './FlatRackLashingPhysics.js';

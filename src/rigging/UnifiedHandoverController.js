@@ -54,6 +54,13 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     return { triggered: true, reason: 'asymmetric_cog' };
   }
 
+  // Cylindrical cargo resting unrestrained on a sloped ramp (>= 1.5 deg) -> hand over to Rapier3D for real downhill roll!
+  const isCylinder = /pipe|coil|cylind|tank|vessel|drum|reel|spool|tube|log/i.test(String(state?.cargoType || ''));
+  const allLegsSlack = Array.isArray(phy?.legSlacks) && phy.legSlacks.length > 0 && phy.legSlacks.every(Boolean);
+  if (isCylinder && Math.abs(Number(state?.groundSlopeDeg) || 0) >= 1.5 && allLegsSlack && !state?.poseLock) {
+    return { triggered: true, reason: 'cylindrical_slope_roll' };
+  }
+
   return { triggered: false, reason: null };
 }
 

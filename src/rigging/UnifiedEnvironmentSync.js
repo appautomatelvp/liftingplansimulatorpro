@@ -26,12 +26,12 @@ export function extractDunnageCollidersForRapier(dunnageGroup, state = {}) {
   const out = [];
   const baseLiftY = Number(profile.slopeLiftY) || 0;
 
-  // Include sloped pad deck collider when ground slope is active
+  // Include thick sloped pad deck collider (0.45m) so heavy 30-66t falling loads never tunnel through the ramp
   if (slopeRad > 1e-4 && profile.padHalfL > 0.2 && profile.padHalfW > 0.2) {
-    const padH = 0.08;
+    const padH = 0.45;
     _vec.set(0, (profile.baseTopY || 0.004) - padH * 0.5, 0).applyQuaternion(_quat);
     out.push({
-      pos: { x: ox + _vec.x, y: Math.max(0, oy + baseLiftY + _vec.y), z: oz + _vec.z },
+      pos: { x: ox + _vec.x, y: oy + baseLiftY + _vec.y, z: oz + _vec.z },
       L: profile.padHalfL * 2,
       W: profile.padHalfW * 2,
       H: padH,

@@ -12,6 +12,7 @@ import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from '.
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
+import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush } from './CargoShapeColliderFactory.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -175,6 +176,8 @@ export function installUnifiedPhysicsRuntime() {
       enforceBeamCargoNonPenetration({ bridge, phy });
       const rInfo = rupture.stepFrame(frameDt);
       const impactMps = Math.max(rInfo.speedDrop || 0, floorRes.impactSpeedMps || 0);
+      stepCylindricalSlopeRolling({ bridge, coupler, state, phy, dunnageGroup, dt: frameDt });
+      evaluateDunnageContactAndCrush({ bridge, state, phy, dunnageGroup, impactMps });
       fracture.evaluateFrame({ cargoFloorImpactMps: impactMps });
       coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.() || null });
 
