@@ -189,7 +189,7 @@ export function installUnifiedPhysicsRuntime() {
       if (isStsSpreaderBeam(state)) enforceStsRoofContainment({ state, phy });
       syncOogVisualFromBridge({ bridge, cTf, cargoQuat: phy.cargoQuat, oogVisualCenter, activeCargoVisual });
 
-      syncLinksToSimCables({ coupler, rupture, phy, hwMeshes, frameDt });
+      syncLinksToSimCables({ coupler, rupture, phy, state, hwMeshes, frameDt });
       syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });
       return true;
     },

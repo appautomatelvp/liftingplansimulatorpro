@@ -81,8 +81,7 @@ export class TwoWayCableCoupler {
       if (!link.active || link.broken) continue;
       const worldA = this.bridge.localToWorld(link.bodyA, link.localAnchorA);
       const worldB = this.bridge.localToWorld(link.bodyB, link.localAnchorB);
-      link.worldA = worldA;
-      link.worldB = worldB;
+      link.worldA = worldA; link.worldB = worldB;
 
       const dx = worldB.x - worldA.x, dy = worldB.y - worldA.y, dz = worldB.z - worldA.z;
       const dist = Math.hypot(dx, dy, dz);
@@ -97,18 +96,19 @@ export class TwoWayCableCoupler {
       if (strain > link.maxStretchRatio) link.maxStretchRatio = strain;
       link._overstretchSubsteps = strain > 0.07 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.03 ? 0 : (link._overstretchSubsteps || 0));
 
+      const isBeamB = link.bodyB === 'spreader_beam' || link.bodyB.startsWith('spreader_beam_');
       const lowerSeated = this.bridge.backend.hasContactBetween(link.bodyB, 'floor')
-        || (link.bodyB === 'spreader_beam' && cargoOnFloor && this.bridge.backend.hasContactBetween('spreader_beam', 'cargo'));
+        || (isBeamB && cargoOnFloor && (this.bridge.backend.hasContactBetween(link.bodyB, 'cargo') || dist < link.restLengthM * 0.99));
       let isTaut;
       if (strain > 0.02) {
         isTaut = true; link._slackSubsteps = 0;
         applyOverstretchRestoringImpulse({ bridge: this.bridge, link, dt: h });
       } else if (!link.slack) {
         if (lowerSeated && dist < link.restLengthM * 0.995) { isTaut = false; link._slackSubsteps = 0; }
-        else if (dist < link.restLengthM * 0.985 || dir.y >= -0.05) { link._slackSubsteps++; isTaut = link._slackSubsteps < this.slackHysteresisSubsteps; }
+        else if (dist < link.restLengthM * 0.985) { link._slackSubsteps++; isTaut = link._slackSubsteps < this.slackHysteresisSubsteps; }
         else { link._slackSubsteps = 0; isTaut = true; }
       } else {
-        isTaut = dist >= link.restLengthM * 0.995 && dir.y < -0.05;
+        isTaut = dist >= link.restLengthM * 0.995;
         if (isTaut) link._slackSubsteps = 0;
       }
 

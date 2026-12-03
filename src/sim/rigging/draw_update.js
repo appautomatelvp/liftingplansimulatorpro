@@ -347,6 +347,9 @@
                 rawPts[rawPts.length - 1].copy(end);
             } else if (unifiedTaut) {
                 slingObj.ropeSim = null;
+                if (workLen > 0.25 && chord > workLen * 1.08 && cable && !cable.broken && typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.cutCable) {
+                    window.SafeLiftUnifiedPhysics.cutCable(cable.index ?? 0, cable.role || 'leg');
+                }
                 rawPts = [pointA.clone(), end.clone()];
             } else if (!unifiedSlack && (physicallyTaut || upperCarryingGear)) {
                 // Phase 2 taut: razor-straight. Use PCS only when T is high enough for its

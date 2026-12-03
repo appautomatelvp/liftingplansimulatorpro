@@ -141,6 +141,7 @@ export class SceneRenderer {
         else if (shadowType === 'basic') this.renderer.shadowMap.type = THREE.BasicShadowMap;
         else this.renderer.shadowMap.type = THREE.PCFShadowMap;
         this.renderer.shadowMap.needsUpdate = true;
+        this.shadowFreeze?.invalidate?.(4);
     }
 
     /**
@@ -313,6 +314,7 @@ export class SceneRenderer {
                 this.envManager.sunLight.shadow.map = null;
             }
         }
+        this.shadowFreeze?.invalidate?.(4);
 
         // Rebuild composer pipeline with new passes
         this.initComposer();

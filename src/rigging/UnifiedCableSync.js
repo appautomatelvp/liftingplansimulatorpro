@@ -119,7 +119,8 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
         const pA = bridge.localToWorld(s.bodyA, s.localAnchorA);
         const pB = bridge.localToWorld(s.bodyB, s.localAnchorB);
         const liveSpan = Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z);
-        coupler.registerCableLink({ ...s, jointMaxLength: Math.max(s.restLengthM, liveSpan + 0.002) });
+        const safeMax = Math.min(Math.max(s.restLengthM, liveSpan + 0.002), s.restLengthM * 1.015);
+        coupler.registerCableLink({ ...s, jointMaxLength: safeMax });
       });
       return;
     }
@@ -161,7 +162,7 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
  * Mirrors live RopeJoint tensions, slack flags, taut/draped nodes, shackle orientations,
  * and gravity-falling broken cable tips (tipU / tipL) back into phy.cables & Three.js.
  */
-export function syncLinksToSimCables({ coupler, rupture, phy, hwMeshes = [], frameDt = 1 / 60 }) {
+export function syncLinksToSimCables({ coupler, rupture, phy, state = null, hwMeshes = [], frameDt = 1 / 60 }) {
   coupler.getAllLinks().forEach((l) => {
     const parts = l.id.split('_');
     const role = parts[0];
@@ -186,8 +187,17 @@ export function syncLinksToSimCables({ coupler, rupture, phy, hwMeshes = [], fra
     simCable.slack = l.slack;
     if (Array.isArray(l.worldPts) && l.worldPts.length >= 2) simCable.xpbdNodes = l.worldPts;
 
-    // Update broken red cable remnants directly from gravity-driven BrokenCableWhipSimulator
+    // Reverse-sync Rapier3D MBL overload rupture back to simCable & state.gear so draw_update splits into falling red stubs (zero 10m ghost lines!)
     if (l.broken) {
+      if (!simCable.broken) {
+        simCable.broken = true;
+        simCable.tensionT = 0;
+        simCable.slack = true;
+      }
+      const gearArr = role === 'upper' ? state?.gear?.uppers : (role === 'hanger' ? state?.gear?.hangers : state?.gear?.legs);
+      if (Array.isArray(gearArr) && gearArr[idx] && !gearArr[idx].broken) {
+        gearArr[idx].broken = true;
+      }
       const whip = rupture?.getWhipPoints?.(l.id);
       if (whip) {
         const uPts = Array.isArray(whip.upperPoints) && whip.upperPoints.length >= 2 ? whip.upperPoints : null;

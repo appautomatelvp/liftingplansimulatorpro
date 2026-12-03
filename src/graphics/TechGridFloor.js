@@ -171,6 +171,8 @@ export function createTechGridFloor(THREE, options = {}) {
     if (typeof applyFadeFn === 'function' && floorMesh.material) {
       applyFadeFn(floorMesh.material, 130, 490);
     }
+    // Single shadow receiver on flat tech grid prevents double-darkened shadow frustum square
+    floorMesh.receiveShadow = !shadowCatcher.visible;
     return themeKey;
   };
 

@@ -73,6 +73,7 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
       b0y, b0qy, beamsLen, broken,
       state?.cargoType || '', state?.beamType || '', state?.craneType || '',
       state?.sceneId || '', state?.groundId || '',
+      envManager?.currentPresetId || '', sun?.shadow?.mapSize?.width || 0,
       q(state?.cargoYawDeg), q(state?.L), q(state?.W), q(state?.H),
       state?.poseLock ? 1 : 0
     ].join('|');
@@ -85,6 +86,12 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
       renderer.shadowMap.autoUpdate = true;
       frozen = false;
       return true;
+    }
+
+    // Never freeze while directional shadow map texture is missing/disposed (prevents blank depth=0 gray frustum square!)
+    const sun = envManager?.sunLight;
+    if (sun?.castShadow && !sun.shadow?.map) {
+      dirtyFrames = Math.max(dirtyFrames, 3);
     }
 
     const sig = buildSignature(ctx);

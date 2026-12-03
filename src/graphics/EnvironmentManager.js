@@ -173,6 +173,7 @@ export class EnvironmentManager {
       this.scene.backgroundBlurriness = preset.backgroundBlur || 0.0;
     }
     this.applyVietnamHorizonAtmosphere(preset);
+    if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
   }
 
   async loadHDREnvironment(source, options = {}) {
