@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 20:26 | Nhánh: main | Commit cuối: f2f4b44 release: sync 6-phase hyper-realism 16-cargo physics & cinematic demo to main (3 minutes ago)
-Tổng: 500 file, 93656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 20:40 | Nhánh: main | Commit cuối: 5bfed6d fix(security): patch transitive websocket-driver advisory via npm audit fix (14 minutes ago)
+Tổng: 500 file, 93670 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3222 dòng)
@@ -241,7 +241,7 @@ Tổng: 500 file, 93656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/rigging/riggingConstants.js` | 69 | src/rigging/riggingConstants.js |
 | `src/rigging/RiggingPhysicsSolver.js` | 700 | src/rigging/RiggingPhysicsSolver.js ⚠️>300 |
 | `src/rigging/riggingUIStore.js` | 100 | src/rigging/riggingUIStore.js |
-| `src/rigging/RigidInertialDynamics.js` | 228 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
+| `src/rigging/RigidInertialDynamics.js` | 242 | Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s² |
 | `src/rigging/RuptureTelemetryCalculator.js` | 131 | Tính khoảng sáng gầm theo 8 góc xoay thật, tải móc thực khi hàng chạm sàn/đứt cáp và khóa cứng trạng thái NGUY HIỂM khi có bất kỳ sợi cáp nào đứt |
 | `src/rigging/SlackCatenaryArc.js` | 210 | Tính đường cong võng trọng lực bảo toàn 100% tổng chiều dài cung dây (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) có va chạm sàn/vật thể khi dist < 0.995*L0, chống cáp tự rút ngắn như thanh ăng-ten |
 | `src/rigging/SlingPerfHelper.js` | 167 | Tái sử dụng biến toán học scratch và bộ đệm nghỉ XPBD để giảm giật lag vòng lặp cáp 3D |

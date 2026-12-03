@@ -218,11 +218,25 @@ export function stepBrokenWhipPath(slingObj, br, meta, pointA, end, workLen, loo
 export function applySlingPoolCapsuleSeparation(slingObj, pool, pts, simPad) {
   slingObj._renderedPts = pts;
   slingObj._renderedRad = simPad;
-  if (!Array.isArray(pool)) return;
-  for (let i = 0; i < pool.length; i++) {
+  const n = Array.isArray(pts) ? pts.length : 0;
+  if (n < 2 || !Array.isArray(pool)) return;
+  const aabb = slingObj._renderedAabb || (slingObj._renderedAabb = [0, 0, 0, 0, 0, 0]);
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let k = 0; k < n; k++) {
+    const p = pts[k];
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  }
+  aabb[0] = minX; aabb[1] = minY; aabb[2] = minZ; aabb[3] = maxX; aabb[4] = maxY; aabb[5] = maxZ;
+  for (let i = 0, hits = 0; i < pool.length && hits < 4; i++) {
     const peer = pool[i];
-    if (peer && peer !== slingObj && peer.group?.visible && Array.isArray(peer._renderedPts)) {
-      resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
-    }
+    if (peer === slingObj) break;
+    const pb = peer && peer.group?.visible ? peer._renderedAabb : null;
+    if (!pb || !Array.isArray(peer._renderedPts)) continue;
+    const pad = (simPad || 0.02) + (peer._renderedRad || simPad || 0.02) + 0.02;
+    if (maxX + pad < pb[0] || minX - pad > pb[3] || maxY + pad < pb[1] || minY - pad > pb[4] || maxZ + pad < pb[2] || minZ - pad > pb[5]) continue;
+    resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
+    hits++;
   }
 }

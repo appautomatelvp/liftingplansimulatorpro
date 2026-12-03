@@ -23,7 +23,7 @@ export async function verifyEmailInEmulator(request, email) {
 }
 
 export async function createAndVerifyAccount(page, request, { displayName, email, password }) {
-  await page.goto('/');
+  await page.goto('/app/');
   await expect(page.locator('#saas-root')).toBeVisible();
   await page.locator('#saas-root [data-action="mode"]').click();
   await page.locator('#saas-root input[name="displayName"]').fill(displayName);

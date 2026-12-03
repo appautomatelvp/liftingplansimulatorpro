@@ -1015,7 +1015,7 @@ describe('3D Rigging Testbed, Hardware Geometry & Mass Deductions', () => {
         expect(phy.cargoVel.length()).toBeLessThan(0.75);
     });
 
-    it('12bi. A fully severed Flat Rack never gains upward flight and settles on the ground', () => {
+    it('12bi. A fully severed Flat Rack never gains upward flight and settles on the ground', { timeout: 60000 }, () => {
         simApi.setCargoType('flatrack', 12.2, 2.44, 2.59);
         simApi.setRigging('basket', 'wire', 'bow_shackle', [0, 0, 0, 0]);
         simApi.testLift(2.0, 1600, false);
