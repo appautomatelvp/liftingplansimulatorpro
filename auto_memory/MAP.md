@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 20:09 | Nhánh: feat/horizon-clouds | Commit cuối: 527e153 feat(physics): 6-phase hyper-realism upgrade across all 16 cargos, resize, 0mm interlock & demo (3 seconds ago)
+Cập nhật: 2026-12-03 20:22 | Nhánh: feat/horizon-clouds | Commit cuối: 9bc628c docs(memory): update STATE, PLAN, CONTEXT, MAP and HISTORY after 6-phase physics upgrade (13 minutes ago)
 Tổng: 500 file, 93656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

@@ -18,9 +18,9 @@
 
 | Nền tảng | Tài khoản / Project ĐÚNG của dự án (điền vào đây) |
 | :--- | :--- |
-| GitHub (User / Email / Repo URL) |  |
+| GitHub (User / Email / Repo URL) | appautomatelvp / appautomate.lvp@gmail.com / https://github.com/appautomatelvp/liftingplansimulatorpro.git |
 | Vercel (Account / Team / Project) |  |
-| Cloudflare (Email / Account / Pages Project) |  |
+| Cloudflare (Email / Account / Pages Project) | appautomate.lvp@gmail.com / safelift3d |
 | Firebase (Email Google / Project ID) | safelift3d |
 | Cloud khác (nếu có) |  |
 
