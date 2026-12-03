@@ -9,6 +9,7 @@ import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverC
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from './UnifiedEnvironmentSync.js';
+import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -175,7 +176,11 @@ export function installUnifiedPhysicsRuntime() {
       phy.cargoPos?.set(cTf.position.x, cTf.position.y, cTf.position.z);
       phy.cargoQuat?.set(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w);
       phy.cargoVel?.set(cTf.linvel.x, cTf.linvel.y, cTf.linvel.z);
-      phy.groundClearance = Math.max(0, cTf.position.y - (state.H || 2.4) * 0.5);
+      phy.groundClearance = computeRotatedBoxClearance({
+        pos: cTf.position, quat: cTf.quaternion, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.4, floorY: 0
+      });
+      phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
+      phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || phy.groundClearance <= 0.03);
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);

@@ -95,7 +95,9 @@ export class DynamicRuptureHandler {
       const isDirectBridle = link.bodyA === 'hook_block';
       const dropImpulse = isDirectBridle
         ? Math.min(cargoMass * 1.15, effTensionN * 0.14)
-        : Math.min(cargoMass * 1.15, effTensionN * 0.09);
+        : (isMultiFallSts
+          ? Math.min(cargoMass * 1.35, effTensionN * 0.18)
+          : Math.min(cargoMass * 1.15, effTensionN * 0.09));
       this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
       if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
         const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
