@@ -1,8 +1,8 @@
-// @purpose: Kiểm thử trình duyệt Chromium xác nhận nút ⚡ Unified 3D hiển thị rõ cạnh 💥 Va chạm, bật mặc định không lỗi console và bật/tắt mượt mà
+// @purpose: Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM
 import { test, expect } from '@playwright/test';
 
-test.describe('Unified Physics 3D (Rapier3D WASM) toolbar & runtime', () => {
-  test('displays visible ⚡ Unified 3D button next to Fracture, defaults ON without console errors, and toggles cleanly', async ({ page }) => {
+test.describe('Unified Single Physics Engine (Always-On Seamless Hybrid 3D)', () => {
+  test('runs unified 3D physics always-on by default with no split ON/OFF button and zero console errors', async ({ page }) => {
     test.setTimeout(120000);
     const errors = [];
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
@@ -13,31 +13,13 @@ test.describe('Unified Physics 3D (Rapier3D WASM) toolbar & runtime', () => {
     await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 25000 });
     await page.waitForFunction(() => document.body.classList.contains('app-ready') && Boolean(window.SafeLiftUnifiedPhysics), null, { timeout: 45000 });
 
-    const btn = page.locator('#btn-toggle-unified-physics');
-    await expect(btn).toBeVisible({ timeout: 20000 });
+    // Confirm the confusing split ON/OFF button is removed from the dock bar
+    await expect(page.locator('#btn-toggle-unified-physics')).toHaveCount(0);
 
-    // Confirm button sits visibly inside viewport next to Fracture (not clipped off right edge)
-    const box = await btn.boundingBox();
-    const vp = page.viewportSize();
-    expect(box).not.toBeNull();
-    expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
-
-    // Default enabled = true
-    const diagBefore = await page.evaluate(() => window.SafeLiftUnifiedPhysics?.getDiagnostics?.());
-    expect(diagBefore?.enabled).toBe(true);
-
-    // Click OFF -> enabled becomes false, then click ON -> enabled becomes true
-    const toggleRes = await page.evaluate(() => {
-      const el = document.getElementById('btn-toggle-unified-physics');
-      el.click();
-      const off = window.SafeLiftUnifiedPhysics?.getDiagnostics?.()?.enabled;
-      el.click();
-      const on = window.SafeLiftUnifiedPhysics?.getDiagnostics?.()?.enabled;
-      return { off, on, text: el.textContent };
-    });
-    expect(toggleRes.off).toBe(false);
-    expect(toggleRes.on).toBe(true);
-    expect(toggleRes.text).toMatch(/Unified 3D|Vật lý 3D/);
+    // Unified physics engine MUST be enabled by default in normal_hoist mode
+    const diag = await page.evaluate(() => window.SafeLiftUnifiedPhysics?.getDiagnostics?.());
+    expect(diag?.enabled).toBe(true);
+    expect(diag?.mode).toBe('normal_hoist');
 
     // Filter out benign third-party network noise if offline; fail on any JS/WASM runtime error
     const fatalErrors = errors.filter((e) => !/firebase|recaptcha|gstatic|googleapis/i.test(e));

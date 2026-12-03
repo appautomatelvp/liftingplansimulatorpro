@@ -210,14 +210,28 @@
                     cargoRootGroup: typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null,
                     spreaderRootGroup: typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup : null,
                     activeCargoVisual: typeof activeCargoVisual !== 'undefined' ? activeCargoVisual : null,
+                    dunnageGroup: typeof dunnageGroup !== 'undefined' ? dunnageGroup : null,
                     hwMeshes: typeof hwMeshes !== 'undefined' ? hwMeshes : [],
                     jointLinks: typeof jointLinks !== 'undefined' ? jointLinks : [],
                     attachWorld: typeof attachWorld === 'function' ? attachWorld : null,
                     frameDt
                 });
                 if (handled) {
+                    if (typeof stepWindField === 'function') stepWindField(frameDt);
                     if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
-            else publishCableLoads();
+                    else publishCableLoads();
+                    if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                        const liveCables = (phy.cables || []).map((c, idx) => {
+                            if (cableIsBroken(c)) return null;
+                            const A = attachWorld(c.a), B = attachWorld(c.b);
+                            const pts = Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2 ? c.xpbdNodes : [A, B];
+                            return { index: c.index ?? idx, label: c.label || `LP${(c.index ?? idx) + 1}`, tensionT: c.tensionT || 0, broken: false, slack: Boolean(c.slack), worldPts: pts };
+                        }).filter(Boolean);
+                        window.SafeLiftStructuralDamage.stepFrame({
+                            cables: liveCables, beams: phy.beams || [], cargoVelY: phy.cargoVel?.y || 0,
+                            cargoMassT: state.weight || 10, floorY: 0, camera
+                        });
+                    }
                     const hookY = document.getElementById('inp-hook-y');
                     if (hookY) { phy.suppressHookInput = true; hookY.value = phy.hookPos.y.toFixed(2); phy.suppressHookInput = false; }
                     const hookLbl = document.getElementById('val-hook-y');

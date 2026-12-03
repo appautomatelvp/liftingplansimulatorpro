@@ -1,0 +1,114 @@
+// @purpose: Đồng bộ môi trường thực tế (đà gỗ kê, nền dốc, gió bão/mưa và va chạm gãy chi tiết) vào Rapier3D để hệ thống vận hành như 1 bộ máy vật lý duy nhất
+import * as THREE from 'three';
+
+const _euler = new THREE.Euler();
+const _quat = new THREE.Quaternion();
+const _vec = new THREE.Vector3();
+
+/**
+ * Converts live 3D jobsite dunnage & slope profile (`dunnageGroup.userData.siteProfile`)
+ * into static Rapier3D collider specs so falling/tilting cargo collides solidly with timber sleepers & ramps.
+ */
+export function extractDunnageCollidersForRapier(dunnageGroup, state = {}) {
+  const profile = dunnageGroup?.userData?.siteProfile;
+  if (!profile || !dunnageGroup?.visible) return [];
+
+  const yaw = Number(dunnageGroup.rotation?.y) || 0;
+  const slopeRad = Number(profile.slopeRad) || 0;
+  const ox = Number(dunnageGroup.position?.x) || 0;
+  const oy = Number(dunnageGroup.position?.y) || 0;
+  const oz = Number(dunnageGroup.position?.z) || 0;
+
+  _euler.set(0, yaw, -slopeRad, 'YXZ');
+  _quat.setFromEuler(_euler);
+  const rot = { x: _quat.x, y: _quat.y, z: _quat.z, w: _quat.w };
+
+  const out = [];
+  const baseLiftY = Number(profile.slopeLiftY) || 0;
+
+  // Include sloped pad deck collider when ground slope is active
+  if (slopeRad > 1e-4 && profile.padHalfL > 0.2 && profile.padHalfW > 0.2) {
+    const padH = 0.08;
+    _vec.set(0, (profile.baseTopY || 0.004) - padH * 0.5, 0).applyQuaternion(_quat);
+    out.push({
+      pos: { x: ox + _vec.x, y: Math.max(0, oy + baseLiftY + _vec.y), z: oz + _vec.z },
+      L: profile.padHalfL * 2,
+      W: profile.padHalfW * 2,
+      H: padH,
+      rotation: rot
+    });
+  }
+
+  const beams = Array.isArray(profile.beams) ? profile.beams : [];
+  for (let i = 0; i < beams.length; i++) {
+    const b = beams[i];
+    if (!b) continue;
+    const h = Math.max(0.08, Number(b.secH) || Math.max(0.12, (b.topY || 0.2) - (profile.baseTopY || 0)));
+    const localCenterY = (b.topY || h) - h * 0.5;
+    _vec.set(Number(b.cx) || 0, localCenterY, Number(b.cz) || 0).applyQuaternion(_quat);
+    out.push({
+      pos: { x: ox + _vec.x, y: Math.max(h * 0.5, oy + baseLiftY + _vec.y), z: oz + _vec.z },
+      L: Math.max(0.12, (b.halfW || 0.12) * 2),
+      W: Math.max(0.4, (b.halfL || 1.2) * 2),
+      H: h,
+      rotation: rot
+    });
+  }
+  return out;
+}
+
+/**
+ * Applies live lateral wind & rain aerodynamic force onto the Rapier3D cargo body during dynamic events
+ * so storm sway never freezes or vanishes when a cable ruptures.
+ */
+export function applyWindForceToRapierCargo({ bridge, phy, state, frameDt = 1 / 60 } = {}) {
+  if (!bridge?.ready || !bridge.bodyIds?.has('cargo') || !phy || !state) return false;
+  const windSpd = Number(phy.liveWindMs ?? state.wind?.speedMs ?? 0);
+  const rainMmH = Number(phy.liveRainMmH ?? state.weather?.rainMmH ?? 0);
+  if (windSpd < 0.5 && rainMmH < 0.5) return false;
+
+  const wForceN = Number(phy.windForceN) || (0.5 * 1.225 * windSpd * windSpd * Math.max(2, (state.L || 6) * (state.H || 2.4)) * 1.25);
+  const rForceN = Number(phy.rainForceN) || 0;
+  const totalN = Math.min(250000, Math.max(0, wForceN + rForceN));
+  if (totalN < 5) return false;
+
+  const dirRad = ((Number(state.wind?.dirDeg) || 0) * Math.PI) / 180;
+  const fx = Math.cos(dirRad) * totalN;
+  const fz = Math.sin(dirRad) * totalN;
+  const cTf = bridge.getTransform('cargo');
+  if (!cTf?.position) return false;
+
+  const dt = Math.min(0.05, Math.max(1 / 240, Number(frameDt) || 1 / 60));
+  bridge.backend.applyImpulseAtPoint(
+    'cargo',
+    { x: fx * dt, y: 0, z: fz * dt },
+    { x: cTf.position.x, y: cTf.position.y, z: cTf.position.z }
+  );
+  return true;
+}
+
+/**
+ * Builds intact cable polylines for SafeLiftStructuralDamage so fragile cargo parts
+ * (mirrors, bushings, nozzles, railings) keep breaking realistically during dynamic events.
+ */
+export function buildLiveCablesForStructuralDamage({ phy, attachWorld } = {}) {
+  if (!phy || !Array.isArray(phy.cables) || typeof attachWorld !== 'function') return [];
+  const out = [];
+  for (let i = 0; i < phy.cables.length; i++) {
+    const c = phy.cables[i];
+    if (!c || c.broken) continue;
+    const A = attachWorld(c.a);
+    const B = attachWorld(c.b);
+    if (!A || !B) continue;
+    const pts = Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2 ? c.xpbdNodes : [A, B];
+    out.push({
+      index: c.index ?? i,
+      label: c.label || `LP${(c.index ?? i) + 1}`,
+      tensionT: c.tensionT || 0,
+      broken: false,
+      slack: Boolean(c.slack),
+      worldPts: pts
+    });
+  }
+  return out;
+}
