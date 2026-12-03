@@ -101,8 +101,14 @@ export function memberSpec(id, deps) {
     const rec = memberStore(id, state);
     const full = cat.axis === 'z' ? base.spanZ : base.spanX;
     const splayBar = cat.axis === 'z' && (state.beamType === 'cascaded' || state.beamType === 'modular_truss');
+    const isBasketBar = cat.axis === 'z' && state.beamType === 'basket';
     const axisLen = cat.axis === 'z' ? Math.max(0.8, state.W) : Math.max(1.2, state.L);
-    const designed = cat.scale != null ? Math.max(0.4, axisLen * cat.scale) : (splayBar ? Math.max(0.8, full * 0.58) : full);
+    const basketClearW = isBasketBar
+        ? Math.max(full, (state.W || 2.4) + 0.42, (state.oogHasCargo !== false ? (state.oogCargoW || 0) + 0.36 : 0))
+        : full;
+    const designed = cat.scale != null
+        ? Math.max(0.4, axisLen * cat.scale)
+        : (splayBar ? Math.max(0.8, full * 0.58) : basketClearW);
     const length = Math.max(0.6, rec.lengthM != null ? rec.lengthM : designed);
     const lim = Math.max(0.08, length / 2 - 0.04);
     const a = THREE.MathUtils.clamp(rec.aM != null ? rec.aM : length / 2, -lim, lim);

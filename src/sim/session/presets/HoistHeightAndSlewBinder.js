@@ -14,7 +14,17 @@ export function bindHoistHeightAndSlew(deps) {
         phy.hookTarget.z = rotatedCoG.z + (state.pullRadius || 0) * Math.sin(azRad);
     };
 
+    const clearSetDownLatch = () => {
+        phy._setDownActive = false;
+        phy._setDownFullSlack = false;
+        phy._trialLiftActive = false;
+        phy.hoistSpeed = 0;
+        const btn = document.getElementById('btn-reset-initial');
+        if (btn) btn.classList.remove('active');
+    };
+
     const setHookHeight = (targetY) => {
+        clearSetDownLatch();
         const clampedY = THREE.MathUtils.clamp(targetY, 0.5, 56.0);
         if (state.poseLock && clampedY > (phy.hookPos ? phy.hookPos.y : 0) + 0.04) {
             state.poseLock = false;
@@ -66,6 +76,7 @@ export function bindHoistHeightAndSlew(deps) {
     if (inpHookY) {
         inpHookY.addEventListener('input', e => {
             if (phy.suppressHookInput) return;
+            clearSetDownLatch();
             const nextY = parseFloat(e.target.value);
             if (phy.autoHoistActive && Math.abs(nextY - phy.hookPos.y) < 0.08) return;
             if (state.poseLock && nextY > phy.hookPos.y + 0.04) {

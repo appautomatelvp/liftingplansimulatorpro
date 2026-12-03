@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 08:41 | Nhánh: feat/horizon-clouds | Commit cuối: e79d49f feat(physics): step 1 - unify into single physics engine and sync dunnage, wind, structural damage (5 minutes ago)
-Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 08:44 | Nhánh: feat/horizon-clouds | Commit cuối: e9fea73 fix(physics,hud): step 2 - rotated-corner clearance, live hook load, hard DANGER on cable break (3 minutes ago)
+Tổng: 500 file, 92449 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -17,6 +17,7 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/core/RiggingDictionary.js (434 dòng)
 - src/core/SimulationEngine.js (560 dòng)
 - src/graphics/ElevationRulerTool.js (301 dòng)
+- src/graphics/JobsiteSiteVisuals.js (311 dòng)
 - src/graphics/SceneRenderer.js (349 dòng)
 - src/i18n/keys.js (598 dòng)
 - src/rigging/ReplayRecorder.js (302 dòng)
@@ -31,7 +32,7 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (838 dòng)
 - src/sim/physics/hoist_contacts.js (1118 dòng)
-- src/sim/physics/step_engine.js (873 dòng)
+- src/sim/physics/step_engine.js (881 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (869 dòng)
 - src/sim/session/prelift_reset.js (1148 dòng)
@@ -182,7 +183,7 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/graphics/HorizonSkyDome.js` | 131 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 179 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
 | `src/graphics/index.js` | 82 |  |
-| `src/graphics/JobsiteSiteVisuals.js` | 298 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>250 |
+| `src/graphics/JobsiteSiteVisuals.js` | 311 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark Studio / Light CAD |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
 | `src/graphics/pbr/LazyPBRRegistry.js` | 79 | Bộ đăng ký vật liệu PBR nạp lười (Lazy Getter) trên MATS và hàm giải phóng geometry an toàn không phá vật liệu dùng chung |
@@ -303,7 +304,7 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
 | `src/sim/cargo.js` | 6 |  |
 | `src/sim/cargo/containers_iso.js` | 1453 |  ⚠️>300 |
-| `src/sim/cargo/meshes/BeamCatalogAndMass.js` | 163 | Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống và từ điển dự phòng cho bộ ngáng |
+| `src/sim/cargo/meshes/BeamCatalogAndMass.js` | 169 | Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống và từ điển dự phòng cho bộ ngáng |
 | `src/sim/cargo/meshes/BeamHardwareDressing.js` | 116 | Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích Modulift, vòng gân, điểm chọn, ma ní khớp) |
 | `src/sim/cargo/meshes/index.js` | 26 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
 | `src/sim/cargo/meshes/IndustrialCargoBuilder.js` | 225 | Điều phối dựng mọi loại kiện hàng 3D (chế độ X-Ray, ISO procedural, thùng gỗ, bồn áp lực, máy biến áp, tuabin gió, máy xúc, giàn khoan & CAD tùy chỉnh) |
@@ -401,7 +402,7 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 873 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 881 |  ⚠️>300 |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  |
 | `src/sim/rigging/draw_update.js` | 869 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
@@ -460,14 +461,14 @@ Tổng: 500 file, 92406 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/DimensionsAndOogSteppersBinder.js` | 192 | Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers và khởi tạo bộ chỉnh cáp |
 | `src/sim/session/presets/DisplayOptionsSyncBinder.js` | 89 | Đồng bộ tùy chọn hiển thị kỹ thuật 3D (lực, góc, CAD edges, CoG, thước, HUD) và lưu localStorage |
 | `src/sim/session/presets/DrawerAndPanelController.js` | 157 | Điều khiển ngăn kéo phải (Right-Side Drawer) 6 tab và nút thu gọn bảng trái/phải |
-| `src/sim/session/presets/HoistHeightAndSlewBinder.js` | 84 | Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew |
+| `src/sim/session/presets/HoistHeightAndSlewBinder.js` | 95 | Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew |
 | `src/sim/session/presets/HoistPendantHoldBinder.js` | 220 | Gắn sự kiện tay bấm nhấn giữ Kéo/Hạ (Pendant), double-click nâng 10m/hạ chùng và thanh tốc độ tời |
 | `src/sim/session/presets/HoistTrialAndResetBinder.js` | 216 | Gắn sự kiện nút Nhớm cáp, Nhấc thử, Đong đưa, Cân bằng, Hạ đất, Reset, Replay Ghi/Xem/Dừng và Bối cảnh/Góc sự cố |
 | `src/sim/session/presets/index.js` | 41 | Điểm gom xuất các module tách từ presets_events.js (Strangler Fig Wave 4) nối qua GFX.PresetModules |
 | `src/sim/session/presets/LpAndCogMapBinder.js` | 104 | Gắn sự kiện tab tai cẩu LP1-LP4, bản đồ kéo thả trọng tâm 2D CoG và nút đưa CoG về tâm |
 | `src/sim/session/presets/OrientationAndDualProjBinder.js` | 203 | Gắn sự kiện xoay góc Yaw/Pitch/Roll, hướng kéo Pull Vector, chế độ 3D/2D Dual Projection và nút góc nhìn Camera Preset |
 | `src/sim/session/presets/RiggingStoreCardsBinder.js` | 140 | Gắn sự kiện chọn thẻ Dầm ngáng (Spreader/H-Beam/STS), chủng loại Cáp treo và Phụ kiện Ma ní/Móc |
-| `src/sim/session/presets/SiteEngineeringCalculator.js` | 192 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
+| `src/sim/session/presets/SiteEngineeringCalculator.js` | 197 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
 | `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 190 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/TopDropdownsAndTogglesBinder.js` | 184 | Quản lý menu dropdown thanh trên, nút HUD mở rộng, checkbox hiển thị 3D và 4 nút bật/tắt nhanh (Quick Toggles) |
 | `src/sim/session/presets/UiDictCargoRigging.js` | 225 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |

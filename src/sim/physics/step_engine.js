@@ -45,13 +45,17 @@
                 const aabbClr = (typeof cargoAabbClearance === 'function')
                     ? cargoAabbClearance()
                     : (phy.groundClearance || 0);
-                const seated = (phy.groundClearance || 0) < 0.008 && aabbClr < 0.012;
+                const stsMode = state.beamType === 'container_spreader';
+                const seatTol = stsMode ? 0.035 : 0.012;
+                const seated = (phy.groundClearance || 0) < seatTol && aabbClr < seatTol + 0.008;
                 if (seated && !phy._setDownFullSlack) {
                     if (typeof finishSmoothSetDown === 'function') finishSmoothSetDown();
                 } else if (seated && phy._setDownFullSlack) {
-                    const stsDirectDown = state.beamType === 'container_spreader'
+                    const stsDirectDown = stsMode
                         && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
-                    const allSlackNow = stsDirectDown || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
+                    const stsRoofFloor = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.59) * 0.5) + (state.H || 2.59) * 0.5 + 0.72;
+                    const stsAtRoof = stsMode && !stsDirectDown && phy.beams?.[0]?.x && phy.beams[0].x.y <= stsRoofFloor;
+                    const allSlackNow = stsDirectDown || stsAtRoof || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
                         if (typeof cableIsBroken === 'function' && cableIsBroken(c)) return true;
                         return c.slack || attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
                     }));
@@ -139,6 +143,9 @@
                 }
                 // Hard roof clamp every pose-lock frame (safety net).
                 if (Array.isArray(phy.beams)) phy.beams.forEach(clampBeamAboveCargoRoof);
+                if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
+                    RIG.enforceStsRoofContainment({ state, phy });
+                }
                 advanceHook(frameDt);
                 if (phy._nhomFreezeSpreader && !phy.autoHoistActive
                     && Math.abs(phy.hoistSpeed || 0) < 0.01 && !(dragTarget && dragTarget.type === 'hook')
@@ -305,10 +312,11 @@
         }
 
         function applyLockedPose() {
+            const slopeDeg = Math.max(0, Math.min(5, Number(state.groundSlopeDeg) || 0));
             const eul = new THREE.Euler(
                 THREE.MathUtils.degToRad(state.cargoPitchTrimDeg),
                 THREE.MathUtils.degToRad(state.cargoYawDeg),
-                THREE.MathUtils.degToRad(state.cargoRollTrimDeg),
+                THREE.MathUtils.degToRad((state.cargoRollTrimDeg || 0) - slopeDeg),
                 'YXZ'
             );
             phy.cargoQuat.setFromEuler(eul);

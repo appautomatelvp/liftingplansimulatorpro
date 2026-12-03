@@ -153,8 +153,13 @@ export function bindSiteAndBoomControls(deps) {
     const valSlope = document.getElementById('val-ground-slope');
     if (rngSlope && valSlope) {
         rngSlope.addEventListener('input', () => {
-            valSlope.textContent = `${parseFloat(rngSlope.value).toFixed(1)}°`;
+            const slopeVal = parseFloat(rngSlope.value) || 0;
+            if (deps.state) deps.state.groundSlopeDeg = slopeVal;
+            valSlope.textContent = `${slopeVal.toFixed(1)}°`;
             runSiteCalc();
+            if (deps.state?.poseLock && typeof deps.applyLockedPose === 'function') {
+                deps.applyLockedPose();
+            }
         });
     }
 
