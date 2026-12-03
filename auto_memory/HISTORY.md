@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 21:01 [fix] Triển khai chính thức main+master lên appautomatelvp/Cloudflare safelift3d; vá cảnh báo websocket-driver, tối ưu lọc va chạm cáp AABB, sửa đường dẫn /app/ cho E2E; 97/97 test đậu
+- Nhánh: main | Commit trước đó: d8cd4ec
+- File: RigidInertialDynamics.js,emulator_helpers.js,ci.yml,STATE.md
+
 ## 2026-12-03 20:09 [feat] Nâng cấp vật lý siêu thực 6 Pha toàn bộ 16 loại hàng + Resize + Lồng móc xích 0mm xuyên + Demo 60 FPS: hồ sơ biên thật 16 hàng & đà kê đúng trục, collider ghép & nền dốc khớp Rapier3D, diệt báo gãy giả, quấn cáp & CCD toàn cảnh, tời S-Curve thích nghi & khôi phục sạch Esc
 - Nhánh: feat/horizon-clouds | Commit trước đó: d8f327c
 - File: CargoPhysicsProfileRegistry.js,SmoothGroundSlope.js,RiggingMultibodyBridge.js,RiggingCompoundColliders.js,SolidCollisionGuard.js,CargoShapeColliderFactory.js,PartContactDetector.js,DynamicRuptureHandler.js,TwoWayCableCoupler.js,BrokenCableSegmentCCD.js,ChainLinkInterlockMath.js,DemoSmoothTransitions.js,DemoSceneActions.js,all_16_cargos_hyper_realism.test.js
