@@ -230,6 +230,13 @@
             const tautHoriz = phy.legAngleDeg
                 .filter((_, i) => state.gear.legs[i] && !phy.legSlacks[i] && !state.gear.legs[i].broken)
                 .map(deg => Math.max(0, Math.min(90, Number(deg) || 0)));
+            if (state.beamType && state.beamType !== 'none' && state.beamType !== 'container_spreader' && Array.isArray(phy.upperAngleDeg)) {
+                phy.upperAngleDeg.forEach((deg, i) => {
+                    if (state.gear.uppers?.[i] && !state.gear.uppers[i].broken && (phy.upperTensions?.[i] || 0) > 0.02 && Number.isFinite(deg)) {
+                        tautHoriz.push(Math.max(0, Math.min(90, Number(deg))));
+                    }
+                });
+            }
             phy.maxAngleVert = tautHoriz.length ? Math.max(0, Math.min(90, 90 - Math.min(...tautHoriz))) : Math.max(0, Math.min(90, maxAngleVertDeg));
 
             // Update 3D Floor Compass Rose & Pulling Direction Vector Arrow
@@ -371,6 +378,13 @@
                 const tautAngles = phy.legAngleDeg
                     .filter((deg, i) => !state.gear.legs[i].broken && !phy.legSlacks[i])
                     .map(deg => Math.max(0, Math.min(90, Number(deg) || 0)));
+                if (state.beamType && state.beamType !== 'none' && state.beamType !== 'container_spreader' && Array.isArray(phy.upperAngleDeg)) {
+                    phy.upperAngleDeg.forEach((deg, i) => {
+                        if (state.gear.uppers?.[i] && !state.gear.uppers[i].broken && (phy.upperTensions?.[i] || 0) > 0.02 && Number.isFinite(deg)) {
+                            tautAngles.push(Math.max(0, Math.min(90, Number(deg))));
+                        }
+                    });
+                }
                 const beta = tautAngles.length ? Math.min(...tautAngles) : 90;
                 const tf = 1 / Math.max(0.5, Math.sin(beta * Math.PI / 180));
                 let mblMin = Infinity;
@@ -387,7 +401,14 @@
                     hookUtilEl.className = 'font-mono font-bold text-sm leading-none ' + (hookUtil > 100 ? 'text-red-400' : (hookUtil > 80 ? 'text-amber-300' : 'text-amber-200'));
                 }
                 const grossEl = document.getElementById('hud-gross');
-                if (grossEl) grossEl.textContent = mb.grossCraneLoadT.toFixed(2) + ' t';
+                if (grossEl) {
+                    const isPureHook = !state.craneType || state.craneType === 'hook_only';
+                    const grossDisplayT = isPureHook ? mb.grossHookLoadT : mb.grossCraneLoadT;
+                    grossEl.textContent = grossDisplayT.toFixed(2) + ' t';
+                    grossEl.title = isPureHook
+                        ? L(`Cargo (${mb.cargoNetT.toFixed(2)} t) + Below-hook rigging (${mb.belowHookRiggingT.toFixed(2)} t)`, `Hàng (${mb.cargoNetT.toFixed(2)} t) + Bộ treo (${mb.belowHookRiggingT.toFixed(2)} t)`)
+                        : L(`Hook load (${mb.grossHookLoadT.toFixed(2)} t) + Hook block & wire (${mb.hookBlockT.toFixed(2)} t)`, `Tải móc (${mb.grossHookLoadT.toFixed(2)} t) + Cụm móc & cáp tời (${mb.hookBlockT.toFixed(2)} t)`);
+                }
                 const rigEl = document.getElementById('hud-rig');
                 if (rigEl) rigEl.textContent = mb.belowHookRiggingT.toFixed(2) + ' t';
                 const betaEl = document.getElementById('hud-beta');

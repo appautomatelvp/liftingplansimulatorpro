@@ -67,12 +67,13 @@ export function syncSlingSlidersFromState(deps) {
     }
     if (typeof updateStsBeamDimUI === 'function') updateStsBeamDimUI();
 
+    const isStsVertical = state.beamType === 'container_spreader';
     const horizU = spec ? spec.horizU : Math.max(0.5, (state.L || 6.0) / 4);
-    const cosBeta = THREE.MathUtils.clamp(horizU / upperM, 0.01, 0.999);
-    const betaDeg = Math.acos(cosBeta) * 180 / Math.PI;
+    const cosBeta = isStsVertical ? 0 : THREE.MathUtils.clamp(horizU / Math.max(0.05, upperM), 0.01, 0.999);
+    const betaDeg = isStsVertical ? 90.0 : (Math.acos(cosBeta) * 180 / Math.PI);
     const alphaDeg = 90 - betaDeg;
     const sinBeta = Math.sin(betaDeg * Math.PI / 180);
-    const laf = sinBeta > 0.01 ? (1 / sinBeta) : 1.0;
+    const laf = isStsVertical ? 1.0 : (sinBeta > 0.01 ? (1 / sinBeta) : 1.0);
 
     const inpUpperAngle = document.getElementById('inp-upper-angle');
     const lblUpperAngleVal = document.getElementById('lbl-upper-angle-val');

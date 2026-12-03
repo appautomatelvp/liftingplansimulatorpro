@@ -2,7 +2,7 @@
 import { pickBestElevationHoverPoint } from './ElevationRulerMath.js';
 
 export function computeElevationMarkers({ THREE, state = {}, phy = {} }) {
-  const hookY = phy.hookPos ? Math.max(0, phy.hookPos.y) : 0;
+  let hookY = phy.hookPos ? Math.max(0, phy.hookPos.y) : 0;
   let spreaderY = null;
   if (state.beamType && state.beamType !== 'none' && Array.isArray(phy.beams) && phy.beams.length > 0) {
     let sum = 0;
@@ -11,6 +11,9 @@ export function computeElevationMarkers({ THREE, state = {}, phy = {} }) {
       if (b && b.x && Number.isFinite(b.x.y)) { sum += b.x.y; cnt++; }
     }
     if (cnt > 0) spreaderY = Math.max(0, sum / cnt);
+  }
+  if (state.beamType === 'container_spreader' && spreaderY != null) {
+    hookY = Math.max(hookY, spreaderY + 0.65);
   }
 
   let cargoTopY = 0;

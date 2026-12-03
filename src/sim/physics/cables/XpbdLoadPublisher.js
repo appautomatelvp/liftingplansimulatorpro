@@ -135,6 +135,14 @@ export function publishXpbdLoads(deps) {
   });
   const taut = [];
   for (let i = 0; i < state.lugs.length; i++) if (!phy.legSlacks[i]) taut.push(Math.max(0, Math.min(90, phy.legAngleDeg[i])));
+  if (state.beamType && state.beamType !== 'none' && state.beamType !== 'container_spreader' && Array.isArray(phy.upperAngleDeg)) {
+    for (let i = 0; i < phy.upperAngleDeg.length; i++) {
+      const up = state.gear?.uppers?.[i];
+      if (up && !up.broken && (phy.upperTensions?.[i] || 0) > 0.02 && Number.isFinite(phy.upperAngleDeg[i])) {
+        taut.push(Math.max(0, Math.min(90, phy.upperAngleDeg[i])));
+      }
+    }
+  }
   if (taut.length) phy.maxAngleVert = Math.max(0, Math.min(90, 90 - Math.min.apply(null, taut)));
   // Slack → taut: spawn red force-flow along the load path
   syncCableForceFlowTriggers(deps);
