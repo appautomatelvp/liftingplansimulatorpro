@@ -71,8 +71,13 @@ export function bindHoistTrialAndReset(deps) {
         phy._stsPinsSnug = true;
         phy.hoistSpeed = 0;
         phy._trialLiftActive = true;
+        phy._autoTargetClearanceM = 3.0;
         phy.autoHoistActive = true;
         autoPositionHookForLift(3.0);
+        if (RIG?.computeCargoTrueBounds && phy.hookTarget && phy.hookPos) {
+            const minSpanDrop = (state.L || 6) * 0.42 + (state.H || 2.5) + 3.2;
+            if (phy.hookTarget.y < minSpanDrop) phy.hookTarget.y = minSpanDrop;
+        }
 
         const st = document.getElementById('sim-status-text');
         if (st) {
@@ -101,8 +106,11 @@ export function bindHoistTrialAndReset(deps) {
     document.querySelectorAll('#btn-reset-initial, .btn-action-reset-initial').forEach(btn => btn.addEventListener('click', handleResetInitial));
 
     const handleResetAll = () => {
-        if (state.userBaselineState) resetToUserInitialBaselineState();
-        else resetToInitialPreLiftState();
+        if (state.userBaselineState && state.userBaselineState.cargoType === state.cargoType) {
+            resetToUserInitialBaselineState();
+        } else {
+            resetToInitialPreLiftState();
+        }
     };
     document.querySelectorAll('#btn-hard-reset, #btn-reset-all, .btn-action-reset-all').forEach(btn => btn.addEventListener('click', handleResetAll));
 

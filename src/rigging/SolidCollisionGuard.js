@@ -1,5 +1,6 @@
-// @purpose: Bộ giáp chống xuyên vật rắn 6-DOF (cấm kiện hàng/dầm cắm xuống dưới sàn y=0, cấm dầm H-Beam/Spreader xuyên vỏ container khi hạ tời gấp và tạo độ nảy bê tông thực tế)
+// @purpose: Bộ giáp chống xuyên vật rắn 6-DOF (chiếu từng đỉnh đáy lên mặt dốc đúng dấu -tan(slope) + yaw, chống dầm ngáng xuyên đỉnh thực/chi tiết nhô/OOG và tạo độ nảy bê tông thực tế)
 import * as THREE from 'three';
+import { computeCargoTrueBounds } from './CargoPhysicsProfileRegistry.js';
 
 const _q = new THREE.Quaternion();
 const _qInv = new THREE.Quaternion();
@@ -7,36 +8,42 @@ const _v = new THREE.Vector3();
 const _cPos = new THREE.Vector3();
 const _bPos = new THREE.Vector3();
 
-function computeLowestBoxCornerY(pos, quat, L, W, H) {
-  _q.set(quat.x || 0, quat.y || 0, quat.z || 0, quat.w !== undefined ? quat.w : 1);
-  const hx = Math.max(0.1, L * 0.5), hy = Math.max(0.1, H * 0.5), hz = Math.max(0.1, W * 0.5);
-  let minY = Infinity;
-  for (let sx = -1; sx <= 1; sx += 2) {
-    for (let sy = -1; sy <= 1; sy += 2) {
-      for (let sz = -1; sz <= 1; sz += 2) {
-        _v.set(sx * hx, sy * hy, sz * hz).applyQuaternion(_q);
-        const wy = pos.y + _v.y;
-        if (wy < minY) minY = wy;
-      }
-    }
-  }
-  return minY;
-}
-
 /**
- * Computes surface height of tilted floor/ramp at world (x, z) matching groundSlopeDeg.
+ * Computes surface height of tilted floor/ramp at world (x, z) matching JobsiteSiteVisuals.js 1:1
+ * (`rotation.z = -slopeRad`, so +localX is DOWNHILL: y = baseFloorY + liftY - locX * tan(rad)).
  */
 export function getSlopedFloorY(x = 0, z = 0, state = null, baseFloorY = 0) {
   const slopeDeg = Number(state?.groundSlopeDeg) || 0;
   if (Math.abs(slopeDeg) < 0.01) return baseFloorY;
   const rad = (slopeDeg * Math.PI) / 180;
-  const dir = state?.groundSlopeDir === 'z' ? z : x;
-  const liftY = Math.max(0.02, Math.abs(Math.sin(rad)) * ((Number(state?.L) || 6) * 0.5 + 1.6));
-  return baseFloorY + liftY + dir * Math.tan(rad);
+  const yaw = ((Number(state?.cargoYawDeg) || 0) * Math.PI) / 180;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const locX = state?.groundSlopeDir === 'z' ? (x * sy + z * cy) : (x * cy - z * sy);
+  const padHalfL = Math.max(((Number(state?.L) || 6) + 3.2) * 0.5, 3.2);
+  if (Math.abs(locX) > padHalfL + 0.5) return baseFloorY;
+  const liftY = Math.abs(Math.sin(rad)) * padHalfL + 0.024;
+  return Math.max(baseFloorY, baseFloorY + liftY - locX * Math.tan(rad));
+}
+
+function computeMaxCornerPenetration(pos, quat, L, W, H, state, floorY) {
+  _q.set(quat.x || 0, quat.y || 0, quat.z || 0, quat.w !== undefined ? quat.w : 1);
+  const hx = Math.max(0.1, L * 0.5), hy = Math.max(0.1, H * 0.5), hz = Math.max(0.1, W * 0.5);
+  let maxPen = -Infinity;
+  for (let sx = -1; sx <= 1; sx += 2) {
+    for (let sy = -1; sy <= 1; sy += 2) {
+      for (let sz = -1; sz <= 1; sz += 2) {
+        _v.set(sx * hx, sy * hy, sz * hz).applyQuaternion(_q);
+        const wx = pos.x + _v.x, wy = pos.y + _v.y, wz = pos.z + _v.z;
+        const pen = getSlopedFloorY(wx, wz, state, floorY) - wy;
+        if (pen > maxPen) maxPen = pen;
+      }
+    }
+  }
+  return maxPen;
 }
 
 /**
- * Guarantees NO rotated corner of cargo, OOG crate, or spreader beams can EVER dip below the floor,
+ * Guarantees NO rotated corner of cargo, OOG crate, or spreader beams can EVER dip below the floor/slope,
  * and applies authentic concrete restitution bounce on high-speed drops instead of flat-snapping.
  */
 export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restitution = 0.11 } = {}) {
@@ -52,9 +59,7 @@ export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restit
     const meta = bridge.bodyMeta.get(id);
     if (!meta || meta.type !== 'dynamic' || !meta.dims) continue;
     const tf = bridge.getTransform(id);
-    const localFloor = getSlopedFloorY(tf.position.x, tf.position.z, state, floorY);
-    const minY = computeLowestBoxCornerY(tf.position, tf.quaternion, meta.dims.l, meta.dims.w, meta.dims.h);
-    const pen = localFloor - minY;
+    const pen = computeMaxCornerPenetration(tf.position, tf.quaternion, meta.dims.l, meta.dims.w, meta.dims.h, state, floorY);
     if (pen > 0.004) {
       corrected = true;
       const vy = tf.linvel?.y || 0;
@@ -78,9 +83,9 @@ export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restit
 
 /**
  * Prevents H-Beam, Modular Spreader, Lifting Beam, or Basket bars from slicing through the cargo
- * hull during rapid hoist slam-down (-1m spam) or post-rupture falls.
+ * true outer hull (including nozzles, HV bushings, radar masts, coolers & OOG crates).
  */
-export function enforceBeamCargoNonPenetration({ bridge, phy } = {}) {
+export function enforceBeamCargoNonPenetration({ bridge, phy, state = null } = {}) {
   if (!bridge?.ready || !bridge.bodyIds.has('cargo')) return false;
   const cMeta = bridge.bodyMeta.get('cargo');
   if (!cMeta?.dims) return false;
@@ -89,7 +94,10 @@ export function enforceBeamCargoNonPenetration({ bridge, phy } = {}) {
   _q.set(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w);
   _qInv.copy(_q).invert();
 
-  const chx = cMeta.dims.l * 0.5, chy = cMeta.dims.h * 0.5, chz = cMeta.dims.w * 0.5;
+  const bounds = state ? computeCargoTrueBounds(state.cargoType, state) : null;
+  const chx = Math.max(cMeta.dims.l * 0.5, bounds?.maxHalfX || 0);
+  const chy = Math.max(cMeta.dims.h * 0.5, bounds?.topY || 0);
+  const chz = Math.max(cMeta.dims.w * 0.5, bounds?.maxHalfZ || 0);
   const beamIds = Array.isArray(bridge.beamBodyIds) && bridge.beamBodyIds.length
     ? bridge.beamBodyIds
     : (bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
@@ -102,15 +110,15 @@ export function enforceBeamCargoNonPenetration({ bridge, phy } = {}) {
     const bTf = bridge.getTransform(bId);
     _bPos.set(bTf.position.x, bTf.position.y, bTf.position.z);
 
-    // Transform beam center into cargo local OBB frame
+    // Transform beam center into cargo local OBB frame (bMeta.dims.l/w already axis-aligned!)
     const loc = _v.copy(_bPos).sub(_cPos).applyQuaternion(_qInv);
     const bHalfY = Math.max(0.16, bMeta.dims.h * 0.5);
-    const bHalfX = Math.max(0.2, (bMeta.axis === 'z' ? bMeta.dims.w : bMeta.dims.l) * 0.5);
-    const bHalfZ = Math.max(0.2, (bMeta.axis === 'z' ? bMeta.dims.l : bMeta.dims.w) * 0.5);
+    const bHalfX = Math.max(0.2, bMeta.dims.l * 0.5);
+    const bHalfZ = Math.max(0.2, bMeta.dims.w * 0.5);
 
     const overlapX = (chx + bHalfX * 0.45) - Math.abs(loc.x);
     const overlapZ = (chz + bHalfZ * 0.45) - Math.abs(loc.z);
-    const minTopY = chy + bHalfY + 0.02;
+    const minTopY = chy + bHalfY + 0.03;
     const overlapY = minTopY - loc.y;
 
     if (overlapX > 0 && overlapZ > 0 && overlapY > 0 && loc.y > -chy * 0.4) {
@@ -122,7 +130,6 @@ export function enforceBeamCargoNonPenetration({ bridge, phy } = {}) {
         const bounce = Math.abs(bTf.linvel.y) > 1.2 ? Math.min(1.1, Math.abs(bTf.linvel.y) * 0.1) : 0;
         bridge.backend.setLinvel(bId, { x: bTf.linvel.x * 0.75, y: bounce, z: bTf.linvel.z * 0.75 }, true);
       }
-      // Brake hoist target if user is spamming downward while beam sits on cargo roof
       if (phy?.hookTarget && phy.hoistSpeed < 0 && phy.hookPos && phy.hookTarget.y < phy.hookPos.y) {
         phy.hookTarget.y = phy.hookPos.y;
         phy.hoistSpeed = 0;

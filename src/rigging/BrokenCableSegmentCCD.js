@@ -6,7 +6,7 @@ export const BROKEN_CABLE_RESTITUTION = 0.30;
 export const BROKEN_CABLE_SLIDE_MU = 0.45;
 export const BROKEN_CABLE_SLEEP_SPEED = 0.04;
 
-const CYLINDER_CARGO_TYPES = new Set(['vessel', 'pressure_vessel', 'pipe', 'steel_pipe', 'isotank', 'tank', 'cylindrical']);
+const CYLINDER_CARGO_TYPES = new Set(['vessel', 'pressure_vessel', 'pipe', 'steel_pipe', 'cylindrical']);
 
 export function resolveCargoColliderShapeType(cargoType) {
   return CYLINDER_CARGO_TYPES.has(String(cargoType || '').toLowerCase()) ? 'cylinder' : 'box';
@@ -32,8 +32,8 @@ function pushPointOutOfCylinderLocal(point, margin, shape, normalOut) {
   const hx = half.x ?? half.hx ?? 1.0;
   const hy = half.y ?? half.hy ?? 0.5;
   const hz = half.z ?? half.hz ?? 0.5;
-  const cylR = Math.max(hy, hz);
-  const bodyHalfX = Math.max(0.05, hx - cylR * 0.45);
+  const cylR = Number(shape.radius) > 0.05 ? Number(shape.radius) : Math.max(hy, hz);
+  const bodyHalfX = Number(shape.halfLen) > 0.05 ? Number(shape.halfLen) : Math.max(0.05, hx - cylR * 0.45);
   const clampedX = THREE.MathUtils.clamp(_local.x, -bodyHalfX, bodyHalfX);
   const dx = _local.x - clampedX;
   const radial = Math.hypot(_local.y, _local.z);
@@ -169,7 +169,9 @@ export function resolveBranchSegmentMidpointsCCD(branch, cableRadius, colliders 
 export function enforcePostSolveSurfaceGuard(positions, cableRadius = 0.016, colliders = [], groundY = 0, pinFirst = true) {
   if (!Array.isArray(positions) || positions.length < 2) return 0;
   const margin = Math.max(0.012, cableRadius) + BROKEN_CABLE_CCD_MARGIN;
-  const minY = (Number.isFinite(groundY) ? groundY : 0) + margin;
+  const floorAt = typeof groundY === 'function'
+    ? (x, z) => (Number(groundY(x, z)) || 0) + margin
+    : () => (Number.isFinite(groundY) ? groundY : 0) + margin;
   let fixes = 0;
   for (let pass = 0; pass < 2; pass++) {
     for (let i = pinFirst ? 1 : 0; i < positions.length; i++) {
@@ -177,6 +179,7 @@ export function enforcePostSolveSurfaceGuard(positions, cableRadius = 0.016, col
       for (let c = 0; c < colliders.length; c++) {
         if (pushPointOutOfSolid(p, margin, colliders[c], _ccdHitN) > 0) fixes++;
       }
+      const minY = floorAt(p.x, p.z);
       if (p.y < minY) { p.y = minY; fixes++; }
     }
     for (let i = 0; i < positions.length - 1; i++) {
@@ -186,7 +189,8 @@ export function enforcePostSolveSurfaceGuard(positions, cableRadius = 0.016, col
       for (let c = 0; c < colliders.length; c++) {
         if (pushPointOutOfSolid(_midCurr, margin, colliders[c], _ccdHitN) > 0) pushed = true;
       }
-      if (_midCurr.y < minY) { _midCurr.y = minY; pushed = true; }
+      const midMinY = floorAt(_midCurr.x, _midCurr.z);
+      if (_midCurr.y < midMinY) { _midCurr.y = midMinY; pushed = true; }
       if (pushed) {
         const dx = _midCurr.x - origX, dy = _midCurr.y - origY, dz = _midCurr.z - origZ;
         const canA = !(pinFirst && i === 0);

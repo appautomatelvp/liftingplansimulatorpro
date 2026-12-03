@@ -88,6 +88,7 @@ export function bindCargoAndOogCards(deps) {
             }
             rebuildCargoAndRig(true);
             resetToInitialPreLiftState();
+            if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.reset?.();
             if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
         });
     });

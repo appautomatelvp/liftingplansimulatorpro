@@ -20,56 +20,19 @@ export function rotateVecByQuatSI(v, q = { x: 0, y: 0, z: 0, w: 1 }) {
  * 1 bottom steel deck slab + 2 vertical red end bulkheads (-X and +X).
  */
 export function buildFlatRackColliders({
-  L = 12.192,
-  W = 2.438,
-  H = 2.591,
-  deckThickness = 0.42,
-  deckTopLocalY = null,
-  wallThickness = 0.28,
-  friction = DEFAULT_STEEL_WOOD_FRICTION,
-  restitution = DEFAULT_STEEL_RESTITUTION
+  L = 12.192, W = 2.438, H = 2.591, deckThickness = 0.42, deckTopLocalY = null, wallThickness = 0.28,
+  friction = DEFAULT_STEEL_WOOD_FRICTION, restitution = DEFAULT_STEEL_RESTITUTION
 } = {}) {
-  const safeL = Math.max(2.0, L);
-  const safeW = Math.max(1.2, W);
-  const safeH = Math.max(0.8, H);
+  const safeL = Math.max(2.0, L), safeW = Math.max(1.2, W), safeH = Math.max(0.8, H);
   const deckH = Math.min(safeH * 0.45, Math.max(0.35, deckThickness));
   const wallT = Math.min(safeL * 0.14, Math.max(0.25, wallThickness));
-  const baseBottomY = -safeH * 0.5;
-  const resolvedDeckTop = Number.isFinite(deckTopLocalY) ? deckTopLocalY : (baseBottomY + deckH);
+  const resolvedDeckTop = Number.isFinite(deckTopLocalY) ? deckTopLocalY : (-safeH * 0.5 + deckH);
   const wallH = Math.max(0.35, safeH * 0.5 - resolvedDeckTop);
   const wallCenterY = resolvedDeckTop + wallH * 0.5;
-
   return [
-    {
-      name: 'flatrack_deck',
-      type: 'box',
-      hx: safeL * 0.5,
-      hy: deckH * 0.5,
-      hz: safeW * 0.5,
-      offset: { x: 0, y: resolvedDeckTop - deckH * 0.5, z: 0 },
-      friction,
-      restitution
-    },
-    {
-      name: 'flatrack_wall_neg_x',
-      type: 'box',
-      hx: wallT * 0.5,
-      hy: wallH * 0.5,
-      hz: safeW * 0.5,
-      offset: { x: -safeL * 0.5 + wallT * 0.5, y: wallCenterY, z: 0 },
-      friction,
-      restitution
-    },
-    {
-      name: 'flatrack_wall_pos_x',
-      type: 'box',
-      hx: wallT * 0.5,
-      hy: wallH * 0.5,
-      hz: safeW * 0.5,
-      offset: { x: safeL * 0.5 - wallT * 0.5, y: wallCenterY, z: 0 },
-      friction,
-      restitution
-    }
+    { name: 'flatrack_deck', type: 'box', hx: safeL * 0.5, hy: deckH * 0.5, hz: safeW * 0.5, offset: { x: 0, y: resolvedDeckTop - deckH * 0.5, z: 0 }, friction, restitution },
+    { name: 'flatrack_wall_neg_x', type: 'box', hx: wallT * 0.5, hy: wallH * 0.5, hz: safeW * 0.5, offset: { x: -safeL * 0.5 + wallT * 0.5, y: wallCenterY, z: 0 }, friction, restitution },
+    { name: 'flatrack_wall_pos_x', type: 'box', hx: wallT * 0.5, hy: wallH * 0.5, hz: safeW * 0.5, offset: { x: safeL * 0.5 - wallT * 0.5, y: wallCenterY, z: 0 }, friction, restitution }
   ];
 }
 
@@ -151,28 +114,69 @@ export function buildCargoColliders(cargo = {}) {
   const L = Math.max(0.5, cargo.L || 6.0);
   const W = Math.max(0.4, cargo.W || 2.4);
   const H = Math.max(0.4, cargo.H || 2.4);
-  if (cargo.shape === 'flatrack') {
+  const f = cargo.friction ?? DEFAULT_STEEL_WOOD_FRICTION;
+  const r = cargo.restitution ?? 0.12;
+  const t = String(cargo.cargoType || cargo.shape || 'box').toLowerCase();
+
+  if (cargo.shape === 'flatrack' || t === 'flatrack' || t === 'flatrack20') {
     return buildFlatRackColliders({
       L, W, H,
       deckThickness: cargo.deckThickness || 0.42,
       deckTopLocalY: cargo.deckTopLocalY,
       wallThickness: cargo.wallThickness || 0.28,
-      friction: cargo.friction ?? DEFAULT_STEEL_WOOD_FRICTION,
+      friction: f,
       restitution: cargo.restitution ?? DEFAULT_STEEL_RESTITUTION
     });
   }
-  return [
-    {
-      name: 'cargo_solid_box',
-      type: 'box',
-      hx: L * 0.5,
-      hy: H * 0.5,
-      hz: W * 0.5,
-      offset: { x: 0, y: 0, z: 0 },
-      friction: cargo.friction ?? DEFAULT_STEEL_WOOD_FRICTION,
-      restitution: cargo.restitution ?? 0.12
-    }
-  ];
+  const box = (name, hx, hy, hz, x = 0, y = 0, z = 0) => ({ name, type: 'box', hx, hy, hz, offset: { x, y, z }, friction: f, restitution: r });
+  if (t === 'vessel' || t === 'pressure_vessel') {
+    const rad = Math.min(W, H) * 0.42, cy = H * 0.06, cL = Math.max(1.2, L - rad * 1.5);
+    const sH = (cy + H * 0.5) * 0.65;
+    return [
+      box('vessel_cyl_h', L * 0.5, rad * 0.72, rad, 0, cy, 0),
+      box('vessel_cyl_v', L * 0.5, rad, rad * 0.72, 0, cy, 0),
+      box('vessel_nozzles', cL * 0.32, 0.19, 0.32, 0, cy + rad + 0.18, 0),
+      box('vessel_sad_l', 0.24, sH * 0.5, W * 0.46, -0.32 * L, -H * 0.5 + sH * 0.5, 0),
+      box('vessel_sad_r', 0.24, sH * 0.5, W * 0.46, 0.32 * L, -H * 0.5 + sH * 0.5, 0)
+    ];
+  }
+  if (t === 'pipe' || t === 'steel_pipe') {
+    const rad = Math.max(0.28, Math.min(W, H) * 0.39), cH = Math.max(0.16, H - rad * 2), cy = -H * 0.5 + cH + rad;
+    return [
+      box('pipe_cyl_h', L * 0.5, rad * 0.72, rad, 0, cy, 0),
+      box('pipe_cyl_v', L * 0.5, rad, rad * 0.72, 0, cy, 0)
+    ];
+  }
+  if (t === 'transformer') {
+    const sk = H * 0.12, tH = H * 0.62, tY = -H * 0.5 + sk + tH * 0.5;
+    return [
+      box('tx_skid', L * 0.5, sk * 0.5, W * 0.5, 0, -H * 0.5 + sk * 0.5, 0),
+      box('tx_tank', L * 0.31, tH * 0.5, W * 0.33 + 0.34, L * 0.08, tY, 0),
+      box('tx_bushings', L * 0.32, 0.58, W * 0.36, L * 0.08, tY + tH * 0.5 + 0.56, 0)
+    ];
+  }
+  if (t === 'boat') {
+    return [
+      box('boat_hull', L * 0.5, H * 0.34, W * 0.5, 0, -H * 0.16, 0),
+      box('boat_cabin', L * 0.24, H * 0.33, W * 0.36, -L * 0.06, H * 0.32, 0)
+    ];
+  }
+  if (t === 'excavator') {
+    return [
+      box('ex_tracks', L * 0.34, H * 0.12, W * 0.5, -L * 0.06, -H * 0.38, 0),
+      box('ex_house', L * 0.27, H * 0.19, W * 0.42, -L * 0.12, -H * 0.08, 0),
+      box('ex_cab', L * 0.13, H * 0.22, W * 0.18, -L * 0.02, H * 0.22, W * 0.22),
+      box('ex_boom', L * 0.26, 0.22, 0.26, L * 0.18, H * 0.16, -W * 0.05)
+    ];
+  }
+  if (t === 'wind_nacelle') {
+    return [
+      box('nac_body', L * 0.35, H * 0.38, W * 0.44, -L * 0.08, 0, 0),
+      box('nac_cooler', L * 0.15, H * 0.11, W * 0.38, -L * 0.22, H * 0.42, 0),
+      box('nac_hub', L * 0.16, H * 0.36, H * 0.36, L * 0.34, 0, 0)
+    ];
+  }
+  return [box('cargo_solid_box', L * 0.5, H * 0.5, W * 0.5)];
 }
 
 /**

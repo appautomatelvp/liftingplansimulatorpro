@@ -413,11 +413,16 @@
                 if (rigEl) rigEl.textContent = mb.belowHookRiggingT.toFixed(2) + ' t';
                 const betaEl = document.getElementById('hud-beta');
                 if (betaEl) {
-                    betaEl.textContent = beta.toFixed(0) + '°';
-                    betaEl.className = 'font-mono font-bold text-sm leading-none ' + (beta < 30 ? 'text-red-400' : (beta < 45 ? 'text-amber-300' : 'text-sky-200'));
+                    if (allSlack) {
+                        betaEl.textContent = L('Slack', 'Chùng');
+                        betaEl.className = 'font-mono font-bold text-sm leading-none text-slate-400';
+                    } else {
+                        betaEl.textContent = beta.toFixed(0) + '°';
+                        betaEl.className = 'font-mono font-bold text-sm leading-none ' + (beta < 30 ? 'text-red-400' : (beta < 45 ? 'text-amber-300' : 'text-sky-200'));
+                    }
                 }
                 const tfEl = document.getElementById('hud-tf');
-                if (tfEl) tfEl.textContent = tf.toFixed(2);
+                if (tfEl) tfEl.textContent = allSlack ? '—' : tf.toFixed(2);
                 const legPct = Math.round((maxT / Math.max(0.1, wllPerLeg)) * 100);
                 const legEl = document.getElementById('hud-leg-util');
                 if (legEl) {
@@ -490,9 +495,10 @@
                         rainValLive.textContent = `${rainMm.toFixed(0)} mm/h · ${rainLabel}`;
                     }
                 }
-                const risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
+                let risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
                     ? RIG.evaluateSafetyRiskScore({ anyBroken, craneOverloadPct: phy.craneUtilPct || 0, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
                     : (anyBroken || (phy.craneUtilPct || 0) > 100 ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
+                if (legPct > 100 || (phy.damagePct || 0) >= 25) risk = Math.max(risk, 85);
                 const riskEl = document.getElementById('hud-risk');
                 const riskBar = document.getElementById('hud-riskbar');
                 riskBar.style.width = risk.toFixed(0) + '%';

@@ -227,7 +227,9 @@
                     if (typeof stepWindField === 'function') stepWindField(frameDt);
                     if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
                     else publishCableLoads();
-                    if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
+                    if (phy._structuralDmgUnifiedHandled) {
+                        phy._structuralDmgUnifiedHandled = false;
+                    } else if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && activeCargoVisual) {
                         const liveCables = (phy.cables || []).map((c, idx) => {
                             if (cableIsBroken(c)) return null;
                             const A = attachWorld(c.a), B = attachWorld(c.b);
@@ -760,6 +762,9 @@
                 g.quaternion.copy(invP).multiply(worldQ);
             });
             if (!cargoRootGroup) return;
+            if (typeof RIG !== 'undefined' && RIG.syncStayOnGroundCradles && typeof activeCargoVisual !== 'undefined') {
+                RIG.syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup, phy, state, typeof supportY === 'function' ? supportY(0, 0) : 0);
+            }
             const invCargo = phy.cargoQuat.clone().invert();
             for (let i = 0; i < state.lugs.length; i++) {
                 if (!state.lugs[i] || !hwMeshes[i] || !padEyeMeshes[i]) continue;

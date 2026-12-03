@@ -12,7 +12,7 @@ import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiv
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
-import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush } from './CargoShapeColliderFactory.js';
+import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush, sampleSlopedPadSurfaceY } from './CargoShapeColliderFactory.js';
 import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
 import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
 
@@ -35,7 +35,10 @@ export function installUnifiedPhysicsRuntime() {
   let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null, impactFx = null;
   let oogVisualCenter = null, lastSnapshot = null;
 
-  const getScenarioKey = (s, p) => `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${Math.round((s?.gear?.beam?.lengthM || s?.beamL || 0) * 100)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
+  const getScenarioKey = (s, p) => {
+    const q = (v) => Math.round((Number(v) || 0) * 100);
+    return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
+  };
   const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
 
   // Single unified physics engine: remove any legacy ON/OFF split button from the toolbar
@@ -78,7 +81,7 @@ export function installUnifiedPhysicsRuntime() {
     targetBridge.buildRiggingChain({
       hookPos: hPos,
       cargo: {
-        shape: fr.isFlatRack ? 'flatrack' : 'box', massKg: fr.tareKg, L, W, H, pos: cPos, rotation: cQuat,
+        shape: fr.isFlatRack ? 'flatrack' : 'box', cargoType: state.cargoType, massKg: fr.tareKg, L, W, H, pos: cPos, rotation: cQuat,
         deckThickness: fr.deckThickness, wallThickness: fr.wallThickness, deckTopLocalY: fr.deckTopLocalY,
         cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 }
       },
@@ -172,34 +175,35 @@ export function installUnifiedPhysicsRuntime() {
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
-      applyTrueCogGravityTorque({ bridge, state, phy, dt: frameDt });
       bridge.stepFrame(frameDt);
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
       const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });
-      enforceBeamCargoNonPenetration({ bridge, phy });
+      enforceBeamCargoNonPenetration({ bridge, phy, state });
       enforceCraneCargoCollisionGuard({ bridge, craneDynamicParts: window._craneDynamicParts, state, phy, impactFx });
       const rInfo = rupture.stepFrame(frameDt);
       const impactMps = Math.max(rInfo.speedDrop || 0, floorRes.impactSpeedMps || 0);
       stepCylindricalSlopeRolling({ bridge, coupler, state, phy, dunnageGroup, dt: frameDt });
       evaluateDunnageContactAndCrush({ bridge, state, phy, dunnageGroup, impactMps });
       fracture.evaluateFrame({ cargoFloorImpactMps: impactMps });
-      coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.() || null });
+      coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.(state) || null });
 
       const cTf = bridge.getTransform('cargo');
       phy.cargoPos?.set(cTf.position.x, cTf.position.y, cTf.position.z);
       phy.cargoQuat?.set(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w);
       phy.cargoVel?.set(cTf.linvel.x, cTf.linvel.y, cTf.linvel.z);
+      const padFloorY = sampleSlopedPadSurfaceY(cTf.position.x, cTf.position.z, dunnageGroup, state);
       phy.groundClearance = computeRotatedBoxClearance({
-        pos: cTf.position, quat: cTf.quaternion, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.4, floorY: 0
+        pos: cTf.position, quat: cTf.quaternion, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.4, floorY: padFloorY
       });
       phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
       phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || floorRes.corrected || phy.groundClearance <= 0.03);
       evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: impactMps });
       if (phy.oogState?.strapsBroken) syncOogBrokenStrapsVisual(activeCargoVisual, true);
       if (window.SafeLiftStructuralDamage?.stepFrame) {
+        phy._structuralDmgUnifiedHandled = true;
         window.SafeLiftStructuralDamage.stepFrame({
           cables: buildLiveCablesForStructuralDamage({ phy, attachWorld }),
-          cargoVelY: -impactMps, cargoMassT: (bridge.bodyMeta.get('cargo')?.massKg || 10000) / 1000, floorY: 0
+          cargoVelY: -impactMps, cargoMassT: (bridge.bodyMeta.get('cargo')?.massKg || 10000) / 1000, floorY: padFloorY
         });
       }
       const dmgSumNow = window.SafeLiftStructuralDamage?.getSummary?.() || null;

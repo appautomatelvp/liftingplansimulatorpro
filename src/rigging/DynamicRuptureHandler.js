@@ -1,7 +1,7 @@
 // @purpose: Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
-import { resolveCargoColliderShapeType } from './BrokenCableSegmentCCD.js';
+import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
 import { shouldForceOverstretchSnap } from './InextensibleCableGuard.js';
 
 const _a = new THREE.Vector3();
@@ -9,40 +9,40 @@ const _b = new THREE.Vector3();
 
 function buildSolidObbs(bridge) {
   const out = [];
-  const cargoType = typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state?.cargoType : null;
-  for (const bodyId of ['cargo', 'oog_payload']) {
+  const st = typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null;
+  const bodyList = ['cargo', 'oog_payload', ...(bridge.beamBodyIds || [])];
+  for (const id of bridge.bodyIds || []) if (String(id).startsWith('dunnage_')) bodyList.push(id);
+  for (const bodyId of bodyList) {
     const meta = bridge.bodyMeta.get(bodyId);
-    if (!meta?.dims) continue;
+    if (!meta) continue;
     const tf = bridge.getTransform(bodyId);
-    const half = new THREE.Vector3(meta.dims.l * 0.5, meta.dims.h * 0.5, meta.dims.w * 0.5);
-    out.push({
-      shapeType: bodyId === 'cargo' ? resolveCargoColliderShapeType(meta.cargoType || cargoType) : 'box',
-      center: new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z),
-      half,
-      halfExtents: half,
-      quat: new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w)
-    });
+    const q = new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
+    if (bodyId === 'cargo' && meta.dims) {
+      const parts = buildCargoCompoundSubParts(st?.cargoType || meta.cargoType || 'box', { ...(st || {}), L: meta.dims.l, W: meta.dims.w, H: meta.dims.h });
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i], half = new THREE.Vector3(p.hx, p.hy, p.hz);
+        const ctr = new THREE.Vector3(p.cx, p.cy, p.cz).applyQuaternion(q).add(new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z));
+        out.push({ shapeType: p.kind, center: ctr, half, halfExtents: half, quat: q, radius: p.radius, halfLen: p.halfLen });
+      }
+      continue;
+    }
+    const cols = meta.colliders?.length ? meta.colliders : (meta.dims ? [{ hx: meta.dims.l * 0.5, hy: meta.dims.h * 0.5, hz: meta.dims.w * 0.5 }] : []);
+    for (let c = 0; c < cols.length; c++) {
+      const col = cols[c], off = col.offset ? new THREE.Vector3(col.offset.x || 0, col.offset.y || 0, col.offset.z || 0).applyQuaternion(q) : new THREE.Vector3();
+      const half = new THREE.Vector3(col.hx || 0.25, col.hy || 0.2, col.hz || 0.25);
+      out.push({ shapeType: 'box', center: new THREE.Vector3(tf.position.x + off.x, tf.position.y + off.y, tf.position.z + off.z), half, halfExtents: half, quat: q });
+    }
   }
   return out;
 }
 
 export class DynamicRuptureHandler {
   constructor({ bridge, coupler }) {
-    this.bridge = bridge;
-    this.coupler = coupler;
-    this.manualCutQueue = new Set();
-    /** @type {Map<string, { link: any, sim: BrokenCableWhipSimulator, latest: any }>} */
-    this.whipSimulators = new Map();
-    this.events = [];
-    this.preRuptureBaselineN = new Map();
-    this.peakDafAfterRupture = 1.0;
-    this.prevCargoVelY = 0;
-    this.peakFloorImpactMps = 0;
+    this.bridge = bridge; this.coupler = coupler; this.manualCutQueue = new Set();
+    this.whipSimulators = new Map(); this.events = []; this.preRuptureBaselineN = new Map();
+    this.peakDafAfterRupture = 1.0; this.prevCargoVelY = 0; this.peakFloorImpactMps = 0;
   }
-
-  queueManualCut(linkId) {
-    if (linkId) this.manualCutQueue.add(String(linkId));
-  }
+  queueManualCut(linkId) { if (linkId) this.manualCutQueue.add(String(linkId)); }
 
   _recordBaseline() {
     for (const l of this.coupler.getActiveLinks()) {

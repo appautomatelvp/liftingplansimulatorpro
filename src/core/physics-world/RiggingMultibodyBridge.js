@@ -47,7 +47,7 @@ export class RiggingMultibodyBridge {
     );
     dunnage.forEach((d, i) => {
       this._registerBody(
-        { id: `dunnage_${i}`, type: 'fixed', position: d.pos },
+        { id: `dunnage_${i}`, type: 'fixed', position: d.pos, rotation: d.rotation || { x: 0, y: 0, z: 0, w: 1 } },
         { type: 'box', hx: (d.L || 2.4) * 0.5, hy: (d.H || 0.2) * 0.5, hz: (d.W || 0.25) * 0.5, friction: 0.55, restitution: 0.08 }
       );
     });

@@ -1,8 +1,8 @@
 // @purpose: Động lực học vật rắn lệch tâm (Steiner-Huygens Inertia Tensor), mô-men xoắn/nghiêng khi cẩu và rơi tự do 9.81 m/s²
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
+import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
 import {
-  resolveCargoColliderShapeType,
   resolveSweptCableNodeCCD,
   applyBrokenCableBounceAndFriction,
   BROKEN_CABLE_RESTITUTION,
@@ -172,14 +172,13 @@ export function stepDetachedBodyUnderGravity(bodyState, dt = 1 / 60, {
 
 function buildCargoObbList(cargoPos, cargoQuat, dims) {
   if (!cargoPos) return [];
-  const half = new THREE.Vector3(((dims && dims.L) || 6) * 0.5, ((dims && dims.H) || 2.5) * 0.5, ((dims && dims.W) || 2.4) * 0.5);
-  return [{
-    center: cargoPos,
-    half,
-    halfExtents: half,
-    quat: cargoQuat || new THREE.Quaternion(),
-    shapeType: resolveCargoColliderShapeType(dims && dims.cargoType)
-  }];
+  const q = cargoQuat || new THREE.Quaternion();
+  const parts = buildCargoCompoundSubParts(dims && dims.cargoType, dims || {});
+  return parts.map((p) => {
+    const center = new THREE.Vector3(p.cx, p.cy, p.cz).applyQuaternion(q).add(cargoPos);
+    const half = new THREE.Vector3(p.hx, p.hy, p.hz);
+    return { center, half, halfExtents: half, quat: q, shapeType: p.kind, radius: p.radius, halfLen: p.halfLen };
+  });
 }
 
 export function applyBrokenTipCCD(tip, vel, previous, radius, cargoPos, cargoQuat, dims, groundY = 0) {
@@ -220,6 +219,10 @@ export function applySlingPoolCapsuleSeparation(slingObj, pool, pts, simPad) {
   slingObj._renderedPts = pts;
   slingObj._renderedRad = simPad;
   if (!Array.isArray(pool)) return;
-  const peer = pool.find((s) => s !== slingObj && s.group?.visible && Array.isArray(s._renderedPts));
-  if (peer) resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
+  for (let i = 0; i < pool.length; i++) {
+    const peer = pool[i];
+    if (peer && peer !== slingObj && peer.group?.visible && Array.isArray(peer._renderedPts)) {
+      resolveInterCableCapsuleCollisions([pts, peer._renderedPts], [simPad, peer._renderedRad || simPad], 1);
+    }
+  }
 }

@@ -1,4 +1,5 @@
 // @purpose: Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6.
+import { getCargoDunnageXPositions } from '../rigging/CargoPhysicsProfileRegistry.js';
 
 const SOIL_STYLES = {
   concrete: { color: 0x64748b, roughness: 0.90, metalness: 0.04, border: 0x94a3b8 },
@@ -182,9 +183,10 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   }
 
   const topLayerOffsetY = isGridMat ? cfg.secH * 0.75 : 0;
+  const xCoords = getCargoDunnageXPositions(state?.cargoType, L, beamCount);
   for (let i = 0; i < beamCount; i++) {
     const t = beamCount <= 1 ? 0.5 : i / (beamCount - 1);
-    const bx = (t - 0.5) * xSpan;
+    const bx = xCoords[i] != null ? xCoords[i] : (t - 0.5) * xSpan;
     const beam = createSleeperBeam({
       THREE, lenZ: cfg.lengthM, secW: cfg.secW, secH: cfg.secH,
       woodType: cfg.woodType, beamMat, capMat

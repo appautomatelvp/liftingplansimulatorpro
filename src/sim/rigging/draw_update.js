@@ -350,6 +350,13 @@
                     window.SafeLiftUnifiedPhysics.cutCable(cable.index ?? 0, cable.role || 'leg');
                 }
                 rawPts = [pointA.clone(), end.clone()];
+                if (meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
+                    const wrappedRes = RIG.wrapTautCableAroundCargoHull({
+                        pA: pointA, pB: end, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat,
+                        dims: state, cargoType: state.cargoType, tensionN, pad: Math.max(0.035, simPad)
+                    });
+                    if (wrappedRes.wrapped) rawPts = wrappedRes.points;
+                }
             } else if (!unifiedSlack && (physicallyTaut || upperCarryingGear)) {
                 // Phase 2 taut: razor-straight. Use PCS only when T is high enough for its
                 // taut branch (T>5 kN); otherwise a low-T call would wrongly droop.
@@ -417,11 +424,13 @@
             const segCount = slingObj.numSegments;
             let pts = resampleSlingPath(rawPts, segCount);
             if (isBrokenStub && phy.cargoPos && typeof RIG !== 'undefined' && RIG.enforcePostSolveSurfaceGuard) {
-                const half = new THREE.Vector3((state.L || 6) * 0.5, (state.H || 2.5) * 0.5, (state.W || 2.4) * 0.5);
-                RIG.enforcePostSolveSurfaceGuard(pts, Math.max(simPad, 0.02), [{
-                    center: phy.cargoPos, half, halfExtents: half, quat: phy.cargoQuat || new THREE.Quaternion(),
-                    shapeType: RIG.resolveCargoColliderShapeType ? RIG.resolveCargoColliderShapeType(state.cargoType) : 'box'
-                }], typeof supportY === 'function' ? supportY(phy.cargoPos.x, phy.cargoPos.z) : 0);
+                const q = phy.cargoQuat || new THREE.Quaternion();
+                const parts = RIG.buildCargoCompoundSubParts ? RIG.buildCargoCompoundSubParts(state.cargoType, state) : [{ kind: 'box', cx: 0, cy: 0, cz: 0, hx: (state.L || 6) * 0.5, hy: (state.H || 2.5) * 0.5, hz: (state.W || 2.4) * 0.5 }];
+                const cols = parts.map((p) => {
+                    const half = new THREE.Vector3(p.hx, p.hy, p.hz);
+                    return { center: new THREE.Vector3(p.cx, p.cy, p.cz).applyQuaternion(q).add(phy.cargoPos), half, halfExtents: half, quat: q, shapeType: p.kind, radius: p.radius, halfLen: p.halfLen };
+                });
+                RIG.enforcePostSolveSurfaceGuard(pts, Math.max(simPad, 0.02), cols, typeof supportY === 'function' ? supportY : 0);
             }
             if (!physicallyTaut && !isBrokenStub && meta.role === 'leg' && state.beamType === 'container_spreader' && typeof RIG !== 'undefined' && RIG.pushPointsOutsideCargoBox) {
                 RIG.pushPointsOutsideCargoBox(pts, phy.cargoPos, phy.cargoQuat, { hx: (state.L || 12.192) * 0.5, hy: (state.H || 2.591) * 0.5, hz: (state.W || 2.438) * 0.5, pad: 0.03 });
@@ -433,7 +442,7 @@
             // Length fitting and resampling can move a previously routed catenary
             // back through the cargo shell. Resolve contacts on the final rendered
             // nodes so the visible rope never clips through a roof or crate.
-            if (!usedDynamicXPBD && !isBrokenStub && pts && pts.length >= 3 && typeof pushPointClear === 'function') {
+            if (!usedDynamicXPBD && !isBrokenStub && !physicallyTaut && pts && pts.length >= 3 && typeof pushPointClear === 'function') {
                 const endSkipA = ropeSkip(pointA, [pointA, end], allowA, allowB);
                 const endSkipB = ropeSkip(end, [pointA, end], allowA, allowB);
                 for (let i = 1; i < pts.length - 1; i++) {

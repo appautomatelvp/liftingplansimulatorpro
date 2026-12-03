@@ -141,26 +141,8 @@ export function detectStructuralPartContacts({
       }
     }
 
-    // 2. Check rigid spreader beams / lifting beams lowering onto or striking the part
-    for (let bi = 0; bi < beams.length; bi++) {
-      const b = beams[bi];
-      if (!b || !b.group || b.group.visible === false) continue;
-      b.group.updateMatrixWorld(true);
-      _beamBox.setFromObject(b.group);
-      if (_beamBox.isEmpty() || !_beamBox.intersectsBox(_partBox)) continue;
-      const closingV = Math.max(0, -(b.v?.y || 0)) + Math.hypot(b.v?.x || 0, b.v?.z || 0) * 0.5;
-      const impact = computeRigidImpactForce({ massT: Math.max(0.25, Number(b.massT) || 0.8), closingSpeedMps: closingV });
-      if (impact.forceT > bestForceT) {
-        bestForceT = impact.forceT;
-        bestSourceType = 'beam';
-        bestSourceLabel = b.name || 'Spreader Beam';
-        bestPoint = _partCenter.clone();
-        bestDir = new THREE.Vector3(0, -1, 0);
-      }
-    }
-
-    // 3. Check protruding part striking or bearing load on the floor (y <= floorY)
-    if (_partBox.min.y <= floorY + 0.015 && cargoVelY < -0.25) {
+    // 2. Check protruding part striking or bearing load on the floor FIRST (prevents misattributing floor drops to Spreader Beam)
+    if (_partBox.min.y <= floorY + 0.025 && cargoVelY < -0.25) {
       const groundImpact = computeRigidImpactForce({
         massT: Math.max(0.5, cargoMassT * 0.25),
         closingSpeedMps: Math.abs(cargoVelY)
@@ -171,6 +153,25 @@ export function detectStructuralPartContacts({
         bestSourceLabel = 'Floor Impact';
         bestPoint = new THREE.Vector3(_partCenter.x, floorY + 0.02, _partCenter.z);
         bestDir = new THREE.Vector3(0, 1, 0);
+      }
+    }
+
+    // 3. Check rigid spreader beams / lifting beams actively striking the part (require real closing velocity >= 0.18 m/s — zero static false alarms!)
+    for (let bi = 0; bi < beams.length; bi++) {
+      const b = beams[bi];
+      if (!b || !b.group || b.group.visible === false || b.isRestingOnCargo) continue;
+      const closingV = Math.max(0, -(b.v?.y || 0)) + Math.hypot(b.v?.x || 0, b.v?.z || 0) * 0.5;
+      if (closingV < 0.18) continue;
+      b.group.updateMatrixWorld(true);
+      _beamBox.setFromObject(b.group);
+      if (_beamBox.isEmpty() || !_beamBox.intersectsBox(_partBox)) continue;
+      const impact = computeRigidImpactForce({ massT: Math.max(0.25, Number(b.massT) || 0.8), closingSpeedMps: closingV });
+      if (impact.forceT > bestForceT) {
+        bestForceT = impact.forceT;
+        bestSourceType = 'beam';
+        bestSourceLabel = b.name || 'Spreader Beam';
+        bestPoint = _partCenter.clone();
+        bestDir = new THREE.Vector3(0, -1, 0);
       }
     }
 

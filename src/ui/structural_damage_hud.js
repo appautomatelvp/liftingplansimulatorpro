@@ -70,8 +70,15 @@ export function installStructuralDamageRuntimeBridge() {
     }
     const el = ensureHud();
     const vi = getLang() !== 'en';
-    const latest = summary.events[summary.events.length - 1];
-    const rowsHtml = summary.events.slice(-3).reverse().map((ev) => `
+    const seen = new Set();
+    const uniqEvents = summary.events.filter((ev) => {
+      const k = `${ev.partId || ev.labelEn}|${ev.sourceLabel || ''}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    const latest = uniqEvents[uniqEvents.length - 1];
+    const rowsHtml = uniqEvents.slice(-3).reverse().map((ev) => `
       <div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35)">
         <div style="font-weight:800;color:#fca5a5">${ev.mode === 'detach' ? '💥' : '⚠️'} ${esc(vi ? ev.labelVi : ev.labelEn)}</div>
         <div style="font-size:11px;color:#fecaca">${vi ? 'Lực ép' : 'Contact'}: <b>${ev.contactForceT} T</b> / ${vi ? 'Ngưỡng' : 'Limit'} ${ev.breakForceT} T (${ev.utilizationPct}%) · ${esc(ev.sourceLabel)}</div>
@@ -166,6 +173,9 @@ export function installStructuralDamageRuntimeBridge() {
     reset(cargoVisual = currentCargo) {
       if (manager) manager.resetAll(cargoVisual);
       if (hudEl) hudEl.hidden = true;
+      if (typeof window !== 'undefined' && window.__LIFTING_RUNTIME__?.phy) {
+        window.__LIFTING_RUNTIME__.phy.damagePct = 0;
+      }
     },
     getParts: () => currentParts,
     getSummary() {

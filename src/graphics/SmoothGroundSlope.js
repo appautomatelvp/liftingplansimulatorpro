@@ -64,6 +64,9 @@ export function setGroundSlopeVisualSmooth(angleDeg, opts = {}) {
     applyLockedPose();
   }
 
+  if (typeof window !== 'undefined' && typeof window.updateCargoGroundAngleIndicator3D === 'function') {
+    window.updateCargoGroundAngleIndicator3D();
+  }
   if (syncUi && typeof document !== 'undefined') {
     const rngSlope = document.getElementById('rng-ground-slope');
     if (rngSlope) rngSlope.value = String(Math.round(safeDeg * 10) / 10);

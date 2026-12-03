@@ -39,7 +39,9 @@ export function applyXRayToCargo(group, isXray) {
 
 function buildCrateMesh(THREE, MATS, group, L, W, H) {
   const skidH = H * 0.14;
-  const coreBox = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, H - skidH, W - 0.08), MATS.woodCrate.clone());
+  const crateMat = MATS.woodCrate.clone();
+  crateMat.polygonOffset = true; crateMat.polygonOffsetFactor = 1; crateMat.polygonOffsetUnits = 1;
+  const coreBox = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, H - skidH - 0.012, W - 0.08), crateMat);
   coreBox.position.y = skidH / 2;
   coreBox.castShadow = true; coreBox.receiveShadow = true;
   group.add(coreBox);
@@ -49,14 +51,14 @@ function buildCrateMesh(THREE, MATS, group, L, W, H) {
     r.position.set(0, -H / 2 + skidH / 2, rz);
     group.add(r);
   });
-  const vBattenGeo = new THREE.BoxGeometry(0.12, H - skidH + 0.04, W + 0.02);
+  const vBattenGeo = new THREE.BoxGeometry(0.12, H - skidH + 0.04, W + 0.025);
   [-0.46, -0.16, 0.16, 0.46].forEach((xf) => {
     const vb = new THREE.Mesh(vBattenGeo, MATS.darkSteel.clone());
     vb.position.set(xf * L, skidH / 2, 0);
     group.add(vb);
   });
-  const hBandGeo = new THREE.BoxGeometry(L + 0.02, 0.1, W + 0.02);
-  [-H / 2 + skidH + 0.06, H / 2 - 0.05].forEach((hy) => {
+  const hBandGeo = new THREE.BoxGeometry(L + 0.028, 0.1, W + 0.032);
+  [-H / 2 + skidH + 0.06, H / 2 - 0.048].forEach((hy) => {
     const hb = new THREE.Mesh(hBandGeo, MATS.darkSteel.clone());
     hb.position.y = hy;
     group.add(hb);
@@ -215,9 +217,10 @@ export function buildCargoMeshCore(type, L, W, H, ctx) {
   } else if (customCargoMeshes?.[type]) {
     const proto = customCargoMeshes[type].clone();
     const size = new THREE.Box3().setFromObject(proto).getSize(new THREE.Vector3());
-    if (!(proto.userData?.isNormalizedAsset) && (Math.abs(size.x - L) > 0.05 || Math.abs(size.y - H) > 0.05 || Math.abs(size.z - W) > 0.05)) {
-      proto.scale.multiplyScalar((L / Math.max(0.1, size.x) + H / Math.max(0.1, size.y) + W / Math.max(0.1, size.z)) / 3);
+    if (size.x > 0.05 && size.y > 0.05 && size.z > 0.05 && (Math.abs(size.x - L) > 0.04 || Math.abs(size.y - H) > 0.04 || Math.abs(size.z - W) > 0.04)) {
+      proto.scale.multiply(new THREE.Vector3(L / size.x, H / size.y, W / size.z));
     }
+    proto.updateMatrixWorld(true);
     proto.position.sub(new THREE.Box3().setFromObject(proto).getCenter(new THREE.Vector3()));
     group.add(proto);
   }

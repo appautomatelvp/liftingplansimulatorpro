@@ -4,28 +4,44 @@ export function bindDimensionsAndOogSteppers(deps) {
         state, cargoIsoFamily, isoSiblingPresets, applyIsoCargoPresetFromEditor,
         autoSizeGearForLoad, calibratedWeight, applyCombinedOogCoGDefault,
         syncCoGSlidersFromState, syncOogCargoUI, rebuildCargoAndRig,
-        initSlingControls, syncSlingSlidersFromState
+        initSlingControls, syncSlingSlidersFromState, applyLockedPose,
+        syncHookToRigTaut, resetToInitialPreLiftState
     } = deps;
+
+    const roundWeightT = (v) => Math.max(1, Math.round(v * 2) / 2);
+
+    const syncPostResizePhysics = (resizedDims = false) => {
+        if (resizedDims && state.poseLock) {
+            if (typeof applyLockedPose === 'function') applyLockedPose();
+            if (typeof resetToInitialPreLiftState === 'function') resetToInitialPreLiftState();
+            else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
+        } else if (state.poseLock && typeof applyLockedPose === 'function') {
+            applyLockedPose();
+        }
+        if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.reset?.();
+    };
 
     const snapMainDimToIso = (key, rawVal) => {
         if (!(key === 'L' || key === 'W' || key === 'H')) return false;
         if (typeof cargoIsoFamily !== 'function' || !cargoIsoFamily()) return false;
         if (typeof isoSiblingPresets !== 'function' || typeof applyIsoCargoPresetFromEditor !== 'function') return false;
         const siblings = isoSiblingPresets(state.cargoType);
-        if (!siblings.length) return false;
-        let best = siblings[0];
+        if (siblings.length <= 1) return false;
+        // Only snap when user clicked a near-exact ISO sibling dimension; allow free custom resizing otherwise
+        let best = null;
         let bestScore = Infinity;
         siblings.forEach(p => {
             const dL = Math.abs(p.L - (key === 'L' ? rawVal : state.L));
             const dW = Math.abs(p.W - (key === 'W' ? rawVal : state.W));
             const dH = Math.abs(p.H - (key === 'H' ? rawVal : state.H));
-            const score = key === 'L' ? (dL * 12 + dH)
-                : key === 'H' ? (dH * 12 + dL)
-                    : (dW * 12 + dL);
+            const primaryDiff = key === 'L' ? dL : (key === 'H' ? dH : dW);
+            if (primaryDiff > 0.12) return;
+            const score = key === 'L' ? (dL * 12 + dH) : key === 'H' ? (dH * 12 + dL) : (dW * 12 + dL);
             if (score < bestScore) { bestScore = score; best = p; }
         });
-        if (best && best.id) {
+        if (best && best.id && best.id !== state.cargoType) {
             applyIsoCargoPresetFromEditor(best.id);
+            syncPostResizePhysics(true);
             return true;
         }
         return false;
@@ -46,7 +62,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                 }
                 if (key === 'weight') {
                     state.weightUserSet = true;
-                    state.weight = Math.max(2, Math.round(val / 2) * 2);
+                    state.weight = roundWeightT(val);
                     if (el) el.value = state.weight;
                     if (vEl) vEl.textContent = String(state.weight);
                     if (numEl && document.activeElement !== numEl) numEl.value = String(state.weight);
@@ -57,7 +73,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                 if ((key === 'L' || key === 'W' || key === 'H') && !state.weightUserSet) {
                     const w = calibratedWeight(state.cargoType, state.L, state.W, state.H);
                     if (w) {
-                        state.weight = Math.max(2, Math.round(w / 2) * 2);
+                        state.weight = roundWeightT(w);
                         const wEl = document.getElementById('inp-Weight');
                         const wv = document.getElementById('v-Weight');
                         const wn = document.getElementById('num-Weight');
@@ -83,6 +99,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                     if (numEl && document.activeElement !== numEl) numEl.value = val.toFixed(dec);
                 }
                 rebuildCargoAndRig(resetSymLugs);
+                syncPostResizePhysics(resetSymLugs);
             });
         }
         if (numEl) {
@@ -91,7 +108,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                 if (isNaN(val) || val <= 0) return;
                 if (key === 'weight') {
                     state.weightUserSet = true;
-                    val = Math.max(2, Math.round(val / 2) * 2);
+                    val = roundWeightT(val);
                     if (typeof autoSizeGearForLoad === 'function') {
                         autoSizeGearForLoad(val, { betaWorstDeg: 40 });
                     }
@@ -100,7 +117,16 @@ export function bindDimensionsAndOogSteppers(deps) {
                 if (el) el.value = val;
                 if (vEl) vEl.textContent = key === 'weight' ? String(val) : val.toFixed(dec);
                 if (numEl) numEl.value = key === 'weight' ? String(val) : val.toFixed(dec);
+                if ((key === 'L' || key === 'W' || key === 'H')
+                    && (state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
+                        || state.cargoType === 'platform' || state.cargoType === 'platform20')
+                    && state.oogHasCargo !== false && typeof applyCombinedOogCoGDefault === 'function') {
+                    applyCombinedOogCoGDefault(state.L, state.W, state.H);
+                    if (typeof syncCoGSlidersFromState === 'function') syncCoGSlidersFromState();
+                    if (typeof syncOogCargoUI === 'function') syncOogCargoUI(false);
+                }
                 rebuildCargoAndRig(resetSymLugs);
+                syncPostResizePhysics(resetSymLugs);
             });
         }
     };
@@ -117,7 +143,7 @@ export function bindDimensionsAndOogSteppers(deps) {
         let next = rawNext;
         if (target === 'weight') {
             state.weightUserSet = true;
-            next = Math.max(2, Math.round(next / 2) * 2);
+            next = roundWeightT(next);
         }
         if (snapMainDimToIso(target, next)) return;
         state[target] = next;
@@ -131,7 +157,9 @@ export function bindDimensionsAndOogSteppers(deps) {
         if (target === 'weight' && typeof autoSizeGearForLoad === 'function') {
             autoSizeGearForLoad(next, { betaWorstDeg: 40 });
         }
-        rebuildCargoAndRig(target === 'L' || target === 'W' || target === 'H');
+        const isDim = target === 'L' || target === 'W' || target === 'H';
+        rebuildCargoAndRig(isDim);
+        syncPostResizePhysics(isDim);
     };
     document.querySelectorAll('.btn-step-cargo').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -160,6 +188,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                 if (inpEl) inpEl.value = val;
                 if (vEl) vEl.textContent = val.toFixed(2);
                 rebuildCargoAndRig(false);
+                syncPostResizePhysics(true);
             });
         }
     };
@@ -184,6 +213,7 @@ export function bindDimensionsAndOogSteppers(deps) {
             if (inpEl) inpEl.value = next;
             if (vEl) vEl.textContent = next.toFixed(2);
             rebuildCargoAndRig(false);
+            syncPostResizePhysics(true);
         });
     });
 

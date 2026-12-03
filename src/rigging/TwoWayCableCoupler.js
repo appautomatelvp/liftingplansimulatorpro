@@ -171,22 +171,23 @@ export class TwoWayCableCoupler {
     }
   }
 
-  /** Builds a solid OBB + floor collider for XPBD slack cable draping under gravity. */
-  buildGravityDrapeCollider(pad = 0.028) {
-    const solidIds = ['cargo', 'oog_payload'].filter((id) => this.bridge.bodyIds.has(id));
-    const floorMinY = (this.bridge.floorY || 0) + pad;
+  /** Builds a solid OBB + beam + dunnage + sloped floor collider for XPBD slack cable draping under gravity. */
+  buildGravityDrapeCollider(stateOrPad = 0.028) {
+    const pad = typeof stateOrPad === 'number' ? stateOrPad : 0.028, st = typeof stateOrPad === 'object' ? stateOrPad : null;
+    const solidIds = ['cargo', 'oog_payload', ...(this.bridge.beamBodyIds || [])].filter((id) => this.bridge.bodyIds.has(id));
+    for (const id of this.bridge.bodyIds || []) if (String(id).startsWith('dunnage_')) solidIds.push(id);
+    const baseFloorY = (this.bridge.floorY || 0) + pad, slopeRad = st?.groundSlopeDeg ? (Number(st.groundSlopeDeg) * Math.PI) / 180 : 0;
+    const padHalfL = Math.max(((Number(st?.L) || 6) + 3.2) * 0.5, 3.2), liftY = Math.abs(slopeRad) > 1e-4 ? (Math.abs(Math.sin(slopeRad)) * padHalfL + 0.024) : 0;
     return (p) => {
+      const floorMinY = Math.abs(slopeRad) > 1e-4 && Math.abs(p.x) <= padHalfL + 0.5 ? Math.max(baseFloorY, baseFloorY + liftY - p.x * Math.tan(slopeRad)) : baseFloorY;
       if (p.y < floorMinY) p.y = floorMinY;
       for (let i = 0; i < solidIds.length; i++) {
-        const id = solidIds[i];
-        const cols = this.bridge.bodyMeta.get(id)?.colliders || [];
+        const id = solidIds[i], cols = this.bridge.bodyMeta.get(id)?.colliders || [];
         if (!cols.length) continue;
         const tf = this.bridge.getTransform(id);
-        _qBody.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
-        _qInv.copy(_qBody).invert();
+        _qBody.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w); _qInv.copy(_qBody).invert();
         for (let c = 0; c < cols.length; c++) {
-          const box = cols[c];
-          if (box.type !== 'box') continue;
+          const box = cols[c]; if (box.type !== 'box') continue;
           const ox = box.offset?.x || 0, oy = box.offset?.y || 0, oz = box.offset?.z || 0;
           _locP.set(p.x - tf.position.x, p.y - tf.position.y, p.z - tf.position.z).applyQuaternion(_qInv);
           const dx = _locP.x - ox, dy = _locP.y - oy, dz = _locP.z - oz;

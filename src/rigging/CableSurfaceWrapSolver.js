@@ -1,5 +1,6 @@
 // @purpose: Quấn đường cáp 4 nhánh quanh vỏ kiện hàng đặc biệt (Biến áp, Bồn, Xe) chống đâm xuyên thân kim loại, tính lực ép hướng tâm 2T*sin(theta/2) và tác dụng mô-men lệch tâm CoG thật trong Rapier3D
 import * as THREE from 'three';
+import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
 
 const _q = new THREE.Quaternion();
 const _qInv = new THREE.Quaternion();
@@ -10,13 +11,15 @@ const _rCog = new THREE.Vector3();
 
 const SPECIALTY_WRAP_CARGOS = new Set([
   'transformer', 'vessel', 'tank', 'pressure_vessel', 'vehicle', 'car', 'bus',
-  'generator', 'machine', 'machinery', 'turbine', 'pipe', 'steel_pipe', 'coil', 'steel_coil', 'cylinder', 'custom_cad'
+  'generator', 'machine', 'machinery', 'turbine', 'pipe', 'steel_pipe', 'coil', 'steel_coil',
+  'cylinder', 'custom_cad', 'excavator', 'boat', 'wind_nacelle', 'offshore_skid',
+  'flatrack', 'flatrack20', 'opentop', 'opentop40', 'platform', 'platform20'
 ]);
 
 export function shouldWrapCargoHull(cargoType) {
   const key = String(cargoType || '').toLowerCase();
   if (SPECIALTY_WRAP_CARGOS.has(key)) return true;
-  return /transform|vessel|tank|car|bus|vehic|pipe|coil|cylind|machin|generat|turbin/.test(key);
+  return /transform|vessel|tank|car|bus|vehic|pipe|coil|cylind|machin|generat|turbin|excavat|boat|nacelle|flatrack|opentop|platform/.test(key);
 }
 
 /**
@@ -39,9 +42,9 @@ export function wrapTautCableAroundCargoHull({
     return { wrapped: false, points: [pA, pB], bendAngleRad: 0, radialCrushN: 0 };
   }
 
-  const hx = Math.max(0.25, (Number(dims.L) || 6) * 0.5) + pad;
-  const hy = Math.max(0.25, (Number(dims.H) || 2.4) * 0.5) + pad;
-  const hz = Math.max(0.25, (Number(dims.W) || 2.4) * 0.5) + pad;
+  const subParts = buildCargoCompoundSubParts(cargoType, {
+    ...(dims || {}), L: dims.L || 6, W: dims.W || 2.4, H: dims.H || 2.4
+  });
   _q.set(cargoQuat?.x || 0, cargoQuat?.y || 0, cargoQuat?.z || 0, cargoQuat?.w !== undefined ? cargoQuat.w : 1).normalize();
   _qInv.copy(_q).invert();
 
@@ -55,22 +58,32 @@ export function wrapTautCableAroundCargoHull({
   for (let i = 0; i <= samples; i++) {
     const t = i / samples;
     _p.lerpVectors(_locA, _locB, t);
-    // Keep endpoints anchored exactly at lug / hook; push interior points outside solid shell
+    // Keep endpoints anchored at lug / hook; push interior points outside EVERY compound sub-part
     if (i > 0 && i < samples) {
-      const inX = Math.abs(_p.x) < hx;
-      const inY = Math.abs(_p.y) < hy;
-      const inZ = Math.abs(_p.z) < hz;
-      if (inX && inY && inZ) {
-        wrapped = true;
-        const dx = hx - Math.abs(_p.x);
-        const dyTop = hy - _p.y;
-        const dz = hz - Math.abs(_p.z);
-        if (dyTop >= 0 && dyTop <= dx && dyTop <= dz) {
-          _p.y = hy;
-        } else if (dx <= dz) {
-          _p.x = (_p.x >= 0 ? 1 : -1) * hx;
-        } else {
-          _p.z = (_p.z >= 0 ? 1 : -1) * hz;
+      for (let pi = 0; pi < subParts.length; pi++) {
+        const sp = subParts[pi];
+        if (sp.kind === 'cylinder') {
+          const lx = _p.x - sp.cx, ly = _p.y - sp.cy, lz = _p.z - sp.cz;
+          const effR = (sp.radius || Math.max(sp.hy, sp.hz)) + pad;
+          if (Math.abs(lx) < sp.hx + pad) {
+            const rad = Math.hypot(ly, lz);
+            if (rad < effR) {
+              wrapped = true;
+              const s = rad > 1e-5 ? (effR / rad) : 1;
+              _p.y = sp.cy + (rad > 1e-5 ? ly * s : effR);
+              _p.z = sp.cz + (rad > 1e-5 ? lz * s : 0);
+            }
+          }
+          continue;
+        }
+        const hx = sp.hx + pad, hy = sp.hy + pad, hz = sp.hz + pad;
+        const rx = _p.x - sp.cx, ry = _p.y - sp.cy, rz = _p.z - sp.cz;
+        if (Math.abs(rx) < hx && Math.abs(ry) < hy && Math.abs(rz) < hz) {
+          wrapped = true;
+          const dx = hx - Math.abs(rx), dyTop = hy - ry, dz = hz - Math.abs(rz);
+          if (dyTop >= 0 && dyTop <= dx && dyTop <= dz) _p.y = sp.cy + hy;
+          else if (dx <= dz) _p.x = sp.cx + (rx >= 0 ? hx : -hx);
+          else _p.z = sp.cz + (rz >= 0 ? hz : -hz);
         }
       }
     }

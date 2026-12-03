@@ -67,7 +67,7 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     if (!b || !activeCargoVisual) return false;
     if (state.beamType !== 'basket' && RIG && RIG.buildCompoundBeamCollider && RIG.resolveCompoundContact && phy.cargoPos) {
         const cargoCol = RIG.buildCompoundCargoCollider({ center: phy.cargoPos, quat: phy.cargoQuat, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.6 });
-        const beamCol = RIG.buildCompoundBeamCollider({ center: b.x, quat: b.q, spanX: b.len || state.beamLength || 6, beamHeight: Math.max(0.28, beamCargoContactPad(b) * 2), isHBeam: state.beamType === 'hbeam' });
+        const beamCol = RIG.buildCompoundBeamCollider({ center: b.x, quat: b.q, spanX: b.len || state.beamLength || 6, beamHeight: Math.max(0.28, beamCargoContactPad(b) * 2), isHBeam: state.beamType === 'lifting_beam' || state.beamType === 'frame' });
         const satHit = RIG.resolveCompoundContact(beamCol, cargoCol);
         if (satHit.collided && satHit.penetrationM > 0.0005) {
             const satN = new THREE.Vector3(satHit.normal.x, satHit.normal.y, satHit.normal.z);
@@ -127,7 +127,13 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
         if (deepest < 0.002) break;
     }
     const spec = getRigSpec();
-    const shell = cargoShellTopRaw(b.x.x, b.x.z, spec);
+    const halfSpan = Math.max(0.4, (b.len || state.beamLength || 4) * 0.35);
+    const axisDir = new THREE.Vector3(b.axis === 'z' ? 0 : 1, 0, b.axis === 'z' ? 1 : 0).applyQuaternion(b.q);
+    const shell = Math.max(
+        cargoShellTopRaw(b.x.x, b.x.z, spec),
+        cargoShellTopRaw(b.x.x - axisDir.x * halfSpan, b.x.z - axisDir.z * halfSpan, spec),
+        cargoShellTopRaw(b.x.x + axisDir.x * halfSpan, b.x.z + axisDir.z * halfSpan, spec)
+    );
     const seatY = shell + beamCargoContactPad(b);
     if (b.x.y < seatY) b.x.y = seatY;
     const ups = (phy.cables || []).filter(c =>

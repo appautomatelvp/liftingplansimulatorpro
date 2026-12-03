@@ -194,10 +194,10 @@ describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-C
 
       const actions = createDemoSceneActions({ state, phy });
       actions.captureWorkspaceSnapshot();
-      // 3.0s pretension reaches exact tautHookY
+      // 3.0s pretension reaches ~tautHookY - 0.12m (snug without overstretching Tier-2 chains)
       actions.execute('pretensionSmooth', {});
       for (let i = 0; i < 180; i++) actions.stepTransitions(1 / 60);
-      expect(phy.hookPos.y).toBeGreaterThanOrEqual(tautY - 0.02);
+      expect(phy.hookPos.y).toBeGreaterThanOrEqual(tautY - 0.15);
 
       // 5.5s trial lift lifts 19.75m 42T vessel >= 2.2m above tautHookY (well clear of floor before Act 4)
       actions.execute('trialLiftSmooth', {});

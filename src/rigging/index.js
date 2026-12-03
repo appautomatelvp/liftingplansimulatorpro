@@ -28,6 +28,7 @@ export * from './InextensibleCableGuard.js';
 export * from './SolidCollisionGuard.js';
 export * from './CableSurfaceWrapSolver.js';
 export * from './CargoShapeColliderFactory.js';
+export * from './CargoPhysicsProfileRegistry.js';
 export * from './ImpactDestructionFX.js';
 export * from './CraneTippingAndCollision.js';
 export * from './WebbingSlingMeshBuilder.js';

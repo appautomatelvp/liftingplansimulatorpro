@@ -63,7 +63,7 @@ export function extractDunnageCollidersForRapier(dunnageGroup, state = {}) {
  */
 export function applyWindForceToRapierCargo({ bridge, phy, state, frameDt = 1 / 60 } = {}) {
   if (!bridge?.ready || !bridge.bodyIds?.has('cargo') || !phy || !state) return false;
-  const windSpd = Number(phy.liveWindMs ?? state.wind?.speedMs ?? 0);
+  const windSpd = Number(phy.liveWindMs ?? state.wind?.speedMps ?? state.wind?.speedMs ?? 0);
   const rainMmH = Number(phy.liveRainMmH ?? state.weather?.rainMmH ?? 0);
   if (windSpd < 0.5 && rainMmH < 0.5) return false;
 

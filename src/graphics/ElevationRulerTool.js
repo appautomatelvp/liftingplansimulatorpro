@@ -1,5 +1,6 @@
 // @purpose: Vẽ cây thước đo cao độ 3D so với mặt đất, cho phép kéo đặt vị trí và điểm đỏ rà chuột mọi chi tiết.
 import { pickBestElevationHoverPoint } from './ElevationRulerMath.js';
+import { computeCargoTrueBounds } from '../rigging/CargoPhysicsProfileRegistry.js';
 
 export function computeElevationMarkers({ THREE, state = {}, phy = {} }) {
   let hookY = phy.hookPos ? Math.max(0, phy.hookPos.y) : 0;
@@ -19,18 +20,17 @@ export function computeElevationMarkers({ THREE, state = {}, phy = {} }) {
   let cargoTopY = 0;
   let cargoBottomY = 0;
   if (phy.cargoPos) {
-    const hx = (state.L || 6.0) * 0.5;
-    const hy = (state.H || 2.5) * 0.5;
-    const hz = (state.W || 2.4) * 0.5;
+    const tb = computeCargoTrueBounds(state.cargoType, state);
+    const hx = tb.maxHalfX, hyBot = -tb.halfH, hyTop = tb.topY, hz = tb.maxHalfZ;
     const q = phy.cargoQuat;
     let minY = Infinity;
     let maxY = -Infinity;
     for (const sx of [-1, 1]) {
-      for (const sy of [-1, 1]) {
+      for (const ly of [hyBot, hyTop]) {
         for (const sz of [-1, 1]) {
-          let wy = sy * hy;
+          let wy = ly;
           if (q) {
-            const v = THREE ? new THREE.Vector3(sx * hx, sy * hy, sz * hz).applyQuaternion(q) : null;
+            const v = THREE ? new THREE.Vector3(sx * hx, ly, sz * hz).applyQuaternion(q) : null;
             if (v) wy = v.y;
           }
           const y = phy.cargoPos.y + wy;
@@ -39,8 +39,8 @@ export function computeElevationMarkers({ THREE, state = {}, phy = {} }) {
         }
       }
     }
-    cargoBottomY = Math.max(0, Number.isFinite(minY) ? minY : phy.cargoPos.y - hy);
-    cargoTopY = Math.max(cargoBottomY, Number.isFinite(maxY) ? maxY : phy.cargoPos.y + hy);
+    cargoBottomY = Math.max(0, Number.isFinite(minY) ? minY : phy.cargoPos.y + hyBot);
+    cargoTopY = Math.max(cargoBottomY, Number.isFinite(maxY) ? maxY : phy.cargoPos.y + hyTop);
   }
 
   return { hookY, spreaderY, cargoTopY, cargoBottomY };
@@ -56,7 +56,7 @@ function makeSpriteLabel(THREE, borderColor = '#38bdf8') {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(4.4, 0.96, 1);
+  sprite.scale.set(3.0, 0.68, 1);
   sprite.renderOrder = 25;
   sprite.userData._lastText = '';
   sprite.userData._redraw = (text, accent = borderColor) => {

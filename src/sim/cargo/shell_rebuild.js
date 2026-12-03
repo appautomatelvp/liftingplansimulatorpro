@@ -230,9 +230,10 @@
             if (customCargoMeshes && customCargoMeshes[cargoType] && !isoTypes.includes(cargoType)) {
                 if (cargoType === 'car') {
                     const ly = lugElevPreset === 'bottom' ? (-H / 2 + 0.16)
-                        : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.08));
+                        : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.04));
+                    const lz = lugElevPreset === 'bottom' ? (W * 0.45) : (W * 0.44);
                     for (let i = 0; i < Math.min(4, wantN); i++) {
-                        state.lugs[i].set(signs[i][0] * (L * 0.38), ly, signs[i][1] * (W * 0.52));
+                        state.lugs[i].set(signs[i][0] * (L * 0.36), ly, signs[i][1] * lz);
                         state.lugNormals[i].set(0, lugElevPreset === 'bottom' ? -1 : 1, 0);
                     }
                     return;
@@ -247,7 +248,7 @@
 
             if (isoTypes.includes(cargoType) && lugElevPreset !== 'mid') {
                 const topY = (cargoType === 'platform' || cargoType === 'platform20')
-                    ? (-H / 2 + Math.min(H * 0.24, 0.36))
+                    ? (H / 2 - 0.03)
                     : (H / 2);
                 const ly = lugElevPreset === 'bottom' ? (-H / 2 + 0.08) : topY;
                 const ny = lugElevPreset === 'bottom' ? -1 : 1;
@@ -264,12 +265,12 @@
                 return;
             }
             if (cargoType === 'car' || cargoType === 'boat') {
-                // Vehicle: chassis mounts just outside the body flanks so lower legs wrap the exterior
+                // Vehicle: roof cant-rail / chassis mounts anchored strictly on body metal (never floating outboard)
                 const ly = cargoType === 'car'
-                    ? (lugElevPreset === 'bottom' ? (-H / 2 + 0.16) : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.08)))
+                    ? (lugElevPreset === 'bottom' ? (-H / 2 + 0.16) : (lugElevPreset === 'mid' ? (-H * 0.08) : (H / 2 - 0.04)))
                     : (-H * 0.42);
-                const lx = cargoType === 'car' ? (L * 0.38) : (L * 0.25);
-                const lz = cargoType === 'car' ? (W * 0.52) : (W * 0.46);
+                const lx = cargoType === 'car' ? (L * 0.36) : (L * 0.25);
+                const lz = cargoType === 'car' ? (W * 0.44) : (W * 0.46);
                 for (let i = 0; i < 4; i++) {
                     state.lugs[i].set(signs[i][0] * lx, ly, signs[i][1] * lz);
                     state.lugNormals[i].set(0, lugElevPreset === 'bottom' ? -1 : 1, 0);

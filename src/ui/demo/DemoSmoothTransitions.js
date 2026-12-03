@@ -64,15 +64,19 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 
   let upperDrop = 0, beamSep = 0;
   if (beamType !== 'none') {
+    const isStsDirect = beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
     if (upperCables.length > 0) {
       for (let i = 0; i < upperCables.length; i++) {
         const len = Number(upperCables[i].L0) || 3.5;
-        const hEff = Math.min(len * 0.96, horizU);
+        const hEff = isStsDirect ? Math.min(len * 0.4, 0.25) : Math.min(len * 0.96, horizU);
         upperDrop = Math.max(upperDrop, Math.sqrt(Math.max(0.04, len * len - hEff * hEff)));
       }
-    } else upperDrop = Math.max(1.2, horizU * 0.85);
+    } else upperDrop = isStsDirect ? 0.65 : Math.max(1.2, horizU * 0.85);
 
-    const sepMap = { spreader: 0.44, lifting_beam: 0.48, frame: 0.36, basket: 0.28, container_spreader: 0.50 };
+    const sepMap = {
+      spreader: 0.44, lifting_beam: 0.48, frame: 0.36, basket: 0.28,
+      container_spreader: 0.50, inline4: 1.85, inline8: 2.35, spatial8: 2.35
+    };
     if (beamType === 'cascaded' || beamType === 'modular_truss') {
       const hMax = hangerCables.length ? Math.max(...hangerCables.map((c) => Number(c.L0) || 1.0)) : 1.0;
       beamSep = 0.44 + hMax;
@@ -102,15 +106,22 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
 
     let targetY, duration;
     if (mode === 'pretension') {
-      // Stop ~0.12m shy of lift-off so slack pulls out smoothly without breaking Tier-2 chains
       targetY = Math.max(startY + 0.25, tautHookY - 0.12);
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 3.0;
-      if (st) st.poseLock = false;
       phy._setDownActive = false; phy._trialLiftActive = false;
       phy._autoTargetClearanceM = 0; phy.autoHoistActive = true; phy.hoistSpeed = 0;
     } else {
       const curClr = Math.max(0, Number(phy.groundClearance) || 0);
-      targetY = Math.max(startY, tautHookY) + Math.max(0.6, liftOffset - curClr);
+      let computedTarget = Math.max(startY, tautHookY) + Math.max(0.6, liftOffset - curClr);
+      if (typeof window !== 'undefined' && typeof window.autoPositionHookForLift === 'function' && phy.hoist?.kin) {
+        const prevT = phy.hookTarget.y;
+        window.autoPositionHookForLift(liftOffset);
+        if (Number.isFinite(phy.hookTarget.y) && phy.hookTarget.y > startY + 0.2) {
+          computedTarget = Math.max(computedTarget, phy.hookTarget.y);
+        }
+        phy.hookTarget.y = prevT;
+      }
+      targetY = computedTarget;
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 5.5;
       if (st) { st.poseLock = false; st.holdCableLength = false; st.heldCableL0 = null; }
       if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') {
@@ -172,8 +183,9 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
       // Drive ONLY hookTarget.y through the real physics winch (NEVER teleport hookPos or hoist.kin!)
       phy.hookTarget.y = nextY;
       phy.hoistSpeed = 0;
+      phy.autoHoistActive = true;
       if (!phy.hoist?.kin) phy.hookPos.y = nextY;
-      if (st) st.poseLock = false;
+      if (hoistJob.mode === 'trialLift' && st) st.poseLock = false;
       if (u >= 1) {
         if (hoistJob.mode === 'pretension') phy.autoHoistActive = false;
         hoistJob = null;

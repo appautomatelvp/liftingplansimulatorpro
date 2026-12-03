@@ -152,13 +152,16 @@ export function createDemoSceneActions(runtime = null) {
     transitions.cancelAll();
     const st = getState(), phy = getPhy();
     healAllBrokenCablesAndResetFlags({ state: st, phy });
-    if (typeof window !== 'undefined' && typeof window.resetToInitialPreLiftState === 'function') {
-      window.resetToInitialPreLiftState();
+    if (phy) phy.damagePct = 0;
+    if (typeof window !== 'undefined') {
+      window.SafeLiftStructuralDamage?.reset?.();
+      window.SafeLiftUnifiedPhysics?.reset?.();
+      if (typeof window.resetToInitialPreLiftState === 'function') window.resetToInitialPreLiftState();
     }
   };
 
   const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const st = getState(), doc = typeof document !== 'undefined' ? document : null;
+    const st = getState(), phy = getPhy(), doc = typeof document !== 'undefined' ? document : null;
     const val = (id, fb) => doc?.getElementById(id)?.value ?? fb;
     const chk = (id, fb) => (doc?.getElementById(id) ? Boolean(doc.getElementById(id).checked) : fb);
     snapshot = {
@@ -166,10 +169,13 @@ export function createDemoSceneActions(runtime = null) {
       mode2D: Boolean(doc?.getElementById('btn-proj-2d')?.classList?.contains('active')),
       displayOptions: st?.displayOptions ? { ...st.displayOptions } : null,
       xrayCargo: Boolean(st?.xrayCargo),
-      windMs: parseFloat(val('rng-wind-speed', 3.5)), gust: chk('chk-wind-gust', false), rainMmH: parseFloat(val('rng-rain-mmh', 0)),
-      fractureOn: typeof window !== 'undefined' ? window.SafeLiftStructuralDamage?.isEnabled?.() : undefined,
+      windMs: Number(st?.wind?.baseSpeedMps ?? parseFloat(val('rng-wind-speed', 3.5))),
+      gust: chk('chk-wind-gust', false),
+      rainMmH: Number(st?.weather?.rainBaseMmH ?? parseFloat(val('rng-rain-mmh', 0))),
+      fractureOn: typeof window !== 'undefined' ? window.SafeLiftStructuralDamage?.enabled : undefined,
       dunnageQty: val('sel-dunnage-qty', '2'), dunnageSection: val('sel-dunnage-section', '200x200'),
-      cargoSoil: val('sel-cargo-soil', 'concrete'), slopeDeg: parseFloat(val('rng-ground-slope', 0)),
+      cargoSoil: val('sel-cargo-soil', 'concrete'), slopeDeg: Number(st?.groundSlopeDeg ?? parseFloat(val('rng-ground-slope', 0))),
+      hookPosY: Number.isFinite(phy?.hookPos?.y) ? phy.hookPos.y : null,
       drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
       cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
       controlsTarget: controls?.target ? { x: controls.target.x, y: controls.target.y, z: controls.target.z } : null,
@@ -188,26 +194,21 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const restoreWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const snap = snapshot, st = getState();
-    setProjection(false);
-    healAndResetRigPreservingCargo();
+    const snap = snapshot, st = getState(), phy = getPhy();
+    setProjection(false); healAndResetRigPreservingCargo();
     if (snap) {
-      setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg });
-      setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn });
-      setInputVal('sel-gfx-preset', snap.preset, 'change');
-      setToggleButton('btn-xray', snap.xrayCargo);
-      if (snap.displayOptions && st?.displayOptions) {
-        Object.assign(st.displayOptions, snap.displayOptions);
-        if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
-      }
+      setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg, rampSec: 0 });
+      setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn, rampSec: 0 });
+      if (st?.wind) { st.wind.baseSpeedMps = snap.windMs; st.wind.speedMps = snap.windMs; st.wind.enabled = snap.windMs > 0.01; }
+      if (st?.weather) { st.weather.rainBaseMmH = snap.rainMmH; st.weather.rainMmH = snap.rainMmH; }
+      if (phy && snap.hookPosY != null && phy.hookPos && phy.hookTarget) { phy.hookPos.y = snap.hookPosY; phy.hookTarget.y = snap.hookPosY; }
+      setInputVal('sel-gfx-preset', snap.preset, 'change'); setToggleButton('btn-xray', snap.xrayCargo);
+      if (snap.displayOptions && st?.displayOptions) { Object.assign(st.displayOptions, snap.displayOptions); if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.(); }
       if (snap.mode2D) setProjection(true);
       if (camera?.position && snap.cameraPos) camera.position.set(snap.cameraPos.x, snap.cameraPos.y, snap.cameraPos.z);
       if (controls?.target && snap.controlsTarget) controls.target.set(snap.controlsTarget.x, snap.controlsTarget.y, snap.controlsTarget.z);
       if (controls) controls.enabled = true;
-      if (st?.cameraFollow && snap.camFollow) {
-        Object.assign(st.cameraFollow, snap.camFollow);
-        if (typeof window !== 'undefined') window.syncCameraFollowUI?.();
-      }
+      if (st?.cameraFollow && snap.camFollow) { Object.assign(st.cameraFollow, snap.camFollow); if (typeof window !== 'undefined') window.syncCameraFollowUI?.(); }
       if (snap.drawerOpen) clickEl('#btn-toggle-drawer');
     }
     snapshot = null;
@@ -230,7 +231,7 @@ export function createDemoSceneActions(runtime = null) {
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
       case 'safeRecoveryLift':
         setProjection(false); healAndResetRigPreservingCargo();
-        setSiteControls(params); setWeather(params); setOverlays(params);
+        setSiteControls({ ...params, rampSec: 0 }); setWeather(params); setOverlays(params);
         transitions.startHoistSCurve('trialLift'); break;
       case 'outroCraneOut': setOverlays(params); break;
       default: break;
