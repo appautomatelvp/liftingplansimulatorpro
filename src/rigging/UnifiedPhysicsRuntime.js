@@ -10,6 +10,7 @@ import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFrom
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from './UnifiedEnvironmentSync.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
+import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -168,8 +169,11 @@ export function installUnifiedPhysicsRuntime() {
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
       bridge.stepFrame(frameDt);
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
+      const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });
+      enforceBeamCargoNonPenetration({ bridge, phy });
       const rInfo = rupture.stepFrame(frameDt);
-      fracture.evaluateFrame({ cargoFloorImpactMps: rInfo.speedDrop });
+      const impactMps = Math.max(rInfo.speedDrop || 0, floorRes.impactSpeedMps || 0);
+      fracture.evaluateFrame({ cargoFloorImpactMps: impactMps });
       coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.() || null });
 
       const cTf = bridge.getTransform('cargo');
@@ -180,8 +184,8 @@ export function installUnifiedPhysicsRuntime() {
         pos: cTf.position, quat: cTf.quaternion, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.4, floorY: 0
       });
       phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
-      phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || phy.groundClearance <= 0.03);
-      evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: rInfo.speedDrop });
+      phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || floorRes.corrected || phy.groundClearance <= 0.03);
+      evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: impactMps });
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);

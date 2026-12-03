@@ -24,6 +24,7 @@ export * from './SlingStaticDrawCache.js';
 export * from './RuptureTelemetryCalculator.js';
 export * from './UnifiedEnvironmentSync.js';
 export * from './InextensibleCableGuard.js';
+export * from './SolidCollisionGuard.js';
 export * from './WebbingSlingMeshBuilder.js';
 export * from './UnifiedHoistProfile.js';
 export * from './FlatRackLashingPhysics.js';
