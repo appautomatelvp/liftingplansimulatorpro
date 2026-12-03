@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 10:50 | Nhánh: feat/horizon-clouds | Commit cuối: faf4b41 feat(physics,fx): step 5 - add Unreal-style kinetic damage%, instanced sparks/dust, 6-DOF debris stepping, and visual OOG strap snap (5 minutes ago)
+Cập nhật: 2026-12-03 10:52 | Nhánh: feat/horizon-clouds | Commit cuối: 352ae43 feat(crane,physics): step 6 - add crane tipping angle, cabin collision guard, boom length sync, and slew pendulum kick (87 seconds ago)
 Tổng: 500 file, 92945 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
