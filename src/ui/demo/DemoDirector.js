@@ -189,6 +189,7 @@ export function createDemoDirector({
 
     if (!paused) {
       while (nextCueIdx < cues.length && t >= cues[nextCueIdx].tSec) { fireCue(cues[nextCueIdx]); nextCueIdx++; }
+      sceneActions.stepTransitions?.(dt);
       if (currentChapterIdx === 0 && t < 19.0) {
         timeLapseAccum += dt;
         if (timeLapseAccum >= 0.04) { timeLapseAccum = 0; sceneActions.applyTimeLapseAt?.(t, lastCtx.envManager); }

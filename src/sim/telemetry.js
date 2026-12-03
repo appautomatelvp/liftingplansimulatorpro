@@ -1101,10 +1101,14 @@
                 domElem._cOpacity = opacityStr;
             }
             if (opacityStr === '0') return;
-            const lx = `${Math.round(xPx * 2) * 0.5}px`;
-            const ty = `${Math.round(yPx * 2) * 0.5}px`;
-            if (domElem._cLeft !== lx) { domElem.style.left = lx; domElem._cLeft = lx; }
-            if (domElem._cTop !== ty) { domElem.style.top = ty; domElem._cTop = ty; }
+            if (!domElem._cAnchored) {
+                domElem.style.left = '0px';
+                domElem.style.top = '0px';
+                domElem.style.willChange = 'transform';
+                domElem._cAnchored = true;
+            }
+            const tf = `translate3d(${xPx.toFixed(2)}px, ${yPx.toFixed(2)}px, 0) translate(-50%, -50%)`;
+            if (domElem._cTransform !== tf) { domElem.style.transform = tf; domElem._cTransform = tf; }
         }
         function _setElemTextCached(domElem, text, className) {
             if (!domElem) return;

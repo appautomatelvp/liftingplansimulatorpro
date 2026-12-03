@@ -621,17 +621,23 @@
                 if (zLink0.lengthSq() < 1e-8) zLink0 = nParentA.clone();
                 zLink0.normalize();
 
-                let kCursor = 1;
                 const writeLink = (typeof RIG !== 'undefined' && RIG.writeChainLinkInstanceMatrix)
-                    ? RIG.writeChainLinkInstanceMatrix
-                    : null;
-                for (let i = 0; i < linkCount; i++) {
-                    const d = Math.min(total - 1e-4, Math.max(0, step * (i + 0.5)));
-                    while (kCursor < acc.length - 1 && acc[kCursor] < d) kCursor++;
-                    const span = Math.max(1e-6, acc[kCursor] - acc[kCursor - 1]);
-                    const t = THREE.MathUtils.clamp((d - acc[kCursor - 1]) / span, 0, 1);
-                    if (writeLink) {
-                        writeLink(THREE, instances, i, pts[kCursor - 1], pts[kCursor], t, (i % 2 === 0) ? zLink0 : zEnd, sx, sy, upY);
+                    ? RIG.writeChainLinkInstanceMatrix : null;
+                const bishopFrames = (typeof RIG !== 'undefined' && RIG.computeParallelTransportChainFrames)
+                    ? RIG.computeParallelTransportChainFrames(THREE, pts, acc, total, linkCount, zEnd, upY) : null;
+                if (writeLink && bishopFrames) {
+                    for (let i = 0; i < linkCount; i++) {
+                        const f = bishopFrames[i];
+                        if (f) writeLink(THREE, instances, i, f.p0, f.p1, f.t, f.normal, sx, sy, upY);
+                    }
+                } else {
+                    let kCursor = 1;
+                    for (let i = 0; i < linkCount; i++) {
+                        const d = Math.min(total - 1e-4, Math.max(0, step * (i + 0.5)));
+                        while (kCursor < acc.length - 1 && acc[kCursor] < d) kCursor++;
+                        const span = Math.max(1e-6, acc[kCursor] - acc[kCursor - 1]);
+                        const t = THREE.MathUtils.clamp((d - acc[kCursor - 1]) / span, 0, 1);
+                        if (writeLink) writeLink(THREE, instances, i, pts[kCursor - 1], pts[kCursor], t, (i % 2 === 0) ? zLink0 : zEnd, sx, sy, upY);
                     }
                 }
                 instances.count = linkCount;
@@ -784,9 +790,12 @@
                     // Hook master crown (inset 0) uses master tube; otherwise shackle bow stock
                     const parentRA = (crownA < 1e-6) ? masterTubeR : shackleTubeR;
                     const pullA = childTubeR + parentRA;
-                    const seatA = (slingObj.pinA && slingObj.pinA.isVector3)
-                        ? slingObj.pinA.clone().addScaledVector(leaveA, crownA - pullA)
-                        : pts[0].clone().addScaledVector(leaveA, -(topLen - pullA));
+                    // Master Link bottom-arc seat already includes steel-on-steel bearing contact (r_M + r_C)
+                    const seatA = slingObj.masterSeatDirect && slingObj.pinA?.isVector3
+                        ? slingObj.pinA.clone()
+                        : ((slingObj.pinA && slingObj.pinA.isVector3)
+                            ? slingObj.pinA.clone().addScaledVector(leaveA, crownA - pullA)
+                            : pts[0].clone().addScaledVector(leaveA, -(topLen - pullA)));
                     const nA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3)
                         ? slingObj.parentNormalA : new THREE.Vector3(0, 0, 1);
                     orientEndLink(slingObj.chainTopA, seatA, leaveA, nA);

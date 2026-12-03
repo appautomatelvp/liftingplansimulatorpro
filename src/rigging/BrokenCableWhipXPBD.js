@@ -1,6 +1,11 @@
-// @purpose: Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm CCD cho hai nửa cáp đứt hoặc cáp tháo chốt
+// @purpose: Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm Node+Segment CCD kèm nảy đàn hồi (e=0.28), ma sát trượt (mu=0.45) & ngủ chống rung cho cáp đứt
 import * as THREE from 'three';
-import { applyMaterialCoulombContact, resolveSweptSphereObbCCD } from './CollisionMaterialSolver.js';
+import {
+  resolveSweptCableNodeCCD,
+  applyBrokenCableBounceAndFriction,
+  resolveBranchSegmentMidpointsCCD,
+  settleBranchSleepIfCalm
+} from './BrokenCableSegmentCCD.js';
 
 const GRAVITY = 9.81;
 const MAX_RECOIL_SPEED = 35;
@@ -142,7 +147,7 @@ export class BrokenCableWhipSimulator {
     };
   }
 
-  _stepBranch(branch, anchorWorld, subDt, obbBoxes, groundY, pairId) {
+  _stepBranch(branch, anchorWorld, subDt, obbBoxes, groundY) {
     if (!branch) return;
     if (branch.pinStart && anchorWorld) {
       branch.positions[0].copy(anchorWorld);
@@ -150,6 +155,7 @@ export class BrokenCableWhipSimulator {
     }
     const drag = Math.exp(-this.profile.airDamping * subDt);
     const vel = new THREE.Vector3();
+    let contactCount = 0;
     for (let i = 0; i < branch.positions.length; i++) {
       if (branch.invMasses[i] === 0) continue;
       const pos = branch.positions[i];
@@ -157,9 +163,10 @@ export class BrokenCableWhipSimulator {
       vel.subVectors(pos, prev).multiplyScalar(drag / subDt);
       vel.y -= GRAVITY * subDt;
       const candidate = pos.clone().addScaledVector(vel, subDt);
-      const hit = resolveSweptSphereObbCCD(pos, candidate, this.radiusM, obbBoxes, groundY);
+      const hit = resolveSweptCableNodeCCD(pos, candidate, this.radiusM, obbBoxes, groundY);
       if (hit.collided) {
-        const res = applyMaterialCoulombContact(vel, hit.normal, pairId, branch.massPerNode, subDt);
+        contactCount++;
+        const res = applyBrokenCableBounceAndFriction(vel, hit.normal);
         prev.copy(hit.position).addScaledVector(res.velocity, -subDt);
         pos.copy(hit.position);
       } else {
@@ -171,11 +178,14 @@ export class BrokenCableWhipSimulator {
       solveDistancePass(branch);
       if (branch.pinStart && anchorWorld) branch.positions[0].copy(anchorWorld);
     }
+    // Post-constraint Node + Segment-Midpoint Swept CCD vs Cargo/Beam OBB & floor
+    resolveBranchSegmentMidpointsCCD(branch, this.radiusM, obbBoxes, groundY);
     for (let i = 0; i < branch.positions.length; i++) {
       if (branch.invMasses[i] === 0) continue;
-      const hit = resolveSweptSphereObbCCD(branch.previous[i], branch.positions[i], this.radiusM, obbBoxes, groundY);
-      if (hit.collided) branch.positions[i].copy(hit.position);
+      const hit = resolveSweptCableNodeCCD(branch.previous[i], branch.positions[i], this.radiusM, obbBoxes, groundY);
+      if (hit.collided) { contactCount++; branch.positions[i].copy(hit.position); }
     }
+    settleBranchSleepIfCalm(branch, subDt, contactCount);
   }
 
   stepSingleStub(anchorPos, tipHint, stubLen, dt, { obbBoxes = [], groundY = 0, pairId = 'steel_on_steel', tensionN = 0 } = {}) {

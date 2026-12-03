@@ -423,15 +423,33 @@
             let dirA = dirs.leave.clone();
             let dirB = dirs.arrive.clone();
 
-            // Fan multiple hook-hung legs along the master-link bottom bar (side-by-side rings)
-            let hookFan = 0;
-            if (cable && cable.a && cable.a.kind === 'hook' && (role === 'upper' || role === 'leg')) {
+            // Fan multiple hook-hung legs along the Master Link bottom saddle arc (steel-on-steel r_M + r_C, >= 2.4 * r_C spacing)
+            let masterSeatWorld = null;
+            if (cable && cable.a && cable.a.kind === 'hook' && (role === 'upper' || role === 'leg') && !isBrokenStub) {
                 const hookCables = (phy.cables || []).filter(c =>
                     c.role === role && c.a && c.a.kind === 'hook' && !(typeof cableIsBroken === 'function' && cableIsBroken(c)));
-                const nFan = Math.max(1, hookCables.length);
-                const fanIdx = Math.max(0, hookCables.findIndex(c => c.index === index));
-                hookFan = (fanIdx - (nFan - 1) * 0.5) * 0.034;
-                sling.drawMeta.hookFanOffset = hookFan;
+                const masterNVec = new THREE.Vector3(1, 0, 0);
+                if (typeof hookAssemblyGroup !== 'undefined' && hookAssemblyGroup) {
+                    const mqTmp = new THREE.Quaternion();
+                    hookAssemblyGroup.getWorldQuaternion(mqTmp);
+                    masterNVec.applyQuaternion(mqTmp);
+                }
+                const mlBearing = (typeof masterLinkMesh !== 'undefined' && masterLinkMesh?.userData?.bearing) || null;
+                const rIn = mlBearing ? Math.max(0.045, mlBearing.width * 0.5 - mlBearing.tubeR) : 0.068;
+                const rM = mlBearing ? mlBearing.tubeR : 0.022;
+                const rC = (typeof chainEndLinkTubeRadius === 'function' ? chainEndLinkTubeRadius(THREE.MathUtils.clamp(((sling.drawMeta.diaMm || 16) / 16) * 0.82, 0.72, 1.12)) : 0.014);
+                const branches = hookCables.map(hc => ({
+                    index: hc.index,
+                    dir: (typeof attachWorld === 'function' ? attachWorld(hc.b).sub(attachWorld(hc.a)) : dirA.clone())
+                }));
+                const seats = (typeof RIG !== 'undefined' && RIG.computeMasterLinkSaddleSeats)
+                    ? RIG.computeMasterLinkSaddleSeats(branches, { center: pointA, planeNormal: masterNVec, upAxis: { x: 0, y: 1, z: 0 }, innerRadius: rIn, masterTubeR: rM, couplingTubeR: rC })
+                    : [];
+                const mine = seats.find(s => s.index === index);
+                if (mine) {
+                    masterSeatWorld = new THREE.Vector3(mine.seatPoint.x, mine.seatPoint.y, mine.seatPoint.z);
+                    sling.drawMeta.hookFanOffset = mine.offsetFromCenter.z;
+                }
             }
 
             const slingLook = itemSlingType || 'wire';
@@ -539,11 +557,13 @@
                 }
             }
 
-            // Visual seat on the master-link bottom bar: fan along link width.
-            // Master is so le with the hook (opening in YZ) → width spans local Z.
-            const seatA = pointA.clone();
-            if (Math.abs(hookFan) > 1e-6 && !isBrokenStub) seatA.z += hookFan;
+            // Visual seat on the master-link bottom saddle arc (shifts both pinA and visA uniformly so chain exits cleanly)
+            const seatA = masterSeatWorld ? masterSeatWorld.clone() : pointA.clone();
+            if (masterSeatWorld && !isBrokenStub) {
+                visA.add(masterSeatWorld.clone().sub(pointA));
+            }
             sling.pinA = seatA;
+            sling.masterSeatDirect = Boolean(masterSeatWorld && !isBrokenStub);
             // True hardware pin for end-B (cargo/beam) — never the path tip after insets
             sling.pinB = pointB.clone();
             // Hardware leave through the bow (pin → sling). Keep SEPARATE from draped
@@ -597,12 +617,6 @@
                     : ((cable && cable.b && cable.b.kind === 'cargo')
                         ? hardwareCrownOffset(hwTypeNow, cargoShackleScale(cable.b.index || 0))
                         : 0);
-            }
-
-            // Keep rendered path start on the fanned seat axis
-            if (Math.abs(hookFan) > 1e-6 && !isBrokenStub) {
-                const shift = seatA.clone().sub(pointA);
-                visA.add(shift);
             }
 
             // Pass 1: solve path so pinA/pinB + hwLeave* are set (needed for so-le nesting)

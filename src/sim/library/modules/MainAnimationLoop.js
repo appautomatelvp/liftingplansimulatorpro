@@ -52,7 +52,8 @@ export function runAnimateFrame(deps) {
         }
         pushReplaySample();
     }
-    updateSceneAndTelemetry();
+
+    // Step 2: Update Camera FIRST & lock world matrix so 2D labels/gizmos have ZERO 1-frame lag!
     if (typeof updateWeatherFx === 'function') updateWeatherFx(dt);
     updateCameraCinema(dt);
 
@@ -67,6 +68,22 @@ export function runAnimateFrame(deps) {
     if (state.demoActive && typeof window !== 'undefined' && window.SafeLiftDemo?.applyCameraFrame) {
         window.SafeLiftDemo.applyCameraFrame(dt, { camera, controls, state, phy });
     }
+    if (phy.shakeOff) camera.position.sub(phy.shakeOff);
+    if (!phy.shakeOff) phy.shakeOff = new THREE.Vector3();
+    else phy.shakeOff.set(0, 0, 0);
+    if ((phy.shakeAmp || 0) > 0.004) {
+        phy.shakeOff.set(
+            (Math.random() - 0.5) * phy.shakeAmp,
+            (Math.random() - 0.5) * phy.shakeAmp * 0.6,
+            (Math.random() - 0.5) * phy.shakeAmp
+        );
+        camera.position.add(phy.shakeOff);
+        phy.shakeAmp *= 0.86;
+    }
+    if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
+
+    // Step 3: Project 2D DOM labels, telemetry & 3D gizmos AFTER camera matrix is finalized
+    updateSceneAndTelemetry();
 
     if (simAudio) {
         const winchSpeed = phy.hoistSpeed || 0;
@@ -85,19 +102,6 @@ export function runAnimateFrame(deps) {
             maxFallSpeed = Math.max(maxFallSpeed, -phy.oogState.worldVel.y);
         }
         simAudio.updateFallWind(maxFallSpeed);
-    }
-
-    if (phy.shakeOff) camera.position.sub(phy.shakeOff);
-    if (!phy.shakeOff) phy.shakeOff = new THREE.Vector3();
-    else phy.shakeOff.set(0, 0, 0);
-    if ((phy.shakeAmp || 0) > 0.004) {
-        phy.shakeOff.set(
-            (Math.random() - 0.5) * phy.shakeAmp,
-            (Math.random() - 0.5) * phy.shakeAmp * 0.6,
-            (Math.random() - 0.5) * phy.shakeAmp
-        );
-        camera.position.add(phy.shakeOff);
-        phy.shakeAmp *= 0.86;
     }
 
     [phy.sparkGroup, phy.dustGroup].forEach(group => {

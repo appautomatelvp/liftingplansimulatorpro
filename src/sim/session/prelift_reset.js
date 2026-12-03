@@ -356,6 +356,7 @@
                 'Đã hạ đất. Kiện sát mặt đất, cáp chùng.' + gapNote
             );
         }
+        if (typeof window !== 'undefined') window.resetToInitialPreLiftState = resetToInitialPreLiftState;
 
         /**
          * Nhớm cáp: giữ kiện hàng chạm đất (0.00 m), kéo móc cẩu và dầm ngáng lên đúng

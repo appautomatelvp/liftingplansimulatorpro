@@ -1,8 +1,9 @@
-// @purpose: Tạo và chia sẻ bộ geometry tái sử dụng 60 FPS cho 5 loại dây cẩu (xích EN 818-2, cáp thép, cáp vải tròn, cáp bẹ, grommet)
+// @purpose: Tạo và chia sẻ bộ geometry tái sử dụng 60 FPS cho 5 loại dây cẩu (xích EN 818-2 chuẩn innerLen=3d/innerWidth=1.35d/outerLen=5d, cáp thép, cáp vải tròn, cáp bẹ, grommet)
 import {
     createHelicalWireStrandGeometry,
     createRoundSlingWrinkleGeometry
 } from './SlingStrandAndEndHardware.js';
+import { getEn818ChainSpec } from './ChainLinkInterlockMath.js';
 
 export function mergeBufferGeometries(THREE, geos) {
     let totalPos = 0, totalIdx = 0;
@@ -47,7 +48,7 @@ export function createGrommetDoubleStrandGeometry(THREE, radius = 0.013, length 
 
 export function createSharedSlingGeometries(THREE) {
     class StadiumCurve extends THREE.Curve {
-        constructor(straightHalf = 0.013, radius = 0.019) {
+        constructor(straightHalf = 0.0132, radius = 0.0188) {
             super();
             this.sH = straightHalf;
             this.R = radius;
@@ -79,14 +80,16 @@ export function createSharedSlingGeometries(THREE) {
         }
     }
 
-    const CHAIN_LINK_MAJOR = 0.019;
-    const CHAIN_LINK_TUBE = 0.008;
-    const CHAIN_LINK_STRAIGHT = 0.013;
+    // EN 818-2 normalized 16mm reference link: innerLen=3.0*d, innerWidth=1.35*d, outerLen=5.0*d, pitch=innerLen-0.06*d
+    const en818 = getEn818ChainSpec(0.016);
+    const CHAIN_LINK_MAJOR = en818.majorRadius;
+    const CHAIN_LINK_TUBE = en818.tubeRadius;
+    const CHAIN_LINK_STRAIGHT = en818.straightHalf;
     const CHAIN_LINK_GEO = new THREE.TubeGeometry(
-        new StadiumCurve(CHAIN_LINK_STRAIGHT, CHAIN_LINK_MAJOR), 28, CHAIN_LINK_TUBE, 12, true
+        new StadiumCurve(CHAIN_LINK_STRAIGHT, CHAIN_LINK_MAJOR), 30, CHAIN_LINK_TUBE, 12, true
     );
-    const CHAIN_NOMINAL_PITCH = 2 * (CHAIN_LINK_STRAIGHT + CHAIN_LINK_MAJOR - CHAIN_LINK_TUBE);
-    const CHAIN_NEST_PITCH = CHAIN_NOMINAL_PITCH;
+    const CHAIN_NOMINAL_PITCH = en818.pitch;
+    const CHAIN_NEST_PITCH = en818.pitch;
 
     const WIRE_SEG_GEO = createHelicalWireStrandGeometry(THREE, 0.018, 1.0, 18, 6);
     const ROUND_SEG_GEO = createRoundSlingWrinkleGeometry(THREE, 0.018, 1.0, 16, 6);

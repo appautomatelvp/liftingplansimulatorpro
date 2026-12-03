@@ -10,6 +10,7 @@ export * from './CompoundColliders.js';
 export * from './LoadPathGravity.js';
 export * from './CollisionMaterialSolver.js';
 export * from './BrokenCableWhipXPBD.js';
+export * from './BrokenCableSegmentCCD.js';
 export * from './CableMaterialBehavior.js';
 export * from './RigidInertialDynamics.js';
 export * from './TrueMeshSurfaceContact.js';
@@ -39,6 +40,11 @@ export * from './TwoWayCableCoupler.js';
 export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
+export {
+  getEn818ChainSpec,
+  computeMasterLinkSaddleSeats,
+  computeParallelTransportChainFrames
+} from '../sim/rigging/pool/ChainLinkInterlockMath.js';
 import * as RiggingPhysicsSolver from './RiggingPhysicsSolver.js';
 import * as riggingUIStore from './riggingUIStore.js';
 import * as CollisionMaterialSolver from './CollisionMaterialSolver.js';

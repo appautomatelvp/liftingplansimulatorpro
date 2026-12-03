@@ -44,12 +44,15 @@ export function settleBrokenTipOnSolids(tip, vel, previous, pad, deps) {
   }
   if (!touching || !normal) return;
   const into = vel.dot(normal);
-  if (into < 0) vel.addScaledVector(normal, -into);
-  // Surface friction kills only tangential energy; it must not pin the
-  // tip against an inclined container roof.
+  if (into < 0) {
+    // Elastic metallic/concrete bounce (e ≈ 0.28) when fast; quiet settle below 0.08 m/s
+    const bounceE = Math.abs(into) < 0.08 ? 0 : 0.28;
+    vel.addScaledVector(normal, -(1 + bounceE) * into);
+  }
+  // Kinetic slide friction (mu ≈ 0.45) kills tangential jitter without pinning on steep slopes
   const vn = normal.clone().multiplyScalar(vel.dot(normal));
-  vel.sub(vn).multiplyScalar(0.84).add(vn);
-  if (previous && tip.distanceToSquared(previous) < 1e-7 && vel.lengthSq() < 0.004) vel.set(0, 0, 0);
+  vel.sub(vn).multiplyScalar(0.55).add(vn);
+  if (vel.length() < 0.04) vel.set(0, 0, 0);
 }
 
 export function stepFreeRopeTip(tip, vel, pin, restLen, dt, opts, deps) {

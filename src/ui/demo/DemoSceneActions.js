@@ -1,7 +1,8 @@
-// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (dọn sạch overlay Show-Then-Hide, cắt cáp động mọi cấu hình, Time-Lapse Hồi 1 & Snapshot/Restore 100%)
+// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động)
 import { healAllBrokenCablesAndResetFlags } from '../../sim/session/modules/FullResetHealHelper.js';
 import { LIGHTING_PRESETS } from '../../graphics/HorizonSkyDome.js';
 import { sampleTimeLapseAtmosphere, applyTimeLapseAtmosphere } from './DemoTimeLapseSky.js';
+import { createDemoSmoothTransitions } from './DemoSmoothTransitions.js';
 
 export { sampleTimeLapseAtmosphere };
 
@@ -57,6 +58,7 @@ export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAl
 export function createDemoSceneActions(runtime = null) {
   const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
   const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
+  const transitions = createDemoSmoothTransitions({ getState, getPhy });
   let snapshot = null;
 
   const closeUiPanels = () => {
@@ -105,23 +107,23 @@ export function createDemoSceneActions(runtime = null) {
     if (ruler !== undefined) setCheckbox('chk-disp-ruler', ruler);
   };
 
-  const setWeather = ({ windMs, gust, rainMmH, fractureOn } = {}) => {
-    if (windMs !== undefined) setInputVal('rng-wind-speed', windMs, 'input');
+  const setWeather = ({ windMs, gust, rainMmH, fractureOn, rampSec = 0 } = {}) => {
+    if (windMs !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-wind-speed', windMs, rampSec) : setInputVal('rng-wind-speed', windMs, 'input'));
     if (gust !== undefined) setCheckbox('chk-wind-gust', gust);
-    if (rainMmH !== undefined) setInputVal('rng-rain-mmh', rainMmH, 'input');
+    if (rainMmH !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-rain-mmh', rainMmH, rampSec) : setInputVal('rng-rain-mmh', rainMmH, 'input'));
     if (fractureOn !== undefined && typeof window !== 'undefined') window.SafeLiftStructuralDamage?.setEnabled?.(Boolean(fractureOn));
   };
 
-  const setSiteControls = ({ dunnageQty, dunnageSection, cargoSoil, slopeDeg } = {}) => {
+  const setSiteControls = ({ dunnageQty, dunnageSection, cargoSoil, slopeDeg, rampSec = 0 } = {}) => {
     if (dunnageQty !== undefined) setInputVal('sel-dunnage-qty', dunnageQty, 'change');
     if (dunnageSection !== undefined) setInputVal('sel-dunnage-section', dunnageSection, 'change');
     if (cargoSoil !== undefined) setInputVal('sel-cargo-soil', cargoSoil, 'change');
-    if (slopeDeg !== undefined) setInputVal('rng-ground-slope', slopeDeg, 'input');
+    if (slopeDeg !== undefined) (rampSec > 0 ? transitions.startEnvRamp('rng-ground-slope', slopeDeg, rampSec) : setInputVal('rng-ground-slope', slopeDeg, 'input'));
   };
 
   const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
 
-  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.34, fractureOn, clearFirst } = {}) => {
+  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.32, fractureOn, clearFirst } = {}) => {
     if (clearFirst) clearAllTechOverlays();
     const st = getState(), phy = getPhy();
     if (!st && !phy) return { cut: false, cutList: [] };
@@ -140,9 +142,17 @@ export function createDemoSceneActions(runtime = null) {
     return { cut: true, cutList };
   };
 
-  const healAndResetRig = () => {
-    healAllBrokenCablesAndResetFlags({ state: getState(), phy: getPhy() });
-    clickEl('#btn-hard-reset');
+  /**
+   * STRICT ZERO CARGO RESET: heals broken cables & seats the user's CURRENT cargo/beam/sling cleanly.
+   * NEVER clicks `#btn-hard-reset` (which could invoke `resetToUserInitialBaselineState` and revert to flatrack!).
+   */
+  const healAndResetRigPreservingCargo = () => {
+    transitions.cancelAll();
+    const st = getState(), phy = getPhy();
+    healAllBrokenCablesAndResetFlags({ state: st, phy });
+    if (typeof window !== 'undefined' && typeof window.resetToInitialPreLiftState === 'function') {
+      window.resetToInitialPreLiftState();
+    }
   };
 
   const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
@@ -178,7 +188,7 @@ export function createDemoSceneActions(runtime = null) {
   const restoreWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
     const snap = snapshot, st = getState();
     setProjection(false);
-    healAndResetRig();
+    healAndResetRigPreservingCargo();
     if (snap) {
       setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg });
       setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn });
@@ -210,12 +220,16 @@ export function createDemoSceneActions(runtime = null) {
       case 'setFocusInspect': setOverlays(params); break;
       case 'setProjectionAndTheme': setOverlays(params); if (params.mode2D !== undefined) setProjection(params.mode2D); break;
       case 'setSkyAndSite': setOverlays(params); setSiteControls(params); break;
-      case 'pretension': clickEl('#btn-pretension'); break;
-      case 'trialLift': clickEl('#btn-test-lift'); break;
+      case 'pretension':
+      case 'pretensionSmooth': transitions.startHoistSCurve('pretension'); break;
+      case 'trialLift':
+      case 'trialLiftSmooth': transitions.startHoistSCurve('trialLift'); break;
       case 'setWeatherAndSway': setWeather(params); if (params.sway) clickEl('#btn-swing-test'); break;
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
       case 'safeRecoveryLift':
-        setProjection(false); healAndResetRig(); setSiteControls(params); setWeather(params); setOverlays(params); clickEl('#btn-test-lift'); break;
+        setProjection(false); healAndResetRigPreservingCargo();
+        setSiteControls(params); setWeather(params); setOverlays(params);
+        transitions.startHoistSCurve('trialLift'); break;
       case 'outroCraneOut': setOverlays(params); break;
       default: break;
     }
@@ -223,6 +237,7 @@ export function createDemoSceneActions(runtime = null) {
 
   return {
     execute, clearAllTechOverlays, applyTimeLapseAt: applyTimeLapseAtmosphere, cutNextLiveCable,
+    stepTransitions: (dt) => transitions.step(dt),
     captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot,
     restoreCleanWorkspace: restoreWorkspaceSnapshot, closeUiPanels
   };
