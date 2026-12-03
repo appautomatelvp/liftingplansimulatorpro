@@ -167,9 +167,11 @@ export function bindSiteAndBoomControls(deps) {
     const valBoomLenSlider = document.getElementById('val-boom-len-slider');
     if (rngBoomLen && valBoomLenSlider) {
         rngBoomLen.addEventListener('input', () => {
-            valBoomLenSlider.textContent = `${parseFloat(rngBoomLen.value).toFixed(1)} m`;
+            const lenVal = parseFloat(rngBoomLen.value) || 36;
+            if (deps.state) deps.state.craneBoomLengthM = lenVal;
+            valBoomLenSlider.textContent = `${lenVal.toFixed(1)} m`;
             const lmiBoomLen = document.getElementById('lmi-boom-len');
-            if (lmiBoomLen) lmiBoomLen.textContent = `${parseFloat(rngBoomLen.value).toFixed(1)} m`;
+            if (lmiBoomLen) lmiBoomLen.textContent = `${lenVal.toFixed(1)} m`;
         });
     }
 
@@ -177,9 +179,11 @@ export function bindSiteAndBoomControls(deps) {
     const valBoomAngSlider = document.getElementById('val-boom-ang-slider');
     if (rngBoomAng && valBoomAngSlider) {
         rngBoomAng.addEventListener('input', () => {
-            valBoomAngSlider.textContent = `${parseFloat(rngBoomAng.value).toFixed(1)}°`;
+            const angVal = parseFloat(rngBoomAng.value) || 71.5;
+            if (deps.state) deps.state.craneBoomAngleDeg = angVal;
+            valBoomAngSlider.textContent = `${angVal.toFixed(1)}°`;
             const lmiBoomAng = document.getElementById('lmi-boom-ang');
-            if (lmiBoomAng) lmiBoomAng.textContent = `${parseFloat(rngBoomAng.value).toFixed(1)}°`;
+            if (lmiBoomAng) lmiBoomAng.textContent = `${angVal.toFixed(1)}°`;
         });
     }
 
