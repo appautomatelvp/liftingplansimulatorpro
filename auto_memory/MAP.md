@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 08:49 | Nhánh: feat/horizon-clouds | Commit cuối: 9a3d930 fix(3d): step 5 - remove floating brand decals in hook_only/gantry/basket and calibrate spreader scale (3 minutes ago)
-Tổng: 500 file, 92530 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 08:51 | Nhánh: feat/horizon-clouds | Commit cuối: 735f878 fix(standards): step 6 - align H-Beam worst-case beta, STS 90-deg LAF, ruler hook height and gross/hook clarity (2 minutes ago)
+Tổng: 500 file, 92539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3207 dòng)
@@ -286,7 +286,7 @@ Tổng: 500 file, 92530 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
 | `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
-| `src/saas/tier_entitlements.js` | 201 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
+| `src/saas/tier_entitlements.js` | 205 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 42 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
@@ -483,7 +483,7 @@ Tổng: 500 file, 92530 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
-| `src/styles/app.css` | 1018 |  |
+| `src/styles/app.css` | 1023 |  |
 | `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
 | `src/styles/cad_studio.css` | 141 | Giao diện toàn màn hình Visual 3D CAD Studio (Than chì lì + Vàng công nghiệp, bố cục 3 cột chuẩn Paint 3D & SolidCraft.io) |
 | `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |

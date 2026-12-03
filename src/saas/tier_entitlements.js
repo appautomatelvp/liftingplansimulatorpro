@@ -151,7 +151,11 @@ export function subscribeTierEntitlements(db, onChange, onError) {
     doc(db, 'system_config', 'tier_entitlements'),
     (snap) => onChange?.(normalizeTierEntitlementsDoc(snap.exists() ? snap.data() : {})),
     (err) => {
-      console.error('❌ [CMS - subscribeTierEntitlements]: Lỗi đồng bộ ma trận gói', err);
+      if (err?.code === 'permission-denied') {
+        onChange?.(normalizeTierEntitlementsDoc({}));
+      } else {
+        console.error('❌ [CMS - subscribeTierEntitlements]: Lỗi đồng bộ ma trận gói', err);
+      }
       onError?.(err);
     }
   );
