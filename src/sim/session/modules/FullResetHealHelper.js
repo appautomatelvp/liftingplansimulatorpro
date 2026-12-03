@@ -122,6 +122,9 @@ export function healAllBrokenCablesAndResetFlags({
     if (window.SafeLiftStructuralDamage && activeCargoVisual) {
       window.SafeLiftStructuralDamage.reset(activeCargoVisual);
     }
+    if (window.RIG?.syncOogBrokenStrapsVisual && activeCargoVisual) {
+      window.RIG.syncOogBrokenStrapsVisual(activeCargoVisual, false);
+    }
     if (window.SafeLiftUnifiedPhysics) {
       window.SafeLiftUnifiedPhysics.reset();
     }

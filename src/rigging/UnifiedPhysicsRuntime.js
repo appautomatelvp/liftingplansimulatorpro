@@ -8,11 +8,12 @@ import { registerLinksFromSimCables, syncLinksToSimCables, syncShacklesToLiveAnc
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
-import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from './UnifiedEnvironmentSync.js';
+import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage } from './UnifiedEnvironmentSync.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
 import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush } from './CargoShapeColliderFactory.js';
+import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -30,7 +31,7 @@ export function installUnifiedPhysicsRuntime() {
   if (window.SafeLiftUnifiedPhysics) return window.SafeLiftUnifiedPhysics;
 
   let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null, activeScenarioKey = null;
-  let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null;
+  let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null, impactFx = null;
   let oogVisualCenter = null, lastSnapshot = null;
 
   const getScenarioKey = (s, p) => `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${Math.round((s?.gear?.beam?.lengthM || s?.beamL || 0) * 100)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
@@ -124,6 +125,7 @@ export function installUnifiedPhysicsRuntime() {
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
     reset() {
       disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null;
+      impactFx?.reset?.();
       syncToggleLabel();
     },
     stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, dunnageGroup = null, hwMeshes = [], jointLinks = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
@@ -191,6 +193,25 @@ export function installUnifiedPhysicsRuntime() {
       phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
       phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || floorRes.corrected || phy.groundClearance <= 0.03);
       evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: impactMps });
+      if (phy.oogState?.strapsBroken) syncOogBrokenStrapsVisual(activeCargoVisual, true);
+      if (window.SafeLiftStructuralDamage?.stepFrame) {
+        window.SafeLiftStructuralDamage.stepFrame({
+          cables: buildLiveCablesForStructuralDamage({ phy, attachWorld }),
+          cargoVelY: -impactMps, cargoMassT: (bridge.bodyMeta.get('cargo')?.massKg || 10000) / 1000, floorY: 0
+        });
+      }
+      const dmgSumNow = window.SafeLiftStructuralDamage?.getSummary?.() || null;
+      const kinDmg = computeKineticImpactDamagePct({
+        massKg: bridge.bodyMeta.get('cargo')?.massKg || (state.weight || 10) * 1000,
+        impactSpeedMps: impactMps, brokenPartsCount: dmgSumNow?.brokenCount || 0,
+        crushedPartsCount: dmgSumNow?.crushedCount || 0, dunnageCrushed: Boolean(phy.dunnageCrushed), strapsBroken: Boolean(phy.oogState?.strapsBroken)
+      });
+      if (kinDmg > (phy.damagePct || 0)) phy.damagePct = kinDmg;
+      if (impactMps > 1.4 && window.sceneRenderer?.scene) {
+        if (!impactFx) impactFx = createImpactParticleBurstFX(window.sceneRenderer.scene);
+        impactFx.triggerImpactBurst({ origin: { x: cTf.position.x, y: 0.15, z: cTf.position.z }, intensity: Math.min(2.2, impactMps * 0.35) });
+      }
+      impactFx?.step?.(frameDt, 0);
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }
       const hTf = bridge.getTransform('hook_block');
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);
