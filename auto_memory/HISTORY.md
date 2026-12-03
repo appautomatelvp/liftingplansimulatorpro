@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 20:09 [feat] Nâng cấp vật lý siêu thực 6 Pha toàn bộ 16 loại hàng + Resize + Lồng móc xích 0mm xuyên + Demo 60 FPS: hồ sơ biên thật 16 hàng & đà kê đúng trục, collider ghép & nền dốc khớp Rapier3D, diệt báo gãy giả, quấn cáp & CCD toàn cảnh, tời S-Curve thích nghi & khôi phục sạch Esc
+- Nhánh: feat/horizon-clouds | Commit trước đó: d8f327c
+- File: CargoPhysicsProfileRegistry.js,SmoothGroundSlope.js,RiggingMultibodyBridge.js,RiggingCompoundColliders.js,SolidCollisionGuard.js,CargoShapeColliderFactory.js,PartContactDetector.js,DynamicRuptureHandler.js,TwoWayCableCoupler.js,BrokenCableSegmentCCD.js,ChainLinkInterlockMath.js,DemoSmoothTransitions.js,DemoSceneActions.js,all_16_cargos_hyper_realism.test.js
+
 ## 2026-12-03 13:26 [feat] Nang cap chuan mo phong vat ly AAA: khop noi Master Link-xich EN 818-2 (xoe >=2.4*r_C, Parallel Transport 0/90), cap dut Node+Segment CCD nay dan hoi e=0.28, Demo khoa cung kien hang goc, Frustum-Fit 14%, S-Curve nang ha va dong bo thu tu khung hinh translate3d
 - Nhánh: feat/horizon-clouds | Commit trước đó: aa2c8d4
 - File: src/sim/rigging/pool/ChainLinkInterlockMath.js,src/sim/rigging/pool/SharedSlingGeometries.js,src/sim/rigging/pool/index.js,src/sim/rigging/draw_update.js,src/sim/physics/step_engine.js,src/rigging/BrokenCableSegmentCCD.js,src/rigging/BrokenCableWhipXPBD.js,src/rigging/index.js,src/sim/physics/cables/BrokenCableStubDynamics.js,src/sim/session/prelift_reset.js,src/sim/library/modules/MainAnimationLoop.js,src/sim/telemetry.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,test/chain_interlock_and_whip_ccd.test.js,test/demo_mode_beat_sync.test.js
