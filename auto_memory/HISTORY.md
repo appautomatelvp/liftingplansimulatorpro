@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 09:01 [feat] Hoan tat 7/7 buoc hop nhat 1 bo may vat ly duy nhat & chuan hoa mo phong 3D (go nut Bat/Tat 3D, dong bo da ke/nen doc 5 do/gio/va cham, khoa NGUY HIEM khi dut cap, Basket khong xuyen goc, xoa decal bay lo lung, chuan hoa goc bat loi H-Beam & STS 90 do, 92/92 Vitest 530/530 & 20/20 Playwright E2E)
+- Nhánh: feat/horizon-clouds | Commit trước đó: c598370
+- File: src/rigging/UnifiedEnvironmentSync.js,src/rigging/RuptureTelemetryCalculator.js,src/rigging/UnifiedPhysicsRuntime.js,src/rigging/UnifiedOogAndBeamSync.js,src/graphics/JobsiteSiteVisuals.js,src/graphics/BrandDecalHelper.js,src/sim/telemetry.js,test/unified_physics_realism_audit.test.js
+
 ## 2026-12-02 00:22 [feat] Hoan tat 6/6 buoc nang cap hieu nang & em quat laptop (IdleFrameGovernor 60FPS/Smart Idle Sleep 0% GPU, Shadow Freeze + iGPU Intel Arc, diet upload Canvas goc moi frame, cache cap chung, Lazy PBR + 512px + LRU 2 cau, hoan Rapier3D WASM khi ranh + tach 4 chunk Vite) va dong bo 20/20 Playwright E2E + 91/91 Vitest (524/524)
 - Nhánh: feat/horizon-clouds | Commit trước đó: e30da8d
 - File: src/graphics/IdleFrameGovernor.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/pbr/LazyPBRRegistry.js,src/rigging/SlingStaticDrawCache.js,src/rigging/UnifiedPhysicsRuntime.js,vite.config.js,e2e/layout.spec.js,test/performance_idle_and_ram.test.js

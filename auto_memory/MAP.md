@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 08:51 | Nhánh: feat/horizon-clouds | Commit cuối: 735f878 fix(standards): step 6 - align H-Beam worst-case beta, STS 90-deg LAF, ruler hook height and gross/hook clarity (2 minutes ago)
+Cập nhật: 2026-12-03 09:01 | Nhánh: feat/horizon-clouds | Commit cuối: c598370 feat(ui,test): step 7 - responsive dock bar, clean local dev console, and 6 unified realism Golden Tests (10 minutes ago)
 Tổng: 500 file, 92539 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

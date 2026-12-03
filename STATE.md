@@ -59,19 +59,17 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Nâng cấp Tối ưu Hiệu năng & Êm Quạt Laptop (SafeLift3D Turbo & Quiet Laptop Upgrade)** trên nhánh `feat/horizon-clouds` (sau khi hoàn tất 9 đợt tái cấu trúc Strangler Fig `Wave 1–9` với 100% bridge đồng bộ `0` hàm thiếu):
-  - `src/graphics/IdleFrameGovernor.js` (179L): Khóa trần 60 FPS cho màn 120Hz/144Hz + Smart Idle Sleep `0% GPU` sau `1.2s` đứng yên (kể cả dưới gió nhẹ mặc định `3.5 m/s` khi hàng nằm yên trên sàn), thức dậy `0 ms` khi thao tác.
-  - `src/graphics/ShadowFreezeAndGpuProfile.js` (116L) + `GroundAngleIndicatorUpdater.js` (227L): Tự nhận diện Intel Arc/Iris/UHD iGPU (`2048` shadow / `1.25` DPR), đóng băng Shadow Map khi cảnh tĩnh và dừng hẳn việc vẽ lại/upload Canvas góc độ `60–120` lần/giây.
-  - `src/rigging/SlingStaticDrawCache.js` (63L) + `reconstruction_export.js` (199L): Cache luôn hình học cáp chùng nằm yên trên sàn + vòng lặp zero-alloc không đẻ rác GC.
-  - `src/graphics/pbr/LazyPBRRegistry.js` (79L) + `MaterialsAndSlingFactory.js` (196L) + `CraneVehicleFactory.js` (177L): Nạp lười vật liệu PBR ít dùng, hạ map bê tông/cáp vải xuống `512px`, tắt pre-warm 4 cần cẩu & giữ LRU tối đa 2 cần cẩu.
-  - `UnifiedPhysicsRuntime.js` (222L) + `vite.config.js` (169L): Hoãn nạp `4.34 MB` Rapier3D WASM lúc hàng nằm yên trên sàn (nạp ngay khi bấm Kéo/Cắt/Nhấc thử) & tách gọn 4 vendor chunks (`app.js` giảm 50% từ `3.62 MB` → `1.79 MB`).
-  - Đồng bộ `e2e/layout.spec.js` về `/app/` + thêm `test/performance_idle_and_ram.test.js` (173L).
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` (hoặc mở bản production `npm run preview` để không tốn RAM/CPU Vite dev) rồi theo dõi Task Manager: để yên ~2 giây xem GPU tụt về ~0–3% & quạt máy êm ru, sau đó xoay chuột 3D / bấm Kéo-Hạ / đổi tab 1–6 / cắt cáp để kiểm tra phản hồi tức thì. Khi hài lòng, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
+- **Mục tiêu hiện tại:** Đã hoàn tất 7/7 bước **Hợp nhất 1 Bộ máy Vật lý Duy nhất & Nâng chuẩn Mô phỏng 3D Thực tế (Unified Physics & 3D Realism Upgrade)** trên nhánh `feat/horizon-clouds`:
+  - Gỡ nút Bật/Tắt `#btn-toggle-unified-physics` — hợp nhất thành 1 bộ máy vật lý duy nhất đồng bộ đà gỗ kê, nền dốc, gió bão & phá hủy chi tiết (`UnifiedEnvironmentSync.js` 114L).
+  - Chuẩn hóa Telemetry đứt cáp (`RuptureTelemetryCalculator.js` 109L): `Cách Sàn` theo 8 góc xoay thật, `Tải Móc` theo phản lực cáp sống, khóa cứng trạng thái `NGUY HIỂM` khi có bất kỳ cáp nào đứt.
+  - Diệt sạch 3 lỗi xuyên vật thể 3D: mở rộng thanh ngáng `Basket` (`BeamCatalogAndMass.js` 169L), bỏ dính khóa `Hạ đất` + khóa đáy STS không cắm nóc, nâng mặt nền dốc `5.0°` nổi hoàn toàn trên sàn `y>=0` (`JobsiteSiteVisuals.js`).
+  - Hiệu chỉnh đứt dây chằng OOG Flat Rack theo ma sát Coulomb (`UnifiedOogAndBeamSync.js` 159L), xóa biển tên bay lơ lửng (`BrandDecalHelper.js` 188L), chuẩn hóa góc bất lợi H-Beam & STS `90° / TF 1.00`, responsive thanh công cụ đáy & dọn Console local dev.
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` kiểm thử nhanh (đã hết nút chia đôi Bật/Tắt 3D, không còn biển tên bay dưới sàn, thử nền dốc 5°, Basket Spreader, STS và cắt cáp). Khi hài lòng toàn bộ đợt tái cấu trúc + hiệu năng + hợp nhất vật lý, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / chỉnh sửa (`IdleFrameGovernor` 179L, `ShadowFreezeAndGpuProfile` 116L, `SlingStaticDrawCache` 63L, `LazyPBRRegistry` 79L, `MaterialsAndSlingFactory` 196L, `CraneVehicleFactory` 177L, `UnifiedPhysicsRuntime` 222L, `performance_idle_and_ram.test.js` 173L) đều `< 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ file tạo mới / chỉnh sửa (`UnifiedEnvironmentSync` 114L, `RuptureTelemetryCalculator` 109L, `UnifiedPhysicsRuntime` 209L, `UnifiedOogAndBeamSync` 159L, `BrandDecalHelper` 188L, `BeamCatalogAndMass` 169L, `unified_physics_realism_audit.test.js` 170L) đều `< 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, kiểm tra `git diff` xác nhận `0` file `[LOCK-01..06]` bị đụng) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **91/91 file Vitest (`524/524` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, `npm run build` (13 trang, tách chunk sạch) và `npm run check:dist` đều xanh 100%.
+- [x] Toàn bộ **92/92 file Vitest (`530/530` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.
