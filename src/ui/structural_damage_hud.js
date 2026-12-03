@@ -103,13 +103,14 @@ export function installStructuralDamageRuntimeBridge() {
 
   const ensureToggleButton = () => {
     if (toggleBtn && toggleBtn.isConnected) return;
+    const cutGroup = document.querySelector('[data-testid="dock-cut"]');
     const cogBtn = document.getElementById('btn-qt-cog') || document.querySelector('[data-qt="cog"]');
-    const host = cogBtn?.parentElement;
+    const host = cutGroup || cogBtn?.parentElement;
     if (!host) return;
     toggleBtn = document.createElement('button');
     toggleBtn.id = 'btn-toggle-structural-damage';
     toggleBtn.type = 'button';
-    toggleBtn.className = cogBtn.className;
+    toggleBtn.className = 'pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap';
     toggleBtn.style.marginLeft = '2px';
     const syncBtn = () => {
       const vi = getLang() !== 'en';

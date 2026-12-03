@@ -173,6 +173,12 @@
   gap: 3px !important;
 }
 
+.dock-cam-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
 /* ── 3. LIGHT CAD SHEET OVERRIDES ── */
 body.theme-light-cad #dock-hud .hud-header-row,
 body.theme-light-cad #dock-hud .hud-details-panel,

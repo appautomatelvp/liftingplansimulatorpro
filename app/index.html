@@ -384,35 +384,24 @@
         <div id="fit-banner"></div>
         <div id="toast-container" class="toast-container pointer-events-none fixed top-16 right-4 z-[var(--z-toast)] flex flex-col gap-2" data-testid="toast"></div>
 
-        <!-- Master Engineering Bottom Dock Bar -->
+        <!-- Master Engineering Bottom Dock Bar (Streamlined Industrial Pendant) -->
         <div id="bottom-dock-bar">
-            <!-- FOOTER BÊN TRÁI: ĐIỀU CHỈNH CẨU & MÔ PHỎNG AN TOÀN -->
             <div id="footer-left-crane" class="dock-station flex flex-col justify-center gap-1 rounded-xl px-2 py-1 shadow-xl shrink-0">
-                <!-- Hàng 1: Cụm Thử Tải Mô Phỏng (Group A) & Ghi Lại (Group C) -->
+                <!-- Hàng 1: Cụm Vận Hành Mô Phỏng Cốt Lõi, Cắt/Va Chạm & Menu Thêm -->
                 <div class="flex items-center gap-1">
                     <div class="flex items-center gap-1 shrink-0" data-testid="dock-sim">
                         <span class="text-[8.5px] font-extrabold uppercase text-emerald-400 tracking-wider">Mô Phỏng:</span>
-                        <button id="btn-pretension" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold shadow whitespace-nowrap bg-cyan-950/70 hover:bg-cyan-800 text-cyan-300 border border-cyan-500/60 transition" title="Nhóm kiện hàng cho căng cáp: kiện vẫn nằm trên mặt đất nhưng các sợi cáp đã căng sẵn sàng nâng hạ">
+                        <button id="btn-pretension" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold shadow whitespace-nowrap bg-cyan-950/70 hover:bg-cyan-800 text-cyan-300 border border-cyan-500/60 transition" title="Nhớm kiện hàng cho căng cáp: kiện vẫn nằm trên mặt đất nhưng các sợi cáp đã căng sẵn sàng nâng hạ">
                             <span>⚡</span> <span class="dock-label">Nhớm Cáp</span>
                         </button>
                         <button id="btn-test-lift" class="pendant-btn emerald !py-0.5 !px-1.5 text-[10px] font-bold shadow whitespace-nowrap" title="Nhấc thử tải tĩnh và động lên không trung">
                             <span>▶</span> <span class="dock-label">Nhấc Thử</span>
                         </button>
-                        <button id="btn-swing-test" class="pendant-btn blue !py-0.5 !px-1 text-[10px] font-bold whitespace-nowrap" title="Tạo xung lực quán tính kiểm tra đong đưa kiện">
-                            <span>≈</span> <span class="dock-label">Đung Đưa</span>
-                        </button>
-                        <button id="btn-auto-level" class="pendant-btn !py-0.5 !px-1 text-[10px] font-bold text-sky-200 border-sky-500/40 whitespace-nowrap" title="Tự động cân bằng tăng đơ theo trọng tâm CoG">
-                            <span>⚖</span> <span class="dock-label">Cân Bằng</span>
-                        </button>
-                        <button id="btn-reset-initial" class="pendant-btn yellow !py-0.5 !px-1 text-[10px] font-bold whitespace-nowrap" title="Hạ kiện an toàn về nền đà kê">
+                        <button id="btn-reset-initial" class="pendant-btn yellow !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Hạ kiện an toàn về nền đà kê">
                             <span>⤓</span> <span class="dock-label">Hạ Đất</span>
                         </button>
-                        <button id="btn-hard-reset" class="pendant-btn red !py-0.5 !px-1 text-[10px] font-bold text-rose-300 whitespace-nowrap" title="Khôi phục trạng thái xuất phát ban đầu">
+                        <button id="btn-hard-reset" class="pendant-btn red !py-0.5 !px-1.5 text-[10px] font-bold text-rose-300 whitespace-nowrap" title="Khôi phục toàn bộ trạng thái xuất phát ban đầu (gồm nối lại cáp đã cắt)">
                             <span>↺</span> <span class="dock-label">Reset</span>
-                        </button>
-                        <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
-                        <button id="btn-set-baseline" type="button" class="pendant-btn !py-0.5 !px-1 text-amber-200 border-amber-500/50 bg-amber-950/40 hover:bg-amber-900/60 font-semibold text-[10px] whitespace-nowrap btn-action-set-baseline" title="Thiết lập trạng thái ban đầu làm mốc để Reset">
-                            <span>📌</span> <span class="dock-label">Đặt Mốc</span>
                         </button>
                     </div>
 
@@ -420,7 +409,7 @@
 
                     <div class="flex items-center gap-1 shrink-0" data-testid="dock-cut">
                         <button id="btn-cut-tool" type="button" class="pendant-btn !py-0.5 !px-1.5 text-rose-200 border-rose-500/60 bg-rose-950/50 hover:bg-rose-900/70 text-[10px] font-bold whitespace-nowrap inline-flex items-center gap-1" title="Kéo cắt cáp: bật rồi bấm vào cáp/xích để cắt đúng chỗ" data-i18n-title="cutToolTitle">
-                            <svg class="cut-scissors-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                            <svg class="cut-scissors-icon" width="14" height="14" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
                                 <circle cx="9" cy="24" r="4.2" fill="none" stroke="#fb7185" stroke-width="2.4"/>
                                 <circle cx="23" cy="24" r="4.2" fill="none" stroke="#fb7185" stroke-width="2.4"/>
                                 <path fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" d="M11.2 20.6 L6.2 5.8 L14.8 13.8 Z"/>
@@ -433,43 +422,17 @@
 
                     <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
 
-                    <div class="flex items-center gap-1 shrink-0" data-testid="dock-rec">
-                        <button id="btn-rec" type="button" class="pendant-btn !py-0.5 !px-1.5 text-rose-300 border-rose-500/50 bg-rose-950/40 hover:bg-rose-900/60 text-[10px] font-bold whitespace-nowrap" title="Ghi lại chuyển động mô phỏng (quay cần, tời cáp, đong đưa)">
-                            <span>🔴</span> <span class="dock-label">REC</span>
-                        </button>
-                        <button id="btn-replay" type="button" class="pendant-btn !py-0.5 !px-1.5 text-sky-200 border-sky-500/50 bg-sky-950/40 hover:bg-sky-900/60 text-[10px] font-bold whitespace-nowrap" title="Xem lại chuyển động đã ghi">
-                            <span>▶</span> <span class="dock-label">Xem</span>
-                        </button>
-                        <button id="btn-replay-stop" type="button" class="pendant-btn !py-0.5 !px-1 text-slate-300 border-slate-600 bg-slate-800 hover:bg-slate-700 text-[10px] font-bold whitespace-nowrap" title="Dừng ghi hoặc dừng xem lại">
-                            <span>⏹</span> <span class="dock-label">Dừng</span>
-                        </button>
-                        <span id="lbl-replay" class="text-[9px] font-mono font-bold text-amber-300 whitespace-nowrap ml-0.5"></span>
-                    </div>
-
-                    <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
-                    <div class="flex items-center gap-1 shrink-0" data-testid="dock-quick-toggles">
-                        <button id="btn-qt-angle" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Bật/tắt nhanh cung góc Sling 3D">
-                            <span>📐</span> <span class="dock-label">Góc</span>
-                        </button>
-                        <button id="btn-qt-tension" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Bật/tắt nhanh nhãn lực căng cáp">
-                            <span>⚡</span> <span class="dock-label">Lực căng</span>
-                        </button>
-                        <button id="btn-qt-ruler" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Bật/tắt nhanh thước đo độ cao 3D">
-                            <span>📏</span> <span class="dock-label">Thước</span>
-                        </button>
-                        <button id="btn-qt-cog" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Bật/tắt nhanh trục trọng tâm CoG">
-                            <span>🎯</span> <span class="dock-label">CoG</span>
-                        </button>
-                    </div>
+                    <button id="btn-dock-more" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" aria-expanded="false" aria-controls="dock-more-popover" title="Công cụ phụ: Đung đưa, Cân bằng, Đặt mốc, Ghi/Xem lại và Bước tời nhỏ">
+                        <span>⋯</span> <span class="dock-label">Thêm</span>
+                    </button>
                 </div>
 
-                <!-- Hàng 2: Cụm Tời Móc & Quay Cần Cẩu (Group B) -->
+                <!-- Hàng 2: Cụm Tời Móc & Quay Cần Cẩu -->
                 <div class="flex items-center gap-1" data-testid="dock-crane">
                     <span class="text-[8.5px] font-extrabold uppercase text-amber-400 tracking-wider">🪝 Tời:</span>
-                    <button id="btn-hoist-sub1" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1 text-[9px] font-mono font-bold text-slate-300 hover:text-white" data-delta="-1.0" title="Hạ nhanh 1.0m">-1m</button>
-                    <button id="btn-hoist-sub02" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1 text-[9px] font-mono font-bold text-slate-300 hover:text-white" data-delta="-0.2" title="Hạ nhích 0.2m">-0.2</button>
+                    <button id="btn-hoist-sub1" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold text-slate-300 hover:text-white" data-delta="-1.0" title="Hạ nhanh 1.0m">-1m</button>
                     <button id="btn-hoist-down" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px]" title="Bấm/giữ để hạ móc cẩu">⤓ Hạ</button>
-                    
+
                     <div class="flex items-center bg-slate-950 border border-slate-700 rounded px-1 py-0.2">
                         <input type="number" id="num-hook-y" class="w-10 bg-transparent text-right font-mono font-bold text-amber-300 text-[11px] focus:outline-none" min="0.5" max="56.0" step="0.1" value="10.1">
                         <span class="text-slate-400 text-[9px] ml-0.5">m</span>
@@ -478,36 +441,64 @@
                     </div>
 
                     <button id="btn-hoist-up" type="button" class="pendant-btn yellow !py-0.5 !px-1.5 text-[10px] font-bold" title="Bấm/giữ để kéo móc cẩu">⤒ Kéo</button>
-                    <button id="btn-hoist-add02" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1 text-[9px] font-mono font-bold text-amber-300 hover:text-white" data-delta="+0.2" title="Kéo nhích 0.2m">+0.2</button>
-                    <button id="btn-hoist-add1" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1 text-[9px] font-mono font-bold text-amber-300 hover:text-white" data-delta="+1.0" title="Kéo nhanh 1.0m">+1m</button>
-
-                    <button type="button" class="btn-hoist-preset px-1 py-0.2 rounded text-[8.5px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50" data-height="10.1" title="Độ cao chuẩn (10.1m)">10.1m</button>
-                    <button type="button" class="btn-hoist-preset px-1 py-0.2 rounded text-[8.5px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-height="0.2" title="Hạ thử sát đất 200mm">0.2m</button>
+                    <button id="btn-hoist-add1" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold text-amber-300 hover:text-white" data-delta="+1.0" title="Kéo nhanh 1.0m">+1m</button>
 
                     <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
-                    <span class="text-[8.5px] font-extrabold uppercase text-amber-400/90 tracking-wider whitespace-nowrap" title="Tốc độ hoist (nâng/hạ kiện) — hook & spreader dùng chung">Tốc độ:</span>
-                    <span class="text-[8px] text-slate-500 font-bold">Chậm</span>
-                    <input type="range" id="rng-hoist-speed" min="0.25" max="2" step="0.05" value="1" class="w-16 accent-amber-400 cursor-pointer" title="Tốc độ nâng/hạ kiện — hook & spreader cùng một tốc độ (1× ≈ 0.22 m/s)">
-                    <span class="text-[8px] text-slate-500 font-bold">Nhanh</span>
+                    <span class="text-[8.5px] font-extrabold uppercase text-amber-400/90 tracking-wider whitespace-nowrap" title="Tốc độ nâng/hạ kiện — hook &amp; spreader dùng chung">Tốc độ:</span>
+                    <input type="range" id="rng-hoist-speed" min="0.25" max="2" step="0.05" value="1" class="w-16 accent-amber-400 cursor-pointer" title="Tốc độ nâng/hạ kiện — hook &amp; spreader cùng một tốc độ (1× ≈ 0.22 m/s)">
                     <span id="val-hoist-speed" class="text-[10px] font-mono font-bold text-amber-300 min-w-[2.2rem] text-center">1.0×</span>
-                    <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
 
+                    <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
                     <span class="text-[8.5px] font-extrabold uppercase text-sky-400 tracking-wider">Cần:</span>
-                    <button id="btn-slew-left" type="button" class="pendant-btn !py-0.5 !px-1 text-[10px]" title="Quay cần sang trái 5°">↶</button>
-                    <button type="button" class="btn-slew-step pendant-btn !py-0.5 !px-0.5 text-[8.5px] font-mono" data-slew="-15">-15°</button>
-                    <div id="val-slew" class="text-[11px] font-mono font-bold text-sky-300 min-w-[20px] text-center">0°</div>
-                    <button type="button" class="btn-slew-step pendant-btn !py-0.5 !px-0.5 text-[8.5px] font-mono" data-slew="15">+15°</button>
-                    <button id="btn-slew-right" type="button" class="pendant-btn !py-0.5 !px-1 text-[10px]" title="Quay cần sang phải 5°">↷</button>
+                    <button id="btn-slew-left" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px]" title="Quay cần sang trái 5°">↶</button>
+                    <div id="val-slew" class="text-[11px] font-mono font-bold text-sky-300 min-w-[22px] text-center">0°</div>
+                    <button id="btn-slew-right" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px]" title="Quay cần sang phải 5°">↷</button>
+                </div>
+            </div>
+        </div>
 
-                    <div class="h-3 w-px bg-slate-700 mx-0.5"></div>
+        <!-- Popover công cụ phụ của thanh dock đáy (nằm ngoài #bottom-dock-bar để không bị cắt bởi overflow-x) -->
+        <div id="dock-more-popover" role="region" aria-label="Công cụ mô phỏng phụ">
+            <div class="dock-more-section">
+                <div class="dock-more-title">Công cụ thử tải</div>
+                <div class="dock-more-row">
+                    <button id="btn-swing-test" type="button" class="pendant-btn blue !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap" title="Tạo xung lực quán tính kiểm tra đong đưa kiện">
+                        <span>≈</span> <span>Đung Đưa</span>
+                    </button>
+                    <button id="btn-auto-level" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold text-sky-200 whitespace-nowrap" title="Tự động cân bằng tăng đơ theo trọng tâm CoG">
+                        <span>⚖</span> <span>Cân Bằng</span>
+                    </button>
+                    <button id="btn-set-baseline" type="button" class="pendant-btn !py-0.5 !px-1.5 text-amber-200 font-semibold text-[10px] whitespace-nowrap btn-action-set-baseline" title="Thiết lập trạng thái ban đầu làm mốc để Reset">
+                        <span>📌</span> <span>Đặt Mốc</span>
+                    </button>
+                </div>
+            </div>
 
-                    <span class="text-[8.5px] font-extrabold uppercase text-violet-300 tracking-wider">Cam:</span>
-                    <div class="flex items-center gap-0.5" data-testid="dock-cam-behavior">
-                        <button id="btn-cam-cinema" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap !bg-sky-700 !border-sky-400 !text-white" title="Follow — bám theo kiện hàng di chuyển (giữ nguyên góc &amp; zoom)">Follow</button>
-                        <button id="btn-cam-lock" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap text-slate-300" title="Giữ — camera đứng yên tại góc hiện tại">Giữ</button>
-                        <button id="btn-cam-hold-angle" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap text-slate-300" title="Góc — mỗi lần nhấn chuyển 1/12 góc cinematic quanh kiện (chiều kim đồng hồ)">Góc</button>
-                        <button id="btn-cam-flycam" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold whitespace-nowrap text-slate-300" title="Flycam — giả lập góc quay bay chuyên nghiệp, xoay liên tục quanh kiện">Fly</button>
-                    </div>
+            <div class="dock-more-section" data-testid="dock-rec">
+                <div class="dock-more-title">Ghi hình &amp; Xem lại</div>
+                <div class="dock-more-row">
+                    <button id="btn-rec" type="button" class="pendant-btn !py-0.5 !px-1.5 text-rose-300 text-[10px] font-bold whitespace-nowrap" title="Ghi lại chuyển động mô phỏng (quay cần, tời cáp, đong đưa)">
+                        <span>🔴</span> <span>REC</span>
+                    </button>
+                    <button id="btn-replay" type="button" class="pendant-btn !py-0.5 !px-1.5 text-sky-200 text-[10px] font-bold whitespace-nowrap" title="Xem lại chuyển động đã ghi">
+                        <span>▶</span> <span>Xem</span>
+                    </button>
+                    <button id="btn-replay-stop" type="button" class="pendant-btn !py-0.5 !px-1.5 text-slate-300 text-[10px] font-bold whitespace-nowrap" title="Dừng ghi hoặc dừng xem lại">
+                        <span>⏹</span> <span>Dừng</span>
+                    </button>
+                    <span id="lbl-replay" class="text-[9px] font-mono font-bold text-amber-300 whitespace-nowrap"></span>
+                </div>
+            </div>
+
+            <div class="dock-more-section">
+                <div class="dock-more-title">Tinh chỉnh bước nhỏ (Tời &amp; Cần)</div>
+                <div class="dock-more-row">
+                    <button id="btn-hoist-sub02" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-delta="-0.2" title="Hạ nhích 0.2m">-0.2m</button>
+                    <button id="btn-hoist-add02" type="button" class="btn-step-hoist pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-delta="+0.2" title="Kéo nhích 0.2m">+0.2m</button>
+                    <button type="button" class="btn-hoist-preset pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-height="10.1" title="Độ cao chuẩn (10.1m)">10.1m</button>
+                    <button type="button" class="btn-hoist-preset pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-height="0.2" title="Hạ thử sát đất 200mm">0.2m</button>
+                    <button type="button" class="btn-slew-step pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-slew="-15">-15°</button>
+                    <button type="button" class="btn-slew-step pendant-btn !py-0.5 !px-1.5 text-[9.5px] font-mono font-bold" data-slew="15">+15°</button>
                 </div>
             </div>
         </div>
@@ -525,6 +516,11 @@
             <button id="btn-gear-sheet" type="button"></button>
             <button id="btn-rig-fit" type="button"></button>
             <button id="btn-reset-all" type="button"></button>
+            <button id="btn-qt-angle" type="button"></button>
+            <button id="btn-qt-tension" type="button"></button>
+            <button id="btn-qt-ruler" type="button"></button>
+            <button id="btn-qt-cog" type="button"></button>
+            <button id="btn-open-plan-wizard-drawer" type="button"></button>
             <!-- Legacy hdr cargo yaw shims -->
             <button id="hdr-btn-yaw-m5" type="button"></button>
             <input type="number" id="hdr-inp-cargo-yaw" value="0">
@@ -565,12 +561,8 @@
                 <!-- Page 1: CARGO -->
                 <div id="drawer-page-cargo" class="drawer-page active space-y-3">
 
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" id="btn-open-plan-wizard-drawer" class="w-full py-2 px-2 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-500/60 text-sky-100 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tạo phương án kéo theo trình tự câu hỏi">
-                        <span>🧙</span>
-                        <span>Tạo phương án kéo hàng (Wizard)</span>
-                    </button>
-                    <button type="button" id="btn-open-visual-cad-studio" class="w-full py-2 px-2 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/70 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tự vẽ & ghép khối 3D trực quan kiểu Paint 3D / SolidCraft">
+                <div>
+                    <button type="button" id="btn-open-visual-cad-studio" class="w-full py-2 px-2 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/70 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tự vẽ &amp; ghép khối 3D trực quan kiểu Paint 3D / SolidCraft">
                         <span>✏️</span>
                         <span>Vẽ Khối 3D (CAD Studio)</span>
                     </button>
@@ -2977,7 +2969,13 @@
         </div>
 
         <div class="pt-2 border-t border-slate-800">
-            <div class="text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">2. Điểm focus (khi Follow / Góc)</div>
+            <div class="text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">2. Chế độ bám &amp; Điểm focus</div>
+            <div class="dock-cam-grid mb-2" data-testid="dock-cam-behavior">
+                <button id="btn-cam-cinema" type="button" class="pendant-btn !py-1 !px-1.5 text-[10px] font-bold justify-center whitespace-nowrap !bg-sky-700 !border-sky-400 !text-white" title="Follow — bám theo kiện hàng di chuyển (giữ nguyên góc &amp; zoom)">Follow</button>
+                <button id="btn-cam-lock" type="button" class="pendant-btn !py-1 !px-1.5 text-[10px] font-bold justify-center whitespace-nowrap text-slate-300" title="Giữ — camera đứng yên tại góc hiện tại">Giữ</button>
+                <button id="btn-cam-hold-angle" type="button" class="pendant-btn !py-1 !px-1.5 text-[10px] font-bold justify-center whitespace-nowrap text-slate-300" title="Góc — mỗi lần nhấn chuyển 1/12 góc cinematic quanh kiện (chiều kim đồng hồ)">Góc</button>
+                <button id="btn-cam-flycam" type="button" class="pendant-btn !py-1 !px-1.5 text-[10px] font-bold justify-center whitespace-nowrap text-slate-300" title="Flycam — giả lập góc quay bay chuyên nghiệp, xoay liên tục quanh kiện">Fly</button>
+            </div>
             <select id="sel-cam-follow-mode" class="w-full bg-slate-800 text-sky-200 border border-slate-600 rounded px-2 py-1.5 text-[11px] outline-none focus:border-sky-400 cursor-pointer" title="Điểm camera bám theo">
                 <option value="auto" selected>Tự động (kiện + móc)</option>
                 <option value="cog">Trọng tâm CoG</option>
@@ -2990,12 +2988,11 @@
                 <option value="lp4">Tai cẩu LP4</option>
                 <option value="custom">Tọa độ tùy chỉnh…</option>
             </select>
-            <p class="text-[9px] text-slate-500 mt-2 leading-snug">
-                <b class="text-slate-400">Follow</b> = bám theo kiện hàng (giữ nguyên góc &amp; zoom) ·
-                <b class="text-slate-400">Giữ</b> = đứng yên ·
-                <b class="text-slate-400">Góc</b> = mỗi lần nhấn sang góc tiếp theo (12 góc quanh kiện) ·
-                <b class="text-slate-400">Fly</b> = flycam chuyên nghiệp, xoay liên tục quanh kiện.
-                Điều khiển nhanh ở hàng <b class="text-violet-300">Cam</b> dưới cùng.
+            <p class="text-[9px] text-slate-500 mt-1.5 leading-snug">
+                <b class="text-slate-400">Follow</b> = bám kiện ·
+                <b class="text-slate-400">Giữ</b> = cố định ·
+                <b class="text-slate-400">Góc</b> = xoay 1/12 vòng ·
+                <b class="text-slate-400">Fly</b> = bay quanh kiện.
             </p>
         </div>
         <button id="btn-cam-follow" type="button" class="hidden" aria-hidden="true" tabindex="-1">follow</button>
