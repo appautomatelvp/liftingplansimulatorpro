@@ -174,6 +174,8 @@ export const UI_DICT_TOOLS_AND_MISC = {
     'Hồ sơ Lift Plan, Tiêu chuẩn an toàn & Thư viện 3D': 'Lift plans, safety standards and 3D library',
     'Cài đặt hệ thống, đơn vị, âm thanh & toàn màn hình': 'System, units, audio and fullscreen settings',
     'Tạo phương án kéo hàng theo trình tự câu hỏi — dựng 3D trực tiếp': 'Build a lift plan with a guided workflow and live 3D preview',
+    'Chạy bản trình diễn 3D Cinematic khớp nhịp nhạc: hoán đổi bộ treo, thời tiết, thông số & cắt cáp vật lý 6-DOF': 'Launch beat-synced 3D Cinematic Demo: rigging swaps, storm weather, live params & 6-DOF rupture',
+    'Dừng Demo': 'Stop Demo',
     'Mở/Đóng Bảng Thông Số Kỹ Thuật (Phím 1-6 / Esc)': 'Open or close the engineering panels (keys 1–6 / Esc)',
     'Hệ số tải động cáp cẩu (lực căng cáp cẩu / tải tĩnh) · đỉnh': 'Hoist-rope dynamic amplification factor (peak rope tension / static load)',
     'Lực khí động thực tế lên kiện hàng (gió + mưa biến thiên) và góc dạt đo được': 'Measured wind and rain loads on cargo and resulting drift angle',

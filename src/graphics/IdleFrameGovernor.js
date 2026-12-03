@@ -41,6 +41,7 @@ export function createIdleFrameGovernor({
   const hasDynamicActivity = ({ state, phy, replay, camera, controls, camRt, studioModalOpen } = {}) => {
     if (forcedFrames > 0) return true;
     if (studioModalOpen) return true;
+    if (state && state.demoActive) return true;
     if (replay && (replay.playing || replay.recording)) return true;
     if (state && !state.poseLock) return true;
     if (phy) {

@@ -29,6 +29,9 @@ export function runAnimateFrame(deps) {
     }
 
     const dt = Math.min(0.05, simClock.getDelta());
+    if (typeof window !== 'undefined' && window.SafeLiftDemo?.onFrame) {
+        window.SafeLiftDemo.onFrame(dt);
+    }
     if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
     const rp = state.renderPerf;
     const frameMs = dt * 1000;
