@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 12:51 | Nhánh: feat/horizon-clouds | Commit cuối: c14f098 docs(memory): record Zero-Rebuild 60 FPS Cinematic Demo upgrade (19 minutes ago)
+Cập nhật: 2026-12-03 12:51 | Nhánh: feat/horizon-clouds | Commit cuối: 557a251 feat(demo): add 19s lighting time-lapse, 4 smooth camera modes, section-scoped mouse override & Show-Then-Hide overlays (7 seconds ago)
 Tổng: 500 file, 93081 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

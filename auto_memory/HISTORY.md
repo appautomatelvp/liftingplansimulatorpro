@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 12:51 [feat] Tinh chinh Demo 3D Zero-Rebuild 60 FPS: Time-Lapse bau troi 19s dau (DemoTimeLapseSky), 4 che do camera em ai <=0.22 rad/s chong chong mat, Section-Scoped Mouse Override theo Hoi va don sach overlay Show-Then-Hide
+- Nhánh: feat/horizon-clouds | Commit trước đó: c14f098
+- File: src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,test/demo_mode_beat_sync.test.js
+
 ## 2026-12-03 12:24 [feat] Nang cap Che Do 3D Cinematic Demo sang kien truc Zero-Rebuild 60 FPS (giu nguyen 100% phuong an nguoi dung, Pure Cinema Mode an toan bo UI, DemoCameraRig Dolly Zoom-In 2.4x->1.15x giam chan theo Bass, cat cap dong moi cau hinh & Snapshot/Restore 100%)
 - Nhánh: feat/horizon-clouds | Commit trước đó: 89958a7
 - File: src/ui/demo/DemoTimelineScript.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/ui/demo/DemoDirector.js,src/styles/demo_cinematic.css,src/sim/library/modules/MainAnimationLoop.js,src/sim/session/presets/UiDictToolsAndMisc.js,app/index.html,test/demo_mode_beat_sync.test.js
