@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 20:22 | Nhánh: feat/horizon-clouds | Commit cuối: 9bc628c docs(memory): update STATE, PLAN, CONTEXT, MAP and HISTORY after 6-phase physics upgrade (13 minutes ago)
+Cập nhật: 2026-12-03 20:26 | Nhánh: main | Commit cuối: f2f4b44 release: sync 6-phase hyper-realism 16-cargo physics & cinematic demo to main (3 minutes ago)
 Tổng: 500 file, 93656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
