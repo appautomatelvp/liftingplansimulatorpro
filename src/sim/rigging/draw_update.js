@@ -383,6 +383,13 @@
                 const plainBoxTaut = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'halfheight', 'drybulk', 'crate'].includes(state.cargoType);
                 if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
                     rawPts = RIG.conformPathToTrueCargoSurface(rawPts.map(cargoLocalFromWorld), simPad, state.cargoType, state, sfTaut, true).map(cargoWorldFromLocal);
+                } else if (!plainBoxTaut && meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
+                    const wrappedRes = RIG.wrapTautCableAroundCargoHull({
+                        pA: pointA, pB: end, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat,
+                        dims: { L: state.L, W: state.W, H: state.H }, cargoType: state.cargoType,
+                        tensionN, pad: Math.max(0.035, simPad)
+                    });
+                    if (wrappedRes.wrapped) { rawPts = wrappedRes.points; if (cable) cable._radialCrushN = wrappedRes.radialCrushN; }
                 }
             } else if (!meta.broken && renderLen > chord + 0.005) {
                 // Every slack live cable uses the same persistent physical solver,

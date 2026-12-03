@@ -46,6 +46,14 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     return { triggered: true, reason: 'oog_lashing_failure' };
   }
 
+  // Extreme asymmetric CoG on direct bridle once airborne -> hand over to Rapier3D 6-DOF for genuine plumb-line tilt!
+  const isDirectBridle = !state?.beamType || state.beamType === 'none';
+  const cogEccX = Math.abs(Number(state?.cogX) || 0) / Math.max(0.5, Number(state?.L) || 6);
+  const cogEccZ = Math.abs(Number(state?.cogZ) || 0) / Math.max(0.5, Number(state?.W) || 2.4);
+  if (isDirectBridle && (cogEccX > 0.18 || cogEccZ > 0.18) && (Number(phy?.groundClearance) || 0) > 0.1) {
+    return { triggered: true, reason: 'asymmetric_cog' };
+  }
+
   return { triggered: false, reason: null };
 }
 

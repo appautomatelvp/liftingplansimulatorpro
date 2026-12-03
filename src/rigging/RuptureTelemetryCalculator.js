@@ -48,16 +48,39 @@ export function computeTiltDegFromQuat(quat) {
 export function computeLiveHookLoadT({ phy, state, mb, vertAngDeg = 0, allSlack = false, anyBroken = false } = {}) {
   const belowHook = Math.max(0, Number(mb?.belowHookRiggingT) || 0);
   const grossHook = Math.max(belowHook, Number(mb?.grossHookLoadT) || belowHook);
+  const hasBeam = Boolean(state?.beamType && state.beamType !== 'none');
+
+  // Honest zero-load check: if ALL cables directly attached to the hook are severed, hook carries 0.00 t (no phantom 1.48 t!)
+  const gearUppers = Array.isArray(state?.gear?.uppers) ? state.gear.uppers : [];
+  const gearLegs = Array.isArray(state?.gear?.legs) ? state.gear.legs : [];
+  const cables = Array.isArray(phy?.cables) ? phy.cables : [];
+  const upperCables = cables.filter((c) => c && c.role === 'upper');
+  const legCables = cables.filter((c) => c && c.role === 'leg');
+  const allUppersBroken = hasBeam && (
+    (upperCables.length > 0 && upperCables.every((c) => c.broken))
+    || (gearUppers.length > 0 && gearUppers.every((u) => u?.broken))
+  );
+  const allLegsBrokenNoBeam = !hasBeam && (
+    (legCables.length > 0 && legCables.every((c) => c.broken))
+    || (gearLegs.length > 0 && gearLegs.every((l) => l?.broken))
+  );
+  if (allUppersBroken || allLegsBrokenNoBeam || phy?.beamFreeFall) return 0;
+
   if (allSlack) return belowHook;
 
   const clr = Number(phy?.groundClearance) || 0;
   const onFloor = Boolean(phy?._unifiedCargoOnFloor) || clr <= 0.03;
 
+  // STS Direct Twistlock grounded on floor: hook supports only spreader mass when resting/lowering onto ground
+  const isStsDirect = state?.beamType === 'container_spreader' && state?.stsAttachMode !== 'cable';
+  if (isStsDirect && onFloor && !phy?._trialLiftActive && (Number(phy?.hoistSpeed) || 0) <= 0.01) {
+    return belowHook;
+  }
+
   if (!onFloor && !anyBroken) return grossHook;
 
   // Sum true vertical force carried by intact cargo-supporting lower legs
   let verticalCargoT = 0;
-  const cables = Array.isArray(phy?.cables) ? phy.cables : [];
   let usedCables = false;
   for (let i = 0; i < cables.length; i++) {
     const c = cables[i];
@@ -79,20 +102,19 @@ export function computeLiveHookLoadT({ phy, state, mb, vertAngDeg = 0, allSlack 
   }
 
   if (!onFloor && anyBroken) {
-    // Still fully suspended in mid-air on remaining cables -> hook still bears full gross weight
     return grossHook;
   }
 
-  // Partially or fully grounded -> hook only bears rigging + remaining lifted share
   return THREE.MathUtils.clamp(verticalCargoT + belowHook, belowHook, grossHook);
 }
 
 /**
- * Computes HUD risk score [0..100] with a hard safety invariant:
- * ANY parted/broken cable MUST force risk = 100 (DANGER / NGUY HIỂM), never SAFE / AN TOÀN.
+ * Computes HUD risk score [0..100] with hard safety invariants:
+ * ANY parted/broken cable OR crane chart overload (> 100%) forces risk = 100 (DANGER / NGUY HIỂM).
  */
 export function evaluateSafetyRiskScore({
   anyBroken = false,
+  craneOverloadPct = 0,
   maxT = 0,
   wllPerLeg = 15,
   vertAng = 0,
@@ -100,7 +122,7 @@ export function evaluateSafetyRiskScore({
   groundClearance = 0,
   groundId = 'flat'
 } = {}) {
-  if (anyBroken) return 100;
+  if (anyBroken || Number(craneOverloadPct) > 100) return 100;
   let risk = Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40);
   risk += Math.min(30, Math.max(0, vertAng - 25) * 0.8);
   if (groundClearance > 0.05) risk += Math.min(25, tiltDeg * 1.4);

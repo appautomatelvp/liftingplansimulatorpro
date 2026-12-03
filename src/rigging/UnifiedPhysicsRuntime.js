@@ -11,6 +11,7 @@ import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, regist
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo } from './UnifiedEnvironmentSync.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
+import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -167,6 +168,7 @@ export function installUnifiedPhysicsRuntime() {
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
+      applyTrueCogGravityTorque({ bridge, state, phy, dt: frameDt });
       bridge.stepFrame(frameDt);
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
       const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });

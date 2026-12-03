@@ -434,7 +434,11 @@
                 if (spanEl) spanEl.textContent = state.lang === 'en'
                     ? `${span.spanX.toFixed(2)} × ${span.spanZ.toFixed(2)} m · compression ${(phy.beamCompression || 0).toFixed(1)} t`
                     : `${span.spanX.toFixed(2)} × ${span.spanZ.toFixed(2)} m · nén ${(phy.beamCompression || 0).toFixed(1)} t`;
-                document.getElementById('hud-tilt').textContent = phy.tiltDeg.toFixed(1) + '°';
+                const liveTiltDeg = (typeof RIG !== 'undefined' && RIG.computeTiltDegFromQuat && phy.cargoQuat)
+                    ? RIG.computeTiltDegFromQuat(phy.cargoQuat)
+                    : (phy.tiltDeg || 0);
+                phy.tiltDeg = liveTiltDeg;
+                document.getElementById('hud-tilt').textContent = liveTiltDeg.toFixed(1) + '°';
                 document.getElementById('hud-clear').textContent = phy.groundClearance.toFixed(2) + ' m';
                 const dmg = document.getElementById('hud-damage');
                 if (dmg) dmg.textContent = (phy.damagePct || 0).toFixed(0) + '%';
