@@ -59,18 +59,16 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 7/7 bước **Nâng Cấp Vật Lý Trọng Trường & Tương Tác 3D Chuẩn Unreal/BeamNG (Unreal-Grade 3D Physics & Realism)** trên nhánh `feat/horizon-clouds`:
-  - Diệt 100% lỗi cáp ma giãn `10–14 m` ở `0% SWL` (`UnifiedCableSync.js` đồng bộ ngược `simCable.broken = true` + `state.gear.*.broken = true`), diệt nổ mì gói Basket & diệt 100% ô vuông nền xám/trắng (`ShadowFreezeAndGpuProfile.js` + `SceneRenderer.js` + `TechGridFloor.js`).
-  - Khóa cứng chống xuyên sàn 8 góc xoay & cấm dầm H-Beam xuyên container + độ nảy bê tông + đuôi cáp đứt rơi đúng trọng lực (`SolidCollisionGuard.js` 133L, `BrokenCableWhipXPBD.js` 236L).
-  - Xóa 100% số HUD "ma" (`0.00 t` khi đứt hết cáp trên, STS chạm sàn xả tải, quá tải cẩu khóa `NGUY HIỂM`), quấn cáp quanh vỏ Biến áp/Bồn/Xe & mô-men lệch tâm CoG thật (`CableSurfaceWrapSolver.js` 139L, `RuptureTelemetryCalculator.js` 131L).
-  - Lăn trụ tròn trên mặt dốc `5°` + collider dốc dày `0.45 m` + lún/nứt đà kê (`CargoShapeColliderFactory.js` 140L), phá hủy động năng thật (`ImpactDestructionFX.js` 190L: `Hư Hại %` theo $\frac{1}{2}mv^2$, tia lửa/bụi `InstancedMesh`, tách mảnh vỡ 6-DOF & bật đứt dây chằng OOG).
-  - Vật lý cẩu 3D thật (`CraneTippingAndCollision.js` 169L): nhấc chân chống/đuôi xích lật thật khi >100% biểu đồ tải, chặn kiện hàng cắt xuyên cabin cẩu, đồng bộ thanh kéo Boom Tab 5 (`SiteEngineeringCalculator.js`) & quán tính con lắc quay cần `Slew`.
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` trải nghiệm toàn bộ 7 nâng cấp (cắt cáp STS/H-Beam không còn giãn dây thun, cắt cả 2 cáp trên thấy `0.00 t` & `Hư Hại > 40%`, chọn cẩu xích `LR 1300` quá tải thấy đuôi xích nhấc bổng & HUD báo đỏ `NGUY HIỂM`, đổi chất lượng đồ họa nền sạch không còn ô vuông xám). Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
+- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Chế Độ Trình Diễn 3D Cinematic Demo Khớp Nhịp Nhạc (`🎬 Demo` trên `#top-bar`)** trên nhánh `feat/horizon-clouds`:
+  - Nhạc nền `public/audio/safelift-demo-theme.mp3` (`02:23`, tải lười) + bộ phân tích beat Web Audio (`DemoAudioBeatEngine.js` 243L) đo trống Bass & 8 cột sóng EQ thời gian thực, dùng `audio.currentTime` làm đồng hồ tổng chống lệch nhịp.
+  - Kịch bản 7 Hồi (`DemoTimelineScript.js` 192L + `DemoSceneActions.js` 206L) giữ `hook_only` không dùng cẩu 3D: Studio Intro → Hoán đổi liên hoàn bộ treo/cáp/kiện → Morph thông số sống & 2D Ortho/Light CAD → Bão Đêm gió 20 m/s mưa 85 mm/h → Cắt cáp 6-DOF & đứt dây chằng OOG → Rơi tự do H-Beam `0.00 t` & bão đêm vỡ chi tiết → Hero Showcase an toàn & Outro khôi phục sạch.
+  - Đạo diễn Flycam (`DemoDirector.js` 242L) tăng tốc/giảm tốc mượt theo năng lượng trống Bass + thanh Cinema HUD (`DemoHudOverlay.js` 170L, `demo_cinematic.css` 210L) hỗ trợ nhảy Hồi, Tạm dừng, Tắt nhạc, thoát `Esc` tức thì.
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` rồi bấm nút **`🎬 Demo`** trên Thanh Đỉnh để thưởng thức trọn bản trình diễn 3D Cinematic khớp beat! Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ 16 file tạo mới / chỉnh sửa (`SolidCollisionGuard` 133L, `CableSurfaceWrapSolver` 139L, `CargoShapeColliderFactory` 140L, `ImpactDestructionFX` 190L, `CraneTippingAndCollision` 169L, `UnifiedCableSync` 225L, `UnifiedPhysicsRuntime` 241L, `TwoWayCableCoupler` 250L, `unreal_physics_chaos_suite.test.js` 184L...) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ file tạo mới / chỉnh sửa (`DemoAudioBeatEngine` 243L, `DemoTimelineScript` 192L, `DemoSceneActions` 206L, `DemoDirector` 242L, `DemoHudOverlay` 170L, `demo/index.js` 30L, `demo_cinematic.css` 210L, `demo_mode_beat_sync.test.js` 110L) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, kiểm tra `git diff` xác nhận `0` file `[LOCK-01..06]` bị đụng) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **94/94 file Vitest (`544/544` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, kiểm thử trực quan 3D sau nâng cấp trên trình duyệt, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.
+- [x] Toàn bộ **`demo_mode_beat_sync.test.js` (`4/4`, tổng `95` bộ Vitest)**, **`13/13` Playwright E2E (`layout` + `saas-accessibility` song ngữ EN)**, kiểm thử trực quan 3D trực tiếp trên trình duyệt, `npm run build` (`dist/audio/safelift-demo-theme.mp3` sẵn sàng) và `npm run check:dist` đều xanh 100%.

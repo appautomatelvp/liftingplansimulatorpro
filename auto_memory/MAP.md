@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 11:56 | Nhánh: feat/horizon-clouds | Commit cuối: 8cbfa3c feat(demo): add beat-synced 7-act 3D Cinematic Demo Mode with Web Audio EQ, storm weather & music-reactive Flycam (13 minutes ago)
+Cập nhật: 2026-12-03 12:01 | Nhánh: feat/horizon-clouds | Commit cuối: b60c149 style(demo): widen Cinema HUD to 880px so all 7 chapter pills fit cleanly without clipping (4 minutes ago)
 Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
