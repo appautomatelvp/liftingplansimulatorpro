@@ -59,17 +59,18 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất 6/6 bước **Chống Giãn Cáp Dây Thun, Chữa Lành Reset & Tinh Gọn Giao Diện Công Nghiệp** trên nhánh `feat/horizon-clouds`:
-  - Khóa chống giãn dây thun (`InextensibleCableGuard.js` 93L) nối vào `TwoWayCableCoupler.js` & `DynamicRuptureHandler.js`: tính lực đàn hồi dọc trục thật, xung khôi phục ngược chiều & tự đứt quá tải MBL thay vì giãn từ `2 m` lên `14 m` ở `0% SWL`.
-  - Cáp chùng nằm trên sàn tự uốn thành cuộn/đống chữ S bảo toàn chiều dài `L0` và không xuyên sàn (`SlackCatenaryArc.js` 210L).
-  - Nút `↺ Reset` chữa lành 100% cáp/xích đã cắt, tắt chế độ Cắt (`cutToolActive`), dựng thẳng dầm/hàng & xả sạch cờ khóa Rapier3D/XPBD (`FullResetHealHelper.js` 131L) để bấm `Nhấc Thử` / `Kéo` lại mượt ngay lập tức.
-  - Thu gọn bảng `An Toàn Nâng Hạ` (`#dock-hud`) thành lưới `3 × 2` siêu gọn (`262 × 152 px`, giảm ~74% chiều cao) kèm nút `Chi tiết ▾` (`CompactHudController.js` 120L + `compact_hud_dock.css` 189L), tinh gọn `#bottom-dock-bar` (bỏ nút trùng, dời `Follow/Giữ/Góc/Fly` vào `🎥 Camera ▼`, gom công cụ phụ vào `⋯ Thêm`, gắn `💥 Va chạm` cạnh `✂️ Cắt`, bỏ nút Wizard lặp ở Tab 1).
-- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` để tự trải nghiệm bảng HUD 3×2 gọn, thanh dock sạch chuẩn công nghiệp, cắt cáp H-Beam + tời cao không giãn dây thun và bấm `↺ Reset` rồi `▶ Nhấc Thử` lại ngay. Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
+- **Mục tiêu hiện tại:** Đã hoàn tất 7/7 bước **Nâng Cấp Vật Lý Trọng Trường & Tương Tác 3D Chuẩn Unreal/BeamNG (Unreal-Grade 3D Physics & Realism)** trên nhánh `feat/horizon-clouds`:
+  - Diệt 100% lỗi cáp ma giãn `10–14 m` ở `0% SWL` (`UnifiedCableSync.js` đồng bộ ngược `simCable.broken = true` + `state.gear.*.broken = true`), diệt nổ mì gói Basket & diệt 100% ô vuông nền xám/trắng (`ShadowFreezeAndGpuProfile.js` + `SceneRenderer.js` + `TechGridFloor.js`).
+  - Khóa cứng chống xuyên sàn 8 góc xoay & cấm dầm H-Beam xuyên container + độ nảy bê tông + đuôi cáp đứt rơi đúng trọng lực (`SolidCollisionGuard.js` 133L, `BrokenCableWhipXPBD.js` 236L).
+  - Xóa 100% số HUD "ma" (`0.00 t` khi đứt hết cáp trên, STS chạm sàn xả tải, quá tải cẩu khóa `NGUY HIỂM`), quấn cáp quanh vỏ Biến áp/Bồn/Xe & mô-men lệch tâm CoG thật (`CableSurfaceWrapSolver.js` 139L, `RuptureTelemetryCalculator.js` 131L).
+  - Lăn trụ tròn trên mặt dốc `5°` + collider dốc dày `0.45 m` + lún/nứt đà kê (`CargoShapeColliderFactory.js` 140L), phá hủy động năng thật (`ImpactDestructionFX.js` 190L: `Hư Hại %` theo $\frac{1}{2}mv^2$, tia lửa/bụi `InstancedMesh`, tách mảnh vỡ 6-DOF & bật đứt dây chằng OOG).
+  - Vật lý cẩu 3D thật (`CraneTippingAndCollision.js` 169L): nhấc chân chống/đuôi xích lật thật khi >100% biểu đồ tải, chặn kiện hàng cắt xuyên cabin cẩu, đồng bộ thanh kéo Boom Tab 5 (`SiteEngineeringCalculator.js`) & quán tính con lắc quay cần `Slew`.
+- **Bước tiếp theo:** Founder bấm `F5` trên `http://localhost:5173/app/` trải nghiệm toàn bộ 7 nâng cấp (cắt cáp STS/H-Beam không còn giãn dây thun, cắt cả 2 cáp trên thấy `0.00 t` & `Hư Hại > 40%`, chọn cẩu xích `LR 1300` quá tải thấy đuôi xích nhấc bổng & HUD báo đỏ `NGUY HIỂM`, đổi chất lượng đồ họa nền sạch không còn ô vuông xám). Khi hài lòng toàn bộ chuỗi nâng cấp, chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`!
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / chỉnh sửa (`InextensibleCableGuard` 93L, `TwoWayCableCoupler` 250L, `DynamicRuptureHandler` 238L, `SlackCatenaryArc` 210L, `FullResetHealHelper` 131L, `CompactHudController` 120L, `compact_hud_dock.css` 189L, `structural_damage_hud` 179L, `UiDictToolsAndMisc` 242L, `inextensible_cable_and_reset.test.js` 240L) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
+- [x] Toàn bộ 16 file tạo mới / chỉnh sửa (`SolidCollisionGuard` 133L, `CableSurfaceWrapSolver` 139L, `CargoShapeColliderFactory` 140L, `ImpactDestructionFX` 190L, `CraneTippingAndCollision` 169L, `UnifiedCableSync` 225L, `UnifiedPhysicsRuntime` 241L, `TwoWayCableCoupler` 250L, `unreal_physics_chaos_suite.test.js` 184L...) đều `<= 250` dòng, mở đầu bằng `// @purpose`, không sinh file `patch*.js`/`fix.js`.
 - [x] Không vi phạm Physics Quarantine (`/src/core/` không import DOM/Three.js, kiểm tra `git diff` xác nhận `0` file `[LOCK-01..06]` bị đụng) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` để cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **93/93 file Vitest (`535/535` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, kiểm thử trực quan 3D trên trình duyệt, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.
+- [x] Toàn bộ **94/94 file Vitest (`544/544` tests)**, **20/20 Playwright E2E (đủ 6 bộ spec trên Chromium FHD)**, kiểm thử trực quan 3D sau nâng cấp trên trình duyệt, `npm run build` (13 trang) và `npm run check:dist` đều xanh 100%.

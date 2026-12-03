@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 11:20 | Nhánh: feat/horizon-clouds | Commit cuối: 4974871 fix(reset): guard optional setAttribute on headless mock DOM elements (25 minutes ago)
+Cập nhật: 2026-12-03 11:22 | Nhánh: feat/horizon-clouds | Commit cuối: 4518ad1 fix(crane): sync Tab 5 boom length and angle sliders to state.craneBoomLengthM/AngleDeg (2 minutes ago)
 Tổng: 500 file, 92949 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

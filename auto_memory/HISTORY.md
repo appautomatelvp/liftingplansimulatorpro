@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-03 11:21 [feat] Hoan tat 7/7 buoc nang cap vat ly trong truong & tuong tac 3D chuan Unreal/BeamNG: diet cap gian ma 10m & o vuong bong do nen, chong xuyen san/dam, CoG that & HUD 0 so ma, lan ong tron doc 5 do, pha huy dong nang & tia lua/bui, lat cau qua tai & chan xuyen cabin (94/94 Vitest 544/544, 20/20 E2E, live 3D visual PASS)
+- Nhánh: feat/horizon-clouds | Commit trước đó: 4518ad1
+- File: src/rigging/UnifiedCableSync.js,src/rigging/TwoWayCableCoupler.js,src/rigging/SolidCollisionGuard.js,src/rigging/BrokenCableWhipXPBD.js,src/rigging/CableSurfaceWrapSolver.js,src/rigging/RuptureTelemetryCalculator.js,src/rigging/UnifiedHandoverController.js,src/rigging/CargoShapeColliderFactory.js,src/rigging/UnifiedEnvironmentSync.js,src/rigging/ImpactDestructionFX.js,src/rigging/CraneTippingAndCollision.js,src/rigging/UnifiedPhysicsRuntime.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/SceneRenderer.js,src/graphics/EnvironmentManager.js,src/graphics/TechGridFloor.js,src/sim/scene/CraneKinematicsUpdater.js,src/sim/session/presets/HoistHeightAndSlewBinder.js,src/sim/session/presets/SiteEngineeringCalculator.js,src/sim/telemetry.js,src/sim/rigging/draw_update.js,test/unreal_physics_chaos_suite.test.js
+
 ## 2026-12-03 09:54 [feat] Hoan tat 6/6 buoc chong gian cap day thun (dut MBL), cuon cap san, Reset chua lanh 100% cap da cat, thu gon HUD 3x2 cong nghiep va tinh gon thanh dock day (93/93 Vitest, 20/20 E2E, live 3D visual PASS)
 - Nhánh: feat/horizon-clouds | Commit trước đó: cdcc374
 - File: src/rigging/InextensibleCableGuard.js,src/rigging/TwoWayCableCoupler.js,src/rigging/DynamicRuptureHandler.js,src/rigging/SlackCatenaryArc.js,src/sim/session/modules/FullResetHealHelper.js,src/sim/session/prelift_reset.js,src/ui/CompactHudController.js,src/styles/compact_hud_dock.css,src/ui/structural_damage_hud.js,app/index.html,src/app/boot.js,src/sim/session/presets/UiDictToolsAndMisc.js,test/inextensible_cable_and_reset.test.js
