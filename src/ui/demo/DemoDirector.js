@@ -1,12 +1,14 @@
-// @purpose: Đạo diễn trình diễn 3D Demo theo nhịp beat (khớp audio.currentTime, tự điều chỉnh tốc độ Flycam nhanh/chậm theo năng lượng trống Bass, chuyển chương & khôi phục sạch)
+// @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Pure Cinema Mode ẩn UI, khớp audio.currentTime, nối DemoCameraRig theo Bass & khôi phục 100% trạng thái gốc)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { DEMO_CHAPTERS, DEMO_CUES } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
+import { createDemoCameraRig } from './DemoCameraRig.js';
 
 export function createDemoDirector({
   runtime = null,
   audioEngine = null,
   actions = null,
+  cameraRig = null,
   cues = DEMO_CUES,
   chapters = DEMO_CHAPTERS,
   onUpdate = null,
@@ -14,38 +16,38 @@ export function createDemoDirector({
 } = {}) {
   const audio = audioEngine || createDemoAudioBeatEngine();
   const sceneActions = actions || createDemoSceneActions(runtime);
+  const camRig = cameraRig || createDemoCameraRig();
 
   let active = false;
   let paused = false;
   let nextCueIdx = 0;
   let currentCue = null;
   let currentChapterIdx = 0;
-  let smoothYawRate = 0.10;
-  let smoothPitchAmp = 0.06;
+  let snapCaptured = false;
   let beatPulseDecay = 0;
+  let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
+  let lastCtx = { camera: null, controls: null };
   let prevMutedSimAudio = null;
 
   const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
+  const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
 
   const emitState = () => {
     onStateChange?.({
-      active,
-      paused,
-      muted: audio.isMuted(),
-      chapterIndex: currentChapterIdx,
-      chapters,
-      cue: currentCue
+      active, paused, muted: audio.isMuted(),
+      chapterIndex: currentChapterIdx, chapters, cue: currentCue
     });
   };
 
-  const enableFlycam = (yawRate = 0.12) => {
+  const lockRegularCamera = (ctx = lastCtx) => {
     const st = getState();
     if (st?.cameraFollow) {
-      st.cameraFollow.flycamYawRate = yawRate;
+      st.cameraFollow.behavior = 'lock';
+      st.cameraFollow.enabled = false;
+      st.cameraFollow.smart = false;
       st.cameraFollow.userManual = false;
     }
-    const flyBtn = typeof document !== 'undefined' ? document.getElementById('btn-cam-flycam') : null;
-    if (flyBtn && typeof flyBtn.click === 'function') flyBtn.click();
+    if (ctx?.controls) ctx.controls.enabled = false;
   };
 
   const fireCue = (cue) => {
@@ -54,50 +56,39 @@ export function createDemoDirector({
     try {
       sceneActions.execute(cue.action, cue.params || {});
     } catch (err) {
-      console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động kịch bản Demo', err);
+      console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err);
     }
-
-    const st = getState();
-    if (st?.cameraFollow) {
-      if (cue.action === 'setProjectionAndTheme' && cue.params?.mode2D) {
-        st.cameraFollow.flycamYawRate = 0.04;
-      } else {
-        st.cameraFollow.behavior = 'flycam';
-        st.cameraFollow.enabled = true;
-        st.cameraFollow.smart = true;
-        st.cameraFollow.userManual = false;
-        if (cue.beatPunch && Number.isFinite(st.cameraFollow.flycamPhase)) {
-          st.cameraFollow.flycamPhase += 0.42;
-        }
-      }
-    }
+    if (cue.beatPunch) camRig.punchAngle(0.32);
+    lockRegularCamera(lastCtx);
     emitState();
   };
 
   const start = async (startSec = 0) => {
-    if (active) { stop(); return false; }
+    if (active) { stop({ restore: true }); return false; }
     active = true;
     paused = false;
     nextCueIdx = 0;
     currentCue = cues[0] || null;
     currentChapterIdx = 0;
-    smoothYawRate = currentCue?.yawRate ?? 0.10;
-    smoothPitchAmp = currentCue?.pitchAmp ?? 0.06;
+    snapCaptured = false;
+    camRig.reset(currentCue);
 
+    sceneActions.captureWorkspaceSnapshot?.(lastCtx);
+    snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
     const st = getState();
     if (st) st.demoActive = true;
-    if (typeof document !== 'undefined') document.body?.classList?.add('demo-mode-active');
+    if (typeof document !== 'undefined') {
+      document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');
+    }
 
-    // Temporarily soften ambient crane winch audio so the soundtrack shines cleanly
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && typeof simAudio.setMuted === 'function') {
       prevMutedSimAudio = Boolean(simAudio.muted);
     }
 
-    enableFlycam(smoothYawRate);
+    lockRegularCamera(lastCtx);
     await audio.play(startSec);
 
-    // Fire initial cue immediately so Act 1 starts on frame 0
     while (nextCueIdx < cues.length && cues[nextCueIdx].tSec <= startSec + 0.05) {
       fireCue(cues[nextCueIdx]);
       nextCueIdx++;
@@ -108,13 +99,8 @@ export function createDemoDirector({
 
   const togglePause = async () => {
     if (!active) return false;
-    if (paused) {
-      paused = false;
-      await audio.resume();
-    } else {
-      paused = true;
-      audio.pause();
-    }
+    if (paused) { paused = false; await audio.resume(); }
+    else { paused = true; audio.pause(); }
     emitState();
     return paused;
   };
@@ -131,11 +117,14 @@ export function createDemoDirector({
     const ch = chapters[chapterIndex];
     if (!ch) return false;
     audio.seek(ch.tSec);
-    // Find exact cue matching chapter start
     let targetIdx = cues.findIndex((c) => c.tSec >= ch.tSec - 0.05);
     if (targetIdx < 0) targetIdx = 0;
     nextCueIdx = targetIdx;
     currentChapterIdx = chapterIndex;
+    const phy = getPhy();
+    if (chapterIndex >= 3 && chapterIndex <= 5 && (phy?.groundClearance || 0) < 0.35) {
+      sceneActions.execute('trialLift', {});
+    }
     fireCue(cues[nextCueIdx]);
     nextCueIdx++;
     emitState();
@@ -150,7 +139,9 @@ export function createDemoDirector({
 
     const st = getState();
     if (st) st.demoActive = false;
-    if (typeof document !== 'undefined') document.body?.classList?.remove('demo-mode-active');
+    if (typeof document !== 'undefined') {
+      document.body?.classList?.remove('demo-cinema-active', 'demo-mode-active');
+    }
 
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') {
@@ -159,24 +150,44 @@ export function createDemoDirector({
     }
 
     if (restore) {
-      try { sceneActions.restoreCleanWorkspace(); } catch (err) {
-        console.error('❌ [DEMO - stop]: Lỗi khôi phục cảnh sau Demo', err);
+      try {
+        (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx);
+      } catch (err) {
+        console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err);
       }
+    } else if (lastCtx.controls) {
+      lastCtx.controls.enabled = true;
     }
     emitState();
     return true;
   };
 
-  audio.onEnded(() => {
-    if (active) stop({ restore: true });
-  });
+  audio.onEnded(() => { if (active) stop({ restore: true }); });
 
-  /**
-   * Called at 60Hz from MainAnimationLoop. Drives beat-locked cues and music-reactive Flycam motion.
-   */
-  const onFrame = (dt = 1 / 60) => {
+  const applyCameraFrame = (dt = 1 / 60, ctx = null) => {
     if (!active) return false;
+    const camera = ctx?.camera || lastCtx.camera;
+    const controls = ctx?.controls || lastCtx.controls;
+    if (camera) lastCtx.camera = camera;
+    if (controls) lastCtx.controls = controls;
+    return camRig.step({
+      dt, paused, cue: currentCue || cues[0], beat: lastBeat,
+      camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
+    });
+  };
+
+  const onFrame = (dt = 1 / 60, ctx = null) => {
+    if (ctx?.camera) lastCtx.camera = ctx.camera;
+    if (ctx?.controls) lastCtx.controls = ctx.controls;
+    if (!active) return false;
+    if (!snapCaptured && (lastCtx.camera || lastCtx.controls)) {
+      sceneActions.captureCameraPoseIfMissing?.(lastCtx);
+      snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
+      lockRegularCamera(lastCtx);
+    }
+
     const beat = audio.sampleBeatEnergy();
+    lastBeat = beat;
     const t = beat.timeSec;
     const duration = audio.getDuration();
 
@@ -185,24 +196,8 @@ export function createDemoDirector({
         fireCue(cues[nextCueIdx]);
         nextCueIdx++;
       }
-
-      // Music-reactive Flycam speed: slow & dreamy on Intro/Breakdown/Outro, fast & punchy on Drops!
-      const targetYaw = currentCue?.yawRate ?? 0.14;
-      const targetPitchAmp = currentCue?.pitchAmp ?? 0.08;
-      const alpha = Math.min(1, Math.max(0.04, dt * 4.0));
-      smoothYawRate += (targetYaw - smoothYawRate) * alpha;
-      smoothPitchAmp += (targetPitchAmp - smoothPitchAmp) * alpha;
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
-
-      const st = getState();
-      const cf = st?.cameraFollow;
-      if (cf && cf.behavior === 'flycam' && !cf.userManual) {
-        const dirSign = smoothYawRate >= 0 ? 1 : -1;
-        const speedMult = 0.65 + beat.energy * 1.15;
-        const liveYaw = smoothYawRate * speedMult + dirSign * beat.bass * 0.16;
-        cf.flycamYawRate = Math.max(-0.85, Math.min(0.85, liveYaw));
-        cf.flycamPitch = 0.26 + Math.sin(t * 0.55) * smoothPitchAmp + beat.bass * 0.035;
-      }
+      if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);
 
       if (t >= duration - 0.15 && duration > 10) {
         stop({ restore: true });
@@ -211,32 +206,19 @@ export function createDemoDirector({
     }
 
     onUpdate?.({
-      timeSec: t,
-      durationSec: duration,
-      progress: duration > 0 ? Math.min(1, t / duration) : 0,
-      bass: beat.bass,
-      energy: beat.energy,
-      isBeatHit: beat.isBeatHit,
-      beatPulse: beatPulseDecay,
-      bars: beat.bars,
-      chapterIndex: currentChapterIdx,
-      cue: currentCue
+      timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
+      bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
+      bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue
     });
     return true;
   };
 
   return {
-    start,
-    stop,
+    start, stop,
     toggle: () => (active ? stop({ restore: true }) : start(0)),
-    togglePause,
-    toggleMute,
-    jumpToChapter,
-    onFrame,
-    isActive: () => active,
-    isPaused: () => paused,
+    togglePause, toggleMute, jumpToChapter, onFrame, applyCameraFrame,
+    isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx,
-    getChapters: () => chapters,
-    getCues: () => cues
+    getChapters: () => chapters, getCues: () => cues
   };
 }

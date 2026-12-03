@@ -30,7 +30,7 @@ export function runAnimateFrame(deps) {
 
     const dt = Math.min(0.05, simClock.getDelta());
     if (typeof window !== 'undefined' && window.SafeLiftDemo?.onFrame) {
-        window.SafeLiftDemo.onFrame(dt);
+        window.SafeLiftDemo.onFrame(dt, { camera, controls, scene, envManager, state, phy, deferCamera: true });
     }
     if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
     const rp = state.renderPerf;
@@ -64,6 +64,9 @@ export function runAnimateFrame(deps) {
         controls.update();
     }
     updateCameraFollowSystem(dt);
+    if (state.demoActive && typeof window !== 'undefined' && window.SafeLiftDemo?.applyCameraFrame) {
+        window.SafeLiftDemo.applyCameraFrame(dt, { camera, controls, state, phy });
+    }
 
     if (simAudio) {
         const winchSpeed = phy.hoistSpeed || 0;

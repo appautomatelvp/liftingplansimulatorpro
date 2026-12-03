@@ -1,4 +1,6 @@
-// @purpose: Thực thi các lệnh biến đổi cảnh 3D cho chế độ Demo (đổi hàng/dầm/cáp, thời tiết gió mưa, ánh sáng ngày/đêm, 2D/3D, cắt cáp 6-DOF và khôi phục sạch — luôn giữ hook_only không dùng cẩu 3D)
+// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (không đổi hàng/dầm/cáp, cắt cáp động thông minh theo mọi cấu hình, chụp và khôi phục 100% trạng thái gốc)
+import { healAllBrokenCablesAndResetFlags } from '../../sim/session/modules/FullResetHealHelper.js';
+import { LIGHTING_PRESETS } from '../../graphics/HorizonSkyDome.js';
 
 function clickEl(selector) {
   const el = typeof document !== 'undefined' ? document.querySelector(selector) : null;
@@ -28,38 +30,58 @@ function setCheckbox(id, checked) {
 function setToggleButton(id, wantActive) {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
-  const isAct = el.classList.contains('active');
-  if (isAct !== Boolean(wantActive)) el.click();
+  if (el.classList.contains('active') !== Boolean(wantActive)) el.click();
   return true;
 }
 
-/**
- * Creates a clean action executor wired to the existing SafeLift3D UI & runtime
- * without touching any [LOCKED] files or 3D cranes (strictly `hook_only`).
- */
+/** Dynamically picks unbroken cables on ANY rigging topology (2-leg, 4-leg, H-Beam, STS, Basket). */
+export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAllTier = false } = {}) {
+  const live = [];
+  if (Array.isArray(phy?.cables) && phy.cables.length > 0) {
+    for (let i = 0; i < phy.cables.length; i++) {
+      const c = phy.cables[i];
+      if (c && !c.broken) live.push({ role: c.role || 'leg', index: c.index ?? i, simCable: c });
+    }
+  } else if (state?.gear) {
+    (state.gear.legs || []).forEach((g, idx) => { if (g && !g.broken) live.push({ role: 'leg', index: idx, simCable: null }); });
+    (state.gear.uppers || []).forEach((g, idx) => { if (g && !g.broken) live.push({ role: 'upper', index: idx, simCable: null }); });
+  }
+  if (!live.length) return [];
+  const primary = preferTier === 'upper'
+    ? live.filter((c) => c.role === 'upper')
+    : live.filter((c) => c.role === 'leg' || c.role === 'hanger');
+  const pool = primary.length > 0 ? primary : live;
+  return cutAllTier ? pool : [pool[0]];
+}
+
 export function createDemoSceneActions(runtime = null) {
-  const getState = () => runtime?.state || window.__LIFTING_RUNTIME__?.state || null;
-  const getPhy = () => runtime?.phy || window.__LIFTING_RUNTIME__?.phy || null;
+  const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
+  const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
+  let snapshot = null;
 
-  const ensureHookOnly = () => {
-    const st = getState();
-    if (st && st.craneType && st.craneType !== 'hook_only') {
-      clickEl('[data-crane="hook_only"]');
+  const closeUiPanels = () => {
+    if (typeof window !== 'undefined') window.UI?.layout?.closeAllMenus?.();
+    const drawer = typeof document !== 'undefined' ? document.getElementById('right-side-drawer') : null;
+    if (drawer?.classList.contains('drawer-open')) clickEl('#btn-close-drawer');
+  };
+
+  const applySkyTime = (skyTime) => {
+    setInputVal('sel-gfx-preset', 'liebherr_studio', 'change');
+    const em = typeof window !== 'undefined' ? window.envManager : null;
+    if (em?.applyVietnamHorizonAtmosphere) {
+      const isoMap = { '09:00': '2026-06-15T02:00:00Z', '17:00': '2026-06-15T10:00:00Z', '22:00': '2026-06-15T15:00:00Z' };
+      em.applyVietnamHorizonAtmosphere(LIGHTING_PRESETS.liebherr_studio, new Date(isoMap[skyTime] || isoMap['09:00']));
     }
   };
 
-  const closeDrawer = () => {
-    const drawer = document.getElementById('right-side-drawer');
-    if (drawer && drawer.classList.contains('drawer-open')) {
-      clickEl('#btn-close-drawer');
-    }
-  };
-
-  const setAtmosphere = ({ preset, vectors, cad, xray, ruler } = {}) => {
-    if (preset) setInputVal('sel-gfx-preset', preset, 'change');
-    if (vectors !== undefined) setToggleButton('btn-toggle-vectors', vectors);
+  const setOverlays = ({ preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler } = {}) => {
+    if (skyTime) applySkyTime(skyTime);
+    else if (preset) setInputVal('sel-gfx-preset', preset, 'change');
     if (cad !== undefined) setToggleButton('btn-toggle-cad-edges', cad);
     if (xray !== undefined) setToggleButton('btn-xray', xray);
+    if (cog !== undefined) setCheckbox('chk-disp-cog', cog);
+    if (angleGizmo !== undefined) setCheckbox('chk-disp-angle-gizmo', angleGizmo);
+    if (vectors !== undefined) setToggleButton('btn-toggle-vectors', vectors);
     if (ruler !== undefined) setCheckbox('chk-disp-ruler', ruler);
   };
 
@@ -67,140 +89,137 @@ export function createDemoSceneActions(runtime = null) {
     if (windMs !== undefined) setInputVal('rng-wind-speed', windMs, 'input');
     if (gust !== undefined) setCheckbox('chk-wind-gust', gust);
     if (rainMmH !== undefined) setInputVal('rng-rain-mmh', rainMmH, 'input');
-    if (fractureOn !== undefined && window.SafeLiftStructuralDamage) {
-      window.SafeLiftStructuralDamage.setEnabled(Boolean(fractureOn));
-    }
+    if (fractureOn !== undefined && typeof window !== 'undefined') window.SafeLiftStructuralDamage?.setEnabled?.(Boolean(fractureOn));
   };
 
-  const setProjection = (mode2D) => {
-    clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
+  const setSiteControls = ({ dunnageQty, dunnageSection, cargoSoil, slopeDeg } = {}) => {
+    if (dunnageQty !== undefined) setInputVal('sel-dunnage-qty', dunnageQty, 'change');
+    if (dunnageSection !== undefined) setInputVal('sel-dunnage-section', dunnageSection, 'change');
+    if (cargoSoil !== undefined) setInputVal('sel-cargo-soil', cargoSoil, 'change');
+    if (slopeDeg !== undefined) setInputVal('rng-ground-slope', slopeDeg, 'input');
   };
 
-  const selectCargo = (cargo) => {
-    if (!cargo) return;
-    clickEl(`#cargo-library .card-btn[data-cargo="${cargo}"]`);
-  };
+  const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
 
-  const selectBeam = (beam) => {
-    if (!beam) return;
-    clickEl(`.card-btn[data-beam="${beam}"]`);
-  };
-
-  const selectSling = (sling) => {
-    if (!sling) return;
-    clickEl(`.card-btn[data-sling="${sling}"]`);
-  };
-
-  const performCut = (role = 'leg', index = 0, shake = 0.35) => {
+  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.36, fractureOn } = {}) => {
     const st = getState();
     const phy = getPhy();
-    if (!st || !phy) return false;
-    const gearArr = role === 'upper' ? st.gear?.uppers : st.gear?.legs;
-    if (Array.isArray(gearArr) && gearArr[index]) gearArr[index].broken = true;
-    const simCable = (phy.cables || []).find((c) => c && c.role === role && c.index === index);
-    if (simCable) simCable.broken = true;
-    window.SafeLiftUnifiedPhysics?.cutCable?.(index, role);
-    if (shake > 0) phy.shakeAmp = Math.max(phy.shakeAmp || 0, shake);
-    return true;
+    if (!st && !phy) return { cut: false, cutList: [] };
+    if (fractureOn !== undefined) setWeather({ fractureOn });
+    const targets = selectLiveCablesForCut({ phy, state: st, preferTier, cutAllTier });
+    if (!targets.length) return { cut: false, cutList: [] };
+
+    const cutList = [];
+    for (const item of targets) {
+      const gearArr = item.role === 'upper' ? st?.gear?.uppers : (item.role === 'hanger' ? st?.gear?.hangers : st?.gear?.legs);
+      if (Array.isArray(gearArr) && gearArr[item.index]) gearArr[item.index].broken = true;
+      if (item.simCable) item.simCable.broken = true;
+      if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.cutCable?.(item.index, item.role);
+      cutList.push({ role: item.role, index: item.index });
+    }
+    if (phy && shake > 0) phy.shakeAmp = Math.max(phy.shakeAmp || 0, shake);
+    return { cut: true, cutList };
+  };
+
+  const healAndResetRig = () => {
+    healAllBrokenCablesAndResetFlags({ state: getState(), phy: getPhy() });
+    clickEl('#btn-hard-reset');
+  };
+
+  const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
+    const st = getState();
+    const doc = typeof document !== 'undefined' ? document : null;
+    const val = (id, fb) => doc?.getElementById(id)?.value ?? fb;
+    const chk = (id, fb) => (doc?.getElementById(id) ? Boolean(doc.getElementById(id).checked) : fb);
+    snapshot = {
+      preset: val('sel-gfx-preset', 'liebherr_studio'),
+      mode2D: Boolean(doc?.getElementById('btn-proj-2d')?.classList?.contains('active')),
+      displayOptions: st?.displayOptions ? { ...st.displayOptions } : null,
+      xrayCargo: Boolean(st?.xrayCargo),
+      windMs: parseFloat(val('rng-wind-speed', 3.5)),
+      gust: chk('chk-wind-gust', false),
+      rainMmH: parseFloat(val('rng-rain-mmh', 0)),
+      fractureOn: typeof window !== 'undefined' ? window.SafeLiftStructuralDamage?.isEnabled?.() : undefined,
+      dunnageQty: val('sel-dunnage-qty', '2'),
+      dunnageSection: val('sel-dunnage-section', '200x200'),
+      cargoSoil: val('sel-cargo-soil', 'concrete'),
+      slopeDeg: parseFloat(val('rng-ground-slope', 0)),
+      drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
+      cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
+      controlsTarget: controls?.target ? { x: controls.target.x, y: controls.target.y, z: controls.target.z } : null,
+      controlsEnabled: controls ? controls.enabled : true,
+      camFollow: st?.cameraFollow ? {
+        behavior: st.cameraFollow.behavior, enabled: st.cameraFollow.enabled,
+        smart: st.cameraFollow.smart, userManual: st.cameraFollow.userManual
+      } : null
+    };
+    return snapshot;
+  };
+
+  const captureCameraPoseIfMissing = ({ camera = null, controls = null } = {}) => {
+    if (!snapshot) return;
+    if (!snapshot.cameraPos && camera?.position) {
+      snapshot.cameraPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    }
+    if (!snapshot.controlsTarget && controls?.target) {
+      snapshot.controlsTarget = { x: controls.target.x, y: controls.target.y, z: controls.target.z };
+    }
+    if (controls && snapshot.controlsEnabled === undefined) snapshot.controlsEnabled = controls.enabled;
+  };
+
+  const restoreWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
+    const snap = snapshot;
+    const st = getState();
+    setProjection(false);
+    healAndResetRig();
+
+    if (snap) {
+      setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg });
+      setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn });
+      setInputVal('sel-gfx-preset', snap.preset, 'change');
+      setToggleButton('btn-xray', snap.xrayCargo);
+      if (snap.displayOptions && st?.displayOptions) {
+        Object.assign(st.displayOptions, snap.displayOptions);
+        if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
+      }
+      if (snap.mode2D) setProjection(true);
+      if (camera?.position && snap.cameraPos) camera.position.set(snap.cameraPos.x, snap.cameraPos.y, snap.cameraPos.z);
+      if (controls?.target && snap.controlsTarget) controls.target.set(snap.controlsTarget.x, snap.controlsTarget.y, snap.controlsTarget.z);
+      if (controls) controls.enabled = snap.controlsEnabled !== false;
+      if (st?.cameraFollow && snap.camFollow) {
+        Object.assign(st.cameraFollow, snap.camFollow);
+        if (typeof window !== 'undefined') window.syncCameraFollowUI?.();
+      }
+      if (snap.drawerOpen) clickEl('#btn-toggle-drawer');
+    } else {
+      setWeather({ windMs: 3.5, gust: false, rainMmH: 0 });
+      setSiteControls({ slopeDeg: 0 });
+      setOverlays({ preset: 'liebherr_studio', cad: false, xray: false, vectors: false, ruler: false });
+      if (controls) controls.enabled = true;
+      clickEl('#btn-cam-cinema');
+    }
+    snapshot = null;
   };
 
   const execute = (action, params = {}) => {
-    closeDrawer();
-    ensureHookOnly();
-
+    closeUiPanels();
     switch (action) {
-      case 'setupScene':
-        clickEl('#btn-hard-reset');
-        setProjection(false);
-        selectCargo(params.cargo);
-        selectBeam(params.beam);
-        selectSling(params.sling);
-        setAtmosphere(params);
-        setWeather(params);
-        break;
-
-      case 'swapRig':
-        selectCargo(params.cargo);
-        selectBeam(params.beam);
-        selectSling(params.sling);
-        setAtmosphere(params);
-        break;
-
+      case 'cinemaReveal': setProjection(false); setOverlays(params); setWeather(params); break;
+      case 'setVisualOverlays':
       case 'setAtmosphere':
-        setAtmosphere(params);
-        break;
-
-      case 'morphParams':
-        if (params.beamL !== undefined) setInputVal('inp-beamL', params.beamL, 'input');
-        if (params.sling) selectSling(params.sling);
-        if (params.cogX !== undefined) setInputVal('inp-cogX', params.cogX, 'input');
-        if (params.cogZ !== undefined) setInputVal('inp-cogZ', params.cogZ, 'input');
-        break;
-
-      case 'setProjectionAndTheme':
-        if (params.sling) selectSling(params.sling);
-        if (params.cogX !== undefined) setInputVal('inp-cogX', params.cogX, 'input');
-        if (params.preset) setInputVal('sel-gfx-preset', params.preset, 'change');
-        if (params.mode2D !== undefined) setProjection(params.mode2D);
-        break;
-
-      case 'pretensionAndPrep':
-        if (params.mode2D !== undefined) setProjection(params.mode2D);
-        if (params.preset) setInputVal('sel-gfx-preset', params.preset, 'change');
-        if (params.beamL !== undefined) setInputVal('inp-beamL', params.beamL, 'input');
-        clickEl('#btn-pretension');
-        break;
-
-      case 'trialLift':
-        clickEl('#btn-test-lift');
-        break;
-
-      case 'setWeatherStorm':
-        setAtmosphere(params);
-        setWeather(params);
-        break;
-
-      case 'triggerSwing':
-        clickEl('#btn-swing-test');
-        break;
-
-      case 'cutCable':
-        performCut(params.role || 'leg', params.index ?? 0, params.shake ?? 0.35);
-        break;
-
-      case 'cutUpperBoth':
-        performCut('upper', 0, params.shake ?? 0.5);
-        performCut('upper', 1, params.shake ?? 0.5);
-        break;
-
-      case 'resetAndLift':
-        clickEl('#btn-hard-reset');
-        setProjection(false);
-        selectCargo(params.cargo);
-        selectBeam(params.beam);
-        selectSling(params.sling);
-        if (params.cogX !== undefined) setInputVal('inp-cogX', params.cogX, 'input');
-        setAtmosphere(params);
-        setWeather(params);
-        clickEl('#btn-test-lift');
-        break;
-
-      case 'outroGlide':
-        setAtmosphere({ vectors: false, cad: false, xray: false });
-        break;
-
-      default:
-        break;
+      case 'setFocusInspect': setOverlays(params); break;
+      case 'setProjectionAndTheme': setOverlays(params); if (params.mode2D !== undefined) setProjection(params.mode2D); break;
+      case 'setSkyAndSite': setOverlays(params); setSiteControls(params); break;
+      case 'pretension': clickEl('#btn-pretension'); break;
+      case 'trialLift': clickEl('#btn-test-lift'); break;
+      case 'setWeatherAndSway': setWeather(params); if (params.sway) clickEl('#btn-swing-test'); break;
+      case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
+      case 'safeRecoveryLift':
+        setProjection(false); healAndResetRig(); setSiteControls(params); setWeather(params); setOverlays(params); clickEl('#btn-test-lift'); break;
+      case 'outroCraneOut': setOverlays(params); break;
+      default: break;
     }
   };
 
-  const restoreCleanWorkspace = () => {
-    setProjection(false);
-    setWeather({ windMs: 3.5, gust: false, rainMmH: 0 });
-    setAtmosphere({ preset: 'liebherr_studio', vectors: false, cad: false, xray: false, ruler: false });
-    clickEl('#btn-hard-reset');
-    clickEl('#btn-cam-cinema');
-  };
-
-  return { execute, restoreCleanWorkspace, ensureHookOnly, closeDrawer };
+  return { execute, cutNextLiveCable, captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot, restoreCleanWorkspace: restoreWorkspaceSnapshot, closeUiPanels };
 }

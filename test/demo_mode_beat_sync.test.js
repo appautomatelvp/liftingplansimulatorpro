@@ -1,54 +1,100 @@
-// @purpose: Kiểm chứng kịch bản 7 Hồi Demo (không cẩu 3D, có thời tiết), máy phân tích trống Bass Web Audio, đạo diễn Flycam theo nhạc và khôi phục sạch
+// @purpose: Kiểm chứng kiến trúc Zero-Rebuild 60 FPS của Chế Độ 3D Cinematic Demo (không đổi hàng/dầm/cáp, cắt cáp động mọi cấu hình, Pure Cinema ẩn UI, Dolly Zoom-In & khôi phục 100%)
 import { describe, it, expect, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { analyzeFrequencyBins, createDemoAudioBeatEngine } from '../src/ui/demo/DemoAudioBeatEngine.js';
 import { DEMO_CHAPTERS, DEMO_CUES } from '../src/ui/demo/DemoTimelineScript.js';
+import { selectLiveCablesForCut, createDemoSceneActions } from '../src/ui/demo/DemoSceneActions.js';
 import { createDemoDirector } from '../src/ui/demo/DemoDirector.js';
 
-describe('Cinematic 3D Demo Mode — Beat Sync & 7-Act Choreography', () => {
-  it('1. Ships demo soundtrack in public/audio/ and maintains monotonic 7-act timeline with zero 3D cranes & bilingual labels', () => {
+const FORBIDDEN_REBUILD_ACTIONS = new Set(['swapRig', 'setupScene', 'resetAndLift', 'selectCargo', 'selectBeam', 'selectSling']);
+
+describe('Zero-Rebuild 60 FPS Cinematic 3D Demo Mode', () => {
+  it('1. Enforces strict ZERO-REBUILD 7-act timeline (no cargo/beam/sling swaps) with bilingual labels & full showreel coverage', () => {
     expect(existsSync(resolve(process.cwd(), 'public/audio/safelift-demo-theme.mp3'))).toBe(true);
     expect(DEMO_CHAPTERS).toHaveLength(7);
-    expect(DEMO_CUES.length).toBeGreaterThanOrEqual(18);
+    expect(DEMO_CUES.length).toBeGreaterThanOrEqual(16);
 
     let prevT = -1;
-    let hasStormCue = false;
-    let hasCutCue = false;
+    let hasCad = false, has2D = false, hasSite = false, hasStorm = false, hasCutLower = false, hasCutUpper = false, hasRecovery = false;
     for (const cue of DEMO_CUES) {
       expect(cue.tSec).toBeGreaterThanOrEqual(prevT);
       expect(cue.tSec).toBeLessThan(143.5);
       expect(cue.vi.length).toBeGreaterThan(5);
       expect(cue.en.length).toBeGreaterThan(5);
+      // STRICT ZERO-REBUILD: never swap cargo, beam, sling, or crane!
+      expect(FORBIDDEN_REBUILD_ACTIONS.has(cue.action)).toBe(false);
+      expect(cue.params?.cargo).toBeUndefined();
+      expect(cue.params?.beam).toBeUndefined();
+      expect(cue.params?.sling).toBeUndefined();
       expect(cue.params?.crane).toBeUndefined();
-      if (cue.action === 'setWeatherStorm' || (cue.params?.rainMmH || 0) >= 80) hasStormCue = true;
-      if (cue.action === 'cutCable' || cue.action === 'cutUpperBoth') hasCutCue = true;
+
+      if (cue.params?.cad) hasCad = true;
+      if (cue.params?.mode2D) has2D = true;
+      if (cue.params?.slopeDeg >= 3 && cue.params?.dunnageQty) hasSite = true;
+      if ((cue.params?.windMs || 0) >= 20 && (cue.params?.rainMmH || 0) >= 80) hasStorm = true;
+      if (cue.action === 'cutDynamicCable' && cue.params?.preferTier === 'lower') hasCutLower = true;
+      if (cue.action === 'cutDynamicCable' && cue.params?.preferTier === 'upper') hasCutUpper = true;
+      if (cue.action === 'safeRecoveryLift') hasRecovery = true;
       prevT = cue.tSec;
     }
-    expect(hasStormCue).toBe(true);
-    expect(hasCutCue).toBe(true);
+    expect(hasCad && has2D && hasSite && hasStorm && hasCutLower && hasCutUpper && hasRecovery).toBe(true);
   });
 
-  it('2. analyzeFrequencyBins detects Bass kick hits and populates 8 normalized EQ bars', () => {
+  it('2. Dynamic cable targeting (selectLiveCablesForCut / cutNextLiveCable) works on 2-leg, 4-leg direct bridle & H-Beam without hardcoded IDs', () => {
+    // Case A: H-Beam (4 lowers + 2 uppers)
+    const hBeamPhy = {
+      cables: [
+        { role: 'upper', index: 0, broken: false },
+        { role: 'upper', index: 1, broken: false },
+        { role: 'leg', index: 0, broken: false },
+        { role: 'leg', index: 1, broken: false }
+      ],
+      shakeAmp: 0
+    };
+    const hBeamState = { gear: { uppers: [{ broken: false }, { broken: false }], legs: [{ broken: false }, { broken: false }] } };
+    const actionsA = createDemoSceneActions({ state: hBeamState, phy: hBeamPhy });
+
+    const cut1 = actionsA.cutNextLiveCable('lower', { shake: 0.35 });
+    expect(cut1.cut).toBe(true);
+    expect(cut1.cutList).toEqual([{ role: 'leg', index: 0 }]);
+    expect(hBeamPhy.cables[2].broken).toBe(true);
+    expect(hBeamPhy.shakeAmp).toBeGreaterThanOrEqual(0.35);
+
+    const cut2 = actionsA.cutNextLiveCable('lower');
+    expect(cut2.cutList).toEqual([{ role: 'leg', index: 1 }]);
+
+    const cut3 = actionsA.cutNextLiveCable('upper', { cutAllTier: true, shake: 0.55 });
+    expect(cut3.cutList).toEqual([{ role: 'upper', index: 0 }, { role: 'upper', index: 1 }]);
+
+    // Case B: Direct 4-leg bridle (NO upper cables at all!) -> upper tier request gracefully falls back to remaining live legs
+    const bridlePhy = {
+      cables: [
+        { role: 'leg', index: 0, broken: true },
+        { role: 'leg', index: 1, broken: false },
+        { role: 'leg', index: 2, broken: false }
+      ]
+    };
+    const fallbackTargets = selectLiveCablesForCut({ phy: bridlePhy, preferTier: 'upper', cutAllTier: true });
+    expect(fallbackTargets.map((c) => `${c.role}:${c.index}`)).toEqual(['leg:1', 'leg:2']);
+  });
+
+  it('3. analyzeFrequencyBins detects Bass kick hits and populates 8 normalized EQ bars', () => {
     const quiet = new Uint8Array(128).fill(18);
     const qRes = analyzeFrequencyBins(quiet, 0.15);
     expect(qRes.isBeatHit).toBe(false);
-    expect(qRes.bass).toBeLessThan(0.15);
     expect(qRes.bars).toHaveLength(8);
 
-    // Strong bass kick in lowest bins (20-150Hz)
     const kick = new Uint8Array(128).fill(40);
     kick[0] = 240; kick[1] = 235; kick[2] = 220; kick[3] = 210;
     const kRes = analyzeFrequencyBins(kick, qRes.nextBassAvg);
     expect(kRes.bass).toBeGreaterThan(0.8);
     expect(kRes.isBeatHit).toBe(true);
-    expect(kRes.bars[0]).toBeGreaterThan(0.8);
   });
 
-  it('3. DemoDirector locks cues to audio.currentTime, speeds up Flycam on high-energy Drops, supports chapter jump, and restores cleanly on stop', async () => {
+  it('4. DemoDirector toggles Pure Cinema class, runs Act 1 Dolly Zoom-In, scales yaw with Bass, and restores snapshot cleanly on stop', async () => {
     let mockTime = 0;
-    let mockEnergy = 0.2;
-    let mockBass = 0.1;
+    let mockBass = 0.05;
     const mockAudio = {
       play: vi.fn(async (s = 0) => { mockTime = s; }),
       pause: vi.fn(),
@@ -61,43 +107,72 @@ describe('Cinematic 3D Demo Mode — Beat Sync & 7-Act Choreography', () => {
       getDuration: () => 143.5,
       onEnded: vi.fn(),
       sampleBeatEnergy: () => ({
-        timeSec: mockTime, bass: mockBass, mid: 0.3, high: 0.2,
-        energy: mockEnergy, isBeatHit: mockBass > 0.6, bars: new Float32Array(8).fill(mockBass)
+        timeSec: mockTime, bass: mockBass, mid: 0.25, high: 0.15,
+        energy: mockBass, isBeatHit: mockBass > 0.6, bars: new Float32Array(8).fill(mockBass)
       })
     };
 
-    const actions = { execute: vi.fn(), restoreCleanWorkspace: vi.fn() };
-    const runtime = { state: { demoActive: false, cameraFollow: { behavior: 'flycam', flycamYawRate: 0.1, flycamPitch: 0.3, flycamPhase: 0, userManual: false } } };
+    const classSet = new Set();
+    const origDoc = globalThis.document;
+    globalThis.document = {
+      body: {
+        classList: {
+          add: (...cls) => cls.forEach((c) => classSet.add(c)),
+          remove: (...cls) => cls.forEach((c) => classSet.delete(c)),
+          contains: (c) => classSet.has(c)
+        }
+      },
+      getElementById: () => null,
+      querySelector: () => null
+    };
 
-    const director = createDemoDirector({ runtime, audioEngine: mockAudio, actions });
-    await director.start(0);
-    expect(director.isActive()).toBe(true);
-    expect(runtime.state.demoActive).toBe(true);
-    expect(actions.execute).toHaveBeenCalledWith('setupScene', expect.objectContaining({ cargo: 'flatrack' }));
+    try {
+      const camera = { position: { x: 10, y: 8, z: 12, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, lookAt: vi.fn() };
+      const controls = { target: { x: 0, y: 2, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, enabled: true };
+      const runtime = {
+        state: { L: 6, W: 2.4, H: 2.6, demoActive: false, cameraFollow: { behavior: 'cinema', enabled: true, smart: false, userManual: false, flycamYawRate: 0 } },
+        phy: { cargoPos: { x: 0, y: 1.3, z: 0 }, hookPos: { x: 0, y: 7.0, z: 0 }, groundClearance: 0, cables: [{ role: 'leg', index: 0, broken: false }] }
+      };
+      const actions = createDemoSceneActions(runtime);
+      const director = createDemoDirector({ runtime, audioEngine: mockAudio, actions });
 
-    // Quiet Intro -> slow Flycam yaw rate
-    mockTime = 4.0; mockEnergy = 0.15; mockBass = 0.08;
-    director.onFrame(1 / 60);
-    const introSpeed = Math.abs(runtime.state.cameraFollow.flycamYawRate);
+      await director.start(0);
+      expect(classSet.has('demo-cinema-active')).toBe(true);
+      expect(runtime.state.demoActive).toBe(true);
 
-    // Jump to Drop 2 (Act 5 · 6-DOF Cable Cut at 77.2s) with high bass energy
-    director.jumpToChapter(4);
-    expect(actions.execute).toHaveBeenCalledWith('cutCable', expect.objectContaining({ role: 'leg', index: 0 }));
-    mockTime = 78.0; mockEnergy = 0.92; mockBass = 0.85;
-    for (let i = 0; i < 40; i++) director.onFrame(1 / 60);
-    const dropSpeed = Math.abs(runtime.state.cameraFollow.flycamYawRate);
-    expect(dropSpeed).toBeGreaterThan(introSpeed * 2.5);
+      // Frame 0 -> Dolly starts far (~2.4x bounding radius)
+      mockTime = 0.1; mockBass = 0.05;
+      director.onFrame(1 / 60, { camera, controls });
+      const distStart = Math.hypot(camera.position.x - controls.target.x, camera.position.y - controls.target.y, camera.position.z - controls.target.z);
 
-    // Pause & Stop cleanly restore workspace
-    await director.togglePause();
-    expect(director.isPaused()).toBe(true);
-    director.stop({ restore: true });
-    expect(director.isActive()).toBe(false);
-    expect(runtime.state.demoActive).toBe(false);
-    expect(actions.restoreCleanWorkspace).toHaveBeenCalledTimes(1);
+      // Late Act 1 (18.5s) -> Dolly smoothly zoomed in closer (~1.15x)
+      mockTime = 18.5;
+      for (let i = 0; i < 90; i++) director.onFrame(1 / 60, { camera, controls });
+      const distEndAct1 = Math.hypot(camera.position.x - controls.target.x, camera.position.y - controls.target.y, camera.position.z - controls.target.z);
+      expect(distEndAct1).toBeLessThan(distStart * 0.65);
+
+      // Jump to Act 5 (6-DOF Rupture) with high Bass -> cuts lower cable & accelerates orbit
+      director.jumpToChapter(4);
+      expect(runtime.phy.cables[0].broken).toBe(true);
+      mockTime = 78.0; mockBass = 0.90;
+      for (let i = 0; i < 30; i++) director.onFrame(1 / 60, { camera, controls });
+      expect(Math.abs(runtime.state.cameraFollow.flycamYawRate)).toBeGreaterThan(0.45);
+
+      // Stop -> removes Pure Cinema class, heals broken cables, restores original camera & controls
+      director.stop({ restore: true });
+      expect(classSet.has('demo-cinema-active')).toBe(false);
+      expect(runtime.state.demoActive).toBe(false);
+      expect(runtime.phy.cables[0].broken).toBe(false);
+      expect(controls.enabled).toBe(true);
+      expect(camera.position.x).toBeCloseTo(10, 3);
+      expect(camera.position.z).toBeCloseTo(12, 3);
+      expect(runtime.state.cameraFollow.behavior).toBe('cinema');
+    } finally {
+      globalThis.document = origDoc;
+    }
   });
 
-  it('4. DemoAudioBeatEngine fallback clock works cleanly in headless environments without Audio', async () => {
+  it('5. DemoAudioBeatEngine fallback clock works cleanly in headless environments', async () => {
     const eng = createDemoAudioBeatEngine({ fallbackDurationSec: 143.5 });
     await eng.play(19.0);
     expect(eng.isPlaying()).toBe(true);

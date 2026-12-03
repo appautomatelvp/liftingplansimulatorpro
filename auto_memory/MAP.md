@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-03 12:01 | Nhánh: feat/horizon-clouds | Commit cuối: b60c149 style(demo): widen Cinema HUD to 880px so all 7 chapter pills fit cleanly without clipping (4 minutes ago)
-Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-03 12:32 | Nhánh: feat/horizon-clouds | Commit cuối: 89958a7 docs(memory): mark Cinematic 3D Demo Mode plan DONE (32 minutes ago)
+Tổng: 500 file, 93018 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3222 dòng)
@@ -367,7 +367,7 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/library/modules/CustomAssetsAndStudioState.js` | 176 | Lưu/nạp tài sản 3D tùy chỉnh vào localStorage, đổi chế độ Studio, hiệu chuẩn tự trọng kiện và cập nhật kích thước/CoG |
 | `src/sim/library/modules/Image2DTo3DReconstructor.js` | 172 | Dựng mô hình 3D dạng khối nổi (relief extrusion) từ ảnh 2D và gọi AI Vision nhận diện kích thước |
 | `src/sim/library/modules/index.js` | 76 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules |
-| `src/sim/library/modules/MainAnimationLoop.js` | 188 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
+| `src/sim/library/modules/MainAnimationLoop.js` | 191 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 660 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
 | `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
@@ -481,7 +481,7 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/UiDictCargoRigging.js` | 225 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
 | `src/sim/session/presets/UiDictCoreNav.js` | 229 | Từ điển song ngữ VI -> EN (phần 1/4: điều hướng chính, kiện hàng cơ bản, CoG, LP, hiện trường & thông số cốt lõi) |
 | `src/sim/session/presets/UiDictPhysicsControls.js` | 227 | Từ điển song ngữ VI -> EN (phần 3/4: thiết bị cẩu 3D, bảng tải LMI, đà gỗ, nền đất, gió/mưa & thư viện CAD) |
-| `src/sim/session/presets/UiDictToolsAndMisc.js` | 244 | Từ điển song ngữ VI -> EN (phần 4/4: xưởng tổ hợp 3D, camera, hiển thị 3D, đồ họa CAE, hồ sơ & chú giải tooltip) |
+| `src/sim/session/presets/UiDictToolsAndMisc.js` | 246 | Từ điển song ngữ VI -> EN (phần 4/4: xưởng tổ hợp 3D, camera, hiển thị 3D, đồ họa CAE, hồ sơ & chú giải tooltip) |
 | `src/sim/session/presets/UiI18nEngine.js` | 229 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
 | `src/sim/session/presets_events.js` | 155 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
@@ -495,7 +495,7 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/styles/cad_studio.css` | 141 | Giao diện toàn màn hình Visual 3D CAD Studio (Than chì lì + Vàng công nghiệp, bố cục 3 cột chuẩn Paint 3D & SolidCraft.io) |
 | `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
 | `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |
-| `src/styles/demo_cinematic.css` | 210 | Giao diện nút Demo trên thanh đỉnh, thanh Cinema Demo HUD với 8 cột sóng EQ theo nhịp Bass và hiệu ứng chế độ trình diễn điện ảnh |
+| `src/styles/demo_cinematic.css` | 182 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
@@ -507,10 +507,11 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/custom_cargo_composer.js` | 218 | Giao diện trình lắp ghép kiện hàng 3D kiểu PowerPoint 3D (thêm/sửa/xóa khối con, gắn tai cẩu 2/4/6/8 điểm, xem CoG live & bấm đưa thẳng lên Xưởng 3D) |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
-| `src/ui/demo/DemoDirector.js` | 242 | Đạo diễn trình diễn 3D Demo theo nhịp beat (khớp audio.currentTime, tự điều chỉnh tốc độ Flycam nhanh/chậm theo năng lượng trống Bass, chuyển chương & khôi phục sạch) |
+| `src/ui/demo/DemoCameraRig.js` | 125 | Bộ điều khiển Camera Cinematic giảm chấn mượt cho Showreel Demo (Dolly Zoom-In 2.4x→1.15x, xoay quỹ đạo theo trống Bass, cận cảnh móc cẩu & Crane-Out) |
+| `src/ui/demo/DemoDirector.js` | 224 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Pure Cinema Mode ẩn UI, khớp audio.currentTime, nối DemoCameraRig theo Bass & khôi phục 100% trạng thái gốc) |
 | `src/ui/demo/DemoHudOverlay.js` | 170 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột theo Bass, phụ đề 7 Hồi song ngữ VI/EN, nút tua nhanh chương, Tạm dừng, Nhạc và Thoát Esc) |
-| `src/ui/demo/DemoSceneActions.js` | 206 | Thực thi các lệnh biến đổi cảnh 3D cho chế độ Demo (đổi hàng/dầm/cáp, thời tiết gió mưa, ánh sáng ngày/đêm, 2D/3D, cắt cáp 6-DOF và khôi phục sạch — luôn giữ hook_only không dùng cẩu 3D) |
-| `src/ui/demo/DemoTimelineScript.js` | 192 | Kịch bản 7 Hồi trình diễn 3D Demo khớp chính xác từng cú Drop & nhịp phách bản nhạc (chỉ dùng hook_only không cẩu 3D, có thời tiết gió mưa, ánh sáng ngày/đêm/hoàng hôn và tốc độ Flycam theo nhạc) |
+| `src/ui/demo/DemoSceneActions.js` | 225 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (không đổi hàng/dầm/cáp, cắt cáp động thông minh theo mọi cấu hình, chụp và khôi phục 100% trạng thái gốc) |
+| `src/ui/demo/DemoTimelineScript.js` | 157 | Kịch bản Showreel 7 Hồi Zero-Rebuild (giữ nguyên 100% kiện hàng/dầm/cáp hiện tại, không rebuild mesh, khớp chính xác 143s bản nhạc safelift-demo-theme.mp3) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 179 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
@@ -542,7 +543,7 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/compound_collider_zero_penetration.test.js` | 67 |  |
 | `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
-| `test/demo_mode_beat_sync.test.js` | 110 | Kiểm chứng kịch bản 7 Hồi Demo (không cẩu 3D, có thời tiết), máy phân tích trống Bass Web Audio, đạo diễn Flycam theo nhạc và khôi phục sạch |
+| `test/demo_mode_beat_sync.test.js` | 185 | Kiểm chứng kiến trúc Zero-Rebuild 60 FPS của Chế Độ 3D Cinematic Demo (không đổi hàng/dầm/cáp, cắt cáp động mọi cấu hình, Pure Cinema ẩn UI, Dolly Zoom-In & khôi phục 100%) |
 | `test/deployment_environment.test.js` | 21 |  |
 | `test/dnv_four_point_lift.test.js` | 93 |  |
 | `test/elastic_four_point_torsion.test.js` | 79 |  |
@@ -550,4 +551,3 @@ Tổng: 500 file, 93226 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/equipment_bridge_and_cad_vault.test.js` | 69 | Kiểm thử cầu nối lắp dụng cụ 1 chạm vào 3D, cảnh báo hạn kiểm định và Kho CAD nội bộ IndexedDB (localCadVault) |
 | `test/feature_locks_cms.test.js` | 63 | Tests cho Dynamic CMS Feature & 3D Asset Locks (system_config/feature_locks 3-state resolution & matrix HTML) |
 | `test/feedback_mailto.test.js` | 144 |  |
-| `test/firestore-rules-emulator.mjs` | 351 |  |
