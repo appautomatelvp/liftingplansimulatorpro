@@ -59,11 +59,10 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **ĐÃ HOÀN TẤT TOÀN BỘ 6/6 PHA SAFELIFT3D 3.1 (`auto_memory/PLAN.md` — 0 chạm `[LOCK-01..06]`):**
-  - Toàn bộ 23 file `.glb` chuẩn ISO 668/6346 tại `public/models/containers/` đã qua kiểm toán nhị phân (`scripts/audit-container-glbs.mjs`: `0` rò rỉ thương hiệu hãng thứ 3, trục dài `X`, `minY = 0`) và thay thế 100% khối container procedural cũ.
-  - Hoàn tất: `IsoContainerCatalog.js` (16 mã ISO / 23 `.glb`, thuần SI), `IsoContainerGlbLoader.js` (Lazy-Load + LRU cache + đo `measuredDeckTopY`), `OpenTopDynamicTarpMesh.js` (bạt động `40×18` 0mm xuyên), `ContainerPaintAndContrast.js` (8 màu sơn + tự đổi màu chữ WCAG 2.1 ≥ 7:1), `IsoContainerSelectorUi.js` (Tab 1 chọn 16 mã/biến thể/màu), và Trình xem 3D On-Demand trong Cẩm nang `/academy/` & `/vi/cam-nang/` (`academy_3d_viewer.js` + `academy_3d_viewer_ui.js` + `academy_3d_viewer.css`, `0 KB` WebGL khi mới mở trang, `dispose()` + `forceContextLoss()` sạch VRAM khi đóng).
-  - Trước đó: SafeLift3D 3.0 Giai đoạn 1–4 đã lên sóng Production (`main` `171028b`, `https://safelift3d.com`); Giai đoạn 5 (Dual-Hook Tandem/Upending) và toàn bộ SafeLift3D 3.1 nằm trên nhánh nháp `draft/safelift3d-3-0-phase5-dual-hook-143004122026`.
-- **Bước tiếp theo:** Chờ Founder nghiệm thu trên trình duyệt (`http://localhost:5173/app/` và `/vi/cam-nang/`) và quyết định khi nào chốt bản về `main` + đẩy Production.
+- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.1 + 3.1B (`auto_memory/PLAN.md` — 0 chạm `[LOCK-01..06]`):**
+  - **SafeLift3D 3.1B (4/4 bước hoàn tất & kiểm thử thực tế trên Chromium):** (1) Gỡ sạch texture rỉ sét/bụi bặm & `bare_wear` trên 23 `.glb` (`stripContainerWeathering` trong `IsoContainerGlbLoader.js`) cho vỏ sơn mịn sạch mượt GPU; (2) Thêm cache `_proceduralEnvCache` trong `EnvironmentManager.js` + chuyển tiếp ánh sáng mượt `0.75s` (`DemoTimeLapseSky.js`/`DemoSmoothTransitions.js`) + làm mềm camera `0.85s` (`DemoCameraRig.js`) & gom tắt overlay 1 lượt (`DemoSceneActions.js`) khử giật cục khi chuyển cảnh Demo; (3) Chuẩn hóa đủ 3 mã Container Lạnh ISO (`22R1` 20ft, `42R1` 40ft tiêu chuẩn `12.192×2.438×2.591 m`, `45R1` 40ft HC `2.896 m` → tổng **17 mã ISO / 23 `.glb`**) đồng bộ 2 chiều UI; (4) `SmartContainerColorPolicy.js` (bỏ chọn màu tự do, khóa Reefer chỉ trắng/bạc phản nhiệt, chủ động chỉ mở màu sáng & tự đổi màu nổi bật trên nền tối, mở màu đậm tương phản trên nền sáng).
+  - Trước đó: SafeLift3D 3.1 (6/6 Pha) & 3.0 Giai đoạn 5 (Dual-Hook Tandem/Upending) đã hoàn tất trên nhánh nháp `draft/safelift3d-3-0-phase5-dual-hook-143004122026`.
+- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế và xác nhận khi nào chốt bản về `main` + triển khai bản chính thức lên `safelift3d.com`.
 
 ---
 

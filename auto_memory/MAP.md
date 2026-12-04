@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 17:37 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: e48be25 docs(memory): record SafeLift3D 3.1 completion in PLAN, STATE, CONTEXT, HISTORY and MAP (30 minutes ago)
+Cập nhật: 2026-12-04 17:37 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 8fe2e2e feat(safelift3d-3.1b): strip GLB weathering, eliminate Demo PMREM stutter, add ISO 42R1 40ft Reefer & smart background-contrast paint policy (3 seconds ago)
 Tổng: 500 file, 94122 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 17:37 [feat] Hoàn tất SafeLift3D 3.1B (4/4 bước): gỡ lớp rỉ sét/bụi bặm trên 23 container .glb cho mượt GPU, lưu đệm PMREM + chuyển tiếp ánh sáng/camera êm dần khử giật cục Demo, bổ sung đủ mã Container Lạnh 40ft 42R1/45R1 đồng bộ 2 chiều UI, và áp dụng cơ chế chọn màu container sát thực tế + tương phản chủ động theo nền Tối/Sáng.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: e48be25
+- File: src/graphics/IsoContainerGlbLoader.js,src/graphics/EnvironmentManager.js,src/graphics/SmartContainerColorPolicy.js,src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/core/IsoContainerCatalog.js,src/ui/IsoContainerSelectorUi.js,test/iso_containers_glb_upgrade.test.js,e2e/safelift3d_31b.spec.js
+
 ## 2026-12-04 17:07 [feat] Hoàn tất SafeLift3D 3.1 (6/6 Pha): thay 100% container procedural cũ bằng 23 file .glb chuẩn ISO 668/6346, đồng bộ vật lý OOG/Flat Rack theo measuredDeckTopY, bạt phủ động Open Top 40x18 0mm xuyên, đổi màu sơn thép + tự đổi màu chữ tương phản WCAG 2.1 và Trình xem 3D On-Demand Lazy-Load cho Cẩm nang 2D (/academy/ & /vi/cam-nang/).
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2273e4a
 - File: public/models/containers/*.glb,scripts/audit-container-glbs.mjs,src/core/IsoContainerCatalog.js,src/graphics/IsoContainerGlbLoader.js,src/graphics/ContainerPaintAndContrast.js,src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/ui/IsoContainerSelectorUi.js,src/academy/academy_3d_viewer.js,src/academy/academy_3d_viewer_ui.js,test/iso_containers_glb_upgrade.test.js
