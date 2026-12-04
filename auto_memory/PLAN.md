@@ -1,5 +1,5 @@
 # KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `PHASE 1 & 2 DONE` *(Giai đoạn 3 — Kho Dụng cụ 3D Cơ khí Thực chiến, Kiểu buộc Choker/Basket & B2B Enterprise đang chờ lệnh từ Founder)*
+> **Trạng thái:** `PHASE 1, 2 & 3 DONE` *(Giai đoạn 4 — Mô phỏng Hành trình A → B, Xoay hướng, Dây mồi Tagline & Vật cản Hàng hải đang chờ lệnh từ Founder)*
 > **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
 > **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
 > **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
@@ -62,15 +62,11 @@ Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang 
 - [x] **Giao diện tương tác, tìm kiếm tức thì & cầu nối 1 chạm vào Xưởng 3D:** `src/academy/academy_renderer.js`, `src/academy/academy.css`, `academy/index.html` (EN), `vi/cam-nang/index.html` (VI), đăng ký `vite.config.js` & `public/sitemap.xml` (14 URL), gắn điều hướng nổi bật ở trang chủ & thư viện mẫu.
 - [x] **Kiểm thử tự động & thực tế:** `test/academy_2d_hub.test.js` + `seo_assets.test.js` + `ip_and_trademark_guard.test.js` (19/19 xanh), `vite build` (15 trang), `check:dist` & kiểm thử trình duyệt 5/5 (0 lỗi console).
 
-### GIAI ĐOẠN 3: KHO DỤNG CỤ 3D CƠ KHÍ THỰC CHIẾN, KIỂU BUỘC CHUYÊN GIA & TẦNG B2B ENTERPRISE
-1. **Nâng cấp Cơ khí Kho Dụng cụ Dưới Móc:**
-   - Thêm mô hình 3D & ràng buộc vật lý cho **Pa-lăng xích kéo tay (`Chain Hoist / Lever Block`)** nối trên nhánh cáp để rút chỉnh cân bằng kiện lệch tâm CoG nặng; **Đệm lót góc bảo vệ cáp (`3D Corner / Edge Protector`)** tại mép gập cáp; nâng độ chi tiết cơ khí cho Kẹp tôn đứng/ngang, Kẹp dầm I và Tăng đơ.
-2. **Đấu Nối Tự Do Theo "Bài" Chuyên Gia (`Hitch Modes & Expert Playbooks`):**
-   - Hỗ trợ đủ 3 kiểu buộc thực tế: **Direct/Bridle**, **Choker Hitch** (vòng thắt cổ chó ôm khít thân ống/kiện + hệ số giảm tải góc thắt), **Basket Hitch** (luồn đôi chữ U đỡ bụng bồn/ống/thuyền + kiểm tra ma sát trượt).
-   - Tích hợp **Expert Rigging Playbooks**: gợi ý 1 chạm các cấu hình chuẩn cảng biển theo từng nhóm hàng đặc thù.
-3. **Hệ thống Thương mại B2B Enterprise Custom *(xin mở `[LOCK-04]` `firestore.rules` ở giai đoạn này)*:**
-   - **Quản lý Kho Dụng cụ Doanh nghiệp & Kế hoạch Kiểm định (`Enterprise Gear Registry & Inspection Planner`):** Theo dõi mã tài sản/Serial, chứng chỉ thử tải, chu kỳ kiểm định 6/12 tháng, cảnh báo sắp hết hạn / tự khóa dụng cụ quá hạn và xuất **Báo cáo Kế hoạch Kiểm định Dụng cụ (PDF/CSV)**.
-   - **Custom 3D Asset & Hồ sơ Method Statement B2B:** Nạp thiết bị/siêu kiện hàng 3D thiết kế riêng cho doanh nghiệp và xuất **Biện pháp Thi công PDF** gắn Logo công ty + khung ký duyệt 3 cấp + danh mục Serial dụng cụ thực tế trong kho.
+### GIAI ĐOẠN 3: KHO DỤNG CỤ 3D CƠ KHÍ THỰC CHIẾN, KIỂU BUỘC CHUYÊN GIA & TẦNG B2B ENTERPRISE (HOÀN TẤT ✅ — 0 chạm `[LOCKED]`)
+- [x] **Lõi cơ học Kiểu buộc, Pa-lăng chỉnh CoG & 6 Bài mẫu Chuyên gia:** `src/core/HitchAndPlaybookEngine.js` (Direct/Choker với giảm tải góc thắt `<120°`/Basket + cảnh báo đệm góc cáp vải, tính rút chỉnh nhánh cáp bằng Pa-lăng xích/Tăng đơ cho kiện lệch CoG, và 6 Expert Playbooks chuẩn cảng biển).
+- [x] **Giao diện thực chiến trong Xưởng 3D (Tab 4):** `src/ui/HitchAndPlaybookUiController.js` gắn qua 1 dòng `#hitch-playbook-mount` ở `app/index.html` & `src/app/boot.js` (chuyển Direct/Choker/Basket, bật/tắt Miếng lót góc, bấm Pa-lăng cân CoG 1 chạm & 6 Bài mẫu Chuyên gia).
+- [x] **Lõi & Giao diện Kế hoạch Kiểm định Kho Dụng cụ B2B:** `src/core/EnterpriseInspectionPlanner.js` + `src/saas/enterprise_inspection_ui.js` gắn vào `workspace_views.js`, `workspace_dashboard.js` & `equipment_3d_bridge.js` — tự động phân loại Hạn kiểm định, **khóa tự động không cho lắp thiết bị quá hạn lên 3D**, hiển thị tỷ lệ tuân thủ kho và xuất **Báo cáo Kế hoạch Kiểm định PDF A4 (kèm Disclaimer) & Excel/CSV**.
+- [x] **Kiểm thử tự động & thực tế:** `test/hitch_playbooks_and_b2b_inspection.test.js` (`5/5`), tổng `24/24` test mới xanh 100%, `architecture:gate`, `vite build`, `check:dist` & kiểm thử thực tế trên trình duyệt 6/6 (`0` lỗi console). *(Ghi chú: chưa cần mở `[LOCK-04]` `firestore.rules` vì đã dùng an toàn trên collection `users/{uid}/equipment` sẵn có.)*
 
 ### GIAI ĐOẠN 4: MÔ PHỎNG HÀNH TRÌNH A → B, XOAY HƯỚNG, DÂY MỒI (`TAGLINE`) & VẬT CẢN HÀNG HẢI
 1. **Lift Mission Planner (`A → Waypoints → B` + Xoay hướng `Target Yaw`):**

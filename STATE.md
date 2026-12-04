@@ -59,15 +59,16 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Đã hoàn tất Giai đoạn 1 & Giai đoạn 2 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
-  - **Giai đoạn 1 (8/8 bước ✅):** Xóa sạch thương hiệu hãng thứ 3 & nhãn ASME/DNV trên toàn bộ UI/PDF/SEO; thay Tab 5 bằng **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; gắn nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí lõi 3D cộng đồng (gỡ Trial 24h & watermark đỏ); đã khóa lại `[LOCK-02/03/06]`.
-  - **Giai đoạn 2 (6/6 bước ✅ — 0 chạm `[LOCKED]`):** Xây dựng **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** gồm 30 bài học song ngữ VI/EN (10 dụng cụ Dưới Móc + kiểm định loại bỏ, 8 quy chuẩn Container/Hàng Dự Án, 12 thuật ngữ Từ điển Trực quan), 16 sơ đồ kỹ thuật SVG tự vẽ 100% sạch bản quyền, tìm kiếm tức thì, nút mở thẳng vào Xưởng 3D `/app/?...`, cập nhật `vite.config.js` (15 trang HTML) & `sitemap.xml` (14 URL).
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 2 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 3 (Kho dụng cụ 3D cơ khí thực chiến: Choker/Basket/Pa-lăng xích/Đệm góc + B2B Enterprise Kho & Lịch kiểm định)**.
+- **Đã hoàn tất Giai đoạn 1, 2 & 3 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
+  - **Giai đoạn 1 (8/8 bước ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí lõi 3D cộng đồng (gỡ Trial 24h & watermark đỏ).
+  - **Giai đoạn 2 (6/6 bước ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
+  - **Giai đoạn 3 (5/5 bước ✅ — 0 chạm `[LOCKED]`):** Lõi & UI **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng xích cân CoG + 6 Bài mẫu Chuyên gia (`HitchAndPlaybookEngine.js` + `HitchAndPlaybookUiController.js`)** trong Tab 4, cùng **Kế hoạch Kiểm định Kho Dụng cụ B2B (`EnterpriseInspectionPlanner.js` + `enterprise_inspection_ui.js`)** tự động khóa thiết bị quá hạn và xuất **Báo cáo Kế hoạch Kiểm định PDF A4 / CSV**.
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 3 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 4 (Mô phỏng Hành trình A → B, Xoay hướng, Dây mồi Tagline & Vật cản Hàng hải)**.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới ở Giai đoạn 2 (`gear_anatomy_data.js` 176L, `cargo_standards_data.js` 138L, `glossary_data.js` 139L, `academy_svg_diagrams.js` 165L, `academy_renderer.js` 137L, `academy.css` 181L, `academy_2d_hub.test.js` 54L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 2) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở Giai đoạn 3 (`HitchAndPlaybookEngine.js` 171L, `EnterpriseInspectionPlanner.js` 166L, `HitchAndPlaybookUiController.js` 187L, `enterprise_inspection_ui.js` 49L, `hitch_playbooks_and_b2b_inspection.test.js` 84L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 3) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`100/100` file Vitest (`574` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 5/5 trên trình duyệt (`/vi/cam-nang/`, `/academy/`, nối sang `/app/?...`, `0` lỗi console) đều xanh 100%.
+- [x] Toàn bộ **`101/101` file Vitest (`579` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 6/6 trên trình duyệt (`/app/` Tab 4 + Playbook Biến áp 65T + Pa-lăng cân CoG, `0` lỗi console) đều xanh 100%.

@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 11:03 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: 384ab02 docs(memory): record SafeLift3D 3.0 Phase 2 completion (14 minutes ago)
+Cập nhật: 2026-12-04 11:03 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: b99e4e3 feat(v3-phase3): add Hitch modes, Chain Hoist CoG trim, 6 Expert Playbooks & B2B Gear Inspection Planner (7 seconds ago)
 Tổng: 500 file, 92654 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
