@@ -36,14 +36,20 @@
                 if (state.cargoType === 'container' || state.cargoType === 'crate') {
                     return Math.abs(loc.x) <= state.L * 0.5 + pad * 0.5 && Math.abs(loc.z) <= state.W * 0.5 + pad * 0.5;
                 }
-                if (state.cargoType === 'flatrack') {
+                const isFlatRackType = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
+                    || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc'
+                    || state.cargoType === 'flatrack20fixed' || state.cargoType === 'flatrack40fixed';
+                if (isFlatRackType) {
                     const hasCargo = state.oogHasCargo !== false;
                     if (hasCargo && isOverRoofInterior(w)) {
                         return isUpperRole || bothEndsAboveRoof || (loc.y >= solid.roofY - 0.25);
                     }
                     return false;
                 }
-                if (state.cargoType === 'opentop') {
+                const isOpenTopType = state.cargoType === 'opentop' || state.cargoType === 'opentop40'
+                    || state.cargoType === 'opentop40hc' || state.cargoType === 'halfheight'
+                    || ((state.cargoType === 'hardtop20' || state.cargoType === 'hardtop40' || state.cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof');
+                if (isOpenTopType) {
                     return isOverRoofInterior(w) && (isUpperRole || bothEndsAboveRoof || loc.y >= solid.roofY - 0.25);
                 }
                 return isOverRoofInterior(w) && (bothEndsAboveRoof || loc.y >= solid.roofY - 0.25);

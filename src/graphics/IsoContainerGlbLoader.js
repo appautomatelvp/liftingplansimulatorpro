@@ -1,4 +1,4 @@
-// @purpose: Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 23 file .glb Container ISO: tự chuẩn hóa trục X, căn tâm, đo wood_deck maxY & dọn sạch VRAM
+// @purpose: Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -140,7 +140,7 @@ function normalizeParsedGlb(rawScene) {
   return { scene: root, rawSize, rawMin: new THREE.Vector3(-rawSize.x / 2, 0, -rawSize.z / 2), measuredDeckTopY };
 }
 
-function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTarp = false, centerVertically = true } = {}) {
+function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTarp = false, hingeOverhangZ = 0, centerVertically = true } = {}) {
   const clone = entry.scene.clone(true);
   clone.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
@@ -151,9 +151,11 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
   });
 
   // For WithTarp models, rawSize includes +8mm X / +31mm Z / +22mm Y outer draped tarp skirt
+  // For OpenSide models (22G3/45G3), rawSize Z includes +28mm external side-door hinge gear
+  const extraZ = (isWithTarp ? 0.031 : 0) + (Number(hingeOverhangZ) || 0);
   const refX = isWithTarp ? Math.max(0.1, entry.rawSize.x - 0.008) : entry.rawSize.x;
   const refY = isWithTarp ? Math.max(0.1, entry.rawSize.y - 0.022) : entry.rawSize.y;
-  const refZ = isWithTarp ? Math.max(0.1, entry.rawSize.z - 0.031) : entry.rawSize.z;
+  const refZ = extraZ > 0 ? Math.max(0.1, entry.rawSize.z - extraZ) : entry.rawSize.z;
 
   const sx = (targetL > 0.1 && refX > 0.1) ? (targetL / refX) : 1;
   const sy = (targetH > 0.1 && refY > 0.1) ? (targetH / refY) : 1;

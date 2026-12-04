@@ -578,38 +578,10 @@
                 <div id="iso-container-31-mount"></div>
                 <div>
                     <div class="section-title">
-                        <span>1.1 Chủng Loại Kiện Hàng — Cargo &amp; Load Types</span>
+                        <span>1.1B Hàng Dự Án &amp; Cơ Giới (8 Khối 3D) — Project Cargo</span>
                         <span class="text-[10px] font-mono text-amber-400" id="lbl-vol">28.1 m³</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5 max-h-[230px] overflow-y-auto pr-0.5" id="cargo-library">
-                        <div class="card-btn" data-cargo="container">
-                            <div class="text-[11px] font-bold text-white">🗃️ ISO Container 20ft</div>
-                            <div class="text-[9px] text-slate-400">Container tiêu chuẩn</div>
-                        </div>
-                        <div class="card-btn" data-cargo="iso40">
-                            <div class="text-[11px] font-bold text-white">🗃️ ISO Container 40ft</div>
-                            <div class="text-[9px] text-slate-400">Container tiêu chuẩn</div>
-                        </div>
-                        <div class="card-btn" data-cargo="iso40hc">
-                            <div class="text-[11px] font-bold text-white">📦 ISO 40ft HC</div>
-                            <div class="text-[9px] text-slate-400">Container cao 2.9m</div>
-                        </div>
-                        <div class="card-btn active" data-cargo="flatrack">
-                            <div class="text-[11px] font-bold text-amber-200">🧱 Flat Rack Container</div>
-                            <div class="text-[9px] text-slate-400">Container mặt bằng</div>
-                        </div>
-                        <div class="card-btn" data-cargo="opentop">
-                            <div class="text-[11px] font-bold text-white">📤 Open Top Container</div>
-                            <div class="text-[9px] text-slate-400">Container hở mái</div>
-                        </div>
-                        <div class="card-btn" data-cargo="isotank">
-                            <div class="text-[11px] font-bold text-white">🛢️ Tank Container</div>
-                            <div class="text-[9px] text-slate-400">ISO Tank · Bồn chứa</div>
-                        </div>
-                        <div class="card-btn" data-cargo="reefer">
-                            <div class="text-[11px] font-bold text-sky-200">❄️ Reefer Container</div>
-                            <div class="text-[9px] text-slate-400">Container lạnh</div>
-                        </div>
+                    <div class="grid grid-cols-2 gap-1.5 max-h-[210px] overflow-y-auto pr-0.5" id="cargo-library">
                         <div class="card-btn" data-cargo="crate" data-feature-gate="cargo.oog">
                             <div class="text-[11px] font-bold text-amber-200">📦 Heavy Lift / OOG</div>
                             <div class="text-[9px] text-slate-400">Siêu trường siêu trọng</div>
@@ -638,10 +610,6 @@
                             <div class="text-[11px] font-bold text-sky-200">🔩 Steel Pipe (OOG)</div>
                             <div class="text-[9px] text-slate-400">Ống thép siêu trường</div>
                         </div>
-                        <div class="card-btn" data-cargo="platform">
-                            <div class="text-[11px] font-bold text-white">▬ Platform Container</div>
-                            <div class="text-[9px] text-slate-400">Sàn phẳng không vách</div>
-                        </div>
                         <div class="card-btn" data-cargo="car">
                             <div class="text-[11px] font-bold text-white">🚗 Vehicle</div>
                             <div class="text-[9px] text-slate-400">Xe bus / Xe cơ giới · 3D CAD 1:1</div>
@@ -654,6 +622,7 @@
                     <div class="section-title">
                         <span>1.2 Kích Thước Hình Học &amp; Khối Lượng — Geometry &amp; Mass</span>
                     </div>
+                    <div id="iso-dim-lock-badge" class="hidden text-[9.5px] font-mono font-bold text-amber-300 bg-amber-950/50 border border-amber-500/45 rounded px-2 py-1 mb-1.5"></div>
                     <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                         <!-- Dài (L) -->
                         <div class="bg-slate-950/60 p-2 rounded border border-slate-800">

@@ -34,7 +34,8 @@ export function resolveStsFitToCargo({ state, isoCornerHoleHalf }) {
   const cargoOuterW = state.W || iso.outerW;
   const cargoHoles = isoCornerHoleHalf(cargoOuterL, cargoOuterW);
   const outerL = independent ? iso.outerL : cargoOuterL;
-  const outerW = independent ? iso.outerW : cargoOuterW;
+  // Pallet-Wide (4EG1/LEG1, W=2.500m) still uses ISO 2.438m twistlock castings
+  const outerW = independent ? iso.outerW : Math.min(cargoOuterW, 2.438);
   const halfX = independent ? (iso.spanX * 0.5) : cargoHoles.hx;
   const halfZ = independent ? (iso.spanZ * 0.5) : cargoHoles.hz;
   return {

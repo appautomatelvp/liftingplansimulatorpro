@@ -174,9 +174,9 @@ describe('Runtime & Asset performance helpers', () => {
     expect(QUALITY_TIERS.ultra.shadowMapSize).toBe(4096);
   });
 
-  it('skips EdgesGeometry for massive >8000 vertex CAD meshes in scene.js', () => {
+  it('skips EdgesGeometry for massive >65000 vertex CAD meshes in scene.js', () => {
     const sceneSrc = fs.readFileSync(path.resolve('src/sim/scene/CadEdgesAndStudioEnv.js'), 'utf8');
-    expect(sceneSrc).toContain('if (count > 8000) return;');
+    expect(sceneSrc).toContain('if (count > 65000) return;');
   });
 
   it('clamps and applies game-style brightness and contrast filter strings', () => {

@@ -15,12 +15,13 @@ export function cargoWrapSolid(pad, deps) {
     const { THREE, state, phy, resolveDeckOogGeometry } = deps;
     const p = Math.max(0.02, pad || 0.03);
     const { cargoType, L, W, H } = state;
-    const isFlatRack = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc' || cargoType === 'flatrack45hc';
+    const isFlatRack = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc'
+        || cargoType === 'flatrack45hc' || cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed';
     const isPlatform = cargoType === 'platform' || cargoType === 'platform20';
     if (isFlatRack || isPlatform) {
         const hasCargo = state.oogHasCargo !== false;
         const st = phy.oogState ? phy.oogState.status : 'secured';
-        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatform ? 0.631 : 0.612);
+        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatform ? 0.646 : 0.620);
         const deckTopY = -H * 0.5 + Math.min(H, deckH);
         if (hasCargo && st !== 'falling' && st !== 'grounded') {
             const geom = (typeof resolveDeckOogGeometry === 'function')
@@ -54,10 +55,12 @@ export function cargoWrapSolid(pad, deps) {
             bottomY: -H * 0.5 + p
         };
     }
-    if (cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc') {
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
+    if (isTarpOt || isHardTopOpen) {
         const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
         const hasCargo = state.oogHasCargo !== false;
-        const hasTarp = state.oogTarp !== false;
+        const hasTarp = isTarpOt && state.oogTarp !== false;
         const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.84, 1.2, L - 0.22);
         const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 0.88, 0.9, W - 0.16);
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);
@@ -125,10 +128,12 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
     const p = Math.max(0.015, pad || 0.025);
     const { cargoType, L, W, H } = state;
 
-    if (cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc') {
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
+    if (isTarpOt || isHardTopOpen) {
         const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
         const hasCargo = state.oogHasCargo !== false;
-        const hasTarp = state.oogTarp !== false;
+        const hasTarp = isTarpOt && state.oogTarp !== false;
         const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.84, 1.2, L - 0.22);
         const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 0.88, 0.9, W - 0.16);
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);

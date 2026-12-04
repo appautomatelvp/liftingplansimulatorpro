@@ -1,7 +1,9 @@
-// @purpose: Bộ dựng 100% Container ISO bằng 23 file .glb mới (Lazy-Load LRU + đo measuredDeckTopY + Bạt động Open Top 40×18 + Đổi màu sơn WCAG)
+// @purpose: Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG)
 import {
   resolveIsoSpecFromState,
-  resolveContainerGlbUrl
+  resolveContainerGlbUrl,
+  isOpenTopTarpIsoSpec,
+  isHardTopIsoSpec
 } from '../../../core/IsoContainerCatalog.js';
 import {
   getCachedIsoContainerClone,
@@ -16,14 +18,15 @@ function isBrowserHttp() {
 }
 
 function isOpenTopOverHeight(state, spec, H) {
-  if (spec.category !== 'opentop' || state?.oogHasCargo === false) return false;
+  const isTarpOt = isOpenTopTarpIsoSpec(spec);
+  const isOpenHardTop = isHardTopIsoSpec(spec) && state?.isoVariant === 'openRoof';
+  if ((!isTarpOt && !isOpenHardTop) || state?.oogHasCargo === false) return false;
   const deckY = Number.isFinite(state?.measuredDeckTopY) ? state.measuredDeckTopY : (spec.deckTopY || 0.165);
   const cargoH = Number(state?.oogCargoH) > 0.1 ? Number(state.oogCargoH) : (H * 1.15);
   return (deckY + 0.10 + cargoH) > (H - 0.06);
 }
 
 function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
-  // Lightweight placeholder shown only for ~50ms while GLB streams (and in headless Node tests)
   const holder = new THREE.Group();
   holder.name = 'isoGlbPlaceholder';
   const mat = new THREE.MeshStandardMaterial({
@@ -33,12 +36,12 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
   });
   const isDeckOnly = spec.category === 'platform' || collapsed;
   if (isDeckOnly) {
-    const deckH = Math.min(H, spec.deckTopY || 0.612);
+    const deckH = Math.min(H, spec.deckTopY || 0.620);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(L, deckH, W), mat);
     mesh.position.y = -H * 0.5 + deckH * 0.5;
     holder.add(mesh);
   } else if (spec.category === 'flatrack') {
-    const deckH = Math.min(H * 0.35, spec.deckTopY || 0.612);
+    const deckH = Math.min(H * 0.35, spec.deckTopY || 0.620);
     const deck = new THREE.Mesh(new THREE.BoxGeometry(L, deckH, W), mat);
     deck.position.y = -H * 0.5 + deckH * 0.5;
     const wt = spec.endWallThick || 0.25;
@@ -55,17 +58,17 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
   return holder;
 }
 
-function attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, ctx) {
+function attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx) {
   const { THREE, state, addDeckOogCargoOverlay, addOpenTopOogCargoAndTarp } = ctx;
   if (spec.category === 'flatrack' || spec.category === 'platform') {
     if (typeof addDeckOogCargoOverlay === 'function') {
       addDeckOogCargoOverlay(group, L, W, H, deckTopLocalY);
     }
-  } else if (spec.category === 'opentop') {
+  } else if (isOpenTopTarpIsoSpec(spec)) {
     if (typeof addOpenTopOogCargoAndTarp === 'function') {
       addOpenTopOogCargoAndTarp(group, L, W, H);
     }
-    // Mount 40x18 dynamic draped PVC tarp when Tarp ON and cargo rises above roof rail
+    // Mount 40x18 dynamic draped PVC tarp for 22U1/42U1/45U1 AND Half-Height 28U1 when Tarp ON & cargo rises above rail
     if (state.oogTarp !== false && overHeight) {
       const oldTarp = group.getObjectByName('openTopTarpaulin');
       if (oldTarp) group.remove(oldTarp);
@@ -83,6 +86,14 @@ function attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeig
       });
       group.add(dynTarp);
     }
+  } else if (isHardTopIsoSpec(spec) && roofOpen) {
+    // Hard-Top with steel roof removed: show OOG cargo without PVC tarp
+    if (typeof addOpenTopOogCargoAndTarp === 'function') {
+      const prevTarp = state.oogTarp;
+      state.oogTarp = false;
+      addOpenTopOogCargoAndTarp(group, L, W, H);
+      state.oogTarp = prevTarp;
+    }
   }
 }
 
@@ -91,14 +102,28 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const spec = resolveIsoSpecFromState({ ...state, cargoType: type, L, H });
   if (!spec) return false;
 
-  const collapsed = spec.category === 'flatrack' && state.isoVariant === 'collapsed';
+  const collapsed = spec.variantType === 'wall' && state.isoVariant === 'collapsed';
+  const roofOpen = spec.variantType === 'roof' && state.isoVariant === 'openRoof';
   const hasTarp = state.oogTarp !== false;
   const overHeight = isOpenTopOverHeight(state, spec, H);
-  const url = resolveContainerGlbUrl(spec.isoCode, { tarp: hasTarp, overHeightCargo: overHeight, collapsed });
+  const url = resolveContainerGlbUrl(spec.isoCode, {
+    tarp: hasTarp,
+    overHeightCargo: isOpenTopTarpIsoSpec(spec) && overHeight,
+    collapsed,
+    roofOpen
+  });
   if (!url) return false;
 
   const isWithTarp = url.includes('_WithTarp.glb');
-  const glbOpts = { targetL: L, targetW: W, targetH: H, isWithTarp, centerVertically: true };
+  const glbOpts = {
+    targetL: L,
+    targetW: W,
+    targetH: H,
+    isWithTarp,
+    hingeOverhangZ: spec.hingeOverhangZ || 0,
+    centerVertically: true
+  };
+  const paintOpts = { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly };
   state.isoCode = spec.isoCode;
   const bgMode = detectSceneBgMode();
   const activeColor = resolveSmartColorForContext({
@@ -117,7 +142,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   if (cached) {
     if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
     state.measuredDeckTopY = deckTopAbs;
-    if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor);
+    if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     mountNode.add(cached.root);
   } else {
     state.measuredDeckTopY = deckTopAbs;
@@ -138,7 +163,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
           bgMode: detectSceneBgMode()
         });
         state.containerColor = liveColor;
-        if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor);
+        if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
         mountNode.add(loaded.root);
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);
@@ -158,6 +183,6 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const deckTopLocalY = -H * 0.5 + deckTopAbs;
   group.userData.isoSpec = spec;
   group.userData.measuredDeckTopY = deckTopAbs;
-  attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, ctx);
+  attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
   return true;
 }

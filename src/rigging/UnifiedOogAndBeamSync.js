@@ -13,8 +13,11 @@ const _vRel = new THREE.Vector3();
  */
 export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H }) {
   const isoSpec = resolveIsoSpecFromState(state);
-  const isCollapsed = state.isoVariant === 'collapsed';
-  const isFlatRackFamily = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20' || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc' || isoSpec?.category === 'flatrack';
+  const isCollapsed = isoSpec?.variantType === 'wall' && state.isoVariant === 'collapsed';
+  const isFlatRackFamily = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
+    || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc'
+    || state.cargoType === 'flatrack20fixed' || state.cargoType === 'flatrack40fixed'
+    || isoSpec?.category === 'flatrack';
   const isPlatformFamily = state.cargoType === 'platform' || state.cargoType === 'platform20' || isoSpec?.category === 'platform';
   const isFlatRack = isFlatRackFamily && !isCollapsed;
   const hasDeckOogHost = isFlatRackFamily || isPlatformFamily;

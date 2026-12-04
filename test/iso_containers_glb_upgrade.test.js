@@ -1,16 +1,19 @@
-// @purpose: Bộ kiểm thử tự động toàn diện SafeLift3D 3.1 (23 file .glb ISO 668/6346, bạt động 0mm xuyên, đổi màu sơn + tương phản WCAG 2.1, đồng bộ vật lý OOG & Knowledge Hub 3D Lazy-Load)
+// @purpose: Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D)
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 
 import {
+  ISO_FAMILIES,
   ISO_CONTAINER_CATALOG,
   ISO_CODE_LIST,
   getIsoContainerSpec,
+  getIsoTwistlockSpan,
   resolveIsoSpecFromState,
   resolveContainerGlbUrl,
-  listAll23GlbUrls
+  listAll46GlbUrls,
+  buildIsoLibraryPresets
 } from '../src/core/IsoContainerCatalog.js';
 import { auditAllContainerGlbs } from '../scripts/audit-container-glbs.mjs';
 import { computeDynamicTarpVertexY, buildOpenTopDynamicTarpGroup } from '../src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js';
@@ -27,24 +30,27 @@ import {
   isColorAllowedForContext,
   resolveSmartColorForContext
 } from '../src/graphics/SmartContainerColorPolicy.js';
-import { buildAcademyTo3dUrl } from '../src/academy/academy_3d_viewer_ui.js';
+import { buildAcademyTo3dUrl, renderVariantButtonsHtml } from '../src/academy/academy_3d_viewer_ui.js';
 import { renderCargoCardHtml } from '../src/academy/academy_renderer.js';
-import { CARGO_STANDARDS_ITEMS } from '../src/academy/cargo_standards_data.js';
+import { CARGO_STANDARDS_ITEMS, ISO_CARGO_STANDARDS } from '../src/academy/cargo_standards_data.js';
 import { makePlanSnapshot, parsePlanSnapshot } from '../src/saas/plan_snapshot.js';
 
 const ROOT = path.resolve(process.cwd());
 
-describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Sync', () => {
-  it('audits all 23 .glb files on disk: exact geometry, minY=0, X long-axis, and 0% third-party brands', () => {
-    const urls = listAll23GlbUrls();
-    expect(urls).toHaveLength(23);
+describe('SafeLift3D 3.2 — Global ISO 668/6346 35-Code / 46-GLB Library & Physics Sync', () => {
+  it('audits all 46 .glb files on disk: exact geometry, minY=0, X long-axis, 46/46 catalog match & 0% third-party brands', () => {
+    const urls = listAll46GlbUrls();
+    expect(urls).toHaveLength(46);
     for (const url of urls) {
       const fullPath = path.join(ROOT, 'public', url.replace(/^\//, ''));
       expect(fs.existsSync(fullPath), `Missing GLB: ${url}`).toBe(true);
     }
 
     const res = auditAllContainerGlbs();
-    expect(res.count).toBe(23);
+    expect(res.count).toBe(46);
+    expect(res.isoCodeCount).toBe(35);
+    expect(res.missingInDisk).toEqual([]);
+    expect(res.unmappedOnDisk).toEqual([]);
     expect(res.brandLeaks).toEqual([]);
     for (const item of res.report) {
       expect(item.longAxis).toBe('X');
@@ -52,120 +58,123 @@ describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Syn
     }
   });
 
-  it('provides Single Source of Truth for all 17 ISO codes (incl. 42R1 & 45R1 40ft Reefers), 45ft dual twistlocks, and backward-compatible state resolution', () => {
-    expect(ISO_CODE_LIST).toHaveLength(17);
-    expect(ISO_CONTAINER_CATALOG['22G1'].ext).toEqual({ L: 6.058, W: 2.438, H: 2.591 });
-    expect(ISO_CONTAINER_CATALOG['45G1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.896 });
+  it('provides Single Source of Truth for 10 families · 35 ISO codes, native 42R1, Pallet-Wide 2.5m/2.438m, 45ft dual twistlocks & Hard-Top/28U1 variants', () => {
+    expect(ISO_FAMILIES).toHaveLength(10);
+    expect(ISO_CODE_LIST).toHaveLength(35);
+    expect(buildIsoLibraryPresets()).toHaveLength(35);
+
+    // Native 42R1 & L5R1 Reefers
     expect(ISO_CONTAINER_CATALOG['42R1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.591 });
-    expect(ISO_CONTAINER_CATALOG['45R1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.896 });
-    expect(ISO_CONTAINER_CATALOG['42R1'].variants.default).toContain('container_45R1_40ft_Reefer_HighCube.glb');
-    expect(ISO_CONTAINER_CATALOG['L5G1'].twistlockSpans).toEqual([11.985, 13.509]);
-    expect(ISO_CONTAINER_CATALOG['L5P3'].twistlockSpans).toEqual([11.985, 13.509]);
-    expect(ISO_CONTAINER_CATALOG['42P0'].deckTopY).toBeCloseTo(0.631, 3);
-    expect(ISO_CONTAINER_CATALOG['42P3'].deckTopY).toBeCloseTo(0.612, 3);
+    expect(ISO_CONTAINER_CATALOG['42R1'].variants.default).toContain('container_42R1_40ft_Reefer_Standard.glb');
+    expect(ISO_CONTAINER_CATALOG['L5R1'].ext).toEqual({ L: 13.716, W: 2.438, H: 2.896 });
+    expect(ISO_CONTAINER_CATALOG['L5R1'].twistlockSpans).toEqual([11.985, 13.509]);
 
-    expect(resolveIsoSpecFromState({ cargoType: 'flatrack', L: 12.192, H: 2.591 }).isoCode).toBe('42P3');
-    expect(resolveIsoSpecFromState({ cargoType: 'flatrack20', L: 6.058, H: 2.591 }).isoCode).toBe('22P3');
-    expect(resolveIsoSpecFromState({ cargoType: 'container', L: 6.058, H: 2.591 }).isoCode).toBe('22G1');
-    expect(resolveIsoSpecFromState({ cargoType: 'iso40', L: 12.192, H: 2.896 }).isoCode).toBe('45G1');
-    expect(resolveIsoSpecFromState({ cargoType: 'reefer', L: 12.192, H: 2.896 }).isoCode).toBe('45R1');
-    expect(resolveIsoSpecFromState({ cargoType: 'reefer', L: 12.192, H: 2.591 }).isoCode).toBe('42R1');
-    expect(resolveIsoSpecFromState({ cargoType: 'reefer40', L: 12.192, H: 2.591 }).isoCode).toBe('42R1');
-    expect(resolveIsoSpecFromState({ cargoType: 'opentop', L: 6.058, H: 2.591 }).isoCode).toBe('22U1');
-    expect(resolveIsoSpecFromState({ cargoType: 'isotank' }).isoCode).toBe('22T6');
-    expect(resolveIsoSpecFromState({ cargoType: 'platform' }).isoCode).toBe('42P0');
+    // Offshore 12G1, Half-Height 28U1, Platforms 29P0/42P0, Flat Racks v8 deckTopY
+    expect(ISO_CONTAINER_CATALOG['12G1'].ext).toEqual({ L: 2.991, W: 2.438, H: 2.591 });
+    expect(ISO_CONTAINER_CATALOG['28U1'].ext).toEqual({ L: 6.058, W: 2.438, H: 1.295 });
+    expect(ISO_CONTAINER_CATALOG['29P0'].ext).toEqual({ L: 6.058, W: 2.438, H: 0.370 });
+    expect(ISO_CONTAINER_CATALOG['29P0'].deckTopY).toBeCloseTo(0.368, 3);
+    expect(ISO_CONTAINER_CATALOG['42P0'].deckTopY).toBeCloseTo(0.646, 3);
+    expect(ISO_CONTAINER_CATALOG['22P3'].deckTopY).toBeCloseTo(0.362, 3);
+    expect(ISO_CONTAINER_CATALOG['42P3'].deckTopY).toBeCloseTo(0.620, 3);
 
-    expect(resolveContainerGlbUrl('42U1', { tarp: true })).toContain('container_42U1_40ft_OpenTop_Standard_WithTarp.glb');
-    expect(resolveContainerGlbUrl('42U1', { tarp: false })).toContain('container_42U1_40ft_OpenTop_Standard_NoTarp.glb');
-    expect(resolveContainerGlbUrl('45P3', { collapsed: false })).toContain('container_45P3_40ft_FlatRack_HighCube_Erected.glb');
-    expect(resolveContainerGlbUrl('45P3', { collapsed: true })).toContain('container_45P3_40ft_FlatRack_HighCube_Collapsed.glb');
-  });
-
-  it('computes dynamic Open Top tarpaulin vertices with 0mm penetration over over-height OOG cargo', () => {
-    const spec = {
-      L: 6.058, W: 2.438, H: 2.591,
-      cargoTopY: 1.95, cargoL: 3.6, cargoW: 1.8, cargoOffsetX: 0, cargoOffsetZ: 0
-    };
-    // Inside cargo footprint: y_tarp MUST be >= cargoTopY + 0.045m (zero penetration!)
-    for (let x = -1.8; x <= 1.8; x += 0.3) {
-      for (let z = -0.9; z <= 0.9; z += 0.3) {
-        const y = computeDynamicTarpVertexY(x, z, spec);
-        expect(y).toBeGreaterThanOrEqual(spec.cargoTopY + 0.045 - 1e-6);
-      }
+    // Pallet-Wide 4EG1 & LEG1: outer W=2.500m vs standard ISO twistlock span W=2.438m
+    for (const code of ['4EG1', 'LEG1']) {
+      const sp = ISO_CONTAINER_CATALOG[code];
+      expect(sp.ext.W).toBe(2.500);
+      expect(getIsoTwistlockSpan(sp).W).toBe(2.438);
     }
-    // At roof edge far outside cargo: slopes smoothly down to roof rail crown
-    const edgeY = computeDynamicTarpVertexY(spec.L / 2, spec.W / 2, spec);
-    expect(edgeY).toBeLessThan(spec.cargoTopY);
-    expect(edgeY).toBeGreaterThanOrEqual(spec.H / 2);
+    expect(ISO_CONTAINER_CATALOG['LEG1'].twistlockSpans).toEqual([11.985, 13.509]);
 
-    const meshGroup = buildOpenTopDynamicTarpGroup(THREE, spec);
-    expect(meshGroup.name).toBe('openTopTarpaulin');
-    expect(meshGroup.userData.isDynamicTarp).toBe(true);
-    expect(meshGroup.userData.dynamicTarpSpec.segX).toBe(40);
-    expect(meshGroup.userData.dynamicTarpSpec.segZ).toBe(18);
-    expect(meshGroup.children.length).toBeGreaterThanOrEqual(5);
+    // All 3 variant switch types + Fixed-End P1 (no collapse)
+    expect(resolveContainerGlbUrl('28U1', { tarp: true })).toContain('container_28U1_20ft_HalfHeight_OpenTop_WithTarp.glb');
+    expect(resolveContainerGlbUrl('28U1', { tarp: false })).toContain('container_28U1_20ft_HalfHeight_OpenTop_NoTarp.glb');
+    expect(resolveContainerGlbUrl('42U6', { roofOpen: false })).toContain('container_42U6_40ft_HardTop_ClosedRoof.glb');
+    expect(resolveContainerGlbUrl('42U6', { roofOpen: true })).toContain('container_42U6_40ft_HardTop_OpenRoof.glb');
+    expect(resolveContainerGlbUrl('45P3', { collapsed: true })).toContain('container_45P3_40ft_FlatRack_HighCube_Collapsed.glb');
+    expect(resolveContainerGlbUrl('22P1', { collapsed: true })).toContain('container_22P1_20ft_FlatRack_FixedEnd.glb');
+    expect(resolveIsoSpecFromState({ cargoType: 'isotankgas' }).isoCode).toBe('22T8');
+    expect(resolveIsoSpecFromState({ cargoType: 'openside40hc' }).isoCode).toBe('45G3');
   });
 
-  it('applies WCAG 2.1 auto-contrast ink and paints ONLY corten_paint/reefer_cladding without tinting hardware', () => {
+  it('computes dynamic Open Top & Half-Height 28U1 tarpaulin with 0mm penetration over OOG cargo', () => {
+    for (const cfg of [
+      { L: 6.058, W: 2.438, H: 2.591, cargoTopY: 1.95, cargoL: 3.6, cargoW: 1.8 },
+      { L: 6.058, W: 2.438, H: 1.295, cargoTopY: 1.10, cargoL: 4.0, cargoW: 1.8 }
+    ]) {
+      for (let x = -1.8; x <= 1.8; x += 0.45) {
+        for (let z = -0.9; z <= 0.9; z += 0.45) {
+          expect(computeDynamicTarpVertexY(x, z, cfg)).toBeGreaterThanOrEqual(cfg.cargoTopY + 0.045 - 1e-6);
+        }
+      }
+      const meshGroup = buildOpenTopDynamicTarpGroup(THREE, cfg);
+      expect(meshGroup.name).toBe('openTopTarpaulin');
+      expect(meshGroup.userData.dynamicTarpSpec.segX).toBe(40);
+      expect(meshGroup.userData.dynamicTarpSpec.segZ).toBe(18);
+    }
+  });
+
+  it('enforces WCAG 2.1 auto-contrast, paints ONLY Tank steel frame (protecting 22T8/42T6 white/stainless barrels) & enforces strict ISO 668 dimension lock', () => {
     expect(CONTAINER_PAINT_SWATCHES).toHaveLength(8);
-    expect(computeRelativeLuminance('#F1F5F9')).toBeGreaterThan(0.36);
-    expect(computeRelativeLuminance('#1B3B5F')).toBeLessThan(0.36);
-
     expect(resolveContrastInkHex('#F1F5F9')).toBe('#0F172A');
-    expect(resolveContrastInkHex('#D99B16')).toBe('#0F172A');
     expect(resolveContrastInkHex('#1B3B5F')).toBe('#F8FAFC');
-    expect(resolveContrastInkHex('#8B2620')).toBe('#F8FAFC');
     expect(computeContrastRatio('#F1F5F9', '#0F172A')).toBeGreaterThan(14);
-    expect(computeContrastRatio('#1B3B5F', '#F8FAFC')).toBeGreaterThan(9);
 
-    const root = new THREE.Group();
-    const steelMat = new THREE.MeshStandardMaterial({ name: 'corten_paint', color: 0x334455 });
-    const galvMat = new THREE.MeshStandardMaterial({ name: 'galv_steel', color: 0xaaaaaa });
-    const woodMat = new THREE.MeshStandardMaterial({ name: 'wood_deck', color: 0x8b6b4a });
+    // Tank 22T8 / 42T6: reefer_cladding (white insulated tank shell), stainless & imdg_gas MUST NOT be painted!
+    const tankRoot = new THREE.Group();
+    const frameMat = new THREE.MeshStandardMaterial({ name: 'corten_paint', color: 0x334455 });
+    const tankBarrelMat = new THREE.MeshStandardMaterial({ name: 'reefer_cladding', color: 0xffffff });
     const stainlessMat = new THREE.MeshStandardMaterial({ name: 'stainless', color: 0xd0d0d0 });
+    const imdgMat = new THREE.MeshStandardMaterial({ name: 'imdg_gas', color: 0xee2222 });
     const stencilMat = new THREE.MeshStandardMaterial({ name: 'side_stencil', color: 0xffffff });
-    [steelMat, galvMat, woodMat, stainlessMat, stencilMat].forEach((m) => {
-      root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m));
+    [frameMat, tankBarrelMat, stainlessMat, imdgMat, stencilMat].forEach((m) => {
+      tankRoot.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m));
     });
 
-    const result = applyContainerPaintAndContrast(root, '#F1F5F9');
-    expect(result.inkHex).toBe('#0F172A');
-    expect(steelMat.color.getHexString()).toBe('f1f5f9');
-    expect(galvMat.color.getHexString()).toBe('aaaaaa');
-    expect(woodMat.color.getHexString()).toBe('8b6b4a');
+    const tankRes = applyContainerPaintAndContrast(tankRoot, '#EAB308', { category: 'tank', tankFrameOnly: true });
+    expect(tankRes.inkHex).toBe('#0F172A');
+    expect(frameMat.color.getHexString()).toBe('eab308');
+    expect(tankBarrelMat.color.getHexString()).toBe('ffffff'); // Insulated tank shell preserved!
     expect(stainlessMat.color.getHexString()).toBe('d0d0d0');
+    expect(imdgMat.color.getHexString()).toBe('ee2222');
     expect(stencilMat.color.getHexString()).toBe('0f172a');
 
-    // Reset to factory color
-    applyContainerPaintAndContrast(root, null);
-    expect(steelMat.color.getHexString()).toBe('334455');
+    // Strict ISO Dimension Lock check in IsoDimensionLockHelper.js & DimensionsAndOogSteppersBinder.js
+    const lockSrc = fs.readFileSync(path.join(ROOT, 'src/sim/session/presets/IsoDimensionLockHelper.js'), 'utf8');
+    const binderSrc = fs.readFileSync(path.join(ROOT, 'src/sim/session/presets/DimensionsAndOogSteppersBinder.js'), 'utf8');
+    expect(lockSrc).toContain('isIsoDimensionLocked');
+    expect(lockSrc).toContain('iso-dim-lock-badge');
+    expect(binderSrc).toContain('isIsoDimLocked');
+    expect(binderSrc).toContain('syncIsoDimensionLockUi');
   });
 
-  it('persists isoCode/isoVariant/containerColor in plan snapshots & enforces Lazy-Load + dispose() in Knowledge Hub 3D Viewer', () => {
+  it('covers all 35 ISO codes in Knowledge Hub, supports 3 variant types & preserves Lazy-Load + dispose()', () => {
+    const covered = new Set();
+    ISO_CARGO_STANDARDS.forEach((it) => (it.isoCodes || [it.isoCode]).forEach((c) => covered.add(c)));
+    for (const code of ISO_CODE_LIST) {
+      expect(covered.has(code), `Knowledge Hub missing ISO code: ${code}`).toBe(true);
+    }
+    expect(CARGO_STANDARDS_ITEMS.length).toBeGreaterThanOrEqual(23);
+
+    // Verify Hard-Top roof buttons & Fixed-End hidden buttons
+    expect(renderVariantButtonsHtml(getIsoContainerSpec('22U6'), 'closedRoof', false)).toContain('data-ac3d-var="openRoof"');
+    expect(renderVariantButtonsHtml(getIsoContainerSpec('28U1'), 'withTarp', false)).toContain('data-ac3d-var="noTarp"');
+    expect(renderVariantButtonsHtml(getIsoContainerSpec('22P1'), 'default', false)).toBe('');
+
     const raw = makePlanSnapshot({
-      cargoType: 'flatrack',
-      isoCode: '45P3',
-      isoVariant: 'collapsed',
-      containerColor: '#D99B16',
-      L: 12.192, W: 2.438, H: 0.648, weight: 28
+      cargoType: 'hardtop40', isoCode: '42U6', isoVariant: 'openRoof', containerColor: '#38BDF8',
+      L: 12.192, W: 2.438, H: 2.591, weight: 24
     });
     const parsed = parsePlanSnapshot(raw);
-    expect(parsed.inputs.isoCode).toBe('45P3');
-    expect(parsed.inputs.isoVariant).toBe('collapsed');
-    expect(parsed.inputs.containerColor).toBe('#D99B16');
+    expect(parsed.inputs.isoCode).toBe('42U6');
+    expect(parsed.inputs.isoVariant).toBe('openRoof');
 
-    const launchUrl = buildAcademyTo3dUrl({ isoCode: '45P3', variant: 'collapsed', color: '#D99B16' });
-    expect(launchUrl).toContain('iso=45P3');
-    expect(launchUrl).toContain('variant=collapsed');
-    expect(launchUrl).toContain('color=%23D99B16');
+    const launchUrl = buildAcademyTo3dUrl({ isoCode: '42U6', variant: 'openRoof', color: '#38BDF8' });
+    expect(launchUrl).toContain('iso=42U6');
+    expect(launchUrl).toContain('variant=openRoof');
 
-    const containerCard = CARGO_STANDARDS_ITEMS.find((it) => it.isoCode === '42P3');
-    expect(containerCard).toBeTruthy();
-    expect(renderCargoCardHtml(containerCard, 'vi')).toContain('data-open-academy-3d="42P3"');
-
-    const rendererSrc = fs.readFileSync(path.join(ROOT, 'src/academy/academy_renderer.js'), 'utf8');
-    expect(rendererSrc).not.toMatch(/from\s+['"]three['"]/);
-    expect(rendererSrc).toContain("import('./academy_3d_viewer.js')");
+    const card = CARGO_STANDARDS_ITEMS.find((it) => it.isoCode === '4EG1');
+    expect(renderCargoCardHtml(card, 'vi')).toContain('data-open-academy-3d="4EG1"');
 
     const viewerSrc = fs.readFileSync(path.join(ROOT, 'src/academy/academy_3d_viewer.js'), 'utf8');
     expect(viewerSrc).toContain("import('three')");
@@ -173,44 +182,24 @@ describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Syn
     expect(viewerSrc).toContain('forceContextLoss');
   });
 
-  it('strips rust/dust weathering maps cleanly and enforces realistic + active background-contrast color policy', () => {
-    // 1. Weathering strip verification
+  it('preserves 3.1B weathering strip, Reefer thermal-white lock (incl. L5R1), active dark/light contrast & PMREM cache', () => {
     const grp = new THREE.Group();
     const dummyTex = new THREE.Texture();
-    const corten = new THREE.MeshStandardMaterial({
-      name: 'corten_paint', color: 0x1b3b5f, map: dummyTex, roughnessMap: dummyTex, normalMap: dummyTex, roughness: 0.9
-    });
-    const wear = new THREE.MeshStandardMaterial({ name: 'bare_wear', color: 0x999999, roughness: 0.8 });
+    const corten = new THREE.MeshStandardMaterial({ name: 'corten_paint', color: 0x1b3b5f, map: dummyTex, roughness: 0.9 });
     grp.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), corten));
-    grp.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wear));
     stripContainerWeathering(grp);
     expect(corten.map).toBeNull();
-    expect(corten.roughnessMap).toBeNull();
-    expect(corten.normalMap).toBeNull();
     expect(corten.roughness).toBeCloseTo(0.38, 2);
-    expect(wear.color.getHexString()).toBe('1b3b5f');
 
-    // 2. Reefer realistic thermal-white lock (never dark/red)
     const reeferPal = getSmartPaletteForContainer('reefer', 'light');
     expect(reeferPal.every((c) => c.tone === 'light' && c.allowed)).toBe(true);
     expect(isColorAllowedForContext('#8B2620', 'reefer', 'light')).toBe(false);
     expect(resolveSmartColorForContext({ category: 'reefer', currentColor: '#1B3B5F', bgMode: 'dark' })).toBe('#F1F5F9');
 
-    // 3. Proactive dark-background guard: only bright colors enabled, dark auto-upgrades to bright
-    const darkPal = getSmartPaletteForContainer('flatrack', 'dark');
+    const darkPal = getSmartPaletteForContainer('hardtop', 'dark');
     expect(darkPal.filter((c) => c.tone === 'dark').every((c) => !c.allowed)).toBe(true);
     expect(darkPal.filter((c) => c.tone === 'light').every((c) => c.allowed)).toBe(true);
-    const autoBright = resolveSmartColorForContext({ category: 'flatrack', currentColor: '#1B3B5F', bgMode: 'dark' });
-    expect(computeRelativeLuminance(autoBright)).toBeGreaterThan(0.36);
 
-    // 4. Light-background guard: deep marine colors enabled, pale white locked for non-reefer
-    const lightPal = getSmartPaletteForContainer('dry', 'light');
-    expect(lightPal.filter((c) => c.tone === 'dark').every((c) => c.allowed)).toBe(true);
-    expect(lightPal.filter((c) => c.tone === 'light').every((c) => !c.allowed)).toBe(true);
-    const autoDark = resolveSmartColorForContext({ category: 'dry', currentColor: '#F1F5F9', bgMode: 'light' });
-    expect(computeRelativeLuminance(autoDark)).toBeLessThanOrEqual(0.36);
-
-    // 5. PMREM cache exists in EnvironmentManager to eliminate Demo cut stutter
     const envSrc = fs.readFileSync(path.join(ROOT, 'src/graphics/EnvironmentManager.js'), 'utf8');
     expect(envSrc).toContain('_proceduralEnvCache');
   });

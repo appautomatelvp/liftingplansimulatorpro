@@ -412,8 +412,10 @@
             // New cargo / size = new home pad reference once seated again
             if (typeof invalidateContainerHomePad === 'function') invalidateContainerHomePad();
 
-            const oogKey = (cargoType === 'opentop' || cargoType === 'opentop40'
-                || cargoType === 'flatrack' || cargoType === 'flatrack20'
+            const oogKey = (cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc'
+                || cargoType === 'halfheight' || cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc'
+                || cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc' || cargoType === 'flatrack45hc'
+                || cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed'
                 || cargoType === 'platform' || cargoType === 'platform20')
                 ? `|${state.oogHasCargo ? 1 : 0}|${state.oogTarp ? 1 : 0}|${(state.oogOh || 0).toFixed(2)}|${(state.oogOwL || 0).toFixed(2)}|${(state.oogOwR || 0).toFixed(2)}|${(state.oogOlF || 0).toFixed(2)}|${(state.oogOlR || 0).toFixed(2)}|${(state.oogCargoL || 0).toFixed(2)}|${(state.oogCargoW || 0).toFixed(2)}|${(state.oogCargoH || 0).toFixed(2)}`
                 : '';
@@ -427,8 +429,9 @@
                 : (uses40Cad && has40Cad ? '|cad40'
                     : (lengthensFrom20 && has22g1 ? '|cad20L' : '|proc'));
             const ccKey = cargoType === 'custom_composed' ? `|cc:${state.customCargoRev || 0}` : '';
+            const isoKey = `|${state.isoCode || ''}|${state.isoVariant || ''}`;
             const meshKey = cargoType + '|' + L.toFixed(3) + '|' + W.toFixed(3) + '|' + H.toFixed(3)
-                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + protoKey + ccKey
+                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + isoKey + protoKey + ccKey
                 + (twinLift ? '|twin20' : '');
             if (!activeCargoVisual || activeCargoVisual.userData.meshKey !== meshKey) {
                 if (activeCargoVisual) cargoRootGroup.remove(activeCargoVisual);

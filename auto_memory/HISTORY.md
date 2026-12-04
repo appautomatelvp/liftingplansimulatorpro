@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 19:30 [feat] Nâng cấp SafeLift3D 3.2: thư viện 10 Họ / 35 Mã ISO / 46 file .glb nguyên bản v8.0, khóa cứng kích thước nguyên bản ISO 668, bảo vệ thân bồn trắng/inox ISO Tank (22T8/42T6), tái cấu trúc Tab 1 (1.1A + 1.1B) và đồng bộ Cẩm nang 23 thẻ + ảnh 3/4 + trình xem 3D đủ 3 biến thể
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 02111fb
+- File: src/core/IsoContainerCatalog.js,src/core/iso/IsoSpecsStandard.js,src/core/iso/IsoSpecsSpecial.js,src/sim/session/presets/IsoDimensionLockHelper.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/graphics/ContainerPaintAndContrast.js,src/academy/academy_3d_viewer.js,app/index.html
+
 ## 2026-12-04 18:08 [fix] Hoàn tất SafeLift3D 3.1C: mặc định khởi động Ẩn Hết toàn bộ lớp hiển thị phụ, sửa đồng nhất chế độ nét viền CAD trên mọi .glb và phụ kiện, chặn 0mm cáp/dầm xuyên qua hàng OOG trên Flat Rack gập vách, và bổ sung đủ 17 khối kiện hàng 3D kèm 17 ảnh tĩnh 2D góc chéo 3/4 (bấm vào xoay 3D) cho Cẩm nang 2D.
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: d1928aa
 - File: src/sim/state.js,app/index.html,src/sim/scene/CadEdgesAndStudioEnv.js,src/sim/session/presets/DisplayOptionsSyncBinder.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/sim/rigging/pool/CargoShellLocalPushSpecials.js,src/sim/rigging/pool/CargoWrapSolidAndRoof.js,src/sim/rigging/pool/CargoShellPushAndTopY.js,src/sim/rigging/draw_update.js,src/rigging/UnifiedOogAndBeamSync.js,src/ui/IsoContainerSelectorUi.js,src/academy/cargo_standards_iso.js,src/academy/cargo_standards_project.js,src/academy/cargo_standards_data.js,src/academy/academy_renderer.js,public/images/cargo-thumbs/*.png,scripts/capture-cargo-thumbs.mjs

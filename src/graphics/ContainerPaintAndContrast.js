@@ -98,11 +98,14 @@ function getOrCreateRecoloredStencilTexture(origTex, inkHex) {
 /**
  * Applies user-chosen steel body paint and auto-contrasts all 10 built-in GLB stencil materials in 0ms.
  * Pass paintHex = null to restore original factory GLB colors.
+ * For ISO Tanks (category === 'tank' or tankFrameOnly), paints ONLY `corten_paint` steel frame,
+ * keeping stainless / white insulated tank shells (`reefer_cladding`, `stainless`, `imdg_gas`) untouched.
  */
-export function applyContainerPaintAndContrast(root, paintHex) {
+export function applyContainerPaintAndContrast(root, paintHex, opts = {}) {
   if (!root) return { inkHex: '#F8FAFC', paintedCount: 0, stencilCount: 0 };
   const restore = !paintHex;
   const inkHex = restore ? null : resolveContrastInkHex(paintHex);
+  const tankFrameOnly = Boolean(opts?.tankFrameOnly || String(opts?.category || '').toLowerCase() === 'tank');
   let paintedCount = 0;
   let stencilCount = 0;
 
@@ -112,8 +115,9 @@ export function applyContainerPaintAndContrast(root, paintHex) {
     mats.forEach((mat) => {
       if (!mat) return;
       const name = String(mat.name || '').toLowerCase();
+      const canPaint = tankFrameOnly ? (name === 'corten_paint') : PAINTABLE_BODY_MATS.has(name);
 
-      if (PAINTABLE_BODY_MATS.has(name)) {
+      if (canPaint) {
         if (!mat.userData._origColor && mat.color) mat.userData._origColor = mat.color.clone();
         if (restore && mat.userData._origColor) {
           mat.color.copy(mat.userData._origColor);

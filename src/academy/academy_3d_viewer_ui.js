@@ -1,4 +1,4 @@
-// @purpose: Tạo giao diện HTML, bảng thông số ISO 668/6346 và liên kết mở Xưởng 3D cho trình xem 3D Cẩm nang
+// @purpose: Tạo giao diện HTML, bảng thông số ISO 668/6346 (35 mã), 3 công tắc biến thể & liên kết mở Xưởng 3D cho trình xem 3D Cẩm nang
 import { ISO_CONTAINER_CATALOG, ISO_CODE_LIST, getIsoContainerSpec } from '../core/IsoContainerCatalog.js';
 import { getSmartPaletteForContainer, getColorPolicyNotice } from '../graphics/SmartContainerColorPolicy.js';
 import { buildLaunch3dUrl } from '../seo/mini_tools_engine.js';
@@ -15,7 +15,7 @@ export function buildAcademyTo3dUrl({ isoCode, variant, color }) {
     iso: spec.isoCode,
     L: spec.ext.L,
     W: spec.ext.W,
-    H: variant === 'collapsed' ? (spec.collapsedH || 0.648) : spec.ext.H
+    H: variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H
   };
   if (variant && variant !== 'default') params.variant = variant;
   if (color) params.color = color;
@@ -23,11 +23,15 @@ export function buildAcademyTo3dUrl({ isoCode, variant, color }) {
 }
 
 export function renderSpecTableRows(spec, variant, isEn) {
-  const dispH = variant === 'collapsed' ? (spec.collapsedH || 0.648) : spec.ext.H;
+  const dispH = variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H;
+  const pwRow = spec.isPalletWide
+    ? `<tr><td>${isEn ? 'Twistlock Span W' : 'Bước gù khóa xoắn'}</td><td>2.438 m (ISO 1161)</td></tr>`
+    : '';
   return `
     <tr><td>${isEn ? 'ISO Code' : 'Mã ISO 6346'}</td><td>${esc(spec.isoCode)}</td></tr>
     <tr><td>${isEn ? 'External (L×W×H)' : 'Phủ bì (D×R×C)'}</td><td data-ac3d-ext>${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${dispH.toFixed(3)} m</td></tr>
     <tr><td>${isEn ? 'Internal (L×W×H)' : 'Lọt lòng (D×R×C)'}</td><td>${spec.int.L.toFixed(3)}×${spec.int.W.toFixed(3)}×${spec.int.H.toFixed(3)} m</td></tr>
+    ${pwRow}
     <tr><td>${isEn ? 'Deck Top Y' : 'Cao độ sàn chịu tải'}</td><td>${spec.deckTopY.toFixed(3)} m</td></tr>
     <tr><td>${isEn ? 'Tare / Max Gross' : 'Tự trọng / MGW'}</td><td>${spec.tareT.toFixed(2)} t / ${spec.maxGrossT.toFixed(2)} t</td></tr>
     <tr><td>${isEn ? 'Max Payload' : 'Tải hàng tối đa'}</td><td>${spec.maxPayloadT.toFixed(2)} t</td></tr>
@@ -35,13 +39,19 @@ export function renderSpecTableRows(spec, variant, isEn) {
 }
 
 export function renderVariantButtonsHtml(spec, variant, isEn) {
-  if (spec.category === 'opentop') {
+  if (spec.variantType === 'tarp') {
     return `<div class="ac3d-row">
       <button type="button" class="ac3d-pill ${variant !== 'noTarp' ? 'is-active' : ''}" data-ac3d-var="withTarp">⛺ ${isEn ? 'With Tarp' : 'Phủ bạt'}</button>
       <button type="button" class="ac3d-pill ${variant === 'noTarp' ? 'is-active' : ''}" data-ac3d-var="noTarp">🔓 ${isEn ? 'No Tarp' : 'Mở bạt'}</button>
     </div>`;
   }
-  if (spec.category === 'flatrack') {
+  if (spec.variantType === 'roof') {
+    return `<div class="ac3d-row">
+      <button type="button" class="ac3d-pill ${variant !== 'openRoof' ? 'is-active' : ''}" data-ac3d-var="closedRoof">🛡️ ${isEn ? 'Closed Roof' : 'Đóng nắp thép'}</button>
+      <button type="button" class="ac3d-pill ${variant === 'openRoof' ? 'is-active' : ''}" data-ac3d-var="openRoof">🔓 ${isEn ? 'Open Roof' : 'Mở nắp thép'}</button>
+    </div>`;
+  }
+  if (spec.variantType === 'wall') {
     return `<div class="ac3d-row">
       <button type="button" class="ac3d-pill ${variant !== 'collapsed' ? 'is-active' : ''}" data-ac3d-var="erected">🧱 ${isEn ? 'Erected' : 'Dựng vách'}</button>
       <button type="button" class="ac3d-pill ${variant === 'collapsed' ? 'is-active' : ''}" data-ac3d-var="collapsed">📐 ${isEn ? 'Collapsed' : 'Gập vách'}</button>
@@ -51,7 +61,6 @@ export function renderVariantButtonsHtml(spec, variant, isEn) {
 }
 
 export function renderSmartSwatchesHtml(spec, isEn) {
-  // Academy 3D modal uses a dark studio backdrop -> actively enable bright high-contrast colors
   const palette = getSmartPaletteForContainer(spec.category, 'dark');
   const notice = getColorPolicyNotice(spec.category, 'dark', isEn ? 'en' : 'vi');
   const btns = palette.map((s) => {
@@ -75,7 +84,7 @@ export function renderAcademy3dModalHtml({ spec, variant, selectedColor, isEn })
       <header class="ac3d-head">
         <div>
           <h3 data-ac3d-title>🧊 ${esc(isEn ? spec.labelEn : spec.labelVi)}</h3>
-          <small style="color:#94a3b8;font-family:var(--mono);font-size:11px;">ISO 668 / 6346 Reference Specification · 360° Interactive GLB</small>
+          <small style="color:#94a3b8;font-family:var(--mono);font-size:11px;">ISO 668 / 6346 Reference Specification (35 Codes · 46 GLBs) · 360° Interactive</small>
         </div>
         <button type="button" class="ac3d-close" data-ac3d-close aria-label="Close">×</button>
       </header>

@@ -23,6 +23,10 @@ const DEFAULT_BRIGHT_BY_CATEGORY = Object.freeze({
   flatrack: '#EAB308',
   platform: '#EAB308',
   opentop: '#F97316',
+  halfheight: '#F97316',
+  hardtop: '#38BDF8',
+  bulk_vent: '#EAB308',
+  openside_pw: '#38BDF8',
   dry: '#38BDF8',
   tank: '#F1F5F9'
 });
@@ -32,6 +36,10 @@ const DEFAULT_DARK_BY_CATEGORY = Object.freeze({
   flatrack: '#8B2620',
   platform: '#334155',
   opentop: '#C2410C',
+  halfheight: '#C2410C',
+  hardtop: '#1F4D36',
+  bulk_vent: '#0E7490',
+  openside_pw: '#1B3B5F',
   dry: '#1B3B5F',
   tank: '#1B3B5F'
 });
@@ -113,6 +121,15 @@ export function getColorPolicyNotice(category = 'dry', bgMode = 'light', lang = 
     return isEn
       ? '❄️ Reefer thermal standard: reflective white/silver only'
       : '❄️ Chuẩn thực tế Container Lạnh: chỉ dùng tông Trắng/Bạc phản xạ nhiệt';
+  }
+  if (cat === 'tank') {
+    return isEn
+      ? (bgMode === 'dark'
+        ? '🛢️ ISO Tank: frame paint only (bright on dark backdrop) — stainless/white barrel preserved'
+        : '🛢️ ISO Tank: frame paint only (deep on light backdrop) — stainless/white barrel preserved')
+      : (bgMode === 'dark'
+        ? '🛢️ ISO Tank: chỉ sơn khung thép (nhóm sáng cho nền tối) — giữ nguyên thân bồn inox/trắng'
+        : '🛢️ ISO Tank: chỉ sơn khung thép (nhóm đậm cho nền sáng) — giữ nguyên thân bồn inox/trắng');
   }
   if (bgMode === 'dark') {
     return isEn

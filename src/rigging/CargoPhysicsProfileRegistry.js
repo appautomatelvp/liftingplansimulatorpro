@@ -2,8 +2,13 @@
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 
 const CYLINDER_CARGOS = new Set(['vessel', 'pressure_vessel', 'pipe', 'steel_pipe']);
-const DECK_OOG_CARGOS = new Set(['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20']);
-const OPENTOP_CARGOS = new Set(['opentop', 'opentop40', 'opentop40hc']);
+const DECK_OOG_CARGOS = new Set([
+  'flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc',
+  'flatrack20fixed', 'flatrack40fixed', 'platform', 'platform20'
+]);
+const OPENTOP_CARGOS = new Set(['opentop', 'opentop40', 'opentop40hc', 'halfheight']);
+const HARDTOP_CARGOS = new Set(['hardtop20', 'hardtop40', 'hardtop40hc']);
+const TANK_CARGOS = new Set(['isotank', 'isotankgas', 'isotank40']);
 
 /**
  * Computes exact local-space vertical and horizontal bounds including all protruding parts
@@ -67,19 +72,20 @@ export function computeCargoTrueBounds(cargoType, state = {}) {
       maxHalfZ = Math.max(halfW, oogW * 0.5);
     }
     shapeKind = 'compound';
-  } else if (OPENTOP_CARGOS.has(t)) {
+  } else if (OPENTOP_CARGOS.has(t) || (HARDTOP_CARGOS.has(t) && state.isoVariant === 'openRoof')) {
     const hasOog = state.oogHasCargo !== false;
     if (hasOog) {
       const isoSpec = resolveIsoSpecFromState(state);
       const deckAbs = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isoSpec?.deckTopY || 0.165);
       const oogH = Number(state.oogCargoH) > 0.1 ? Number(state.oogCargoH) : H;
-      topY = Math.max(halfH, -halfH + deckAbs + oogH + (state.oogTarp !== false ? 0.08 : 0));
+      const tarpPad = (!HARDTOP_CARGOS.has(t) && state.oogTarp !== false) ? 0.08 : 0;
+      topY = Math.max(halfH, -halfH + deckAbs + oogH + tarpPad);
     }
     shapeKind = 'compound';
   } else if (t === 'car') {
     topY = halfH + 0.05; // Roof HVAC pods
     maxHalfZ = Math.max(halfW, W * 0.53);
-  } else if (t === 'isotank') {
+  } else if (TANK_CARGOS.has(t)) {
     shapeKind = 'box'; // Rectangular ISO tank frame — NEVER rolls as cylinder
   }
 

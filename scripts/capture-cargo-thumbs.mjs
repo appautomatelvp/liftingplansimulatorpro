@@ -1,4 +1,4 @@
-// @purpose: Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 17 khối kiện hàng 3D thật cho Cẩm nang 2D
+// @purpose: Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 23 khối kiện hàng 3D thật (15 nhóm Container ISO + 8 Hàng Dự Án) cho Cẩm nang 2D
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -6,17 +6,25 @@ import { chromium } from '@playwright/test';
 
 const OUT_DIR = path.resolve('public/images/cargo-thumbs');
 fs.mkdirSync(OUT_DIR, { recursive: true });
+const ONLY_MISSING = process.argv.includes('--only-missing');
 
 const ITEMS = [
+  { file: '12G1.png', iso: '12G1', L: 2.991, W: 2.438, H: 2.591, color: '#38BDF8' },
   { file: '22G1.png', iso: '22G1', L: 6.058, W: 2.438, H: 2.591, color: '#38BDF8' },
   { file: '42G1.png', iso: '42G1', L: 12.192, W: 2.438, H: 2.591, color: '#F97316' },
   { file: '45G1.png', iso: '45G1', L: 12.192, W: 2.438, H: 2.896, color: '#EAB308' },
+  { file: '28U1.png', iso: '28U1', L: 6.058, W: 2.438, H: 1.295, color: '#F97316', tarp: true, oog: false },
+  { file: '22U6.png', iso: '22U6', L: 6.058, W: 2.438, H: 2.591, color: '#38BDF8', oog: false },
   { file: '22P3.png', iso: '22P3', L: 6.058, W: 2.438, H: 2.591, color: '#EAB308', oog: false },
   { file: '42P3.png', iso: '42P3', L: 12.192, W: 2.438, H: 2.591, color: '#EAB308', oog: true },
+  { file: '22P1.png', iso: '22P1', L: 6.058, W: 2.438, H: 2.591, color: '#EAB308', oog: false },
   { file: '42P0.png', iso: '42P0', L: 12.192, W: 2.438, H: 0.648, color: '#EAB308', oog: false },
   { file: '22U1.png', iso: '22U1', L: 6.058, W: 2.438, H: 2.591, color: '#F97316', tarp: true, oog: false },
   { file: '45R1.png', iso: '45R1', L: 12.192, W: 2.438, H: 2.896, color: '#F1F5F9' },
   { file: '22T6.png', iso: '22T6', L: 6.058, W: 2.438, H: 2.591, color: '#F1F5F9' },
+  { file: '22B0.png', iso: '22B0', L: 6.058, W: 2.438, H: 2.591, color: '#EAB308' },
+  { file: '22G3.png', iso: '22G3', L: 6.058, W: 2.438, H: 2.591, color: '#38BDF8' },
+  { file: '4EG1.png', iso: '4EG1', L: 12.192, W: 2.500, H: 2.896, color: '#38BDF8' },
   { file: 'crate.png', cargo: 'crate', L: 4.5, W: 2.8, H: 2.6 },
   { file: 'transformer.png', cargo: 'transformer', L: 5.2, W: 2.8, H: 3.2 },
   { file: 'vessel.png', cargo: 'vessel', L: 7.5, W: 2.6, H: 2.6 },
@@ -66,7 +74,8 @@ async function run() {
       if (st) st.beamType = 'none';
     });
 
-    for (const item of ITEMS) {
+    const todo = ONLY_MISSING ? ITEMS.filter((it) => !fs.existsSync(path.join(OUT_DIR, it.file))) : ITEMS;
+    for (const item of todo) {
       await page.evaluate((it) => {
         const api = window.__LIFTING_RUNTIME__?.api;
         const st = api?.getState?.();

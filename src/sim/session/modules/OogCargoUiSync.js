@@ -1,5 +1,6 @@
-// @purpose: Đồng bộ bảng điều khiển hàng quá khổ OOG (Open Top, Flat Rack, Platform) và giới hạn thanh kéo
+// @purpose: Đồng bộ bảng điều khiển hàng quá khổ OOG (Open Top, Half-Height, Hard-Top OpenRoof, Flat Rack, Platform) và giới hạn thanh kéo
 import { applyOogDefaultDimensions, syncOogCargoBadges } from './LpCogAndOogDefaults.js';
+import { resolveIsoSpecFromState, isOpenTopTarpIsoSpec, isHardTopIsoSpec } from '../../../core/IsoContainerCatalog.js';
 
 export function syncOogCargoUI(initDefaults = false, deps) {
     const {
@@ -8,9 +9,12 @@ export function syncOogCargoUI(initDefaults = false, deps) {
     } = deps;
     const panel = document.getElementById('oog-cargo-panel');
     if (!panel) return;
-    const isOpenTop = state.cargoType === 'opentop' || state.cargoType === 'opentop40';
-    const isFlatRack = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20';
-    const isPlatform = state.cargoType === 'platform' || state.cargoType === 'platform20';
+    const spec = resolveIsoSpecFromState(state);
+    const isTarpOt = isOpenTopTarpIsoSpec(spec) || state.cargoType === 'opentop' || state.cargoType === 'opentop40' || state.cargoType === 'opentop40hc' || state.cargoType === 'halfheight';
+    const isHardTopOpen = isHardTopIsoSpec(spec) && state.isoVariant === 'openRoof';
+    const isOpenTop = isTarpOt || isHardTopOpen;
+    const isFlatRack = spec?.category === 'flatrack' || state.cargoType === 'flatrack' || state.cargoType === 'flatrack20';
+    const isPlatform = spec?.category === 'platform' || state.cargoType === 'platform' || state.cargoType === 'platform20';
     const isDeckOog = isFlatRack || isPlatform;
     if (!isOpenTop && !isDeckOog) {
         panel.classList.add('hidden');
@@ -24,11 +28,13 @@ export function syncOogCargoUI(initDefaults = false, deps) {
 
     const titleEl = document.getElementById('lbl-oog-title');
     if (titleEl) {
-        titleEl.textContent = isOpenTop
-            ? L('2B. Open Top Cargo & Tarpaulin', '2B. Hàng Open Top & Vải Bạt Nóc')
-            : (isPlatform
-                ? L('2B. Platform Deck Cargo (OOG)', '2B. Hàng Trên Sàn Platform (OOG)')
-                : L('2B. Flat Rack OOG Cargo', '2B. Hàng Quá Khổ Flat Rack (OOG)'));
+        titleEl.textContent = isHardTopOpen
+            ? L('2B. Hard-Top Open Roof Cargo (OOG)', '2B. Hàng Quá Khổ Hard-Top (Đang mở nắp thép)')
+            : (isTarpOt
+                ? L('2B. Open Top Cargo & Tarpaulin', '2B. Hàng Open Top & Vải Bạt Nóc')
+                : (isPlatform
+                    ? L('2B. Platform Deck Cargo (OOG)', '2B. Hàng Trên Sàn Platform (OOG)')
+                    : L('2B. Flat Rack OOG Cargo', '2B. Hàng Quá Khổ Flat Rack (OOG)')));
     }
 
     const btnCargo = document.getElementById('btn-oog-has-cargo');
@@ -43,11 +49,11 @@ export function syncOogCargoUI(initDefaults = false, deps) {
 
     const btnTarp = document.getElementById('btn-oog-tarp');
     if (btnTarp) {
-        btnTarp.classList.toggle('hidden', !isOpenTop);
+        btnTarp.classList.toggle('hidden', !isTarpOt);
         btnTarp.textContent = state.oogTarp
             ? L('⛺ Tarpaulin Cover: ON', '⛺ Phủ Bạt Nóc: BẬT')
             : L('⛺ Open Roof (Inspect)', '⛺ Mở Bạt (Xem Hàng)');
-        btnTarp.className = (isOpenTop ? '' : 'hidden ') + (state.oogTarp
+        btnTarp.className = (isTarpOt ? '' : 'hidden ') + (state.oogTarp
             ? 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-sky-600 text-white border border-sky-400 shadow'
             : 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600');
     }

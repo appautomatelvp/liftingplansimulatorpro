@@ -1,14 +1,28 @@
-// @purpose: Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers và khởi tạo bộ chỉnh cáp
+// @purpose: Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers & KHÓA CỨNG kích thước nguyên bản ISO 668 cho 35 mã Container ISO
+import {
+    resolveIsoSpecFromState,
+    isOpenTopTarpIsoSpec,
+    isHardTopIsoSpec
+} from '../../../core/IsoContainerCatalog.js';
+import { isIsoDimensionLocked, syncIsoDimensionLockUi as syncLock } from './IsoDimensionLockHelper.js';
+
 export function bindDimensionsAndOogSteppers(deps) {
     const {
-        state, cargoIsoFamily, isoSiblingPresets, applyIsoCargoPresetFromEditor,
-        autoSizeGearForLoad, calibratedWeight, applyCombinedOogCoGDefault,
+        state, autoSizeGearForLoad, calibratedWeight, applyCombinedOogCoGDefault,
         syncCoGSlidersFromState, syncOogCargoUI, rebuildCargoAndRig,
         initSlingControls, syncSlingSlidersFromState, applyLockedPose,
         syncHookToRigTaut, resetToInitialPreLiftState
     } = deps;
 
     const roundWeightT = (v) => Math.max(1, Math.round(v * 2) / 2);
+    const isIsoDimLocked = () => isIsoDimensionLocked(state);
+    const syncIsoDimensionLockUi = () => syncLock(state);
+
+    if (typeof window !== 'undefined') {
+        window.syncIsoDimensionLockUi = syncIsoDimensionLockUi;
+        window.addEventListener('safelift:cargo-changed', syncIsoDimensionLockUi);
+        window.addEventListener('safelift:language-changed', syncIsoDimensionLockUi);
+    }
 
     const syncPostResizePhysics = (resizedDims = false) => {
         if (resizedDims && state.poseLock) {
@@ -21,40 +35,23 @@ export function bindDimensionsAndOogSteppers(deps) {
         if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.reset?.();
     };
 
-    const snapMainDimToIso = (key, rawVal) => {
-        if (!(key === 'L' || key === 'W' || key === 'H')) return false;
-        if (typeof cargoIsoFamily !== 'function' || !cargoIsoFamily()) return false;
-        if (typeof isoSiblingPresets !== 'function' || typeof applyIsoCargoPresetFromEditor !== 'function') return false;
-        const siblings = isoSiblingPresets(state.cargoType);
-        if (siblings.length <= 1) return false;
-        // Only snap when user clicked a near-exact ISO sibling dimension; allow free custom resizing otherwise
-        let best = null;
-        let bestScore = Infinity;
-        siblings.forEach(p => {
-            const dL = Math.abs(p.L - (key === 'L' ? rawVal : state.L));
-            const dW = Math.abs(p.W - (key === 'W' ? rawVal : state.W));
-            const dH = Math.abs(p.H - (key === 'H' ? rawVal : state.H));
-            const primaryDiff = key === 'L' ? dL : (key === 'H' ? dH : dW);
-            if (primaryDiff > 0.12) return;
-            const score = key === 'L' ? (dL * 12 + dH) : key === 'H' ? (dH * 12 + dL) : (dW * 12 + dL);
-            if (score < bestScore) { bestScore = score; best = p; }
-        });
-        if (best && best.id && best.id !== state.cargoType) {
-            applyIsoCargoPresetFromEditor(best.id);
-            syncPostResizePhysics(true);
-            return true;
-        }
-        return false;
+    const isDeckOogActive = () => {
+        const spec = resolveIsoSpecFromState(state);
+        return Boolean(spec && (spec.category === 'flatrack' || spec.category === 'platform'));
     };
 
     const bindSlider = (id, key, dec, resetSymLugs = false) => {
         const el = document.getElementById(`inp-${id}`);
         const vEl = document.getElementById(`v-${id}`);
         const numEl = document.getElementById(`num-${id}`);
+        const isMainDim = key === 'L' || key === 'W' || key === 'H';
         if (el) {
             el.addEventListener('input', e => {
+                if (isMainDim && isIsoDimLocked()) {
+                    syncIsoDimensionLockUi();
+                    return;
+                }
                 const val = parseFloat(e.target.value);
-                if (snapMainDimToIso(key, val)) return;
                 state[key] = val;
                 if (key === 'slingLength') {
                     state.slingUserSet = true;
@@ -70,7 +67,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                         autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
                     }
                 }
-                if ((key === 'L' || key === 'W' || key === 'H') && !state.weightUserSet) {
+                if (isMainDim && !state.weightUserSet) {
                     const w = calibratedWeight(state.cargoType, state.L, state.W, state.H);
                     if (w) {
                         state.weight = roundWeightT(w);
@@ -85,11 +82,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                         }
                     }
                 }
-                if ((key === 'L' || key === 'W' || key === 'H')
-                    && (state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
-                        || state.cargoType === 'platform' || state.cargoType === 'platform20')
-                    && state.oogHasCargo !== false
-                    && typeof applyCombinedOogCoGDefault === 'function') {
+                if (isMainDim && isDeckOogActive() && state.oogHasCargo !== false && typeof applyCombinedOogCoGDefault === 'function') {
                     applyCombinedOogCoGDefault(state.L, state.W, state.H);
                     if (typeof syncCoGSlidersFromState === 'function') syncCoGSlidersFromState();
                     if (typeof syncOogCargoUI === 'function') syncOogCargoUI(false);
@@ -104,6 +97,10 @@ export function bindDimensionsAndOogSteppers(deps) {
         }
         if (numEl) {
             numEl.addEventListener('change', e => {
+                if (isMainDim && isIsoDimLocked()) {
+                    syncIsoDimensionLockUi();
+                    return;
+                }
                 let val = parseFloat(e.target.value);
                 if (isNaN(val) || val <= 0) return;
                 if (key === 'weight') {
@@ -117,10 +114,7 @@ export function bindDimensionsAndOogSteppers(deps) {
                 if (el) el.value = val;
                 if (vEl) vEl.textContent = key === 'weight' ? String(val) : val.toFixed(dec);
                 if (numEl) numEl.value = key === 'weight' ? String(val) : val.toFixed(dec);
-                if ((key === 'L' || key === 'W' || key === 'H')
-                    && (state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
-                        || state.cargoType === 'platform' || state.cargoType === 'platform20')
-                    && state.oogHasCargo !== false && typeof applyCombinedOogCoGDefault === 'function') {
+                if (isMainDim && isDeckOogActive() && state.oogHasCargo !== false && typeof applyCombinedOogCoGDefault === 'function') {
                     applyCombinedOogCoGDefault(state.L, state.W, state.H);
                     if (typeof syncCoGSlidersFromState === 'function') syncCoGSlidersFromState();
                     if (typeof syncOogCargoUI === 'function') syncOogCargoUI(false);
@@ -138,14 +132,17 @@ export function bindDimensionsAndOogSteppers(deps) {
     bindSlider('cogZ', 'cogZ', 2, false);
     bindSlider('cogY', 'cogY', 2, false);
 
-    // Stepper and Preset Buttons for Cargo Dimensions & Weight
     const applyCargoStepOrPreset = (target, rawNext) => {
+        const isDim = target === 'L' || target === 'W' || target === 'H';
+        if (isDim && isIsoDimLocked()) {
+            syncIsoDimensionLockUi();
+            return;
+        }
         let next = rawNext;
         if (target === 'weight') {
             state.weightUserSet = true;
             next = roundWeightT(next);
         }
-        if (snapMainDimToIso(target, next)) return;
         state[target] = next;
         const domKey = target === 'weight' ? 'Weight' : target;
         const numEl = document.getElementById(`num-${domKey}`);
@@ -157,7 +154,6 @@ export function bindDimensionsAndOogSteppers(deps) {
         if (target === 'weight' && typeof autoSizeGearForLoad === 'function') {
             autoSizeGearForLoad(next, { betaWorstDeg: 40 });
         }
-        const isDim = target === 'L' || target === 'W' || target === 'H';
         rebuildCargoAndRig(isDim);
         syncPostResizePhysics(isDim);
     };
@@ -175,7 +171,6 @@ export function bindDimensionsAndOogSteppers(deps) {
         });
     });
 
-    // OOG Steppers and Inputs
     const bindOogField = (id, key) => {
         const numEl = document.getElementById(`num-${id}`);
         const inpEl = document.getElementById(`inp-${id}`);
@@ -202,9 +197,10 @@ export function bindDimensionsAndOogSteppers(deps) {
             const delta = parseFloat(btn.dataset.delta || 0);
             const stateKey = target === 'oogH' ? 'oogCargoH' : (target === 'oogW' ? 'oogCargoW' : 'oogCargoL');
             let next = Math.max(0.5, +((state[stateKey] || 0) + delta).toFixed(2));
-            const isOT = state.cargoType === 'opentop' || state.cargoType === 'opentop40';
-            if (isOT && stateKey === 'oogCargoW') next = Math.min(next, Math.max(0.85, state.W - 0.40));
-            if (isOT && stateKey === 'oogCargoL') next = Math.min(next, Math.max(1.2, state.L - 0.40));
+            const spec = resolveIsoSpecFromState(state);
+            const isTopOog = isOpenTopTarpIsoSpec(spec) || isHardTopIsoSpec(spec);
+            if (isTopOog && stateKey === 'oogCargoW') next = Math.min(next, Math.max(0.85, state.W - 0.40));
+            if (isTopOog && stateKey === 'oogCargoL') next = Math.min(next, Math.max(1.2, state.L - 0.40));
             state[stateKey] = next;
             const numEl = document.getElementById(`num-${target}`);
             const inpEl = document.getElementById(`inp-${target}`);
@@ -219,4 +215,5 @@ export function bindDimensionsAndOogSteppers(deps) {
 
     initSlingControls();
     syncSlingSlidersFromState();
+    syncIsoDimensionLockUi();
 }

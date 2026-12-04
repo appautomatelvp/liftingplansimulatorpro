@@ -91,12 +91,13 @@ export function cargoShellTopWorldY(worldX, worldZ, radiusMargin, deps) {
     const samples = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
     let maxY = -1e9;
     const testY = phy.cargoPos.y;
-    const isDeckOog = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20'].includes(state.cargoType);
-    const isOt = ['opentop', 'opentop40', 'opentop40hc'].includes(state.cargoType);
+    const isDeckOog = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed', 'platform', 'platform20'].includes(state.cargoType);
+    const isOt = ['opentop', 'opentop40', 'opentop40hc', 'halfheight'].includes(state.cargoType)
+        || (['hardtop20', 'hardtop40', 'hardtop40hc'].includes(state.cargoType) && state.isoVariant === 'openRoof');
     const hasOog = (isDeckOog || isOt) && state.oogHasCargo !== false;
     const maxHalfX = Math.max(state.L, hasOog ? (state.oogCargoL || state.L) : state.L) * 0.54 + 0.15;
     const maxHalfZ = Math.max(state.W, hasOog ? (state.oogCargoW || state.W) : state.W) * 0.54 + 0.15;
-    const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isDeckOog ? 0.612 : 0.165);
+    const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isDeckOog ? 0.620 : 0.165);
     const deckTopY = -state.H * 0.5 + Math.min(state.H, deckH);
     const oogTopLocalY = ((isDeckOog && typeof resolveDeckOogGeometry === 'function')
         ? resolveDeckOogGeometry(state.L, state.W, state.H, deckTopY).cargoTopY
