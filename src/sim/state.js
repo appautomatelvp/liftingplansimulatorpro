@@ -181,12 +181,19 @@
             slewDeg: 0,
             userBaselineState: null, // User-defined initial state snapshot for Reset
 
-            // Phase 1: Real-World Crane Load Chart, Ground Pressure & Elastic Rigging State
-            craneModelId: 'liebherr_ltm1200', // 'liebherr_ltm1200' | 'liebherr_lr1300' | 'kato_kr500'
+            // Below-the-Hook Reference Envelope (SafeLift3D 3.0 — User-Defined Site Limits)
+            hookEnvelope: {
+                hookSwlT: 50.0,
+                maxHeadroomM: 18.0,
+                daf: 1.05,
+                hookTareT: 0.50,
+                label: ''
+            },
+            craneModelId: 'hook_reference_envelope',
             craneBoomLengthM: 35.8,
-            craneOutriggerExtensionPct: 100, // 100%, 75%, 50%
-            soilType: 'compacted_gravel', // 'concrete_slab', 'compacted_gravel', 'hard_clay', 'soft_soil'
-            craneMatPresetId: 'steel_mat_2x2', // mat under outriggers
+            craneOutriggerExtensionPct: 100,
+            soilType: 'compacted_gravel',
+            craneMatPresetId: 'steel_mat_2x2',
             slingMaterialType: 'wire', // 'wire', 'chain', 'poly', 'dyneema'
             isRigidPayload: true,
             visualExaggerationScale: 5.0,
@@ -251,61 +258,58 @@
                 { id: 'drybulk', meshName: 'Dry_Bulk_Container', name: 'Dry Bulk 20ft — 22B0 Top Hatches', sub: 'ISO 1496-4 22B0 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 24, tareT: 2.8, maxPayloadT: 27.68, maxGrossT: 30.48, isoCode: '22B0', cogX: 0, cogY: -0.05, cogZ: 0, badge: 'ISO 22B0' },
                 { id: 'crate', meshName: 'Heavy_Lift_OOG_Cargo', name: 'Heavy Lift / Out of Gauge (OOG) — Hàng siêu trường siêu trọng', sub: 'Kiện máy công nghiệp đóng khung dầm thép gia cường', L: 4.5, W: 2.8, H: 2.6, weight: 20, cogX: 0, cogY: 0, cogZ: 0, badge: 'OOG Heavy' },
                 { id: 'transformer', meshName: 'Transformer', name: 'Transformer — Máy biến áp', sub: 'Máy biến áp lực 110kV có cánh tản nhiệt & sứ cách điện', L: 5.2, W: 2.8, H: 3.2, weight: 66, cogX: 0.65, cogY: 0.15, cogZ: 0.20, badge: 'IEC 60076' },
-                { id: 'vessel', meshName: 'Pressure_Vessel', name: 'Pressure Vessel — Bồn áp lực', sub: 'Bồn trụ ngang ASME có tai cẩu hàn trên thân vỏ tròn', L: 7.5, W: 2.6, H: 2.6, weight: 42, cogX: 0, cogY: 0.05, cogZ: 0, badge: 'ASME VIII' },
-                { id: 'wind_nacelle', meshName: 'Wind_Turbine_Nacelle', name: 'Wind Turbine Nacelle — Tua-bin điện gió', sub: 'Cụm máy phát điện gió nặng, lệch tâm CoG về phía Hub', L: 8.5, W: 3.4, H: 3.6, weight: 80, cogX: 0.55, cogY: 0.1, cogZ: 0.0, badge: 'IEC 61400' },
-                { id: 'excavator', meshName: 'Excavator_Heavy_Machinery', name: 'Excavator / Heavy Machinery — Máy xúc / Xe cơ giới nặng', sub: 'Máy xúc đào bánh xích công trường, cần gầu vươn', L: 6.4, W: 3.0, H: 3.1, weight: 30, cogX: -0.35, cogY: -0.1, cogZ: 0.0, badge: 'ISO 6016' },
-                { id: 'boat', meshName: 'Tugboat_Vessel_Hull', name: 'Tugboat / Vessel Hull — Tàu kéo / Vỏ tàu thủy', sub: 'Thân tàu chữ V có sống mũi, cabin lái & đệm chống va', L: 12.0, W: 3.4, H: 3.2, weight: 34, cogX: -0.55, cogY: -0.2, cogZ: 0, badge: 'DNV Marine' },
-                { id: 'offshore_skid', meshName: 'Heavy_Lift_OOG_Cargo', name: 'Offshore Process Skid (OOG) — Cụm bơm dầu khí siêu trọng', sub: 'Khung skid thép I-beam, đường ống mặt bích & cụm bơm đôi', L: 6.2, W: 3.2, H: 2.8, weight: 36, cogX: 0.30, cogY: -0.15, cogZ: -0.20, badge: 'DNV 2.7-3' },
+                { id: 'vessel', meshName: 'Pressure_Vessel', name: 'Pressure Vessel — Bồn áp lực', sub: 'Bồn trụ ngang công nghiệp có tai cẩu hàn trên thân vỏ tròn', L: 7.5, W: 2.6, H: 2.6, weight: 42, cogX: 0, cogY: 0.05, cogZ: 0, badge: 'Vessel' },
+                { id: 'wind_nacelle', meshName: 'Wind_Turbine_Nacelle', name: 'Wind Turbine Nacelle — Tua-bin điện gió', sub: 'Cụm máy phát điện gió nặng, lệch tâm CoG về phía Hub', L: 8.5, W: 3.4, H: 3.6, weight: 80, cogX: 0.55, cogY: 0.1, cogZ: 0.0, badge: 'Wind Power' },
+                { id: 'excavator', meshName: 'Excavator_Heavy_Machinery', name: 'Excavator / Heavy Machinery — Máy xúc / Xe cơ giới nặng', sub: 'Máy xúc đào bánh xích công trường, cần gầu vươn', L: 6.4, W: 3.0, H: 3.1, weight: 30, cogX: -0.35, cogY: -0.1, cogZ: 0.0, badge: 'Machinery' },
+                { id: 'boat', meshName: 'Tugboat_Vessel_Hull', name: 'Tugboat / Vessel Hull — Tàu kéo / Vỏ tàu thủy', sub: 'Thân tàu chữ V có sống mũi, cabin lái & đệm chống va', L: 12.0, W: 3.4, H: 3.2, weight: 34, cogX: -0.55, cogY: -0.2, cogZ: 0, badge: 'Marine Hull' },
+                { id: 'offshore_skid', meshName: 'Heavy_Lift_OOG_Cargo', name: 'Offshore Process Skid (OOG) — Cụm bơm dầu khí siêu trọng', sub: 'Khung skid thép I-beam, đường ống mặt bích & cụm bơm đôi', L: 6.2, W: 3.2, H: 2.8, weight: 36, cogX: 0.30, cogY: -0.15, cogZ: -0.20, badge: 'Offshore Skid' },
                 { id: 'pipe', meshName: 'Steel_Pipe_OOG', name: 'Steel Pipe (OOG) — Ống thép siêu trường', sub: 'Đường ống thép đường kính lớn có gân bích, gối đỡ chống lăn & tai cẩu', L: 12.0, W: 2.2, H: 2.2, weight: 28, cogX: 0, cogY: -0.05, cogZ: 0, badge: 'OOG Pipe' },
                 { id: 'car', meshName: 'Vehicle', name: 'Vehicle — Xe bus / Xe cơ giới', sub: 'Mô hình 3D CAD 1:1 thân xe bus, trọng tâm thấp gần sàn', L: 9.0, W: 2.38, H: 2.80, weight: 10, cogX: 0.0, cogY: -0.35, cogZ: 0, badge: '3D CAD 1:1' },
                 { id: 'container_20ft_glb', meshName: 'ISO_Container_20ft', name: 'ISO Container 20ft (alias)', sub: 'Maps to Realistic V2 22G1 CAD', L: 6.058, W: 2.438, H: 2.591, weight: 22, cogX: 0, cogY: -0.1, cogZ: 0, badge: 'CAD V2', verified: true },
                 { id: 'container_40ft_glb', meshName: 'ISO_Container_40ft', name: 'ISO Container 40ft (alias)', sub: 'Maps to Realistic V2 42G1 CAD', L: 12.192, W: 2.438, H: 2.591, weight: 26, cogX: 0, cogY: -0.1, cogZ: 0, badge: 'CAD V2', verified: true }
             ],
             crane: [
-                { id: 'hook_only', meshName: 'Crane_Hook_Block', name: 'Overhead Hook Block — Chế độ cụm móc cẩu thuần túy', sub: 'Tập trung 100% thiết kế bắt cáp, ma ní, tăng đơ & dầm ngáng', badge: 'Rigging Focus', verified: true },
-                { id: 'mobile_telescopic', meshName: 'Mobile_Telescopic_Crane', name: 'Mobile Telescopic Crane — Cẩu bánh lốp cần ống lồng LTM 1200', sub: 'All-Terrain Telescopic 200T, 4 chân chống H-Beam & đệm lót tải', badge: 'Mobile 200T', verified: true },
-                { id: 'crawler', meshName: 'Lattice_Boom_Crawler_Crane', name: 'Crawler Crane — Cẩu bánh xích cần giàn Liebherr LR 1300', sub: 'Heavy Lattice Boom Crawler 300T trên mặt phẳng thử tải', badge: 'Crawler 300T' },
-                { id: 'gantry', meshName: 'Test_Bay_Gantry_Crane', name: 'Gantry Crane — Cầu trục khung giàn thử tải 100T', sub: 'Khung cẩu giàn công nghiệp phục vụ nâng hạ chuẩn xác', badge: 'Test Gantry' }
+                { id: 'hook_only', meshName: 'Crane_Hook_Block', name: 'Overhead Hook Block — Cụm Móc Cẩu Dưới Móc (Below-the-Hook)', sub: 'Tập trung 100% thiết kế bắt cáp, ma ní, tăng đơ, dầm ngáng & biên móc tham chiếu', badge: 'Below-the-Hook', verified: true }
             ],
             beam: [
-                { id: 'spreader', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader Beam — Dầm ngáng lắp ghép (Modulift)', sub: 'Thiết kế chịu lực nén (Compression), kết hợp cáp trên và cáp dưới', weight: 0.52, badge: 'ASME B30.20', verified: true },
-                { id: 'lifting_beam', meshName: 'Lifting_Beam', name: 'Lifting Beam — Dầm nâng (chịu lực uốn - Bending)', sub: 'Móc cẩu móc trực tiếp vào tai treo giữa dầm, tiết kiệm chiều cao', weight: 0.85, badge: 'ASME B30.20' },
+                { id: 'spreader', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader Beam — Dầm ngáng ống lắp ghép', sub: 'Thiết kế chịu lực nén (Compression), kết hợp cáp trên và cáp dưới', weight: 0.52, badge: 'Compression', verified: true },
+                { id: 'lifting_beam', meshName: 'Lifting_Beam', name: 'Lifting Beam — Dầm nâng (chịu lực uốn - Bending)', sub: 'Móc cẩu móc trực tiếp vào tai treo giữa dầm, tiết kiệm chiều cao', weight: 0.85, badge: 'Low Headroom' },
                 { id: 'frame', meshName: 'H_Beam_Spreader', name: 'H-Beam Spreader — Dầm ngáng chữ H / Khung 4 điểm', sub: 'Phân tải 4 góc thẳng đứng, triệt tiêu lực ép ngang lên kiện hàng', weight: 1.80, badge: 'H-Spreader' },
-                { id: 'container_spreader', meshName: 'ISO_Container_Spreader', name: 'STS Container Spreader — Ngáng chụp cẩu STS/RTG', sub: 'Telescopic ISO 20/40/45ft · Headblock + twistlock · Không móc/cáp bridle', weight: 9.50, badge: 'STS ISO' },
-                { id: 'none', meshName: 'Bridle_Sling', name: 'Bridle Sling (Direct 4-Leg) — Chùm cáp đa nhánh trực tiếp', sub: 'Gom trực tiếp 4 nhánh cáp vào vòng khuyên chính (Master Link)', weight: 0.08, badge: 'ASME B30.9' },
-                { id: 'basket', meshName: 'Spreader_Beam', name: 'Basket Spreader Cradle — Hệ dầm ngáng cáp vòng ôm đáy', sub: '2 thanh ngang · mỗi thanh 2 cáp trên (không treo 1 điểm giữa) + 2 nhánh dưới ôm đáy', weight: 0.90, badge: '2×2 upper' },
+                { id: 'container_spreader', meshName: 'ISO_Container_Spreader', name: 'STS Container Spreader — Ngáng chụp Container 20/40/45ft', sub: 'Telescopic ISO 20/40/45ft · Headblock + chốt gù Twistlock · 8 cáp đứng', weight: 9.50, badge: 'STS ISO' },
+                { id: 'none', meshName: 'Bridle_Sling', name: 'Bridle Sling (Direct 4-Leg) — Chùm cáp đa nhánh trực tiếp', sub: 'Gom trực tiếp 4 nhánh cáp vào vòng khuyên chính (Master Link)', weight: 0.08, badge: 'Direct Bridle' },
+                { id: 'basket', meshName: 'Spreader_Beam', name: 'Basket Spreader Cradle — Hệ dầm ngáng cáp vòng ôm đáy', sub: '2 thanh ngang · mỗi thanh 2 cáp trên + 2 nhánh dưới ôm đáy', weight: 0.90, badge: '2×2 upper' },
                 { id: 'inline4', meshName: 'Cascaded_Spreader_System', name: 'Cascaded Spreader (4-Pt Inline) — Hệ dầm ngáng 4 điểm thẳng hàng', sub: '1 dầm chính + 2 dầm phụ dọc + 4 nhánh cáp phân bố đều tải', weight: 1.30, badge: '4-Line' },
                 { id: 'spatial8', meshName: 'Cascaded_Spreader_System', name: 'Cascaded Spreader System (8-Pt) — Hệ dầm ngáng nhiều tầng 8 điểm', sub: 'Hệ 3 tầng dầm ngáng (1 + 2 + 4 dầm) cho 8 điểm neo thiết bị dài', weight: 2.40, badge: '8-Point Tree' },
                 { id: 'inline8', meshName: 'Cascaded_Spreader_System', name: 'Cascaded Spreader (8-Pt Inline) — Hệ dầm ngáng 8 điểm dọc', sub: 'Hệ 3 tầng dầm ngáng dọc cho 8 tai cẩu thẳng hàng', weight: 2.20, badge: '8-Line' },
-                { id: 'modulift_spreader_glb', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader Beam (GLB) — Dầm ngáng lắp ghép 1:1', sub: 'ASME B30.20 Digital Twin Spreader Asset', weight: 2.20, badge: 'Digital Twin', verified: true }
+                { id: 'modulift_spreader_glb', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader Beam (GLB) — Dầm ngáng lắp ghép 1:1', sub: 'Digital Twin Compression Spreader Asset', weight: 2.20, badge: 'Digital Twin', verified: true }
             ],
             rig_preset: [
-                { id: 'sling_wire_rope', meshName: 'Wire_Rope_Sling', name: 'Wire Rope Sling — Dây cáp thép', sub: 'Cáp thép 6x36 IWRC ép ống chì (Ferrule) & lót bẹn cáp (Thimble)', beam: 'spreader', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'ASME B30.9', verified: true },
-                { id: 'sling_chain', meshName: 'Chain_Sling', name: 'Chain Sling — Dây xích cẩu', sub: 'Xích thép hợp kim Grade 80 / Grade 100 chịu mài mòn & nhiệt độ cao', beam: 'none', sling: 'chain', hw: 'clevis_hook', slingL: 8.0, elev: 'top', badge: 'EN 818-4', verified: true },
-                { id: 'sling_web', meshName: 'Synthetic_Web_Sling', name: 'Synthetic Web Sling — Dây cáp vải bản dẹt (Polyester)', sub: 'Cáp vải dẹt hai đầu mắt mềm bảo vệ bề mặt sơn thiết bị', beam: 'spreader', sling: 'web', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'EN 1492-1', verified: true },
-                { id: 'sling_round', meshName: 'Round_Sling', name: 'Round Sling — Dây cáp vải bản tròn', sub: 'Cáp vải tròn sợi tổng hợp chịu tải siêu trọng, mềm dẻo ôm sát', beam: 'basket', sling: 'round_sling', hw: 'bow_shackle', slingL: 8.0, elev: 'bottom', badge: 'EN 1492-2', verified: true },
-                { id: 'sling_grommet', meshName: 'Grommet_Sling', name: 'Grommet Sling — Cáp thép vòng tròn khép kín', sub: 'Cáp thép bện vòng tròn không mối nối (Endless Grommet) cho Heavy Lift', beam: 'spreader', sling: 'grommet', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'IMCA M179', verified: true },
-                { id: 'preset_direct_4leg', meshName: 'Bridle_Sling', name: 'Bridle Sling (2-Leg, 3-Leg, 4-Leg) — Chùm cáp / Xích đa nhánh', sub: 'Chùm 4 nhánh gom vào vòng khuyên chính (Master Link) trên đầu Hook', beam: 'none', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'ASME B30.9', verified: true },
+                { id: 'sling_wire_rope', meshName: 'Wire_Rope_Sling', name: 'Wire Rope Sling — Dây cáp thép', sub: 'Cáp thép 6x36 IWRC ép ống chì (Ferrule) & lót bẹn cáp (Thimble)', beam: 'spreader', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Wire IWRC', verified: true },
+                { id: 'sling_chain', meshName: 'Chain_Sling', name: 'Chain Sling — Dây xích cẩu', sub: 'Xích thép hợp kim Grade 80 / Grade 100 chịu mài mòn & nhiệt độ cao', beam: 'none', sling: 'chain', hw: 'clevis_hook', slingL: 8.0, elev: 'top', badge: 'Alloy G80/100', verified: true },
+                { id: 'sling_web', meshName: 'Synthetic_Web_Sling', name: 'Synthetic Web Sling — Dây cáp vải bản dẹt (Polyester)', sub: 'Cáp vải dẹt hai đầu mắt mềm bảo vệ bề mặt sơn thiết bị', beam: 'spreader', sling: 'web', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Flat Webbing', verified: true },
+                { id: 'sling_round', meshName: 'Round_Sling', name: 'Round Sling — Dây cáp vải bản tròn', sub: 'Cáp vải tròn sợi tổng hợp chịu tải siêu trọng, mềm dẻo ôm sát', beam: 'basket', sling: 'round_sling', hw: 'bow_shackle', slingL: 8.0, elev: 'bottom', badge: 'Round Sling', verified: true },
+                { id: 'sling_grommet', meshName: 'Grommet_Sling', name: 'Grommet Sling — Cáp thép vòng tròn khép kín', sub: 'Cáp thép bện vòng tròn không mối nối (Endless Grommet) cho Heavy Lift', beam: 'spreader', sling: 'grommet', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Endless Wire', verified: true },
+                { id: 'preset_direct_4leg', meshName: 'Bridle_Sling', name: 'Bridle Sling (2-Leg, 3-Leg, 4-Leg) — Chùm cáp / Xích đa nhánh', sub: 'Chùm 4 nhánh gom vào vòng khuyên chính (Master Link) trên đầu Hook', beam: 'none', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Multi-Leg', verified: true },
                 { id: 'sling_tagline', meshName: 'Tagline', name: 'Tagline — Dây mồi / Dây thừng neo chống xoay lắc', sub: 'Buộc ở góc kiện hàng, do công nhân cầm kéo dưới đất để định hướng', beam: 'spreader', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Field Control', verified: true },
-                { id: 'preset_modulift_iso', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader + Wire Rope + Bow Shackle — Bộ ngáng ống chuẩn', sub: 'Phương án tiêu chuẩn: Dầm ngáng Modulift + Cáp thép + Ma ní móng ngựa', beam: 'spreader', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'ASME B30.20' },
+                { id: 'preset_modulift_iso', meshName: 'Modular_Spreader_Beam', name: 'Modular Spreader + Wire Rope + Bow Shackle — Bộ ngáng ống chuẩn', sub: 'Phương án phổ thông: Dầm ngáng ống lắp ghép + Cáp thép + Ma ní móng ngựa', beam: 'spreader', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', badge: 'Spreader Rig' },
                 { id: 'preset_hbeam_low', meshName: 'Lifting_Beam', name: 'Lifting Beam + Turnbuckle — Dầm nâng trần thấp & Tăng đơ cân CoG', sub: 'Dầm nâng chịu uốn + Tăng đơ (Turnbuckle) tự động cân bằng trọng tâm', beam: 'lifting_beam', sling: 'wire', hw: 'bow_shackle', slingL: 8.0, elev: 'top', autoLevel: true, badge: 'Low Headroom' },
                 { id: 'preset_basket_cradle', meshName: 'Round_Sling', name: 'Basket Cradle + Web/Round Sling — Cáp vải ôm đáy bồn tròn', sub: 'Ngáng đôi + Cáp vải bản dẹt/tròn ôm đáy bảo vệ vỏ bồn áp lực', beam: 'basket', sling: 'web', hw: 'd_shackle', slingL: 8.0, elev: 'bottom', badge: 'Basket Rig' }
             ],
             hardware: [
-                { id: 'bow_shackle', meshName: 'Bow_Shackle', name: 'Bow Shackle / Anchor Shackle — Ma ní móng ngựa / Ma ní chữ O', sub: 'Crosby G-2130 dùng chốt an toàn (Safety bolt, nut & cotter pin)', badge: 'ASME B30.26', verified: true },
-                { id: 'd_shackle', meshName: 'D_Shackle', name: 'D-Shackle / Dee Shackle — Ma ní chữ D', sub: 'Crosby G-2150 thân hẹp chịu lực kéo thẳng trực tiếp theo phương dọc', badge: 'ASME B30.26', verified: true },
-                { id: 'clevis_hook', meshName: 'Clevis_Hook', name: 'Clevis Hook — Móc cẩu chốt xỏ', sub: 'Móc cẩu đầu chữ U có chốt xỏ ngang kết nối trực tiếp mắt xích/cáp', badge: 'ASME B30.10', verified: true },
-                { id: 'eye_hook', meshName: 'Eye_Hook', name: 'Eye Hook — Móc cẩu khuyên tròn', sub: 'Móc cẩu thép hợp kim rèn có khuyên tròn cố định & lưỡi gà an toàn', badge: 'ASME B30.10', verified: true },
-                { id: 'swivel_hook', meshName: 'Swivel_Hook', name: 'Swivel Hook — Móc cẩu xoay (360 độ)', sub: 'Móc cẩu có khớp bạc đạn xoay 360° chống xoắn cáp khi nâng', badge: 'ASME B30.10', verified: true },
-                { id: 'master_link', meshName: 'Master_Link', name: 'Master Link / Oblong Link — Vòng khuyên chính / Khuyên tròn', sub: 'Vòng khuyên thép hợp kim Grade 100 để gom các nhánh cáp vào đầu Hook', badge: 'EN 1677-4', verified: true },
-                { id: 'turnbuckle', meshName: 'Turnbuckle', name: 'Turnbuckle — Tăng đơ căn chỉnh độ căng cáp', sub: 'Gồm thân ống ren trái/phải thu ngắn hoặc kéo dài nhánh cáp cân CoG', badge: 'ASTM F1145', verified: true },
-                { id: 'wire_rope_clip', meshName: 'Wire_Rope_Clip_UBolt', name: 'Wire Rope Clip / U-Bolt — Khóa cáp / Cóc cáp', sub: 'Cụm bu-lông chữ U, yên tỳ rèn (Forged Saddle) & 2 đai ốc siết cáp', badge: 'ASME B30.26', verified: true },
-                { id: 'eye_bolt', meshName: 'Eye_Bolt', name: 'Eye Bolt — Bu-lông vòng / Tai cẩu ren', sub: 'Tai cẩu vòng tròn có vai tỳ (Shoulder) và chân ren vặn vào lốc máy', badge: 'DIN 580 / ASME', verified: true },
-                { id: 'thimble', meshName: 'Thimble', name: 'Thimble — Bẹn cáp / Lót cáp', sub: 'Đệm lõi thép hình giọt nước ở mắt cáp chống gập gãy sợi cáp', badge: 'FF-T-276B', verified: true },
-                { id: 'ferrule', meshName: 'Ferrule_Wire_Rope_Sleeve', name: 'Ferrule / Wire Rope Sleeve — Ống ép chì / Ống bấm chì', sub: 'Ống hợp kim nhôm/thép ép thủy lực cố định đầu mắt cáp', badge: 'EN 13411-3', verified: true },
-                { id: 'plate_clamp', meshName: 'Lifting_Clamp_Plate_Clamp', name: 'Lifting Clamp / Plate Clamp — Kẹp tôn (Đứng / Ngang)', sub: 'Ngàm cam răng cưa tự siết chặt theo tải trọng khi kẹp tấm/dầm thép', badge: 'EN 13155', verified: true },
-                { id: 'load_cell', meshName: 'Load_Cell_Dynamometer', name: 'Load Cell / Dynamometer — Cân cẩu / Cảm biến đo lực căng', sub: 'Thiết bị đo lực căng thực tế từng nhánh cáp có màn hình LED hiển thị', badge: 'OIML R60', verified: true },
-                { id: 'crosby_shackle_glb', meshName: 'Shackle', name: 'Shackle (Digital Twin GLB) — Ma ní tiêu chuẩn 17T', sub: 'Mô hình chuẩn 1:1 Metric ASME B30.26', badge: 'Digital Twin', verified: true }
+                { id: 'bow_shackle', meshName: 'Bow_Shackle', name: 'Bow Shackle / Anchor Shackle — Ma ní móng ngựa / Ma ní chữ O', sub: 'Thép hợp kim rèn dùng chốt an toàn (Safety bolt, nut & cotter pin)', badge: 'Safety Bolt', verified: true },
+                { id: 'd_shackle', meshName: 'D_Shackle', name: 'D-Shackle / Dee Shackle — Ma ní chữ D', sub: 'Thân hẹp chịu lực kéo thẳng trực tiếp theo phương dọc', badge: 'In-Line Pull', verified: true },
+                { id: 'clevis_hook', meshName: 'Clevis_Hook', name: 'Clevis Hook — Móc cẩu chốt xỏ', sub: 'Móc cẩu đầu chữ U có chốt xỏ ngang kết nối trực tiếp mắt xích/cáp', badge: 'Alloy Hook', verified: true },
+                { id: 'eye_hook', meshName: 'Eye_Hook', name: 'Eye Hook — Móc cẩu khuyên tròn', sub: 'Móc cẩu thép hợp kim rèn có khuyên tròn cố định & lưỡi gà an toàn', badge: 'Alloy Hook', verified: true },
+                { id: 'swivel_hook', meshName: 'Swivel_Hook', name: 'Swivel Hook — Móc cẩu xoay (360 độ)', sub: 'Móc cẩu có khớp bạc đạn xoay 360° chống xoắn cáp khi nâng', badge: '360° Swivel', verified: true },
+                { id: 'master_link', meshName: 'Master_Link', name: 'Master Link / Oblong Link — Vòng khuyên chính / Khuyên tròn', sub: 'Vòng khuyên thép hợp kim Grade 100 để gom các nhánh cáp vào đầu Hook', badge: 'G100 Alloy', verified: true },
+                { id: 'turnbuckle', meshName: 'Turnbuckle', name: 'Turnbuckle — Tăng đơ căn chỉnh độ căng cáp', sub: 'Gồm thân ống ren trái/phải thu ngắn hoặc kéo dài nhánh cáp cân CoG', badge: 'CoG Trim', verified: true },
+                { id: 'wire_rope_clip', meshName: 'Wire_Rope_Clip_UBolt', name: 'Wire Rope Clip / U-Bolt — Khóa cáp / Cóc cáp', sub: 'Cụm bu-lông chữ U, yên tỳ rèn (Forged Saddle) & 2 đai ốc siết cáp', badge: 'Wire Clamp', verified: true },
+                { id: 'eye_bolt', meshName: 'Eye_Bolt', name: 'Eye Bolt — Bu-lông vòng / Tai cẩu ren', sub: 'Tai cẩu vòng tròn có vai tỳ (Shoulder) và chân ren vặn vào lốc máy', badge: 'Shouldered', verified: true },
+                { id: 'thimble', meshName: 'Thimble', name: 'Thimble — Bẹn cáp / Lót cáp', sub: 'Đệm lõi thép hình giọt nước ở mắt cáp chống gập gãy sợi cáp', badge: 'Eye Liner', verified: true },
+                { id: 'ferrule', meshName: 'Ferrule_Wire_Rope_Sleeve', name: 'Ferrule / Wire Rope Sleeve — Ống ép chì / Ống bấm chì', sub: 'Ống hợp kim nhôm/thép ép thủy lực cố định đầu mắt cáp', badge: 'Swaged Eye', verified: true },
+                { id: 'plate_clamp', meshName: 'Lifting_Clamp_Plate_Clamp', name: 'Lifting Clamp / Plate Clamp — Kẹp tôn (Đứng / Ngang)', sub: 'Ngàm cam răng cưa tự siết chặt theo tải trọng khi kẹp tấm/dầm thép', badge: 'Plate Clamp', verified: true },
+                { id: 'load_cell', meshName: 'Load_Cell_Dynamometer', name: 'Load Cell / Dynamometer — Cân cẩu / Cảm biến đo lực căng', sub: 'Thiết bị đo lực căng thực tế từng nhánh cáp có màn hình LED hiển thị', badge: 'Telemetry', verified: true },
+                { id: 'crosby_shackle_glb', meshName: 'Shackle', name: 'Shackle (Digital Twin GLB) — Ma ní hợp kim 17T', sub: 'Mô hình chuẩn 1:1 Metric Forged Bow Shackle', badge: 'Digital Twin', verified: true }
             ]
         };
 
@@ -552,8 +556,8 @@
                 'Khởi tạo Rigging Catalog…',
                 'Initializing Rigging Catalog…'));
             updateLoadingProgress(88, splashText('splashCompliance',
-                'Nạp quy tắc kiểm tra ASME B30.9 / B30.20 / P30.1…',
-                'Loading ASME B30.9 / B30.20 / P30.1 compliance checks…'));
+                'Nạp bộ tính tham chiếu nguyên lý cơ học nâng hạ…',
+                'Loading engineering mechanics reference checks…'));
             init3DLibraryStudio();
             initComplianceUI();
             setupUIEvents();

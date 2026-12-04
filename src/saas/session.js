@@ -136,20 +136,9 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
     }
     entitlementsCtrl.connect(firebase?.db);
     entitlementsCtrl.syncProfile(profile);
-    if (!trialBanner) {
-      trialBanner = mountTrialCountdownBanner({
-        getProfile: () => window.SafeLift?.saas?.profile,
-        onExpired: (expiredProfile) => {
-          featureAccess.setProfile(expiredProfile);
-          entitlementsCtrl.syncProfile(expiredProfile);
-          onProfileChange?.(expiredProfile, authUser);
-          window.dispatchEvent(new CustomEvent('safelift:trial-expired', { detail: { uid: expiredProfile?.uid } }));
-        },
-        onUpgrade: () => openDeveloperContact({ category: 'enterprise', subject: 'Upgrade SafeLift3D Pro License' })
-      });
-    } else {
-      trialBanner.sync();
-    }
+    // SafeLift3D 3.0: Free Community Core — no 24h trial countdown or forced upgrade pressure.
+    trialBanner?.dispose();
+    trialBanner = null;
     if (!workspaceStarted) {
       workspaceStarted = true;
       onWorkspaceAuthorized?.({ profile, authUser, db: firebase.db, auth: firebase.auth, featureAccess });
@@ -171,7 +160,7 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
     accountWidget = null;
     trialBanner?.dispose();
     trialBanner = null;
-    syncViewportWatermark(null);
+    syncViewportWatermark(null, { entitlements: { features: { hideWatermark: 'active' } } });
     workspaceDashboard?.dispose();
     workspaceDashboard = null;
     window.SafeLift.saas.profile = null;

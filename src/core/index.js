@@ -18,6 +18,27 @@ export { AssetLoaders } from './AssetLoaders.js';
 export { HullOptimizer } from './HullOptimizer.js';
 export { AssemblyEngine, COMPOSITE_PRESETS } from './AssemblyEngine.js';
 export { CraneLoadChartEngine, CRANE_MODELS } from './CraneLoadChartEngine.js';
+export { DEFAULT_HOOK_ENVELOPE, normalizeHookEnvelope, evaluateHookEnvelope } from './HookEnvelopeEngine.js';
+export {
+    REFERENCE_BADGE_VI,
+    REFERENCE_BADGE_EN,
+    ENGINEERING_DISCLAIMER_VI,
+    ENGINEERING_DISCLAIMER_EN,
+    DEMO_AUDIO_CREDIT_VI,
+    DEMO_AUDIO_CREDIT_EN,
+    getReferenceBadge,
+    getEngineeringDisclaimer,
+    getDemoAudioCredit,
+    renderDisclaimerHtml
+} from './EngineeringDisclaimer.js';
+export {
+    LEGACY_LIGHTING_PRESET_ALIASES,
+    LEGACY_ASSET_ID_ALIASES,
+    normalizeLightingPresetId,
+    normalizeLegacyRiggingId,
+    sanitizeThirdPartyBrandText,
+    normalizeLegacySnapshot
+} from './NeutralBrandAliases.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';

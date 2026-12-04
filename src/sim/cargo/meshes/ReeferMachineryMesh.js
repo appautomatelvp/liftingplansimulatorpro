@@ -1,4 +1,4 @@
-// @purpose: Dựng cụm máy lạnh công nghiệp 3D (Carrier Transicold / Thermo King) cho Container Reefer
+// @purpose: Dựng cụm máy lạnh công nghiệp 3D (Marine Refrigeration Unit) cho Container Reefer
 export function addReeferMachineryUnit(targetGroup, L, W, H, { THREE }) {
   const unitGroup = new THREE.Group();
   unitGroup.name = 'reeferRefrigerationUnit';

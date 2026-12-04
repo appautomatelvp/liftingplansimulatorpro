@@ -1,27 +1,16 @@
 /**
  * ============================================================================
- * CRANE LOAD CHART & LMI ENGINE (CraneLoadChartEngine.js)
- * Standards: ASME B30.5 (Mobile and Locomotive Cranes), EN 13000 (Cranes - Mobile Cranes),
- *            ASME P30.1 (Planning for Load Handling Activities - Critical Lift Rules),
- *            ISO 12480-1 (Cranes - Safe Use)
- * ============================================================================
- * Purpose:
- *   1. Authentic multi-crane manufacturer load chart databases (Liebherr LTM 1200-5.1,
- *      Liebherr LR 1300 Lattice Crawler, Kato KR-500, Demag/Tadano Generic).
- *   2. Multi-variable capacity evaluation: Radius (R), Boom Length (Lb), Counterweight (CW),
- *      and Outrigger Base (100% full, 75% intermediate, 50% reduced).
- *   3. Boundary zone classification:
- *      - Structural Failure Zone (steep boom, small radius, boom buckling limit)
- *      - Tipping Zone (large radius, backward stability, overturning line)
- *   4. LMI (Load Moment Indicator) real-time % utilization & ASME P30.1 Critical Lift flag.
+ * LEGACY REFERENCE ENVELOPE TABLE (CraneLoadChartEngine.js — Deprecated in 3.0)
+ * Replaced in active runtime by User-Defined HookEnvelopeEngine.js.
+ * Retained strictly for backward-compatible unit tests with neutral labels.
  * ============================================================================
  */
 
 export const CRANE_MODELS = {
-    // 1. LIEBHERR LTM 1200-5.1 (200-Tonne All-Terrain Mobile Crane, 72m Telescopic Boom)
+    // 1. Generic 200-Tonne Telescopic Reference Envelope (72m boom class)
     LIEBHERR_LTM_1200: {
         id: 'liebherr_ltm1200',
-        name: 'Liebherr LTM 1200-5.1',
+        name: 'Reference Mobile Hook Class (200T)',
         type: 'mobile_telescopic',
         maxCapacityT: 200.0,
         carrierMassT: 60.0,
@@ -54,10 +43,10 @@ export const CRANE_MODELS = {
         ]
     },
 
-    // 2. LIEBHERR LR 1300 (300-Tonne Heavy Lattice Boom Crawler Crane)
+    // 2. Generic 300-Tonne Heavy Crawler Reference Envelope
     LIEBHERR_LR_1300: {
         id: 'liebherr_lr1300',
-        name: 'Liebherr LR 1300',
+        name: 'Reference Crawler Hook Class (300T)',
         type: 'crawler',
         maxCapacityT: 300.0,
         carrierMassT: 140.0,
@@ -85,10 +74,10 @@ export const CRANE_MODELS = {
         ]
     },
 
-    // 3. KATO KR-500 (50-Tonne Rough-Terrain Mobile Crane)
+    // 3. Generic 50-Tonne Compact Rough-Terrain Reference Envelope
     KATO_KR_500: {
         id: 'kato_kr500',
-        name: 'Kato KR-500 (Rough Terrain 50T)',
+        name: 'Reference Compact Hook Class (50T)',
         type: 'rough_terrain',
         maxCapacityT: 50.0,
         carrierMassT: 38.0,

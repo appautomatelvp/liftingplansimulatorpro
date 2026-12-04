@@ -164,7 +164,7 @@ export const ASSET_SPECS = {
         id: 'sts_spreader_45',
         category: 'beam',
         name: 'STS Telescopic Spreader 45ft Extended',
-        standard: 'ISO 3874 / Bromma STS45 style',
+        standard: 'Engineering Mechanics Reference (45ft Telescopic Spreader)',
         verified: true,
         targetDimensions: { x: 13.716, y: 1.20, z: 2.438 },
         tolerance: 0.20,
@@ -176,7 +176,7 @@ export const ASSET_SPECS = {
         id: 'sts_spreader_twin',
         category: 'beam',
         name: 'STS Twin-Lift Spreader 2×20ft',
-        standard: 'ISO 3874 Twin-Lift',
+        standard: 'Engineering Mechanics Reference (Twin-Lift Spreader)',
         verified: true,
         targetDimensions: { x: 12.192, y: 1.20, z: 2.438 },
         tolerance: 0.20,
@@ -188,8 +188,8 @@ export const ASSET_SPECS = {
     'modulift_spreader': {
         id: 'modulift_spreader',
         category: 'beam',
-        name: 'Telescopic 20-40ft Container Spreader Frame',
-        standard: 'ASME B30.20 Category B (Illustrated specs)',
+        name: 'Modular Tubular Spreader Frame (20-40ft)',
+        standard: 'Engineering Mechanics Reference (Compression Strut)',
         verified: false,
         targetDimensions: { x: 6.058, y: 0.65, z: 2.438 },
         tolerance: 0.15,
@@ -215,8 +215,8 @@ export const ASSET_SPECS = {
     'crosby_shackle_17t': {
         id: 'crosby_shackle_17t',
         category: 'hardware',
-        name: 'Crosby G-2130 Bolt-Type Safety Shackle 17T',
-        standard: 'ASME B30.26 / Crosby General Catalog',
+        name: 'Safety Bolt-Type Forged Bow Shackle 17T',
+        standard: 'Engineering Mechanics Reference (Alloy Bow Shackle)',
         verified: true,
         targetDimensions: { x: 0.18, y: 0.28, z: 0.14 },
         tolerance: 0.10,
@@ -226,13 +226,13 @@ export const ASSET_SPECS = {
     },
 
     // ------------------------------------------------------------------------
-    // HEAVY PORT CRANES (BOTTOM PIVOT AT QUAY LEVEL)
+    // REFERENCE PORT ENVELOPES (RETAINED FOR LEGACY SNAPSHOT COMPATIBILITY)
     // ------------------------------------------------------------------------
     'sts_gantry_crane': {
         id: 'sts_gantry_crane',
         category: 'crane',
-        name: 'ZPMC Post-Panamax STS Container Gantry Crane',
-        standard: 'EN 13000 / ISO 8686 (Typical specs)',
+        name: 'Port Container Gantry Reference Envelope',
+        standard: 'Engineering Mechanics Reference (Quay Gantry)',
         verified: false,
         targetDimensions: { x: 28.0, y: 56.0, z: 88.0 },
         tolerance: 0.25,
@@ -248,8 +248,8 @@ export const ASSET_SPECS = {
     'liebherr_lhm550': {
         id: 'liebherr_lhm550',
         category: 'crane',
-        name: 'Liebherr LHM 550 Mobile Harbour Crane',
-        standard: 'Liebherr Technical Brochure (Typical specs)',
+        name: 'Port Quay Hook Reference Envelope',
+        standard: 'Engineering Mechanics Reference (User-Defined Envelope)',
         verified: false,
         targetDimensions: { x: 18.0, y: 48.0, z: 14.0 },
         tolerance: 0.25,

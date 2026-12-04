@@ -849,139 +849,27 @@
             // === END PHASE 1 RIGGING HUD ===
         }
 
-        let craneLoadChartEngine = null;
-        let groundPressureEngine = null;
         let elasticSlingEngine = null;
 
         function ensurePhase1Engines() {
             const C = window.CAE;
             if (!C) return false;
-            if (!craneLoadChartEngine && C.CraneLoadChartEngine) {
-                craneLoadChartEngine = new C.CraneLoadChartEngine(state.craneModelId || 'liebherr_ltm1200');
-                if (state.craneOutriggerExtensionPct) {
-                    craneLoadChartEngine.setOutriggerExtension(state.craneOutriggerExtensionPct);
-                }
-            }
-            if (!groundPressureEngine && C.GroundPressureEngine) {
-                groundPressureEngine = new C.GroundPressureEngine({
-                    soilType: state.soilType || 'compacted_gravel',
-                    matPresetId: state.craneMatPresetId || 'steel_mat_2x2'
-                });
-            }
             if (!elasticSlingEngine && C.ElasticSlingEngine) {
                 elasticSlingEngine = new C.ElasticSlingEngine();
             }
-            return Boolean(craneLoadChartEngine && groundPressureEngine && elasticSlingEngine);
+            return Boolean(elasticSlingEngine);
         }
 
         function updatePhase1CoreSafetyTelemetry(mb) {
+            // A. User-Defined Below-the-Hook Reference Envelope (SafeLift3D 3.0)
+            if (typeof window !== 'undefined' && window.SafeLiftHookEnvelope?.syncTelemetry) {
+                window.SafeLiftHookEnvelope.syncTelemetry({ state, phy, mb });
+            }
             if (!ensurePhase1Engines()) return;
 
-            // 1. Crane kinematics & Working Radius
-            const slewOrg = (craneDynamicParts && craneDynamicParts.slewOrigin)
-                ? craneDynamicParts.slewOrigin
-                : new THREE.Vector3(-7.5, 1.68, -8.5);
-            const dx = phy.hookPos.x - slewOrg.x;
-            const dz = phy.hookPos.z - slewOrg.z;
-            const craneR = Math.max(3.0, Math.hypot(dx, dz));
-            // Slew angle: 0° over front (+X), 90° over right (+Z), 180° over rear (-X), 270° over left (-Z)
-            const slewAngleDeg = (Math.atan2(dz, dx) * (180 / Math.PI) + 360) % 360;
-            const boomLenM = Math.max(12, Number(state.craneBoomLengthM) || (craneDynamicParts && craneDynamicParts.boomLen) || 35.8);
-
-            const grossLoadT = (mb && mb.grossCraneLoadT != null)
-                ? mb.grossCraneLoadT
-                : ((phy.groundClearance > 0.02) ? (state.weight + 2.8) : 0);
-
-            // A. Crane Load Chart & LMI Evaluation (ASME B30.5 / EN 13000 / ASME P30.1)
-            const lmi = craneLoadChartEngine.evaluateLift({
-                grossLoadT: grossLoadT,
-                radiusM: craneR,
-                boomLengthM: boomLenM
-            });
-
-            const elRad = document.getElementById('lmi-radius');
-            if (elRad) elRad.textContent = `${craneR.toFixed(1)} m`;
-            const elBoom = document.getElementById('lmi-boom-len');
-            if (elBoom) elBoom.textContent = `${(lmi.boomLengthM || boomLenM).toFixed(1)} m`;
-            const elAng = document.getElementById('lmi-boom-ang');
-            if (elAng) elAng.textContent = `${(lmi.boomAngleDeg || 70).toFixed(1)}°`;
-            const elCap = document.getElementById('lmi-rated-cap');
-            if (elCap) elCap.textContent = `${(lmi.ratedCapacityT || 0).toFixed(1)} T`;
-
-            const elUtil = document.getElementById('lmi-util-pct');
-            const utilPct = lmi.utilizationPct || 0;
-            const hasPhysicalCrane = Boolean(state.craneType && state.craneType !== 'hook_only');
-            phy.craneUtilPct = hasPhysicalCrane ? utilPct : 0;
-            phy.craneOverloaded = Boolean(hasPhysicalCrane && (lmi.isOverloaded || utilPct > 100));
-            if (elUtil) {
-                elUtil.textContent = `${utilPct.toFixed(1)}%`;
-                elUtil.className = `font-extrabold ${lmi.isOverloaded ? 'text-red-400' : (lmi.isCriticalLift ? 'text-amber-300' : 'text-emerald-400')}`;
-            }
-
-            const elBar = document.getElementById('lmi-util-bar');
-            if (elBar) {
-                elBar.style.width = `${Math.min(100, utilPct)}%`;
-                elBar.className = `h-full transition-all duration-100 ${lmi.isOverloaded ? 'bg-red-500' : (lmi.isCriticalLift ? 'bg-amber-500' : 'bg-emerald-500')}`;
-            }
-
-            const _tBadge = (txt) => (typeof window !== 'undefined' && window.SafeLift?.i18n?.translateBadge)
-                ? window.SafeLift.i18n.translateBadge(txt, state.lang)
-                : txt;
-
-            const elBadge = document.getElementById('lmi-status-badge');
-            if (elBadge) {
-                const rawLmiBadge = lmi.alertBadge || (lmi.isOverloaded ? '🚨 QUÁ TẢI CẨU' : (lmi.isCriticalLift ? '⚠️ CRITICAL LIFT' : '🟢 AN TOÀN'));
-                elBadge.textContent = _tBadge(rawLmiBadge);
-                elBadge.className = `text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
-                    lmi.isOverloaded ? 'bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse' :
-                    (lmi.isCriticalLift ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' :
-                    'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40')
-                }`;
-            }
-
-            // B. Ground Bearing Pressure & Mat Sizing Engine (CIRIA C703)
-            const craneModel = craneLoadChartEngine.crane;
-            const reactions = groundPressureEngine.calculateOutriggerReactions({
-                carrierMassT: craneModel.carrierMassT,
-                counterweightT: craneLoadChartEngine.selectedCounterweightT || craneLoadChartEngine.counterweightT || 50,
-                counterweightRadiusM: 3.8,
-                grossLoadT: grossLoadT,
-                workingRadiusM: craneR,
-                slewAngleDeg: slewAngleDeg,
-                outriggerBase: craneModel.outriggerBase
-            });
-
-            const p1 = Number(reactions.p1_frontRightT) || 0;
-            const p2 = Number(reactions.p2_frontLeftT) || 0;
-            const p3 = Number(reactions.p3_rearLeftT) || 0;
-            const p4 = Number(reactions.p4_rearRightT) || 0;
-            const maxReaction = Number(reactions.maxReactionT) || Math.max(p1, p2, p3, p4);
-
             const setTxt = (id, str) => { const el = document.getElementById(id); if (el) el.textContent = str; };
-            setTxt('val-p1', `${p1.toFixed(1)} T`);
-            setTxt('val-p2', `${p2.toFixed(1)} T`);
-            setTxt('val-p3', `${p3.toFixed(1)} T`);
-            setTxt('val-p4', `${p4.toFixed(1)} T`);
-            setTxt('outrigger-max-p', `Max: ${maxReaction.toFixed(1)} T`);
 
-            const soilEval = groundPressureEngine.evaluateSoilSafety(maxReaction);
-            const soilBadge = document.getElementById('soil-status-badge');
-            if (soilBadge) {
-                const rawSoil = soilEval.badge || (soilEval.status === 'SAFE' ? '🟢 ĐẠT CHUẨN NỀN' : '🚨 LÚN SỤT NỀN');
-                soilBadge.textContent = _tBadge(rawSoil);
-                soilBadge.className = `text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
-                    soilEval.status === 'SOIL_BEARING_FAILURE' ? 'bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse' :
-                    (soilEval.status === 'ELEVATED_PRESSURE' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' :
-                    'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40')
-                }`;
-            }
-            const pT = soilEval.pressureTPerM2 || 0;
-            const pKPa = soilEval.pressureKPa || 0;
-            const reqMat = soilEval.requiredMatAreaM2 || 0;
-            setTxt('soil-pressure-val', `${pT.toFixed(1)} T/m² (${pKPa.toFixed(0)} kPa)`);
-            setTxt('soil-mat-req', `≥ ${reqMat.toFixed(2)} m²`);
-
-            // C. Elastic Hooke Sling Elongation & DNV-ST-N001 4-Leg Skew Load
+            // B. Elastic Hooke Sling Elongation & 4-Leg Skew Load Reference
             const matType = state.slingMaterialType || 'wire';
             const isRigid = state.isRigidPayload !== false;
             const legTens = (phy.legTensions && phy.legTensions.length === 4) ? phy.legTensions : [0, 0, 0, 0];
@@ -1012,7 +900,7 @@
             setTxt('skew-share-pct', `${share1.toFixed(1)}% / ${share2.toFixed(1)}%`);
             const skewBadge = document.getElementById('skew-status-badge');
             if (skewBadge) {
-                skewBadge.textContent = skew.hasSkewRisk ? L('⚠️ DNV SKEW UNEQUAL LOAD', '⚠️ DNV LỆCH TẢI 4 NHÁNH') : 'DNV-ST-N001';
+                skewBadge.textContent = skew.hasSkewRisk ? L('⚠️ 4-LEG SKEW LOAD', '⚠️ LỆCH TẢI 4 NHÁNH') : L('4-LEG ELASTIC REF', 'THAM CHIẾU 4 NHÁNH');
                 skewBadge.className = `text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
                     skew.hasSkewRisk ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' :
                     'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
@@ -1022,49 +910,8 @@
 
         function bindPhase1Controls() {
             ensurePhase1Engines();
-
-            const selCrane = document.getElementById('sel-crane-model');
-            if (selCrane) {
-                selCrane.value = state.craneModelId || 'liebherr_ltm1200';
-                selCrane.addEventListener('change', e => {
-                    state.craneModelId = e.target.value;
-                    if (craneLoadChartEngine) craneLoadChartEngine.selectCrane(e.target.value);
-                    if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
-                });
-            }
-
-            const selOutrigger = document.getElementById('sel-outrigger-ext');
-            if (selOutrigger) {
-                selOutrigger.value = String(state.craneOutriggerExtensionPct || 100);
-                selOutrigger.addEventListener('change', e => {
-                    const ext = parseInt(e.target.value, 10);
-                    state.craneOutriggerExtensionPct = ext;
-                    if (craneLoadChartEngine) craneLoadChartEngine.setOutriggerExtension(ext);
-                    if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
-                });
-            }
-
-            const selSoil = document.getElementById('sel-soil-type');
-            if (selSoil) {
-                selSoil.value = state.soilType || 'compacted_gravel';
-                selSoil.addEventListener('change', e => {
-                    state.soilType = e.target.value;
-                    if (groundPressureEngine) groundPressureEngine.setSoil(e.target.value);
-                    if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
-                });
-            }
-
-            const selMat = document.getElementById('sel-crane-mat');
-            if (selMat) {
-                selMat.value = state.craneMatPresetId || 'steel_mat_2x2';
-                selMat.addEventListener('change', e => {
-                    state.craneMatPresetId = e.target.value;
-                    if (groundPressureEngine) groundPressureEngine.setMatPreset(e.target.value);
-                    if (typeof GFX !== 'undefined' && GFX.syncCraneOutriggerMats3D) {
-                        GFX.syncCraneOutriggerMats3D({ THREE, craneVehicleGroup, presetId: state.craneMatPresetId, MATS });
-                    }
-                    if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
-                });
+            if (typeof window !== 'undefined' && window.SafeLiftHookEnvelope?.bindControls) {
+                window.SafeLiftHookEnvelope.bindControls({ state, onUpdate: updateSceneAndTelemetry });
             }
 
             const selMatSling = document.getElementById('sel-sling-material');

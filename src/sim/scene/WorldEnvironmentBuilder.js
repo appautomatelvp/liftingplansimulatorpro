@@ -4,7 +4,7 @@ import { createCircularGroundGeometry } from './TerrainGeometryAndSupport.js';
 export const SCENE_LABELS = {
   studio: 'Thời Gian Thực VN (Real-Time)',
   yard: 'Sân Thử Bê Tông (Daylight)',
-  sheet: 'Bản Vẽ Lift Plan (ASME)',
+  sheet: 'Bản Vẽ Lift Plan (CAD Sheet)',
   port: 'Thời Gian Thực VN (Real-Time)',
   urban: 'Xưởng Chiều Nắng (Sunset)',
   offshore: 'Sân Thử Bê Tông (Daylight)'
@@ -19,14 +19,14 @@ export const GROUND_LABELS = {
 export function buildWorld(deps) {
   const { THREE, GFX, state, MATS, scene, envManager, floorMesh, gridHelper, envDressing, dunnageGroup, L, rebuildDunnageBlocks } = deps;
   const sceneToPreset = {
-    studio: 'liebherr_studio',
+    studio: 'industrial_daylight',
     yard: 'overcast',
     sheet: 'print_plan',
-    port: 'liebherr_studio',
+    port: 'industrial_daylight',
     urban: 'sunset',
     offshore: 'overcast'
   };
-  const targetPreset = sceneToPreset[state.sceneId] || 'liebherr_studio';
+  const targetPreset = sceneToPreset[state.sceneId] || 'industrial_daylight';
 
   if (envManager) {
     envManager.applyPreset(targetPreset);

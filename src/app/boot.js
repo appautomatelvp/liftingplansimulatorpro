@@ -13,6 +13,7 @@ import { createPhysicsPort } from '../sim/physics/port.js';
 import { installCommandBus } from './commands/index.js';
 import { createScenarioRuntime } from './scenarios/ScenarioRuntime.js';
 import { initCompactHudController } from '../ui/CompactHudController.js';
+import { initHookEnvelopeBridge } from '../ui/HookEnvelopeUiController.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -29,6 +30,7 @@ export function bootApp(options = {}) {
   window.CAE = CAE;
   window.GFX = GFX;
   window.RIG = RIG;
+  initHookEnvelopeBridge();
 
   const runtime = createRuntime({
     THREE,

@@ -25,18 +25,22 @@ export const ENTITLEMENT_FEATURE_META = Object.freeze([
   { key: 'windSimulation', labelVi: 'Mô phỏng gió & dao động động lực', labelEn: '3D Wind Aerodynamics' },
   { key: 'riskAssessmentPdf', labelVi: 'Báo cáo đánh giá rủi ro JSA / HSE PDF', labelEn: 'JSA / HSE Risk Assessment PDF' },
   { key: 'replay60s', labelVi: 'Ghi & xem lại mô phỏng 60 giây', labelEn: '60s Simulation Replay' },
-  { key: 'cadBooleanPro', labelVi: 'Đục lỗ / Cắt khối 3D Boolean CSG (Pro)', labelEn: '3D CAD Boolean Cut / Hollow (Pro)' },
-  { key: 'hideWatermark', labelVi: 'Ẩn Watermark màn hình & PDF', labelEn: 'Clean Viewport & PDF (No Watermark)' }
+  { key: 'cadBooleanPro', labelVi: 'Đục lỗ / Cắt khối 3D Boolean CSG (Enterprise)', labelEn: '3D CAD Boolean Cut / Hollow (Enterprise)' },
+  { key: 'hideWatermark', labelVi: 'Màn hình 3D trong sạch (Không Watermark)', labelEn: 'Clean 3D Viewport (No Watermark)' },
+  { key: 'b2bWarehouseInspection', labelVi: 'Kho Dụng cụ Doanh nghiệp & Kế hoạch Kiểm định (B2B)', labelEn: 'B2B Gear Registry & Inspection Schedule' },
+  { key: 'b2bCustom3dAssets', labelVi: 'Tài sản 3D Custom cho Dự án Doanh nghiệp (B2B)', labelEn: 'B2B Custom 3D Project Assets' },
+  { key: 'b2bBrandedMethodStatementPdf', labelVi: 'Hồ sơ Biện pháp Thi công PDF Thương hiệu Doanh nghiệp (B2B)', labelEn: 'B2B Branded Method Statement PDF' }
 ]);
 
 export function createDefaultTierMatrix() {
   return {
     free: {
-      quotas: { maxLiftPlans: 10, maxCustomCargos: 5, maxEquipmentItems: 20, maxSharedLinks: 3, maxLocalCadFiles: 5, maxPdfExportsPerDay: 5 },
+      quotas: { maxLiftPlans: 30, maxCustomCargos: 15, maxEquipmentItems: 30, maxSharedLinks: 10, maxLocalCadFiles: 15, maxPdfExportsPerDay: 20 },
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
-        cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'tier_locked',
-        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'tier_locked'
+        cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'active',
+        b2bWarehouseInspection: 'tier_locked', b2bCustom3dAssets: 'tier_locked', b2bBrandedMethodStatementPdf: 'tier_locked'
       }
     },
     trial: {
@@ -44,7 +48,8 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'tier_locked'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'tier_locked', hideWatermark: 'active',
+        b2bWarehouseInspection: 'tier_locked', b2bCustom3dAssets: 'tier_locked', b2bBrandedMethodStatementPdf: 'tier_locked'
       }
     },
     pro: {
@@ -52,7 +57,8 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active',
+        b2bWarehouseInspection: 'active', b2bCustom3dAssets: 'tier_locked', b2bBrandedMethodStatementPdf: 'active'
       }
     },
     enterprise: {
@@ -60,7 +66,8 @@ export function createDefaultTierMatrix() {
       features: {
         customCargoComposer: 'active', oneClickRiggingWarehouse: 'active', readOnlyShareLink: 'active',
         cadUploadVault: 'active', darkStudioAnd2dOrtho: 'active', windSimulation: 'active',
-        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active'
+        riskAssessmentPdf: 'active', replay60s: 'active', cadBooleanPro: 'active', hideWatermark: 'active',
+        b2bWarehouseInspection: 'active', b2bCustom3dAssets: 'active', b2bBrandedMethodStatementPdf: 'active'
       }
     }
   };

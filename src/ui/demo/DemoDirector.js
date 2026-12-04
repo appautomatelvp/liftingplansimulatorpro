@@ -1,5 +1,6 @@
 // @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
+import { createCc0IndustrialAudio, shouldUseEnterpriseCc0Audio } from './Cc0IndustrialAudio.js';
 import { DEMO_CHAPTERS, DEMO_CUES } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
@@ -9,10 +10,12 @@ export function createDemoDirector({
   cues = DEMO_CUES, chapters = DEMO_CHAPTERS, onUpdate = null, onStateChange = null
 } = {}) {
   const audio = audioEngine || createDemoAudioBeatEngine();
+  const cc0Audio = createCc0IndustrialAudio();
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
 
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
+  let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
   let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
   let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
   let lastCtx = { camera: null, controls: null, envManager: null };
@@ -22,9 +25,17 @@ export function createDemoDirector({
   const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
 
   const emitState = () => onStateChange?.({
-    active, paused, muted: audio.isMuted(), chapterIndex: currentChapterIdx,
+    active, paused, muted: audioMode === 'muted', audioMode, chapterIndex: currentChapterIdx,
     userOverrideActive: userOverrideChapter === currentChapterIdx, chapters, cue: currentCue
   });
+
+  const applyAudioMode = (mode) => {
+    const enterpriseOnly = shouldUseEnterpriseCc0Audio();
+    audioMode = (enterpriseOnly && mode === 'music') ? 'cc0' : mode;
+    audio.setMuted(audioMode !== 'music');
+    if (audioMode === 'cc0' && active && !paused) { cc0Audio.setMuted(false); cc0Audio.start(); }
+    else { cc0Audio.stop(); }
+  };
 
   const configureDemoCameraHandsOff = (ctx = lastCtx) => {
     const cf = getState()?.cameraFollow;
@@ -98,7 +109,9 @@ export function createDemoDirector({
 
     configureDemoCameraHandsOff(lastCtx);
     attachInteractionListeners(lastCtx);
+    if (shouldUseEnterpriseCc0Audio() && audioMode === 'music') audioMode = 'cc0';
     await audio.play(startSec);
+    applyAudioMode(audioMode);
 
     while (nextCueIdx < cues.length && cues[nextCueIdx].tSec <= startSec + 0.05) {
       fireCue(cues[nextCueIdx]);
@@ -110,12 +123,26 @@ export function createDemoDirector({
 
   const togglePause = async () => {
     if (!active) return false;
-    if (paused) { paused = false; await audio.resume(); } else { paused = true; audio.pause(); }
+    if (paused) { paused = false; await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); }
+    else { paused = true; audio.pause(); cc0Audio.pause(); }
     emitState();
     return paused;
   };
 
-  const toggleMute = () => { const next = !audio.isMuted(); audio.setMuted(next); emitState(); return next; };
+  const toggleMute = () => {
+    const nextMode = audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted';
+    applyAudioMode(nextMode);
+    emitState();
+    return audioMode === 'muted';
+  };
+
+  const cycleAudioMode = () => {
+    const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted'];
+    const next = order[(order.indexOf(audioMode) + 1) % order.length];
+    applyAudioMode(next);
+    emitState();
+    return audioMode;
+  };
 
   const jumpToChapter = (chapterIndex) => {
     if (!active || !chapters[chapterIndex]) return false;
@@ -138,6 +165,7 @@ export function createDemoDirector({
     if (!active) return false;
     active = false; paused = false; userOverrideChapter = -1;
     audio.stop(220);
+    cc0Audio.stop();
     detachInteractionListeners();
 
     const st = getState();
@@ -209,7 +237,7 @@ export function createDemoDirector({
 
   return {
     start, stop, toggle: () => (active ? stop({ restore: true }) : start(0)),
-    togglePause, toggleMute, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
+    togglePause, toggleMute, cycleAudioMode, getAudioMode: () => audioMode, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
     isUserOverriding: () => active && userOverrideChapter === currentChapterIdx,
     isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => chapters, getCues: () => cues

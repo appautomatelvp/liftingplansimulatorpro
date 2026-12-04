@@ -182,8 +182,8 @@
             <div class="loader-stream" id="app-loading-stream">sys://physics · xpbd · rigging-catalog</div>
             <div class="loader-badges">
                 <span>WebGL2</span>
-                <span>ASME P30.1</span>
-                <span>ASME B30.9 / B30.20</span>
+                <span>Below-the-Hook 3.0</span>
+                <span>Engineering Mechanics Ref</span>
                 <span>XPBD Cable Solver</span>
                 <span>safelift3d.com</span>
             </div>
@@ -218,9 +218,9 @@
             <div class="leading-tight">
                 <div class="flex items-center gap-1">
                     <span class="font-extrabold text-[11px] tracking-wide text-white uppercase whitespace-nowrap">SafeLift3D</span>
-                    <span class="px-1 py-0.2 text-[7.5px] font-mono font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">V5.0</span>
+                    <span class="px-1 py-0.2 text-[7.5px] font-mono font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">V3.0</span>
                 </div>
-                <div class="text-[7.5px] font-mono text-slate-400 hidden 2xl:block whitespace-nowrap">ASME P30.1 · B30.9 / B30.20 · BTH-1</div>
+                <div class="text-[7.5px] font-mono text-slate-400 hidden 2xl:block whitespace-nowrap">Below-the-Hook · Engineering Mechanics Reference</div>
             </div>
         </a>
 
@@ -386,7 +386,7 @@
             </div>
         </div>
 
-        <!-- CẢNH BÁO AN TOÀN GÓC KÉO CỦA CÁP (ASME B30.9 / OSHA) -->
+        <!-- CẢNH BÁO AN TOÀN GÓC KÉO CỦA CÁP (THAM CHIẾU CƠ HỌC) -->
         <div id="fit-banner"></div>
         <div id="toast-container" class="toast-container pointer-events-none fixed top-16 right-4 z-[var(--z-toast)] flex flex-col gap-2" data-testid="toast"></div>
 
@@ -558,7 +558,7 @@
                 <button class="drawer-inner-tab-btn" data-drawer-tab="lugs" type="button" role="tab" data-testid="tab-lugs">📍 2. Điểm nâng</button>
                 <button class="drawer-inner-tab-btn" data-drawer-tab="rig" type="button" role="tab" data-testid="tab-rig">🟠 3. Dầm ngáng</button>
                 <button class="drawer-inner-tab-btn" data-drawer-tab="gear" type="button" role="tab" data-testid="tab-gear">⛓️ 4. Cáp treo</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🏗️ 5. Cẩu 3D</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🪝 5. Biên móc</button>
                 <button class="drawer-inner-tab-btn" data-drawer-tab="site" type="button" role="tab" data-testid="tab-site">🌍 6. Hiện trường</button>
             </div>
 
@@ -1527,7 +1527,7 @@
                             </button>
                         </div>
 
-                        <!-- Gợi ý Phương án Nâng An toàn theo ASME B30.9 / OSHA -->
+                        <!-- Gợi ý Phương án Nâng An toàn theo Nguyên lý Cơ học -->
                         <div class="flex items-center gap-1.5 pt-0.5">
                             <button id="btn-rig-min-safe" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-600/60 text-amber-200 text-[10.5px] font-bold flex items-center justify-center gap-1 transition shadow-sm" title="Góc kéo thấp nhất trong dải làm việc β = 40° (tải cáp cao hơn) — tiết kiệm headroom; gear được chọn theo MBL/WLL/SWL tại β=40°">
                                 <span>🛡️</span>
@@ -1650,7 +1650,7 @@
                                 <span class="font-extrabold text-amber-300 flex items-center gap-1 tracking-wide">
                                     📋 BẢNG THIẾT BỊ RÁP BỘ HOÀN CHỈNH (RIGGING BOM)
                                 </span>
-                                <span class="text-[9px] text-emerald-400 font-mono font-bold" id="txt-bom-status">ASME B30 / DNV</span>
+                                <span class="text-[9px] text-emerald-400 font-mono font-bold" id="txt-bom-status">THAM CHIẾU CƠ HỌC</span>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                                 <!-- 1. Móc & Vòng khuyên -->
@@ -1660,7 +1660,7 @@
                                         <span class="font-mono text-white font-extrabold" id="bom-hook-count">1 Hook · 1 Khuyên</span>
                                     </div>
                                     <div class="text-[9px] text-slate-400 leading-tight mt-0.5" id="bom-hook-desc">
-                                        1 Móc Liebherr · 1 Vòng khuyên chính (Quad/Sub-links)
+                                        1 Móc cẩu · 1 Vòng khuyên chính (Quad/Sub-links)
                                     </div>
                                 </div>
                                 <!-- 2. Dây cáp -->
@@ -1723,7 +1723,7 @@
                                     <input type="number" id="num-sling-dia" class="w-14 bg-transparent text-right font-mono font-bold text-amber-400 text-[11px] focus:outline-none" min="6" max="300" step="1" value="28">
                                     <span class="text-slate-400 text-[10px] ml-1">mm</span>
                                 </div>
-                                <button type="button" id="btn-auto-sling-dia" class="px-2 py-0.5 text-[9px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded transition" title="Tự động tính quy cách theo WLL chuẩn ASME/EN">Auto</button>
+                                <button type="button" id="btn-auto-sling-dia" class="px-2 py-0.5 text-[9px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded transition" title="Tự động tính quy cách tham chiếu theo WLL">Auto</button>
                             </div>
                             <div class="flex justify-between items-center text-[10px] bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 mt-0.5">
                                 <span class="text-slate-400">Khối lượng tự động:</span>
@@ -1736,17 +1736,17 @@
                         <input type="range" id="inp-slingL" class="hidden" min="1.0" max="30" step="0.05" value="3.8">
                         <span id="v-slingL" class="hidden">3.8</span>
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">Toàn bộ cụm cáp tuân thủ chuẩn <b>ASME B30.9 &amp; B30.26</b>: Đầu cáp có <b>Thimble (Bẹn)</b> &amp; <b>Ferrule (Ép chì)</b>, gom vào <b>Master Link</b>. Chỉnh ΔL ≠ 0 lắp <b>Turnbuckle</b>.</p>
+                    <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">Mô hình tham chiếu nguyên lý cơ học: Đầu cáp có <b>Thimble (Bẹn)</b> &amp; <b>Ferrule (Ép chì)</b>, gom vào <b>Master Link</b>. Chỉnh ΔL ≠ 0 lắp <b>Turnbuckle</b>.</p>
                 </div>
 
-                    <!-- 4.2: ELASTIC SLING ELONGATION & DNV-ST-N001 SKEW LOAD -->
+                    <!-- 4.2: ELASTIC SLING ELONGATION & 4-LEG SKEW LOAD REFERENCE -->
                     <div class="bg-slate-950/95 p-2.5 rounded-xl border border-indigo-500/40 flex flex-col gap-2 shadow-xl">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-1">
                             <div class="flex items-center gap-1.5 font-bold text-xs text-indigo-300">
                                 <span>⛓️</span>
                                 <span>4.2 Độ Dãn Cáp Hooke &amp; Siêu Tĩnh 4 Nhánh</span>
                             </div>
-                            <span id="skew-status-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">DNV-ST-N001</span>
+                            <span id="skew-status-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">THAM CHIẾU 4 NHÁNH</span>
                         </div>
 
                         <!-- Material Selector -->
@@ -1839,7 +1839,7 @@
                             </div>
                         </div>
 
-                        <!-- Gross Load Deductions Breakdown (ASME P30.1 / LiftPlanner Style) -->
+                        <!-- Gross Load Deductions Breakdown (Below-the-Hook Reference) -->
                         <div class="bg-slate-900/90 p-2 rounded border border-slate-800 text-[10px] space-y-0.5">
                             <div class="flex justify-between font-bold text-[9px] text-amber-300 uppercase border-b border-slate-800 pb-0.5 mb-1">
                                 <span>⚖️ Khấu Trừ Khối Lượng Hệ Treo (Deductions)</span>
@@ -1914,165 +1914,98 @@
 
                 </div>
 
-                <!-- Page 5: CRANE & ANALYTICS -->
+                <!-- Page 5: USER-DEFINED HOOK REFERENCE ENVELOPE (BELOW-THE-HOOK 3.0) -->
                 <div id="drawer-page-crane" class="drawer-page space-y-3">
-                    
-<!-- 5.1 Crane & Hook Modes (Chế Độ Đầu Móc & Máy Cẩu 3D) -->
-                <div>
-                    <div class="section-title">
-                        <span>5.1 Thiết Bị Cẩu 3D &amp; Đầu Hook — 3D Cranes</span>
-                        <span class="text-[9px] text-amber-400 font-mono">Bám theo Móc Cẩu</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5" id="crane-store">
-                        <div class="card-btn active" data-crane="hook_only">
-                            <div class="text-[11px] font-bold text-amber-300">🪝 Cụm Móc &amp; Cáp Treo</div>
-                            <div class="text-[9px] text-slate-400">Chỉ hiện Đầu Hook · Góc nhìn 360°</div>
-                        </div>
-                        <div class="card-btn" data-crane="mobile_telescopic">
-                            <div class="text-[11px] font-bold text-amber-400">🏗️ Cẩu Bánh Lốp LTM</div>
-                            <div class="text-[9px] text-slate-400">Liebherr LTM 1200 · Chân chống H</div>
-                        </div>
-                        <div class="card-btn" data-crane="crawler">
-                            <div class="text-[11px] font-bold text-yellow-300">🚜 Cẩu Bánh Xích LR</div>
-                            <div class="text-[9px] text-slate-400">Liebherr LR 1300 · Cần giàn thép</div>
-                        </div>
-                        <div class="card-btn" data-crane="gantry">
-                            <div class="text-[11px] font-bold text-sky-400">🏭 Cầu Trục Xưởng Test</div>
-                            <div class="text-[9px] text-slate-400">Overhead Bridge Crane 80T</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5.2: CRANE LOAD CHART & LMI ENGINE (ASME B30.5 / EN 13000 / ASME P30.1) -->
-                <div class="bg-slate-950/95 p-2.5 rounded-xl border border-amber-500/50 flex flex-col gap-2 shadow-xl">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-1">
-                        <div class="flex items-center gap-1.5 font-bold text-xs text-amber-300">
-                            <span>🏗️</span>
-                            <span>5.2 Bảng Tải Trọng Cẩu &amp; LMI Thực Tế</span>
-                        </div>
-                        <span id="lmi-status-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">🟢 AN TOÀN</span>
-                    </div>
-
-                    <!-- Crane Model & Outrigger Span Selection -->
-                    <div class="grid grid-cols-2 gap-1.5 text-[10px]">
-                        <div>
-                            <label class="text-slate-400 block mb-0.5">Dòng Cần Cẩu:</label>
-                            <select id="sel-crane-model" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-amber-200 font-bold outline-none">
-                                <option value="liebherr_ltm1200" selected>Liebherr LTM 1200-5.1 (200T)</option>
-                                <option value="liebherr_lr1300">Liebherr LR 1300 (300T Xích)</option>
-                                <option value="kato_kr500">Kato KR-500 (50T Bánh Béo)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-slate-400 block mb-0.5">Độ Mở Chân Chống:</label>
-                            <select id="sel-outrigger-ext" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-slate-200 outline-none">
-                                <option value="100" selected>100% Tiêu Chuẩn (8.3m)</option>
-                                <option value="75">75% Thu Hẹp (6.2m)</option>
-                                <option value="50">50% Hạn Chế (4.4m)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Live Crane Working Geometry & Capacity Bar -->
-                    <div class="grid grid-cols-3 gap-1 bg-slate-900/90 p-1.5 rounded border border-slate-800 text-center text-[10px]">
-                        <div>
-                            <span class="text-slate-400 block text-[9px]">Bán Kính R:</span>
-                            <span id="lmi-radius" class="font-mono font-bold text-sky-300">11.3 m</span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block text-[9px]">Chiều Dài Cần:</span>
-                            <span id="lmi-boom-len" class="font-mono font-bold text-amber-300">35.8 m</span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block text-[9px]">Góc Ngẩng Cần:</span>
-                            <span id="lmi-boom-ang" class="font-mono font-bold text-emerald-300">71.6°</span>
-                        </div>
-                    </div>
-
-                    <!-- LMI Capacity Utilization Bar -->
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-[10px]">
-                            <span class="text-slate-300">Sức Nâng Tối Đa: <b id="lmi-rated-cap" class="text-amber-300 font-mono">53.0 T</b></span>
-                            <span class="font-mono font-bold text-sky-400">Tải cẩu: <span id="lmi-util-pct" class="text-emerald-400 font-extrabold">42.5%</span></span>
-                        </div>
-                        <div class="relative bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-700">
-                            <div id="lmi-util-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 42.5%"></div>
-                            <!-- 75% Monitor line -->
-                            <div class="absolute top-0 bottom-0 left-[75%] w-0.5 bg-yellow-400/80" title="Ngưỡng cảnh báo 75%"></div>
-                            <!-- 85% Critical lift line -->
-                            <div class="absolute top-0 bottom-0 left-[85%] w-0.5 bg-orange-500" title="Ngưỡng Cẩu Nguy Hiểm ASME P30.1 (85%)"></div>
-                        </div>
-                        <div class="flex justify-between text-[8px] font-mono text-slate-500">
-                            <span>0%</span>
-                            <span class="text-yellow-400">75% Giám Sát</span>
-                            <span class="text-orange-400 font-bold">85% Critical Lift</span>
-                            <span class="text-rose-400 font-bold">100% Quá Tải</span>
-                        </div>
-                    </div>
-
-                    <!-- Interactive Boom Geometry Sliders -->
-                    <div class="space-y-1.5 pt-2 border-t border-slate-800 text-[10px]">
-                        <div>
-                            <div class="flex justify-between text-[9px] mb-0.5">
-                                <span class="text-slate-400">Điều chỉnh Chiều Dài Cần (Boom Length):</span>
-                                <span id="val-boom-len-slider" class="font-mono font-bold text-amber-300">35.8 m</span>
+                    <div class="bg-slate-950/95 p-3 rounded-xl border border-amber-500/50 flex flex-col gap-2.5 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                            <div class="flex items-center gap-1.5 font-bold text-xs text-amber-300">
+                                <span>🪝</span>
+                                <span>5.1 Biên Móc Cẩu Tham Khảo (Hook Reference Envelope)</span>
                             </div>
-                            <input type="range" id="rng-boom-len" min="15" max="72" step="1" value="36" class="w-full accent-amber-400">
+                            <span id="he-status-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">🟢 TRONG BIÊN AN TOÀN</span>
                         </div>
-                        <div>
-                            <div class="flex justify-between text-[9px] mb-0.5">
-                                <span class="text-slate-400">Điều chỉnh Góc Ngẩng Cần (Boom Angle):</span>
-                                <span id="val-boom-ang-slider" class="font-mono font-bold text-emerald-300">71.6°</span>
+
+                        <p class="text-[10px] text-slate-400 leading-snug">
+                            Tự nhập giới hạn thực tế tại <b>Móc Cẩu</b> theo tài liệu thiết bị hiện trường của bạn để đối chiếu tổng tải dưới móc và khoảng hở trần (<i>không phụ thuộc bảng tải hãng cẩu</i>).
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 text-[10px]">
+                            <div>
+                                <label class="text-slate-300 font-semibold block mb-0.5">Sức nâng móc tham chiếu (Hook SWL):</label>
+                                <div class="flex items-center bg-slate-900 border border-slate-700 rounded px-2 py-1">
+                                    <input type="number" id="inp-he-swl" min="1" max="5000" step="1" value="50" class="w-full bg-transparent font-mono font-bold text-amber-300 text-xs focus:outline-none">
+                                    <span class="text-slate-400 ml-1">T</span>
+                                </div>
                             </div>
-                            <input type="range" id="rng-boom-ang" min="30" max="83" step="0.5" value="71.5" class="w-full accent-emerald-400">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- REEVING & HOOK BLOCK SPECIFICATIONS -->
-                <div class="bg-slate-950/95 p-2.5 rounded-xl border border-yellow-500/40 flex flex-col gap-2 shadow-xl">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-1">
-                        <div class="flex items-center gap-1.5 font-bold text-xs text-yellow-300">
-                            <span>🪝</span>
-                            <span>BỘI SUẤT PALĂNG &amp; CỤM MÓC CẨU</span>
-                        </div>
-                        <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/40">ASME B30.10</span>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-1.5 text-[10px]">
-                        <div>
-                            <label class="text-slate-400 block mb-0.5">Số Nhánh Cáp Luồn (Reeving):</label>
-                            <select id="sel-crane-reeving" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-yellow-300 font-bold outline-none">
-                                <option value="2">2 Nhánh (Tối đa 21.0 T)</option>
-                                <option value="4" selected>4 Nhánh (Tối đa 42.0 T)</option>
-                                <option value="6">6 Nhánh (Tối đa 63.0 T)</option>
-                                <option value="8">8 Nhánh (Tối đa 84.0 T)</option>
-                                <option value="12">12 Nhánh (Tối đa 126.0 T)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-slate-400 block mb-0.5">Khối Lượng Móc (Hook Tare):</label>
-                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5">
-                                <input type="number" id="inp-hook-tare" min="0.3" max="5.0" step="0.1" value="1.2" class="w-14 bg-transparent font-mono font-bold text-amber-300 text-xs focus:outline-none">
-                                <span class="text-slate-400 text-[10px] ml-0.5">Tấn</span>
+                            <div>
+                                <label class="text-slate-300 font-semibold block mb-0.5">Trần chiều cao dưới móc (Max Headroom):</label>
+                                <div class="flex items-center bg-slate-900 border border-slate-700 rounded px-2 py-1">
+                                    <input type="number" id="inp-he-headroom" min="2" max="120" step="0.5" value="18" class="w-full bg-transparent font-mono font-bold text-sky-300 text-xs focus:outline-none">
+                                    <span class="text-slate-400 ml-1">m</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-slate-300 font-semibold block mb-0.5">Hệ số động tham chiếu (DAF):</label>
+                                <div class="flex items-center bg-slate-900 border border-slate-700 rounded px-2 py-1">
+                                    <input type="number" id="inp-he-daf" min="1.0" max="2.5" step="0.05" value="1.05" class="w-full bg-transparent font-mono font-bold text-emerald-300 text-xs focus:outline-none">
+                                    <span class="text-slate-400 ml-1">×</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-slate-300 font-semibold block mb-0.5">Khối lượng cụm móc (Hook Tare):</label>
+                                <div class="flex items-center bg-slate-900 border border-slate-700 rounded px-2 py-1">
+                                    <input type="number" id="inp-he-tare" min="0" max="80" step="0.1" value="0.5" class="w-full bg-transparent font-mono font-bold text-slate-200 text-xs focus:outline-none">
+                                    <span class="text-slate-400 ml-1">T</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="bg-slate-900/90 p-1.5 rounded border border-slate-800 text-[10px] flex items-center justify-between">
-                        <div>
-                            <span class="text-slate-400">Sức Nâng Dây Tời Palăng:</span>
-                            <b id="val-reeving-capacity" class="font-mono text-emerald-400">42.0 T</b>
+                        <div class="flex flex-wrap gap-1 text-[9px]">
+                            <button type="button" data-he-daf-preset="1.00" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono">DAF 1.00 (Tĩnh)</button>
+                            <button type="button" data-he-daf-preset="1.05" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-mono">DAF 1.05 (Cảng)</button>
+                            <button type="button" data-he-daf-preset="1.15" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono">DAF 1.15 (Mạn tàu)</button>
+                            <button type="button" data-he-daf-preset="1.30" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono">DAF 1.30 (Ngoài khơi)</button>
                         </div>
-                        <div class="text-right">
-                            <span class="text-slate-400">Lực Kéo Đơn Nhánh:</span>
-                            <b class="font-mono text-sky-300">10.5 T / line</b>
+
+                        <!-- Utilization Bar -->
+                        <div class="space-y-1 pt-1 border-t border-slate-800">
+                            <div class="flex justify-between text-[10px]">
+                                <span class="text-slate-300">Tải dưới móc × DAF: <b id="he-factored-load" class="text-amber-300 font-mono">0.00 T</b></span>
+                                <span class="font-mono font-bold text-sky-400">Huy động: <span id="he-util-pct" class="text-emerald-400 font-extrabold">0.0%</span></span>
+                            </div>
+                            <div class="relative bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                                <div id="he-util-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 0%"></div>
+                                <div class="absolute top-0 bottom-0 left-[85%] w-0.5 bg-amber-400/80" title="Ngưỡng giám sát 85%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Live Below-the-Hook Readouts -->
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-2 rounded border border-slate-800 text-center text-[10px]">
+                            <div>
+                                <span class="text-slate-400 block text-[9px]">Tải tĩnh (Hàng+Cáp):</span>
+                                <span id="he-static-load" class="font-mono font-bold text-white">0.00 T</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[9px]">Cao độ Móc hiện tại:</span>
+                                <span id="he-headroom-used" class="font-mono font-bold text-sky-300">0.00 m</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[9px]">Dư trần (Margin):</span>
+                                <span id="he-headroom-margin" class="font-mono font-bold text-emerald-400">+0.00 m</span>
+                            </div>
+                        </div>
+
+                        <div class="text-[9.5px] text-slate-400 flex justify-between px-1">
+                            <span>Tổng tải gộp cả cụm móc (tham khảo):</span>
+                            <b id="he-gross-hook" class="font-mono text-slate-200">0.00 T</b>
+                        </div>
+
+                        <div id="he-warning-box" class="hidden text-[10px] leading-snug p-2 rounded bg-rose-950/70 border border-rose-500/50 text-rose-200"></div>
+
+                        <div class="text-[9px] text-slate-400 leading-snug p-2 rounded bg-slate-900/70 border border-slate-800 border-l-2 border-l-amber-500">
+                            <b>Tham chiếu nguyên lý cơ học:</b> Thông số biên móc do kỹ sư hiện trường tự khai báo từ tài liệu cẩu thực tế; phần mềm chỉ tính đối chiếu tải trọng và hình học dưới móc.
                         </div>
                     </div>
-                </div>
-
-
-
                 </div>
             
 <!-- Page 6: SITE (TESTBED, TIMBER DUNNAGE, SOIL & WIND ENVIRONMENT) -->
@@ -2090,7 +2023,7 @@
                                 <div class="text-[9px] text-slate-400">Mặt phẳng rộng 200m · Ánh sáng tự nhiên</div>
                             </div>
                             <div class="card-btn" data-scene="sheet">
-                                <div class="text-[11px] font-bold text-emerald-200">📄 Bản Vẽ Lift Plan (ASME)</div>
+                                <div class="text-[11px] font-bold text-emerald-200">📄 Bản Vẽ Lift Plan (CAD Sheet)</div>
                                 <div class="text-[9px] text-slate-400">Nền sáng kỹ thuật · Tối ưu in hồ sơ &amp; soi cáp</div>
                             </div>
                         </div>
@@ -2213,79 +2146,7 @@
                         </div>
                     </div>
 
-                    <!-- 4. Ground Bearing Pressure & Mat Sizing Engine (CIRIA C703 / Outrigger Reactions) -->
-                    <div class="bg-slate-950/95 p-2.5 rounded-xl border border-sky-500/40 flex flex-col gap-2 shadow-xl">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-1">
-                            <div class="flex items-center gap-1.5 font-bold text-xs text-sky-300">
-                                <span>🏗️</span>
-                                <span>ÁP LỰC CHÂN CHỐNG CẨU &amp; TẤM LÓT ĐẤT (GBP)</span>
-                            </div>
-                            <span id="soil-status-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">🟢 ĐẠT CHUẨN NỀN</span>
-                        </div>
-
-                        <!-- Soil Selection & Mat Preset -->
-                        <div class="grid grid-cols-2 gap-1.5 text-[10px]">
-                            <div>
-                                <label class="text-slate-400 block mb-0.5">Khảo Sát Nền Đất Vị Trí Cẩu:</label>
-                                <select id="sel-soil-type" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-slate-200 outline-none">
-                                    <option value="compacted_gravel" selected>Đá Dăm K98 (30.6 T/m²)</option>
-                                    <option value="concrete_slab">Sàn Bê Tông (250 T/m²)</option>
-                                    <option value="hard_clay">Đất Sét Cứng (15.3 T/m²)</option>
-                                    <option value="soft_soil">Đất Mềm / Cát Lấp (5.1 T/m²)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-slate-400 block mb-0.5">Tấm Lót Chân Chống (Mat):</label>
-                                <select id="sel-crane-mat" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-sky-200 font-bold outline-none">
-                                    <option value="steel_mat_2x2" selected>Thép Hộp 2.0m × 2.0m (4.0m²)</option>
-                                    <option value="dish_only">Chỉ Đĩa Chân Ø0.6m (0.28m²)</option>
-                                    <option value="timber_small">Đà Gỗ 1.2m × 1.2m (1.44m²)</option>
-                                    <option value="timber_medium">Tấm Gỗ 1.6m × 1.6m (2.56m²)</option>
-                                    <option value="steel_mat_2_4x3">Thép Tấm 2.4m × 3.0m (7.2m²)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- 4-Outrigger Reactions (P1..P4 Layout) -->
-                        <div>
-                            <div class="text-[9px] text-slate-400 font-bold mb-1 flex justify-between">
-                                <span>PHẢN LỰC 4 CHÂN CHỐNG (OUTRIGGER REACTIONS):</span>
-                                <span class="text-sky-300 font-mono" id="outrigger-max-p">Max: 0.0 T</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                                <div class="bg-slate-900 p-1.5 rounded border border-slate-800 flex justify-between items-center">
-                                    <span class="text-slate-400">P2 (Trước-T):</span>
-                                    <span id="val-p2" class="font-bold text-emerald-400">0.0 T</span>
-                                </div>
-                                <div class="bg-slate-900 p-1.5 rounded border border-slate-800 flex justify-between items-center">
-                                    <span class="text-slate-400">P1 (Trước-P):</span>
-                                    <span id="val-p1" class="font-bold text-emerald-400">0.0 T</span>
-                                </div>
-                                <div class="bg-slate-900 p-1.5 rounded border border-slate-800 flex justify-between items-center">
-                                    <span class="text-slate-400">P3 (Sau-T):</span>
-                                    <span id="val-p3" class="font-bold text-emerald-400">0.0 T</span>
-                                </div>
-                                <div class="bg-slate-900 p-1.5 rounded border border-slate-800 flex justify-between items-center">
-                                    <span class="text-slate-400">P4 (Sau-P):</span>
-                                    <span id="val-p4" class="font-bold text-emerald-400">0.0 T</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Ground Pressure & Required Mat Recommendation -->
-                        <div class="bg-slate-900/80 p-1.5 rounded border border-slate-800 text-[10px] flex items-center justify-between">
-                            <div>
-                                <span class="text-slate-400">Áp lực đè nền:</span>
-                                <b id="soil-pressure-val" class="font-mono text-amber-300">12.5 T/m² (123 kPa)</b>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-slate-400">Mat tối thiểu:</span>
-                                <b id="soil-mat-req" class="font-mono text-sky-300">≥ 2.0 m²</b>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 6.3 Wind Load & Site Aerodynamics Engine (ASME B30.5 / EN 13000) -->
+                    <!-- 6.3 Wind Load & Site Aerodynamics Engine (Engineering Mechanics Reference) -->
                     <div class="bg-slate-950/95 p-2.5 rounded-xl border border-indigo-500/40 flex flex-col gap-2 shadow-xl">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-1">
                             <div class="flex items-center gap-1.5 font-bold text-xs text-indigo-300">
@@ -2411,7 +2272,7 @@
                             <button class="studio-tab-btn" data-cat="hardware">🪝 2. Rigging Hardware &amp; Gears (<span id="cnt-hardware">14</span>)</button>
                             <button class="studio-tab-btn" data-cat="rig_preset">🔗 3. Slings, Ropes &amp; Tethers (<span id="cnt-rig_preset">11</span>)</button>
                             <button class="studio-tab-btn" data-cat="beam">🟠 4. Spreaders &amp; Lifting Beams (<span id="cnt-beam">12</span>)</button>
-                            <button class="studio-tab-btn" data-cat="crane">🏗️ 5. Cranes &amp; Hook Blocks (<span id="cnt-crane">4</span>)</button>
+                            <button class="studio-tab-btn hidden" data-cat="crane">🪝 5. Hook Blocks (<span id="cnt-crane">1</span>)</button>
                         </div>
                     </div>
 
@@ -2568,11 +2429,9 @@
                                     <option value="wind_turbine_nacelle">Wind Turbine Nacelle — Tua-bin điện gió</option>
                                     <option value="excavator">Excavator / Heavy Machinery — Máy xúc / Xe cơ giới</option>
                                     <option value="tugboat_hull">Tugboat / Vessel Hull — Tàu kéo / Vỏ tàu thủy</option>
-                                    <option value="modulift_spreader">Modular Spreader Beam — Dầm ngáng lắp ghép</option>
+                                    <option value="modular_spreader">Modular Spreader Beam — Dầm ngáng ống lắp ghép</option>
                                     <option value="lifting_beam_h">Lifting Beam / H-Beam Spreader — Dầm nâng chữ H</option>
-                                    <option value="crosby_shackle_17t">Bow Shackle / D-Shackle — Ma ní móng ngựa / Chữ D</option>
-                                    <option value="sts_gantry_crane">STS Gantry Crane — Cẩu bờ Post-Panamax</option>
-                                    <option value="liebherr_lhm550">Mobile Harbor Crane — Cẩu chân đế LHM 550</option>
+                                    <option value="safety_bow_shackle_17t">Bow Shackle / D-Shackle — Ma ní móng ngựa / Chữ D</option>
                                 </select>
                             </div>
                             <div>
@@ -2834,8 +2693,8 @@
             <div class="flex items-center gap-2">
                 <span class="text-base">🛡️</span>
                 <div>
-                    <div class="text-xs font-black text-white uppercase tracking-wider">Kiểm Định An Toàn Quốc Tế</div>
-                    <div class="text-[9px] font-mono text-slate-400">ASME P30.1 · ASME B30.9 · ISO 3874 · DNV-ST-N001</div>
+                    <div class="text-xs font-black text-white uppercase tracking-wider">Kiểm Tra An Toàn Nâng Hạ</div>
+                    <div class="text-[9px] font-mono text-slate-400">Engineering Mechanics Reference · Below-the-Hook</div>
                 </div>
             </div>
             <button id="btn-close-compliance-hud" class="text-slate-400 hover:text-white text-lg px-1">✕</button>
@@ -2844,7 +2703,7 @@
         <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-300">Đánh Giá Tổng Thể:</span>
             <div id="comp-hud-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">
-                🟢 ĐẠT CHUẨN ASME / ISO
+                🟢 ĐẠT NGƯỠNG THAM CHIẾU
             </div>
         </div>
 
@@ -2883,7 +2742,7 @@
         </div>
     </div>
 
-    <!-- Full-Screen ASME P30.1 Critical Lift Plan Modal -->
+    <!-- Full-Screen Below-the-Hook Lift Plan Reference Modal -->
     <div id="liftplan-modal" class="modal-layer" data-testid="modal-liftplan">
         <div class="modal-card !max-w-5xl !w-[96vw] !h-[92vh] flex flex-col bg-slate-950/98 border border-amber-500/50 rounded-2xl shadow-2xl overflow-hidden pointer-events-auto">
             <!-- Modal Header -->
@@ -2891,8 +2750,8 @@
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">📋</span>
                     <div>
-                        <div class="text-sm font-extrabold text-white tracking-wide uppercase">ASME P30.1 CRITICAL LIFT PLAN &amp; SAFETY AUDIT</div>
-                        <div id="liftplan-modal-sub" class="text-[10px] font-mono text-amber-300">Heavy Rigging &amp; Crane Lift Engineering · ASME P30.1 / B30.9 / B30.20</div>
+                        <div class="text-sm font-extrabold text-white tracking-wide uppercase">BELOW-THE-HOOK LIFT PLAN &amp; ENGINEERING REFERENCE AUDIT</div>
+                        <div id="liftplan-modal-sub" class="text-[10px] font-mono text-amber-300">SafeLift3D 3.0 · Engineering Mechanics Reference Calculation</div>
                     </div>
                 </div>
 
@@ -3123,7 +2982,7 @@
             <div>
                 <label class="block text-slate-400 text-[10px] uppercase font-bold mb-1">Ánh sáng &amp; Môi trường:</label>
                 <select id="sel-gfx-preset" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded px-2 py-1 text-xs font-medium cursor-pointer">
-                    <option value="liebherr_studio" selected>🌤️ Theo Giờ Việt Nam (Thời Gian Thực)</option>
+                    <option value="industrial_daylight" selected>🌤️ Theo Giờ Việt Nam (Thời Gian Thực)</option>
                     <option value="dark_studio">🖤 Dark Studio (Lưới Kỹ Thuật)</option>
                     <option value="overcast">☁️ Bãi Thử Nghiệm (Day)</option>
                     <option value="print_plan">📄 Bản Vẽ CAD (Print)</option>
@@ -3172,10 +3031,10 @@
     <div id="dropdown-panel-docs" class="topbar-popover-panel hidden fixed bg-slate-950 border border-amber-500/50 rounded-xl shadow-2xl p-2.5 text-xs text-slate-200 select-none w-64 box-border pointer-events-auto space-y-1.5">
         <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 pb-1 border-b border-slate-800">📋 Hồ Sơ Kỹ Thuật &amp; Thư Viện</div>
         <button id="btn-open-compliance" type="button" class="w-full text-left pendant-btn emerald !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>🛡️</span> <span>Kiểm Định An Toàn (ASME/ISO)</span>
+            <span>🛡️</span> <span>Kiểm Tra An Toàn (Tham chiếu)</span>
         </button>
         <button id="btn-open-liftplan" type="button" class="w-full text-left pendant-btn yellow !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>📋</span> <span>Hồ Sơ Lift Plan ASME P30.1</span>
+            <span>📋</span> <span>Hồ Sơ Phương Án Nâng Hạ</span>
         </button>
         <button id="btn-open-plan-wizard" type="button" class="w-full text-left pendant-btn emerald !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
             <span>🧙</span> <span>Tạo Phương Án Kéo (Wizard)</span>

@@ -1,58 +1,58 @@
 /**
  * ============================================================================
- * RIGGING HARDWARE SPECIFICATIONS & DERATING (ASME B30.26 / RR-C-271 / EN 13889)
+ * RIGGING HARDWARE SPECIFICATIONS & DERATING (Engineering Mechanics Reference)
  * ============================================================================
  */
 
-export const HARDWARE_SAFETY_FACTOR_MIN = 5.0; // ASME B30.26 standard (or 6:1 for Crosby alloy shackles)
+export const HARDWARE_SAFETY_FACTOR_MIN = 5.0; // Typical alloy rigging hardware design factor (5:1 to 6:1)
 
 export const HARDWARE_TYPES = Object.freeze({
     bow_shackle: {
         id: 'bow_shackle',
         name: 'Bow / Anchor Shackle (Ma ní móng ngựa / Omega)',
-        standard: 'ASME B30.26 / US Fed Spec RR-C-271 / EN 13889',
+        standard: 'Engineering Mechanics Reference (Bow Shackle)',
         allowsSideLoad: true,
         maxSideAngleDeg: 90
     },
     dee_shackle: {
         id: 'dee_shackle',
         name: 'Dee / Chain Shackle (Ma ní chữ U)',
-        standard: 'ASME B30.26 / US Fed Spec RR-C-271 / EN 13889',
+        standard: 'Engineering Mechanics Reference (In-Line Shackle)',
         allowsSideLoad: false,
         maxSideAngleDeg: 5
     },
     master_link: {
         id: 'master_link',
         name: 'Master Link / Oblong Link (Vòng khuyên hợp kim)',
-        standard: 'EN 1677-4 / ASME B30.26',
+        standard: 'Engineering Mechanics Reference (Forged Oblong Link)',
         allowsSideLoad: false,
         maxSideAngleDeg: 15
     },
     eyebolt_shouldered: {
         id: 'eyebolt_shouldered',
         name: 'Shouldered Eye Bolt (Bulông vòng có vai đỡ)',
-        standard: 'ASME B18.15 / ASME B30.26',
+        standard: 'Engineering Mechanics Reference (Shouldered Eye Bolt)',
         allowsSideLoad: true,
         maxSideAngleDeg: 45
     },
     eyebolt_unshouldered: {
         id: 'eyebolt_unshouldered',
         name: 'Unshouldered Eye Bolt (Bulông vòng không vai)',
-        standard: 'ASME B18.15',
+        standard: 'Engineering Mechanics Reference (In-Line Eye Bolt)',
         allowsSideLoad: false,
         maxSideAngleDeg: 5
     },
     swivel_hoist_ring: {
         id: 'swivel_hoist_ring',
         name: 'Swivel Hoist Ring (Tai cẩu xoay 360° lật 180°)',
-        standard: 'ASME B30.26',
+        standard: 'Engineering Mechanics Reference (Swivel Hoist Ring)',
         allowsSideLoad: true,
         maxSideAngleDeg: 90
     }
 });
 
 /**
- * Validates Crosby / Green Pin geometric rule: D_pin must strictly exceed D_body.
+ * Validates forged shackle geometric rule: D_pin must strictly exceed D_body.
  */
 export function validateShackleGeometry(pinOrObj, bodyMm) {
     let pin = 0;
@@ -69,12 +69,12 @@ export function validateShackleGeometry(pinOrObj, bodyMm) {
         isValid,
         pinMm: pin,
         bodyMm: body,
-        error: isValid ? null : `LỖI HÌNH HỌC MA NÍ: Đường kính chốt (D_pin = ${pin}mm) phải lớn hơn đường kính thân (D_body = ${body}mm) theo ASME B30.26 / Crosby!`
+        error: isValid ? null : `LỖI HÌNH HỌC MA NÍ: Đường kính chốt (D_pin = ${pin}mm) phải lớn hơn đường kính thân (D_body = ${body}mm) theo nguyên lý cơ học ma ní rèn!`
     };
 }
 
 /**
- * Computes side-loading derating per ASME B30.26 Figure 26-1.1.3-1.
+ * Computes side-loading angular derating reference for forged shackles.
  */
 export function computeShackleSideDerate(hwType = 'bow_shackle', sideAngleDeg = 0) {
     const theta = Math.abs(Number(sideAngleDeg) || 0);
@@ -91,7 +91,7 @@ export function computeShackleSideDerate(hwType = 'bow_shackle', sideAngleDeg = 
                 isAllowed: false,
                 isProhibited: true,
                 isCriticalError: true,
-                error: `LỖI VI PHẠM ASME B30.26: Ma ní chữ U (Dee) / Bulông không vai chỉ được kéo thẳng hàng! Góc lệch bên ${theta.toFixed(1)}° > 5° bị CẤM TUYỆT ĐỐI!`
+                error: `LỖI AN TOÀN PHỤ KIỆN: Ma ní chữ U (Dee) / Bulông không vai chỉ được kéo thẳng hàng! Góc lệch bên ${theta.toFixed(1)}° > 5° không được phép!`
             };
         }
         return {
@@ -125,7 +125,7 @@ export function computeShackleSideDerate(hwType = 'bow_shackle', sideAngleDeg = 
 }
 
 /**
- * Computes self-weight of Crosby G-2130 forged alloy shackle from WLL (t).
+ * Computes self-weight of a typical forged alloy bow shackle from WLL (t).
  */
 export function computeShackleMassKg(wllT = 17.0) {
     const wll = Math.max(0.5, Number(wllT) || 17.0);

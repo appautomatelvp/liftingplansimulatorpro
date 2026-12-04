@@ -1,4 +1,4 @@
-// @purpose: Các bộ cấu hình an toàn cáp treo theo chuẩn ASME B30.9 (góc kéo, an toàn tối thiểu & an toàn tối ưu)
+// @purpose: Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu)
 export function applyPullAnglePreset(betaDeg, deps) {
     const { THREE, state, getRigSpec, markCableAdjustMode } = deps;
     const beta = THREE.MathUtils.clamp(Number(betaDeg) || 50, 40, 55);

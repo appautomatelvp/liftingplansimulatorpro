@@ -59,7 +59,7 @@ export class AssetManager {
         });
 
         this.manifest.set('modulift_spreader', {
-            name: 'Modulift Spreader / Telescopic Spreader 20-40ft',
+            name: 'Modular Tubular Spreader / Telescopic Spreader 20-40ft',
             url: '/assets/models/modulift_spreader.glb',
             category: 'rigging',
             targetDimensions: { x: 6.058, y: 0.65, z: 2.438 },
@@ -68,7 +68,7 @@ export class AssetManager {
         });
 
         this.manifest.set('crosby_shackle', {
-            name: 'Crosby G-2130 Bolt-Type Safety Shackle 17T',
+            name: 'Safety Bolt-Type Forged Bow Shackle 17T',
             url: '/assets/models/crosby_shackle.glb',
             category: 'hardware',
             targetDimensions: { x: 0.18, y: 0.28, z: 0.14 },
@@ -77,7 +77,7 @@ export class AssetManager {
         });
 
         this.manifest.set('liebherr_crane', {
-            name: 'Liebherr LHM 550 Mobile Harbour Crane',
+            name: 'Reference Port Hook Block Assembly',
             url: '/assets/models/liebherr_crane.glb',
             category: 'crane',
             targetDimensions: { x: 18.0, y: 48.0, z: 14.0 },
@@ -85,7 +85,7 @@ export class AssetManager {
         });
 
         this.manifest.set('sts_post_panamax', {
-            name: 'ZPMC Post-Panamax STS Container Gantry Crane',
+            name: 'Port Container Gantry Reference Envelope',
             url: '/assets/models/sts_crane.glb',
             category: 'crane',
             targetDimensions: { x: 28.0, y: 56.0, z: 88.0 },

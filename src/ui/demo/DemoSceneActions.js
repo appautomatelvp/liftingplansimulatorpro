@@ -80,11 +80,11 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const applySkyTime = (skyTime) => {
-    setInputVal('sel-gfx-preset', 'liebherr_studio', 'change');
+    setInputVal('sel-gfx-preset', 'industrial_daylight', 'change');
     const em = typeof window !== 'undefined' ? window.envManager : null;
     if (em?.applyVietnamHorizonAtmosphere) {
       const isoMap = { '09:00': '2026-06-15T02:00:00Z', '17:00': '2026-06-15T10:00:00Z', '22:00': '2026-06-15T15:00:00Z' };
-      em.applyVietnamHorizonAtmosphere(LIGHTING_PRESETS.liebherr_studio, new Date(isoMap[skyTime] || isoMap['09:00']));
+      em.applyVietnamHorizonAtmosphere(LIGHTING_PRESETS.industrial_daylight, new Date(isoMap[skyTime] || isoMap['09:00']));
     }
   };
 
@@ -165,7 +165,7 @@ export function createDemoSceneActions(runtime = null) {
     const val = (id, fb) => doc?.getElementById(id)?.value ?? fb;
     const chk = (id, fb) => (doc?.getElementById(id) ? Boolean(doc.getElementById(id).checked) : fb);
     snapshot = {
-      preset: val('sel-gfx-preset', 'liebherr_studio'),
+      preset: val('sel-gfx-preset', 'industrial_daylight'),
       mode2D: Boolean(doc?.getElementById('btn-proj-2d')?.classList?.contains('active')),
       displayOptions: st?.displayOptions ? { ...st.displayOptions } : null,
       xrayCargo: Boolean(st?.xrayCargo),

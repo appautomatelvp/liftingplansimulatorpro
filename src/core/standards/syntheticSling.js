@@ -90,7 +90,7 @@ export function computeSyntheticSlingSpec({
     const EA_N = (modulusE_GPa * 1e9) * (Math.PI * diaM * diaM * 0.25 * fill) * p;
 
     return {
-        standard: isRound ? 'BS EN 1492-2 / ASME B30.9' : 'BS EN 1492-1 / ASME B30.9',
+        standard: isRound ? 'Engineering Mechanics Reference (Round Polyester Sling)' : 'Engineering Mechanics Reference (Flat Webbing Sling)',
         slingType: isRound ? 'round_sling' : 'web',
         material: isHmpe ? 'hmpe' : 'poly',
         materialName: isHmpe ? 'HMPE Dyneema Core' : '100% High Tenacity Polyester (PES)',

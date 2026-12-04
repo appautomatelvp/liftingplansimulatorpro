@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { LiftPlanModel } from '../src/core/LiftPlanModel.js';
 
-describe('LiftPlanModel ASME P30.1 Verification', () => {
-    it('1. Initializes default ASME P30.1 Critical Lift Plan with valid metadata and specs', () => {
+describe('LiftPlanModel Below-the-Hook Reference Verification', () => {
+    it('1. Initializes default Critical Lift Plan with valid metadata and specs', () => {
         const plan = new LiftPlanModel();
-        expect(plan.schemaVersion).toBe('1.0.0-ASME-P30.1');
+        expect(plan.schemaVersion).toBe('3.0.0-REFERENCE');
         expect(plan.metadata.category).toBe('CRITICAL_LIFT');
         expect(plan.cargo.grossWeightKg).toBe(24000);
-        expect(plan.crane.maxRatedCapacityT).toBe(65.0);
+        expect(plan.crane.maxRatedCapacityT).toBe(50.0);
         expect(plan.rigging.topBridle.slingAngleDeg).toBe(60.0);
         expect(plan.approvals.appointedPerson.status).toBe('SIGNED');
         expect(plan.approvals.terminalAuthority.status).toBe('APPROVED');
@@ -41,16 +41,16 @@ describe('LiftPlanModel ASME P30.1 Verification', () => {
         expect(craneCheck.status).toBe('FAIL');
     });
 
-    it('4. Serializes to standard JSON and generates ASME P30.1 printable HTML report', () => {
+    it('4. Serializes to standard JSON and generates Reference Lift Plan printable HTML report with Disclaimer', () => {
         const plan = new LiftPlanModel();
         const jsonStr = plan.exportJSON();
         const parsed = JSON.parse(jsonStr);
-        expect(parsed.schemaVersion).toBe('1.0.0-ASME-P30.1');
+        expect(parsed.schemaVersion).toBe('3.0.0-REFERENCE');
         expect(parsed.cargo.grossWeightKg).toBe(24000);
 
         const html = plan.generatePrintableHTML();
-        expect(html).toContain('CRITICAL LIFT PLAN');
-        expect(html).toContain('ASME P30.1');
+        expect(html).toContain('BELOW-THE-HOOK LIFT PLAN');
+        expect(html).toContain('sl-engineering-disclaimer');
         expect(html).toContain('PASSED COMPLIANCE');
         expect(html).toContain('Appointed Person');
     });
@@ -72,7 +72,7 @@ describe('LiftPlanModel ASME P30.1 Verification', () => {
         const sideSvg = plan.generateSideElevationSVG();
         expect(sideSvg).toContain('<svg');
         expect(sideSvg).toContain('MẶT CẮT ĐỨNG CẠNH (SIDE ELEVATION X-Y)');
-        expect(sideSvg).toContain('ASME B30.20');
+        expect(sideSvg).toContain('BELOW-THE-HOOK REFERENCE CALCULATION');
         expect(sideSvg).toContain('CoG');
         expect(sideSvg).toContain('GROUND DATUM');
 

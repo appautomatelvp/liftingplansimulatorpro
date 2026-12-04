@@ -1,4 +1,6 @@
 // @purpose: Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF
+import { renderDisclaimerHtml } from './EngineeringDisclaimer.js';
+
 export function getAuthorAttributionText() {
   const email = ['levietphuong.hcmutrans', 'gmail.com'].join('@');
   const tel = ['+84', '968', '051', '697'].join(' ');
@@ -136,14 +138,14 @@ export function evaluateLiveRiskMatrix(planModel = {}) {
   };
 }
 
-export function buildPdfBrandingChrome({ isTrialActive = true, isProUser = false } = {}) {
+export function buildPdfBrandingChrome({ isTrialActive = false, isProUser = false, lang = 'vi' } = {}) {
   const attribution = getAuthorAttributionText();
   const isPaid = Boolean(isProUser) && !isTrialActive;
   const watermarkText = isPaid
-    ? 'AUTHORIZED PRO LICENSE \u2022 SAFELIFT3D.COM'
-    : 'TRIAL VERSION \u2014 SAFELIFT3D.COM \u2022 EVALUATION ONLY';
-  const wmColor = isPaid ? 'rgba(56, 189, 248, 0.08)' : 'rgba(220, 38, 38, 0.16)';
-  const wmSize = isPaid ? '28px' : '38px';
+    ? 'ENTERPRISE LICENSE \u2022 SAFELIFT3D.COM'
+    : 'SAFELIFT3D COMMUNITY REFERENCE \u2022 ENGINEERING AID ONLY';
+  const wmColor = isPaid ? 'rgba(56, 189, 248, 0.06)' : 'rgba(100, 116, 139, 0.09)';
+  const wmSize = isPaid ? '26px' : '28px';
 
   const css = `
     .pdf-watermark-overlay {
@@ -166,11 +168,12 @@ export function buildPdfBrandingChrome({ isTrialActive = true, isProUser = false
   `;
 
   const wmLine = `${watermarkText} &nbsp;&nbsp;&bull;&nbsp;&nbsp; ${watermarkText}`;
-  const watermarkHtml = `<div class="pdf-watermark-overlay" data-license-mode="${isPaid ? 'pro' : 'trial'}"><div class="pdf-watermark-grid">${wmLine}<br/>${wmLine}<br/>${wmLine}<br/>${wmLine}</div></div>`;
-  const headerStripHtml = `<div style="font-size:9.5px;color:#475569;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:10px;display:flex;justify-content:space-between;"><span>${attribution}</span><strong>${isPaid ? 'PRO LICENSE' : 'TRIAL / EVALUATION'}</strong></div>`;
-  const footerHtml = `<div class="pdf-print-attribution">${attribution}</div>`;
+  const watermarkHtml = `<div class="pdf-watermark-overlay" data-license-mode="${isPaid ? 'enterprise' : 'community'}"><div class="pdf-watermark-grid">${wmLine}<br/>${wmLine}<br/>${wmLine}<br/>${wmLine}</div></div>`;
+  const headerStripHtml = `<div style="font-size:9.5px;color:#475569;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:10px;display:flex;justify-content:space-between;"><span>${attribution}</span><strong>${isPaid ? 'ENTERPRISE METHOD STATEMENT' : 'COMMUNITY REFERENCE CALCULATION'}</strong></div>`;
+  const disclaimerHtml = renderDisclaimerHtml(lang, { compact: true });
+  const footerHtml = `${disclaimerHtml}<div class="pdf-print-attribution">${attribution}</div>`;
 
-  return { css, watermarkHtml, headerStripHtml, footerHtml, attribution, isPaid };
+  return { css, watermarkHtml, headerStripHtml, footerHtml, disclaimerHtml, attribution, isPaid };
 }
 
 export function renderRiskAssessmentSectionHTML(planModel = {}, branding = {}) {
