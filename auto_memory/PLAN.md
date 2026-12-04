@@ -1,5 +1,5 @@
 # KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `PHASE 1 DONE (8/8 BƯỚC HOÀN TẤT)` *(Giai đoạn 2 — Cẩm nang Học thuật 2D Công khai đang chờ lệnh triển khai từ Founder)*
+> **Trạng thái:** `PHASE 1 & 2 DONE` *(Giai đoạn 3 — Kho Dụng cụ 3D Cơ khí Thực chiến, Kiểu buộc Choker/Basket & B2B Enterprise đang chờ lệnh từ Founder)*
 > **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
 > **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
 > **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
@@ -56,13 +56,11 @@ Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang 
 
 ## 5. BỔ SUNG SAU — LỘ TRÌNH GIAI ĐOẠN 2 → GIAI ĐOẠN 5 (THỰC HIỆN LẦN LƯỢT SAU KHI CHỐT GIAI ĐOẠN 1)
 
-### GIAI ĐOẠN 2: CẨM NANG HỌC THUẬT 2D CÔNG KHAI SONG NGỮ (`Public 2D Knowledge Hub`)
-1. **Kiến trúc Trang Tĩnh Siêu Nhanh (`/academy/` & `/vi/cam-nang/`):** Không cần đăng nhập, chuẩn SEO học thuật song ngữ VI/EN, hình minh họa bằng **Sơ đồ Kỹ thuật Vector SVG tự vẽ 100% của SafeLift3D** (sạch tuyệt đối bản quyền hình ảnh sách/tiêu chuẩn).
-2. **3 Chuyên mục Cốt lõi:**
-   - **Giải phẫu Dụng cụ Dưới Móc (Gear Anatomy & Inspection):** Cáp thép, Xích hợp kim, Cáp vải bẹ/tròn, Ma ní Bow vs Dee, Master Link, Tăng đơ, Pa-lăng xích, Kẹp tôn/dầm, Dầm Spreader (nén) vs Lifting Beam (uốn), Ngáng chụp Container — nguyên lý chịu lực, cách lắp đúng chiều chốt & dấu hiệu loại bỏ khi kiểm định.
-   - **Quy chuẩn Container & Hàng Dự Án (Cargo Encyclopedia):** Kích thước lọt lòng/phủ bì, cấu tạo gù góc (Corner Casting), vị trí sườn chịu lực đặt đà kê của Container 20'/40'/HC/Flat Rack/Open Top/Platform/ISO Tank/Reefer & đặc tính trọng tâm của Hàng Siêu Trường Siêu Trọng.
-   - **Từ điển Trực quan Kỹ thuật Làm hàng (Visual Rigging Glossary):** Giải thích kèm hình vẽ dễ hiểu cho *Lifting Point, Hook Block, Available Headroom, Center of Gravity (CoG), WLL vs MBL & Safety Factor, Sling Angle $\beta$ & Tension Multiplier, Straight / Choker / Basket Hitch, Tagline & Line of Fire*.
-3. **Cầu nối Thực hành 1 Chạm:** Mỗi bài học 2D có nút **"Mở mô hình này trong Xưởng 3D →"** nạp sẵn đúng loại hàng + bộ cáp minh họa vào `/app/` để người học thao tác ngay.
+### GIAI ĐOẠN 2: CẨM NANG HỌC THUẬT 2D CÔNG KHAI SONG NGỮ (`Public 2D Knowledge Hub` — HOÀN TẤT ✅)
+- [x] **Kho dữ liệu học thuật 2D song ngữ VI/EN (`<= 210` dòng/file):** `src/academy/gear_anatomy_data.js` (10 dụng cụ Dưới Móc Cẩu + kiểm định loại bỏ), `src/academy/cargo_standards_data.js` (8 nhóm Container & Hàng Dự Án + đà kê), `src/academy/glossary_data.js` (12 thuật ngữ trực quan + công thức cơ học phổ quát).
+- [x] **Bộ sơ đồ vector SVG tự vẽ 100% sạch bản quyền:** `src/academy/academy_svg_diagrams.js` (16 sơ đồ kỹ thuật chuẩn bản vẽ).
+- [x] **Giao diện tương tác, tìm kiếm tức thì & cầu nối 1 chạm vào Xưởng 3D:** `src/academy/academy_renderer.js`, `src/academy/academy.css`, `academy/index.html` (EN), `vi/cam-nang/index.html` (VI), đăng ký `vite.config.js` & `public/sitemap.xml` (14 URL), gắn điều hướng nổi bật ở trang chủ & thư viện mẫu.
+- [x] **Kiểm thử tự động & thực tế:** `test/academy_2d_hub.test.js` + `seo_assets.test.js` + `ip_and_trademark_guard.test.js` (19/19 xanh), `vite build` (15 trang), `check:dist` & kiểm thử trình duyệt 5/5 (0 lỗi console).
 
 ### GIAI ĐOẠN 3: KHO DỤNG CỤ 3D CƠ KHÍ THỰC CHIẾN, KIỂU BUỘC CHUYÊN GIA & TẦNG B2B ENTERPRISE
 1. **Nâng cấp Cơ khí Kho Dụng cụ Dưới Móc:**

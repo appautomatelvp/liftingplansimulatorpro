@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 10:49 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: 7097c20 docs(memory): record SafeLift3D 3.0 Phase 1 completion and re-lock LOCK-02/03/06 (11 minutes ago)
+Cập nhật: 2026-12-04 10:49 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: fb5a511 feat(v3-phase2): build public bilingual 2D Rigging Knowledge Hub (/academy/ & /vi/cam-nang/) (6 seconds ago)
 Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

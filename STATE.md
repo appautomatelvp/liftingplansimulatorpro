@@ -59,19 +59,15 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Đã hoàn tất Giai đoạn 1 — SafeLift3D 3.0 (8/8 bước trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`):**
-  - Xóa sạch 100% thương hiệu hãng thứ 3 (`Liebherr/Bromma/Stinis/ZPMC/Modulift/Crosby/Carrier/Thermo King/Kato`) trên 13 trang HTML, giao diện 3D, báo cáo PDF và danh mục thiết bị; giữ nguyên 100% toán học lõi & tương thích ngược dữ liệu cũ (`NeutralBrandAliases.js`).
-  - Thay toàn bộ tuyên bố *"Compliant with ASME/DNV/EN"* bằng nhãn **Tham chiếu Nguyên lý Cơ học (`Reference Calculation`)** + **Tuyên bố Miễn trừ Kỹ thuật (`EngineeringDisclaimer.js`)** trong UI & mọi file PDF.
-  - Gỡ xe cẩu 3D & bảng tải cẩu khỏi luồng chính, thay Tab 5 thành **Biên Móc Cẩu Tham Khảo (`HookEnvelopeEngine.js` + `HookEnvelopeUiController.js`: `Hook SWL`, `Max Headroom`, `DAF`, `Hook Tare`)**.
-  - Ghi rõ nguồn nhạc Demo **`"Freaky" — Aylex (freetouse.com)`** trên Cinema Demo HUD + bổ sung âm thanh công nghiệp thuần Web Audio 100% CC0 (`Cc0IndustrialAudio.js`) tự kích hoạt cho Enterprise.
-  - Mở miễn phí toàn bộ tính năng 3D cốt lõi cho cộng đồng (gỡ Trial 24h banner & watermark đỏ màn hình) và định nghĩa 3 khóa thương mại B2B Enterprise; chốt cổng pháp lý tự động `test/ip_and_trademark_guard.test.js` & `test/hook_envelope_engine.test.js`.
-  - Đã **KHÓA LẠI** nguyên trạng `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]`.
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 1 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1` nếu ưng ý) và chờ lệnh triển khai **Giai đoạn 2 (Cẩm nang Học thuật 2D Công khai `/academy/` & `/vi/cam-nang/`)**.
+- **Đã hoàn tất Giai đoạn 1 & Giai đoạn 2 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
+  - **Giai đoạn 1 (8/8 bước ✅):** Xóa sạch thương hiệu hãng thứ 3 & nhãn ASME/DNV trên toàn bộ UI/PDF/SEO; thay Tab 5 bằng **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; gắn nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí lõi 3D cộng đồng (gỡ Trial 24h & watermark đỏ); đã khóa lại `[LOCK-02/03/06]`.
+  - **Giai đoạn 2 (6/6 bước ✅ — 0 chạm `[LOCKED]`):** Xây dựng **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** gồm 30 bài học song ngữ VI/EN (10 dụng cụ Dưới Móc + kiểm định loại bỏ, 8 quy chuẩn Container/Hàng Dự Án, 12 thuật ngữ Từ điển Trực quan), 16 sơ đồ kỹ thuật SVG tự vẽ 100% sạch bản quyền, tìm kiếm tức thì, nút mở thẳng vào Xưởng 3D `/app/?...`, cập nhật `vite.config.js` (15 trang HTML) & `sitemap.xml` (14 URL).
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 2 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 3 (Kho dụng cụ 3D cơ khí thực chiến: Choker/Basket/Pa-lăng xích/Đệm góc + B2B Enterprise Kho & Lịch kiểm định)**.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / sửa ở Giai đoạn 1 (`EngineeringDisclaimer.js` 36L, `NeutralBrandAliases.js` 70L, `HookEnvelopeEngine.js` 106L, `HookEnvelopeUiController.js` 125L, `Cc0IndustrialAudio.js` 90L, `DemoHudOverlay.js` 189L, `DemoDirector.js` 243L, `hook_envelope_engine.test.js` 115L, `ip_and_trademark_guard.test.js` 69L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI không import DOM/Three.js; chỉ mở có kiểm soát `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]` theo duyệt của Founder rồi đã khóa lại; `0` chạm `[LOCK-01]`, `[LOCK-04]`, `[LOCK-05]`) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở Giai đoạn 2 (`gear_anatomy_data.js` 176L, `cargo_standards_data.js` 138L, `glossary_data.js` 139L, `academy_svg_diagrams.js` 165L, `academy_renderer.js` 137L, `academy.css` 181L, `academy_2d_hub.test.js` 54L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 2) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`99/99` file Vitest (`571/571` tests)**, `npm run build` (13 trang), `npm run check:dist` và kiểm thử thực tế 5/5 hạng mục trên trình duyệt (`http://localhost:5173/app/` & `/vi/`) đều xanh 100%.
+- [x] Toàn bộ **`100/100` file Vitest (`574` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 5/5 trên trình duyệt (`/vi/cam-nang/`, `/academy/`, nối sang `/app/?...`, `0` lỗi console) đều xanh 100%.
