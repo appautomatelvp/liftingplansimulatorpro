@@ -59,17 +59,16 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Đã hoàn tất Giai đoạn 1, 2, 3 & 4 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
-  - **Giai đoạn 1 (8/8 ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí cộng đồng (gỡ Trial 24h & watermark đỏ).
-  - **Giai đoạn 2 (6/6 ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
-  - **Giai đoạn 3 (5/5 ✅):** Tab 4 **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng cân CoG + 6 Bài mẫu Chuyên gia** và **Kế hoạch Kiểm định Kho B2B** (tự khóa thiết bị quá hạn, xuất PDF A4/CSV).
-  - **Giai đoạn 4 (5/5 ✅ — 0 chạm `[LOCKED]`):** Tab 6 **Hành trình A → B & Xoay hướng (`LiftMissionEngine`)**, **Dây mồi Tagline & Cảnh báo `LINE_OF_FIRE` (`TaglineAndObstacleEngine`)**, **4 Vật cản Hàng hải** (Miệng hầm tàu, Rơ-moóc SPMT, Dãy Container 2 tầng, Mép cầu cảng) cùng lớp vẽ 3D trực quan (`LiftMission3DVisualizer.js`).
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 4 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 5 (Chế độ 2 Móc Cẩu — Dual-Hook / Tandem & Upending)**.
+- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.2 + 3.2B (`auto_memory/PLAN.md` — 5/5 Bước ✅, 0 chạm `[LOCK-01..06]`):**
+  - **Đồng bộ 4 mã Container Lạnh (`22R1/42R1/45R1/L5R1`) & 24 ảnh tĩnh 3/4 sạch:** Gắn `?v=v8` phá cache trình duyệt cho toàn bộ 46 `.glb` (`withGlbCacheBust` trong `IsoContainerGlbLoader.js` & `academy_3d_viewer.js`) giúp `22R1` & `45R1` hiển thị cụm quạt đôi màu bạc sắc nét đồng bộ 100% với `42R1` & `L5R1`; chụp lại đủ 24 ảnh 3/4 sạch trơn không dính ma ní/điểm móc cáp.
+  - **Trình xem 3D Cẩm nang chuyên nghiệp cho đủ 23 kiện (15 nhóm ISO + 8 Hàng Dự Án):** Tắt mặc định viền vàng (`showCage = false`), thêm `academy_project_3d.js` (lazy `5.61 kB`) dựng 3D tương tác cho đủ 8 Hàng Dự Án & kiện OOG trực tiếp trên sàn Flat Rack/Platform; bổ sung phân loại 10 họ + nút bấm đổi trực tiếp các cỡ cùng loại, hồ sơ mô tả chi tiết (thiết kế, mục đích, đặc điểm đặc biệt — `academy_iso_profiles.js` & `academy_project_profiles.js`) và bảng thông số ISO 668/6346/1496/1161 đầy đủ.
+  - **Chỉnh thông số trong Popup (0 chỉnh CoG) & Giữ nguyên đưa vào Xưởng 3D (`/app/`):** Container ISO khóa kích thước ISO 668 nhưng cho chỉnh Trọng lượng (`Tare → MGW`); Flat Rack & Platform cho bật/chỉnh Kích thước + Trọng lượng kiện OOG trên sàn; 8 Hàng Dự Án cho chỉnh tự do `L×W×H` & Trọng lượng; nâng cấp `url_launch_apply.js` & `IsoContainerSelectorUi.js` giữ nguyên 100% thông số khi chuyển sang `/app/`.
+- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế trên `http://localhost:5173/vi/cam-nang/` & `http://localhost:5173/app/` và xác nhận khi nào chốt bản về `main` + triển khai bản chính thức.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới ở Giai đoạn 4 (`LiftMissionEngine.js` 96L, `TaglineAndObstacleEngine.js` 139L, `LiftMission3DVisualizer.js` 181L, `LiftMissionUiController.js` 187L, `mission_tagline_obstacles.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 4) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở SafeLift3D 3.1 (`IsoContainerCatalog.js`, `IsoContainerGlbLoader.js`, `OpenTopDynamicTarpMesh.js`, `ContainerPaintAndContrast.js`, `IsoContainerSelectorUi.js`, `academy_3d_viewer.js`, `academy_3d_viewer_ui.js`, `academy_3d_viewer.css`, `iso_containers_glb_upgrade.test.js`) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong cả 6 Pha) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`102/102` file Vitest (`582` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 4/4 trên trình duyệt (quỹ đạo 3D A→B, Drop Zone, dây mồi Tagline, Miệng hầm tàu, `0` lỗi console) đều xanh 100%.
+- [x] Toàn bộ **`104/104` file Vitest (`590` tests)**, `npm run build` (15 trang HTML + lazy chunk `academy_3d_viewer`), `npm run check:dist` và kiểm thử thực tế trên trình duyệt (Part A `/app/` 6/6 + Part B `/vi/cam-nang/` 6/6, `0` lỗi console) đều xanh 100%.

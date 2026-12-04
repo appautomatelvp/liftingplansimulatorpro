@@ -575,40 +575,144 @@
                 </div>
                     
 <!-- 1.1 Cargo Library (CARGO & LOAD TYPES) -->
+                <div id="iso-container-31-mount"></div>
+
+                <!-- 1.1A+ Open Top & Flat Rack OOG Cargo Controls (Grouped right under ISO Container selector) -->
+                <div id="oog-cargo-panel" class="hidden bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/40 -mt-1">
+                    <div class="section-title !border-amber-500/30 !text-amber-300 !mb-1.5">
+                        <span id="lbl-oog-title">Kiện Hàng Quá Khổ (OOG) &amp; Trạng Thái Hàng</span>
+                        <span id="lbl-oog-badge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">OVER-GAUGE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mb-2">
+                        <button type="button" id="btn-oog-has-cargo" class="flex-1 py-1 px-2 rounded text-[10px] font-bold bg-emerald-600 text-white border border-emerald-400 shadow">
+                            📦 Có Hàng Trên Cont
+                        </button>
+                        <button type="button" id="btn-oog-tarp" class="hidden flex-1 py-1 px-2 rounded text-[10px] font-bold bg-sky-600 text-white border border-sky-400 shadow">
+                            ⛺ Phủ Vải Bạt Nóc
+                        </button>
+                    </div>
+                    <div id="oog-dims-wrap">
+                        <!-- Open Top: absolute bay / cargo dimensions -->
+                        <div id="oog-dims-absolute" class="grid grid-cols-3 gap-2 text-[11px]">
+                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
+                                <div class="flex justify-between items-center text-slate-300 mb-1">
+                                    <span>Cao hàng (Ø):</span>
+                                    <span class="font-mono font-bold text-amber-300"><span id="v-oogH">2.85</span>m</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogH" data-delta="-0.1">-0.1</button>
+                                    <input type="number" id="num-oogH" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-amber-300 text-[10px] focus:outline-none" min="0.5" max="6.0" step="0.05" value="2.85">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300" data-target="oogH" data-delta="0.1">+0.1</button>
+                                </div>
+                                <input type="range" id="inp-oogH" min="0.8" max="4.8" step="0.05" value="2.85" class="w-full mt-1 accent-amber-400 h-1 opacity-50 hover:opacity-100 transition">
+                            </div>
+                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
+                                <div class="flex justify-between items-center text-slate-300 mb-1">
+                                    <span>Rộng hàng:</span>
+                                    <span class="font-mono font-bold text-sky-300"><span id="v-oogW">2.20</span>m</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogW" data-delta="-0.1">-0.1</button>
+                                    <input type="number" id="num-oogW" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="0.5" max="6.0" step="0.05" value="2.20">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-target="oogW" data-delta="0.1">+0.1</button>
+                                </div>
+                                <input type="range" id="inp-oogW" min="1.0" max="5.2" step="0.05" value="2.20" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
+                            </div>
+                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
+                                <div class="flex justify-between items-center text-slate-300 mb-1">
+                                    <span>Dài hàng:</span>
+                                    <span class="font-mono font-bold text-emerald-300"><span id="v-oogL">10.50</span>m</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogL" data-delta="-0.5">-0.5</button>
+                                    <input type="number" id="num-oogL" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="1.0" max="20.0" step="0.1" value="10.50">
+                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-target="oogL" data-delta="0.5">+0.5</button>
+                                </div>
+                                <input type="range" id="inp-oogL" min="1.5" max="14.5" step="0.1" value="10.50" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
+                            </div>
+                        </div>
+
+                        <!-- Flat Rack / Platform: 5-way independent deltas vs ISO frame -->
+                        <div id="oog-dims-delta" class="hidden space-y-2 text-[11px]">
+                            <p id="lbl-oog-delta-hint" class="text-[10px] text-slate-400 leading-relaxed">
+                                Độ chênh so với khung ISO: dương = thò ra (OOG), âm = thụt vào trong khung. Có thể chỉ OH dương còn OW/OL = 0 hoặc âm.
+                            </p>
+                            <div class="bg-slate-950/60 p-1.5 rounded border border-amber-500/30">
+                                <div class="flex justify-between items-center text-slate-300 mb-1">
+                                    <span>OH — So với nóc cont:</span>
+                                    <span class="font-mono font-bold text-amber-300"><span id="v-oogOh">+0.30</span>m</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOh" data-delta="-0.05">-0.05</button>
+                                    <input type="number" id="num-oogOh" class="w-14 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-amber-300 text-[10px] focus:outline-none" min="-2" max="6" step="0.05" value="0.30">
+                                    <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300" data-key="oogOh" data-delta="0.05">+0.05</button>
+                                </div>
+                                <input type="range" id="inp-oogOh" min="-2" max="4" step="0.05" value="0.30" class="w-full mt-1 accent-amber-400 h-1 opacity-50 hover:opacity-100 transition">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-slate-950/60 p-1.5 rounded border border-sky-500/30">
+                                    <div class="flex justify-between items-center text-slate-300 mb-1">
+                                        <span id="lbl-oog-owL">OW trái (−Z):</span>
+                                        <span class="font-mono font-bold text-sky-300"><span id="v-oogOwL">+0.33</span>m</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOwL" data-delta="-0.05">-0.05</button>
+                                        <input type="number" id="num-oogOwL" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="-1.2" max="3" step="0.05" value="0.33">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-key="oogOwL" data-delta="0.05">+0.05</button>
+                                    </div>
+                                    <input type="range" id="inp-oogOwL" min="-1.2" max="2.5" step="0.05" value="0.33" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
+                                </div>
+                                <div class="bg-slate-950/60 p-1.5 rounded border border-sky-500/30">
+                                    <div class="flex justify-between items-center text-slate-300 mb-1">
+                                        <span id="lbl-oog-owR">OW phải (+Z):</span>
+                                        <span class="font-mono font-bold text-sky-300"><span id="v-oogOwR">+0.33</span>m</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOwR" data-delta="-0.05">-0.05</button>
+                                        <input type="number" id="num-oogOwR" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="-1.2" max="3" step="0.05" value="0.33">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-key="oogOwR" data-delta="0.05">+0.05</button>
+                                    </div>
+                                    <input type="range" id="inp-oogOwR" min="-1.2" max="2.5" step="0.05" value="0.33" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-slate-950/60 p-1.5 rounded border border-emerald-500/30">
+                                    <div class="flex justify-between items-center text-slate-300 mb-1">
+                                        <span id="lbl-oog-olF">ΔL trước (cách cánh ≥40cm):</span>
+                                        <span class="font-mono font-bold text-emerald-300"><span id="v-oogOlF">-0.40</span>m</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOlF" data-delta="-0.05">-0.05</button>
+                                        <input type="number" id="num-oogOlF" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="-5" max="-0.4" step="0.05" value="-0.40">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-key="oogOlF" data-delta="0.05">+0.05</button>
+                                    </div>
+                                    <input type="range" id="inp-oogOlF" min="-5" max="-0.4" step="0.05" value="-0.40" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
+                                </div>
+                                <div class="bg-slate-950/60 p-1.5 rounded border border-emerald-500/30">
+                                    <div class="flex justify-between items-center text-slate-300 mb-1">
+                                        <span id="lbl-oog-olR">ΔL sau (cách cánh ≥40cm):</span>
+                                        <span class="font-mono font-bold text-emerald-300"><span id="v-oogOlR">-0.40</span>m</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOlR" data-delta="-0.05">-0.05</button>
+                                        <input type="number" id="num-oogOlR" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="-5" max="-0.4" step="0.05" value="-0.40">
+                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-key="oogOlR" data-delta="0.05">+0.05</button>
+                                    </div>
+                                    <input type="range" id="inp-oogOlR" min="-5" max="-0.4" step="0.05" value="-0.40" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
+                                </div>
+                            </div>
+                            <div id="lbl-oog-derived" data-i18n-dynamic="cargo-derived" class="text-[10px] font-mono text-slate-400 bg-slate-950/40 px-2 py-1 rounded border border-slate-800">
+                                — × — × — m
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div>
                     <div class="section-title">
-                        <span>1.1 Chủng Loại Kiện Hàng — Cargo &amp; Load Types</span>
+                        <span>1.1B Hàng Dự Án &amp; Cơ Giới (8 Khối 3D) — Project Cargo</span>
                         <span class="text-[10px] font-mono text-amber-400" id="lbl-vol">28.1 m³</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5 max-h-[230px] overflow-y-auto pr-0.5" id="cargo-library">
-                        <div class="card-btn" data-cargo="container">
-                            <div class="text-[11px] font-bold text-white">🗃️ ISO Container 20ft</div>
-                            <div class="text-[9px] text-slate-400">Container tiêu chuẩn</div>
-                        </div>
-                        <div class="card-btn" data-cargo="iso40">
-                            <div class="text-[11px] font-bold text-white">🗃️ ISO Container 40ft</div>
-                            <div class="text-[9px] text-slate-400">Container tiêu chuẩn</div>
-                        </div>
-                        <div class="card-btn" data-cargo="iso40hc">
-                            <div class="text-[11px] font-bold text-white">📦 ISO 40ft HC</div>
-                            <div class="text-[9px] text-slate-400">Container cao 2.9m</div>
-                        </div>
-                        <div class="card-btn active" data-cargo="flatrack">
-                            <div class="text-[11px] font-bold text-amber-200">🧱 Flat Rack Container</div>
-                            <div class="text-[9px] text-slate-400">Container mặt bằng</div>
-                        </div>
-                        <div class="card-btn" data-cargo="opentop">
-                            <div class="text-[11px] font-bold text-white">📤 Open Top Container</div>
-                            <div class="text-[9px] text-slate-400">Container hở mái</div>
-                        </div>
-                        <div class="card-btn" data-cargo="isotank">
-                            <div class="text-[11px] font-bold text-white">🛢️ Tank Container</div>
-                            <div class="text-[9px] text-slate-400">ISO Tank · Bồn chứa</div>
-                        </div>
-                        <div class="card-btn" data-cargo="reefer">
-                            <div class="text-[11px] font-bold text-sky-200">❄️ Reefer Container</div>
-                            <div class="text-[9px] text-slate-400">Container lạnh</div>
-                        </div>
+                    <div class="grid grid-cols-2 gap-1.5 max-h-[210px] overflow-y-auto pr-0.5" id="cargo-library">
                         <div class="card-btn" data-cargo="crate" data-feature-gate="cargo.oog">
                             <div class="text-[11px] font-bold text-amber-200">📦 Heavy Lift / OOG</div>
                             <div class="text-[9px] text-slate-400">Siêu trường siêu trọng</div>
@@ -637,10 +741,6 @@
                             <div class="text-[11px] font-bold text-sky-200">🔩 Steel Pipe (OOG)</div>
                             <div class="text-[9px] text-slate-400">Ống thép siêu trường</div>
                         </div>
-                        <div class="card-btn" data-cargo="platform">
-                            <div class="text-[11px] font-bold text-white">▬ Platform Container</div>
-                            <div class="text-[9px] text-slate-400">Sàn phẳng không vách</div>
-                        </div>
                         <div class="card-btn" data-cargo="car">
                             <div class="text-[11px] font-bold text-white">🚗 Vehicle</div>
                             <div class="text-[9px] text-slate-400">Xe bus / Xe cơ giới · 3D CAD 1:1</div>
@@ -653,6 +753,7 @@
                     <div class="section-title">
                         <span>1.2 Kích Thước Hình Học &amp; Khối Lượng — Geometry &amp; Mass</span>
                     </div>
+                    <div id="iso-dim-lock-badge" class="hidden text-[9.5px] font-mono font-bold text-amber-300 bg-amber-950/50 border border-amber-500/45 rounded px-2 py-1 mb-1.5"></div>
                     <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                         <!-- Dài (L) -->
                         <div class="bg-slate-950/60 p-2 rounded border border-slate-800">
@@ -729,137 +830,6 @@
                     </div>
                 </div>
 
-                <!-- 1.5 Open Top & Flat Rack OOG Cargo & Tarpaulin Controls -->
-                <div id="oog-cargo-panel" class="hidden bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/40 mt-1">
-                    <div class="section-title !border-amber-500/30 !text-amber-300 !mb-1.5">
-                        <span id="lbl-oog-title">1.5 Kiện Hàng Quá Khổ (OOG) &amp; Bạt Phủ</span>
-                        <span id="lbl-oog-badge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">OVER-GAUGE</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 mb-2">
-                        <button type="button" id="btn-oog-has-cargo" class="flex-1 py-1 px-2 rounded text-[10px] font-bold bg-emerald-600 text-white border border-emerald-400 shadow">
-                            📦 Có Hàng Trên Cont
-                        </button>
-                        <button type="button" id="btn-oog-tarp" class="flex-1 py-1 px-2 rounded text-[10px] font-bold bg-sky-600 text-white border border-sky-400 shadow">
-                            ⛺ Phủ Vải Bạt Nóc
-                        </button>
-                    </div>
-                    <div id="oog-dims-wrap">
-                        <!-- Open Top: absolute bay / tire dimensions -->
-                        <div id="oog-dims-absolute" class="grid grid-cols-3 gap-2 text-[11px]">
-                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
-                                <div class="flex justify-between items-center text-slate-300 mb-1">
-                                    <span>Cao hàng (Ø):</span>
-                                    <span class="font-mono font-bold text-amber-300"><span id="v-oogH">2.85</span>m</span>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogH" data-delta="-0.1">-0.1</button>
-                                    <input type="number" id="num-oogH" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-amber-300 text-[10px] focus:outline-none" min="0.5" max="6.0" step="0.05" value="2.85">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300" data-target="oogH" data-delta="0.1">+0.1</button>
-                                </div>
-                                <input type="range" id="inp-oogH" min="0.8" max="4.8" step="0.05" value="2.85" class="w-full mt-1 accent-amber-400 h-1 opacity-50 hover:opacity-100 transition">
-                            </div>
-                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
-                                <div class="flex justify-between items-center text-slate-300 mb-1">
-                                    <span>Rộng hàng:</span>
-                                    <span class="font-mono font-bold text-sky-300"><span id="v-oogW">2.20</span>m</span>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogW" data-delta="-0.1">-0.1</button>
-                                    <input type="number" id="num-oogW" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="0.5" max="6.0" step="0.05" value="2.20">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-target="oogW" data-delta="0.1">+0.1</button>
-                                </div>
-                                <input type="range" id="inp-oogW" min="1.0" max="5.2" step="0.05" value="2.20" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
-                            </div>
-                            <div class="bg-slate-950/60 p-1.5 rounded border border-slate-800">
-                                <div class="flex justify-between items-center text-slate-300 mb-1">
-                                    <span>Dài hàng:</span>
-                                    <span class="font-mono font-bold text-emerald-300"><span id="v-oogL">10.50</span>m</span>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-target="oogL" data-delta="-0.5">-0.5</button>
-                                    <input type="number" id="num-oogL" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="1.0" max="20.0" step="0.1" value="10.50">
-                                    <button type="button" class="btn-step-oog px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-target="oogL" data-delta="0.5">+0.5</button>
-                                </div>
-                                <input type="range" id="inp-oogL" min="1.5" max="14.5" step="0.1" value="10.50" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
-                            </div>
-                        </div>
-
-                        <!-- Flat Rack / Platform: deltas vs ISO frame (signed: + over / − inset) -->
-                        <div id="oog-dims-delta" class="hidden space-y-2 text-[11px]">
-                            <p id="lbl-oog-delta-hint" class="text-[10px] text-slate-400 leading-relaxed">
-                                Độ chênh so với khung ISO: dương = thò ra (OOG), âm = thụt vào trong khung. Có thể chỉ OH dương còn OW/OL = 0 hoặc âm.
-                            </p>
-                            <div class="bg-slate-950/60 p-1.5 rounded border border-amber-500/30">
-                                <div class="flex justify-between items-center text-slate-300 mb-1">
-                                    <span>OH — So với nóc cont:</span>
-                                    <span class="font-mono font-bold text-amber-300"><span id="v-oogOh">+0.30</span>m</span>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOh" data-delta="-0.05">-0.05</button>
-                                    <input type="number" id="num-oogOh" class="w-14 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-amber-300 text-[10px] focus:outline-none" min="-2" max="6" step="0.05" value="0.30">
-                                    <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300" data-key="oogOh" data-delta="0.05">+0.05</button>
-                                </div>
-                                <input type="range" id="inp-oogOh" min="-2" max="4" step="0.05" value="0.30" class="w-full mt-1 accent-amber-400 h-1 opacity-50 hover:opacity-100 transition">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="bg-slate-950/60 p-1.5 rounded border border-sky-500/30">
-                                    <div class="flex justify-between items-center text-slate-300 mb-1">
-                                        <span id="lbl-oog-owL">OW trái (−Z):</span>
-                                        <span class="font-mono font-bold text-sky-300"><span id="v-oogOwL">+0.33</span>m</span>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOwL" data-delta="-0.05">-0.05</button>
-                                        <input type="number" id="num-oogOwL" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="-1.2" max="3" step="0.05" value="0.33">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-key="oogOwL" data-delta="0.05">+0.05</button>
-                                    </div>
-                                    <input type="range" id="inp-oogOwL" min="-1.2" max="2.5" step="0.05" value="0.33" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
-                                </div>
-                                <div class="bg-slate-950/60 p-1.5 rounded border border-sky-500/30">
-                                    <div class="flex justify-between items-center text-slate-300 mb-1">
-                                        <span id="lbl-oog-owR">OW phải (+Z):</span>
-                                        <span class="font-mono font-bold text-sky-300"><span id="v-oogOwR">+0.33</span>m</span>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOwR" data-delta="-0.05">-0.05</button>
-                                        <input type="number" id="num-oogOwR" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-sky-300 text-[10px] focus:outline-none" min="-1.2" max="3" step="0.05" value="0.33">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300" data-key="oogOwR" data-delta="0.05">+0.05</button>
-                                    </div>
-                                    <input type="range" id="inp-oogOwR" min="-1.2" max="2.5" step="0.05" value="0.33" class="w-full mt-1 accent-sky-400 h-1 opacity-50 hover:opacity-100 transition">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="bg-slate-950/60 p-1.5 rounded border border-emerald-500/30">
-                                    <div class="flex justify-between items-center text-slate-300 mb-1">
-                                        <span id="lbl-oog-olF">ΔL trước (cách cánh ≥40cm):</span>
-                                        <span class="font-mono font-bold text-emerald-300"><span id="v-oogOlF">-0.40</span>m</span>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOlF" data-delta="-0.05">-0.05</button>
-                                        <input type="number" id="num-oogOlF" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="-5" max="-0.4" step="0.05" value="-0.40">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-key="oogOlF" data-delta="0.05">+0.05</button>
-                                    </div>
-                                    <input type="range" id="inp-oogOlF" min="-5" max="-0.4" step="0.05" value="-0.40" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
-                                </div>
-                                <div class="bg-slate-950/60 p-1.5 rounded border border-emerald-500/30">
-                                    <div class="flex justify-between items-center text-slate-300 mb-1">
-                                        <span id="lbl-oog-olR">ΔL sau (cách cánh ≥40cm):</span>
-                                        <span class="font-mono font-bold text-emerald-300"><span id="v-oogOlR">-0.40</span>m</span>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300" data-key="oogOlR" data-delta="-0.05">-0.05</button>
-                                        <input type="number" id="num-oogOlR" class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right font-mono font-bold text-emerald-300 text-[10px] focus:outline-none" min="-5" max="-0.4" step="0.05" value="-0.40">
-                                        <button type="button" class="btn-step-oog-delta px-1 py-0.5 rounded text-[9px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300" data-key="oogOlR" data-delta="0.05">+0.05</button>
-                                    </div>
-                                    <input type="range" id="inp-oogOlR" min="-5" max="-0.4" step="0.05" value="-0.40" class="w-full mt-1 accent-emerald-400 h-1 opacity-50 hover:opacity-100 transition">
-                                </div>
-                            </div>
-                            <div id="lbl-oog-derived" data-i18n-dynamic="cargo-derived" class="text-[10px] font-mono text-slate-400 bg-slate-950/40 px-2 py-1 rounded border border-slate-800">
-                                — × — × — m
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- 2C. Pre-lift Ground Cargo Orientation & Heading Angle -->
                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-sky-500/40 mt-1.5 shadow-lg">
                     <div class="section-title !border-sky-500/30 !text-sky-300">
@@ -889,19 +859,19 @@
                             </div>
                             <input type="range" id="inp-groundCargoYaw" min="-180" max="180" step="1" value="0" class="w-full cursor-ew-resize">
                             
-                            <!-- Quick Angle Presets -->
-                            <div class="grid grid-cols-5 gap-1 mt-1.5">
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="-90" type="button">-90°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="-45" type="button">-45°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-sky-300 border border-sky-600/70 ground-yaw-quick transition active" data-yaw="0" type="button">0° Chuẩn</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="30" type="button">+30°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="45" type="button">+45°</button>
+                            <!-- Quick Angle Presets (Compact 2-row inline grid) -->
+                            <div id="ground-yaw-presets-row1" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px;">
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="-90" type="button">-90°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="-45" type="button">-45°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-sky-300 border border-sky-600/70 ground-yaw-quick transition active" data-yaw="0" type="button">0°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="30" type="button">+30°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="45" type="button">+45°</button>
                             </div>
-                            <div class="grid grid-cols-4 gap-1 mt-1">
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="60" type="button">+60°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="90" type="button">+90°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="135" type="button">+135°</button>
-                                <button class="py-1 bg-slate-800 hover:bg-slate-700 rounded text-[9px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="180" type="button">180° Đảo</button>
+                            <div id="ground-yaw-presets-row2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px;">
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-amber-300 border border-amber-600/70 ground-yaw-quick transition" data-yaw="60" type="button">+60°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="90" type="button">+90°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="135" type="button">+135°</button>
+                                <button class="py-1 px-1 bg-slate-800 hover:bg-slate-700 rounded text-[9.5px] font-mono text-slate-300 border border-slate-700 ground-yaw-quick transition" data-yaw="180" type="button">180°</button>
                             </div>
                         </div>
 
@@ -1231,16 +1201,21 @@
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <div class="text-[9px] text-slate-500 uppercase font-bold tracking-wide">Cách bắt kiện</div>
-                                <div class="grid grid-cols-2 gap-1.5">
+                                <div class="grid grid-cols-3 gap-1.5">
                                     <button type="button" id="btn-sts-attach-direct" class="btn-sts-attach rounded-lg border border-amber-500/80 bg-amber-950/50 px-2 py-2 text-left shadow-sm transition" data-sts-attach="direct" title="Twistlock gắp trực tiếp trên nóc container">
-                                        <div class="text-[11px] font-extrabold text-amber-200">Gắp trực tiếp</div>
-                                        <div class="text-[8.5px] text-slate-400 mt-0.5 leading-snug">Twistlock chụp góc ISO — không cáp / ma ní / xích dưới ngáng</div>
+                                        <div class="text-[10.5px] font-extrabold text-amber-200">Gắp trực tiếp</div>
+                                        <div class="text-[8px] text-slate-400 mt-0.5 leading-snug">Twistlock chụp góc ISO trực tiếp</div>
+                                    </button>
+                                    <button type="button" id="btn-sts-attach-ohf" class="btn-sts-attach rounded-lg border border-slate-700 bg-slate-950/90 px-2 py-2 text-left hover:border-yellow-400/70 transition" data-sts-attach="ohf" title="Khung nâng quá khổ OHF gắn dưới ngáng STS tạo khoảng hở +2.00m cho Open Top / Flat Rack OOG">
+                                        <div class="text-[10.5px] font-extrabold text-white">🟡 Khung OHF</div>
+                                        <div class="text-[8px] text-slate-400 mt-0.5 leading-snug">Tĩnh không +2.0m OOG · SWL 50T</div>
                                     </button>
                                     <button type="button" id="btn-sts-attach-cable" class="btn-sts-attach rounded-lg border border-slate-700 bg-slate-950/90 px-2 py-2 text-left hover:border-sky-400/60 transition" data-sts-attach="cable" title="Ma ní + cáp/xích từ ngáng xuống tai kiện">
-                                        <div class="text-[11px] font-extrabold text-white">Dùng cáp / xích</div>
-                                        <div class="text-[8.5px] text-slate-400 mt-0.5 leading-snug">Điểm ma ní dưới ngáng → cáp/xích → tai cẩu kiện như dầm thường</div>
+                                        <div class="text-[10.5px] font-extrabold text-white">Dùng cáp / xích</div>
+                                        <div class="text-[8px] text-slate-400 mt-0.5 leading-snug">4 nhánh cáp/xích xuống tai cẩu</div>
                                     </button>
                                 </div>
+                                <div id="sts-ohf-status-bar" class="hidden text-[9.5px] font-mono px-2 py-1.5 rounded border border-yellow-500/50 bg-yellow-950/40 text-yellow-200 leading-snug"></div>
                             </div>
                             <label class="flex items-center gap-2 text-[10px] text-slate-400 cursor-pointer select-none">
                                 <input type="checkbox" id="chk-sts-twin" class="rounded border-slate-600 bg-slate-900 text-amber-400 focus:ring-amber-500/40">
@@ -2007,6 +1982,7 @@
                             <b>Tham chiếu nguyên lý cơ học:</b> Thông số biên móc do kỹ sư hiện trường tự khai báo từ tài liệu cẩu thực tế; phần mềm chỉ tính đối chiếu tải trọng và hình học dưới móc.
                         </div>
                     </div>
+                    <div id="dual-hook-mount"></div>
                 </div>
             
 <!-- Page 6: SITE (TESTBED, TIMBER DUNNAGE, SOIL & WIND ENVIRONMENT) -->
@@ -2945,7 +2921,7 @@
                     <span class="text-emerald-400">📐</span>
                     <span>Hiện cung góc</span>
                 </span>
-                <input type="checkbox" id="chk-disp-angle-gizmo" checked class="accent-emerald-500 rounded w-3.5 h-3.5">
+                <input type="checkbox" id="chk-disp-angle-gizmo" class="accent-emerald-500 rounded w-3.5 h-3.5">
             </label>
             <label class="flex items-center justify-between p-1 rounded hover:bg-slate-800/60 cursor-pointer">
                 <span class="flex items-center gap-2">

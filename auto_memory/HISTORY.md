@@ -1,6 +1,42 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 21:38 [feat] SafeLift3D 3.4: Flat Rack 20ft giu dung do day thot, vach can hang bat nguoc, Demo 60FPS (X-Ray/nen doc/camera), Cam nang Tab 2 loc 10 ho, xoa 27 file chet
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2343268
+- File: src/graphics/FlatRackWallAnimator.js,src/ui/demo/DemoCameraRig.js,src/academy/academy_renderer.js
+
+## 2026-12-04 21:03 [feat] SafeLift3D 3.3: Flat Rack giữ kích thước ISO phủ bì khi gập vách + chỉnh OOG 5 chiều độc lập & Open Top OOG trong Cẩm nang 3D; gom cụm thao tác Container/OOG lên ngay dưới 1.1A ở Tab 1 & thu gọn phím xoay góc §2C thành 2 hàng; tự động khớp chiều dài dầm ngáng (AutoBeamLengthPolicy) theo bước gù ISO/kiện hàng; tích hợp đầy đủ Khung Nâng Quá Khổ OHF (20/40/45ft, +2.0m OOG, SWL 50t) vào Ngáng STS 3D + Vật lý + Cẩm nang
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 88e67d8
+- File: src/core/AutoBeamLengthPolicy.js,src/core/OhfSpecs.js,src/graphics/OhfFrameLoader.js,src/academy/academy_project_3d.js,src/academy/academy_3d_param_ui.js,src/academy/academy_3d_scene.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,src/academy/gear_anatomy_data.js,src/seo/url_launch_apply.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/sim/cargo/meshes/BeamCatalogAndMass.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/sim/cargo/meshes/StsSpreaderMeshBuilder.js,src/sim/cargo/meshes/RiggingMassBreakdown.js,src/sim/physics/beams/StsSpreaderSeating.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/session/modules/OogCargoUiSync.js,src/sim/session/modules/StsAndBeamModeUi.js,src/sim/session/modules/StsAttachAndSizeActions.js,app/index.html,public/models/OHF/,test/safelift3d_33_ux_beam_ohf.test.js,test/academy_2d_hub.test.js,e2e/safelift3d_32_iso_library.spec.js
+
+## 2026-12-04 20:26 [feat] SafeLift3D 3.2C: thêm chuyển động gập/dựng vách Flat Rack mượt theo khớp bản lề GLB (FlatRackWallAnimator), bật/tắt Thanh ngang nóc Open Top (tự động tháo khi hàng cao quá nóc), sửa dứt điểm lỗi mặt máy lạnh đen trên 22R1/45R1 trong Xưởng 3D (SolidShellSealer bỏ qua ISO GLB) và bỏ ô dropdown #sel-iso-code-31 thừa ở Tab 1
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 407ac96
+- File: src/graphics/FlatRackWallAnimator.js,src/graphics/SolidShellSealer.js,src/sim/state.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/academy/academy_3d_scene.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,scripts/capture-cargo-thumbs.mjs,test/iso_containers_glb_upgrade.test.js,e2e/safelift3d_32_iso_library.spec.js
+
+## 2026-12-04 20:01 [feat] Hoàn thiện SafeLift3D 3.2B: phá cache ?v=v8 đồng bộ 4 mã Reefer, chụp lại 24 ảnh 3/4 sạch không ma ní, tắt viền vàng mặc định, mở Trình xem 3D cho đủ 23 kiện (gồm 8 Hàng Dự Án & OOG trên Flat Rack), thêm phân loại 10 họ + nút đổi cỡ trực tiếp + mô tả chi tiết & bảng ISO đầy đủ + chỉnh thông số truyền sang /app/
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 8ef2318
+- File: src/graphics/IsoContainerGlbLoader.js,scripts/capture-cargo-thumbs.mjs,src/academy/academy_iso_profiles.js,src/academy/academy_project_profiles.js,src/academy/academy_project_3d.js,src/academy/academy_3d_param_ui.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,src/academy/academy_renderer.js,src/seo/url_launch_apply.js
+
+## 2026-12-04 19:30 [feat] Nâng cấp SafeLift3D 3.2: thư viện 10 Họ / 35 Mã ISO / 46 file .glb nguyên bản v8.0, khóa cứng kích thước nguyên bản ISO 668, bảo vệ thân bồn trắng/inox ISO Tank (22T8/42T6), tái cấu trúc Tab 1 (1.1A + 1.1B) và đồng bộ Cẩm nang 23 thẻ + ảnh 3/4 + trình xem 3D đủ 3 biến thể
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 02111fb
+- File: src/core/IsoContainerCatalog.js,src/core/iso/IsoSpecsStandard.js,src/core/iso/IsoSpecsSpecial.js,src/sim/session/presets/IsoDimensionLockHelper.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/graphics/ContainerPaintAndContrast.js,src/academy/academy_3d_viewer.js,app/index.html
+
+## 2026-12-04 18:08 [fix] Hoàn tất SafeLift3D 3.1C: mặc định khởi động Ẩn Hết toàn bộ lớp hiển thị phụ, sửa đồng nhất chế độ nét viền CAD trên mọi .glb và phụ kiện, chặn 0mm cáp/dầm xuyên qua hàng OOG trên Flat Rack gập vách, và bổ sung đủ 17 khối kiện hàng 3D kèm 17 ảnh tĩnh 2D góc chéo 3/4 (bấm vào xoay 3D) cho Cẩm nang 2D.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: d1928aa
+- File: src/sim/state.js,app/index.html,src/sim/scene/CadEdgesAndStudioEnv.js,src/sim/session/presets/DisplayOptionsSyncBinder.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/sim/rigging/pool/CargoShellLocalPushSpecials.js,src/sim/rigging/pool/CargoWrapSolidAndRoof.js,src/sim/rigging/pool/CargoShellPushAndTopY.js,src/sim/rigging/draw_update.js,src/rigging/UnifiedOogAndBeamSync.js,src/ui/IsoContainerSelectorUi.js,src/academy/cargo_standards_iso.js,src/academy/cargo_standards_project.js,src/academy/cargo_standards_data.js,src/academy/academy_renderer.js,public/images/cargo-thumbs/*.png,scripts/capture-cargo-thumbs.mjs
+
+## 2026-12-04 17:37 [feat] Hoàn tất SafeLift3D 3.1B (4/4 bước): gỡ lớp rỉ sét/bụi bặm trên 23 container .glb cho mượt GPU, lưu đệm PMREM + chuyển tiếp ánh sáng/camera êm dần khử giật cục Demo, bổ sung đủ mã Container Lạnh 40ft 42R1/45R1 đồng bộ 2 chiều UI, và áp dụng cơ chế chọn màu container sát thực tế + tương phản chủ động theo nền Tối/Sáng.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: e48be25
+- File: src/graphics/IsoContainerGlbLoader.js,src/graphics/EnvironmentManager.js,src/graphics/SmartContainerColorPolicy.js,src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/core/IsoContainerCatalog.js,src/ui/IsoContainerSelectorUi.js,test/iso_containers_glb_upgrade.test.js,e2e/safelift3d_31b.spec.js
+
+## 2026-12-04 17:07 [feat] Hoàn tất SafeLift3D 3.1 (6/6 Pha): thay 100% container procedural cũ bằng 23 file .glb chuẩn ISO 668/6346, đồng bộ vật lý OOG/Flat Rack theo measuredDeckTopY, bạt phủ động Open Top 40x18 0mm xuyên, đổi màu sơn thép + tự đổi màu chữ tương phản WCAG 2.1 và Trình xem 3D On-Demand Lazy-Load cho Cẩm nang 2D (/academy/ & /vi/cam-nang/).
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2273e4a
+- File: public/models/containers/*.glb,scripts/audit-container-glbs.mjs,src/core/IsoContainerCatalog.js,src/graphics/IsoContainerGlbLoader.js,src/graphics/ContainerPaintAndContrast.js,src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/ui/IsoContainerSelectorUi.js,src/academy/academy_3d_viewer.js,src/academy/academy_3d_viewer_ui.js,test/iso_containers_glb_upgrade.test.js
+
+## 2026-12-04 14:35 [feat] Hoan tat Giai doan 5 SafeLift3D 3.0 (5/5 giai doan DONE, 0 cham LOCKED): them che do 2 Moc Cau Doc Lap (Dual-Hook Tandem & Upending 0->90 do) voi 2 Bien Moc Tham Khao, lop ve 3D va hoat anh dung dung 60 FPS trong Tab 5.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 171028b
+- File: src/core/DualHookTandemEngine.js,src/ui/DualHook3DVisualizer.js,src/ui/DualHookUiController.js,src/core/index.js,app/index.html,src/app/boot.js,test/dual_hook_tandem_upending.test.js
+
 ## 2026-12-04 11:19 [feat] Hoan tat Giai doan 4 SafeLift3D 3.0 (0 cham LOCKED): them Lo trinh nang ha A->B & xoay huong Yaw, Day moi Tagline + canh bao LINE_OF_FIRE, 4 Vat can Hang hai & lop ve 3D truc quan trong Tab 6.
 - Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 26e610e
 - File: src/core/LiftMissionEngine.js,src/core/TaglineAndObstacleEngine.js,src/ui/LiftMission3DVisualizer.js,src/ui/LiftMissionUiController.js,src/graphics/SceneRenderer.js,app/index.html,src/app/boot.js,test/mission_tagline_obstacles.test.js

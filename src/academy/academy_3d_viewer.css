@@ -1,0 +1,106 @@
+/* @purpose: Giao diện Modal Trình xem 3D On-Demand cho đủ 23 kiện Cẩm nang 2D (/academy/ & /vi/cam-nang/) */
+.ac3d-backdrop {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(5, 8, 14, 0.86); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.ac3d-modal {
+  width: min(1180px, 97vw); max-height: 94vh; background: #0f141e;
+  border: 1px solid rgba(245, 197, 24, 0.45); border-radius: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+.ac3d-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; background: #141b27; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ac3d-head h3 { margin: 0; font-size: 1rem; color: #f8fafc; }
+.ac3d-close {
+  width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15); background: #1e293b;
+  color: #f8fafc; font-size: 1.2rem; cursor: pointer;
+}
+.ac3d-body { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 500px; overflow: hidden; }
+.ac3d-viewport {
+  position: relative; min-height: 440px;
+  background: radial-gradient(circle at 50% 35%, #1d283a 0%, #090d14 85%);
+}
+.ac3d-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.86rem; color: #f5c518;
+  background: rgba(9, 13, 20, 0.65); pointer-events: none;
+}
+.ac3d-sidebar {
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1); background: #111722;
+  overflow-y: auto; max-height: calc(94vh - 64px);
+}
+.ac3d-sec-lbl {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: #fbbf24; margin-bottom: 5px;
+}
+.ac3d-fam-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.ac3d-fam-btn {
+  padding: 5px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b111d; color: #cbd5e1; font-size: 0.72rem; font-weight: 600;
+  text-align: left; cursor: pointer;
+}
+.ac3d-fam-btn.is-active { background: rgba(245, 197, 24, 0.16); border-color: #f5c518; color: #fde68a; }
+.ac3d-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.ac3d-chip {
+  padding: 4px 8px; border-radius: 6px; border: 1px solid #334155;
+  background: #0f172a; color: #cbd5e1; font-family: var(--mono);
+  font-size: 0.74rem; font-weight: 700; cursor: pointer;
+}
+.ac3d-chip.is-active { background: #38bdf8; border-color: #7dd3fc; color: #082f49; }
+.ac3d-profile-box {
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column;
+  gap: 5px; font-size: 0.76rem; line-height: 1.45; color: #cbd5e1;
+}
+.ac3d-prof-item b { color: #f8fafc; }
+.ac3d-param-box {
+  background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+}
+.ac3d-param-row {
+  display: grid; grid-template-columns: 74px 1fr 56px 16px;
+  align-items: center; gap: 6px; font-size: 0.74rem; color: #e2e8f0;
+}
+.ac3d-param-row input[type="number"] {
+  background: #0f172a; border: 1px solid #475569; border-radius: 5px;
+  color: #f8fafc; font-family: var(--mono); font-size: 0.75rem; padding: 2px 4px; text-align: right;
+}
+.ac3d-cog-note { font-size: 0.68rem; color: #94a3b8; line-height: 1.35; }
+.ac3d-oog-block { border-top: 1px dashed rgba(148, 163, 184, 0.25); padding-top: 6px; margin-top: 2px; }
+.ac3d-spec-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+.ac3d-spec-table td { padding: 4px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+.ac3d-spec-table td:last-child { text-align: right; font-family: var(--mono); color: #f8fafc; font-weight: 700; }
+.ac3d-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ac3d-pill {
+  padding: 5px 10px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1e293b; color: #e2e8f0; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+}
+.ac3d-pill.is-active { background: #f5c518; color: #0b0f17; border-color: #f5c518; }
+.ac3d-swatch {
+  width: 24px; height: 24px; border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.35); cursor: pointer;
+}
+.ac3d-swatch.is-active { border-color: #f5c518; box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.45); }
+.academy-thumb-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px;
+  overflow: hidden; background: #0b111c; border: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 4px 0 6px; cursor: pointer;
+}
+.academy-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+.academy-thumb-wrap:hover .academy-thumb-img { transform: scale(1.03); }
+.academy-thumb-pill {
+  position: absolute; right: 8px; bottom: 8px; padding: 4px 9px; border-radius: 999px;
+  background: rgba(11, 17, 28, 0.84); border: 1px solid rgba(245, 197, 24, 0.55);
+  color: #fde047; font-size: 0.72rem; font-weight: 700; backdrop-filter: blur(4px); pointer-events: none;
+}
+@media (max-width: 820px) {
+  .ac3d-body { grid-template-columns: 1fr; overflow-y: auto; }
+  .ac3d-viewport { min-height: 290px; }
+  .ac3d-sidebar { max-height: none; overflow-y: visible; }
+}

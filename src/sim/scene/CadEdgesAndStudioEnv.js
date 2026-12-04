@@ -4,13 +4,23 @@
 export function applyCADFeatureEdges(rootGroup, useLightEdge = false, deps) {
   if (!rootGroup) return;
   const { THREE, state, MATS } = deps;
-  const cadEnabled = Boolean(state.displayOptions?.showCADEdges ?? state.showCADEdges ?? true);
+  const cadEnabled = Boolean(state.displayOptions?.showCADEdges ?? state.showCADEdges ?? false);
+  if (!cadEnabled) {
+    rootGroup.traverse(obj => {
+      if (obj.userData?.isCADEdge) obj.visible = false;
+    });
+    return;
+  }
   const lineMat = useLightEdge ? MATS.cadLightEdge : MATS.cadEdgeLine;
   const meshes = [];
   rootGroup.traverse(obj => {
-    if (obj.isMesh && obj.visible && obj.geometry && !obj.userData?.noCADEdge && !obj.userData?.isCADEdge) {
+    if (obj.userData?.isCADEdge) { obj.visible = true; return; }
+    if (obj.isMesh && obj.visible && obj.geometry && !obj.userData?.noCADEdge) {
       const gType = obj.geometry.type || '';
       if (gType.includes('Sphere') || gType.includes('Torus')) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const isDecalOrStencil = mats.some(m => m && (m.transparent || /stencil|plate|placard|tape|label|decal/i.test(String(m.name || ''))));
+      if (isDecalOrStencil) return;
       const alreadyHas = obj.children.some(ch => ch.userData?.isCADEdge);
       if (!alreadyHas) meshes.push(obj);
     }
@@ -21,13 +31,14 @@ export function applyCADFeatureEdges(rootGroup, useLightEdge = false, deps) {
       let edgesGeo = m.geometry.userData._cachedCADEdgesGeo;
       if (!edgesGeo) {
         const count = m.geometry.attributes?.position?.count || 0;
-        // Skip heavy N*log(N) edge extraction on dense CAD meshes (> 8000 vertices)
-        if (count > 8000) return;
-        edgesGeo = new THREE.EdgesGeometry(m.geometry, count > 3000 ? 35 : 26);
+        // Support high-detail ISO GLB shells cleanly while skipping extreme >65k-vert meshes
+        if (count > 65000) return;
+        const thresholdDeg = count > 12000 ? 40 : (count > 3000 ? 34 : 26);
+        edgesGeo = new THREE.EdgesGeometry(m.geometry, thresholdDeg);
         m.geometry.userData._cachedCADEdgesGeo = edgesGeo;
       }
       const line = new THREE.LineSegments(edgesGeo, lineMat);
-      line.visible = cadEnabled;
+      line.visible = true;
       line.userData.isCADEdge = true;
       line.raycast = function () {};
       m.add(line);
@@ -35,7 +46,7 @@ export function applyCADFeatureEdges(rootGroup, useLightEdge = false, deps) {
     } catch (_) {}
   });
   // Periodically prune detached line segments to prevent memory leaks
-  if (deps.cadEdgeObjects.length > 250) {
+  if (deps.cadEdgeObjects.length > 600) {
     deps.cadEdgeObjects = deps.cadEdgeObjects.filter(l => l.parent != null);
   }
 }

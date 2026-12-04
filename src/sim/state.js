@@ -20,6 +20,7 @@
             // Open Top still edits oogCargo* as absolute tire/bay dimensions.
             oogHasCargo: true,
             oogTarp: true,
+            oogRoofBows: true, // Removable top crossbars on Open Top (22U1/42U1/45U1/28U1); forced OFF when over-height!
             oogOh: 0.30,       // Over-Height above container highest point (m)
             oogOwL: 0.33,      // Over-Width past −Z (left) side (m)
             oogOwR: 0.33,      // Over-Width past +Z (right) side (m)
@@ -32,10 +33,13 @@
             oogCargoW: 3.10,
             oogCargoH: 2.78,
 
-            // ISO 668 / 1496 identity (filled from library when a standard unit is selected)
-            isoCode: '42P1',
-            tareT: 4.80,
-            maxPayloadT: 40.20,
+            // ISO 668 / 1496 identity (filled from IsoContainerCatalog when a standard unit is selected)
+            isoCode: '42P3',
+            isoVariant: 'erected',       // 'default' | 'erected' | 'collapsed' | 'withTarp' | 'noTarp' | 'closedRoof' | 'openRoof'
+            containerColor: null,        // null = factory GLB paint, or '#RRGGBB' custom steel paint
+            measuredDeckTopY: 0.620,     // exact wood_deck height measured from loaded .glb (m)
+            tareT: 5.00,
+            maxPayloadT: 40.00,
             maxGrossT: 45.00,
 
             // 3D Center of Gravity (CoG) in Cargo Local Coordinates (m)
@@ -104,30 +108,29 @@
             rigFit: 'fixed',
             lang: (typeof window !== 'undefined' && window.__SAFELIFT_BOOT_LANG__) || 'vi',
 
-            // Visual & UI Toggles
+            // Visual & UI Toggles (Mặc định từ đầu: ẨN HẾT cho khung hình 3D sạch gọn tuyệt đối)
             xrayCargo: false,
-            showCADEdges: true,
+            showCADEdges: false,
             showVectors: false,
             showLPLabels: false,
-            showCoGLabel: true,
+            showCoGLabel: false,
             leftCollapsed: true,
             rightCollapsed: false,
 
-            // Granular Technical Display Options (Bật/tắt tùy ý theo yêu cầu người dùng)
-            // Khởi động: tạm ẩn các thông số trên kiện, chỉ để lại trọng tâm CoG và góc nền
+            // Granular Technical Display Options (Mặc định từ đầu: ẨN HẾT toàn bộ lớp hiển thị phụ)
             displayOptions: {
-                showForces: false,         // Lực căng từng nhánh cáp (Tạm ẩn cho gọn viewport)
-                showSlingAngles: false,    // Nhãn chữ góc trên từng nhánh (Tạm ẩn)
-                showSlingAngleGizmo: 'always', // Quạt cung góc 3D mặc định luôn bật
-                showGroundAngle: true,     // Góc nền, vạch vàng & đỏ, số độ to (HIỂN THỊ)
-                showHookLoad: false,       // Chịu lực móc cẩu & cao độ Y (Tạm ẩn)
-                showShackleLoads: false,   // Chịu lực ma ní & tai cẩu LP (Tạm ẩn)
-                showSlingLengths: false,   // Chiều dài cáp & tăng đơ (Tạm ẩn)
-                showCoG: true,             // Trọng tâm CoG & dây dọi (HIỂN THỊ)
-                showVectors: false,        // Mũi tên véc-tơ lực 3D (Tạm ẩn)
-                showCADEdges: true,        // Nét CAD kỹ thuật
-                showHUD: false,            // Thanh số liệu HUD (Tạm ẩn)
-                showRuler: true            // Thước đo cao độ 3D & Điểm đỏ di chuột
+                showForces: false,         // Lực căng từng nhánh cáp
+                showSlingAngles: false,    // Nhãn chữ góc trên từng nhánh
+                showSlingAngleGizmo: 'off',// Quạt cung góc 3D
+                showGroundAngle: false,    // Góc nền, vạch vàng & đỏ, số độ to
+                showHookLoad: false,       // Chịu lực móc cẩu & cao độ Y
+                showShackleLoads: false,   // Chịu lực ma ní & tai cẩu LP
+                showSlingLengths: false,   // Chiều dài cáp & tăng đơ
+                showCoG: false,            // Trọng tâm CoG & dây dọi
+                showVectors: false,        // Mũi tên véc-tơ lực 3D
+                showCADEdges: false,       // Nét CAD kỹ thuật
+                showHUD: false,            // Thanh số liệu HUD
+                showRuler: false           // Thước đo cao độ 3D & Điểm đỏ di chuột
             },
 
             // Camera Tracking & Follow Mechanism
@@ -238,24 +241,7 @@
 
         const libraryCatalog = {
             cargo: [
-                { id: 'container', meshName: 'ISO_Container_20ft', name: 'ISO Container 20ft DC — Dry Standard 22G1', sub: 'ISO 668 22G1 · 6058×2438×2591 · CAD Realistic V2 · Twistlock 5853×2259', L: 6.058, W: 2.438, H: 2.591, weight: 22, tareT: 2.2, maxPayloadT: 21.77, maxGrossT: 24.00, isoCode: '22G1', cogX: 0, cogY: -0.1, cogZ: 0, badge: 'ISO 22G1' },
-                { id: 'iso20hc', meshName: 'ISO_Container_20ft_HC', name: 'ISO Container 20ft HC — High Cube 25G1', sub: 'ISO 668 25G1 · 6058×2438×2896 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.896, weight: 24, tareT: 2.4, maxPayloadT: 28.13, maxGrossT: 30.48, isoCode: '25G1', cogX: 0, cogY: -0.08, cogZ: 0, badge: 'ISO 25G1' },
-                { id: 'iso40', meshName: 'ISO_Container_40ft', name: 'ISO Container 40ft DC — Dry Standard 42G1', sub: 'ISO 668 42G1 · 12192×2438×2591 · CAD Realistic V2 · Twistlock 11985×2259', L: 12.192, W: 2.438, H: 2.591, weight: 26, tareT: 3.8, maxPayloadT: 26.68, maxGrossT: 30.48, isoCode: '42G1', cogX: 0, cogY: -0.1, cogZ: 0, badge: 'ISO 42G1' },
-                { id: 'iso40hc', meshName: 'ISO_Container_40ft_HC', name: 'ISO Container 40ft HC — High Cube 45G1', sub: 'ISO 668 45G1 · 12192×2438×2896 · CAD Realistic V2', L: 12.192, W: 2.438, H: 2.896, weight: 28, tareT: 4, maxPayloadT: 26.53, maxGrossT: 30.48, isoCode: '45G1', cogX: 0, cogY: -0.05, cogZ: 0, badge: 'ISO 45G1' },
-                { id: 'iso45hc', meshName: 'ISO_Container_45ft_HC', name: 'ISO Container 45ft HC — High Cube L5G1', sub: 'ISO 668 L5G1 · 13716×2438×2896 · 16 castings (40+45 pitch)', L: 13.716, W: 2.438, H: 2.896, weight: 28, tareT: 4.8, maxPayloadT: 25.68, maxGrossT: 30.48, isoCode: 'L5G1', cogX: 0, cogY: -0.08, cogZ: 0, badge: 'ISO L5G1' },
-                { id: 'container10', meshName: 'ISO_Container_10ft', name: 'ISO Container 10ft Mini — Dry 12G1', sub: 'ISO 668 12G1 · 2991×2438×2591 · Offshore / mini box', L: 2.991, W: 2.438, H: 2.591, weight: 10, tareT: 1.4, maxPayloadT: 8.86, maxGrossT: 10.16, isoCode: '12G1', cogX: 0, cogY: -0.1, cogZ: 0, badge: 'ISO 12G1' },
-                { id: 'iso53hc', meshName: 'ISO_Container_53ft_HC', name: '53ft HC Intermodal — Overhang', sub: '16154×2591×2896 · 40ft spreader castings 11985×2259', L: 16.154, W: 2.591, H: 2.896, weight: 28, tareT: 6.2, maxPayloadT: 24.28, maxGrossT: 30.48, isoCode: '53HC', cogX: 0, cogY: -0.1, cogZ: 0, badge: '53ft HC' },
-                { id: 'opentop', meshName: 'Open_Top_Container', name: 'Open Top 20ft — 22U1', sub: 'ISO 1496-1 22U1 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 20, tareT: 2.4, maxPayloadT: 21.60, maxGrossT: 24.00, isoCode: '22U1', cogX: 0, cogY: -0.15, cogZ: 0, badge: 'ISO 22U1' },
-                { id: 'opentop40', meshName: 'Open_Top_Container_40ft', name: 'Open Top 40ft — 42U1', sub: 'ISO 1496-1 42U1 · 12192×2438×2591 · CAD Realistic V2', L: 12.192, W: 2.438, H: 2.591, weight: 24, tareT: 4, maxPayloadT: 26.48, maxGrossT: 30.48, isoCode: '42U1', cogX: 0, cogY: -0.15, cogZ: 0, badge: 'ISO 42U1' },
-                { id: 'flatrack', meshName: 'Flat_Rack_Container', name: 'Flat Rack 40ft HC — 45P3', sub: 'ISO 1496-5 45P3 · 12192×2438×2896 · CAD Realistic V2', L: 12.192, W: 2.438, H: 2.896, weight: 24, tareT: 5.2, maxPayloadT: 39.80, maxGrossT: 45.00, isoCode: '45P3', cogX: 0, cogY: -0.55, cogZ: 0, badge: 'ISO 45P3' },
-                { id: 'flatrack20', meshName: 'Flat_Rack_Container_20ft', name: 'Flat Rack 20ft — 22P3', sub: 'ISO 1496-5 22P3 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 20, tareT: 2.8, maxPayloadT: 31.25, maxGrossT: 34.00, isoCode: '22P3', cogX: 0, cogY: -0.55, cogZ: 0, badge: 'ISO 22P3' },
-                { id: 'isotank', meshName: 'Tank_Container_ISO_Tank', name: 'ISO Tank 20ft — 22K2 Liquid/Gas', sub: 'ISO 1496-3 22K2 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 28, tareT: 3.8, maxPayloadT: 32.20, maxGrossT: 36.00, isoCode: '22K2', cogX: 0, cogY: 0.05, cogZ: 0, badge: 'ISO 22K2' },
-                { id: 'reefer', meshName: 'Reefer_Container', name: 'Reefer 40ft HC — 45R1', sub: 'ISO 1496-2 45R1 · 12192×2438×2896 · CAD Realistic V2', L: 12.192, W: 2.438, H: 2.896, weight: 26, tareT: 4.6, maxPayloadT: 25.88, maxGrossT: 30.48, isoCode: '45R1', cogX: -0.35, cogY: 0.05, cogZ: 0, badge: 'ISO 45R1' },
-                { id: 'reefer20', meshName: 'Reefer_Container_20ft', name: 'Reefer 20ft — 22R1', sub: 'ISO 1496-2 22R1 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 22, tareT: 3, maxPayloadT: 27.48, maxGrossT: 30.48, isoCode: '22R1', cogX: -0.25, cogY: 0.05, cogZ: 0, badge: 'ISO 22R1' },
-                { id: 'platform', meshName: 'Platform_Container', name: 'Platform 40ft — 49P0', sub: 'ISO 1496-5 49P0 · 12192×2438×610 · CAD Realistic V2', L: 12.192, W: 2.438, H: 0.610, weight: 20, tareT: 5.6, maxPayloadT: 24.98, maxGrossT: 30.48, isoCode: '49P0', cogX: 0, cogY: 0, cogZ: 0, badge: 'ISO 49P0' },
-                { id: 'platform20', meshName: 'Platform_Container_20ft', name: 'Platform 20ft — 29P0', sub: 'ISO 1496-5 29P0 · 6058×2438×335 · CAD Realistic V2', L: 6.058, W: 2.438, H: 0.335, weight: 16, tareT: 2.2, maxPayloadT: 28.28, maxGrossT: 30.48, isoCode: '29P0', cogX: 0, cogY: 0, cogZ: 0, badge: 'ISO 29P0' },
-                { id: 'halfheight', meshName: 'Half_Height_Container', name: 'Half-Height 20ft — 28U1', sub: 'ISO 1496-1 28U1 · 6058×2438×1295 · Heavy bulk', L: 6.058, W: 2.438, H: 1.295, weight: 22, tareT: 2.4, maxPayloadT: 28.08, maxGrossT: 30.48, isoCode: '28U1', cogX: 0, cogY: -0.05, cogZ: 0, badge: 'ISO 28U1' },
-                { id: 'drybulk', meshName: 'Dry_Bulk_Container', name: 'Dry Bulk 20ft — 22B0 Top Hatches', sub: 'ISO 1496-4 22B0 · 6058×2438×2591 · CAD Realistic V2', L: 6.058, W: 2.438, H: 2.591, weight: 24, tareT: 2.8, maxPayloadT: 27.68, maxGrossT: 30.48, isoCode: '22B0', cogX: 0, cogY: -0.05, cogZ: 0, badge: 'ISO 22B0' },
+                ...(typeof CORE !== 'undefined' && typeof CORE.buildIsoLibraryPresets === 'function' ? CORE.buildIsoLibraryPresets() : []),
                 { id: 'crate', meshName: 'Heavy_Lift_OOG_Cargo', name: 'Heavy Lift / Out of Gauge (OOG) — Hàng siêu trường siêu trọng', sub: 'Kiện máy công nghiệp đóng khung dầm thép gia cường', L: 4.5, W: 2.8, H: 2.6, weight: 20, cogX: 0, cogY: 0, cogZ: 0, badge: 'OOG Heavy' },
                 { id: 'transformer', meshName: 'Transformer', name: 'Transformer — Máy biến áp', sub: 'Máy biến áp lực 110kV có cánh tản nhiệt & sứ cách điện', L: 5.2, W: 2.8, H: 3.2, weight: 66, cogX: 0.65, cogY: 0.15, cogZ: 0.20, badge: 'IEC 60076' },
                 { id: 'vessel', meshName: 'Pressure_Vessel', name: 'Pressure Vessel — Bồn áp lực', sub: 'Bồn trụ ngang công nghiệp có tai cẩu hàn trên thân vỏ tròn', L: 7.5, W: 2.6, H: 2.6, weight: 42, cogX: 0, cogY: 0.05, cogZ: 0, badge: 'Vessel' },
@@ -451,9 +437,9 @@
             state.craneType = 'hook_only';
             state.beamType = 'spreader';
             state.slingType = 'chain';
-            state.isoCode = '42P1';
-            state.tareT = 4.80;
-            state.maxPayloadT = 40.20;
+            state.isoCode = '42P3';
+            state.tareT = 5.00;
+            state.maxPayloadT = 40.00;
             state.maxGrossT = 45.00;
             state.slingLength = 8.00;
             state.upperSlingLength = 8.00;

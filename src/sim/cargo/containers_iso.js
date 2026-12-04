@@ -26,9 +26,10 @@
         /** ISO 1161 top/side aperture centres from outer L×W (not phủ bì edge). */
         function isoCornerHoleHalf(L, W) {
             let spanX = 5.853;
-            if (L >= 13.2) spanX = 13.557;
+            if (L >= 13.2) spanX = 13.509;
             else if (L >= 9.0) spanX = 11.985;
-            const spanZ = 2.259;
+            else if (L < 4.5) spanX = 2.787;
+            const spanZ = 2.259; // Exact ISO 1161 pitch (2.438 m castings), even on Pallet-Wide (W = 2.500 m)
             // Keep holes inside outer shell with standard casting inset
             const hx = Math.min(spanX * 0.5, L * 0.5 - 0.05);
             const hz = Math.min(spanZ * 0.5, W * 0.5 - 0.05);
@@ -1079,7 +1080,8 @@
             state.oogCargoW = Math.round(Math.min(cW, tireThickSafe + 0.12, maxInnerW) * 100) / 100;
             state.oogCargoH = Math.round(tireDia * 100) / 100;
 
-            // Hide CAD tarp / roof sheet / baked cargo that would pierce or sit flat at rim
+            // Hide legacy CAD tarp only when NOT using SafeLift3D 3.1 dedicated GLB variants
+            if (!group.userData?.isoSpec) {
             group.updateMatrixWorld(true);
             group.traverse(child => {
                 if (!child.isMesh || !child.geometry) return;
@@ -1108,6 +1110,7 @@
                     child.visible = hasTarp && !hasCargo;
                 }
             });
+            }
 
             if (hasCargo) {
                 const cargoGroup = new THREE.Group();
@@ -1193,7 +1196,7 @@
                 group.add(cargoGroup);
             }
 
-            if (!hasTarp) return;
+            if (!hasTarp || group.userData?.isoSpec) return;
 
             const tarpMat = new THREE.MeshStandardMaterial({
                 color: 0x3f6b4e, roughness: 0.78, metalness: 0.02, side: THREE.DoubleSide, depthWrite: true

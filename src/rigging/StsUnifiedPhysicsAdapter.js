@@ -1,4 +1,5 @@
-// @purpose: Bộ thích ứng vật lý STS chuẩn RAM/Bromma: Gắp trực tiếp dính khít 0.000 m lên 4 gù ISO, Đấu cáp 4 nhánh kéo/hạ êm theo đúng L0 không giật cáp, 4 cặp cáp tời giữ trục chống trôi ngang < 1.5 m & khóa chống xuyên nóc tuyệt đối
+// @purpose: Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc)
+import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../core/OhfSpecs.js';
 
 export const STS_TWISTLOCK_OFFSET = 0.34;
 export const isStsSpreaderBeam = (state) => state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
@@ -11,13 +12,14 @@ export function computeStsCableTautBeamY({ cargoRoofY = 2.591, lowerSlingL0 = 2.
   return cargoRoofY + vertDrop + Math.max(0.20, Number(twistlockOffset) || STS_TWISTLOCK_OFFSET);
 }
 
-/** Seats STS Spreader rigid body flush on top of container roof (2 mm solver margin, 0 mm visual gap). */
-export function adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH, L, W, directMode = false }) {
+/** Seats STS Spreader rigid body flush on top of container roof (or +2.438m on OHF top receivers). */
+export function adjustStsNonPenetratingPose({ beamSpec, cargoPos, cargoH, L, W, directMode = false, ohfMode = false }) {
   if (!beamSpec) return beamSpec;
   const safeL = Math.max(4.0, beamSpec.L || L || 12.192);
   const safeW = Math.min(2.438, Math.max(2.2, beamSpec.W || W || 2.438));
   const safeH = Math.max(STS_TWISTLOCK_OFFSET * 2, beamSpec.H || STS_TWISTLOCK_OFFSET * 2);
-  const exactFlushY = (cargoPos?.y || 1.3) + (cargoH || 2.591) * 0.5 + safeH * 0.5 + 0.002;
+  const ohfLift = ohfMode ? OHF_STACK_HEIGHT_M : 0;
+  const exactFlushY = (cargoPos?.y || 1.3) + (cargoH || 2.591) * 0.5 + safeH * 0.5 + ohfLift + 0.002;
   const curPos = beamSpec.pos || { x: cargoPos?.x || 0, y: exactFlushY, z: cargoPos?.z || 0 };
   const targetY = directMode ? exactFlushY : Math.max(curPos.y, exactFlushY);
   return { ...beamSpec, L: safeL, W: safeW, H: safeH, pos: { x: directMode ? (cargoPos?.x || 0) : curPos.x, y: targetY, z: directMode ? (cargoPos?.z || 0) : curPos.z } };
@@ -41,9 +43,10 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
 
   const cargoH = Math.max(0.5, Number(state.H) || 2.591);
   const baseRoofY = (phy.cargoPos ? phy.cargoPos.y : cargoH * 0.5) + cargoH * 0.5;
-  const oogExtra = (state.cargoType === 'flatrack' && state.oogHasCargo !== false) ? Math.max(0, Number(state.oogOh) || 0) : 0;
-  const roofY = Number.isFinite(cargoRoofY) ? Math.max(baseRoofY + oogExtra, cargoRoofY) : (baseRoofY + oogExtra);
-  const halfH = Math.max(STS_TWISTLOCK_OFFSET, Number(stsHalfH) || STS_TWISTLOCK_OFFSET);
+  const ohfOn = isStsOhfActive(state);
+  const oogExtra = (!ohfOn && state.cargoType === 'flatrack' && state.oogHasCargo !== false) ? Math.max(0, Number(state.oogOh) || 0) : 0;
+  const roofY = ohfOn ? baseRoofY : (Number.isFinite(cargoRoofY) ? Math.max(baseRoofY + oogExtra, cargoRoofY) : (baseRoofY + oogExtra));
+  const halfH = Math.max(STS_TWISTLOCK_OFFSET, Number(stsHalfH) || STS_TWISTLOCK_OFFSET) + (ohfOn ? OHF_STACK_HEIGHT_M : 0);
   const minCenterY = roofY + halfH;
 
   // Direct Twistlock mode: zero air gap at every hoist elevation (0 -> 5 -> 0 m) when corners are intact
@@ -134,7 +137,8 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
   const bHz = Math.max(0.75, bDims.w * 0.42);
   const mblBaseN = Math.max(250000, (state?.wllPerLeg || 25) * 5 * 9810);
 
-  const minRoofHoistY = (bridge.floorY || 0) + H + bHy * 2 + 0.12;
+  const ohfLift = isStsOhfActive(state) ? OHF_STACK_HEIGHT_M : 0;
+  const minRoofHoistY = (bridge.floorY || 0) + H + bHy * 2 + ohfLift + 0.12;
   bridge.setMinHoistY?.(minRoofHoistY);
 
   // 1. Upper suspension: 4 PARALLEL VERTICAL RopeJoints anchored to trolley axis (x, z)

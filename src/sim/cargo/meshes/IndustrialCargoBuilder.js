@@ -32,7 +32,7 @@ export function applyXRayToCargo(group, isXray) {
       }
       if (isXray) { mat.transparent = true; mat.opacity = 0.28; mat.depthWrite = false; }
       else { mat.transparent = mat.userData.origTransparent; mat.opacity = mat.userData.origOpacity; mat.depthWrite = mat.userData.origDepthWrite; }
-      mat.needsUpdate = true;
+      // Never set mat.needsUpdate = true here: opacity/transparent/depthWrite update live without stalling WebGL shader recompile!
     });
   });
 }
@@ -157,13 +157,9 @@ export function buildCargoMeshCore(type, L, W, H, ctx) {
     return g;
   };
 
-  if (tryBuildIsoCadCargo(group, type, L, W, H, ctx)) return finishCargoGroup(group);
+  if (tryBuildIsoCadCargo(group, type, L, W, H, { ...ctx, applyXRayToCargo })) return finishCargoGroup(group);
 
-  if (type === 'iso40' || type === 'iso40hc' || type === 'reefer' || type === 'opentop' || type === 'flatrack' || type === 'isotank' || type === 'platform' || type === 'container_40ft_glb') {
-    addIsoFamily(group, type === 'container_40ft_glb' ? 'iso40' : type, L, W, H);
-  } else if (type === 'container' || type === 'container_20ft_glb') {
-    addCorrugatedShell(group, L, W, H, MATS.containerBlue.clone());
-  } else if (type === 'crate') {
+  if (type === 'crate') {
     buildCrateMesh(THREE, MATS, group, L, W, H);
   } else if (type === 'vessel') {
     buildVesselMesh(THREE, MATS, group, L, W, H);

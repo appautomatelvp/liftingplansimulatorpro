@@ -15,18 +15,22 @@ export function cargoWrapSolid(pad, deps) {
     const { THREE, state, phy, resolveDeckOogGeometry } = deps;
     const p = Math.max(0.02, pad || 0.03);
     const { cargoType, L, W, H } = state;
-    if (cargoType === 'flatrack') {
+    const isFlatRack = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc'
+        || cargoType === 'flatrack45hc' || cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed';
+    const isPlatform = cargoType === 'platform' || cargoType === 'platform20';
+    if (isFlatRack || isPlatform) {
         const hasCargo = state.oogHasCargo !== false;
         const st = phy.oogState ? phy.oogState.status : 'secured';
-        const deckTopY = -H * 0.5 + 0.30;
+        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatform ? 0.646 : 0.620);
+        const deckTopY = -H * 0.5 + Math.min(H, deckH);
         if (hasCargo && st !== 'falling' && st !== 'grounded') {
             const geom = (typeof resolveDeckOogGeometry === 'function')
                 ? resolveDeckOogGeometry(L, W, H, deckTopY)
                 : null;
             const cL = geom ? geom.cL : THREE.MathUtils.clamp(state.oogCargoL || L * 0.72, 1.5, 14.5);
             const cW = geom ? geom.cW : THREE.MathUtils.clamp(state.oogCargoW || W * 1.28, 1.0, 5.2);
-            const cH = geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8);
-            const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12);
+            const cH = (geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8)) + 0.09;
+            const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12) + 0.01;
             const baseOx = geom ? geom.offsetX : (state.oogCargoOffsetX || 0);
             const baseOz = geom ? geom.offsetZ : (state.oogCargoOffsetZ || 0);
             return {
@@ -42,19 +46,21 @@ export function cargoWrapSolid(pad, deps) {
         }
         return {
             ox: 0,
-            oy: -H * 0.5 + 0.15,
+            oy: -H * 0.5 + Math.min(H, deckH) * 0.5,
             oz: 0,
             hx: L * 0.5 + p,
-            hy: 0.15 + p,
+            hy: Math.min(H, deckH) * 0.5 + p,
             hz: W * 0.5 + p,
             roofY: deckTopY + p,
             bottomY: -H * 0.5 + p
         };
     }
-    if (cargoType === 'opentop') {
-        const floorTopY = -H * 0.5 + 0.18;
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
+    if (isTarpOt || isHardTopOpen) {
+        const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
         const hasCargo = state.oogHasCargo !== false;
-        const hasTarp = state.oogTarp !== false;
+        const hasTarp = isTarpOt && state.oogTarp !== false;
         const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.84, 1.2, L - 0.22);
         const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 0.88, 0.9, W - 0.16);
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);
@@ -122,10 +128,12 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
     const p = Math.max(0.015, pad || 0.025);
     const { cargoType, L, W, H } = state;
 
-    if (cargoType === 'opentop') {
-        const floorTopY = -H * 0.5 + 0.18;
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
+    if (isTarpOt || isHardTopOpen) {
+        const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
         const hasCargo = state.oogHasCargo !== false;
-        const hasTarp = state.oogTarp !== false;
+        const hasTarp = isTarpOt && state.oogTarp !== false;
         const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.84, 1.2, L - 0.22);
         const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 0.88, 0.9, W - 0.16);
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);
@@ -155,23 +163,27 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
         return floorTopY + p;
     }
 
-    if (cargoType === 'flatrack') {
-        const deckTopY = -H * 0.5 + 0.30;
+    const isFlatRackRoof = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc' || cargoType === 'flatrack45hc';
+    const isPlatformRoof = cargoType === 'platform' || cargoType === 'platform20';
+    if (isFlatRackRoof || isPlatformRoof) {
+        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatformRoof ? 0.631 : 0.612);
+        const deckTopY = -H * 0.5 + Math.min(H, deckH);
+        const isCollapsed = isPlatformRoof || state.isoVariant === 'collapsed';
         const hasCargo = state.oogHasCargo !== false;
         const st = phy.oogState ? phy.oogState.status : 'secured';
         if (hasCargo && st !== 'falling' && st !== 'grounded') {
-            const ox = (st === 'sliding' && phy.oogState) ? phy.oogState.localPos.x : 0;
-            const oz = (st === 'sliding' && phy.oogState) ? phy.oogState.localPos.z : 0;
+            const ox = (state.oogCargoOffsetX || 0) + ((st === 'sliding' && phy.oogState) ? phy.oogState.localPos.x : 0);
+            const oz = (state.oogCargoOffsetZ || 0) + ((st === 'sliding' && phy.oogState) ? phy.oogState.localPos.z : 0);
             const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.72, 1.5, 14.5);
             const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 1.28, 1.0, 5.2);
-            const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8);
-            const dunnageTopY = deckTopY + 0.10;
+            const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8) + 0.09;
+            const dunnageTopY = deckTopY + 0.13;
             if (Math.abs(lx - ox) <= cL * 0.5 + p && Math.abs(lz - oz) <= cW * 0.5 + p) {
                 return dunnageTopY + cH + p;
             }
         }
         if (Math.abs(lx) > L * 0.5 + p || Math.abs(lz) > W * 0.5 + p) return null;
-        if (Math.abs(lx) >= L * 0.5 - 0.22 - p) return H * 0.5 + p;
+        if (!isCollapsed && Math.abs(lx) >= L * 0.5 - 0.27 - p) return H * 0.5 + p;
         return deckTopY + p;
     }
 

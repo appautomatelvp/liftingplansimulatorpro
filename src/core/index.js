@@ -61,6 +61,28 @@ export {
     evaluateTaglineSafety,
     computeMinObstacleClearance
 } from './TaglineAndObstacleEngine.js';
+export {
+    DEFAULT_DUAL_HOOK_CONFIG,
+    evaluateDualHookLift
+} from './DualHookTandemEngine.js';
+export {
+    ISO_FAMILIES,
+    ISO_CONTAINER_CATALOG,
+    ISO_CODE_LIST,
+    getIsoFamilyById,
+    listIsoSpecsByFamily,
+    isIsoContainerCargoType,
+    getIsoContainerSpec,
+    isOpenTopTarpIsoSpec,
+    isHardTopIsoSpec,
+    isOogCapableIsoSpec,
+    getIsoTwistlockSpan,
+    resolveIsoSpecFromState,
+    resolveContainerGlbUrl,
+    buildIsoLibraryPresets,
+    listAll46GlbUrls,
+    listAll23GlbUrls
+} from './IsoContainerCatalog.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';

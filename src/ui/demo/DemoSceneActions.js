@@ -1,7 +1,7 @@
 // @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động)
 import { healAllBrokenCablesAndResetFlags } from '../../sim/session/modules/FullResetHealHelper.js';
 import { LIGHTING_PRESETS } from '../../graphics/HorizonSkyDome.js';
-import { sampleTimeLapseAtmosphere, applyTimeLapseAtmosphere } from './DemoTimeLapseSky.js';
+import { sampleTimeLapseAtmosphere, applyTimeLapseAtmosphere, prewarmDemoEnvironments } from './DemoTimeLapseSky.js';
 import { createDemoSmoothTransitions } from './DemoSmoothTransitions.js';
 
 export { sampleTimeLapseAtmosphere };
@@ -60,26 +60,32 @@ export function createDemoSceneActions(runtime = null) {
     if (drawer?.classList.contains('drawer-open')) clickEl('#btn-close-drawer');
   };
 
-  /** Turns off all overlapping technical visual overlays cleanly before switching showcase topics. */
+  /** Turns off all overlapping technical visual overlays in 1 single batched pass (zero DOM event cascade). */
   const clearAllTechOverlays = () => {
-    setToggleButton('btn-toggle-cad-edges', false);
-    setToggleButton('btn-xray', false);
-    setToggleButton('btn-toggle-vectors', false);
-    setCheckbox('chk-disp-cog', false);
-    setCheckbox('chk-disp-angle-gizmo', false);
-    setCheckbox('chk-disp-ruler', false);
     const st = getState();
+    if (st?.xrayCargo) setToggleButton('btn-xray', false);
     if (st?.displayOptions) {
+      const hadCad = Boolean(st.displayOptions.showCADEdges);
+      const hadVec = Boolean(st.displayOptions.showVectors);
       Object.assign(st.displayOptions, {
         showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off',
         showVectors: false, showForces: false, showRuler: false
       });
+      if (hadCad) setToggleButton('btn-toggle-cad-edges', false);
+      if (hadVec) setToggleButton('btn-toggle-vectors', false);
+      if (typeof document !== 'undefined') {
+        ['chk-disp-cog', 'chk-disp-angle-gizmo', 'chk-disp-ruler'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
+      }
       if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
     }
     if (st) st.xrayCargo = false;
   };
 
-  const applySkyTime = (skyTime) => {
+  const applySkyTime = (skyTime, smooth = true) => {
+    if (smooth && transitions.startAtmosphereTransition({ skyTime, durSec: 0.42 })) return;
     setInputVal('sel-gfx-preset', 'industrial_daylight', 'change');
     const em = typeof window !== 'undefined' ? window.envManager : null;
     if (em?.applyVietnamHorizonAtmosphere) {
@@ -88,10 +94,16 @@ export function createDemoSceneActions(runtime = null) {
     }
   };
 
-  const setOverlays = ({ clearFirst, preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler } = {}) => {
+  const setOverlays = ({ clearFirst, preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler, instantAtmo = false } = {}) => {
     if (clearFirst) clearAllTechOverlays();
-    if (skyTime) applySkyTime(skyTime);
-    else if (preset) setInputVal('sel-gfx-preset', preset, 'change');
+    if (skyTime) applySkyTime(skyTime, !instantAtmo);
+    else if (preset) {
+      if (!instantAtmo && transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.38 })) {
+        // Fast 0.38s cross-fade via pre-warmed PMREM cache
+      } else {
+        setInputVal('sel-gfx-preset', preset, 'change');
+      }
+    }
     if (cad !== undefined) setToggleButton('btn-toggle-cad-edges', cad);
     if (xray !== undefined) setToggleButton('btn-xray', xray);
     if (cog !== undefined) setCheckbox('chk-disp-cog', cog);
@@ -217,7 +229,7 @@ export function createDemoSceneActions(runtime = null) {
   const execute = (action, params = {}) => {
     closeUiPanels();
     switch (action) {
-      case 'cinemaReveal': setProjection(false); setOverlays(params); setWeather(params); break;
+      case 'cinemaReveal': prewarmDemoEnvironments(); setProjection(false); setOverlays({ ...params, instantAtmo: true }); setWeather(params); break;
       case 'setVisualOverlays':
       case 'setAtmosphere':
       case 'setFocusInspect': setOverlays(params); break;

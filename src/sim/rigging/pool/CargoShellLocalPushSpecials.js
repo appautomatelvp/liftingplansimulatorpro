@@ -112,10 +112,13 @@ export function pushOutOfCargoShellLocalSpecials(q, p, up, deps) {
         return true;
     }
 
-    if (cargoType === 'opentop') {
-        const floorTopY = -H * 0.5 + 0.18;
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
+    if (isTarpOt || isHardTopOpen) {
+        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165;
+        const floorTopY = -H * 0.5 + deckH;
         const hasCargo = state.oogHasCargo !== false;
-        const hasTarp = state.oogTarp !== false;
+        const hasTarp = isTarpOt && state.oogTarp !== false;
         const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.84, 1.2, L - 0.22);
         const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 0.88, 0.9, W - 0.16);
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);
@@ -157,12 +160,20 @@ export function pushOutOfCargoShellLocalSpecials(q, p, up, deps) {
         return true;
     }
 
-    if (cargoType === 'flatrack') {
-        const deckTopY = -H * 0.5 + 0.30;
-        releaseLocalBox(q, 0, -H * 0.5 + 0.15, 0, L * 0.5 + p, 0.15 + p, W * 0.5 + p, up);
-        [-1, 1].forEach(sx => {
-            releaseLocalBox(q, sx * (L * 0.5 - 0.11), 0, 0, 0.11 + p, H * 0.5 + p, W * 0.5 + p, up);
-        });
+    const isFlatRack = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc'
+        || cargoType === 'flatrack45hc' || cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed';
+    const isPlatform = cargoType === 'platform' || cargoType === 'platform20';
+    if (isFlatRack || isPlatform) {
+        const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatform ? 0.646 : 0.620);
+        const deckTopY = -H * 0.5 + Math.min(H, deckH);
+        const isFixedEnd = cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed';
+        const isCollapsed = isPlatform || (!isFixedEnd && state.isoVariant === 'collapsed');
+        releaseLocalBox(q, 0, -H * 0.5 + Math.min(H, deckH) * 0.5, 0, L * 0.5 + p, Math.min(H, deckH) * 0.5 + p, W * 0.5 + p, up);
+        if (!isCollapsed) {
+            [-1, 1].forEach(sx => {
+                releaseLocalBox(q, sx * (L * 0.5 - 0.135), 0, 0, 0.135 + p, H * 0.5 + p, W * 0.5 + p, up);
+            });
+        }
         const oogStatus = phy.oogState ? phy.oogState.status : 'secured';
         if (state.oogHasCargo !== false && oogStatus !== 'falling' && oogStatus !== 'grounded') {
             const geom = (typeof resolveDeckOogGeometry === 'function')
@@ -170,8 +181,8 @@ export function pushOutOfCargoShellLocalSpecials(q, p, up, deps) {
                 : null;
             const cL = geom ? geom.cL : THREE.MathUtils.clamp(state.oogCargoL || L * 0.72, 1.5, 14.5);
             const cW = geom ? geom.cW : THREE.MathUtils.clamp(state.oogCargoW || W * 1.28, 1.0, 5.2);
-            const cH = geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8);
-            const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12);
+            const cH = (geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8)) + 0.09;
+            const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12) + 0.01;
             const baseOx = geom ? geom.offsetX : (state.oogCargoOffsetX || 0);
             const baseOz = geom ? geom.offsetZ : (state.oogCargoOffsetZ || 0);
             const ox = baseOx + ((oogStatus === 'sliding' && phy.oogState) ? phy.oogState.localPos.x : 0);
@@ -181,13 +192,7 @@ export function pushOutOfCargoShellLocalSpecials(q, p, up, deps) {
         return true;
     }
 
-    if (cargoType === 'platform') {
-        const deckH = Math.max(0.22, H * 0.55);
-        releaseLocalBox(q, 0, -H * 0.5 + deckH * 0.5, 0, L * 0.5 + p, deckH * 0.5 + p, W * 0.5 + p, up);
-        return true;
-    }
-
-    if (cargoType === 'isotank') {
+    if (cargoType === 'isotank' || cargoType === 'isotankgas' || cargoType === 'isotank40') {
         const cylR = Math.min(W, H) * 0.43 + p;
         const halfCyl = L * 0.46 + p;
         if (Math.abs(q.x) <= halfCyl) {

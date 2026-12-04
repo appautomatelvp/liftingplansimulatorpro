@@ -7,17 +7,17 @@ export function applyStsAttachMode(mode, deps) {
         syncSlingSlidersFromState, updateRiggingBOMUI
     } = deps;
 
-    let next = mode === 'cable' ? 'cable' : 'direct';
-    if (state.stsTwinLift && next === 'cable') {
+    let next = mode === 'cable' ? 'cable' : (mode === 'ohf' ? 'ohf' : 'direct');
+    if (state.stsTwinLift && next !== 'direct') {
         next = 'direct';
         const status = document.getElementById('sim-status-text');
         if (status) {
             status.textContent = (typeof L === 'function')
                 ? L(
-                    'Twin-lift uses direct twistlocks only (8 pins). Cable hang on outer corners is disabled.',
-                    'Twin-lift chỉ gắp twistlock (8 chốt). Không dùng cáp treo 4 góc ngoài (không thực tế).'
+                    'Twin-lift uses direct twistlocks only (8 pins). Cable hang / OHF is disabled.',
+                    'Twin-lift chỉ gắp twistlock (8 chốt). Không dùng cáp treo hay khung OHF cho Twin-lift.'
                 )
-                : 'Twin-lift chỉ gắp twistlock — không dùng cáp 4 góc ngoài.';
+                : 'Twin-lift chỉ gắp twistlock — không dùng cáp hay OHF.';
         }
     }
     state.stsAttachMode = next;
@@ -42,7 +42,7 @@ export function applyStsAttachMode(mode, deps) {
             phy.twinCableFlare.active = false;
         }
     }
-    if (next === 'direct') {
+    if (next === 'direct' || next === 'ohf') {
         state.lowerSlingLength = 0.06;
         state.upperSlingLength = 0.28;
         state.slingLength = state.upperSlingLength;
@@ -114,7 +114,7 @@ export function applyStsSpreaderSize(size, opts, deps) {
         state.stsTwinLift = true;
         state.stsSizeFt = 40;
         ft = 40;
-        if (state.stsAttachMode === 'cable') state.stsAttachMode = 'direct';
+        if (state.stsAttachMode !== 'direct') state.stsAttachMode = 'direct';
     } else {
         state.stsTwinLift = false;
         ft = Number(size) || 40;
@@ -195,7 +195,7 @@ export function applyStsSpreaderSize(size, opts, deps) {
 
     if (typeof rebuildCargoAndRig === 'function') rebuildCargoAndRig(true);
     else if (typeof rebuildSpreaderVisuals === 'function') rebuildSpreaderVisuals();
-    if ((state.stsAttachMode || 'direct') === 'direct' && typeof seatStsSpreaderToCargo === 'function') {
+    if ((state.stsAttachMode || 'direct') !== 'cable' && typeof seatStsSpreaderToCargo === 'function') {
         seatStsSpreaderToCargo();
     } else if (typeof syncHookToRigTaut === 'function') {
         syncHookToRigTaut();

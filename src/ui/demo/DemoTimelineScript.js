@@ -27,37 +27,37 @@ export const DEMO_CUES = Object.freeze([
     params: { clearFirst: true, preset: 'dark_studio', windMs: 3.5, gust: false, rainMmH: 0 }
   },
 
-  // ── ACT 2 (00:19 – 00:38) — Visual & CAD Detail (Strict Show-Then-Hide) ──
+  // ── ACT 2 (00:19 – 00:38) — Visual & CAD Detail (Strict Show-Then-Hide, Full Spreader+Cargo Framing) ──
   {
-    tSec: 19.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.30, distMult: 1.04, focusMode: 'rig',
+    tSec: 19.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.30, distMult: 1.14, focusMode: 'rig',
     vi: 'HỒI 2 · NÉT VẼ KHUNG KỸ THUẬT CAD EDGES — ĐỘ CHÍNH XÁC HÌNH HỌC 3D',
     en: 'ACT 2 · TECHNICAL CAD FEATURE EDGES — 3D GEOMETRIC PRECISION',
     action: 'setVisualOverlays',
     params: { clearFirst: true, preset: 'dark_studio', cad: true }
   },
   {
-    tSec: 23.0, chapter: 1, camMode: 'fly', orbitDir: -1, yawRate: 0.11, pitchTarget: 0.28, distMult: 1.02, focusMode: 'rig',
+    tSec: 23.0, chapter: 1, camMode: 'fly', orbitDir: -1, yawRate: 0.11, pitchTarget: 0.28, distMult: 1.14, focusMode: 'rig',
     vi: 'SOI XUYÊN X-RAY & CHIẾU TRỌNG TÂM CoG TRONG KHÔNG GIAN 3D',
     en: 'X-RAY STRUCTURAL VIEW & 3D CENTRE OF GRAVITY (CoG) PROJECTION',
     action: 'setVisualOverlays',
     params: { clearFirst: true, xray: true, cog: true }
   },
   {
-    tSec: 26.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.32, distMult: 1.06, focusMode: 'rig',
+    tSec: 26.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.32, distMult: 1.16, focusMode: 'rig',
     vi: 'CUNG GÓC SLING β/α & TRƯỜNG VÉC-TƠ LỰC CĂNG CÁP THỜI GIAN THỰC',
     en: 'LIVE SLING ANGLE GIZMO (β/α) & 3D TENSION FORCE VECTOR FIELD',
     action: 'setVisualOverlays',
     params: { clearFirst: true, angleGizmo: true, vectors: true }
   },
   {
-    tSec: 28.5, chapter: 1, camMode: 'angle', targetYaw: 0.0, pitchTarget: 0.24, distMult: 1.12, focusMode: 'rig',
+    tSec: 28.5, chapter: 1, camMode: 'angle', targetYaw: 0.0, pitchTarget: 0.24, distMult: 1.18, focusMode: 'rig',
     vi: 'CHUYỂN 1 CHẠM: BẢN VẼ 2D ORTHOGRAPHIC · LIGHT CAD SHEET',
     en: 'ONE-TAP BLUEPRINT: 2D ORTHOGRAPHIC PROJECTION · LIGHT CAD SHEET',
     action: 'setProjectionAndTheme',
     params: { clearFirst: true, mode2D: true, preset: 'print_plan' }
   },
   {
-    tSec: 33.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.11, pitchTarget: 0.30, distMult: 1.08, focusMode: 'rig',
+    tSec: 33.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.11, pitchTarget: 0.30, distMult: 1.16, focusMode: 'rig',
     vi: 'TRỞ VỀ 3D PHỐI CẢNH · PHÒNG ĐÈN DARK STUDIO CAE',
     en: 'BACK TO 3D PERSPECTIVE · DARK STUDIO CAE LIGHTING',
     action: 'setProjectionAndTheme',
@@ -66,18 +66,18 @@ export const DEMO_CUES = Object.freeze([
 
   // ── ACT 3 (00:38 – 00:57) — Site Environment & Smooth S-Curve Trial Lift ──
   {
-    tSec: 38.0, chapter: 2, camMode: 'fly', orbitDir: 1, yawRate: 0.09, pitchTarget: 0.30, distMult: 1.08, focusMode: 'rig',
+    tSec: 38.0, chapter: 2, camMode: 'fly', orbitDir: 1, yawRate: 0.09, pitchTarget: 0.30, distMult: 1.16, focusMode: 'rig',
     vi: 'HỒI 3 · BẦU TRỜI KHÍ QUYỂN 09:00 SÁNG — ÁNH SÁNG TÁN XẠ THỰC TẾ',
     en: 'ACT 3 · 09:00 MORNING ATMOSPHERIC SKY — PHYSICALLY BASED SUNLIGHT',
     action: 'setSkyAndSite',
     params: { clearFirst: true, skyTime: '09:00' }
   },
   {
-    tSec: 42.0, chapter: 2, camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.28, distMult: 1.06, focusMode: 'rig',
-    vi: 'HOÀNG HÔN 17:00 · ĐÀ KÊ GỖ DUNNAGE · NỀN DỐC 3.0° & THƯỚC CAO ĐỘ 3D',
-    en: '17:00 GOLDEN SUNSET · TIMBER DUNNAGE · 3.0° SLOPE & 3D ELEVATION RULER',
+    tSec: 42.0, chapter: 2, camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.28, distMult: 1.16, focusMode: 'rig',
+    vi: 'HOÀNG HÔN 17:00 · NỀN DỐC 3D 3.0° MƯỢT & THƯỚC CAO ĐỘ 3D',
+    en: '17:00 GOLDEN SUNSET · SMOOTH 3.0° 3D SLOPE & ELEVATION RULER',
     action: 'setSkyAndSite',
-    params: { clearFirst: true, preset: 'sunset', dunnageQty: '4', dunnageSection: '250x250', slopeDeg: 3.0, rampSec: 2.2, ruler: true }
+    params: { clearFirst: true, preset: 'sunset', slopeDeg: 3.0, rampSec: 2.0, ruler: true }
   },
   {
     tSec: 48.0, chapter: 2, camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'rig',
@@ -110,18 +110,18 @@ export const DEMO_CUES = Object.freeze([
     params: { windMs: 20, gust: true, rainMmH: 85, rampSec: 3.0, sway: true }
   },
 
-  // ── ACT 5 (01:17 – 01:38) — 6-DOF Rupture + ONLY Brief 3.3s Close-Up on Cut/Impact -> Wide Framing ──
+  // ── ACT 5 (01:17 – 01:38) — 6-DOF Rupture with Subtle Impact Shake & Full Spreader+Cargo Framing ──
   {
-    tSec: 77.2, chapter: 4, camMode: 'fly', orbitDir: 1, yawRate: 0.13, pitchTarget: 0.32, distMult: 1.08, focusMode: 'rig',
-    vi: 'HỒI 5 · CẮT CÁP DƯỚI ĐẦU TIÊN ĐÚNG NHỊP — SÓNG QUẬT & MẤT CÂN BẰNG 6-DOF!',
-    en: 'ACT 5 · FIRST LOWER SLING RUPTURE ON THE DROP — 6-DOF IMBALANCE!',
+    tSec: 77.2, chapter: 4, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.32, distMult: 1.14, focusMode: 'rig',
+    vi: 'HỒI 5 · CẮT CÁP DƯỚI ĐẦU TIÊN ĐÚNG NHỊP — RUNG CHẤN & MẤT CÂN BẰNG 6-DOF!',
+    en: 'ACT 5 · FIRST LOWER SLING RUPTURE ON THE DROP — 6-DOF IMPACT & IMBALANCE!',
     action: 'cutDynamicCable',
-    params: { clearFirst: true, preferTier: 'lower', fractureOn: true, shake: 0.30 }
+    params: { clearFirst: true, preferTier: 'lower', fractureOn: true, shake: 0.24 }
   },
   {
-    tSec: 78.2, chapter: 4, camMode: 'angle', targetYaw: 0.92, pitchTarget: 0.26, distMult: 0.68, focusMode: 'cargo',
-    vi: 'CẬN CẢNH SÓNG QUẬT CÁP ĐỨT & VA CHẠM VẬT LÝ TRỌNG TRƯỜNG',
-    en: 'BRIEF CLOSE-UP · PARTED CABLE WHIP & GRAVITY IMPACT',
+    tSec: 78.2, chapter: 4, camMode: 'angle', targetYaw: 0.85, pitchTarget: 0.28, distMult: 1.08, focusMode: 'rig',
+    vi: 'QUAN SÁT TRỌN SPREADER & KIỆN HÀNG — SÓNG QUẬT CÁP ĐỨT & LẬT NGHIÊNG',
+    en: 'FULL SPREADER & CARGO VIEW · PARTED CABLE WHIP & GRAVITY TILT',
     action: 'setFocusInspect',
     params: {}
   },

@@ -1,5 +1,6 @@
-// @purpose: Ước tính tự trọng kết cấu dầm và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu)
+// @purpose: Ước tính tự trọng kết cấu dầm (gồm cả Khung OHF khi bật) và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu)
 import { memberCatalog, memberStore, memberSpec, memberDiameter } from './BeamCatalogAndMass.js';
+import { isStsOhfActive, getOhfSpecForFt } from '../../../core/OhfSpecs.js';
 
 export function estimateMemberStructuralMassKg(id, deps) {
     const { state } = deps;
@@ -76,6 +77,9 @@ export function computeRiggingMassBreakdown(deps) {
         } else {
             const cat = memberCatalog(state);
             beamMassKg = cat.length ? cat.reduce((s, m) => s + estimateMemberStructuralMassKg(m.id, deps), 0) : 450;
+        }
+        if (isStsOhfActive(state)) {
+            beamMassKg += getOhfSpecForFt(state.stsSizeFt || 40).tareT * 1000;
         }
     }
 

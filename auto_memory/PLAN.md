@@ -1,78 +1,47 @@
-# KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `PHASE 1, 2, 3 & 4 DONE` *(Chỉ còn Giai đoạn 5 — Nâng phối hợp 2 Móc Cẩu Dual-Hook / Tandem & Upending đang chờ lệnh & duyệt mở `[LOCK-01]` từ Founder)*
-> **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
-> **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
-> **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
+# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D 3.4 (FLAT RACK 20FT ĐÚNG ĐỘ DÀY + CẤN HÀNG BẬT NGƯỢC · DEMO 60 FPS KHÔNG GIẬT · DỌN CODE/ASSET CHẾT · PHÂN LOẠI CẨM NANG 10 HỌ)
+
+- **STATUS:** `COMPLETED` (Đã hoàn tất 5/5 Phase · 32/32 Golden & regression Vitest + Build + `check:dist` + Playwright Chromium E2E `2/2 passed` · 0 lỗi console)
+- **Nhánh làm việc:** `draft/safelift3d-3-0-phase5-dual-hook-143004122026`
+- **Khóa `[LOCK-01..06]`:** **0 file khóa bị đụng tới** (giữ nguyên `manifest.js` và Physics Quarantine; mọi file mới/sửa `<= 250` dòng kèm `// @purpose:`).
 
 ---
 
-## 1. MỤC TIÊU CHIẾN LƯỢC & 3 GÓC NHÌN ĐỊNH HƯỚNG
-Chuyển đổi toàn diện **SafeLift3D** sang phiên bản **3.0** đứng vững trên 3 góc nhìn:
-1. **Chuyên gia Làm hàng Cảng biển & Kỹ sư Nâng hạ (Below-the-Hook Appointed Person):** Tập trung 100% từ **móc cẩu trở xuống** (nơi kỹ sư thực sự thiết kế mỗi ngày), gỡ bỏ xe cẩu 3D & bảng tải hãng cẩu để thay bằng **Biên Móc Cẩu Tham Khảo (`Hook Reference Envelope`: `Hook SWL`, `Max Headroom`, `DAF`, `Hook Tare`)**, chuẩn hóa cơ khí kho dụng cụ, kiểu buộc *Bridle / Choker / Basket*, hành trình **A → B**, xoay hướng và dây mồi **Tagline**.
-2. **Kiến trúc sư 3D Physics & SaaS:** Cô lập lõi tính toán SI, không làm gãy dữ liệu phương án cũ (Backward-Compatible 100%), gỡ bỏ rào cản Trial 24h để mở miễn phí cho cộng đồng và chuyển trọng tâm doanh thu sang **B2B Enterprise Custom** (Kho dụng cụ & Hạn kiểm định doanh nghiệp, Custom 3D Asset, Method Statement PDF thương hiệu riêng).
-3. **Người Gác Cổng Pháp Lý & Bản Quyền (IP & Legal Guardian):**
-   - **0% Thương hiệu bên thứ 3:** Xóa sạch tên hãng (`Liebherr`, `LTM 1200`, `LR 1300`, `Bromma`, `Stinis`, `ZPMC`, `Modulift`, `Crosby`, `Carrier`, `Thermo King`, `Kato`...) trên toàn bộ giao diện, mô hình, danh mục và báo cáo.
-   - **0% Sao chép Tiêu chuẩn Độc quyền:** Gỡ bỏ mọi tuyên bố *"Compliant with ASME / DNV / EN / ISO..."*; chỉ dùng công thức cơ học vật lý phổ quát kèm nhãn **"Tính toán tham chiếu nguyên lý cơ học kỹ thuật (Engineering Mechanics Reference Calculation)"** và **Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật (Engineering Disclaimer)** trên UI & mọi bản PDF.
-   - **100% Tuân thủ Âm nhạc Demo:** Ghi rõ nguồn **`"Freaky" — Aylex (freetouse.com)`** trên thanh Demo HUD & Credits; giữ Demo miễn phí 100% cho cộng đồng; bổ sung chế độ **Tắt nhạc / Âm thanh Công nghiệp Tổng hợp Web Audio (CC0)** cho gói Enterprise.
+## PHASE 1 — FLAT RACK 20FT ĐÚNG ĐỘ DÀY THỚT ĐÁY + HIỆU ỨNG CẤN HÀNG BẬT NGƯỢC (CẨM NANG 3D & XƯỞNG 3D)
+1. **Giữ nguyên thớt đáy đúng ISO 668 khi gập vách (`22P3` 20ft mỏng `0.362m`, `42P3/45P3/L5P3` 40/45ft dày `0.620m`):**
+   - Nguyên nhân gốc đã xác minh: file `22P3_Collapsed.glb` có chiều cao `0.648m` (cỡ thớt 40ft), khiến thớt 20ft bị phình dày gấp đôi khi chuyển từ Erected → Collapsed.
+   - Giải pháp: **KHÔNG tráo sang file `*_Collapsed.glb`** — giữ nguyên `*_Erected.glb` chuẩn và gập 2 khớp bản lề thật `EndWall_Front_Pivot` / `EndWall_Rear_Pivot` (`±90°`) nằm lọt khít trên thớt đáy nguyên bản (`0%` đổi độ dày, `0%` chớp khung hình). Cập nhật thông số tham chiếu `collapsedH` của `22P3` trong `IsoSpecsSpecial.js` về `0.400 m` (chuẩn ISO 20ft Flat Rack).
+2. **Hiệu ứng va cấn hàng bật ngược (Bounce-Back Collision) trong `FlatRackWallAnimator.js`:**
+   - Thêm hàm `animateFlatRackWallBlockedBounce(root, { hitProgress: 0.24, onComplete })`: khi Flat Rack đang dựng vách (`erected`) và **ĐANG CÓ HÀNG** (`oogEnabled` / `oogHasCargo === true`) mà người dùng bấm **Gập vách**:
+     - Hai cánh vách gập vào ~20° → **đụng cấn vào kiện hàng** → khựng & rung phản lực rồi **bật ngược trở lại vị trí dựng đứng `0°`**!
+     - Hiện thông báo rõ bằng tiếng Việt/Anh ở cả Cẩm nang 3D lẫn Xưởng 3D: *"⚠️ Đang có hàng trên sàn nên vách bị cấn — không thể gập! Hãy chuyển sang 'Cont rỗng', gập vách trước rồi mới bật lại hàng."*
+   - Khi đang ở trạng thái **Cont rỗng** → gập vách phẳng mượt mà; sau khi đã gập vách phẳng → cho phép bật lại **Có hàng** bình thường!
 
----
+## PHASE 2 — NÂNG CẤP SHOWREEL DEMO 3D MƯỢT 60 FPS (0 GIẬT X-RAY · NỀN DỐC 3D TỨC THÌ · BAO QUÁT TOÀN CẢNH + RUNG ĐỨT CÁP · 0 TRỄ PHA)
+1. **Triệt tiêu hoàn toàn giật khi bật/tắt X-Ray (`IndustrialCargoBuilder.js`, `shell_rebuild.js`):**
+   - Bỏ `state.xrayCargo` khỏi `meshKey` trong `shell_rebuild.js` để bật/tắt X-Ray **KHÔNG phá hủy & dựng lại 3D container**.
+   - Trong `applyXRayToCargo`: KHÔNG gán `mat.needsUpdate = true` mỗi lần đổi `opacity` (tránh ép WebGL biên dịch lại toàn bộ PBR shader trên luồng chính gây đứng hình 500ms).
+2. **Nền dốc 3D hiện khối đầy đủ tức thì từ khung hình 1, không giật (`SmoothGroundSlope.js`, `DemoSceneActions.js`):**
+   - Nguyên nhân gốc: `SmoothGroundSlope.js` ẩn khối nêm đất cũ ngay khi `slopeDeg` bắt đầu nghiêng, khiến sàn chỉ còn tấm phẳng lơ lửng không có khối đất 3D bên dưới; đồng thời `DemoSceneActions` gọi đổi `dunnageQty`/`dunnageSection` gây 2 lần dựng lại hình học đúng lúc nâng dốc.
+   - Giải pháp: tạo sẵn 1 khối nêm nền 3D động (`DynamicSlopeWedge3D`) ngay trong `dunnageGroup` co giãn chiều cao theo `sin(slopeRad)` trực tiếp ở 60 FPS (0 rebuild, hiện khối 3D đầy đủ tức thì ngay khi bắt đầu nghiêng!) và gom bước đặt dunnage trước khi bắt đầu nghiêng.
+3. **Bao quát toàn bộ Hook + Spreader + Kiện hàng & Rung chấn nhẹ khi đứt cáp (`DemoCameraRig.js`, `DemoTimelineScript.js`, `DemoDirector.js`):**
+   - Khóa toàn bộ góc quay Demo ở `focusMode: 'rig'` với `distMult >= 1.12` (bỏ góc zoom chặt `0.68` cắt mất spreader/hook), mở rộng `computeRigFrustumFit` bao trọn từ đáy sàn đến đỉnh móc + hai đầu spreader.
+   - Thêm hiệu ứng **rung chấn camera vi chấn mượt** (`triggerImpactShake`) ngay tại pha cắt cáp đứt để người xem cảm nhận rõ xung lực đứt cáp & vật lý 6-DOF trong khi vẫn nhìn trọn cả spreader lẫn kiện hàng.
+4. **Triệt tiêu trễ 1–2 giây khi chuyển pha camera & hiệu ứng (`DemoCameraRig.js`, `DemoTimeLapseSky.js`, `DemoSceneActions.js`):**
+   - Pre-warm đủ cả **5 preset ánh sáng Demo** (`dark_studio`, `print_plan`, `industrial_daylight`, `sunset`, `night`) rải nhẹ ở đầu Demo (trước đây thiếu `print_plan` & `dark_studio` nên lúc chuyển bản vẽ 2D bị khựng).
+   - Rút gọn độ trễ chuyển pha `cueBlendTimer` từ `0.85s → 0.25s`, tăng độ bám mượt của camera (`lambda` 2.1 → 4.5) và rút thời gian chuyển sáng từ `0.75s → 0.38s` để mọi chuyển cảnh bắt nhịp tức thì, dứt khoát.
 
-## 2. KIỂM TOÁN FILE `[LOCKED]` CẦN XIN PHÉP FOUNDER MỞ KHÓA CÓ KIỂM SOÁT
+## PHASE 3 — PHÂN LOẠI CONTAINER TAB 2 CẨM NANG ĐỒNG BỘ 100% VỚI XƯỞNG 3D
+1. Trong `src/academy/academy_renderer.js` và `src/academy/cargo_standards_data.js` (và `cargo_standards_iso_a.js` / `b.js`):
+   - Gắn `familyId` đúng 10 Họ ISO của Xưởng 3D (`dry`, `reefer`, `opentop`, `halfheight`, `hardtop`, `flatrack`, `tank`, `platform`, `bulk_vent`, `openside_pw`) và `project` cho 8 Hàng Dự Án.
+   - Thêm thanh lọc nhanh 12 nút ngay đầu Tab 2 (**Tất cả (23)** · **10 Họ Container ISO** · **⚡ Hàng Dự Án & Cơ Giới (8)**), đồng thời khi xem "Tất cả" phân chia rõ 2 khu vực **1.1A Hệ Container ISO (10 Họ)** và **1.1B Hàng Dự Án & Cơ Giới (8 Khối 3D)** y hệt Xưởng 3D!
 
-Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang thuộc danh sách `[LOCKED]` (`STATE.md` mục 3) liên quan trực tiếp đến rủi ro thương hiệu / nhãn tiêu chuẩn:
+## PHASE 4 — DỌN SẠCH 27 FILE CODE/ASSET CHẾT (~27 MB, 0 NƠI SỬ DỤNG)
+Xóa đúng 27 file đã kiểm toán xác nhận 0 nơi import/tham chiếu:
+1. Code JS chết: `src/ui/custom_cargo_composer.js` (219 dòng, không có nơi nào import).
+2. 26 file mô hình container `.obj`/`.mtl` cũ ở `public/assets/models/` (~26.5 MB, đã thay thế hoàn toàn bởi 46 `.glb` chuẩn ISO v8 tại `public/models/containers/` — gồm cả file `container_reefer_40hc_thermoking.obj` mang tên hãng cũ):
+   - `container_22g1_20ft.obj`, `Container_high.mtl`, `Container_Reefer_40HC_Real-v2.mtl`, `container_reefer_40hc_real_v2.obj`, `container_reefer_40hc_thermoking.obj`, `conts20ft.obj`, `reefer_40hc.obj`, `ISO_Containers_Realistic_HighDetail.mtl`, và 18 file `iso_*.obj`.
+   - **GIỮ NGUYÊN** mọi file đang dùng (`bus.obj`, `container_20ft.glb`, `container_40ft.glb`, `crosby_shackle.glb`, `modulift_spreader.glb`, `sts_crane.glb`, `STS_Spreader_*.obj`, `STS_Spreader.mtl`).
 
-| Giai đoạn cần mở | Mã khóa & File cụ thể | Lý do bắt buộc cần chạm | Phạm vi sửa cam kết (An toàn 100%) |
-| :--- | :--- | :--- | :--- |
-| **Giai đoạn 1** *(Cần duyệt ngay)* | **`[LOCK-02]`** `src/core/standards/hardware.js`, `RiggingRuleEngine.js`, `belowTheHook.js`, `slingAngle.js`, `wireRope.js`, `chain.js`, `syntheticSling.js` | Đang chứa chuỗi văn bản thương hiệu (`Crosby`) và mã tên tổ chức tiêu chuẩn (`ASME B30.9`, `ASME B30.26`, `EN 1492-1`, `EN 818-4`) xuất ra UI & PDF. | **CHỈ đổi chuỗi tên/nhãn mô tả** sang thuật ngữ cơ học trung tính (*"Forged Alloy Bow Shackle"*, *"Trigonometric Load Factor Reference"*). **GIỮ NGUYÊN 100% công thức toán học & số liệu kiểm thử Golden Test.** |
-| **Giai đoạn 1** *(Cần duyệt ngay)* | **`[LOCK-03]`** `src/core/CraneLoadChartEngine.js` | Đang chứa trực tiếp tên & bảng tải của `Liebherr LTM 1200-5.1`, `Liebherr LR 1300`, `Kato KR-500`. | Ngắt hoàn toàn khỏi runtime chính (thay bằng file mới `src/core/HookEnvelopeEngine.js`) **VÀ** trung tính hóa toàn bộ tên hãng/chuỗi mô tả bên trong `CraneLoadChartEngine.js` để mã nguồn không còn tên thương hiệu độc quyền. |
-| **Giai đoạn 1 & 2** *(Cần duyệt ngay)* | **`[LOCK-06]`** `src/seo/mini_tools_engine.js` *(đánh dấu 🔒 trong `MAP.md`)* | Đang gắn nhãn `ASME B30.9` và tính `Crane Outrigger Ground Pressure`. | Trung tính hóa nhãn thành *"Reference Calculation"* + chuyển công cụ tính chân chống cẩu sang **Áp lực Đè Sàn/Đà Kê Dưới Kiện Hàng & Chiều Cao Dưới Móc (Headroom)**. *(Hai file bảo mật `firestoreSanitize.js` & `localDataStore.js` **TUYỆT ĐỐI KHÔNG ĐỤNG**).* |
-| **Giai đoạn 3** *(Xin phép sau khi xong GĐ 1-2)* | **`[LOCK-04]`** `firestore.rules` | Mở thêm quyền cho Kho dụng cụ & Lịch kiểm định cấp Doanh nghiệp (`orgs/{orgId}/equipment/*`). | Chưa đụng ở Giai đoạn 1 & 2. |
-| **Giai đoạn 5** *(Xin phép sau khi xong GĐ 1-4)* | **`[LOCK-01]`** `src/core/physics-world/RiggingMultibodyBridge.js` | Thêm thân móc thứ 2 (`hook_block_2`) cho chế độ nâng phối hợp 2 móc (Tandem / Upending). | Chưa đụng ở Giai đoạn 1 → 4. **`[LOCK-05]` (`manifest.js` & 6 shims) KHÔNG ĐỤNG xuyên suốt cả 5 giai đoạn.** |
-
----
-
-## 3. GIẢ ĐỊNH KỸ THUẬT & BIỆN PHÁP CHỐNG RỦI RO
-- **Tương thích ngược dữ liệu cũ (Backward-Compatible Migration):**
-  - Các phương án đã lưu trước đây có `preset: "liebherr_studio"`, `beamType: "modulift_spreader"`, `hwType: "crosby_shackle_17t"` hoặc `craneType: "mobile_telescopic"` sẽ được tự động ánh xạ êm sang mã trung tính mới (`industrial_daylight`, `spreader`, `bow_shackle`, `hook_only`) thông qua hàm chuẩn hóa `normalizeLegacyNeutralIds(snapshot)` — **0 lỗi crash phương án cũ của khách**.
-- **Rủi ro vọt quá 250 dòng/file:**
-  - Mọi logic mới đều viết thành module độc lập `<= 220` dòng (`HookEnvelopeEngine.js`, `EngineeringDisclaimer.js`, `NeutralBrandAliases.js`, `Cc0IndustrialAudio.js`...), các file lớn cũ (`app/index.html`, `telemetry.js`, `compliance.js`) sẽ **giảm số dòng** nhờ dọn bỏ khối giao diện Cần cẩu 3D & Bảng tải LMI.
-
----
-
-## 4. MVP LÀM NGAY — GIAI ĐOẠN 1: PHÁP LÝ/BẢN QUYỀN, TINH GỌN BELOW-THE-HOOK & MỞ MIỄN PHÍ CỘNG ĐỒNG (8/8 BƯỚC HOÀN TẤT ✅)
-
-- [x] **Bước 1.1:** Tạo `src/core/EngineeringDisclaimer.js`, `src/core/NeutralBrandAliases.js`, `src/core/HookEnvelopeEngine.js` & export qua `src/core/index.js`.
-- [x] **Bước 1.2:** Trung tính hóa chuỗi tên hãng & tiêu chuẩn trong `[LOCK-02]` `src/core/standards/*`, `[LOCK-03]` `CraneLoadChartEngine.js`, `AssetManager.js`, `AssetSpecs.js`, `RiggingDictionary.js`, `equipment.json` (100% giữ nguyên công thức toán học).
-- [x] **Bước 1.3:** Tạo `src/ui/HookEnvelopeUiController.js`, gắn `initHookEnvelopeBridge()` ở `src/app/boot.js`, cập nhật `state.js` & rút gọn `telemetry.js` (-153 dòng) ngắt bảng tải cẩu/chân chống khỏi runtime chính.
-- [x] **Bước 1.4:** Đổi Tab 5 sang **`🪝 5. Biên móc`** (`Hook Reference Envelope`), gỡ khối Outrigger ở Tab 6, ẩn mục xe cẩu trong Thư viện 3D, trung tính hóa nhãn mesh/BOM (`app/index.html`, `DrawerAndPanelController.js`, `RiggingBomUiRenderer.js`, `ReeferMachineryMesh.js`).
-- [x] **Bước 1.5:** Đổi preset ánh sáng chính sang `'industrial_daylight'` (giữ alias ngược `'liebherr_studio'`), gắn Engineering Disclaimer + xóa nhãn ASME/DNV & watermark đỏ trong `RiskAssessmentReport.js`, `LiftPlanModel.js`, `compliance.js`, `branding.js`, `UiDictPhysicsControls.js`, `HoistTrialAndResetBinder.js`.
-- [x] **Bước 1.6:** Tạo `src/ui/demo/Cc0IndustrialAudio.js` (âm thanh công nghiệp 100% CC0 cho Enterprise), hiển thị trang trọng `🎵 "Freaky" — Aylex (freetouse.com)` + nút đổi chế độ `Nhạc Aylex / CC0 / Tắt` trên `DemoHudOverlay.js` & `DemoDirector.js`.
-- [x] **Bước 1.7:** Mở miễn phí toàn bộ lõi 3D cộng đồng trong `tier_entitlements.js` + định nghĩa 3 khóa B2B Enterprise (`b2bWarehouseInspection`, `b2bCustom3dAssets`, `b2bBrandedMethodStatementPdf`), tắt banner đếm ngược Trial 24h & watermark đỏ màn hình 3D trong `session.js`.
-- [x] **Bước 1.8:** Cập nhật `[LOCK-06]` `mini_tools_engine.js`, `sample_gallery_data.js` và toàn bộ 12 trang SEO tĩnh (`index.html`, `vi/index.html`, `gallery/`, `tools/`, `vi/cong-cu/`), tạo `test/hook_envelope_engine.test.js` & `test/ip_and_trademark_guard.test.js` — 99/99 Vitest (`571/571`), `architecture:gate`, `vite build`, `check:dist` & kiểm thử trực quan 3D 5/5 xanh 100%.
-
-*(Toàn bộ 3 cụm `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]` đã được KHÓA LẠI nguyên trạng trong `STATE.md`.)*
-
----
-
-## 5. BỔ SUNG SAU — LỘ TRÌNH GIAI ĐOẠN 2 → GIAI ĐOẠN 5 (THỰC HIỆN LẦN LƯỢT SAU KHI CHỐT GIAI ĐOẠN 1)
-
-### GIAI ĐOẠN 2: CẨM NANG HỌC THUẬT 2D CÔNG KHAI SONG NGỮ (`Public 2D Knowledge Hub` — HOÀN TẤT ✅)
-- [x] **Kho dữ liệu học thuật 2D song ngữ VI/EN (`<= 210` dòng/file):** `src/academy/gear_anatomy_data.js` (10 dụng cụ Dưới Móc Cẩu + kiểm định loại bỏ), `src/academy/cargo_standards_data.js` (8 nhóm Container & Hàng Dự Án + đà kê), `src/academy/glossary_data.js` (12 thuật ngữ trực quan + công thức cơ học phổ quát).
-- [x] **Bộ sơ đồ vector SVG tự vẽ 100% sạch bản quyền:** `src/academy/academy_svg_diagrams.js` (16 sơ đồ kỹ thuật chuẩn bản vẽ).
-- [x] **Giao diện tương tác, tìm kiếm tức thì & cầu nối 1 chạm vào Xưởng 3D:** `src/academy/academy_renderer.js`, `src/academy/academy.css`, `academy/index.html` (EN), `vi/cam-nang/index.html` (VI), đăng ký `vite.config.js` & `public/sitemap.xml` (14 URL), gắn điều hướng nổi bật ở trang chủ & thư viện mẫu.
-- [x] **Kiểm thử tự động & thực tế:** `test/academy_2d_hub.test.js` + `seo_assets.test.js` + `ip_and_trademark_guard.test.js` (19/19 xanh), `vite build` (15 trang), `check:dist` & kiểm thử trình duyệt 5/5 (0 lỗi console).
-
-### GIAI ĐOẠN 3: KHO DỤNG CỤ 3D CƠ KHÍ THỰC CHIẾN, KIỂU BUỘC CHUYÊN GIA & TẦNG B2B ENTERPRISE (HOÀN TẤT ✅ — 0 chạm `[LOCKED]`)
-- [x] **Lõi cơ học Kiểu buộc, Pa-lăng chỉnh CoG & 6 Bài mẫu Chuyên gia:** `src/core/HitchAndPlaybookEngine.js` (Direct/Choker với giảm tải góc thắt `<120°`/Basket + cảnh báo đệm góc cáp vải, tính rút chỉnh nhánh cáp bằng Pa-lăng xích/Tăng đơ cho kiện lệch CoG, và 6 Expert Playbooks chuẩn cảng biển).
-- [x] **Giao diện thực chiến trong Xưởng 3D (Tab 4):** `src/ui/HitchAndPlaybookUiController.js` gắn qua 1 dòng `#hitch-playbook-mount` ở `app/index.html` & `src/app/boot.js` (chuyển Direct/Choker/Basket, bật/tắt Miếng lót góc, bấm Pa-lăng cân CoG 1 chạm & 6 Bài mẫu Chuyên gia).
-- [x] **Lõi & Giao diện Kế hoạch Kiểm định Kho Dụng cụ B2B:** `src/core/EnterpriseInspectionPlanner.js` + `src/saas/enterprise_inspection_ui.js` gắn vào `workspace_views.js`, `workspace_dashboard.js` & `equipment_3d_bridge.js` — tự động phân loại Hạn kiểm định, **khóa tự động không cho lắp thiết bị quá hạn lên 3D**, hiển thị tỷ lệ tuân thủ kho và xuất **Báo cáo Kế hoạch Kiểm định PDF A4 (kèm Disclaimer) & Excel/CSV**.
-- [x] **Kiểm thử tự động & thực tế:** `test/hitch_playbooks_and_b2b_inspection.test.js` (`5/5`), tổng `24/24` test mới xanh 100%, `architecture:gate`, `vite build`, `check:dist` & kiểm thử thực tế trên trình duyệt 6/6 (`0` lỗi console). *(Ghi chú: chưa cần mở `[LOCK-04]` `firestore.rules` vì đã dùng an toàn trên collection `users/{uid}/equipment` sẵn có.)*
-
-### GIAI ĐOẠN 4: MÔ PHỎNG HÀNH TRÌNH A → B, XOAY HƯỚNG, DÂY MỒI (`TAGLINE`) & VẬT CẢN HÀNG HẢI (HOÀN TẤT ✅ — 0 chạm `[LOCKED]`)
-- [x] **Lõi Lộ trình A → Waypoints → B & Target Yaw:** `src/core/LiftMissionEngine.js` (3 kịch bản cảng mẫu, nội suy S-Curve mượt, xoay hướng kiện hàng tại đích).
-- [x] **Lõi Dây mồi Tagline, Line of Fire & Khoảng hở Vật cản Hàng hải:** `src/core/TaglineAndObstacleEngine.js` (bán kính Drop Zone, cảnh báo đỏ `LINE_OF_FIRE` khi đứng trong vùng rơi hoặc góc `> 45°`, giảm chấn lắc 1/2 dây mồi, 4 vật cản cảng mẫu & đo khoảng hở 3D AABB `SAFE / TIGHT / COLLISION`).
-- [x] **Lớp vẽ 3D & Điều khiển Tab 6:** `src/ui/LiftMission3DVisualizer.js` (vẽ quỹ đạo 3D, điểm mốc, vòng Drop Zone, 1–2 sợi dây mồi + hình người cầm dây, khối vật cản bán trong suốt & chạy trình diễn mượt 60 FPS) + `src/ui/LiftMissionUiController.js` gắn vào `#drawer-page-site` (`app/index.html` + `src/app/boot.js`).
-- [x] **Kiểm thử tự động & trực quan 3D:** `test/mission_tagline_obstacles.test.js` (`3/3`), `27/27` test 3.0 xanh, `architecture:gate`, `vite build`, `check:dist` & kiểm thử 3D thực tế 4/4 (`0` lỗi console).
-
-### GIAI ĐOẠN 5: NÂNG PHỐI HỢP 2 MÓC CẨU (`DUAL-HOOK / TANDEM LIFT & UPENDING`)
-- *(Xin mở `[LOCK-01]` `RiggingMultibodyBridge.js` ở giai đoạn này)* Hỗ trợ **2 Móc Cẩu Độc Lập (`Main Hook #1` + `Aux/Tail Hook #2`)** với 2 biên `Hook Reference Envelope` riêng, giải chính xác bài toán **chia tải động giữa 2 móc** khi cẩu song song kiện siêu trường (*Tandem Lift*) hoặc **xoay dựng đứng thiết bị từ nằm ngang sang thẳng đứng (*Upending* bồn áp lực / trụ điện gió)**.
+## PHASE 5 — KIỂM THỬ TOÀN DIỆN (VITEST + ARCHITECTURE GATE + BUILD + PLAYWRIGHT CHROMIUM)
+- Cập nhật & chạy Golden Tests (Flat Rack 20ft `0.400m` & giữ thớt đáy, bounce-back khi cấn hàng, Demo zero-rebuild X-Ray + DynamicSlopeWedge3D + framing + impact shake, phân loại 10 họ Tab 2 Cẩm nang).
+- Chạy `npm run architecture:gate`, `npx vitest run`, `npm run build`, `npm run check:dist`, và Playwright Chromium E2E (`0` lỗi console).

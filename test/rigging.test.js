@@ -564,7 +564,12 @@ describe('3D Rigging Testbed, Hardware Geometry & Mass Deductions', () => {
             simApi.setCargoType(type, L, W, H);
             const vis = simApi.getCargoVisual();
             expect(vis).toBeTruthy();
-            expect(vis.children.length).toBeGreaterThan(15);
+            if (type === 'isotank') {
+                expect(vis.userData.isoSpec?.isoCode).toBe('22T6');
+                expect(vis.children.length).toBeGreaterThanOrEqual(1);
+            } else {
+                expect(vis.children.length).toBeGreaterThan(15);
+            }
             const st = simApi.getState();
             for (const lug of st.lugs) {
                 expect(Number.isFinite(lug.x)).toBe(true);

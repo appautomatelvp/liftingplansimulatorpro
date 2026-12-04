@@ -10,6 +10,10 @@ export function bindCargoAndOogCards(deps) {
         syncCoGSlidersFromState
     } = deps;
 
+    if (typeof window !== 'undefined') {
+        window.syncOogCargoUI = syncOogCargoUI;
+    }
+
     // 3. X-Ray Cargo Toggle
     const btnXray = document.getElementById('btn-xray');
     if (btnXray) {
@@ -88,7 +92,12 @@ export function bindCargoAndOogCards(deps) {
             }
             rebuildCargoAndRig(true);
             resetToInitialPreLiftState();
-            if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.reset?.();
+            if (typeof window !== 'undefined') {
+                window.SafeLiftUnifiedPhysics?.reset?.();
+                window.dispatchEvent(new CustomEvent('safelift:cargo-changed', {
+                    detail: { cargoType: state.cargoType, isoCode: state.isoCode }
+                }));
+            }
             if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
         });
     });
@@ -144,7 +153,9 @@ export function bindCargoAndOogCards(deps) {
         if (!el) return;
         el.addEventListener('input', e => {
             let val = parseFloat(e.target.value);
-            const isOT = state.cargoType === 'opentop' || state.cargoType === 'opentop40';
+            const isOT = state.cargoType === 'opentop' || state.cargoType === 'opentop40'
+                || state.cargoType === 'opentop40hc' || state.cargoType === 'halfheight'
+                || state.cargoType === 'hardtop20' || state.cargoType === 'hardtop40' || state.cargoType === 'hardtop40hc';
             if (isOT && key === 'oogCargoW') val = Math.min(val, Math.max(0.85, state.W - 0.40));
             if (isOT && key === 'oogCargoL') val = Math.min(val, Math.max(1.2, state.L - 0.40));
             state[key] = val;

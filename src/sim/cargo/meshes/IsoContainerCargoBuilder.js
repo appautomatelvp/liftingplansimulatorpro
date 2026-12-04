@@ -1,157 +1,232 @@
-// @purpose: Dựng nhánh CAD chuẩn ISO Container (20ft/40ft/HC/Reefer/OpenTop/FlatRack/Platform/ISO Tank) với tỷ lệ & vật liệu nguyên bản
-function addHcCornerStripes(THREE, group, L, W, H) {
-  const stripeGeo = new THREE.BoxGeometry(0.32, 0.12, 0.02);
-  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.2 });
-  [-L / 2 + 0.20, L / 2 - 0.20].forEach((cx) => {
-    [-W / 2 - 0.01, W / 2 + 0.01].forEach((cz) => {
-      const stripe = new THREE.Mesh(stripeGeo, stripeMat);
-      stripe.position.set(cx, H / 2 - 0.12, cz);
-      group.add(stripe);
-    });
-  });
+// @purpose: Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG)
+import {
+  resolveIsoSpecFromState,
+  resolveContainerGlbUrl,
+  isOpenTopTarpIsoSpec,
+  isHardTopIsoSpec
+} from '../../../core/IsoContainerCatalog.js';
+import {
+  getCachedIsoContainerClone,
+  loadIsoContainerGlb
+} from '../../../graphics/IsoContainerGlbLoader.js';
+import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
+import { detectSceneBgMode, resolveSmartColorForContext } from '../../../graphics/SmartContainerColorPolicy.js';
+import {
+  syncOpenTopRoofBows,
+  setFlatRackEndWallsProgress,
+  animateFlatRackEndWalls
+} from '../../../graphics/FlatRackWallAnimator.js';
+import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
+
+function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight, cargoH) {
+  if (!root || !spec) return;
+  if (isOpenTopTarpIsoSpec(spec)) {
+    const prevOh = state._openTopOverHeight;
+    state._openTopOverHeight = Boolean(overHeight);
+    syncOpenTopRoofBows(root, { showRoofBows: state.oogRoofBows !== false, overHeight });
+    if (prevOh !== state._openTopOverHeight && typeof window !== 'undefined') {
+      window.__ISO_SELECTOR_API__?.refresh?.();
+    }
+  }
+  if (spec.variantType === 'wall') {
+    // Always seat the authentic Base_Frame bottom flush at -cargoH/2 so 20ft (0.362m) & 40ft (0.620m) never change deck thickness!
+    if (collapsed) {
+      root.position.y = -cargoH * 0.5;
+      setFlatRackEndWallsProgress(root, 1);
+    } else if (state._animateFlatRackErect) {
+      state._animateFlatRackErect = false;
+      setFlatRackEndWallsProgress(root, 1);
+      animateFlatRackEndWalls(root, {
+        fromProgress: 1,
+        toProgress: 0,
+        durationMs: 820,
+        staggerMs: 80,
+        onComplete: () => {
+          if (typeof window !== 'undefined') window.sceneRenderer?.invalidateShadows?.();
+        }
+      });
+    } else {
+      setFlatRackEndWallsProgress(root, 0);
+    }
+  }
 }
 
-function stripOpenTopRoofTriangles(THREE, clone) {
-  clone.traverse((child) => {
-    if (!child.isMesh || !child.geometry?.attributes?.position) return;
-    const geo = child.geometry;
-    const pos = geo.attributes.position;
-    const norm = geo.attributes.normal;
-    const uv = geo.attributes.uv;
-    const newPos = [], newNorm = norm ? [] : null, newUv = uv ? [] : null;
-    for (let i = 0; i < pos.count; i += 3) {
-      if (pos.getY(i) > 2.37 && pos.getY(i + 1) > 2.37 && pos.getY(i + 2) > 2.37) continue;
-      for (let j = 0; j < 3; j++) {
-        const idx = i + j;
-        newPos.push(pos.getX(idx), pos.getY(idx), pos.getZ(idx));
-        if (newNorm) newNorm.push(norm.getX(idx), norm.getY(idx), norm.getZ(idx));
-        if (newUv) newUv.push(uv.getX(idx), uv.getY(idx));
-      }
-    }
-    const openGeo = new THREE.BufferGeometry();
-    openGeo.setAttribute('position', new THREE.Float32BufferAttribute(newPos, 3));
-    if (newNorm) openGeo.setAttribute('normal', new THREE.Float32BufferAttribute(newNorm, 3));
-    if (newUv) openGeo.setAttribute('uv', new THREE.Float32BufferAttribute(newUv, 2));
-    openGeo.computeVertexNormals();
-    child.geometry = openGeo;
+function isBrowserHttp() {
+  return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
+}
+
+function isOpenTopOverHeight(state, spec, H) {
+  const isTarpOt = isOpenTopTarpIsoSpec(spec);
+  const isOpenHardTop = isHardTopIsoSpec(spec) && state?.isoVariant === 'openRoof';
+  if ((!isTarpOt && !isOpenHardTop) || state?.oogHasCargo === false) return false;
+  const deckY = Number.isFinite(state?.measuredDeckTopY) ? state.measuredDeckTopY : (spec.deckTopY || 0.165);
+  const cargoH = Number(state?.oogCargoH) > 0.1 ? Number(state.oogCargoH) : (H * 1.15);
+  return (deckY + 0.10 + cargoH) > (H - 0.06);
+}
+
+function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
+  const holder = new THREE.Group();
+  holder.name = 'isoGlbPlaceholder';
+  const mat = new THREE.MeshStandardMaterial({
+    color: spec.category === 'reefer' ? 0xf1f5f9 : (spec.category === 'flatrack' ? 0x8b2620 : 0x1b3b5f),
+    roughness: 0.55,
+    metalness: 0.35
   });
+  const isDeckOnly = spec.category === 'platform' || collapsed;
+  if (isDeckOnly) {
+    const deckH = Math.min(H, spec.deckTopY || 0.620);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(L, deckH, W), mat);
+    mesh.position.y = -H * 0.5 + deckH * 0.5;
+    holder.add(mesh);
+  } else if (spec.category === 'flatrack') {
+    const deckH = Math.min(H * 0.35, spec.deckTopY || 0.620);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(L, deckH, W), mat);
+    deck.position.y = -H * 0.5 + deckH * 0.5;
+    const wt = spec.endWallThick || 0.25;
+    const wh = Math.max(0.4, H - deckH);
+    const wL = new THREE.Mesh(new THREE.BoxGeometry(wt, wh, W), mat);
+    wL.position.set(-L * 0.5 + wt * 0.5, -H * 0.5 + deckH + wh * 0.5, 0);
+    const wR = wL.clone();
+    wR.position.x = L * 0.5 - wt * 0.5;
+    holder.add(deck, wL, wR);
+  } else {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), mat);
+    holder.add(mesh);
+  }
+  return holder;
+}
+
+function attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx) {
+  const { THREE, state, addDeckOogCargoOverlay, addOpenTopOogCargoAndTarp } = ctx;
+  if (spec.category === 'flatrack' || spec.category === 'platform') {
+    if (typeof addDeckOogCargoOverlay === 'function') {
+      addDeckOogCargoOverlay(group, L, W, H, deckTopLocalY);
+    }
+  } else if (isOpenTopTarpIsoSpec(spec)) {
+    if (typeof addOpenTopOogCargoAndTarp === 'function') {
+      addOpenTopOogCargoAndTarp(group, L, W, H);
+    }
+    // Mount 40x18 dynamic draped PVC tarp for 22U1/42U1/45U1 AND Half-Height 28U1 when Tarp ON & cargo rises above rail
+    if (state.oogTarp !== false && overHeight) {
+      const oldTarp = group.getObjectByName('openTopTarpaulin');
+      if (oldTarp) group.remove(oldTarp);
+      const deckAbs = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (spec.deckTopY || 0.165);
+      const cargoH = Number(state.oogCargoH) > 0.1 ? Number(state.oogCargoH) : (H * 1.15);
+      const cargoTopLocalY = -H * 0.5 + deckAbs + 0.10 + cargoH;
+      const dynTarp = buildOpenTopDynamicTarpGroup(THREE, {
+        L, W, H,
+        cargoL: Number(state.oogCargoL) || L * 0.80,
+        cargoW: Number(state.oogCargoW) || Math.min(1.4, W * 0.72),
+        cargoTopY: cargoTopLocalY,
+        cargoOffsetX: Number(state.oogCargoOffsetX) || 0,
+        cargoOffsetZ: Number(state.oogCargoOffsetZ) || 0,
+        marginM: 0.045
+      });
+      group.add(dynTarp);
+    }
+  } else if (isHardTopIsoSpec(spec) && roofOpen) {
+    // Hard-Top with steel roof removed: show OOG cargo without PVC tarp
+    if (typeof addOpenTopOogCargoAndTarp === 'function') {
+      const prevTarp = state.oogTarp;
+      state.oogTarp = false;
+      addOpenTopOogCargoAndTarp(group, L, W, H);
+      state.oogTarp = prevTarp;
+    }
+  }
 }
 
 export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
-  const {
-    THREE, state, customCargoMeshes, tintIsoCadClone, stampIsoTopTwistlockHoles,
-    addOpenTopOogCargoAndTarp, measureCadDeckTopY, addDeckOogCargoOverlay,
-    installIsoTankPressureVesselBarrel, addIsoTankXBracing, buildFrom20ftCadLengthened,
-    addReeferMachineryUnit, addOpenTopTopAssembly
-  } = ctx;
+  const { THREE, state } = ctx;
+  const spec = resolveIsoSpecFromState({ ...state, cargoType: type, L, H });
+  if (!spec) return false;
 
-  const isTrue20ftDry = (type === 'container' || type === 'container_20ft_glb');
-  const isStandardDryIso = (isTrue20ftDry || type === 'iso40' || type === 'container_40ft_glb'
-    || type === 'iso40hc' || type === 'iso20hc' || type === 'iso45hc'
-    || type === 'container10' || type === 'iso53hc');
-  const isReefer = (type === 'reefer' || type === 'reefer20');
-  const isOpenTop = (type === 'opentop' || type === 'opentop40');
-  const isIsoModelFamily = (isStandardDryIso || isReefer || isOpenTop
-    || type === 'flatrack' || type === 'flatrack20' || type === 'isotank'
-    || type === 'platform' || type === 'platform20' || type === 'halfheight' || type === 'drybulk');
-  const dedicatedProto = customCargoMeshes && customCargoMeshes[type];
-
-  const mountDedicatedIsoCad = (srcRoot, bodyColorFallback) => {
-    const src = srcRoot.clone(true);
-    const keepMats = !!(srcRoot.userData && (srcRoot.userData.keepMaterials || srcRoot.userData.isoRealisticV2));
-    if (!keepMats && bodyColorFallback != null) tintIsoCadClone(src, bodyColorFallback);
-    else src.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
-    const bbox = new THREE.Box3().setFromObject(src);
-    const sz = bbox.getSize(new THREE.Vector3());
-    src.position.sub(bbox.getCenter(new THREE.Vector3()));
-    if (sz.x > 0.01 && sz.y > 0.01 && sz.z > 0.01) src.scale.multiply(new THREE.Vector3(L / sz.x, H / sz.y, W / sz.z));
-    src.updateMatrixWorld(true);
-    src.position.sub(new THREE.Box3().setFromObject(src).getCenter(new THREE.Vector3()));
-    group.add(src);
-    return group;
-  };
-
-  if (dedicatedProto && isIsoModelFamily) {
-    mountDedicatedIsoCad(dedicatedProto, null);
-    if (isStandardDryIso || isReefer || isOpenTop) stampIsoTopTwistlockHoles(group, L, W, H);
-    if (isOpenTop) addOpenTopOogCargoAndTarp(group, L, W, H);
-    if (type === 'flatrack' || type === 'flatrack20') {
-      addDeckOogCargoOverlay(group, L, W, H, measureCadDeckTopY(group, L, W, H, -H / 2 + Math.min(0.60, H * 0.205)));
-    }
-    if (type === 'platform' || type === 'platform20') {
-      addDeckOogCargoOverlay(group, L, W, H, measureCadDeckTopY(group, L, W, H, H / 2 - 0.01));
-    }
-    if (type === 'isotank') {
-      installIsoTankPressureVesselBarrel(group, L, W, H);
-      const braceMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.36, metalness: 0.42, side: THREE.DoubleSide });
-      addIsoTankXBracing(group, L, W, H, braceMat);
-    }
-    return true;
-  }
-
-  if ((type === 'iso40' || type === 'container_40ft_glb' || type === 'iso40hc')
-    && customCargoMeshes && (customCargoMeshes.iso40 || customCargoMeshes.container_40ft_glb)) {
-    const src40 = customCargoMeshes.iso40 || customCargoMeshes.container_40ft_glb;
-    mountDedicatedIsoCad(src40, src40.userData?.isoRealisticV2 ? null : (type === 'iso40hc' ? 0x065f46 : 0x881337));
-    if (type === 'iso40hc' && !src40.userData?.isoRealisticV2) addHcCornerStripes(THREE, group, L, W, H);
-    return true;
-  }
-
-  if (!dedicatedProto && type === 'opentop' && customCargoMeshes?.container_22g1) {
-    if (buildFrom20ftCadLengthened(group, type, L, W, H)) return true;
-  }
-
-  const protoMesh = dedicatedProto || (isTrue20ftDry && customCargoMeshes?.container_22g1) || null;
-  if (!protoMesh) return false;
-
-  const clone = protoMesh.clone(true);
-  clone.updateMatrixWorld(true);
-  if (isOpenTop && state.oogTarp === false) stripOpenTopRoofTriangles(THREE, clone);
-
-  const isDedicatedReeferModel = (type === 'reefer' && (protoMesh === customCargoMeshes.reefer || protoMesh === customCargoMeshes.reefer_40hc));
-  if (isIsoModelFamily && !isDedicatedReeferModel) {
-    const bodyColor = (type === 'iso40' || type === 'container_40ft_glb') ? 0x881337
-      : (type === 'iso40hc' ? 0x065f46 : (type === 'reefer' ? 0xf8fafc : 0x1d4ed8));
-    const roughness = type === 'reefer' ? 0.35 : 0.42;
-    const metalness = type === 'reefer' ? 0.22 : 0.28;
-    clone.traverse((child) => {
-      if (!child.isMesh) return;
-      child.castShadow = true;
-      child.receiveShadow = true;
-      if (Array.isArray(child.material)) {
-        child.material = [
-          new THREE.MeshStandardMaterial({ color: bodyColor, roughness, metalness, name: `ContainerBody_${type}` }),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85, name: 'ContainerHardware_GalvanizedSteel' })
-        ];
-      } else if (child.material) {
-        child.material = new THREE.MeshStandardMaterial({ color: bodyColor, roughness, metalness });
-      }
+  const collapsed = spec.variantType === 'wall' && state.isoVariant === 'collapsed';
+  const roofOpen = spec.variantType === 'roof' && state.isoVariant === 'openRoof';
+  const hasTarp = state.oogTarp !== false;
+  const overHeight = isOpenTopOverHeight(state, spec, H);
+  // For collapsible Flat Racks (22P3/42P3/45P3/L5P3), ALWAYS load the authentic Erected .glb (1:1 deck thickness)
+  // and fold EndWall_Front/Rear_Pivot flush at ±90° so 20ft deck (0.362m) NEVER thickens to 0.648m!
+  const url = spec.variantType === 'wall'
+    ? spec.variants.erected
+    : resolveContainerGlbUrl(spec.isoCode, {
+      tarp: hasTarp,
+      overHeightCargo: isOpenTopTarpIsoSpec(spec) && overHeight,
+      collapsed: false,
+      roofOpen
     });
-  } else if (isDedicatedReeferModel) {
-    clone.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+  if (!url) return false;
+
+  const isWithTarp = url.includes('_WithTarp.glb');
+  const glbOpts = {
+    targetL: L,
+    targetW: W,
+    targetH: spec.variantType === 'wall' ? spec.ext.H : H,
+    isWithTarp,
+    hingeOverhangZ: spec.hingeOverhangZ || 0,
+    centerVertically: true
+  };
+  const paintOpts = { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly };
+  state.isoCode = spec.isoCode;
+  const bgMode = detectSceneBgMode();
+  const activeColor = resolveSmartColorForContext({
+    category: spec.category,
+    currentColor: state.containerColor,
+    bgMode
+  });
+  state.containerColor = activeColor;
+
+  const cached = getCachedIsoContainerClone(url, glbOpts);
+  const mountNode = new THREE.Group();
+  mountNode.name = 'isoContainerGlbHolder';
+  group.add(mountNode);
+
+  let deckTopAbs = spec.deckTopY || 0.165;
+  if (cached) {
+    if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
+    state.measuredDeckTopY = deckTopAbs;
+    if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
+    applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
+    mountNode.add(cached.root);
+  } else {
+    state.measuredDeckTopY = deckTopAbs;
+    mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
+
+    if (isBrowserHttp()) {
+      const requestStamp = `${spec.isoCode}:${url}:${L.toFixed(2)}:${W.toFixed(2)}:${H.toFixed(2)}:${collapsed ? 1 : 0}`;
+      mountNode.userData._reqStamp = requestStamp;
+      loadIsoContainerGlb(url, glbOpts).then((loaded) => {
+        if (!loaded || !mountNode.parent || mountNode.userData._reqStamp !== requestStamp) return;
+        while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
+        if (Number.isFinite(loaded.measuredDeckTopY)) {
+          state.measuredDeckTopY = loaded.measuredDeckTopY;
+        }
+        const liveColor = resolveSmartColorForContext({
+          category: spec.category,
+          currentColor: state.containerColor,
+          bgMode: detectSceneBgMode()
+        });
+        state.containerColor = liveColor;
+        if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
+        applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
+        mountNode.add(loaded.root);
+        if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
+          ctx.applyXRayToCargo(group, true);
+        }
+        if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') {
+          ctx.applyCADFeatureEdges(loaded.root, false);
+        }
+        if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
+        window.sceneRenderer?.invalidateShadows?.();
+        window.sceneRenderer?.render?.(1 / 60);
+      }).catch((err) => {
+        console.error('❌ [ISO_GLB - LOAD]: Không thể nạp model container .glb', url, err);
+      });
+    }
   }
 
-  const bbox = new THREE.Box3().setFromObject(clone);
-  const sz = bbox.getSize(new THREE.Vector3());
-  clone.position.sub(bbox.getCenter(new THREE.Vector3()));
-
-  if (sz.x > 0.001 && sz.y > 0.001 && sz.z > 0.001 && L > 0 && H > 0 && W > 0) {
-    const sx = L / sz.x, sy = H / sz.y, szRate = W / sz.z;
-    const isShared20ftProto = !dedicatedProto && protoMesh === customCargoMeshes?.container_22g1;
-    if (isShared20ftProto && Math.abs(sx - 1) > 0.12) return false;
-    if (isShared20ftProto) clone.scale.multiplyScalar((sy + szRate) * 0.5);
-    else clone.scale.multiply(new THREE.Vector3(sx, sy, szRate));
-    clone.updateMatrixWorld(true);
-    clone.position.sub(new THREE.Box3().setFromObject(clone).getCenter(new THREE.Vector3()));
-    group.add(clone);
-
-    const isDedicatedThermoKingModel = protoMesh === customCargoMeshes.reefer || protoMesh === customCargoMeshes.reefer_40hc;
-    if (isReefer && !isDedicatedThermoKingModel && !customCargoMeshes.reefer) addReeferMachineryUnit(group, L, W, H);
-    if (isOpenTop) addOpenTopTopAssembly(group, L, W, H);
-    if (type === 'iso40hc') addHcCornerStripes(THREE, group, L, W, H);
-    return true;
-  }
-  clone.updateMatrixWorld(true);
-  group.add(clone);
+  const deckTopLocalY = -H * 0.5 + deckTopAbs;
+  group.userData.isoSpec = spec;
+  group.userData.measuredDeckTopY = deckTopAbs;
+  attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
   return true;
 }

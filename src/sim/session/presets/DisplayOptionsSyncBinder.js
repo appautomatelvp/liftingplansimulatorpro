@@ -1,7 +1,8 @@
 // @purpose: Đồng bộ tùy chọn hiển thị kỹ thuật 3D (lực, góc, CAD edges, CoG, thước, HUD) và lưu localStorage
 export function createSyncDisplayOptionsUI(deps) {
     const {
-        state, scene, getCargoGroundAngleGroup, updateCargoGroundAngleIndicator3D,
+        state, scene, cargoRootGroup, spreaderRootGroup, applyCADFeatureEdges,
+        getCargoGroundAngleGroup, updateCargoGroundAngleIndicator3D,
         getCogIndicatorGroup, getPlumbLineMesh
     } = deps;
 
@@ -47,8 +48,13 @@ export function createSyncDisplayOptionsUI(deps) {
         state.showCoGLabel = Boolean(dOpt.showCoG);
         state.showGroundAngleIndicator = Boolean(dOpt.showGroundAngle);
 
-        // Apply directly to 3D scene elements
-        if (scene) scene.traverse(o => { if (o.userData?.isCADEdge) o.visible = Boolean(dOpt.showCADEdges); });
+        // Apply directly to 3D scene elements (generate CAD edges on demand for ALL meshes incl. async GLBs)
+        const cadOn = Boolean(dOpt.showCADEdges);
+        if (cadOn && typeof applyCADFeatureEdges === 'function') {
+            if (cargoRootGroup) applyCADFeatureEdges(cargoRootGroup, false);
+            if (spreaderRootGroup) applyCADFeatureEdges(spreaderRootGroup, false);
+        }
+        if (scene) scene.traverse(o => { if (o.userData?.isCADEdge) o.visible = cadOn; });
         const cargoGroundAngleGroup = typeof getCargoGroundAngleGroup === 'function' ? getCargoGroundAngleGroup() : null;
         if (cargoGroundAngleGroup) cargoGroundAngleGroup.visible = Boolean(dOpt.showGroundAngle);
         const lblGround = document.getElementById('lbl-ground-angle');

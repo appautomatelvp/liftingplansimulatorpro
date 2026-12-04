@@ -27,6 +27,7 @@ export class EnvironmentManager {
     this.pmremGenerator.compileEquirectangularShader();
     this.currentPresetId = 'industrial_daylight';
     this.currentHDREnvMap = null;
+    this._proceduralEnvCache = new Map();
     this.sunLight = null;
     this.fillLight = null;
     this.ambientLight = null;
@@ -174,6 +175,16 @@ export class EnvironmentManager {
     }
     this.applyVietnamHorizonAtmosphere(preset);
     if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      const isDark = preset.id === 'dark_studio' || preset.id === 'night';
+      window.dispatchEvent(new CustomEvent('safelift:env-preset-changed', {
+        detail: { presetId: preset.id, isDark }
+      }));
+    }
+  }
+
+  isDarkBackground() {
+    return this.currentPresetId === 'dark_studio' || this.currentPresetId === 'night';
   }
 
   async loadHDREnvironment(source, options = {}) {
@@ -206,46 +217,48 @@ export class EnvironmentManager {
   }
 
   generateProceduralSkyHDR(preset) {
-    const cvs = document.createElement('canvas');
-    cvs.width = 1024; cvs.height = 512;
-    const ctx = cvs.getContext('2d');
     const { band } = getVietnamTimeInfo();
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, cvs.height);
-    const hexToStr = (h) => '#' + new THREE.Color(h).getHexString();
+    const cacheKey = `${preset.id}_${band}`;
+    let envMap = this._proceduralEnvCache?.get(cacheKey) || null;
+    if (!envMap) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 512; cvs.height = 256;
+      const ctx = cvs.getContext('2d');
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, cvs.height);
+      const hexToStr = (h) => '#' + new THREE.Color(h).getHexString();
 
-    let skyTop = preset.skyColor;
-    let skyHorizon = preset.horizonColor;
-    if (preset.id === 'liebherr_studio' && STUDIO_SKY_BAND_OVERRIDES[band]) {
-      [skyTop, skyHorizon] = STUDIO_SKY_BAND_OVERRIDES[band];
-    }
-    skyGrad.addColorStop(0.0, hexToStr(skyTop));
-    skyGrad.addColorStop(0.48, hexToStr(skyHorizon));
-    skyGrad.addColorStop(0.50, '#334155');
-    skyGrad.addColorStop(0.52, '#1e293b');
-    skyGrad.addColorStop(1.0, '#0f172a');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
+      let skyTop = preset.skyColor;
+      let skyHorizon = preset.horizonColor;
+      if (preset.id === 'liebherr_studio' && STUDIO_SKY_BAND_OVERRIDES[band]) {
+        [skyTop, skyHorizon] = STUDIO_SKY_BAND_OVERRIDES[band];
+      }
+      skyGrad.addColorStop(0.0, hexToStr(skyTop));
+      skyGrad.addColorStop(0.48, hexToStr(skyHorizon));
+      skyGrad.addColorStop(0.50, '#334155');
+      skyGrad.addColorStop(0.52, '#1e293b');
+      skyGrad.addColorStop(1.0, '#0f172a');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    const sunPos = this.sunLight ? this.sunLight.position.toArray() : preset.sunPosition;
-    const sunX = (sunPos[0] / 50 + 0.5) * cvs.width;
-    const sunY = (1.0 - (sunPos[1] / 60)) * (cvs.height * 0.5);
-    const sunColor = this.sunLight ? this.sunLight.color.getHex() : preset.sunColor;
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 170);
-    sunGlow.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
-    sunGlow.addColorStop(0.10, hexToStr(sunColor));
-    sunGlow.addColorStop(0.36, 'rgba(254, 224, 190, 0.35)');
-    sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = sunGlow;
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
-    drawStudioSoftboxHighlightsOnCanvas(ctx, cvs.width, cvs.height, 0.22);
+      const sunPos = this.sunLight ? this.sunLight.position.toArray() : preset.sunPosition;
+      const sunX = (sunPos[0] / 50 + 0.5) * cvs.width;
+      const sunY = (1.0 - (sunPos[1] / 60)) * (cvs.height * 0.5);
+      const sunColor = this.sunLight ? this.sunLight.color.getHex() : preset.sunColor;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 90);
+      sunGlow.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      sunGlow.addColorStop(0.10, hexToStr(sunColor));
+      sunGlow.addColorStop(0.36, 'rgba(254, 224, 190, 0.35)');
+      sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+      drawStudioSoftboxHighlightsOnCanvas(ctx, cvs.width, cvs.height, 0.22);
 
-    const canvasTexture = new THREE.CanvasTexture(cvs);
-    canvasTexture.mapping = THREE.EquirectangularReflectionMapping;
-    canvasTexture.colorSpace = THREE.SRGBColorSpace;
-    const envMap = this.pmremGenerator.fromEquirectangular(canvasTexture).texture;
-    canvasTexture.dispose();
-    if (this._proceduralEnvMap && this._proceduralEnvMap !== this.currentHDREnvMap) {
-      this._proceduralEnvMap.dispose?.();
+      const canvasTexture = new THREE.CanvasTexture(cvs);
+      canvasTexture.mapping = THREE.EquirectangularReflectionMapping;
+      canvasTexture.colorSpace = THREE.SRGBColorSpace;
+      envMap = this.pmremGenerator.fromEquirectangular(canvasTexture).texture;
+      canvasTexture.dispose();
+      this._proceduralEnvCache?.set(cacheKey, envMap);
     }
     this._proceduralEnvMap = envMap;
 

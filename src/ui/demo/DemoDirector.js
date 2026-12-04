@@ -88,6 +88,9 @@ export function createDemoDirector({
     currentCue = cue;
     try { sceneActions.execute(cue.action, cue.params || {}); }
     catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
+    if (cue.action === 'cutDynamicCable') {
+      camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
+    }
     configureDemoCameraHandsOff(lastCtx);
     emitState();
   };

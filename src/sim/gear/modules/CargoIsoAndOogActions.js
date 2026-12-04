@@ -1,48 +1,34 @@
-// @purpose: Nhận diện họ container ISO, xử lý cấu hình hàng OOG, kích thước kiện hàng và kéo tâm CoG trên bản đồ 2D trong Gear Editor
+// @purpose: Nhận diện đủ 10 họ / 35 mã Container ISO, khóa cứng L×W×H chuẩn ISO 668, xử lý hàng OOG & kéo tâm CoG trong Gear Editor
 import { gearRecord } from './GearCoreAndOverrides.js';
+import {
+    getIsoContainerSpec,
+    resolveIsoSpecFromState,
+    listIsoSpecsByFamily,
+    isOogCapableIsoSpec
+} from '../../../core/IsoContainerCatalog.js';
 
 export function cargoIsoFamily(type, state) {
-    const t = type || state.cargoType;
-    if (['container', 'iso20hc', 'iso40', 'iso40hc', 'iso45hc', 'container10', 'iso53hc',
-        'container_20ft_glb', 'container_40ft_glb'].includes(t)) return 'dry';
-    if (t === 'opentop' || t === 'opentop40') return 'opentop';
-    if (t === 'flatrack' || t === 'flatrack20') return 'flatrack';
-    if (t === 'platform' || t === 'platform20') return 'platform';
-    if (t === 'reefer' || t === 'reefer20') return 'reefer';
-    if (t === 'isotank') return 'isotank';
-    if (t === 'halfheight') return 'halfheight';
-    if (t === 'drybulk') return 'drybulk';
-    return null;
+    const spec = type ? getIsoContainerSpec(type) : resolveIsoSpecFromState(state);
+    return spec ? spec.category : null;
 }
 
 export function isOogCapableCargo(type, state) {
-    const t = type || state.cargoType;
-    return t === 'opentop' || t === 'opentop40'
-        || t === 'flatrack' || t === 'flatrack20'
-        || t === 'platform' || t === 'platform20';
+    const spec = type ? getIsoContainerSpec(type) : resolveIsoSpecFromState(state);
+    return isOogCapableIsoSpec(spec, { roofOpen: state?.isoVariant === 'openRoof' });
 }
 
 export function isDeckOogCargo(type, state) {
-    const t = type || state.cargoType;
-    return t === 'flatrack' || t === 'flatrack20'
-        || t === 'platform' || t === 'platform20';
+    const spec = type ? getIsoContainerSpec(type) : resolveIsoSpecFromState(state);
+    return Boolean(spec && (spec.category === 'flatrack' || spec.category === 'platform'));
 }
 
 export function isoSiblingPresets(type, deps) {
     const { state, libraryCatalog } = deps;
     const fam = cargoIsoFamily(type, state);
-    const ids = {
-        dry: ['container10', 'container', 'iso20hc', 'iso40', 'iso40hc', 'iso45hc'],
-        opentop: ['opentop', 'opentop40'],
-        flatrack: ['flatrack20', 'flatrack'],
-        platform: ['platform20', 'platform'],
-        reefer: ['reefer20', 'reefer'],
-        isotank: ['isotank'],
-        halfheight: ['halfheight'],
-        drybulk: ['drybulk']
-    }[fam] || [];
+    if (!fam) return [];
+    const specs = listIsoSpecsByFamily(fam);
     const cat = (libraryCatalog && libraryCatalog.cargo) ? libraryCatalog.cargo : [];
-    return ids.map(id => cat.find(item => item.id === id)).filter(Boolean);
+    return specs.map(s => cat.find(item => item.id === s.legacyType || item.isoCode === s.isoCode)).filter(Boolean);
 }
 
 export function shortIsoChipLabel(preset) {
@@ -53,7 +39,7 @@ export function shortIsoChipLabel(preset) {
             : preset.L >= 9 ? '40′'
                 : preset.L >= 4 ? '20′'
                     : '10′';
-    const hc = preset.H >= 2.85 ? ' HC' : (preset.H <= 0.7 ? '' : '');
+    const hc = preset.H >= 2.85 ? ' HC' : '';
     return `${ft}${hc} · ${code}`;
 }
 
@@ -65,27 +51,34 @@ export function applyIsoCargoPresetFromEditor(presetId, deps) {
         draw2DFootprintMap, refreshGearLive, renderGearFields
     } = deps;
     const cat = (libraryCatalog && libraryCatalog.cargo) ? libraryCatalog.cargo : [];
-    const preset = cat.find(item => item.id === presetId);
-    if (!preset || !preset.L) return;
-    state.cargoType = presetId;
-    state.isoCode = preset.isoCode || null;
-    state.tareT = preset.tareT != null ? preset.tareT : null;
-    state.maxPayloadT = preset.maxPayloadT != null ? preset.maxPayloadT : null;
-    state.maxGrossT = preset.maxGrossT != null ? preset.maxGrossT : null;
+    const preset = cat.find(item => item.id === presetId || item.isoCode === presetId);
+    const spec = getIsoContainerSpec(preset?.isoCode || presetId);
+    if (!preset && !spec) return;
+    const L = spec ? spec.ext.L : preset.L;
+    const W = spec ? spec.ext.W : preset.W;
+    const H = spec ? spec.ext.H : preset.H;
+    state.cargoType = spec ? spec.legacyType : preset.id;
+    state.isoCode = spec ? spec.isoCode : (preset.isoCode || null);
+    state.isoVariant = spec?.variantType === 'wall' ? 'erected'
+        : (spec?.variantType === 'roof' ? 'closedRoof'
+            : (spec?.variantType === 'tarp' ? (state.oogTarp === false ? 'noTarp' : 'withTarp') : 'default'));
+    state.tareT = spec ? spec.tareT : (preset?.tareT ?? null);
+    state.maxPayloadT = spec ? spec.maxPayloadT : (preset?.maxPayloadT ?? null);
+    state.maxGrossT = spec ? spec.maxGrossT : (preset?.maxGrossT ?? null);
+    state.measuredDeckTopY = spec ? spec.deckTopY : state.measuredDeckTopY;
     if (!state.weightUserSet) {
-        state.weight = (typeof calibratedWeight === 'function' ? calibratedWeight(presetId, preset.L, preset.W, preset.H) : null) || preset.weight;
+        state.weight = (typeof calibratedWeight === 'function' ? calibratedWeight(state.cargoType, L, W, H) : null) || preset?.weight || 22;
     }
     if (typeof setDimAndCoG === 'function') {
         setDimAndCoG({
-            L: preset.L, W: preset.W, H: preset.H,
-            weight: state.weight,
-            cogX: preset.cogX != null ? preset.cogX : state.cogX,
-            cogY: preset.cogY != null ? preset.cogY : state.cogY,
-            cogZ: preset.cogZ != null ? preset.cogZ : state.cogZ
+            L, W, H, weight: state.weight,
+            cogX: preset?.cogX != null ? preset.cogX : state.cogX,
+            cogY: preset?.cogY != null ? preset.cogY : state.cogY,
+            cogZ: preset?.cogZ != null ? preset.cogZ : state.cogZ
         });
     }
     document.querySelectorAll('#cargo-library .card-btn').forEach(card => {
-        card.classList.toggle('active', card.dataset.cargo === presetId);
+        card.classList.toggle('active', card.dataset.cargo === state.cargoType);
     });
     if (typeof syncOogCargoUI === 'function') syncOogCargoUI(true);
     {
@@ -108,6 +101,10 @@ export function applyIsoCargoPresetFromEditor(presetId, deps) {
     if (typeof draw2DFootprintMap === 'function') draw2DFootprintMap();
     if (typeof refreshGearLive === 'function') refreshGearLive();
     if (typeof renderGearFields === 'function') renderGearFields();
+    if (typeof window !== 'undefined') {
+        window.syncIsoDimensionLockUi?.();
+        window.dispatchEvent(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: state.cargoType, isoCode: state.isoCode } }));
+    }
 }
 
 export function toggleOogHasCargoFromEditor(deps) {
@@ -117,9 +114,8 @@ export function toggleOogHasCargoFromEditor(deps) {
     } = deps;
     state.oogHasCargo = !state.oogHasCargo;
     if (!state.weightUserSet) {
-        const tare = state.tareT != null ? state.tareT
-            : ((state.cargoType === 'flatrack' || state.cargoType === 'flatrack20') ? 4.8
-                : ((state.cargoType === 'platform' || state.cargoType === 'platform20') ? 5.5 : 2.4));
+        const spec = resolveIsoSpecFromState(state);
+        const tare = state.tareT != null ? state.tareT : (spec?.tareT || 2.4);
         const loadedW = (typeof calibratedWeight === 'function')
             ? (calibratedWeight(state.cargoType, state.L, state.W, state.H) || 20)
             : 20;
