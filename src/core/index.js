@@ -61,6 +61,10 @@ export {
     evaluateTaglineSafety,
     computeMinObstacleClearance
 } from './TaglineAndObstacleEngine.js';
+export {
+    DEFAULT_DUAL_HOOK_CONFIG,
+    evaluateDualHookLift
+} from './DualHookTandemEngine.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';
