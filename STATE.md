@@ -1,4 +1,4 @@
-# BẢNG TRẠNG THÁI & BỘ NHỚ DỰ ÁN — LIFTING PLAN SIMULATOR PRO (V7)
+﻿# BẢNG TRẠNG THÁI & BỘ NHỚ DỰ ÁN — LIFTING PLAN SIMULATOR PRO (V7)
 > **CHỈ THỊ CHO AI:** Đọc kỹ file này cùng `auto_memory/CONTEXT.md` đầu tiên ở mọi phiên làm việc. Tuyệt đối cấm sửa các file `[LOCKED]` và phải giữ nguyên kiến trúc Physics Quarantine bên dưới.
 
 ---
@@ -19,8 +19,8 @@
 | Nền tảng | Tài khoản / Project ĐÚNG của dự án (điền vào đây) |
 | :--- | :--- |
 | GitHub (User / Email / Repo URL) | appautomatelvp / appautomate.lvp@gmail.com / https://github.com/appautomatelvp/liftingplansimulatorpro.git |
-| Vercel (Account / Team / Project) |  |
-| Cloudflare (Email / Account / Pages Project) | appautomate.lvp@gmail.com / safelift3d |
+| Vercel (Account / Team / Project) | appautomatelvp-7563 / team_koxBm6NR0V5l4mKd72zroDwj / prj_8ZakUgX3ekEA6gvFZMnTn9BydMft |
+| Cloudflare (Email / Account / Pages Project) | appautomate.lvp@gmail.com / safelift3d (nối GitHub, production branch `main`; xác minh qua API vì máy chưa cài wrangler) |
 | Firebase (Email Google / Project ID) | safelift3d |
 | Cloud khác (nếu có) |  |
 

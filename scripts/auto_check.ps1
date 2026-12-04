@@ -85,8 +85,11 @@ $All | Where-Object { $_.Name -match '(?i)(copy of|_final|_v\d+|\(\d+\)|backup|_
 
 # 4. Key bí mật nằm trong code front-end
 $SecretPat = 'AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9]{32,}|-----BEGIN (RSA |EC )?PRIVATE KEY|GEMINI_API_KEY\s*[=:]\s*["''][^"'']{8,}|PAYMENT_WEBHOOK_SECRET\s*[=:]\s*["''][^"'']{4,}'
+# Ngoại lệ DUY NHẤT: src/saas/firebase.js chứa Firebase Web apiKey (AIza...) - công khai theo thiết kế; bảo vệ dữ liệu là Firestore Rules. Vẫn quét các loại khóa khác trong file này.
+$SecretPatNoAIza = $SecretPat -replace '^AIza\[0-9A-Za-z_\\-\]\{35\}\|', ''
 $Code | Where-Object { $_.FullName -notmatch '\\(functions|api)\\' } | ForEach-Object {
-    if (Select-String -Path $_.FullName -Pattern $SecretPat -Quiet -ErrorAction SilentlyContinue) {
+    $pat = if ($_.FullName -match '\\src\\saas\\firebase\.js$') { $SecretPatNoAIza } else { $SecretPat }
+    if (Select-String -Path $_.FullName -Pattern $pat -Quiet -ErrorAction SilentlyContinue) {
         Write-Host "🔴 Nghi lộ KHÓA BÍ MẬT trong: $($_.FullName.Substring($Root.Length + 1))" -ForegroundColor Red; $Red++ } }
 
 # 5. .env bị theo dõi bởi Git
