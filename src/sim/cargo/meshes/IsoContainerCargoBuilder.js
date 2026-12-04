@@ -143,6 +143,10 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);
         }
+        if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') {
+          ctx.applyCADFeatureEdges(loaded.root, false);
+        }
+        if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
         window.sceneRenderer?.invalidateShadows?.();
         window.sceneRenderer?.render?.(1 / 60);
       }).catch((err) => {

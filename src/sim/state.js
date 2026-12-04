@@ -107,30 +107,29 @@
             rigFit: 'fixed',
             lang: (typeof window !== 'undefined' && window.__SAFELIFT_BOOT_LANG__) || 'vi',
 
-            // Visual & UI Toggles
+            // Visual & UI Toggles (Mặc định từ đầu: ẨN HẾT cho khung hình 3D sạch gọn tuyệt đối)
             xrayCargo: false,
-            showCADEdges: true,
+            showCADEdges: false,
             showVectors: false,
             showLPLabels: false,
-            showCoGLabel: true,
+            showCoGLabel: false,
             leftCollapsed: true,
             rightCollapsed: false,
 
-            // Granular Technical Display Options (Bật/tắt tùy ý theo yêu cầu người dùng)
-            // Khởi động: tạm ẩn các thông số trên kiện, chỉ để lại trọng tâm CoG và góc nền
+            // Granular Technical Display Options (Mặc định từ đầu: ẨN HẾT toàn bộ lớp hiển thị phụ)
             displayOptions: {
-                showForces: false,         // Lực căng từng nhánh cáp (Tạm ẩn cho gọn viewport)
-                showSlingAngles: false,    // Nhãn chữ góc trên từng nhánh (Tạm ẩn)
-                showSlingAngleGizmo: 'always', // Quạt cung góc 3D mặc định luôn bật
-                showGroundAngle: true,     // Góc nền, vạch vàng & đỏ, số độ to (HIỂN THỊ)
-                showHookLoad: false,       // Chịu lực móc cẩu & cao độ Y (Tạm ẩn)
-                showShackleLoads: false,   // Chịu lực ma ní & tai cẩu LP (Tạm ẩn)
-                showSlingLengths: false,   // Chiều dài cáp & tăng đơ (Tạm ẩn)
-                showCoG: true,             // Trọng tâm CoG & dây dọi (HIỂN THỊ)
-                showVectors: false,        // Mũi tên véc-tơ lực 3D (Tạm ẩn)
-                showCADEdges: true,        // Nét CAD kỹ thuật
-                showHUD: false,            // Thanh số liệu HUD (Tạm ẩn)
-                showRuler: true            // Thước đo cao độ 3D & Điểm đỏ di chuột
+                showForces: false,         // Lực căng từng nhánh cáp
+                showSlingAngles: false,    // Nhãn chữ góc trên từng nhánh
+                showSlingAngleGizmo: 'off',// Quạt cung góc 3D
+                showGroundAngle: false,    // Góc nền, vạch vàng & đỏ, số độ to
+                showHookLoad: false,       // Chịu lực móc cẩu & cao độ Y
+                showShackleLoads: false,   // Chịu lực ma ní & tai cẩu LP
+                showSlingLengths: false,   // Chiều dài cáp & tăng đơ
+                showCoG: false,            // Trọng tâm CoG & dây dọi
+                showVectors: false,        // Mũi tên véc-tơ lực 3D
+                showCADEdges: false,       // Nét CAD kỹ thuật
+                showHUD: false,            // Thanh số liệu HUD
+                showRuler: false           // Thước đo cao độ 3D & Điểm đỏ di chuột
             },
 
             // Camera Tracking & Follow Mechanism

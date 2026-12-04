@@ -36,16 +36,23 @@ export function renderGearCardHtml(item, lang = 'vi') {
 export function renderCargoCardHtml(item, lang = 'vi') {
   const isEn = lang === 'en';
   const url = buildLaunch3dUrl(item.launchParams);
-  const isoAttr = item.isoCode ? ` data-open-academy-3d="${esc(item.isoCode)}" title="${isEn ? 'Inspect 3D ISO GLB model' : 'Bấm để xem khối 3D chuẩn ISO'}" style="cursor:pointer;"` : '';
-  const inspectBtn = item.isoCode
-    ? `<button type="button" class="btn btn-sm" data-open-academy-3d="${esc(item.isoCode)}" style="background:#1e293b;color:#f5c518;border:1px solid rgba(245,197,24,.45);cursor:pointer;">🧊 ${isEn ? 'Inspect 3D' : 'Xem khối 3D'}</button>`
+  const canOrbit3d = Boolean(item.isoCode);
+  const thumbSrc = item.thumb ? `/images/cargo-thumbs/${item.thumb}` : '';
+  const visualHtml = thumbSrc
+    ? `<div class="academy-thumb-wrap"${canOrbit3d ? ` data-open-academy-3d="${esc(item.isoCode)}" title="${isEn ? 'Click to orbit 3D model' : 'Bấm vào hình để xoay khối 3D'}"` : ''}>
+        <img class="academy-thumb-img" src="${esc(thumbSrc)}" alt="${esc(item.title[lang])}" loading="lazy" width="480" height="300">
+        <span class="academy-thumb-pill">${canOrbit3d ? (isEn ? '🧊 Click to Orbit 3D' : '🧊 Bấm để xoay 3D') : (isEn ? '📐 3/4 Isometric View' : '📐 Ảnh 3D góc chéo 3/4')}</span>
+      </div>`
+    : `<div class="academy-svg"${canOrbit3d ? ` data-open-academy-3d="${esc(item.isoCode)}" style="cursor:pointer;"` : ''}>${renderAcademyDiagramSvg(item.diagramId)}</div>`;
+  const inspectBtn = canOrbit3d
+    ? `<button type="button" class="btn btn-sm" data-open-academy-3d="${esc(item.isoCode)}" style="background:#1e293b;color:#f5c518;border:1px solid rgba(245,197,24,.45);cursor:pointer;">🧊 ${isEn ? 'Orbit 3D' : 'Xoay khối 3D'}</button>`
     : '';
   return `<article class="academy-card" data-academy-id="${esc(item.id)}">
     <div class="academy-card-head">
       <span class="academy-badge">${esc(item.badge)}</span>
     </div>
     <h3>${esc(item.title[lang])}</h3>
-    <div class="academy-svg"${isoAttr}>${renderAcademyDiagramSvg(item.diagramId)}</div>
+    ${visualHtml}
     <div class="academy-formula">${esc(item.dims)} · ${esc(item.tareMax)}</div>
     <p class="academy-block"><b>${isEn ? 'Rigging Principle:' : 'Nguyên lý cẩu:'}</b> ${esc(item.liftingRule[lang])}</p>
     <p class="academy-inspect"><b>${isEn ? 'Dunnage & Support:' : 'Đà kê & Chằng buộc:'}</b> ${esc(item.dunnageRule[lang])}</p>

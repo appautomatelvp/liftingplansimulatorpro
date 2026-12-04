@@ -387,7 +387,11 @@
                 if (!rawPts || rawPts.length < 2) rawPts = [pointA.clone(), end.clone()];
                 const sfTaut = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
                 const plainBoxTaut = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer40', 'reefer20', 'halfheight', 'drybulk', 'crate'].includes(state.cargoType);
-                if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
+                const isOogContainerType = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20', 'opentop', 'opentop40', 'opentop40hc'].includes(state.cargoType);
+                if (isOogContainerType && meta.role !== 'upper' && typeof routeRopeAroundCargo === 'function') {
+                    // Enforce strict 0mm penetration around Flat Rack / Platform / Open Top OOG cargo (incl. Collapsed Flat Rack!)
+                    rawPts = routeRopeAroundCargo(rawPts, Math.max(0.035, simPad));
+                } else if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
                     rawPts = RIG.conformPathToTrueCargoSurface(rawPts.map(cargoLocalFromWorld), simPad, state.cargoType, state, sfTaut, true).map(cargoWorldFromLocal);
                 } else if (!plainBoxTaut && meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
                     const wrappedRes = RIG.wrapTautCableAroundCargoHull({

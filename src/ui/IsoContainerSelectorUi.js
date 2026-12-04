@@ -75,6 +75,21 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     st.maxPayloadT = spec.maxPayloadT;
     st.measuredDeckTopY = spec.deckTopY;
 
+    // On Collapsed Flat Rack / Platform carrying OOG cargo, ensure lower slings clear the OOG crate top cleanly (0mm beam/cable penetration!)
+    if ((isCollapsed || spec.category === 'platform') && st.oogHasCargo !== false) {
+      const oogH = Number(st.oogCargoH) > 0.3 ? Number(st.oogCargoH) : 2.0;
+      const oogTopAbs = (spec.deckTopY || 0.612) + 0.14 + oogH;
+      const lugTopAbs = st.H;
+      const neededDrop = Math.max(2.0, Math.ceil((oogTopAbs - lugTopAbs + 1.05) * 2) / 2);
+      if ((Number(st.lowerSlingLength) || 2.0) < neededDrop) {
+        st.lowerSlingLength = neededDrop;
+        const elLo = doc.getElementById('inp-lowerSlingLen');
+        const vLo = doc.getElementById('v-lowerSlingLen');
+        if (elLo) elLo.value = String(neededDrop);
+        if (vLo) vLo.textContent = `${neededDrop.toFixed(1)} m`;
+      }
+    }
+
     const bgMode = detectSceneBgMode();
     st.containerColor = resolveSmartColorForContext({
       category: spec.category,
@@ -83,6 +98,8 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     });
 
     api.rebuildCargoAndRig?.(true);
+    win.resetToInitialPreLiftState?.();
+    win.SafeLiftUnifiedPhysics?.reset?.();
     setTimeout(() => applyPaintLive(st.containerColor, { enforcePolicy: true }), 60);
     renderPanel();
   };

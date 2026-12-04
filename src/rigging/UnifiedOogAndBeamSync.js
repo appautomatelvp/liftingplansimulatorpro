@@ -14,11 +14,14 @@ const _vRel = new THREE.Vector3();
 export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, W, H }) {
   const isoSpec = resolveIsoSpecFromState(state);
   const isCollapsed = state.isoVariant === 'collapsed';
-  const isFlatRack = (state.cargoType === 'flatrack' || state.cargoType === 'flatrack20' || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc' || isoSpec?.category === 'flatrack') && !isCollapsed;
-  const oogGroup = isFlatRack && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
+  const isFlatRackFamily = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20' || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc' || isoSpec?.category === 'flatrack';
+  const isPlatformFamily = state.cargoType === 'platform' || state.cargoType === 'platform20' || isoSpec?.category === 'platform';
+  const isFlatRack = isFlatRackFamily && !isCollapsed;
+  const hasDeckOogHost = isFlatRackFamily || isPlatformFamily;
+  const oogGroup = hasDeckOogHost && state.oogHasCargo !== false ? activeCargoVisual?.getObjectByName?.('flatRackOogCargo') : null;
   const oogMeta = oogGroup?.userData?.oogMeta || null;
   const defaultTareT = isoSpec?.tareT || 5.0;
-  const tareKg = isFlatRack ? Math.max(2500, (state.tareT || defaultTareT) * 1000) : Math.max(200, (state.weight || 20) * 1000);
+  const tareKg = hasDeckOogHost ? Math.max(2500, (state.tareT || defaultTareT) * 1000) : Math.max(200, (state.weight || 20) * 1000);
   const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || defaultTareT)) * 1000) : 0;
 
   const measuredDeck = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isoSpec?.deckTopY || 0.612);
@@ -28,7 +31,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
 
   let oogPayload = null;
   let oogVisualCenter = null;
-  if (isFlatRack && oogMeta && oogMassKg > 0) {
+  if (hasDeckOogHost && oogMeta && oogMassKg > 0) {
     const cL = Math.max(0.6, Number(oogMeta.cL) || L * 0.72);
     const cW = Math.max(0.5, Number(oogMeta.cW) || W * 0.85);
     const cH = Math.max(0.4, Number(oogMeta.cH) || 1.8);

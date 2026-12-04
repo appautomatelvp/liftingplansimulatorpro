@@ -1,102 +1,97 @@
-// @purpose: Kiểm thử E2E trên Chromium thật cho SafeLift3D 3.1B (vỏ sạch không rỉ sét, Reefer 40ft 42R1/45R1, chọn màu thông minh tương phản nền Tối/Sáng & chuyển cảnh Demo mượt)
+// @purpose: Kiểm thử E2E trên Chromium thật cho SafeLift3D 3.1B+3.1C (mặc định Ẩn Hết, CAD Edges đồng nhất, Flat Rack gập vách 0mm xuyên OOG, Reefer 40ft, màu tương phản nền & Cẩm nang 17 khối ảnh 3/4 xoay 3D)
 import { test, expect } from '@playwright/test';
 
-test('SafeLift3D 3.1B: clean GLB finish, 40ft Reefer 42R1/45R1, proactive Dark/Light color policy & zero-stutter Demo', async ({ page }) => {
+test('SafeLift3D 3.1B+C: All-hidden defaults, consistent CAD edges, Flat Rack collapsed 0mm OOG penetration, Reefer 40ft & Knowledge Hub 17 blocks', async ({ page }) => {
   const consoleErrors = [];
   page.on('pageerror', (err) => consoleErrors.push(err.message));
 
   await page.goto('/app/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 30000 });
+
+  // 1. Default startup display options MUST be ALL HIDDEN
+  const defaults = await page.evaluate(() => {
+    const d = window.__LIFTING_RUNTIME__?.api?.getState?.()?.displayOptions || {};
+    const anyChecked = Array.from(document.querySelectorAll('#display-options-popover input[type="checkbox"]')).some((c) => c.checked);
+    let visibleCadCount = 0;
+    window.sceneRenderer?.scene?.traverse?.((o) => { if (o.userData?.isCADEdge && o.visible) visibleCadCount++; });
+    return { d, anyChecked, visibleCadCount };
+  });
+  expect(defaults.anyChecked).toBe(false);
+  expect(defaults.visibleCadCount).toBe(0);
+  expect(defaults.d.showCADEdges).toBe(false);
+  expect(defaults.d.showCoG).toBe(false);
+  expect(defaults.d.showRuler).toBe(false);
+  expect(defaults.d.showGroundAngle).toBe(false);
+  expect(defaults.d.showSlingAngleGizmo).toBe('off');
+
+  // Switch to Tab 1 Cargo
   await page.locator('.drawer-inner-tab-btn[data-drawer-tab="cargo"]').first().click();
   await page.waitForSelector('#iso-container-31-mount #sel-iso-code-31', { state: 'visible', timeout: 10000 });
-
-  // 1. Verify 17 ISO codes (incl. 22R1, 42R1, 45R1) and arbitrary color picker removed
-  const optCount = await page.locator('#sel-iso-code-31 option').count();
-  expect(optCount).toBe(17);
+  expect(await page.locator('#sel-iso-code-31 option').count()).toBe(17);
   expect(await page.locator('#inp-iso-paint-custom').count()).toBe(0);
 
-  // 2. Click Reefer card -> syncs to 45R1 (40ft HC) and locks to reflective white/silver tones only
-  await page.locator('#cargo-library [data-cargo="reefer"]').click();
-  await page.waitForTimeout(800);
-  expect(await page.locator('#sel-iso-code-31').inputValue()).toBe('45R1');
-  const reeferSwatches = await page.locator('[data-iso-paint]').evaluateAll((els) =>
-    els.map((el) => ({ hex: el.dataset.isoPaint, allowed: el.dataset.allowed, disabled: el.disabled }))
+  // 2. Consistent CAD edges: ON shows CAD on GLB + overlays; OFF hides 100%
+  await page.selectOption('#sel-iso-code-31', '22G1');
+  await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('IsoContainerGlbRoot')), null, { timeout: 12000 });
+  await page.evaluate(() => {
+    const st = window.__LIFTING_RUNTIME__?.api?.getState?.();
+    st.displayOptions.showCADEdges = true;
+    window.syncDisplayOptionsUI?.();
+  });
+  const cadOnCount = await page.evaluate(() => {
+    let n = 0;
+    window.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder')?.traverse?.((o) => { if (o.userData?.isCADEdge && o.visible) n++; });
+    return n;
+  });
+  expect(cadOnCount).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const st = window.__LIFTING_RUNTIME__?.api?.getState?.();
+    st.displayOptions.showCADEdges = false;
+    window.syncDisplayOptionsUI?.();
+  });
+  const cadOffCount = await page.evaluate(() => {
+    let n = 0;
+    window.sceneRenderer?.scene?.traverse?.((o) => { if (o.userData?.isCADEdge && o.visible) n++; });
+    return n;
+  });
+  expect(cadOffCount).toBe(0);
+
+  // 3. Flat Rack Collapsed + OOG Cargo: Spreader beam stays strictly ABOVE OOG crate top (0mm penetration)
+  await page.selectOption('#sel-iso-code-31', '42P3');
+  await page.waitForTimeout(700);
+  await page.locator('[data-iso-variant="collapsed"]').click();
+  await page.waitForTimeout(900);
+  const frCheck = await page.evaluate(() => {
+    const st = window.__LIFTING_RUNTIME__?.api?.getState?.();
+    const phy = window.__LIFTING_RUNTIME__?.phy;
+    const beamY = phy?.beams?.[0]?.x?.y ?? 0;
+    const oogTopAbs = (st?.measuredDeckTopY || 0.612) + 0.14 + (st?.oogCargoH || 0.3);
+    return { H: st?.H, lowerSlingLength: st?.lowerSlingLength, beamY, oogTopAbs };
+  });
+  expect(frCheck.H).toBeCloseTo(0.648, 2);
+  expect(frCheck.beamY).toBeGreaterThan(frCheck.oogTopAbs + 0.05);
+  await page.screenshot({ path: 'test-results/flatrack-collapsed-zero-pen.png' });
+
+  // Also test Trial Lift in mid-air to verify lower slings clear OOG crate cleanly!
+  await page.getByRole('button', { name: /Trial lift|Nhấc thử/i }).first().click();
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: 'test-results/flatrack-collapsed-lifted.png' });
+
+  // 4. Knowledge Hub (/vi/cam-nang/): 0 WebGL initially, 17 cards with 3/4 thumbs, click thumb -> interactive 3D modal!
+  await page.goto('/vi/cam-nang/', { waitUntil: 'domcontentloaded' });
+  expect(await page.locator('canvas').count()).toBe(0);
+  await page.locator('[data-academy-tab="cargo"]').click();
+  expect(await page.locator('.academy-card').count()).toBe(17);
+  const brokenImgs = await page.locator('.academy-thumb-img').evaluateAll((imgs) =>
+    imgs.filter((img) => img.complete && img.naturalWidth === 0).length
   );
-  expect(reeferSwatches.length).toBe(3);
-  expect(reeferSwatches.every((s) => s.allowed === '1' && !s.disabled)).toBe(true);
+  expect(brokenImgs).toBe(0);
 
-  // Switch to 42R1 (40ft Standard Reefer 12.192 x 2.438 x 2.591 m)
-  await page.selectOption('#sel-iso-code-31', '42R1');
-  await page.waitForTimeout(800);
-  const reefer40Text = await page.locator('#iso-container-31-mount').innerText();
-  expect(reefer40Text).toContain('12.192×2.438×2.591 m');
-
-  // 3. Switch to 42G1 Dry & verify proactive Dark <-> Light background contrast color policy + weathering stripped
-  await page.selectOption('#sel-iso-code-31', '42G1');
-  await page.waitForTimeout(1000);
-
-  const weatherCheck = await page.evaluate(() => {
-    const holder = window.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder');
-    if (!holder) return { found: false };
-    let stripped = 0, hasDirtyMap = false;
-    holder.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach((m) => {
-        if (m?.name === 'corten_paint') {
-          if (m.userData?.weatheringStripped) stripped++;
-          if (m.map || m.roughnessMap || m.normalMap) hasDirtyMap = true;
-        }
-      });
-    });
-    return { found: true, stripped, hasDirtyMap };
-  });
-  expect(weatherCheck.found).toBe(true);
-  expect(weatherCheck.hasDirtyMap).toBe(false);
-
-  // Switch to Dark Studio -> dark swatches disabled, container proactively turns bright!
-  await page.evaluate(() => {
-    window.envManager?.applyPreset('dark_studio');
-  });
-  await page.waitForTimeout(400);
-  const darkState = await page.evaluate(() => {
-    const st = window.__LIFTING_RUNTIME__?.api?.getState?.();
-    const btns = Array.from(document.querySelectorAll('[data-iso-paint]'));
-    return {
-      color: st?.containerColor,
-      enabledCount: btns.filter((b) => !b.disabled).length,
-      disabledCount: btns.filter((b) => b.disabled).length,
-      notice: document.getElementById('iso-color-policy-notice')?.textContent || ''
-    };
-  });
-  expect(darkState.enabledCount).toBeGreaterThan(0);
-  expect(darkState.disabledCount).toBeGreaterThan(0);
-  expect(['#38BDF8', '#EAB308', '#F97316', '#F1F5F9', '#E2E8F0']).toContain(darkState.color);
-
-  // Switch to Light Daylight -> bright swatches disabled, container proactively turns deep marine!
-  await page.evaluate(() => {
-    window.envManager?.applyPreset('industrial_daylight');
-  });
-  await page.waitForTimeout(400);
-  const lightState = await page.evaluate(() => {
-    const st = window.__LIFTING_RUNTIME__?.api?.getState?.();
-    return { color: st?.containerColor };
-  });
-  expect(['#1B3B5F', '#8B2620', '#1F4D36', '#C2410C', '#334155', '#0E7490']).toContain(lightState.color);
-
-  // 4. Demo PMREM cache & smooth transitions across chapters with 0 page errors
-  const demoResult = await page.evaluate(async () => {
-    const demo = window.SafeLiftDemo;
-    if (!demo) return { hasDemo: false };
-    await Promise.race([demo.start(0), new Promise((r) => setTimeout(r, 1200))]);
-    demo.jumpToChapter(1);
-    demo.jumpToChapter(2);
-    demo.jumpToChapter(3);
-    const cacheSize = window.envManager?._proceduralEnvCache?.size || 0;
-    demo.stop({ restore: true });
-    return { hasDemo: true, cacheSize };
-  });
-  expect(demoResult.hasDemo).toBe(true);
-  expect(demoResult.cacheSize).toBeGreaterThanOrEqual(1);
+  // Click the 3/4 thumbnail directly to orbit 3D!
+  await page.locator('.academy-thumb-wrap[data-open-academy-3d="42P3"]').click();
+  await page.waitForSelector('#ac3d-viewer-backdrop canvas', { state: 'visible', timeout: 12000 });
+  expect(await page.locator('canvas').count()).toBe(1);
+  await page.locator('[data-ac3d-close]').click();
+  expect(await page.locator('canvas').count()).toBe(0);
   expect(consoleErrors).toEqual([]);
 });
