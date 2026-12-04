@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 20:01 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 8ef2318 feat(3.2): 10 ISO families (35 codes / 46 v8 GLBs), strict ISO 668 dimension lock, tank barrel guard, Tab 1 & Knowledge Hub 3D sync (31 minutes ago)
+Cập nhật: 2026-12-04 20:06 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 5115f4e feat(3.2b): clean 3/4 thumbs, v8 Reefer cache-bust, full 23-cargo 3D popup with ISO specs, family/size switcher & /app/ param carry-over (4 minutes ago)
 Tổng: 500 file, 93335 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
