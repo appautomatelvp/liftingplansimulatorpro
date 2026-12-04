@@ -50,6 +50,17 @@ export {
     generateInspectionPlanCsv,
     generateInspectionPlanReportHtml
 } from './EnterpriseInspectionPlanner.js';
+export {
+    DEFAULT_MISSION_PRESETS,
+    normalizeMissionWaypoints,
+    buildMissionTimeline,
+    sampleMissionAtTime
+} from './LiftMissionEngine.js';
+export {
+    PORT_OBSTACLE_PRESETS,
+    evaluateTaglineSafety,
+    computeMinObstacleClearance
+} from './TaglineAndObstacleEngine.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';
