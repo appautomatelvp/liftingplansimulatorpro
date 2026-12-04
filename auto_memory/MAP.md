@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 10:37 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: d004ce5 docs(plan): establish SafeLift3D 3.0 Master Charter 5-phase roadmap & IP/legal audit (50 minutes ago)
+Cập nhật: 2026-12-04 10:37 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: f50ce91 feat(v3-phase1): complete Below-the-Hook Hook Envelope, IP/legal shield, Demo CC0 audio & Community Free Core (5 seconds ago)
 Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

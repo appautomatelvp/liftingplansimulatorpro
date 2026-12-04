@@ -1,5 +1,5 @@
 # KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `ACTIVE` *(Đang chờ Founder duyệt Kế hoạch Tổng thể & duyệt danh sách mở khóa có kiểm soát `[LOCKED]` trước khi viết code Giai đoạn 1)*
+> **Trạng thái:** `PHASE 1 DONE (8/8 BƯỚC HOÀN TẤT)` *(Giai đoạn 2 — Cẩm nang Học thuật 2D Công khai đang chờ lệnh triển khai từ Founder)*
 > **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
 > **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
 > **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
@@ -39,69 +39,18 @@ Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang 
 
 ---
 
-## 4. MVP LÀM NGAY — GIAI ĐOẠN 1: PHÁP LÝ/BẢN QUYỀN, TINH GỌN BELOW-THE-HOOK & MỞ MIỄN PHÍ CỘNG ĐỒNG (8 BƯỚC TUẦN TỰ)
+## 4. MVP LÀM NGAY — GIAI ĐOẠN 1: PHÁP LÝ/BẢN QUYỀN, TINH GỌN BELOW-THE-HOOK & MỞ MIỄN PHÍ CỘNG ĐỒNG (8/8 BƯỚC HOÀN TẤT ✅)
 
-### Bước 1.1: Tạo Bộ Ánh Xạ Thương Hiệu Trung Tính & Khung Pháp Lý Miễn Trừ (`EngineeringDisclaimer`)
-- **Tạo mới (`<= 200` dòng/file):**
-  - `src/core/EngineeringDisclaimer.js`: Văn bản chuẩn song ngữ VI/EN cho Nhãn Tham Chiếu Cơ Học (*"Reference Calculation — Engineering Mechanics Principles"*) và Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật cho UI, Công cụ 2D & Header/Footer PDF.
-  - `src/core/NeutralBrandAliases.js`: Bảng ánh xạ tương thích ngược 1 chiều từ mọi ID cũ dính tên hãng (`liebherr_*`, `modulift_*`, `crosby_*`, `bromma_*`, `stinis_*`) về ID kỹ thuật trung tính (`industrial_daylight`, `modular_spreader`, `safety_bow_shackle`, `iso_container_spreader`).
-- **Sửa:** `src/core/index.js` (export 2 module mới).
-- **CẤM đụng:** `src/core/physics-world/*`, `firestore.rules`, `src/sim/manifest.js`.
-- **Kiểm tra xong:** `npm run architecture:gate` + viết unit test kiểm tra ánh xạ ngược.
+- [x] **Bước 1.1:** Tạo `src/core/EngineeringDisclaimer.js`, `src/core/NeutralBrandAliases.js`, `src/core/HookEnvelopeEngine.js` & export qua `src/core/index.js`.
+- [x] **Bước 1.2:** Trung tính hóa chuỗi tên hãng & tiêu chuẩn trong `[LOCK-02]` `src/core/standards/*`, `[LOCK-03]` `CraneLoadChartEngine.js`, `AssetManager.js`, `AssetSpecs.js`, `RiggingDictionary.js`, `equipment.json` (100% giữ nguyên công thức toán học).
+- [x] **Bước 1.3:** Tạo `src/ui/HookEnvelopeUiController.js`, gắn `initHookEnvelopeBridge()` ở `src/app/boot.js`, cập nhật `state.js` & rút gọn `telemetry.js` (-153 dòng) ngắt bảng tải cẩu/chân chống khỏi runtime chính.
+- [x] **Bước 1.4:** Đổi Tab 5 sang **`🪝 5. Biên móc`** (`Hook Reference Envelope`), gỡ khối Outrigger ở Tab 6, ẩn mục xe cẩu trong Thư viện 3D, trung tính hóa nhãn mesh/BOM (`app/index.html`, `DrawerAndPanelController.js`, `RiggingBomUiRenderer.js`, `ReeferMachineryMesh.js`).
+- [x] **Bước 1.5:** Đổi preset ánh sáng chính sang `'industrial_daylight'` (giữ alias ngược `'liebherr_studio'`), gắn Engineering Disclaimer + xóa nhãn ASME/DNV & watermark đỏ trong `RiskAssessmentReport.js`, `LiftPlanModel.js`, `compliance.js`, `branding.js`, `UiDictPhysicsControls.js`, `HoistTrialAndResetBinder.js`.
+- [x] **Bước 1.6:** Tạo `src/ui/demo/Cc0IndustrialAudio.js` (âm thanh công nghiệp 100% CC0 cho Enterprise), hiển thị trang trọng `🎵 "Freaky" — Aylex (freetouse.com)` + nút đổi chế độ `Nhạc Aylex / CC0 / Tắt` trên `DemoHudOverlay.js` & `DemoDirector.js`.
+- [x] **Bước 1.7:** Mở miễn phí toàn bộ lõi 3D cộng đồng trong `tier_entitlements.js` + định nghĩa 3 khóa B2B Enterprise (`b2bWarehouseInspection`, `b2bCustom3dAssets`, `b2bBrandedMethodStatementPdf`), tắt banner đếm ngược Trial 24h & watermark đỏ màn hình 3D trong `session.js`.
+- [x] **Bước 1.8:** Cập nhật `[LOCK-06]` `mini_tools_engine.js`, `sample_gallery_data.js` và toàn bộ 12 trang SEO tĩnh (`index.html`, `vi/index.html`, `gallery/`, `tools/`, `vi/cong-cu/`), tạo `test/hook_envelope_engine.test.js` & `test/ip_and_trademark_guard.test.js` — 99/99 Vitest (`571/571`), `architecture:gate`, `vite build`, `check:dist` & kiểm thử trực quan 3D 5/5 xanh 100%.
 
-### Bước 1.2: Trung Tính Hóa Chuỗi Văn Bản Trong Lõi Kỹ Thuật & Tài Sản 3D
-- **Sửa *(sau khi Founder duyệt mở `[LOCK-02]` & `[LOCK-03]`)*:**
-  - `src/core/standards/hardware.js`, `src/core/standards/RiggingRuleEngine.js`, `src/core/standards/belowTheHook.js` (+ 4 file `slingAngle/wireRope/chain/syntheticSling.js` chỉ sửa trường chuỗi `standard`/`description`, giữ nguyên 100% toán học).
-  - `src/core/AssetManager.js`, `src/core/AssetSpecs.js`, `src/content/catalog/equipment.json` (đổi tên hiển thị `Modulift`, `Crosby`, `Bromma`, `Stinis`, `ZPMC`, `Liebherr` sang tên kỹ thuật trung tính).
-  - `src/core/CraneLoadChartEngine.js` (trung tính hóa chuỗi tên hãng bên trong để sạch mã nguồn).
-- **CẤM đụng:** Mọi hằng số vật lý và công thức tính WLL/góc/độ võng trong `standards/*`.
-- **Kiểm tra xong:** `npx vitest run test/standards` & `npx vitest run test/rigging_alarms_and_tolerances.test.js`.
-
-### Bước 1.3: Xây Dựng Lõi `HookEnvelopeEngine.js` & Gỡ Xe Cẩu 3D / Bảng Tải Khỏi Runtime Mô Phỏng
-- **Tạo mới:** `src/core/HookEnvelopeEngine.js` (`<= 170` dòng, thuần SI): nhận cấu hình do người dùng nhập (`hookSwlT`, `maxHeadroomM`, `daf`, `hookTareT`), tính **Tổng tải treo dưới móc có xét hệ số động (`Gross Rigged Load × DAF`)**, **% Sử dụng Sức nâng Móc (`Hook Utilization %`)**, và **Kiểm tra Chiều cao Chiếm dụng Dưới Móc (`Required Rigging + Cargo Height vs Max Headroom`)** kèm cảnh báo rõ ràng khi vượt trần.
-- **Sửa:**
-  - `src/sim/state.js`: khóa mặc định `craneType: 'hook_only'`, bổ sung `hookEnvelope: { hookSwlT: 50.0, maxHeadroomM: 18.0, daf: 1.05, hookTareT: 0.50 }`, trung tính hóa toàn bộ tên danh mục thiết bị trong `state.js`.
-  - `src/sim/telemetry.js` & `src/sim/session/presets/SiteEngineeringCalculator.js`: ngắt gọi `CraneLoadChartEngine` & `Outrigger Reactions`, nối sang `HookEnvelopeEngine` nhẹ và chính xác.
-- **CẤM đụng:** `src/core/physics-world/*`, `src/sim/manifest.js`.
-- **Kiểm tra xong:** `npm run build` + unit test mới `test/hook_envelope_engine.test.js`.
-
-### Bước 1.4: Tinh Gọn Giao Diện Tab 5 ("Biên Móc Cẩu"), Tab 6 & Thư Viện 3D
-- **Sửa:**
-  - `app/index.html` & `src/sim/session/presets/DrawerAndPanelController.js`:
-    - Đổi Tab 5 từ *"5. Cẩu 3D & Bảng Tải Liebherr"* thành **"5. Biên Móc Cẩu (Hook Envelope)"** (nhập nhanh `Hook SWL (t)`, `Max Headroom (m)`, `DAF`, `Hook Tare (t)` + thanh trạng thái Tải Dưới Móc & Khoảng Hở Trần).
-    - Ẩn/gỡ thẻ chọn xe cẩu 3D trong Tab 5 & Modal Thư viện 3D (`#lib-category-tabs`), gỡ khối *"Áp lực chân chống cẩu Outrigger"* ở Tab 6 (giữ nguyên khối **Áp lực Đè Nền & Đà Gỗ Dưới Kiện Hàng** rất thiết thực ngoài cảng!).
-  - `src/sim/cargo/meshes/ReeferMachineryMesh.js`, `src/sim/cargo/meshes/BeamHardwareDressing.js`, `src/rigging/StsBrommaVisualBuilder.js`, `src/rigging/StsStinisDetailsBuilder.js`: xóa/thay mọi chữ/comment nhãn thương hiệu (`Carrier`, `Thermo King`, `Bromma`, `Stinis`, `Modulift`) trên decal/mesh sang nhãn kỹ thuật trung tính.
-- **CẤM đụng:** Vật lý cáp/xích/hàng 16 loại đã ổn định.
-- **Kiểm tra xong:** `npm run build` + kiểm tra không vỡ layout.
-
-### Bước 1.5: Chuẩn Hóa Pháp Lý Báo Cáo PDF, Preset Ánh Sáng & Từ Điển Song Ngữ VI/EN
-- **Sửa:**
-  - `src/core/RiskAssessmentReport.js` & `src/sim/compliance.js` & `src/core/LiftPlanModel.js`: gỡ mọi chữ *"Compliant with ASME P30.1 / B30.9 / DNV..."*, gắn khung **Engineering Reference Disclaimer** ở đầu/cuối bản in PDF, đổi mục thông số cẩu sang **Bảng Tham Chiếu Biên Móc Cẩu (Hook Reference Envelope)**, và đổi dòng chữ watermark thành bản cộng đồng tinh tế (*"SafeLift3D Community Reference — Non-Certified Engineering Aid"* khi xuất miễn phí, không còn chữ đỏ `TRIAL VERSION` gây phản cảm).
-  - `src/graphics/EnvironmentManager.js`, `src/sim/scene/WorldEnvironmentBuilder.js`, `src/ui/demo/DemoSceneActions.js`: đổi mã preset chính sang `'industrial_daylight'` (vẫn nhận `'liebherr_studio'` làm alias tương thích ngược).
-  - `src/sim/session/presets/AsmeSafetyPresets.js`, `UiDictCoreNav.js`, `UiDictCargoRigging.js`, `UiDictPhysicsControls.js`, `UiDictToolsAndMisc.js`, `src/i18n/keys.js`: cập nhật đầy đủ từ điển VI/EN trung tính (0 rò rỉ tiếng Việt khi chuyển sang English).
-- **Kiểm tra xong:** `npx playwright test e2e/saas-accessibility.spec.js --project=fhd-1080p`.
-
-### Bước 1.6: Bản Quyền Âm Nhạc Demo (`Freaky — Aylex`) & Âm Thanh Tổng Hợp CC0 Cho Enterprise
-- **Tạo mới:** `src/ui/demo/Cc0IndustrialAudio.js` (`<= 140` dòng): bộ tạo nhịp & âm cảnh cơ khí công nghiệp thuần Web Audio API (`0` file nhạc ngoài, 100% CC0 sạch thương mại cho tài khoản Enterprise hoặc khi người dùng chọn chế độ *"Âm thanh Kỹ thuật CC0 / Tắt nhạc"*).
-- **Sửa:**
-  - `src/ui/demo/DemoHudOverlay.js` & `src/styles/demo_cinematic.css`: hiển thị trang trọng dòng ghi công bản quyền **`🎵 Music: "Freaky" — Aylex (freetouse.com)`** ngay trên thanh Cinema Demo HUD + nút chuyển nhanh `🔊 Nhạc Aylex / ⚙️ Âm CC0 / 🔇 Tắt tiếng`; đồng thời ghi nguồn vào hộp thoại Giới thiệu/Credits.
-  - `src/ui/demo/DemoAudioBeatEngine.js`: tự động dùng chế độ `Cc0IndustrialAudio` hoặc `Mute` nếu tài khoản đang ở chế độ `enterprise` (không dùng nhạc miễn phí phi thương mại cho gói thương mại).
-- **Kiểm tra xong:** `npx vitest run test/demo_mode_beat_sync.test.js`.
-
-### Bước 1.7: Mở Miễn Phí Cộng Đồng (Gỡ Trial 24h & Watermark Màn Hình) + Định Hình Gói B2B Enterprise
-- **Sửa:**
-  - `src/saas/tier_entitlements.js`: mở `active` toàn bộ tính năng cốt lõi cho gói Cộng đồng (`free`): `windSimulation`, `darkStudioAnd2dOrtho`, `replay60s`, `customCargoComposer`, `readOnlyShareLink`, `riskAssessmentPdf`, `hideWatermark: 'active'` (màn hình 3D trong trẻo 100%!), nâng hạn mức lưu phương án cộng đồng rộng rãi; đồng thời định nghĩa rõ các khóa quyền riêng cho **B2B Enterprise** (`b2bWarehouseInspection`, `b2bCustom3dAssets`, `b2bBrandedMethodStatementPdf`).
-  - `src/saas/session.js`, `src/saas/trial_banner.js`, `src/saas/viewport_watermark.js`: tắt hiển thị thanh đếm ngược 24h Trial & modal ép nâng cấp hết hạn, tắt lớp phủ SVG watermark đỏ trên màn hình 3D cho người dùng phổ thông (giữ hàm rỗng an toàn để không gãy import).
-- **CẤM đụng:** `firestore.rules`, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`.
-- **Kiểm tra xong:** `npx vitest run test/tier_entitlements_cms.test.js test/brand_decal_and_watermark.test.js`.
-
-### Bước 1.8: Làm Sạch Trang Chủ SEO, 4 Công Cụ Công Khai & Kiểm Thử Tổng Thể Giai Đoạn 1
-- **Sửa *(sau khi Founder duyệt mở `[LOCK-06]` `mini_tools_engine.js`)*:**
-  - `index.html`, `vi/index.html`, `gallery/index.html`, `vi/thu-vien-mau/index.html`, `src/seo/sample_gallery_data.js`, `src/seo/mini_tools_engine.js`, `src/seo/mini_tools_ui.js`, và 4 trang `tools/*` + `vi/cong-cu/*`:
-    - Cập nhật thông điệp định vị mới **SafeLift3D 3.0 — Below-the-Hook 3D Rigging & Heavy-Lift Simulator (Miễn phí cho Cộng đồng Kỹ sư · Giải pháp B2B Cảng biển & Dự án)**.
-    - Gỡ các tuyên bố *"Compliant with ASME / DNV"*, thay bằng *"Engineering Mechanics Reference"* + dòng Disclaimer rõ ràng; chuyển công cụ tính chân chống cẩu sang **Công cụ Tính Áp Lực Đè Sàn/Đà Kê & Chiều Cao Dưới Móc (Cargo Bearing & Headroom Calculator)**.
-  - Cập nhật các file test cũ đang assert chữ `Liebherr` / `Trial 24h` / `ASME` và thêm bộ kiểm thử cổng pháp lý tự động **`test/ip_and_trademark_guard.test.js`** (`<= 140` dòng — tự động quét mã nguồn giao diện đảm bảo **0 tên hãng cấm** xuất hiện trở lại trong tương lai!).
-- **Kiểm tra xong:** Chạy đủ 100% cổng chất lượng: `npm run architecture:gate`, `npx vitest run`, `npm run build`, `npm run check:dist`, Playwright E2E, `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1`.
+*(Toàn bộ 3 cụm `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]` đã được KHÓA LẠI nguyên trạng trong `STATE.md`.)*
 
 ---
 

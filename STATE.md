@@ -59,15 +59,19 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã tiếp nhận **Chỉ đạo Chiến lược SafeLift3D 3.0 (Master Charter)** của Founder, tạo bản sao lưu an toàn trên nhánh `draft/safelift3d-3-0-master-plan-094404122026` và lập xong **Kế hoạch Tổng thể 5 Giai đoạn (`auto_memory/PLAN.md` — `ACTIVE`)**:
-  - **Giai đoạn 1 (Ưu tiên số 1 — 8 bước MVP chờ duyệt thực thi):** Xóa sạch thương hiệu hãng thứ 3 (`Liebherr/Bromma/Stinis/Modulift/Crosby/Carrier...`), đổi sang nhãn *Tham chiếu nguyên lý cơ học + Engineering Disclaimer*, ghi nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise, gỡ xe cẩu 3D & bảng tải thay bằng **Biên Móc Cẩu Tham Khảo (`HookEnvelopeEngine`)**, và gỡ Trial 24h + watermark đỏ để mở miễn phí cộng đồng.
-  - **Giai đoạn 2 → 5:** Cẩm nang Học thuật 2D Công khai (`/academy/` & `/vi/cam-nang/`) → Kho dụng cụ cơ khí thực chiến (*Choker/Basket/Playbooks/Pa-lăng xích/Đệm góc*) & B2B Enterprise (Kho + Kế hoạch kiểm định + Custom 3D + Method Statement PDF) → Mô phỏng Hành trình **A → B**, Xoay hướng, Dây mồi **Tagline** (`Line of Fire`) & Vật cản hàng hải → Chế độ **2 Móc Cẩu (Dual-Hook / Tandem & Upending)**.
-- **Bước tiếp theo:** DỪNG LẠI trình Founder duyệt Kế hoạch Tổng thể 5 Giai đoạn và xin phép mở khóa có kiểm soát đúng 3 cụm file `[LOCKED]` ở Giai đoạn 1 (`[LOCK-02]` chuỗi văn bản trong `standards/*`, `[LOCK-03]` `CraneLoadChartEngine.js`, `[LOCK-06]` `src/seo/mini_tools_engine.js`) trước khi viết dòng code đầu tiên.
+- **Đã hoàn tất Giai đoạn 1 — SafeLift3D 3.0 (8/8 bước trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`):**
+  - Xóa sạch 100% thương hiệu hãng thứ 3 (`Liebherr/Bromma/Stinis/ZPMC/Modulift/Crosby/Carrier/Thermo King/Kato`) trên 13 trang HTML, giao diện 3D, báo cáo PDF và danh mục thiết bị; giữ nguyên 100% toán học lõi & tương thích ngược dữ liệu cũ (`NeutralBrandAliases.js`).
+  - Thay toàn bộ tuyên bố *"Compliant with ASME/DNV/EN"* bằng nhãn **Tham chiếu Nguyên lý Cơ học (`Reference Calculation`)** + **Tuyên bố Miễn trừ Kỹ thuật (`EngineeringDisclaimer.js`)** trong UI & mọi file PDF.
+  - Gỡ xe cẩu 3D & bảng tải cẩu khỏi luồng chính, thay Tab 5 thành **Biên Móc Cẩu Tham Khảo (`HookEnvelopeEngine.js` + `HookEnvelopeUiController.js`: `Hook SWL`, `Max Headroom`, `DAF`, `Hook Tare`)**.
+  - Ghi rõ nguồn nhạc Demo **`"Freaky" — Aylex (freetouse.com)`** trên Cinema Demo HUD + bổ sung âm thanh công nghiệp thuần Web Audio 100% CC0 (`Cc0IndustrialAudio.js`) tự kích hoạt cho Enterprise.
+  - Mở miễn phí toàn bộ tính năng 3D cốt lõi cho cộng đồng (gỡ Trial 24h banner & watermark đỏ màn hình) và định nghĩa 3 khóa thương mại B2B Enterprise; chốt cổng pháp lý tự động `test/ip_and_trademark_guard.test.js` & `test/hook_envelope_engine.test.js`.
+  - Đã **KHÓA LẠI** nguyên trạng `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]`.
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 1 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1` nếu ưng ý) và chờ lệnh triển khai **Giai đoạn 2 (Cẩm nang Học thuật 2D Công khai `/academy/` & `/vi/cam-nang/`)**.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / sửa (`CargoPhysicsProfileRegistry` 216L, `SmoothGroundSlope` 78L, `ChainLinkInterlockMath` 242L, `BrokenCableSegmentCCD` 224L, `DynamicRuptureHandler` 242L, `TwoWayCableCoupler` 250L, `SolidCollisionGuard` 140L, `CargoShapeColliderFactory` 135L, `DemoSmoothTransitions` 222L, `DemoSceneActions` 247L, `all_16_cargos_hyper_realism.test.js` 130L...) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI không import DOM/Three.js; chỉ sửa 2 file `[LOCK-01]` có sự đồng ý rõ ràng của Founder, `0` file `[LOCK-02..06]` bị đụng) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới / sửa ở Giai đoạn 1 (`EngineeringDisclaimer.js` 36L, `NeutralBrandAliases.js` 70L, `HookEnvelopeEngine.js` 106L, `HookEnvelopeUiController.js` 125L, `Cc0IndustrialAudio.js` 90L, `DemoHudOverlay.js` 189L, `DemoDirector.js` 243L, `hook_envelope_engine.test.js` 115L, `ip_and_trademark_guard.test.js` 69L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI không import DOM/Three.js; chỉ mở có kiểm soát `[LOCK-02]`, `[LOCK-03]`, `[LOCK-06]` theo duyệt của Founder rồi đã khóa lại; `0` chạm `[LOCK-01]`, `[LOCK-04]`, `[LOCK-05]`) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`97/97` file Vitest (`559/559` tests)**, `npm run build`, `npm run check:dist` và kiểm thử trực quan 3D 5/5 ca P0 trên trình duyệt đều xanh 100%.
+- [x] Toàn bộ **`99/99` file Vitest (`571/571` tests)**, `npm run build` (13 trang), `npm run check:dist` và kiểm thử thực tế 5/5 hạng mục trên trình duyệt (`http://localhost:5173/app/` & `/vi/`) đều xanh 100%.
