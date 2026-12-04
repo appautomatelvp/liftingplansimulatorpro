@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 18:08 [fix] Hoàn tất SafeLift3D 3.1C: mặc định khởi động Ẩn Hết toàn bộ lớp hiển thị phụ, sửa đồng nhất chế độ nét viền CAD trên mọi .glb và phụ kiện, chặn 0mm cáp/dầm xuyên qua hàng OOG trên Flat Rack gập vách, và bổ sung đủ 17 khối kiện hàng 3D kèm 17 ảnh tĩnh 2D góc chéo 3/4 (bấm vào xoay 3D) cho Cẩm nang 2D.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: d1928aa
+- File: src/sim/state.js,app/index.html,src/sim/scene/CadEdgesAndStudioEnv.js,src/sim/session/presets/DisplayOptionsSyncBinder.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/sim/rigging/pool/CargoShellLocalPushSpecials.js,src/sim/rigging/pool/CargoWrapSolidAndRoof.js,src/sim/rigging/pool/CargoShellPushAndTopY.js,src/sim/rigging/draw_update.js,src/rigging/UnifiedOogAndBeamSync.js,src/ui/IsoContainerSelectorUi.js,src/academy/cargo_standards_iso.js,src/academy/cargo_standards_project.js,src/academy/cargo_standards_data.js,src/academy/academy_renderer.js,public/images/cargo-thumbs/*.png,scripts/capture-cargo-thumbs.mjs
+
 ## 2026-12-04 17:37 [feat] Hoàn tất SafeLift3D 3.1B (4/4 bước): gỡ lớp rỉ sét/bụi bặm trên 23 container .glb cho mượt GPU, lưu đệm PMREM + chuyển tiếp ánh sáng/camera êm dần khử giật cục Demo, bổ sung đủ mã Container Lạnh 40ft 42R1/45R1 đồng bộ 2 chiều UI, và áp dụng cơ chế chọn màu container sát thực tế + tương phản chủ động theo nền Tối/Sáng.
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: e48be25
 - File: src/graphics/IsoContainerGlbLoader.js,src/graphics/EnvironmentManager.js,src/graphics/SmartContainerColorPolicy.js,src/ui/demo/DemoTimeLapseSky.js,src/ui/demo/DemoSmoothTransitions.js,src/ui/demo/DemoSceneActions.js,src/ui/demo/DemoCameraRig.js,src/core/IsoContainerCatalog.js,src/ui/IsoContainerSelectorUi.js,test/iso_containers_glb_upgrade.test.js,e2e/safelift3d_31b.spec.js

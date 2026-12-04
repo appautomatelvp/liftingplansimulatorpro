@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 18:08 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 29077f0 assets(academy): add 17 real 3/4 isometric studio cargo thumbnails and capture script (3 seconds ago)
+Cập nhật: 2026-12-04 18:08 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 52fe723 fix(safelift3d-3.1c): all-hidden startup defaults, consistent GLB CAD edges, 0mm Flat Rack collapsed OOG clearance & 17-cargo Knowledge Hub (3 seconds ago)
 Tổng: 500 file, 94036 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
