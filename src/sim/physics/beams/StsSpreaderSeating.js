@@ -1,6 +1,6 @@
-// @purpose: Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp hoặc treo cáp)
-
+// @purpose: Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp, Khung quá khổ OHF +2.0m hoặc treo cáp)
 import { attachWorld } from './BeamSeedingAndAttach.js';
+import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../../../core/OhfSpecs.js';
 
 /**
  * Seat STS spreader onto the cargo footprint:
@@ -56,13 +56,16 @@ export function seatStsSpreaderToCargo(deps) {
         const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0, 'YXZ'));
         if (phy.cargoQuat) softLockYawQuat(phy.cargoQuat, yaw, 0.0, 1.0);
 
-        const roof = cargoShellTopRaw(phy.cargoPos.x, phy.cargoPos.z, spec);
+        const ohfOn = isStsOhfActive(state);
+        const isoRoofY = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.591) * 0.5) + (state.H || 2.591) * 0.5;
+        const roof = ohfOn ? isoRoofY : cargoShellTopRaw(phy.cargoPos.x, phy.cargoPos.z, spec);
         let beamY;
         if (stsDirect) {
-            // Tip ~5 cm into the casting; yellow underside (~−0.34) lands on the roof.
+            // Tip ~5 cm into the casting; with OHF add exact 2.438 m stack height so OHF feet land flush on ISO corner holes!
             const tipLocalY = STS_TWISTLOCK_FOOT_Y - STS_TWISTLOCK_TIP_BELOW;
-            beamY = (roof - 0.05) - tipLocalY;
-            beamY = Math.min(beamY, roof + 0.34);
+            const ohfLift = ohfOn ? OHF_STACK_HEIGHT_M : 0;
+            beamY = (roof - 0.05) - tipLocalY + ohfLift;
+            beamY = Math.min(beamY, roof + 0.34 + ohfLift);
         } else {
             // Cable = H-beam stand-off: yellow frame hangs on lower legs above the roof.
             const L0 = Math.max(0.8, state.lowerSlingLength || 2.0);

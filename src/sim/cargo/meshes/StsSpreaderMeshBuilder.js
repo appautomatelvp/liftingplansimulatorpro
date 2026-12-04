@@ -1,4 +1,7 @@
-// @purpose: Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Bromma/Stinis, chân twistlock & ma ní)
+// @purpose: Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Khung quá khổ OHF 20/40/45ft, chân twistlock & ma ní)
+import { isStsOhfActive } from '../../../core/OhfSpecs.js';
+import { mountOhfFrameUnderSts } from '../../../graphics/OhfFrameLoader.js';
+
 export function buildStsSpreaderMeshes(deps) {
     const {
         THREE, MATS, RIG, state, spreaderRootGroup, customBeamMeshes,
@@ -142,6 +145,9 @@ export function buildStsSpreaderMeshes(deps) {
     }
 
     addIsoTwistlockFeet(spreaderRootGroup, halfX, halfZ, -0.32, state.stsTwinLift);
+    if (isStsOhfActive(state)) {
+        mountOhfFrameUnderSts({ THREE, spreaderRootGroup, ft, stsUndersideY: -0.34 });
+    }
     if (RIG && RIG.applyBrommaStsChassisFinish) {
         RIG.applyBrommaStsChassisFinish(THREE, spreaderRootGroup, {
             outerL: targetOuterL, outerW: targetOuterW, halfX, halfZ

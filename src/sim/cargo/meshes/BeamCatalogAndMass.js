@@ -1,4 +1,6 @@
-// @purpose: Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống và từ điển dự phòng cho bộ ngáng
+// @purpose: Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống, tự động khớp chiều dài dầm ngáng và từ điển dự phòng cho bộ ngáng
+import { resolveIsoSpecFromState } from '../../../core/IsoContainerCatalog.js';
+import { resolveAutoSpreaderBeamLength } from '../../../core/AutoBeamLengthPolicy.js';
 export const I18N_FALLBACK = {
     vi: {
         hudHook: 'Tải Móc', hudHookUtil: '% SWL Móc', hudGross: 'Tổng Tải', hudRig: 'Bộ Treo',
@@ -106,10 +108,20 @@ export function memberSpec(id, deps) {
     const basketClearW = isBasketBar
         ? Math.max(full, (state.W || 2.4) + 0.42, (state.oogHasCargo !== false ? (state.oogCargoW || 0) + 0.36 : 0))
         : full;
-    const designed = cat.scale != null
+    let designed = cat.scale != null
         ? Math.max(0.4, axisLen * cat.scale)
         : (splayBar ? Math.max(0.8, full * 0.58) : basketClearW);
-    const length = Math.max(0.6, rec.lengthM != null ? rec.lengthM : designed);
+    if (cat.id === 'main' && (state.beamType === 'spreader' || state.beamType === 'lifting_beam')) {
+        designed = resolveAutoSpreaderBeamLength({
+            cargoL: state.L,
+            spanX: base.spanX,
+            isoSpec: resolveIsoSpecFromState(state),
+            beamType: state.beamType
+        });
+    }
+    const beamOverride = (cat.id === 'main' && state.gear?.beam?.lengthM != null && state.gear.beam.lengthM > 0.4)
+        ? state.gear.beam.lengthM : null;
+    const length = Math.max(0.6, rec.lengthM != null ? rec.lengthM : (beamOverride != null ? beamOverride : designed));
     const lim = Math.max(0.08, length / 2 - 0.04);
     const a = THREE.MathUtils.clamp(rec.aM != null ? rec.aM : length / 2, -lim, lim);
     const b = THREE.MathUtils.clamp(rec.bM != null ? rec.bM : -length / 2, -lim, lim);

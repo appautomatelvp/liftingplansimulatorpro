@@ -34,14 +34,10 @@ function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight) {
     animateFlatRackEndWalls(root, {
       fromProgress: 1,
       toProgress: 0,
-      durationMs: 880,
-      staggerMs: 90,
-      onFrame: () => { if (typeof window !== 'undefined') window.sceneRenderer?.render?.(1 / 60); },
+      durationMs: 820,
+      staggerMs: 80,
       onComplete: () => {
-        if (typeof window !== 'undefined') {
-          window.sceneRenderer?.invalidateShadows?.();
-          window.sceneRenderer?.render?.(1 / 60);
-        }
+        if (typeof window !== 'undefined') window.sceneRenderer?.invalidateShadows?.();
       }
     });
   }

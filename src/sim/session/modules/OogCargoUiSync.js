@@ -49,13 +49,18 @@ export function syncOogCargoUI(initDefaults = false, deps) {
 
     const btnTarp = document.getElementById('btn-oog-tarp');
     if (btnTarp) {
-        btnTarp.classList.toggle('hidden', !isTarpOt);
-        btnTarp.textContent = state.oogTarp
-            ? L('⛺ Tarpaulin Cover: ON', '⛺ Phủ Bạt Nóc: BẬT')
-            : L('⛺ Open Roof (Inspect)', '⛺ Mở Bạt (Xem Hàng)');
-        btnTarp.className = (isTarpOt ? '' : 'hidden ') + (state.oogTarp
-            ? 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-sky-600 text-white border border-sky-400 shadow'
-            : 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600');
+        // 1.1A ISO panel right above #oog-cargo-panel already provides unified Tarp & Roof Bows controls — avoid duplicate button!
+        const hasUnifiedIsoTarp = Boolean(spec && isTarpOt);
+        const showLegacyTarp = isTarpOt && !hasUnifiedIsoTarp;
+        btnTarp.classList.toggle('hidden', !showLegacyTarp);
+        if (showLegacyTarp) {
+            btnTarp.textContent = state.oogTarp
+                ? L('⛺ Tarpaulin Cover: ON', '⛺ Phủ Bạt Nóc: BẬT')
+                : L('⛺ Open Roof (Inspect)', '⛺ Mở Bạt (Xem Hàng)');
+            btnTarp.className = state.oogTarp
+                ? 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-sky-600 text-white border border-sky-400 shadow'
+                : 'flex-1 py-1 px-2 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600';
+        }
     }
 
     const dimsWrap = document.getElementById('oog-dims-wrap');

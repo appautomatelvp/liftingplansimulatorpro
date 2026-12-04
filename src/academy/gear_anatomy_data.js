@@ -182,6 +182,26 @@ export const GEAR_ANATOMY_ITEMS = Object.freeze([
     launchParams: { cargo: 'iso40', beam: 'container_spreader', load: 30 }
   },
   {
+    id: 'ohf_frame',
+    diagramId: 'container_spreader',
+    category: { vi: 'Ngáng cảng biển OOG', en: 'Port OOG Adapter' },
+    title: { vi: 'Khung Nâng Quá Khổ OHF (Over-Height Frame 20/40/45ft)', en: 'Over-Height Frame (OHF) STS Spreader Adapter' },
+    sf: '5:1 · SWL 50T',
+    anatomy: {
+      vi: 'Khung thép 4 chân cao tạo khoảng hở tĩnh không đúng 2.000 mm. Đỉnh khung có 4 lỗ gù chuẩn ISO 1161 (Y=2.503 m) để Ngáng STS khóa trực tiếp; đáy 4 chân có 4 chốt Twistlock cơ khí/bán tự động truyền động đồng bộ từ chốt STS để gắp container.',
+      en: 'Four-legged steel spacer frame giving an exact 2,000 mm clear window. Top ISO 1161 receivers lock directly to a parent STS spreader while mechanical/electric-hydraulic bottom twistlocks engage the container corners.'
+    },
+    mechanics: {
+      vi: 'Cho phép cẩu giàn STS/RTG bốc xếp container Open Top & Flat Rack có hàng nhô cao (Over-Height ≤ 2.00 m) mà không phải tháo ngáng STS đổi cáp rời. Tự trọng khung (+2.3t / 3.2t / 3.6t) cộng thẳng vào tải móc.',
+      en: 'Enables STS/RTG cranes to handle Over-Height Open Top & Flat Rack units (OH ≤ 2.00 m) without unreeving the spreader. Frame tare (+2.3t / 3.2t / 3.6t) adds directly to gross hook load.'
+    },
+    inspection: {
+      vi: 'Kiểm tra khoảng hở thực tế giữa đỉnh kiện OOG và đáy dầm chính OHF (cấm vượt 2.00 m), kiểm tra đồng bộ 4 cờ báo khóa (4/4 Locked) cả tầng trên lẫn tầng dưới và giới hạn SWL 50 tấn.',
+      en: 'Verify clearance between OOG cargo peak and OHF girder underside (must not exceed 2.00 m), confirm 4/4 twistlock flags both top and bottom, and stay within 50 t SWL.'
+    },
+    launchParams: { cargo: 'opentop40hc', iso: '45U1', variant: 'noTarp', beam: 'container_spreader', stsAttach: 'ohf', load: 26 }
+  },
+  {
     id: 'corner_protector',
     diagramId: 'corner_protector',
     category: { vi: 'Bảo vệ cáp', en: 'Edge Protection' },

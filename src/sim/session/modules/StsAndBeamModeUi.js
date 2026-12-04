@@ -1,4 +1,6 @@
-// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO
+// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp)
+import { isStsOhfActive, getOhfSpecForFt, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
+
 export function updateLiftingBeamModeUI(state) {
     const isLb = state.beamType === 'lifting_beam';
     const lbPanel = document.getElementById('lifting-beam-mode-panel');
@@ -54,9 +56,13 @@ export function updateStsBeamDimUI(deps) {
     if (ftLbl) {
         ftLbl.textContent = state.stsTwinLift ? '· Twin 2×20 ft' : `· ${ft} ft`;
     }
+    const ohfOn = isStsOhfActive(state);
     if (massEl) {
         const massT = ft <= 20 ? 8.5 : (ft >= 45 ? 11.2 : 9.5);
-        massEl.textContent = `Tự trọng: ~${massT.toFixed(1)} t`;
+        const ohfSpec = ohfOn ? getOhfSpecForFt(ft) : null;
+        massEl.textContent = ohfSpec
+            ? `Tự trọng: ~${massT.toFixed(1)}t + OHF ${ohfSpec.tareT}t = ${(massT + ohfSpec.tareT).toFixed(1)}t`
+            : `Tự trọng: ~${massT.toFixed(1)} t`;
     }
     document.querySelectorAll('.btn-sts-size').forEach(btn => {
         const btnFt = parseInt(btn.dataset.stsFt, 10);
@@ -72,24 +78,52 @@ export function updateStsBeamDimUI(deps) {
             first.classList.toggle('text-white', !on);
         }
     });
-    const attach = state.stsAttachMode === 'cable' ? 'cable' : 'direct';
+    const attach = state.stsAttachMode === 'cable' ? 'cable' : (state.stsAttachMode === 'ohf' ? 'ohf' : 'direct');
     document.querySelectorAll('.btn-sts-attach').forEach(btn => {
-        const on = btn.dataset.stsAttach === attach;
-        const isDirect = btn.dataset.stsAttach === 'direct';
-        btn.classList.toggle('border-amber-500/80', on && isDirect);
-        btn.classList.toggle('bg-amber-950/50', on && isDirect);
-        btn.classList.toggle('border-sky-500/80', on && !isDirect);
-        btn.classList.toggle('bg-sky-950/40', on && !isDirect);
+        const key = btn.dataset.stsAttach;
+        const on = key === attach;
+        btn.classList.toggle('border-amber-500/80', on && key === 'direct');
+        btn.classList.toggle('bg-amber-950/50', on && key === 'direct');
+        btn.classList.toggle('border-yellow-400/80', on && key === 'ohf');
+        btn.classList.toggle('bg-yellow-950/50', on && key === 'ohf');
+        btn.classList.toggle('border-sky-500/80', on && key === 'cable');
+        btn.classList.toggle('bg-sky-950/40', on && key === 'cable');
         btn.classList.toggle('shadow-sm', on);
         btn.classList.toggle('border-slate-700', !on);
         btn.classList.toggle('bg-slate-950/90', !on);
         const first = btn.querySelector('div');
         if (first) {
-            first.classList.toggle('text-amber-200', on && isDirect);
-            first.classList.toggle('text-sky-200', on && !isDirect);
+            first.classList.toggle('text-amber-200', on && key === 'direct');
+            first.classList.toggle('text-yellow-300', on && key === 'ohf');
+            first.classList.toggle('text-sky-200', on && key === 'cable');
             first.classList.toggle('text-white', !on);
         }
     });
+    const ohfBar = document.getElementById('sts-ohf-status-bar');
+    if (ohfBar) {
+        ohfBar.classList.toggle('hidden', !ohfOn);
+        if (ohfOn) {
+            const evalRes = evaluateOhfClearance({
+                ft,
+                cargoWeightT: Number(state.weight) || 24,
+                oogTopAboveRoofM: computeOogOverHeightAboveIsoRoofM(state)
+            });
+            ohfBar.textContent = state.lang === 'en' ? evalRes.messageEn : evalRes.messageVi;
+            ohfBar.classList.toggle('border-rose-500/70', evalRes.statusLevel === 'danger');
+            ohfBar.classList.toggle('bg-rose-950/60', evalRes.statusLevel === 'danger');
+            ohfBar.classList.toggle('text-rose-200', evalRes.statusLevel === 'danger');
+            ohfBar.classList.toggle('border-yellow-500/50', evalRes.statusLevel !== 'danger');
+            ohfBar.classList.toggle('bg-yellow-950/40', evalRes.statusLevel !== 'danger');
+            ohfBar.classList.toggle('text-yellow-200', evalRes.statusLevel !== 'danger');
+        }
+    }
+    const ohfBtn = document.getElementById('btn-sts-attach-ohf');
+    if (ohfBtn) {
+        const blockOhf = !!state.stsTwinLift;
+        ohfBtn.disabled = blockOhf;
+        ohfBtn.classList.toggle('opacity-40', blockOhf);
+        ohfBtn.classList.toggle('pointer-events-none', blockOhf);
+    }
     const chkTwin = document.getElementById('chk-sts-twin');
     if (chkTwin) chkTwin.checked = !!state.stsTwinLift;
     const chkLink = document.getElementById('chk-sts-size-linked');

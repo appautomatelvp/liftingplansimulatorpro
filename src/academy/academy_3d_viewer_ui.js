@@ -16,8 +16,8 @@ function esc(str) {
 }
 
 export function buildAcademyTo3dUrl({
-  mode = 'iso', isoCode, variant, color, weight,
-  oogEnabled = false, oogL, oogW, oogH,
+  mode = 'iso', isoCode, variant, color, weight, showRoofBows = true,
+  oogEnabled = false, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR,
   projectId, L, W, H
 } = {}) {
   if (mode === 'project') {
@@ -40,22 +40,34 @@ export function buildAcademyTo3dUrl({
     iso: spec.isoCode,
     L: spec.ext.L,
     W: spec.ext.W,
-    H: variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H
+    H: spec.ext.H
   };
   if (variant && variant !== 'default') params.variant = variant;
   if (color) params.color = color;
   if (Number.isFinite(Number(weight))) params.load = Number(weight).toFixed(1);
-  if (spec.category === 'flatrack' || spec.category === 'platform') {
+  if (spec.variantType === 'tarp') {
+    params.bows = showRoofBows ? '1' : '0';
     params.oog = oogEnabled ? '1' : '0';
     if (oogEnabled && Number(oogL) > 0.4) params.oogL = Number(oogL).toFixed(2);
     if (oogEnabled && Number(oogW) > 0.4) params.oogW = Number(oogW).toFixed(2);
     if (oogEnabled && Number(oogH) > 0.4) params.oogH = Number(oogH).toFixed(2);
+  } else if (spec.category === 'flatrack' || spec.category === 'platform') {
+    params.oog = oogEnabled ? '1' : '0';
+    if (oogEnabled) {
+      if (Number.isFinite(Number(oogOh))) params.oogOh = Number(oogOh).toFixed(2);
+      if (Number.isFinite(Number(oogOwL))) params.oogOwL = Number(oogOwL).toFixed(2);
+      if (Number.isFinite(Number(oogOwR))) params.oogOwR = Number(oogOwR).toFixed(2);
+      if (Number.isFinite(Number(oogOlF))) params.oogOlF = Number(oogOlF).toFixed(2);
+      if (Number.isFinite(Number(oogOlR))) params.oogOlR = Number(oogOlR).toFixed(2);
+      if (Number(oogL) > 0.4) params.oogL = Number(oogL).toFixed(2);
+      if (Number(oogW) > 0.4) params.oogW = Number(oogW).toFixed(2);
+      if (Number(oogH) > 0.4) params.oogH = Number(oogH).toFixed(2);
+    }
   }
   return buildLaunch3dUrl(params);
 }
 
 export function renderSpecTableRows(spec, variant, isEn) {
-  const dispH = variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H;
   const prof = getIsoFamilyProfile(spec.category);
   const vol = (spec.int.L * spec.int.W * spec.int.H);
   const volStr = vol > 0.5 ? `${vol.toFixed(1)} m³` : (isEn ? 'Open Deck (OOG)' : 'Sàn mở (OOG)');
@@ -66,9 +78,13 @@ export function renderSpecTableRows(spec, variant, isEn) {
   const openStr = spec.roofOpening
     ? `${spec.roofOpening.L.toFixed(3)} × ${spec.roofOpening.W.toFixed(3)} m`
     : prof.doorOpeningRef;
+  const collapsedRow = spec.collapsedH
+    ? `<tr><td>${isEn ? 'Collapsed Stack Height (Ref)' : 'Cao xếp chồng khi gập vách'}</td><td data-ac3d-collapsed-h>${spec.collapsedH.toFixed(3)} m ${variant === 'collapsed' ? (isEn ? '(Folded)' : '(Đang gập)') : ''}</td></tr>`
+    : '';
   return `
     <tr><td>${isEn ? 'ISO 6346 Code' : 'Mã chuẩn ISO 6346'}</td><td>${esc(spec.isoCode)}</td></tr>
-    <tr><td>${isEn ? 'External L×W×H (Locked)' : 'Phủ bì D×R×C (Khóa ISO)'}</td><td data-ac3d-ext>${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${dispH.toFixed(3)} m</td></tr>
+    <tr><td>${isEn ? 'External L×W×H (ISO Locked)' : 'Phủ bì D×R×C (Khóa chuẩn ISO)'}</td><td data-ac3d-ext>${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${spec.ext.H.toFixed(3)} m</td></tr>
+    ${collapsedRow}
     <tr><td>${isEn ? 'Internal L×W×H' : 'Lọt lòng D×R×C'}</td><td>${spec.int.L.toFixed(3)}×${spec.int.W.toFixed(3)}×${spec.int.H.toFixed(3)} m</td></tr>
     <tr><td>${isEn ? 'Cubic Capacity' : 'Thể tích lọt lòng'}</td><td>${esc(volStr)}</td></tr>
     <tr><td>${isEn ? 'Opening / Access' : 'Khẩu độ cửa / Mở nóc'}</td><td>${esc(openStr)}</td></tr>
@@ -179,10 +195,7 @@ export function renderAcademy3dModalHtml(ctx) {
         </div>
         <aside class="ac3d-sidebar">
           ${mode === 'iso' ? `<div data-ac3d-fam-bar>${renderIsoFamilyAndSiblingBar(spec, isEn)}</div>` : ''}
-          <div data-ac3d-profile>${renderProfileDetailsHtml(profile, isEn)}</div>
           <div data-ac3d-params>${renderParamControlsHtml(ctx)}</div>
-          ${mode === 'iso' ? `<table class="ac3d-spec-table" data-ac3d-table>${renderSpecTableRows(spec, variant, isEn)}</table>` : ''}
-          ${mode === 'iso' ? `<div data-ac3d-variants>${renderVariantButtonsHtml(spec, variant, isEn)}</div>` : ''}
           <div class="ac3d-row">
             <button type="button" class="ac3d-pill" data-ac3d-cage>📏 ${isEn ? 'L×W×H Frame: OFF' : 'Khung đo L×W×H: TẮT'}</button>
           </div>
@@ -194,6 +207,8 @@ export function renderAcademy3dModalHtml(ctx) {
               </div>
               <div data-ac3d-swatches>${renderSmartSwatchesHtml(spec, isEn)}</div>
             </div>` : ''}
+          ${mode === 'iso' ? `<table class="ac3d-spec-table" data-ac3d-table>${renderSpecTableRows(spec, variant, isEn)}</table>` : ''}
+          <div data-ac3d-profile>${renderProfileDetailsHtml(profile, isEn)}</div>
           <a class="btn btn-primary" data-ac3d-launch href="${esc(buildAcademyTo3dUrl(ctx))}" style="margin-top:auto;">
             🚀 ${isEn ? 'Simulate in 3D Lift Studio (Keep Params) →' : 'Đưa vào Xưởng Mô Phỏng Nâng Hạ (Giữ Thông Số) →'}
           </a>

@@ -77,71 +77,69 @@ export function mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRo
 
 export function bindAcademyIsoModalControls(backdrop, {
   ISO_FAMILIES, getSpec, getVariant, setVariant, setShowRoofBows,
-  getModelRoot, isDestroyed, switchIsoCode, onColorPick,
+  getModelRoot, isDestroyed, switchIsoCode, onColorPick, onVariantSettled,
   updateLaunchAndMeta, loadIsoModel,
   animateFlatRackEndWalls, setFlatRackEndWallsProgress, syncOpenTopRoofBows
 }) {
-  backdrop.querySelectorAll('[data-ac3d-fam]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const fam = ISO_FAMILIES.find((f) => f.id === btn.dataset.ac3dFam);
-      if (fam?.codes?.length) switchIsoCode(fam.id === 'dry' ? '22G1' : (fam.id === 'flatrack' ? '42P3' : fam.codes[0]));
-    });
-  });
-  backdrop.querySelectorAll('[data-ac3d-code]').forEach((btn) => {
-    btn.addEventListener('click', () => switchIsoCode(btn.dataset.ac3dCode));
-  });
-  backdrop.querySelectorAll('[data-ac3d-var]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const spec = getSpec();
-      const nextVar = btn.dataset.ac3dVar;
-      if (!spec || nextVar === getVariant()) return;
-      backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      const root = getModelRoot();
-      if (spec.variantType === 'wall' && nextVar === 'collapsed' && root) {
-        animateFlatRackEndWalls(root, {
-          fromProgress: 0, toProgress: 1, durationMs: 860, staggerMs: 90,
-          onComplete: () => { if (!isDestroyed()) { setVariant('collapsed'); updateLaunchAndMeta(); loadIsoModel({ keepCamera: true }); } }
-        });
-        return;
-      }
-      if (spec.variantType === 'wall' && nextVar === 'erected') {
-        setVariant('erected');
-        updateLaunchAndMeta();
-        loadIsoModel({
-          keepCamera: true,
-          onAfterMount: (mounted) => {
-            setFlatRackEndWallsProgress(mounted, 1);
-            animateFlatRackEndWalls(mounted, { fromProgress: 1, toProgress: 0, durationMs: 860, staggerMs: 90 });
-          }
-        });
-        return;
-      }
-      setVariant(nextVar);
+  const once = (el, fn) => {
+    if (!el || el.dataset.ac3dBound === '1') return;
+    el.dataset.ac3dBound = '1';
+    el.addEventListener('click', fn);
+  };
+  backdrop.querySelectorAll('[data-ac3d-fam]').forEach((btn) => once(btn, () => {
+    const fam = ISO_FAMILIES.find((f) => f.id === btn.dataset.ac3dFam);
+    if (fam?.codes?.length) switchIsoCode(fam.id === 'dry' ? '22G1' : (fam.id === 'flatrack' ? '42P3' : fam.codes[0]));
+  }));
+  backdrop.querySelectorAll('[data-ac3d-code]').forEach((btn) => once(btn, () => switchIsoCode(btn.dataset.ac3dCode)));
+  backdrop.querySelectorAll('[data-ac3d-var]').forEach((btn) => once(btn, () => {
+    const spec = getSpec();
+    const nextVar = btn.dataset.ac3dVar;
+    if (!spec || nextVar === getVariant()) return;
+    backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    const root = getModelRoot();
+    if (spec.variantType === 'wall' && nextVar === 'collapsed' && root) {
+      animateFlatRackEndWalls(root, {
+        fromProgress: 0, toProgress: 1, durationMs: 860, staggerMs: 90,
+        onComplete: () => { if (!isDestroyed()) { setVariant('collapsed'); onVariantSettled?.(); updateLaunchAndMeta(); loadIsoModel({ keepCamera: true }); } }
+      });
+      return;
+    }
+    if (spec.variantType === 'wall' && nextVar === 'erected') {
+      setVariant('erected');
+      onVariantSettled?.();
+      updateLaunchAndMeta();
+      loadIsoModel({
+        keepCamera: true,
+        onAfterMount: (mounted) => {
+          setFlatRackEndWallsProgress(mounted, 1);
+          animateFlatRackEndWalls(mounted, { fromProgress: 1, toProgress: 0, durationMs: 860, staggerMs: 90 });
+        }
+      });
+      return;
+    }
+    setVariant(nextVar);
+    onVariantSettled?.();
+    updateLaunchAndMeta();
+    loadIsoModel({ keepCamera: true });
+  }));
+  backdrop.querySelectorAll('[data-ac3d-bows]').forEach((btn) => once(btn, () => {
+    if (btn.disabled) return;
+    const wantOn = btn.dataset.ac3dBows === 'on';
+    setShowRoofBows(wantOn);
+    backdrop.querySelectorAll('[data-ac3d-bows]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    if (!wantOn && getVariant() !== 'noTarp') {
+      setVariant('noTarp');
+      backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b.dataset.ac3dVar === 'noTarp'));
       updateLaunchAndMeta();
       loadIsoModel({ keepCamera: true });
-    });
-  });
-  backdrop.querySelectorAll('[data-ac3d-bows]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wantOn = btn.dataset.ac3dBows === 'on';
-      setShowRoofBows(wantOn);
-      backdrop.querySelectorAll('[data-ac3d-bows]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      if (!wantOn && getVariant() !== 'noTarp') {
-        setVariant('noTarp');
-        backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b.dataset.ac3dVar === 'noTarp'));
-        updateLaunchAndMeta();
-        loadIsoModel({ keepCamera: true });
-        return;
-      }
-      const root = getModelRoot();
-      if (root) syncOpenTopRoofBows(root, { showRoofBows: wantOn, overHeight: false });
-    });
-  });
-  backdrop.querySelectorAll('[data-ac3d-color]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      backdrop.querySelectorAll('.ac3d-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
-      onColorPick(btn.dataset.ac3dColor || null);
-    });
-  });
+      return;
+    }
+    const root = getModelRoot();
+    if (root) syncOpenTopRoofBows(root, { showRoofBows: wantOn, overHeight: false });
+  }));
+  backdrop.querySelectorAll('[data-ac3d-color]').forEach((btn) => once(btn, () => {
+    if (btn.disabled) return;
+    backdrop.querySelectorAll('.ac3d-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
+    onColorPick(btn.dataset.ac3dColor || null);
+  }));
 }

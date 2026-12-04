@@ -6,7 +6,7 @@ const ACADEMY_URL = 'http://127.0.0.1:5178/vi/cam-nang/';
 
 test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + Strict ISO Lock', () => {
   test('verifies Tab 1 10-family UI, Strict ISO 668 dimension lock, special GLBs & 0 console errors', async ({ page }) => {
-    test.setTimeout(150000);
+    test.setTimeout(240000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
     page.on('console', (msg) => {
@@ -29,11 +29,13 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(defaultsAllOff).toBe(true);
 
-    // 2. Verify Tab 1 structure: 10 ISO family buttons in 1.1A, redundant dropdown GONE, & 8 Project Cargo cards in 1.1B
+    // 2. Verify Tab 1 structure: 10 ISO family buttons, #oog-cargo-panel grouped right under ISO, compact §2C 2-row Yaw & 8 Project Cargo cards
     await expect(page.locator('#iso-family-grid [data-iso-family]')).toHaveCount(10);
     await expect(page.locator('#sel-iso-code-31')).toHaveCount(0);
     await expect(page.locator('#iso-active-label')).toBeVisible();
     await expect(page.locator('#cargo-library .card-btn')).toHaveCount(8);
+    const yawRow1Height = await page.locator('#ground-yaw-presets-row1').evaluate((el) => el.getBoundingClientRect().height);
+    expect(yawRow1Height).toBeLessThan(60); // Compact 5-column horizontal row, NOT stacked full-width bars!
 
     // 3. Verify STRICT ISO 668 DIMENSION LOCK on active container (42P3)
     await expect(page.locator('#iso-dim-lock-badge')).toBeVisible();
@@ -43,8 +45,12 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('#num-L')).toBeDisabled();
 
     // 4. Test key ISO models via Family + Chip buttons (NO dropdown!) including 22R1/45R1 Reefer fix, Open Top Roof Bows & animated Flat Rack fold
+    let curFamily = null;
     const checkIso = async (familyId, code, expectedL, expectedW, expectedH, variant = null) => {
-      await page.locator(`[data-iso-family="${familyId}"]`).click();
+      if (curFamily !== familyId) {
+        await page.locator(`[data-iso-family="${familyId}"]`).click();
+        curFamily = familyId;
+      }
       await page.locator(`[data-iso-chip="${code}"]`).click();
       if (variant) {
         await page.locator(`[data-iso-variant="${variant}"]`).click();
@@ -110,7 +116,7 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     // Flat Rack 42P3: Smooth animated wall fold (erected -> collapsed) completes cleanly to H=0.648m!
     await checkIso('flatrack', '42P3', 12.192, 2.438, 2.591);
     await page.locator('[data-iso-variant="collapsed"]').click();
-    await page.waitForFunction(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.isoVariant === 'collapsed', null, { timeout: 6000 });
+    await page.waitForFunction(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.isoVariant === 'collapsed', null, { timeout: 12000 });
     const collapsedH = await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.H);
     expect(collapsedH).toBeCloseTo(0.648, 2);
 
@@ -143,6 +149,29 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
       return barrelHex;
     });
     expect(tankBarrelHex).not.toBe('1b3b5f');
+
+    // Verify 20ft auto-spreader beam length shrinks from 12m to ~5.85m (NOT stuck at 12.01m!)
+    await checkIso('opentop', '22U1', 6.058, 2.438, 2.591, 'noTarp');
+    const span20 = await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getLPBoundingSpan?.()?.spanX || 0);
+    expect(span20).toBeLessThan(6.5);
+
+    // Verify STS Container Spreader + OHF (+2.0m OOG) mode mounts STS_OHF_FrameMount & updates status bar cleanly!
+    await page.getByRole('tab', { name: /3\./ }).click();
+    await page.waitForTimeout(200);
+    await page.evaluate(() => {
+      window.applyStsSpreaderSize?.(20, { skipCargo: true });
+      window.applyStsAttachMode?.('ohf');
+    });
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('OHF_20ft_Root')), null, { timeout: 12000 });
+    await expect(page.locator('#sts-ohf-status-bar')).toBeVisible();
+    const ohfState = await page.evaluate(() => {
+      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+      return { attach: s?.stsAttachMode, mounted: Boolean(window.sceneRenderer?.scene?.getObjectByName?.('STS_OHF_FrameMount')) };
+    });
+    expect(ohfState.attach).toBe('ohf');
+    expect(ohfState.mounted).toBe(true);
+    await page.getByRole('tab', { name: /1\./ }).click();
+    await page.waitForTimeout(200);
 
     // 5. Switch to unlocked Project Cargo (Vehicle/Car in 1.1B) -> L/W/H MUST unlock!
     const carBtn = page.locator('#cargo-library .card-btn[data-cargo="car"]');
@@ -184,7 +213,7 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(brokenImgs).toEqual([]);
 
-    // Open Flat Rack 42P3 in 3D viewer -> verify yellow cage OFF, sibling chips, full ISO specs, OOG editor & URL carry-over!
+    // Open Flat Rack 42P3 in 3D viewer -> verify yellow cage OFF, sibling chips, 5-way OOG, nominal ISO H on fold & Open Top OOG!
     await page.locator('[data-open-academy-3d="42P3"]').first().click();
     await page.waitForSelector('#ac3d-viewer-backdrop canvas', { timeout: 15000 });
     await expect(page.locator('[data-ac3d-cage]')).toContainText(/TẮT|OFF/);
@@ -192,14 +221,19 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('[data-ac3d-code="45P3"]')).toBeVisible();
     await expect(page.locator('.ac3d-profile-box')).toBeVisible();
     await expect(page.locator('[data-ac3d-param="weight"]')).toBeVisible();
-    await expect(page.locator('[data-ac3d-param="oogL"]')).toBeVisible();
-    // Test smooth Flat Rack wall fold + Open Top Roof Bows toggle in Academy 3D modal!
+    await expect(page.locator('[data-ac3d-param="oogOwL"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="oogOwR"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="oogOlF"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="oogOlR"]')).toBeVisible();
+    // Test smooth Flat Rack wall fold: nominal ISO H stays 2.591m, folded stack 0.648m shown in ref row!
     await page.locator('[data-ac3d-var="collapsed"]').click();
     await page.waitForTimeout(1150);
-    await expect(page.locator('[data-ac3d-ext]')).toContainText('0.648');
-    // Switch to Open Top -> test Roof Bows toggle button
+    await expect(page.locator('[data-ac3d-ext]')).toContainText('2.591');
+    await expect(page.locator('[data-ac3d-collapsed-h]')).toContainText('0.648');
+    // Switch to Open Top -> test HasCargo toggle + Roof Bows toggle button grouped together!
     await page.locator('[data-ac3d-fam="opentop"]').click();
     await page.waitForTimeout(300);
+    await expect(page.locator('[data-ac3d-oog-toggle]')).toBeVisible();
     await expect(page.locator('[data-ac3d-bows="off"]')).toBeVisible();
     await page.locator('[data-ac3d-bows="off"]').click();
     await page.waitForTimeout(250);

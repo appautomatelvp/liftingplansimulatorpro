@@ -65,7 +65,9 @@ export function renderIsoSelectorHtml({
   const activeFamId = spec.category;
   const activeFam = ISO_FAMILIES.find((f) => f.id === activeFamId) || ISO_FAMILIES[0];
   const isCollapsed = spec.variantType === 'wall' && st?.isoVariant === 'collapsed';
-  const shownH = isCollapsed && spec.collapsedH ? spec.collapsedH : spec.ext.H;
+  const collapsedNote = isCollapsed && spec.collapsedH
+    ? ` · <span class="text-slate-400">${isEn ? 'Folded stack' : 'Gập sàn'} ${spec.collapsedH.toFixed(3)}m</span>`
+    : '';
 
   const familiesHtml = ISO_FAMILIES.map((fam) => {
     const selected = isIsoActive && fam.id === activeFamId;
@@ -118,7 +120,7 @@ export function renderIsoSelectorHtml({
       </div>
 
       <div class="text-[9px] font-mono bg-slate-900/90 px-2 py-1 rounded border border-slate-800 text-slate-300 leading-snug">
-        <div>Ext: <b class="text-sky-300">${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${shownH.toFixed(3)}m</b>${pwBadge} · <span class="text-amber-300">🔒 ISO</span></div>
+        <div>Ext: <b class="text-sky-300">${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${spec.ext.H.toFixed(3)}m</b>${pwBadge} · <span class="text-amber-300">🔒 ISO</span>${collapsedNote}</div>
         <div>Int: <b class="text-emerald-300">${spec.int.L.toFixed(3)}×${spec.int.W.toFixed(3)}×${spec.int.H.toFixed(3)}m</b> · Deck: <b>${(st?.measuredDeckTopY || spec.deckTopY).toFixed(3)}m</b> · Tare ${spec.tareT}t / MGW ${spec.maxGrossT}t</div>
       </div>
 
@@ -137,6 +139,26 @@ export function renderIsoSelectorHtml({
       </div>
     </div>
   `;
+}
+
+export function resetBeamAndSlingForIsoChange(st, win) {
+  if (!st) return;
+  st.customBeamLengthMode = false;
+  st.slingUserSet = false;
+  st.upperSlingLength = null;
+  st.lowerSlingLength = null;
+  if (st.gear) {
+    if (st.gear.beam) st.gear.beam.lengthM = null;
+    if (st.gear.members) {
+      Object.values(st.gear.members).forEach((m) => { if (m) { m.lengthM = null; m.aM = null; m.bM = null; } });
+    }
+    if (Array.isArray(st.gear.uppers)) st.gear.uppers.forEach((u) => { if (u) u.lengthM = null; });
+    if (Array.isArray(st.gear.legs)) st.gear.legs.forEach((l) => { if (l) l.lengthM = null; });
+  }
+  if (st.beamType === 'container_spreader' && !st.stsTwinLift && st.stsSizeLinked !== false && st.stsAttachMode !== 'cable') {
+    win?.resolveStsFitToCargo?.();
+    win?.applyStsSpreaderSize?.(st.stsSizeFt || 40, { skipCargo: true });
+  }
 }
 
 export function scheduleUrlIsoBoot({ win, doc, getApi, getState, getIsoContainerSpec, applyIsoSelection }) {

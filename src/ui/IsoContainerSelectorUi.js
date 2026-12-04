@@ -17,7 +17,7 @@ import {
   resolveSmartColorForContext,
   getColorPolicyNotice
 } from '../graphics/SmartContainerColorPolicy.js';
-import { renderIsoSelectorHtml, isOpenTopCargoOverHeightUi, scheduleUrlIsoBoot } from './IsoFamilyTabsUi.js';
+import { renderIsoSelectorHtml, isOpenTopCargoOverHeightUi, resetBeamAndSlingForIsoChange, scheduleUrlIsoBoot } from './IsoFamilyTabsUi.js';
 import { animateFlatRackEndWalls, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
 
 export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
@@ -88,8 +88,9 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     st.maxPayloadT = spec.maxPayloadT;
     st.measuredDeckTopY = spec.deckTopY;
 
-    // Clear active highlight on Project Cargo cards (1.1B)
+    // Clear active highlight on Project Cargo cards (1.1B) & auto-match beam/slings on container size change
     doc.querySelectorAll('#cargo-library .card-btn').forEach((c) => c.classList.remove('active'));
+    if (changedCode) resetBeamAndSlingForIsoChange(st, win);
 
     // Ensure lower slings clear OOG crate top cleanly on Collapsed Flat Rack / Platform
     if ((isCollapsed || spec.category === 'platform') && st.oogHasCargo !== false) {
@@ -170,9 +171,8 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
               animateFlatRackEndWalls(holder, {
                 fromProgress: 0,
                 toProgress: 1,
-                durationMs: 860,
-                staggerMs: 90,
-                onFrame: () => win.sceneRenderer?.render?.(1 / 60),
+                durationMs: 820,
+                staggerMs: 80,
                 onComplete: () => applyIsoSelection(spec.isoCode, { variant: 'collapsed' })
               });
               return;

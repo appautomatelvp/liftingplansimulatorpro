@@ -16,8 +16,8 @@ import {
 const FORBIDDEN_RE = /\b(Liebherr|Bromma|Stinis|ZPMC|Modulift|Crosby|Thermo King|Carrier Transicold|Kato KR-500|ASME\s+[PB]\d+|DNV-ST-N001|EN\s+1492-\d|EN\s+13155)\b/i;
 
 describe('SafeLift3D 3.0 Public 2D Knowledge Hub (/academy/ & /vi/cam-nang/)', () => {
-  it('provides 10 gear anatomy items, 23 complete 3D cargo profiles (10 ISO families / 35 codes + 8 project cargos), and 12 visual glossary terms in VI & EN', () => {
-    expect(GEAR_ANATOMY_ITEMS).toHaveLength(10);
+  it('provides 11 gear anatomy items (incl. OHF), 23 complete 3D cargo profiles (10 ISO families / 35 codes + 8 project cargos), and 12 visual glossary terms in VI & EN', () => {
+    expect(GEAR_ANATOMY_ITEMS).toHaveLength(11);
     expect(CARGO_STANDARDS_ITEMS).toHaveLength(23);
     expect(GLOSSARY_ITEMS).toHaveLength(12);
 

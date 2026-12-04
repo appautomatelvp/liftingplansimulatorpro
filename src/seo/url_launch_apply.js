@@ -24,7 +24,10 @@ export function parseLaunchQueryParams(search = '') {
   const variant = qs.get('variant') || null;
   const color = qs.get('color') || null;
   const oog = qs.has('oog') ? qs.get('oog') : null;
+  const bows = qs.has('bows') ? qs.get('bows') : null;
   const beam = VALID_BEAMS.has(qs.get('beam') || '') ? qs.get('beam') : null;
+  const rawStsAttach = qs.get('stsAttach') || '';
+  const stsAttach = (rawStsAttach === 'ohf' || rawStsAttach === 'cable' || rawStsAttach === 'direct') ? rawStsAttach : null;
   const crane = VALID_CRANES.has(qs.get('crane') || '') ? qs.get('crane') : null;
   const slingType = VALID_SLINGS.has(qs.get('slingType') || '') ? qs.get('slingType') : null;
   const num = (k, min, max) => {
@@ -39,28 +42,38 @@ export function parseLaunchQueryParams(search = '') {
   const oogL = num('oogL', 0.8, 20);
   const oogW = num('oogW', 0.6, 6);
   const oogH = num('oogH', 0.5, 6);
+  const oogOh = num('oogOh', -2, 6);
+  const oogOwL = num('oogOwL', -1.2, 3);
+  const oogOwR = num('oogOwR', -1.2, 3);
+  const oogOlF = num('oogOlF', -5, 4);
+  const oogOlR = num('oogOlR', -5, 4);
   const cogX = num('cogX', -8, 8);
   const cogZ = num('cogZ', -4, 4);
   if (!sample && !fromTool && !cargo && !iso && !beam && !crane && !slingType && load == null && L == null) return null;
-  return { sample, fromTool, cargo, iso, variant, color, oog, oogL, oogW, oogH, beam, crane, slingType, load, L, W, H, cogX, cogZ };
+  return { sample, fromTool, cargo, iso, variant, color, oog, bows, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR, beam, stsAttach, crane, slingType, load, L, W, H, cogX, cogZ };
 }
 
 function applyDeckOogDeltasFromParams(state, spec, params) {
   const isPlat = spec.category === 'platform';
   const deckH = spec.deckTopY || (isPlat ? 0.646 : 0.620);
-  if (params.oogL != null) {
+  if (params.oogOh != null) state.oogOh = params.oogOh;
+  if (params.oogOwL != null) state.oogOwL = isPlat ? Math.min(0.40, params.oogOwL) : params.oogOwL;
+  if (params.oogOwR != null) state.oogOwR = isPlat ? Math.min(0.40, params.oogOwR) : params.oogOwR;
+  if (params.oogOlF != null) state.oogOlF = isPlat ? params.oogOlF : Math.min(-0.40, params.oogOlF);
+  if (params.oogOlR != null) state.oogOlR = isPlat ? params.oogOlR : Math.min(-0.40, params.oogOlR);
+  if (params.oogL != null && params.oogOlF == null && params.oogOlR == null) {
     state.oogCargoL = params.oogL;
     const dl = (params.oogL - state.L) * 0.5;
     state.oogOlF = isPlat ? dl : Math.min(-0.40, dl);
     state.oogOlR = isPlat ? dl : Math.min(-0.40, dl);
   }
-  if (params.oogW != null) {
+  if (params.oogW != null && params.oogOwL == null && params.oogOwR == null) {
     state.oogCargoW = params.oogW;
     const dw = (params.oogW - state.W) * 0.5;
     state.oogOwL = isPlat ? Math.min(0.40, dw) : dw;
     state.oogOwR = isPlat ? Math.min(0.40, dw) : dw;
   }
-  if (params.oogH != null) {
+  if (params.oogH != null && params.oogOh == null) {
     state.oogCargoH = params.oogH;
     const totalTop = deckH + 0.13 + params.oogH;
     state.oogOh = Math.round((totalTop - state.H) * 100) / 100;
@@ -85,14 +98,22 @@ export function applyUrlLaunchParamsToSim({ search, state, hooks = {}, doc = typ
     state.isoVariant = params.variant || (isoSpec.variantType === 'wall' ? 'erected' : (isoSpec.variantType === 'roof' ? 'closedRoof' : 'default'));
     if (params.variant === 'withTarp') state.oogTarp = true;
     if (params.variant === 'noTarp') state.oogTarp = false;
+    if (params.bows !== null) state.oogRoofBows = params.bows !== '0';
     if (params.color) state.containerColor = params.color;
     const isDeckOog = isoSpec.category === 'flatrack' || isoSpec.category === 'platform';
     state.oogHasCargo = params.oog !== null ? (params.oog === '1') : isDeckOog;
     state.L = isoSpec.ext.L;
     state.W = isoSpec.ext.W;
     state.H = isCollapsed && isoSpec.collapsedH ? isoSpec.collapsedH : isoSpec.ext.H;
-    if (isDeckOog && state.oogHasCargo && (params.oogL != null || params.oogW != null || params.oogH != null)) {
+    const hasAnyOogDim = params.oogL != null || params.oogW != null || params.oogH != null
+      || params.oogOh != null || params.oogOwL != null || params.oogOwR != null || params.oogOlF != null || params.oogOlR != null;
+    if (isDeckOog && state.oogHasCargo && hasAnyOogDim) {
       applyDeckOogDeltasFromParams(state, isoSpec, params);
+      hasCustomOog = true;
+    } else if (!isDeckOog && state.oogHasCargo && (params.oogL != null || params.oogW != null || params.oogH != null)) {
+      if (params.oogL != null) state.oogCargoL = params.oogL;
+      if (params.oogW != null) state.oogCargoW = params.oogW;
+      if (params.oogH != null) state.oogCargoH = params.oogH;
       hasCustomOog = true;
     }
   } else if (params.cargo) {
@@ -109,7 +130,7 @@ export function applyUrlLaunchParamsToSim({ search, state, hooks = {}, doc = typ
       state.liftingBeamBottomMode = 'cable';
     }
     if (params.beam === 'container_spreader') {
-      state.stsAttachMode = 'direct';
+      state.stsAttachMode = params.stsAttach || 'direct';
       state.stsSizeFt = (state.L || params.L || 12) >= 13 ? 45 : ((state.L || params.L || 12) >= 10 ? 40 : 20);
     }
   }

@@ -8,6 +8,7 @@ import { registerLinksFromSimCables, syncLinksToSimCables, syncShacklesToLiveAnc
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
+import { isStsOhfActive } from '../core/OhfSpecs.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage } from './UnifiedEnvironmentSync.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
@@ -72,7 +73,7 @@ export function installUnifiedPhysicsRuntime() {
     const beamSpecs = extractBeamSpecsFromSim({ state, phy, L, W });
     if (isStsSpreaderBeam(state) && beamSpecs[0]) {
       beamSpecs[0] = adjustStsNonPenetratingPose({
-        beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W, directMode: isStsDirectMode(state)
+        beamSpec: beamSpecs[0], cargoPos: cPos, cargoH: H, L, W, directMode: isStsDirectMode(state), ohfMode: isStsOhfActive(state)
       });
     }
     oogVisualCenter = fr.oogVisualCenter;

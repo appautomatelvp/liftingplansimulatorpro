@@ -1,5 +1,9 @@
-// @purpose: Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án & khối OOG trên sàn Flat Rack/Platform trong Trình xem 3D Cẩm nang
-export function buildAcademyDeckOogCrateMesh(THREE, { oogL = 8.5, oogW = 2.8, oogH = 2.2, deckTopY = 0.62 } = {}) {
+// @purpose: Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang
+import { buildOpenTopDynamicTarpGroup } from '../sim/cargo/meshes/OpenTopDynamicTarpMesh.js';
+
+export function buildAcademyDeckOogCrateMesh(THREE, {
+  oogL = 8.5, oogW = 2.8, oogH = 2.2, offsetX = 0, offsetZ = 0, deckTopY = 0.62
+} = {}) {
   const g = new THREE.Group();
   g.name = 'academyDeckOogCrate';
   const dunnageH = 0.12;
@@ -10,27 +14,51 @@ export function buildAcademyDeckOogCrateMesh(THREE, { oogL = 8.5, oogW = 2.8, oo
 
   const nDunn = Math.max(2, Math.min(5, Math.round(oogL / 2.4)));
   for (let i = 0; i < nDunn; i++) {
-    const x = nDunn === 1 ? 0 : (-oogL * 0.42 + (oogL * 0.84) * (i / (nDunn - 1)));
+    const x = offsetX + (nDunn === 1 ? 0 : (-oogL * 0.42 + (oogL * 0.84) * (i / (nDunn - 1))));
     const d = new THREE.Mesh(new THREE.BoxGeometry(0.18, dunnageH, Math.min(oogW, 2.35)), timberMat);
-    d.position.set(x, deckTopY + dunnageH * 0.5, 0);
+    d.position.set(x, deckTopY + dunnageH * 0.5, offsetZ);
     g.add(d);
   }
   const baseY = deckTopY + dunnageH;
   const bodyH = Math.max(0.3, oogH - 0.08);
   const body = new THREE.Mesh(new THREE.BoxGeometry(oogL, bodyH, oogW), crateMat);
-  body.position.set(0, baseY + bodyH * 0.5, 0);
+  body.position.set(offsetX, baseY + bodyH * 0.5, offsetZ);
   g.add(body);
 
   const roof = new THREE.Mesh(new THREE.BoxGeometry(oogL + 0.04, 0.08, oogW + 0.04), capMat);
-  roof.position.set(0, baseY + bodyH + 0.04, 0);
+  roof.position.set(offsetX, baseY + bodyH + 0.04, offsetZ);
   g.add(roof);
 
   const nStraps = Math.max(2, Math.min(6, Math.round(oogL / 2.2)));
   for (let i = 0; i < nStraps; i++) {
-    const x = -oogL * 0.38 + (oogL * 0.76) * (i / Math.max(1, nStraps - 1));
+    const x = offsetX - oogL * 0.38 + (oogL * 0.76) * (i / Math.max(1, nStraps - 1));
     const strap = new THREE.Mesh(new THREE.BoxGeometry(0.06, oogH + 0.06, oogW + 0.07), strapMat);
-    strap.position.set(x, baseY + oogH * 0.5, 0);
+    strap.position.set(x, baseY + oogH * 0.5, offsetZ);
     g.add(strap);
+  }
+  return g;
+}
+
+export function buildAcademyOpenTopCargoMesh(THREE, {
+  L = 6.058, W = 2.438, H = 2.591, oogL = 4.6, oogW = 1.6, oogH = 2.9, deckTopY = 0.165, withTarp = false
+} = {}) {
+  const g = new THREE.Group();
+  g.name = 'academyOpenTopCargo';
+  const cL = Math.max(0.8, Math.min(L - 0.4, oogL));
+  const cW = Math.max(0.6, Math.min(W - 0.36, oogW));
+  const cH = Math.max(0.5, oogH);
+  const dunnH = 0.10;
+  const crate = buildAcademyDeckOogCrateMesh(THREE, { oogL: cL, oogW: cW, oogH: cH, deckTopY });
+  g.add(crate);
+
+  const cargoTopY = deckTopY + dunnH + cH;
+  const overHeight = cargoTopY > (H - 0.06);
+  if (withTarp && overHeight) {
+    const dynTarp = buildOpenTopDynamicTarpGroup(THREE, {
+      L, W, H, cargoL: cL, cargoW: cW, cargoTopY: cargoTopY - H * 0.5, marginM: 0.045
+    });
+    dynTarp.position.y = H * 0.5;
+    g.add(dynTarp);
   }
   return g;
 }
