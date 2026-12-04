@@ -1079,7 +1079,8 @@
             state.oogCargoW = Math.round(Math.min(cW, tireThickSafe + 0.12, maxInnerW) * 100) / 100;
             state.oogCargoH = Math.round(tireDia * 100) / 100;
 
-            // Hide CAD tarp / roof sheet / baked cargo that would pierce or sit flat at rim
+            // Hide legacy CAD tarp only when NOT using SafeLift3D 3.1 dedicated GLB variants
+            if (!group.userData?.isoSpec) {
             group.updateMatrixWorld(true);
             group.traverse(child => {
                 if (!child.isMesh || !child.geometry) return;
@@ -1108,6 +1109,7 @@
                     child.visible = hasTarp && !hasCargo;
                 }
             });
+            }
 
             if (hasCargo) {
                 const cargoGroup = new THREE.Group();
@@ -1193,7 +1195,7 @@
                 group.add(cargoGroup);
             }
 
-            if (!hasTarp) return;
+            if (!hasTarp || group.userData?.isoSpec) return;
 
             const tarpMat = new THREE.MeshStandardMaterial({
                 color: 0x3f6b4e, roughness: 0.78, metalness: 0.02, side: THREE.DoubleSide, depthWrite: true

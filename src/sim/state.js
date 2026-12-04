@@ -32,10 +32,13 @@
             oogCargoW: 3.10,
             oogCargoH: 2.78,
 
-            // ISO 668 / 1496 identity (filled from library when a standard unit is selected)
-            isoCode: '42P1',
-            tareT: 4.80,
-            maxPayloadT: 40.20,
+            // ISO 668 / 1496 identity (filled from IsoContainerCatalog when a standard unit is selected)
+            isoCode: '42P3',
+            isoVariant: 'erected',       // 'default' | 'erected' | 'collapsed' | 'withTarp' | 'noTarp'
+            containerColor: null,        // null = factory GLB paint, or '#RRGGBB' custom steel paint
+            measuredDeckTopY: 0.612,     // exact wood_deck height measured from loaded .glb (m)
+            tareT: 5.00,
+            maxPayloadT: 40.00,
             maxGrossT: 45.00,
 
             // 3D Center of Gravity (CoG) in Cargo Local Coordinates (m)

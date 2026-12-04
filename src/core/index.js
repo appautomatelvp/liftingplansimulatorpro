@@ -65,6 +65,15 @@ export {
     DEFAULT_DUAL_HOOK_CONFIG,
     evaluateDualHookLift
 } from './DualHookTandemEngine.js';
+export {
+    ISO_CONTAINER_CATALOG,
+    ISO_CODE_LIST,
+    isIsoContainerCargoType,
+    getIsoContainerSpec,
+    resolveIsoSpecFromState,
+    resolveContainerGlbUrl,
+    listAll23GlbUrls
+} from './IsoContainerCatalog.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';

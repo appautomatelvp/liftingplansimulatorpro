@@ -72,6 +72,20 @@ export {
 export { createIdleFrameGovernor } from './IdleFrameGovernor.js';
 export { detectGpuHardwareProfile, createShadowFreezeController } from './ShadowFreezeAndGpuProfile.js';
 export { defineLazyMaterial, defineLazyMaterials, isMaterialInstantiated, disposeGeometriesOnly } from './pbr/LazyPBRRegistry.js';
+export {
+  getCachedIsoContainerClone,
+  loadIsoContainerGlb,
+  clearIsoContainerGlbCache
+} from './IsoContainerGlbLoader.js';
+export {
+  CONTAINER_PAINT_SWATCHES,
+  PAINTABLE_BODY_MATS,
+  STENCIL_TEXT_MATS,
+  computeRelativeLuminance,
+  computeContrastRatio,
+  resolveContrastInkHex,
+  applyContainerPaintAndContrast
+} from './ContainerPaintAndContrast.js';
 export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';
 export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';

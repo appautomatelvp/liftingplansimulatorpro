@@ -1,8 +1,9 @@
 // @purpose: Hồ sơ hình học & va chạm chuẩn cho toàn bộ 16+ loại hàng (chiều cao thực trueTopY gồm cổ bồn/sứ/radar/OOG, vị trí đà kê dunnage đúng trục chịu lực & danh sách khối collider ghép)
+import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 
 const CYLINDER_CARGOS = new Set(['vessel', 'pressure_vessel', 'pipe', 'steel_pipe']);
-const DECK_OOG_CARGOS = new Set(['flatrack', 'flatrack20', 'platform', 'platform20']);
-const OPENTOP_CARGOS = new Set(['opentop', 'opentop40']);
+const DECK_OOG_CARGOS = new Set(['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20']);
+const OPENTOP_CARGOS = new Set(['opentop', 'opentop40', 'opentop40hc']);
 
 /**
  * Computes exact local-space vertical and horizontal bounds including all protruding parts
@@ -52,8 +53,12 @@ export function computeCargoTrueBounds(cargoType, state = {}) {
   } else if (DECK_OOG_CARGOS.has(t)) {
     const hasOog = state.oogHasCargo !== false;
     if (hasOog) {
-      const isPlat = t === 'platform' || t === 'platform20';
-      const deckTop = isPlat ? (halfH - 0.01) : (-halfH + Math.min(0.60, H * 0.205));
+      const isoSpec = resolveIsoSpecFromState(state);
+      const isPlat = t === 'platform' || t === 'platform20' || isoSpec?.category === 'platform';
+      const deckAbs = Number.isFinite(state.measuredDeckTopY)
+        ? state.measuredDeckTopY
+        : (isoSpec?.deckTopY ?? (isPlat ? (H - 0.01) : Math.min(0.612, H * 0.24)));
+      const deckTop = -halfH + Math.min(H - 0.01, deckAbs);
       const oogH = Number(state.oogCargoH) > 0.1 ? Number(state.oogCargoH) : (isPlat ? 1.46 : Math.max(H * 0.92, 1.8));
       const oogW = Number(state.oogCargoW) > 0.1 ? Number(state.oogCargoW) : W;
       const oogL = Number(state.oogCargoL) > 0.1 ? Number(state.oogCargoL) : (L * 0.78);
@@ -65,8 +70,10 @@ export function computeCargoTrueBounds(cargoType, state = {}) {
   } else if (OPENTOP_CARGOS.has(t)) {
     const hasOog = state.oogHasCargo !== false;
     if (hasOog) {
+      const isoSpec = resolveIsoSpecFromState(state);
+      const deckAbs = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isoSpec?.deckTopY || 0.165);
       const oogH = Number(state.oogCargoH) > 0.1 ? Number(state.oogCargoH) : H;
-      topY = Math.max(halfH, -halfH + 0.16 + oogH + (state.oogTarp !== false ? 0.08 : 0));
+      topY = Math.max(halfH, -halfH + deckAbs + oogH + (state.oogTarp !== false ? 0.08 : 0));
     }
     shapeKind = 'compound';
   } else if (t === 'car') {

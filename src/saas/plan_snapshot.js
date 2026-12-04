@@ -6,7 +6,8 @@ export const SOLVER_VERSION = '5.0';
 const EQUIPMENT_CATEGORIES = new Set(['hook', 'sling', 'chain', 'shackle', 'spreader', 'lifting_beam', 'crane', 'other']);
 export const SNAPSHOT_FIELDS = [
   'cargoType', 'L', 'W', 'H', 'weight', 'oogHasCargo', 'oogTarp', 'oogOh', 'oogOwL', 'oogOwR', 'oogOlF', 'oogOlR',
-  'oogCargoOffsetX', 'oogCargoOffsetZ', 'oogCargoL', 'oogCargoW', 'oogCargoH', 'isoCode', 'tareT', 'maxPayloadT', 'maxGrossT',
+  'oogCargoOffsetX', 'oogCargoOffsetZ', 'oogCargoL', 'oogCargoW', 'oogCargoH', 'isoCode', 'isoVariant', 'containerColor',
+  'tareT', 'maxPayloadT', 'maxGrossT',
   'cogX', 'cogY', 'cogZ', 'craneType', 'hookCount', 'planLugCount', 'stsSizeFt', 'stsTwinLift', 'stsAttachMode', 'stsSizeLinked',
   'beamType', 'slingType', 'slingUserSet', 'weightUserSet', 'hwType', 'slingLength', 'upperSlingLength', 'lowerSlingLength',
   'hangerSlingLength', 'wllPerLeg', 'gear', 'rigFit', 'unitSystem', 'windSpeedMps', 'windAreaM2', 'windLimitMps', 'slewDeg'
@@ -19,6 +20,7 @@ const NUMERIC_INPUTS = new Set([
 ]);
 const BOOLEAN_INPUTS = new Set(['oogHasCargo', 'oogTarp', 'stsTwinLift', 'stsSizeLinked', 'slingUserSet', 'weightUserSet']);
 const STRING_INPUTS = new Set(['cargoType', 'isoCode', 'craneType', 'stsAttachMode', 'beamType', 'slingType', 'hwType', 'rigFit', 'unitSystem']);
+const NULLABLE_STRING_INPUTS = new Set(['isoVariant', 'containerColor']);
 
 export function cleanText(value, max, field) {
   const text = String(value ?? '').trim();
@@ -107,6 +109,7 @@ export function parsePlanSnapshot(serialized) {
     if (NUMERIC_INPUTS.has(key) && value != null && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error(`Invalid numeric value in ${key}.`);
     if (BOOLEAN_INPUTS.has(key) && typeof value !== 'boolean') throw new Error(`Invalid setting in ${key}.`);
     if (STRING_INPUTS.has(key) && (typeof value !== 'string' || value.length > 100)) throw new Error(`Invalid setting in ${key}.`);
+    if (NULLABLE_STRING_INPUTS.has(key) && value != null && (typeof value !== 'string' || value.length > 32)) throw new Error(`Invalid setting in ${key}.`);
     if (key === 'gear' && (!value || typeof value !== 'object' || Array.isArray(value))) throw new Error('Invalid rigging gear data.');
     if (key === 'lugs' && (!Array.isArray(value) || value.length > 8 || value.some((lug) => !lug || !['x', 'y', 'z'].every((axis) => Number.isFinite(lug[axis]))))) throw new Error('Invalid lift point data.');
     inputs[key] = safeJson(value);

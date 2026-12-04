@@ -36,16 +36,21 @@ export function renderGearCardHtml(item, lang = 'vi') {
 export function renderCargoCardHtml(item, lang = 'vi') {
   const isEn = lang === 'en';
   const url = buildLaunch3dUrl(item.launchParams);
+  const isoAttr = item.isoCode ? ` data-open-academy-3d="${esc(item.isoCode)}" title="${isEn ? 'Inspect 3D ISO GLB model' : 'Bấm để xem khối 3D chuẩn ISO'}" style="cursor:pointer;"` : '';
+  const inspectBtn = item.isoCode
+    ? `<button type="button" class="btn btn-sm" data-open-academy-3d="${esc(item.isoCode)}" style="background:#1e293b;color:#f5c518;border:1px solid rgba(245,197,24,.45);cursor:pointer;">🧊 ${isEn ? 'Inspect 3D' : 'Xem khối 3D'}</button>`
+    : '';
   return `<article class="academy-card" data-academy-id="${esc(item.id)}">
     <div class="academy-card-head">
       <span class="academy-badge">${esc(item.badge)}</span>
     </div>
     <h3>${esc(item.title[lang])}</h3>
-    <div class="academy-svg">${renderAcademyDiagramSvg(item.diagramId)}</div>
+    <div class="academy-svg"${isoAttr}>${renderAcademyDiagramSvg(item.diagramId)}</div>
     <div class="academy-formula">${esc(item.dims)} · ${esc(item.tareMax)}</div>
     <p class="academy-block"><b>${isEn ? 'Rigging Principle:' : 'Nguyên lý cẩu:'}</b> ${esc(item.liftingRule[lang])}</p>
     <p class="academy-inspect"><b>${isEn ? 'Dunnage & Support:' : 'Đà kê & Chằng buộc:'}</b> ${esc(item.dunnageRule[lang])}</p>
-    <div class="academy-card-foot">
+    <div class="academy-card-foot" style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${inspectBtn}
       <a class="btn btn-primary btn-sm" href="${esc(url)}">${isEn ? 'Simulate Cargo in 3D →' : 'Mô phỏng kiện này trên 3D →'}</a>
     </div>
   </article>`;
@@ -129,6 +134,22 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
     searchEl.addEventListener('input', (e) => {
       searchQuery = e.target.value || '';
       render();
+    });
+  }
+
+  if (gridEl) {
+    gridEl.addEventListener('click', async (e) => {
+      const trigger = e.target?.closest?.('[data-open-academy-3d]');
+      if (!trigger) return;
+      const isoCode = trigger.getAttribute('data-open-academy-3d');
+      if (!isoCode) return;
+      try {
+        // On-Demand lazy dynamic import: 0 KB WebGL/Three.js loaded until user clicks!
+        const { openAcademy3dViewer } = await import('./academy_3d_viewer.js');
+        await openAcademy3dViewer({ isoCode, lang });
+      } catch (err) {
+        console.error('❌ [ACADEMY - openAcademy3dViewer]: không mở được trình xem 3D', err);
+      }
     });
   }
 
