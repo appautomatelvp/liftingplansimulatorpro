@@ -1,4 +1,5 @@
-// @purpose: Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng (tự tính tautHookY cho mọi kiện hàng kể cả bồn 19.75m) và nội suy mượt 60 FPS gió/mưa/độ dốc không spam DOM event cho Demo
+// @purpose: Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng và nội suy mượt 60 FPS gió/mưa/độ dốc/ánh sáng chuyển cảnh không spam DOM cho Demo
+import { createAtmosphereTransition, stepAtmosphereTransition } from './DemoTimeLapseSky.js';
 
 const smoothstep = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -90,8 +91,9 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 }
 
 export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = null } = {}) {
-  let hoistJob = null, slopeRamp = null, weatherRamp = null;
-  const cancelAll = () => { hoistJob = null; slopeRamp = null; weatherRamp = null; };
+  let hoistJob = null, slopeRamp = null, weatherRamp = null, atmoJob = null;
+  const cancelAll = () => { hoistJob = null; slopeRamp = null; weatherRamp = null; atmoJob = null; };
+  const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 
   /**
    * Adaptive Duration-Locked S-Curve Hoist (`mode: 'pretension' | 'trialLift'`).
@@ -215,8 +217,12 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
       }
     }
 
-    return { hoistActive: Boolean(hoistJob), slopeActive: Boolean(slopeRamp), weatherActive: Boolean(weatherRamp), hoistDelta };
+    if (atmoJob && stepAtmosphereTransition(atmoJob, safeDt)) {
+      atmoJob = null;
+    }
+
+    return { hoistActive: Boolean(hoistJob), slopeActive: Boolean(slopeRamp), weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta };
   };
 
-  return { startHoistSCurve, startSlopeRamp, startWeatherRamp, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
+  return { startHoistSCurve, startSlopeRamp, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
 }

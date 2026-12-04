@@ -73,6 +73,8 @@ export function createDemoCameraRig() {
   let initialized = false;
   let lockedPos = null;
   let lastMode = 'fly';
+  let lastCueRef = null;
+  let cueBlendTimer = 0;
 
   const reset = (initialCue = null) => {
     const dir = initialCue?.orbitDir ?? 1;
@@ -82,6 +84,8 @@ export function createDemoCameraRig() {
     initialized = false;
     lockedPos = null;
     lastMode = initialCue?.camMode || 'fly';
+    lastCueRef = initialCue;
+    cueBlendTimer = 0;
   };
 
   /** Seeds spherical pose directly from live camera so reclaiming control after mouse drag has ZERO jump. */
@@ -162,26 +166,34 @@ export function createDemoCameraRig() {
     }
     lastMode = mode;
 
+    if (cue && cue !== lastCueRef) {
+      lastCueRef = cue;
+      cueBlendTimer = 0.85;
+    }
+    if (cueBlendTimer > 0) cueBlendTimer = Math.max(0, cueBlendTimer - Math.min(0.05, Math.max(0.001, dt)));
+    const blendEase = 1 - Math.min(1, cueBlendTimer / 0.85);
+    const blendScale = 0.42 + 0.58 * (blendEase * blendEase * (3 - 2 * blendEase));
+
     if (controls.target) {
-      const targetLambda = mode === 'follow' ? 4.8 : (mode === 'lock' ? 2.4 : 3.6);
+      const targetLambda = (mode === 'follow' ? 4.4 : (mode === 'lock' ? 2.2 : 3.2)) * blendScale;
       controls.target.x = damp(controls.target.x, focus.x, targetLambda, dt);
       controls.target.y = damp(controls.target.y, focus.y, targetLambda, dt);
       controls.target.z = damp(controls.target.z, focus.z, targetLambda, dt);
     }
 
     if (mode === 'lock' && lockedPos && camera.position) {
-      camera.position.x = damp(camera.position.x, lockedPos.x, 3.0, dt);
-      camera.position.y = damp(camera.position.y, Math.max(2.0, lockedPos.y), 3.0, dt);
-      camera.position.z = damp(camera.position.z, lockedPos.z, 3.0, dt);
+      camera.position.x = damp(camera.position.x, lockedPos.x, 2.8 * blendScale, dt);
+      camera.position.y = damp(camera.position.y, Math.max(2.0, lockedPos.y), 2.8 * blendScale, dt);
+      camera.position.z = damp(camera.position.z, lockedPos.z, 2.8 * blendScale, dt);
     } else {
-      currentDist = damp(currentDist, wantDist, cue?.dollyToMult != null ? 2.8 : 2.2, dt);
-      currentPitch = damp(currentPitch, wantPitch, 2.2, dt);
+      currentDist = damp(currentDist, wantDist, (cue?.dollyToMult != null ? 2.6 : 2.1) * blendScale, dt);
+      currentPitch = damp(currentPitch, wantPitch, 2.1 * blendScale, dt);
       const cosP = Math.cos(currentPitch);
       const desX = (controls.target?.x || 0) + Math.sin(currentYaw) * cosP * currentDist;
       const desY = Math.max(2.0, (controls.target?.y || 0) + Math.sin(currentPitch) * currentDist);
       const desZ = (controls.target?.z || 0) + Math.cos(currentYaw) * cosP * currentDist;
       if (camera.position) {
-        const posLambda = mode === 'follow' ? 4.6 : 4.0;
+        const posLambda = (mode === 'follow' ? 4.2 : 3.6) * blendScale;
         camera.position.x = damp(camera.position.x, desX, posLambda, dt);
         camera.position.y = damp(camera.position.y, desY, posLambda, dt);
         camera.position.z = damp(camera.position.z, desZ, posLambda, dt);

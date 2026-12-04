@@ -88,7 +88,12 @@ export function bindCargoAndOogCards(deps) {
             }
             rebuildCargoAndRig(true);
             resetToInitialPreLiftState();
-            if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.reset?.();
+            if (typeof window !== 'undefined') {
+                window.SafeLiftUnifiedPhysics?.reset?.();
+                window.dispatchEvent(new CustomEvent('safelift:cargo-changed', {
+                    detail: { cargoType: state.cargoType, isoCode: state.isoCode }
+                }));
+            }
             if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
         });
     });

@@ -1,14 +1,17 @@
 // @purpose: Trình xem 3D On-Demand (Lazy dynamic import Three.js + 1 file .glb) cho Cẩm nang 2D: xoay 360°, khung đo L×W×H, đổi biến thể/màu WCAG & dispose sạch VRAM
 import { getIsoContainerSpec, resolveContainerGlbUrl } from '../core/IsoContainerCatalog.js';
+import { stripContainerWeathering } from '../graphics/IsoContainerGlbLoader.js';
 import {
   resolveContrastInkHex,
   computeContrastRatio,
   applyContainerPaintAndContrast
 } from '../graphics/ContainerPaintAndContrast.js';
+import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
 import {
   buildAcademyTo3dUrl,
   renderSpecTableRows,
   renderVariantButtonsHtml,
+  renderSmartSwatchesHtml,
   renderAcademy3dModalHtml
 } from './academy_3d_viewer_ui.js';
 
@@ -63,8 +66,18 @@ export async function openAcademy3dViewer({ isoCode = '22G1', lang = 'vi' } = {}
   const contrastEl = backdrop.querySelector('[data-ac3d-contrast]');
   const tableEl = backdrop.querySelector('[data-ac3d-table]');
   const variantsEl = backdrop.querySelector('[data-ac3d-variants]');
+  const swatchesEl = backdrop.querySelector('[data-ac3d-swatches]');
   const titleEl = backdrop.querySelector('[data-ac3d-title]');
   const isoSelectEl = backdrop.querySelector('[data-ac3d-iso]');
+
+  const syncContrastBadge = () => {
+    if (!contrastEl) return;
+    const activeHex = resolveSmartColorForContext({ category: spec.category, currentColor: selectedColor, bgMode: 'dark' });
+    const ink = resolveContrastInkHex(activeHex);
+    contrastEl.style.background = activeHex;
+    contrastEl.style.color = ink;
+    contrastEl.textContent = `${ink} · ${computeContrastRatio(activeHex, ink)}:1`;
+  };
 
   const updateMeta = () => {
     if (titleEl) titleEl.textContent = `🧊 ${isEn ? spec.labelEn : spec.labelVi}`;
@@ -143,6 +156,7 @@ export async function openAcademy3dViewer({ isoCode = '22G1', lang = 'vi' } = {}
       if (cageObj) { scene.remove(cageObj); disposeSceneTree(cageObj); }
 
       modelRoot = gltf.scene;
+      stripContainerWeathering(modelRoot);
       const box = new THREE.Box3().setFromObject(modelRoot);
       const center = box.getCenter(new THREE.Vector3());
       const sz = box.getSize(new THREE.Vector3());
@@ -161,7 +175,9 @@ export async function openAcademy3dViewer({ isoCode = '22G1', lang = 'vi' } = {}
       controls.target.set(0, sz.y * 0.45, 0);
       controls.update();
 
-      if (selectedColor) applyContainerPaintAndContrast(modelRoot, selectedColor);
+      selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: selectedColor, bgMode: 'dark' });
+      applyContainerPaintAndContrast(modelRoot, selectedColor);
+      syncContrastBadge();
       updateMeta();
       if (loadingEl) loadingEl.style.display = 'none';
     }, undefined, () => {
@@ -181,13 +197,34 @@ export async function openAcademy3dViewer({ isoCode = '22G1', lang = 'vi' } = {}
   };
   bindVariantClicks();
 
+  const bindColorClicks = () => {
+    backdrop.querySelectorAll('[data-ac3d-color]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        selectedColor = resolveSmartColorForContext({
+          category: spec.category,
+          currentColor: btn.dataset.ac3dColor || null,
+          bgMode: 'dark'
+        });
+        backdrop.querySelectorAll('.ac3d-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor);
+        syncContrastBadge();
+        updateMeta();
+      });
+    });
+  };
+  bindColorClicks();
+
   isoSelectEl?.addEventListener('change', () => {
     const next = getIsoContainerSpec(isoSelectEl.value);
     if (!next) return;
     spec = next;
     variant = defaultVariantFor(spec);
+    selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: null, bgMode: 'dark' });
     if (variantsEl) variantsEl.innerHTML = renderVariantButtonsHtml(spec, variant, isEn);
+    if (swatchesEl) swatchesEl.innerHTML = renderSmartSwatchesHtml(spec, isEn);
     bindVariantClicks();
+    bindColorClicks();
     updateMeta();
     loadVariantModel();
   });
@@ -198,21 +235,6 @@ export async function openAcademy3dViewer({ isoCode = '22G1', lang = 'vi' } = {}
     if (cageObj) cageObj.visible = showCage;
     cageBtn.classList.toggle('is-active', showCage);
     cageBtn.textContent = showCage ? (isEn ? '📏 L×W×H Frame: ON' : '📏 Khung đo L×W×H: BẬT') : (isEn ? '📏 L×W×H Frame: OFF' : '📏 Khung đo L×W×H: TẮT');
-  });
-
-  backdrop.querySelectorAll('[data-ac3d-color]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectedColor = btn.dataset.ac3dColor || null;
-      backdrop.querySelectorAll('.ac3d-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
-      if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor);
-      if (contrastEl) {
-        const ink = selectedColor ? resolveContrastInkHex(selectedColor) : '#F8FAFC';
-        contrastEl.style.background = selectedColor || '#1e293b';
-        contrastEl.style.color = ink;
-        contrastEl.textContent = selectedColor ? `${ink} · ${computeContrastRatio(selectedColor, ink)}:1` : (isEn ? 'Factory' : 'Màu gốc');
-      }
-      updateMeta();
-    });
   });
 
   loadVariantModel();

@@ -80,9 +80,9 @@ export const CARGO_STANDARDS_ITEMS = Object.freeze([
   {
     id: 'reefer_tank',
     isoCode: '45R1',
-    isoCodes: ['22R1', '45R1', '22T6'],
+    isoCodes: ['22R1', '42R1', '45R1', '22T6'],
     diagramId: 'container_box',
-    badge: 'Reefer / ISO Tank · 22R1 / 45R1 / 22T6',
+    badge: 'Reefer / ISO Tank · 22R1 / 42R1 / 45R1 / 22T6',
     title: { vi: 'Container Lạnh (Reefer) & Bồn Khung (ISO Tank)', en: 'Refrigerated (Reefer) & ISO Tank Container' },
     dims: '6.058 / 12.192 × 2.438 × 2.591–2.896 m',
     tareMax: 'Reefer nặng đầu cụm máy lạnh (+0.5–0.8 t lệch CoG)',

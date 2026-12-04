@@ -51,6 +51,14 @@ export const ISO_CONTAINER_CATALOG = Object.freeze({
     twistlockSpans: [5.853],
     variants: { default: `${BASE}container_22R1_20ft_Reefer_Standard.glb` }
   },
+  '42R1': {
+    isoCode: '42R1', category: 'reefer', legacyType: 'reefer40',
+    labelVi: '40ft Lạnh Tiêu Chuẩn (42R1)', labelEn: '40ft Reefer Standard (42R1)',
+    ext: { L: 12.192, W: 2.438, H: 2.591 }, int: { L: 11.584, W: 2.294, H: 2.252 },
+    deckTopY: 0.175, endWallThick: 0.45, tareT: 4.45, maxGrossT: 32.50, maxPayloadT: 28.05,
+    twistlockSpans: [11.985],
+    variants: { default: `${BASE}container_45R1_40ft_Reefer_HighCube.glb` }
+  },
   '45R1': {
     isoCode: '45R1', category: 'reefer', legacyType: 'reefer',
     labelVi: '40ft Lạnh High Cube (45R1)', labelEn: '40ft Reefer High Cube (45R1)',
@@ -166,6 +174,7 @@ const LEGACY_TO_ISO = {
   iso40hc: '45G1',
   iso45hc: 'L5G1', iso53hc: 'L5G1',
   reefer20: '22R1',
+  reefer40: '42R1',
   reefer: '45R1',
   opentop: '22U1',
   opentop40: '42U1',
@@ -203,6 +212,7 @@ export function resolveIsoSpecFromState(state = {}) {
     }
     if (byType.isoCode === '42G1' && (Number(state?.H) || 0) > 2.75) return ISO_CONTAINER_CATALOG['45G1'];
     if (byType.isoCode === '22G1' && (Number(state?.H) || 0) > 2.75) return ISO_CONTAINER_CATALOG['25G1'];
+    if (byType.isoCode === '45R1' && (Number(state?.H) || 0) > 0.1 && (Number(state?.H) || 0) < 2.75) return ISO_CONTAINER_CATALOG['42R1'];
     if (byType.isoCode === '42U1' && (Number(state?.H) || 0) > 2.75) return ISO_CONTAINER_CATALOG['45U1'];
     return byType;
   }
@@ -223,9 +233,9 @@ export function resolveContainerGlbUrl(isoCode, { tarp = true, overHeightCargo =
 }
 
 export function listAll23GlbUrls() {
-  const out = [];
+  const seen = new Set();
   for (const spec of Object.values(ISO_CONTAINER_CATALOG)) {
-    for (const url of Object.values(spec.variants)) out.push(url);
+    for (const url of Object.values(spec.variants)) seen.add(url);
   }
-  return out;
+  return [...seen];
 }

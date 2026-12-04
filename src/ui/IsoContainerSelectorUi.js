@@ -1,4 +1,4 @@
-// @purpose: Bộ chọn 16 mã ISO Container (23 biến thể .glb), chuyển vách Flat Rack/bạt Open Top & Bảng đổi màu sơn tự đổi tương phản WCAG 0ms trong Tab 1
+// @purpose: Bộ chọn 17 mã ISO Container (23 mẫu .glb), chuyển vách Flat Rack/bạt Open Top & Chọn màu thực tế tương phản chủ động theo nền Tối/Sáng trong Tab 1
 import {
   ISO_CONTAINER_CATALOG,
   ISO_CODE_LIST,
@@ -6,14 +6,20 @@ import {
   resolveIsoSpecFromState
 } from '../core/IsoContainerCatalog.js';
 import {
-  CONTAINER_PAINT_SWATCHES,
   resolveContrastInkHex,
   computeContrastRatio,
   applyContainerPaintAndContrast
 } from '../graphics/ContainerPaintAndContrast.js';
+import {
+  detectSceneBgMode,
+  getSmartPaletteForContainer,
+  isColorAllowedForContext,
+  resolveSmartColorForContext,
+  getColorPolicyNotice
+} from '../graphics/SmartContainerColorPolicy.js';
 
 function esc(str) {
-  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
@@ -25,10 +31,20 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
   const getState = () => getApi()?.getState?.() || null;
   const getLang = () => (getState()?.lang === 'en' ? 'en' : 'vi');
 
-  const applyPaintLive = (hex) => {
+  const applyPaintLive = (hex, { enforcePolicy = true } = {}) => {
     const st = getState();
     if (!st) return;
-    st.containerColor = hex || null;
+    const spec = resolveIsoSpecFromState(st);
+    const bgMode = detectSceneBgMode();
+    let finalHex = hex || null;
+    if (spec && enforcePolicy) {
+      finalHex = resolveSmartColorForContext({
+        category: spec.category,
+        currentColor: finalHex,
+        bgMode
+      });
+    }
+    st.containerColor = finalHex;
     const scene = win.sceneRenderer?.scene;
     const holder = scene?.getObjectByName?.('isoContainerGlbHolder');
     if (holder) {
@@ -58,10 +74,16 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     st.maxGrossT = spec.maxGrossT;
     st.maxPayloadT = spec.maxPayloadT;
     st.measuredDeckTopY = spec.deckTopY;
-    if (color !== undefined) st.containerColor = color || null;
+
+    const bgMode = detectSceneBgMode();
+    st.containerColor = resolveSmartColorForContext({
+      category: spec.category,
+      currentColor: color !== undefined ? color : st.containerColor,
+      bgMode
+    });
 
     api.rebuildCargoAndRig?.(true);
-    if (st.containerColor) setTimeout(() => applyPaintLive(st.containerColor), 60);
+    setTimeout(() => applyPaintLive(st.containerColor, { enforcePolicy: true }), 60);
     renderPanel();
   };
 
@@ -70,23 +92,36 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const isEn = lang === 'en';
     const st = getState();
     const spec = resolveIsoSpecFromState(st) || ISO_CONTAINER_CATALOG['42P3'];
-    const curColor = st?.containerColor || null;
-    const inkHex = curColor ? resolveContrastInkHex(curColor) : '#F8FAFC';
-    const ratio = curColor ? computeContrastRatio(curColor, inkHex) : 0;
+    const bgMode = detectSceneBgMode();
+    const palette = getSmartPaletteForContainer(spec.category, bgMode);
+    const curColor = resolveSmartColorForContext({
+      category: spec.category,
+      currentColor: st?.containerColor || null,
+      bgMode
+    });
+    const inkHex = resolveContrastInkHex(curColor);
+    const ratio = computeContrastRatio(curColor, inkHex);
+    const policyNotice = getColorPolicyNotice(spec.category, bgMode, lang);
     const isFlatRack = spec.category === 'flatrack';
     const isOpenTop = spec.category === 'opentop';
     const isCollapsed = isFlatRack && st?.isoVariant === 'collapsed';
     const hasTarp = st?.oogTarp !== false;
 
-    const swatchesHtml = CONTAINER_PAINT_SWATCHES.map((sw) => {
+    const swatchesHtml = palette.map((sw) => {
       const active = curColor?.toLowerCase() === sw.hex.toLowerCase();
-      return `<button type="button" data-iso-paint="${sw.hex}" title="${esc(isEn ? sw.labelEn : sw.labelVi)}" class="w-6 h-6 rounded-full border-2 transition ${active ? 'border-amber-300 scale-110' : 'border-slate-600 hover:border-white'}" style="background:${sw.hex};"></button>`;
+      const title = sw.allowed
+        ? (isEn ? sw.labelEn : sw.labelVi)
+        : `${isEn ? sw.labelEn : sw.labelVi} — ${isEn ? sw.lockReasonEn : sw.lockReasonVi}`;
+      const cls = sw.allowed
+        ? `w-6 h-6 rounded-full border-2 transition cursor-pointer ${active ? 'border-amber-300 scale-110 ring-2 ring-amber-400/50' : 'border-slate-500 hover:border-white'}`
+        : 'w-6 h-6 rounded-full border border-slate-700 opacity-25 cursor-not-allowed relative';
+      return `<button type="button" data-iso-paint="${sw.hex}" data-allowed="${sw.allowed ? '1' : '0'}" ${sw.allowed ? '' : 'disabled'} title="${esc(title)}" class="${cls}" style="background:${sw.hex};"></button>`;
     }).join('');
 
     mount.innerHTML = `
       <div class="bg-slate-950/95 p-2.5 rounded-xl border border-amber-500/45 flex flex-col gap-2 shadow-xl mb-2">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1">
-          <span class="font-bold text-[11px] text-amber-300">📦 ${isEn ? 'ISO 668 Container Library (16 Codes · 23 GLBs)' : 'Thư viện 16 Mã Container ISO (23 mẫu .glb)'}</span>
+          <span class="font-bold text-[11px] text-amber-300">📦 ${isEn ? 'ISO 668 Container Library (17 Codes · 23 GLBs)' : 'Thư viện 17 Mã Container ISO (23 mẫu .glb)'}</span>
           <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${esc(spec.isoCode)}</span>
         </div>
 
@@ -118,49 +153,56 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
 
         <div class="border-t border-slate-800 pt-1.5 space-y-1.5">
           <div class="flex items-center justify-between text-[10px]">
-            <span class="font-bold text-slate-300">🎨 ${isEn ? 'Steel Paint & Auto-Contrast' : 'Màu sơn vỏ & Tự tương phản chữ'}</span>
-            <span id="iso-contrast-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded border border-slate-700" style="background:${curColor || '#1e293b'};color:${inkHex};">${curColor ? `${inkHex} · ${ratio}:1` : (isEn ? 'Factory' : 'Màu gốc')}</span>
+            <span class="font-bold text-slate-300">🎨 ${isEn ? 'Smart Realistic Paint' : 'Màu sơn thực tế & Tương phản'}</span>
+            <span id="iso-contrast-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded border border-slate-700" style="background:${curColor};color:${inkHex};">${inkHex} · ${ratio}:1</span>
           </div>
+          <div id="iso-color-policy-notice" class="text-[9px] text-amber-300/90 bg-slate-900/80 px-1.5 py-0.5 rounded border border-slate-800">${esc(policyNotice)}</div>
           <div class="flex items-center gap-1.5 flex-wrap">
             ${swatchesHtml}
-            <input id="inp-iso-paint-custom" type="color" value="${curColor || '#1B3B5F'}" title="${isEn ? 'Custom color' : 'Chọn màu tự do'}" class="w-6 h-6 rounded cursor-pointer bg-transparent border border-slate-600">
-            <button type="button" id="btn-iso-paint-reset" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">↺ ${isEn ? 'Reset' : 'Gốc'}</button>
+            <button type="button" id="btn-iso-paint-reset" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">↺ ${isEn ? 'Auto' : 'Chuẩn'}</button>
           </div>
         </div>
       </div>
     `;
 
-    mount.querySelector('#sel-iso-code-31')?.addEventListener('change', (e) => {
-      applyIsoSelection(e.target.value);
-    });
+    mount.querySelector('#sel-iso-code-31')?.addEventListener('change', (e) => applyIsoSelection(e.target.value));
     mount.querySelectorAll('[data-iso-variant]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        applyIsoSelection(spec.isoCode, { variant: btn.dataset.isoVariant });
-      });
+      btn.addEventListener('click', () => applyIsoSelection(spec.isoCode, { variant: btn.dataset.isoVariant }));
     });
     mount.querySelectorAll('[data-iso-paint]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        applyPaintLive(btn.dataset.isoPaint);
+        if (btn.disabled || btn.dataset.allowed !== '1') return;
+        const hex = btn.dataset.isoPaint;
+        if (!isColorAllowedForContext(hex, spec.category, detectSceneBgMode())) return;
+        applyPaintLive(hex, { enforcePolicy: true });
         renderPanel();
       });
     });
-    mount.querySelector('#inp-iso-paint-custom')?.addEventListener('input', (e) => {
-      applyPaintLive(e.target.value);
-      const badge = doc.getElementById('iso-contrast-badge');
-      if (badge) {
-        const ink = resolveContrastInkHex(e.target.value);
-        badge.style.background = e.target.value;
-        badge.style.color = ink;
-        badge.textContent = `${ink} · ${computeContrastRatio(e.target.value, ink)}:1`;
-      }
-    });
     mount.querySelector('#btn-iso-paint-reset')?.addEventListener('click', () => {
-      applyPaintLive(null);
+      applyPaintLive(null, { enforcePolicy: true });
       renderPanel();
     });
   };
 
-  // Apply deep-link params from Knowledge Hub 3D Viewer (?iso=45P3&variant=collapsed&color=%23D99B16)
+  // Proactively adapt container color when user switches Dark <-> Light background!
+  win.addEventListener('safelift:env-preset-changed', () => {
+    const st = getState();
+    const spec = resolveIsoSpecFromState(st);
+    if (st && spec) {
+      const nextColor = resolveSmartColorForContext({
+        category: spec.category,
+        currentColor: st.containerColor,
+        bgMode: detectSceneBgMode()
+      });
+      if (nextColor !== st.containerColor) applyPaintLive(nextColor, { enforcePolicy: true });
+    }
+    renderPanel();
+  });
+
+  // Keep selector 100% synced when user clicks any card in #cargo-library
+  win.addEventListener('safelift:cargo-changed', () => renderPanel());
+
+  // Apply deep-link params from Knowledge Hub 3D Viewer (?iso=45P3&variant=collapsed&color=%23EAB308)
   try {
     const qs = new URLSearchParams(win.location?.search || '');
     const isoParam = qs.get('iso');

@@ -21,6 +21,12 @@ import {
   resolveContrastInkHex,
   applyContainerPaintAndContrast
 } from '../src/graphics/ContainerPaintAndContrast.js';
+import { stripContainerWeathering } from '../src/graphics/IsoContainerGlbLoader.js';
+import {
+  getSmartPaletteForContainer,
+  isColorAllowedForContext,
+  resolveSmartColorForContext
+} from '../src/graphics/SmartContainerColorPolicy.js';
 import { buildAcademyTo3dUrl } from '../src/academy/academy_3d_viewer_ui.js';
 import { renderCargoCardHtml } from '../src/academy/academy_renderer.js';
 import { CARGO_STANDARDS_ITEMS } from '../src/academy/cargo_standards_data.js';
@@ -46,10 +52,13 @@ describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Syn
     }
   });
 
-  it('provides Single Source of Truth for all 16 ISO codes, 45ft dual twistlocks, and backward-compatible state resolution', () => {
-    expect(ISO_CODE_LIST).toHaveLength(16);
+  it('provides Single Source of Truth for all 17 ISO codes (incl. 42R1 & 45R1 40ft Reefers), 45ft dual twistlocks, and backward-compatible state resolution', () => {
+    expect(ISO_CODE_LIST).toHaveLength(17);
     expect(ISO_CONTAINER_CATALOG['22G1'].ext).toEqual({ L: 6.058, W: 2.438, H: 2.591 });
     expect(ISO_CONTAINER_CATALOG['45G1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.896 });
+    expect(ISO_CONTAINER_CATALOG['42R1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.591 });
+    expect(ISO_CONTAINER_CATALOG['45R1'].ext).toEqual({ L: 12.192, W: 2.438, H: 2.896 });
+    expect(ISO_CONTAINER_CATALOG['42R1'].variants.default).toContain('container_45R1_40ft_Reefer_HighCube.glb');
     expect(ISO_CONTAINER_CATALOG['L5G1'].twistlockSpans).toEqual([11.985, 13.509]);
     expect(ISO_CONTAINER_CATALOG['L5P3'].twistlockSpans).toEqual([11.985, 13.509]);
     expect(ISO_CONTAINER_CATALOG['42P0'].deckTopY).toBeCloseTo(0.631, 3);
@@ -60,6 +69,8 @@ describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Syn
     expect(resolveIsoSpecFromState({ cargoType: 'container', L: 6.058, H: 2.591 }).isoCode).toBe('22G1');
     expect(resolveIsoSpecFromState({ cargoType: 'iso40', L: 12.192, H: 2.896 }).isoCode).toBe('45G1');
     expect(resolveIsoSpecFromState({ cargoType: 'reefer', L: 12.192, H: 2.896 }).isoCode).toBe('45R1');
+    expect(resolveIsoSpecFromState({ cargoType: 'reefer', L: 12.192, H: 2.591 }).isoCode).toBe('42R1');
+    expect(resolveIsoSpecFromState({ cargoType: 'reefer40', L: 12.192, H: 2.591 }).isoCode).toBe('42R1');
     expect(resolveIsoSpecFromState({ cargoType: 'opentop', L: 6.058, H: 2.591 }).isoCode).toBe('22U1');
     expect(resolveIsoSpecFromState({ cargoType: 'isotank' }).isoCode).toBe('22T6');
     expect(resolveIsoSpecFromState({ cargoType: 'platform' }).isoCode).toBe('42P0');
@@ -160,5 +171,47 @@ describe('SafeLift3D 3.1 — ISO 668/6346 23-GLB Container Library & Physics Syn
     expect(viewerSrc).toContain("import('three')");
     expect(viewerSrc).toContain('renderer.dispose()');
     expect(viewerSrc).toContain('forceContextLoss');
+  });
+
+  it('strips rust/dust weathering maps cleanly and enforces realistic + active background-contrast color policy', () => {
+    // 1. Weathering strip verification
+    const grp = new THREE.Group();
+    const dummyTex = new THREE.Texture();
+    const corten = new THREE.MeshStandardMaterial({
+      name: 'corten_paint', color: 0x1b3b5f, map: dummyTex, roughnessMap: dummyTex, normalMap: dummyTex, roughness: 0.9
+    });
+    const wear = new THREE.MeshStandardMaterial({ name: 'bare_wear', color: 0x999999, roughness: 0.8 });
+    grp.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), corten));
+    grp.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wear));
+    stripContainerWeathering(grp);
+    expect(corten.map).toBeNull();
+    expect(corten.roughnessMap).toBeNull();
+    expect(corten.normalMap).toBeNull();
+    expect(corten.roughness).toBeCloseTo(0.38, 2);
+    expect(wear.color.getHexString()).toBe('1b3b5f');
+
+    // 2. Reefer realistic thermal-white lock (never dark/red)
+    const reeferPal = getSmartPaletteForContainer('reefer', 'light');
+    expect(reeferPal.every((c) => c.tone === 'light' && c.allowed)).toBe(true);
+    expect(isColorAllowedForContext('#8B2620', 'reefer', 'light')).toBe(false);
+    expect(resolveSmartColorForContext({ category: 'reefer', currentColor: '#1B3B5F', bgMode: 'dark' })).toBe('#F1F5F9');
+
+    // 3. Proactive dark-background guard: only bright colors enabled, dark auto-upgrades to bright
+    const darkPal = getSmartPaletteForContainer('flatrack', 'dark');
+    expect(darkPal.filter((c) => c.tone === 'dark').every((c) => !c.allowed)).toBe(true);
+    expect(darkPal.filter((c) => c.tone === 'light').every((c) => c.allowed)).toBe(true);
+    const autoBright = resolveSmartColorForContext({ category: 'flatrack', currentColor: '#1B3B5F', bgMode: 'dark' });
+    expect(computeRelativeLuminance(autoBright)).toBeGreaterThan(0.36);
+
+    // 4. Light-background guard: deep marine colors enabled, pale white locked for non-reefer
+    const lightPal = getSmartPaletteForContainer('dry', 'light');
+    expect(lightPal.filter((c) => c.tone === 'dark').every((c) => c.allowed)).toBe(true);
+    expect(lightPal.filter((c) => c.tone === 'light').every((c) => !c.allowed)).toBe(true);
+    const autoDark = resolveSmartColorForContext({ category: 'dry', currentColor: '#F1F5F9', bgMode: 'light' });
+    expect(computeRelativeLuminance(autoDark)).toBeLessThanOrEqual(0.36);
+
+    // 5. PMREM cache exists in EnvironmentManager to eliminate Demo cut stutter
+    const envSrc = fs.readFileSync(path.join(ROOT, 'src/graphics/EnvironmentManager.js'), 'utf8');
+    expect(envSrc).toContain('_proceduralEnvCache');
   });
 });

@@ -73,6 +73,7 @@ export { createIdleFrameGovernor } from './IdleFrameGovernor.js';
 export { detectGpuHardwareProfile, createShadowFreezeController } from './ShadowFreezeAndGpuProfile.js';
 export { defineLazyMaterial, defineLazyMaterials, isMaterialInstantiated, disposeGeometriesOnly } from './pbr/LazyPBRRegistry.js';
 export {
+  stripContainerWeathering,
   getCachedIsoContainerClone,
   loadIsoContainerGlb,
   clearIsoContainerGlbCache
@@ -86,6 +87,14 @@ export {
   resolveContrastInkHex,
   applyContainerPaintAndContrast
 } from './ContainerPaintAndContrast.js';
+export {
+  REALISTIC_CONTAINER_COLORS,
+  detectSceneBgMode,
+  getSmartPaletteForContainer,
+  isColorAllowedForContext,
+  resolveSmartColorForContext,
+  getColorPolicyNotice
+} from './SmartContainerColorPolicy.js';
 export * as SpecialtyMeshes from '../sim/cargo/meshes/index.js';
 export * as LibraryModules from '../sim/library/modules/index.js';
 export * as SessionModules from '../sim/session/modules/index.js';

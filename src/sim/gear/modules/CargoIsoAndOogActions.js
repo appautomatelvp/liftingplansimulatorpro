@@ -8,7 +8,7 @@ export function cargoIsoFamily(type, state) {
     if (t === 'opentop' || t === 'opentop40') return 'opentop';
     if (t === 'flatrack' || t === 'flatrack20') return 'flatrack';
     if (t === 'platform' || t === 'platform20') return 'platform';
-    if (t === 'reefer' || t === 'reefer20') return 'reefer';
+    if (t === 'reefer' || t === 'reefer40' || t === 'reefer20') return 'reefer';
     if (t === 'isotank') return 'isotank';
     if (t === 'halfheight') return 'halfheight';
     if (t === 'drybulk') return 'drybulk';
@@ -36,7 +36,7 @@ export function isoSiblingPresets(type, deps) {
         opentop: ['opentop', 'opentop40'],
         flatrack: ['flatrack20', 'flatrack'],
         platform: ['platform20', 'platform'],
-        reefer: ['reefer20', 'reefer'],
+        reefer: ['reefer20', 'reefer40', 'reefer'],
         isotank: ['isotank'],
         halfheight: ['halfheight'],
         drybulk: ['drybulk']

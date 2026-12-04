@@ -1,6 +1,6 @@
 // @purpose: Tạo giao diện HTML, bảng thông số ISO 668/6346 và liên kết mở Xưởng 3D cho trình xem 3D Cẩm nang
 import { ISO_CONTAINER_CATALOG, ISO_CODE_LIST, getIsoContainerSpec } from '../core/IsoContainerCatalog.js';
-import { CONTAINER_PAINT_SWATCHES } from '../graphics/ContainerPaintAndContrast.js';
+import { getSmartPaletteForContainer, getColorPolicyNotice } from '../graphics/SmartContainerColorPolicy.js';
 import { buildLaunch3dUrl } from '../seo/mini_tools_engine.js';
 
 function esc(str) {
@@ -50,6 +50,19 @@ export function renderVariantButtonsHtml(spec, variant, isEn) {
   return '';
 }
 
+export function renderSmartSwatchesHtml(spec, isEn) {
+  // Academy 3D modal uses a dark studio backdrop -> actively enable bright high-contrast colors
+  const palette = getSmartPaletteForContainer(spec.category, 'dark');
+  const notice = getColorPolicyNotice(spec.category, 'dark', isEn ? 'en' : 'vi');
+  const btns = palette.map((s) => {
+    const tip = s.allowed ? (isEn ? s.labelEn : s.labelVi) : `${isEn ? s.labelEn : s.labelVi} — ${isEn ? s.lockReasonEn : s.lockReasonVi}`;
+    const style = s.allowed ? `background:${s.hex};` : `background:${s.hex};opacity:0.25;cursor:not-allowed;`;
+    return `<button type="button" class="ac3d-swatch" data-ac3d-color="${s.hex}" ${s.allowed ? '' : 'disabled'} title="${esc(tip)}" style="${style}"></button>`;
+  }).join('');
+  return `<div style="font-size:10px;color:#fbbf24;margin-bottom:5px;">${esc(notice)}</div>
+    <div class="ac3d-row">${btns}<button type="button" class="ac3d-pill" data-ac3d-color="">↺ ${isEn ? 'Auto' : 'Chuẩn'}</button></div>`;
+}
+
 export function renderAcademy3dModalHtml({ spec, variant, selectedColor, isEn }) {
   const isoOptions = ISO_CODE_LIST.map((code) => {
     const it = ISO_CONTAINER_CATALOG[code];
@@ -81,13 +94,10 @@ export function renderAcademy3dModalHtml({ spec, variant, selectedColor, isEn })
           </div>
           <div>
             <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;display:flex;justify-content:space-between;">
-              <span>🎨 ${isEn ? 'Steel Paint' : 'Thử màu sơn'}</span>
-              <span data-ac3d-contrast style="font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:#1e293b;color:#f8fafc;">${isEn ? 'Factory' : 'Màu gốc'}</span>
+              <span>🎨 ${isEn ? 'Smart Paint' : 'Màu thực tế'}</span>
+              <span data-ac3d-contrast style="font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:#1e293b;color:#f8fafc;">${isEn ? 'Auto' : 'Chuẩn'}</span>
             </div>
-            <div class="ac3d-row">
-              ${CONTAINER_PAINT_SWATCHES.map((s) => `<button type="button" class="ac3d-swatch" data-ac3d-color="${s.hex}" title="${esc(isEn ? s.labelEn : s.labelVi)}" style="background:${s.hex};"></button>`).join('')}
-              <button type="button" class="ac3d-pill" data-ac3d-color="">↺ ${isEn ? 'Orig' : 'Gốc'}</button>
-            </div>
+            <div data-ac3d-swatches>${renderSmartSwatchesHtml(spec, isEn)}</div>
           </div>
           <a class="btn btn-primary" data-ac3d-launch href="${esc(buildAcademyTo3dUrl({ isoCode: spec.isoCode, variant, color: selectedColor }))}" style="margin-top:auto;">
             🚀 ${isEn ? 'Open in 3D Lift Simulator →' : 'Đưa vào Xưởng Mô Phỏng Nâng Hạ →'}

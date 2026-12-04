@@ -49,10 +49,68 @@ function measureWoodDeckTopY(root) {
   return Number.isFinite(maxY) ? maxY : null;
 }
 
+const WEATHERING_TEXTURES = ['map', 'roughnessMap', 'metalnessMap', 'normalMap', 'aoMap'];
+
+/**
+ * Strips baked rust, grime, and dust weathering maps from ISO container GLBs
+ * for a crisp factory-new studio finish and smoother 60 FPS GPU rendering.
+ */
+export function stripContainerWeathering(root) {
+  if (!root) return root;
+  let cleanBodyColor = null;
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m) return;
+      const n = String(m.name || '').toLowerCase();
+      if (n === 'corten_paint' && m.color) cleanBodyColor = m.color.clone();
+      else if (n === 'reefer_cladding' && !cleanBodyColor && m.color) cleanBodyColor = m.color.clone();
+    });
+  });
+
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m) return;
+      const n = String(m.name || '').toLowerCase();
+      if (n === 'corten_paint') {
+        for (const k of WEATHERING_TEXTURES) {
+          if (m[k]) { m[k].dispose?.(); m[k] = null; }
+        }
+        m.roughness = 0.38;
+        m.metalness = 0.25;
+        m.userData.weatheringStripped = true;
+        m.needsUpdate = true;
+      } else if (n === 'reefer_cladding') {
+        for (const k of ['map', 'roughnessMap', 'metalnessMap', 'aoMap']) {
+          if (m[k]) { m[k].dispose?.(); m[k] = null; }
+        }
+        m.roughness = 0.28;
+        m.metalness = 0.30;
+        m.userData.weatheringStripped = true;
+        m.needsUpdate = true;
+      } else if (n === 'bare_wear') {
+        for (const k of WEATHERING_TEXTURES) {
+          if (m[k]) { m[k].dispose?.(); m[k] = null; }
+        }
+        if (cleanBodyColor && m.color) m.color.copy(cleanBodyColor);
+        m.roughness = 0.38;
+        m.metalness = 0.28;
+        m.userData.weatheringStripped = true;
+        m.needsUpdate = true;
+      }
+    });
+  });
+  return root;
+}
+
 function normalizeParsedGlb(rawScene) {
   const root = new THREE.Group();
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
+  stripContainerWeathering(root);
 
   // Align long axis to X if model was exported along Z
   const initBox = new THREE.Box3().setFromObject(root);

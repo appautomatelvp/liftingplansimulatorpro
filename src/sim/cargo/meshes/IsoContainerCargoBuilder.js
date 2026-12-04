@@ -8,6 +8,7 @@ import {
   loadIsoContainerGlb
 } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
+import { detectSceneBgMode, resolveSmartColorForContext } from '../../../graphics/SmartContainerColorPolicy.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
 
 function isBrowserHttp() {
@@ -99,6 +100,13 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const isWithTarp = url.includes('_WithTarp.glb');
   const glbOpts = { targetL: L, targetW: W, targetH: H, isWithTarp, centerVertically: true };
   state.isoCode = spec.isoCode;
+  const bgMode = detectSceneBgMode();
+  const activeColor = resolveSmartColorForContext({
+    category: spec.category,
+    currentColor: state.containerColor,
+    bgMode
+  });
+  state.containerColor = activeColor;
 
   const cached = getCachedIsoContainerClone(url, glbOpts);
   const mountNode = new THREE.Group();
@@ -109,7 +117,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   if (cached) {
     if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
     state.measuredDeckTopY = deckTopAbs;
-    if (state.containerColor) applyContainerPaintAndContrast(cached.root, state.containerColor);
+    if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor);
     mountNode.add(cached.root);
   } else {
     state.measuredDeckTopY = deckTopAbs;
@@ -124,7 +132,13 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (Number.isFinite(loaded.measuredDeckTopY)) {
           state.measuredDeckTopY = loaded.measuredDeckTopY;
         }
-        if (state.containerColor) applyContainerPaintAndContrast(loaded.root, state.containerColor);
+        const liveColor = resolveSmartColorForContext({
+          category: spec.category,
+          currentColor: state.containerColor,
+          bgMode: detectSceneBgMode()
+        });
+        state.containerColor = liveColor;
+        if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor);
         mountNode.add(loaded.root);
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);
