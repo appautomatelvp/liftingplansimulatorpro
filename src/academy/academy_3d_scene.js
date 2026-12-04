@@ -76,10 +76,10 @@ export function mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRo
 }
 
 export function bindAcademyIsoModalControls(backdrop, {
-  ISO_FAMILIES, getSpec, getVariant, setVariant, setShowRoofBows,
-  getModelRoot, isDestroyed, switchIsoCode, onColorPick, onVariantSettled,
+  ISO_FAMILIES, getSpec, getVariant, setVariant, setShowRoofBows, getOogEnabled,
+  getModelRoot, isDestroyed, switchIsoCode, onColorPick, onVariantSettled, onWallBlocked,
   updateLaunchAndMeta, loadIsoModel,
-  animateFlatRackEndWalls, setFlatRackEndWallsProgress, syncOpenTopRoofBows
+  animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, syncOpenTopRoofBows
 }) {
   const once = (el, fn) => {
     if (!el || el.dataset.ac3dBound === '1') return;
@@ -95,28 +95,31 @@ export function bindAcademyIsoModalControls(backdrop, {
     const spec = getSpec();
     const nextVar = btn.dataset.ac3dVar;
     if (!spec || nextVar === getVariant()) return;
-    backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
     const root = getModelRoot();
     if (spec.variantType === 'wall' && nextVar === 'collapsed' && root) {
-      animateFlatRackEndWalls(root, {
-        fromProgress: 0, toProgress: 1, durationMs: 860, staggerMs: 90,
-        onComplete: () => { if (!isDestroyed()) { setVariant('collapsed'); onVariantSettled?.(); updateLaunchAndMeta(); loadIsoModel({ keepCamera: true }); } }
-      });
+      // Blocked bounce-back when cargo is loaded on deck!
+      if (getOogEnabled?.()) {
+        animateFlatRackWallBlockedBounce?.(root, { hitProgress: 0.24, durationMs: 700 });
+        onWallBlocked?.();
+        return;
+      }
+      backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      setVariant('collapsed');
+      onVariantSettled?.();
+      updateLaunchAndMeta();
+      // Fold real hinges in-place on the authentic Erected .glb (0% deck thickness jump, 0 reload!)
+      animateFlatRackEndWalls(root, { fromProgress: 0, toProgress: 1, durationMs: 840, staggerMs: 85 });
       return;
     }
-    if (spec.variantType === 'wall' && nextVar === 'erected') {
+    if (spec.variantType === 'wall' && nextVar === 'erected' && root) {
+      backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
       setVariant('erected');
       onVariantSettled?.();
       updateLaunchAndMeta();
-      loadIsoModel({
-        keepCamera: true,
-        onAfterMount: (mounted) => {
-          setFlatRackEndWallsProgress(mounted, 1);
-          animateFlatRackEndWalls(mounted, { fromProgress: 1, toProgress: 0, durationMs: 860, staggerMs: 90 });
-        }
-      });
+      animateFlatRackEndWalls(root, { fromProgress: 1, toProgress: 0, durationMs: 840, staggerMs: 85 });
       return;
     }
+    backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
     setVariant(nextVar);
     onVariantSettled?.();
     updateLaunchAndMeta();

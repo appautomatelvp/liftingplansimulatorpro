@@ -85,7 +85,7 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const applySkyTime = (skyTime, smooth = true) => {
-    if (smooth && transitions.startAtmosphereTransition({ skyTime, durSec: 0.8 })) return;
+    if (smooth && transitions.startAtmosphereTransition({ skyTime, durSec: 0.42 })) return;
     setInputVal('sel-gfx-preset', 'industrial_daylight', 'change');
     const em = typeof window !== 'undefined' ? window.envManager : null;
     if (em?.applyVietnamHorizonAtmosphere) {
@@ -98,8 +98,8 @@ export function createDemoSceneActions(runtime = null) {
     if (clearFirst) clearAllTechOverlays();
     if (skyTime) applySkyTime(skyTime, !instantAtmo);
     else if (preset) {
-      if (!instantAtmo && transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.75 })) {
-        // Smooth 0.75s cross-fade active via cached PMREM
+      if (!instantAtmo && transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.38 })) {
+        // Fast 0.38s cross-fade via pre-warmed PMREM cache
       } else {
         setInputVal('sel-gfx-preset', preset, 'change');
       }

@@ -431,7 +431,7 @@
             const ccKey = cargoType === 'custom_composed' ? `|cc:${state.customCargoRev || 0}` : '';
             const isoKey = `|${state.isoCode || ''}|${state.isoVariant || ''}`;
             const meshKey = cargoType + '|' + L.toFixed(3) + '|' + W.toFixed(3) + '|' + H.toFixed(3)
-                + '|' + (state.xrayCargo ? 'x' : 's') + oogKey + isoKey + protoKey + ccKey
+                + oogKey + isoKey + protoKey + ccKey
                 + (twinLift ? '|twin20' : '');
             if (!activeCargoVisual || activeCargoVisual.userData.meshKey !== meshKey) {
                 if (activeCargoVisual) cargoRootGroup.remove(activeCargoVisual);

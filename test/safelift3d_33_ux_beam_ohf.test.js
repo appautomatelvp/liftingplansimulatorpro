@@ -17,6 +17,12 @@ import { computeDeckOogBox, renderParamControlsHtml } from '../src/academy/acade
 import { renderSpecTableRows, buildAcademyTo3dUrl } from '../src/academy/academy_3d_viewer_ui.js';
 import { parseLaunchQueryParams } from '../src/seo/url_launch_apply.js';
 import { GEAR_ANATOMY_ITEMS } from '../src/academy/gear_anatomy_data.js';
+import { filterAcademyItems, resolveCargoFamilyId } from '../src/academy/academy_renderer.js';
+import { animateFlatRackWallBlockedBounce } from '../src/graphics/FlatRackWallAnimator.js';
+import { setGroundSlopeVisualSmooth } from '../src/graphics/SmoothGroundSlope.js';
+import { DEMO_CUES } from '../src/ui/demo/DemoTimelineScript.js';
+import { createDemoCameraRig } from '../src/ui/demo/DemoCameraRig.js';
+import * as THREE from 'three';
 
 const ROOT = path.resolve(process.cwd());
 const BANNED_BRANDS = /bromma|stinis|ram\s+spreader|kalmar|liebherr|zpmc|maersk|msc|cma\s*cgm|hapag/i;
@@ -99,5 +105,43 @@ describe('SafeLift3D 3.3 — Auto Beam Length, OHF Over-Height Frame & 5-Way OOG
     expect(otHtml).toContain('data-ac3d-var="withTarp"');
     expect(otHtml).toContain('data-ac3d-bows="off"');
     expect(otHtml).toContain('data-ac3d-param="oogH"');
+  });
+
+  it('verifies SafeLift3D 3.4: 22P3 0.400m deck spec, wall bounce-back, instant 3D slope wedge, full-rig Demo framing & 10-family Academy filter', () => {
+    expect(getIsoContainerSpec('22P3').collapsedH).toBeCloseTo(0.400, 3);
+    expect(getIsoContainerSpec('42P3').collapsedH).toBeCloseTo(0.648, 3);
+
+    // Blocked wall bounce-back settles upright at 0°
+    const frGrp = new THREE.Group();
+    const fp = new THREE.Group(); fp.name = 'EndWall_Front_Pivot';
+    const rp = new THREE.Group(); rp.name = 'EndWall_Rear_Pivot';
+    frGrp.add(fp, rp);
+    let done = false;
+    animateFlatRackWallBlockedBounce(frGrp, { durationMs: 0, onComplete: () => { done = true; } });
+    expect(done).toBe(true);
+    expect(fp.rotation.z).toBe(0);
+
+    // Instant 3D DynamicSlopeWedge3D appears immediately on 3.0° tilt (zero rebuild!)
+    const dg = new THREE.Group();
+    const site = new THREE.Group(); site.name = 'DunnageSiteAssembly';
+    dg.add(site);
+    dg.userData = { lastSiteConfig: { slopeDeg: 0 }, siteProfile: { padHalfL: 6.5, padHalfW: 2.5 } };
+    const slopeRes = setGroundSlopeVisualSmooth(3.0, { dunnageGroup: dg });
+    expect(slopeRes.rebuiltGeometry).toBe(false);
+    const wedge = dg.getObjectByName('DynamicSlopeWedge3D');
+    expect(wedge?.visible).toBe(true);
+    expect(wedge?.scale.y).toBeGreaterThan(0.5);
+
+    // Demo framing: EVERY cue uses focusMode='rig' and distMult >= 1.04 + supports triggerImpactShake
+    expect(DEMO_CUES.every((c) => c.focusMode === 'rig' && (c.distMult ?? 1.1) >= 1.04)).toBe(true);
+    const rig = createDemoCameraRig();
+    expect(typeof rig.triggerImpactShake).toBe('function');
+
+    // Knowledge Hub Tab 2 family filter matches 3D Simulator 10 ISO families + Project Cargo
+    expect(filterAcademyItems('cargo', '', 'vi', 'reefer').length).toBe(1);
+    expect(filterAcademyItems('cargo', '', 'vi', 'flatrack').length).toBe(3);
+    expect(filterAcademyItems('cargo', '', 'vi', 'project').length).toBe(8);
+    expect(resolveCargoFamilyId({ isoCode: '22R1' })).toBe('reefer');
+    expect(resolveCargoFamilyId({ id: 'transformer' })).toBe('project');
   });
 });

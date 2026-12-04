@@ -18,7 +18,7 @@ import {
   getColorPolicyNotice
 } from '../graphics/SmartContainerColorPolicy.js';
 import { renderIsoSelectorHtml, isOpenTopCargoOverHeightUi, resetBeamAndSlingForIsoChange, scheduleUrlIsoBoot } from './IsoFamilyTabsUi.js';
-import { animateFlatRackEndWalls, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
+import { animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
 
 export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
   if (!doc || !win) return null;
@@ -166,18 +166,25 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
           const isCurCollapsed = curSt.isoVariant === 'collapsed';
           if (nextVar === 'collapsed' && !isCurCollapsed) {
             const holder = win.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder');
+            if (curSt.oogHasCargo !== false) {
+              curSt._wallBlockedMsg = getLang() === 'en'
+                ? '⚠️ Cargo loaded on deck blocks folding! Switch to Empty (Tare), fold walls first, then reload cargo.'
+                : '⚠️ Đang có hàng trên sàn nên vách bị cấn! Hãy chuyển sang "Không Hàng (Rỗng)", gập vách trước rồi mới bật lại hàng.';
+              if (holder) animateFlatRackWallBlockedBounce(holder, { hitProgress: 0.24, durationMs: 700 });
+              renderPanel();
+              return;
+            }
+            curSt._wallBlockedMsg = '';
             if (holder) {
               mount.querySelectorAll('[data-iso-variant]').forEach((b) => { b.disabled = true; });
               animateFlatRackEndWalls(holder, {
-                fromProgress: 0,
-                toProgress: 1,
-                durationMs: 820,
-                staggerMs: 80,
+                fromProgress: 0, toProgress: 1, durationMs: 820, staggerMs: 80,
                 onComplete: () => applyIsoSelection(spec.isoCode, { variant: 'collapsed' })
               });
               return;
             }
           } else if (nextVar === 'erected' && isCurCollapsed) {
+            curSt._wallBlockedMsg = '';
             curSt._animateFlatRackErect = true;
           }
         }

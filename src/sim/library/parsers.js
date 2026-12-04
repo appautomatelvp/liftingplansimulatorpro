@@ -523,29 +523,10 @@
         let _sharedPortAssetLoader = null;
         function ensureCargoPortAsset(cargoType) {
             if (!cargoType) return;
+            // All 35 ISO containers load directly from public/models/containers/*.glb via IsoContainerGlbLoader.
+            if (cargoType !== 'car') return;
             const LoaderCtor = window.CAE?.AssetLoaders || AssetLoaders;
             const loaders = _sharedPortAssetLoader || (_sharedPortAssetLoader = new LoaderCtor());
-            const isoEntry = isoRealisticSuite.find(entry => entry.keys.includes(cargoType));
-            if (isoEntry) {
-                loadPortAssetOnce(`iso:${isoEntry.file}`, () =>
-                    loaders.loadFromUrl(`/assets/models/${isoEntry.file}`, {
-                        specKey: isoEntry.specKey,
-                        cullInterior: false,
-                        optimizeHull: false,
-                        mode: 'cad_strict'
-                    }).then(res => {
-                        paintIsoRealisticRoot(res.root);
-                        isoEntry.keys.forEach(k => { customCargoMeshes[k] = res.root; });
-                        if (typeof rebuildCargoAndRig === 'function' && isoEntry.keys.includes(state.cargoType)) {
-                            if (activeCargoVisual) activeCargoVisual.userData.meshKey = '';
-                            rebuildCargoAndRig(false);
-                        }
-                    }).catch(e => {
-                        console.warn(`[AssetManager] ${isoEntry.file} load notice:`, e);
-                    })
-                );
-                return;
-            }
             if (cargoType === 'car') {
                 loadPortAssetOnce('cargo:bus', () =>
                     loaders.loadFromUrl('/assets/models/bus.obj', {

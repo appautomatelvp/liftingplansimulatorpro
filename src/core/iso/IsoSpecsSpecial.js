@@ -5,7 +5,7 @@ export const ISO_SPECS_SPECIAL = Object.freeze({
   '22P3': {
     isoCode: '22P3', category: 'flatrack', legacyType: 'flatrack20',
     labelVi: '20ft Flat Rack Gập Vách (22P3)', labelEn: '20ft Flat Rack Collapsible (22P3)',
-    ext: { L: 6.058, W: 2.438, H: 2.591 }, collapsedH: 0.648, int: { L: 5.618, W: 2.228, H: 2.213 },
+    ext: { L: 6.058, W: 2.438, H: 2.591 }, collapsedH: 0.400, int: { L: 5.618, W: 2.228, H: 2.213 },
     deckTopY: 0.362, nominalDeckTopY: 0.378, endWallThick: 0.22, tareT: 2.95, maxGrossT: 34.00, maxPayloadT: 31.05,
     twistlockSpans: [5.853], twistlockSpanW: 2.438, supportsOog: true, variantType: 'wall',
     variants: {

@@ -98,6 +98,70 @@ export function animateFlatRackEndWalls(root, {
   return ctrl;
 }
 
+/**
+ * Plays a realistic physical "hit cargo & spring bounce back" wall-folding animation
+ * when the operator tries to fold Flat Rack end walls while cargo is still loaded on deck.
+ */
+export function animateFlatRackWallBlockedBounce(root, {
+  hitProgress = 0.24,
+  durationMs = 700,
+  onFrame = null,
+  onComplete = null
+} = {}) {
+  const { front, rear } = findFlatRackWallPivots(root);
+  if (!front && !rear) { onComplete?.(); return { cancel: () => {} }; }
+  cancelFlatRackWallAnimation(root);
+
+  const hasRaf = typeof requestAnimationFrame === 'function';
+  if (!hasRaf || durationMs <= 0) {
+    setFlatRackEndWallsProgress(root, 0);
+    onFrame?.(1);
+    onComplete?.();
+    return { cancel: () => {} };
+  }
+
+  let cancelled = false;
+  let rafId = null;
+  const startTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const ctrl = {
+    cancel: () => {
+      cancelled = true;
+      if (rafId != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+    }
+  };
+  ACTIVE_ANIMS.set(root, ctrl);
+
+  const step = (nowTs) => {
+    if (cancelled) return;
+    const u = Math.min(1, Math.max(0, ((nowTs || Date.now()) - startTs) / durationMs));
+    let p;
+    if (u < 0.36) {
+      // Smooth inward swing until walls strike the cargo box
+      p = hitProgress * easeInOutCubic(u / 0.36);
+    } else if (u < 0.50) {
+      // Crisp collision shiver at impact angle
+      const s = (u - 0.36) / 0.14;
+      p = hitProgress - Math.sin(s * Math.PI * 2) * 0.025;
+    } else {
+      // Elastic recoil back upright to 0° with slight damped settle
+      const r = (u - 0.50) / 0.50;
+      p = hitProgress * (1 - easeInOutCubic(r)) + Math.sin(r * Math.PI * 2) * 0.015 * (1 - r);
+    }
+    setFlatRackEndWallsProgress(root, Math.max(0, p));
+    onFrame?.(u);
+    if (u >= 1) {
+      setFlatRackEndWallsProgress(root, 0);
+      ACTIVE_ANIMS.delete(root);
+      onComplete?.();
+      return;
+    }
+    rafId = requestAnimationFrame(step);
+  };
+
+  rafId = requestAnimationFrame(step);
+  return ctrl;
+}
+
 export function syncOpenTopRoofBows(root, { showRoofBows = true, overHeight = false } = {}) {
   if (!root || typeof root.traverse !== 'function') return { found: false, visible: false };
   const shouldShow = Boolean(showRoofBows && !overHeight);

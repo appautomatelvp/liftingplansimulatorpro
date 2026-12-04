@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 21:38 [feat] SafeLift3D 3.4: Flat Rack 20ft giu dung do day thot, vach can hang bat nguoc, Demo 60FPS (X-Ray/nen doc/camera), Cam nang Tab 2 loc 10 ho, xoa 27 file chet
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2343268
+- File: src/graphics/FlatRackWallAnimator.js,src/ui/demo/DemoCameraRig.js,src/academy/academy_renderer.js
+
 ## 2026-12-04 21:03 [feat] SafeLift3D 3.3: Flat Rack giữ kích thước ISO phủ bì khi gập vách + chỉnh OOG 5 chiều độc lập & Open Top OOG trong Cẩm nang 3D; gom cụm thao tác Container/OOG lên ngay dưới 1.1A ở Tab 1 & thu gọn phím xoay góc §2C thành 2 hàng; tự động khớp chiều dài dầm ngáng (AutoBeamLengthPolicy) theo bước gù ISO/kiện hàng; tích hợp đầy đủ Khung Nâng Quá Khổ OHF (20/40/45ft, +2.0m OOG, SWL 50t) vào Ngáng STS 3D + Vật lý + Cẩm nang
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 88e67d8
 - File: src/core/AutoBeamLengthPolicy.js,src/core/OhfSpecs.js,src/graphics/OhfFrameLoader.js,src/academy/academy_project_3d.js,src/academy/academy_3d_param_ui.js,src/academy/academy_3d_scene.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,src/academy/gear_anatomy_data.js,src/seo/url_launch_apply.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/sim/cargo/meshes/BeamCatalogAndMass.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/sim/cargo/meshes/StsSpreaderMeshBuilder.js,src/sim/cargo/meshes/RiggingMassBreakdown.js,src/sim/physics/beams/StsSpreaderSeating.js,src/rigging/StsUnifiedPhysicsAdapter.js,src/rigging/UnifiedPhysicsRuntime.js,src/sim/session/modules/OogCargoUiSync.js,src/sim/session/modules/StsAndBeamModeUi.js,src/sim/session/modules/StsAttachAndSizeActions.js,app/index.html,public/models/OHF/,test/safelift3d_33_ux_beam_ohf.test.js,test/academy_2d_hub.test.js,e2e/safelift3d_32_iso_library.spec.js

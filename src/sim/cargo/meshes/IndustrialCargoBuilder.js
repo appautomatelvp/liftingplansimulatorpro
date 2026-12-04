@@ -32,7 +32,7 @@ export function applyXRayToCargo(group, isXray) {
       }
       if (isXray) { mat.transparent = true; mat.opacity = 0.28; mat.depthWrite = false; }
       else { mat.transparent = mat.userData.origTransparent; mat.opacity = mat.userData.origOpacity; mat.depthWrite = mat.userData.origDepthWrite; }
-      mat.needsUpdate = true;
+      // Never set mat.needsUpdate = true here: opacity/transparent/depthWrite update live without stalling WebGL shader recompile!
     });
   });
 }

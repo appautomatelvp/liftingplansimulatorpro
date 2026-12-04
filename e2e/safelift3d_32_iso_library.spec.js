@@ -113,8 +113,14 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(bowsAfterOff).toBe(false);
 
-    // Flat Rack 42P3: Smooth animated wall fold (erected -> collapsed) completes cleanly to H=0.648m!
+    // Flat Rack 42P3: Folding WITH cargo triggers bounce-back warning & stays erected; switching to Empty allows smooth fold to H=0.648m!
     await checkIso('flatrack', '42P3', 12.192, 2.438, 2.591);
+    await page.evaluate(() => { const s = window.__LIFTING_RUNTIME__?.api?.getState?.(); if (s) s.oogHasCargo = true; });
+    await page.locator('[data-iso-variant="collapsed"]').click();
+    await expect(page.locator('#iso-wall-blocked-notice')).toBeVisible();
+    expect(await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.isoVariant)).toBe('erected');
+    // Now empty the Flat Rack -> folding succeeds smoothly to H=0.648m!
+    await page.evaluate(() => { const s = window.__LIFTING_RUNTIME__?.api?.getState?.(); if (s) s.oogHasCargo = false; });
     await page.locator('[data-iso-variant="collapsed"]').click();
     await page.waitForFunction(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.isoVariant === 'collapsed', null, { timeout: 12000 });
     const collapsedH = await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.H);
@@ -213,7 +219,13 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(brokenImgs).toEqual([]);
 
-    // Open Flat Rack 42P3 in 3D viewer -> verify yellow cage OFF, sibling chips, 5-way OOG, nominal ISO H on fold & Open Top OOG!
+    // Verify Tab 2 10-family + Project Cargo filter bar matches 3D Simulator!
+    await expect(page.locator('[data-academy-cargo-family]')).toHaveCount(12);
+    await page.locator('[data-academy-cargo-family="flatrack"]').click();
+    await expect(page.locator('.academy-card')).toHaveCount(3);
+    await page.locator('[data-academy-cargo-family="all"]').click();
+
+    // Open Flat Rack 42P3 in 3D viewer -> verify blocked bounce-back when cargo loaded, then empty -> fold smoothly!
     await page.locator('[data-open-academy-3d="42P3"]').first().click();
     await page.waitForSelector('#ac3d-viewer-backdrop canvas', { timeout: 15000 });
     await expect(page.locator('[data-ac3d-cage]')).toContainText(/TẮT|OFF/);
@@ -225,9 +237,13 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('[data-ac3d-param="oogOwR"]')).toBeVisible();
     await expect(page.locator('[data-ac3d-param="oogOlF"]')).toBeVisible();
     await expect(page.locator('[data-ac3d-param="oogOlR"]')).toBeVisible();
-    // Test smooth Flat Rack wall fold: nominal ISO H stays 2.591m, folded stack 0.648m shown in ref row!
+    // Clicking Collapsed WITH cargo ON triggers bounce-back & shows warning!
     await page.locator('[data-ac3d-var="collapsed"]').click();
-    await page.waitForTimeout(1150);
+    await expect(page.locator('[data-ac3d-wall-warn]')).toBeVisible();
+    // Turn off cargo (Empty Tare) -> fold smoothly, nominal ISO H stays 2.591m, folded stack 0.648m shown!
+    await page.locator('[data-ac3d-oog-toggle]').click();
+    await page.locator('[data-ac3d-var="collapsed"]').click();
+    await page.waitForTimeout(950);
     await expect(page.locator('[data-ac3d-ext]')).toContainText('2.591');
     await expect(page.locator('[data-ac3d-collapsed-h]')).toContainText('0.648');
     // Switch to Open Top -> test HasCargo toggle + Roof Bows toggle button grouped together!

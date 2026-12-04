@@ -8,7 +8,7 @@ export const ISO_CARGO_STANDARDS_B = Object.freeze([
     diagramId: 'container_box',
     badge: '20ft Flat Rack Gập · 22P3',
     title: { vi: 'Flat Rack 20ft Gập Vách Quá Khổ (22P3)', en: '20ft Collapsible Flat Rack (22P3)' },
-    dims: '6.058 × 2.438 × 2.591 m (Gập vách 0.648 m · Sàn 0.362 m)',
+    dims: '6.058 × 2.438 × 2.591 m (Gập vách ~0.400 m · Sàn 0.362 m)',
     tareMax: 'Vỏ ~2.95 t · MGW 34.00 t',
     liftingRule: {
       vi: 'Sàn thép chữ I dày chịu tải tập trung lớn. Khi gập vách chở hàng quá khổ OOG, bắt buộc dùng dầm giằng & cáp đủ dài không để dây tì cắt vào thân hàng.',

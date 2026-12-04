@@ -18,7 +18,7 @@ import {
 } from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
 
-function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight) {
+function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight, cargoH) {
   if (!root || !spec) return;
   if (isOpenTopTarpIsoSpec(spec)) {
     const prevOh = state._openTopOverHeight;
@@ -28,18 +28,26 @@ function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight) {
       window.__ISO_SELECTOR_API__?.refresh?.();
     }
   }
-  if (spec.variantType === 'wall' && !collapsed && state._animateFlatRackErect) {
-    state._animateFlatRackErect = false;
-    setFlatRackEndWallsProgress(root, 1);
-    animateFlatRackEndWalls(root, {
-      fromProgress: 1,
-      toProgress: 0,
-      durationMs: 820,
-      staggerMs: 80,
-      onComplete: () => {
-        if (typeof window !== 'undefined') window.sceneRenderer?.invalidateShadows?.();
-      }
-    });
+  if (spec.variantType === 'wall') {
+    // Always seat the authentic Base_Frame bottom flush at -cargoH/2 so 20ft (0.362m) & 40ft (0.620m) never change deck thickness!
+    if (collapsed) {
+      root.position.y = -cargoH * 0.5;
+      setFlatRackEndWallsProgress(root, 1);
+    } else if (state._animateFlatRackErect) {
+      state._animateFlatRackErect = false;
+      setFlatRackEndWallsProgress(root, 1);
+      animateFlatRackEndWalls(root, {
+        fromProgress: 1,
+        toProgress: 0,
+        durationMs: 820,
+        staggerMs: 80,
+        onComplete: () => {
+          if (typeof window !== 'undefined') window.sceneRenderer?.invalidateShadows?.();
+        }
+      });
+    } else {
+      setFlatRackEndWallsProgress(root, 0);
+    }
   }
 }
 
@@ -136,19 +144,23 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const roofOpen = spec.variantType === 'roof' && state.isoVariant === 'openRoof';
   const hasTarp = state.oogTarp !== false;
   const overHeight = isOpenTopOverHeight(state, spec, H);
-  const url = resolveContainerGlbUrl(spec.isoCode, {
-    tarp: hasTarp,
-    overHeightCargo: isOpenTopTarpIsoSpec(spec) && overHeight,
-    collapsed,
-    roofOpen
-  });
+  // For collapsible Flat Racks (22P3/42P3/45P3/L5P3), ALWAYS load the authentic Erected .glb (1:1 deck thickness)
+  // and fold EndWall_Front/Rear_Pivot flush at ±90° so 20ft deck (0.362m) NEVER thickens to 0.648m!
+  const url = spec.variantType === 'wall'
+    ? spec.variants.erected
+    : resolveContainerGlbUrl(spec.isoCode, {
+      tarp: hasTarp,
+      overHeightCargo: isOpenTopTarpIsoSpec(spec) && overHeight,
+      collapsed: false,
+      roofOpen
+    });
   if (!url) return false;
 
   const isWithTarp = url.includes('_WithTarp.glb');
   const glbOpts = {
     targetL: L,
     targetW: W,
-    targetH: H,
+    targetH: spec.variantType === 'wall' ? spec.ext.H : H,
     isWithTarp,
     hingeOverhangZ: spec.hingeOverhangZ || 0,
     centerVertically: true
@@ -173,14 +185,14 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
     state.measuredDeckTopY = deckTopAbs;
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
-    applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight);
+    applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
     mountNode.add(cached.root);
   } else {
     state.measuredDeckTopY = deckTopAbs;
     mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
 
     if (isBrowserHttp()) {
-      const requestStamp = `${spec.isoCode}:${url}:${L.toFixed(2)}:${W.toFixed(2)}:${H.toFixed(2)}`;
+      const requestStamp = `${spec.isoCode}:${url}:${L.toFixed(2)}:${W.toFixed(2)}:${H.toFixed(2)}:${collapsed ? 1 : 0}`;
       mountNode.userData._reqStamp = requestStamp;
       loadIsoContainerGlb(url, glbOpts).then((loaded) => {
         if (!loaded || !mountNode.parent || mountNode.userData._reqStamp !== requestStamp) return;
@@ -195,7 +207,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         });
         state.containerColor = liveColor;
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
-        applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight);
+        applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
         mountNode.add(loaded.root);
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);

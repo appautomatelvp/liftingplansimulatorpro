@@ -190,7 +190,7 @@ export function stepAtmosphereTransition(job, dt = 1 / 60) {
 export function prewarmDemoEnvironments(envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
   if (!em || typeof requestAnimationFrame === 'undefined') return;
-  const presets = ['industrial_daylight', 'sunset', 'night'];
+  const presets = ['dark_studio', 'print_plan', 'industrial_daylight', 'sunset', 'night'];
   let idx = 0;
   const origEnv = em.scene?.environment;
   const warmNext = () => {

@@ -4,7 +4,7 @@ import { stripContainerWeathering, withGlbCacheBust } from '../graphics/IsoConta
 import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
 import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
 import {
-  animateFlatRackEndWalls, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows
+  animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows
 } from '../graphics/FlatRackWallAnimator.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from './academy_cargo_profiles.js';
 import {
@@ -27,7 +27,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   const projectProfile = mode === 'project' ? (getProjectCargoProfile(projectCargoId) || getProjectCargoProfile('crate')) : null;
   let spec = mode === 'iso' ? (getIsoContainerSpec(isoCode) || getIsoContainerSpec('22G1')) : null;
   let variant = mode === 'iso' ? defaultVariantForSpec(spec) : 'default';
-  let selectedColor = null, showRoofBows = true;
+  let selectedColor = null, showRoofBows = true, wallBlockedMsg = '';
   let showCage = false;
 
   let L = projectProfile ? projectProfile.defaultDims.L : spec.ext.L;
@@ -47,7 +47,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     const box = isDeck ? computeDeckOogBox(spec, { oogOh, oogOwL, oogOwR, oogOlF, oogOlR }) : null;
     return {
       mode, spec, projectProfile, isoCode: spec?.isoCode, projectId: projectProfile?.id,
-      variant, color: selectedColor, showRoofBows, weight, L, W, H, oogEnabled,
+      variant, color: selectedColor, showRoofBows, wallBlockedMsg, weight, L, W, H, oogEnabled,
       oogL: box ? box.cL : oogL, oogW: box ? box.cW : oogW, oogH: box ? box.cH : oogH,
       oogOh, oogOwL, oogOwR, oogOlF, oogOlR, isEn
     };
@@ -117,36 +117,30 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     if (mode !== 'iso' || !spec || !oogEnabled) return;
     if (spec.category === 'flatrack' || spec.category === 'platform') {
       const b = computeDeckOogBox(spec, { oogOh, oogOwL, oogOwR, oogOlF, oogOlR });
-      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, {
-        oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: spec.deckTopY || 0.62
-      });
+      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: spec.deckTopY || 0.62 });
       scene.add(oogMesh);
     } else if (spec.variantType === 'tarp' || (spec.variantType === 'roof' && variant === 'openRoof')) {
       const overH = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });
       if (modelRoot && spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
-      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, {
-        L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH,
-        deckTopY: spec.deckTopY || 0.165, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp'
-      });
+      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, { L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH, deckTopY: spec.deckTopY || 0.165, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp' });
       scene.add(oogMesh);
     }
   };
-
   const renderProjectModel = () => {
     if (modelRoot) { scene.remove(modelRoot); disposeSceneTree(modelRoot); }
     if (cageObj) { scene.remove(cageObj); disposeSceneTree(cageObj); }
     modelRoot = project3dMod.buildAcademyProjectCargoMesh(THREE, projectProfile.id, { L, W, H });
     cageObj = mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRoot, showCage);
-    updateLaunchAndMeta();
-    if (loadingEl) loadingEl.style.display = 'none';
+    updateLaunchAndMeta(); if (loadingEl) loadingEl.style.display = 'none';
   };
 
   const loader = new GLTFLoader();
   const loadIsoModel = ({ keepCamera = false, onAfterMount = null } = {}) => {
     const overH = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });
-    const url = withGlbCacheBust(resolveContainerGlbUrl(spec.isoCode, {
-      tarp: variant !== 'noTarp', overHeightCargo: overH, collapsed: variant === 'collapsed', roofOpen: variant === 'openRoof'
-    }));
+    const rawUrl = spec.variantType === 'wall'
+      ? spec.variants.erected
+      : resolveContainerGlbUrl(spec.isoCode, { tarp: variant !== 'noTarp', overHeightCargo: overH, collapsed: false, roofOpen: variant === 'openRoof' });
+    const url = withGlbCacheBust(rawUrl);
     if (loadingEl && !keepCamera) loadingEl.style.display = 'flex';
     loader.load(url, (gltf) => {
       if (destroyed) { disposeSceneTree(gltf.scene); return; }
@@ -159,6 +153,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: selectedColor, bgMode: 'dark' });
       applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
       if (spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
+      if (spec.variantType === 'wall') setFlatRackEndWallsProgress(modelRoot, variant === 'collapsed' ? 1 : 0);
       onAfterMount?.(modelRoot);
       syncOogOverlayMesh();
       syncContrastBadge();
@@ -190,6 +185,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     },
     onToggleOog: () => {
       oogEnabled = !oogEnabled;
+      wallBlockedMsg = '';
       rerenderParamsCard();
       if (spec?.variantType === 'tarp') loadIsoModel({ keepCamera: true });
       else syncOogOverlayMesh();
@@ -217,12 +213,16 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   };
 
   const bindIsoControls = () => bindAcademyIsoModalControls(backdrop, {
-    ISO_FAMILIES, getSpec: () => spec, getVariant: () => variant,
-    setVariant: (v) => { variant = v; }, setShowRoofBows: (v) => { showRoofBows = v; },
+    ISO_FAMILIES, getSpec: () => spec, getVariant: () => variant, getOogEnabled: () => oogEnabled,
+    setVariant: (v) => { variant = v; wallBlockedMsg = ''; }, setShowRoofBows: (v) => { showRoofBows = v; },
     getModelRoot: () => modelRoot, isDestroyed: () => destroyed,
     switchIsoCode, updateLaunchAndMeta, loadIsoModel,
     onVariantSettled: () => rerenderParamsCard(),
-    animateFlatRackEndWalls, setFlatRackEndWallsProgress, syncOpenTopRoofBows,
+    onWallBlocked: () => {
+      wallBlockedMsg = isEn ? '⚠️ Cargo on deck blocks folding! Switch to Empty Tare, fold walls first, then reload cargo.' : '⚠️ Đang có hàng trên sàn nên vách bị cấn! Chuyển sang "Cont rỗng", gập vách trước rồi mới bật lại hàng.';
+      rerenderParamsCard();
+    },
+    animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, syncOpenTopRoofBows,
     onColorPick: (rawHex) => {
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: rawHex, bgMode: 'dark' });
       if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });

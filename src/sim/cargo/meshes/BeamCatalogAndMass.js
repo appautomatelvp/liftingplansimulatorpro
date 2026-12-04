@@ -112,16 +112,17 @@ export function memberSpec(id, deps) {
         ? Math.max(0.4, axisLen * cat.scale)
         : (splayBar ? Math.max(0.8, full * 0.58) : basketClearW);
     if (cat.id === 'main' && (state.beamType === 'spreader' || state.beamType === 'lifting_beam')) {
-        designed = resolveAutoSpreaderBeamLength({
-            cargoL: state.L,
-            spanX: base.spanX,
-            isoSpec: resolveIsoSpecFromState(state),
-            beamType: state.beamType
-        });
+        const isoSpec = resolveIsoSpecFromState(state);
+        if (!isoSpec && !(state.gear?.beam?.lengthM != null && state.gear.beam.lengthM > 0.4)) {
+            designed = resolveAutoSpreaderBeamLength({
+                cargoL: state.L,
+                spanX: base.spanX,
+                isoSpec: null,
+                beamType: state.beamType
+            });
+        }
     }
-    const beamOverride = (cat.id === 'main' && state.gear?.beam?.lengthM != null && state.gear.beam.lengthM > 0.4)
-        ? state.gear.beam.lengthM : null;
-    const length = Math.max(0.6, rec.lengthM != null ? rec.lengthM : (beamOverride != null ? beamOverride : designed));
+    const length = Math.max(0.6, rec.lengthM != null ? rec.lengthM : designed);
     const lim = Math.max(0.08, length / 2 - 0.04);
     const a = THREE.MathUtils.clamp(rec.aM != null ? rec.aM : length / 2, -lim, lim);
     const b = THREE.MathUtils.clamp(rec.bM != null ? rec.bM : -length / 2, -lim, lim);

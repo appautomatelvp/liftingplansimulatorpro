@@ -1,47 +1,47 @@
-# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D 3.3 (UX TỐI ƯU · OOG 5 CHIỀU · AUTO BEAM LENGTH · KHUNG OHF CHO NGÁNG STS)
+# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D 3.4 (FLAT RACK 20FT ĐÚNG ĐỘ DÀY + CẤN HÀNG BẬT NGƯỢC · DEMO 60 FPS KHÔNG GIẬT · DỌN CODE/ASSET CHẾT · PHÂN LOẠI CẨM NANG 10 HỌ)
 
-- **STATUS:** `COMPLETED` (Đã hoàn tất đủ 5 Phase, kiểm thử thực tế Chromium 2/2 & Vitest 12/12 + 0 lỗi console)
+- **STATUS:** `COMPLETED` (Đã hoàn tất 5/5 Phase · 32/32 Golden & regression Vitest + Build + `check:dist` + Playwright Chromium E2E `2/2 passed` · 0 lỗi console)
 - **Nhánh làm việc:** `draft/safelift3d-3-0-phase5-dual-hook-143004122026`
-- **Khóa `[LOCK-01..06]`:** **0 file khóa bị đụng tới** (giữ nguyên 100% Physics Quarantine & mọi file mới/sửa `<= 250` dòng kèm `// @purpose:`).
+- **Khóa `[LOCK-01..06]`:** **0 file khóa bị đụng tới** (giữ nguyên `manifest.js` và Physics Quarantine; mọi file mới/sửa `<= 250` dòng kèm `// @purpose:`).
 
 ---
 
-## PHASE 1 — FLAT RACK GIỮ KÍCH THƯỚC DANH NGHĨA + OOG 5 CHIỀU ĐỘC LẬP & OPEN TOP OOG TRONG CẨM NANG 3D
-1. **Giữ kích thước phủ bì chuẩn ISO khi gập/mở vách Flat Rack:**
-   - Khi gập vách (`collapsed`), bảng thông số ISO giữ nguyên kích thước danh nghĩa `L × W × H` chuẩn ISO 668 (`2.591 m / 2.896 m`), bổ sung dòng tham chiếu riêng *"Cao xếp chồng khi gập vách: 0.648 m"* (không nhảy số làm người dùng hiểu nhầm kích thước vỏ container bị thay đổi).
-   - Ở Xưởng 3D, giữ cơ chế móc cáp thấp an toàn trên sàn gập vách để cáp không xuyên qua kiện hàng OOG.
-2. **Nâng cấp Modal 3D Cẩm nang (`academy_3d_param_ui.js`, `academy_3d_viewer.js`, `academy_project_3d.js`, `academy_3d_viewer_ui.js`, `url_launch_apply.js`):**
-   - **Flat Rack / Platform:** Chuyển từ 3 thanh đối xứng sang **5 thanh độc lập**: `OH (Cao so với nóc)`, `OW trái (-Z)`, `OW phải (+Z)`, `ΔL trước (+X)`, `ΔL sau (-X)` — khối OOG 3D trong modal dịch tâm chính xác theo độ lệch 2 bên và truyền đủ 5 tham số `oogOh/oogOwL/oogOwR/oogOlF/oogOlR` sang `/app/`.
-   - **Open Top (`22U1/42U1/45U1/28U1`):** Bổ sung nút **📦 Có hàng / Cont rỗng** + 3 thông số kiện hàng Open Top (`Cao`, `Rộng`, `Dài`); khi hàng cao quá nóc (`overHeight`) tự động ẩn `Roof_Bows`, khóa nút bật thanh ngang và căng bạt PVC động (`OpenTopDynamicTarpMesh.js`) nếu đang bật `Phủ bạt`.
+## PHASE 1 — FLAT RACK 20FT ĐÚNG ĐỘ DÀY THỚT ĐÁY + HIỆU ỨNG CẤN HÀNG BẬT NGƯỢC (CẨM NANG 3D & XƯỞNG 3D)
+1. **Giữ nguyên thớt đáy đúng ISO 668 khi gập vách (`22P3` 20ft mỏng `0.362m`, `42P3/45P3/L5P3` 40/45ft dày `0.620m`):**
+   - Nguyên nhân gốc đã xác minh: file `22P3_Collapsed.glb` có chiều cao `0.648m` (cỡ thớt 40ft), khiến thớt 20ft bị phình dày gấp đôi khi chuyển từ Erected → Collapsed.
+   - Giải pháp: **KHÔNG tráo sang file `*_Collapsed.glb`** — giữ nguyên `*_Erected.glb` chuẩn và gập 2 khớp bản lề thật `EndWall_Front_Pivot` / `EndWall_Rear_Pivot` (`±90°`) nằm lọt khít trên thớt đáy nguyên bản (`0%` đổi độ dày, `0%` chớp khung hình). Cập nhật thông số tham chiếu `collapsedH` của `22P3` trong `IsoSpecsSpecial.js` về `0.400 m` (chuẩn ISO 20ft Flat Rack).
+2. **Hiệu ứng va cấn hàng bật ngược (Bounce-Back Collision) trong `FlatRackWallAnimator.js`:**
+   - Thêm hàm `animateFlatRackWallBlockedBounce(root, { hitProgress: 0.24, onComplete })`: khi Flat Rack đang dựng vách (`erected`) và **ĐANG CÓ HÀNG** (`oogEnabled` / `oogHasCargo === true`) mà người dùng bấm **Gập vách**:
+     - Hai cánh vách gập vào ~20° → **đụng cấn vào kiện hàng** → khựng & rung phản lực rồi **bật ngược trở lại vị trí dựng đứng `0°`**!
+     - Hiện thông báo rõ bằng tiếng Việt/Anh ở cả Cẩm nang 3D lẫn Xưởng 3D: *"⚠️ Đang có hàng trên sàn nên vách bị cấn — không thể gập! Hãy chuyển sang 'Cont rỗng', gập vách trước rồi mới bật lại hàng."*
+   - Khi đang ở trạng thái **Cont rỗng** → gập vách phẳng mượt mà; sau khi đã gập vách phẳng → cho phép bật lại **Có hàng** bình thường!
 
-## PHASE 2 — TÁI CẤU TRÚC & GOM NHÓM MENU THAO TÁC + THU GỌN PHÍM GÓC XOAY §2C
-1. **Modal 3D Cẩm nang:** Gom toàn bộ cụm thao tác container (**Dựng/Gập vách**, **Phủ/Mở bạt**, **Thanh ngang nóc**, **Đóng/Mở nắp thép**) lên **ngay cạnh nút `Có hàng / Cont rỗng`** trong hộp Điều chỉnh phía trên bảng thông số ISO.
-2. **Tab 1 Xưởng 3D (`app/index.html`, `IsoFamilyTabsUi.js`, `OogCargoUiSync.js`):**
-   - Đưa hộp **`#oog-cargo-panel` (Kiện OOG & 5 thông số)** lên **ngay dưới khối `1.1A Hệ Container ISO`** (trên `1.1B Hàng Dự Án` và `1.2 Kích thước`) để người dùng thao tác chọn loại container + bạt/vách/thanh ngang + bật/tắt hàng & kích thước OOG ở **1 cụm duy nhất** mà không phải cuộn chuột xuống đáy.
-   - Bỏ nút `Phủ Bạt Nóc` trùng lặp trong `#oog-cargo-panel` (giữ 1 cặp nút chuẩn duy nhất ở cụm ISO).
-3. **Thu gọn cụm phím Góc Xoay Kiện §2C (`app/index.html`):**
-   - Sửa lỗi CSS khiến 9 nút `-90° .. 180°` bị dàn thành 9 hàng full-width dọc; dùng lưới CSS 5 cột + 4 cột tường minh (`style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;"`) siêu gọn chỉ 2 dòng nhỏ.
+## PHASE 2 — NÂNG CẤP SHOWREEL DEMO 3D MƯỢT 60 FPS (0 GIẬT X-RAY · NỀN DỐC 3D TỨC THÌ · BAO QUÁT TOÀN CẢNH + RUNG ĐỨT CÁP · 0 TRỄ PHA)
+1. **Triệt tiêu hoàn toàn giật khi bật/tắt X-Ray (`IndustrialCargoBuilder.js`, `shell_rebuild.js`):**
+   - Bỏ `state.xrayCargo` khỏi `meshKey` trong `shell_rebuild.js` để bật/tắt X-Ray **KHÔNG phá hủy & dựng lại 3D container**.
+   - Trong `applyXRayToCargo`: KHÔNG gán `mat.needsUpdate = true` mỗi lần đổi `opacity` (tránh ép WebGL biên dịch lại toàn bộ PBR shader trên luồng chính gây đứng hình 500ms).
+2. **Nền dốc 3D hiện khối đầy đủ tức thì từ khung hình 1, không giật (`SmoothGroundSlope.js`, `DemoSceneActions.js`):**
+   - Nguyên nhân gốc: `SmoothGroundSlope.js` ẩn khối nêm đất cũ ngay khi `slopeDeg` bắt đầu nghiêng, khiến sàn chỉ còn tấm phẳng lơ lửng không có khối đất 3D bên dưới; đồng thời `DemoSceneActions` gọi đổi `dunnageQty`/`dunnageSection` gây 2 lần dựng lại hình học đúng lúc nâng dốc.
+   - Giải pháp: tạo sẵn 1 khối nêm nền 3D động (`DynamicSlopeWedge3D`) ngay trong `dunnageGroup` co giãn chiều cao theo `sin(slopeRad)` trực tiếp ở 60 FPS (0 rebuild, hiện khối 3D đầy đủ tức thì ngay khi bắt đầu nghiêng!) và gom bước đặt dunnage trước khi bắt đầu nghiêng.
+3. **Bao quát toàn bộ Hook + Spreader + Kiện hàng & Rung chấn nhẹ khi đứt cáp (`DemoCameraRig.js`, `DemoTimelineScript.js`, `DemoDirector.js`):**
+   - Khóa toàn bộ góc quay Demo ở `focusMode: 'rig'` với `distMult >= 1.12` (bỏ góc zoom chặt `0.68` cắt mất spreader/hook), mở rộng `computeRigFrustumFit` bao trọn từ đáy sàn đến đỉnh móc + hai đầu spreader.
+   - Thêm hiệu ứng **rung chấn camera vi chấn mượt** (`triggerImpactShake`) ngay tại pha cắt cáp đứt để người xem cảm nhận rõ xung lực đứt cáp & vật lý 6-DOF trong khi vẫn nhìn trọn cả spreader lẫn kiện hàng.
+4. **Triệt tiêu trễ 1–2 giây khi chuyển pha camera & hiệu ứng (`DemoCameraRig.js`, `DemoTimeLapseSky.js`, `DemoSceneActions.js`):**
+   - Pre-warm đủ cả **5 preset ánh sáng Demo** (`dark_studio`, `print_plan`, `industrial_daylight`, `sunset`, `night`) rải nhẹ ở đầu Demo (trước đây thiếu `print_plan` & `dark_studio` nên lúc chuyển bản vẽ 2D bị khựng).
+   - Rút gọn độ trễ chuyển pha `cueBlendTimer` từ `0.85s → 0.25s`, tăng độ bám mượt của camera (`lambda` 2.1 → 4.5) và rút thời gian chuyển sáng từ `0.75s → 0.38s` để mọi chuyển cảnh bắt nhịp tức thì, dứt khoát.
 
-## PHASE 3 — TỰ ĐỘNG KHỚP CHIỀU DÀI DẦM NGÁNG (`SPREADER BEAM`) CHUẨN THỰC TẾ
-1. Tạo hàm thuần `resolveAutoSpreaderBeamLength({ cargoL, spanX, isoSpec, oogCargoL })` trong `src/core/AutoBeamLengthPolicy.js` (`<= 80` dòng, `// @purpose:`, 0 DOM/Three.js):
-   - Container ISO (`10ft/20ft/40ft/45ft`): tự động đặt chiều dài dầm ngáng khớp đúng bước gù ISO (`2.79m / 5.85m / 11.99m / 13.51m`), tuyệt đối không còn lỗi dầm 12m vươn thừa trên cont 20ft!
-   - Kiện hàng tự do / Dự án: tự động khớp theo chiều dài kiện / nhịp tai cẩu, làm tròn theo bước nối module thực tế (`0.5m` / `1.0m` gần nhất, ví dụ `2.3m → 2.5m` hoặc khớp nhịp LP; `10.5m → 11.0m–12.0m`).
-2. Gọi reset/đồng bộ tự động trong `IsoContainerSelectorUi.js` và bộ đổi kiện hàng Tab 1 §1.1B khi đổi kiện (giữ nguyên quyền chỉnh tay của người dùng ở Tab 3 sau khi đã chọn kiện).
+## PHASE 3 — PHÂN LOẠI CONTAINER TAB 2 CẨM NANG ĐỒNG BỘ 100% VỚI XƯỞNG 3D
+1. Trong `src/academy/academy_renderer.js` và `src/academy/cargo_standards_data.js` (và `cargo_standards_iso_a.js` / `b.js`):
+   - Gắn `familyId` đúng 10 Họ ISO của Xưởng 3D (`dry`, `reefer`, `opentop`, `halfheight`, `hardtop`, `flatrack`, `tank`, `platform`, `bulk_vent`, `openside_pw`) và `project` cho 8 Hàng Dự Án.
+   - Thêm thanh lọc nhanh 12 nút ngay đầu Tab 2 (**Tất cả (23)** · **10 Họ Container ISO** · **⚡ Hàng Dự Án & Cơ Giới (8)**), đồng thời khi xem "Tất cả" phân chia rõ 2 khu vực **1.1A Hệ Container ISO (10 Họ)** và **1.1B Hàng Dự Án & Cơ Giới (8 Khối 3D)** y hệt Xưởng 3D!
 
-## PHASE 4 — TÍCH HỢP KHUNG NÂNG QUÁ KHỔ **OHF (OVER-HEIGHT FRAME)** CHO NGÁNG CẨU **STS SPREADER**
-1. **Nguồn dữ liệu thuần SI (`src/core/OhfSpecs.js`, `<= 80` dòng, `// @purpose:`):**
-   - Khai báo đúng 3 mẫu `.glb` tại `public/models/OHF/`: `20ft` (`L=6.058m`, `pitch=5.853×2.259m`, `tare=2.3t`, `swl=50t`), `40ft` (`12.192m`, `11.985×2.259m`, `3.2t`, `50t`), `45ft` (`13.716m`, `13.509×2.259m`, `3.6t`, `50t`), `clearHeightM = 2.000`, `stackOffsetY = 2.438` (`2.503 - 0.065`).
-   - Hàm thuần `evaluateOhfClearance({ ohfSpec, cargoH, oogTopRelRoofM, cargoWeightT })` kiểm tra tĩnh không `2.000 m` và `SWL 50 t`.
-2. **Bộ nạp & gắn 3D (`src/graphics/OhfFrameLoader.js`, `<= 130` dòng, `// @purpose:`):**
-   - Lazy-Load + Cache 3 file `ohf_*_overheight_frame.glb` (cỡ khớp tự động `20ft / 40ft / 45ft` của STS Spreader).
-   - Mount khung OHF ngay bên dưới 4 chốt Twistlock của Ngáng STS: mặt đỉnh receiver OHF (`Y = 2.503 m`) áp khít `0.000 m` vào đáy chốt STS (`-0.34 m`), 4 chốt đáy OHF (`Y = 0.065 m`) áp khít `0.000 m` vào 4 gù trên của container!
-3. **Vật lý & Tải trọng (`StsSpreaderSeating.js`, `StsUnifiedPhysicsAdapter.js`, `StsSpreaderMeshBuilder.js`, `RiggingMassBreakdown.js`, `StsAttachAndSizeActions.js`, `StsAndBeamModeUi.js`):**
-   - Hỗ trợ chế độ thứ 3: `state.stsAttachMode = 'ohf'` (coi là khớp cứng Twistlock giống `direct`, nhưng nâng cao độ Ngáng STS lên đúng `+2.438 m` để tạo khoang trống `2.000 m` cho hàng quá khổ Open Top / Flat Rack!).
-   - Cộng tự trọng OHF (`+2.3 / +3.2 / +3.6 t`) vào Trọng lượng Bộ Treo & Tải Móc; cảnh báo ngay nếu hàng cao quá `2.00 m` hoặc vượt `SWL 50 t`; tự khóa khi bật `Twin-lift`.
-4. **UI Tab 3 (`app/index.html`) + Kiến thức Cẩm nang (`academy_gear_data.js`):**
-   - Thêm nút chế độ thứ 3 **🟡 Khung quá khổ OHF (+2.0m OOG)** cạnh **Gắp trực tiếp** và **Dùng cáp / xích** trong bảng Ngáng STS.
-   - Thêm mục kiến thức **Khung Nâng Quá Khổ OHF (Over-Height Frame)** vào Cẩm nang 2D/3D (Tab 1 Giải phẫu Dụng cụ).
+## PHASE 4 — DỌN SẠCH 27 FILE CODE/ASSET CHẾT (~27 MB, 0 NƠI SỬ DỤNG)
+Xóa đúng 27 file đã kiểm toán xác nhận 0 nơi import/tham chiếu:
+1. Code JS chết: `src/ui/custom_cargo_composer.js` (219 dòng, không có nơi nào import).
+2. 26 file mô hình container `.obj`/`.mtl` cũ ở `public/assets/models/` (~26.5 MB, đã thay thế hoàn toàn bởi 46 `.glb` chuẩn ISO v8 tại `public/models/containers/` — gồm cả file `container_reefer_40hc_thermoking.obj` mang tên hãng cũ):
+   - `container_22g1_20ft.obj`, `Container_high.mtl`, `Container_Reefer_40HC_Real-v2.mtl`, `container_reefer_40hc_real_v2.obj`, `container_reefer_40hc_thermoking.obj`, `conts20ft.obj`, `reefer_40hc.obj`, `ISO_Containers_Realistic_HighDetail.mtl`, và 18 file `iso_*.obj`.
+   - **GIỮ NGUYÊN** mọi file đang dùng (`bus.obj`, `container_20ft.glb`, `container_40ft.glb`, `crosby_shackle.glb`, `modulift_spreader.glb`, `sts_crane.glb`, `STS_Spreader_*.obj`, `STS_Spreader.mtl`).
 
 ## PHASE 5 — KIỂM THỬ TOÀN DIỆN (VITEST + ARCHITECTURE GATE + BUILD + PLAYWRIGHT CHROMIUM)
-- Thêm Golden Tests cho `AutoBeamLengthPolicy.js` và `OhfSpecs.js` (`evaluateOhfClearance`), audit 3 file `public/models/OHF/*.glb` (0% thương hiệu bên thứ 3).
-- Chạy `npm run architecture:gate`, `npx vitest run`, `npm run build`, `npm run check:dist`, và Playwright Chromium E2E kiểm chứng đủ 6 hạng mục (Flat Rack 5 chiều + Open Top OOG trong Cẩm nang, Tab 1 gom nhóm + §2C 2 dòng gọn, 20ft auto beam ~5.85m, STS + OHF 3D nâng hạ êm với khoảng hở `2.00 m`, `0` lỗi console).
+- Cập nhật & chạy Golden Tests (Flat Rack 20ft `0.400m` & giữ thớt đáy, bounce-back khi cấn hàng, Demo zero-rebuild X-Ray + DynamicSlopeWedge3D + framing + impact shake, phân loại 10 họ Tab 2 Cẩm nang).
+- Chạy `npm run architecture:gate`, `npx vitest run`, `npm run build`, `npm run check:dist`, và Playwright Chromium E2E (`0` lỗi console).

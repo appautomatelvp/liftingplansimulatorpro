@@ -17,10 +17,16 @@ export function isOpenTopCargoOverHeightUi(spec, st) {
 function renderVariantToggle(spec, st, isEn) {
   if (spec.variantType === 'wall') {
     const isCollapsed = st?.isoVariant === 'collapsed';
+    const wallWarn = st?._wallBlockedMsg
+      ? `<div id="iso-wall-blocked-notice" class="text-[8.5px] text-amber-300 bg-rose-950/60 border border-rose-500/50 rounded px-1.5 py-1 leading-snug">${esc(st._wallBlockedMsg)}</div>`
+      : '';
     return `
-      <div class="grid grid-cols-2 gap-1.5" data-iso-variant-group="wall">
-        <button type="button" data-iso-variant="erected" class="py-1 rounded text-[10px] font-bold border ${!isCollapsed ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">🧱 ${isEn ? 'Erected Walls' : 'Dựng vách đầu'}</button>
-        <button type="button" data-iso-variant="collapsed" class="py-1 rounded text-[10px] font-bold border ${isCollapsed ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">📐 ${isEn ? 'Collapsed Flat' : 'Gập vách phẳng'}</button>
+      <div class="space-y-1.5" data-iso-variant-group="wall">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-iso-variant="erected" class="py-1 rounded text-[10px] font-bold border ${!isCollapsed ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">🧱 ${isEn ? 'Erected Walls' : 'Dựng vách đầu'}</button>
+          <button type="button" data-iso-variant="collapsed" class="py-1 rounded text-[10px] font-bold border ${isCollapsed ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">📐 ${isEn ? 'Collapsed Flat' : 'Gập vách phẳng'}</button>
+        </div>
+        ${wallWarn}
       </div>`;
   }
   if (spec.variantType === 'tarp') {

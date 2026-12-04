@@ -34,13 +34,16 @@ function renderRow(k, lbl, val, min, max, step, unit) {
   </label>`;
 }
 
-export function renderInlineVariantControls(spec, variant, isEn, showRoofBows = true, overHeight = false) {
+export function renderInlineVariantControls(spec, variant, isEn, showRoofBows = true, overHeight = false, wallBlockedMsg = '') {
   if (!spec) return '';
   if (spec.variantType === 'wall') {
+    const warn = wallBlockedMsg
+      ? `<div class="ac3d-cog-note" data-ac3d-wall-warn style="color:#fda4af;background:rgba(136,19,55,0.45);border:1px solid rgba(244,63,94,0.5);border-radius:6px;padding:5px 7px;margin-top:6px;">${esc(wallBlockedMsg)}</div>`
+      : '';
     return `<div class="ac3d-row" style="margin-top:6px;">
       <button type="button" class="ac3d-pill ${variant !== 'collapsed' ? 'is-active' : ''}" data-ac3d-var="erected">🧱 ${isEn ? 'Erected Walls' : 'Dựng vách'}</button>
       <button type="button" class="ac3d-pill ${variant === 'collapsed' ? 'is-active' : ''}" data-ac3d-var="collapsed">📐 ${isEn ? 'Collapsed Flat' : 'Gập vách'}</button>
-    </div>`;
+    </div>${warn}`;
   }
   if (spec.variantType === 'tarp') {
     const bowsOn = !overHeight && showRoofBows;
@@ -65,7 +68,7 @@ export function renderInlineVariantControls(spec, variant, isEn, showRoofBows = 
 
 export function renderParamControlsHtml(ctx) {
   const {
-    mode, spec, projectProfile, variant, showRoofBows = true,
+    mode, spec, projectProfile, variant, showRoofBows = true, wallBlockedMsg = '',
     weight, L, W, H, oogEnabled, oogL, oogW, oogH,
     oogOh = 0.30, oogOwL = 0.30, oogOwR = 0.30, oogOlF = -0.40, oogOlR = -0.40, isEn
   } = ctx;
@@ -92,7 +95,7 @@ export function renderParamControlsHtml(ctx) {
   const overHeight = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });
   const minW = Number(spec.tareT || 2).toFixed(1);
   const maxW = Number(spec.maxGrossT || 45).toFixed(1);
-  const varHtml = renderInlineVariantControls(spec, variant, isEn, showRoofBows, overHeight);
+  const varHtml = renderInlineVariantControls(spec, variant, isEn, showRoofBows, overHeight, wallBlockedMsg);
 
   let oogBlock = '';
   if (isDeckOog) {
