@@ -17,7 +17,8 @@ import {
   resolveSmartColorForContext,
   getColorPolicyNotice
 } from '../graphics/SmartContainerColorPolicy.js';
-import { renderIsoSelectorHtml } from './IsoFamilyTabsUi.js';
+import { renderIsoSelectorHtml, isOpenTopCargoOverHeightUi, scheduleUrlIsoBoot } from './IsoFamilyTabsUi.js';
+import { animateFlatRackEndWalls, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
 
 export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
   if (!doc || !win) return null;
@@ -156,9 +157,52 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     mount.querySelectorAll('[data-iso-chip]').forEach((btn) => {
       btn.addEventListener('click', () => applyIsoSelection(btn.dataset.isoChip));
     });
-    mount.querySelector('#sel-iso-code-31')?.addEventListener('change', (e) => applyIsoSelection(e.target.value));
     mount.querySelectorAll('[data-iso-variant]').forEach((btn) => {
-      btn.addEventListener('click', () => applyIsoSelection(spec.isoCode, { variant: btn.dataset.isoVariant }));
+      btn.addEventListener('click', () => {
+        const nextVar = btn.dataset.isoVariant;
+        const curSt = getState();
+        if (spec.variantType === 'wall' && curSt) {
+          const isCurCollapsed = curSt.isoVariant === 'collapsed';
+          if (nextVar === 'collapsed' && !isCurCollapsed) {
+            const holder = win.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder');
+            if (holder) {
+              mount.querySelectorAll('[data-iso-variant]').forEach((b) => { b.disabled = true; });
+              animateFlatRackEndWalls(holder, {
+                fromProgress: 0,
+                toProgress: 1,
+                durationMs: 860,
+                staggerMs: 90,
+                onFrame: () => win.sceneRenderer?.render?.(1 / 60),
+                onComplete: () => applyIsoSelection(spec.isoCode, { variant: 'collapsed' })
+              });
+              return;
+            }
+          } else if (nextVar === 'erected' && isCurCollapsed) {
+            curSt._animateFlatRackErect = true;
+          }
+        }
+        applyIsoSelection(spec.isoCode, { variant: nextVar });
+      });
+    });
+    mount.querySelectorAll('[data-iso-roofbows]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const curSt = getState();
+        if (!curSt || btn.disabled) return;
+        const wantOn = btn.dataset.isoRoofbows === 'on';
+        const overHeight = isOpenTopCargoOverHeightUi(spec, curSt);
+        curSt.oogRoofBows = wantOn && !overHeight;
+        if (!wantOn && curSt.oogTarp !== false) {
+          applyIsoSelection(spec.isoCode, { variant: 'noTarp' });
+          return;
+        }
+        const holder = win.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder');
+        if (holder) {
+          syncOpenTopRoofBows(holder, { showRoofBows: curSt.oogRoofBows, overHeight });
+          win.sceneRenderer?.invalidateShadows?.();
+          win.sceneRenderer?.render?.(1 / 60);
+        }
+        renderPanel();
+      });
     });
     mount.querySelectorAll('[data-iso-paint]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -190,41 +234,10 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
   });
 
   win.addEventListener('safelift:cargo-changed', () => renderPanel());
-
-  try {
-    const qs = new URLSearchParams(win.location?.search || '');
-    const isoParam = qs.get('iso');
-    const varParam = qs.get('variant') || undefined;
-    const colParam = qs.get('color') || undefined;
-    const loadParam = qs.has('load') ? Number(qs.get('load')) : null;
-    const hasOogParam = qs.has('oog') || qs.has('oogL') || qs.has('oogW') || qs.has('oogH');
-    if (isoParam && getIsoContainerSpec(isoParam)) {
-      setTimeout(() => {
-        const st = getState();
-        const prevOog = st ? {
-          oogHasCargo: st.oogHasCargo, oogOh: st.oogOh, oogOwL: st.oogOwL, oogOwR: st.oogOwR,
-          oogOlF: st.oogOlF, oogOlR: st.oogOlR, oogCargoL: st.oogCargoL, oogCargoW: st.oogCargoW, oogCargoH: st.oogCargoH
-        } : null;
-        applyIsoSelection(isoParam, { variant: varParam, color: colParam });
-        if (st && Number.isFinite(loadParam) && loadParam > 0) {
-          st.weight = loadParam;
-          st.weightUserSet = true;
-          const setVal = (id, v) => { const el = doc.getElementById(id); if (el) el.value = String(v); };
-          setVal('inp-Weight', loadParam);
-          setVal('num-Weight', loadParam);
-          const vw = doc.getElementById('v-Weight');
-          if (vw) vw.textContent = String(loadParam);
-        }
-        if (st && hasOogParam && prevOog) {
-          Object.assign(st, prevOog);
-          win.syncOogCargoUI?.(false);
-          getApi()?.rebuildCargoAndRig?.(false);
-        }
-      }, 120);
-    }
-  } catch { /* ignore */ }
-
+  scheduleUrlIsoBoot({ win, doc, getApi, getState, getIsoContainerSpec, applyIsoSelection });
   win.addEventListener('safelift:language-changed', renderPanel);
   renderPanel();
-  return { refresh: renderPanel, applyIsoSelection, applyPaintLive };
+  const apiOut = { refresh: renderPanel, applyIsoSelection, applyPaintLive };
+  win.__ISO_SELECTOR_API__ = apiOut;
+  return apiOut;
 }

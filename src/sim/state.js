@@ -20,6 +20,7 @@
             // Open Top still edits oogCargo* as absolute tire/bay dimensions.
             oogHasCargo: true,
             oogTarp: true,
+            oogRoofBows: true, // Removable top crossbars on Open Top (22U1/42U1/45U1/28U1); forced OFF when over-height!
             oogOh: 0.30,       // Over-Height above container highest point (m)
             oogOwL: 0.33,      // Over-Width past −Z (left) side (m)
             oogOwR: 0.33,      // Over-Width past +Z (right) side (m)

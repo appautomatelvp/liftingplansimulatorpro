@@ -11,7 +11,41 @@ import {
 } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
 import { detectSceneBgMode, resolveSmartColorForContext } from '../../../graphics/SmartContainerColorPolicy.js';
+import {
+  syncOpenTopRoofBows,
+  setFlatRackEndWallsProgress,
+  animateFlatRackEndWalls
+} from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
+
+function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight) {
+  if (!root || !spec) return;
+  if (isOpenTopTarpIsoSpec(spec)) {
+    const prevOh = state._openTopOverHeight;
+    state._openTopOverHeight = Boolean(overHeight);
+    syncOpenTopRoofBows(root, { showRoofBows: state.oogRoofBows !== false, overHeight });
+    if (prevOh !== state._openTopOverHeight && typeof window !== 'undefined') {
+      window.__ISO_SELECTOR_API__?.refresh?.();
+    }
+  }
+  if (spec.variantType === 'wall' && !collapsed && state._animateFlatRackErect) {
+    state._animateFlatRackErect = false;
+    setFlatRackEndWallsProgress(root, 1);
+    animateFlatRackEndWalls(root, {
+      fromProgress: 1,
+      toProgress: 0,
+      durationMs: 880,
+      staggerMs: 90,
+      onFrame: () => { if (typeof window !== 'undefined') window.sceneRenderer?.render?.(1 / 60); },
+      onComplete: () => {
+        if (typeof window !== 'undefined') {
+          window.sceneRenderer?.invalidateShadows?.();
+          window.sceneRenderer?.render?.(1 / 60);
+        }
+      }
+    });
+  }
+}
 
 function isBrowserHttp() {
   return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
@@ -143,6 +177,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
     state.measuredDeckTopY = deckTopAbs;
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
+    applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight);
     mountNode.add(cached.root);
   } else {
     state.measuredDeckTopY = deckTopAbs;
@@ -164,6 +199,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         });
         state.containerColor = liveColor;
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
+        applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight);
         mountNode.add(loaded.root);
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);

@@ -25,6 +25,8 @@ import {
   applyContainerPaintAndContrast
 } from '../src/graphics/ContainerPaintAndContrast.js';
 import { stripContainerWeathering, withGlbCacheBust } from '../src/graphics/IsoContainerGlbLoader.js';
+import { setFlatRackEndWallsProgress, syncOpenTopRoofBows } from '../src/graphics/FlatRackWallAnimator.js';
+import { sealSolidCargoShell } from '../src/graphics/SolidShellSealer.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from '../src/academy/academy_cargo_profiles.js';
 import { parseLaunchQueryParams } from '../src/seo/url_launch_apply.js';
 import {
@@ -224,5 +226,24 @@ describe('SafeLift3D 3.2 — Global ISO 668/6346 35-Code / 46-GLB Library & Phys
 
     const envSrc = fs.readFileSync(path.join(ROOT, 'src/graphics/EnvironmentManager.js'), 'utf8');
     expect(envSrc).toContain('_proceduralEnvCache');
+
+    // 3.2C: SolidShellSealer skips ISO GLB containers (fixes 22R1/45R1 black face), FlatRack pivot fold & Open Top Roof_Bows auto-hide
+    const isoReeferGrp = new THREE.Group();
+    isoReeferGrp.userData = { isoSpec: getIsoContainerSpec('22R1') };
+    sealSolidCargoShell(THREE, isoReeferGrp, 'reefer20', { L: 6.058, W: 2.438, H: 2.591 });
+    expect(isoReeferGrp.children.some((c) => c.userData?.isSolidSealCore)).toBe(false);
+    const frGrp = new THREE.Group();
+    const frontPivot = new THREE.Group(); frontPivot.name = 'EndWall_Front_Pivot';
+    const rearPivot = new THREE.Group(); rearPivot.name = 'EndWall_Rear_Pivot';
+    frGrp.add(frontPivot, rearPivot);
+    expect(setFlatRackEndWallsProgress(frGrp, 1)).toBe(true);
+    expect(frontPivot.rotation.z).toBeCloseTo(Math.PI / 2, 4);
+    expect(rearPivot.rotation.z).toBeCloseTo(-Math.PI / 2, 4);
+    const otGrp = new THREE.Group();
+    const bows = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 2)); bows.name = 'Roof_Bows';
+    otGrp.add(bows);
+    expect(syncOpenTopRoofBows(otGrp, { showRoofBows: true, overHeight: false }).visible).toBe(true);
+    expect(syncOpenTopRoofBows(otGrp, { showRoofBows: true, overHeight: true }).visible).toBe(false);
+    expect(bows.visible).toBe(false);
   });
 });

@@ -1,10 +1,17 @@
-// @purpose: Dựng HTML cho bộ chọn 1.1A Container ISO 3.2 (10 Họ · 35 Mã ISO · 3 công tắc biến thể ngữ cảnh · Màu sơn thông minh WCAG 2.1)
-import { ISO_FAMILIES, ISO_CONTAINER_CATALOG, ISO_CODE_LIST } from '../core/IsoContainerCatalog.js';
+// @purpose: Dựng HTML cho bộ chọn 1.1A Container ISO 3.2C (10 Họ · 35 Mã ISO, bỏ dropdown thừa, bật/tắt Thanh ngang nóc Open Top & Màu sơn WCAG 2.1)
+import { ISO_FAMILIES, ISO_CONTAINER_CATALOG } from '../core/IsoContainerCatalog.js';
 
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function isOpenTopCargoOverHeightUi(spec, st) {
+  if (!spec || spec.variantType !== 'tarp' || st?.oogHasCargo === false) return false;
+  const deckY = Number.isFinite(st?.measuredDeckTopY) ? st.measuredDeckTopY : (spec.deckTopY || 0.165);
+  const cargoH = Number(st?.oogCargoH) > 0.1 ? Number(st.oogCargoH) : (spec.ext.H * 1.15);
+  return (deckY + 0.10 + cargoH) > (spec.ext.H - 0.06);
 }
 
 function renderVariantToggle(spec, st, isEn) {
@@ -18,10 +25,19 @@ function renderVariantToggle(spec, st, isEn) {
   }
   if (spec.variantType === 'tarp') {
     const hasTarp = st?.oogTarp !== false;
+    const overHeight = isOpenTopCargoOverHeightUi(spec, st);
+    const bowsOn = !overHeight && st?.oogRoofBows !== false;
     return `
-      <div class="grid grid-cols-2 gap-1.5" data-iso-variant-group="tarp">
-        <button type="button" data-iso-variant="withTarp" class="py-1 rounded text-[10px] font-bold border ${hasTarp ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">⛺ ${isEn ? 'Tarpaulin ON' : 'Phủ bạt PVC'}</button>
-        <button type="button" data-iso-variant="noTarp" class="py-1 rounded text-[10px] font-bold border ${!hasTarp ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">🔓 ${isEn ? 'Open Roof (NoTarp)' : 'Mở bạt (NoTarp)'}</button>
+      <div class="space-y-1.5" data-iso-variant-group="tarp">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-iso-variant="withTarp" class="py-1 rounded text-[10px] font-bold border ${hasTarp ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">⛺ ${isEn ? 'Tarpaulin ON' : 'Phủ bạt PVC'}</button>
+          <button type="button" data-iso-variant="noTarp" class="py-1 rounded text-[10px] font-bold border ${!hasTarp ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">🔓 ${isEn ? 'Open Roof (NoTarp)' : 'Mở bạt (NoTarp)'}</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5" data-iso-roofbows-group>
+          <button type="button" data-iso-roofbows="on" ${overHeight ? 'disabled' : ''} class="py-1 rounded text-[10px] font-bold border ${bowsOn ? 'bg-emerald-400 text-slate-950 border-emerald-300' : (overHeight ? 'bg-slate-900/50 text-slate-500 border-slate-800 cursor-not-allowed opacity-50' : 'bg-slate-900 text-slate-300 border-slate-700')}">🔩 ${isEn ? 'Roof Bows: ON' : 'Có thanh ngang'}</button>
+          <button type="button" data-iso-roofbows="off" class="py-1 rounded text-[10px] font-bold border ${!bowsOn ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">🔓 ${isEn ? 'Remove Roof Bows' : 'Tháo thanh ngang'}</button>
+        </div>
+        ${overHeight ? `<div data-roofbows-oh-notice class="text-[8.5px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5">⚠️ ${isEn ? 'Over-height cargo: roof bows auto-removed for clearance' : 'Kiện hàng cao quá nóc — tự động tháo bỏ thanh ngang nóc'}</div>` : ''}
       </div>`;
   }
   if (spec.variantType === 'roof') {
@@ -97,12 +113,9 @@ export function renderIsoSelectorHtml({
 
       <div class="flex items-center gap-1 flex-wrap" id="iso-code-chips">${chipsHtml}</div>
 
-      <select id="sel-iso-code-31" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100 text-[10px] font-semibold">
-        ${ISO_CODE_LIST.map((code) => {
-          const it = ISO_CONTAINER_CATALOG[code];
-          return `<option value="${code}" ${code === spec.isoCode ? 'selected' : ''}>${esc(isEn ? it.labelEn : it.labelVi)}</option>`;
-        }).join('')}
-      </select>
+      <div id="iso-active-label" class="px-2 py-1 rounded bg-slate-900/90 border border-slate-800 text-[10px] font-bold text-slate-100 truncate">
+        ${esc(isEn ? spec.labelEn : spec.labelVi)}
+      </div>
 
       <div class="text-[9px] font-mono bg-slate-900/90 px-2 py-1 rounded border border-slate-800 text-slate-300 leading-snug">
         <div>Ext: <b class="text-sky-300">${spec.ext.L.toFixed(3)}×${spec.ext.W.toFixed(3)}×${shownH.toFixed(3)}m</b>${pwBadge} · <span class="text-amber-300">🔒 ISO</span></div>
@@ -124,4 +137,36 @@ export function renderIsoSelectorHtml({
       </div>
     </div>
   `;
+}
+
+export function scheduleUrlIsoBoot({ win, doc, getApi, getState, getIsoContainerSpec, applyIsoSelection }) {
+  try {
+    const qs = new URLSearchParams(win.location?.search || '');
+    const isoParam = qs.get('iso');
+    const varParam = qs.get('variant') || undefined;
+    const colParam = qs.get('color') || undefined;
+    const loadParam = qs.has('load') ? Number(qs.get('load')) : null;
+    const hasOogParam = qs.has('oog') || qs.has('oogL') || qs.has('oogW') || qs.has('oogH');
+    if (!isoParam || !getIsoContainerSpec(isoParam)) return;
+    setTimeout(() => {
+      const st = getState();
+      const prevOog = st ? {
+        oogHasCargo: st.oogHasCargo, oogOh: st.oogOh, oogOwL: st.oogOwL, oogOwR: st.oogOwR,
+        oogOlF: st.oogOlF, oogOlR: st.oogOlR, oogCargoL: st.oogCargoL, oogCargoW: st.oogCargoW, oogCargoH: st.oogCargoH
+      } : null;
+      applyIsoSelection(isoParam, { variant: varParam, color: colParam });
+      if (st && Number.isFinite(loadParam) && loadParam > 0) {
+        st.weight = loadParam;
+        st.weightUserSet = true;
+        ['inp-Weight', 'num-Weight'].forEach((id) => { const el = doc.getElementById(id); if (el) el.value = String(loadParam); });
+        const vw = doc.getElementById('v-Weight');
+        if (vw) vw.textContent = String(loadParam);
+      }
+      if (st && hasOogParam && prevOog) {
+        Object.assign(st, prevOog);
+        win.syncOogCargoUI?.(false);
+        getApi()?.rebuildCargoAndRig?.(false);
+      }
+    }, 120);
+  } catch { /* ignore */ }
 }

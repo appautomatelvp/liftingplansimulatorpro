@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 20:26 [feat] SafeLift3D 3.2C: thêm chuyển động gập/dựng vách Flat Rack mượt theo khớp bản lề GLB (FlatRackWallAnimator), bật/tắt Thanh ngang nóc Open Top (tự động tháo khi hàng cao quá nóc), sửa dứt điểm lỗi mặt máy lạnh đen trên 22R1/45R1 trong Xưởng 3D (SolidShellSealer bỏ qua ISO GLB) và bỏ ô dropdown #sel-iso-code-31 thừa ở Tab 1
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 407ac96
+- File: src/graphics/FlatRackWallAnimator.js,src/graphics/SolidShellSealer.js,src/sim/state.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/academy/academy_3d_scene.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,scripts/capture-cargo-thumbs.mjs,test/iso_containers_glb_upgrade.test.js,e2e/safelift3d_32_iso_library.spec.js
+
 ## 2026-12-04 20:01 [feat] Hoàn thiện SafeLift3D 3.2B: phá cache ?v=v8 đồng bộ 4 mã Reefer, chụp lại 24 ảnh 3/4 sạch không ma ní, tắt viền vàng mặc định, mở Trình xem 3D cho đủ 23 kiện (gồm 8 Hàng Dự Án & OOG trên Flat Rack), thêm phân loại 10 họ + nút đổi cỡ trực tiếp + mô tả chi tiết & bảng ISO đầy đủ + chỉnh thông số truyền sang /app/
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 8ef2318
 - File: src/graphics/IsoContainerGlbLoader.js,scripts/capture-cargo-thumbs.mjs,src/academy/academy_iso_profiles.js,src/academy/academy_project_profiles.js,src/academy/academy_project_3d.js,src/academy/academy_3d_param_ui.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,src/academy/academy_renderer.js,src/seo/url_launch_apply.js

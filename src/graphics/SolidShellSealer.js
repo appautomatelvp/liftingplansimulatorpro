@@ -49,6 +49,9 @@ function makeSealMesh(THREE, sx, sy, sz, yPos, mat, name = 'Solid_Seal_Core') {
  */
 export function sealSolidCargoShell(THREE, group, cargoType, dims = {}) {
   if (!group || !THREE) return group;
+  // All 46 v8 ISO container .glb models are watertight PBR meshes (with recessed Reefer fans, Open Top bays & decals):
+  // never inject Solid_Seal_Core or overwrite material transparency on them!
+  if (group.userData?.isoSpec) return group;
   ensureSolidMaterials(THREE, group);
 
   const alreadySealed = group.children.some((ch) => ch.userData?.isSolidSealCore);

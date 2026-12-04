@@ -104,12 +104,16 @@ export function renderIsoFamilyAndSiblingBar(spec, isEn) {
     </div>`;
 }
 
-export function renderVariantButtonsHtml(spec, variant, isEn) {
+export function renderVariantButtonsHtml(spec, variant, isEn, showRoofBows = true) {
   if (!spec) return '';
   if (spec.variantType === 'tarp') {
     return `<div class="ac3d-row">
       <button type="button" class="ac3d-pill ${variant !== 'noTarp' ? 'is-active' : ''}" data-ac3d-var="withTarp">⛺ ${isEn ? 'With Tarp' : 'Phủ bạt'}</button>
       <button type="button" class="ac3d-pill ${variant === 'noTarp' ? 'is-active' : ''}" data-ac3d-var="noTarp">🔓 ${isEn ? 'No Tarp' : 'Mở bạt'}</button>
+    </div>
+    <div class="ac3d-row" style="margin-top:6px;">
+      <button type="button" class="ac3d-pill ${showRoofBows ? 'is-active' : ''}" data-ac3d-bows="on">🔩 ${isEn ? 'Roof Bows: ON' : 'Có thanh ngang'}</button>
+      <button type="button" class="ac3d-pill ${!showRoofBows ? 'is-active' : ''}" data-ac3d-bows="off">🔓 ${isEn ? 'No Roof Bows' : 'Tháo thanh ngang'}</button>
     </div>`;
   }
   if (spec.variantType === 'roof') {

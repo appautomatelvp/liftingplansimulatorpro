@@ -87,8 +87,7 @@ async function run() {
           st.isoCode = it.iso;
           st.isoVariant = 'erected';
           st.containerColor = it.color || null;
-          const sel = document.getElementById('sel-iso-code-31');
-          if (sel) { sel.value = it.iso; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+          window.__ISO_SELECTOR_API__?.applyIsoSelection?.(it.iso, { color: it.color || undefined });
           if (it.color) {
             st.containerColor = it.color;
             const sw = document.querySelector(`[data-iso-paint="${it.color}"]`);

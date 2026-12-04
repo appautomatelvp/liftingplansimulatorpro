@@ -3,9 +3,12 @@ import { ISO_FAMILIES, getIsoContainerSpec, resolveContainerGlbUrl } from '../co
 import { stripContainerWeathering, withGlbCacheBust } from '../graphics/IsoContainerGlbLoader.js';
 import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
 import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
+import {
+  animateFlatRackEndWalls, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows
+} from '../graphics/FlatRackWallAnimator.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from './academy_cargo_profiles.js';
 import { defaultWeightForIso, bindModalParamInputs } from './academy_3d_param_ui.js';
-import { defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage } from './academy_3d_scene.js';
+import { defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls } from './academy_3d_scene.js';
 import {
   buildAcademyTo3dUrl, renderSpecTableRows, renderIsoFamilyAndSiblingBar,
   renderVariantButtonsHtml, renderSmartSwatchesHtml, renderProfileDetailsHtml,
@@ -23,6 +26,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   let variant = mode === 'iso' ? defaultVariantForSpec(spec) : 'default';
   let selectedColor = null;
   let showCage = false; // Default OFF — clean container/Flat Rack without distracting yellow bounding box!
+  let showRoofBows = true;
 
   let L = projectProfile ? projectProfile.defaultDims.L : spec.ext.L;
   let W = projectProfile ? projectProfile.defaultDims.W : spec.ext.W;
@@ -76,6 +80,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   const cleanup = () => {
     if (destroyed) return;
     destroyed = true;
+    cancelFlatRackWallAnimation(modelRoot);
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', onResize);
@@ -124,20 +129,23 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   };
 
   const loader = new GLTFLoader();
-  const loadIsoModel = () => {
+  const loadIsoModel = ({ keepCamera = false, onAfterMount = null } = {}) => {
     const url = withGlbCacheBust(resolveContainerGlbUrl(spec.isoCode, {
       tarp: variant !== 'noTarp', collapsed: variant === 'collapsed', roofOpen: variant === 'openRoof'
     }));
-    if (loadingEl) loadingEl.style.display = 'flex';
+    if (loadingEl && !keepCamera) loadingEl.style.display = 'flex';
     loader.load(url, (gltf) => {
       if (destroyed) { disposeSceneTree(gltf.scene); return; }
+      cancelFlatRackWallAnimation(modelRoot);
       if (modelRoot) { scene.remove(modelRoot); disposeSceneTree(modelRoot); }
       if (cageObj) { scene.remove(cageObj); disposeSceneTree(cageObj); }
       modelRoot = gltf.scene;
       stripContainerWeathering(modelRoot);
-      cageObj = mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRoot, showCage);
+      cageObj = mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRoot, showCage, { keepCamera });
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: selectedColor, bgMode: 'dark' });
       applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
+      if (spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: false });
+      onAfterMount?.(modelRoot);
       syncDeckOogMesh();
       syncContrastBadge();
       updateLaunchAndMeta();
@@ -174,6 +182,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     if (!next) return;
     spec = next;
     variant = defaultVariantForSpec(spec);
+    showRoofBows = true;
     weight = defaultWeightForIso(spec);
     oogEnabled = spec.category === 'flatrack' || spec.category === 'platform';
     oogL = Math.max(2.0, +(spec.ext.L - 1.2).toFixed(2));
@@ -181,7 +190,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     q('[data-ac3d-fam-bar]').innerHTML = renderIsoFamilyAndSiblingBar(spec, isEn);
     q('[data-ac3d-profile]').innerHTML = renderProfileDetailsHtml(getIsoFamilyProfile(spec.category), isEn);
     q('[data-ac3d-params]').innerHTML = renderParamControlsHtml(currentCtx());
-    q('[data-ac3d-variants]').innerHTML = renderVariantButtonsHtml(spec, variant, isEn);
+    q('[data-ac3d-variants]').innerHTML = renderVariantButtonsHtml(spec, variant, isEn, showRoofBows);
     q('[data-ac3d-swatches]').innerHTML = renderSmartSwatchesHtml(spec, isEn);
     bindIsoControls();
     bindParamInputs();
@@ -189,35 +198,27 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     loadIsoModel();
   };
 
-  const bindIsoControls = () => {
-    backdrop.querySelectorAll('[data-ac3d-fam]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const fam = ISO_FAMILIES.find((f) => f.id === btn.dataset.ac3dFam);
-        if (fam?.codes?.length) switchIsoCode(fam.id === 'dry' ? '22G1' : (fam.id === 'flatrack' ? '42P3' : fam.codes[0]));
-      });
-    });
-    backdrop.querySelectorAll('[data-ac3d-code]').forEach((btn) => {
-      btn.addEventListener('click', () => switchIsoCode(btn.dataset.ac3dCode));
-    });
-    backdrop.querySelectorAll('[data-ac3d-var]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        variant = btn.dataset.ac3dVar;
-        backdrop.querySelectorAll('[data-ac3d-var]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        updateLaunchAndMeta();
-        loadIsoModel();
-      });
-    });
-    backdrop.querySelectorAll('[data-ac3d-color]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: btn.dataset.ac3dColor || null, bgMode: 'dark' });
-        backdrop.querySelectorAll('.ac3d-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
-        if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
-        syncContrastBadge();
-        updateLaunchAndMeta();
-      });
-    });
-  };
+  const bindIsoControls = () => bindAcademyIsoModalControls(backdrop, {
+    ISO_FAMILIES,
+    getSpec: () => spec,
+    getVariant: () => variant,
+    setVariant: (v) => { variant = v; },
+    setShowRoofBows: (v) => { showRoofBows = v; },
+    getModelRoot: () => modelRoot,
+    isDestroyed: () => destroyed,
+    switchIsoCode,
+    updateLaunchAndMeta,
+    loadIsoModel,
+    animateFlatRackEndWalls,
+    setFlatRackEndWallsProgress,
+    syncOpenTopRoofBows,
+    onColorPick: (rawHex) => {
+      selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: rawHex, bgMode: 'dark' });
+      if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
+      syncContrastBadge();
+      updateLaunchAndMeta();
+    }
+  });
 
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();

@@ -1,8 +1,8 @@
 // @purpose: Kiểm thử E2E thực tế trên Chromium cho SafeLift3D 3.2 (10 họ · 35 mã ISO · 46 .glb, khóa cứng kích thước ISO 668, 42R1/L5R1, 28U1 bạt động, 42U6 mở/đóng nắp, 22P1, 4EG1, 22T8/42T6 bồn trắng, Cẩm nang 3D & 0 lỗi console)
 import { test, expect } from '@playwright/test';
 
-const APP_URL = 'http://127.0.0.1:5179/app/';
-const ACADEMY_URL = 'http://127.0.0.1:5179/vi/cam-nang/';
+const APP_URL = 'http://127.0.0.1:5178/app/';
+const ACADEMY_URL = 'http://127.0.0.1:5178/vi/cam-nang/';
 
 test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + Strict ISO Lock', () => {
   test('verifies Tab 1 10-family UI, Strict ISO 668 dimension lock, special GLBs & 0 console errors', async ({ page }) => {
@@ -29,9 +29,10 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(defaultsAllOff).toBe(true);
 
-    // 2. Verify Tab 1 structure: 10 ISO family buttons in 1.1A & 8 Project Cargo cards in 1.1B
+    // 2. Verify Tab 1 structure: 10 ISO family buttons in 1.1A, redundant dropdown GONE, & 8 Project Cargo cards in 1.1B
     await expect(page.locator('#iso-family-grid [data-iso-family]')).toHaveCount(10);
-    await expect(page.locator('#sel-iso-code-31 option')).toHaveCount(35);
+    await expect(page.locator('#sel-iso-code-31')).toHaveCount(0);
+    await expect(page.locator('#iso-active-label')).toBeVisible();
     await expect(page.locator('#cargo-library .card-btn')).toHaveCount(8);
 
     // 3. Verify STRICT ISO 668 DIMENSION LOCK on active container (42P3)
@@ -41,9 +42,10 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('#inp-H')).toBeDisabled();
     await expect(page.locator('#num-L')).toBeDisabled();
 
-    // 4. Test key new 3.2 ISO models (42R1 native, L5R1, 28U1 Half-Height OT, 42U6 Hard-Top OpenRoof, 22P1 Fixed-End, 4EG1 Pallet-Wide, 22T8 Gas Tank, 12G1 Offshore)
-    const checkIso = async (code, expectedL, expectedW, expectedH, variant = null) => {
-      await page.selectOption('#sel-iso-code-31', code);
+    // 4. Test key ISO models via Family + Chip buttons (NO dropdown!) including 22R1/45R1 Reefer fix, Open Top Roof Bows & animated Flat Rack fold
+    const checkIso = async (familyId, code, expectedL, expectedW, expectedH, variant = null) => {
+      await page.locator(`[data-iso-family="${familyId}"]`).click();
+      await page.locator(`[data-iso-chip="${code}"]`).click();
       if (variant) {
         await page.locator(`[data-iso-variant="${variant}"]`).click();
       }
@@ -54,35 +56,78 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
       await page.waitForTimeout(150);
       const st = await page.evaluate(() => {
         const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
-        return { isoCode: s?.isoCode, L: s?.L, W: s?.W, H: s?.H, color: s?.containerColor, variant: s?.isoVariant };
+        let hasSealCore = false;
+        window.sceneRenderer?.scene?.traverse((o) => {
+          if (o.userData?.isSolidSealCore) hasSealCore = true;
+        });
+        return { isoCode: s?.isoCode, L: s?.L, W: s?.W, H: s?.H, color: s?.containerColor, variant: s?.isoVariant, hasSealCore };
       });
       expect(st.isoCode).toBe(code);
       expect(st.L).toBeCloseTo(expectedL, 2);
       expect(st.W).toBeCloseTo(expectedW, 2);
       expect(st.H).toBeCloseTo(expectedH, 2);
+      expect(st.hasSealCore).toBe(false);
       return st;
     };
 
-    const st42R1 = await checkIso('42R1', 12.192, 2.438, 2.591);
-    expect(st42R1.color?.toUpperCase()).toMatch(/^#(F1F5F9|E2E8F0|F8FAFC)$/); // Reefer thermal white lock
-
-    const stL5R1 = await checkIso('L5R1', 13.716, 2.438, 2.896);
+    const st22R1 = await checkIso('reefer', '22R1', 6.058, 2.438, 2.591);
+    expect(st22R1.color?.toUpperCase()).toMatch(/^#(F1F5F9|E2E8F0|F8FAFC)$/);
+    const st42R1 = await checkIso('reefer', '42R1', 12.192, 2.438, 2.591);
+    expect(st42R1.color?.toUpperCase()).toMatch(/^#(F1F5F9|E2E8F0|F8FAFC)$/);
+    const st45R1 = await checkIso('reefer', '45R1', 12.192, 2.438, 2.896);
+    expect(st45R1.color?.toUpperCase()).toMatch(/^#(F1F5F9|E2E8F0|F8FAFC)$/);
+    const stL5R1 = await checkIso('reefer', 'L5R1', 13.716, 2.438, 2.896);
     expect(stL5R1.color?.toUpperCase()).toMatch(/^#(F1F5F9|E2E8F0|F8FAFC)$/);
+    await checkIso('opentop', '45U1', 12.192, 2.438, 2.896, 'noTarp');
+    await expect(page.locator('[data-iso-roofbows-group]')).toBeVisible();
+    await page.evaluate(() => {
+      const api = window.__LIFTING_RUNTIME__?.api; const st = api?.getState?.();
+      if (st) { st.oogHasCargo = true; st.oogCargoH = 3.2; api.rebuildCargoAndRig?.(true); }
+    });
+    await page.waitForTimeout(250);
+    const bowsHiddenWhenOh = await page.evaluate(() => {
+      let vis = null;
+      window.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder')?.traverse((o) => { if (o.name === 'Roof_Bows') vis = o.visible; });
+      return vis;
+    });
+    expect(bowsHiddenWhenOh).toBe(false);
+    await expect(page.locator('[data-iso-roofbows="on"]')).toBeDisabled();
+    await page.evaluate(() => {
+      const api = window.__LIFTING_RUNTIME__?.api; const st = api?.getState?.();
+      if (st) { st.oogHasCargo = false; st.oogRoofBows = true; api.rebuildCargoAndRig?.(true); window.__ISO_SELECTOR_API__?.refresh?.(); }
+    });
+    await page.waitForTimeout(250);
+    await expect(page.locator('[data-iso-roofbows="on"]')).toBeEnabled();
+    await page.locator('[data-iso-roofbows="off"]').click();
+    await page.waitForTimeout(150);
+    const bowsAfterOff = await page.evaluate(() => {
+      let vis = null;
+      window.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder')?.traverse((o) => { if (o.name === 'Roof_Bows') vis = o.visible; });
+      return vis;
+    });
+    expect(bowsAfterOff).toBe(false);
 
-    await checkIso('28U1', 6.058, 2.438, 1.295, 'withTarp');
+    // Flat Rack 42P3: Smooth animated wall fold (erected -> collapsed) completes cleanly to H=0.648m!
+    await checkIso('flatrack', '42P3', 12.192, 2.438, 2.591);
+    await page.locator('[data-iso-variant="collapsed"]').click();
+    await page.waitForFunction(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.isoVariant === 'collapsed', null, { timeout: 6000 });
+    const collapsedH = await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getState?.()?.H);
+    expect(collapsedH).toBeCloseTo(0.648, 2);
+
+    await checkIso('halfheight', '28U1', 6.058, 2.438, 1.295, 'withTarp');
     await expect(page.locator('[data-iso-variant-group="tarp"]')).toBeVisible();
 
-    await checkIso('42U6', 12.192, 2.438, 2.591, 'openRoof');
+    await checkIso('hardtop', '42U6', 12.192, 2.438, 2.591, 'openRoof');
     await expect(page.locator('[data-iso-variant-group="roof"]')).toBeVisible();
 
-    await checkIso('22P1', 6.058, 2.438, 2.591);
+    await checkIso('flatrack', '22P1', 6.058, 2.438, 2.591);
     await expect(page.locator('[data-iso-variant-group="wall"]')).toHaveCount(0); // Fixed-End hides wall toggle!
 
-    await checkIso('4EG1', 12.192, 2.500, 2.896);
-    await checkIso('12G1', 2.991, 2.438, 2.591);
+    await checkIso('openside_pw', '4EG1', 12.192, 2.500, 2.896);
+    await checkIso('dry', '12G1', 2.991, 2.438, 2.591);
 
     // Tank 22T8: ensure white insulated tank barrel (reefer_cladding) is NOT painted when frame changes color!
-    await checkIso('22T8', 6.058, 2.438, 2.591);
+    await checkIso('tank', '22T8', 6.058, 2.438, 2.591);
     const tankBarrelHex = await page.evaluate(() => {
       const h = window.sceneRenderer?.scene?.getObjectByName?.('isoContainerGlbHolder');
       let barrelHex = null;
@@ -148,7 +193,17 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('.ac3d-profile-box')).toBeVisible();
     await expect(page.locator('[data-ac3d-param="weight"]')).toBeVisible();
     await expect(page.locator('[data-ac3d-param="oogL"]')).toBeVisible();
-    // Switch sibling directly 42P3 -> 22R1 via family button (Reefer)
+    // Test smooth Flat Rack wall fold + Open Top Roof Bows toggle in Academy 3D modal!
+    await page.locator('[data-ac3d-var="collapsed"]').click();
+    await page.waitForTimeout(1150);
+    await expect(page.locator('[data-ac3d-ext]')).toContainText('0.648');
+    // Switch to Open Top -> test Roof Bows toggle button
+    await page.locator('[data-ac3d-fam="opentop"]').click();
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-ac3d-bows="off"]')).toBeVisible();
+    await page.locator('[data-ac3d-bows="off"]').click();
+    await page.waitForTimeout(250);
+    // Switch sibling directly -> Reefer family
     await page.locator('[data-ac3d-fam="reefer"]').click();
     await page.waitForTimeout(300);
     await expect(page.locator('[data-ac3d-code="42R1"]')).toBeVisible();
@@ -173,7 +228,7 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
 
     // Follow the generated /app/ carry-over URL and verify /app/ keeps exact L=7.20 & load=92.5!
-    await page.goto(`http://127.0.0.1:5179${href}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`http://127.0.0.1:5178${href}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 35000 });
     await page.waitForTimeout(400);
     const carried = await page.evaluate(() => {
