@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 18:08 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 52fe723 fix(safelift3d-3.1c): all-hidden startup defaults, consistent GLB CAD edges, 0mm Flat Rack collapsed OOG clearance & 17-cargo Knowledge Hub (3 seconds ago)
+Cập nhật: 2026-12-04 18:32 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 0da5618 docs(memory): record SafeLift3D 3.1C fixes and Chromium E2E verification (25 minutes ago)
 Tổng: 500 file, 94036 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
