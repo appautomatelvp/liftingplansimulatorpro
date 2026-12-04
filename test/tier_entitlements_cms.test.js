@@ -20,8 +20,9 @@ describe('CMS Enterprise Plan & Entitlement Matrix', () => {
 
     const freeEnt = evaluateUserEntitlements({ profile: { tier: 'free', role: 'user', status: 'active' }, tierMatrix: doc, nowMs: now });
     expect(freeEnt.effectiveTier).toBe('free');
-    expect(freeEnt.quotas.maxCustomCargos).toBe(5);
-    expect(freeEnt.features.windSimulation).toBe('tier_locked');
+    expect(freeEnt.quotas.maxCustomCargos).toBe(15);
+    expect(freeEnt.features.windSimulation).toBe('active');
+    expect(freeEnt.features.b2bWarehouseInspection).toBe('tier_locked');
 
     const trialEnt = evaluateUserEntitlements({
       profile: { tier: 'free', role: 'user', status: 'active', trialEndsAt: now + 3600_000 },

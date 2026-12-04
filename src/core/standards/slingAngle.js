@@ -39,7 +39,7 @@ export function evaluateAngleStatus(alphaDeg = 60.0) {
             alertColor: '#ef4444',
             alphaDeg: Number(alpha.toFixed(1)),
             laf,
-            messageVi: `CẢNH BÁO NGUY HIỂM NGHIÊM TRỌNG: Góc cẩu α = ${alpha.toFixed(1)}° < 30°! Lực căng tăng vọt (LAF = ${laf.toFixed(2)}x), vi phạm ASME B30.9!`,
+            messageVi: `CẢNH BÁO NGUY HIỂM NGHIÊM TRỌNG: Góc cẩu α = ${alpha.toFixed(1)}° < 30°! Lực căng tăng vọt (LAF = ${laf.toFixed(2)}x), vượt giới hạn cơ học an toàn!`,
             colorClass: 'text-red-400 bg-red-950/80 border-red-600'
         };
     }
@@ -53,7 +53,7 @@ export function evaluateAngleStatus(alphaDeg = 60.0) {
             alertColor: '#f59e0b',
             alphaDeg: Number(alpha.toFixed(1)),
             laf,
-            messageVi: `CẢNH BÁO: Góc cẩu α = ${alpha.toFixed(1)}° (< 45°). Hệ số tải tăng cao (LAF = ${laf.toFixed(2)}x), ASME B30.9 khuyến nghị ≥ 60°.`,
+            messageVi: `CẢNH BÁO: Góc cẩu α = ${alpha.toFixed(1)}° (< 45°). Hệ số nhân lực căng tăng cao (LAF = ${laf.toFixed(2)}x), khuyến nghị kỹ thuật ≥ 60°.`,
             colorClass: 'text-amber-300 bg-amber-950/80 border-amber-600'
         };
     }
@@ -66,7 +66,7 @@ export function evaluateAngleStatus(alphaDeg = 60.0) {
         alertColor: '#10b981',
         alphaDeg: Number(alpha.toFixed(1)),
         laf,
-        messageVi: `Góc cẩu an toàn chuẩn ASME/EN: α = ${alpha.toFixed(1)}° (LAF = ${laf.toFixed(2)}x).`,
+        messageVi: `Góc cẩu an toàn (Tham chiếu cơ học): α = ${alpha.toFixed(1)}° (LAF = ${laf.toFixed(2)}x).`,
         colorClass: 'text-emerald-300 bg-emerald-950/80 border-emerald-600'
     };
 }

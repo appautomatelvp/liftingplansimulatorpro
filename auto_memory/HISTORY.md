@@ -1,6 +1,26 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 11:19 [feat] Hoan tat Giai doan 4 SafeLift3D 3.0 (0 cham LOCKED): them Lo trinh nang ha A->B & xoay huong Yaw, Day moi Tagline + canh bao LINE_OF_FIRE, 4 Vat can Hang hai & lop ve 3D truc quan trong Tab 6.
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 26e610e
+- File: src/core/LiftMissionEngine.js,src/core/TaglineAndObstacleEngine.js,src/ui/LiftMission3DVisualizer.js,src/ui/LiftMissionUiController.js,src/graphics/SceneRenderer.js,app/index.html,src/app/boot.js,test/mission_tagline_obstacles.test.js
+
+## 2026-12-04 11:01 [feat] Hoan tat Giai doan 3 SafeLift3D 3.0 (0 cham LOCKED): them Kieu buoc Direct/Choker/Basket, Mieng lot goc, Pa-lang xich can CoG & 6 Bai mau Chuyen gia trong Tab 4; them Ke hoach Kiem dinh Kho B2B tu dong khoa thiet bi qua han va xuat bao cao PDF A4/CSV.
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 384ab02
+- File: src/core/HitchAndPlaybookEngine.js,src/core/EnterpriseInspectionPlanner.js,src/ui/HitchAndPlaybookUiController.js,src/saas/enterprise_inspection_ui.js,src/saas/equipment_3d_bridge.js,src/saas/workspace_views.js,src/saas/workspace_dashboard.js,app/index.html,src/app/boot.js,test/hitch_playbooks_and_b2b_inspection.test.js
+
+## 2026-12-04 10:48 [feat] Hoan tat Giai doan 2 SafeLift3D 3.0: xay dung Cam nang Hoc thuat 2D Cong khai song ngu VI/EN (/academy/ & /vi/cam-nang/) gom 30 bai hoc, 16 so do ky thuat SVG tu ve sach ban quyen, tim kiem tuc thi va cau noi 1 cham vao Xuong 3D.
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 7097c20
+- File: academy/index.html,vi/cam-nang/index.html,src/academy/gear_anatomy_data.js,src/academy/cargo_standards_data.js,src/academy/glossary_data.js,src/academy/academy_svg_diagrams.js,src/academy/academy_renderer.js,src/academy/academy.css,vite.config.js,scripts/generate-sitemap.mjs,public/sitemap.xml,test/academy_2d_hub.test.js
+
+## 2026-12-04 10:36 [feat] Hoan tat Giai doan 1 SafeLift3D 3.0 (8/8 buoc): xoa sach thuong hieu hang thu 3 va nhan ASME/DNV, gan Engineering Disclaimer & Reference Calculation, go xe cau/bang tai thay bang Bien Moc Tham Khao (HookEnvelopeEngine), ghi nguon nhac Demo Freaky - Aylex + am CC0 Enterprise, mo mien phi loi 3D cong dong (go Trial 24h & watermark do) va dat 99/99 Vitest + kiem thu trinh duyet 5/5.
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: d004ce5
+- File: src/core/EngineeringDisclaimer.js,src/core/NeutralBrandAliases.js,src/core/HookEnvelopeEngine.js,src/ui/HookEnvelopeUiController.js,src/ui/demo/Cc0IndustrialAudio.js,src/ui/demo/DemoHudOverlay.js,src/ui/demo/DemoDirector.js,src/saas/tier_entitlements.js,src/saas/session.js,app/index.html,index.html,vi/index.html,test/hook_envelope_engine.test.js,test/ip_and_trademark_guard.test.js
+
+## 2026-12-04 09:47 [docs] Lập Kế hoạch Tổng thể 5 Giai đoạn cho SafeLift3D 3.0 (Master Charter): kiểm toán rủi ro thương hiệu/tiêu chuẩn/nhạc Demo trên 500 file, thiết kế 8 bước MVP Giai đoạn 1 (Below-the-Hook HookEnvelopeEngine, xóa tên hãng, Disclaimer, mở miễn phí cộng đồng) và lộ trình Cẩm nang 2D, B2B Enterprise, Hành trình A->B & Tagline
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 76a5829
+- File: auto_memory/PLAN.md,auto_memory/CONTEXT.md,STATE.md
+
 ## 2026-12-03 21:01 [fix] Triển khai chính thức main+master lên appautomatelvp/Cloudflare safelift3d; vá cảnh báo websocket-driver, tối ưu lọc va chạm cáp AABB, sửa đường dẫn /app/ cho E2E; 97/97 test đậu
 - Nhánh: main | Commit trước đó: d8cd4ec
 - File: RigidInertialDynamics.js,emulator_helpers.js,ci.yml,STATE.md

@@ -11,8 +11,8 @@ export const CHAIN_DIAMETERS_MM = Object.freeze([
 export const CHAIN_GRADES = Object.freeze({
     g80: {
         id: 'g80',
-        name: 'Grade 80 Short Link Alloy Steel Chain (EN 818-2)',
-        standard: 'BS EN 818-2 / ASME B30.9',
+        name: 'Grade 80 Short-Link Alloy Lifting Chain',
+        standard: 'Engineering Mechanics Reference (G80 Alloy Chain)',
         nominalStress_MPa: 800.0,
         wllFactor_K: 0.0315, // WLL(t) ≈ 0.0315 * d^2
         modulusE_GPa: 200.0,
@@ -20,8 +20,8 @@ export const CHAIN_GRADES = Object.freeze({
     },
     g100: {
         id: 'g100',
-        name: 'Grade 100 High-Performance Alloy Steel Chain (EN 818-4)',
-        standard: 'EN 818-4 / PAS 1061',
+        name: 'Grade 100 High-Strength Alloy Lifting Chain',
+        standard: 'Engineering Mechanics Reference (G100 Alloy Chain)',
         nominalStress_MPa: 1000.0,
         wllFactor_K: 0.0394, // +25% WLL vs G80
         modulusE_GPa: 200.0,
@@ -29,8 +29,8 @@ export const CHAIN_GRADES = Object.freeze({
     },
     g120: {
         id: 'g120',
-        name: 'Grade 120 Ultra-High-Strength Alloy Steel Chain',
-        standard: 'EN 818 Special High Tensile',
+        name: 'Grade 120 Ultra-High-Strength Alloy Lifting Chain',
+        standard: 'Engineering Mechanics Reference (G120 Alloy Chain)',
         nominalStress_MPa: 1200.0,
         wllFactor_K: 0.0473, // +50% WLL vs G80
         modulusE_GPa: 205.0,
@@ -38,13 +38,13 @@ export const CHAIN_GRADES = Object.freeze({
     }
 });
 
-// Non-overhead lifting grades strictly blocked by ASME B30.9 and OSHA 1910.184
+// Non-overhead lifting grades blocked for overhead hoisting safety
 export const BLOCKED_CHAIN_GRADES = Object.freeze(['g30', 'g43', 'g70']);
 
-export const CHAIN_SAFETY_FACTOR_MIN = 4.0; // ASME B30.9 / EN 818-4
+export const CHAIN_SAFETY_FACTOR_MIN = 4.0;
 
 /**
- * Calculates edge radius derating factor per EN 818-6.
+ * Calculates edge radius derating reference factor for alloy chain over sharp edges.
  */
 export function computeChainEdgeDerate({
     edgeRadiusMm = null,
@@ -56,14 +56,14 @@ export function computeChainEdgeDerate({
         return { derateFactor: 1.0, isDerated: false, reason: 'Có đệm ke bảo vệ góc (Corner Protector)' };
     }
     let factor = 1.0;
-    let reason = 'Đạt tiêu chuẩn an toàn tiếp xúc cạnh bo lớn';
+    let reason = 'Đạt ngưỡng an toàn tiếp xúc cạnh bo lớn';
     if (edgeRadiusMm != null && edgeRadiusMm > 0) {
         if (edgeRadiusMm < dMm) {
-            factor = 0.50; // EN 818-6 Clause 5: r < d -> 50% WLL
-            reason = `Cạnh sắc (r = ${edgeRadiusMm}mm < d = ${dMm}mm), giảm tải 50% theo EN 818-6`;
+            factor = 0.50;
+            reason = `Cạnh sắc (r = ${edgeRadiusMm}mm < d = ${dMm}mm), tham chiếu giảm tải 50%`;
         } else if (edgeRadiusMm < 2 * dMm) {
-            factor = 0.70; // EN 818-6: d <= r < 2d -> 70% WLL
-            reason = `Cạnh bo vừa (d <= r < 2d), giảm tải 30% theo EN 818-6`;
+            factor = 0.70;
+            reason = `Cạnh bo vừa (d <= r < 2d), tham chiếu giảm tải 30%`;
         }
     }
 
@@ -102,7 +102,7 @@ export function computeChainSpec({
         return {
             isValid: false,
             isBlocked: true,
-            error: `CẢNH BÁO NGUY HIỂM: Xích ${gradeKey.toUpperCase()} (Grade 30/43/70) KHÔNG ĐƯỢC PHÉP dùng cho cẩu kéo nâng hạ người hoặc hàng hoá theo ASME B30.9 / OSHA!`,
+            error: `CẢNH BÁO NGUY HIỂM: Xích ${gradeKey.toUpperCase()} (Grade 30/43/70) KHÔNG ĐƯỢC PHÉP dùng cho cẩu nâng hạ trên cao (chỉ dùng chằng buộc)!`,
             slingType: 'chain',
             wllT: 0,
             mblT: 0

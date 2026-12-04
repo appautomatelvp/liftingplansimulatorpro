@@ -138,7 +138,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Bow Shackle / Anchor Shackle',
             vi: 'Ma ní móng ngựa / Ma ní chữ O (Safety pin)',
             label: 'Bow Shackle / Anchor Shackle — Ma ní móng ngựa / chữ O',
-            sub: 'Crosby G-2130 Bolt-Type Anchor Shackle with Safety Cotter Pin'
+            sub: 'Forged Alloy Bolt-Type Anchor Shackle with Safety Cotter Pin'
         },
         d_shackle: {
             id: 'd_shackle',
@@ -146,7 +146,7 @@ export const RIGGING_DICTIONARY = {
             en: 'D-Shackle / Dee Shackle',
             vi: 'Ma ní chữ D',
             label: 'D-Shackle / Dee Shackle — Ma ní chữ D',
-            sub: 'Crosby G-2150 Bolt-Type Chain / Dee Shackle for In-Line Loads'
+            sub: 'Forged Alloy Bolt-Type Chain / Dee Shackle for In-Line Loads'
         },
         hook: {
             id: 'hook',
@@ -169,7 +169,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Eye Hook',
             vi: 'Móc cẩu khuyên tròn',
             label: 'Eye Hook — Móc cẩu khuyên tròn',
-            sub: 'Crosby A-323 Forged Alloy Eye Hoist Hook with Safety Latch'
+            sub: 'Forged Alloy Eye Hoist Hook with Safety Latch'
         },
         swivel_hook: {
             id: 'swivel_hook',
@@ -185,7 +185,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Master Link / Oblong Link',
             vi: 'Vòng khuyên chính / Khuyên tròn',
             label: 'Master Link / Oblong Link — Vòng khuyên chính (gom cáp)',
-            sub: 'Crosby A-342 Forged Alloy Oblong Master Link for Multi-Leg Bridles'
+            sub: 'Forged Alloy Oblong Master Link for Multi-Leg Bridles'
         },
         turnbuckle: {
             id: 'turnbuckle',
@@ -193,7 +193,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Turnbuckle',
             vi: 'Tăng đơ',
             label: 'Turnbuckle — Tăng đơ căn chỉnh độ căng cáp',
-            sub: 'Crosby HG-228 Jaw & Jaw Forged Open-Body Rigging Turnbuckle'
+            sub: 'Jaw & Jaw Forged Open-Body Rigging Turnbuckle'
         },
         wire_rope_clip: {
             id: 'wire_rope_clip',
@@ -201,7 +201,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Wire Rope Clip / U-Bolt',
             vi: 'Khóa cáp / Cóc cáp',
             label: 'Wire Rope Clip / U-Bolt — Khóa cáp / Cóc cáp',
-            sub: 'Crosby G-450 Forged Red-U-Bolt Wire Rope Clamp ("Never Saddle a Dead Horse")'
+            sub: 'Forged U-Bolt Wire Rope Clamp ("Never Saddle a Dead Horse")'
         },
         eye_bolt: {
             id: 'eye_bolt',
@@ -209,7 +209,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Eye Bolt',
             vi: 'Bu-lông vòng / Tai cẩu ren',
             label: 'Eye Bolt — Bu-lông vòng / Tai cẩu ren',
-            sub: 'DIN 580 / ASME B18.15 Forged Shoulder Machinery Eye Bolt'
+            sub: 'Forged Shoulder Machinery Eye Bolt (Metric Threaded)'
         },
         thimble: {
             id: 'thimble',
@@ -311,7 +311,7 @@ export const RIGGING_DICTIONARY = {
             id: 'spreader',
             meshName: 'Modular_Spreader_Beam',
             en: 'Modular Spreader Beam (Spreader Beam)',
-            vi: 'Dầm ngáng lắp ghép chịu nén (Modulift)',
+            vi: 'Dầm ngáng ống lắp ghép chịu nén (Modular Spreader)',
             label: 'Modular Spreader Beam — Dầm ngáng lắp ghép (Chịu nén)',
             sub: 'Pure Axial Compression Tubular Strut with Top & Bottom Slings'
         },

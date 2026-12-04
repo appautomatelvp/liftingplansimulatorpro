@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SafeLift3D — 3D Lifting Plan Software, Rigging Simulator &amp; Sling Calculator</title>
-  <meta name="description" content="Professional web-based 3D lifting plan software and rigging simulator. Calculate sling tension, spreader beams, center of gravity, crane load charts, and ground bearing pressure per ASME P30.1, B30.9, B30.20 &amp; DNV-ST-N001.">
-  <meta name="keywords" content="lifting plan software, 3D rigging simulator, sling tension calculator, crane lift plan generator, spreader beam calculator, heavy lift engineering, ASME P30.1, ASME B30.9, DNV-ST-N001">
+  <title>SafeLift3D 3.0 — Free 3D Below-the-Hook Rigging Simulator &amp; Lifting Plan Studio</title>
+  <meta name="description" content="Free community 3D Below-the-Hook rigging simulator and heavy lift planner in your browser. Simulate sling angles, spreader beams, CoG load split, user-defined hook envelopes, and export reference PDF lift plans.">
+  <meta name="keywords" content="below the hook rigging simulator, 3D lifting plan software, sling tension calculator, spreader beam simulator, heavy lift engineering, rigging physics, port cargo handling">
   <meta name="author" content="Lê Việt Phương">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://safelift3d.com/">
@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="x-default" href="https://safelift3d.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SafeLift3D">
-  <meta property="og:title" content="SafeLift3D — 3D Lifting Plan Software &amp; Rigging Simulator">
-  <meta property="og:description" content="Design custom 3D cargo, manage your rigging warehouse, simulate XPBD cable physics, and export ASME P30.1 / JSA lifting plan PDFs right in your browser.">
+  <meta property="og:title" content="SafeLift3D 3.0 — Below-the-Hook 3D Rigging Simulator">
+  <meta property="og:description" content="Free community 3D Below-the-Hook rigging studio. Build custom 3D cargo, configure slings and spreader beams, run 60 Hz XPBD cable physics, and export reference lift plan PDFs.">
   <meta property="og:url" content="https://safelift3d.com/">
   <meta property="og:image" content="https://safelift3d.com/brand/industrial-lifting-bg.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
     "applicationCategory": "EngineeringApplication",
     "operatingSystem": "Web Browser (Windows, macOS, iPad, Android)",
     "url": "https://safelift3d.com/",
-    "description": "3D lifting plan software and heavy rigging physics simulator compliant with ASME P30.1, ASME B30.9, ASME B30.20, BTH-1, and DNV-ST-N001.",
+    "description": "Free community 3D Below-the-Hook rigging physics simulator and lifting plan tool with B2B Enterprise warehouse & custom 3D asset options.",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "creator": { "@type": "Person", "name": "Lê Việt Phương" }
   }
@@ -46,18 +46,18 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "What is SafeLift3D lifting plan software used for?",
-        "acceptedAnswer": { "@type": "Answer", "text": "SafeLift3D lets rigging engineers build 3D cargo models, configure wire rope, chain, webbing slings, spreader beams, and cranes, run real-time 3D lift physics, verify sling angles and ground bearing pressure, and export ASME P30.1 lift plan PDFs." }
+        "name": "What is SafeLift3D 3.0 used for?",
+        "acceptedAnswer": { "@type": "Answer", "text": "SafeLift3D 3.0 focuses 100% on Below-the-Hook rigging engineering: build 3D cargo models, configure wire rope, alloy chain, webbing slings, shackles, and spreader beams, set a user-defined Hook Reference Envelope, run real-time 3D lift physics, and export reference lift plan PDFs." }
       },
       {
         "@type": "Question",
-        "name": "Which lifting and rigging standards does SafeLift3D follow?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Calculations follow ASME P30.1 (Lift Planning), ASME B30.9 (Slings), ASME B30.20 / BTH-1 (Below-the-Hook Lifting Devices), ASME B30.26 (Rigging Hardware), EN 1492-1, and DNV-ST-N001 four-point lift distribution." }
+        "name": "How are SafeLift3D calculations verified?",
+        "acceptedAnswer": { "@type": "Answer", "text": "All calculations use general engineering mechanics principles for preliminary reference planning (Reference Calculation), backed by automated unit tests. Final lifting plans must always be reviewed and approved by a qualified Appointed Person." }
       },
       {
         "@type": "Question",
-        "name": "Can I calculate sling tension and ground pressure without signing up?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. SafeLift3D provides 4 free online engineering calculators for sling tension, WLL lookup, crane outrigger ground bearing pressure, and CoG four-point load split with one-click launch into the 3D simulator." }
+        "name": "Is the 3D rigging simulator free for the community?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. SafeLift3D 3.0 opens the core 3D Below-the-Hook simulator and 4 online engineering calculators free for the rigging community, while B2B Enterprise focuses on company gear inspection inventories, custom 3D project assets, and branded method statement PDFs." }
       }
     ]
   }
@@ -71,10 +71,10 @@
         <span>SAFELIFT<b>3D</b></span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#features">Features</a>
+        <a href="/academy/">📚 2D Knowledge Hub</a>
         <a href="#tools">Free Calculators</a>
         <a href="/gallery/">3D Sample Gallery</a>
-        <a href="#faq">FAQ</a>
+        <a href="#features">Features</a>
         <a href="/vi/" hreflang="vi">Tiếng Việt</a>
       </nav>
       <div class="nav-actions">
@@ -86,55 +86,56 @@
   <main class="wrap">
     <section class="hero">
       <div>
-        <div class="kicker">CAE DIGITAL TWIN · ASME P30.1 · B30.9 · DNV-ST-N001</div>
-        <h1>3D Lifting Plan Software &amp; Heavy Rigging Simulator in Your Browser</h1>
+        <div class="kicker">FREE COMMUNITY 3D · BELOW-THE-HOOK RIGGING · REFERENCE MECHANICS</div>
+        <h1>Below-the-Hook 3D Rigging Simulator &amp; Lifting Plan Studio in Your Browser</h1>
         <p class="lead">
-          Build custom 3D cargo assemblies, manage your own rigging gear warehouse, verify sling angles, four-point CoG load distribution, crane charts, and ground bearing pressure — then export compliant ASME P30.1 &amp; JSA/HSE PDF lift plans.
+          100% focused from the crane hook down: build custom 3D cargo, configure slings, shackles, and spreader beams, verify angles, four-point CoG load distribution, user-defined Hook Reference Envelopes, and export preliminary Lift Plan &amp; JSA/HSE PDFs — free for the community.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="/app/">🚀 Launch 3D Lift Studio</a>
-          <a class="btn" href="#tools">🧮 Free Rigging Calculators</a>
-          <a class="btn" href="/gallery/">📦 View 3D Lift Samples</a>
+          <a class="btn btn-primary" href="/app/">🚀 Launch Free 3D Studio</a>
+          <a class="btn" href="/academy/">📚 2D Knowledge Hub</a>
+          <a class="btn" href="#tools">🧮 Free Calculators</a>
+          <a class="btn" href="/gallery/">📦 3D Samples</a>
         </div>
         <div class="std-pills">
-          <span>ASME P30.1</span><span>ASME B30.9</span><span>ASME B30.20 / BTH-1</span>
-          <span>DNV-ST-N001</span><span>EN 1492-1</span><span>XPBD Cable Physics</span>
+          <span>Below-the-Hook 3D</span><span>Hook Reference Envelope</span><span>XPBD Cable Physics</span>
+          <span>4-Leg Elastic CoG</span><span>Free Community Core</span><span>B2B Enterprise Custom</span>
         </div>
       </div>
       <div class="hero-card">
-        <img src="/brand/industrial-lifting-bg.png" alt="SafeLift3D heavy crane and spreader beam 3D rigging simulation">
+        <img src="/brand/industrial-lifting-bg.png" alt="SafeLift3D Below-the-Hook spreader beam and rigging 3D simulation">
         <div class="hero-stats">
           <div class="hero-stat"><b>60 Hz</b><small>XPBD Cable &amp; Rigid Physics</small></div>
-          <div class="hero-stat"><b>3D + 2D</b><small>Dark Studio &amp; CAD Drawing</small></div>
-          <div class="hero-stat"><b>PDF/JSA</b><small>One-Click Lift Plan Report</small></div>
+          <div class="hero-stat"><b>FREE</b><small>Community 3D Rigging Core</small></div>
+          <div class="hero-stat"><b>B2B</b><small>Enterprise Gear &amp; Custom 3D</small></div>
         </div>
       </div>
     </section>
 
     <section id="tools" class="section">
-      <h2>Free Online Lifting &amp; Rigging Calculators</h2>
-      <p class="sub">No sign-up required. Powered by the exact verified engineering engine inside SafeLift3D — send any calculation directly into 3D simulation.</p>
+      <h2>Free Online Lifting &amp; Rigging Reference Calculators</h2>
+      <p class="sub">No sign-up required. Powered by general engineering mechanics inside SafeLift3D — send any calculation directly into 3D simulation.</p>
       <div class="grid-4">
         <article class="card">
-          <span class="tag">ASME B30.9</span>
+          <span class="tag">Sling Mechanics</span>
           <h3>Sling Angle &amp; Tension Calculator</h3>
-          <p>Compute exact leg tension, angle factor, horizontal compression, and safety ratio for 1 to 4 sling legs.</p>
+          <p>Compute exact leg tension, angle factor (LAF), horizontal compression, and safety ratio for 1 to 4 sling legs.</p>
           <a class="btn btn-sm" href="/tools/sling-tension-calculator/">Open Calculator →</a>
         </article>
         <article class="card">
-          <span class="tag">EN 1492-1 · B30.26</span>
+          <span class="tag">Hardware WLL</span>
           <h3>Rigging Gear WLL Lookup</h3>
-          <p>Instant Working Load Limit lookup for wire rope, Grade 80/100 chain, EN 1492 webbing slings, and shackles.</p>
+          <p>Instant reference Working Load Limit lookup for wire rope, Grade 80/100 alloy chain, polyester webbing slings, and shackles.</p>
           <a class="btn btn-sm" href="/tools/rigging-wll-lookup/">Open Lookup →</a>
         </article>
         <article class="card">
-          <span class="tag">ASME P30.1</span>
+          <span class="tag">Ground Support</span>
           <h3>Ground Bearing Pressure</h3>
-          <p>Verify crane outrigger ground pressure (kPa) against soil capacity and size timber or steel crane mats.</p>
+          <p>Check dunnage &amp; support pad bearing pressure (kPa) against soil capacity and size timber or steel load mats.</p>
           <a class="btn btn-sm" href="/tools/ground-bearing-pressure/">Open Calculator →</a>
         </article>
         <article class="card">
-          <span class="tag">DNV-ST-N001</span>
+          <span class="tag">4-Point CoG</span>
           <h3>CoG &amp; 4-Point Load Split</h3>
           <p>Evaluate eccentric center of gravity (CoG), 75/25 statically indeterminate load share, and tilt warnings.</p>
           <a class="btn btn-sm" href="/tools/cog-asymmetric-lift/">Open Calculator →</a>
@@ -143,23 +144,23 @@
     </section>
 
     <section id="features" class="section">
-      <h2>Built Like a 3D Authoring Platform for Rigging Engineers</h2>
-      <p class="sub">Create your own cargo geometries, maintain a personal rigging warehouse, test lift scenarios interactively, and share read-only 3D previews with HSE and clients.</p>
+      <h2>Free Community Core &amp; B2B Enterprise Custom Solutions</h2>
+      <p class="sub">Simulate freely without paywall pressure. Upgrade to B2B Enterprise when your port, logistics team, or heavy-lift contractor needs private gear inspection logs, custom 3D project assets, and branded method statement PDFs.</p>
       <div class="grid-3">
         <article class="card">
-          <span class="tag">01 · Authoring</span>
-          <h3>Custom 3D Cargo Composer</h3>
-          <p>Combine parametric boxes, tanks, I-beams, and skids, attach padeyes anywhere, auto-calculate CoG, or load local .GLB / .OBJ / .STL models.</p>
+          <span class="tag">01 · Free Community</span>
+          <h3>Below-the-Hook 3D Studio</h3>
+          <p>Compose custom 3D cargo, attach padeyes anywhere, set your own Hook Reference Envelope (SWL, Headroom, DAF), and simulate 60 Hz XPBD cable dynamics.</p>
         </article>
         <article class="card">
-          <span class="tag">02 · Inventory</span>
-          <h3>Personal Rigging Warehouse</h3>
-          <p>Save your own wire ropes, alloy chains, shackles, and spreader beams with inspection expiry alerts and mount them onto 3D lifts in one click.</p>
+          <span class="tag">02 · B2B Enterprise</span>
+          <h3>Company Gear Warehouse &amp; Inspection</h3>
+          <p>Manage your company rigging inventory, track inspection expiry dates, and export Equipment Inspection Schedule Reports.</p>
         </article>
         <article class="card">
-          <span class="tag">03 · Collaboration</span>
-          <h3>3D Preview Links &amp; ASME PDFs</h3>
-          <p>Share read-only 3D lift plan previews for supervisor review and generate print-ready ASME P30.1 packages with live JSA/HSE risk matrices.</p>
+          <span class="tag">03 · B2B Custom</span>
+          <h3>Custom 3D Assets &amp; Branded PDFs</h3>
+          <p>Commission custom 3D models for specialized spreaders or project cargo and export company-branded Method Statement packages.</p>
         </article>
       </div>
     </section>
@@ -172,13 +173,14 @@
       </details>
       <details>
         <summary>How accurate is the 4-point sling tension and CoG shift physics?</summary>
-        <p>SafeLift3D isolates its physics and engineering formulas in a quarantined core tested by over 450 automated unit checks, including elastic EA/GJ four-point distribution and DNV-ST-N001 checks.</p>
+        <p>SafeLift3D isolates its physics and engineering mechanics formulas in a quarantined core verified by automated unit tests, including elastic EA/GJ four-point distribution. All results are for preliminary engineering reference only and require review by a qualified Appointed Person.</p>
       </details>
       <details>
         <summary>Can I browse ready-made 3D lifting plan templates first?</summary>
-        <p>Yes — visit the <a href="/gallery/" style="color:var(--accent);text-decoration:underline;">3D Sample Gallery</a> to inspect 8 industrial heavy-lift configurations and open any template directly in 3D.</p>
+        <p>Yes — visit the <a href="/gallery/" style="color:var(--accent);text-decoration:underline;">3D Sample Gallery</a> to inspect 8 Below-the-Hook heavy-lift configurations and open any template directly in 3D.</p>
       </details>
     </section>
+    <p class="sub" style="margin-top:8px;font-size:12px;opacity:.82">Engineering Disclaimer: SafeLift3D provides general mechanics reference calculations for preliminary planning only and does not replace certified engineering sign-off or manufacturer crane load charts.</p>
   </main>
 
   <footer class="seo-footer">

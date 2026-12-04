@@ -39,27 +39,28 @@ describe('JSA / HSE Risk Assessment Matrix & PDF Anti-Theft Watermark', () => {
     expect(attr).toContain('levietphuong.hcmutrans@gmail.com');
     expect(attr).toContain('+84 968 051 697');
 
-    const trialChrome = buildPdfBrandingChrome({ isTrialActive: true, isProUser: false });
-    expect(trialChrome.watermarkHtml).toContain('TRIAL VERSION');
-    expect(trialChrome.css).toContain('rgba(220, 38, 38');
+    const communityChrome = buildPdfBrandingChrome({ isTrialActive: true, isProUser: false });
+    expect(communityChrome.watermarkHtml).toContain('SAFELIFT3D COMMUNITY REFERENCE');
+    expect(communityChrome.footerHtml).toContain('sl-engineering-disclaimer');
 
     const proChrome = buildPdfBrandingChrome({ isTrialActive: false, isProUser: true });
-    expect(proChrome.watermarkHtml).toContain('AUTHORIZED PRO LICENSE');
+    expect(proChrome.watermarkHtml).toContain('ENTERPRISE LICENSE');
     expect(proChrome.css).toContain('rgba(56, 189, 248');
   });
 
-  it('injects JSA/HSE Risk Assessment page & license watermark cleanly into LiftPlanModel printable HTML', () => {
+  it('injects JSA/HSE Risk Assessment page, Engineering Disclaimer & license watermark cleanly into LiftPlanModel printable HTML', () => {
     const plan = new LiftPlanModel({
       windSpeedMps: 11.5,
       topBridle: { slingAngleDeg: 40 }
     });
-    const trialHtml = plan.generatePrintableHTML(null, { isTrialActive: true, isProUser: false });
-    expect(trialHtml).toContain('jsa-hse-risk-page');
-    expect(trialHtml).toContain('TRIAL VERSION');
-    expect(trialHtml).toContain('levietphuong.hcmutrans@gmail.com');
+    const communityHtml = plan.generatePrintableHTML(null, { isTrialActive: true, isProUser: false });
+    expect(communityHtml).toContain('jsa-hse-risk-page');
+    expect(communityHtml).toContain('SAFELIFT3D COMMUNITY REFERENCE');
+    expect(communityHtml).toContain('sl-engineering-disclaimer');
+    expect(communityHtml).toContain('levietphuong.hcmutrans@gmail.com');
 
     const proHtml = plan.generatePrintableHTML(null, { isTrialActive: false, isProUser: true });
-    expect(proHtml).toContain('AUTHORIZED PRO LICENSE');
+    expect(proHtml).toContain('ENTERPRISE LICENSE');
     expect(proHtml).toContain('INTEGRATED JSA / HSE RISK ASSESSMENT MATRIX');
   });
 });

@@ -47,7 +47,7 @@ export function updateRiggingBOMUI(deps) {
                     : (bom.tier1Count > 2 ? '1 Crane Hook · 1 Master Link Quad Assembly' : '1 Crane Hook · 1 Oblong Master Link'))
                 : (nHook > 1
                     ? '2 Móc · 2 cần cẩu làm hàng cùng lúc · Cụm vòng khuyên chính'
-                    : (bom.tier1Count > 2 ? '1 Móc cẩu Liebherr · 1 Vòng khuyên chính (Quad/Sub-links)' : '1 Móc cẩu Liebherr · 1 Vòng khuyên chính Master Link'));
+                    : (bom.tier1Count > 2 ? '1 Móc cẩu · 1 Vòng khuyên chính (Quad/Sub-links)' : '1 Móc cẩu · 1 Vòng khuyên chính Master Link'));
         }
     }
 

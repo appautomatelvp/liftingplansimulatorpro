@@ -7,14 +7,18 @@ import {
   resolveGtaVietnamAtmosphere
 } from './GtaAtmosphericSky.js';
 
+const INDUSTRIAL_DAYLIGHT_PRESET = {
+  id: 'industrial_daylight', name: 'Engineering Studio (Thời Gian Thực Việt Nam)',
+  skyColor: 0x0f5faf, horizonColor: 0xcfe7f8, sunColor: 0xfffdf5, sunIntensity: 2.75, sunPosition: [26, 42, 22],
+  fillColor: 0x90c6f8, fillIntensity: 0.72, fogNear: 76, fogFar: 225, fogDensity: 0.0001,
+  exposure: 1.14, envIntensity: 1.18, backgroundBlur: 0.22, solidBackground: 0xcfe7f8
+};
+
 export const LIGHTING_PRESETS = {
   dark_studio: STUDIO_DARK_PRESET,
-  liebherr_studio: {
-    id: 'liebherr_studio', name: 'Engineering Studio (Thời Gian Thực Việt Nam)',
-    skyColor: 0x0f5faf, horizonColor: 0xcfe7f8, sunColor: 0xfffdf5, sunIntensity: 2.75, sunPosition: [26, 42, 22],
-    fillColor: 0x90c6f8, fillIntensity: 0.72, fogNear: 76, fogFar: 225, fogDensity: 0.0001,
-    exposure: 1.14, envIntensity: 1.18, backgroundBlur: 0.22, solidBackground: 0xcfe7f8
-  },
+  industrial_daylight: INDUSTRIAL_DAYLIGHT_PRESET,
+  // Backward-compatible alias for legacy saved snapshots & tests
+  liebherr_studio: INDUSTRIAL_DAYLIGHT_PRESET,
   overcast: {
     id: 'overcast', name: 'Daylight Test Pad (Sân Bê Tông Ban Ngày)',
     skyColor: 0x2b6cb0, horizonColor: 0xd6e8f5, sunColor: 0xfffbeb, sunIntensity: 2.55, sunPosition: [24, 46, 28],
@@ -22,7 +26,7 @@ export const LIGHTING_PRESETS = {
     exposure: 1.15, envIntensity: 1.12, backgroundBlur: 0.15, solidBackground: 0xd6e8f5
   },
   print_plan: {
-    id: 'print_plan', name: 'Lift Plan CAD Sheet (Bản Vẽ ASME Nền Sáng)',
+    id: 'print_plan', name: 'Lift Plan CAD Sheet (Bản Vẽ Kỹ Thuật Nền Sáng)',
     skyColor: 0xe5ebf2, horizonColor: 0xeef2f6, sunColor: 0xffffff, sunIntensity: 2.05, sunPosition: [22, 36, -16],
     fillColor: 0xcbd5e1, fillIntensity: 0.46, fogNear: 110, fogFar: 260, fogDensity: 0.00005,
     exposure: 1.05, envIntensity: 0.62, backgroundBlur: 0.0, solidBackground: 0xeef2f6

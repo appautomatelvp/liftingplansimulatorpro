@@ -14,7 +14,7 @@ export const SOIL_OPTIONS = Object.entries(SOIL_BEARING_LIBRARY).map(([key, s]) 
 }));
 
 /**
- * 1. Sling Angle & Tension Calculator (ASME B30.9 / DNV-ST-N001)
+ * 1. Sling Angle & Tension Calculator (Engineering Mechanics Reference)
  */
 export function calcSlingTensionTool({
   loadT = 20,
@@ -29,7 +29,7 @@ export function calcSlingTensionTool({
   const dyn = Math.max(1.0, Math.min(2.0, Number(kDyn) || 1.1));
   const wll = Math.max(0.5, Number(slingWllT) || 12);
 
-  // Per ASME B30.9 / DNV-ST-N001: for 4-leg rigid lifts, effective load-bearing legs = 2 (or 75/25 split)
+  // Conservative 4-leg rigid lift assumption: asymmetric load share (effective legs = 2.667)
   const effectiveLegs = nLegs === 4 ? 2.667 : nLegs;
   const staticShareT = mass / effectiveLegs;
   const laf = lafOf(alpha);
@@ -56,7 +56,7 @@ export function calcSlingTensionTool({
 }
 
 /**
- * 2. Rigging Gear WLL / SWL Lookup (Wire Rope, Chain G80/G100, Webbing EN 1492-1, Shackle)
+ * 2. Rigging Gear WLL / SWL Reference Lookup (Wire Rope, Alloy Chain G80/G100, Synthetic Webbing, Shackle)
  */
 export function lookupRiggingWllTool({
   category = 'wire',
@@ -72,7 +72,7 @@ export function lookupRiggingWllTool({
     const spec = computeChainSpec({ diameterMm: size, grade: String(grade || 'g80'), parts: p });
     return {
       category: 'chain',
-      standard: spec.standard || 'ASME B30.9 / EN 818-4',
+      standard: spec.standard || 'Engineering Mechanics Reference (Alloy Chain 4:1)',
       wllT: Math.round((spec.wllT || 0) * 100) / 100,
       mblT: Math.round((spec.mblT || 0) * 100) / 100,
       safetyFactor: 4.0,
@@ -84,12 +84,12 @@ export function lookupRiggingWllTool({
     const spec = computeSyntheticSlingSpec({ slingType: category, widthOrDiaMm: size, parts: p });
     return {
       category,
-      standard: spec.standard || 'EN 1492-1 / ASME B30.9',
+      standard: spec.standard || 'Engineering Mechanics Reference (Polyester Sling 7:1)',
       wllT: Math.round((spec.wllT || 0) * 100) / 100,
       mblT: Math.round((spec.mblT || 0) * 100) / 100,
       safetyFactor: 7.0,
       isBlocked: false,
-      note: spec.colorLabel || 'EN 1492 color-coded polyester sling'
+      note: spec.colorLabel || 'Color-coded polyester lifting sling'
     };
   }
   if (category === 'shackle') {
@@ -99,7 +99,7 @@ export function lookupRiggingWllTool({
     const effectiveWll = nominalWll * factor;
     return {
       category: 'shackle',
-      standard: 'ASME B30.26 / Crosby G-2130',
+      standard: 'Engineering Mechanics Reference (Safety Bow Shackle 6:1)',
       wllT: Math.round(effectiveWll * 100) / 100,
       mblT: Math.round(nominalWll * 6.0 * 100) / 100,
       safetyFactor: 6.0,
@@ -121,7 +121,7 @@ export function lookupRiggingWllTool({
 }
 
 /**
- * 3. Crane Outrigger Ground Bearing Pressure Calculator (ASME P30.1 / CIRIA C703)
+ * 3. Ground Bearing Pressure Reference Calculator (Dunnage / Support Pad)
  */
 export function calcGroundPressureTool({
   outriggerLoadT = 35,
@@ -147,7 +147,7 @@ export function calcGroundPressureTool({
 }
 
 /**
- * 4. Center of Gravity (CoG) & 4-Point Asymmetric Load Split Checker (DNV-ST-N001)
+ * 4. Center of Gravity (CoG) & 4-Point Asymmetric Load Split Checker (Reference Mechanics)
  */
 export function calcCogAsymmetricTool({
   loadT = 24,

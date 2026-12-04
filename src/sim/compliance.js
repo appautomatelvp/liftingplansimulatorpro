@@ -169,21 +169,19 @@ function buildCurrentLiftPlanModel() {
     const tautLegs = (phy.legAngleDeg || []).filter((_, i) => !phy.legSlacks || !phy.legSlacks[i]);
     const workingSlingAngle = tautLegs.length ? Math.min(...tautLegs) : 60.0;
 
-    let craneName = 'Liebherr LTM 1200-5.1 Mobile Telescopic Crane (Outriggers 100%)';
-    let craneCapT = 75.0;
-    if (state.craneType === 'hook_only') { craneName = 'Overhead Hoist & Hook Rigging Test Stand'; craneCapT = 100.0; }
-    else if (state.craneType === 'crawler') { craneName = 'Liebherr LR 1300 SX Lattice Crawler Crane'; craneCapT = 95.0; }
-    else if (state.craneType === 'gantry') { craneName = 'Heavy Industrial Overhead Bridge Crane'; craneCapT = 80.0; }
+    const env = (state.hookEnvelope && typeof state.hookEnvelope === 'object') ? state.hookEnvelope : { hookSwlT: 50.0, maxHeadroomM: 18.0, daf: 1.05, hookTareT: 0.5 };
+    const craneName = env.label || `User-Defined Hook Reference Envelope (SWL ${(env.hookSwlT || 50).toFixed(1)}T · Headroom ${(env.maxHeadroomM || 18).toFixed(1)}m · DAF ${(env.daf || 1.05).toFixed(2)})`;
+    const craneCapT = Number(env.hookSwlT) || 50.0;
 
     const spreaderNames = {
         none: 'None (Direct 4-Leg Bridle to Master Link)',
-        spreader: 'Modulift Tubular Spreader Strut (ASME B30.20)',
-        lifting_beam: 'Wide-Flange Steel H-Section Lifting Beam (ASME B30.20)',
-        cascaded: '2-Tier Cascaded Modulift Spreader System',
+        spreader: 'Modular Tubular Spreader Beam (Compression Strut)',
+        lifting_beam: 'Wide-Flange Steel H-Section Lifting Beam (Bending)',
+        cascaded: '2-Tier Cascaded Modular Spreader System',
         frame: '4-Point Rectangular Lifting Frame',
         modular_truss: 'Heavy Lattice Spreader Truss',
         basket: 'Twin Basket Spreader Bars',
-        container_spreader: 'Telescopic ISO Twistlock Spreader'
+        container_spreader: 'Telescopic Container Twistlock Spreader'
     };
 
     const padEyes = state.lugs.map((lug, idx) => ({
@@ -191,7 +189,7 @@ function buildCurrentLiftPlanModel() {
         x: lug.x,
         y: lug.y,
         z: lug.z,
-        type: state.cargoType && state.cargoType.includes('container') ? 'ISO 1161 Corner Casting' : 'Welded Pad-Eye ASME BTH-1 / B30.20',
+        type: state.cargoType && state.cargoType.includes('container') ? 'Container Corner Casting' : 'Welded Structural Pad-Eye',
         wllT: state.wllPerLeg || 15.0
     }));
 
@@ -281,7 +279,7 @@ function buildCurrentLiftPlanModel() {
             quantity: 1,
             wllT: craneCapT,
             proofT: craneCapT * 2.0,
-            standard: 'ASME B30.26 / EN 1677-4',
+            standard: 'Engineering Reference',
             remarks: 'Kết nối đỉnh chùm cáp Tầng 1'
         },
         {
@@ -292,7 +290,7 @@ function buildCurrentLiftPlanModel() {
             quantity: upperCables.length,
             wllT: upperCables[0].wllT,
             proofT: upperCables[0].wllT * 2.0,
-            standard: 'ASME B30.9 / OSHA 1910.184',
+            standard: 'Engineering Reference',
             remarks: `Góc làm việc α = ${alpha1Deg.toFixed(1)}° (LAF = ${(1/Math.sin(alpha1Deg*Math.PI/180)).toFixed(3)})`
         }
     ];
@@ -306,18 +304,18 @@ function buildCurrentLiftPlanModel() {
             quantity: 1,
             wllT: beamWllT,
             proofT: beamWllT * 1.5,
-            standard: 'ASME B30.20 / ASME BTH-1 Cat B',
+            standard: 'Engineering Reference',
             remarks: `Lực nén tính toán P = ${beamCompT.toFixed(1)} T (${((beamCompT/beamWllT)*100).toFixed(1)}% WLL)`
         });
         bom.push({
             itemNo: 4,
             category: 'Rigging Hardware',
             name: state.hwType === 'dshackle' ? 'Ma Ní Chữ D (D-Shackles)' : 'Ma Ní Móng Ngựa Bu-lông Chốt (Bow Shackles)',
-            spec: `${state.hwType === 'dshackle' ? 'Crosby G-210' : 'Crosby G-2130'} Thép Hợp Kim WLL 17.0T`,
+            spec: `${state.hwType === 'dshackle' ? 'Forged Dee Shackle' : 'Forged Safety Bow Shackle'} Thép Hợp Kim WLL 17.0T`,
             quantity: 8,
             wllT: 17.0,
             proofT: 34.0,
-            standard: 'ASME B30.26 / US RR-C-271',
+            standard: 'Engineering Reference',
             remarks: 'Hệ số an toàn SF 6:1'
         });
         bom.push({
@@ -328,7 +326,7 @@ function buildCurrentLiftPlanModel() {
             quantity: lowerCables.length,
             wllT: lowerCables[0].wllT,
             proofT: lowerCables[0].wllT * 2.0,
-            standard: 'ASME B30.9 / EN 13414',
+            standard: 'Engineering Reference',
             remarks: `Góc làm việc α = ${lowerCables[0].angleDeg.toFixed(1)}° (Lực căng T = ${lowerCables[0].tensionT.toFixed(2)} T)`
         });
     } else {
@@ -336,11 +334,11 @@ function buildCurrentLiftPlanModel() {
             itemNo: 3,
             category: 'Rigging Hardware',
             name: state.hwType === 'dshackle' ? 'Ma Ní Chữ D (D-Shackles)' : 'Ma Ní Móng Ngựa Bu-lông Chốt (Bow Shackles)',
-            spec: 'Crosby G-2130 Thép Hợp Kim WLL 17.0T',
+            spec: 'Forged Safety Bow Shackle Thép Hợp Kim WLL 17.0T',
             quantity: 4,
             wllT: 17.0,
             proofT: 34.0,
-            standard: 'ASME B30.26 / US RR-C-271',
+            standard: 'Engineering Reference',
             remarks: 'Kết nối tai cẩu kiện hàng'
         });
     }
@@ -349,11 +347,11 @@ function buildCurrentLiftPlanModel() {
         itemNo: bom.length + 1,
         category: 'Cargo Pad-Eyes',
         name: 'Tai Cẩu / Khóa Chóp Kiện Hàng (Pad-Eyes)',
-        spec: state.cargoType && state.cargoType.includes('container') ? 'ISO 1161 Steel Corner Castings' : 'Welded Pad-Eye Plate ASME BTH-1',
+        spec: state.cargoType && state.cargoType.includes('container') ? 'Structural Container Corner Castings' : 'Welded Structural Pad-Eye Plate',
         quantity: state.lugs ? state.lugs.length : 4,
         wllT: state.wllPerLeg || 15.0,
         proofT: (state.wllPerLeg || 15.0) * 2.0,
-        standard: state.cargoType && state.cargoType.includes('container') ? 'ISO 1161 / ISO 3874' : 'ASME BTH-1 / AWS D1.1',
+        standard: 'Engineering Reference',
         remarks: 'Kiểm tra NDT / MPI định kỳ'
     });
 
@@ -390,10 +388,10 @@ function buildCurrentLiftPlanModel() {
         spreaderWllT: (state.gear && state.gear.beam && state.gear.beam.swlT) || 40.0,
         topBridle: {
             slingType: state.slingType === 'chain'
-                ? 'Grade 80/100 Alloy Chain Sling (EN 818-4 / ASME B30.9)'
+                ? 'Grade 80/100 Alloy Chain Sling'
                 : (state.slingType === 'web'
-                    ? 'Heavy Polyester Flat/Round Webbing Sling (ASME B30.9)'
-                    : 'Steel Wire Rope 6x36 IWRC w/ Thimbles & Ferrules (ASME B30.9)'),
+                    ? 'Heavy Polyester Flat/Round Webbing Sling'
+                    : 'Steel Wire Rope 6x36 IWRC w/ Thimbles & Ferrules'),
             diameterMm: (state.gear && state.gear.legs && state.gear.legs[0] && state.gear.legs[0].diaMm) || 20,
             lengthM: state.slingLength || 3.8,
             slingAngleDeg: workingSlingAngle,
@@ -493,7 +491,7 @@ function updateComplianceHUD() {
     const badgeEl = document.getElementById('comp-hud-badge');
     if (badgeEl) {
         if (audit.overallStatus === 'PASS') {
-            badgeEl.textContent = '🟢 ĐẠT CHUẨN ASME / ISO';
+            badgeEl.textContent = '🟢 ĐẠT NGƯỠNG THAM CHIẾU';
             badgeEl.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 shadow-[0_0_8px_rgba(52,211,153,0.3)]';
         } else if (audit.overallStatus === 'WARNING') {
             badgeEl.textContent = '🟡 CẢNH BÁO AN TOÀN';
@@ -542,7 +540,7 @@ function updateComplianceHUD() {
         <div class="p-2 rounded-lg border ${statusBg} mb-2 flex flex-col gap-1.5 shadow-md">
             <div class="flex items-center justify-between border-b border-slate-700/60 pb-1">
                 <span class="font-black text-[11px] tracking-wide text-white flex items-center gap-1.5">
-                    📐 ĐÁNH GIÁ GÓC CÁP & HỆ SỐ LAF (ASME B30.9)
+                    📐 ĐÁNH GIÁ GÓC CÁP & HỆ SỐ LAF (THAM CHIẾU CƠ HỌC)
                 </span>
                 <span class="px-2 py-0.5 rounded font-mono font-extrabold text-[10px] border ${statusBadge}">
                     ${safetyEval.status}
@@ -630,6 +628,6 @@ function renderLiftPlanModalContent() {
     // Modal Header Subtitle
     const titleSub = document.getElementById('liftplan-modal-sub');
     if (titleSub) {
-        titleSub.textContent = `Hồ Sơ: ${activeLiftPlanModel.metadata.planId} · ${activeLiftPlanModel.metadata.category} · ASME P30.1 / ISO 3874`;
+        titleSub.textContent = `Hồ Sơ: ${activeLiftPlanModel.metadata.planId} · ${activeLiftPlanModel.metadata.category} · Engineering Mechanics Reference`;
     }
 }

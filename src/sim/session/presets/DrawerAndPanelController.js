@@ -10,7 +10,7 @@ export function syncDrawerHeaderLanguage(drawerState, deps) {
         lugs: { icon: '📍', title: '2. Điểm Nâng & Tai Cẩu', sub: 'Vị trí Pad-eye, Bích hàn & Bảo vệ góc cáp', titleEn: '2. Lifting Points & Pad-eyes', subEn: 'Pad-eye locations, welded plates and sling corner protection' },
         rig: { icon: '🟠', title: '3. Dầm Ngáng & Đòn Gánh', sub: 'Spreader, Lifting Beam, Tầng 1 & Tầng 2', titleEn: '3. Spreaders & Lifting Beams', subEn: 'Spreader beams, lifting beams, tiers 1 and 2' },
         gear: { icon: '⛓️', title: '4. Cáp Treo & Phụ Kiện', sub: 'Sling cáp/xích, Shackle ma ní & Tải an toàn WLL', titleEn: '4. Slings & Hardware', subEn: 'Wire-rope and chain slings, shackles and rated working loads (WLL)' },
-        crane: { icon: '🏗️', title: '5. Thiết Bị Cẩu & Móc', sub: 'Cần trục Liebherr, Móc cẩu & Biểu đồ tải LMI', titleEn: '5. Crane & Hook Block', subEn: 'Liebherr cranes, hook blocks and live load charts (LMI)' },
+        crane: { icon: '🪝', title: '5. Biên Móc Cẩu Tham Khảo', sub: 'Hook SWL, Trần chiều cao (Headroom) & Hệ số động DAF', titleEn: '5. Hook Reference Envelope', subEn: 'User-defined Hook SWL, Max Headroom & Dynamic Factor (DAF)' },
         site: { icon: '🌍', title: '6. Hiện Trường & Sàn Kê', sub: 'Nền đất, Đà kê dunnage & Tải trọng gió', titleEn: '6. Jobsite & Ground Support', subEn: 'Ground conditions, timber dunnage and wind loads' }
     };
     const t = tabTitles[drawerState.currentDrawerTab] || tabTitles.cargo;

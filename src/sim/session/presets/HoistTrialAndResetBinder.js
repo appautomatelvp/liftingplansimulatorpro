@@ -187,9 +187,9 @@ export function bindHoistTrialAndReset(deps) {
             document.querySelectorAll('#scene-store .card-btn').forEach(c => c.classList.remove('active'));
             card.classList.add('active');
             state.sceneId = card.dataset.scene;
-            const sceneToPreset = { studio: 'liebherr_studio', yard: 'overcast', sheet: 'print_plan' };
+            const sceneToPreset = { studio: 'industrial_daylight', yard: 'overcast', sheet: 'print_plan' };
             const selGfxPreset = document.getElementById('sel-gfx-preset');
-            if (selGfxPreset) selGfxPreset.value = sceneToPreset[state.sceneId] || 'liebherr_studio';
+            if (selGfxPreset) selGfxPreset.value = sceneToPreset[state.sceneId] || 'industrial_daylight';
             buildWorld();
             if (state.poseLock) applyLockedPose();
         });

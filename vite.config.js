@@ -88,6 +88,8 @@ function resolveMultiPageInputs() {
     main: 'index.html',
     vi: 'vi/index.html',
     app: 'app/index.html',
+    academy: 'academy/index.html',
+    academy_vi: 'vi/cam-nang/index.html',
     gallery: 'gallery/index.html',
     gallery_vi: 'vi/thu-vien-mau/index.html',
     tool_sling_en: 'tools/sling-tension-calculator/index.html',

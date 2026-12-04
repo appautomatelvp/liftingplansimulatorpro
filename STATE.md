@@ -59,17 +59,17 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Mục tiêu hiện tại:** Đã hoàn tất trọn bộ **Nâng Cấp Vật Lý Siêu Thực 6 Pha (Toàn Bộ 16 Loại Hàng + Resize + Cinema Demo + Lồng Móc Xích 0mm Xuyên + Nền Dốc 60 FPS)** trên nhánh `feat/horizon-clouds`:
-  - **Khớp nối lồng vòng 0mm xuyên (`ChainLinkInterlockMath.js`, `HookBlockAndPoolBuilder.js`):** Công thức đệ quy $P_B = P_{\text{bar},A} + (a_B - r_A)\hat{u}$ + vuông góc $90^\circ$ xuyên lỗ rỗng (Hook → Master Link → Khóa nối đỏ → Xích #0..N) + làm mượt xích chùng Laplacian + Resampling.
-  - **Hồ sơ 16 loại hàng & Đồng bộ Resize (`CargoPhysicsProfileRegistry.js`, `DimensionsAndOogSteppersBinder.js`, `shell_rebuild.js`, `IndustrialCargoBuilder.js`):** Khai báo `trueTopY` (gồm cổ bồn, sứ biến áp, cột radar tàu, két tản nhiệt tuabin, OOG), đặt đà kê dunnage đúng bánh xích/trục lốp/giá đỡ, tách chân đế ống thép nằm lại trên mặt đất khi nhấc, bám tai cẩu sát mui xe buýt/khung thép khi resize, hỗ trợ tải lẻ `step=1`, sửa nút `↺ Reset` không đá về Flat Rack.
-  - **Collider ghép, Nền dốc khớp Rapier3D & CCD Cáp đứt toàn cảnh (`RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` đã được Founder duyệt mở khóa `[LOCK-01]` và khóa lại, `SolidCollisionGuard.js`, `CargoShapeColliderFactory.js`, `PartContactDetector.js`, `DynamicRuptureHandler.js`, `TwoWayCableCoupler.js`, `BrokenCableSegmentCCD.js`):** Truyền `rotation` nền dốc/đà kê vào Rapier3D, đảo đúng dấu `-tan(slope)` theo 8 đỉnh đáy, diệt lăn lộn ngược & báo gãy giả khi đậu, quấn cáp & CCD cáp đứt cho cả hàng ghép/trụ + dầm ngáng + đà kê + mặt dốc.
-  - **Tời S-Curve thích nghi Demo/`Nhấc thử`, Nền dốc 60 FPS & Telemetry chuẩn (`SmoothGroundSlope.js`, `DemoSmoothTransitions.js`, `DemoSceneActions.js`, `ElevationRulerTool.js`, `telemetry.js`):** Nâng sạch Pressure Vessel `19.75m, 42T` (`Bottom 3.30m`) & Steel Pipe `16m` (`Clearance 2.22m`) giữ nguyên 4 xích tầng 2, `Esc` khôi phục sạch, `Góc β` khi chùng hiển thị `Chùng · —`, thước `Đỉnh` tính cả OOG.
-- **Bước tiếp theo:** Founder bấm `F5` kiểm tra lại trên `http://localhost:5173/app/` (bồn áp lực 19.75m + Demo, xe bus 12m, ống 16m, máy xúc 45T, tàu kéo, `↺ Reset`). Khi ưng ý, chạy `./scripts/manual_chot_ban.ps1` để gộp bản ổn định về `main`.
+- **Đã hoàn tất Giai đoạn 1, 2, 3 & 4 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
+  - **Giai đoạn 1 (8/8 ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí cộng đồng (gỡ Trial 24h & watermark đỏ).
+  - **Giai đoạn 2 (6/6 ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
+  - **Giai đoạn 3 (5/5 ✅):** Tab 4 **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng cân CoG + 6 Bài mẫu Chuyên gia** và **Kế hoạch Kiểm định Kho B2B** (tự khóa thiết bị quá hạn, xuất PDF A4/CSV).
+  - **Giai đoạn 4 (5/5 ✅ — 0 chạm `[LOCKED]`):** Tab 6 **Hành trình A → B & Xoay hướng (`LiftMissionEngine`)**, **Dây mồi Tagline & Cảnh báo `LINE_OF_FIRE` (`TaglineAndObstacleEngine`)**, **4 Vật cản Hàng hải** (Miệng hầm tàu, Rơ-moóc SPMT, Dãy Container 2 tầng, Mép cầu cảng) cùng lớp vẽ 3D trực quan (`LiftMission3DVisualizer.js`).
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 4 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 5 (Chế độ 2 Móc Cẩu — Dual-Hook / Tandem & Upending)**.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới / sửa (`CargoPhysicsProfileRegistry` 216L, `SmoothGroundSlope` 78L, `ChainLinkInterlockMath` 242L, `BrokenCableSegmentCCD` 224L, `DynamicRuptureHandler` 242L, `TwoWayCableCoupler` 250L, `SolidCollisionGuard` 140L, `CargoShapeColliderFactory` 135L, `DemoSmoothTransitions` 222L, `DemoSceneActions` 247L, `all_16_cargos_hyper_realism.test.js` 130L...) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI không import DOM/Three.js; chỉ sửa 2 file `[LOCK-01]` có sự đồng ý rõ ràng của Founder, `0` file `[LOCK-02..06]` bị đụng) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở Giai đoạn 4 (`LiftMissionEngine.js` 96L, `TaglineAndObstacleEngine.js` 139L, `LiftMission3DVisualizer.js` 181L, `LiftMissionUiController.js` 187L, `mission_tagline_obstacles.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 4) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`97/97` file Vitest (`559/559` tests)**, `npm run build`, `npm run check:dist` và kiểm thử trực quan 3D 5/5 ca P0 trên trình duyệt đều xanh 100%.
+- [x] Toàn bộ **`102/102` file Vitest (`582` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 4/4 trên trình duyệt (quỹ đạo 3D A→B, Drop Zone, dây mồi Tagline, Miệng hầm tàu, `0` lỗi console) đều xanh 100%.

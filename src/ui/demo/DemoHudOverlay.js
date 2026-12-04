@@ -1,4 +1,5 @@
-// @purpose: Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột theo Bass, phụ đề 7 Hồi song ngữ VI/EN, nút tua nhanh chương, Tạm dừng, Nhạc và Thoát Esc)
+// @purpose: Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc)
+import { getDemoAudioCredit } from '../../core/EngineeringDisclaimer.js';
 
 function isViLang(win) {
   try {
@@ -51,6 +52,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
       </div>
       <div class="demo-progress-track"><div id="demo-progress-fill" class="demo-progress-fill"></div></div>
       <div id="demo-chapters-row" class="demo-chapters-row"></div>
+      <div id="demo-music-credit" class="demo-music-credit"></div>
     `;
     doc.body?.appendChild(hudEl);
   }
@@ -63,10 +65,11 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const pauseBtn = doc.getElementById('btn-demo-pause');
   const muteBtn = doc.getElementById('btn-demo-mute');
   const stopBtn = doc.getElementById('btn-demo-stop');
+  const creditEl = doc.getElementById('demo-music-credit');
   const eqBars = Array.from(doc.querySelectorAll('#demo-eq-bars .demo-eq-bar'));
 
   let chapterBtns = [];
-  let lastState = { active: false, paused: false, muted: false, chapterIndex: 0, cue: null };
+  let lastState = { active: false, paused: false, muted: false, audioMode: 'music', chapterIndex: 0, cue: null };
 
   const renderChapterButtons = (chapters) => {
     if (!chaptersRow) return;
@@ -109,7 +112,23 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
       pauseBtn.textContent = lastState.paused ? (vi ? '▶ Tiếp' : '▶ Play') : (vi ? '⏸ Tạm dừng' : '⏸ Pause');
     }
     if (muteBtn) {
-      muteBtn.textContent = lastState.muted ? '🔇' : '🔊';
+      const mode = lastState.audioMode || (lastState.muted ? 'muted' : 'music');
+      muteBtn.textContent = mode === 'muted' ? '🔇' : (mode === 'cc0' ? '⚙️ CC0' : '🔊');
+      muteBtn.title = vi
+        ? 'Chuyển chế độ âm thanh: Nhạc nền Aylex / Âm CC0 Web Audio / Tắt tiếng'
+        : 'Switch audio mode: Aylex Music / CC0 Web Audio / Mute';
+    }
+    if (creditEl) {
+      const mode = lastState.audioMode || (lastState.muted ? 'muted' : 'music');
+      if (mode === 'cc0') {
+        creditEl.textContent = vi
+          ? '⚙️ Âm thanh tổng hợp thuần Web Audio (CC0 — Sạch thương mại Enterprise)'
+          : '⚙️ Procedural Web Audio Pulse (CC0 — Enterprise Commercial Safe)';
+      } else if (mode === 'muted') {
+        creditEl.textContent = vi ? '🔇 Đã tắt nhạc Demo · ' + getDemoAudioCredit('vi') : '🔇 Demo audio muted · ' + getDemoAudioCredit('en');
+      } else {
+        creditEl.textContent = `🎵 ${getDemoAudioCredit(vi ? 'vi' : 'en')}`;
+      }
     }
     if (stopBtn) {
       stopBtn.textContent = vi ? '⏹ Thoát (Esc)' : '⏹ Exit (Esc)';
@@ -132,7 +151,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
 
   const onTopClick = () => director.toggle();
   const onPauseClick = () => director.togglePause();
-  const onMuteClick = () => director.toggleMute();
+  const onMuteClick = () => (typeof director.cycleAudioMode === 'function' ? director.cycleAudioMode() : director.toggleMute());
   const onStopClick = () => director.stop({ restore: true });
   const onKeyDown = (ev) => {
     if (ev?.key === 'Escape' && director.isActive()) {

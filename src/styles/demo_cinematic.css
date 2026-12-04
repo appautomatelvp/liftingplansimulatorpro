@@ -145,6 +145,15 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
 
 .demo-chapters-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .demo-chapters-row::-webkit-scrollbar { display: none; }
+.demo-music-credit {
+  font-size: 9.5px;
+  font-family: 'JetBrains Mono', monospace;
+  color: rgba(203, 213, 225, 0.82);
+  text-align: right;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+body.theme-light-cad .demo-music-credit { color: #334155; }
 .demo-chapter-pill {
   flex: 1 1 0;
   padding: 2.5px 5px;

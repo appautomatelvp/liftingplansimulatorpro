@@ -25,7 +25,7 @@ export class EnvironmentManager {
     this.exrLoader = new EXRLoader();
     this.pmremGenerator = new THREE.PMREMGenerator(renderer);
     this.pmremGenerator.compileEquirectangularShader();
-    this.currentPresetId = 'liebherr_studio';
+    this.currentPresetId = 'industrial_daylight';
     this.currentHDREnvMap = null;
     this.sunLight = null;
     this.fillLight = null;
@@ -37,7 +37,7 @@ export class EnvironmentManager {
     this._baseFogFar = 225;
     this.initLights();
     this.ensureSkyDome();
-    this.applyPreset('liebherr_studio');
+    this.applyPreset('industrial_daylight');
     this.startRealtimeClock();
   }
 
@@ -123,7 +123,7 @@ export class EnvironmentManager {
   }
 
   applyVietnamHorizonAtmosphere(basePreset, customDate = null) {
-    const preset = basePreset || LIGHTING_PRESETS[this.currentPresetId] || LIGHTING_PRESETS.liebherr_studio;
+    const preset = basePreset || LIGHTING_PRESETS[this.currentPresetId] || LIGHTING_PRESETS.industrial_daylight;
     const timeInfo = getVietnamTimeInfo(customDate || new Date());
     const cfg = resolveAtmosphereConfig(preset, timeInfo);
     const applyLight = (light, spec) => {

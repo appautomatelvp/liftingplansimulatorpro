@@ -15,8 +15,8 @@ export const BRAND = {
     vi: 'Phần mềm mô phỏng phương án nâng hạ chuyên nghiệp'
   },
   domain: 'safelift3d.com',
-  versionLabel: 'V5.0',
-  standardsLine: 'ASME P30.1 · B30.9 / B30.20 · BTH-1'
+  versionLabel: 'V3.0',
+  standardsLine: 'Below-the-Hook 3D · Engineering Reference Calculation'
 };
 
 export const COPYRIGHT = {

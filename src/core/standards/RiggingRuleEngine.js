@@ -145,7 +145,7 @@ export function resolveSling(rec, {
         if (spec.isBlocked) {
             errors.push({ code: 'CHAIN_GRADE_BLOCKED', message: spec.error });
         }
-        label = `Xích hợp kim ${spec.grade ? spec.grade.toUpperCase() : 'G80'} · EN 818`;
+        label = `Xích hợp kim ${spec.grade ? spec.grade.toUpperCase() : 'G80'} · Reference`;
     } else if (type === 'web') {
         const width = (rec && rec.diaMm) || 60;
         spec = computeSyntheticSlingSpec({
@@ -156,7 +156,7 @@ export function resolveSling(rec, {
             parts,
             sf: currentSf
         });
-        label = `Cáp vải dẹt ${spec.widthOrDiaMm}mm · EN 1492-1`;
+        label = `Cáp vải dẹt ${spec.widthOrDiaMm}mm · Reference`;
     } else if (type === 'round_sling') {
         const dia = (rec && rec.diaMm) || 40;
         spec = computeSyntheticSlingSpec({
@@ -167,7 +167,7 @@ export function resolveSling(rec, {
             parts,
             sf: currentSf
         });
-        label = `Cáp vải tròn Ø${spec.widthOrDiaMm}mm · EN 1492-2`;
+        label = `Cáp vải tròn Ø${spec.widthOrDiaMm}mm · Reference`;
     } else if (type === 'grommet') {
         const d = (rec && rec.diaMm) || 22;
         const wireSpec = computeWireRopeSpec({
@@ -178,16 +178,16 @@ export function resolveSling(rec, {
             parts: parts * 2, // 2 body legs in endless grommet
             sf: currentSf
         });
-        // Grommet efficiency factor per IMCA M179 ≈ 1.8x single wire rope MBL
+        // Endless grommet efficiency reference ≈ 1.8x single wire rope MBL
         spec = {
             ...wireSpec,
-            standard: 'IMCA M179 / ASME B30.9 (Endless Grommet)',
+            standard: 'Engineering Mechanics Reference (Endless Wire Grommet)',
             slingType: 'grommet',
             mblT: Number((wireSpec.mblT * 0.90).toFixed(2)), // 1.8 / 2 = 0.9 efficiency on doubled parts
             wllT: Number(((wireSpec.mblT * 0.90) / currentSf).toFixed(2)),
             massKg: Number((wireSpec.massKg * 1.08).toFixed(1)) // seizing and core tucks
         };
-        label = `Cáp vòng kín Grommet Ø${d}mm · IMCA M179`;
+        label = `Cáp vòng kín Grommet Ø${d}mm · Reference`;
     } else {
         // Standard Steel Wire Rope IWRC / FC
         const d = (rec && rec.diaMm) || 22;
@@ -201,7 +201,7 @@ export function resolveSling(rec, {
             parts,
             sf: currentSf
         });
-        label = `Cáp thép ${d}mm ${coreKey.toUpperCase()} ${Rr} N/mm² · ISO 2408`;
+        label = `Cáp thép ${d}mm ${coreKey.toUpperCase()} ${Rr} N/mm² · Reference`;
     }
 
     // Handle Manual Overrides with Validation

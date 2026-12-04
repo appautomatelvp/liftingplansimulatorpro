@@ -80,7 +80,7 @@ export function computeWireRopeSpec({
     const EA_N = (coreData.modulusE_GPa * 1e9) * metalAreaM2 * p;
 
     return {
-        standard: 'ISO 2408 / BS EN 12385-4 / ASME B30.9',
+        standard: 'Engineering Mechanics Reference (Steel Wire Rope)',
         slingType: 'wire',
         diameterMm: d,
         tensileGrade: Rr,

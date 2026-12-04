@@ -57,7 +57,7 @@ export function checkLiftingBeam({
     return {
         isValid: isSafe,
         deviceType: 'lifting_beam',
-        standard: 'ASME BTH-1 / ASME B30.20',
+        standard: 'Engineering Mechanics Reference (Bending Beam)',
         steelGrade,
         designCategory,
         allowableStress: limits,
@@ -123,7 +123,7 @@ export function checkSpreaderBar({
     return {
         isValid: isSafe,
         deviceType: 'spreader_bar',
-        standard: 'ASME BTH-1 / BS EN 13155',
+        standard: 'Engineering Mechanics Reference (Compression Strut)',
         steelGrade,
         designCategory,
         spanM: span,

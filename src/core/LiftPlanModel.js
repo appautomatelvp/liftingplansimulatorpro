@@ -1,17 +1,17 @@
 /**
  * ============================================================================
  * LIFT PLAN DATA MODEL (LiftPlanModel.js)
- * Standard: ASME P30.1 (Planning for Load Handling Activities)
- * Co-Standards: ASME B30.9, ASME B30.20, ASME B30.26, ISO 3874, DNV-ST-N001
+ * Engineering Reference Calculation — Below-the-Hook Lifting Plan Document
  * ============================================================================
  */
 
 import { EngineeringEngine } from './EngineeringEngine.js';
 import { buildPdfBrandingChrome, renderRiskAssessmentSectionHTML } from './RiskAssessmentReport.js';
+import { renderDisclaimerHtml } from './EngineeringDisclaimer.js';
 
 export class LiftPlanModel {
     constructor(customData = {}) {
-        this.schemaVersion = '1.0.0-ASME-P30.1';
+        this.schemaVersion = '3.0.0-REFERENCE';
         this.timestamp = new Date().toISOString();
 
         // 1. GENERAL PROJECT & SITE METADATA
@@ -56,54 +56,56 @@ export class LiftPlanModel {
             ]
         };
 
-        // 4. CRANE EQUIPMENT & LOAD CHART (ISO 8686 / EN 13000)
+        // 4. USER-DEFINED HOOK REFERENCE ENVELOPE (BELOW-THE-HOOK 3.0)
         this.crane = {
-            model: customData.craneModel || 'ZPMC Post-Panamax STS Container Gantry Crane',
-            type: customData.craneType || 'STS_GANTRY',
-            boomLengthM: customData.boomLengthM || 65.0,
-            workingRadiusM: customData.workingRadiusM || 28.0,
-            maxRatedCapacityT: customData.maxRatedCapacityT || 65.0, // Rated capacity at 28m
-            boomAngleDeg: customData.boomAngleDeg || 0, // Horizontal boom
-            counterweightT: customData.counterweightT || 180.0,
+            model: customData.craneModel || 'User-Defined Hook Reference Envelope',
+            type: customData.craneType || 'HOOK_ENVELOPE',
+            boomLengthM: customData.boomLengthM || 0,
+            workingRadiusM: customData.workingRadiusM || 0,
+            maxRatedCapacityT: customData.maxRatedCapacityT || 50.0,
+            maxHeadroomM: customData.maxHeadroomM || 18.0,
+            daf: customData.daf || 1.05,
+            boomAngleDeg: customData.boomAngleDeg || 0,
+            counterweightT: customData.counterweightT || 0,
             fallsCount: customData.fallsCount || 4,
-            hookBlockMassKg: customData.hookBlockMassKg || 1200
+            hookBlockMassKg: customData.hookBlockMassKg || 500
         };
 
-        // 5. BELOW-THE-HOOK RIGGING GEAR (ASME B30.20, ASME B30.9, ASME B30.26)
+        // 5. BELOW-THE-HOOK RIGGING GEAR (ENGINEERING MECHANICS REFERENCE)
         this.rigging = {
-            spreaderType: customData.spreaderType || 'Modulift 40ft/20ft Telescopic Spreader',
+            spreaderType: customData.spreaderType || 'Modular Tubular Spreader Beam',
             spreaderMassKg: customData.spreaderMassKg || 9500,
             spreaderWllT: customData.spreaderWllT || 50.0,
             topBridle: {
-                slingType: 'Steel Wire Rope 6x36 IWRC EIPS (EN 13414)',
+                slingType: 'Steel Wire Rope 6x36 IWRC EIPS',
                 diameterMm: 36,
                 lengthM: 6.5,
-                slingAngleDeg: 60.0, // Angle to horizontal (beta >= 30 deg ASME B30.9)
+                slingAngleDeg: 60.0, // Angle to horizontal (beta >= 30 deg reference)
                 mblT: 145.0,
                 safetyFactor: 5.0,
                 wllT: 29.0,
                 ...(customData.topBridle || {})
             },
             shackles: customData.shackles || {
-                model: 'Crosby G-2130 Bolt-Type Anchor Shackle',
+                model: 'Forged Alloy Bolt-Type Bow Shackle',
                 wllT: 17.0,
                 safetyFactor: 6.0
             },
             lowerConnections: customData.lowerConnections || {
-                type: 'Direct Twistlock Pins (ISO 3874)',
+                type: 'Direct Container Twistlock Pins',
                 wllT: 17.0,
                 count: 4
             },
             accessoriesTotalMassKg: customData.accessoriesMassKg || 450
         };
 
-        // 6. ASME P30.1 RISK ASSESSMENT MATRIX (Probability x Severity)
+        // 6. RISK ASSESSMENT MATRIX (Probability x Severity)
         this.riskAssessment = [
             {
                 hazard: 'Sling failure due to sharp edges or extreme sling angle (< 30°)',
                 probability: 'LOW',
                 severity: 'CRITICAL',
-                mitigation: 'Inspect corner casting twistlocks; maintain bridle angle >= 60° (ASME B30.9).'
+                mitigation: 'Inspect lifting points and edge protectors; maintain bridle angle >= 60° where headroom permits.'
             },
             {
                 hazard: 'Excessive ground bearing pressure under crane legs / outriggers',
@@ -159,7 +161,7 @@ export class LiftPlanModel {
             appointedPerson: {
                 role: 'Appointed Person / Lifting Engineer',
                 name: customData.apName || 'Nguyen Van A, PE',
-                license: 'ASME P30.1 Certified / PE-77291',
+                license: 'Appointed Person / Rigging Engineer',
                 status: 'SIGNED',
                 date: this.metadata.datePrepared
             },
@@ -305,9 +307,9 @@ export class LiftPlanModel {
                 <line x1="${hookX}" y1="${hookY + 25}" x2="${bRight}" y2="${beamY}" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
                 <text x="${(hookX + bLeft) / 2 - 35}" y="${(hookY + beamY) / 2}" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">L1=${upperLen.toFixed(2)}m (α1=${upperAngle.toFixed(1)}°)</text>
 
-                <!-- Spreader Beam (ASME B30.20) -->
+                <!-- Spreader Beam (Reference Mechanics) -->
                 <rect x="${bLeft}" y="${beamY - 7}" width="${beamW}" height="14" fill="#d97706" stroke="#fbbf24" stroke-width="1.5" rx="3"/>
-                <text x="${midX}" y="${beamY + 4}" fill="#fef08a" font-size="9.5" font-weight="bold" font-family="monospace" text-anchor="middle">⇥ NÉN DẦM / COMPRESSION: ${compT.toFixed(1)} T ⇤ (ASME B30.20)</text>
+                <text x="${midX}" y="${beamY + 4}" fill="#fef08a" font-size="9.5" font-weight="bold" font-family="monospace" text-anchor="middle">⇥ NÉN DẦM / COMPRESSION: ${compT.toFixed(1)} T ⇤ (REF)</text>
 
                 <!-- Tier 2 Lower Slings -->
                 <line x1="${bLeft}" y1="${beamY + 7}" x2="${leftX}" y2="${topY}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
@@ -336,7 +338,7 @@ export class LiftPlanModel {
             <rect width="100%" height="100%" fill="url(#cadGridSide)"/>
 
             <text x="20" y="26" fill="#38bdf8" font-size="12" font-weight="bold" font-family="monospace">MẶT CẮT ĐỨNG CẠNH (SIDE ELEVATION X-Y) · TỶ LỆ KỸ THUẬT 1:50</text>
-            <text x="20" y="42" fill="#64748b" font-size="9.5" font-family="monospace">TIÊU CHUẨN THIẾT KẾ: ASME P30.1 / ASME B30.9 / ASME B30.20</text>
+            <text x="20" y="42" fill="#64748b" font-size="9.5" font-family="monospace">THAM CHIẾU NGUYÊN LÝ KỸ THUẬT · BELOW-THE-HOOK REFERENCE CALCULATION</text>
 
             <line x1="20" y1="${groundY}" x2="800" y2="${groundY}" stroke="#64748b" stroke-width="2" stroke-dasharray="8,4"/>
             <text x="30" y="${groundY + 16}" fill="#94a3b8" font-size="9" font-family="monospace">MẶT ĐẤT CHUẨN / GROUND DATUM (±0.000m)</text>
@@ -604,7 +606,7 @@ export class LiftPlanModel {
                         <th style="padding: 8px 10px;">SWL/WLL</th>
                         <th style="padding: 8px 10px;">Tải (%)</th>
                         <th style="padding: 8px 10px;">Hệ Số SF</th>
-                        <th style="padding: 8px 10px;">Tiêu Chuẩn ASME B30.9</th>
+                        <th style="padding: 8px 10px;">Tham Chiếu Cơ Học</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -621,10 +623,10 @@ export class LiftPlanModel {
         const bomItems = (this.liveRigging && this.liveRigging.bom) ? this.liveRigging.bom : [];
         if (!bomItems.length) {
             bomItems.push(
-                { itemNo: 1, category: 'Hook & Master Link', name: 'Móc Cẩu & Vòng Khuyên Cẩu Mẹ (Quad Sub-Assembly)', spec: `WLL ${this.crane.maxRatedCapacityT.toFixed(0)}T Grade 100`, quantity: 1, wllT: this.crane.maxRatedCapacityT, proofT: this.crane.maxRatedCapacityT * 2, standard: 'ASME B30.26 / EN 1677', remarks: 'Điểm treo chính' },
-                { itemNo: 2, category: 'Tier 1 Bridle Slings', name: 'Cáp Treo Dầm Tầng 1 (Chùm 4 nhánh)', spec: `Wire Rope Ø${this.rigging.topBridle.diameterMm}mm × L=${this.rigging.topBridle.lengthM.toFixed(2)}m`, quantity: 4, wllT: this.rigging.topBridle.wllT, proofT: this.rigging.topBridle.wllT * 2, standard: 'ASME B30.9', remarks: 'Hệ số an toàn 5:1' },
-                { itemNo: 3, category: 'Rigging Hardware', name: 'Ma Ní Móng Ngựa Crosby G-2130', spec: 'Crosby Alloy Steel WLL 17.0T', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'ASME B30.26', remarks: 'SF 6:1' },
-                { itemNo: 4, category: 'Cargo Pad-Eyes', name: 'Tai Cẩu Kiện Hàng (Corner Castings)', spec: 'ISO 1161 Steel Castings', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'ISO 1161 / ASME BTH-1', remarks: 'Điểm móc cố định' }
+                { itemNo: 1, category: 'Hook & Master Link', name: 'Móc Cẩu & Vòng Khuyên Cẩu Mẹ (Quad Sub-Assembly)', spec: `WLL ${this.crane.maxRatedCapacityT.toFixed(0)}T Grade 100`, quantity: 1, wllT: this.crane.maxRatedCapacityT, proofT: this.crane.maxRatedCapacityT * 2, standard: 'Reference', remarks: 'Điểm treo chính' },
+                { itemNo: 2, category: 'Tier 1 Bridle Slings', name: 'Cáp Treo Dầm Tầng 1 (Chùm 4 nhánh)', spec: `Wire Rope Ø${this.rigging.topBridle.diameterMm}mm × L=${this.rigging.topBridle.lengthM.toFixed(2)}m`, quantity: 4, wllT: this.rigging.topBridle.wllT, proofT: this.rigging.topBridle.wllT * 2, standard: 'Reference', remarks: 'Hệ số an toàn 5:1' },
+                { itemNo: 3, category: 'Rigging Hardware', name: 'Ma Ní Móng Ngựa Chốt An Toàn (Safety Bow Shackle)', spec: 'Forged Alloy Steel WLL 17.0T', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'Reference', remarks: 'SF 6:1' },
+                { itemNo: 4, category: 'Cargo Pad-Eyes', name: 'Tai Cẩu Kiện Hàng (Corner Castings / Pad-Eyes)', spec: 'Structural Steel Lifting Points', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'Reference', remarks: 'Điểm móc cố định' }
             );
         }
 
@@ -691,7 +693,7 @@ export class LiftPlanModel {
                         <th style="padding: 8px 10px;">Lực Căng Cáp Max (T)</th>
                         <th style="padding: 8px 10px;">Lực Xé Ngang Kiện Hàng</th>
                         <th style="padding: 8px 10px;">Yêu Cầu Chiều Cao (Headroom)</th>
-                        <th style="padding: 8px 10px;">Khuyến Nghị Kỹ Sư (ASME P30.1)</th>
+                        <th style="padding: 8px 10px;">Khuyến Nghị Kỹ Sư (Reference)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -720,7 +722,7 @@ export class LiftPlanModel {
                         <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #34d399;">T1: ${tB1.toFixed(2)} T<br/>T2: ${tB2.toFixed(2)} T</td>
                         <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">Triệt tiêu 100% lực xé ngang vào hàng (Dầm gánh chịu lực nén)</td>
                         <td style="padding: 8px 10px;">Yêu cầu chiều cao tiêu chuẩn tự do</td>
-                        <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">CẤU HÌNH VÀNG CHUẨN ASME B30.9 &amp; B30.20: Bảo vệ kiện hàng và tai cẩu tối đa!</td>
+                        <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">CẤU HÌNH TỐI ƯU NGUYÊN LÝ CƠ HỌC: Bảo vệ kiện hàng và tai cẩu tối đa!</td>
                     </tr>
                 </tbody>
             </table>
@@ -827,7 +829,7 @@ export class LiftPlanModel {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ASME P30.1 Lift Plan Document - ${this.metadata.planId}</title>
+    <title>Below-the-Hook Lift Plan Reference Document - ${this.metadata.planId}</title>
     <style>
         @page { size: A4; margin: 10mm 12mm; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; font-size: 11.5px; line-height: 1.45; }
@@ -875,8 +877,8 @@ export class LiftPlanModel {
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 24px;">🏗️</span>
                 <div>
-                    <h1 style="font-size: 18px; font-weight: 900; letter-spacing: 0.5px;">CRITICAL LIFT PLAN &amp; PHƯƠNG ÁN NÂNG HẠ KỸ THUẬT CHUẨN ASME P30.1</h1>
-                    <div style="font-size: 11px; color: #94a3b8;">Standard Compliance: ASME P30.1 · ASME B30.9 / B30.20 / B30.26 · OSHA 1910.184 · ISO 3874 · DNV-ST-N001</div>
+                    <h1 style="font-size: 18px; font-weight: 900; letter-spacing: 0.5px;">BELOW-THE-HOOK LIFT PLAN &amp; PHƯƠNG ÁN NÂNG HẠ KỸ THUẬT</h1>
+                    <div style="font-size: 11px; color: #94a3b8;">Engineering Mechanics Reference Calculation · Below-the-Hook 3D Simulation</div>
                 </div>
             </div>
             <div style="margin-top: 12px; font-size: 12px;">
@@ -892,11 +894,11 @@ export class LiftPlanModel {
     </div>
 
     ${screenshotUrl ? `
-    <!-- 3D Rigging Elevation & Arrangement Drawing (ASME P30.1 Digital Twin View) -->
+    <!-- 3D Rigging Elevation & Arrangement Drawing -->
     <div class="box-card" style="padding: 12px; text-align: center;">
         <div style="font-size: 11px; font-weight: bold; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px; text-align: left; display: flex; justify-content: space-between;">
             <span>Mô Hình 3D Hiện Trường &amp; Bố Trí Dây Cáp (Digital Twin Simulation View)</span>
-            <span style="color: #38bdf8;">ASME P30.1 §3-1.3 Visual Verification</span>
+            <span style="color: #38bdf8;">3D Visual Geometry Reference</span>
         </div>
         <img src="${screenshotUrl}" style="max-width: 100%; max-height: 480px; border-radius: 6px; border: 1px solid #475569; object-fit: contain; width: 100%; background: #070b12;" alt="3D Lift Arrangement">
     </div>
@@ -986,11 +988,11 @@ export class LiftPlanModel {
         </div>
     </div>
 
-    <!-- MỤC 3: PHÂN TÍCH CHI TIẾT TỪNG SỢI CÁP & GÓC NÂNG ASME B30.9 -->
+    <!-- MỤC 3: PHÂN TÍCH CHI TIẾT TỪNG SỢI CÁP & GÓC NÂNG -->
     <div class="box-card">
-        <h3>4. PHÂN TÍCH CHI TIẾT LỰC CĂNG TỪNG SỢI CÁP &amp; HỆ SỐ GÓC LAF (ASME B30.9)</h3>
+        <h3>4. PHÂN TÍCH CHI TIẾT LỰC CĂNG TỪNG SỢI CÁP &amp; HỆ SỐ GÓC LAF (THAM CHIẾU CƠ HỌC)</h3>
         <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px;">
-            Tiêu chuẩn đánh giá: ASME B30.9 §9-2.10 &amp; OSHA 1910.184 / 1926.251 · Công thức: LAF = 1 / sin(α) · Lực căng nhánh T = (W / N) × LAF
+            Tham chiếu nguyên lý cơ học nâng hạ · Công thức: LAF = 1 / sin(α) · Lực căng nhánh T = (W / N) × LAF
         </div>
         ${this.generatePerCableAnalysisTableHTML()}
     </div>
@@ -999,7 +1001,7 @@ export class LiftPlanModel {
     <div class="box-card">
         <h3>5. BẢNG THIẾT BỊ RÁP BỘ HOÀN CHỈNH (RIGGING HARDWARE BILL OF MATERIALS - BOM)</h3>
         <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px;">
-            Danh mục đầy đủ các trang thiết bị dưới móc cẩu (Below-the-Hook Rigging Assembly) chuẩn ASME B30.20, ASME B30.26 và EN 1677.
+            Danh mục đầy đủ các trang thiết bị dưới móc cẩu (Below-the-Hook Rigging Assembly) phục vụ kiểm tra kỹ thuật và quản lý kho dụng cụ.
         </div>
         ${this.generateRiggingBOMTableHTML()}
     </div>
@@ -1013,17 +1015,17 @@ export class LiftPlanModel {
         ${this.generateSafetyComparisonTableHTML()}
     </div>
 
-    <!-- MỤC 6: BẢNG KIỂM ĐỊNH TUÂN THỦ AN TOÀN KỸ THUẬT -->
+    <!-- MỤC 6: BẢNG KIỂM TRA NGUYÊN LÝ AN TOÀN KỸ THUẬT -->
     <div class="box-card">
-        <h3>7. KIỂM ĐỊNH TUÂN THỦ AN TOÀN KỸ THUẬT TỔNG THỂ (ANALYTICAL AUDIT MATRIX)</h3>
+        <h3>7. KIỂM TRA NGUYÊN LÝ AN TOÀN KỸ THUẬT TỔNG THỂ (REFERENCE AUDIT MATRIX)</h3>
         <table style="margin-top: 8px;">
             <thead>
                 <tr>
-                    <th>Hạng Mục Kiểm Định</th>
+                    <th>Hạng Mục Kiểm Tra</th>
                     <th>Giá Trị Phân Tích Thực Tế</th>
-                    <th>Giới Hạn Tiêu Chuẩn Cho Phép</th>
+                    <th>Ngưỡng Tham Chiếu</th>
                     <th>Trạng Thái</th>
-                    <th>Tiêu Chuẩn Viện Dẫn</th>
+                    <th>Cơ Sở Tham Chiếu</th>
                 </tr>
             </thead>
             <tbody>
@@ -1034,7 +1036,7 @@ export class LiftPlanModel {
 
     <!-- MỤC 7: MA TRẬN ĐÁNH GIÁ RỦI RO -->
     <div class="box-card">
-        <h3>8. ASME P30.1 MA TRẬN ĐÁNH GIÁ RỦI RO &amp; BIỆN PHÁP KIỂM SOÁT (RISK ASSESSMENT)</h3>
+        <h3>8. MA TRẬN ĐÁNH GIÁ RỦI RO &amp; BIỆN PHÁP KIỂM SOÁT (RISK ASSESSMENT)</h3>
         <table style="margin-top: 8px;">
             <thead>
                 <tr>
@@ -1075,6 +1077,9 @@ export class LiftPlanModel {
 
     <!-- MỤC 10: INTEGRATED JSA / HSE RISK ASSESSMENT PAGE -->
     ${jsaRiskPageHtml}
+
+    <!-- Engineering Disclaimer (SafeLift3D 3.0 Legal Compliance) -->
+    ${renderDisclaimerHtml('vi')}
 
     <!-- Document Footer -->
     ${branding.footerHtml}

@@ -36,7 +36,7 @@ export const QUALITY_TIERS = {
         antialias: true, msaaSamples: 0, maxDPR: 1.5, bypassComposer: true
     },
     studio: {
-        id: 'studio', name: 'CAD / Liebherr Studio (Sắc Nét)', shadowMapSize: 2048, shadowType: 'pcf',
+        id: 'studio', name: 'CAD / Industrial Studio (Sắc Nét)', shadowMapSize: 2048, shadowType: 'pcf',
         aoEnabled: false, bloomEnabled: false, smaaEnabled: false,
         antialias: true, msaaSamples: 4, maxDPR: 2.0, bypassComposer: true
     },

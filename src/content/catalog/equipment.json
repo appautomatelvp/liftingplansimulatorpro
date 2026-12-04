@@ -4,7 +4,7 @@
     {
       "id": "modulift_spreader",
       "kind": "beam",
-      "name": "Modulift Spreader",
+      "name": "Modular Tubular Spreader Beam",
       "meshUrl": "/assets/models/modulift_spreader.glb",
       "swlT": 40,
       "tags": ["spreader", "modular"]
@@ -12,7 +12,7 @@
     {
       "id": "crosby_shackle_17t",
       "kind": "hardware",
-      "name": "Crosby Bow Shackle 17t",
+      "name": "Forged Safety Bow Shackle 17t",
       "meshUrl": "/assets/models/crosby_shackle.glb",
       "swlT": 17,
       "tags": ["shackle", "bow"]
