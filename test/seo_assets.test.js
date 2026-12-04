@@ -8,6 +8,8 @@ import { SEO_ROUTE_PAIRS } from '../scripts/generate-sitemap.mjs';
 const ALL_SEO_HTML_FILES = [
   'index.html',
   'vi/index.html',
+  'academy/index.html',
+  'vi/cam-nang/index.html',
   'gallery/index.html',
   'vi/thu-vien-mau/index.html',
   'tools/sling-tension-calculator/index.html',

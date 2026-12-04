@@ -8,6 +8,8 @@ const USER_FACING_HTML_FILES = [
   'app/index.html',
   'index.html',
   'vi/index.html',
+  'academy/index.html',
+  'vi/cam-nang/index.html',
   'gallery/index.html',
   'vi/thu-vien-mau/index.html',
   'tools/sling-tension-calculator/index.html',

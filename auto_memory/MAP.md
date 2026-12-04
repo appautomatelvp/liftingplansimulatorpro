@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 10:37 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: f50ce91 feat(v3-phase1): complete Below-the-Hook Hook Envelope, IP/legal shield, Demo CC0 audio & Community Free Core (5 seconds ago)
-Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-04 10:49 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: 7097c20 docs(memory): record SafeLift3D 3.0 Phase 1 completion and re-lock LOCK-02/03/06 (11 minutes ago)
+Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3081 dòng)
@@ -39,7 +39,6 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/state.js (629 dòng)
 - src/sim/telemetry.js (1054 dòng)
 - src/sim/weather_fx.js (596 dòng)
-- test/cable_morphology_and_deformation.test.js (426 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
 - src/seo/mini_tools_engine.js
@@ -49,6 +48,7 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
+| `academy/index.html` | 78 |  |
 | `app/index.html` | 3081 |  ⚠️>300 |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
@@ -80,7 +80,7 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  |
 | `gallery/index.html` | 37 |  |
-| `index.html` | 196 |  |
+| `index.html` | 197 |  |
 | `jsconfig.json` | 19 |  |
 | `package.json` | 42 |  |
 | `playwright.auth.config.js` | 28 |  |
@@ -98,9 +98,15 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `scripts/capture-screens.js` | 56 |  |
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
-| `scripts/generate-sitemap.mjs` | 54 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
+| `scripts/generate-sitemap.mjs` | 55 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
 | `scripts/manual_ban_giao.ps1` | 167 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
 | `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
+| `src/academy/academy.css` | 189 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D Công Khai SafeLift3D 3.0 (tab chuyên mục, ô tìm kiếm, sơ đồ SVG & nút vào 3D) |
+| `src/academy/academy_renderer.js` | 144 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D Công Khai (chuyển 3 tab, tìm kiếm tức thì, sơ đồ SVG & nút vào Xưởng 3D) |
+| `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
+| `src/academy/cargo_standards_data.js` | 140 | Dữ liệu học thuật 2D song ngữ VI/EN cho 8 nhóm Quy chuẩn Container & Hàng Siêu trường Siêu trọng (kích thước, gù góc, đà kê & mở 3D) |
+| `src/academy/gear_anatomy_data.js` | 204 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
+| `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
 | `src/app/boot.js` | 79 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
@@ -528,6 +534,7 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/utils/localCadVault.js` | 109 | Lưu trữ bền vững file 3D nặng (.GLB/.OBJ/.STL) do người dùng upload bằng IndexedDB nội bộ trình duyệt (0 đồng, chống tràn localStorage 5MB) |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
 | `tailwind.config.js` | 12 |  |
+| `test/academy_2d_hub.test.js` | 55 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
 | `test/admin_users.test.js` | 56 |  |
 | `test/all_16_cargos_hyper_realism.test.js` | 132 | Bộ kiểm thử Golden Physics Gate cho toàn bộ 16 loại hàng (chiều cao thực trueTopY, đà kê dunnage đúng trục, collider ghép Rapier3D, dấu nền dốc -tan(slope), chống lăn lộn ngược & chống báo gãy giả khi đứng yên) |
 | `test/app_check_config.test.js` | 29 |  |
@@ -541,11 +548,3 @@ Tổng: 500 file, 92692 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/audio.test.js` | 265 |  ⚠️>250 |
 | `test/auth_screen.test.js` | 58 |  |
 | `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
-| `test/cable_dynamics_xpbd.test.js` | 107 |  |
-| `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
-| `test/cable_whip_recoil.test.js` | 92 |  |
-| `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
-| `test/cargo_labels.test.js` | 63 |  |
-| `test/catalog_client.test.js` | 94 |  |
-| `test/chain_interlock_and_whip_ccd.test.js` | 158 | Kiểm chứng công thức lồng vòng xuyên lỗ rỗng 0mm xuyên (Hook→Master→Coupling→Xích), làm mượt xích chùng Laplacian+Resampling & CCD cáp đứt hình Hộp + Hình Trụ (Pressure Vessel 19.75m) |
-| `test/cms_data.test.js` | 187 |  |

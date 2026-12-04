@@ -8,6 +8,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 export const SEO_ROUTE_PAIRS = [
   { en: '/', vi: '/vi/', priority: '1.0', changefreq: 'weekly' },
+  { en: '/academy/', vi: '/vi/cam-nang/', priority: '0.95', changefreq: 'weekly' },
   { en: '/gallery/', vi: '/vi/thu-vien-mau/', priority: '0.9', changefreq: 'weekly' },
   { en: '/tools/sling-tension-calculator/', vi: '/vi/cong-cu/tinh-luc-cang-cap/', priority: '0.9', changefreq: 'monthly' },
   { en: '/tools/rigging-wll-lookup/', vi: '/vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/', priority: '0.9', changefreq: 'monthly' },
