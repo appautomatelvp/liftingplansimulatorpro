@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 20:01 [feat] Hoàn thiện SafeLift3D 3.2B: phá cache ?v=v8 đồng bộ 4 mã Reefer, chụp lại 24 ảnh 3/4 sạch không ma ní, tắt viền vàng mặc định, mở Trình xem 3D cho đủ 23 kiện (gồm 8 Hàng Dự Án & OOG trên Flat Rack), thêm phân loại 10 họ + nút đổi cỡ trực tiếp + mô tả chi tiết & bảng ISO đầy đủ + chỉnh thông số truyền sang /app/
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 8ef2318
+- File: src/graphics/IsoContainerGlbLoader.js,scripts/capture-cargo-thumbs.mjs,src/academy/academy_iso_profiles.js,src/academy/academy_project_profiles.js,src/academy/academy_project_3d.js,src/academy/academy_3d_param_ui.js,src/academy/academy_3d_viewer_ui.js,src/academy/academy_3d_viewer.js,src/academy/academy_renderer.js,src/seo/url_launch_apply.js
+
 ## 2026-12-04 19:30 [feat] Nâng cấp SafeLift3D 3.2: thư viện 10 Họ / 35 Mã ISO / 46 file .glb nguyên bản v8.0, khóa cứng kích thước nguyên bản ISO 668, bảo vệ thân bồn trắng/inox ISO Tank (22T8/42T6), tái cấu trúc Tab 1 (1.1A + 1.1B) và đồng bộ Cẩm nang 23 thẻ + ảnh 3/4 + trình xem 3D đủ 3 biến thể
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 02111fb
 - File: src/core/IsoContainerCatalog.js,src/core/iso/IsoSpecsStandard.js,src/core/iso/IsoSpecsSpecial.js,src/sim/session/presets/IsoDimensionLockHelper.js,src/ui/IsoFamilyTabsUi.js,src/ui/IsoContainerSelectorUi.js,src/graphics/ContainerPaintAndContrast.js,src/academy/academy_3d_viewer.js,app/index.html

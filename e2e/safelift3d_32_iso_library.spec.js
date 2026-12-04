@@ -6,6 +6,7 @@ const ACADEMY_URL = 'http://127.0.0.1:5179/vi/cam-nang/';
 
 test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + Strict ISO Lock', () => {
   test('verifies Tab 1 10-family UI, Strict ISO 668 dimension lock, special GLBs & 0 console errors', async ({ page }) => {
+    test.setTimeout(150000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
     page.on('console', (msg) => {
@@ -138,14 +139,50 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     });
     expect(brokenImgs).toEqual([]);
 
-    // Open Hard-Top 22U6 in 3D viewer -> test ClosedRoof/OpenRoof switch & clean close!
-    await page.locator('[data-open-academy-3d="22U6"]').first().click();
+    // Open Flat Rack 42P3 in 3D viewer -> verify yellow cage OFF, sibling chips, full ISO specs, OOG editor & URL carry-over!
+    await page.locator('[data-open-academy-3d="42P3"]').first().click();
     await page.waitForSelector('#ac3d-viewer-backdrop canvas', { timeout: 15000 });
-    await expect(page.locator('[data-ac3d-var="openRoof"]')).toBeVisible();
-    await page.locator('[data-ac3d-var="openRoof"]').click();
-    await page.waitForTimeout(500);
+    await expect(page.locator('[data-ac3d-cage]')).toContainText(/TẮT|OFF/);
+    await expect(page.locator('[data-ac3d-fam]')).toHaveCount(10);
+    await expect(page.locator('[data-ac3d-code="45P3"]')).toBeVisible();
+    await expect(page.locator('.ac3d-profile-box')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="weight"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="oogL"]')).toBeVisible();
+    // Switch sibling directly 42P3 -> 22R1 via family button (Reefer)
+    await page.locator('[data-ac3d-fam="reefer"]').click();
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-ac3d-code="42R1"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-code="L5R1"]')).toBeVisible();
     await page.locator('[data-ac3d-close]').click();
     await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
+
+    // Open a Project Cargo (Transformer) in 3D viewer -> verify editable L/W/H/Weight, 0 CoG controls & launch URL carry-over!
+    await page.locator('[data-open-project-3d="transformer"]').first().click();
+    await page.waitForSelector('#ac3d-viewer-backdrop canvas', { timeout: 15000 });
+    await expect(page.locator('[data-ac3d-param="L"]')).toBeVisible();
+    await expect(page.locator('[data-ac3d-param="weight"]')).toBeVisible();
+    await page.locator('[data-ac3d-param-num="L"]').fill('7.20');
+    await page.locator('[data-ac3d-param-num="L"]').dispatchEvent('change');
+    await page.locator('[data-ac3d-param-num="weight"]').fill('92.5');
+    await page.locator('[data-ac3d-param-num="weight"]').dispatchEvent('change');
+    const href = await page.locator('[data-ac3d-launch]').getAttribute('href');
+    expect(href).toContain('cargo=transformer');
+    expect(href).toContain('L=7.20');
+    expect(href).toContain('load=92.5');
+    await page.locator('[data-ac3d-close]').click();
+    await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
+
+    // Follow the generated /app/ carry-over URL and verify /app/ keeps exact L=7.20 & load=92.5!
+    await page.goto(`http://127.0.0.1:5179${href}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 35000 });
+    await page.waitForTimeout(400);
+    const carried = await page.evaluate(() => {
+      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+      return { cargoType: s?.cargoType, L: s?.L, weight: s?.weight };
+    });
+    expect(carried.cargoType).toBe('transformer');
+    expect(carried.L).toBeCloseTo(7.20, 2);
+    expect(carried.weight).toBeCloseTo(92.5, 1);
 
     expect(errors).toEqual([]);
   });

@@ -124,27 +124,37 @@ async function run() {
         const phy = window.__LIFTING_RUNTIME__?.phy;
         if (!sc || !renderer || !origCam || !st) return null;
 
-        // Identify cargo root reliably via userData.gearKind === 'cargo' (stamped on ALL 17 cargo types!)
-        const keepAncestors = new Set();
+        // Identify cargo root reliably via userData.gearKind === 'cargo', then keep ONLY the pure cargo visual
+        // (strictly hiding padEyeMeshes, hwMeshes/shackles, CoG gizmos, brand plates & dunnage!)
+        let cargoRoot = null;
         sc.traverse((o) => {
-          if (o.userData?.gearKind === 'cargo' || o.name === 'isoContainerGlbHolder' || o.name === 'flatRackOogCargo') {
-            let cur = o;
-            while (cur) { keepAncestors.add(cur); cur = cur.parent; }
-          }
+          if (!cargoRoot && o.userData?.gearKind === 'cargo' && o.parent === sc) cargoRoot = o;
         });
 
         const savedVis = [];
+        const hideObj = (obj) => { savedVis.push([obj, obj.visible]); obj.visible = false; };
+
         sc.children.forEach((ch) => {
           const n = String(ch.name || '').toLowerCase();
           const isEnv = ch.isLight || n.includes('sky') || n.includes('grid') || n.includes('floor') || n.includes('ground') || n.includes('light');
-          if (keepAncestors.has(ch) || isEnv) return;
-          // Hide non-cargo top-level groups (slings, hook, beams, crane, gizmos)
-          savedVis.push([ch, ch.visible]);
-          ch.visible = false;
+          if (ch === cargoRoot || isEnv) return;
+          hideObj(ch);
         });
-        keepAncestors.forEach((o) => { o.visible = true; });
+        if (cargoRoot) {
+          cargoRoot.visible = true;
+          cargoRoot.children.forEach((ch) => {
+            const isPureVisual = Boolean(
+              ch.userData?.meshKey
+              || ch.userData?.isoSpec
+              || ch.getObjectByName?.('isoContainerGlbHolder')
+              || ch.name === 'isoContainerGlbHolder'
+            );
+            if (!isPureVisual) hideObj(ch);
+          });
+        }
         sc.traverse((o) => {
-          if (o.userData?.isCADEdge || /brand/i.test(String(o.name || ''))) o.visible = false;
+          const nm = String(o.name || '');
+          if (o.userData?.isCADEdge || /brand|lpBase|padeye|shackle|cog/i.test(nm)) hideObj(o);
         });
 
         // Clone clean camera with zero viewOffset & dead-center 3/4 isometric framing

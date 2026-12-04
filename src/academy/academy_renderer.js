@@ -36,17 +36,18 @@ export function renderGearCardHtml(item, lang = 'vi') {
 export function renderCargoCardHtml(item, lang = 'vi') {
   const isEn = lang === 'en';
   const url = buildLaunch3dUrl(item.launchParams);
-  const canOrbit3d = Boolean(item.isoCode);
+  const projectCargoId = !item.isoCode ? (item.launchParams?.cargo || item.id) : null;
+  const triggerAttr = item.isoCode
+    ? `data-open-academy-3d="${esc(item.isoCode)}"`
+    : `data-open-project-3d="${esc(projectCargoId)}"`;
   const thumbSrc = item.thumb ? `/images/cargo-thumbs/${item.thumb}` : '';
   const visualHtml = thumbSrc
-    ? `<div class="academy-thumb-wrap"${canOrbit3d ? ` data-open-academy-3d="${esc(item.isoCode)}" title="${isEn ? 'Click to orbit 3D model' : 'Bấm vào hình để xoay khối 3D'}"` : ''}>
+    ? `<div class="academy-thumb-wrap" ${triggerAttr} title="${isEn ? 'Click to orbit & configure 3D model' : 'Bấm vào hình để xoay 3D & chỉnh thông số'}">
         <img class="academy-thumb-img" src="${esc(thumbSrc)}" alt="${esc(item.title[lang])}" loading="lazy" width="480" height="300">
-        <span class="academy-thumb-pill">${canOrbit3d ? (isEn ? '🧊 Click to Orbit 3D' : '🧊 Bấm để xoay 3D') : (isEn ? '📐 3/4 Isometric View' : '📐 Ảnh 3D góc chéo 3/4')}</span>
+        <span class="academy-thumb-pill">${isEn ? '🧊 Click to Orbit 3D' : '🧊 Bấm để xoay 3D'}</span>
       </div>`
-    : `<div class="academy-svg"${canOrbit3d ? ` data-open-academy-3d="${esc(item.isoCode)}" style="cursor:pointer;"` : ''}>${renderAcademyDiagramSvg(item.diagramId)}</div>`;
-  const inspectBtn = canOrbit3d
-    ? `<button type="button" class="btn btn-sm" data-open-academy-3d="${esc(item.isoCode)}" style="background:#1e293b;color:#f5c518;border:1px solid rgba(245,197,24,.45);cursor:pointer;">🧊 ${isEn ? 'Orbit 3D' : 'Xoay khối 3D'}</button>`
-    : '';
+    : `<div class="academy-svg" ${triggerAttr} style="cursor:pointer;">${renderAcademyDiagramSvg(item.diagramId)}</div>`;
+  const inspectBtn = `<button type="button" class="btn btn-sm" ${triggerAttr} style="background:#1e293b;color:#f5c518;border:1px solid rgba(245,197,24,.45);cursor:pointer;">🧊 ${isEn ? 'Orbit 3D & Specs' : 'Xoay 3D & Thông số'}</button>`;
   return `<article class="academy-card" data-academy-id="${esc(item.id)}">
     <div class="academy-card-head">
       <span class="academy-badge">${esc(item.badge)}</span>
@@ -146,14 +147,15 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
 
   if (gridEl) {
     gridEl.addEventListener('click', async (e) => {
-      const trigger = e.target?.closest?.('[data-open-academy-3d]');
-      if (!trigger) return;
-      const isoCode = trigger.getAttribute('data-open-academy-3d');
-      if (!isoCode) return;
+      const isoTrigger = e.target?.closest?.('[data-open-academy-3d]');
+      const projTrigger = e.target?.closest?.('[data-open-project-3d]');
+      if (!isoTrigger && !projTrigger) return;
+      const isoCode = isoTrigger?.getAttribute('data-open-academy-3d') || null;
+      const projectCargoId = projTrigger?.getAttribute('data-open-project-3d') || null;
       try {
         // On-Demand lazy dynamic import: 0 KB WebGL/Three.js loaded until user clicks!
         const { openAcademy3dViewer } = await import('./academy_3d_viewer.js');
-        await openAcademy3dViewer({ isoCode, lang });
+        await openAcademy3dViewer({ isoCode, projectCargoId, lang });
       } catch (err) {
         console.error('❌ [ACADEMY - openAcademy3dViewer]: không mở được trình xem 3D', err);
       }

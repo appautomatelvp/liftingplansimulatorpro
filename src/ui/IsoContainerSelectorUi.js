@@ -196,8 +196,31 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const isoParam = qs.get('iso');
     const varParam = qs.get('variant') || undefined;
     const colParam = qs.get('color') || undefined;
+    const loadParam = qs.has('load') ? Number(qs.get('load')) : null;
+    const hasOogParam = qs.has('oog') || qs.has('oogL') || qs.has('oogW') || qs.has('oogH');
     if (isoParam && getIsoContainerSpec(isoParam)) {
-      setTimeout(() => applyIsoSelection(isoParam, { variant: varParam, color: colParam }), 120);
+      setTimeout(() => {
+        const st = getState();
+        const prevOog = st ? {
+          oogHasCargo: st.oogHasCargo, oogOh: st.oogOh, oogOwL: st.oogOwL, oogOwR: st.oogOwR,
+          oogOlF: st.oogOlF, oogOlR: st.oogOlR, oogCargoL: st.oogCargoL, oogCargoW: st.oogCargoW, oogCargoH: st.oogCargoH
+        } : null;
+        applyIsoSelection(isoParam, { variant: varParam, color: colParam });
+        if (st && Number.isFinite(loadParam) && loadParam > 0) {
+          st.weight = loadParam;
+          st.weightUserSet = true;
+          const setVal = (id, v) => { const el = doc.getElementById(id); if (el) el.value = String(v); };
+          setVal('inp-Weight', loadParam);
+          setVal('num-Weight', loadParam);
+          const vw = doc.getElementById('v-Weight');
+          if (vw) vw.textContent = String(loadParam);
+        }
+        if (st && hasOogParam && prevOog) {
+          Object.assign(st, prevOog);
+          win.syncOogCargoUI?.(false);
+          getApi()?.rebuildCargoAndRig?.(false);
+        }
+      }, 120);
     }
   } catch { /* ignore */ }
 

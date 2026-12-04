@@ -3,9 +3,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MAX_CACHE_ENTRIES = 6;
+const GLB_ASSET_VERSION = 'v8';
 const _loader = new GLTFLoader();
 const _cache = new Map(); // url -> { scene, rawSize, rawMin, measuredDeckTopY }
 const _inflight = new Map(); // url -> Promise
+
+export function withGlbCacheBust(url) {
+  if (!url) return url;
+  return url.includes('?') ? url : `${url}?v=${GLB_ASSET_VERSION}`;
+}
 
 function disposeObjectTree(root) {
   if (!root) return;
@@ -192,7 +198,7 @@ export async function loadIsoContainerGlb(url, opts = {}) {
   if (!promise) {
     promise = new Promise((resolve, reject) => {
       _loader.load(
-        url,
+        withGlbCacheBust(url),
         (gltf) => {
           try {
             const entry = normalizeParsedGlb(gltf.scene);

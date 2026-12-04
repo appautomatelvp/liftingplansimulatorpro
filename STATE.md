@@ -59,13 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.2 (`auto_memory/PLAN.md` — 6/6 Pha ✅, 0 chạm `[LOCK-01..06]`):**
-  - **Thư viện 10 Họ · 35 Mã ISO · 46 file `.glb` v8.0 nguyên bản** (tách gọn `src/core/iso/IsoSpecsStandard.js` + `IsoSpecsSpecial.js` + `IsoContainerCatalog.js`, kiểm toán 46/46 file `minY=0`, trục `X`, `0%` thương hiệu thứ 3).
-  - **Khóa cứng kích thước nguyên bản ISO 668 (`IsoDimensionLockHelper.js` + `DimensionsAndOogSteppersBinder.js` + `CargoIsoAndOogActions.js`):** Khi chọn bất kỳ mã nào trong 35 Container ISO, toàn bộ thanh kéo, ô số, nút `+/-` và preset `L/W/H` đều bị khóa nguyên bản kèm huy hiệu `🔒 Khóa chuẩn ISO 668`; chỉ mở khóa tự do cho 8 khối Hàng Dự Án phi-ISO.
-  - **Vật lý & Màu sắc chuyên biệt 35 mã:** Nạp `42R1` nguyên bản, bù trừ bản lề `+28 mm` cho Open Side (`22G3/45G3`), bạt động `40×18` mở rộng cho Half-Height `28U1`, Hard-Top (`22U6/42U6/45U6`) `ClosedRoof/OpenRoof`, Fixed-End FR (`22P1/42P1`), Platform (`29P0/42P0`), Pallet-Wide (`4EG1/LEG1` phủ bì `2.500 m` / bước gù `2.438 m`), Offshore `12G1` (`2.991 m`), khóa trắng phản nhiệt 4 mã Reefer (`22R1/42R1/45R1/L5R1`), và **bảo vệ thân bồn trắng/inox cho ISO Tank (`22T6/22T8/42T6`)** chỉ sơn khung thép `corten_paint`.
-  - **Tab 1 §1.1 & Cẩm nang 2D/3D:** Tái cấu trúc Tab 1 thành `1.1A (10 Họ · 35 Mã ISO)` + `1.1B (8 Khối Hàng Dự Án)`; Cẩm nang (`/vi/cam-nang/` & `/academy/`) đủ **23 thẻ kiện hàng** phủ trọn 35 mã ISO + 8 Hàng Dự Án, kèm **23 ảnh tĩnh 2D góc 3/4 chụp từ `.glb` thật** và trình xem 3D hỗ trợ đủ 3 kiểu công tắc biến thể (`WithTarp/NoTarp`, `ClosedRoof/OpenRoof`, `Erected/Collapsed`).
-  - **Bảo toàn 100% thành quả 3.1B & 3.1C:** Vỏ sạch mịn không rỉ sét, Demo 60 FPS mượt, Mặc định Ẩn Hết, CAD Edges đồng nhất, 0 mm xuyên OOG Flat Rack.
-- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế trên `http://localhost:5173` và xác nhận khi nào chốt bản về `main` + đẩy lên bản chính thức `safelift3d.com`.
+- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.2 + 3.2B (`auto_memory/PLAN.md` — 5/5 Bước ✅, 0 chạm `[LOCK-01..06]`):**
+  - **Đồng bộ 4 mã Container Lạnh (`22R1/42R1/45R1/L5R1`) & 24 ảnh tĩnh 3/4 sạch:** Gắn `?v=v8` phá cache trình duyệt cho toàn bộ 46 `.glb` (`withGlbCacheBust` trong `IsoContainerGlbLoader.js` & `academy_3d_viewer.js`) giúp `22R1` & `45R1` hiển thị cụm quạt đôi màu bạc sắc nét đồng bộ 100% với `42R1` & `L5R1`; chụp lại đủ 24 ảnh 3/4 sạch trơn không dính ma ní/điểm móc cáp.
+  - **Trình xem 3D Cẩm nang chuyên nghiệp cho đủ 23 kiện (15 nhóm ISO + 8 Hàng Dự Án):** Tắt mặc định viền vàng (`showCage = false`), thêm `academy_project_3d.js` (lazy `5.61 kB`) dựng 3D tương tác cho đủ 8 Hàng Dự Án & kiện OOG trực tiếp trên sàn Flat Rack/Platform; bổ sung phân loại 10 họ + nút bấm đổi trực tiếp các cỡ cùng loại, hồ sơ mô tả chi tiết (thiết kế, mục đích, đặc điểm đặc biệt — `academy_iso_profiles.js` & `academy_project_profiles.js`) và bảng thông số ISO 668/6346/1496/1161 đầy đủ.
+  - **Chỉnh thông số trong Popup (0 chỉnh CoG) & Giữ nguyên đưa vào Xưởng 3D (`/app/`):** Container ISO khóa kích thước ISO 668 nhưng cho chỉnh Trọng lượng (`Tare → MGW`); Flat Rack & Platform cho bật/chỉnh Kích thước + Trọng lượng kiện OOG trên sàn; 8 Hàng Dự Án cho chỉnh tự do `L×W×H` & Trọng lượng; nâng cấp `url_launch_apply.js` & `IsoContainerSelectorUi.js` giữ nguyên 100% thông số khi chuyển sang `/app/`.
+- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế trên `http://localhost:5173/vi/cam-nang/` & `http://localhost:5173/app/` và xác nhận khi nào chốt bản về `main` + triển khai bản chính thức.
 
 ---
 

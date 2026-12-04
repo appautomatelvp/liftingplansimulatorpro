@@ -24,7 +24,9 @@ import {
   resolveContrastInkHex,
   applyContainerPaintAndContrast
 } from '../src/graphics/ContainerPaintAndContrast.js';
-import { stripContainerWeathering } from '../src/graphics/IsoContainerGlbLoader.js';
+import { stripContainerWeathering, withGlbCacheBust } from '../src/graphics/IsoContainerGlbLoader.js';
+import { getIsoFamilyProfile, getProjectCargoProfile } from '../src/academy/academy_cargo_profiles.js';
+import { parseLaunchQueryParams } from '../src/seo/url_launch_apply.js';
 import {
   getSmartPaletteForContainer,
   isColorAllowedForContext,
@@ -169,15 +171,35 @@ describe('SafeLift3D 3.2 — Global ISO 668/6346 35-Code / 46-GLB Library & Phys
     expect(parsed.inputs.isoCode).toBe('42U6');
     expect(parsed.inputs.isoVariant).toBe('openRoof');
 
-    const launchUrl = buildAcademyTo3dUrl({ isoCode: '42U6', variant: 'openRoof', color: '#38BDF8' });
-    expect(launchUrl).toContain('iso=42U6');
-    expect(launchUrl).toContain('variant=openRoof');
+    const launchUrl = buildAcademyTo3dUrl({
+      mode: 'iso', isoCode: '42P3', variant: 'erected', color: '#EAB308',
+      weight: 32, oogEnabled: true, oogL: 9.5, oogW: 3.1, oogH: 2.4
+    });
+    expect(launchUrl).toContain('iso=42P3');
+    expect(launchUrl).toContain('load=32.0');
+    expect(launchUrl).toContain('oogL=9.50');
+    const parsedLaunch = parseLaunchQueryParams(launchUrl.split('?')[1]);
+    expect(parsedLaunch.iso).toBe('42P3');
+    expect(parsedLaunch.load).toBe(32);
+    expect(parsedLaunch.oogL).toBe(9.5);
+
+    const projUrl = buildAcademyTo3dUrl({ mode: 'project', projectId: 'transformer', L: 6.4, W: 3.2, H: 3.5, weight: 88 });
+    expect(projUrl).toContain('cargo=transformer');
+    expect(projUrl).toContain('L=6.40');
+    expect(projUrl).toContain('load=88.0');
+
+    expect(withGlbCacheBust('/models/containers/container_22R1_20ft_Reefer_Standard.glb')).toContain('?v=v8');
+    expect(getIsoFamilyProfile('reefer').purpose.vi.length).toBeGreaterThan(20);
+    expect(getProjectCargoProfile('transformer').specialFeatures.vi.length).toBeGreaterThan(20);
 
     const card = CARGO_STANDARDS_ITEMS.find((it) => it.isoCode === '4EG1');
     expect(renderCargoCardHtml(card, 'vi')).toContain('data-open-academy-3d="4EG1"');
+    const projCard = CARGO_STANDARDS_ITEMS.find((it) => !it.isoCode);
+    expect(renderCargoCardHtml(projCard, 'vi')).toContain('data-open-project-3d=');
 
     const viewerSrc = fs.readFileSync(path.join(ROOT, 'src/academy/academy_3d_viewer.js'), 'utf8');
     expect(viewerSrc).toContain("import('three')");
+    expect(viewerSrc).toContain('let showCage = false;');
     expect(viewerSrc).toContain('renderer.dispose()');
     expect(viewerSrc).toContain('forceContextLoss');
   });
