@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 14:35 [feat] Hoan tat Giai doan 5 SafeLift3D 3.0 (5/5 giai doan DONE, 0 cham LOCKED): them che do 2 Moc Cau Doc Lap (Dual-Hook Tandem & Upending 0->90 do) voi 2 Bien Moc Tham Khao, lop ve 3D va hoat anh dung dung 60 FPS trong Tab 5.
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 171028b
+- File: src/core/DualHookTandemEngine.js,src/ui/DualHook3DVisualizer.js,src/ui/DualHookUiController.js,src/core/index.js,app/index.html,src/app/boot.js,test/dual_hook_tandem_upending.test.js
+
 ## 2026-12-04 11:19 [feat] Hoan tat Giai doan 4 SafeLift3D 3.0 (0 cham LOCKED): them Lo trinh nang ha A->B & xoay huong Yaw, Day moi Tagline + canh bao LINE_OF_FIRE, 4 Vat can Hang hai & lop ve 3D truc quan trong Tab 6.
 - Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 26e610e
 - File: src/core/LiftMissionEngine.js,src/core/TaglineAndObstacleEngine.js,src/ui/LiftMission3DVisualizer.js,src/ui/LiftMissionUiController.js,src/graphics/SceneRenderer.js,app/index.html,src/app/boot.js,test/mission_tagline_obstacles.test.js

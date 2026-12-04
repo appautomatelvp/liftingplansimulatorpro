@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 14:35 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 171028b release(v3.0): merge SafeLift3D 3.0 Phases 1-4 (Below-the-Hook, IP Shield, 2D Knowledge Hub, Playbooks/B2B, Mission/Tagline/Obstacles) (3 hours ago)
+Cập nhật: 2026-12-04 14:35 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 0a03951 feat(v3-phase5): add Dual-Hook Tandem Lift & 0->90 deg Upending engine, 3D visualizer & Tab 5 UI (4 seconds ago)
 Tổng: 500 file, 93420 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

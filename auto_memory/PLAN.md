@@ -1,5 +1,5 @@
 # KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `PHASE 1, 2, 3 & 4 DONE` *(Chỉ còn Giai đoạn 5 — Nâng phối hợp 2 Móc Cẩu Dual-Hook / Tandem & Upending đang chờ lệnh & duyệt mở `[LOCK-01]` từ Founder)*
+> **Trạng thái:** `DONE (HOÀN TẤT 5/5 GIAI ĐOẠN — 100% MASTER CHARTER)` *(Giai đoạn 5 đã xong trên nhánh nháp `draft/safelift3d-3-0-phase5-dual-hook-143004122026`, sẵn sàng chốt về `main` khi Founder đồng ý)*
 > **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
 > **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
 > **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
@@ -74,5 +74,8 @@ Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang 
 - [x] **Lớp vẽ 3D & Điều khiển Tab 6:** `src/ui/LiftMission3DVisualizer.js` (vẽ quỹ đạo 3D, điểm mốc, vòng Drop Zone, 1–2 sợi dây mồi + hình người cầm dây, khối vật cản bán trong suốt & chạy trình diễn mượt 60 FPS) + `src/ui/LiftMissionUiController.js` gắn vào `#drawer-page-site` (`app/index.html` + `src/app/boot.js`).
 - [x] **Kiểm thử tự động & trực quan 3D:** `test/mission_tagline_obstacles.test.js` (`3/3`), `27/27` test 3.0 xanh, `architecture:gate`, `vite build`, `check:dist` & kiểm thử 3D thực tế 4/4 (`0` lỗi console).
 
-### GIAI ĐOẠN 5: NÂNG PHỐI HỢP 2 MÓC CẨU (`DUAL-HOOK / TANDEM LIFT & UPENDING`)
-- *(Xin mở `[LOCK-01]` `RiggingMultibodyBridge.js` ở giai đoạn này)* Hỗ trợ **2 Móc Cẩu Độc Lập (`Main Hook #1` + `Aux/Tail Hook #2`)** với 2 biên `Hook Reference Envelope` riêng, giải chính xác bài toán **chia tải động giữa 2 móc** khi cẩu song song kiện siêu trường (*Tandem Lift*) hoặc **xoay dựng đứng thiết bị từ nằm ngang sang thẳng đứng (*Upending* bồn áp lực / trụ điện gió)**.
+### GIAI ĐOẠN 5: NÂNG PHỐI HỢP 2 MÓC CẨU (`DUAL-HOOK / TANDEM LIFT & UPENDING 0°→90°` — HOÀN TẤT ✅ — 0 chạm `[LOCKED]`)
+- [x] **Lõi cân bằng tĩnh học 2 Móc Cẩu thuần SI:** `src/core/DualHookTandemEngine.js` (giải chính xác chia tải 2 móc $\sum F = W$ ở mọi góc nghiêng $\theta \in [0^\circ, 90^\circ]$ cho cả *Tandem Lift* lẫn *Upending* dựng đứng từ ngang sang dọc, kiểm tra độc lập 2 Biên Móc Tham Khảo `#1` & `#2`, cảnh báo ngưỡng giám sát 75% Tandem, cảnh báo chạm đất đuôi kiện `TAIL_GROUND_STRIKE` & trần nâng).
+- [x] **Lớp vẽ 3D 2 Móc Cẩu & Hoạt ảnh Dựng đứng 60 FPS:** `src/ui/DualHook3DVisualizer.js` (vẽ Móc Chính #1 màu Vàng + Móc Phụ #2 màu Xanh ngọc + 2 bộ cáp treo + mô hình trụ dựng đứng mượt `0°→90°` vào `window.sceneRenderer.scene`, 0 chạm `[LOCK-01]`).
+- [x] **Bảng điều khiển Tab 5 (`🪝 5. Biên móc`):** `src/ui/DualHookUiController.js` gắn qua 1 dòng `#dual-hook-mount` ở `app/index.html` & `src/app/boot.js` (bật/tắt 1↔2 Móc, nhập độc lập SWL Móc #1 & Móc #2, thanh tải trực tiếp, thanh kéo & nút chạy `▶ 0°→90° / ⏸ Dừng / ↺ 0°`).
+- [x] **Kiểm thử tự động & trực quan 3D:** `test/dual_hook_tandem_upending.test.js` (`3/3`), `30/30` test 3.0 xanh 100%, `architecture:gate`, `vite build`, `check:dist` & kiểm thử trình duyệt 5/5 (`0` lỗi console).

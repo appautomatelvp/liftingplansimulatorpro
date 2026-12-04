@@ -59,17 +59,15 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Đã hoàn tất Giai đoạn 1, 2, 3 & 4 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
-  - **Giai đoạn 1 (8/8 ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí cộng đồng (gỡ Trial 24h & watermark đỏ).
-  - **Giai đoạn 2 (6/6 ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
-  - **Giai đoạn 3 (5/5 ✅):** Tab 4 **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng cân CoG + 6 Bài mẫu Chuyên gia** và **Kế hoạch Kiểm định Kho B2B** (tự khóa thiết bị quá hạn, xuất PDF A4/CSV).
-  - **Giai đoạn 4 (5/5 ✅ — 0 chạm `[LOCKED]`):** Tab 6 **Hành trình A → B & Xoay hướng (`LiftMissionEngine`)**, **Dây mồi Tagline & Cảnh báo `LINE_OF_FIRE` (`TaglineAndObstacleEngine`)**, **4 Vật cản Hàng hải** (Miệng hầm tàu, Rơ-moóc SPMT, Dãy Container 2 tầng, Mép cầu cảng) cùng lớp vẽ 3D trực quan (`LiftMission3DVisualizer.js`).
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 4 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 5 (Chế độ 2 Móc Cẩu — Dual-Hook / Tandem & Upending)**.
+- **ĐÃ HOÀN TẤT 100% CẢ 5/5 GIAI ĐOẠN SAFELIFT3D 3.0 (MASTER CHARTER):**
+  - **Giai đoạn 1 → 4 (✅ ĐÃ LÊN SÓNG PRODUCTION trên `main` `171028b` & `https://safelift3d.com`):** Lá chắn Pháp lý/IP (0% tên hãng thứ 3 & ASME/DNV), Biên Móc Tham Khảo, Nhạc Demo `"Freaky" — Aylex` + CC0 Enterprise, Miễn phí Cộng đồng, Cẩm nang 2D (`/academy/` & `/vi/cam-nang/`), Kiểu buộc + Pa-lăng + 6 Playbooks + Kế hoạch Kiểm định Kho B2B, Hành trình A→B + Dây mồi Tagline + 4 Vật cản Hàng hải.
+  - **Giai đoạn 5 (✅ HOÀN TẤT trên nhánh `draft/safelift3d-3-0-phase5-dual-hook-143004122026` — 0 chạm `[LOCKED]`):** Chế độ **2 Móc Cẩu Độc Lập (`DualHookTandemEngine.js` + `DualHook3DVisualizer.js` + `DualHookUiController.js`)** trong Tab 5 — hỗ trợ cả **Tandem Lift** (song song) lẫn **Upending 0°→90°** (dựng đứng bồn áp lực/trụ điện gió), 2 Biên Móc độc lập, cảnh báo 75% Tandem & va chạm đuôi sàn.
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 5; khi Founder đồng ý sẽ chốt về `main` và đẩy lên GitHub/Cloudflare để `https://safelift3d.com` có trọn vẹn 5/5 Giai đoạn SafeLift3D 3.0!
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới ở Giai đoạn 4 (`LiftMissionEngine.js` 96L, `TaglineAndObstacleEngine.js` 139L, `LiftMission3DVisualizer.js` 181L, `LiftMissionUiController.js` 187L, `mission_tagline_obstacles.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 4) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở Giai đoạn 5 (`DualHookTandemEngine.js` 139L, `DualHook3DVisualizer.js` 131L, `DualHookUiController.js` 170L, `dual_hook_tandem_upending.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 5) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`102/102` file Vitest (`582` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 4/4 trên trình duyệt (quỹ đạo 3D A→B, Drop Zone, dây mồi Tagline, Miệng hầm tàu, `0` lỗi console) đều xanh 100%.
+- [x] Toàn bộ **`103/103` file Vitest (`585` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 5/5 trên trình duyệt (Tab 5 Dual-Hook Tandem + Upending 0°→90°, `0` lỗi console) đều xanh 100%.
