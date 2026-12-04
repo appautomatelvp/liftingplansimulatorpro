@@ -59,16 +59,17 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **Đã hoàn tất Giai đoạn 1, 2 & 3 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
-  - **Giai đoạn 1 (8/8 bước ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí lõi 3D cộng đồng (gỡ Trial 24h & watermark đỏ).
-  - **Giai đoạn 2 (6/6 bước ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
-  - **Giai đoạn 3 (5/5 bước ✅ — 0 chạm `[LOCKED]`):** Lõi & UI **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng xích cân CoG + 6 Bài mẫu Chuyên gia (`HitchAndPlaybookEngine.js` + `HitchAndPlaybookUiController.js`)** trong Tab 4, cùng **Kế hoạch Kiểm định Kho Dụng cụ B2B (`EnterpriseInspectionPlanner.js` + `enterprise_inspection_ui.js`)** tự động khóa thiết bị quá hạn và xuất **Báo cáo Kế hoạch Kiểm định PDF A4 / CSV**.
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 3 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 4 (Mô phỏng Hành trình A → B, Xoay hướng, Dây mồi Tagline & Vật cản Hàng hải)**.
+- **Đã hoàn tất Giai đoạn 1, 2, 3 & 4 — SafeLift3D 3.0 trên nhánh `draft/safelift3d-3-0-master-plan-094404122026`:**
+  - **Giai đoạn 1 (8/8 ✅):** Sạch 100% thương hiệu hãng thứ 3 & nhãn ASME/DNV; Tab 5 **Biên Móc Tham Khảo (`HookEnvelopeEngine`)**; nguồn nhạc Demo `"Freaky" — Aylex (freetouse.com)` + âm CC0 Enterprise; mở miễn phí cộng đồng (gỡ Trial 24h & watermark đỏ).
+  - **Giai đoạn 2 (6/6 ✅):** **Cẩm Nang Học Thuật 2D Công Khai (`/academy/` & `/vi/cam-nang/`)** — 30 bài học song ngữ, 16 sơ đồ SVG sạch bản quyền, tìm kiếm tức thì & nối 1 chạm vào `/app/?...`.
+  - **Giai đoạn 3 (5/5 ✅):** Tab 4 **Kiểu buộc Direct/Choker/Basket + Miếng lót góc + Pa-lăng cân CoG + 6 Bài mẫu Chuyên gia** và **Kế hoạch Kiểm định Kho B2B** (tự khóa thiết bị quá hạn, xuất PDF A4/CSV).
+  - **Giai đoạn 4 (5/5 ✅ — 0 chạm `[LOCKED]`):** Tab 6 **Hành trình A → B & Xoay hướng (`LiftMissionEngine`)**, **Dây mồi Tagline & Cảnh báo `LINE_OF_FIRE` (`TaglineAndObstacleEngine`)**, **4 Vật cản Hàng hải** (Miệng hầm tàu, Rơ-moóc SPMT, Dãy Container 2 tầng, Mép cầu cảng) cùng lớp vẽ 3D trực quan (`LiftMission3DVisualizer.js`).
+- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 4 (có thể chốt về `main` bằng `./scripts/manual_chot_ban.ps1`) và chờ lệnh triển khai **Giai đoạn 5 (Chế độ 2 Móc Cẩu — Dual-Hook / Tandem & Upending)**.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới ở Giai đoạn 3 (`HitchAndPlaybookEngine.js` 171L, `EnterpriseInspectionPlanner.js` 166L, `HitchAndPlaybookUiController.js` 187L, `enterprise_inspection_ui.js` 49L, `hitch_playbooks_and_b2b_inspection.test.js` 84L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 3) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở Giai đoạn 4 (`LiftMissionEngine.js` 96L, `TaglineAndObstacleEngine.js` 139L, `LiftMission3DVisualizer.js` 181L, `LiftMissionUiController.js` 187L, `mission_tagline_obstacles.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 4) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`101/101` file Vitest (`579` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 6/6 trên trình duyệt (`/app/` Tab 4 + Playbook Biến áp 65T + Pa-lăng cân CoG, `0` lỗi console) đều xanh 100%.
+- [x] Toàn bộ **`102/102` file Vitest (`582` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 4/4 trên trình duyệt (quỹ đạo 3D A→B, Drop Zone, dây mồi Tagline, Miệng hầm tàu, `0` lỗi console) đều xanh 100%.

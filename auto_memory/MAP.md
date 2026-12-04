@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 11:19 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: 26e610e docs(memory): record SafeLift3D 3.0 Phase 3 completion (16 minutes ago)
+Cập nhật: 2026-12-04 11:19 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: d9221ef feat(v3-phase4): add Lift Mission A->B planner, Tagline Line-of-Fire & Marine Obstacles 3D visualizer (7 seconds ago)
 Tổng: 500 file, 93172 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 11:19 [feat] Hoan tat Giai doan 4 SafeLift3D 3.0 (0 cham LOCKED): them Lo trinh nang ha A->B & xoay huong Yaw, Day moi Tagline + canh bao LINE_OF_FIRE, 4 Vat can Hang hai & lop ve 3D truc quan trong Tab 6.
+- Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 26e610e
+- File: src/core/LiftMissionEngine.js,src/core/TaglineAndObstacleEngine.js,src/ui/LiftMission3DVisualizer.js,src/ui/LiftMissionUiController.js,src/graphics/SceneRenderer.js,app/index.html,src/app/boot.js,test/mission_tagline_obstacles.test.js
+
 ## 2026-12-04 11:01 [feat] Hoan tat Giai doan 3 SafeLift3D 3.0 (0 cham LOCKED): them Kieu buoc Direct/Choker/Basket, Mieng lot goc, Pa-lang xich can CoG & 6 Bai mau Chuyen gia trong Tab 4; them Ke hoach Kiem dinh Kho B2B tu dong khoa thiet bi qua han va xuat bao cao PDF A4/CSV.
 - Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit trước đó: 384ab02
 - File: src/core/HitchAndPlaybookEngine.js,src/core/EnterpriseInspectionPlanner.js,src/ui/HitchAndPlaybookUiController.js,src/saas/enterprise_inspection_ui.js,src/saas/equipment_3d_bridge.js,src/saas/workspace_views.js,src/saas/workspace_dashboard.js,app/index.html,src/app/boot.js,test/hitch_playbooks_and_b2b_inspection.test.js

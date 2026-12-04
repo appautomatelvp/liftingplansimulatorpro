@@ -1,5 +1,5 @@
 # KẾ HOẠCH TỔNG THỂ SAFELIFT3D 3.0 (MASTER ROADMAP — 5 GIAI ĐOẠN)
-> **Trạng thái:** `PHASE 1, 2 & 3 DONE` *(Giai đoạn 4 — Mô phỏng Hành trình A → B, Xoay hướng, Dây mồi Tagline & Vật cản Hàng hải đang chờ lệnh từ Founder)*
+> **Trạng thái:** `PHASE 1, 2, 3 & 4 DONE` *(Chỉ còn Giai đoạn 5 — Nâng phối hợp 2 Móc Cẩu Dual-Hook / Tandem & Upending đang chờ lệnh & duyệt mở `[LOCK-01]` từ Founder)*
 > **Nhánh làm việc:** `draft/safelift3d-3-0-master-plan-094404122026` *(Đã backup tại `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-094404122026 (test - safelift3d-3-0-master-plan).zip`)*
 > **Tài liệu gốc:** Chỉ đạo Chiến lược `SAFELIFT3D 3.0 MASTER CHARTER` của Founder (04/12/2026).
 > **Nguyên tắc kiến trúc cứng:** Giữ nguyên `Physics Quarantine` (`src/core/` thuần SI, 0 DOM/Three.js); mọi file mới/sửa `<= 250` dòng (dòng 1 có `// @purpose:`); với file cũ `> 300` dòng chỉ rút gọn bớt code thừa hoặc gắn hook mỏng `<= 15` dòng; giữ 100% Zero-Rebuild 60 FPS.
@@ -68,13 +68,11 @@ Qua quét thực tế toàn bộ `500` file trong dự án, có các file đang 
 - [x] **Lõi & Giao diện Kế hoạch Kiểm định Kho Dụng cụ B2B:** `src/core/EnterpriseInspectionPlanner.js` + `src/saas/enterprise_inspection_ui.js` gắn vào `workspace_views.js`, `workspace_dashboard.js` & `equipment_3d_bridge.js` — tự động phân loại Hạn kiểm định, **khóa tự động không cho lắp thiết bị quá hạn lên 3D**, hiển thị tỷ lệ tuân thủ kho và xuất **Báo cáo Kế hoạch Kiểm định PDF A4 (kèm Disclaimer) & Excel/CSV**.
 - [x] **Kiểm thử tự động & thực tế:** `test/hitch_playbooks_and_b2b_inspection.test.js` (`5/5`), tổng `24/24` test mới xanh 100%, `architecture:gate`, `vite build`, `check:dist` & kiểm thử thực tế trên trình duyệt 6/6 (`0` lỗi console). *(Ghi chú: chưa cần mở `[LOCK-04]` `firestore.rules` vì đã dùng an toàn trên collection `users/{uid}/equipment` sẵn có.)*
 
-### GIAI ĐOẠN 4: MÔ PHỎNG HÀNH TRÌNH A → B, XOAY HƯỚNG, DÂY MỒI (`TAGLINE`) & VẬT CẢN HÀNG HẢI
-1. **Lift Mission Planner (`A → Waypoints → B` + Xoay hướng `Target Yaw`):**
-   - Đặt tọa độ **Điểm nhấc A** (VD: trên rơ-moóc cầu cảng) → các **Điểm trung gian** (độ cao vượt thành tàu + góc xoay hướng kiện hàng `Yaw °` tại điểm chỉ định) → **Điểm hạ B** (lòng hầm tàu / bệ móng), vẽ đường bay 3D trên mặt bằng và chạy trình diễn tự động mượt 60 FPS.
-2. **Vật lý Dây mồi (`Tagline Physics`) & Vùng nguy hiểm (`Line of Fire / Drop Zone`):**
-   - Mô phỏng 1–2 sợi dây mồi điều hướng từ góc kiện hàng tới người cầm dây trên mặt bãi: ghìm tắt dao động con lắc do gió/quán tính và kéo xoay kiện hàng thực tế; hiển thị vùng cấm đứng dưới tải treo (*Drop Zone*) & cảnh báo đỏ **LINE OF FIRE** khi góc dây mồi quá dốc (`> 45°`) hoặc có nguy cơ kẹp (*Pinch Point*).
-3. **Vật cản Hiện trường Hàng hải (`Marine & Port Obstacles`):**
-   - Đặt nhanh khối vật cản chuẩn cảng (**Thành miệng hầm tàu Hatch Coaming**, **Rơ-moóc lùn / SPMT**, **Dãy Container xếp tầng**, **Mép cầu cảng**) và đo khoảng hở 3D tối thiểu (`Min Clearance`) suốt quỹ đạo di chuyển A → B.
+### GIAI ĐOẠN 4: MÔ PHỎNG HÀNH TRÌNH A → B, XOAY HƯỚNG, DÂY MỒI (`TAGLINE`) & VẬT CẢN HÀNG HẢI (HOÀN TẤT ✅ — 0 chạm `[LOCKED]`)
+- [x] **Lõi Lộ trình A → Waypoints → B & Target Yaw:** `src/core/LiftMissionEngine.js` (3 kịch bản cảng mẫu, nội suy S-Curve mượt, xoay hướng kiện hàng tại đích).
+- [x] **Lõi Dây mồi Tagline, Line of Fire & Khoảng hở Vật cản Hàng hải:** `src/core/TaglineAndObstacleEngine.js` (bán kính Drop Zone, cảnh báo đỏ `LINE_OF_FIRE` khi đứng trong vùng rơi hoặc góc `> 45°`, giảm chấn lắc 1/2 dây mồi, 4 vật cản cảng mẫu & đo khoảng hở 3D AABB `SAFE / TIGHT / COLLISION`).
+- [x] **Lớp vẽ 3D & Điều khiển Tab 6:** `src/ui/LiftMission3DVisualizer.js` (vẽ quỹ đạo 3D, điểm mốc, vòng Drop Zone, 1–2 sợi dây mồi + hình người cầm dây, khối vật cản bán trong suốt & chạy trình diễn mượt 60 FPS) + `src/ui/LiftMissionUiController.js` gắn vào `#drawer-page-site` (`app/index.html` + `src/app/boot.js`).
+- [x] **Kiểm thử tự động & trực quan 3D:** `test/mission_tagline_obstacles.test.js` (`3/3`), `27/27` test 3.0 xanh, `architecture:gate`, `vite build`, `check:dist` & kiểm thử 3D thực tế 4/4 (`0` lỗi console).
 
 ### GIAI ĐOẠN 5: NÂNG PHỐI HỢP 2 MÓC CẨU (`DUAL-HOOK / TANDEM LIFT & UPENDING`)
 - *(Xin mở `[LOCK-01]` `RiggingMultibodyBridge.js` ở giai đoạn này)* Hỗ trợ **2 Móc Cẩu Độc Lập (`Main Hook #1` + `Aux/Tail Hook #2`)** với 2 biên `Hook Reference Envelope` riêng, giải chính xác bài toán **chia tải động giữa 2 móc** khi cẩu song song kiện siêu trường (*Tandem Lift*) hoặc **xoay dựng đứng thiết bị từ nằm ngang sang thẳng đứng (*Upending* bồn áp lực / trụ điện gió)**.
