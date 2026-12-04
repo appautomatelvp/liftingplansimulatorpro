@@ -44,6 +44,14 @@ export function applyEquipmentItemTo3DScene(item, runtimeApi = null) {
   const dia = Number(item.diameterMm);
   const selfW = Number(item.selfWeightT);
   const insp = evaluateInspectionStatus(item.inspectionExpiry);
+  if (insp.status === 'expired') {
+    return {
+      applied: false,
+      lockedOut: true,
+      inspection: insp,
+      reason: `⛔ ${item.name || 'Thiết bị'} đã HẾT HẠN KIỂM ĐỊNH (${item.inspectionExpiry}) — tự động khóa an toàn, không cho lắp lên 3D!`
+    };
+  }
 
   if (cat === 'sling' || cat === 'chain' || cat === 'wire') {
     const sType = inferSlingTypeFromEquipment(item);

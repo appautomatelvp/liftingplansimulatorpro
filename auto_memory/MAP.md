@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 10:49 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: fb5a511 feat(v3-phase2): build public bilingual 2D Rigging Knowledge Hub (/academy/ & /vi/cam-nang/) (6 seconds ago)
-Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-04 11:03 | Nhánh: draft/safelift3d-3-0-master-plan-094404122026 | Commit cuối: 384ab02 docs(memory): record SafeLift3D 3.0 Phase 2 completion (14 minutes ago)
+Tổng: 500 file, 92654 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (3081 dòng)
+- app/index.html (3082 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -49,7 +49,7 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | File | Dòng | Mục đích |
 |---|---|---|
 | `academy/index.html` | 78 |  |
-| `app/index.html` | 3081 |  ⚠️>300 |
+| `app/index.html` | 3082 |  ⚠️>300 |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -107,7 +107,7 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/academy/cargo_standards_data.js` | 140 | Dữ liệu học thuật 2D song ngữ VI/EN cho 8 nhóm Quy chuẩn Container & Hàng Siêu trường Siêu trọng (kích thước, gù góc, đà kê & mở 3D) |
 | `src/academy/gear_anatomy_data.js` | 204 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 79 |  |
+| `src/app/boot.js` | 81 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -133,10 +133,12 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/core/ElasticSlingEngine.js` | 450 |  ⚠️>300 |
 | `src/core/EngineeringDisclaimer.js` | 36 | Nguồn chân lý song ngữ cho nhãn Tham chiếu Nguyên lý Cơ học, Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật & Ghi công Nhạc Demo (SafeLift3D 3.0) |
 | `src/core/EngineeringEngine.js` | 661 |  ⚠️>300 |
+| `src/core/EnterpriseInspectionPlanner.js` | 182 | Lõi quản trị Kho Dụng cụ Doanh nghiệp B2B (đánh giá hạn kiểm định, tự khóa thiết bị quá hạn, xuất Báo cáo Kế hoạch Kiểm định PDF/CSV & Header Method Statement) |
 | `src/core/GroundPressureEngine.js` | 238 |  |
+| `src/core/HitchAndPlaybookEngine.js` | 185 | Lõi cơ học thuần SI cho 3 kiểu buộc dây (Direct/Choker/Basket), tính rút chỉnh Pa-lăng xích cân bằng CoG và 6 Bài mẫu Chuyên gia (Expert Playbooks) |
 | `src/core/HookEnvelopeEngine.js` | 106 | Lõi tính toán thuần SI cho Biên Móc Cẩu Tham Khảo (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — không phụ thuộc bảng tải hãng cẩu) |
 | `src/core/HullOptimizer.js` | 322 |  ⚠️>300 |
-| `src/core/index.js` | 104 |  |
+| `src/core/index.js` | 115 |  |
 | `src/core/LiftPlanModel.js` | 1089 |  ⚠️>300 |
 | `src/core/LocalizedHardwareStress.js` | 100 | Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo ASME B30.26 |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
@@ -287,7 +289,8 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/saas/custom_cargo_data.js` | 104 | CRUD đọc/lưu/nhân bản/xóa kiện hàng 3D tự tạo trong Firestore users/{uid}/customCargos/{slot} qua bộ giáp prepareFirestorePayload |
 | `src/saas/deployment_environment.js` | 22 |  |
 | `src/saas/dialog_accessibility.js` | 45 |  |
-| `src/saas/equipment_3d_bridge.js` | 91 | Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên thông số 3D hiện tại và đánh giá hạn kiểm định an toàn |
+| `src/saas/enterprise_inspection_ui.js` | 63 | Giao diện xuất Báo cáo Kế hoạch Kiểm định Kho Dụng cụ B2B (PDF A4 & CSV/Excel) và tóm tắt tỷ lệ tuân thủ thiết bị trong Workspace |
+| `src/saas/equipment_3d_bridge.js` | 99 | Ánh xạ 1 chạm thiết bị trong Kho Dụng Cụ cá nhân (Cáp/Xích/Cáp vải, Ma ní/Tăng đơ, Dầm ngáng) lên thông số 3D hiện tại và đánh giá hạn kiểm định an toàn |
 | `src/saas/feature_access_ui.js` | 266 |  ⚠️>250 |
 | `src/saas/feature_locks_cms.js` | 114 | Danh mục Asset 3D & Tính năng CMS, đồng bộ realtime system_config/feature_locks với 3 trạng thái Active / Tier Locked / Under Upgrade |
 | `src/saas/feedback.js` | 194 | Giải mã động địa chỉ nhận góp ý và xác thực hành vi thao tác chống bot/spam đa lớp |
@@ -306,7 +309,7 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
 | `src/saas/viewport_watermark.js` | 42 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
-| `src/saas/workspace_dashboard.js` | 298 |  ⚠️>250 |
+| `src/saas/workspace_dashboard.js` | 299 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_platform_ext.js` | 88 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 187 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
@@ -527,6 +530,7 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/ui/demo/DemoTimeLapseSky.js` | 79 | Nội suy liên tục Time-Lapse bầu trời & góc mặt trời GTA 6 cho 19 giây đầu Hồi 1 (0–4s Dark Studio → 4–19s Bình minh 05:30 → Sáng 10:00 → Hoàng hôn 16:45 → Chạng vạng 19:00) |
 | `src/ui/demo/DemoTimelineScript.js` | 167 | Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, Frustum-Fit toàn cảnh không khuất đáy, nâng hạ S-Curve mượt, cận cảnh duy nhất 3.3s lúc đứt cáp Hồi 5 & Show-Then-Hide) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
+| `src/ui/HitchAndPlaybookUiController.js` | 190 | Giao diện điều khiển Kiểu buộc dây (Direct/Choker/Basket), Miếng lót góc bảo vệ cáp, Pa-lăng xích chỉnh CoG & 6 Bài mẫu Chuyên gia (Expert Playbooks) trong Tab 4 |
 | `src/ui/HookEnvelopeUiController.js` | 136 | Điều khiển giao diện Tab 5 "Biên Móc Cẩu Tham Khảo" (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — thay thế hoàn toàn xe cẩu 3D & bảng tải hãng cẩu) |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
@@ -544,7 +548,3 @@ Tổng: 500 file, 92592 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `test/architecture/domain_facade.test.js` | 26 |  |
 | `test/architecture/performance_budget.test.js` | 17 |  |
 | `test/architecture/runtime_boot.test.js` | 24 |  |
-| `test/assembly.test.js` | 172 |  |
-| `test/audio.test.js` | 265 |  ⚠️>250 |
-| `test/auth_screen.test.js` | 58 |  |
-| `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |

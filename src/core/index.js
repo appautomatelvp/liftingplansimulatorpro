@@ -39,6 +39,17 @@ export {
     sanitizeThirdPartyBrandText,
     normalizeLegacySnapshot
 } from './NeutralBrandAliases.js';
+export {
+    HITCH_MODES,
+    evaluateHitchMode,
+    computeChainHoistCoGTrim,
+    EXPERT_RIGGING_PLAYBOOKS
+} from './HitchAndPlaybookEngine.js';
+export {
+    analyzeGearFleetInspection,
+    generateInspectionPlanCsv,
+    generateInspectionPlanReportHtml
+} from './EnterpriseInspectionPlanner.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
 export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';

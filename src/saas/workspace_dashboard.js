@@ -16,6 +16,7 @@ import {
 } from './workspace_platform_ext.js';
 import { applyEquipmentItemTo3DScene } from './equipment_3d_bridge.js';
 import { createSharedPlanLink } from './shared_plan_service.js';
+import { buildEquipmentFleetBannerHtml, handleEquipmentInspectionAction } from './enterprise_inspection_ui.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
@@ -67,8 +68,7 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     backdrop.querySelectorAll('[data-tab]').forEach((button) => button.classList.toggle('is-active', button.dataset.tab === tab));
     const create = backdrop.querySelector('[data-action="create"]');
     if (create) create.textContent = tab === 'liftPlans' ? `＋ ${tr('wsSaveCurrentPlan')}` : (tab === 'customCargos' ? '＋ 🧱 3D Cargo Composer' : `＋ ${tr('wsAddEquipment')}`);
-    const fromCatalog = backdrop.querySelector('[data-action="from-catalog"]');
-    if (fromCatalog) fromCatalog.hidden = tab !== 'equipment';
+    ['from-catalog', 'export-inspection-pdf', 'export-inspection-csv'].forEach((a) => { const b = backdrop.querySelector(`[data-action="${a}"]`); if (b) b.hidden = tab !== 'equipment'; });
     loadPage(true);
   }
 
@@ -79,7 +79,7 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
     if (!filtered.length) {
       list.innerHTML = `<div class="saas-workspace-empty"><span>▱</span><strong>${tr('wsEmptyTitle')}</strong><small>${tr('wsEmptyHint')}</small></div>`;
     } else {
-      list.innerHTML = filtered.map((item) => tab === 'liftPlans'
+      list.innerHTML = (tab === 'equipment' ? buildEquipmentFleetBannerHtml(items, getLang()) : '') + filtered.map((item) => tab === 'liftPlans'
         ? renderPlanCard(item, { dataService, tr, timestamp })
         : (tab === 'customCargos' ? renderCustomCargoCard(item, { lang: getLang() }) : renderEquipmentCard(item, { tr }))).join('');
     }
@@ -215,6 +215,7 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
         return;
       }
       if (actionName === 'from-catalog') { await openCatalogPicker(); return; }
+      if (handleEquipmentInspectionAction(actionName, { items, profile, lang: getLang() })) return;
       if (actionName === 'import-legacy') { openLegacyRigPicker(); return; }
       if (actionName === 'export-all') {
         button.disabled = true;

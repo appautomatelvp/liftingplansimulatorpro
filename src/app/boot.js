@@ -14,6 +14,7 @@ import { installCommandBus } from './commands/index.js';
 import { createScenarioRuntime } from './scenarios/ScenarioRuntime.js';
 import { initCompactHudController } from '../ui/CompactHudController.js';
 import { initHookEnvelopeBridge } from '../ui/HookEnvelopeUiController.js';
+import { initHitchAndPlaybookUi } from '../ui/HitchAndPlaybookUiController.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -71,6 +72,7 @@ export function bootApp(options = {}) {
 
   if (typeof document !== 'undefined') {
     runtime.compactHud = initCompactHudController(document, window);
+    runtime.hitchPlaybookUi = initHitchAndPlaybookUi(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 
