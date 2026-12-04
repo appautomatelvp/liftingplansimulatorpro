@@ -59,15 +59,16 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **ĐÃ HOÀN TẤT 100% CẢ 5/5 GIAI ĐOẠN SAFELIFT3D 3.0 (MASTER CHARTER):**
-  - **Giai đoạn 1 → 4 (✅ ĐÃ LÊN SÓNG PRODUCTION trên `main` `171028b` & `https://safelift3d.com`):** Lá chắn Pháp lý/IP (0% tên hãng thứ 3 & ASME/DNV), Biên Móc Tham Khảo, Nhạc Demo `"Freaky" — Aylex` + CC0 Enterprise, Miễn phí Cộng đồng, Cẩm nang 2D (`/academy/` & `/vi/cam-nang/`), Kiểu buộc + Pa-lăng + 6 Playbooks + Kế hoạch Kiểm định Kho B2B, Hành trình A→B + Dây mồi Tagline + 4 Vật cản Hàng hải.
-  - **Giai đoạn 5 (✅ HOÀN TẤT trên nhánh `draft/safelift3d-3-0-phase5-dual-hook-143004122026` — 0 chạm `[LOCKED]`):** Chế độ **2 Móc Cẩu Độc Lập (`DualHookTandemEngine.js` + `DualHook3DVisualizer.js` + `DualHookUiController.js`)** trong Tab 5 — hỗ trợ cả **Tandem Lift** (song song) lẫn **Upending 0°→90°** (dựng đứng bồn áp lực/trụ điện gió), 2 Biên Móc độc lập, cảnh báo 75% Tandem & va chạm đuôi sàn.
-- **Bước tiếp theo:** Trình Founder nghiệm thu Giai đoạn 5; khi Founder đồng ý sẽ chốt về `main` và đẩy lên GitHub/Cloudflare để `https://safelift3d.com` có trọn vẹn 5/5 Giai đoạn SafeLift3D 3.0!
+- **ĐÃ HOÀN TẤT TOÀN BỘ 6/6 PHA SAFELIFT3D 3.1 (`auto_memory/PLAN.md` — 0 chạm `[LOCK-01..06]`):**
+  - Toàn bộ 23 file `.glb` chuẩn ISO 668/6346 tại `public/models/containers/` đã qua kiểm toán nhị phân (`scripts/audit-container-glbs.mjs`: `0` rò rỉ thương hiệu hãng thứ 3, trục dài `X`, `minY = 0`) và thay thế 100% khối container procedural cũ.
+  - Hoàn tất: `IsoContainerCatalog.js` (16 mã ISO / 23 `.glb`, thuần SI), `IsoContainerGlbLoader.js` (Lazy-Load + LRU cache + đo `measuredDeckTopY`), `OpenTopDynamicTarpMesh.js` (bạt động `40×18` 0mm xuyên), `ContainerPaintAndContrast.js` (8 màu sơn + tự đổi màu chữ WCAG 2.1 ≥ 7:1), `IsoContainerSelectorUi.js` (Tab 1 chọn 16 mã/biến thể/màu), và Trình xem 3D On-Demand trong Cẩm nang `/academy/` & `/vi/cam-nang/` (`academy_3d_viewer.js` + `academy_3d_viewer_ui.js` + `academy_3d_viewer.css`, `0 KB` WebGL khi mới mở trang, `dispose()` + `forceContextLoss()` sạch VRAM khi đóng).
+  - Trước đó: SafeLift3D 3.0 Giai đoạn 1–4 đã lên sóng Production (`main` `171028b`, `https://safelift3d.com`); Giai đoạn 5 (Dual-Hook Tandem/Upending) và toàn bộ SafeLift3D 3.1 nằm trên nhánh nháp `draft/safelift3d-3-0-phase5-dual-hook-143004122026`.
+- **Bước tiếp theo:** Chờ Founder nghiệm thu trên trình duyệt (`http://localhost:5173/app/` và `/vi/cam-nang/`) và quyết định khi nào chốt bản về `main` + đẩy Production.
 
 ---
 
 ## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
-- [x] Toàn bộ file tạo mới ở Giai đoạn 5 (`DualHookTandemEngine.js` 139L, `DualHook3DVisualizer.js` 131L, `DualHookUiController.js` 170L, `dual_hook_tandem_upending.test.js` 75L) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
-- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong Giai đoạn 5) và qua `npm run architecture:gate`.
+- [x] Toàn bộ file tạo mới ở SafeLift3D 3.1 (`IsoContainerCatalog.js`, `IsoContainerGlbLoader.js`, `OpenTopDynamicTarpMesh.js`, `ContainerPaintAndContrast.js`, `IsoContainerSelectorUi.js`, `academy_3d_viewer.js`, `academy_3d_viewer_ui.js`, `academy_3d_viewer.css`, `iso_containers_glb_upgrade.test.js`) đều `<= 250` dòng, mở đầu `// @purpose`, không sinh `patch*.js`.
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `0` chạm `[LOCK-01..06]` trong cả 6 Pha) và qua `npm run architecture:gate`.
 - [x] Đã chạy `./scripts/auto_check.ps1` và `./scripts/auto_log.ps1` cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md`.
-- [x] Toàn bộ **`103/103` file Vitest (`585` tests)**, `npm run build` (15 trang HTML), `npm run check:dist` và kiểm thử thực tế 5/5 trên trình duyệt (Tab 5 Dual-Hook Tandem + Upending 0°→90°, `0` lỗi console) đều xanh 100%.
+- [x] Toàn bộ **`104/104` file Vitest (`590` tests)**, `npm run build` (15 trang HTML + lazy chunk `academy_3d_viewer`), `npm run check:dist` và kiểm thử thực tế trên trình duyệt (Part A `/app/` 6/6 + Part B `/vi/cam-nang/` 6/6, `0` lỗi console) đều xanh 100%.

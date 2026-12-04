@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-04 17:07 [feat] Hoàn tất SafeLift3D 3.1 (6/6 Pha): thay 100% container procedural cũ bằng 23 file .glb chuẩn ISO 668/6346, đồng bộ vật lý OOG/Flat Rack theo measuredDeckTopY, bạt phủ động Open Top 40x18 0mm xuyên, đổi màu sơn thép + tự đổi màu chữ tương phản WCAG 2.1 và Trình xem 3D On-Demand Lazy-Load cho Cẩm nang 2D (/academy/ & /vi/cam-nang/).
+- Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2273e4a
+- File: public/models/containers/*.glb,scripts/audit-container-glbs.mjs,src/core/IsoContainerCatalog.js,src/graphics/IsoContainerGlbLoader.js,src/graphics/ContainerPaintAndContrast.js,src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js,src/sim/cargo/meshes/IsoContainerCargoBuilder.js,src/ui/IsoContainerSelectorUi.js,src/academy/academy_3d_viewer.js,src/academy/academy_3d_viewer_ui.js,test/iso_containers_glb_upgrade.test.js
+
 ## 2026-12-04 14:35 [feat] Hoan tat Giai doan 5 SafeLift3D 3.0 (5/5 giai doan DONE, 0 cham LOCKED): them che do 2 Moc Cau Doc Lap (Dual-Hook Tandem & Upending 0->90 do) voi 2 Bien Moc Tham Khao, lop ve 3D va hoat anh dung dung 60 FPS trong Tab 5.
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 171028b
 - File: src/core/DualHookTandemEngine.js,src/ui/DualHook3DVisualizer.js,src/ui/DualHookUiController.js,src/core/index.js,app/index.html,src/app/boot.js,test/dual_hook_tandem_upending.test.js

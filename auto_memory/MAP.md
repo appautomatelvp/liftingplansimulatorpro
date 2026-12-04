@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 17:07 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: a1dc862 assets(containers): add 23 audited ISO 668/6346 .glb container models and binary audit script (4 seconds ago)
+Cập nhật: 2026-12-04 17:07 | Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit cuối: 17b5bd5 feat(safelift3d-3.1): upgrade to 23 ISO GLB containers, dynamic Open Top tarp, WCAG paint & lazy 3D Knowledge Hub viewer (4 seconds ago)
 Tổng: 500 file, 93930 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
