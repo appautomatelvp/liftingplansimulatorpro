@@ -20,7 +20,8 @@ export const TRIAL_CMS_KEYS = {
     cmsStateUpgrading: 'Under Upgrade (Bảo trì)',
     cmsSaveLocks: 'Lưu ma trận khóa (Realtime)',
     cmsLocksSaved: 'Đã cập nhật system_config/feature_locks realtime cho mọi người dùng.',
-    cmsLocksUpdatedAt: 'Cập nhật lúc: {time}'
+    cmsLocksUpdatedAt: 'Cập nhật lúc: {time}',
+    wsDeleteAccount: '🗑 Xóa tài khoản'
   },
   en: {
     trialBannerText: '🎁 Free Full Pro Trial: {hms} remaining — Upgrade now to avoid interruption.',
@@ -42,6 +43,7 @@ export const TRIAL_CMS_KEYS = {
     cmsStateUpgrading: 'Under Upgrade',
     cmsSaveLocks: 'Publish Lock Matrix',
     cmsLocksSaved: 'Published system_config/feature_locks in real time.',
-    cmsLocksUpdatedAt: 'Updated: {time}'
+    cmsLocksUpdatedAt: 'Updated: {time}',
+    wsDeleteAccount: '🗑 Delete account'
   }
 };

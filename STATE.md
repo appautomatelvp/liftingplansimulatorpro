@@ -8,8 +8,8 @@
 - **Khung Kiến trúc áp dụng:** Khung 8B + 8A — 3D Engineering & Physics Quarantine + SaaS Multi-Tenant (`MODULE_3D`)
 - **Định danh Firebase (`appId` / `tenantId`):** `safelift3d` (Staging: `safelift3d-staging`, Test Emulator: `safelift3d-rules-test`)
 - **Chế độ Multi-Tenant:** Chia theo `users/{uid}` và phân quyền RBAC (`admin`, `support`, `catalog-editor`, `user`) trong `src/saas/`
-- **Giai đoạn:** `PROTOTYPE` / `STAGING`
-- **Trạng thái bản dựng:** `TEST DRAFT` (đang chạy dev tại `http://localhost:5173`)
+- **Giai đoạn:** `PRODUCTION`
+- **Trạng thái bản dựng:** `LIVE` (Cloudflare Pages `safelift3d` / `safelift3d.com`, nhánh `main` · local dev `http://localhost:5173`)
 
 ---
 

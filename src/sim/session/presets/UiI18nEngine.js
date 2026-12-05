@@ -3,6 +3,7 @@ import { UI_DICT_CORE_NAV } from './UiDictCoreNav.js';
 import { UI_DICT_CARGO_RIGGING } from './UiDictCargoRigging.js';
 import { UI_DICT_PHYSICS_CONTROLS } from './UiDictPhysicsControls.js';
 import { UI_DICT_TOOLS_AND_MISC } from './UiDictToolsAndMisc.js';
+import { UI_DICT_V4_RELEASE } from './UiDictV4Release.js';
 
 export const I18N_ATTRIBUTES = [
     ['title', 'viTitle'],
@@ -17,7 +18,8 @@ export function buildUiDictionaries() {
         UI_DICT_CORE_NAV,
         UI_DICT_CARGO_RIGGING,
         UI_DICT_PHYSICS_CONTROLS,
-        UI_DICT_TOOLS_AND_MISC
+        UI_DICT_TOOLS_AND_MISC,
+        UI_DICT_V4_RELEASE
     );
     const extraUiEn = (typeof window !== 'undefined' && window.SafeLift?.i18n?.extraUiEn) || null;
     if (extraUiEn) Object.assign(UI_EN, extraUiEn);

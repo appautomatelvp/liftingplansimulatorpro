@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-05 21:01 [feat] v4.6.1 PRODUCTION: Them o tick dieu khoan, tu xoa tai khoan, va 12 chuoi EN i18n, bat VITE_APP_ENV=production tren Cloudflare Pages
+- Nhánh: main | Commit trước đó: 05a78f7
+- File: STATE.md,auto_memory/CONTEXT.md,src/saas/account_privacy_delete.js,src/saas/auth_screen.js,src/saas/auth_rate_limit.js,src/saas/workspace_views.js,src/saas/workspace_dashboard.js,src/sim/session/presets/UiDictV4Release.js,src/sim/session/presets/UiI18nEngine.js,src/ui/FiveTabFlowEnhancer.js,test/auth_screen.test.js,e2e/emulator_helpers.js
+
 ## 2026-12-05 20:38 [refactor] v4.6.1: Dong bo rule Antigravity+Cursor chong cat 24KB, bat always_on, khoa lai [LOCK-01..06] va xoa code/CSS/HTML/anh chet
 - Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: e9ebe02
 - File: AGENTS.md,GEMINI.md,.agents/rules/*,.cursor/rules/*,STATE.md,app/index.html,src/sim/library/core.js,src/ui/UnifiedPopupOverhaulController.js,test/equipment_bridge_and_cad_vault.test.js

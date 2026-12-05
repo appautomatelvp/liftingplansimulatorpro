@@ -51,13 +51,22 @@ export function createWorkspaceSubModal(backdrop, { html, closeSelector, initial
   return { layer, close };
 }
 
+export async function runExportAllWorkspace({ db, profile, dataService, lastExportAt, button, notice, tr }) {
+  button.disabled = true;
+  const now = Date.now();
+  const bundle = await dataService.exportAllWorkspaceData({ db, profile, lastExportAt, now });
+  downloadJsonFile(`safelift3d-workspace-${new Date(now).toISOString().slice(0, 10)}.json`, JSON.stringify(bundle, null, 2));
+  notice(tr('wsExportAllSuccess', { plans: bundle.liftPlans.length, equipment: bundle.equipment.length }));
+  return now;
+}
+
 export function renderWorkspaceDialogHtml({ tr, slotLimit, showLegacyImport }) {
   return `<section class="saas-workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="saas-workspace-title">
       <header class="saas-workspace-header"><div><span class="saas-workspace-kicker">SAFELIFT3D · PERSONAL LIBRARY</span><h2 id="saas-workspace-title">${tr('wsTitle')}</h2><p>${tr('wsSubtitle')}</p></div><button type="button" class="saas-workspace-close" data-action="close" aria-label="${tr('saasClose')}">×</button></header>
       <nav class="saas-workspace-tabs"><button type="button" data-tab="liftPlans">${tr('wsTabPlans')}</button><button type="button" data-tab="customCargos">🧱 3D Cargo</button><button type="button" data-tab="equipment">${tr('wsTabEquipment')}</button></nav>
       <div class="saas-workspace-toolbar"><label class="saas-workspace-search"><span>⌕</span><input type="search" data-search placeholder="${tr('wsSearchPlaceholder')}"></label><button type="button" class="saas-workspace-secondary" data-action="export-inspection-pdf" hidden>📋 PDF Kiểm định</button><button type="button" class="saas-workspace-secondary" data-action="export-inspection-csv" hidden>📊 CSV</button><button type="button" class="saas-workspace-secondary" data-action="export-all">${tr('wsExportAllJson')}</button><button type="button" class="saas-workspace-secondary" data-action="import-legacy" ${showLegacyImport ? '' : 'hidden'}>${tr('wsImportTitle')}</button><button type="button" class="saas-workspace-secondary" data-action="from-catalog" hidden>＋ ${tr('wsAddFromCatalog')}</button><button type="button" class="saas-workspace-primary" data-action="create">＋ ${tr('wsSaveCurrentPlan')}</button></div>
       <div class="saas-workspace-notice" data-notice hidden></div><div class="saas-workspace-list" data-list aria-live="polite"></div>
-      <footer class="saas-workspace-footer"><span data-count></span><button type="button" data-action="more" hidden>${tr('wsLoadMore')}</button></footer>
+      <footer class="saas-workspace-footer"><span data-count></span><div style="display:flex;gap:8px;align-items:center;"><button type="button" data-action="more" hidden>${tr('wsLoadMore')}</button><button type="button" class="is-danger" data-action="delete-account" style="font-size:11px;padding:4px 9px;border:1px solid #9f1239;border-radius:7px;background:rgba(136,19,55,.22);color:#fecdd3;cursor:pointer;">${tr('wsDeleteAccount')}</button></div></footer>
       <small class="saas-workspace-quota">${tr('wsQuotaNote', { limit: slotLimit })}</small>
     </section>`;
 }

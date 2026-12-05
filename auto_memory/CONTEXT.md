@@ -8,7 +8,7 @@
 ## 2. Công nghệ
 - Khung: `3d` + `saas` (Khung 8B + 8A: Three.js r170 + Rapier3D / Cannon Physics + Vite + Firebase Auth/Firestore/AppCheck)
 - Hosting: Cloudflare Pages / Vercel | Dữ liệu & Auth: Firebase (`safelift3d`, Staging: `safelift3d-staging`) + App Check (`ReCaptchaEnterpriseProvider`)
-- Giai đoạn: `PROTOTYPE` / `STAGING` -> tiến tới `PRODUCTION` (chi tiết ở `STATE.md`)
+- Giai đoạn: `PRODUCTION` (chi tiết ở `STATE.md`)
 
 ## 3. Cấu trúc tóm tắt (chi tiết từng file ở `auto_memory/MAP.md` — 500 file)
 - `src/core/` : **VÙNG CÁCH LY KỸ THUẬT (`Physics Quarantine`)** — `physics-world/` (Rapier, Cannon, FixedStepLoop), `standards/` (RiggingRuleEngine, wireRope, chain, slingAngle), `EngineeringEngine.js`, `CraneLoadChartEngine.js`. **CẤM import DOM, React hoặc Three.js vào đây.**

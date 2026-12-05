@@ -8,7 +8,7 @@ import {
   chooseEquipmentLinksPicker, createWorkspaceSubModal, downloadJsonFile,
   hasPendingLegacyRigs, openCatalogItemPicker, openLegacyRigMigrationPicker,
   readLegacyRigs, readMigratedRigIds, renderEquipmentCard,
-  renderEquipmentFormHtml, renderPlanCard, renderWorkspaceDialogHtml
+  renderEquipmentFormHtml, renderPlanCard, renderWorkspaceDialogHtml, runExportAllWorkspace
 } from './workspace_views.js';
 import {
   applyCustomCargoItem, checkWorkspaceFeatureState, launchCargoComposer,
@@ -17,6 +17,7 @@ import {
 import { applyEquipmentItemTo3DScene } from './equipment_3d_bridge.js';
 import { createSharedPlanLink } from './shared_plan_service.js';
 import { buildEquipmentFleetBannerHtml, handleEquipmentInspectionAction } from './enterprise_inspection_ui.js';
+import { openDeleteAccountConfirmModal } from './account_privacy_delete.js';
 
 export function mountWorkspaceDashboard({ db, profile, flags = null, dataService = workspaceData, catalogService = catalogClient }) {
   const activeFlags = flags || (typeof window !== 'undefined' ? window.SafeLift?.saas?.flags : null) || null;
@@ -217,16 +218,9 @@ export function mountWorkspaceDashboard({ db, profile, flags = null, dataService
       if (actionName === 'from-catalog') { await openCatalogPicker(); return; }
       if (handleEquipmentInspectionAction(actionName, { items, profile, lang: getLang() })) return;
       if (actionName === 'import-legacy') { openLegacyRigPicker(); return; }
-      if (actionName === 'export-all') {
-        button.disabled = true;
-        const now = Date.now();
-        const bundle = await dataService.exportAllWorkspaceData({ db, profile, lastExportAt, now });
-        lastExportAt = now;
-        downloadJsonFile(`safelift3d-workspace-${new Date(now).toISOString().slice(0, 10)}.json`, JSON.stringify(bundle, null, 2));
-        notice(tr('wsExportAllSuccess', { plans: bundle.liftPlans.length, equipment: bundle.equipment.length }));
-        return;
-      }
+      if (actionName === 'export-all') { lastExportAt = await runExportAllWorkspace({ db, profile, dataService, lastExportAt, button, notice, tr }); return; }
       if (actionName === 'more') { await loadPage(false); return; }
+      if (actionName === 'delete-account') { openDeleteAccountConfirmModal({ backdrop, db, profile, lang: getLang(), onDeleted: closeWorkspace }); return; }
       if (!item) return;
       button.disabled = true;
       if (actionName === 'apply') { await applyPlan(item); return; }

@@ -75,6 +75,7 @@ export function initFiveTabFlowEnhancer(doc = document, win = window) {
 
     const variantGroup = isoMount.querySelector('[data-iso-variant-group]');
     if (variantGroup && variantGroup.parentElement !== cluster) {
+      cluster.querySelectorAll('[data-iso-variant-group]').forEach((oldEl) => oldEl.remove());
       cluster.prepend(variantGroup);
     }
     if (!oogPanel.classList.contains('hidden')) {

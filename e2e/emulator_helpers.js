@@ -29,6 +29,8 @@ export async function createAndVerifyAccount(page, request, { displayName, email
   await page.locator('#saas-root input[name="displayName"]').fill(displayName);
   await page.locator('#saas-root input[name="email"]').fill(email);
   await page.locator('#saas-root input[name="password"]').fill(password);
+  const acceptTerms = page.locator('#saas-root input[name="acceptTerms"]');
+  if (await acceptTerms.count()) await acceptTerms.check();
   await page.locator('#saas-root button[type="submit"]').click();
 
   await expect(page.locator('#saas-root [data-action="verify-check"]')).toBeVisible({ timeout: 15_000 });

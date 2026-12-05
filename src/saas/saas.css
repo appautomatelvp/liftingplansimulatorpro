@@ -45,6 +45,8 @@
 .saas-auth-form label { display: grid; gap: 6px; color: #cbd5e1; font-size: 12px; font-weight: 700; }
 .saas-auth-form input { width: 100%; min-height: 42px; box-sizing: border-box; padding: 9px 11px; border: 1px solid #334155; border-radius: 9px; outline: none; color: #f8fafc; background: #020617; font-size: 14px; }
 .saas-auth-form input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .15); }
+.saas-auth-form label.saas-auth-consent { display: flex; align-items: flex-start; gap: 8px; color: #cbd5e1; font-size: 11px; font-weight: 500; line-height: 1.45; cursor: pointer; }
+.saas-auth-form label.saas-auth-consent input[type="checkbox"] { width: 16px; min-width: 16px; height: 16px; min-height: 16px; margin-top: 2px; padding: 0; accent-color: #38bdf8; cursor: pointer; }
 .saas-primary-button, .saas-google-button, .saas-secondary-button { width: 100%; min-height: 42px; border-radius: 9px; font-size: 13px; font-weight: 850; cursor: pointer; }
 .saas-primary-button { margin-top: 2px; border: 1px solid #38bdf8; color: #03111b; background: linear-gradient(110deg, #38bdf8, #7dd3fc); }
 .saas-google-button { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 11px; border: 1px solid #475569; color: #e2e8f0; background: #0f172a; }

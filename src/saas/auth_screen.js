@@ -119,6 +119,7 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
             ${mode === 'create' ? `<label>${copy.name}<input name="displayName" type="text" autocomplete="name" maxlength="100" required></label>` : ''}
             <label>${copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>${copy.password}<input name="password" type="password" autocomplete="${mode === 'create' ? 'new-password' : 'current-password'}" minlength="6" required></label>
+            ${mode === 'create' ? `<label class="saas-auth-consent"><input type="checkbox" name="acceptTerms"><span>${copy.termsAgree}</span></label>` : ''}
             <div class="saas-auth-status" role="status" aria-live="polite"></div>
             <button class="saas-primary-button" type="submit" ${busy ? 'disabled' : ''}>${busy ? copy.working : (mode === 'create' ? copy.create : copy.signIn)}</button>
           </form>
@@ -146,8 +147,10 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
       const email = String(form.get('email') || '').trim();
       const password = String(form.get('password') || '');
       const displayName = String(form.get('displayName') || '').trim();
-      if (mode === 'create') run('create', () => actions.create(email, password, displayName), copy.accountCreated);
-      else run('sign-in', () => actions.signIn(email, password));
+      if (mode === 'create') {
+        if (!form.get('acceptTerms')) return showStatus(copy.termsRequired, true);
+        run('create', () => actions.create(email, password, displayName), copy.accountCreated);
+      } else run('sign-in', () => actions.signIn(email, password));
     });
   };
 

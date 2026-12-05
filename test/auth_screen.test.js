@@ -55,4 +55,14 @@ describe('authentication action recovery', () => {
     expect(saasCss).toContain('saas-industrial-zoom-in');
     expect(sessionSrc).toContain('playCinemaWorkspaceReveal()');
   });
+
+  it('requires unchecked terms consent on account creation and wires self-delete account', () => {
+    const authSrc = readFileSync(new URL('../src/saas/auth_screen.js', import.meta.url), 'utf8');
+    const delSrc = readFileSync(new URL('../src/saas/account_privacy_delete.js', import.meta.url), 'utf8');
+    expect(authSrc).toContain('name="acceptTerms"');
+    expect(authSrc).not.toMatch(/name="acceptTerms"[^>]*checked/i);
+    expect(AUTH_COPY.vi.termsRequired).toBeTruthy();
+    expect(AUTH_COPY.en.termsRequired).toBeTruthy();
+    expect(delSrc).toContain('deleteUser');
+  });
 });
