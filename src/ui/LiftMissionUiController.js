@@ -22,6 +22,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
   const getLang = () => (getState()?.lang === 'en' ? 'en' : 'vi');
 
   let selectedPresetId = DEFAULT_MISSION_PRESETS[0].id;
+  let customWaypoints = DEFAULT_MISSION_PRESETS[0].waypoints.map((w) => ({ ...w }));
   let customTargetYawDeg = 90;
   let taglineCount = 2;
   let handlerDistM = 8.0;
@@ -29,10 +30,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
   let progressPct = 0;
   let activeStage = 'Ready';
 
-  const getActiveWaypoints = () => {
-    const preset = DEFAULT_MISSION_PRESETS.find((p) => p.id === selectedPresetId) || DEFAULT_MISSION_PRESETS[0];
-    return preset.waypoints.map((wp, idx) => (idx >= 2 ? { ...wp, yawDeg: customTargetYawDeg } : { ...wp }));
-  };
+  const getActiveWaypoints = () => customWaypoints.map((wp, idx) => (idx >= 2 ? { ...wp, yawDeg: wp.yawDeg ?? customTargetYawDeg } : { ...wp }));
 
   const getActiveObstacles = () => PORT_OBSTACLE_PRESETS.filter((o) => activeObstacleIds.has(o.id));
 
@@ -89,6 +87,23 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
             <label for="inp-mission-yaw" class="text-slate-300">${isEn ? 'Target Rotation Yaw (°):' : 'Góc xoay kiện tại đích (°):'}</label>
             <input id="inp-mission-yaw" type="number" min="-180" max="180" step="15" value="${customTargetYawDeg}" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-amber-300 font-mono text-right">
           </div>
+          <div class="bg-slate-900/90 p-1.5 rounded border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-bold text-cyan-300">📍 Waypoints (X · Y · Z · Yaw°)</span>
+              <button type="button" id="btn-wp-add" class="px-1.5 py-0.5 rounded bg-cyan-700/80 hover:bg-cyan-600 text-white text-[9px] font-bold">+ ${isEn ? 'Add WP' : 'Thêm điểm'}</button>
+            </div>
+            <div id="mission-wp-list" class="space-y-1 max-h-28 overflow-y-auto">
+              ${customWaypoints.map((wp, i) => `
+                <div class="grid grid-cols-5 gap-1 items-center text-[9px] font-mono">
+                  <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="x" value="${wp.x}" title="X(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
+                  <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="y" value="${wp.y}" title="Y(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
+                  <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="z" value="${wp.z}" title="Z(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
+                  <input type="number" step="15" data-wp-idx="${i}" data-wp-k="yawDeg" value="${wp.yawDeg || 0}" title="Yaw°" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-amber-300">
+                  <button type="button" data-wp-del="${i}" class="px-1 py-0.5 rounded bg-rose-900/70 hover:bg-rose-700 text-rose-200 font-bold" ${customWaypoints.length <= 2 ? 'disabled' : ''}>✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
           <div class="grid grid-cols-3 gap-1.5 pt-0.5">
             <button type="button" id="btn-mission-play" class="py-1.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px]">▶ ${isEn ? 'Run A→B' : 'Chạy A→B'}</button>
             <button type="button" id="btn-mission-stop" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[10px]">⏸ ${isEn ? 'Pause' : 'Dừng'}</button>
@@ -140,9 +155,34 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
     mount.querySelector('#sel-mission-preset')?.addEventListener('change', (e) => {
       selectedPresetId = e.target.value;
       const p = DEFAULT_MISSION_PRESETS.find((x) => x.id === selectedPresetId);
-      if (p) customTargetYawDeg = p.waypoints[p.waypoints.length - 1].yawDeg;
+      if (p) {
+        customWaypoints = p.waypoints.map((w) => ({ ...w }));
+        customTargetYawDeg = p.waypoints[p.waypoints.length - 1].yawDeg;
+      }
       sync3D(true);
       renderPanel();
+    });
+    mount.querySelector('#btn-wp-add')?.addEventListener('click', () => {
+      const last = customWaypoints[customWaypoints.length - 1] || { x: 0, y: 8, z: 0, yawDeg: 0 };
+      customWaypoints.push({ label: `WP${customWaypoints.length + 1}`, x: last.x + 2, y: last.y, z: last.z, yawDeg: last.yawDeg || 0 });
+      sync3D(true);
+      renderPanel();
+    });
+    mount.querySelectorAll('[data-wp-idx]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const idx = Number(inp.dataset.wpIdx);
+        const k = inp.dataset.wpK;
+        if (customWaypoints[idx] && k) customWaypoints[idx][k] = Number(inp.value) || 0;
+        sync3D(true);
+      });
+    });
+    mount.querySelectorAll('[data-wp-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (customWaypoints.length <= 2) return;
+        customWaypoints.splice(Number(btn.dataset.wpDel), 1);
+        sync3D(true);
+        renderPanel();
+      });
     });
     mount.querySelector('#inp-mission-yaw')?.addEventListener('change', (e) => {
       customTargetYawDeg = Math.max(-180, Math.min(180, Number(e.target.value) || 0));

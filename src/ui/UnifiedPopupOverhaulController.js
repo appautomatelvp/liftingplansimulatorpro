@@ -1,4 +1,5 @@
-// @purpose: Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver và gợi ý phân loại Kiện hàng vs Phụ kiện treo)
+// @purpose: Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/)
+import { listStudioAssetsFromIndexedDb, loadManifestAssetFromBuffer } from '../graphics/ManifestAssetRuntimeLoader.js';
 
 const HARDWARE_RE = /(shackle|ma[_\s-]?n[ií]|hook|m[oó]c|sling|chain|x[ií]ch|hoist|pa[_\s-]?l[aă]ng|turnbuckle|t[aă]ng\s*[dđ][oơ]|master[_\s-]?link|thimble|clamp|padeye)/i;
 const BEAM_RE = /(spreader|lifting[_\s-]?beam|h[_\s-]?beam|ohf|over[_\s-]?height|ng[aá]ng|d[aầ]m)/i;
@@ -47,7 +48,41 @@ export function initUnifiedPopupOverhaulController(doc = document, win = window)
   if (previewStage) previewStage.classList.add('unified-preview-stage');
 
   const modeFileBtn = doc.getElementById('tab-mode-file3d');
-  if (modeFileBtn?.parentElement) modeFileBtn.parentElement.classList.add('unified-mode-pills');
+  if (modeFileBtn?.parentElement) {
+    modeFileBtn.parentElement.classList.add('unified-mode-pills');
+    if (!doc.getElementById('btn-load-studio-assets')) {
+      const studioBtn = doc.createElement('button');
+      studioBtn.id = 'btn-load-studio-assets';
+      studioBtn.type = 'button';
+      studioBtn.className = 'pendant-btn amber !py-1 !px-2 text-[10px] font-bold';
+      studioBtn.textContent = isEnglish(win) ? '🧩 Studio Assets' : '🧩 Kho /studio/';
+      studioBtn.addEventListener('click', async () => {
+        const list = await listStudioAssetsFromIndexedDb();
+        const stText = doc.getElementById('sim-status-text');
+        if (!list.length) {
+          if (stText) stText.textContent = isEnglish(win) ? 'No saved /studio/ assets yet — open /studio/ to publish.' : 'Chưa có tài sản từ /studio/ — mở /studio/ để xuất & lưu.';
+          return;
+        }
+        const latest = list[list.length - 1];
+        const loaded = await loadManifestAssetFromBuffer(latest.manifest, latest.glbBuffer);
+        const api = win.__LIFTING_RUNTIME__?.api;
+        const st = api?.getState?.();
+        if (st && loaded?.manifest) {
+          st.L = loaded.manifest.dimensionsSI.L;
+          st.W = loaded.manifest.dimensionsSI.W;
+          st.H = loaded.manifest.dimensionsSI.H;
+          st.weight = Math.max(0.5, loaded.manifest.massKg / 1000);
+          st.customStudioManifest = loaded.manifest;
+          if (loaded.anchors?.length >= 4 && Array.isArray(st.lugs)) {
+            loaded.anchors.slice(0, 4).forEach((a, i) => st.lugs[i]?.copy?.(a.localPos));
+          }
+          api?.rebuildCargoAndRig?.(true);
+          if (stText) stText.textContent = `✅ Loaded Studio asset "${loaded.manifest.assetId}" (${loaded.colliders.length} colliders, ${loaded.anchors.length} PORT_*)`;
+        }
+      });
+      modeFileBtn.parentElement.appendChild(studioBtn);
+    }
+  }
 
   // Inject quick camera angle toolbar into 3D preview stage
   let anglesBar = previewStage?.querySelector('.unified-preview-angles');

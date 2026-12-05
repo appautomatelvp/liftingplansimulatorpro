@@ -9,7 +9,8 @@ import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverC
 import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 import { isStsOhfActive } from '../core/OhfSpecs.js';
-import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage } from './UnifiedEnvironmentSync.js';
+import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage, syncDynamicFrictionForRapier } from './UnifiedEnvironmentSync.js';
+import { handleCargoImpactV4 } from './DynamicMeshDentingEngine.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
 import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
@@ -128,6 +129,8 @@ export function installUnifiedPhysicsRuntime() {
     },
     ensureUI: ensureToggleBtn,
     cutCable(legIndex, role = 'leg') { rupture?.queueManualCut(`${role}_${legIndex}`); },
+    applyTaglineImpulse(imp, pt) { if (bridge?.ready && imp) bridge.backend.applyImpulseAtPoint('cargo', { x: imp.fx || 0, y: imp.fy || 0, z: imp.fz || 0 }, pt); },
+    syncSecondaryHook(pos) { if (bridge?.ready && pos) { bridge.createSecondaryHookBody(pos); bridge.backend.setKinematicPosition?.('hook_block_2', pos); } },
     reset() {
       disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null;
       impactFx?.reset?.();
@@ -175,6 +178,7 @@ export function installUnifiedPhysicsRuntime() {
         (bridge.beamBodyIds || []).forEach((bId) => bridge.setBodyDamping(bId, 0.04, cargoOnFloor ? 4.2 : 2.8));
       }
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
+      syncDynamicFrictionForRapier({ bridge, phy, state });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
       bridge.stepFrame(frameDt);
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
@@ -214,9 +218,12 @@ export function installUnifiedPhysicsRuntime() {
         crushedPartsCount: dmgSumNow?.crushedCount || 0, dunnageCrushed: Boolean(phy.dunnageCrushed), strapsBroken: Boolean(phy.oogState?.strapsBroken)
       });
       if (kinDmg > (phy.damagePct || 0)) phy.damagePct = kinDmg;
-      if (impactMps > 1.4 && window.sceneRenderer?.scene) {
-        if (!impactFx) impactFx = createImpactParticleBurstFX(window.sceneRenderer.scene);
-        impactFx.triggerImpactBurst({ origin: { x: cTf.position.x, y: 0.15, z: cTf.position.z }, intensity: Math.min(2.2, impactMps * 0.35) });
+      if (impactMps >= 0.45 && window.sceneRenderer?.scene) {
+        handleCargoImpactV4({ scene: window.sceneRenderer.scene, cargoRootGroup, impactPos: cTf.position, closingSpeedMps: impactMps, massKg: bridge.bodyMeta.get('cargo')?.massKg || (state.weight || 10) * 1000 });
+        if (impactMps > 1.4) {
+          if (!impactFx) impactFx = createImpactParticleBurstFX(window.sceneRenderer.scene);
+          impactFx.triggerImpactBurst({ origin: { x: cTf.position.x, y: 0.15, z: cTf.position.z }, intensity: Math.min(2.2, impactMps * 0.35) });
+        }
       }
       impactFx?.step?.(frameDt, 0);
       if (cargoRootGroup) { cargoRootGroup.position.copy(phy.cargoPos); cargoRootGroup.quaternion.copy(phy.cargoQuat); }

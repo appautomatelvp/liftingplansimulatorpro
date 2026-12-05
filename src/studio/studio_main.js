@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { createDefaultManifest, validateAssetManifest } from '../core/AssetManifestSchema.js';
 import { buildReferenceBaseMesh, applyAutoOrigin, renderStation1Datum } from './StudioDatumAndMeshStation.js';
 import { renderStation2Materials } from './StudioMaterialStrengthStation.js';
@@ -32,6 +33,21 @@ function bootStudio() {
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  const transformControls = new TransformControls(camera, renderer.domElement);
+  transformControls.addEventListener('dragging-changed', (ev) => { controls.enabled = !ev.value; });
+  scene.add(transformControls.getHelper ? transformControls.getHelper() : transformControls);
+
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let raycastPortCb = null;
+  renderer.domElement.addEventListener('pointerdown', (ev) => {
+    if (!raycastPortCb || !assetRoot || ev.button !== 0) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObject(assetRoot, true);
+    if (hits.length) raycastPortCb(hits[0]);
+  });
   scene.add(new THREE.AmbientLight(0xffffff, 0.72));
   const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
   keyLight.position.set(10, 14, 10);
@@ -123,6 +139,14 @@ function bootStudio() {
     manifest,
     colliderGroup,
     portGroup,
+    transformControls,
+    attachTransform: (obj, mode = 'translate', onChange = null) => {
+      transformControls.setMode(mode);
+      transformControls.attach(obj);
+      transformControls._onChangeCb = onChange;
+    },
+    detachTransform: () => { transformControls.detach(); transformControls._onChangeCb = null; },
+    setRaycastPortCallback: (cb) => { raycastPortCb = cb; },
     getAssetRoot: () => assetRoot,
     setAssetRoot,
     syncAssetMetrics,
@@ -131,8 +155,11 @@ function bootStudio() {
     resetAssetPose: () => { if (assetRoot) applyAutoOrigin(assetRoot, manifest.datum.originRule); },
     setStatus: (msg) => { if (statusPill) statusPill.textContent = msg; }
   };
+  transformControls.addEventListener('objectChange', () => { transformControls._onChangeCb?.(); });
 
   const renderActiveStation = () => {
+    ctx.detachTransform();
+    ctx.setRaycastPortCallback(null);
     document.querySelectorAll('[data-studio-station]').forEach((b) => {
       b.classList.toggle('is-active', Number(b.dataset.studioStation) === activeStation);
     });

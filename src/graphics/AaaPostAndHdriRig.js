@@ -1,4 +1,4 @@
-// @purpose: Điều phối Đồ họa Siêu thực Thích ứng GPU (Chính sách 3A: iGPU mặc định High 60 FPS tắt SSAO/Bloom nặng; bật đầy đủ ở Ultra & Demo; tự hạ bậc nếu FPS < 45 quá 2s)
+// @purpose: Điều phối Đồ họa Siêu thực Thích ứng GPU nối thật với SceneRenderer EffectComposer (Chính sách 3A: iGPU mặc định High 60 FPS tắt SSAO/Bloom; bật EffectComposer GTAO/SSAO + Bloom ở Ultra & Demo; tự hạ bậc nếu FPS < 45 quá 2s)
 
 const IGPU_REGEX = /(intel|arc|iris|uhd|hd graphics|swiftshader|llvmpipe|mesa|apple gpu|radeon\(tm\) graphics)/i;
 
@@ -16,31 +16,46 @@ export function detectIntegratedGpu(rendererStr = '') {
 
 export function createAdaptiveGraphicsRig(options = {}) {
   const isIntegrated = options.isIntegratedGpu ?? detectIntegratedGpu(options.gpuRenderer || '');
+  const getSceneRenderer = options.getSceneRenderer || (() => (typeof window !== 'undefined' ? window.sceneRenderer : null));
   let currentTier = TIER_PROFILES[options.initialTier] ? options.initialTier : (isIntegrated ? 'high' : 'ultra');
   let demoOverride = false;
   let lowFpsAccumSec = 0;
 
+  const syncRendererTier = (targetTier) => {
+    const sr = getSceneRenderer();
+    if (sr && typeof sr.setQuality === 'function' && sr.currentQuality !== targetTier) {
+      sr.setQuality(targetTier);
+    }
+  };
+
   const getQualityProfile = () => {
     const effectiveTier = demoOverride ? 'ultra' : currentTier;
     const base = TIER_PROFILES[effectiveTier] || TIER_PROFILES.high;
+    const sr = getSceneRenderer();
+    const composerActive = Boolean(sr?.composer && sr.currentQuality === 'ultra');
     return {
       ...base,
       isIntegratedGpu: isIntegrated,
       demoOverride,
+      composerActive,
+      aoActive: Boolean(composerActive && sr?.aoPass),
+      bloomActive: Boolean(composerActive && sr?.bloomPass),
       autoDowngradeThresholdFps: 45,
       autoDowngradeWindowSec: 2.0
     };
   };
 
-  const setQualityTier = (tier) => {
+  const setQualityTier = (tier, { fromRenderer = false } = {}) => {
     if (!TIER_PROFILES[tier]) return getQualityProfile();
     currentTier = tier;
     lowFpsAccumSec = 0;
+    if (!fromRenderer) syncRendererTier(demoOverride ? 'ultra' : currentTier);
     return getQualityProfile();
   };
 
   const setDemoOverride = (enabled) => {
     demoOverride = Boolean(enabled);
+    syncRendererTier(demoOverride ? 'ultra' : currentTier);
     return getQualityProfile();
   };
 
@@ -52,10 +67,12 @@ export function createAdaptiveGraphicsRig(options = {}) {
         lowFpsAccumSec = 0;
         if (currentTier === 'ultra') {
           currentTier = 'high';
+          syncRendererTier(currentTier);
           return { downgraded: true, tier: currentTier };
         }
         if (currentTier === 'high') {
           currentTier = 'performance';
+          syncRendererTier(currentTier);
           return { downgraded: true, tier: currentTier };
         }
       }
@@ -79,7 +96,10 @@ export function initAaaPostAndHdriRig(win = window, doc = document) {
     gpuRenderer = '';
   }
 
-  const rig = createAdaptiveGraphicsRig({ gpuRenderer });
+  const rig = createAdaptiveGraphicsRig({
+    gpuRenderer,
+    getSceneRenderer: () => win?.sceneRenderer || null
+  });
   const selQuality = doc?.getElementById?.('sel-gfx-quality');
   if (selQuality) {
     selQuality.addEventListener('change', () => rig.setQualityTier(selQuality.value));

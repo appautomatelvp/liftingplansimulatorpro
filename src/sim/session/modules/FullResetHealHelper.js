@@ -1,4 +1,5 @@
-// @purpose: Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt và xả sạch mọi cờ khóa vật lý khi bấm Reset để luôn kéo lại được ngay
+// @purpose: Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset
+import { restoreAllDentedMeshes, clearFloorImpactDecals } from '../../../rigging/DynamicMeshDentingEngine.js';
 /**
  * Completely heals all broken cables/chains, disarms cut mode, resets cargo & beam
  * orientations/velocities, and clears all Rapier3D / XPBD failure locks on Reset.
@@ -127,6 +128,11 @@ export function healAllBrokenCablesAndResetFlags({
     }
     if (window.SafeLiftUnifiedPhysics) {
       window.SafeLiftUnifiedPhysics.reset();
+    }
+    if (activeCargoVisual) restoreAllDentedMeshes(activeCargoVisual);
+    if (window.sceneRenderer?.scene) {
+      restoreAllDentedMeshes(window.sceneRenderer.scene);
+      clearFloorImpactDecals(window.sceneRenderer.scene);
     }
   }
 

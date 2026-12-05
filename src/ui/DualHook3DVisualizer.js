@@ -95,25 +95,17 @@ export function createDualHook3DVisualizer(win = typeof window !== 'undefined' ?
       addLine(new THREE.Vector3(tailLugX, tailHookY - 0.55, 0), new THREE.Vector3(tailLugX, tailLugY, -lugZ), 0x06b6d4);
     }
 
-    // 4. Translucent Upending / Tandem Vessel Ghost aligned accurately with pitch angle
+    // 4. Drive REAL live cargo & sync Rapier3D hook_block_2 (no fake translucent cylinder)
     const midX = (mainLugX + tailLugX) * 0.5;
     const midY = (mainLugY + tailLugY) * 0.5;
-    const cylGeo = new THREE.CylinderGeometry(D * 0.48, D * 0.48, L, 24);
-    cylGeo.rotateZ(Math.PI / 2); // Align along X when horizontal
-    const cylMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      roughness: 0.4,
-      metalness: 0.35,
-      transparent: true,
-      opacity: 0.42
-    });
-    const vesselMesh = new THREE.Mesh(cylGeo, cylMat);
-    vesselMesh.position.set(midX, midY, 0);
-    vesselMesh.rotation.z = theta;
-    g.add(vesselMesh);
-
-    // Sync state.hookCount so telemetry & snapshots know Dual-Hook is active
     const st = getState();
+    const phy = win?.__LIFTING_RUNTIME__?.api?.getPhy?.();
+    if (phy?.cargoPos && phy?.cargoQuat) {
+      phy.cargoPos.set(midX, midY, 0);
+      phy.cargoQuat.setFromAxisAngle(new THREE.Vector3(0, 0, 1), theta);
+    }
+    if (phy?.hookTarget) phy.hookTarget.set(mainLugX, mainHookY, 0);
+    win?.SafeLiftUnifiedPhysics?.syncSecondaryHook?.({ x: tailLugX, y: tailHookY, z: 0 });
     if (st) st.hookCount = 2;
     win?.sceneRenderer?.render?.(1 / 60);
   };

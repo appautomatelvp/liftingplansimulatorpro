@@ -3,6 +3,7 @@ import { relieveCableOverstretch } from './GearAutoSizingAndOverstretch.js';
 import { legSwl, upperSwl } from './CableSwlAndStaticShares.js';
 import { noteCableSnap } from './CableSnapImpulseAndNotice.js';
 import { syncCableForceFlowTriggers } from './SnapSparksAndForceFlow.js';
+import { computeSharpEdgeDerating } from '../../../core/MaterialFrictionMatrix.js';
 
 export function publishXpbdLoads(deps) {
   const { THREE, phy, state, CAE, RIG, attachWorld, cableIsBroken } = deps;
@@ -40,11 +41,17 @@ export function publishXpbdLoads(deps) {
       const physicalT = Math.min(c.tensionT, maxPhysicalLegT);
       const seen = slack ? 0 : physicalT * shock;
       phy.legTensions[c.index] = seen;
-      // Hitch-derated SWL (Phase 1) — Zone 2 overload does NOT snap
+      // Hitch + Sharp-Edge D/d derated SWL — directly reduces effective SWL/MBL when corner protectors are off
       const hitchF = (RIG && RIG.getHitchFactor)
         ? RIG.getHitchFactor(state)
         : 1.0;
-      const swlEff = legSwl(c.index, state) * hitchF;
+      const edgeDerate = computeSharpEdgeDerating({
+        bendRatioDd: state.sharpEdgeDd ?? (state.hitchMode && state.hitchMode !== 'direct' ? 2.0 : 6.0),
+        cornerProtector: state.cornerProtectors !== false,
+        slingType: state.slingType || 'wire'
+      });
+      c._sharpEdgeDerate = edgeDerate;
+      const swlEff = legSwl(c.index, state) * hitchF * edgeDerate.eta;
       const shackleItem = state.gear && state.gear.shackles ? state.gear.shackles[c.index] : null;
       if (evalHwFn) {
         const hwWll = (shackleItem && shackleItem.wllT) || state.shackleWll || Math.max(12, legSwl(c.index, state) * 1.1);

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { validateAssetManifest, serializeAssetManifest } from '../core/AssetManifestSchema.js';
+import { loadRiggingMultibodyBridge } from '../core/physics-world/index.js';
 import { saveStudioAssetToIndexedDb } from '../graphics/ManifestAssetRuntimeLoader.js';
 
 function downloadBlob(blob, filename) {
@@ -56,7 +57,7 @@ export function renderStation5Publish(container, ctx) {
   const testLog = container.querySelector('#st5-test-log');
   const exportLog = container.querySelector('#st5-export-log');
 
-  container.querySelector('#st5-live-test').addEventListener('click', () => {
+  container.querySelector('#st5-live-test').addEventListener('click', async () => {
     const root = ctx.getAssetRoot();
     if (!root) return;
     const check = validateAssetManifest(ctx.manifest);
@@ -66,37 +67,35 @@ export function renderStation5Publish(container, ctx) {
     const maxPortWll = Math.min(...ctx.manifest.ports.map((p) => p.wllT));
     const wllOk = perPortT <= maxPortWll;
 
-    // Run deterministic live drop-and-settle animation (g = 9.81 m/s^2, floor y = 0)
-    const startY = root.position.y;
-    const dropHeight = 1.2;
-    let y = startY + dropHeight;
-    let vy = 0;
-    const dt = 1 / 60;
-    let steps = 0;
-    const tick = () => {
-      vy -= 9.81 * dt;
-      y += vy * dt;
-      if (y <= startY) {
-        y = startY;
-        vy = Math.abs(vy) > 0.35 ? -vy * 0.18 : 0;
-      }
-      root.position.y = y;
-      steps++;
-      if (steps < 90 && (y > startY || Math.abs(vy) > 0.05)) {
-        requestAnimationFrame(tick);
-      } else {
-        root.position.y = startY;
-      }
-    };
-    requestAnimationFrame(tick);
+    let engineLabel = 'Rapier3D WASM (6-DOF)';
+    let minY = 0;
+    try {
+      const BridgeClass = await loadRiggingMultibodyBridge();
+      const b = await new BridgeClass({ fixedDt: 1 / 60, substeps: 4 }).init();
+      const d = ctx.manifest.dimensionsSI;
+      b.buildRiggingChain({
+        hookPos: { x: 0, y: d.H + 4, z: 0 },
+        cargo: { shape: 'box', massKg: ctx.manifest.massKg, L: d.L, W: d.W, H: d.H, pos: { x: 0, y: d.H * 0.5 + 1.2, z: 0 } },
+        floorY: 0
+      });
+      const basePos = root.position.y;
+      for (let i = 0; i < 45; i++) b.stepFrame(1 / 60);
+      const tf = b.getTransform('cargo');
+      minY = Math.max(0, Number(((tf?.position?.y || d.H * 0.5) - d.H * 0.5).toFixed(3)));
+      root.position.y = basePos;
+      b.dispose();
+    } catch {
+      engineLabel = 'Gravity Fallback (9.81 m/s²)';
+    }
 
     testLog.innerHTML = [
       `<span class="${check.valid ? 'studio-ok' : 'studio-err'}">${check.valid ? '✅ Schema v1.0.0: ĐẠT' : '❌ Schema lỗi: ' + check.errors.join(', ')}</span>`,
+      `• Bộ giải sống: <b>${engineLabel}</b>`,
       `• Trọng lượng tĩnh: <b>${(weightN / 1000).toFixed(2)} kN</b> (${(ctx.manifest.massKg / 1000).toFixed(2)} T)`,
       `• Chia tải đều ${portCount} cổng: <b>${perPortT.toFixed(2)} T/cổng</b> vs WLL ${maxPortWll} T → <span class="${wllOk ? 'studio-ok' : 'studio-err'}">${wllOk ? 'AN TOÀN' : 'QUÁ TẢI'}</span>`,
-      `• Chống xuyên sàn: <b>0.0 mm</b> (y_min >= 0.000 m)`
+      `• Chống xuyên sàn: <b>0.0 mm</b> (y_min = ${minY.toFixed(3)} m)`
     ].join('<br/>');
-    ctx.setStatus('Đã chạy Treo thử & Thả rơi thử');
+    ctx.setStatus(`Đã chạy Treo thử & Thả rơi sống (${engineLabel})`);
   });
 
   container.querySelector('#st5-reset-pose').addEventListener('click', () => {

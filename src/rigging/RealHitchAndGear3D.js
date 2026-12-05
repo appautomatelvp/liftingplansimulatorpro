@@ -1,11 +1,7 @@
-// @purpose: Dựng khối 3D thật cho Pa-lăng xích, Miếng lót góc, vòng quấn Choker/Basket & tính lực ghìm Tagline đơn phương thật + Waypoint HookTarget (SafeLift3D v4.2 Pha 3)
+// @purpose: Dựng khối 3D thật trong cảnh cho Pa-lăng xích, Miếng lót góc, vòng quấn Choker/Basket & tính lực ghìm Tagline đơn phương thật + Waypoint HookTarget (SafeLift3D v4.2 Pha 3)
 
 import * as THREE from 'three';
 
-/**
- * Computes unilateral Tagline restoring force (pull-only, zero push) to damp cargo swing
- * and steer cargo yaw toward targetYawRad in Rapier3D.
- */
 export function computeTaglineRestoringForceN({
   anchorWorld,
   operatorWorld,
@@ -27,10 +23,6 @@ export function computeTaglineRestoringForceN({
   return { fx: dx * inv, fy: dy * inv, fz: dz * inv, tensionN, taut: true };
 }
 
-/**
- * Interpolates a real physical hook target along user-defined Waypoints [(x, y, z, yawDeg)]
- * using smooth S-curve easing for Rapier3D kinematic hook_block control.
- */
 export function interpolateWaypointHookTarget(waypoints = [], progress01 = 0) {
   if (!Array.isArray(waypoints) || waypoints.length === 0) return { x: 0, y: 8, z: 0, yawDeg: 0 };
   if (waypoints.length === 1) return { ...waypoints[0] };
@@ -68,10 +60,100 @@ export function buildCornerProtectorMesh3D(lengthM = 0.32) {
   const g = new THREE.Group();
   g.name = 'real_corner_protector_3d';
   const padMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.05, roughness: 0.72 });
-  const wingA = new THREE.Mesh(new THREE.BoxGeometry(lengthM, 0.025, 0.14), padMat);
-  wingA.position.set(0, 0.0125, -0.07);
-  const wingB = new THREE.Mesh(new THREE.BoxGeometry(lengthM, 0.14, 0.025), padMat);
-  wingB.position.set(0, -0.07, 0.0125);
+  const wingA = new THREE.Mesh(new THREE.BoxGeometry(lengthM, 0.028, 0.15), padMat);
+  wingA.position.set(0, 0.014, -0.075);
+  const wingB = new THREE.Mesh(new THREE.BoxGeometry(lengthM, 0.15, 0.028), padMat);
+  wingB.position.set(0, -0.075, 0.014);
   g.add(wingA, wingB);
   return g;
+}
+
+function disposeChildren(group) {
+  while (group.children.length) {
+    const ch = group.children.pop();
+    ch.traverse?.((n) => {
+      n.geometry?.dispose?.();
+      if (Array.isArray(n.material)) n.material.forEach((m) => m?.dispose?.());
+      else n.material?.dispose?.();
+    });
+  }
+}
+
+/**
+ * Renders REAL 3D Corner Protectors, Chain Hoist blocks & Choker/Basket wrap bands
+ * directly onto the live 3D scene synchronized with cargo position & dimensions.
+ */
+export function syncHitchGearVisuals3D({ scene, state, phy } = {}) {
+  if (!scene || !state) return null;
+  let root = scene.getObjectByName('SafeLiftRealHitchGear3D');
+  if (!root) {
+    root = new THREE.Group();
+    root.name = 'SafeLiftRealHitchGear3D';
+    scene.add(root);
+  }
+  disposeChildren(root);
+
+  const L = Number(state.L) || 6.0;
+  const W = Number(state.W) || 2.4;
+  const H = Number(state.H) || 2.5;
+  const cx = Number(phy?.cargoPos?.x) || 0;
+  const cy = Number(phy?.cargoPos?.y) || H * 0.5;
+  const cz = Number(phy?.cargoPos?.z) || 0;
+  root.position.set(cx, cy, cz);
+  if (phy?.cargoQuat) root.quaternion.copy(phy.cargoQuat);
+
+  const hitchMode = state.hitchMode || 'direct';
+  const halfL = L * 0.42;
+  const halfW = W * 0.5;
+  const halfH = H * 0.5;
+
+  // 1. Real 3D Corner Protectors on cargo upper edges
+  if (state.cornerProtectors) {
+    const corners = [
+      [-halfL, halfH, halfW, 0],
+      [halfL, halfH, halfW, 0],
+      [-halfL, halfH, -halfW, Math.PI],
+      [halfL, halfH, -halfW, Math.PI]
+    ];
+    corners.forEach(([x, y, z, ry]) => {
+      const pad = buildCornerProtectorMesh3D(0.36);
+      pad.position.set(x, y, z);
+      pad.rotation.y = ry;
+      root.add(pad);
+    });
+  }
+
+  // 2. Real 3D Choker / Basket wrap bands around the cargo girth
+  if (hitchMode === 'choker' || hitchMode === 'basket') {
+    const wrapMat = new THREE.MeshStandardMaterial({
+      color: hitchMode === 'choker' ? 0xf97316 : 0x10b981,
+      roughness: 0.75,
+      metalness: 0.1
+    });
+    const bandOffsets = [-halfL * 0.72, halfL * 0.72];
+    bandOffsets.forEach((bx) => {
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, W + 0.08), wrapMat);
+      top.position.set(bx, halfH + 0.02, 0);
+      const bot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, W + 0.08), wrapMat);
+      bot.position.set(bx, -halfH - 0.02, 0);
+      const sL = new THREE.Mesh(new THREE.BoxGeometry(0.11, H + 0.06, 0.03), wrapMat);
+      sL.position.set(bx, 0, halfW + 0.025);
+      const sR = new THREE.Mesh(new THREE.BoxGeometry(0.11, H + 0.06, 0.03), wrapMat);
+      sR.position.set(bx, 0, -halfW - 0.025);
+      root.add(top, bot, sL, sR);
+    });
+  }
+
+  // 3. Real 3D Chain Hoists inline on legs with non-zero CoG trim
+  const deltas = Array.isArray(state.legDeltaL) ? state.legDeltaL : [];
+  const lugOffsets = [[-halfL, halfH + 0.75, -halfW * 0.85], [halfL, halfH + 0.75, -halfW * 0.85], [halfL, halfH + 0.75, halfW * 0.85], [-halfL, halfH + 0.75, halfW * 0.85]];
+  deltas.forEach((d, idx) => {
+    if (Math.abs(Number(d) || 0) >= 0.01 && lugOffsets[idx]) {
+      const hoist = buildChainHoistMesh3D();
+      hoist.position.set(...lugOffsets[idx]);
+      root.add(hoist);
+    }
+  });
+
+  return root;
 }

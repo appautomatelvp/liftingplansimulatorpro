@@ -80,12 +80,29 @@ export function renderStation3Colliders(container, ctx) {
     listEl.innerHTML = m.colliders.map((c, idx) => `
       <div class="studio-list-item">
         <span><b>${c.id}</b> · ${c.shape} (${c.size.map((v) => Number(v).toFixed(2)).join('×')}m)</span>
-        <button type="button" data-del-col="${idx}" class="studio-btn danger">✕</button>
+        <div class="studio-row">
+          <button type="button" data-gizmo-col="${idx}" class="studio-btn amber" title="Kéo bằng TransformControls">🎯</button>
+          <button type="button" data-del-col="${idx}" class="studio-btn danger">✕</button>
+        </div>
       </div>
     `).join('');
+    listEl.querySelectorAll('[data-gizmo-col]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.gizmoCol);
+        const mesh = ctx.colliderGroup.children[idx];
+        const col = m.colliders[idx];
+        if (!mesh || !col || !ctx.attachTransform) return;
+        ctx.attachTransform(mesh, 'translate', () => {
+          col.center = [Number(mesh.position.x.toFixed(3)), Number(mesh.position.y.toFixed(3)), Number(mesh.position.z.toFixed(3))];
+          ctx.syncRightPanel();
+        });
+        ctx.setStatus(`Đang kéo ${col.id} bằng TransformControls`);
+      });
+    });
     listEl.querySelectorAll('[data-del-col]').forEach((b) => {
       b.addEventListener('click', () => {
         if (m.colliders.length <= 1) return;
+        ctx.detachTransform?.();
         m.colliders.splice(Number(b.dataset.delCol), 1);
         ctx.syncRightPanel();
         renderList();

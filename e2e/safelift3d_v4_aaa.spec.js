@@ -69,12 +69,12 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
     expect(metrics.previewHeight).toBeGreaterThanOrEqual(220);
     expect(metrics.previewWidth / metrics.previewHeight).toBeLessThanOrEqual(2.2);
 
-    // Click quick preview angles
+    // Click quick preview angles & capture VI modal screenshot
     await dialog.locator('[data-preview-view="front"]').click();
-    await dialog.locator('[data-preview-view="top"]').click();
     await dialog.locator('[data-preview-view="iso"]').click();
+    await page.screenshot({ path: 'docs/ui-after/v4_modal_library_vi.png' });
 
-    // Switch to EN, reopen & verify 0 leaked Vietnamese labels
+    // Switch to EN, reopen, verify 0 leaked Vietnamese labels & capture EN modal screenshot
     await page.click('#btn-close-3d-library');
     await page.evaluate(() => {
       window.SafeLift?.i18n?.setLang?.('en');
@@ -84,6 +84,7 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
     await page.click('#btn-menu-docs');
     await page.click('#btn-open-3d-library');
     await expect(dialog).toBeVisible();
+    await page.screenshot({ path: 'docs/ui-after/v4_modal_library_en.png' });
 
     const enModalText = await dialog.innerText();
     expect(enModalText).not.toContain('Cao H (m)');
@@ -109,7 +110,9 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
       await expect(page.locator(`[data-studio-station="${i}"]`)).toBeVisible();
     }
 
-    // Switch through Station 4 (Port Protocol mate check) & Station 5 (Live Drop Test)
+    // Switch through Station 3 (TransformControls), Station 4 (Port Protocol mate check) & Station 5 (Rapier3D Drop Test)
+    await page.click('[data-studio-station="3"]');
+    await page.locator('[data-gizmo-col="0"]').click();
     await page.click('[data-studio-station="4"]');
     await page.click('#st4-test-mate');
     await expect(page.locator('#st4-mate-result')).toContainText('KHỚP');
@@ -118,15 +121,17 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
     await page.click('#st5-live-test');
     await expect(page.locator('#st5-test-log')).toContainText('ĐẠT');
     await expect(page.locator('#studio-validation-box')).toContainText('hợp lệ 100%');
+    await page.screenshot({ path: 'docs/ui-after/v4_studio_5stations.png' });
 
     expect(errors).toEqual([]);
   });
 
-  test('Phase 3 — Adaptive GPU 3A exposes SafeLiftGraphics profile, defaults High on iGPU & switches to Ultra cleanly', async ({ page }) => {
+  test('Phase 3 — Adaptive GPU 3A activates REAL EffectComposer in Ultra & captures impact/Ultra screenshot', async ({ page }) => {
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
 
+    await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/app/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
 
@@ -136,9 +141,11 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
 
     const ultraInfo = await page.evaluate(() => window.SafeLiftGraphics?.setQualityTier?.('ultra'));
     expect(ultraInfo?.tier).toBe('ultra');
-    expect(ultraInfo?.ssao).toBe(true);
-    expect(ultraInfo?.bloom).toBe(true);
+    expect(ultraInfo?.composerActive).toBe(true);
+    expect(ultraInfo?.aoActive).toBe(true);
+    expect(ultraInfo?.bloomActive).toBe(true);
 
+    await page.screenshot({ path: 'docs/ui-after/v4_app_ultra_composer.png' });
     expect(errors).toEqual([]);
   });
 });

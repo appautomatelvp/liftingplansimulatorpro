@@ -60,6 +60,15 @@ export function renderStation4Ports(container, ctx) {
   const listEl = container.querySelector('#st4-port-list');
   const mateResEl = container.querySelector('#st4-mate-result');
 
+  // Enable live 3D Raycast click on mesh surface to pick exact PORT_* coordinates
+  ctx.setRaycastPortCallback?.((hit) => {
+    const p = hit.point;
+    container.querySelector('#st4-px').value = p.x.toFixed(3);
+    container.querySelector('#st4-py').value = p.y.toFixed(3);
+    container.querySelector('#st4-pz').value = p.z.toFixed(3);
+    ctx.setStatus(`🎯 Raycast chọn tọa độ [${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}] m — bấm "+ Gắn PORT_*"`);
+  });
+
   const renderList = () => {
     renderPortVisuals(ctx.portGroup, m);
     listEl.innerHTML = m.ports.map((p, idx) => `
