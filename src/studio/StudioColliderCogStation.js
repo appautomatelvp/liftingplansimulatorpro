@@ -34,7 +34,7 @@ export function renderStation3Colliders(container, ctx) {
   const m = ctx.manifest;
   container.innerHTML = `
     <div class="studio-card">
-      <h3>3A. Khối lượng &amp; Trọng tâm CoG (SI)</h3>
+      <h3>Khối lượng &amp; Trọng tâm CoG (SI)</h3>
       <div class="studio-grid-2">
         <label>Khối lượng (kg) <input id="st3-mass" type="number" step="10" min="0.1" value="${m.massKg}" /></label>
         <label>WLL (T, nếu phụ kiện) <input id="st3-wll" type="number" step="0.5" min="0" value="${m.wllT || 0}" /></label>
@@ -46,7 +46,7 @@ export function renderStation3Colliders(container, ctx) {
       </div>
     </div>
     <div class="studio-card">
-      <h3>3B. Khối va chạm ghép COLLIDER_*</h3>
+      <h3>Khối va chạm ghép COLLIDER_*</h3>
       <div class="studio-row">
         <button type="button" id="st3-auto-col" class="studio-btn amber">⚡ Tự bọc theo Mesh</button>
         <button type="button" id="st3-add-box" class="studio-btn">+ Box</button>

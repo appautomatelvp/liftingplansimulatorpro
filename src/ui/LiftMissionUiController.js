@@ -28,7 +28,10 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
   let handlerDistM = 8.0;
   const activeObstacleIds = new Set(['hatch_coaming']);
   let progressPct = 0;
-  let activeStage = 'Ready';
+  let activeStage = '';
+
+  const localizeTagStatus = (s, isEn) => (isEn ? (s === 'LINE_OF_FIRE' ? 'LINE OF FIRE' : s) : (s === 'LINE_OF_FIRE' ? 'VÙNG NGUY HIỂM' : (s === 'CAUTION' ? 'CẨN TRỌNG' : 'AN TOÀN')));
+  const localizeObsStatus = (s, isEn) => (isEn ? s : (s === 'COLLISION' ? 'VA CHẠM' : (s === 'CAUTION' ? 'SÁT BIÊN' : 'AN TOÀN')));
 
   const getActiveWaypoints = () => customWaypoints.map((wp, idx) => (idx >= 2 ? { ...wp, yawDeg: wp.yawDeg ?? customTargetYawDeg } : { ...wp }));
 
@@ -69,12 +72,13 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
       : (tagEval.status === 'CAUTION' ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
     const tagWarnHtml = tagEval.warnings.map((w) => `<div class="text-[10px] px-2 py-1 rounded border ${w.severity === 'CRITICAL' ? 'bg-rose-950/90 border-rose-500/70 text-rose-200 font-bold' : 'bg-amber-950/70 border-amber-500/50 text-amber-200'}">${esc(isEn ? w.en : w.vi)}</div>`).join('');
 
-    const clrLabel = Number.isFinite(obEval.minClearanceM) ? `${obEval.minClearanceM.toFixed(2)} m (${obEval.status})` : '—';
+    const clrLabel = Number.isFinite(obEval.minClearanceM) ? `${obEval.minClearanceM.toFixed(2)} m (${localizeObsStatus(obEval.status, isEn)})` : '—';
+    const stageText = activeStage || (isEn ? 'Ready at Point A' : 'Sẵn sàng tại điểm A');
 
     mount.innerHTML = `
-      <div class="bg-slate-950/95 p-3 rounded-xl border border-cyan-500/45 flex flex-col gap-2.5 shadow-xl">
+      <div class="bg-slate-950/95 p-2.5 rounded-xl border border-cyan-500/45 flex flex-col gap-2 shadow-xl">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-          <span class="font-bold text-xs text-cyan-300">🧭 ${isEn ? '6.1 Lift Mission A → B · Yaw · Tagline & Obstacles' : '6.1 Hành trình A → B · Xoay hướng · Dây mồi & Vật cản'}</span>
+          <span class="font-bold text-xs text-cyan-300">🧭 ${isEn ? '6.3 Lift Mission A → B · Yaw · Tagline & Obstacles' : '6.3 Hành trình A → B · Xoay hướng · Dây mồi & Vật cản'}</span>
           <span id="mission-progress-badge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">${progressPct.toFixed(0)}%</span>
         </div>
 
@@ -89,7 +93,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
           </div>
           <div class="bg-slate-900/90 p-1.5 rounded border border-slate-800 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="text-[9px] font-bold text-cyan-300">📍 Waypoints (X · Y · Z · Yaw°)</span>
+              <span class="text-[9px] font-bold text-cyan-300">📍 ${isEn ? 'Waypoints (X · Y · Z · Yaw°)' : 'Điểm dẫn hướng (X · Y · Z · Góc xoay°)'}</span>
               <button type="button" id="btn-wp-add" class="px-1.5 py-0.5 rounded bg-cyan-700/80 hover:bg-cyan-600 text-white text-[9px] font-bold">+ ${isEn ? 'Add WP' : 'Thêm điểm'}</button>
             </div>
             <div id="mission-wp-list" class="space-y-1 max-h-28 overflow-y-auto">
@@ -98,7 +102,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
                   <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="x" value="${wp.x}" title="X(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
                   <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="y" value="${wp.y}" title="Y(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
                   <input type="number" step="0.5" data-wp-idx="${i}" data-wp-k="z" value="${wp.z}" title="Z(m)" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-slate-200">
-                  <input type="number" step="15" data-wp-idx="${i}" data-wp-k="yawDeg" value="${wp.yawDeg || 0}" title="Yaw°" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-amber-300">
+                  <input type="number" step="15" data-wp-idx="${i}" data-wp-k="yawDeg" value="${wp.yawDeg || 0}" title="${isEn ? 'Yaw°' : 'Góc xoay°'}" class="bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-amber-300">
                   <button type="button" data-wp-del="${i}" class="px-1 py-0.5 rounded bg-rose-900/70 hover:bg-rose-700 text-rose-200 font-bold" ${customWaypoints.length <= 2 ? 'disabled' : ''}>✕</button>
                 </div>
               `).join('')}
@@ -109,13 +113,13 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
             <button type="button" id="btn-mission-stop" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[10px]">⏸ ${isEn ? 'Pause' : 'Dừng'}</button>
             <button type="button" id="btn-mission-reset" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 font-bold text-[10px]">↺ ${isEn ? 'Reset A' : 'Về A'}</button>
           </div>
-          <div id="mission-stage-lbl" class="text-[9px] font-mono text-cyan-300">${esc(activeStage)}</div>
+          <div id="mission-stage-lbl" class="text-[9px] font-mono text-cyan-300">${esc(stageText)}</div>
         </div>
 
         <div class="border-t border-slate-800 pt-2 space-y-1.5 text-[10px]">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-200">🪢 ${isEn ? 'Tagline & Line of Fire' : 'Dây mồi (Tagline) & Vùng rơi'}</span>
-            <span id="tagline-status-badge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${tagBadgeCls}">${tagEval.status} · ${tagEval.angleDeg}°</span>
+            <span class="font-bold text-slate-200">🪢 ${isEn ? 'Tagline & Line of Fire' : 'Dây mồi & Vùng rơi nguy hiểm'}</span>
+            <span id="tagline-status-badge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${tagBadgeCls}">${localizeTagStatus(tagEval.status, isEn)} · ${tagEval.angleDeg}°</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -213,14 +217,15 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
         tagline: { taglineCount, handlerDistM },
         obstacles: getActiveObstacles(),
         onTick: ({ sample, clearance }) => {
+          const tickEn = getLang() === 'en';
           progressPct = sample.progressPct;
-          activeStage = `${sample.activeLabel} · Yaw ${sample.yawDeg.toFixed(0)}°`;
+          activeStage = `${sample.activeLabel} · ${tickEn ? 'Yaw' : 'Góc xoay'} ${sample.yawDeg.toFixed(0)}°`;
           const pb = doc.getElementById('mission-progress-badge');
           const sl = doc.getElementById('mission-stage-lbl');
           const ob = doc.getElementById('obstacle-clearance-badge');
           if (pb) pb.textContent = `${sample.progressPct.toFixed(0)}%`;
           if (sl) sl.textContent = activeStage;
-          if (ob && Number.isFinite(clearance.minClearanceM)) ob.textContent = `${clearance.minClearanceM.toFixed(2)} m (${clearance.status})`;
+          if (ob && Number.isFinite(clearance.minClearanceM)) ob.textContent = `${clearance.minClearanceM.toFixed(2)} m (${localizeObsStatus(clearance.status, tickEn)})`;
         }
       });
     });

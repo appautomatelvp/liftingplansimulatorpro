@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-05 19:17 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: 5abeda3 feat(v4-wiring): end-to-end runtime wiring for EffectComposer, 3D hitch/D-d, waypoints/tagline, dual-hook, rain friction, denting/decals/audio/reset & /studio/ TransformControls+Raycast+Rapier (20 minutes ago)
-Tổng: 500 file, 89710 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-05 20:09 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: 5863618 feat(v4.5): 5-tab engineer flow, SVG plan stack, Meshy-CAD light /studio/ 3-step & 9-file cleanup (52 minutes ago)
+Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (3049 dòng)
+- app/index.html (3033 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -44,7 +44,7 @@ Tổng: 500 file, 89710 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | File | Dòng | Mục đích |
 |---|---|---|
 | `academy/index.html` | 79 |  |
-| `app/index.html` | 3049 |  ⚠️>300 |
+| `app/index.html` | 3033 |  ⚠️>300 |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -81,7 +81,7 @@ Tổng: 500 file, 89710 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `e2e/saas-accessibility.spec.js` | 151 |  |
 | `e2e/safelift3d_31b.spec.js` | 97 | Kiểm thử E2E trên Chromium thật cho SafeLift3D 3.1B+3.1C (mặc định Ẩn Hết, CAD Edges đồng nhất, Flat Rack gập vách 0mm xuyên OOG, Reefer 40ft, màu tương phản nền & Cẩm nang 17 khối ảnh 3/4 xoay 3D) |
 | `e2e/safelift3d_32_iso_library.spec.js` | 294 | Kiểm thử E2E thực tế trên Chromium cho SafeLift3D 3.2 (10 họ · 35 mã ISO · 46 .glb, khóa cứng kích thước ISO 668, 42R1/L5R1, 28U1 bạt động, 42U6 mở/đóng nắp, 22P1, 4EG1, 22T8/42T6 bồn trắng, Cẩm nang 3D & 0 lỗi console) ⚠️>250 |
-| `e2e/safelift3d_v4_aaa.spec.js` | 80 | Autonomous Playwright E2E Self-Check for SafeLift3D v4.5 (verifies Compact Menu List, 5-Tab Engineer Flow, SVG Plan Wizard, Meshy-CAD Light /studio/ 3 Steps + originRule sync, EffectComposer Ultra & 4 1080p screenshots) |
+| `e2e/safelift3d_v4_aaa.spec.js` | 163 | Full Playwright E2E Self-Check for SafeLift3D v4.6 (6-Tab 3x2 load-path + hotkeys 1..6 + VI/EN, Tab 3 13 SVG 2-col cards, Tab 6 VI clean, /studio/ drag-drop 3D pad-eyes + 4-corner symmetry + RoomEnvironment CAD lighting + originRule sync, Ultra EffectComposer & 4 1080p screenshots) |
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
@@ -131,7 +131,7 @@ Tổng: 500 file, 89710 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 95 |  |
+| `src/app/boot.js` | 97 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -536,10 +536,10 @@ Tổng: 500 file, 89710 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/SiteEngineeringCalculator.js` | 218 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
 | `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 190 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/TopDropdownsAndTogglesBinder.js` | 184 | Quản lý menu dropdown thanh trên, nút HUD mở rộng, checkbox hiển thị 3D và 4 nút bật/tắt nhanh (Quick Toggles) |
-| `src/sim/session/presets/UiDictCargoRigging.js` | 225 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
+| `src/sim/session/presets/UiDictCargoRigging.js` | 228 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
 | `src/sim/session/presets/UiDictCoreNav.js` | 229 | Từ điển song ngữ VI -> EN (phần 1/4: điều hướng chính, kiện hàng cơ bản, CoG, LP, hiện trường & thông số cốt lõi) |
 | `src/sim/session/presets/UiDictPhysicsControls.js` | 230 | Từ điển song ngữ VI -> EN (phần 3/4: Biên móc cẩu tham khảo 3.0, đà gỗ, nền đất, gió/mưa & thư viện CAD) |
 | `src/sim/session/presets/UiDictToolsAndMisc.js` | 246 | Từ điển song ngữ VI -> EN (phần 4/4: xưởng tổ hợp 3D, camera, hiển thị 3D, đồ họa CAE, hồ sơ & chú giải tooltip) |
-| `src/sim/session/presets/UiI18nEngine.js` | 229 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
+| `src/sim/session/presets/UiI18nEngine.js` | 232 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
 | `src/sim/session/presets_events.js` | 155 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |

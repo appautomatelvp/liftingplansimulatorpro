@@ -1,7 +1,7 @@
 # Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng, cập nhật khi có quyết định mới)
 
 ## 1. App này là gì
-- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D 3.4 → 4.0`)**
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v4.6`)**
 - Định vị chiến lược 3.0: Nền tảng mô phỏng vật lý 3D **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật 2D công khai (Miễn phí 100% cho cộng đồng kỹ sư; thương mại hóa ở tầng **B2B Enterprise Custom**: Quản lý kho & kế hoạch kiểm định dụng cụ, Custom 3D Asset, Hồ sơ Method Statement PDF thương hiệu doanh nghiệp).
 - Người dùng: Kỹ sư lập phương án làm hàng (Appointed Person / Rigging Engineer), cảng biển, công ty vận tải siêu trường siêu trọng & nhà thầu EPC.
 
@@ -16,7 +16,7 @@
 - `src/rigging/`, `src/sim/`, `src/simulation/` : Mô hình cáp XPBD, trạng thái & vòng lặp mô phỏng.
 - `src/saas/` : Tầng đăng nhập, workspace, admin dashboard, môi trường triển khai.
 - `src/ui/`, `src/app/` : Giao diện điều khiển.
-- `test/`, `e2e/` : Kiểm thử tự động Vitest (104 file / 590 test) & Playwright.
+- `test/`, `e2e/` : Kiểm thử tự động Vitest (107 file / 607 test) & Playwright.
 
 ## 4. Hợp đồng dữ liệu Firestore & LocalStorage (Bất khả xâm phạm khi nâng cấp)
 - **Firestore Collections (`firestore.rules`):**
@@ -29,6 +29,7 @@
 - **LocalStorage Keys:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
 ## 5. Quyết định quan trọng (mới nhất ở trên) — ghi KÈM LÝ DO
+- [2026-12-05] **HOÀN TẤT SAFELIFT3D V4.6 (6 TAB 3×2 TRÊN→DƯỚI · TAB 3 SVG 13 THIẾT BỊ · `/studio/` KÉO THẢ ĐIỂM NÂNG 3D + ÁNH SÁNG CAD — 0 chạm `[LOCK-01..06]`):** (1) Khôi phục Ngăn kéo phải **6 Tab (2×3)** đúng trình tự truyền lực (`Biên móc → Dầm ngáng → Cáp treo → Hàng hóa → Điểm nâng → Hiện trường`, phím `1..6`, VI/EN sạch 100%, Tab 6 gom 3 Accordion `6.1/6.2/6.3` & Việt hóa sạch `LiftMissionUiController.js`); (2) Đại tu Tab 3 với `RiggingEquipmentSvg.js` (13 SVG kỹ thuật chia 4 tiểu mục `3.1A–3.1D` lưới 2 cột + `rigging_cards_6tab.css`); (3) Nâng cấp `/studio/` 3 Bước (`StudioPortDragAttach.js`: khay 4 điểm nâng SVG kéo thả / chấm gắn Raycaster tạo tai cẩu 3D hữu hình 0mm vuông góc bề mặt, `TransformControls` trượt 3D, 3 nút đối xứng 1 chạm, `RoomEnvironment` IBL CAD sáng `#E5E9EF`, bỏ đánh số cũ `3A/4A`).
 - [2026-12-05] **ĐỊNH HƯỚNG ĐẠI TU SAFELIFT3D V4.0 (TRÊN NỀN V3.4 `main` — 3 PHA · 1 REPO):** (1) **Pha 1:** Đại tu UI/UX toàn bộ popup/modal & menu điều khiển 3D (`unified_popup_system.css`, modal Split-Pane `<= 840px` không che vật thể 3D, lưới 4 cột `L/W/H/Load`, preview 3D `4:3` auto-fit, sạch 100% VI/EN); (2) **Pha 2:** Xây xưởng `/studio/` tách chunk (5 trạm chuẩn hóa phôi `.glb` từ Neon) + chuẩn Lego `model.glb + manifest.json` (Port Protocol `MALE/FEMALE`, tiếp xúc $r_A+r_B$, collider ghép); (3) **Pha 3:** Đồ họa thích ứng GPU (iGPU `High` 60 FPS HDRI cảng thật; `Ultra`/`Demo` bật `SSAO+Bloom+Móp lưới mịn`) & diệt 100% diễn hoạt giả bằng lực thật Rapier3D+XPBD (mở có kiểm soát `[LOCK-01]`, khóa cứng `[LOCK-02..06]`, ma sát khô/ướt, $D/d$ cạnh sắc, móp `dent_*` + vỡ `break_*`, âm thanh CC0); giữ luật Free xuất PDF có Watermark `SafeLift3D Community` & vòng lặp tự sửa tối đa 3 lượt (cấm nới lỏng test).
 - [2026-12-04] **HOÀN TẤT SAFELIFT3D 3.2 → 3.4 & GỘP `main` (`2f9412f` — 0 chạm `[LOCKED]`):** Nâng cấp trọn bộ **10 Họ · 35 Mã ISO · 46 `.glb` v8.0** (`IsoSpecsStandard.js`/`IsoSpecsSpecial.js`, khóa chuẩn ISO 668), tích hợp **Khung Quá Khổ OHF (`20/40/45ft`, `+2.0m`, `50t`)** vào STS (`OhfSpecs.js`/`OhfFrameLoader.js`), `AutoBeamLengthPolicy.js`, `FlatRackWallAnimator.js` (gập bản lề giữ đúng độ dày thớt 20ft `~0.362m` + hiệu ứng cấn hàng bật ngược), Demo 60 FPS (X-Ray zero-rebuild, `DynamicSlopeWedge3D`, pre-warm 5 preset, impact shake), Cẩm nang Tab 2 lọc 10 họ (23 kiện + ảnh 3/4 + xoay 3D) & xóa sạch 27 file chết (~27 MB).
 - [2026-12-04] **HOÀN TẤT SAFELIFT3D 3.1C (MẶC ĐỊNH ẨN HẾT, SỬA LỖI CAD EDGES, CHẶN 0MM XUYÊN FLATRACK GẬP VÁCH & CẨM NANG ĐỦ 17 KHỐI ẢNH 3/4 XOAY 3D — 0 chạm `[LOCKED]`):** (1) Đưa toàn bộ `displayOptions` mặc định về **Ẩn Hết** (`state.js`, `app/index.html`); (2) Sửa đồng nhất **CAD Edges** cho mọi lưới `.glb` (`CadEdgesAndStudioEnv.js` ngưỡng 65k đỉnh & bỏ stencil, `DisplayOptionsSyncBinder.js`, `IsoContainerCargoBuilder.js`); (3) Khóa **0 mm xuyên thấu** dầm & cáp trên Flat Rack gập vách + OOG (`CargoShellLocalPushSpecials.js`, `CargoWrapSolidAndRoof.js`, `CargoShellPushAndTopY.js`, `draw_update.js`, `UnifiedOogAndBeamSync.js`, `IsoContainerSelectorUi.js`); (4) Mở rộng Cẩm nang `/vi/cam-nang/` & `/academy/` đủ **17 khối kiện hàng 3D** (`cargo_standards_iso.js`, `cargo_standards_project.js`) kèm 17 ảnh tĩnh 2D góc chéo 3/4 chụp từ mô hình 3D thật (`public/images/cargo-thumbs/*.png`, `scripts/capture-cargo-thumbs.mjs`) — bấm vào hình xoay 3D tức thì; `29/29` Vitest, `vite build`, `check:dist` & Chromium E2E (`e2e/safelift3d_31b.spec.js`, `0` lỗi) xanh 100%.

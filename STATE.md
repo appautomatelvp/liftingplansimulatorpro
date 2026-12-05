@@ -59,6 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D V4.6 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `107/107` Vitest `607` tests + Playwright `2/2` `0` lỗi console + 4 ảnh `1920×1080`):**
+  - **Bước 1:** Khôi phục Ngăn kéo phải **6 Tab (3×2)** đúng trình tự truyền lực (`Biên móc → Dầm ngáng → Cáp treo → Hàng hóa → Điểm nâng → Hiện trường`, phím `1..6`, VI/EN sạch 100% — vá tận gốc `applyLang` phát `safelift:language-changed`), đồng bộ Design System (`rigging_cards_6tab.css`), Tab 6 gom 3 Accordion (`6.1/6.2/6.3`) sạch tiếng Việt (`LiftMissionUiController.js`).
+  - **Bước 2:** Đại tu Tab 3 với `RiggingEquipmentSvg.js` (13 SVG kỹ thuật chia 4 tiểu mục `3.1A–3.1D` lưới 2 cột bo tròn `10px`, giữ nguyên binding `RiggingStoreCardsBinder.js`).
+  - **Bước 3:** Nâng cấp `/studio/` 3 Bước (`StudioPortDragAttach.js`: khay 4 điểm nâng SVG kéo thả / chấm gắn Raycaster tạo tai cẩu 3D hữu hình `0mm` vuông góc bề mặt, `TransformControls` trượt 3D, 3 nút đối xứng 1 chạm, `RoomEnvironment` IBL CAD sáng `#E5E9EF`, bỏ đánh số cũ `3A/4A`, hết cắt chữ `PADEYE_HOLE`).
+  - **Bước 4:** Mở rộng `e2e/safelift3d_v4_aaa.spec.js`, chụp 4 ảnh `docs/ui-after/v46_*.png`, đồng bộ `CONTEXT.md` (`<= 80` dòng) và commit sạch trên `feat/safelift3d-v4-aaa-upgrade`.
 - **✅ ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D V4.5 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng + 4 ảnh `1920×1080`):**
   - **Pha 1:** Chuẩn thẻ lưới 2 cột `3.1` & chuyển dropdown `Hồ Sơ & Chuẩn` + 4 popover thanh đỉnh sang **Compact Menu List** (`215–280px`), bỏ trùng nút `Xếp Khối Phương Án`.
   - **Pha 2:** Tái cấu trúc Ngăn kéo phải thành **5 Tab chuẩn kỹ sư** (`1. Hàng` gom cụm `[Dựng/Gập vách] + [Có hàng/Rỗng] + [Phủ bạt]` → `2. Ngáng` → `3. Điểm` → `4. Cáp` → `5. Móc/Site` Accordion qua `FiveTabFlowEnhancer.js`); thêm bộ minh họa SVG sạch bản quyền (`VisualPlanStackSvg.js`) vào `Xếp Khối Phương Án`.

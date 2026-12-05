@@ -172,11 +172,11 @@ export function bindThemeGraphicsAndPanels(drawerState, deps) {
             e.preventDefault();
             return;
         }
-        if (e.key === 'F1' || e.key === '1') { e.preventDefault(); toggleRightDrawer('cargo'); }
-        if (e.key === 'F2' || e.key === '2') { e.preventDefault(); toggleRightDrawer('lugs'); }
-        if (e.key === 'F3' || e.key === '3') { e.preventDefault(); toggleRightDrawer('rig'); }
-        if (e.key === 'F4' || e.key === '4') { e.preventDefault(); toggleRightDrawer('gear'); }
-        if (e.key === 'F5' || e.key === '5') { e.preventDefault(); toggleRightDrawer('crane'); }
+        if (e.key === 'F1' || e.key === '1') { e.preventDefault(); toggleRightDrawer('crane'); }
+        if (e.key === 'F2' || e.key === '2') { e.preventDefault(); toggleRightDrawer('rig'); }
+        if (e.key === 'F3' || e.key === '3') { e.preventDefault(); toggleRightDrawer('gear'); }
+        if (e.key === 'F4' || e.key === '4') { e.preventDefault(); toggleRightDrawer('cargo'); }
+        if (e.key === 'F5' || e.key === '5') { e.preventDefault(); toggleRightDrawer('lugs'); }
         if (e.key === 'F6' || e.key === '6') { e.preventDefault(); toggleRightDrawer('site'); }
         if (e.key === 'h' || e.key === 'H') btnFull.click();
         if (e.key === 'm' || e.key === 'M') {

@@ -6,12 +6,12 @@ export function createDrawerState() {
 export function syncDrawerHeaderLanguage(drawerState, deps) {
     const { state } = deps;
     const tabTitles = {
-        cargo: { icon: '📦', title: '1. Hàng Hóa & Trọng Tâm', sub: 'Kích thước, Khối lượng, Trọng tâm CoG & Hướng xoay', titleEn: '1. Cargo & Centre of Gravity', subEn: 'Dimensions, mass, centre of gravity (CoG) and orientation' },
-        lugs: { icon: '📍', title: '2. Điểm Nâng & Tai Cẩu', sub: 'Vị trí Pad-eye, Bích hàn & Bảo vệ góc cáp', titleEn: '2. Lifting Points & Pad-eyes', subEn: 'Pad-eye locations, welded plates and sling corner protection' },
-        rig: { icon: '🟠', title: '3. Dầm Ngáng & Đòn Gánh', sub: 'Spreader, Lifting Beam, Tầng 1 & Tầng 2', titleEn: '3. Spreaders & Lifting Beams', subEn: 'Spreader beams, lifting beams, tiers 1 and 2' },
-        gear: { icon: '⛓️', title: '4. Cáp Treo & Phụ Kiện', sub: 'Sling cáp/xích, Shackle ma ní & Tải an toàn WLL', titleEn: '4. Slings & Hardware', subEn: 'Wire-rope and chain slings, shackles and rated working loads (WLL)' },
-        crane: { icon: '🪝', title: '5. Biên Móc Cẩu Tham Khảo', sub: 'Hook SWL, Trần chiều cao (Headroom) & Hệ số động DAF', titleEn: '5. Hook Reference Envelope', subEn: 'User-defined Hook SWL, Max Headroom & Dynamic Factor (DAF)' },
-        site: { icon: '🌍', title: '6. Hiện Trường & Sàn Kê', sub: 'Nền đất, Đà kê dunnage & Tải trọng gió', titleEn: '6. Jobsite & Ground Support', subEn: 'Ground conditions, timber dunnage and wind loads' }
+        crane: { icon: '🪝', title: '1. Biên Móc Cẩu Tham Khảo', sub: 'Hook SWL, Trần chiều cao (Headroom) & Hệ số động DAF', titleEn: '1. Hook Reference Envelope', subEn: 'User-defined Hook SWL, Max Headroom & Dynamic Factor (DAF)' },
+        rig: { icon: '🟠', title: '2. Dầm Ngáng & Đòn Gánh', sub: 'Spreader, Lifting Beam, Tầng 1 & Tầng 2', titleEn: '2. Spreaders & Lifting Beams', subEn: 'Spreader beams, lifting beams, tiers 1 and 2' },
+        gear: { icon: '⛓️', title: '3. Cáp Treo & Phụ Kiện', sub: 'Sling cáp/xích, Ma ní, Móc cẩu & Tải an toàn WLL', titleEn: '3. Slings & Hardware', subEn: 'Wire-rope and chain slings, shackles, hooks and rated WLL' },
+        cargo: { icon: '📦', title: '4. Hàng Hóa & Trọng Tâm', sub: 'Kích thước, Khối lượng, Trọng tâm CoG & Hướng xoay', titleEn: '4. Cargo & Centre of Gravity', subEn: 'Dimensions, mass, centre of gravity (CoG) and orientation' },
+        lugs: { icon: '📍', title: '5. Điểm Nâng & Tai Cẩu', sub: 'Vị trí Pad-eye, Bích hàn & Bảo vệ góc cáp', titleEn: '5. Lifting Points & Pad-eyes', subEn: 'Pad-eye locations, welded plates and sling corner protection' },
+        site: { icon: '🌍', title: '6. Hiện Trường & Sàn Kê', sub: 'Sàn thử, Thời tiết, Đà kê dunnage & Hành trình A→B', titleEn: '6. Site & Ground Support', subEn: 'Testbed, weather, timber dunnage and A→B lift mission' }
     };
     const t = tabTitles[drawerState.currentDrawerTab] || tabTitles.cargo;
     const titleEl = document.getElementById('drawer-header-title');

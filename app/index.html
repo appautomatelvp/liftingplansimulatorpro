@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/src/styles/industrial_theme.css">
     <link rel="stylesheet" href="/src/styles/compact_hud_dock.css">
     <link rel="stylesheet" href="/src/styles/unified_popup_system.css">
+    <link rel="stylesheet" href="/src/styles/rigging_cards_6tab.css">
     <link rel="stylesheet" href="/src/styles/demo_cinematic.css">
     <link rel="stylesheet" href="/src/styles/composer_modal.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
@@ -288,8 +289,8 @@
             </button>
 
             <!-- NÚT MỞ/ĐÓNG BẢNG THÔNG SỐ (DRAWER TOGGLE) -->
-            <button id="btn-toggle-drawer" type="button" class="pendant-btn emerald !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Mở/Đóng Bảng Thông Số Kỹ Thuật (Phím 1-5 / Esc)" data-testid="drawer-toggle">
-                <span>📐</span> <span>Thông Số (1-5)</span>
+            <button id="btn-toggle-drawer" type="button" class="pendant-btn emerald !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Mở/Đóng Bảng Thông Số Kỹ Thuật (Phím 1-6 / Esc)" data-testid="drawer-toggle">
+                <span>📐</span> <span>Thông Số (1-6)</span>
             </button>
         </div>
     </header>
@@ -552,13 +553,14 @@
                 </div>
             </div>
 
-            <!-- Thanh chuyển 5 Tab chuẩn trình tự lập phương án kỹ sư -->
-            <div class="grid grid-cols-5 gap-1 px-2 py-1.5 border-b border-slate-800 bg-slate-950/90 shrink-0" id="drawer-inner-tabs" role="tablist" aria-label="Các trang hiệu chỉnh">
-                <button class="drawer-inner-tab-btn active" data-drawer-tab="cargo" type="button" role="tab" data-testid="tab-cargo">📦 1. Hàng</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="rig" type="button" role="tab" data-testid="tab-rig">🟠 2. Ngáng</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="lugs" type="button" role="tab" data-testid="tab-lugs">📍 3. Điểm</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="gear" type="button" role="tab" data-testid="tab-gear">⛓️ 4. Cáp</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🪝 5. Móc/Site</button>
+            <!-- Thanh chuyển 6 Tab (2 hàng × 3 cột) đúng trình tự truyền lực Trên → Dưới -->
+            <div class="grid grid-cols-3 gap-1 px-2 py-1.5 border-b border-slate-800 bg-slate-950/90 shrink-0" id="drawer-inner-tabs" role="tablist" aria-label="Các trang hiệu chỉnh">
+                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🪝 1. Biên móc</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="rig" type="button" role="tab" data-testid="tab-rig">🟠 2. Dầm ngáng</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="gear" type="button" role="tab" data-testid="tab-gear">⛓️ 3. Cáp treo</button>
+                <button class="drawer-inner-tab-btn active" data-drawer-tab="cargo" type="button" role="tab" data-testid="tab-cargo">📦 4. Hàng hóa</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="lugs" type="button" role="tab" data-testid="tab-lugs">📍 5. Điểm nâng</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="site" type="button" role="tab" data-testid="tab-site">🌍 6. Hiện trường</button>
             </div>
 
             <!-- Drawer Scrollable Body containing 6 pages -->
@@ -1554,66 +1556,48 @@
                 <!-- Page 3: GEAR (SLINGS, HARDWARE & BOM) -->
                 <div id="drawer-page-gear" class="drawer-page space-y-3">
                     
-<!-- 4.1 Slings & Hardware Store -->
-                <div>
+<!-- 3.1 Slings & Hardware Store (4 tiểu mục lưới 2 cột + SVG kỹ thuật) -->
+                <div id="rigging-store-sections">
                     <div class="section-title">
-                        <span>4.1 Chủng Loại Cáp &amp; Phụ Kiện Treo — Slings &amp; Hardware</span>
-                    </div>
-                    <div class="grid grid-cols-5 gap-1 mb-1.5" id="sling-store">
-                        <div class="card-btn active text-center" data-sling="wire">
-                            <div class="text-[10px] font-bold text-white">Wire Rope</div>
-                            <div class="text-[8px] text-slate-400">Dây cáp thép</div>
-                        </div>
-                        <div class="card-btn text-center" data-sling="chain">
-                            <div class="text-[10px] font-bold text-white">Chain Sling</div>
-                            <div class="text-[8px] text-slate-400">Dây xích cẩu</div>
-                        </div>
-                        <div class="card-btn text-center" data-sling="web">
-                            <div class="text-[10px] font-bold text-emerald-400">Web Sling</div>
-                            <div class="text-[8px] text-slate-400">Cáp vải dẹt</div>
-                        </div>
-                        <div class="card-btn text-center" data-sling="round_sling">
-                            <div class="text-[10px] font-bold text-amber-300">Round Sling</div>
-                            <div class="text-[8px] text-slate-400">Cáp vải tròn</div>
-                        </div>
-                        <div class="card-btn text-center" data-sling="grommet">
-                            <div class="text-[10px] font-bold text-sky-300">Grommet</div>
-                            <div class="text-[8px] text-slate-400">Cáp vòng kín</div>
-                        </div>
+                        <span data-rig-sub-vi="3.1 Chủng Loại Cáp &amp; Phụ Kiện Treo — Slings &amp; Hardware" data-rig-sub-en="3.1 Slings &amp; Rigging Hardware">3.1 Chủng Loại Cáp &amp; Phụ Kiện Treo — Slings &amp; Hardware</span>
                     </div>
 
-                    <div class="grid grid-cols-4 gap-1 mb-2" id="hw-store">
-                        <div class="card-btn active text-center" data-hw="bow_shackle">
-                            <div class="text-[10px] font-bold text-white">Bow Shackle</div>
-                            <div class="text-[8px] text-slate-400">Ma ní móng ngựa</div>
+                    <div class="rig-subcat-title">
+                        <span data-rig-sub-vi="3.1A — Chủng loại Dây Cẩu (Slings)" data-rig-sub-en="3.1A — Lifting Slings">3.1A — Chủng loại Dây Cẩu (Slings)</span>
+                    </div>
+                    <div class="rig-svg-grid" id="sling-store">
+                        <div class="card-btn rig-svg-card active" data-sling="wire"><div class="text-[10px] font-bold text-white">Wire Rope</div></div>
+                        <div class="card-btn rig-svg-card" data-sling="chain"><div class="text-[10px] font-bold text-white">Chain Sling</div></div>
+                        <div class="card-btn rig-svg-card" data-sling="web"><div class="text-[10px] font-bold text-emerald-400">Web Sling</div></div>
+                        <div class="card-btn rig-svg-card" data-sling="round_sling"><div class="text-[10px] font-bold text-amber-300">Round Sling</div></div>
+                        <div class="card-btn rig-svg-card" data-sling="grommet"><div class="text-[10px] font-bold text-sky-300">Grommet</div></div>
+                    </div>
+
+                    <div id="hw-store">
+                        <div class="rig-subcat-title">
+                            <span data-rig-sub-vi="3.1B — Ma Ní Kết Nối (Shackles)" data-rig-sub-en="3.1B — Connecting Shackles">3.1B — Ma Ní Kết Nối (Shackles)</span>
                         </div>
-                        <div class="card-btn text-center" data-hw="d_shackle">
-                            <div class="text-[10px] font-bold text-white">D-Shackle</div>
-                            <div class="text-[8px] text-slate-400">Ma ní chữ D</div>
+                        <div class="rig-svg-grid">
+                            <div class="card-btn rig-svg-card active" data-hw="bow_shackle"><div class="text-[10px] font-bold text-white">Bow Shackle</div></div>
+                            <div class="card-btn rig-svg-card" data-hw="d_shackle"><div class="text-[10px] font-bold text-white">D-Shackle</div></div>
                         </div>
-                        <div class="card-btn text-center" data-hw="clevis_hook">
-                            <div class="text-[10px] font-bold text-red-400">Clevis Hook</div>
-                            <div class="text-[8px] text-slate-400">Móc chốt xỏ</div>
+
+                        <div class="rig-subcat-title">
+                            <span data-rig-sub-vi="3.1C — Móc Cẩu &amp; Khớp Xoay (Hooks)" data-rig-sub-en="3.1C — Hooks &amp; Swivels">3.1C — Móc Cẩu &amp; Khớp Xoay (Hooks)</span>
                         </div>
-                        <div class="card-btn text-center" data-hw="eye_hook">
-                            <div class="text-[10px] font-bold text-amber-300">Eye Hook</div>
-                            <div class="text-[8px] text-slate-400">Móc khuyên tròn</div>
+                        <div class="rig-svg-grid">
+                            <div class="card-btn rig-svg-card" data-hw="clevis_hook"><div class="text-[10px] font-bold text-red-400">Clevis Hook</div></div>
+                            <div class="card-btn rig-svg-card" data-hw="eye_hook"><div class="text-[10px] font-bold text-amber-300">Eye Hook</div></div>
+                            <div class="card-btn rig-svg-card" data-hw="swivel_hook"><div class="text-[10px] font-bold text-orange-300">Swivel Hook</div></div>
                         </div>
-                        <div class="card-btn text-center" data-hw="swivel_hook">
-                            <div class="text-[10px] font-bold text-orange-300">Swivel Hook</div>
-                            <div class="text-[8px] text-slate-400">Móc xoay 360°</div>
+
+                        <div class="rig-subcat-title">
+                            <span data-rig-sub-vi="3.1D — Kẹp, Tai Bu-lông &amp; Đo Lực (Clamps &amp; Sensors)" data-rig-sub-en="3.1D — Clamps, Eye Bolts &amp; Sensors">3.1D — Kẹp, Tai Bu-lông &amp; Đo Lực (Clamps &amp; Sensors)</span>
                         </div>
-                        <div class="card-btn text-center" data-hw="eye_bolt">
-                            <div class="text-[10px] font-bold text-sky-300">Eye Bolt</div>
-                            <div class="text-[8px] text-slate-400">Bu-lông vòng</div>
-                        </div>
-                        <div class="card-btn text-center" data-hw="plate_clamp">
-                            <div class="text-[10px] font-bold text-yellow-300">Plate Clamp</div>
-                            <div class="text-[8px] text-slate-400">Kẹp tôn</div>
-                        </div>
-                        <div class="card-btn text-center" data-hw="load_cell">
-                            <div class="text-[10px] font-bold text-emerald-300">Load Cell</div>
-                            <div class="text-[8px] text-slate-400">Cân cẩu điện tử</div>
+                        <div class="rig-svg-grid">
+                            <div class="card-btn rig-svg-card" data-hw="eye_bolt"><div class="text-[10px] font-bold text-sky-300">Eye Bolt</div></div>
+                            <div class="card-btn rig-svg-card" data-hw="plate_clamp"><div class="text-[10px] font-bold text-yellow-300">Plate Clamp</div></div>
+                            <div class="card-btn rig-svg-card" data-hw="load_cell"><div class="text-[10px] font-bold text-emerald-300">Load Cell</div></div>
                         </div>
                     </div>
 
