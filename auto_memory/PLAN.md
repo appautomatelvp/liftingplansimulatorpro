@@ -1,57 +1,60 @@
-# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D V4.6 (6 TAB 3×2 TRÊN→DƯỚI · TAB 3 SVG 13 THIẾT BỊ · KÉO THẢ GẮN ĐIỂM NÂNG `/studio/` & ÁNH SÁNG CAD)
+# KẾ HOẠCH ỔN ĐỊNH HÓA, ĐỒNG BỘ RULE (ANTIGRAVITY + CURSOR) & DỌN CODE CHẾT — SAFELIFT3D V4.6.1
 
-- **STATUS:** `COMPLETED` (Hoàn tất 4/4 Bước SafeLift3D v4.6 · 0 chạm `[LOCK-01..06]` · 6/6 Cổng xanh 100%: `107/107` Vitest `607` tests, Playwright Chromium `2/2`, `0` lỗi console + 4 ảnh 1080p tại `docs/ui-after/`)
-- **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (đã tạo backup an toàn `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-194305122026 (test - safelift3d-v4-6-ui-svg-studio-drag).zip`)
-- **Khóa `[LOCK-01..06]`:** **0 chạm tuyệt đối** (`src/sim/manifest.js`, `src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules` giữ nguyên 100%).
-- **Quy chuẩn code:** Mọi file mới/sửa `<= 250` dòng kèm `// @purpose:`; bảo toàn 100% tính năng & test v3.4–v4.5 (Anti-Cheat Test Guard).
-
----
-
-## BƯỚC 1 — KHÔI PHỤC LƯỚI 6 TAB (3×2) ĐÚNG TRÌNH TỰ TRUYỀN LỰC & ĐỒNG BỘ DESIGN SYSTEM
-1. **Tái cấu trúc thanh Tab Ngăn kéo phải (`app/index.html`, `src/ui/FiveTabFlowEnhancer.js`, `src/sim/session/presets/DrawerAndPanelController.js`, bộ phím tắt `1..6` & từ điển `VI/EN`):**
-   - Bỏ cơ chế gộp 5 tab `5. Móc/Site`; khôi phục đủ **6 Tab lưới `2 hàng × 3 cột`** (`grid-cols-3`):
-     - **Hàng 1:** `1. Biên móc` (`crane`) | `2. Dầm ngáng` (`rig`) | `3. Cáp treo` (`gear`)
-     - **Hàng 2:** `4. Hàng hóa` (`cargo`) | `5. Điểm nâng` (`lugs`) | `6. Hiện trường` (`site`)
-   - Nút thanh đỉnh hiển thị **`Thông Số (1-6)`**, đồng bộ 1:1 phím tắt `1..6` và song ngữ VI/EN (`1. Hook` | `2. Spreader` | `3. Slings` | `4. Cargo` | `5. Lift Points` | `6. Site`).
-2. **Thống nhất Design System (`src/styles/unified_popup_system.css` + tách CSS phụ `<= 200` dòng nếu gần ngưỡng 250):**
-   - Áp dụng thống nhất thẻ lưới 2 cột bo tròn `10px`, `gap: 8px`, tiêu đề đậm + mô tả 1 dòng ngắn, viền vàng `#F59E0B` khi chọn; nút cao `30–34px`, ô số `tabular-nums`, sạch đẹp trên cả **Dark Studio** & **Light CAD** (không cắt chữ, không kéo dài thừa).
-3. **Chuẩn hóa thứ tự Tab 4 (`4. Hàng hóa`) & Tab 6 (`6. Hiện trường`):**
-   - **Tab 4:** Cụm thao tác Container dính liền (`[Dựng/Gập vách]` + `[Có hàng/Rỗng]` + `[Phủ bạt/Kèo nóc]`) → OOG / Màu gọn 1 dòng → Kích thước & Trọng lượng → Trọng tâm CoG → Hướng đặt & Góc kéo.
-   - **Tab 6:** Sửa lỗi trùng số mục `6.1`, gom thành đúng **3 mục Accordion**: `6.1 Sàn thử & Thời tiết`, `6.2 Đà kê gỗ & Độ dốc nền`, `6.3 Hành trình A→B · Dây mồi & Vật cản`. Việt hóa 100% nhãn tiếng Anh còn lọt trong `src/ui/LiftMissionUiController.js` (`<= 250` dòng) khi ở chế độ `VI`.
+- **STATUS:** `PENDING_APPROVAL` (Chờ Founder gõ **`ĐỒNG Ý`** và chốt 2 mục tùy chọn ở Bước 3 trước khi chỉnh sửa/xóa bất kỳ file nào)
+- **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (HEAD `bc61ca9` · `main` giữ nguyên v3.4 `2f9412f`)
+- **Kết quả kiểm toán thực tế trước kế hoạch (HEAD `bc61ca9`):**
+  - `auto_check.ps1`: ✅ `0` lỗi nghiêm trọng
+  - `npm run architecture:gate`: ✅ PASS (6 shims + 28 parts manifest nguyên vẹn)
+  - `npx vitest run` (full): ✅ **`107/107` file test (`607/607` tests PASS, `0` lỗi)**
+  - `npm run build` + `npm run check:dist`: ✅ PASS (`505` modules, `0` file `.map`)
+  - `npx playwright test e2e/safelift3d_v4_aaa.spec.js`: ✅ **`2/2` PASS (`0` console errors, `0` pageerrors)**
+- **Khóa `[LOCK-01..06]`:** **0 chạm tuyệt đối** (riêng đợt này sẽ **khóa lại `[LOCK-01]`** trong rule & `STATE.md` vì Pha 2–3 v4.0 đã hoàn tất).
 
 ---
 
-## BƯỚC 2 — ĐẠI TU HOÀN TOÀN TAB 3 (`3. CÁP TREO & PHỤ KIỆN`) VỚI 4 TIỂU MỤC + 13 HÌNH SVG
-1. **Tạo `src/ui/RiggingEquipmentSvg.js` (`<= 220` dòng, `// @purpose:`):**
-   - Vẽ 13 icon SVG kỹ thuật sắc nét, sạch bản quyền:
-     - *5 loại dây:* `Wire Rope`, `Chain Sling`, `Web Sling`, `Round Sling`, `Grommet`.
-     - *8 phụ kiện:* `Bow Shackle`, `D-Shackle`, `Clevis Hook`, `Eye Hook`, `Swivel Hook`, `Eye Bolt`, `Plate Clamp`, `Load Cell`.
-2. **Sắp xếp lại `#drawer-page-gear` (`app/index.html` + gắn SVG qua `RiggingEquipmentSvg.js`, giữ nguyên 100% sự kiện click/binding trong `RiggingStoreCardsBinder.js`):**
-   - **`3.1A — Chủng loại Dây Cẩu (Slings)`:** 5 thẻ lưới 2 cột (thẻ thứ 5 căn cân đối).
-   - **`3.1B — Ma Ní Kết Nối (Shackles)`:** 2 thẻ cạnh nhau (`Bow Shackle` | `D-Shackle`).
-   - **`3.1C — Móc Cẩu & Khớp Xoay (Hooks)`:** 3 thẻ lưới 2 cột (`Clevis Hook`, `Eye Hook`, `Swivel Hook`).
-   - **`3.1D — Kẹp, Tai Bu-lông & Đo Lực (Clamps & Sensors)`:** 3 thẻ lưới 2 cột (`Eye Bolt`, `Plate Clamp`, `Load Cell`).
-   - Mỗi thẻ: khung SVG `36×36px` bên trái + Tiêu đề rõ & phụ đề 1 dòng bên phải.
-   - Tiếp theo bên dưới: `3.2 Kiểu buộc (Direct/Choker/Basket) · Lót góc · Pa-lăng cân CoG` → `3.3 Thông số SWL / Đường kính / Chiều dài` → `3.4 Bảng vật tư ráp bộ (BOM)`.
+## BƯỚC 1 — ĐỒNG BỘ & VÁ LỖI QUY TẮC (RULES) CHO CẢ ANTIGRAVITY LẪN CURSOR
+*(Lý do: Hiện rule cho Antigravity đang bị cắt mất 9,5 KB cuối + chưa tự nạp 2 file luật v4; rule cho Cursor bị nạp trùng 2 bản; và `[LOCK-01]` vẫn đang để mở quyền sửa từ thời Pha 2–3.)*
+
+1. **Khóa lại `[LOCK-01]` ở cả 3 nơi (an toàn tuyệt đối cho lõi vật lý):**
+   - Cập nhật `.agents/rules/safelift3d_v4_autonomous_rules.md`, `.cursor/rules/safelift3d_v4_autonomous_rules.mdc` và `STATE.md` (Mục 3): đưa `RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` trở về trạng thái `[LOCKED]` chuẩn cùng toàn bộ `[LOCK-01..06]` (cấm AI tự ý mở sửa khi chưa có lệnh mới của Founder).
+2. **Bật tự động nạp luật v4 cho Antigravity:**
+   - Thêm YAML frontmatter `trigger: always_on` vào đầu 2 file `.agents/rules/safelift3d_v4_autonomous_rules.md` và `.agents/rules/safelift3d_v4_physics_invariants.md` (giữ nội dung đồng bộ 1:1 với 2 file `.cursor/rules/safelift3d_v4_*.mdc`).
+3. **Sửa lỗi cắt xén 24 KB (`AGENTS.md` / `GEMINI.md`) & bỏ nạp lặp ở Cursor (`.cursorrules`):**
+   - **Antigravity:** Mỗi file rule bị giới hạn trần **24.000 bytes**; hiện `AGENTS.md` và `GEMINI.md` giống hệt nhau và đều nặng **33.368 bytes** nên bị cắt cụt ~9,5 KB cuối (mất Mục 9.D–9.I) và tốn gấp đôi bộ nhớ ngữ cảnh.
+     - Giải pháp: Tinh gọn `AGENTS.md` xuống **`<= 22 KB`** (giữ đủ 100% ý luật V7.2 từ Mục 0 đến Mục 9.I, không cắt bỏ quy định nào — chỉ lược câu ví dụ lặp dài dòng) và rút `GEMINI.md` thành bản điều hướng ngắn (`< 1 KB`) trỏ về `AGENTS.md` + `.agents/rules/` (hoặc đồng bộ nếu Founder muốn giữ tên `GEMINI.md`).
+   - **Cursor:** Xóa file legacy `.cursorrules` (`33,4 KB`) vì đã có `.cursor/rules/auto_kit.mdc` (`alwaysApply: true`, nội dung trùng 100%) — đồng bộ nội dung tinh gọn `<= 22 KB` với `AGENTS.md` để Cursor và Antigravity đọc **cùng 1 bản luật thống nhất**.
 
 ---
 
-## BƯỚC 3 — NÂNG CẤP `/studio/`: KÉO THẢ GẮN ĐIỂM NÂNG 3D (`PORT_*`) & SỬA ÁNH SÁNG / UI
-1. **Tạo `src/studio/StudioPortDragAttach.js` (`<= 230` dòng, `// @purpose:`):**
-   - **Khay Điểm Nâng Trực Quan (Palette)** có icon SVG cho 4 loại: `Tai cẩu hàn (PADEYE_HOLE)`, `Chốt Ma ní (SHACKLE_PIN)`, `Khuyên / Móc đỉnh (HOOK_SADDLE)`, `Gù góc ISO (ISO_CORNER_CASTING)`.
-   - Hỗ trợ **kéo thả trực tiếp** (`dragstart` → `dragover` → `drop` trên canvas 3D) **VÀ** chế độ bật nhanh `📍 Chấm gắn trên mặt 3D`: dùng `THREE.Raycaster` bắt tọa độ chạm + véc-tơ pháp tuyến (`face.normal`), sinh **mô hình 3D Tai Cẩu hữu hình** (tấm tai cẩu có lỗ chốt vàng-cam + mũi tên hướng kéo xanh ngọc) đính khít `0mm` vuông góc bề mặt.
-   - Click chọn `PORT_*` trên 3D để gắn **`TransformControls`** kéo trượt trực tiếp (đồng bộ ngay tọa độ `X/Y/Z` vào Manifest & danh sách), kèm 3 nút đối xứng 1 chạm: **`↔ Đối xứng X`**, **`↕ Đối xứng Z`**, **`❖ Nhân 4 góc đối xứng`**.
-2. **Sửa ánh sáng CAD sáng & dọn UI `/studio/` (`src/studio/studio_main.js` rút `<= 245` dòng, `src/studio/studio.css`, `src/studio/StudioPortProtocolStation.js`, `src/studio/StudioColliderCogStation.js`, `studio/index.html`):**
-   - Gắn `RoomEnvironment` IBL sáng + ánh sáng 3 điểm cân bằng cho chế độ `Sáng CAD (#E5E9EF)` giúp khối thép tối màu hiện rõ độ khối, phản chiếu kim loại.
-   - Xóa sạch đánh số cũ `3A, 3B, 4A, 4B` — gom đúng **3 Bước rõ ràng** (`Bước 1: Khối 3D`, `Bước 2: Vật lý & Điểm nâng`, `Bước 3: Thử & Xuất`); sửa ô chọn `Loại khớp` / `Giới tính` sang bố cục đủ rộng không bị cắt chữ (`PADEYE_HOLE`, `KHỚP 0mm XUYÊN` hiển thị trọn vẹn).
+## BƯỚC 2 — XÓA SẠCH CODE CHẾT, CSS CHẾT & HTML ẨN ĐÃ BỎ TỪ V4.5
+*(An toàn 100%, không đụng dữ liệu cũ của người dùng và không làm gãy tính năng nào.)*
+
+1. **Xóa CSS chết 100% (`57` dòng):**
+   - Xóa `src/styles/composer_modal.css` và gỡ dòng `<link rel="stylesheet" href="/src/styles/composer_modal.css" />` tại `app/index.html:26` (0 selector được dùng trong toàn dự án).
+2. **Dọn ~150 dòng HTML ẩn & ~95 dòng listener chết trong `#library-studio-modal`:**
+   - Xóa 2 nút tab ẩn (`#tab-mode-img3d`, `#tab-mode-assembly`) và 2 panel ẩn (`#panel-upload-img3d`, `#panel-assembly-studio`) trong `app/index.html` (các module JS của chúng đã bị xóa từ v4.5).
+   - Xóa các đoạn gắn sự kiện chết tương ứng (`sel-assembly-preset`, `btn-add-assembly-part`, `inp-file-img2d`, `btn-ai-analyze-img`, ...) trong `src/sim/library/core.js` (giúp thu gọn file monolith này thêm ~95 dòng).
+3. **Xóa module lưu trữ CAD cục bộ đã bị thay thế (`109` dòng):**
+   - Xóa `src/utils/localCadVault.js` (0 nơi gọi trong app thực tế, đã thay hoàn toàn bằng `ManifestAssetRuntimeLoader.js` dùng IndexedDB `SafeLift3D_StudioAssets`).
+   - Cập nhật `test/equipment_bridge_and_cad_vault.test.js` bỏ phần test `localCadVault` cũ, giữ nguyên 100% phần test `equipment_3d_bridge`.
+4. **GIỮ NGUYÊN (KHÔNG XÓA) để bảo vệ tương thích ngược dữ liệu Cloud:**
+   - Giữ `CadSolidSchema.js`, `CadViewportBuilder.js`, `CustomCargoMeshBuilder.js`, `custom_cargo_data.js` vì người dùng cũ có thể còn bản ghi `users/{uid}/customCargos` trên Firestore.
+   - Giữ `src/ui/FiveTabFlowEnhancer.js` (99 dòng — đang chạy ổn cho 6 Tab + Accordion Tab 6; chỉ chú thích rõ trong `@purpose:` nếu không cần đổi tên để tránh sửa nhiều import).
 
 ---
 
-## BƯỚC 4 — KHÔI PHỤC FULL KIỂM THỬ, ĐỒNG BỘ `CONTEXT.MD` & COMMIT SẠCH
-1. **Mở rộng `e2e/safelift3d_v4_aaa.spec.js` (Chromium `1920×1080`, `0` lỗi console):**
-   - Kiểm chứng 6 Tab (3×2) đúng thứ tự truyền lực, phím tắt `1..6`, chuyển `VI ↔ EN` sạch `0` chữ lọt.
-   - Kiểm chứng Tab 3 có đủ 13 thẻ kèm `<svg>` trong lưới 2 cột (không có thẻ phụ kiện rộng quá 55% chiều rộng ngăn kéo).
-   - Kiểm chứng `/studio/`: kéo thả điểm nâng tạo mesh tai cẩu 3D hữu hình, bấm `❖ Nhân 4 góc đối xứng` sinh đủ 4 `PORT_*` đối xứng, đổi `originRule` đồng bộ model + collider + ports, không cắt tràn chữ/dropdown.
-   - Bảo toàn kiểm thử `EffectComposer` Ultra, kích thước popup gọn (`<= 900px`, input `<= 240px`, button `<= 260px`) & chụp **4 ảnh nghiệm thu mới** vào `docs/ui-after/`.
-2. **Cập nhật `auto_memory/CONTEXT.md` (`<= 80` dòng)** lên mốc `v4.6`.
-3. **Chạy xanh 100% 6 Cổng Kiểm Chứng:** `architecture:gate`, `ip_and_trademark_guard`, `golden_physics_invariants`, full `vitest`, `npm run build` + `check:dist`, Playwright Chromium E2E; chạy `auto_check.ps1` + `auto_log.ps1` và `git commit` sạch trên `feat/safelift3d-v4-aaa-upgrade` (KHÔNG tự `git push`).
+## BƯỚC 3 — DỌN GỌN KHO TÀI LIỆU & TÙY CHỌN BỔ SUNG (CHỜ FOUNDER CHỌN)
+1. **Ảnh chụp nghiệm thu cũ trong `docs/ui-after/` (hiện 13 file = `9,33 MB`):**
+   - Đề xuất: Xóa 9 ảnh PNG cũ từ v4.0/v4.5 (`gear-editor-inspector.png`, `v4_*`, `v45_*`), chỉ giữ 4 ảnh nghiệm thu mới nhất `v46_*.png` (tiết kiệm ~6,5 MB trong repo Git).
+2. **Thư mục `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (`61,4 KB`, 12 file prompt mẫu v4.0) & các file kế hoạch cũ (`PRODUCT_UPGRADE_PLAN.md`, `UPGRADE_PLAN_V2_FOR_FLASH.md`, `UPGRADE_PLAN_V3_SUPPLEMENT.md`):**
+   - Đề xuất: Xóa `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (vì bộ kit nâng cấp đã chạy xong 100% qua v4.0–v4.6), giữ lại `SECURITY_THREAT_MODEL.md`, `SEO_SEARCH_CONSOLE_GUIDE.md`, `ui-id-registry.md`, `docs/architecture/` (còn 3 file `UPGRADE_PLAN_*.md` cũ giữ hay xóa tùy Founder chọn).
+3. **File `src/seo/sample_gallery_data.js` (`90` dòng — hiện chỉ có `test/seo_assets.test.js` import, 0 trang runtime gọi):**
+   - Tùy chọn: Xóa (và dọn test tương ứng) hoặc giữ nếu sắp mở lại trang mẫu gallery.
+
+---
+
+## BƯỚC 4 — KIỂM CHỨNG TOÀN DIỆN 6 CỔNG, CẬP NHẬT BỘ NHỚ & COMMIT SẠCH
+1. Chạy `./scripts/auto_backup.ps1 -FeatureName "safelift3d-v4-6-1-cleanup-rules"` trước khi sửa/xóa.
+2. Thực thi Bước 1 → Bước 2 → các mục Founder chọn ở Bước 3.
+3. Chạy lại toàn bộ 6 Cổng Kiểm Chứng (`auto_check.ps1`, `architecture:gate`, `npx vitest run` full, `npm run build` + `check:dist`, Playwright `e2e/safelift3d_v4_aaa.spec.js`).
+4. Cập nhật `STATE.md`, `auto_memory/CONTEXT.md`, chạy `auto_log.ps1` (tự cập nhật `MAP.md` & `HISTORY.md`) và `git commit` sạch trên nhánh `feat/safelift3d-v4-aaa-upgrade` (KHÔNG tự `git push`).

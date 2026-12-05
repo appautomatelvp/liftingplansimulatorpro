@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-05 20:09 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: 5863618 feat(v4.5): 5-tab engineer flow, SVG plan stack, Meshy-CAD light /studio/ 3-step & 9-file cleanup (52 minutes ago)
+Cập nhật: 2026-12-05 20:31 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: bc61ca9 feat(safelift3d-v4.6): 6-tab load-path UI, 13 SVG rigging cards, /studio/ drag-attach 3D pad-eyes & CAD IBL (22 minutes ago)
 Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
