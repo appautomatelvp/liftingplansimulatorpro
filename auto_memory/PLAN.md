@@ -1,6 +1,6 @@
 # KẾ HOẠCH ĐẠI TU TỔNG THỂ SAFELIFT3D V4.0 (3 PHA TRÊN NỀN V3.4 STABLE `main`)
 
-- **STATUS:** `ACTIVE` (✅ **ĐÃ HOÀN TẤT PHA 1** — xanh 6/6 Cổng Kiểm Chứng + Playwright Chromium `fhd-1080p` · chờ lệnh **`CHẠY PHA 2`** từ Founder)
+- **STATUS:** `ACTIVE` (✅ **ĐÃ HOÀN TẤT PHA 1 & PHA 2** — xanh 6/6 Cổng Kiểm Chứng + Playwright Chromium `2/2` · chờ lệnh **`CHẠY PHA 3`** từ Founder)
 - **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (tách từ `main` `2f9412f`, có backup ZIP trong `_BACKUPS_LOCAL/`)
 - **Nền tảng bảo toàn (v3.4 Zero-Regression):** 46 Container `.glb` v8 (10 Họ · 35 Mã ISO), Khung quá khổ OHF (`20/40/45ft`, `OhfSpecs.js`, `OhfFrameLoader.js`, `public/models/OHF/`), `FlatRackWallAnimator.js` (giữ thớt 20ft `~0.362m` + cấn hàng bật ngược), `AutoBeamLengthPolicy.js`, `DynamicSlopeWedge3D`, Demo 60 FPS không giật X-Ray, Cẩm nang Tab 2 lọc 10 họ.
 - **Quyền mở khóa được duyệt (2A):** Mở có kiểm soát đúng 2 file `[LOCK-01]` (`RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) cho Pha 2 & Pha 3 (bắt buộc pass 100% Golden Physics Tests). **KHÓA CỨNG `[LOCK-02..06]`**. **Pha 1: `0` chạm `[LOCKED]`.**
@@ -45,7 +45,7 @@
 
 ---
 
-## PHA 2 (v4.1): XƯỞNG HIỆU CHỈNH `/studio/` (5 TRẠM) & CHUẨN LẮP GHÉP LEGO (`MODEL.GLB + MANIFEST.JSON`)
+## ✅ PHA 2 (v4.1 — HOÀN TẤT 100%): XƯỞNG HIỆU CHỈNH `/studio/` (5 TRẠM) & CHUẨN LẮP GHÉP LEGO (`MODEL.GLB + MANIFEST.JSON`)
 **Mục tiêu:** Tận dụng phôi `.glb` thô từ Neon/AI biến thành tài sản cơ khí chuẩn SI, có đủ vật liệu cơ học, collider ghép, cổng nối `PORT_*` 0mm xuyên thép và test vật lý sống trước khi đưa vào `/app/`.
 
 ### Bước 2.1 — Lõi Dữ Liệu Chuẩn Lego (`src/core/AssetManifestSchema.js` & `src/core/PortCompatibilityEngine.js`)

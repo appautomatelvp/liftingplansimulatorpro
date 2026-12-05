@@ -93,4 +93,32 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
     await page.click('#btn-close-3d-library');
     expect(errors).toEqual([]);
   });
+
+  test('Phase 2 — /studio/ loads independently with 5 calibration stations, runs live drop test & 0 errors', async ({ page }) => {
+    const errors = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(String(err)));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/studio/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#studio-canvas-host canvas')).toBeVisible({ timeout: 15000 });
+
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.locator(`[data-studio-station="${i}"]`)).toBeVisible();
+    }
+
+    // Switch through Station 4 (Port Protocol mate check) & Station 5 (Live Drop Test)
+    await page.click('[data-studio-station="4"]');
+    await page.click('#st4-test-mate');
+    await expect(page.locator('#st4-mate-result')).toContainText('KHỚP');
+
+    await page.click('[data-studio-station="5"]');
+    await page.click('#st5-live-test');
+    await expect(page.locator('#st5-test-log')).toContainText('ĐẠT');
+    await expect(page.locator('#studio-validation-box')).toContainText('hợp lệ 100%');
+
+    expect(errors).toEqual([]);
+  });
 });

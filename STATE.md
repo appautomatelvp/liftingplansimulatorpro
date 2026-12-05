@@ -59,11 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **✅ ĐÃ HOÀN TẤT PHA 1 SAFELIFT3D V4.0 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCKED]`, xanh 6/6 Cổng Kiểm Chứng):**
-  - Tạo hệ thống token thống nhất `src/styles/unified_popup_system.css` (`177` dòng `<= 250`) cho Dark Studio + Light CAD, chuẩn hóa toàn bộ Modal Thư viện (`<= 840px`), Top-Bar Popovers (`<= 320px`), Dock Popover (`<= 280px`), Gear Inspector (`<= 340px`), Plan Wizard (`<= 400px`) và Drawer (`<= 390px`).
-  - Tạo `src/ui/UnifiedPopupOverhaulController.js` (`152` dòng) gắn vào `src/app/boot.js`: Split-Pane không che kín 3D, khung Preview 3D tỷ lệ `4:3` có `ResizeObserver` + 4 góc xoay nhanh (`3/4 | Trước | Bên | Trên`) + **Frustum Auto-Fit** (`parsers.js`), lọc ẩn thẻ kỹ thuật `(alias)`, gợi ý phân loại thông minh Kiện hàng vs Phụ kiện treo (tránh nhầm ma ní thành kiện hàng), và vá sạch chuỗi trộn VI/EN (`Cao H (m)`, `Đang chọn:`, `Đã tối ưu vỏ ngoài`).
-  - Xanh 6/6 Cổng: `architecture:gate`, `ip_and_trademark_guard.test.js` (`5/5`), `golden_physics_invariants.test.js` (`4/4`), toàn bộ Vitest (`106/106` sau khi loại `docs/**`), `vite build` + `check:dist`, và Playwright Chromium `e2e/safelift3d_v4_aaa.spec.js` (`1/1 passed`, `0` console error).
-- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế và gõ **`CHẠY PHA 2`** để xây Xưởng Hiệu Chỉnh `/studio/` (5 trạm) & chuẩn Lego `model.glb + manifest.json`.
+- **✅ ĐÃ HOÀN TẤT PHA 1 & PHA 2 SAFELIFT3D V4.0–V4.1 (`feat/safelift3d-v4-aaa-upgrade` — xanh 6/6 Cổng Kiểm Chứng):**
+  - **Pha 1:** Hệ thống token `unified_popup_system.css` (`177` dòng, Dark Studio + Light CAD), `UnifiedPopupOverhaulController.js` (Split-Pane `<= 840px`, Preview `4:3` Frustum Auto-Fit + 4 góc xoay nhanh, ẩn `(alias)`, gợi ý Kiện hàng vs Phụ kiện treo, sạch 100% VI/EN).
+  - **Pha 2:** Xây lõi chuẩn Lego thuần SI `AssetManifestSchema.js` + `PortCompatibilityEngine.js` (`MALE/FEMALE`, chốt–lỗ `>= 1.0mm`, WLL, tiếp xúc `rA + rB`); mở có kiểm soát `[LOCK-01]` `RiggingCompoundColliders.js` (`248` dòng `<= 250`) thêm `buildCollidersFromAssetManifest(manifest)`; tạo `ManifestAssetRuntimeLoader.js` (nạp `.glb + manifest.json` từ URL/IndexedDB + `NeutralBrandAliases`); xây route độc lập `/studio/` (`studio/index.html` + `src/studio/*` 5 trạm, tách chunk riêng `27.68 kB` / `0 KB` phình vào `/app/`).
+  - Xanh 6/6 Cổng: `architecture:gate`, `ip_and_trademark_guard.test.js` (`5/5`), `golden_physics_invariants.test.js` (`4/4`) + 3 bộ `[LOCK-01]` physics (`15/15`), `vite build` + `check:dist`, và Playwright Chromium `e2e/safelift3d_v4_aaa.spec.js` (`2/2 passed`, `/studio/` load `1.0s`, `0` console error).
+- **Bước tiếp theo:** Chờ Founder trải nghiệm `/studio/` và gõ **`CHẠY PHA 3`** để hoàn tất Đồ họa thích ứng GPU (`3A`) & Vật lý thật AAA 100% (ma sát khô/ướt, $D/d$, móp `dent_*`, âm thanh CC0 & luật PDF Free `4A`).
 
 ---
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeLift3D Studio — Xưởng Hiệu Chỉnh Tài Sản 3D & Port Protocol</title>
+  <link rel="stylesheet" href="/src/studio/studio.css" />
+</head>
+<body>
+  <header class="studio-topbar">
+    <div class="studio-brand">
+      <span class="studio-dot"></span>
+      <strong>SafeLift3D Studio</strong>
+      <span class="studio-badge">v4.1 · 5 Trạm Chuẩn Lego</span>
+    </div>
+    <div class="studio-topbar-actions">
+      <span id="studio-status-pill" class="studio-status-pill">Sẵn sàng nạp phôi .GLB</span>
+      <a href="/app/" class="studio-btn">← Quay lại Xưởng 3D (/app/)</a>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <aside class="studio-left-rail">
+      <nav class="studio-station-tabs" aria-label="5 Trạm Hiệu Chỉnh">
+        <button type="button" class="station-tab is-active" data-studio-station="1">1. Phôi &amp; Tỷ lệ SI</button>
+        <button type="button" class="station-tab" data-studio-station="2">2. Vật liệu &amp; Độ bền</button>
+        <button type="button" class="station-tab" data-studio-station="3">3. Collider &amp; CoG</button>
+        <button type="button" class="station-tab" data-studio-station="4">4. Cổng nối PORT_*</button>
+        <button type="button" class="station-tab" data-studio-station="5">5. Treo thử &amp; Xuất</button>
+      </nav>
+      <section id="studio-station-body" class="studio-station-body"></section>
+    </aside>
+
+    <section class="studio-viewport-wrap">
+      <div id="studio-canvas-host" class="studio-canvas-host"></div>
+      <div id="studio-viewport-hud" class="studio-viewport-hud">
+        <span>Trục +Y lên · +X chiều dài · Đơn vị SI (mét / kg)</span>
+        <span id="studio-mesh-metrics">0 tris · 0 draw calls</span>
+      </div>
+    </section>
+
+    <aside class="studio-right-rail">
+      <div class="studio-card">
+        <h3>Hồ sơ Manifest (v1.0.0)</h3>
+        <div class="studio-kv-grid">
+          <label>Asset ID <input id="st-asset-id" type="text" value="custom_asset_v1" /></label>
+          <label>Vai trò
+            <select id="st-role">
+              <option value="cargo">Kiện hàng (cargo)</option>
+              <option value="rigging_gear">Phụ kiện treo (rigging_gear)</option>
+              <option value="spreader">Dầm ngáng (spreader)</option>
+              <option value="obstacle">Vật cản (obstacle)</option>
+            </select>
+          </label>
+          <label>Tên VI <input id="st-label-vi" type="text" value="Tài sản 3D hiệu chỉnh" /></label>
+          <label>Tên EN <input id="st-label-en" type="text" value="Calibrated 3D Asset" /></label>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h3>Tóm tắt Kỹ thuật (SI)</h3>
+        <div id="studio-summary-box" class="studio-summary-box"></div>
+      </div>
+
+      <div class="studio-card">
+        <h3>Kiểm định Schema</h3>
+        <div id="studio-validation-box" class="studio-validation-box"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/src/studio/studio_main.js"></script>
+</body>
+</html>

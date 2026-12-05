@@ -123,6 +123,26 @@ export { CornerProtectorModel } from '../rigging/constraints/CornerProtectorMode
 export { DestructionSolver } from '../simulation/destruction-manager/DestructionSolver.js';
 export { SensorEngine } from '../telemetry/sensor-engine/SensorEngine.js';
 
+export {
+    MANIFEST_SCHEMA_VERSION,
+    ASSET_ROLES,
+    ORIGIN_RULES,
+    MATERIAL_CLASSES,
+    COLLIDER_SHAPES,
+    PORT_TYPES,
+    PORT_GENDERS,
+    createDefaultManifest,
+    validateAssetManifest,
+    serializeAssetManifest
+} from './AssetManifestSchema.js';
+export {
+    MIN_PIN_CLEARANCE_MM,
+    arePortTypesCompatible,
+    computeSteelContactOffsetM,
+    evaluatePortConnection,
+    computeMatedPortPosition
+} from './PortCompatibilityEngine.js';
+
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';
 export {

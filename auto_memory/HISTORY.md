@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-05 18:10 [feat] Hoan tat Pha 2 SafeLift3D v4.1 (Xuong Hieu Chinh /studio/ 5 Tram & Chuan Lego model.glb + manifest.json): tao AssetManifestSchema.js, PortCompatibilityEngine.js, mo co kiem soat [LOCK-01] RiggingCompoundColliders.js (248 dong <=250), tao ManifestAssetRuntimeLoader.js va route doc lap /studio/ tach chunk rieng (27.68 kB, 0 KB phinh vao /app/); xanh 6/6 Cong Kiem Chung + Playwright 2/2
+- Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: f35c21b
+- File: src/core/AssetManifestSchema.js,src/core/PortCompatibilityEngine.js,src/core/index.js,src/core/physics-world/RiggingCompoundColliders.js,src/graphics/ManifestAssetRuntimeLoader.js,studio/index.html,src/studio/studio.css,src/studio/studio_main.js,src/studio/StudioDatumAndMeshStation.js,src/studio/StudioMaterialStrengthStation.js,src/studio/StudioColliderCogStation.js,src/studio/StudioPortProtocolStation.js,src/studio/StudioLiveTestAndPublish.js,vite.config.js,test/golden_physics_invariants.test.js,e2e/safelift3d_v4_aaa.spec.js
+
 ## 2026-12-05 18:03 [feat] Hoan tat Pha 1 SafeLift3D v4.0 (Dai tu UI/UX Toan Bo Popup & Menu 3D, 0 cham LOCKED): tao unified_popup_system.css (177 dong, Dark Studio + Light CAD) va UnifiedPopupOverhaulController.js (Split-Pane <=840px, Preview 4:3 Frustum Auto-Fit + 4 goc xoay nhanh, an the (alias), goi y phan loai Kien hang vs Phu kien treo, sach 100% VI/EN); xanh 6/6 Cong Kiem Chung + Playwright Chromium fhd-1080p
 - Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: c27e5db
 - File: src/styles/unified_popup_system.css,src/ui/UnifiedPopupOverhaulController.js,src/app/boot.js,app/index.html,src/sim/library/core.js,src/sim/library/parsers.js,src/sim/session/presets/UiDictPhysicsControls.js,vite.config.js,test/golden_physics_invariants.test.js,e2e/safelift3d_v4_aaa.spec.js

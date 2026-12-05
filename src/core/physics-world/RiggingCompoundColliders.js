@@ -228,3 +228,23 @@ export function buildOogPayloadBodySpec({ cargo, oog }) {
     lashingBreakForceN: Math.max(5000, oog.lashingBreakForceN || (oog.massKg || 12000) * 9.81 * 0.42)
   };
 }
+
+export function buildCollidersFromAssetManifest(manifest) {
+  if (!manifest || !Array.isArray(manifest.colliders)) return [];
+  return manifest.colliders.map((c, idx) => {
+    const [cx = 0, cy = 0, cz = 0] = Array.isArray(c.center) ? c.center : [];
+    const [s0 = 1, s1 = 1, s2 = 1] = Array.isArray(c.size) ? c.size : [];
+    const base = {
+      name: c.id || `manifest_col_${idx}`,
+      offset: { x: cx, y: cy, z: cz },
+      rotationEuler: c.rotationEuler || [0, 0, 0],
+      materialClass: c.materialClass || 'forged_steel',
+      friction: DEFAULT_STEEL_WOOD_FRICTION,
+      restitution: DEFAULT_STEEL_RESTITUTION
+    };
+    if (c.shape === 'cylinder' || c.shape === 'capsule') {
+      return { ...base, type: c.shape, radius: Math.max(0.02, s0), halfHeight: Math.max(0.02, s1 * 0.5) };
+    }
+    return { ...base, type: 'box', hx: Math.max(0.02, s0 * 0.5), hy: Math.max(0.02, s1 * 0.5), hz: Math.max(0.02, s2 * 0.5) };
+  });
+}
