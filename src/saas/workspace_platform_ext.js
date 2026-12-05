@@ -1,6 +1,5 @@
 // @purpose: Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D
 import { deleteCustomCargo, listCustomCargos, parseCustomCargoRecord, saveCustomCargo } from './custom_cargo_data.js';
-import { openVisualCadStudioModal } from '../ui/cad_studio_modal.js';
 import { escapeHtml } from './workspace_views.js';
 
 export function renderCustomCargoCard(item, { lang = 'vi' } = {}) {
@@ -31,25 +30,9 @@ export async function loadCustomCargoItems(db, uid, maxSlots = 20) {
   return { items: list, cursor: null, hasMore: false };
 }
 
-export function launchCargoComposer({ db, profile, item = null, lang = 'vi', maxSlots = 20, onSaved, onApplied }) {
-  const initialDef = item ? parseCustomCargoRecord(item) : null;
-  return openVisualCadStudioModal({
-    initialDef,
-    existingId: item?.id || null,
-    lang,
-    onApplyTo3D: (def) => {
-      if (typeof window !== 'undefined' && typeof window.applyCustomComposedCargoTo3D === 'function') {
-        window.applyCustomComposedCargoTo3D(def);
-      }
-      if (typeof onApplied === 'function') onApplied(def);
-    },
-    onSaveToCloud: db && profile?.uid
-      ? async (def, existingId) => {
-          await saveCustomCargo(db, profile, def, { existingId, maxSlots });
-          if (typeof onSaved === 'function') await onSaved(def);
-        }
-      : null
-  });
+export function launchCargoComposer() {
+  if (typeof window !== 'undefined') window.location.href = '/studio/';
+  return null;
 }
 
 export function applyCustomCargoItem(item) {

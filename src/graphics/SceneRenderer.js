@@ -230,6 +230,10 @@ export class SceneRenderer {
             const sample = this.dprController.sampleFrame(dt);
             if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
             this.perfGovernor?.onBeforeRender(dt);
+            if (dt > 0.001 && typeof window !== 'undefined' && window.SafeLiftGraphics?.reportFrameFps) {
+                const gRes = window.SafeLiftGraphics.reportFrameFps(1 / dt, dt);
+                if (gRes?.downgraded && gRes.tier !== this.currentQuality) this.setQuality(gRes.tier);
+            }
         }
         if (this.shadowFreeze) {
             if (force) this.shadowFreeze.invalidate(1);
@@ -318,6 +322,7 @@ export class SceneRenderer {
 
         // Rebuild composer pipeline with new passes
         this.initComposer();
+        if (typeof window !== 'undefined') window.SafeLiftGraphics?.setQualityTier?.(qualityKey, { fromRenderer: true });
         console.info(`[SceneRenderer] Graphics Quality Tier set to: ${q.name}`);
     }
 

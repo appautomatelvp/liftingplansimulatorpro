@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0.0",
+  "assetId": "forged_bow_shackle_25t",
+  "role": "rigging_gear",
+  "category": "shackle",
+  "labelVi": "Ma ní móng ngựa chốt vặn 25T (Tham chiếu)",
+  "labelEn": "Forged Alloy Screw-Pin Bow Shackle 25T (Reference)",
+  "glbFile": "forged_bow_shackle_25t.glb",
+  "sourceNote": "Neon base mesh calibrated in SafeLift3D Studio — zero third-party trademarks",
+  "datum": {
+    "upAxis": "+Y",
+    "lengthAxis": "+X",
+    "originRule": "top_bearing_point",
+    "scaleApplied": 1.0
+  },
+  "dimensionsSI": {
+    "L": 0.254,
+    "W": 0.127,
+    "H": 0.375
+  },
+  "massKg": 15.8,
+  "wllT": 25.0,
+  "cogLocal": [
+    0.0,
+    -0.185,
+    0.0
+  ],
+  "materialOverrides": [
+    {
+      "meshPattern": "body_*",
+      "materialClass": "forged_steel",
+      "yieldStrengthMPa": 450,
+      "deformable": false,
+      "detachable": false
+    },
+    {
+      "meshPattern": "pin_*",
+      "materialClass": "forged_steel",
+      "yieldStrengthMPa": 480,
+      "deformable": false,
+      "detachable": false
+    }
+  ],
+  "colliders": [
+    {
+      "id": "COLLIDER_SHACKLE_BODY",
+      "shape": "box",
+      "center": [
+        0.0,
+        -0.185,
+        0.0
+      ],
+      "rotationEuler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.254,
+        0.375,
+        0.127
+      ],
+      "materialClass": "forged_steel"
+    }
+  ],
+  "ports": [
+    {
+      "id": "PORT_TOP_BOW",
+      "type": "SHACKLE_BOW",
+      "gender": "FEMALE",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pullAxis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 22.5,
+      "holeDiaMm": 127.0,
+      "wllT": 25.0,
+      "jointType": "ball_socket"
+    },
+    {
+      "id": "PORT_BOTTOM_PIN",
+      "type": "SHACKLE_PIN",
+      "gender": "MALE",
+      "position": [
+        0.0,
+        -0.325,
+        0.0
+      ],
+      "pullAxis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 25.5,
+      "pinDiaMm": 51.0,
+      "wllT": 25.0,
+      "jointType": "revolute"
+    }
+  ]
+}

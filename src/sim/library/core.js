@@ -39,6 +39,18 @@
 
             studioPreviewGroup = new THREE.Group();
             studioScene.add(studioPreviewGroup);
+            window.__studioPreviewApi = {
+                resize: (w, h) => {
+                    if (!studioCamera || !studioRenderer || w <= 0 || h <= 0) return;
+                    studioCamera.aspect = w / h;
+                    studioCamera.updateProjectionMatrix();
+                    studioRenderer.setSize(w, h);
+                },
+                setViewAngle: (view) => {
+                    const model = studioPreviewGroup?.children?.find(ch => ch.name !== 'scale_references');
+                    if (model) autoFrameStudioCamera(model, view);
+                }
+            };
 
             // Modal Open / Close
             const modal = document.getElementById('library-studio-modal');
@@ -53,12 +65,7 @@
                         studioRenderer.setSize(rect.width, rect.height);
                     }
                     render3DLibraryGrid();
-                    if (currentStudioMode === 'assembly') {
-                        renderAssemblyPartsUI();
-                        updateAssembly3DPreview();
-                    } else {
-                        previewLibraryItemIn3D(selectedLibraryItem, activeLibraryCategory);
-                    }
+                    previewLibraryItemIn3D(selectedLibraryItem, activeLibraryCategory);
                 }, 40);
             });
             document.getElementById('btn-close-3d-library').addEventListener('click', () => {
@@ -78,118 +85,16 @@
                 });
             });
 
-            // Mode Switch: File 3D vs Image-to-3D vs Multi-Part Assembly
+            // Mode Switch: File 3D (Image-to-3D & Multi-Part Assembly consolidated into /studio/)
             const btnModeFile = document.getElementById('tab-mode-file3d');
-            const btnModeImg = document.getElementById('tab-mode-img3d');
-            const btnModeAssembly = document.getElementById('tab-mode-assembly');
-
             if (btnModeFile) btnModeFile.addEventListener('click', () => switchStudioMode('file3d'));
-            if (btnModeImg) btnModeImg.addEventListener('click', () => switchStudioMode('img3d'));
-            if (btnModeAssembly) btnModeAssembly.addEventListener('click', () => switchStudioMode('assembly'));
 
-            // OBJ Exporter Buttons (Works for any 3D asset or assembly)
+            // OBJ Exporter Button
             const btnExportObj = document.getElementById('btn-export-obj');
             if (btnExportObj) btnExportObj.addEventListener('click', exportCurrentActive3DToOBJ);
 
-            const btnExportAssemblyObj = document.getElementById('btn-export-assembly-obj');
-            if (btnExportAssemblyObj) btnExportAssemblyObj.addEventListener('click', exportCurrentActive3DToOBJ);
-
-            // Assembly Studio Action Listeners
-            const selAssemblyPreset = document.getElementById('sel-assembly-preset');
-            if (selAssemblyPreset) {
-                selAssemblyPreset.addEventListener('change', (e) => {
-                    if (!assemblyEngine) assemblyEngine = new (window.CAE?.AssemblyEngine || AssemblyEngine)();
-                    const val = e.target.value;
-                    if (val === 'custom_blank') {
-                        assemblyEngine.reset();
-                    } else {
-                        assemblyEngine.loadPreset(val);
-                    }
-                    const inpName = document.getElementById('inp-assembly-name');
-                    if (inpName) inpName.value = assemblyEngine.assemblyName;
-                    renderAssemblyPartsUI();
-                    updateAssembly3DPreview();
-                });
-            }
-
-            const inpAssemblyName = document.getElementById('inp-assembly-name');
-            if (inpAssemblyName) {
-                inpAssemblyName.addEventListener('input', (e) => {
-                    if (assemblyEngine) assemblyEngine.assemblyName = e.target.value.trim() || 'Tổ Hợp Kiện Hàng 3D';
-                });
-            }
-
-            const btnAddAssemblyPart = document.getElementById('btn-add-assembly-part');
-            if (btnAddAssemblyPart) {
-                btnAddAssemblyPart.addEventListener('click', () => {
-                    if (!assemblyEngine) assemblyEngine = new (window.CAE?.AssemblyEngine || AssemblyEngine)();
-                    const typeSel = document.getElementById('sel-add-cargo-type');
-                    const type = typeSel ? typeSel.value : 'transformer';
-                    const names = {
-                        flatrack: 'Container Flat Rack',
-                        platform: 'Sàn Kê Platform Deck',
-                        opentop: 'Container Hở Mái',
-                        container: 'Container Tiêu Chuẩn',
-                        transformer: 'Máy Biến Áp Điện Lực',
-                        excavator: 'Máy Xúc Bánh Xích',
-                        vessel: 'Bồn Áp Lực Nằm Ngang',
-                        crate: 'Kiện Thùng Gỗ Nặng',
-                        wind_nacelle: 'Tua-bin Điện Gió',
-                        car: 'Vehicle',
-                        boat: 'Tàu Thủy / Vỏ Tàu',
-                        pipe: 'Cụm Thiết Bị Siêu Trường'
-                    };
-                    const dims = {
-                        flatrack: { L: 6.06, W: 2.44, H: 2.59, m: 5.5 },
-                        platform: { L: 6.06, W: 2.44, H: 0.35, m: 3.2 },
-                        opentop: { L: 6.06, W: 2.44, H: 2.59, m: 2.8 },
-                        container: { L: 6.06, W: 2.44, H: 2.59, m: 3.8 },
-                        transformer: { L: 3.8, W: 2.0, H: 2.3, m: 45.0 },
-                        excavator: { L: 6.4, W: 3.0, H: 3.1, m: 32.0 },
-                        vessel: { L: 7.5, W: 2.4, H: 2.6, m: 28.0 },
-                        crate: { L: 2.4, W: 1.8, H: 1.8, m: 12.0 },
-                        wind_nacelle: { L: 8.5, W: 3.4, H: 3.6, m: 65.0 },
-                        car: { L: 9.0, W: 2.38, H: 2.80, m: 9.0 },
-                        boat: { L: 10.0, W: 3.2, H: 2.8, m: 22.0 },
-                        pipe: { L: 8.0, W: 1.5, H: 1.5, m: 15.0 }
-                    };
-                    const d = dims[type] || { L: 3.0, W: 2.0, H: 2.0, m: 10.0 };
-                    const part = assemblyEngine.addPart({
-                        name: `${names[type] || 'Chi Tiết Kiện'} #${assemblyEngine.cargoParts.length + 1}`,
-                        type,
-                        dimensions: { L: d.L, W: d.W, H: d.H },
-                        massT: d.m,
-                        pos: { x: 0, y: 0, z: 0 },
-                        rot: { x: 0, y: 0, z: 0 },
-                        color: '#0284c7'
-                    });
-                    assemblyEngine.snapPartToDeck(part.id);
-                    renderAssemblyPartsUI();
-                    updateAssembly3DPreview();
-                });
-            }
-
-            const btnResetAssembly = document.getElementById('btn-reset-assembly');
-            if (btnResetAssembly) {
-                btnResetAssembly.addEventListener('click', () => {
-                    if (!assemblyEngine) return;
-                    assemblyEngine.reset();
-                    const inpName = document.getElementById('inp-assembly-name');
-                    if (inpName) inpName.value = assemblyEngine.assemblyName;
-                    renderAssemblyPartsUI();
-                    updateAssembly3DPreview();
-                });
-            }
-
-            const btnSaveAssembly = document.getElementById('btn-save-assembly-to-lib');
-            if (btnSaveAssembly) btnSaveAssembly.addEventListener('click', saveAssemblyToLibraryAndSim);
-
             // Apply currently previewed item to main 3D simulation
             document.getElementById('btn-apply-previewed-asset').addEventListener('click', () => {
-                if (currentStudioMode === 'assembly') {
-                    saveAssemblyToLibraryAndSim();
-                    return;
-                }
                 if (pendingCustomGroup && (!selectedLibraryItem || selectedLibraryItem.isPendingUpload)) {
                     savePendingCustom3DToLibrary();
                 } else if (selectedLibraryItem) {
@@ -254,23 +159,6 @@
                 }
             });
 
-            // 2. Handle 2D Image Upload -> 3D Silhouette & Depth Relief Mesh
-            document.getElementById('inp-file-img2d').addEventListener('change', handle2DImageUploadFor3D);
-            document.getElementById('inp-extrude-depth').addEventListener('input', e => {
-                document.getElementById('v-extrude-depth').textContent = parseFloat(e.target.value).toFixed(2) + 'x';
-                if (lastUploadedImage) rebuild3DFromUploadedImage(lastUploadedImage);
-            });
-            document.getElementById('inp-extrude-thresh').addEventListener('input', e => {
-                document.getElementById('v-extrude-thresh').textContent = e.target.value;
-                if (lastUploadedImage) rebuild3DFromUploadedImage(lastUploadedImage);
-            });
-            document.getElementById('btn-ai-analyze-img').addEventListener('click', runAIVision3DReconstruction);
-            document.getElementById('btn-save-img3d').addEventListener('click', savePendingCustom3DToLibrary);
-
-            // Assembly Engine & LocalStorage Custom Assets Persistence
-            assemblyEngine = new (window.CAE?.AssemblyEngine || AssemblyEngine)();
-            assemblyEngine.loadPreset('flatrack_transformer');
-
             render3DLibraryGrid();
             preloadStandardPortAssets();
             restoreCustomAssetsFromLocalStorage();
@@ -279,7 +167,7 @@
         function updateLibraryCounts() {
             Object.keys(libraryCatalog).forEach(k => {
                 const el = document.getElementById(`cnt-${k}`);
-                if (el) el.textContent = libraryCatalog[k].length;
+                if (el) el.textContent = (libraryCatalog[k] || []).filter(i => !String(i.name || '').includes('(alias)')).length;
             });
         }
 
@@ -289,7 +177,7 @@
             grid.innerHTML = '';
             const items = libraryCatalog[activeLibraryCategory] || [];
 
-            items.forEach(item => {
+            items.filter(item => !String(item.name || '').includes('(alias)')).forEach(item => {
                 const isSel = selectedLibraryItem && selectedLibraryItem.id === item.id;
                 const card = document.createElement('div');
                 card.className = `card-btn flex flex-col justify-between p-2.5 ${isSel ? 'active' : ''}`;
@@ -350,7 +238,10 @@
                 if (!isNaN(inWeight) && inWeight > 0) selectedLibraryItem.weight = inWeight;
             }
             const statusEl = document.getElementById('lbl-hull-opt-status');
-            if (statusEl) statusEl.textContent = `📐 Đã áp kích thước: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}T)`;
+            if (statusEl) statusEl.textContent = L(
+                `📐 Applied size: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}t)`,
+                `📐 Đã áp kích thước: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}T)`
+            );
         }
 
         function runLiveHullOptimizationOnPendingGroup() {
@@ -368,7 +259,10 @@
             const inH = parseFloat(document.getElementById('inp-target-H')?.value) || 2.5;
             showPendingGroupInPreview(pendingCustomGroup, `Tối ưu vỏ ngoài (${opt.stats.finalTris.toLocaleString()} tris | ${inL}×${inH}×${inW}m)`);
             const statusEl = document.getElementById('lbl-hull-opt-status');
-            if (statusEl) statusEl.textContent = `⚡ Đã tối ưu vỏ ngoài: giảm ${opt.stats.reductionPct}% lưới (${opt.stats.finalTris.toLocaleString()} tris - 60 FPS)`;
+            if (statusEl) statusEl.textContent = L(
+                `⚡ Exterior optimized: -${opt.stats.reductionPct}% mesh (${opt.stats.finalTris.toLocaleString()} tris · 60 FPS)`,
+                `⚡ Đã tối ưu vỏ ngoài: giảm ${opt.stats.reductionPct}% lưới (${opt.stats.finalTris.toLocaleString()} tris - 60 FPS)`
+            );
         }
 
         const libraryPreviewCache = new Map();
@@ -379,7 +273,7 @@
                 studioPreviewGroup.remove(studioPreviewGroup.children[0]);
             }
             const summaryEl = document.getElementById('lib-active-summary');
-            if (summaryEl) summaryEl.textContent = `Đang chọn: ${item.name}`;
+            if (summaryEl) summaryEl.textContent = L(`Selected: ${libText(item.name)}`, `Đang chọn: ${item.name}`);
 
             const previewKey = `${category}:${item.id}`;
             let previewObj;
@@ -455,7 +349,7 @@
             }
             const statsEl = document.getElementById('studio-preview-stats');
             if (statsEl) {
-                statsEl.textContent = `Mesh: ${item.meshName || previewObj.name || item.id} | ${item._cachedTris.toLocaleString()} tris | ${item.name} (${item.badge || '3D CAD'})`;
+                statsEl.textContent = `${item._cachedTris.toLocaleString()} tris · ${libText(item.name)} (${item.badge || '3D CAD'})`;
             }
         }
 
@@ -616,7 +510,10 @@
                 if (item.autoLevel) autoLevelTurnbuckles();
             }
 
-            document.getElementById('sim-status-text').textContent = `✅ Đã áp dụng thiết kế 3D "${item.name}" vào sơ đồ làm hàng!`;
+            document.getElementById('sim-status-text').textContent = L(
+                `✅ Applied 3D asset "${libText(item.name)}" to lift plan!`,
+                `✅ Đã áp dụng thiết kế 3D "${item.name}" vào sơ đồ làm hàng!`
+            );
         }
 
         function syncSidebarStoreButton(containerSel, dataAttr, idVal, title, sub) {

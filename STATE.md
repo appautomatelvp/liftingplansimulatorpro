@@ -49,7 +49,7 @@
 
 | Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
 | :--- | :--- | :--- | :--- |
-| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Cấm sửa khi chưa xin phép |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` (sau khi hoàn tất Pha 2–3 v4.0 và pass 100% Golden Tests) |
 | **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tiêu chuẩn cáp, xích, góc sling ASME B30.9 | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
 | **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
 | **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
@@ -59,11 +59,20 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.2 + 3.2B (`auto_memory/PLAN.md` — 5/5 Bước ✅, 0 chạm `[LOCK-01..06]`):**
-  - **Đồng bộ 4 mã Container Lạnh (`22R1/42R1/45R1/L5R1`) & 24 ảnh tĩnh 3/4 sạch:** Gắn `?v=v8` phá cache trình duyệt cho toàn bộ 46 `.glb` (`withGlbCacheBust` trong `IsoContainerGlbLoader.js` & `academy_3d_viewer.js`) giúp `22R1` & `45R1` hiển thị cụm quạt đôi màu bạc sắc nét đồng bộ 100% với `42R1` & `L5R1`; chụp lại đủ 24 ảnh 3/4 sạch trơn không dính ma ní/điểm móc cáp.
-  - **Trình xem 3D Cẩm nang chuyên nghiệp cho đủ 23 kiện (15 nhóm ISO + 8 Hàng Dự Án):** Tắt mặc định viền vàng (`showCage = false`), thêm `academy_project_3d.js` (lazy `5.61 kB`) dựng 3D tương tác cho đủ 8 Hàng Dự Án & kiện OOG trực tiếp trên sàn Flat Rack/Platform; bổ sung phân loại 10 họ + nút bấm đổi trực tiếp các cỡ cùng loại, hồ sơ mô tả chi tiết (thiết kế, mục đích, đặc điểm đặc biệt — `academy_iso_profiles.js` & `academy_project_profiles.js`) và bảng thông số ISO 668/6346/1496/1161 đầy đủ.
-  - **Chỉnh thông số trong Popup (0 chỉnh CoG) & Giữ nguyên đưa vào Xưởng 3D (`/app/`):** Container ISO khóa kích thước ISO 668 nhưng cho chỉnh Trọng lượng (`Tare → MGW`); Flat Rack & Platform cho bật/chỉnh Kích thước + Trọng lượng kiện OOG trên sàn; 8 Hàng Dự Án cho chỉnh tự do `L×W×H` & Trọng lượng; nâng cấp `url_launch_apply.js` & `IsoContainerSelectorUi.js` giữ nguyên 100% thông số khi chuyển sang `/app/`.
-- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế trên `http://localhost:5173/vi/cam-nang/` & `http://localhost:5173/app/` và xác nhận khi nào chốt bản về `main` + triển khai bản chính thức.
+- **✅ ĐÃ HOÀN TẤT V4.6.1 (KIỂM TOÁN ỔN ĐỊNH, ĐỒNG BỘ RULE ANTIGRAVITY + CURSOR & DỌN CODE CHẾT):**
+  - Đồng bộ & vá cắt xén 24 KB: `AGENTS.md` (`15.3 KB`), `GEMINI.md` (`1.1 KB` pointer), `.cursor/rules/auto_kit.mdc` (`15.4 KB`, bỏ `.cursorrules` trùng lặp); bật `trigger: always_on` cho `.agents/rules/safelift3d_v4_*.md` và khóa cứng lại `[LOCK-01..06]`.
+  - Xóa `src/styles/composer_modal.css`, `src/utils/localCadVault.js`, ~142 dòng HTML ẩn & ~105 dòng listener chết trong `app/index.html` + `src/sim/library/core.js`, dọn `docs/ui-after/` cũ & `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (giữ 2 JSON `specs/example_*.manifest.json` cho Golden Test). Xanh 6/6 cổng (`107/107` Vitest `606` tests + Playwright `2/2`).
+- **✅ ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D V4.6 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `107/107` Vitest `607` tests + Playwright `2/2` `0` lỗi console + 4 ảnh `1920×1080`):**
+  - **Bước 1:** Khôi phục Ngăn kéo phải **6 Tab (3×2)** đúng trình tự truyền lực (`Biên móc → Dầm ngáng → Cáp treo → Hàng hóa → Điểm nâng → Hiện trường`, phím `1..6`, VI/EN sạch 100% — vá tận gốc `applyLang` phát `safelift:language-changed`), đồng bộ Design System (`rigging_cards_6tab.css`), Tab 6 gom 3 Accordion (`6.1/6.2/6.3`) sạch tiếng Việt (`LiftMissionUiController.js`).
+  - **Bước 2:** Đại tu Tab 3 với `RiggingEquipmentSvg.js` (13 SVG kỹ thuật chia 4 tiểu mục `3.1A–3.1D` lưới 2 cột bo tròn `10px`, giữ nguyên binding `RiggingStoreCardsBinder.js`).
+  - **Bước 3:** Nâng cấp `/studio/` 3 Bước (`StudioPortDragAttach.js`: khay 4 điểm nâng SVG kéo thả / chấm gắn Raycaster tạo tai cẩu 3D hữu hình `0mm` vuông góc bề mặt, `TransformControls` trượt 3D, 3 nút đối xứng 1 chạm, `RoomEnvironment` IBL CAD sáng `#E5E9EF`, bỏ đánh số cũ `3A/4A`, hết cắt chữ `PADEYE_HOLE`).
+  - **Bước 4:** Mở rộng `e2e/safelift3d_v4_aaa.spec.js`, chụp 4 ảnh `docs/ui-after/v46_*.png`, đồng bộ `CONTEXT.md` (`<= 80` dòng) và commit sạch trên `feat/safelift3d-v4-aaa-upgrade`.
+- **✅ ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D V4.5 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng + 4 ảnh `1920×1080`):**
+  - **Pha 1:** Chuẩn thẻ lưới 2 cột `3.1` & chuyển dropdown `Hồ Sơ & Chuẩn` + 4 popover thanh đỉnh sang **Compact Menu List** (`215–280px`), bỏ trùng nút `Xếp Khối Phương Án`.
+  - **Pha 2:** Tái cấu trúc Ngăn kéo phải thành **5 Tab chuẩn kỹ sư** (`1. Hàng` gom cụm `[Dựng/Gập vách] + [Có hàng/Rỗng] + [Phủ bạt]` → `2. Ngáng` → `3. Điểm` → `4. Cáp` → `5. Móc/Site` Accordion qua `FiveTabFlowEnhancer.js`); thêm bộ minh họa SVG sạch bản quyền (`VisualPlanStackSvg.js`) vào `Xếp Khối Phương Án`.
+  - **Pha 3:** Thiết kế lại `/studio/` kiểu **Meshy AI + nền Xám sáng AutoCAD (`#E5E9EF`)** 3 Bước (`1. Khối 3D` nạp `.GLB/.OBJ` + tạo nhanh Hộp/Trụ/Skid → `2. Vật lý & Điểm móc` → `3. Thử & Dùng Ngay` Rapier3D), sửa dứt điểm lỗi lệch `COLLIDER_*` / `CoG` / `PORT_*` khi đổi `originRule`/xoay/scale (`syncGeometryAndOverlays`), tinh gọn lối vào trong `/app/`.
+  - **Pha 4:** Xóa sạch 9 file thừa/trùng lặp (giảm bundle `/app/` `-51.5 KB`), rút `UnifiedPhysicsRuntime.js` xuống `244` dòng (`<= 245`), xanh `architecture:gate`, `ip_and_trademark_guard` (`5/5`), `golden_physics_invariants` + `v4_real_wiring_integration` (`12/12`), `vite build` + `check:dist`, và Playwright Chromium `2/2` (`0` lỗi console) + 4 ảnh `1920×1080` trong `docs/ui-after/`.
+- **Bước tiếp theo:** Chờ Founder nghiệm thu thực tế tại `/app/` và `/studio/`, sau đó chạy `./scripts/manual_chot_ban.ps1` để chốt bản ổn định về `main`.
 
 ---
 

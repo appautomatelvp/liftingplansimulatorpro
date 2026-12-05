@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeLift3D Studio — Xưởng Thiết Kế &amp; Hiệu Chỉnh 3D (CAD)</title>
+  <link rel="stylesheet" href="/src/studio/studio.css" />
+</head>
+<body class="studio-theme-cad">
+  <header class="studio-topbar">
+    <div class="studio-brand">
+      <span class="studio-dot"></span>
+      <strong>SafeLift3D Studio</strong>
+      <span class="studio-badge">v4.6 · 3 Bước Meshy-CAD</span>
+    </div>
+    <div class="studio-topbar-actions">
+      <span id="studio-status-pill" class="studio-status-pill">Sẵn sàng hiệu chỉnh 3D</span>
+      <button type="button" id="st-toggle-right" class="studio-btn">◧ Thu gọn phải</button>
+      <a href="/app/" class="studio-btn amber">← Mở Xưởng 3D (/app/)</a>
+    </div>
+  </header>
+
+  <main id="studio-layout" class="studio-layout">
+    <aside class="studio-left-rail">
+      <nav class="studio-station-tabs" aria-label="3 Bước Hiệu Chỉnh">
+        <button type="button" class="station-tab is-active" data-studio-step="1" data-studio-station="1">Bước 1: Khối 3D</button>
+        <button type="button" class="station-tab" data-studio-step="2" data-studio-station="2">Bước 2: Vật lý &amp; Điểm nâng</button>
+        <button type="button" class="station-tab" data-studio-step="3" data-studio-station="3">Bước 3: Thử &amp; Xuất</button>
+      </nav>
+      <section id="studio-station-body" class="studio-station-body"></section>
+    </aside>
+
+    <section class="studio-viewport-wrap">
+      <div id="studio-canvas-host" class="studio-canvas-host"></div>
+      <div class="studio-viewport-top-actions">
+        <button type="button" id="st-theme-toggle" class="studio-btn">☀️ Sáng CAD</button>
+        <button type="button" id="st-cam-fit" class="studio-btn">🎯 Căn giữa</button>
+      </div>
+      <div id="studio-viewport-hud" class="studio-viewport-hud">
+        <span>Trục +Y lên · +X chiều dài · SI (mét / kg)</span>
+        <span id="studio-mesh-metrics">0 tris · 0 draw calls</span>
+      </div>
+    </section>
+
+    <aside id="studio-right-rail" class="studio-right-rail">
+      <div class="studio-card">
+        <h3>Hồ sơ Manifest (v1.0.0)</h3>
+        <div class="studio-kv-grid">
+          <label>Asset ID <input id="st-asset-id" type="text" value="power_transformer_66t" /></label>
+          <label>Vai trò
+            <select id="st-role">
+              <option value="cargo">Kiện hàng (cargo)</option>
+              <option value="rigging_gear">Phụ kiện treo (rigging_gear)</option>
+              <option value="spreader">Dầm ngáng (spreader)</option>
+              <option value="obstacle">Vật cản (obstacle)</option>
+            </select>
+          </label>
+          <label>Tên VI <input id="st-label-vi" type="text" value="Máy Biến Áp Công Nghiệp 66T" /></label>
+          <label>Tên EN <input id="st-label-en" type="text" value="Industrial Power Transformer 66T" /></label>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h3>Tóm tắt Kỹ thuật (SI)</h3>
+        <div id="studio-summary-box" class="studio-summary-box"></div>
+      </div>
+
+      <div class="studio-card">
+        <h3>Kiểm định Schema</h3>
+        <div id="studio-validation-box" class="studio-validation-box"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/src/studio/studio_main.js"></script>
+</body>
+</html>

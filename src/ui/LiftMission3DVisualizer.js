@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sampleMissionAtTime } from '../core/LiftMissionEngine.js';
 import { evaluateTaglineSafety, computeMinObstacleClearance } from '../core/TaglineAndObstacleEngine.js';
+import { computeTaglineRestoringForceN } from '../rigging/RealHitchAndGear3D.js';
 
 function disposeGroup(group) {
   if (!group) return;
@@ -150,13 +151,21 @@ export function createLiftMission3DVisualizer(win = typeof window !== 'undefined
       const phy = api?.getPhy?.();
       if (st && phy) {
         st.poseLock = false;
+        // Drive REAL physical hook target (no fake hookPos.lerp jump)
         if (phy.hookTarget) phy.hookTarget.set(sample.x, sample.y, sample.z);
-        if (phy.hookPos) phy.hookPos.lerp(phy.hookTarget, Math.min(1, dt * 6));
         st.hookYawDeg = sample.yawDeg;
-        if (phy.cargoVel && (tagline?.taglineCount || 0) > 0) {
-          const damp = tagline.taglineCount === 2 ? 0.86 : 0.92;
-          phy.cargoVel.x *= damp;
-          phy.cargoVel.z *= damp;
+        if ((tagline?.taglineCount || 0) > 0) {
+          const anchor = { x: phy.cargoPos?.x || 0, y: Math.max(0.5, (phy.cargoPos?.y || 1.5) - 0.5), z: phy.cargoPos?.z || 0 };
+          const op = { x: anchor.x + (tagline.handlerDistM || 8), y: 1.1, z: anchor.z + 1.2 };
+          const f = computeTaglineRestoringForceN({ anchorWorld: anchor, operatorWorld: op, restLengthM: Math.max(2, (tagline.handlerDistM || 8) - 0.6) });
+          if (f.taut) {
+            win?.SafeLiftUnifiedPhysics?.applyTaglineImpulse?.({ fx: f.fx * dt, fy: f.fy * dt, fz: f.fz * dt }, anchor);
+            if (phy.cargoVel) {
+              const invM = 1 / Math.max(500, (st.weight || 10) * 1000);
+              phy.cargoVel.x += f.fx * dt * invM;
+              phy.cargoVel.z += f.fz * dt * invM;
+            }
+          }
         }
       }
 

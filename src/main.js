@@ -8,8 +8,6 @@ import { installUiControllers } from './ui/controllers/index.js';
 import { createUiServices } from './ui/services/index.js';
 import { installSaasSession } from './saas/session.js';
 import { applyUrlLaunchParamsToSim } from './seo/url_launch_apply.js';
-import { openVisualCadStudioModal } from './ui/cad_studio_modal.js';
-import { saveCustomCargo } from './saas/custom_cargo_data.js';
 import { installStructuralDamageRuntimeBridge } from './ui/structural_damage_hud.js';
 import { installUnifiedPhysicsRuntime } from './rigging/UnifiedPhysicsRuntime.js';
 
@@ -17,29 +15,9 @@ installStructuralDamageRuntimeBridge();
 installUnifiedPhysicsRuntime();
 
 window.__applySafeLiftUrlLaunch = applyUrlLaunchParamsToSim;
-window.openSafeLiftCadStudio = (opts = {}) => {
-  const saas = window.SafeLift?.saas || {};
-  const maxSlots = saas.entitlements?.quotas?.maxCustomCargos || 20;
-  return openVisualCadStudioModal({
-    lang: getLang(),
-    onApplyTo3D: (def) => {
-      if (typeof window.applyCustomComposedCargoTo3D === 'function') window.applyCustomComposedCargoTo3D(def);
-      document.getElementById('modal-3d-library')?.classList?.add('hidden');
-      opts.onApplyTo3D?.(def);
-    },
-    onSaveToCloud: saas.db && saas.profile?.uid
-      ? async (def, existingId) => saveCustomCargo(saas.db, saas.profile, def, { existingId, maxSlots })
-      : null,
-    ...opts
-  });
+window.openSafeLiftCadStudio = () => {
+  window.location.href = '/studio/';
 };
-document.addEventListener('click', (e) => {
-  const trigger = e.target instanceof Element ? e.target.closest('#btn-open-visual-cad-studio, #tab-mode-assembly') : null;
-  if (!trigger) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  window.openSafeLiftCadStudio();
-}, true);
 
 const i18n = createI18nApi();
 const syncHomeLogoLink = (lang) => {

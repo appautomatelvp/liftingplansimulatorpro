@@ -88,6 +88,7 @@ function resolveMultiPageInputs() {
     main: 'index.html',
     vi: 'vi/index.html',
     app: 'app/index.html',
+    studio: 'studio/index.html',
     academy: 'academy/index.html',
     academy_vi: 'vi/cam-nang/index.html',
     gallery: 'gallery/index.html',
@@ -116,7 +117,10 @@ function appSpaFallback() {
       server.middlewares.use((req, _res, next) => {
         const url = req.url || '/';
         const clean = url.split('?')[0];
-        if (clean === '/app' || clean === '/admin' || clean.startsWith('/admin/') || clean.startsWith('/share/')) {
+        if (clean === '/studio') {
+          const qs = url.includes('?') ? url.slice(url.indexOf('?')) : '';
+          req.url = `/studio/index.html${qs}`;
+        } else if (clean === '/app' || clean === '/admin' || clean.startsWith('/admin/') || clean.startsWith('/share/')) {
           const qs = url.includes('?') ? url.slice(url.indexOf('?')) : '';
           req.url = `/app/index.html${qs}`;
         }
@@ -161,7 +165,7 @@ export default defineConfig(({ mode }) => {
       port: 5173
     },
     test: {
-      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/docs/**'],
       // Headless physics regression cases run several thousand simulation steps.
       testTimeout: 30000,
       // Avoid over-subscribing the two-core GitHub runner with parallel physics worlds.

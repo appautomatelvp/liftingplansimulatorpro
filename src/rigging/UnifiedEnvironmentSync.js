@@ -1,5 +1,6 @@
 // @purpose: Đồng bộ môi trường thực tế (đà gỗ kê, nền dốc, gió bão/mưa và va chạm gãy chi tiết) vào Rapier3D để hệ thống vận hành như 1 bộ máy vật lý duy nhất
 import * as THREE from 'three';
+import { getContactFriction } from '../core/MaterialFrictionMatrix.js';
 
 const _euler = new THREE.Euler();
 const _quat = new THREE.Quaternion();
@@ -111,4 +112,25 @@ export function buildLiveCablesForStructuralDamage({ phy, attachWorld } = {}) {
     });
   }
   return out;
+}
+
+/**
+ * Dynamically updates Rapier3D contact friction based on material pair & live rain (rain > 5 mm/h).
+ */
+export function syncDynamicFrictionForRapier({ bridge, phy, state } = {}) {
+  if (!state) return null;
+  const rainMmH = Number(phy?.liveRainMmH ?? state?.weather?.rainMmH ?? (state?.weather?.rain ? 18 : 0));
+  const surfaceMat = (state.dunnageQty || 0) > 0 ? 'wood' : (state.siteSurface || 'concrete');
+  const cargoMat = state.cargoMaterialClass || 'forged_steel';
+  const res = getContactFriction(cargoMat, surfaceMat, { rainMmH });
+  if (phy) phy._liveContactFriction = res;
+  if (bridge?.ready && bridge.backend?.bodies?.has?.('cargo')) {
+    const body = bridge.backend.bodies.get('cargo');
+    const colCount = typeof body?.numColliders === 'function' ? body.numColliders() : 0;
+    for (let i = 0; i < colCount; i++) {
+      body.collider(i)?.setFriction?.(res.mu);
+      body.collider(i)?.setRestitution?.(res.restitution);
+    }
+  }
+  return res;
 }

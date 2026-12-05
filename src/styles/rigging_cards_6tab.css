@@ -1,0 +1,171 @@
+/* @purpose: Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) */
+
+/* 1. Thanh 6 Tab (2 hàng × 3 cột) vuông vức, không cắt chữ */
+#drawer-inner-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 6px 8px !important;
+}
+
+#drawer-inner-tabs .drawer-inner-tab-btn {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 6px !important;
+  border-radius: 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
+}
+
+#drawer-inner-tabs .drawer-inner-tab-btn.active {
+  border-color: #f59e0b !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+body.theme-light-cad #drawer-inner-tabs {
+  background: #f1f5f9 !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+body.theme-light-cad #drawer-inner-tabs .drawer-inner-tab-btn {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light-cad #drawer-inner-tabs .drawer-inner-tab-btn.active {
+  background: #fffbeb !important;
+  border-color: #d97706 !important;
+  color: #b45309 !important;
+}
+
+/* 2. Đồng bộ chuẩn thẻ lưới 2 cột (bo tròn 10px, gap 8px, viền vàng #F59E0B khi chọn) */
+#right-side-drawer .card-btn {
+  border-radius: 10px !important;
+  border: 1px solid var(--up-border) !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+#right-side-drawer .card-btn.active,
+#right-side-drawer .card-btn:hover {
+  border-color: #f59e0b !important;
+}
+#right-side-drawer .card-btn.active {
+  background: rgba(245, 158, 11, 0.12) !important;
+}
+body.theme-light-cad #right-side-drawer .card-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+body.theme-light-cad #right-side-drawer .card-btn.active {
+  background: #fffbeb !important;
+  border-color: #d97706 !important;
+}
+
+/* 3. Tab 3 (3. Cáp treo & Phụ kiện) — 4 tiểu mục lưới 2 cột kèm khung SVG 36x36px */
+.rig-subcat-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  margin: 8px 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+body.theme-light-cad .rig-subcat-title { color: #475569; }
+
+.rig-svg-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-bottom: 6px !important;
+}
+
+.rig-svg-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 8px !important;
+  text-align: left !important;
+  min-height: 52px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.rig-svg-icon-box {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+body.theme-light-cad .rig-svg-icon-box {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.rig-svg-card.active .rig-svg-icon-box {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.14);
+}
+.rig-svg-icon-box svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.rig-svg-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rig-svg-name {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rig-svg-desc {
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.theme-light-cad .rig-svg-name { color: #0f172a; }
+body.theme-light-cad .rig-svg-desc { color: #475569; }
+
+/* 4. Tab 6 Accordions (Dark + Light CAD) */
+body.theme-light-cad .up-accordion {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+body.theme-light-cad .up-accordion > summary { color: #b45309; }
+body.theme-light-cad .up-accordion-body { border-top-color: #e2e8f0; }
+
+/* 5. Chuẩn hóa nút & ô số trong 6 Tab */
+#right-side-drawer input[type="number"],
+#right-side-drawer select {
+  font-variant-numeric: tabular-nums;
+  min-height: 30px;
+}

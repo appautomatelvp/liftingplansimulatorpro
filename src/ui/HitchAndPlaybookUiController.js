@@ -5,6 +5,7 @@ import {
   computeChainHoistCoGTrim,
   EXPERT_RIGGING_PLAYBOOKS
 } from '../core/HitchAndPlaybookEngine.js';
+import { syncHitchGearVisuals3D } from '../rigging/RealHitchAndGear3D.js';
 
 function esc(str) {
   return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -98,6 +99,8 @@ export function initHitchAndPlaybookUi(doc = typeof document !== 'undefined' ? d
         currentHitch = btn.dataset.hitchMode || 'direct';
         const s = getState();
         if (s) s.hitchMode = currentHitch;
+        syncHitchGearVisuals3D({ scene: win.sceneRenderer?.scene, state: s, phy: getRuntime()?.getPhy?.() });
+        win.sceneRenderer?.render?.(1 / 60);
         renderPanel();
       });
     });
@@ -116,6 +119,8 @@ export function initHitchAndPlaybookUi(doc = typeof document !== 'undefined' ? d
         cornerProtectors = Boolean(cpChk.checked);
         const s = getState();
         if (s) s.cornerProtectors = cornerProtectors;
+        syncHitchGearVisuals3D({ scene: win.sceneRenderer?.scene, state: s, phy: getRuntime()?.getPhy?.() });
+        win.sceneRenderer?.render?.(1 / 60);
         renderPanel();
       });
     }
@@ -134,6 +139,8 @@ export function initHitchAndPlaybookUi(doc = typeof document !== 'undefined' ? d
         });
         s.legDeltaL = [...trim.deltasM];
         api.rebuildCargoAndRig?.(false);
+        syncHitchGearVisuals3D({ scene: win.sceneRenderer?.scene, state: s, phy: api.getPhy?.() });
+        win.sceneRenderer?.render?.(1 / 60);
         const out = mount.querySelector('#hp-trim-status');
         if (out) {
           out.classList.remove('hidden');

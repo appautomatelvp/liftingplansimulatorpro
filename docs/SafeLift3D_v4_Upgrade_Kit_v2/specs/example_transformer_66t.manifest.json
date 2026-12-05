@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0.0",
+  "assetId": "power_transformer_66t",
+  "role": "cargo",
+  "category": "project_cargo",
+  "labelVi": "Máy Biến Áp Công Nghiệp 66T",
+  "labelEn": "Industrial Power Transformer 66T",
+  "glbFile": "power_transformer_66t.glb",
+  "sourceNote": "Neon/AI base mesh calibrated & collider-mapped in SafeLift3D Studio",
+  "datum": {
+    "upAxis": "+Y",
+    "lengthAxis": "+X",
+    "originRule": "bottom_center",
+    "scaleApplied": 1.0
+  },
+  "dimensionsSI": {
+    "L": 5.4,
+    "W": 2.9,
+    "H": 3.85
+  },
+  "massKg": 66000,
+  "cogLocal": [
+    0.18,
+    1.45,
+    -0.06
+  ],
+  "materialOverrides": [
+    {
+      "meshPattern": "body_main*",
+      "materialClass": "forged_steel",
+      "yieldStrengthMPa": 350,
+      "deformable": false,
+      "detachable": false
+    },
+    {
+      "meshPattern": "dent_radiator*",
+      "materialClass": "sheet_steel",
+      "yieldStrengthMPa": 180,
+      "deformable": true,
+      "detachable": false
+    },
+    {
+      "meshPattern": "fragile_insulator*",
+      "materialClass": "brittle_part",
+      "yieldStrengthMPa": 45,
+      "breakForceT": 0.25,
+      "deformable": false,
+      "detachable": true
+    }
+  ],
+  "colliders": [
+    {
+      "id": "COLLIDER_MAIN_TANK",
+      "shape": "box",
+      "center": [
+        0.0,
+        1.35,
+        0.0
+      ],
+      "rotationEuler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        4.4,
+        2.7,
+        2.2
+      ],
+      "materialClass": "forged_steel"
+    },
+    {
+      "id": "COLLIDER_RADIATORS",
+      "shape": "box",
+      "center": [
+        0.0,
+        1.45,
+        0.0
+      ],
+      "rotationEuler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        5.2,
+        2.1,
+        2.85
+      ],
+      "materialClass": "sheet_steel"
+    },
+    {
+      "id": "COLLIDER_CONSERVATOR",
+      "shape": "cylinder",
+      "center": [
+        -1.2,
+        3.25,
+        0.0
+      ],
+      "rotationEuler": [
+        0.0,
+        0.0,
+        1.5708
+      ],
+      "size": [
+        0.45,
+        2.6
+      ],
+      "materialClass": "sheet_steel"
+    }
+  ],
+  "ports": [
+    {
+      "id": "PORT_LP1",
+      "type": "PADEYE_HOLE",
+      "gender": "FEMALE",
+      "position": [
+        -2.15,
+        2.72,
+        -1.05
+      ],
+      "pullAxis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 28.0,
+      "holeDiaMm": 58.0,
+      "wllT": 25.0,
+      "jointType": "ball_socket"
+    },
+    {
+      "id": "PORT_LP2",
+      "type": "PADEYE_HOLE",
+      "gender": "FEMALE",
+      "position": [
+        2.15,
+        2.72,
+        -1.05
+      ],
+      "pullAxis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 28.0,
+      "holeDiaMm": 58.0,
+      "wllT": 25.0,
+      "jointType": "ball_socket"
+    },
+    {
+      "id": "PORT_LP3",
+      "type": "PADEYE_HOLE",
+      "gender": "FEMALE",
+      "position": [
+        2.15,
+        2.72,
+        1.05
+      ],
+      "pullAxis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 28.0,
+      "holeDiaMm": 58.0,
+      "wllT": 25.0,
+      "jointType": "ball_socket"
+    },
+    {
+      "id": "PORT_LP4",
+      "type": "PADEYE_HOLE",
+      "gender": "FEMALE",
+      "position": [
+        -2.15,
+        2.72,
+        1.05
+      ],
+      "pullAxis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bearingRadiusMm": 28.0,
+      "holeDiaMm": 58.0,
+      "wllT": 25.0,
+      "jointType": "ball_socket"
+    }
+  ]
+}

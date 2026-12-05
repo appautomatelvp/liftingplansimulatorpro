@@ -149,12 +149,14 @@ export class PBRMaterialFactory {
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
     const { cvsBase, cvsNorm } = drawWebSlingMaps(512, colorHex, stripeCount);
-    const material = new THREE.MeshStandardMaterial({
+    const material = new THREE.MeshPhysicalMaterial({
       map: this._buildRepeatTexture(cvsBase, true, 1, 6, true),
       normalMap: this._buildRepeatTexture(cvsNorm, false, 1, 6, false),
       normalScale: new THREE.Vector2(1.05, 1.05),
-      roughness: 0.95,
+      roughness: 0.92,
       metalness: 0.0,
+      sheen: 0.75,
+      sheenRoughness: 0.65,
       side: THREE.DoubleSide
     });
     this.cachedMaterials.set(cacheKey, material);
@@ -166,12 +168,14 @@ export class PBRMaterialFactory {
     if (this.cachedMaterials.has(cacheKey)) return this.cachedMaterials.get(cacheKey);
 
     const { cvsBase, cvsNorm } = drawRoundSlingMaps(512, colorHex);
-    const material = new THREE.MeshStandardMaterial({
+    const material = new THREE.MeshPhysicalMaterial({
       map: this._buildRepeatTexture(cvsBase, true, 1, 6, true),
       normalMap: this._buildRepeatTexture(cvsNorm, false, 1, 6, false),
       normalScale: new THREE.Vector2(0.65, 0.65),
-      roughness: 0.88,
-      metalness: 0.02
+      roughness: 0.86,
+      metalness: 0.02,
+      sheen: 0.75,
+      sheenRoughness: 0.65
     });
     this.cachedMaterials.set(cacheKey, material);
     return material;

@@ -18,6 +18,11 @@ import { initHitchAndPlaybookUi } from '../ui/HitchAndPlaybookUiController.js';
 import { initLiftMissionUi } from '../ui/LiftMissionUiController.js';
 import { initDualHookUi } from '../ui/DualHookUiController.js';
 import { initIsoContainerSelectorUi } from '../ui/IsoContainerSelectorUi.js';
+import { initUnifiedPopupOverhaulController } from '../ui/UnifiedPopupOverhaulController.js';
+import { initFiveTabFlowEnhancer } from '../ui/FiveTabFlowEnhancer.js';
+import { initRiggingEquipmentSvgCards } from '../ui/RiggingEquipmentSvg.js';
+import { initVisualPlanStackSvgEnhancer } from '../ui/VisualPlanStackSvg.js';
+import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -79,6 +84,11 @@ export function bootApp(options = {}) {
     runtime.liftMissionUi = initLiftMissionUi(document, window);
     runtime.dualHookUi = initDualHookUi(document, window);
     runtime.isoContainerUi = initIsoContainerSelectorUi(document, window);
+    runtime.unifiedPopups = initUnifiedPopupOverhaulController(document, window);
+    runtime.fiveTabFlow = initFiveTabFlowEnhancer(document, window);
+    runtime.riggingSvgCards = initRiggingEquipmentSvgCards(document, window);
+    runtime.planStackSvg = initVisualPlanStackSvgEnhancer(document, window);
+    runtime.aaaGraphics = initAaaPostAndHdriRig(window, document);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 

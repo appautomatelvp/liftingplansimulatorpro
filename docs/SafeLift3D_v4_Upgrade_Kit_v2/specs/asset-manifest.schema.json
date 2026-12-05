@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safelift3d.com/schemas/asset-manifest.v1.json",
+  "title": "SafeLift3D Asset & Port Protocol Manifest (v1.0)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "assetId",
+    "role",
+    "category",
+    "labelVi",
+    "labelEn",
+    "glbFile",
+    "datum",
+    "dimensionsSI",
+    "massKg",
+    "cogLocal",
+    "colliders",
+    "ports"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "assetId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_\\-]+$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "cargo",
+        "rigging_gear",
+        "spreader",
+        "obstacle"
+      ]
+    },
+    "category": {
+      "type": "string"
+    },
+    "labelVi": {
+      "type": "string"
+    },
+    "labelEn": {
+      "type": "string"
+    },
+    "glbFile": {
+      "type": "string",
+      "pattern": "\\.glb$"
+    },
+    "sourceNote": {
+      "type": "string",
+      "description": "Neutral engineering origin, zero third-party trademarks"
+    },
+    "datum": {
+      "type": "object",
+      "required": [
+        "upAxis",
+        "lengthAxis",
+        "originRule"
+      ],
+      "properties": {
+        "upAxis": {
+          "type": "string",
+          "const": "+Y"
+        },
+        "lengthAxis": {
+          "type": "string",
+          "enum": [
+            "+X",
+            "+Z"
+          ]
+        },
+        "originRule": {
+          "type": "string",
+          "enum": [
+            "bottom_center",
+            "top_bearing_point",
+            "geometric_center"
+          ]
+        },
+        "scaleApplied": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "dimensionsSI": {
+      "type": "object",
+      "required": [
+        "L",
+        "W",
+        "H"
+      ],
+      "properties": {
+        "L": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "W": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "H": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "deckTopY": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "massKg": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "wllT": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cogLocal": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "materialOverrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "meshPattern",
+          "materialClass"
+        ],
+        "properties": {
+          "meshPattern": {
+            "type": "string"
+          },
+          "materialClass": {
+            "type": "string",
+            "enum": [
+              "forged_steel",
+              "sheet_steel",
+              "brittle_part",
+              "wood",
+              "rubber",
+              "webbing",
+              "concrete"
+            ]
+          },
+          "yieldStrengthMPa": {
+            "type": "number",
+            "minimum": 1
+          },
+          "breakForceT": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deformable": {
+            "type": "boolean"
+          },
+          "detachable": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "colliders": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "shape",
+          "center",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "box",
+              "cylinder",
+              "capsule"
+            ]
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotationEuler": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "materialClass": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "gender",
+          "position",
+          "pullAxis",
+          "wllT"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PORT_[A-Z0-9_]+$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PADEYE_HOLE",
+              "SHACKLE_PIN",
+              "SHACKLE_BOW",
+              "HOOK_SADDLE",
+              "MASTER_LINK_EYE",
+              "ISO_CORNER_CASTING",
+              "ISO_TWISTLOCK_HEAD",
+              "SLING_WRAP"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "NEUTRAL"
+            ]
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "pullAxis": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "bearingRadiusMm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pinDiaMm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "holeDiaMm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wllT": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "jointType": {
+            "type": "string",
+            "enum": [
+              "ball_socket",
+              "revolute",
+              "fixed",
+              "elastic_distance"
+            ],
+            "default": "ball_socket"
+          }
+        }
+      }
+    }
+  }
+}

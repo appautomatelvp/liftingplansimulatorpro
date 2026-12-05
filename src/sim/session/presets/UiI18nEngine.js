@@ -226,4 +226,7 @@ export function applyLang(i18nCtx, deps) {
     if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
     if (typeof computeRiggingMassBreakdown === 'function') computeRiggingMassBreakdown();
     syncDrawerHeaderLanguage();
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('safelift:language-changed', { detail: { lang: state.lang } }));
+    }
 }
