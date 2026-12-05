@@ -18,6 +18,7 @@ import { initHitchAndPlaybookUi } from '../ui/HitchAndPlaybookUiController.js';
 import { initLiftMissionUi } from '../ui/LiftMissionUiController.js';
 import { initDualHookUi } from '../ui/DualHookUiController.js';
 import { initIsoContainerSelectorUi } from '../ui/IsoContainerSelectorUi.js';
+import { initUnifiedPopupOverhaulController } from '../ui/UnifiedPopupOverhaulController.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -79,6 +80,7 @@ export function bootApp(options = {}) {
     runtime.liftMissionUi = initLiftMissionUi(document, window);
     runtime.dualHookUi = initDualHookUi(document, window);
     runtime.isoContainerUi = initIsoContainerSelectorUi(document, window);
+    runtime.unifiedPopups = initUnifiedPopupOverhaulController(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 

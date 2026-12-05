@@ -39,6 +39,18 @@
 
             studioPreviewGroup = new THREE.Group();
             studioScene.add(studioPreviewGroup);
+            window.__studioPreviewApi = {
+                resize: (w, h) => {
+                    if (!studioCamera || !studioRenderer || w <= 0 || h <= 0) return;
+                    studioCamera.aspect = w / h;
+                    studioCamera.updateProjectionMatrix();
+                    studioRenderer.setSize(w, h);
+                },
+                setViewAngle: (view) => {
+                    const model = studioPreviewGroup?.children?.find(ch => ch.name !== 'scale_references');
+                    if (model) autoFrameStudioCamera(model, view);
+                }
+            };
 
             // Modal Open / Close
             const modal = document.getElementById('library-studio-modal');
@@ -279,7 +291,7 @@
         function updateLibraryCounts() {
             Object.keys(libraryCatalog).forEach(k => {
                 const el = document.getElementById(`cnt-${k}`);
-                if (el) el.textContent = libraryCatalog[k].length;
+                if (el) el.textContent = (libraryCatalog[k] || []).filter(i => !String(i.name || '').includes('(alias)')).length;
             });
         }
 
@@ -289,7 +301,7 @@
             grid.innerHTML = '';
             const items = libraryCatalog[activeLibraryCategory] || [];
 
-            items.forEach(item => {
+            items.filter(item => !String(item.name || '').includes('(alias)')).forEach(item => {
                 const isSel = selectedLibraryItem && selectedLibraryItem.id === item.id;
                 const card = document.createElement('div');
                 card.className = `card-btn flex flex-col justify-between p-2.5 ${isSel ? 'active' : ''}`;
@@ -350,7 +362,10 @@
                 if (!isNaN(inWeight) && inWeight > 0) selectedLibraryItem.weight = inWeight;
             }
             const statusEl = document.getElementById('lbl-hull-opt-status');
-            if (statusEl) statusEl.textContent = `📐 Đã áp kích thước: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}T)`;
+            if (statusEl) statusEl.textContent = L(
+                `📐 Applied size: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}t)`,
+                `📐 Đã áp kích thước: ${inL.toFixed(1)}m × ${inW.toFixed(1)}m × ${inH.toFixed(1)}m (${(!isNaN(inWeight) ? inWeight.toFixed(1) : '20.0')}T)`
+            );
         }
 
         function runLiveHullOptimizationOnPendingGroup() {
@@ -368,7 +383,10 @@
             const inH = parseFloat(document.getElementById('inp-target-H')?.value) || 2.5;
             showPendingGroupInPreview(pendingCustomGroup, `Tối ưu vỏ ngoài (${opt.stats.finalTris.toLocaleString()} tris | ${inL}×${inH}×${inW}m)`);
             const statusEl = document.getElementById('lbl-hull-opt-status');
-            if (statusEl) statusEl.textContent = `⚡ Đã tối ưu vỏ ngoài: giảm ${opt.stats.reductionPct}% lưới (${opt.stats.finalTris.toLocaleString()} tris - 60 FPS)`;
+            if (statusEl) statusEl.textContent = L(
+                `⚡ Exterior optimized: -${opt.stats.reductionPct}% mesh (${opt.stats.finalTris.toLocaleString()} tris · 60 FPS)`,
+                `⚡ Đã tối ưu vỏ ngoài: giảm ${opt.stats.reductionPct}% lưới (${opt.stats.finalTris.toLocaleString()} tris - 60 FPS)`
+            );
         }
 
         const libraryPreviewCache = new Map();
@@ -379,7 +397,7 @@
                 studioPreviewGroup.remove(studioPreviewGroup.children[0]);
             }
             const summaryEl = document.getElementById('lib-active-summary');
-            if (summaryEl) summaryEl.textContent = `Đang chọn: ${item.name}`;
+            if (summaryEl) summaryEl.textContent = L(`Selected: ${libText(item.name)}`, `Đang chọn: ${item.name}`);
 
             const previewKey = `${category}:${item.id}`;
             let previewObj;
@@ -455,7 +473,7 @@
             }
             const statsEl = document.getElementById('studio-preview-stats');
             if (statsEl) {
-                statsEl.textContent = `Mesh: ${item.meshName || previewObj.name || item.id} | ${item._cachedTris.toLocaleString()} tris | ${item.name} (${item.badge || '3D CAD'})`;
+                statsEl.textContent = `${item._cachedTris.toLocaleString()} tris · ${libText(item.name)} (${item.badge || '3D CAD'})`;
             }
         }
 
@@ -616,7 +634,10 @@
                 if (item.autoLevel) autoLevelTurnbuckles();
             }
 
-            document.getElementById('sim-status-text').textContent = `✅ Đã áp dụng thiết kế 3D "${item.name}" vào sơ đồ làm hàng!`;
+            document.getElementById('sim-status-text').textContent = L(
+                `✅ Applied 3D asset "${libText(item.name)}" to lift plan!`,
+                `✅ Đã áp dụng thiết kế 3D "${item.name}" vào sơ đồ làm hàng!`
+            );
         }
 
         function syncSidebarStoreButton(containerSel, dataAttr, idVal, title, sub) {

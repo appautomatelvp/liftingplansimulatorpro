@@ -1,6 +1,14 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-05 18:03 [feat] Hoan tat Pha 1 SafeLift3D v4.0 (Dai tu UI/UX Toan Bo Popup & Menu 3D, 0 cham LOCKED): tao unified_popup_system.css (177 dong, Dark Studio + Light CAD) va UnifiedPopupOverhaulController.js (Split-Pane <=840px, Preview 4:3 Frustum Auto-Fit + 4 goc xoay nhanh, an the (alias), goi y phan loai Kien hang vs Phu kien treo, sach 100% VI/EN); xanh 6/6 Cong Kiem Chung + Playwright Chromium fhd-1080p
+- Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: c27e5db
+- File: src/styles/unified_popup_system.css,src/ui/UnifiedPopupOverhaulController.js,src/app/boot.js,app/index.html,src/sim/library/core.js,src/sim/library/parsers.js,src/sim/session/presets/UiDictPhysicsControls.js,vite.config.js,test/golden_physics_invariants.test.js,e2e/safelift3d_v4_aaa.spec.js
+
+## 2026-12-05 17:51 [docs] Hoan tat Buoc 0 Bootstrap SafeLift3D v4.0 tren nen v3.4: cai 2 bo quy tac v4 vao .agents/rules/ va .cursor/rules/, dong bo CONTEXT.md len moc v3.4 + v4.0 (61 dong), tao backup ZIP + nhanh feat/safelift3d-v4-aaa-upgrade, kiem toan toan bo popup/menu Pha 1 va chot ke hoach 3 Pha vao auto_memory/PLAN.md
+- Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: c27e5db
+- File: .agents/rules/safelift3d_v4_autonomous_rules.md,.agents/rules/safelift3d_v4_physics_invariants.md,.cursor/rules/safelift3d_v4_autonomous_rules.mdc,.cursor/rules/safelift3d_v4_physics_invariants.mdc,auto_memory/CONTEXT.md,auto_memory/PLAN.md,STATE.md
+
 ## 2026-12-04 21:38 [feat] SafeLift3D 3.4: Flat Rack 20ft giu dung do day thot, vach can hang bat nguoc, Demo 60FPS (X-Ray/nen doc/camera), Cam nang Tab 2 loc 10 ho, xoa 27 file chet
 - Nhánh: draft/safelift3d-3-0-phase5-dual-hook-143004122026 | Commit trước đó: 2343268
 - File: src/graphics/FlatRackWallAnimator.js,src/ui/demo/DemoCameraRig.js,src/academy/academy_renderer.js

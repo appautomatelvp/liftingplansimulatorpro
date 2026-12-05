@@ -419,26 +419,31 @@
             previewGroup.add(refContainer);
         }
 
-        function autoFrameStudioCamera(targetModel) {
+        function autoFrameStudioCamera(targetModel, viewMode = 'iso') {
             if (!targetModel || !studioCamera || !studioControls) return;
             const bbox = new THREE.Box3().setFromObject(targetModel);
             const center = new THREE.Vector3();
             bbox.getCenter(center);
             const size = new THREE.Vector3();
             bbox.getSize(size);
-            const maxDim = Math.max(size.x, size.y, size.z, 0.5);
+            const radius = Math.max(size.length() * 0.5, 0.15);
+            const vFov = studioCamera.fov * (Math.PI / 180);
+            const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(studioCamera.aspect || 1.33, 0.5));
+            const minFov = Math.min(vFov, hFov);
+            const dist = Math.max(0.45, (radius / Math.sin(minFov / 2)) * 1.18);
 
+            const dirs = {
+                iso: [0.68, 0.44, 0.82],
+                front: [0, 0.12, 1],
+                side: [1, 0.12, 0],
+                top: [0.001, 1, 0.08]
+            };
+            const d = dirs[viewMode] || dirs.iso;
+            const dirVec = new THREE.Vector3(d[0], d[1], d[2]).normalize();
             studioControls.target.copy(center);
-            const fov = studioCamera.fov * (Math.PI / 180);
-            const dist = Math.max(2.2, (maxDim / 2) / Math.tan(fov / 2) * 1.55);
-
-            studioCamera.position.set(
-                center.x + dist * 0.85,
-                center.y + dist * 0.52,
-                center.z + dist * 1.15
-            );
-            studioCamera.near = Math.max(0.01, dist / 80);
-            studioCamera.far = Math.max(250, dist * 20);
+            studioCamera.position.copy(center).addScaledVector(dirVec, dist);
+            studioCamera.near = Math.max(0.005, dist / 120);
+            studioCamera.far = Math.max(250, dist * 25);
             studioCamera.updateProjectionMatrix();
             studioControls.update();
         }

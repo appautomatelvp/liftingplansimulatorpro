@@ -1,47 +1,87 @@
-# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D 3.4 (FLAT RACK 20FT ĐÚNG ĐỘ DÀY + CẤN HÀNG BẬT NGƯỢC · DEMO 60 FPS KHÔNG GIẬT · DỌN CODE/ASSET CHẾT · PHÂN LOẠI CẨM NANG 10 HỌ)
+# KẾ HOẠCH ĐẠI TU TỔNG THỂ SAFELIFT3D V4.0 (3 PHA TRÊN NỀN V3.4 STABLE `main`)
 
-- **STATUS:** `COMPLETED` (Đã hoàn tất 5/5 Phase · 32/32 Golden & regression Vitest + Build + `check:dist` + Playwright Chromium E2E `2/2 passed` · 0 lỗi console)
-- **Nhánh làm việc:** `draft/safelift3d-3-0-phase5-dual-hook-143004122026`
-- **Khóa `[LOCK-01..06]`:** **0 file khóa bị đụng tới** (giữ nguyên `manifest.js` và Physics Quarantine; mọi file mới/sửa `<= 250` dòng kèm `// @purpose:`).
+- **STATUS:** `ACTIVE` (✅ **ĐÃ HOÀN TẤT PHA 1** — xanh 6/6 Cổng Kiểm Chứng + Playwright Chromium `fhd-1080p` · chờ lệnh **`CHẠY PHA 2`** từ Founder)
+- **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (tách từ `main` `2f9412f`, có backup ZIP trong `_BACKUPS_LOCAL/`)
+- **Nền tảng bảo toàn (v3.4 Zero-Regression):** 46 Container `.glb` v8 (10 Họ · 35 Mã ISO), Khung quá khổ OHF (`20/40/45ft`, `OhfSpecs.js`, `OhfFrameLoader.js`, `public/models/OHF/`), `FlatRackWallAnimator.js` (giữ thớt 20ft `~0.362m` + cấn hàng bật ngược), `AutoBeamLengthPolicy.js`, `DynamicSlopeWedge3D`, Demo 60 FPS không giật X-Ray, Cẩm nang Tab 2 lọc 10 họ.
+- **Quyền mở khóa được duyệt (2A):** Mở có kiểm soát đúng 2 file `[LOCK-01]` (`RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) cho Pha 2 & Pha 3 (bắt buộc pass 100% Golden Physics Tests). **KHÓA CỨNG `[LOCK-02..06]`**. **Pha 1: `0` chạm `[LOCKED]`.**
 
 ---
 
-## PHASE 1 — FLAT RACK 20FT ĐÚNG ĐỘ DÀY THỚT ĐÁY + HIỆU ỨNG CẤN HÀNG BẬT NGƯỢC (CẨM NANG 3D & XƯỞNG 3D)
-1. **Giữ nguyên thớt đáy đúng ISO 668 khi gập vách (`22P3` 20ft mỏng `0.362m`, `42P3/45P3/L5P3` 40/45ft dày `0.620m`):**
-   - Nguyên nhân gốc đã xác minh: file `22P3_Collapsed.glb` có chiều cao `0.648m` (cỡ thớt 40ft), khiến thớt 20ft bị phình dày gấp đôi khi chuyển từ Erected → Collapsed.
-   - Giải pháp: **KHÔNG tráo sang file `*_Collapsed.glb`** — giữ nguyên `*_Erected.glb` chuẩn và gập 2 khớp bản lề thật `EndWall_Front_Pivot` / `EndWall_Rear_Pivot` (`±90°`) nằm lọt khít trên thớt đáy nguyên bản (`0%` đổi độ dày, `0%` chớp khung hình). Cập nhật thông số tham chiếu `collapsedH` của `22P3` trong `IsoSpecsSpecial.js` về `0.400 m` (chuẩn ISO 20ft Flat Rack).
-2. **Hiệu ứng va cấn hàng bật ngược (Bounce-Back Collision) trong `FlatRackWallAnimator.js`:**
-   - Thêm hàm `animateFlatRackWallBlockedBounce(root, { hitProgress: 0.24, onComplete })`: khi Flat Rack đang dựng vách (`erected`) và **ĐANG CÓ HÀNG** (`oogEnabled` / `oogHasCargo === true`) mà người dùng bấm **Gập vách**:
-     - Hai cánh vách gập vào ~20° → **đụng cấn vào kiện hàng** → khựng & rung phản lực rồi **bật ngược trở lại vị trí dựng đứng `0°`**!
-     - Hiện thông báo rõ bằng tiếng Việt/Anh ở cả Cẩm nang 3D lẫn Xưởng 3D: *"⚠️ Đang có hàng trên sàn nên vách bị cấn — không thể gập! Hãy chuyển sang 'Cont rỗng', gập vách trước rồi mới bật lại hàng."*
-   - Khi đang ở trạng thái **Cont rỗng** → gập vách phẳng mượt mà; sau khi đã gập vách phẳng → cho phép bật lại **Có hàng** bình thường!
+## ✅ PHA 1 (v4.0 — HOÀN TẤT 100%): ĐẠI TU UI/UX TOÀN BỘ POPUP, MODAL & MENU ĐIỀU KHIỂN 3D
+**Mục tiêu:** Làm mới hoàn toàn trải nghiệm điều khiển 3D theo `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/ui_ux_popup_overhaul_spec.md` — gọn gàng, đồng bộ tông màu công nghiệp (Dark Studio + Light CAD), nút/input vừa khít nội dung, không che lấp vật thể 3D, khung Preview 3D chuẩn tỷ lệ `4:3` auto-fit, sạch song ngữ VI/EN 100%.
 
-## PHASE 2 — NÂNG CẤP SHOWREEL DEMO 3D MƯỢT 60 FPS (0 GIẬT X-RAY · NỀN DỐC 3D TỨC THÌ · BAO QUÁT TOÀN CẢNH + RUNG ĐỨT CÁP · 0 TRỄ PHA)
-1. **Triệt tiêu hoàn toàn giật khi bật/tắt X-Ray (`IndustrialCargoBuilder.js`, `shell_rebuild.js`):**
-   - Bỏ `state.xrayCargo` khỏi `meshKey` trong `shell_rebuild.js` để bật/tắt X-Ray **KHÔNG phá hủy & dựng lại 3D container**.
-   - Trong `applyXRayToCargo`: KHÔNG gán `mat.needsUpdate = true` mỗi lần đổi `opacity` (tránh ép WebGL biên dịch lại toàn bộ PBR shader trên luồng chính gây đứng hình 500ms).
-2. **Nền dốc 3D hiện khối đầy đủ tức thì từ khung hình 1, không giật (`SmoothGroundSlope.js`, `DemoSceneActions.js`):**
-   - Nguyên nhân gốc: `SmoothGroundSlope.js` ẩn khối nêm đất cũ ngay khi `slopeDeg` bắt đầu nghiêng, khiến sàn chỉ còn tấm phẳng lơ lửng không có khối đất 3D bên dưới; đồng thời `DemoSceneActions` gọi đổi `dunnageQty`/`dunnageSection` gây 2 lần dựng lại hình học đúng lúc nâng dốc.
-   - Giải pháp: tạo sẵn 1 khối nêm nền 3D động (`DynamicSlopeWedge3D`) ngay trong `dunnageGroup` co giãn chiều cao theo `sin(slopeRad)` trực tiếp ở 60 FPS (0 rebuild, hiện khối 3D đầy đủ tức thì ngay khi bắt đầu nghiêng!) và gom bước đặt dunnage trước khi bắt đầu nghiêng.
-3. **Bao quát toàn bộ Hook + Spreader + Kiện hàng & Rung chấn nhẹ khi đứt cáp (`DemoCameraRig.js`, `DemoTimelineScript.js`, `DemoDirector.js`):**
-   - Khóa toàn bộ góc quay Demo ở `focusMode: 'rig'` với `distMult >= 1.12` (bỏ góc zoom chặt `0.68` cắt mất spreader/hook), mở rộng `computeRigFrustumFit` bao trọn từ đáy sàn đến đỉnh móc + hai đầu spreader.
-   - Thêm hiệu ứng **rung chấn camera vi chấn mượt** (`triggerImpactShake`) ngay tại pha cắt cáp đứt để người xem cảm nhận rõ xung lực đứt cáp & vật lý 6-DOF trong khi vẫn nhìn trọn cả spreader lẫn kiện hàng.
-4. **Triệt tiêu trễ 1–2 giây khi chuyển pha camera & hiệu ứng (`DemoCameraRig.js`, `DemoTimeLapseSky.js`, `DemoSceneActions.js`):**
-   - Pre-warm đủ cả **5 preset ánh sáng Demo** (`dark_studio`, `print_plan`, `industrial_daylight`, `sunset`, `night`) rải nhẹ ở đầu Demo (trước đây thiếu `print_plan` & `dark_studio` nên lúc chuyển bản vẽ 2D bị khựng).
-   - Rút gọn độ trễ chuyển pha `cueBlendTimer` từ `0.85s → 0.25s`, tăng độ bám mượt của camera (`lambda` 2.1 → 4.5) và rút thời gian chuyển sáng từ `0.75s → 0.38s` để mọi chuyển cảnh bắt nhịp tức thì, dứt khoát.
+### Danh sách thành phần đã kiểm toán thực tế cần đại tu ở Pha 1
+1. **Modal Thư viện & Upload 3D (`#library-studio-modal` trong `app/index.html`, `src/styles/app.css`, `src/sim/library/core.js`, `src/sim/library/modules/Custom3DLibraryExport.js`, `src/sim/library/modules/AssemblyPartsUiRenderer.js`):**
+   - Hiện tại `max-w-[1220px] h-[88vh]` kèm lưới 12 cột lớn che kín viewport; khung preview `#studio-preview-container` bị ép cao `h-52` (208px) tạo dải ngang dẹt dễ cắt vật thể; 3 nút tab (`#tab-mode-file3d`, `#tab-mode-img3d`, `#tab-mode-assembly`) kéo giãn; danh sách `#lib-items-grid` còn lộ thẻ `(alias)` kỹ thuật; trộn VI/EN (`Cao H (m)` cạnh `Length L`, `Đang chọn...`, `Đã tối ưu...`).
+2. **5 Top-Bar Popovers (`#dropdown-panel-camera`, `#display-options-popover`, `#gfx-menu-popover`, `#dropdown-panel-docs`, `#dropdown-panel-system`):**
+   - Cần đồng bộ 1 hệ token kính mờ Than chì lì + Light CAD, chuẩn `max-width <= 320px`, nút/lưới gọn, không che trung tâm kiện hàng.
+3. **Bottom-Dock Bar & Popover `⋯ Thêm` (`#bottom-dock-bar`, `#dock-more-popover`):**
+   - Đồng bộ chiều cao nút (`30–34px`), `width: fit-content`, popover mở hướng lên `<= 280px`.
+4. **Floating Inspectors & Compliance (`#gear-editor`, `#compliance-hud-panel`, `#dock-hud` / `#hud-details-panel`):**
+   - Chuẩn hóa `#gear-editor` (`max-width <= 340px`), lưới 2 cột thông số cặp, stepper gọn, đồng bộ Light CAD.
+5. **Wizards & Hồ sơ (`#plan-wizard-modal`, `#liftplan-modal`, `#cad-studio-modal` trong `src/ui/cad_studio_modal.js`):**
+   - Chuẩn hóa `#plan-wizard-modal` (`max-width <= 680px`), `#liftplan-modal` gọn gàng, đồng bộ token bề mặt & song ngữ VI/EN.
+6. **Right-Side Drawer Tab 1–6 (`#right-side-drawer`: `#drawer-page-cargo`, `lugs`, `rig`, `gear`, `crane`, `site`):**
+   - Đồng bộ `360–390px`, nút chip tối đa 2 hàng, `tabular-nums`, sạch song ngữ VI/EN.
 
-## PHASE 3 — PHÂN LOẠI CONTAINER TAB 2 CẨM NANG ĐỒNG BỘ 100% VỚI XƯỞNG 3D
-1. Trong `src/academy/academy_renderer.js` và `src/academy/cargo_standards_data.js` (và `cargo_standards_iso_a.js` / `b.js`):
-   - Gắn `familyId` đúng 10 Họ ISO của Xưởng 3D (`dry`, `reefer`, `opentop`, `halfheight`, `hardtop`, `flatrack`, `tank`, `platform`, `bulk_vent`, `openside_pw`) và `project` cho 8 Hàng Dự Án.
-   - Thêm thanh lọc nhanh 12 nút ngay đầu Tab 2 (**Tất cả (23)** · **10 Họ Container ISO** · **⚡ Hàng Dự Án & Cơ Giới (8)**), đồng thời khi xem "Tất cả" phân chia rõ 2 khu vực **1.1A Hệ Container ISO (10 Họ)** và **1.1B Hàng Dự Án & Cơ Giới (8 Khối 3D)** y hệt Xưởng 3D!
+### Bước 1.1 — Xây dựng Hệ Thống Token Popup Thống Nhất (`src/styles/unified_popup_system.css`)
+- Tạo `src/styles/unified_popup_system.css` (`<= 240` dòng) chuẩn hóa chung cho mọi modal, floating card, popover và nút bấm trong `/app/` (hỗ trợ cả Dark Studio lẫn Light CAD):
+  - Quy chuẩn `max-width` (Modal Thư viện `<= 840px`, Wizard `<= 680px`, Popover `<= 300–320px`, Inspector `<= 340px`).
+  - Lưới gọn 4 cột cho nhóm `L / W / H / Load`, nút bấm `height: 30–34px`, `width: fit-content`, `font-variant-numeric: tabular-nums`.
+- Nhúng vào `src/main.js` (hoặc `app/index.html`) sau `industrial_theme.css`.
 
-## PHASE 4 — DỌN SẠCH 27 FILE CODE/ASSET CHẾT (~27 MB, 0 NƠI SỬ DỤNG)
-Xóa đúng 27 file đã kiểm toán xác nhận 0 nơi import/tham chiếu:
-1. Code JS chết: `src/ui/custom_cargo_composer.js` (219 dòng, không có nơi nào import).
-2. 26 file mô hình container `.obj`/`.mtl` cũ ở `public/assets/models/` (~26.5 MB, đã thay thế hoàn toàn bởi 46 `.glb` chuẩn ISO v8 tại `public/models/containers/` — gồm cả file `container_reefer_40hc_thermoking.obj` mang tên hãng cũ):
-   - `container_22g1_20ft.obj`, `Container_high.mtl`, `Container_Reefer_40HC_Real-v2.mtl`, `container_reefer_40hc_real_v2.obj`, `container_reefer_40hc_thermoking.obj`, `conts20ft.obj`, `reefer_40hc.obj`, `ISO_Containers_Realistic_HighDetail.mtl`, và 18 file `iso_*.obj`.
-   - **GIỮ NGUYÊN** mọi file đang dùng (`bus.obj`, `container_20ft.glb`, `container_40ft.glb`, `crosby_shackle.glb`, `modulift_spreader.glb`, `sts_crane.glb`, `STS_Spreader_*.obj`, `STS_Spreader.mtl`).
+### Bước 1.2 — Đại tu Modal Thư Viện & Nhập Khối 3D (`#library-studio-modal`)
+- Chuyển sang bố cục **2 cột Split-Pane gọn (`max-width: 840px`, `max-height: 82vh`)** — luôn chừa không gian nhìn thấy vùng 3D chính (`>= 50%` màn hình `1920×1080`).
+- Đổi 3 nút Tab (`Upload 3D` | `Ảnh 2D → 3D` | `Lắp ghép`) thành thanh Tab pill nhỏ gọn vừa nội dung; ẩn thẻ kỹ thuật `(alias)` trùng lặp khỏi `#lib-items-grid`.
+- Gom `Length L`, `Width W`, `Height H`, `Load (t)` (`#inp-target-L/W/H/weight`) thành **1 hàng lưới 4 cột nhỏ gọn** (`<= 110px/ô`), tuyệt đối không kéo dài quá `240px`.
+- Chỉnh khung Preview 3D (`#studio-preview-container`) sang tỷ lệ cân đối (`aspect-ratio: 4/3`, `min-height: 260px`, `width/height <= 2.2`) + tự động gọi **Frustum Auto-Fit** khi nạp `.glb/.obj/.stl` kèm nút xoay nhanh góc `3/4 | Trước | Bên | Trên`.
+- Thêm nhận diện gợi ý phân loại thông minh (`Kiện hàng` vs `Phụ kiện treo` như ma ní/móc) tránh nhầm ma ní thành kiện hàng `3.78m`.
 
-## PHASE 5 — KIỂM THỬ TOÀN DIỆN (VITEST + ARCHITECTURE GATE + BUILD + PLAYWRIGHT CHROMIUM)
-- Cập nhật & chạy Golden Tests (Flat Rack 20ft `0.400m` & giữ thớt đáy, bounce-back khi cấn hàng, Demo zero-rebuild X-Ray + DynamicSlopeWedge3D + framing + impact shake, phân loại 10 họ Tab 2 Cẩm nang).
-- Chạy `npm run architecture:gate`, `npx vitest run`, `npm run build`, `npm run check:dist`, và Playwright Chromium E2E (`0` lỗi console).
+### Bước 1.3 — Chuẩn Hóa Toàn Bộ Popover, Gear Inspector, Wizard & Song Ngữ 100%
+- Đồng bộ 5 Top-Bar Popovers, `#bottom-dock-bar` + `#dock-more-popover`, `#gear-editor`, `#compliance-hud-panel`, `#plan-wizard-modal`, `#liftplan-modal` và `#right-side-drawer` theo `unified_popup_system.css`.
+- **Sạch song ngữ VI/EN 100%:** Bổ sung đầy đủ các chuỗi còn thiếu vào `src/sim/session/presets/UiDict*.js` (diệt sạch `Cao H (m)`, `Đang chọn...`, `Đã tối ưu vỏ ngoài...` lọt khi chuyển sang EN).
+- Tạo `test/golden_physics_invariants.test.js` (kích hoạt khối v3.4 Guard & chuẩn bị khung Pha 2/3) và `e2e/safelift3d_v4_aaa.spec.js` (chạy bài kiểm thử Pha 1 đo kích thước Modal `<= 900px`, input `<= 240px`, button `<= 260px`, preview `height >= 220` & `w/h <= 2.2`, 0 lọt VI ở EN, 0 lỗi console).
+- **Cổng nghiệm thu Pha 1:** Chạy đủ 6 Cổng Kiểm Chứng đến khi xanh 100%.
+
+---
+
+## PHA 2 (v4.1): XƯỞNG HIỆU CHỈNH `/studio/` (5 TRẠM) & CHUẨN LẮP GHÉP LEGO (`MODEL.GLB + MANIFEST.JSON`)
+**Mục tiêu:** Tận dụng phôi `.glb` thô từ Neon/AI biến thành tài sản cơ khí chuẩn SI, có đủ vật liệu cơ học, collider ghép, cổng nối `PORT_*` 0mm xuyên thép và test vật lý sống trước khi đưa vào `/app/`.
+
+### Bước 2.1 — Lõi Dữ Liệu Chuẩn Lego (`src/core/AssetManifestSchema.js` & `src/core/PortCompatibilityEngine.js`)
+- Tạo `src/core/AssetManifestSchema.js` (`<= 220` dòng, khớp `asset-manifest.schema.json`): validate/serialize cặp `model.glb + manifest.json`.
+- Tạo `src/core/PortCompatibilityEngine.js` (`<= 200` dòng, thuần SI): kiểm tra ghép nối `MALE/FEMALE`, loại khớp cơ khí, dung sai chốt–lỗ `pinDiaMm + 1 <= holeDiaMm`, WLL và khoảng cách tiếp xúc bề mặt thép–thép $r_A + r_B$.
+
+### Bước 2.2 — Route `/studio/` Tách Chunk Độc Lập & 5 Trạm Hiệu Chỉnh
+- Thêm entry `studio/index.html` vào `vite.config.js` (tách chunk riêng — **0 KB thêm vào `/app/`**; bảo vệ truy cập qua Firebase Auth).
+- Xây 5 module (`<= 240` dòng/file trong `src/studio/`):
+  1. `StudioDatumAndMeshStation.js` (Nạp `.glb`, xoay trục `±90°`, 1-Dimension Master Scale SI, auto-origin, kiểm tam giác/Draw Calls, `mergeGeometries`, gỡ vết bẩn AI).
+  2. `StudioMaterialStrengthStation.js` (Gán thẻ vật liệu PBR + độ bền: `forged_steel`, `sheet_steel`/`dent_*`, `brittle_part`/`fragile_*`, `wood`, `rubber`, `webbing`).
+  3. `StudioColliderCogStation.js` (Tự động gợi ý `COLLIDER_*` Box/Cylinder/Capsule + `TransformControls`, Mass & CoG 3 trục).
+  4. `StudioPortProtocolStation.js` (Raycast gắn `PORT_*`, hướng lực, `type`, `gender`, `bearingRadiusMm`, `pinDiaMm/holeDiaMm`, `wllT` + thử lắp ghép 0mm xuyên).
+  5. `StudioLiveTestAndPublish.js` (**⚡ Treo thử & Thả rơi thử** sống trên `UnifiedPhysicsRuntime.js`, xuất cặp `asset.glb + manifest.json`).
+
+### Bước 2.3 — Bộ Nạp Tài Sản Manifest Trong `/app/` (`src/graphics/ManifestAssetRuntimeLoader.js`)
+- Nối vào `RiggingCompoundColliders.js` (`[LOCK-01]` mở có kiểm soát): dựng compound collider, gắn `PORT_*` 0mm xuyên, kích hoạt `dent_*`/`fragile_*`; hỗ trợ đường dẫn thay thế trung tính qua `NeutralBrandAliases.js`.
+- **Cổng nghiệm thu Pha 2:** 6 Cổng Kiểm Chứng + Vitest Port Protocol + Playwright luồng 5 trạm `/studio/` + kiểm chứng `/app/` không phình bundle.
+
+---
+
+## PHA 3 (v4.2): ĐỒ HỌA SIÊU THỰC THÍCH ỨNG GPU & VẬT LÝ THẬT AAA 100%
+**Mục tiêu:** Đạt ngưỡng chân thực tối đa trên WebGL2 trong khi giữ vững 60 FPS trên laptop iGPU (`3A`) và xóa sạch diễn hoạt giả.
+
+### Bước 3.1 — Đồ Họa Siêu Thực Thích Ứng GPU (`src/graphics/AaaPostAndHdriRig.js`)
+- HDRI Cảng biển thực tế (PMREM Cached tận dụng `_proceduralEnvCache`), `sheen` sợi vải (`PBRMaterialFactory.js`), `EffectComposer` (`GTAOPass`/`SSAOPass` + `UnrealBloomPass` nhẹ).
+- **GPU Adaptive (3A):** iGPU mặc định `High` 60 FPS (tắt SSAO/Bloom nặng); bật đủ ở `Ultra`/`Demo`; tự hạ bậc nếu FPS `< 45` kéo dài `> 2.0 s`.
+
+### Bước 3.2 — Diệt 100% Diễn Hoạt Giả: Lực Thật Rapier3D + XPBD
+- `src/rigging/RealHitchAndGear3D.js`: 3D & vật lý thật cho Pa-lăng xích, Miếng lót góc, Choker/Basket + giảm bền cạnh sắc $D/d$.
+- `LiftMission3DVisualizer.js` + `LiftMissionUiController.js`: tự thêm/sửa/xóa Waypoints `(X, Y, Z, Yaw°)` kéo `phy.hookTarget` thật + lực ghìm đơn phương thật của Dây mồi Tagline.
+- Mở có kiểm soát `[LOCK-01]` `RiggingMultibodyBridge.js` thêm `hook_block_2` độc lập cho Dual-Hook Tandem & Upending `0°→90°` trên kiện hàng thật.
+
+### Bước 3.3 — Ma Sát Khô/Ướt, Móp Tôn + Vỡ Mảnh 6-DOF, Âm Thanh CC0 & Luật PDF Free (4A)
+- `src/core/MaterialFrictionMatrix.js`: 6 cặp ma sát khô/mưa ướt (`rain > 5 mm/h`) nối vào `UnifiedEnvironmentSync.js`.
+- `src/rigging/DynamicMeshDentingEngine.js`: biến dạng móp tôn theo $\sigma_y$ (`v_closing >= 0.45 m/s`), trầy sơn `vertexColors`, `3D Impact Decal` nứt/lõm sàn, khôi phục 100% khi `Reset`.
+- `src/sim/PhysicsImpactAudio.js`: tổng hợp âm thanh va đập CC0 theo vật liệu & động năng.
+- Khóa Luật PDF Free (`RiskAssessmentReport.js`): Free xuất được PDF có Watermark `SafeLift3D Community` và khóa đổi logo công ty; Pro/Enterprise gỡ watermark.
+- **Cổng nghiệm thu Pha 3 (Final Gate):** Xanh 100% 6 Cổng Kiểm Chứng + `test/golden_physics_invariants.test.js` + `e2e/safelift3d_v4_aaa.spec.js`.

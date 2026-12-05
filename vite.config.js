@@ -161,7 +161,7 @@ export default defineConfig(({ mode }) => {
       port: 5173
     },
     test: {
-      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/docs/**'],
       // Headless physics regression cases run several thousand simulation steps.
       testTimeout: 30000,
       // Avoid over-subscribing the two-core GitHub runner with parallel physics worlds.

@@ -49,7 +49,7 @@
 
 | Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
 | :--- | :--- | :--- | :--- |
-| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Cấm sửa khi chưa xin phép |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Founder đã duyệt mở có kiểm soát 2 file `RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` cho Pha 2–3 v4.0 (pass 100% Golden Tests) |
 | **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tiêu chuẩn cáp, xích, góc sling ASME B30.9 | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
 | **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
 | **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
@@ -59,11 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D 3.2 + 3.2B (`auto_memory/PLAN.md` — 5/5 Bước ✅, 0 chạm `[LOCK-01..06]`):**
-  - **Đồng bộ 4 mã Container Lạnh (`22R1/42R1/45R1/L5R1`) & 24 ảnh tĩnh 3/4 sạch:** Gắn `?v=v8` phá cache trình duyệt cho toàn bộ 46 `.glb` (`withGlbCacheBust` trong `IsoContainerGlbLoader.js` & `academy_3d_viewer.js`) giúp `22R1` & `45R1` hiển thị cụm quạt đôi màu bạc sắc nét đồng bộ 100% với `42R1` & `L5R1`; chụp lại đủ 24 ảnh 3/4 sạch trơn không dính ma ní/điểm móc cáp.
-  - **Trình xem 3D Cẩm nang chuyên nghiệp cho đủ 23 kiện (15 nhóm ISO + 8 Hàng Dự Án):** Tắt mặc định viền vàng (`showCage = false`), thêm `academy_project_3d.js` (lazy `5.61 kB`) dựng 3D tương tác cho đủ 8 Hàng Dự Án & kiện OOG trực tiếp trên sàn Flat Rack/Platform; bổ sung phân loại 10 họ + nút bấm đổi trực tiếp các cỡ cùng loại, hồ sơ mô tả chi tiết (thiết kế, mục đích, đặc điểm đặc biệt — `academy_iso_profiles.js` & `academy_project_profiles.js`) và bảng thông số ISO 668/6346/1496/1161 đầy đủ.
-  - **Chỉnh thông số trong Popup (0 chỉnh CoG) & Giữ nguyên đưa vào Xưởng 3D (`/app/`):** Container ISO khóa kích thước ISO 668 nhưng cho chỉnh Trọng lượng (`Tare → MGW`); Flat Rack & Platform cho bật/chỉnh Kích thước + Trọng lượng kiện OOG trên sàn; 8 Hàng Dự Án cho chỉnh tự do `L×W×H` & Trọng lượng; nâng cấp `url_launch_apply.js` & `IsoContainerSelectorUi.js` giữ nguyên 100% thông số khi chuyển sang `/app/`.
-- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế trên `http://localhost:5173/vi/cam-nang/` & `http://localhost:5173/app/` và xác nhận khi nào chốt bản về `main` + triển khai bản chính thức.
+- **✅ ĐÃ HOÀN TẤT PHA 1 SAFELIFT3D V4.0 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCKED]`, xanh 6/6 Cổng Kiểm Chứng):**
+  - Tạo hệ thống token thống nhất `src/styles/unified_popup_system.css` (`177` dòng `<= 250`) cho Dark Studio + Light CAD, chuẩn hóa toàn bộ Modal Thư viện (`<= 840px`), Top-Bar Popovers (`<= 320px`), Dock Popover (`<= 280px`), Gear Inspector (`<= 340px`), Plan Wizard (`<= 400px`) và Drawer (`<= 390px`).
+  - Tạo `src/ui/UnifiedPopupOverhaulController.js` (`152` dòng) gắn vào `src/app/boot.js`: Split-Pane không che kín 3D, khung Preview 3D tỷ lệ `4:3` có `ResizeObserver` + 4 góc xoay nhanh (`3/4 | Trước | Bên | Trên`) + **Frustum Auto-Fit** (`parsers.js`), lọc ẩn thẻ kỹ thuật `(alias)`, gợi ý phân loại thông minh Kiện hàng vs Phụ kiện treo (tránh nhầm ma ní thành kiện hàng), và vá sạch chuỗi trộn VI/EN (`Cao H (m)`, `Đang chọn:`, `Đã tối ưu vỏ ngoài`).
+  - Xanh 6/6 Cổng: `architecture:gate`, `ip_and_trademark_guard.test.js` (`5/5`), `golden_physics_invariants.test.js` (`4/4`), toàn bộ Vitest (`106/106` sau khi loại `docs/**`), `vite build` + `check:dist`, và Playwright Chromium `e2e/safelift3d_v4_aaa.spec.js` (`1/1 passed`, `0` console error).
+- **Bước tiếp theo:** Chờ Founder trải nghiệm thực tế và gõ **`CHẠY PHA 2`** để xây Xưởng Hiệu Chỉnh `/studio/` (5 trạm) & chuẩn Lego `model.glb + manifest.json`.
 
 ---
 

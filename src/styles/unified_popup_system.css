@@ -1,0 +1,184 @@
+/* @purpose: Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) */
+
+:root {
+  --up-bg: rgba(15, 23, 42, 0.92);
+  --up-bg-input: rgba(2, 6, 23, 0.9);
+  --up-border: rgba(148, 163, 184, 0.24);
+  --up-border-accent: rgba(245, 158, 11, 0.48);
+  --up-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+  --up-text: #f1f5f9;
+  --up-accent: #f59e0b;
+  --up-radius: 0.75rem;
+}
+
+body.theme-light-cad {
+  --up-bg: rgba(248, 250, 252, 0.95);
+  --up-bg-input: #ffffff;
+  --up-border: #cbd5e1;
+  --up-border-accent: rgba(217, 119, 6, 0.55);
+  --up-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+  --up-text: #0f172a;
+}
+
+/* 1. MODAL THƯ VIỆN & UPLOAD 3D — COMPACT SPLIT-PANE (<= 840px, KHÔNG CHE KÍN 3D) */
+#library-studio-modal {
+  background: rgba(5, 9, 17, 0.36) !important;
+  backdrop-filter: blur(4px) !important;
+  padding: 0.75rem !important;
+}
+
+#library-studio-modal > .cad-panel,
+.unified-popup-dialog {
+  width: min(840px, 94vw) !important;
+  max-width: 840px !important;
+  height: min(82vh, 720px) !important;
+  max-height: 82vh !important;
+  background: var(--up-bg) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--up-border) !important;
+  border-radius: var(--up-radius) !important;
+  box-shadow: var(--up-shadow) !important;
+  color: var(--up-text) !important;
+}
+
+#library-studio-modal > .cad-panel > div:first-child { padding: 0.55rem 0.85rem !important; gap: 0.5rem !important; }
+#library-studio-modal > .cad-panel > div:first-child h2 { font-size: 0.82rem !important; line-height: 1.25 !important; }
+#library-studio-modal > .cad-panel > div:first-child p { display: none; }
+
+#library-studio-modal .unified-lib-body {
+  display: grid !important;
+  grid-template-columns: minmax(0, 47%) minmax(0, 53%) !important;
+  gap: 0.6rem !important;
+  padding: 0.6rem !important;
+  overflow: hidden !important;
+}
+
+@media (max-width: 820px) {
+  #library-studio-modal .unified-lib-body { grid-template-columns: 1fr !important; overflow-y: auto !important; }
+}
+
+#library-studio-modal #lib-category-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+#library-studio-modal .studio-tab-btn {
+  height: 28px !important;
+  padding: 0 0.55rem !important;
+  width: fit-content !important;
+  max-width: 210px !important;
+  font-size: 10.5px !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+#library-studio-modal #lib-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.4rem !important; }
+#library-studio-modal #lib-items-grid .card-btn { padding: 0.45rem 0.5rem !important; min-height: 0 !important; }
+#library-studio-modal #lib-items-grid .card-btn .apply-now-btn {
+  height: 24px !important; padding: 0 0.5rem !important; width: fit-content !important; max-width: 110px !important;
+}
+
+/* 3D Preview 4:3 cân đối + thanh góc xoay nhanh */
+#library-studio-modal .unified-preview-stage {
+  aspect-ratio: 4 / 3 !important;
+  min-height: 245px !important;
+  max-height: 295px !important;
+  height: auto !important;
+  width: 100% !important;
+}
+
+.unified-preview-angles {
+  position: absolute; top: 0.45rem; right: 0.45rem; z-index: 5;
+  display: inline-flex; gap: 0.2rem;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid var(--up-border);
+  border-radius: 0.45rem;
+  padding: 2px;
+}
+.unified-preview-angles button {
+  height: 22px; padding: 0 0.45rem; font-size: 10px; font-weight: 700;
+  color: #cbd5e1; border-radius: 0.3rem; width: fit-content; max-width: 72px; cursor: pointer;
+}
+.unified-preview-angles button:hover,
+.unified-preview-angles button.is-active { background: var(--up-accent); color: #0f172a; }
+
+/* Thanh 3 Tab chế độ gọn dạng Pill */
+#library-studio-modal .unified-mode-pills { display: flex !important; flex-wrap: wrap !important; gap: 0.3rem !important; padding: 0.25rem !important; align-items: center; }
+#library-studio-modal .unified-mode-pills > button {
+  height: 30px !important; padding: 0 0.65rem !important; width: fit-content !important;
+  max-width: 175px !important; font-size: 10.5px !important; border-radius: 999px !important; white-space: nowrap;
+}
+
+/* Ô nhập số L/W/H/Load & nút bấm trong Modal luôn gọn vừa nội dung */
+#library-studio-modal input[type="number"] { height: 30px !important; max-width: 110px !important; font-variant-numeric: tabular-nums !important; }
+#library-studio-modal button { max-width: 245px !important; width: fit-content; min-height: 26px; }
+#library-studio-modal #btn-close-3d-library,
+#library-studio-modal #btn-apply-custom-dim,
+#library-studio-modal #btn-apply-previewed-asset,
+#library-studio-modal #btn-export-obj,
+#library-studio-modal #btn-save-file3d,
+#library-studio-modal #btn-demo-stl { height: 30px !important; padding: 0 0.65rem !important; }
+
+.unified-role-hint {
+  font-size: 10px; padding: 0.25rem 0.5rem; border-radius: 0.4rem;
+  background: rgba(245, 158, 11, 0.14); border: 1px solid var(--up-border-accent);
+  color: #fcd34d; display: none;
+}
+.unified-role-hint.is-visible { display: block; }
+
+/* 2. TOP-BAR POPOVERS, DOCK POPOVER, GEAR INSPECTOR, WIZARD & DRAWER */
+.topbar-popover-panel {
+  max-width: 320px !important;
+  background: var(--up-bg) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--up-border) !important;
+  border-radius: var(--up-radius) !important;
+  box-shadow: var(--up-shadow) !important;
+  font-variant-numeric: tabular-nums;
+}
+.topbar-popover-panel button { min-height: 28px; }
+
+#dock-more-popover {
+  max-width: 280px !important;
+  background: var(--up-bg) !important;
+  border: 1px solid var(--up-border) !important;
+  border-radius: var(--up-radius) !important;
+  box-shadow: var(--up-shadow) !important;
+}
+
+#gear-editor,
+#compliance-hud-panel {
+  width: min(340px, calc(100vw - 20px)) !important;
+  max-width: 340px !important;
+  background: var(--up-bg) !important;
+  border: 1px solid var(--up-border) !important;
+  border-radius: var(--up-radius) !important;
+  box-shadow: var(--up-shadow) !important;
+  font-variant-numeric: tabular-nums;
+}
+#gear-editor input[type="number"] { max-width: 110px !important; font-variant-numeric: tabular-nums; }
+
+#plan-wizard-modal .wiz-dock-card {
+  max-width: 400px !important;
+  background: var(--up-bg) !important;
+  border: 1px solid var(--up-border) !important;
+  box-shadow: var(--up-shadow) !important;
+}
+#liftplan-modal > div {
+  max-width: 840px !important; max-height: 84vh !important;
+  background: var(--up-bg) !important; border: 1px solid var(--up-border) !important;
+  border-radius: var(--up-radius) !important; box-shadow: var(--up-shadow) !important;
+}
+#right-side-drawer { max-width: 390px !important; font-variant-numeric: tabular-nums; }
+
+/* 3. LIGHT CAD OVERRIDES CHO POPUP & INSPECTOR */
+body.theme-light-cad #library-studio-modal > .cad-panel,
+body.theme-light-cad #gear-editor,
+body.theme-light-cad #compliance-hud-panel,
+body.theme-light-cad #plan-wizard-modal .wiz-dock-card,
+body.theme-light-cad #liftplan-modal > div { color: #0f172a !important; }
+
+body.theme-light-cad #library-studio-modal input,
+body.theme-light-cad #library-studio-modal select,
+body.theme-light-cad #gear-editor input,
+body.theme-light-cad #gear-editor select {
+  background: var(--up-bg-input) !important; color: #0f172a !important; border-color: var(--up-border) !important;
+}
