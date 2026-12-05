@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-04 21:53 | Nhánh: main | Commit cuối: 2f9412f merge: SafeLift3D 3.4 stable (15 minutes ago)
-Tổng: 500 file, 93663 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-05 17:49 | Nhánh: draft/safelift3d-v4-aaa-upgrade-174805122026 | Commit cuối: 6139c08 chore: allowlist public Firebase apiKey in auto_check, record Vercel/Cloudflare in STATE 1B (20 hours ago)
+Tổng: 500 file, 91853 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (3059 dòng)
@@ -60,6 +60,18 @@ Tổng: 500 file, 93663 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `docs/architecture/TARGET.md` | 58 |  |
 | `docs/architecture/UI_LAYER.md` | 18 |  |
 | `docs/PRODUCT_UPGRADE_PLAN.md` | 282 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/00_HUONG_DAN_NHANH.md` | 25 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/01_MASTER_BOOTSTRAP_PROMPT.md` | 37 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/plans/CONTEXT_ADDENDUM_V4.md` | 3 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/plans/MASTER_PLAN_V4_3_PHASES.md` | 77 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/rules/safelift3d_v4_autonomous_rules.md` | 55 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/rules/safelift3d_v4_physics_invariants.md` | 53 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/asset-manifest.schema.json` | 311 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_shackle_25t.manifest.json` | 106 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_transformer_66t.manifest.json` | 190 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/ui_ux_popup_overhaul_spec.md` | 53 |  |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/tests_templates/e2e_aaa_visual_self_check.spec.js` | 75 | Autonomous Playwright E2E Self-Check for SafeLift3D v4.0 (verifies compact non-obstructive popups, no stretched inputs/buttons, proper 3D preview aspect, 0 VI/EN leaks, /studio/ 5 stations & GPU Adaptive) |
+| `docs/SafeLift3D_v4_Upgrade_Kit_v2/tests_templates/golden_physics_invariants.spec.js` | 83 | Golden Physics & Engineering Invariants Gate for SafeLift3D v4.0 (protects v3.4 OHF/46-GLB/FlatRack-20ft + locks Port Protocol, dry/wet friction, D/d derating, relative deformation & Free PDF Watermark) |
 | `docs/SECURITY_THREAT_MODEL.md` | 110 |  |
 | `docs/SEO_SEARCH_CONSOLE_GUIDE.md` | 33 |  |
 | `docs/ui-id-registry.md` | 453 |  |
@@ -534,15 +546,3 @@ Tổng: 500 file, 93663 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
-| `src/styles/app.css` | 1023 |  |
-| `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
-| `src/styles/cad_studio.css` | 141 | Giao diện toàn màn hình Visual 3D CAD Studio (Than chì lì + Vàng công nghiệp, bố cục 3 cột chuẩn Paint 3D & SolidCraft.io) |
-| `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
-| `src/styles/composer_modal.css` | 57 | Giao diện chuẩn Than chì – Vàng công nghiệp cho Trình Lắp Ghép 3D Cargo Composer và thẻ thiết bị Kho Dụng Cụ 1 chạm |
-| `src/styles/demo_cinematic.css` | 191 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
-| `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ |
-| `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
-| `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
-| `src/ui/cad_sketch_extrude.js` | 180 | Bảng vẽ mặt cắt 2D lưới mét rồi đùn thành khối 3D (Sketch -> Extrude kiểu SolidCraft.io) kèm 5 hình mẫu công nghiệp 1 chạm |
-| `src/ui/cad_studio_modal.js` | 269 | Điều khiển cửa sổ toàn màn hình Visual 3D CAD Studio (kết nối Viewport Gizmo, Sketch 2D Extrude, Undo/Redo, khóa Pro Boolean CMS, xuất .GLB/.OBJ/.STL, Lưu Cloud & Đưa thẳng lên Cẩu 3D) ⚠️>250 |
-| `src/ui/cad_studio_panels.js` | 185 | Dựng các khung HTML (Thanh công cụ, Kho hình khối, Cây chi tiết, Bảng thuộc tính & Tai cẩu) cho Visual 3D CAD Studio |
