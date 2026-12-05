@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-05 20:38 [refactor] v4.6.1: Dong bo rule Antigravity+Cursor chong cat 24KB, bat always_on, khoa lai [LOCK-01..06] va xoa code/CSS/HTML/anh chet
+- Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: e9ebe02
+- File: AGENTS.md,GEMINI.md,.agents/rules/*,.cursor/rules/*,STATE.md,app/index.html,src/sim/library/core.js,src/ui/UnifiedPopupOverhaulController.js,test/equipment_bridge_and_cad_vault.test.js
+
 ## 2026-12-05 20:09 [feat] Hoan tat SafeLift3D v4.6 (4/4 Buoc, 0 cham LOCK-01..06): khoi phuc luoi 6 Tab 3x2 dung trinh tu truyen luc + phim 1..6 + VI/EN sach 100%, dai tu Tab 3 voi 13 icon SVG 4 tieu muc luoi 2 cot (RiggingEquipmentSvg.js, rigging_cards_6tab.css), nang cap /studio/ keo tha/cham gan tai cau 3D 0mm + nhan 4 goc doi xung (StudioPortDragAttach.js) + anh sang RoomEnvironment CAD sang, xanh 6/6 Cong (107/107 Vitest 607 tests, Playwright 2/2, 4 anh 1080p)
 - Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: 5863618
 - File: app/index.html,src/ui/FiveTabFlowEnhancer.js,src/ui/RiggingEquipmentSvg.js,src/ui/LiftMissionUiController.js,src/styles/rigging_cards_6tab.css,src/sim/session/presets/DrawerAndPanelController.js,src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js,src/sim/session/presets/UiDictCargoRigging.js,src/sim/session/presets/UiI18nEngine.js,src/app/boot.js,studio/index.html,src/studio/studio.css,src/studio/studio_main.js,src/studio/StudioPortDragAttach.js,src/studio/StudioPortProtocolStation.js,src/studio/StudioColliderCogStation.js,e2e/safelift3d_v4_aaa.spec.js

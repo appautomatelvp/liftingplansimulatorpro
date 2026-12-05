@@ -49,7 +49,7 @@
 
 | Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
 | :--- | :--- | :--- | :--- |
-| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Founder đã duyệt mở có kiểm soát 2 file `RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` cho Pha 2–3 v4.0 (pass 100% Golden Tests) |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` (sau khi hoàn tất Pha 2–3 v4.0 và pass 100% Golden Tests) |
 | **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tiêu chuẩn cáp, xích, góc sling ASME B30.9 | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
 | **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
 | **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
@@ -59,6 +59,9 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT V4.6.1 (KIỂM TOÁN ỔN ĐỊNH, ĐỒNG BỘ RULE ANTIGRAVITY + CURSOR & DỌN CODE CHẾT):**
+  - Đồng bộ & vá cắt xén 24 KB: `AGENTS.md` (`15.3 KB`), `GEMINI.md` (`1.1 KB` pointer), `.cursor/rules/auto_kit.mdc` (`15.4 KB`, bỏ `.cursorrules` trùng lặp); bật `trigger: always_on` cho `.agents/rules/safelift3d_v4_*.md` và khóa cứng lại `[LOCK-01..06]`.
+  - Xóa `src/styles/composer_modal.css`, `src/utils/localCadVault.js`, ~142 dòng HTML ẩn & ~105 dòng listener chết trong `app/index.html` + `src/sim/library/core.js`, dọn `docs/ui-after/` cũ & `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (giữ 2 JSON `specs/example_*.manifest.json` cho Golden Test). Xanh 6/6 cổng (`107/107` Vitest `606` tests + Playwright `2/2`).
 - **✅ ĐÃ HOÀN TẤT TRỌN BỘ SAFELIFT3D V4.6 (`feat/safelift3d-v4-aaa-upgrade` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `107/107` Vitest `607` tests + Playwright `2/2` `0` lỗi console + 4 ảnh `1920×1080`):**
   - **Bước 1:** Khôi phục Ngăn kéo phải **6 Tab (3×2)** đúng trình tự truyền lực (`Biên móc → Dầm ngáng → Cáp treo → Hàng hóa → Điểm nâng → Hiện trường`, phím `1..6`, VI/EN sạch 100% — vá tận gốc `applyLang` phát `safelift:language-changed`), đồng bộ Design System (`rigging_cards_6tab.css`), Tab 6 gom 3 Accordion (`6.1/6.2/6.3`) sạch tiếng Việt (`LiftMissionUiController.js`).
   - **Bước 2:** Đại tu Tab 3 với `RiggingEquipmentSvg.js` (13 SVG kỹ thuật chia 4 tiểu mục `3.1A–3.1D` lưới 2 cột bo tròn `10px`, giữ nguyên binding `RiggingStoreCardsBinder.js`).

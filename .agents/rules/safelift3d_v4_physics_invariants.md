@@ -1,4 +1,8 @@
-# BẢNG ĐỊNH LUẬT VẬT LÝ BẤT BIẾN & THÔNG SỐ CHUẨN SI — SAFELIFT3D V4.0
+---
+trigger: always_on
+description: SafeLift3D v4 — Bảng định luật vật lý bất biến chuẩn SI, ma sát khô/ướt, D/d, biến dạng tương đối và Port Protocol
+---
+# BẢNG ĐỊNH LUẬT VẬT LÝ BẤT BIẾN & THÔNG SỐ CHUẨN SI — SAFELIFT3D V4
 
 Khóa cứng bởi `test/golden_physics_invariants.test.js` và bộ test hồi quy v3.4.
 

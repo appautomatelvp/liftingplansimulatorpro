@@ -1,6 +1,6 @@
 # KẾ HOẠCH ỔN ĐỊNH HÓA, ĐỒNG BỘ RULE (ANTIGRAVITY + CURSOR) & DỌN CODE CHẾT — SAFELIFT3D V4.6.1
 
-- **STATUS:** `PENDING_APPROVAL` (Chờ Founder gõ **`ĐỒNG Ý`** và chốt 2 mục tùy chọn ở Bước 3 trước khi chỉnh sửa/xóa bất kỳ file nào)
+- **STATUS:** `COMPLETED` (Hoàn tất v4.6.1 · Đồng bộ Rule Antigravity + Cursor `<= 15.4 KB`, khóa lại `[LOCK-01..06]`, xóa CSS/HTML/JS chết, giữ 2 JSON fixture spec cho Golden Test, xanh 6/6 Cổng: `107/107` Vitest `606` tests, Build + `check:dist`, Playwright `2/2` `0` console error)
 - **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (HEAD `bc61ca9` · `main` giữ nguyên v3.4 `2f9412f`)
 - **Kết quả kiểm toán thực tế trước kế hoạch (HEAD `bc61ca9`):**
   - `auto_check.ps1`: ✅ `0` lỗi nghiêm trọng

@@ -23,7 +23,6 @@
     <link rel="stylesheet" href="/src/styles/unified_popup_system.css">
     <link rel="stylesheet" href="/src/styles/rigging_cards_6tab.css">
     <link rel="stylesheet" href="/src/styles/demo_cinematic.css">
-    <link rel="stylesheet" href="/src/styles/composer_modal.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
     <style>
         html, body {
@@ -2270,16 +2269,10 @@
                         </div>
                     </div>
 
-                    <!-- Mode Switcher: 3 Studio Workspaces (Upload File vs Image 3D vs Multi-Part Assembly) -->
+                    <!-- Mode Switcher: File 3D + Studio Assets + SafeLift3D Studio Link -->
                     <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
                         <button id="tab-mode-file3d" class="py-1.5 rounded text-[11px] font-bold bg-sky-600 text-white flex items-center justify-center gap-1 transition-all">
                             <span>📐</span> 1. Upload File 3D
-                        </button>
-                        <button id="tab-mode-img3d" class="py-1.5 rounded text-[11px] font-bold text-slate-300 hover:text-white flex items-center justify-center gap-1 transition-all">
-                            <span>📸</span> 2. Tạo Từ Ảnh (AI)
-                        </button>
-                        <button id="tab-mode-assembly" class="py-1.5 rounded text-[11px] font-bold text-amber-300 hover:text-white flex items-center justify-center gap-1 transition-all border border-amber-500/40 bg-amber-950/40">
-                            <span>🧩</span> 3. Ghép Tổ Hợp 3D
                         </button>
                     </div>
 
@@ -2469,148 +2462,6 @@
                             </button>
                             <button id="btn-save-file3d" class="pendant-btn emerald !py-1 !px-3 text-[11px]">
                                 💾 Lưu Vào Thư Viện 3D
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PANEL B: IMAGE-TO-3D RECONSTRUCTION (UPLOAD PHOTO -> AUTO 3D MESH) -->
-                    <div id="panel-upload-img3d" class="hidden flex-col gap-2.5 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
-                        <div class="text-[11px] text-slate-300 leading-relaxed">
-                            Tải lên <b>1 tấm hình chụp vật thể</b> (Kiện hàng máy móc, Xe cộ, Tàu thuyền, Ngáng cẩu...). Hệ thống sẽ tự động tách nền, quét biên dạng 3D (Silhouette & Depth Relief Extrusion) kết hợp AI để dựng thành mô hình 3D tương ứng.
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2 items-center">
-                            <label class="col-span-2 flex flex-col items-center justify-center border-2 border-dashed border-amber-500/50 hover:border-amber-400 bg-slate-950/70 rounded-xl p-3 cursor-pointer transition-all text-center h-24">
-                                <span class="text-lg">🖼️</span>
-                                <span class="text-[11px] font-bold text-amber-300">Chọn Tấm Hình Vật Phẩm (.PNG, .JPG, .WEBP)</span>
-                                <span class="text-[9px] text-slate-400 mt-0.5" id="lbl-img3d-status">Tự động tách nền & đùn khối nổi 3D</span>
-                                <input type="file" id="inp-file-img2d" accept="image/*" class="hidden">
-                            </label>
-                            <div class="h-24 rounded-lg border border-slate-700 bg-slate-950 flex items-center justify-center overflow-hidden relative">
-                                <canvas id="img2d-preview-canvas" width="120" height="96" class="w-full h-full object-contain"></canvas>
-                                <span class="absolute bottom-0.5 right-1 text-[8px] font-mono text-slate-400 bg-slate-900/80 px-1 rounded">Mask 2D</span>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2 text-[11px]">
-                            <div>
-                                <div class="flex justify-between text-slate-300">
-                                    <span>Độ dày đùn khối 3D (Depth):</span>
-                                    <span class="font-mono text-amber-300" id="v-extrude-depth">1.00x</span>
-                                </div>
-                                <input type="range" id="inp-extrude-depth" min="0.3" max="2.0" step="0.05" value="1.0">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-slate-300">
-                                    <span>Ngưỡng tách nền (Threshold):</span>
-                                    <span class="font-mono text-amber-300" id="v-extrude-thresh">235</span>
-                                </div>
-                                <input type="range" id="inp-extrude-thresh" min="80" max="252" step="2" value="235">
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-1.5 pt-1">
-                            <button id="btn-ai-analyze-img" class="pendant-btn blue !py-1 !px-2.5 text-[11px]" title="Dùng AI nhận diện vật thể trong ảnh và tối ưu cấu trúc 3D + thông số tải trọng">
-                                🤖 AI Nhận Diện & Tối Ưu Khối 3D
-                            </button>
-                            <button id="btn-save-img3d" class="pendant-btn emerald !py-1 !px-3 text-[11px]">
-                                💾 Lưu Mô Hình Vào Thư Viện
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PANEL C: 3D COMPOSITE & ASSEMBLY STUDIO (TỔ HỢP & GHÉP KIỆN 3D ĐA TẦNG) -->
-                    <div id="panel-assembly-studio" class="hidden flex-col gap-2.5 bg-slate-900/80 p-3 rounded-xl border border-amber-500/40 shadow-xl">
-                        <!-- Header & Presets -->
-                        <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-sm">🧩</span>
-                                <span class="text-xs font-black uppercase text-amber-300 tracking-wide">Xưởng Ghép Tổ Hợp &amp; Tùy Biến 3D</span>
-                            </div>
-                            <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40">CAE ASSEMBLY v3.0</span>
-                        </div>
-
-                        <!-- Assembly Name Input -->
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5 font-medium">Đặt Tên Kiện Hàng Tổ Hợp 3D:</label>
-                            <input type="text" id="inp-assembly-name" value="Flat Rack 20ft + Máy Biến Áp Điện Lực"
-                                class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-amber-300 font-bold text-xs focus:border-amber-400 outline-none">
-                        </div>
-
-                        <!-- Quick Presets -->
-                        <div class="flex flex-col gap-1 text-[11px]">
-                            <label class="text-slate-300 font-medium flex items-center justify-between">
-                                <span>Mẫu Tổ Hợp Thực Tế Khuyên Dùng:</span>
-                                <span class="text-[9px] text-amber-400 font-mono">1 Click nạp trọn bộ</span>
-                            </label>
-                            <select id="sel-assembly-preset" class="w-full bg-slate-950 border border-amber-500/60 rounded px-2 py-1.5 text-amber-200 font-bold text-xs outline-none focus:border-amber-400">
-                                <option value="flatrack_transformer">📦 Flat Rack 20ft + Máy Biến Áp Điện Lực 45T</option>
-                                <option value="platform_excavator">🚜 Sàn Kê Platform 40ft + Máy Xúc Bánh Xích 32T</option>
-                                <option value="platform_dual_crates">🪵 Sàn Kê Platform 20ft + 2 Kiện Thùng Gỗ Nặng</option>
-                                <option value="flatrack_vessel">🛢️ Flat Rack 40ft + Bồn Áp Lực Nằm Ngang 35T</option>
-                                <option value="opentop_vehicle">🚗 Container Hở Mái 20ft + Xe Bán Tải SUV</option>
-                                <option value="custom_blank">🛠️ [Tự Tạo Mới Từ Đầu — Blank Canvas]</option>
-                            </select>
-                        </div>
-
-                        <!-- Assembly Parts Toolbar: Add Component -->
-                        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800">
-                            <div class="flex items-center gap-1.5 flex-1">
-                                <select id="sel-add-cargo-type" class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 text-[11px] outline-none">
-                                    <optgroup label="Phương Tiện / Đế Kê (Base Carriers)">
-                                        <option value="flatrack">Container Flat Rack (20ft / 40ft)</option>
-                                        <option value="platform">Sàn Kê Platform Deck</option>
-                                        <option value="opentop">Container Hở Mái (Open Top)</option>
-                                        <option value="container">Container Kín (Dry Container)</option>
-                                    </optgroup>
-                                    <optgroup label="Kiện Hàng / Máy Móc (Cargo Modules)">
-                                        <option value="transformer" selected>Máy Biến Áp (Transformer)</option>
-                                        <option value="excavator">Máy Xúc Bánh Xích (Excavator)</option>
-                                        <option value="vessel">Bồn Áp Lực (Pressure Vessel)</option>
-                                        <option value="crate">Kiện Thùng Gỗ / Khung Thép (Crate)</option>
-                                        <option value="wind_nacelle">Tua-bin Điện Gió (Wind Nacelle)</option>
-                                        <option value="car">Vehicle (Xe bus / Xe cơ giới)</option>
-                                        <option value="boat">Tàu Thủy / Vỏ Tàu (Vessel Hull)</option>
-                                        <option value="pipe">Cụm Thiết Bị Siêu Trường (OOG Skid)</option>
-                                    </optgroup>
-                                </select>
-                                <button id="btn-add-assembly-part" type="button" class="pendant-btn emerald !py-1 !px-2.5 text-[11px] whitespace-nowrap font-bold">
-                                    ➕ Thêm Kiện
-                                </button>
-                            </div>
-                            <button id="btn-reset-assembly" type="button" class="pendant-btn rose !py-1 !px-2 text-[10px] whitespace-nowrap" title="Xóa toàn bộ để làm lại từ đầu">
-                                🔄 Reset
-                            </button>
-                        </div>
-
-                        <!-- Dynamic Parts List (Assembly Tree) -->
-                        <div id="assembly-parts-container" class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
-                            <!-- Rendered dynamically by renderAssemblyPartsUI() -->
-                        </div>
-
-                        <!-- Live Telemetry Card: Dimensions, Gross Mass, CoG -->
-                        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 text-[11px] font-mono space-y-1.5">
-                            <div class="flex items-center justify-between text-xs font-bold text-amber-300 pb-1 border-b border-slate-800">
-                                <span>📊 THÔNG SỐ VẬT THỂ TỔ HỢP:</span>
-                                <span id="assembly-gross-weight" class="text-yellow-400 font-extrabold text-sm">50.5 T</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-300">
-                                <div>📐 Kích thước phủ bì: <b id="assembly-dims-text" class="text-sky-300">6.06 × 2.65 × 2.44m</b></div>
-                                <div>⚖️ Trọng tâm CoG: <b id="assembly-cog-text" class="text-emerald-300">(0.00, 1.23, 0.00)</b></div>
-                            </div>
-                            <div class="text-[9px] text-slate-400 flex items-center justify-between pt-0.5">
-                                <span>⚓ Điểm móc cẩu: <span class="text-sky-300">4 Gù đúc ISO tiêu chuẩn</span></span>
-                                <span id="assembly-status-badge" class="px-1.5 py-0.2 rounded text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-500/40">🟢 Cân bằng tốt</span>
-                            </div>
-                        </div>
-
-                        <!-- Bottom Actions: Save to Library & Export OBJ -->
-                        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
-                            <button id="btn-export-assembly-obj" type="button" class="pendant-btn blue !py-1.5 !px-2 text-xs font-bold flex items-center justify-center gap-1 shadow-lg">
-                                <span>📥</span> Xuất File 3D (.OBJ)
-                            </button>
-                            <button id="btn-save-assembly-to-lib" type="button" class="pendant-btn emerald !py-1.5 !px-2 text-xs font-bold flex items-center justify-center gap-1 shadow-lg">
-                                <span>💾</span> Lưu Thư Viện &amp; Cẩu
                             </button>
                         </div>
                     </div>

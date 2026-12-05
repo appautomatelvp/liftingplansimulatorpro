@@ -1,4 +1,8 @@
-# BỘ QUY TẮC VẬN HÀNH, UI/UX & TỰ SỬA LỖI — SAFELIFT3D V4.0
+---
+trigger: always_on
+description: SafeLift3D v4 — Bộ quy tắc vận hành, UI/UX Popup, Pháp lý IP, GPU Adaptive và Tự kiểm thử (Max-3-Retry)
+---
+# BỘ QUY TẮC VẬN HÀNH, UI/UX & TỰ SỬA LỖI — SAFELIFT3D V4
 
 Áp dụng bắt buộc cho mọi phiên làm việc trên dự án SafeLift3D (nền `v3.4` trở lên).
 
@@ -16,8 +20,8 @@
 - **Giới hạn kích thước file:** Mọi file mới hoặc file sửa phải `<= 250` dòng và có dòng 1 `// @purpose: ...`. File cũ `> 300` dòng chỉ được gắn hook mỏng `<= 15` dòng hoặc tách module mới (Strangler Fig).
 - **Cấm tạo file vá tạm:** CẤM `patch*.js`, `fix*.js`, `temp*.js`.
 - **Bảo toàn thành quả v3.2 → v3.4 (ZERO-REGRESSION):** CẤM phá vỡ 46 Container `.glb` v8, Khung OHF (`OhfSpecs.js`, `OhfFrameLoader.js`), `FlatRackWallAnimator.js` (gập vách bản lề giữ độ dày thớt 20ft + bật ngược khi cấn hàng), `AutoBeamLengthPolicy.js`, `DynamicSlopeWedge3D`, mặc định Ẩn Hết và Demo 60 FPS.
-- **Ma trận Khóa File:**
-  - **`[LOCK-01]` ĐƯỢC MỞ CÓ KIỂM SOÁT:** `src/core/physics-world/RiggingMultibodyBridge.js`, `src/core/physics-world/RiggingCompoundColliders.js` (cho Pha 2 & Pha 3: đọc `COLLIDER_` từ `manifest.json`, ma sát khô/ướt, kéo A→B bằng lực thật, móc thứ 2 `hook_block_2`). Giữ file `<= 250` dòng và chạy full Vitest ngay sau khi sửa.
+- **Ma trận Khóa File (`[LOCK-01..06]` KHÓA CỨNG TUYỆT ĐỐI):**
+  - **`[LOCK-01]` ĐÃ KHÓA CỨNG LẠI:** `src/core/physics-world/*` (bao gồm cả `RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` sau khi đã hoàn tất Pha 2–3 v4.0 và qua đủ Golden Tests). Cấm sửa khi chưa có lệnh cho phép của Founder.
   - **`[LOCK-02..06]` KHÓA CỨNG TUYỆT ĐỐI:** CẤM sửa `src/core/standards/*`, `src/core/CraneLoadChartEngine.js`, `firestore.rules`, `src/sim/manifest.js` & 6 shim, `src/utils/firestoreSanitize.js`, `src/utils/localDataStore.js`, `src/seo/mini_tools_engine.js`.
 
 ---

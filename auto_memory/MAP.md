@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-05 20:31 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: bc61ca9 feat(safelift3d-v4.6): 6-tab load-path UI, 13 SVG rigging cards, /studio/ drag-attach 3D pad-eyes & CAD IBL (22 minutes ago)
-Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-05 20:38 | Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit cuối: e9ebe02 Snapshot 203105122026 (test): truoc khi lam safelift3d-v4-6-1-cleanup-rules (7 minutes ago)
+Tổng: 500 file, 92306 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (3033 dòng)
+- app/index.html (2884 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -27,7 +27,7 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/cargo/shell_rebuild.js (611 dòng)
 - src/sim/compliance.js (633 dòng)
 - src/sim/dynamics.js (848 dòng)
-- src/sim/library/core.js (662 dòng)
+- src/sim/library/core.js (538 dòng)
 - src/sim/library/parsers.js (646 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (849 dòng)
@@ -36,6 +36,9 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (916 dòng)
 - src/sim/session/prelift_reset.js (1165 dòng)
+- src/sim/state.js (615 dòng)
+- src/sim/telemetry.js (1054 dòng)
+- src/sim/weather_fx.js (596 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
 - src/seo/mini_tools_engine.js
@@ -44,7 +47,7 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | File | Dòng | Mục đích |
 |---|---|---|
 | `academy/index.html` | 79 |  |
-| `app/index.html` | 3033 |  ⚠️>300 |
+| `app/index.html` | 2884 |  ⚠️>300 |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -57,18 +60,10 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `docs/architecture/TARGET.md` | 58 |  |
 | `docs/architecture/UI_LAYER.md` | 18 |  |
 | `docs/PRODUCT_UPGRADE_PLAN.md` | 282 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/00_HUONG_DAN_NHANH.md` | 25 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/01_MASTER_BOOTSTRAP_PROMPT.md` | 37 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/plans/CONTEXT_ADDENDUM_V4.md` | 3 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/plans/MASTER_PLAN_V4_3_PHASES.md` | 77 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/rules/safelift3d_v4_autonomous_rules.md` | 55 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/rules/safelift3d_v4_physics_invariants.md` | 53 |  |
 | `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/asset-manifest.schema.json` | 311 |  |
 | `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_shackle_25t.manifest.json` | 106 |  |
 | `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_transformer_66t.manifest.json` | 190 |  |
 | `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/ui_ux_popup_overhaul_spec.md` | 53 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/tests_templates/e2e_aaa_visual_self_check.spec.js` | 75 | Autonomous Playwright E2E Self-Check for SafeLift3D v4.0 (verifies compact non-obstructive popups, no stretched inputs/buttons, proper 3D preview aspect, 0 VI/EN leaks, /studio/ 5 stations & GPU Adaptive) |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/tests_templates/golden_physics_invariants.spec.js` | 83 | Golden Physics & Engineering Invariants Gate for SafeLift3D v4.0 (protects v3.4 OHF/46-GLB/FlatRack-20ft + locks Port Protocol, dry/wet friction, D/d derating, relative deformation & Free PDF Watermark) |
 | `docs/SECURITY_THREAT_MODEL.md` | 110 |  |
 | `docs/SEO_SEARCH_CONSOLE_GUIDE.md` | 33 |  |
 | `docs/ui-id-registry.md` | 453 |  |
@@ -412,7 +407,7 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/gear/modules/ViewportPointerMoveUpHandler.js` | 227 | Xử lý sự kiện di chuyển & thả chuột trên khung nhìn 3D (kéo CoG 3 trục, thước cao độ, góc yaw, móc cẩu, LP và hoàn tất Ctrl-click/marquee) |
 | `src/sim/gear/park_apply.js` | 81 |  |
 | `src/sim/library.js` | 6 |  |
-| `src/sim/library/core.js` | 662 |  ⚠️>300 |
+| `src/sim/library/core.js` | 538 |  ⚠️>300 |
 | `src/sim/library/modules/CameraBehaviorModes.js` | 86 | Chuyển đổi 4 chế độ hành vi camera (Follow, Giữ/Lock, Xoay Góc, Flycam) và đồng bộ góc quỹ đạo Flycam |
 | `src/sim/library/modules/CameraFocusAndCinema.js` | 194 | Xác định đối tượng lấy nét camera (Hook/CoG/LP/Cargo), ghi đè tiêu điểm tạm và chuyển cảnh tween điện ảnh |
 | `src/sim/library/modules/CameraFollowSystem.js` | 213 | Hệ thống bám camera theo mục tiêu (CoG/Hook/LP/Auto), căn lệch khung UI và cập nhật Follow/Góc/Flycam mỗi khung hình |
@@ -543,3 +538,11 @@ Tổng: 500 file, 89785 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/session/presets/UiI18nEngine.js` | 232 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
 | `src/sim/session/presets_events.js` | 155 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
+| `src/sim/state.js` | 615 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
+| `src/sim/telemetry.js` | 1054 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
+| `src/sim/ui-layout.js` | 241 |  |
+| `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
+| `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
+| `src/studio/studio.css` | 147 | Giao diện SafeLift3D Studio v4.5 kiểu Meshy AI + Nền Xám sáng AutoCAD (#E5E9EF), viewport >=70%, thanh trái <=280px, thanh phải <=260px có thể thu gọn |
+| `src/studio/studio_main.js` | 241 | Bộ khởi chạy SafeLift3D Studio v4.6 (3 Bước Meshy-CAD, ánh sáng RoomEnvironment IBL CAD sáng, kéo thả điểm nâng 3D & đồng bộ tuyệt đối Collider/CoG/Port) |
+| `src/studio/StudioColliderCogStation.js` | 161 | Trạm 3 Xưởng /studio/ — Tự động gợi ý khối va chạm ghép COLLIDER_* (Box/Cylinder/Capsule) bán trong suốt, chỉnh khối lượng SI & đặt quả cầu CoG 3 trục |

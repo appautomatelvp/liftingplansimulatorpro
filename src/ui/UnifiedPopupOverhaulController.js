@@ -82,8 +82,6 @@ export function initUnifiedPopupOverhaulController(doc = document, win = window)
       });
       modeFileBtn.parentElement.appendChild(studioBtn);
     }
-    doc.getElementById('tab-mode-img3d')?.classList.add('hidden');
-    doc.getElementById('tab-mode-assembly')?.classList.add('hidden');
     if (!doc.getElementById('btn-open-studio-page-link')) {
       const studioLink = doc.createElement('a');
       studioLink.id = 'btn-open-studio-page-link';
