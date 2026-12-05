@@ -19,6 +19,7 @@ import { initLiftMissionUi } from '../ui/LiftMissionUiController.js';
 import { initDualHookUi } from '../ui/DualHookUiController.js';
 import { initIsoContainerSelectorUi } from '../ui/IsoContainerSelectorUi.js';
 import { initUnifiedPopupOverhaulController } from '../ui/UnifiedPopupOverhaulController.js';
+import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -81,6 +82,7 @@ export function bootApp(options = {}) {
     runtime.dualHookUi = initDualHookUi(document, window);
     runtime.isoContainerUi = initIsoContainerSelectorUi(document, window);
     runtime.unifiedPopups = initUnifiedPopupOverhaulController(document, window);
+    runtime.aaaGraphics = initAaaPostAndHdriRig(window, document);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 

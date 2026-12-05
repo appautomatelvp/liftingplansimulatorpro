@@ -1,6 +1,6 @@
 # KẾ HOẠCH ĐẠI TU TỔNG THỂ SAFELIFT3D V4.0 (3 PHA TRÊN NỀN V3.4 STABLE `main`)
 
-- **STATUS:** `ACTIVE` (✅ **ĐÃ HOÀN TẤT PHA 1 & PHA 2** — xanh 6/6 Cổng Kiểm Chứng + Playwright Chromium `2/2` · chờ lệnh **`CHẠY PHA 3`** từ Founder)
+- **STATUS:** `COMPLETED` (✅ **ĐÃ HOÀN TẤT TRỌN BỘ 3/3 PHA SAFELIFT3D V4.0–V4.2** — `106/106` Vitest `603/603` tests, `architecture:gate`, `vite build` + `check:dist`, và Playwright Chromium `3/3 passed` · `0` lỗi console)
 - **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (tách từ `main` `2f9412f`, có backup ZIP trong `_BACKUPS_LOCAL/`)
 - **Nền tảng bảo toàn (v3.4 Zero-Regression):** 46 Container `.glb` v8 (10 Họ · 35 Mã ISO), Khung quá khổ OHF (`20/40/45ft`, `OhfSpecs.js`, `OhfFrameLoader.js`, `public/models/OHF/`), `FlatRackWallAnimator.js` (giữ thớt 20ft `~0.362m` + cấn hàng bật ngược), `AutoBeamLengthPolicy.js`, `DynamicSlopeWedge3D`, Demo 60 FPS không giật X-Ray, Cẩm nang Tab 2 lọc 10 họ.
 - **Quyền mở khóa được duyệt (2A):** Mở có kiểm soát đúng 2 file `[LOCK-01]` (`RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) cho Pha 2 & Pha 3 (bắt buộc pass 100% Golden Physics Tests). **KHÓA CỨNG `[LOCK-02..06]`**. **Pha 1: `0` chạm `[LOCKED]`.**
@@ -67,7 +67,7 @@
 
 ---
 
-## PHA 3 (v4.2): ĐỒ HỌA SIÊU THỰC THÍCH ỨNG GPU & VẬT LÝ THẬT AAA 100%
+## ✅ PHA 3 (v4.2 — HOÀN TẤT 100%): ĐỒ HỌA SIÊU THỰC THÍCH ỨNG GPU & VẬT LÝ THẬT AAA 100%
 **Mục tiêu:** Đạt ngưỡng chân thực tối đa trên WebGL2 trong khi giữ vững 60 FPS trên laptop iGPU (`3A`) và xóa sạch diễn hoạt giả.
 
 ### Bước 3.1 — Đồ Họa Siêu Thực Thích Ứng GPU (`src/graphics/AaaPostAndHdriRig.js`)

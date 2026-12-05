@@ -214,3 +214,19 @@ export function renderRiskAssessmentSectionHTML(planModel = {}, branding = {}) {
     ${branding.footerHtml || ''}
   </div>`;
 }
+
+/**
+ * Commercial Rule 4A: Free tier is allowed to export PDF WITH mandatory Community watermark
+ * and locked custom company logo; Pro/Enterprise unlocks clean watermark-free custom branding.
+ */
+export function evaluatePdfExportPolicy({ tier = 'free' } = {}) {
+  const norm = String(tier || 'free').toLowerCase();
+  const isPaid = norm === 'pro' || norm === 'enterprise' || norm === 'premium';
+  return {
+    tier: norm,
+    allowExport: true,
+    showCommunityWatermark: !isPaid,
+    watermarkText: isPaid ? '' : 'SafeLift3D Community',
+    allowCustomLogo: isPaid
+  };
+}

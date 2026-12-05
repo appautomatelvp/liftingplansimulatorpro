@@ -143,6 +143,13 @@ export {
     computeMatedPortPosition
 } from './PortCompatibilityEngine.js';
 
+export {
+    RAIN_WET_THRESHOLD_MM_H,
+    FRICTION_PAIR_TABLE,
+    getContactFriction,
+    computeSharpEdgeDerating
+} from './MaterialFrictionMatrix.js';
+
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';
 export {

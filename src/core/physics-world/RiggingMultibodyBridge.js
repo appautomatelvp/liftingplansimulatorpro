@@ -236,6 +236,13 @@ export class RiggingMultibodyBridge {
   }
 
   stepFrame(frameDt = this.fixedDt) { return this.loop.advance(frameDt); }
+  createSecondaryHookBody(pos = { x: 2, y: 12, z: 0 }, massKg = 600) {
+    if (!this.ready || this.bodyIds.has('hook_block_2')) return null;
+    this.backend.createBody('hook_block_2', { type: 'kinematic', position: pos, mass: massKg });
+    this.bodyIds.add('hook_block_2');
+    this.bodyMeta.set('hook_block_2', { type: 'kinematic', massKg });
+    return 'hook_block_2';
+  }
   getTransform(bodyId) { return this.backend.getTransform(bodyId); }
   getSnapshot() { const bodies = {}; for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id); return { simTime: this.simTime, bodies }; }
   dispose() { this.backend.dispose(); this.bodyIds.clear(); this.beamBodyIds = []; this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }

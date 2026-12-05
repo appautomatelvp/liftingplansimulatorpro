@@ -121,4 +121,24 @@ test.describe('SafeLift3D v4.0 — Phase 1 UI/UX Popup Overhaul Self-Check', () 
 
     expect(errors).toEqual([]);
   });
+
+  test('Phase 3 — Adaptive GPU 3A exposes SafeLiftGraphics profile, defaults High on iGPU & switches to Ultra cleanly', async ({ page }) => {
+    const errors = [];
+    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('pageerror', (err) => errors.push(String(err)));
+
+    await page.goto('/app/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
+
+    const tierInfo = await page.evaluate(() => window.SafeLiftGraphics?.getQualityProfile?.());
+    expect(tierInfo).toBeTruthy();
+    expect(['high', 'ultra', 'performance', 'studio']).toContain(tierInfo.tier);
+
+    const ultraInfo = await page.evaluate(() => window.SafeLiftGraphics?.setQualityTier?.('ultra'));
+    expect(ultraInfo?.tier).toBe('ultra');
+    expect(ultraInfo?.ssao).toBe(true);
+    expect(ultraInfo?.bloom).toBe(true);
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-05 18:21 [feat] Hoan tat Pha 3 & tron bo 3/3 Pha SafeLift3D v4.0-v4.2 (Do hoa thich ung GPU 3A & Vat ly that AAA 100%): AaaPostAndHdriRig.js + sheen soi vai, MaterialFrictionMatrix.js (kho/mua uot & D/d), RealHitchAndGear3D.js (Pa-lang/Lot goc/Tagline/Waypoint), hook_block_2 [LOCK-01] RiggingMultibodyBridge.js (249 dong), DynamicMeshDentingEngine.js, PhysicsImpactAudio.js CC0 & khoa luat PDF Free 4A; xanh 6/6 Cong Kiem Chung (106/106 Vitest 603/603 tests, Playwright 3/3)
+- Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: d0c9c0d
+- File: src/graphics/AaaPostAndHdriRig.js,src/graphics/PBRMaterialFactory.js,src/core/MaterialFrictionMatrix.js,src/core/RiskAssessmentReport.js,src/core/physics-world/RiggingMultibodyBridge.js,src/core/index.js,src/rigging/DynamicMeshDentingEngine.js,src/rigging/RealHitchAndGear3D.js,src/sim/PhysicsImpactAudio.js,src/app/boot.js,test/golden_physics_invariants.test.js,e2e/safelift3d_v4_aaa.spec.js
+
 ## 2026-12-05 18:10 [feat] Hoan tat Pha 2 SafeLift3D v4.1 (Xuong Hieu Chinh /studio/ 5 Tram & Chuan Lego model.glb + manifest.json): tao AssetManifestSchema.js, PortCompatibilityEngine.js, mo co kiem soat [LOCK-01] RiggingCompoundColliders.js (248 dong <=250), tao ManifestAssetRuntimeLoader.js va route doc lap /studio/ tach chunk rieng (27.68 kB, 0 KB phinh vao /app/); xanh 6/6 Cong Kiem Chung + Playwright 2/2
 - Nhánh: feat/safelift3d-v4-aaa-upgrade | Commit trước đó: f35c21b
 - File: src/core/AssetManifestSchema.js,src/core/PortCompatibilityEngine.js,src/core/index.js,src/core/physics-world/RiggingCompoundColliders.js,src/graphics/ManifestAssetRuntimeLoader.js,studio/index.html,src/studio/studio.css,src/studio/studio_main.js,src/studio/StudioDatumAndMeshStation.js,src/studio/StudioMaterialStrengthStation.js,src/studio/StudioColliderCogStation.js,src/studio/StudioPortProtocolStation.js,src/studio/StudioLiveTestAndPublish.js,vite.config.js,test/golden_physics_invariants.test.js,e2e/safelift3d_v4_aaa.spec.js

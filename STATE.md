@@ -59,11 +59,12 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **✅ ĐÃ HOÀN TẤT PHA 1 & PHA 2 SAFELIFT3D V4.0–V4.1 (`feat/safelift3d-v4-aaa-upgrade` — xanh 6/6 Cổng Kiểm Chứng):**
-  - **Pha 1:** Hệ thống token `unified_popup_system.css` (`177` dòng, Dark Studio + Light CAD), `UnifiedPopupOverhaulController.js` (Split-Pane `<= 840px`, Preview `4:3` Frustum Auto-Fit + 4 góc xoay nhanh, ẩn `(alias)`, gợi ý Kiện hàng vs Phụ kiện treo, sạch 100% VI/EN).
-  - **Pha 2:** Xây lõi chuẩn Lego thuần SI `AssetManifestSchema.js` + `PortCompatibilityEngine.js` (`MALE/FEMALE`, chốt–lỗ `>= 1.0mm`, WLL, tiếp xúc `rA + rB`); mở có kiểm soát `[LOCK-01]` `RiggingCompoundColliders.js` (`248` dòng `<= 250`) thêm `buildCollidersFromAssetManifest(manifest)`; tạo `ManifestAssetRuntimeLoader.js` (nạp `.glb + manifest.json` từ URL/IndexedDB + `NeutralBrandAliases`); xây route độc lập `/studio/` (`studio/index.html` + `src/studio/*` 5 trạm, tách chunk riêng `27.68 kB` / `0 KB` phình vào `/app/`).
-  - Xanh 6/6 Cổng: `architecture:gate`, `ip_and_trademark_guard.test.js` (`5/5`), `golden_physics_invariants.test.js` (`4/4`) + 3 bộ `[LOCK-01]` physics (`15/15`), `vite build` + `check:dist`, và Playwright Chromium `e2e/safelift3d_v4_aaa.spec.js` (`2/2 passed`, `/studio/` load `1.0s`, `0` console error).
-- **Bước tiếp theo:** Chờ Founder trải nghiệm `/studio/` và gõ **`CHẠY PHA 3`** để hoàn tất Đồ họa thích ứng GPU (`3A`) & Vật lý thật AAA 100% (ma sát khô/ướt, $D/d$, móp `dent_*`, âm thanh CC0 & luật PDF Free `4A`).
+- **✅ ĐÃ HOÀN TẤT TRỌN BỘ 3/3 PHA ĐẠI TU SAFELIFT3D V4.0–V4.2 (`feat/safelift3d-v4-aaa-upgrade` — xanh 6/6 Cổng Kiểm Chứng, `0` chạm `[LOCK-02..06]`):**
+  - **Pha 1 (v4.0):** Hệ thống token `unified_popup_system.css` (`177` dòng, Dark Studio + Light CAD) & `UnifiedPopupOverhaulController.js` (Split-Pane `<= 840px`, Preview `4:3` Frustum Auto-Fit + 4 góc xoay nhanh, ẩn `(alias)`, gợi ý Kiện hàng vs Phụ kiện treo, sạch 100% VI/EN).
+  - **Pha 2 (v4.1):** Lõi chuẩn Lego thuần SI (`AssetManifestSchema.js`, `PortCompatibilityEngine.js`), mở có kiểm soát `[LOCK-01]` `RiggingCompoundColliders.js` (`248` dòng), `ManifestAssetRuntimeLoader.js`, và route độc lập `/studio/` 5 trạm tách chunk riêng (`27.68 kB`, `0 KB` phình vào `/app/`).
+  - **Pha 3 (v4.2):** Đồ họa thích ứng GPU `AaaPostAndHdriRig.js` (`3A`, `window.SafeLiftGraphics`, `sheen` sợi vải trên `PBRMaterialFactory.js`), `MaterialFrictionMatrix.js` (6 cặp khô/mưa ướt + giảm bền $D/d$), `RealHitchAndGear3D.js` (Pa-lăng/Lót góc 3D + Tagline lực đơn phương thật + Waypoint HookTarget), mở có kiểm soát `[LOCK-01]` `RiggingMultibodyBridge.js` (`249` dòng, `hook_block_2`), `DynamicMeshDentingEngine.js` (móp theo $\sigma_y$ + khôi phục Reset), `PhysicsImpactAudio.js` (âm thanh CC0), và khóa Luật PDF Free (`4A`) `evaluatePdfExportPolicy` trong `RiskAssessmentReport.js`.
+  - **Final Gate 6/6:** `architecture:gate` PASS, `ip_and_trademark_guard` `5/5`, `golden_physics_invariants` `8/8`, FULL Vitest **`106/106` (`603/603` tests)**, `vite build` (`7.42s`) + `check:dist`, và Playwright Chromium `e2e/safelift3d_v4_aaa.spec.js` **`3/3 passed`** (`0` lỗi console).
+- **Bước tiếp theo:** Chờ Founder nghiệm thu thực tế `/app/` và `/studio/`, sau đó chạy `./scripts/manual_chot_ban.ps1` để chốt bản v4.0 về `main`.
 
 ---
 
