@@ -3,47 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeLift3D Studio — Xưởng Hiệu Chỉnh Tài Sản 3D & Port Protocol</title>
+  <title>SafeLift3D Studio — Xưởng Thiết Kế &amp; Hiệu Chỉnh 3D (CAD)</title>
   <link rel="stylesheet" href="/src/studio/studio.css" />
 </head>
-<body>
+<body class="studio-theme-cad">
   <header class="studio-topbar">
     <div class="studio-brand">
       <span class="studio-dot"></span>
       <strong>SafeLift3D Studio</strong>
-      <span class="studio-badge">v4.1 · 5 Trạm Chuẩn Lego</span>
+      <span class="studio-badge">v4.5 · 3 Bước Meshy-CAD</span>
     </div>
     <div class="studio-topbar-actions">
-      <span id="studio-status-pill" class="studio-status-pill">Sẵn sàng nạp phôi .GLB</span>
-      <a href="/app/" class="studio-btn">← Quay lại Xưởng 3D (/app/)</a>
+      <span id="studio-status-pill" class="studio-status-pill">Sẵn sàng hiệu chỉnh 3D</span>
+      <button type="button" id="st-toggle-right" class="studio-btn">◧ Thu gọn phải</button>
+      <a href="/app/" class="studio-btn amber">← Mở Xưởng 3D (/app/)</a>
     </div>
   </header>
 
-  <main class="studio-layout">
+  <main id="studio-layout" class="studio-layout">
     <aside class="studio-left-rail">
-      <nav class="studio-station-tabs" aria-label="5 Trạm Hiệu Chỉnh">
-        <button type="button" class="station-tab is-active" data-studio-station="1">1. Phôi &amp; Tỷ lệ SI</button>
-        <button type="button" class="station-tab" data-studio-station="2">2. Vật liệu &amp; Độ bền</button>
-        <button type="button" class="station-tab" data-studio-station="3">3. Collider &amp; CoG</button>
-        <button type="button" class="station-tab" data-studio-station="4">4. Cổng nối PORT_*</button>
-        <button type="button" class="station-tab" data-studio-station="5">5. Treo thử &amp; Xuất</button>
+      <nav class="studio-station-tabs" aria-label="3 Bước Hiệu Chỉnh">
+        <button type="button" class="station-tab is-active" data-studio-step="1" data-studio-station="1">1. Khối 3D (Model)</button>
+        <button type="button" class="station-tab" data-studio-step="2" data-studio-station="2">2. Vật lý &amp; Điểm móc</button>
+        <button type="button" class="station-tab" data-studio-step="3" data-studio-station="3">3. Thử &amp; Dùng Ngay</button>
       </nav>
       <section id="studio-station-body" class="studio-station-body"></section>
     </aside>
 
     <section class="studio-viewport-wrap">
       <div id="studio-canvas-host" class="studio-canvas-host"></div>
+      <div class="studio-viewport-top-actions">
+        <button type="button" id="st-theme-toggle" class="studio-btn">☀️ Sáng CAD</button>
+        <button type="button" id="st-cam-fit" class="studio-btn">🎯 Căn giữa</button>
+      </div>
       <div id="studio-viewport-hud" class="studio-viewport-hud">
-        <span>Trục +Y lên · +X chiều dài · Đơn vị SI (mét / kg)</span>
+        <span>Trục +Y lên · +X chiều dài · SI (mét / kg)</span>
         <span id="studio-mesh-metrics">0 tris · 0 draw calls</span>
       </div>
     </section>
 
-    <aside class="studio-right-rail">
+    <aside id="studio-right-rail" class="studio-right-rail">
       <div class="studio-card">
         <h3>Hồ sơ Manifest (v1.0.0)</h3>
         <div class="studio-kv-grid">
-          <label>Asset ID <input id="st-asset-id" type="text" value="custom_asset_v1" /></label>
+          <label>Asset ID <input id="st-asset-id" type="text" value="power_transformer_66t" /></label>
           <label>Vai trò
             <select id="st-role">
               <option value="cargo">Kiện hàng (cargo)</option>
@@ -52,8 +55,8 @@
               <option value="obstacle">Vật cản (obstacle)</option>
             </select>
           </label>
-          <label>Tên VI <input id="st-label-vi" type="text" value="Tài sản 3D hiệu chỉnh" /></label>
-          <label>Tên EN <input id="st-label-en" type="text" value="Calibrated 3D Asset" /></label>
+          <label>Tên VI <input id="st-label-vi" type="text" value="Máy Biến Áp Công Nghiệp 66T" /></label>
+          <label>Tên EN <input id="st-label-en" type="text" value="Industrial Power Transformer 66T" /></label>
         </div>
       </div>
 

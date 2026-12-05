@@ -23,7 +23,6 @@
     <link rel="stylesheet" href="/src/styles/unified_popup_system.css">
     <link rel="stylesheet" href="/src/styles/demo_cinematic.css">
     <link rel="stylesheet" href="/src/styles/composer_modal.css">
-    <link rel="stylesheet" href="/src/styles/cad_studio.css">
     <link rel="stylesheet" href="/src/styles/brand_splash.css">
     <style>
         html, body {
@@ -283,14 +282,14 @@
                 <span>🎬</span> <span data-demo-label>Demo</span>
             </button>
 
-            <!-- WIZARD TẠO PHƯƠNG ÁN KÉO -->
-            <button id="btn-open-plan-wizard-header" type="button" class="pendant-btn yellow !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Tạo phương án kéo hàng theo trình tự câu hỏi — dựng 3D trực tiếp" data-testid="plan-wizard-open">
-                <span>🧙</span> <span>Tạo Phương Án</span>
+            <!-- WIZARD XẾP KHỐI PHƯƠNG ÁN (DUY NHẤT 1 NÚT TRÊN THANH ĐỈNH) -->
+            <button id="btn-open-plan-wizard-header" type="button" class="pendant-btn yellow !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Xếp khối phương án nâng hạ trực quan kèm sơ đồ SVG" data-testid="plan-wizard-open">
+                <span>🧩</span> <span>Xếp Khối Phương Án</span>
             </button>
 
             <!-- NÚT MỞ/ĐÓNG BẢNG THÔNG SỐ (DRAWER TOGGLE) -->
-            <button id="btn-toggle-drawer" type="button" class="pendant-btn emerald !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Mở/Đóng Bảng Thông Số Kỹ Thuật (Phím 1-6 / Esc)" data-testid="drawer-toggle">
-                <span>📐</span> <span>Thông Số (1-6)</span>
+            <button id="btn-toggle-drawer" type="button" class="pendant-btn emerald !py-1 !px-2.5 text-[11px] font-extrabold shadow-lg flex items-center gap-1.5 ml-1" title="Mở/Đóng Bảng Thông Số Kỹ Thuật (Phím 1-5 / Esc)" data-testid="drawer-toggle">
+                <span>📐</span> <span>Thông Số (1-5)</span>
             </button>
         </div>
     </header>
@@ -553,14 +552,13 @@
                 </div>
             </div>
 
-            <!-- Thanh chuyển 6 Tab hiển thị 100% dạng Lưới 3x2 — TUYỆT ĐỐI KHÔNG CUỘN NGANG -->
-            <div class="grid grid-cols-3 gap-1.5 px-2.5 py-2 border-b border-slate-800 bg-slate-950/90 shrink-0" id="drawer-inner-tabs" role="tablist" aria-label="Các trang hiệu chỉnh">
-                <button class="drawer-inner-tab-btn active" data-drawer-tab="cargo" type="button" role="tab" data-testid="tab-cargo">📦 1. Hàng hóa</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="lugs" type="button" role="tab" data-testid="tab-lugs">📍 2. Điểm nâng</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="rig" type="button" role="tab" data-testid="tab-rig">🟠 3. Dầm ngáng</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="gear" type="button" role="tab" data-testid="tab-gear">⛓️ 4. Cáp treo</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🪝 5. Biên móc</button>
-                <button class="drawer-inner-tab-btn" data-drawer-tab="site" type="button" role="tab" data-testid="tab-site">🌍 6. Hiện trường</button>
+            <!-- Thanh chuyển 5 Tab chuẩn trình tự lập phương án kỹ sư -->
+            <div class="grid grid-cols-5 gap-1 px-2 py-1.5 border-b border-slate-800 bg-slate-950/90 shrink-0" id="drawer-inner-tabs" role="tablist" aria-label="Các trang hiệu chỉnh">
+                <button class="drawer-inner-tab-btn active" data-drawer-tab="cargo" type="button" role="tab" data-testid="tab-cargo">📦 1. Hàng</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="rig" type="button" role="tab" data-testid="tab-rig">🟠 2. Ngáng</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="lugs" type="button" role="tab" data-testid="tab-lugs">📍 3. Điểm</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="gear" type="button" role="tab" data-testid="tab-gear">⛓️ 4. Cáp</button>
+                <button class="drawer-inner-tab-btn" data-drawer-tab="crane" type="button" role="tab" data-testid="tab-crane">🪝 5. Móc/Site</button>
             </div>
 
             <!-- Drawer Scrollable Body containing 6 pages -->
@@ -569,10 +567,10 @@
                 <div id="drawer-page-cargo" class="drawer-page active space-y-3">
 
                 <div>
-                    <button type="button" id="btn-open-visual-cad-studio" class="w-full py-2 px-2 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/70 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" title="Tự vẽ &amp; ghép khối 3D trực quan kiểu Paint 3D / SolidCraft">
-                        <span>✏️</span>
-                        <span>Vẽ Khối 3D (CAD Studio)</span>
-                    </button>
+                    <a href="/studio/" id="btn-open-visual-cad-studio" class="w-full py-1.5 px-2.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/60 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow" style="text-decoration:none;" title="Mở SafeLift3D Studio — tạo/hiệu chỉnh khối 3D &amp; điểm móc chuẩn Lego">
+                        <span>🛠️</span>
+                        <span>Mở SafeLift3D Studio ↗</span>
+                    </a>
                 </div>
                     
 <!-- 1.1 Cargo Library (CARGO & LOAD TYPES) -->
@@ -3006,25 +3004,16 @@
         </div>
     </div>
 
-    <!-- 4. POPOVER HỒ SƠ & CHUẨN -->
-    <div id="dropdown-panel-docs" class="topbar-popover-panel hidden fixed bg-slate-950 border border-amber-500/50 rounded-xl shadow-2xl p-2.5 text-xs text-slate-200 select-none w-64 box-border pointer-events-auto space-y-1.5">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 pb-1 border-b border-slate-800">📋 Hồ Sơ Kỹ Thuật &amp; Thư Viện</div>
-        <button id="btn-open-compliance" type="button" class="w-full text-left pendant-btn emerald !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>🛡️</span> <span>Kiểm Tra An Toàn (Tham chiếu)</span>
-        </button>
-        <button id="btn-open-liftplan" type="button" class="w-full text-left pendant-btn yellow !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>📋</span> <span>Hồ Sơ Phương Án Nâng Hạ</span>
-        </button>
-        <button id="btn-open-plan-wizard" type="button" class="w-full text-left pendant-btn emerald !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>🧙</span> <span>Tạo Phương Án Kéo (Wizard)</span>
-        </button>
-        <button id="btn-quick-export-pdf" type="button" class="w-full text-left pendant-btn !py-1.5 !px-2.5 text-[11px] font-bold shadow bg-rose-700/90 hover:bg-rose-600 text-white border border-rose-400/80 flex items-center gap-2">
-            <span>📄</span> <span>Xuất Báo Cáo PDF</span>
-        </button>
+    <!-- 4. POPOVER HỒ SƠ & CHUẨN (COMPACT MENU LIST V4.5) -->
+    <div id="dropdown-panel-docs" class="topbar-popover-panel hidden fixed p-2 text-xs select-none pointer-events-auto space-y-1">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1.5 pb-1 border-b border-slate-800">📋 Hồ Sơ &amp; Thư Viện</div>
+        <button id="btn-open-compliance" type="button" class="up-menu-item"><span>🛡️</span><span>Kiểm Tra An Toàn</span></button>
+        <button id="btn-open-liftplan" type="button" class="up-menu-item"><span>📋</span><span>Hồ Sơ Phương Án</span></button>
+        <button id="btn-open-plan-wizard" type="button" class="hidden" aria-hidden="true" tabindex="-1">Xếp Khối Phương Án</button>
+        <button id="btn-open-3d-library" type="button" class="up-menu-item"><span>📦</span><span>Kho Tài Sản 3D</span></button>
+        <a href="/studio/" class="up-menu-item" style="text-decoration:none;"><span>🛠️</span><span>Mở SafeLift3D Studio ↗</span></a>
         <div class="h-px bg-slate-800 my-1"></div>
-        <button id="btn-open-3d-library" type="button" class="w-full text-left pendant-btn blue !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
-            <span>📚</span> <span>Thư Viện 3D &amp; Upload CAD</span>
-        </button>
+        <button id="btn-quick-export-pdf" type="button" class="up-menu-item is-primary"><span>📄</span><span>Xuất Báo Cáo PDF</span></button>
     </div>
 
     <!-- 5. POPOVER HỆ THỐNG -->

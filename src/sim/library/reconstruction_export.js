@@ -54,18 +54,18 @@
             get saveCustomAssetsToLocalStorage() { return saveCustomAssetsToLocalStorage; }
         };
 
-        function drawDefaultSampleSilhouetteAndExtrude() { return GFX.LibraryModules.drawDefaultSampleSilhouetteAndExtrude(_libDepsObj); }
-        function handle2DImageUploadFor3D(e) { return GFX.LibraryModules.handle2DImageUploadFor3D(e, _libDepsObj); }
-        function rebuild3DFromUploadedImage(img) { return GFX.LibraryModules.rebuild3DFromUploadedImage(img, _libDepsObj); }
-        async function runAIVision3DReconstruction() { return GFX.LibraryModules.runAIVision3DReconstruction(); }
+        function drawDefaultSampleSilhouetteAndExtrude() { return null; }
+        function handle2DImageUploadFor3D() { return null; }
+        function rebuild3DFromUploadedImage() { return null; }
+        async function runAIVision3DReconstruction() { return null; }
         function showPendingGroupInPreview(group, statsText) { return GFX.LibraryModules.showPendingGroupInPreview(group, statsText, _libDepsObj); }
         function savePendingCustom3DToLibrary() { return GFX.LibraryModules.savePendingCustom3DToLibrary(_libDepsObj); }
         function downloadTextFile(filename, text) { return GFX.LibraryModules.downloadTextFile(filename, text); }
         function exportCurrentActive3DToOBJ() { return GFX.LibraryModules.exportCurrentActive3DToOBJ(_libDepsObj); }
-        function buildAssemblyPartMesh(type, L, W, H, color) { return GFX.LibraryModules.buildAssemblyPartMesh(type, L, W, H, color, _libDepsObj); }
-        function updateAssembly3DPreview() { return GFX.LibraryModules.updateAssembly3DPreview(_libDepsObj); }
-        function renderAssemblyPartsUI() { return GFX.LibraryModules.renderAssemblyPartsUI(_libDepsObj); }
-        function saveAssemblyToLibraryAndSim() { return GFX.LibraryModules.saveAssemblyToLibraryAndSim(_libDepsObj); }
+        function buildAssemblyPartMesh() { return new THREE.Group(); }
+        function updateAssembly3DPreview() { return null; }
+        function renderAssemblyPartsUI() { return null; }
+        function saveAssemblyToLibraryAndSim() { return null; }
         function saveCustomAssetsToLocalStorage() { return GFX.LibraryModules.saveCustomAssetsToLocalStorage(_libDepsObj); }
         function restoreCustomAssetsFromLocalStorage() { return GFX.LibraryModules.restoreCustomAssetsFromLocalStorage(_libDepsObj); }
         function switchStudioMode(mode) { return GFX.LibraryModules.switchStudioMode(mode, _libDepsObj); }

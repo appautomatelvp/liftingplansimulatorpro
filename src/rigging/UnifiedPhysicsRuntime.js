@@ -42,12 +42,7 @@ export function installUnifiedPhysicsRuntime() {
     return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
   };
   const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
-
-  // Single unified physics engine: remove any legacy ON/OFF split button from the toolbar
-  const ensureToggleBtn = () => {
-    const stale = typeof document !== 'undefined' ? document.getElementById('btn-toggle-unified-physics') : null;
-    if (stale && stale.parentElement) stale.parentElement.removeChild(stale);
-  };
+  const ensureToggleBtn = () => { const stale = typeof document !== 'undefined' ? document.getElementById('btn-toggle-unified-physics') : null; if (stale?.parentElement) stale.parentElement.removeChild(stale); };
   const syncToggleLabel = () => {};
 
   async function warmUpBridge() {
@@ -58,11 +53,7 @@ export function installUnifiedPhysicsRuntime() {
       const fresh = await new BridgeClass({ fixedDt: 1 / 60, substeps: 6 }).init();
       if (!enabled) { fresh.dispose(); return; }
       warmBridge = fresh;
-    } catch (err) {
-      console.error('❌ [UNIFIED_PHYSICS - warmUp]: Không nạp sẵn được Rapier3D WASM', err);
-    } finally {
-      loading = false;
-    }
+    } catch (err) { console.error('❌ [UNIFIED_PHYSICS - warmUp]: Không nạp sẵn được Rapier3D WASM', err); } finally { loading = false; }
   }
 
   function populateBridgeFromExactPose(targetBridge, state, phy, activeCargoVisual, attachWorld, dunnageGroup = null) {

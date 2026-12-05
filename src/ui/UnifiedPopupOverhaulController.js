@@ -82,6 +82,17 @@ export function initUnifiedPopupOverhaulController(doc = document, win = window)
       });
       modeFileBtn.parentElement.appendChild(studioBtn);
     }
+    doc.getElementById('tab-mode-img3d')?.classList.add('hidden');
+    doc.getElementById('tab-mode-assembly')?.classList.add('hidden');
+    if (!doc.getElementById('btn-open-studio-page-link')) {
+      const studioLink = doc.createElement('a');
+      studioLink.id = 'btn-open-studio-page-link';
+      studioLink.href = '/studio/';
+      studioLink.className = 'pendant-btn emerald !py-1 !px-2 text-[10px] font-bold';
+      studioLink.style.textDecoration = 'none';
+      studioLink.textContent = isEnglish(win) ? '🛠️ SafeLift3D Studio ↗' : '🛠️ Mở SafeLift3D Studio ↗';
+      modeFileBtn.parentElement.appendChild(studioLink);
+    }
   }
 
   // Inject quick camera angle toolbar into 3D preview stage

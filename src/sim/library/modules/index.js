@@ -1,22 +1,10 @@
-// @purpose: Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2) nối qua GFX.LibraryModules
-export {
-  drawDefaultSampleSilhouetteAndExtrude,
-  handle2DImageUploadFor3D,
-  rebuild3DFromUploadedImage,
-  runAIVision3DReconstruction
-} from './Image2DTo3DReconstructor.js';
+// @purpose: Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2 + v4.5 cleanup) nối qua GFX.LibraryModules
 export {
   showPendingGroupInPreview,
   savePendingCustom3DToLibrary,
   downloadTextFile,
   exportCurrentActive3DToOBJ
 } from './Custom3DLibraryExport.js';
-export {
-  buildAssemblyPartMesh,
-  updateAssembly3DPreview,
-  saveAssemblyToLibraryAndSim
-} from './AssemblyPartsPreview.js';
-export { renderAssemblyPartsUI } from './AssemblyPartsUiRenderer.js';
 export {
   saveCustomAssetsToLocalStorage,
   restoreCustomAssetsFromLocalStorage,
