@@ -35,11 +35,30 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Dữ liệu nghiệp vụ dùng chung: người đăng nhập thật đọc/ghi; chỉ admin được xóa
-    match /artifacts/{appId}/public/data/{col}/{docId=**} {
-      allow read: if isUser();
+    // Hộp thư Feedback & Thống kê ngày: user thường chỉ được ghi, CHỈ admin mới được đọc/sửa/xóa
+    match /artifacts/{appId}/public/data/feedbacks/{feedbackId} {
+      allow create: if isUser();
+      allow read, update, delete: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/analytics_daily/{dayId} {
       allow create, update: if isUser();
-      allow delete: if isAdmin();
+      allow read, delete: if isAdmin();
+    }
+
+    // Dữ liệu theo công ty dưới artifacts/{appId}/public/data/companies/ (khớp firebase.js)
+    match /artifacts/{appId}/public/data/companies/{companyId}/members/{uid} {
+      allow read: if isUser() && request.auth.uid == uid;
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/companies/{companyId}/{col}/{docId=**} {
+      allow read, write: if isUser()
+        && exists(/databases/$(database)/documents/artifacts/$(appId)/public/data/companies/$(companyId)/members/$(request.auth.uid));
+    }
+
+    // Dữ liệu nghiệp vụ dùng chung: loại trừ các nhánh nhạy cảm đã siết riêng để không bị phép OR làm hở
+    match /artifacts/{appId}/public/data/{col}/{docId=**} {
+      allow read, create, update: if isUser() && !(col in ['feedbacks', 'analytics_daily', 'companies']);
+      allow delete: if isAdmin() && !(col in ['feedbacks', 'analytics_daily', 'companies']);
     }
 
     // Dữ liệu theo công ty/tenant: chỉ thành viên (có doc members/{uid})
@@ -50,6 +69,14 @@ service cloud.firestore {
     match /projects/{tenantId}/{col}/{docId=**} {
       allow read, write: if isUser()
         && exists(/databases/$(database)/documents/projects/$(tenantId)/members/$(request.auth.uid));
+    }
+    match /companies/{companyId}/members/{uid} {
+      allow read: if isUser() && request.auth.uid == uid;
+      allow write: if isAdmin();
+    }
+    match /companies/{companyId}/{col}/{docId=**} {
+      allow read, write: if isUser()
+        && exists(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid));
     }
 
     // Mọi đường dẫn khác: cấm hết

@@ -1,13 +1,13 @@
 ﻿# =============================================================================
-# GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên) rồi cập nhật MAP.
-#   ./scripts/auto_log.ps1 -Type feat -Summary "Them man hinh nhap luong vi can tinh tong" -Files "src/utils/payroll.js,src/App.jsx"
-# Type: feat | fix | refactor | docs | chore
+# GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên), cập nhật MAP & CANVAS_BRIDGE_BLUEPRINT (khi cần).
+#   ./scripts/auto_log.ps1 -Type feat -Summary "Them man hinh nhap luong" -Files "src/utils/payroll.js,src/App.jsx"
 # =============================================================================
 param (
     [ValidateSet("feat", "fix", "refactor", "docs", "chore")]
     [string]$Type = "chore",
     [Parameter(Mandatory = $true)][string]$Summary,
-    [string]$Files = ""
+    [string]$Files = "",
+    [switch]$UpdateBlueprint
 )
 $ErrorActionPreference = "Continue"
 $Root = (Get-Location).Path
@@ -35,3 +35,7 @@ Write-Host "Đã ghi HISTORY: [$Type] $Summary" -ForegroundColor Green
 
 $Map = Join-Path $PSScriptRoot "auto_map.ps1"
 if (Test-Path $Map) { & $Map }
+
+$BpScript = Join-Path $PSScriptRoot "auto_canvas_blueprint.ps1"
+$ShouldBp = $UpdateBlueprint -or ($Files -match 'package\.json|tailwind|vite\.config|\.css|components/|STATE\.md')
+if ($ShouldBp -and (Test-Path $BpScript)) { & $BpScript }

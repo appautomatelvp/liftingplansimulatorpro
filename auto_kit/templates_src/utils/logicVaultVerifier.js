@@ -1,4 +1,5 @@
-// [LOCKED] - BỘ KIỂM CHỨNG ĐỘ CHÍNH XÁC CÔNG THỨC TOÁN HỌC & KỸ THUẬT (V4.5)
+// [LOCKED] - BỘ KIỂM CHỨNG ĐỘ CHÍNH XÁC CÔNG THỨC TOÁN HỌC & KỸ THUẬT (V7.6)
+// @purpose: Chạy bộ số chuẩn Golden Test để phát hiện sớm sai lệch công thức tính toán
 export function verifyGoldenLogicVault(moduleName, calculateFn, testCases) {
   let passed = 0;
   testCases.forEach((tc) => {

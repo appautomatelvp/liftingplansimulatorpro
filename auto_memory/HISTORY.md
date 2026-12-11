@@ -1,6 +1,22 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-07 14:11 [feat] Kiem toan Red-Team & gia co toan dien AI Start Kit Pro V7.5: dong bo 4 file auto_kit, du 18 cap Skills/Rules, them cong anti-drift + _INBOX_HTML + Firebase tong quat trong auto_check, chong treo Playwright --reporter=list + sua nhan trung thuc PowerShell 5.1 trong auto_verify, Zero-Edit _KIT_UPGRADE_SYNC (82 file) & bo test kit_governance_and_scripts.test.js (108/108 Vitest 612 tests + Playwright xanh)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: auto_kit/debug.md,auto_kit/upgrade.md,auto_kit/ship.md,auto_kit/secure.md,.agents/skills/*,.cursor/rules/*,scripts/auto_check.ps1,scripts/auto_handoff.ps1,scripts/auto_verify.ps1,scripts/auto_export_kit_sync.ps1,test/kit_governance_and_scripts.test.js,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 14:00 [feat] Bo sung _INBOX_HTML/ cho file HTML tinh nang moi, scripts/auto_export_context.ps1 xuat goi 1 file hoi AI ngoai (che PII 1B), va scripts/auto_export_kit_sync.ps1 dong goi nguoc ve repo AI START KIT PRO (V7.5)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: _INBOX_HTML/README.md,.gitignore,scripts/auto_export_context.ps1,scripts/auto_export_kit_sync.ps1,scripts/auto_map.ps1,scripts/auto_check.ps1,scripts/auto_backup.ps1,scripts/manual_ban_giao.ps1,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,LENH_AT.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 13:53 [feat] Bo sung 4 thoi quen van hanh vao AI Start Kit Pro V7.4: tram tiep suc doi Gmail (auto_handoff.ps1 + HANDOFF.md), ghim mac dinh Cloud + xac nhan main, Che do CLEAR ban giao 5 nhom Leak Scanner, va quy trinh ghep file HTML tinh nang moi (upgrade.md Phan 0B)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: scripts/auto_handoff.ps1,auto_memory/HANDOFF.md,scripts/auto_check.ps1,scripts/manual_ban_giao.ps1,auto_kit/cloud.md,auto_kit/handover.md,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,LENH_AT.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 13:45 [docs] Kiem toan & nang cap he thong bo nho + tu kiem chung AI Start Kit Pro (auto_map bo tran 500 file + doc LOCKED tu STATE, auto_check them cong 24KB/CONTEXT/LOCKED, them auto_verify.ps1 6 cong, cap nhat AGENTS/upgrade.md va tai lieu doi chieu)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: scripts/auto_map.ps1,scripts/auto_check.ps1,scripts/auto_verify.ps1,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,auto_memory/CONTEXT.md,STATE.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
 ## 2026-12-05 21:01 [feat] v4.6.1 PRODUCTION: Them o tick dieu khoan, tu xoa tai khoan, va 12 chuoi EN i18n, bat VITE_APP_ENV=production tren Cloudflare Pages
 - Nhánh: main | Commit trước đó: 05a78f7
 - File: STATE.md,auto_memory/CONTEXT.md,src/saas/account_privacy_delete.js,src/saas/auth_screen.js,src/saas/auth_rate_limit.js,src/saas/workspace_views.js,src/saas/workspace_dashboard.js,src/sim/session/presets/UiDictV4Release.js,src/sim/session/presets/UiI18nEngine.js,src/ui/FiveTabFlowEnhancer.js,test/auth_screen.test.js,e2e/emulator_helpers.js

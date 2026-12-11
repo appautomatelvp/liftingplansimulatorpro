@@ -138,7 +138,7 @@ $Cur.vercel = $vc
 $cf = @{ Text = ""; Detail = ""; Cli = $false; Used = $false; LoggedIn = $false }
 $wr = Get-ChildItem $Root -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^wrangler\.(toml|json|jsonc)$' } | Select-Object -First 1
 if ($wr) { $cf.Used = $true; $nm = [regex]::Match((Get-Content $wr.FullName -Raw), '"?name"?\s*[=:]\s*"([^"]+)"'); $cf.Text = "$($wr.Name)" + $(if ($nm.Success) { " (name: $($nm.Groups[1].Value))" } else { "" }) }
-elseif (Test-Path (Join-Path $Root "functions")) { $cf.Used = $true }
+elseif ((Test-Path (Join-Path $Root "functions")) -and (@(Get-ChildItem (Join-Path $Root "functions") -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne ".gitkeep" }).Count -gt 0)) { $cf.Used = $true }
 $cfCli = Get-CliPrefix "wrangler"
 if ($cfCli) {
     $cf.Cli = $true

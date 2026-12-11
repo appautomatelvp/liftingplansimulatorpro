@@ -1,11 +1,11 @@
-# @3d / @saas — MODULE CHUYÊN SÂU: MÔ PHỎNG 3D KỸ THUẬT & SAAS THƯƠNG MẠI (V7)
-**Đúc kết từ 2 dự án đỉnh cao nhất trong `PHUONG PROJECT`:**
-1. **`LIFTING PLAN SIMULATOR PRO` (`SafeLift3D`)** — Kiến trúc mô phỏng 3D & vật lý công nghiệp.
+# @3d / @saas — MODULE CHUYÊN SÂU: MÔ PHỎNG 3D KỸ THUẬT & SAAS THƯƠNG MẠI (V7.5)
+**Đúc kết từ 2 dòng dự án tiêu biểu trong `PHUONG PROJECT`:**
+1. **`LIFTING PLAN SIMULATOR PRO`** — Kiến trúc mô phỏng 3D & vật lý công nghiệp.
 2. **`CARBOOK` & `ROSTER2`** — Kiến trúc SaaS đa người dùng, thanh toán tự động & xử lý dữ liệu lớn.
 
 ---
 
-## MODULE A: LUẬT KIẾN TRÚC CHO APP MÔ PHỎNG 3D & VẬT LÝ (`SafeLift3D` Standard)
+## MODULE A: LUẬT KIẾN TRÚC CHO APP MÔ PHỎNG 3D & VẬT LÝ (`3D Physics Quarantine Standard`)
 
 1. **Luật Cách Ly Vật Lý (`Physics Quarantine` - `ADR-003`):**
    - Toàn bộ thư viện vật lý (`@dimforge/rapier3d-compat`, `cannon-es`) chỉ được phép gọi bên trong `/src/core/physics-world/` thông qua lớp trung gian `IPhysicsBackend.js` và `PhysicsWorldManager.js`.
@@ -19,7 +19,7 @@
      - Texture màu (`map`, `emissiveMap`) dùng `THREE.SRGBColorSpace`; texture vật lý (`normalMap`, `roughnessMap`, `metalnessMap`) dùng `THREE.NoColorSpace`.
    - Luôn hỗ trợ 3 mức chất lượng (`QUALITY_TIERS`: `low`, `medium`, `high`) và giải phóng bộ nhớ (`geometry.dispose()`, `material.dispose()`) khi đổi cảnh.
 4. **Luật Tách Môi Trường Staging vs Production (`deployment_environment.js`):**
-   - Mọi dự án 3D/SaaS lớn phải tách riêng biến môi trường Preview/Staging (VD: `safelift3d-staging`) và Production (`safelift3d`) trên Cloudflare Pages / Vercel kèm App Check (`ReCaptchaEnterpriseProvider`).
+   - Mọi dự án 3D/SaaS lớn phải tách riêng biến môi trường Preview/Staging (VD: `myapp-staging`) và Production (`myapp`) trên Cloudflare Pages / Vercel kèm App Check (`ReCaptchaEnterpriseProvider`).
 
 ---
 

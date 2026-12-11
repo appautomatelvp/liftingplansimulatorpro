@@ -8,5 +8,5 @@ Kiểm từng mục, báo kết quả bằng bảng ✅/❌ + cách sửa tiến
 5. Role (admin/member) lưu ở đâu? User có tự sửa được role/gói cước của mình không? Rules phải chặn.
 6. Dữ liệu người dùng nhập có đi vào `innerHTML` không? → đổi `textContent`.
 7. Có `console.log` token/mật khẩu/dữ liệu cá nhân không?
-8. Chạy `./scripts/auto_check.ps1` và đưa kết quả vào báo cáo.
+8. Chạy `./scripts/auto_verify.ps1` (đã gồm `auto_check.ps1`, test & build) và đưa kết quả vào báo cáo.
 Sửa lỗi ❌ thuộc nhóm đổi Rules/đăng nhập = việc LỚN: backup trước, và nhóm "DỪNG HỎI" nếu đụng dữ liệu khách đang dùng.

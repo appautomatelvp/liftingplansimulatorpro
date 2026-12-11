@@ -9,7 +9,7 @@
 2. **Tự chốt 5 quyết định cốt lõi bằng Phương án Mặc định Tối ưu** (trừ khi thông tin quá thiếu không thể đoán, lúc đó chỉ hỏi tối đa 1–2 câu ngắn kèm đề xuất):
    - **Quyết định 1 (Khung Kiến Trúc & Dòng Giao Diện):**
      - Khung A: SaaS React+Vite (`CARBOOK`/`ROSTER2`) — mặc định cho app quản lý/nhập liệu/PWA.
-     - Khung B: 3D Engineering (`SafeLift3D`) — cho mô phỏng 3D/vật lý.
+     - Khung B: 3D Engineering (`3D Physics Quarantine`) — cho mô phỏng 3D/vật lý.
      - Khung C: Dashboard Vanilla JS (`SHIFTREPORT`) — cho bảng tính/báo cáo nhẹ.
    - **Quyết định 2 (Đầu vào & Công thức `/core` hoặc `/utils`):** Xác định các thông số đầu vào, công thức tính toán cốt lõi và ngưỡng cảnh báo Xanh/Vàng/Đỏ.
    - **Quyết định 3 (Lưu trữ & Phạm vi Dữ liệu):** Khởi động 0ms từ `localStorage` (`safeWriteLocalStore` / `withoutDataUrls`) + đồng bộ Firestore qua `prepareFirestorePayload()` tại nhánh `artifacts/{appId}/public/data/...` (chia `weekDoc` nếu là lịch/nhật ký dài ngày).

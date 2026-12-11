@@ -1,0 +1,5 @@
+---
+description: Ghi trạm tiếp sức auto_memory/HANDOFF.md khi đổi tài khoản Gmail hoặc hết quota (gõ @handoff / đổi nick)
+alwaysApply: false
+---
+Founder gọi lệnh @handoff / đổi nick. Chạy ./scripts/auto_handoff.ps1 ghi rõ việc đang làm, mạch suy nghĩ/quyết định vừa chốt, cách đã loại trừ và lệnh kế tiếp vào auto_memory/HANDOFF.md, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).

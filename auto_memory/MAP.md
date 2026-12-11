@@ -1,9 +1,19 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-05 21:01 | Nhánh: main | Commit cuối: 05a78f7 Gop feat/safelift3d-v4-aaa-upgrade : SafeLift3D v4.6.1 stable (AAA graphics, /studio/ CAD, 6-tab SVG UI, rules synced) (17 minutes ago)
-Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-11 15:06 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: afaf7a1 chore(release): SafeLift3D v4.6.1 production readiness (VN privacy consent, self-delete, EN i18n parity) (6 days ago)
+Tổng: 701 file, 220623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2884 dòng)
+- backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
+- backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
+- backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css (304 dòng)
+- backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css (1657 dòng)
+- backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
+- backsweep.com/backsweep.com/assets/index-CE_mS--q.js (11644 dòng)
+- backsweep.com/backsweep.com/assets/module-BTz9kJpb.js (12496 dòng)
+- backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js (32214 dòng)
+- backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js (1139 dòng)
+- backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts (361 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -30,8 +40,8 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/library/core.js (538 dòng)
 - src/sim/library/parsers.js (646 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
-- src/sim/physics/footprint_rig.js (849 dòng)
-- src/sim/physics/hoist_contacts.js (1118 dòng)
+- src/sim/physics/footprint_rig.js (866 dòng)
+- src/sim/physics/hoist_contacts.js (1130 dòng)
 - src/sim/physics/step_engine.js (912 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (916 dòng)
@@ -39,15 +49,79 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 - src/sim/state.js (615 dòng)
 - src/sim/telemetry.js (1054 dòng)
 - src/sim/weather_fx.js (596 dòng)
+- src/styles/app.css (1023 dòng)
+- test/cable_morphology_and_deformation.test.js (426 dòng)
+- test/custom_slings.test.js (712 dòng)
+- test/engineering.test.js (410 dòng)
+- test/firestore-rules-emulator.mjs (351 dòng)
+- test/physics_master_blueprint.test.js (524 dòng)
+- test/rigging.test.js (1375 dòng)
+- test/rigging_physics_and_alarms.test.js (305 dòng)
+- test/v3_ruler_drag_hoist_sts_gear_regression.test.js (449 dòng)
 
 ## 🔒 File đã khóa [LOCKED]
+- firestore.rules
+- src/core/CraneLoadChartEngine.js
+- src/core/DeformableSteelStructure.js
+- src/core/GroundPressureEngine.js
+- src/core/PhysicalCableSolver.js
+- src/core/physics-world/CannonBackend.js
+- src/core/physics-world/ConstraintGraph.js
+- src/core/physics-world/FixedStepLoop.js
+- src/core/physics-world/index.js
+- src/core/physics-world/IPhysicsBackend.js
+- src/core/physics-world/PhysicsWorldManager.js
+- src/core/physics-world/QUARANTINE.md
+- src/core/physics-world/RapierBackend.js
+- src/core/physics-world/RiggingCompoundColliders.js
+- src/core/physics-world/RiggingMultibodyBridge.js
+- src/core/physics-world/Units.js
+- src/core/standards/belowTheHook.js
+- src/core/standards/chain.js
+- src/core/standards/hardware.js
+- src/core/standards/index.js
+- src/core/standards/RiggingRuleEngine.js
+- src/core/standards/slingAngle.js
+- src/core/standards/steelGrades.js
+- src/core/standards/syntheticSling.js
+- src/core/standards/wireRope.js
 - src/seo/mini_tools_engine.js
+- src/sim/cargo.js
+- src/sim/gear.js
+- src/sim/library.js
+- src/sim/manifest.js
+- src/sim/physics.js
+- src/sim/rigging.js
+- src/sim/session.js
+- src/utils/firestoreSanitize.js
+- src/utils/localDataStore.js
+- test/seo_mini_tools.test.js
 
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
 | `academy/index.html` | 79 |  |
 | `app/index.html` | 2884 |  ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
+| `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css` | 304 | cc-main { ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css` | 1657 | cc-main { ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js` | 1210 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/index-C2R-9yT7.css` | 1 |  |
+| `backsweep.com/backsweep.com/assets/index-CE_mS--q.js` | 11644 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/module-BTz9kJpb.js` | 12496 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js` | 32214 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
+| `backsweep.com/backsweep.com/assets/Stage-FFo97o-l.css` | 102 |  |
+| `backsweep.com/backsweep.com/ingest/array/phc_rPHALsy27LnPwtcAC8iJ8X4FcnV7uvFxXA7Sbn9RG5Fs/config.js` | 76 |  |
+| `backsweep.com/backsweep.com/ingest/i/v0/e/index.html` | 1 |  |
+| `backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js` | 1139 |  ⚠️>300 |
+| `backsweep.com/backsweep.com/ingest/static/src/entrypoints/web-vitals-with-attribution.ts` | 56 |  |
+| `backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts` | 361 |  ⚠️>300 |
+| `backsweep.com/backsweep.com/studio/crust-brush-bar.html` | 289 |  ⚠️>250 |
+| `backsweep.com/static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092.html` | 124 |  |
+| `backsweep.com/wasm---wasm/9bb51b96.html` | 228 |  |
+| `docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md` | 79 |  |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
 | `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
@@ -82,7 +156,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
-| `firestore.rules` | 307 |  |
+| `firestore.rules` | 307 |  🔒 |
 | `gallery/index.html` | 37 |  |
 | `index.html` | 197 |  |
 | `jsconfig.json` | 19 |  |
@@ -95,18 +169,28 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `README.md` | 81 |  |
 | `scripts/architecture-gate.mjs` | 45 |  |
 | `scripts/audit-container-glbs.mjs` | 138 | Script kiểm toán nhị phân trực tiếp 46 file .glb Container ISO v8.0 (Box3 thực tế, trục dài, minY, deckTopY, vật liệu & quét thương hiệu thứ 3) |
-| `scripts/auto_backup.ps1` | 97 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
-| `scripts/auto_check.ps1` | 128 | KIỂM TRA SỨC KHỎE DỰ ÁN (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
+| `scripts/auto_backup.ps1` | 103 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
+| `scripts/auto_canvas_blueprint.ps1` | 238 | Tự động tạo/cập nhật auto_memory/CANVAS_BRIDGE_BLUEPRINT.md và xuất 1 file kéo thả duy nhất _canvas_modules/READY_FOR_GEMINI_WEB.md (< 15 KB, đã che sạch email/tài khoản cá nhân) cho Gemini Web Canvas |
+| `scripts/auto_check.ps1` | 301 | KIỂM TRA SỨC KHỎE DỰ ÁN V8.2 (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
 | `scripts/auto_cloud.ps1` | 305 | KIỂM TRA & LIÊN KẾT TÀI KHOẢN CLOUD CỦA THƯ MỤC DỰ ÁN (CHỐNG PUSH / DEPLOY NHẦM NICK) |
-| `scripts/auto_log.ps1` | 37 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên) rồi cập nhật MAP. |
-| `scripts/auto_map.ps1` | 101 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
+| `scripts/auto_export_context.ps1` | 170 | Gom gọn ngữ cảnh dự án + luật + [LOCKED] + file code mục tiêu thành 1 file duy nhất (_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md) để hỏi/kiểm thử độc lập trên Claude/Gemini Web (đã che email/Cloud cá nhân) |
+| `scripts/auto_export_kit_sync.ps1` | 133 | Gom toàn bộ file nâng cấp dùng chung của AI Start Kit Pro V8.2 từ dự án hiện tại vào _KIT_UPGRADE_SYNC/ (kèm SYNC_MANIFEST.md, loại sạch 100% file & chuỗi đặc thù dự án) |
+| `scripts/auto_handoff.ps1` | 67 | Ghi trạm tiếp sức phiên (auto_memory/HANDOFF.md) để đổi tài khoản Gmail Antigravity không bị đứt mạch suy nghĩ |
+| `scripts/auto_log.ps1` | 41 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên), cập nhật MAP & CANVAS_BRIDGE_BLUEPRINT (khi cần). |
+| `scripts/auto_map.ps1` | 149 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
+| `scripts/auto_sync_brain.ps1` | 282 | Tự động đồng bộ ảnh chụp dự án (AUTO_SNAPSHOT), brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai mỗi khi git commit (fail-safe tuyệt đối, không bao giờ làm lỗi commit) |
+| `scripts/auto_sync_brain.sh` | 88 | Đồng bộ auto_memory/brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux, fail-safe luôn exit 0) |
+| `scripts/auto_verify.ps1` | 121 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E) phục vụ vòng lặp tự phát hiện & tự sửa lỗi |
 | `scripts/capture-cargo-thumbs.mjs` | 205 | Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 23 khối kiện hàng 3D thật (15 nhóm Container ISO + 8 Hàng Dự Án) cho Cẩm nang 2D |
 | `scripts/capture-screens.js` | 56 |  |
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
 | `scripts/generate-sitemap.mjs` | 55 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
-| `scripts/manual_ban_giao.ps1` | 167 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
+| `scripts/link-second-brain.ps1` | 271 | Khởi tạo & nối Kho Trung Tâm Bộ Não Thứ Hai (Obsidian-ready) vào dự án hiện tại bằng Directory Junction (không cần Admin), cập nhật .gitignore và cài Git post-commit hook |
+| `scripts/link-second-brain.sh` | 156 | Khởi tạo & nối Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux symlink), cập nhật .gitignore và cài Git post-commit hook |
+| `scripts/manual_ban_giao.ps1` | 234 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
 | `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
+| `scripts/manual_sync_brain_git.ps1` | 122 | Sao lưu thủ công có kiểm duyệt (Cỗ máy thời gian Git) cho Kho Trung Tâm Bộ Não Thứ Hai (hiển thị diff -> hỏi xác nhận Y/N -> commit & push GitHub Private Repo) |
 | `src/academy/academy.css` | 189 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D Công Khai SafeLift3D 3.0 (tab chuyên mục, ô tìm kiếm, sơ đồ SVG & nút vào 3D) |
 | `src/academy/academy_3d_param_ui.js` | 170 | Dựng và gắn sự kiện hộp điều khiển thống nhất trong Modal 3D Cẩm nang: Trọng lượng, Có hàng/Rỗng, Vách/Bạt/Thanh ngang, OOG 5 chiều độc lập (Flat Rack/Platform) & Open Top OOG |
 | `src/academy/academy_3d_scene.js` | 148 | Hàm phụ trợ quản lý cảnh Three.js, giải phóng VRAM triệt để & dựng khung đo L×W×H cho Trình xem 3D Cẩm nang |
@@ -148,15 +232,15 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/core/AssetSpecs.js` | 446 |  ⚠️>300 |
 | `src/core/AutoBeamLengthPolicy.js` | 34 | Hàm thuần SI (0 DOM/Three.js) tự động tính chiều dài dầm ngáng (Spreader/Lifting Beam) khớp chuẩn bước gù ISO hoặc mô-đun theo chiều dài kiện hàng |
 | `src/core/CadSolidSchema.js` | 257 | Lõi dữ liệu tham số chuẩn SI cho Visual 3D CAD Studio (10+ hình khối, khối đùn 2D Extrude, tổng tải trọng chung 3B, tính CoG theo thể tích, Undo/Redo 50 bước, nhân bản/gương đối xứng — cách ly tuyệt đối khỏi DOM/Three.js) ⚠️>250 |
-| `src/core/CraneLoadChartEngine.js` | 281 |  ⚠️>250 |
+| `src/core/CraneLoadChartEngine.js` | 281 |  🔒 ⚠️>250 |
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
-| `src/core/DeformableSteelStructure.js` | 245 |  |
+| `src/core/DeformableSteelStructure.js` | 245 |  🔒 |
 | `src/core/DualHookTandemEngine.js` | 155 | Lõi cân bằng tĩnh học thuần SI cho Chế độ 2 Móc Cẩu (Dual-Hook Tandem Lift & Upending 0°→90°) với 2 Biên Móc Tham Khảo độc lập |
 | `src/core/ElasticSlingEngine.js` | 450 |  ⚠️>300 |
 | `src/core/EngineeringDisclaimer.js` | 36 | Nguồn chân lý song ngữ cho nhãn Tham chiếu Nguyên lý Cơ học, Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật & Ghi công Nhạc Demo (SafeLift3D 3.0) |
 | `src/core/EngineeringEngine.js` | 661 |  ⚠️>300 |
 | `src/core/EnterpriseInspectionPlanner.js` | 182 | Lõi quản trị Kho Dụng cụ Doanh nghiệp B2B (đánh giá hạn kiểm định, tự khóa thiết bị quá hạn, xuất Báo cáo Kế hoạch Kiểm định PDF/CSV & Header Method Statement) |
-| `src/core/GroundPressureEngine.js` | 238 |  |
+| `src/core/GroundPressureEngine.js` | 238 |  🔒 |
 | `src/core/HitchAndPlaybookEngine.js` | 185 | Lõi cơ học thuần SI cho 3 kiểu buộc dây (Direct/Choker/Basket), tính rút chỉnh Pa-lăng xích cân bằng CoG và 6 Bài mẫu Chuyên gia (Expert Playbooks) |
 | `src/core/HookEnvelopeEngine.js` | 106 | Lõi tính toán thuần SI cho Biên Móc Cẩu Tham Khảo (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — không phụ thuộc bảng tải hãng cẩu) |
 | `src/core/HullOptimizer.js` | 322 |  ⚠️>300 |
@@ -170,18 +254,18 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
 | `src/core/OhfSpecs.js` | 91 | Nguồn chân lý thuần SI (0 DOM/Three.js) cho 3 mẫu Khung Nâng Quá Khổ OHF (Over-Height Frame 20ft/40ft/45ft) gắn dưới Ngáng cẩu STS Spreader |
-| `src/core/PhysicalCableSolver.js` | 199 |  |
-| `src/core/physics-world/CannonBackend.js` | 185 |  |
-| `src/core/physics-world/ConstraintGraph.js` | 158 |  |
-| `src/core/physics-world/FixedStepLoop.js` | 73 |  |
-| `src/core/physics-world/index.js` | 24 |  |
-| `src/core/physics-world/IPhysicsBackend.js` | 106 |  |
-| `src/core/physics-world/PhysicsWorldManager.js` | 210 |  |
-| `src/core/physics-world/QUARANTINE.md` | 15 |  |
-| `src/core/physics-world/RapierBackend.js` | 249 |  |
-| `src/core/physics-world/RiggingCompoundColliders.js` | 250 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật |
-| `src/core/physics-world/RiggingMultibodyBridge.js` | 249 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js |
-| `src/core/physics-world/Units.js` | 46 |  |
+| `src/core/PhysicalCableSolver.js` | 199 |  🔒 |
+| `src/core/physics-world/CannonBackend.js` | 185 |  🔒 |
+| `src/core/physics-world/ConstraintGraph.js` | 158 |  🔒 |
+| `src/core/physics-world/FixedStepLoop.js` | 73 |  🔒 |
+| `src/core/physics-world/index.js` | 24 |  🔒 |
+| `src/core/physics-world/IPhysicsBackend.js` | 106 |  🔒 |
+| `src/core/physics-world/PhysicsWorldManager.js` | 210 |  🔒 |
+| `src/core/physics-world/QUARANTINE.md` | 15 |  🔒 |
+| `src/core/physics-world/RapierBackend.js` | 249 |  🔒 |
+| `src/core/physics-world/RiggingCompoundColliders.js` | 250 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật 🔒 |
+| `src/core/physics-world/RiggingMultibodyBridge.js` | 249 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js 🔒 |
+| `src/core/physics-world/Units.js` | 46 |  🔒 |
 | `src/core/PortCompatibilityEngine.js` | 113 | Bộ giải Giao thức Khớp nối Lego thuần SI (0 DOM/Three.js) kiểm tra ghép cổng PORT_*, dung sai chốt-lỗ, WLL và khoảng cách tiếp xúc thép-thép rA + rB (0mm xuyên) |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
@@ -189,15 +273,15 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/core/RiskAssessmentReport.js` | 232 | Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF |
 | `src/core/RopeConstraint.js` | 115 |  |
 | `src/core/SimulationEngine.js` | 560 |  ⚠️>300 |
-| `src/core/standards/belowTheHook.js` | 141 |  |
-| `src/core/standards/chain.js` | 160 |  |
-| `src/core/standards/hardware.js` | 133 |  |
-| `src/core/standards/index.js` | 15 |  |
-| `src/core/standards/RiggingRuleEngine.js` | 250 |  |
-| `src/core/standards/slingAngle.js` | 81 |  |
-| `src/core/standards/steelGrades.js` | 99 |  |
-| `src/core/standards/syntheticSling.js` | 112 |  |
-| `src/core/standards/wireRope.js` | 101 |  |
+| `src/core/standards/belowTheHook.js` | 141 |  🔒 |
+| `src/core/standards/chain.js` | 160 |  🔒 |
+| `src/core/standards/hardware.js` | 133 |  🔒 |
+| `src/core/standards/index.js` | 15 |  🔒 |
+| `src/core/standards/RiggingRuleEngine.js` | 250 |  🔒 |
+| `src/core/standards/slingAngle.js` | 81 |  🔒 |
+| `src/core/standards/steelGrades.js` | 99 |  🔒 |
+| `src/core/standards/syntheticSling.js` | 112 |  🔒 |
+| `src/core/standards/wireRope.js` | 101 |  🔒 |
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
@@ -339,7 +423,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/saas/i18n.js` | 16 | Định dạng khóa ngôn ngữ SaaS và hộp thoại góp ý theo ngôn ngữ hiện tại |
 | `src/saas/plan_snapshot.js` | 173 | Chuẩn hóa dữ liệu thiết bị và đóng gói/giải mã/di trú snapshot phương án nâng hạ |
 | `src/saas/runtime_flags.js` | 63 |  |
-| `src/saas/saas.css` | 297 | saas-root[hidden] { display: none !important; } |
+| `src/saas/saas.css` | 297 | saas-root[hidden] { display: none !important; } ⚠️>250 |
 | `src/saas/session.js` | 286 |  ⚠️>250 |
 | `src/saas/session_entitlements_bridge.js` | 107 | Cầu nối đồng bộ Ma trận Gói Dịch vụ realtime (system_config/tier_entitlements) vào phiên làm việc 3D và xử lý tuyến xem trước chỉ đọc /share/:id không cần đăng nhập |
 | `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
@@ -361,7 +445,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
-| `src/sim/cargo.js` | 6 |  |
+| `src/sim/cargo.js` | 6 |  🔒 |
 | `src/sim/cargo/containers_iso.js` | 1456 |  ⚠️>300 |
 | `src/sim/cargo/meshes/BeamCatalogAndMass.js` | 182 | Danh mục thanh dầm, cấu hình nhịp LP, đường kính ống, tự động khớp chiều dài dầm ngáng và từ điển dự phòng cho bộ ngáng |
 | `src/sim/cargo/meshes/BeamHardwareDressing.js` | 116 | Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích Modulift, vòng gân, điểm chọn, ma ní khớp) |
@@ -382,7 +466,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/cargo/specialty_meshes.js` | 227 |  |
 | `src/sim/compliance.js` | 633 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
-| `src/sim/gear.js` | 6 |  |
+| `src/sim/gear.js` | 6 |  🔒 |
 | `src/sim/gear/editor.js` | 206 |  |
 | `src/sim/gear/modules/CargoInspectorIsoAndCog.js` | 206 | Dựng Cargo Inspector phần khung container ISO/kích thước tự do, trọng lượng/tare và cụm chỉnh trọng tâm CoG trong Gear Editor |
 | `src/sim/gear/modules/CargoInspectorOogSection.js` | 138 | Dựng phần chỉnh kiện hàng quá khổ OOG (Flat Rack / Open Top / Platform) trong Cargo Inspector của Gear Editor |
@@ -407,7 +491,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/gear/modules/ViewportPointerDownHandler.js` | 192 | Xử lý sự kiện nhấn chuột xuống trên khung nhìn 3D (cắt cáp, Ctrl-marquee, chọn thiết bị, bắt đầu kéo móc/CoG/LP/Yaw/Thước) |
 | `src/sim/gear/modules/ViewportPointerMoveUpHandler.js` | 227 | Xử lý sự kiện di chuyển & thả chuột trên khung nhìn 3D (kéo CoG 3 trục, thước cao độ, góc yaw, móc cẩu, LP và hoàn tất Ctrl-click/marquee) |
 | `src/sim/gear/park_apply.js` | 81 |  |
-| `src/sim/library.js` | 6 |  |
+| `src/sim/library.js` | 6 |  🔒 |
 | `src/sim/library/core.js` | 538 |  ⚠️>300 |
 | `src/sim/library/modules/CameraBehaviorModes.js` | 86 | Chuyển đổi 4 chế độ hành vi camera (Follow, Giữ/Lock, Xoay Góc, Flycam) và đồng bộ góc quỹ đạo Flycam |
 | `src/sim/library/modules/CameraFocusAndCinema.js` | 194 | Xác định đối tượng lấy nét camera (Hook/CoG/LP/Cargo), ghi đè tiêu điểm tạm và chuyển cảnh tween điện ảnh |
@@ -422,15 +506,16 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 646 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
 | `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
-| `src/sim/manifest.js` | 39 |  |
-| `src/sim/physics.js` | 6 |  |
+| `src/sim/manifest.js` | 39 |  🔒 |
+| `src/sim/physics.js` | 6 |  🔒 |
 | `src/sim/physics/beams/BeamRestAndVisuals.js` | 79 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
-| `src/sim/physics/beams/BeamSeedingAndAttach.js` | 182 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
+| `src/sim/physics/beams/BeamSeedingAndAttach.js` | 184 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
 | `src/sim/physics/beams/BeamSolidDepenetration.js` | 242 | Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu |
 | `src/sim/physics/beams/CableEndComplianceAndBeamGeo.js` | 201 | Tính độ mềm/xung đầu dây XPBD, hình học đoạn dầm ngáng và hộp va chạm thân cẩu |
 | `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 72 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
-| `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 202 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
-| `src/sim/physics/beams/index.js` | 118 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 205 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
+| `src/sim/physics/beams/index.js` | 126 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
+| `src/sim/physics/beams/MultiTierRiggingLayout.js` | 80 | Tính toán khoảng cách phân tầng, sàn tựa theo tầng và chiều cao cấu trúc cho dầm nhiều tầng (4/8 điểm) |
 | `src/sim/physics/beams/StructuralDeformationStep.js` | 138 | Tính độ võng uốn Euler-Bernoulli và góc xoắn Saint-Venant cho dầm ngáng và sàn thép kiện hàng |
 | `src/sim/physics/beams/StsHeadblockAndTwistlock.js` | 187 | Điều khiển bám Trolley của Headblock STS và khóa chốt Twistlock trực tiếp vào container |
 | `src/sim/physics/beams/StsSpreaderSeating.js` | 225 | Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp, Khung quá khổ OHF +2.0m hoặc treo cáp) |
@@ -455,14 +540,14 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/physics/cables/XpbdLoadPublisher.js` | 156 | Xuất sức căng cáp XPBD, kiểm tra ứng suất ma ní và kích hoạt đứt cáp Zone-3 tách từ cables_break.js |
 | `src/sim/physics/cables_break.js` | 127 | Mặt tiền mỏng nối 9 module vật lý đứt cáp, xuất tải XPBD và tốc độ tời (Strangler Fig Wave 8) |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
-| `src/sim/physics/footprint_rig.js` | 849 |  ⚠️>300 |
-| `src/sim/physics/hoist_contacts.js` | 1118 |  ⚠️>300 |
+| `src/sim/physics/footprint_rig.js` | 866 |  ⚠️>300 |
+| `src/sim/physics/hoist_contacts.js` | 1130 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
 | `src/sim/physics/step_engine.js` | 912 |  ⚠️>300 |
 | `src/sim/PhysicsImpactAudio.js` | 72 | Bộ tổng hợp âm thanh va đập vật lý 100% Web Audio CC0 theo chất liệu (thép, tôn, gỗ, bê tông, xích, đứt cáp) & động năng rơi (SafeLift3D v4.2 Pha 3) |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
-| `src/sim/rigging.js` | 6 |  |
+| `src/sim/rigging.js` | 6 |  🔒 |
 | `src/sim/rigging/draw_update.js` | 916 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 181 |  |
 | `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 77 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
@@ -498,7 +583,7 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/scene/SceneBootstrap.js` | 200 | Khởi tạo Scene, PerspectiveCamera, WebGLRenderer/SceneRenderer, OrbitControls, sàn bê tông, lưới kỹ thuật và sự kiện chuột tách từ scene.js |
 | `src/sim/scene/TerrainGeometryAndSupport.js` | 128 | Dựng hình học mặt sàn tròn, địa hình gồ ghề/đất đầm, cao độ & pháp tuyến bề mặt đỡ tách từ scene.js |
 | `src/sim/scene/WorldEnvironmentBuilder.js` | 174 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
-| `src/sim/session.js` | 6 |  |
+| `src/sim/session.js` | 6 |  🔒 |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
 | `src/sim/session/modules/FullResetHealHelper.js` | 140 | Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset |
 | `src/sim/session/modules/index.js` | 21 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
@@ -546,3 +631,173 @@ Tổng: 500 file, 92012 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã qu
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
 | `src/studio/studio.css` | 147 | Giao diện SafeLift3D Studio v4.5 kiểu Meshy AI + Nền Xám sáng AutoCAD (#E5E9EF), viewport >=70%, thanh trái <=280px, thanh phải <=260px có thể thu gọn |
+| `src/studio/studio_main.js` | 241 | Bộ khởi chạy SafeLift3D Studio v4.6 (3 Bước Meshy-CAD, ánh sáng RoomEnvironment IBL CAD sáng, kéo thả điểm nâng 3D & đồng bộ tuyệt đối Collider/CoG/Port) |
+| `src/studio/StudioColliderCogStation.js` | 161 | Trạm 3 Xưởng /studio/ — Tự động gợi ý khối va chạm ghép COLLIDER_* (Box/Cylinder/Capsule) bán trong suốt, chỉnh khối lượng SI & đặt quả cầu CoG 3 trục |
+| `src/studio/StudioDatumAndMeshStation.js` | 203 | Bước 1 Xưởng /studio/ v4.5 — Nạp .GLB/.OBJ, thêm nhanh khối cơ bản (Hộp, Trụ/Bồn, Khung Skid), xoay ±90°, 1-Dim Scale SI & chọn originRule đồng bộ khớp khít Collider/CoG |
+| `src/studio/StudioLiveTestAndPublish.js` | 135 | Trạm 5 Xưởng /studio/ — Treo thử & Thả rơi thử kiểm chứng bất biến SI, xuất cặp asset.glb + manifest.json và lưu thẳng vào kho IndexedDB cho /app/ |
+| `src/studio/StudioMaterialStrengthStation.js` | 114 | Trạm 2 Xưởng /studio/ — Gán thẻ vật liệu cơ học PBR & độ bền (forged_steel, sheet_steel/dent_*, brittle_part/fragile_*, wood, rubber, webbing) |
+| `src/studio/StudioPortDragAttach.js` | 236 | Khay kéo thả điểm nâng (Drag & Drop / Chấm gắn 3D Raycaster) tạo tai cẩu 3D hữu hình 0mm vuông góc bề mặt, kéo trượt TransformControls và nhân 4 góc đối xứng trong /studio/ |
+| `src/studio/StudioPortProtocolStation.js` | 194 | Bước 2 Xưởng /studio/ — Khay kéo thả Điểm nâng PORT_* trực quan (SVG), tai cẩu 3D hữu hình, TransformControls trượt 3D, đối xứng 4 góc và kiểm tra khớp 0mm xuyên |
+| `src/styles/app.css` | 1023 |  ⚠️>300 |
+| `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
+| `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
+| `src/styles/demo_cinematic.css` | 191 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
+| `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ ⚠️>250 |
+| `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
+| `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
+| `src/styles/unified_popup_system.css` | 227 | Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) |
+| `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
+| `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
+| `src/ui/controllers/index.js` | 35 |  |
+| `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
+| `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
+| `src/ui/demo/DemoCameraRig.js` | 237 | Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (bao trọn y=0..hookY với bottomPadding 14% cho Demo HUD), 4 chế độ êm ái (<=0.22 rad/s) & đồng bộ chuột mượt |
+| `src/ui/demo/DemoDirector.js` | 248 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoHudOverlay.js` | 189 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc) |
+| `src/ui/demo/DemoSceneActions.js` | 259 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động) ⚠️>250 |
+| `src/ui/demo/DemoSmoothTransitions.js` | 228 | Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng và nội suy mượt 60 FPS gió/mưa/độ dốc/ánh sáng chuyển cảnh không spam DOM cho Demo |
+| `src/ui/demo/DemoTimeLapseSky.js` | 217 | Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo |
+| `src/ui/demo/DemoTimelineScript.js` | 167 | Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, Frustum-Fit toàn cảnh không khuất đáy, nâng hạ S-Curve mượt, cận cảnh duy nhất 3.3s lúc đứt cáp Hồi 5 & Show-Then-Hide) |
+| `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
+| `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
+| `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |
+| `src/ui/FiveTabFlowEnhancer.js` | 100 | Điều phối luồng 6 Tab (3×2) ngăn kéo phải: giữ cụm thao tác Container ở Tab 4 và gom Tab 6 thành 3 mục Accordion 6.1/6.2/6.3 sạch song ngữ |
+| `src/ui/HitchAndPlaybookUiController.js` | 197 | Giao diện điều khiển Kiểu buộc dây (Direct/Choker/Basket), Miếng lót góc bảo vệ cáp, Pa-lăng xích chỉnh CoG & 6 Bài mẫu Chuyên gia (Expert Playbooks) trong Tab 4 |
+| `src/ui/HookEnvelopeUiController.js` | 136 | Điều khiển giao diện Tab 5 "Biên Móc Cẩu Tham Khảo" (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — thay thế hoàn toàn xe cẩu 3D & bảng tải hãng cẩu) |
+| `src/ui/IsoContainerSelectorUi.js` | 250 | Điều khiển bộ chọn 10 Họ · 35 Mã Container ISO (46 mẫu .glb), 3 kiểu biến thể ngữ cảnh, khóa kích thước ISO 668 & Màu sơn thông minh WCAG 2.1 trong Tab 1 |
+| `src/ui/IsoFamilyTabsUi.js` | 200 | Dựng HTML cho bộ chọn 1.1A Container ISO 3.2C (10 Họ · 35 Mã ISO, bỏ dropdown thừa, bật/tắt Thanh ngang nóc Open Top & Màu sơn WCAG 2.1) |
+| `src/ui/LiftMission3DVisualizer.js` | 197 | Lớp vẽ 3D Quỹ đạo nâng A→B, Vòng cấm Drop Zone, Dây mồi Tagline, Vật cản Hàng hải và bộ chạy trình diễn A→B mượt 60 FPS |
+| `src/ui/LiftMissionUiController.js` | 244 | Bảng điều khiển Lộ trình A→B & Xoay hướng (Lift Mission Planner), Dây mồi Tagline (Line of Fire) & Vật cản Hàng hải trong Tab 6 |
+| `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
+| `src/ui/services/index.js` | 48 |  |
+| `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
+| `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
+| `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |
+| `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
+| `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
+| `studio/index.html` | 77 |  |
+| `tailwind.config.js` | 12 |  |
+| `test/academy_2d_hub.test.js` | 60 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
+| `test/admin_users.test.js` | 56 |  |
+| `test/all_16_cargos_hyper_realism.test.js` | 132 | Bộ kiểm thử Golden Physics Gate cho toàn bộ 16 loại hàng (chiều cao thực trueTopY, đà kê dunnage đúng trục, collider ghép Rapier3D, dấu nền dốc -tan(slope), chống lăn lộn ngược & chống báo gãy giả khi đứng yên) |
+| `test/app_check_config.test.js` | 29 |  |
+| `test/arc_length_invariance.test.js` | 161 | Bộ Golden Tests khóa cứng bảo toàn tổng chiều dài cung dây 100% (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) khi hạ móc chùng cáp, Smooth Touchdown 25t không bật dựng Spreader (< 15 deg) và restLengthM bất biến 100% |
+| `test/architecture/characterization_baseline.test.js` | 62 |  |
+| `test/architecture/content_and_port.test.js` | 76 |  |
+| `test/architecture/domain_facade.test.js` | 26 |  |
+| `test/architecture/performance_budget.test.js` | 17 |  |
+| `test/architecture/runtime_boot.test.js` | 24 |  |
+| `test/assembly.test.js` | 172 |  |
+| `test/audio.test.js` | 265 |  ⚠️>250 |
+| `test/auth_screen.test.js` | 68 |  |
+| `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
+| `test/cable_dynamics_xpbd.test.js` | 107 |  |
+| `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
+| `test/cable_whip_recoil.test.js` | 92 |  |
+| `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
+| `test/cargo_labels.test.js` | 63 |  |
+| `test/catalog_client.test.js` | 94 |  |
+| `test/chain_interlock_and_whip_ccd.test.js` | 158 | Kiểm chứng công thức lồng vòng xuyên lỗ rỗng 0mm xuyên (Hook→Master→Coupling→Xích), làm mượt xích chùng Laplacian+Resampling & CCD cáp đứt hình Hộp + Hình Trụ (Pressure Vessel 19.75m) |
+| `test/cms_data.test.js` | 187 |  |
+| `test/cog_gizmo_drag.test.js` | 131 |  |
+| `test/cog_tilt_stability.test.js` | 231 |  |
+| `test/compound_collider_zero_penetration.test.js` | 67 |  |
+| `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
+| `test/custom_slings.test.js` | 712 |  ⚠️>300 |
+| `test/demo_mode_beat_sync.test.js` | 248 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
+| `test/deployment_environment.test.js` | 21 |  |
+| `test/dnv_four_point_lift.test.js` | 93 |  |
+| `test/dual_hook_tandem_upending.test.js` | 75 | Golden Test kiểm chứng cân bằng tĩnh học 2 Móc Cẩu (Dual-Hook Tandem & Upending 0°→90°), quá tải độc lập từng móc & va chạm đuôi sàn |
+| `test/elastic_four_point_torsion.test.js` | 79 |  |
+| `test/engineering.test.js` | 410 |  ⚠️>300 |
+| `test/equipment_bridge_and_cad_vault.test.js` | 39 | Kiểm thử cầu nối lắp dụng cụ 1 chạm vào 3D & cảnh báo hạn kiểm định |
+| `test/feature_locks_cms.test.js` | 63 | Tests cho Dynamic CMS Feature & 3D Asset Locks (system_config/feature_locks 3-state resolution & matrix HTML) |
+| `test/feedback_mailto.test.js` | 144 |  |
+| `test/firestore-rules-emulator.mjs` | 351 |  ⚠️>300 |
+| `test/firestore-rules-trial-cms.mjs` | 55 | Emulator test bo sung cho rules 24h trial_devices anti-abuse va system_config/feature_locks |
+| `test/flatrack_oog_beam_containment.test.js` | 223 | Bộ 3 Golden Tests khóa chặt 4 lỗi video thực tế: Flat Rack + OOG không xuyên đáy/đâm chéo chữ X, Spreader/H-Beam/Basket 2 thanh không rơi xuyên nóc hàng & không quay chong chóng (|angvel.y| < 3 rad/s), và dây đứt màu đỏ rơi thật theo trọng lực |
+| `test/force_vector_field.test.js` | 54 |  |
+| `test/golden_physics_invariants.test.js` | 147 | Complete Golden Physics, v3.4 Zero-Regression & v4.0 3-Phase Invariants Gate (UI/UX, Port Protocol, Dry/Wet Friction, D/d, Relative Deformation, GPU Adaptive 3A & Free PDF Policy 4A) |
+| `test/graphics.test.js` | 113 |  |
+| `test/h_style_lifting_beam.test.js` | 191 | Kiểm thử vàng cấu tạo H-Style Lifting Beam 4 góc và 4 tổ hợp liên kết Trên/Dưới |
+| `test/hierarchical_naming.test.js` | 168 |  |
+| `test/hitch_playbooks_and_b2b_inspection.test.js` | 89 | Golden Test kiểm chứng Kiểu buộc Hitch (Direct/Choker/Basket), Pa-lăng xích chỉnh CoG, 6 Bài mẫu Chuyên gia và Kế hoạch Kiểm định Kho B2B |
+| `test/hook_envelope_engine.test.js` | 115 | Golden Test kiểm chứng lõi Biên Móc Tham Khảo (HookEnvelopeEngine), alias thương hiệu trung tính và bộ lọc âm thanh CC0 Enterprise |
+| `test/hybrid_handover_hoist.test.js` | 152 | Bộ Golden Tests kiểm chứng Seamless Hybrid Handover: bật ⚡ Vật lý 3D + Kéo lên 3m không sụt góc (< 0.5°), L0 bất biến 100%, nghiêng < 0.5°; cắt 1 cáp chuyển tức thì sang dynamic_event cho Rapier3D giải 6-DOF thật không xuyên sàn |
+| `test/hyper_realistic_physics_pbr.test.js` | 184 | Kiểm thử Vàng 3 trụ cột: Va chạm CCD & Ma sát, Cẩu 20 tấn lệch tâm + Cắt cáp quật XPBD, và Vật liệu PBR Ứng suất |
+| `test/i18n_keys.test.js` | 56 |  |
+| `test/inclined_lashing_slide.test.js` | 67 |  |
+| `test/industrial_pbr_materials.test.js` | 96 |  |
+| `test/inextensible_cable_and_reset.test.js` | 241 | Kiểm chứng chống giãn dây thun cáp (đứt MBL), cuộn cáp tự nhiên trên sàn, Reset chữa lành 100% cáp đã cắt và điều khiển HUD gọn 3x2 |
+| `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
+| `test/ip_and_trademark_guard.test.js` | 74 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
+| `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D) |
+| `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
+| `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V7.5 (ngân sách Rule 24KB, đồng bộ AGENTS/Cursor, đủ 18 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED, _INBOX_HTML & khử rò rỉ gói xuất) |
+| `test/liftplan.test.js` | 153 |  |
+| `test/load_path_gravity.test.js` | 62 |  |
+| `test/localized_hardware_stress.test.js` | 88 |  |
+| `test/mission_tagline_obstacles.test.js` | 82 | Golden Test kiểm chứng Lộ trình A→B (S-Curve + Target Yaw), An toàn Dây mồi Tagline (Line of Fire) & Khoảng hở Vật cản Hàng hải |
+| `test/optimize_horizon_cargo_perf.test.js` | 272 | Kiểm thử tự động cho hòa chân trời, 3D Steel Pipe / Vehicle, cache CAD và tối ưu hiệu năng ⚠️>250 |
+| `test/ortho_camera_and_theme_toggle.test.js` | 98 | Kiểm thử chuyển đổi 3D Perspective <-> 2D Orthographic, resize chuẩn và đổi nhanh 1 chạm Dark Studio <-> Light CAD Sheet |
+| `test/performance_idle_and_ram.test.js` | 173 | Bộ test hồi quy chống nặng máy/hú quạt: 60 FPS cap + Smart Idle Sleep, Shadow Freeze + nhận diện iGPU Intel Arc, cache góc mặt đất, cache cáp chùng, Lazy PBR & hoãn Rapier3D WASM khi rảnh |
+| `test/phase1_core_safety.test.js` | 208 |  |
+| `test/physics_destruction.test.js` | 69 |  |
+| `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |
+| `test/pipeline.test.js` | 232 |  |
+| `test/pretension_nhom_cap.test.js` | 238 | Kiểm thử vàng nút Nhớm Cáp (pretensionRig): kiện chạm đất 0.00m và toàn bộ hệ cáp căng đúng chiều dài thực |
+| `test/rigging.test.js` | 1375 |  ⚠️>300 |
+| `test/rigging_alarms_and_tolerances.test.js` | 213 |  |
+| `test/rigging_groups_and_dynamics.test.js` | 84 |  |
+| `test/rigging_physics_and_alarms.test.js` | 305 | test/rigging_physics_and_alarms.test.js ⚠️>300 |
+| `test/rigging_realism_sts_contact.test.js` | 187 | Bộ kiểm thử vàng xác minh tiếp xúc bề mặt 3D thực (0mm khe hở), dầm chữ H, kích thước STS ISO 668/1161 và vật lý đứt cáp |
+| `test/risk_assessment_pdf.test.js` | 66 | Tests cho Dynamic JSA/HSE Risk Assessment Matrix & PDF Branding/Watermark (Trial do dam vs Pro thanh manh) |
+| `test/runtime_flags.test.js` | 96 |  |
+| `test/rupture_no_pop_and_beam_twist.test.js` | 186 | Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp lúc bàn giao span > L0 không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam nghiêng/vặn > 3° và kiện đối xứng chúi góc cắt > 2°) |
+| `test/saas_access.test.js` | 59 |  |
+| `test/safelift3d_33_ux_beam_ohf.test.js` | 147 | Bộ kiểm thử Golden Test cho SafeLift3D 3.3 (AutoBeamLengthPolicy, Khung OHF 20/40/45ft & audit 3 .glb 0% thương hiệu, Flat Rack giữ kích thước ISO phủ bì & OOG 5 chiều độc lập, Open Top OOG Cẩm nang) |
+| `test/security_headers.test.js` | 48 |  |
+| `test/seo_assets.test.js` | 63 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
+| `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
+| `test/shared_plan_preview.test.js` | 40 | Kiểm thử tính năng Chia sẻ Link Xem Trước 3D Chỉ Đọc (lọc sạch PII, parse /share/:id, giới hạn 48KB) |
+| `test/sim_test_harness.js` | 210 |  |
+| `test/simulation.test.js` | 93 |  |
+| `test/sling_angle_gizmo.test.js` | 57 |  |
+| `test/smooth_hoist_lower_realism.test.js` | 132 | Bộ Golden Tests thao tác Kéo/Hạ cơ bản 25 tấn: hạ giữa trời 4m -> 1m không chùng cáp ảo (100% taut), không nghiêng (< 3°), không quá tải giả (< 1.35x tải tĩnh), và hạ chạm đất 0.0° Spreader cân đối 2 đầu (< 0.15m, < 5°) |
+| `test/solid_collision_and_settling.test.js` | 77 |  |
+| `test/solid_collision_and_sliding.test.js` | 106 |  |
+| `test/solid_stacking_and_gravity.test.js` | 176 | Bộ Golden Tests chống xuyên & chống bay (Full Solid-Body Collision & Strict Gravity): thả rơi Spreader 1.5t lên nóc kiện, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách đỏ không xuyên, và khóa cáp chùng lực = 0 rũ xuống sàn |
+| `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
+| `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
+| `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
+| `test/sts_limits_atmosphere_perf.test.js` | 181 | Bộ 3 Golden Tests khóa chặt Bản Nâng Cấp Lớn: (1) STS Hoist Limit <= maxHoistY (không vút 60m) + Anti-Twist yaw < 1.0° sau 600 khung Kéo, (2) Giờ VN 17:00 đỉnh trời xanh lam không bệt cam + Đêm/Dark Studio có workZoneLightIntensity >= 1.2, (3) DOM throttle <= 25 lần/giây + disposeObject3D giải phóng sạch GPU & adaptive shadow governor |
+| `test/sts_ram_bromma_precision.test.js` | 218 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
+| `test/sts_stinis_and_shackle_sync.test.js` | 194 | Bộ 3 Golden Tests khóa chặt STS Stinis Long-Twin & Ma ní không bay lơ lửng: (1) cắt 4 cáp ở 40ft rồi đổi sang 20ft -> mọi ma ní bám sát <= 0.15 m tại 4 góc 20ft mới, (2) cắt 2 cáp dưới bên phải (leg_2 & leg_3) khi 8 cáp tời trên còn nguyên -> góc nghiêng ngáng STS < 15° (không ngửa 45°), (3) kiểm chứng lưới 3D Stinis Long-Twin (twinLiftBoxes, 4 Flipper đỏ chữ V #B91C1C, tủ thủy lực, thang bảo trì, Headblock gắn liền, khổ ISO <= 2.45 m) |
+| `test/sts_twin_cable_flare.test.js` | 106 |  |
+| `test/sts_zero_clipping_and_realism.test.js` | 173 | Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, 4 sợi cáp dưới chùng 0 điểm xuyên vỏ container & 8 cáp Headblock Bromma tách 4 cụm puly đứng song song |
+| `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
+| `test/taut_cable_and_pendulum_drop.test.js` | 195 | Bộ Golden Tests khóa chặt 3 lỗi thực tế: cáp căng thẳng tuyệt đối không rung rinh (< 1 mm lệch ngang), cắt 1 cáp trên Spreader làm đầu tự do chúi xuống > 3.0m & góc > 35° (con lắc thật + dây đứt rơi), và cáp nguyên vẹn luôn <= 1.01*L0 khi kiện nghiêng/rơi |
+| `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |
+| `test/telemetry_usage.test.js` | 50 |  |
+| `test/tier_entitlements_cms.test.js` | 110 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
+| `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
+| `test/unified_multibody_physics.test.js` | 163 | Golden Tests kiểm chứng Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints) trên 3 kịch bản: nâng kiện 20t lệch CoG, đứt 1/4 cáp ở 5m & rơi đập sàn gãy chi tiết fragile |
+| `test/unified_physics_realism_audit.test.js` | 170 | Bộ Golden Tests khóa chặt 8 hạng mục Hợp nhất 1 Bộ máy Vật lý & Chuẩn hóa 3D (xóa mâu thuẫn ON/OFF, khóa DANGER khi đứt cáp, Basket không xuyên góc, nền dốc 5° nổi trên sàn, OOG Coulomb lashing, 0 decal bay lơ lửng, thước STS & góc bất lợi H-Beam) |
+| `test/unreal_physics_chaos_suite.test.js` | 184 | Bộ kiểm thử Chaos chuẩn Unreal/BeamNG khóa chặt 10 bất biến vật lý mới (đứt quá tải đồng bộ, ShadowFreeze, chống xuyên sàn/dầm, CoG thật, HUD 0 số ma, lăn dốc 5°, hư hại động năng, cẩu lật & chặn xuyên cabin) |
+| `test/v2_ux_dunnage_ruler_regression.test.js` | 159 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
+| `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
+| `test/v4_real_wiring_integration.test.js` | 110 | Integration Tests kiểm chứng đấu nối thật toàn bộ SafeLift3D v4.0 (ma sát mưa Rapier3D, biến dạng móp đỉnh lưới dent_* + decal sàn + khôi phục Reset, EffectComposer Ultra/High & 3D Hitch Gear) |
+| `test/workspace_data.test.js` | 155 |  |
+| `tools/cog-asymmetric-lift/index.html` | 37 |  |
+| `tools/ground-bearing-pressure/index.html` | 36 |  |
+| `tools/rigging-wll-lookup/index.html` | 37 |  |
+| `tools/sling-tension-calculator/index.html` | 40 |  |
+| `vercel.json` | 10 |  |
+| `vi/cam-nang/index.html` | 79 |  |
+| `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
+| `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |
+| `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
+| `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 37 |  |
+| `vi/index.html` | 172 |  |
+| `vi/thu-vien-mau/index.html` | 37 |  |
+| `vite.config.js` | 175 |  |

@@ -1,4 +1,5 @@
-// [LOCKED] - NÉN ẢNH HIỆN TRƯỜNG QUA CANVAS TRƯỚC KHI LƯU / XUẤT PDF (V4.5)
+// [LOCKED] - NÉN ẢNH HIỆN TRƯỜNG QUA CANVAS TRƯỚC KHI LƯU / XUẤT PDF (V7.6)
+// @purpose: Nén ảnh Canvas giảm dung lượng và bỏ dấu tiếng Việt phục vụ xuất báo cáo/tìm kiếm
 export function compressImageForPDF(base64Str, maxWidth = 1024, quality = 0.6) {
   return new Promise((resolve, reject) => {
     try {

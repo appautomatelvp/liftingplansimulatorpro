@@ -1,4 +1,5 @@
-// [LOCKED] - BỘ LỌC CHỐNG LỖI UNDEFINED & RÒ RỈ BÍ MẬT FIRESTORE (V5)
+// [LOCKED] - BỘ LỌC CHỐNG LỖI UNDEFINED & RÒ RỈ BÍ MẬT FIRESTORE (V7.6)
+// @purpose: Lọc undefined, loại bỏ khóa bí mật và giữ nguyên Date/Timestamp trước khi ghi Firestore
 // V5: giữ nguyên Date / Timestamp / serverTimestamp()/ increment() (V4 làm hỏng chúng thành {}).
 const SECRET_KEYS = new Set(["password", "rawPassword", "pin", "secret", "apiKey", "token"]);
 
