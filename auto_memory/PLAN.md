@@ -9,7 +9,7 @@
 
 ## Các bước thực thi (5 Pha MVP — mọi file < 250 dòng)
 
-- [ ] **Pha 1 — Hồ sơ Trọng lượng thực SI, CoG & 5+4 Compound Colliders chính xác tới từng bánh (`src/core/`):**
+- [x] **Pha 1 — Hồ sơ Trọng lượng thực SI, CoG & 5+4 Compound Colliders chính xác tới từng bánh (`src/core/`):**
   - Cập nhật `src/core/TransportPhysicsProfile.js` (`< 240` dòng, thuần SI):
     - Áp trọng lượng thực theo phân khúc cho đủ **18 Đầu kéo** (`4×2`: `6,800–7,500 kg`, `6×4`: `8,400–9,600 kg`, `8×4`: `11,200–13,200 kg`, CoG lệch trước Fifth-Wheel `1.6–2.2 m`, `Y ≈ 1.05 m`) & **32 Rơ-moóc** (`20ft xương`: `3,600–4,200 kg`, `40/45ft xương`: `5,500–6,400 kg`, `Flatbed 40ft`: `7,000–8,200 kg`, `Lowboy`: `10,500–16,000 kg`, CoG `55–60%` về đuôi, `Y ≈ 0.78–0.92 m`).
     - Xây hàm thuần `buildVehicleCompoundColliders(spec)` sinh đủ **5 khối đầu kéo** (Cabin+Cản trước, Chassis+Fifth-Wheel, Bánh trước `Y=0`, Bánh sau `Y=0`, Bình dầu/Bậc) và **4 khối rơ-moóc** (Dầm sàn `deckTopY`, Cổ ngỗng, Cụm bánh sau `Y=0`, Chân chống+Cản sau), kèm `computeLowestWorldCornerY(boxes, tf)` cho Hard Floor Guard.

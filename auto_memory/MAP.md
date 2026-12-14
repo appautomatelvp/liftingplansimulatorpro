@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:00 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 811216d test(v5.2-pha5): add v5.2 ISO 6346 & surface-lock Golden Tests, 1080p E2E & sync project memory (6/6 gates PASS) (2 minutes ago)
-Tổng: 697 file, 128197 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 17:08 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: 36eba17 Snapshot 165914122026 (test): truoc khi lam safelift3d-v5-3-aaa-transport-physics (8 minutes ago)
+Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -246,7 +246,7 @@ Tổng: 697 file, 128197 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/TractorTrailerCoupler.js` | 225 | Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin kèm Sliding Fifth-Wheel Swing Clearance (>= 0.65m thẳng, >= 0.15m cua 45°) (0 DOM, 0 Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportFleetCatalog.js` | 114 | Danh mục chuẩn SI cho 18 Đầu kéo Tractor & 32 Rơ-moóc Trailer kèm lọc tương thích SAE J701 / ISO 1726 (0 DOM, 0 Three.js) |
-| `src/core/TransportPhysicsProfile.js` | 224 | Hồ sơ vật lý SI thuần (khối lượng thực, CoG, Compound Box Colliders rắn 100%, tọa độ khớp Kingpin & góc Pitch/Roll) cho Đầu kéo & Rơ-moóc (0 DOM, 0 Three.js) |
+| `src/core/TransportPhysicsProfile.js` | 250 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
