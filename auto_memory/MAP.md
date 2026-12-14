@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 14:16 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 6e4d7b4 chore: AI Starter Kit Pro V8.2 (3 days ago)
-Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 14:30 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 2872665 chore(v4.7): align kit governance tests to V8.2 and exclude gitignored dirs from MAP/check (14 minutes ago)
+Tổng: 661 file, 118314 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2884 dòng)
@@ -30,12 +30,12 @@ Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/library/core.js (538 dòng)
 - src/sim/library/parsers.js (646 dòng)
 - src/sim/physics/flatrack_payload.js (657 dòng)
-- src/sim/physics/footprint_rig.js (866 dòng)
+- src/sim/physics/footprint_rig.js (869 dòng)
 - src/sim/physics/hoist_contacts.js (1130 dòng)
 - src/sim/physics/step_engine.js (912 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (916 dòng)
-- src/sim/session/prelift_reset.js (1165 dòng)
+- src/sim/session/prelift_reset.js (1169 dòng)
 - src/sim/state.js (615 dòng)
 - src/sim/telemetry.js (1054 dòng)
 - src/sim/weather_fx.js (596 dòng)
@@ -457,9 +457,9 @@ Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
 | `src/sim/manifest.js` | 39 |  🔒 |
 | `src/sim/physics.js` | 6 |  🔒 |
-| `src/sim/physics/beams/BeamRestAndVisuals.js` | 79 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
+| `src/sim/physics/beams/BeamRestAndVisuals.js` | 83 | Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng |
 | `src/sim/physics/beams/BeamSeedingAndAttach.js` | 184 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
-| `src/sim/physics/beams/BeamSolidDepenetration.js` | 242 | Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu |
+| `src/sim/physics/beams/BeamSolidDepenetration.js` | 244 | Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu |
 | `src/sim/physics/beams/CableEndComplianceAndBeamGeo.js` | 201 | Tính độ mềm/xung đầu dây XPBD, hình học đoạn dầm ngáng và hộp va chạm thân cẩu |
 | `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 72 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
 | `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 205 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
@@ -489,7 +489,7 @@ Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/cables/XpbdLoadPublisher.js` | 156 | Xuất sức căng cáp XPBD, kiểm tra ứng suất ma ní và kích hoạt đứt cáp Zone-3 tách từ cables_break.js |
 | `src/sim/physics/cables_break.js` | 127 | Mặt tiền mỏng nối 9 module vật lý đứt cáp, xuất tải XPBD và tốc độ tời (Strangler Fig Wave 8) |
 | `src/sim/physics/flatrack_payload.js` | 657 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
-| `src/sim/physics/footprint_rig.js` | 866 |  ⚠️>300 |
+| `src/sim/physics/footprint_rig.js` | 869 |  ⚠️>300 |
 | `src/sim/physics/hoist_contacts.js` | 1130 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
@@ -548,7 +548,7 @@ Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/StsAndBeamModeUi.js` | 171 | Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp) |
 | `src/sim/session/modules/StsAttachAndSizeActions.js` | 205 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
-| `src/sim/session/prelift_reset.js` | 1165 |  ⚠️>300 |
+| `src/sim/session/prelift_reset.js` | 1169 |  ⚠️>300 |
 | `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu) |
 | `src/sim/session/presets/CameraModesBinder.js` | 140 | Gắn sự kiện chế độ bám Camera (Follow / Giữ / Góc / Flycam) và chọn điểm focus Camera |
 | `src/sim/session/presets/CargoAndOogCardsBinder.js` | 216 | Gắn sự kiện X-Ray, chọn Cẩu 3D, thẻ Thư viện Kiện hàng và bảng điều khiển OOG/Bạt phủ |
@@ -736,6 +736,7 @@ Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 159 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/v4_real_wiring_integration.test.js` | 110 | Integration Tests kiểm chứng đấu nối thật toàn bộ SafeLift3D v4.0 (ma sát mưa Rapier3D, biến dạng móp đỉnh lưới dent_* + decal sàn + khôi phục Reset, EffectComposer Ultra/High & 3D Hitch Gear) |
+| `test/v47_multitier_and_perf.test.js` | 79 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

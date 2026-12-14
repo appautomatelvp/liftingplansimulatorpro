@@ -1,6 +1,7 @@
 // @purpose: Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm
 
 import { attachWorld } from './BeamSeedingAndAttach.js';
+import { isThreeTier, multiTierStructuralSep } from './MultiTierRiggingLayout.js';
 
 export function syncHookToRigTaut(deps) {
     const {
@@ -81,7 +82,9 @@ export function syncHookToRigTaut(deps) {
             }
             beamStructuralSep = 0.44 + hangerDrop;
         } else {
-            beamStructuralSep = 0.44 + (spec.mast || 0);
+            beamStructuralSep = isThreeTier(beamType)
+                ? multiTierStructuralSep(beamType, phy.beams, spec.mast)
+                : 0.44 + (spec.mast || 0);
         }
     }
 
@@ -183,7 +186,7 @@ export function beamIsSuspended(b, deps) {
         && typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
         return true;
     }
-    const uppers = (phy.cables || []).filter(c => c.role === 'upper' && !cableIsBroken(c, state) && c.b && c.b.body === b);
+    const uppers = (phy.cables || []).filter(c => (c.role === 'upper' || c.role === 'hanger') && !cableIsBroken(c, state) && c.b && c.b.body === b);
     if (!uppers.length) return true;
     if (state.beamType === 'basket' && basketUsesKinematicPose(deps)) {
         return uppers.some(c => {

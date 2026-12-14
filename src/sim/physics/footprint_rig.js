@@ -275,7 +275,10 @@
             const halfSub = (typeof cascadedSubBeamHalfSpan === 'function')
                 ? cascadedSubBeamHalfSpan()
                 : Math.max(0.50, (state.W || 2.438) * 0.45);
-            const recHanger = evenIntLen(Math.max(2, Math.hypot(mastGeom, halfSub)), 2, 6);
+            const isThreeTierHanger = (beamType === 'spatial8' || beamType === 'inline8');
+            const recHanger = isThreeTierHanger
+                ? 2
+                : evenIntLen(Math.max(2, Math.hypot(mastGeom, halfSub)), 2, 6);
             const minHanger = 0.5;
             const maxHanger = Math.max(12.0, recHanger * 3);
 
@@ -340,10 +343,14 @@
             const upper = chordAt(horizU, reqUpper);
             topLeg = reqUpper;
             const topH = upper.drop;
-            // Multi-tier plans: vertical stack = upper drop + hanger length (not just mast stub)
+            // Multi-tier plans: vertical stack = upper drop + full tier stack height
             const usesHangerTier = (beamType === 'cascaded' || beamType === 'modular_truss'
                 || beamType === 'inline4' || beamType === 'inline8' || beamType === 'spatial8');
-            topDrop = usesHangerTier ? (topH + hangerLen) : topH;
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const isThree = mtMod && mtMod.isThreeTier ? mtMod.isThreeTier(beamType) : (beamType === 'spatial8' || beamType === 'inline8');
+            const stackedTop = (isThree && mtMod && mtMod.topOriginY && typeof phy !== 'undefined') ? mtMod.topOriginY(phy.beams) : 0;
+            const effMast = isThree ? (stackedTop > 0 ? stackedTop : hangerLen * 2) : hangerLen;
+            topDrop = usesHangerTier ? (topH + effMast) : topH;
             betaDeg = upper.beta * 180 / Math.PI;
 
             if (beamType === 'none') {
@@ -357,7 +364,7 @@
                 lowerDrop = Math.sqrt(Math.max(0.04, lower * lower - horizL * horizL));
             }
             return {
-                spanX, spanZ, topDrop, lower, lowerDrop, topLeg, mast: hangerLen, betaDeg,
+                spanX, spanZ, topDrop, lower, lowerDrop, topLeg, mast: effMast, betaDeg,
                 horizU, horizL, maxVDrop,
                 minUpper, maxUpper, recUpper,
                 minLower, maxLower, recLower,
@@ -472,9 +479,11 @@
 
             // Hang height from ACTUAL upper L0 + pin span — never float with slack uppers.
             // Take-up order: hook rises → uppers go taut under gear weight → then lowers → then cargo.
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const mtTopOff = (mtMod && mtMod.topOriginY) ? mtMod.topOriginY(phy.beams) : 0;
             const hangFromHook = (state.beamType === 'none')
                 ? master.y
-                : computeUpperSupportedBeamY(master, spreaderPos, frameQ, spec, naturalY);
+                : computeUpperSupportedBeamY(master, spreaderPos, frameQ, spec, naturalY) - mtTopOff;
 
             let spreaderY;
             if (state.beamType === 'none') {
@@ -544,9 +553,18 @@
                     ? !isStsDirectAttach()
                     : (state.stsAttachMode || 'direct') === 'cable')
                 && (phy.groundClearance || 0) < 0.08;
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const isMt = !!(mtMod && mtMod.isMultiTier && mtMod.isMultiTier(state.beamType));
+            const mtTopOff = isMt ? mtMod.topOriginY(phy.beams) : 0;
+            const mtUps = isMt ? (phy.cables || []).filter(c => c.role === 'upper' && !cableIsBroken(c) && c.b && c.b.body) : [];
+            const mtAnchor = mtUps.length ? mtUps[0].b.body : null;
+            const mtLevelY = (isMt && mtAnchor)
+                ? (computeUpperSupportedBeamY(master, mtAnchor.x, mtAnchor.q, spec, mtAnchor.x.y) - mtTopOff)
+                : -Infinity;
             phy.beams.forEach(b => {
                 if (!b || b.axis === 'frame') return;
-                let floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+                const rawFloor = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+                let floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloor, state.beamType) : rawFloor;
                 // STS cable preview: keep the kinematic lower-leg stand-off — do not
                 // collapse the frame onto the roof when uppers are being equalized.
                 if (stsCableGrounded) {
@@ -558,7 +576,9 @@
                     c.role === 'upper' && !cableIsBroken(c) && c.b && c.b.body === b
                 );
                 let hangY = floorY;
-                if (ups.length) {
+                if (isMt && mtAnchor) {
+                    hangY = mtLevelY + ((b.origin && b.origin.y) || 0);
+                } else if (ups.length) {
                     hangY = computeUpperSupportedBeamY(master, b.x, b.q, spec, b.x.y);
                 }
                 // Never leave a beam floating above the roof with slack uppers

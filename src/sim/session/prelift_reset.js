@@ -922,7 +922,11 @@
                     }
                     beamStructuralSep = 0.68 + 0.48 + hangerDrop;
                 } else {
-                    beamStructuralSep = 0.68 + (spec.mast || 0);
+                    const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                    const isThree = mtMod && mtMod.isThreeTier ? mtMod.isThreeTier(beamType) : (beamType === 'spatial8' || beamType === 'inline8');
+                    const hMax = hangerCables.length ? Math.max(...hangerCables.map(c => c.L0 || 0)) : 0;
+                    const effStack = isThree ? Math.max(spec.mast || 0, hMax * 2) : (spec.mast || 0);
+                    beamStructuralSep = 0.68 + effStack;
                 }
             }
 

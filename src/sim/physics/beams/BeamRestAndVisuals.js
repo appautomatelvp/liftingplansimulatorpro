@@ -1,6 +1,7 @@
 // @purpose: Đồng bộ chiều dài nghỉ L0 của toàn bộ cáp và cập nhật ma trận hiển thị 3D cho dầm ngáng
 
 import { seedBeamsFromKinematic, attachWorld } from './BeamSeedingAndAttach.js';
+import { isThreeTier } from './MultiTierRiggingLayout.js';
 
 export function syncCableRest(captureDesign, deps) {
     const { state, phy, RIG, getRigSpec, hasExplicitCableLength, isStsDirectAttach } = deps;
@@ -47,9 +48,12 @@ export function syncCableRest(captureDesign, deps) {
         else if (customLength) nominal = item.lengthM;
         else if (c.role === 'upper') nominal = spec.topLeg;
         else if (c.role === 'hanger') {
+            const mastFallback = isThreeTier(state.beamType)
+                ? Math.max(0.6, (spec.mast || 4.0) * 0.5)
+                : Math.max(0.3, spec.mast || 2.0);
             nominal = (state.hangerSlingLength != null)
                 ? state.hangerSlingLength
-                : (spec.hanger || c.designL0 || Math.max(0.3, spec.mast || 2.0));
+                : (spec.hanger || c.designL0 || mastFallback);
         }
         else nominal = spec.lower;
         const directLink = isLbDirectTopPin || isLbDirectBotPin

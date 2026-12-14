@@ -492,10 +492,15 @@
                 const midP = picksOf('s8midP', 0.70, 'z');
                 const midM = picksOf('s8midM', 0.70, 'z');
                 const bots = ['s8a', 's8b', 's8c', 's8d'].map(id => picksOf(id, 0.16, 'x'));
-                const yTop = 2.2;
-                const yMid = 1.1;
                 const mx = 0.32 * sx;
-                const mz = Math.max(0.35, midP.length * 0.5);
+                const mz = Math.min(Math.max(0.25, (state.W || 2.4) * 0.44), Math.max(0.35, midP.length * 0.5));
+                const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                const hLen = state.hangerSlingLength != null ? state.hangerSlingLength : 2.0;
+                const mtGaps = (mtMod && mtMod.multiTierGaps)
+                    ? mtMod.multiTierGaps(hLen, Math.abs(top.a - mx), Math.abs(midP.a - mz))
+                    : { yMid: Math.max(0.75, hLen * 0.96), yTop: Math.max(1.5, hLen * 1.92) };
+                const yTop = mtGaps.yTop;
+                const yMid = mtGaps.yMid;
                 addBody('s8top', 900, top, 'x', new THREE.Vector3(0, yTop, 0));
                 addBody('s8midP', 320, midP, 'z', new THREE.Vector3(mx, yMid, 0));
                 addBody('s8midM', 320, midM, 'z', new THREE.Vector3(-mx, yMid, 0));
@@ -522,10 +527,15 @@
                 const midP = picksOf('n8midP', 0.26, 'x');
                 const midM = picksOf('n8midM', 0.26, 'x');
                 const lows = ['n8a', 'n8b', 'n8c', 'n8d'].map(id => picksOf(id, 0.14, 'x'));
-                const yTop = 2.2;
-                const yMid = 1.05;
                 const mids = [0.22 * sx, -0.22 * sx];
                 const lowsX = [0.34 * sx, 0.12 * sx, -0.12 * sx, -0.34 * sx];
+                const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                const hLen = state.hangerSlingLength != null ? state.hangerSlingLength : 2.0;
+                const mtGaps = (mtMod && mtMod.multiTierGaps)
+                    ? mtMod.multiTierGaps(hLen, Math.abs(top.a - mids[0]), Math.abs(midP.a - (lowsX[0] - mids[0])))
+                    : { yMid: Math.max(0.75, hLen * 0.96), yTop: Math.max(1.5, hLen * 1.92) };
+                const yTop = mtGaps.yTop;
+                const yMid = mtGaps.yMid;
                 addBody('n8top', 800, top, 'x', new THREE.Vector3(0, yTop, 0));
                 addBody('n8midP', 300, midP, 'x', new THREE.Vector3(mids[0], yMid, 0));
                 addBody('n8midM', 300, midM, 'x', new THREE.Vector3(mids[1], yMid, 0));
@@ -1103,7 +1113,9 @@
         function clampBeamAboveCargoRoof(b) {
             if (!b || state.beamType === 'none') return;
             const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
-            const floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+            const rawFloorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloorY, state.beamType) : rawFloorY;
             if (isFinite(floorY) && floorY > -1e5 && b.x.y < floorY) {
                 b.x.y = floorY;
                 if (b.v) b.v.y = Math.max(0, b.v.y);

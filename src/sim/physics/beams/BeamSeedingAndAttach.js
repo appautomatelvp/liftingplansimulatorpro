@@ -1,5 +1,7 @@
 // @purpose: Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung
 
+import { tierFloorY } from './MultiTierRiggingLayout.js';
+
 export function seedBeamsFromKinematic(deps) {
     const {
         THREE, state, phy, HOOK_MASTER_OFFSET_Y,
@@ -49,7 +51,7 @@ export function seedBeamsFromKinematic(deps) {
         b.q.copy(rig.frameQ);
         b.v.copy(rig.anchorVel);
         b.w.set(0, 0, 0);
-        const floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, rig.spec, b);
+        const floorY = tierFloorY(b, cargoCeilingUnderBeam(b.x.x, b.x.z, rig.spec, b), state.beamType);
         if (rig.clamped || b.x.y < floorY + 0.02) {
             b.x.y = floorY;
             b.isRestingOnCargo = true;
