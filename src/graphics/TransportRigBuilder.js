@@ -1,6 +1,7 @@
 // @purpose: Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from '../core/TractorTrailerCoupler.js';
+import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlock.js';
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -49,7 +50,8 @@ export function getTransportDeckSupportY(x, z, state = {}) {
     const fp = rig.transform?.deckFootprintWorld;
     if (!fp) continue;
     if (x >= fp.minX && x <= fp.maxX && z >= fp.minZ && z <= fp.maxZ) {
-      return rig.transform.deckY;
+      const seatOff = (Number(rig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
+      return rig.transform.deckY + seatOff;
     }
   }
   return 0;
@@ -116,8 +118,14 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     rigGroup.rotation.y = tf.rigYawRad;
     root.add(rigGroup);
 
+    const trailerBody = new THREE.Group();
+    trailerBody.name = `TransportTrailerBody_${rig.rigId}`;
+    const tractorBody = new THREE.Group();
+    tractorBody.name = `TransportTractorBody_${rig.rigId}`;
+    rigGroup.add(trailerBody, tractorBody);
+
     const ph = buildRigPlaceholder(THREE, rig);
-    rigGroup.add(ph);
+    trailerBody.add(ph);
 
     if (isBrowserHttp()) {
       Promise.all([
@@ -129,15 +137,21 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           disposeTransportObjectTree(tractorObj);
           return;
         }
-        rigGroup.remove(ph);
+        trailerBody.remove(ph);
         disposeTransportObjectTree(ph);
         if (trailerObj) {
+          // Hide any standalone static twistlock sub-meshes inside trailer GLB to prevent 0mm z-fighting
+          trailerObj.traverse((o) => {
+            if (!o.isMesh) return;
+            const nm = String(o.name || '').toLowerCase();
+            if (nm.includes('twistlock') || nm.includes('iso_lock')) o.visible = false;
+          });
           trailerObj.position.set(...tf.trailerLocal);
-          rigGroup.add(trailerObj);
+          trailerBody.add(trailerObj);
         }
         if (tractorObj) {
           tractorObj.position.set(...tf.tractorLocal);
-          rigGroup.add(tractorObj);
+          tractorBody.add(tractorObj);
         }
         window?.sceneRenderer?.invalidateShadows?.();
         window?.sceneRenderer?.render?.(1 / 60);

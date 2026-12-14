@@ -77,16 +77,24 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       : '';
     const rowsHtml = rigList.map((r) => {
       const isLocked = r.status === 'LOCKED';
+      const isPartial = r.status === 'PARTIAL_LOCK';
       const isAnim = r.status === 'UNLOCKING' || r.status === 'LOCKING';
-      const badgeCls = isLocked
+      const lockedCnt = Object.values(r.locks || {}).filter((c) => c.status === 'LOCKED').length;
+      const badgeCls = (isLocked || isPartial)
         ? 'bg-rose-500/20 text-rose-300 border-rose-500/60'
         : (isAnim ? 'bg-amber-500/20 text-amber-300 border-amber-500/60' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50');
       const badgeTxt = isLocked
-        ? (isEn ? '🔴 LOCKED — LIFT BLOCKED' : '🔴 ĐANG KHÓA — CHẶN NÂNG')
-        : (isAnim ? (isEn ? '🟡 ROTATING 90°...' : '🟡 ĐANG XOAY GÙ 90°...') : (isEn ? '🟢 UNLOCKED — SAFE TO LIFT' : '🟢 ĐÃ MỞ GÙ — SẴN SÀNG NÂNG'));
+        ? (isEn ? '🔴 4/4 LOCKED' : '🔴 ĐANG KHÓA 4/4')
+        : (isPartial ? (isEn ? `🟠 ${lockedCnt}/4 LOCKED` : `🟠 KHÓA LỆCH ${lockedCnt}/4`)
+          : (isAnim ? (isEn ? '🟡 ROTATING 90°...' : '🟡 ĐANG XOAY GÙ 90°...') : (isEn ? '🟢 0/4 UNLOCKED' : '🟢 ĐÃ MỞ GÙ 4/4')));
       const idAttrU = r.rigId === 'A' ? 'id="btn-tw-unlock"' : '';
       const idAttrL = r.rigId === 'A' ? 'id="btn-tw-lock"' : '';
       const badgeId = r.rigId === 'A' ? 'id="transport-twistlock-badge"' : '';
+      const cornerChips = ['FL', 'FR', 'RL', 'RR'].map((cid) => {
+        const cLocked = r.locks?.[cid]?.status === 'LOCKED';
+        const cCls = cLocked ? 'bg-rose-900/70 text-rose-200 border-rose-500/60' : 'bg-emerald-900/50 text-emerald-200 border-emerald-500/50';
+        return `<button type="button" data-tw-rig="${r.rigId}" data-tw-corner="${cid}" data-tw-action="${cLocked ? 'unlock' : 'lock'}" class="py-0.5 rounded text-[8.5px] font-mono font-bold border ${cCls}" title="${cid}">${cid}:${cLocked ? '🔒' : '🔓'}</button>`;
+      }).join('');
       return `
         <div class="space-y-1">
           <div class="flex items-center justify-between gap-1">
@@ -94,9 +102,10 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
             <span ${badgeId} class="text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${badgeTxt}</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" ${idAttrU} data-tw-rig="${r.rigId}" data-tw-action="unlock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${isLocked ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-400 border-slate-700'}" ${!isLocked && !isAnim ? 'disabled' : ''}>🔓 ${isEn ? 'Unlock Twistlocks' : 'Mở Khóa Gù Moóc'}</button>
-            <button type="button" ${idAttrL} data-tw-rig="${r.rigId}" data-tw-action="lock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${!isLocked ? 'bg-sky-500/25 text-sky-200 border-sky-400/60' : 'bg-slate-900 text-slate-500 border-slate-800'}" ${isLocked ? 'disabled' : ''}>🔒 ${isEn ? 'Lock Twistlocks' : 'Khóa Gù Moóc'}</button>
+            <button type="button" ${idAttrU} data-tw-rig="${r.rigId}" data-tw-action="unlock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${(isLocked || isPartial) ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-400 border-slate-700'}" ${!isLocked && !isPartial && !isAnim ? 'disabled' : ''}>🔓 ${isEn ? 'Unlock All 4' : 'Mở Khóa 4 Gù'}</button>
+            <button type="button" ${idAttrL} data-tw-rig="${r.rigId}" data-tw-action="lock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${!isLocked ? 'bg-sky-500/25 text-sky-200 border-sky-400/60' : 'bg-slate-900 text-slate-500 border-slate-800'}" ${isLocked ? 'disabled' : ''}>🔒 ${isEn ? 'Lock All 4' : 'Khóa 4 Gù'}</button>
           </div>
+          <div class="grid grid-cols-4 gap-1">${cornerChips}</div>
         </div>`;
     }).join('');
     return `<div class="border-t border-slate-800 pt-1.5 space-y-1.5" id="transport-twistlock-box">${warnBanner}${rowsHtml}</div>`;
@@ -152,7 +161,9 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     mount.querySelectorAll('[data-tw-rig]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetLock = btn.dataset.twAction === 'lock';
-        getTwistlockBridge()?.toggleRigLock?.(btn.dataset.twRig || 'A', targetLock, { onUpdate: renderPanel });
+        const cornerId = btn.dataset.twCorner || null;
+        const trailerMinY = win.__SAFELIFT_TRANSPORT_PHYSICS__?.getTrailerMinY?.(btn.dataset.twRig || 'A') || 0;
+        getTwistlockBridge()?.toggleRigLock?.(btn.dataset.twRig || 'A', targetLock, { onUpdate: renderPanel, cornerId, trailerMinY });
         renderPanel();
       });
     });

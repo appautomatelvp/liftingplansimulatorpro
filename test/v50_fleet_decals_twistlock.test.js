@@ -22,7 +22,8 @@ import {
   canLiftCargoFromTrailer,
   beginTwistlockToggle,
   stepTwistlockInterlock,
-  TWISTLOCK_OPEN_ANGLE_RAD
+  TWISTLOCK_UNLOCKED_ANGLE_RAD,
+  TWISTLOCK_LOCKED_ANGLE_RAD
 } from '../src/core/TrailerTwistlockInterlock.js';
 
 const ROOT = process.cwd();
@@ -159,13 +160,14 @@ describe('SafeLift3D v5.0 — Maritime Decals, STS Fleet CAD, Tractor-Trailer SI
     expect(blocked.allowed).toBe(false);
     expect(blocked.reasonCode).toBe('TWISTLOCKS_LOCKED');
 
+    expect(interlock.rigs.A.angleRad).toBeCloseTo(TWISTLOCK_LOCKED_ANGLE_RAD, 5);
     expect(beginTwistlockToggle(interlock, 'A', false)).toBe(true);
     expect(interlock.rigs.A.status).toBe('UNLOCKING');
     expect(canLiftCargoFromTrailer(interlock, { cargoPos: seatedPos, cargoH }).allowed).toBe(false);
 
     for (let i = 0; i < 60; i++) stepTwistlockInterlock(interlock, 1 / 60);
     expect(interlock.rigs.A.status).toBe('UNLOCKED');
-    expect(interlock.rigs.A.angleRad).toBeCloseTo(TWISTLOCK_OPEN_ANGLE_RAD, 5);
+    expect(interlock.rigs.A.angleRad).toBeCloseTo(TWISTLOCK_UNLOCKED_ANGLE_RAD, 5);
     expect(canLiftCargoFromTrailer(interlock, { cargoPos: seatedPos, cargoH }).allowed).toBe(true);
 
     const nonContainer = createTwistlockInterlockState({ mode: 'trailer_to_ground', isIsoContainer: false, layout });

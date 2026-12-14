@@ -1,6 +1,8 @@
-// @purpose: Hiển thị 3D, hiệu ứng xoay 90° Mở/Khóa gù Twistlock trên rơ-moóc, nháy đỏ chặn nâng & âm thanh cơ khí Web Audio CC0
+// @purpose: Cụm 3D Forged Retractable Twistlock ISO 1161 (104×56×68 mm đầu nấm vát, hộp đế đúc che kín gù tĩnh 0 z-fighting, tay gạt ngang đồng bộ 90° & âm thanh CC0)
 import { resolveActiveTwistlockCornersLocal } from '../core/TractorTrailerCoupler.js';
 import {
+  TWISTLOCK_CORNER_IDS,
+  TWISTLOCK_HOUSING_SEAT_OFFSET_M,
   createTwistlockInterlockState,
   canLiftCargoFromTrailer,
   beginTwistlockToggle,
@@ -27,6 +29,79 @@ function playMechanicalLockClick(unlocking) {
   } catch { /* ignore headless / muted browsers */ }
 }
 
+/** Builds a chamfered ISO 1161 diamond/rhomboid cone head (~104mm X × 56mm Z × 68mm Y) */
+function createIso1161ConeGeometry(THREE) {
+  const s = new THREE.Shape();
+  const hx = 0.052, hz = 0.028, bev = 0.014;
+  s.moveTo(-hx + bev, -hz);
+  s.lineTo(hx - bev, -hz);
+  s.lineTo(hx, -hz + bev);
+  s.lineTo(hx, hz - bev);
+  s.lineTo(hx - bev, hz);
+  s.lineTo(-hx + bev, hz);
+  s.lineTo(-hx, hz - bev);
+  s.lineTo(-hx, -hz + bev);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.056,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 2
+  });
+  geo.rotateX(-Math.PI * 0.5);
+  geo.translate(0, 0.006, 0);
+  return geo;
+}
+
+function buildForgedTwistlockUnit(THREE, { cornerId, sideSignZ, mats, coneGeo }) {
+  const node = new THREE.Group();
+  node.name = `ForgedTwistlock_${cornerId}`;
+
+  // 1. Cast-steel forged housing (186×98×186 mm) fully enclosing any static GLB bolster lug (0mm z-fighting)
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.186, 0.098, 0.186), mats.housingMat);
+  housing.position.y = -0.049 + TWISTLOCK_HOUSING_SEAT_OFFSET_M;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.016, 14), mats.housingMat);
+  collar.position.y = TWISTLOCK_HOUSING_SEAT_OFFSET_M + 0.008;
+
+  // 2. Rotating pivot: Locking stem + ISO 1161 chamfered cone head + synchronized side forged lever
+  const rotPivot = new THREE.Group();
+  rotPivot.name = `TwistlockRotPivot_${cornerId}`;
+  rotPivot.position.y = TWISTLOCK_HOUSING_SEAT_OFFSET_M;
+
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.092, 12), mats.stemMat);
+  stem.position.y = -0.022;
+  const cone = new THREE.Mesh(coneGeo, mats.coneMat);
+  cone.name = `TwistlockCone_${cornerId}`;
+  cone.position.y = 0.008;
+
+  // Forged horizontal lever handle protruding laterally on bolster side + compact industrial latch pin (NO floating sphere!)
+  const leverArm = new THREE.Group();
+  leverArm.name = `TwistlockLever_${cornerId}`;
+  leverArm.position.set(0, -0.046, 0);
+  const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.21, 10), mats.leverMat);
+  shank.rotation.x = Math.PI * 0.5;
+  shank.position.z = sideSignZ * 0.115;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.055, 10), mats.housingMat);
+  grip.position.set(0, -0.016, sideSignZ * 0.215);
+  const latchMat = mats.latchBaseMat.clone();
+  const latchPin = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.026, 10), latchMat);
+  latchPin.position.set(0, 0.014, sideSignZ * 0.185);
+  leverArm.add(shank, grip, latchPin);
+
+  rotPivot.add(stem, cone, leverArm);
+  node.add(housing, collar, rotPivot);
+  node.traverse((m) => {
+    if (!m.isMesh) return;
+    m.castShadow = false;
+    m.receiveShadow = true;
+    m.userData.noCADEdge = true;
+    m.userData.isTwistlockHardware = true;
+  });
+
+  return { cornerId, node, rotPivot, cone, leverArm, latchMat };
+}
+
 export function createTrailerTwistlockController(win = typeof window !== 'undefined' ? window : null) {
   let interlock = createTwistlockInterlockState();
   let rigVisuals = new Map();
@@ -42,13 +117,14 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     for (const [rigId, bundle] of rigVisuals.entries()) {
       const rState = interlock.rigs?.[rigId];
       if (!rState) continue;
-      const colHex = pulseRed ? 0xff1e42 : (rState.status === 'LOCKED' ? 0xef4444 : (rState.status === 'UNLOCKED' ? 0x22c55e : 0xf59e0b));
       bundle.items.forEach((it) => {
-        it.cone.rotation.y = rState.angleRad;
-        it.lever.rotation.y = rState.angleRad;
-        it.ledMat.color.setHex(colHex);
-        it.ledMat.emissive.setHex(colHex);
-        it.ledMat.emissiveIntensity = pulseRed ? 1.8 : 0.85;
+        const cState = rState.locks?.[it.cornerId];
+        if (!cState) return;
+        it.rotPivot.rotation.y = cState.angleRad;
+        const colHex = pulseRed ? 0xff1e42 : (cState.status === 'LOCKED' ? 0xef4444 : (cState.status === 'UNLOCKED' ? 0x10b981 : 0xf59e0b));
+        it.latchMat.color.setHex(colHex);
+        it.latchMat.emissive.setHex(colHex);
+        it.latchMat.emissiveIntensity = pulseRed ? 1.6 : 0.65;
       });
     }
     win?.sceneRenderer?.render?.(1 / 60);
@@ -60,11 +136,11 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     const tick = (now) => {
       const dt = Math.max(0.001, (now - lastTs) / 1000);
       lastTs = now;
-      const wasAnimating = Object.values(interlock.rigs || {}).some((r) => r.status === 'UNLOCKING' || r.status === 'LOCKING');
+      const wasAnim = Object.values(interlock.rigs || {}).some((r) => r.status === 'UNLOCKING' || r.status === 'LOCKING');
       const animating = stepTwistlockInterlock(interlock, dt);
       const pulsing = now < pulseUntil;
       updateMeshes();
-      if (wasAnimating && !animating) onPanelUpdate?.();
+      if (wasAnim && !animating) onPanelUpdate?.();
       if (animating || pulsing) {
         rafId = win.requestAnimationFrame(tick);
       } else {
@@ -79,6 +155,14 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     rigVisuals.clear();
     if (!THREE || !parentGroup || !interlock.applicable) return;
     const cargoL = Number(state?.L) || 6.058;
+    const mats = {
+      housingMat: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.44, metalness: 0.78 }),
+      stemMat: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.85 }),
+      coneMat: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.36, metalness: 0.45 }),
+      leverMat: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.82 }),
+      latchBaseMat: new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.65, roughness: 0.25 })
+    };
+    const coneGeo = createIso1161ConeGeometry(THREE);
 
     for (const rig of layout.rigs || []) {
       const rState = interlock.rigs?.[rig.rigId];
@@ -86,33 +170,28 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
       const corners = resolveActiveTwistlockCornersLocal(rig.trailer, { cargoL, isIsoContainer: true });
       if (!corners.length) continue;
 
+      // Mount directly onto the moving trailer rig group when present so twistlocks ride with trailer 6-DOF motion!
+      const rigGroup = parentGroup.getObjectByName?.(`TransportRig_${rig.rigId}`);
+      const host = rigGroup || parentGroup;
       const markersGroup = new THREE.Group();
       markersGroup.name = `TwistlockMarkers_${rig.rigId}`;
-      markersGroup.position.set(...rig.transform.rigPos);
+      if (rigGroup) {
+        // Undo rigYawRad (+90deg) so local +X/+Z matches world container span directly inside rigGroup
+        markersGroup.rotation.y = -(rig.transform.rigYawRad || 0);
+      } else {
+        markersGroup.position.set(...rig.transform.rigPos);
+      }
 
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.85, roughness: 0.25 });
-      const coneMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.65 });
-      const leverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.75 });
       const items = [];
-
-      corners.forEach(([cx, cy, cz]) => {
-        const node = new THREE.Group();
-        node.position.set(cx, cy, cz);
-        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.16), coneMat);
-        housing.position.y = -0.04;
-        const cone = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.055), coneMat);
-        cone.position.y = 0.04;
-        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.03), leverMat);
-        lever.position.set(0, -0.04, 0.10);
-        const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), ledMat);
-        led.position.set(0, -0.02, cz >= 0 ? 0.18 : -0.18);
-        [housing, cone, lever, led].forEach((m) => { m.userData.noCADEdge = true; });
-        node.add(housing, cone, lever, led);
-        markersGroup.add(node);
-        items.push({ cone, lever, ledMat });
+      corners.forEach(([cx, cy, cz], idx) => {
+        const cornerId = TWISTLOCK_CORNER_IDS[idx] || `C${idx}`;
+        const unit = buildForgedTwistlockUnit(THREE, { cornerId, sideSignZ: cz >= 0 ? 1 : -1, mats, coneGeo });
+        unit.node.position.set(cx, cy, cz);
+        markersGroup.add(unit.node);
+        items.push(unit);
       });
 
-      parentGroup.add(markersGroup);
+      host.add(markersGroup);
       rigVisuals.set(rig.rigId, { items, group: markersGroup });
     }
     updateMeshes();
@@ -122,7 +201,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     visuals: {
       clear: () => { rigVisuals.clear(); interlock = createTwistlockInterlockState(); },
       syncFromLayout: ({ THREE, parentGroup, layout, state }) => {
-        const isIso = Boolean(state?.isoCode) || String(state?.cargoType || '').includes('container') || String(state?.cargoType || '').includes('iso') || String(state?.cargoType || '').includes('reefer') || String(state?.cargoType || '').includes('flatrack');
+        const isIso = Boolean(state?.isoCode) || /container|iso|reefer|flatrack|opentop|hardtop|platform/i.test(String(state?.cargoType || ''));
         interlock = createTwistlockInterlockState({ mode: layout?.mode || 'none', isIsoContainer: isIso, layout });
         buildRigMarkers({ THREE, parentGroup, layout, state });
       }
@@ -130,9 +209,9 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     getState: () => interlock,
     getUiStatus: () => ({ ...interlock }),
     setOnUpdate: (fn) => { onPanelUpdate = fn; },
-    toggleRigLock: (rigId = 'A', targetLock = false, { onUpdate } = {}) => {
+    toggleRigLock: (rigId = 'A', targetLock = false, { onUpdate, cornerId = null, trailerMinY = 0 } = {}) => {
       onPanelUpdate = onUpdate || onPanelUpdate;
-      const started = beginTwistlockToggle(interlock, rigId, targetLock);
+      const started = beginTwistlockToggle(interlock, rigId, targetLock, cornerId, { trailerMinY });
       if (started) {
         pulseUntil = 0;
         playMechanicalLockClick(!targetLock);
@@ -143,8 +222,8 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     triggerBlockedPulse: (rigId = 'A', isEn = false) => {
       pulseUntil = performance.now() + 1400;
       interlock.lastBlockedMsg = isEn
-        ? `⛔ Rig ${rigId} twistlocks LOCKED! Unlock twistlocks before lifting.`
-        : `⛔ Gù Moóc ${rigId} ĐANG KHÓA! Mở khóa 4 gù trước khi nâng để tránh nhấc cả moóc.`;
+        ? `⛔ DANGER: TWISTLOCKS LOCKED ON RIG ${rigId} — LIFTING TRAILER & JACKKNIFING TRACTOR!`
+        : `⛔ NGUY HIỂM: CHƯA MỞ KHÓA GÙ MOÓC ${rigId} — ĐANG NHẤC CẢ RƠ-MOÓC & BÊNH ĐẦU KÉO!`;
       ensureAnimLoop();
       onPanelUpdate?.();
     },
