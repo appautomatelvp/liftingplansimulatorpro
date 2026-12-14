@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:33 | Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit cuối: 137dc7d test(v61): Pha 5 - Golden Tests v6.1 (121/121 Vitest 675 tests), 3/3 1080p Chromium E2E captures (0px dock overlap, Full-Width 16:9, Auto-Contrast) & full auto_memory sync (18 minutes ago)
-Tổng: 745 file, 138919 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:34 | Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit cuối: 9bdfa70 feat(ui): v6.2 Pha 1 - TrailerTwistlockQuickBar (Rig A/B + 4 corners FL/FR/RL/RR) on Floating Dock, Top Menu & top of TransportScenarioPanel (74 seconds ago)
+Tổng: 745 file, 138945 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -255,10 +255,10 @@ Tổng: 745 file, 138919 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StsFleetCatalog.js` | 57 | Facade danh mục 6 dòng thiết bị QC/STS đọc 100% từ nguồn chân lý duy nhất src/core/sts/StsSuiteSpecs.js (0 DOM/Three.js, 0 bản sao thông số cũ) |
 | `src/core/StsSpreaderIsoSpecs.js` | 63 | Facade tương thích ngược cho hằng số & hàm tọa độ Ngáng STS (đọc 100% từ src/core/sts/StsSuiteSpecs.js — 0 trùng lặp) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
-| `src/core/TractorTrailerCoupler.js` | 228 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
+| `src/core/TractorTrailerCoupler.js` | 232 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
 | `src/core/TrailerSuspensionPhysics.js` | 151 | Lõi vật lý hệ thống treo khí nén & nhíp rơ-moóc 3-DOF (Heave + Pitch + Roll) chuẩn SI, cô lập từng xe A/B (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
-| `src/core/TransportCompatibilityMatrix.js` | 196 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
+| `src/core/TransportCompatibilityMatrix.js` | 216 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
 | `src/core/TransportFleetCatalog.js` | 79 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
 | `src/core/TransportPhysicsProfile.js` | 240 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/core/UnifiedLiftDatumSolver.js` | 218 | Bộ giải điểm nâng thống nhất Cargo-Centric chuẩn SI (đồng nhất chuyển động kiện hàng giữa Hook, STS Direct, STS+OHF & STS Cable, 0 DOM/Three.js) |
@@ -605,7 +605,7 @@ Tổng: 745 file, 138919 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/SlingTierLengthBinder.js` | 156 | Gắn sự kiện thanh kéo chiều dài và góc cáp Tầng 1 (Upper Bridle) và Tầng 2 (Lower Legs) |
 | `src/sim/session/modules/SlingWllUnitSafetyBinder.js` | 105 | Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ chuẩn an toàn ASME |
 | `src/sim/session/modules/StsAndBeamModeUi.js` | 175 | Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS 6 dòng chuẩn ISO (đọc trực tiếp từ StsSuiteSpecs.js) |
-| `src/sim/session/modules/StsAttachAndSizeActions.js` | 228 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS |
+| `src/sim/session/modules/StsAttachAndSizeActions.js` | 229 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS |
 | `src/sim/session/modules/StsSuiteControlsUi.js` | 140 | Giao diện mở rộng chọn đủ 6 dòng thiết bị QC/STS, thanh trượt Tandem Gap (120-1600mm), Xoay Móc Ramshorn 360°, Flippers & Twistlock trong /app/ |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1169 |  ⚠️>300 |
@@ -690,7 +690,7 @@ Tổng: 745 file, 138919 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
-| `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
+| `src/ui/TransportScenarioPanel.js` | 208 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
 | `src/ui/VisualContrastPopover.js` | 136 | Popover chọn màu tương phản nhanh cho 4 nhóm vật thể 3D (Container, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |

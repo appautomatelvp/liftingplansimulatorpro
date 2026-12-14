@@ -7,6 +7,9 @@ import {
   listCompatibleTractorsForTrailer,
   validateCouplingPair3D
 } from './TransportFleetCatalog.js';
+import { isTrailerCompatibleWithCargo } from './TransportCompatibilityMatrix.js';
+
+export { isTrailerCompatibleWithCargo };
 
 function seededIndex(seed, len) {
   if (!len || len <= 1) return 0;
@@ -34,15 +37,16 @@ export function selectCompatibleTrailerForCargo({
   const code = String(isoCode || '').toUpperCase();
   const isTank = /^22T|^42T/.test(code);
   const isFlatRack = /^22P|^42P|^45P|^L5P|^29P/.test(code);
-  const pool = isIsoContainer
+  const rawPool = isIsoContainer
     ? listContainerTrailers(ft, { isoCode: code, isTank, isFlatRack })
     : listGeneralCargoTrailers({ lengthM: L, widthM: W });
+  const pool = isIsoContainer ? rawPool.filter((t) => isTrailerCompatibleWithCargo(t, L)) : rawPool;
 
   if (preferredTrailerId) {
     const exact = pool.find((t) => t.id === preferredTrailerId);
-    if (exact) return exact;
+    if (exact && (!isIsoContainer || isTrailerCompatibleWithCargo(exact, L))) return exact;
   }
-  if (!pool.length) return getTrailerSpecById('SKELETON_40FT_STRAIGHT');
+  if (!pool.length) return getTrailerSpecById(ft >= 45 ? 'EXTENDABLE_COMBI_EU' : 'SKELETON_40FT_STRAIGHT');
   if (isTank && ft === 20 && !preferredTrailerId) {
     const tankTr = pool.find((t) => t.id === 'ISO_TANK_20FT_DROPFRAME');
     if (tankTr) return tankTr;

@@ -5,7 +5,7 @@ import { createTrailerTwistlockController } from '../graphics/TrailerTwistlockVi
 import { resolveTractorRealMassKg, resolveTrailerRealMassKg } from '../core/TransportPhysicsProfile.js';
 import { listContainerTrailers, listGeneralCargoTrailers, listCompatibleTractorsForTrailer } from '../core/TransportFleetCatalog.js';
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
-import { resolveIsoLengthFt } from '../core/TractorTrailerCoupler.js';
+import { resolveIsoLengthFt, isTrailerCompatibleWithCargo } from '../core/TractorTrailerCoupler.js';
 
 const MODE_OPTIONS = Object.freeze([
   { id: 'none', vi: '🚫 Không xe', en: '🚫 No Truck' },
@@ -77,10 +77,11 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     if (!rigA || !st) return '';
     const spec = resolveIsoSpecFromState(st);
     const isIso = Boolean(spec);
-    const ft = resolveIsoLengthFt(spec?.isoCode || '', Number(st.L) || spec?.ext?.L || 12.192);
+    const cargoLenM = Number(st.L) || spec?.ext?.L || 12.192;
+    const ft = resolveIsoLengthFt(spec?.isoCode || '', cargoLenM);
     const isFlatRack = /^22P|^42P|^45P|^L5P|^29P/i.test(spec?.isoCode || '');
     const trailers = isIso
-      ? listContainerTrailers(ft, { isoCode: spec?.isoCode || '', isTank: spec?.category === 'tank', isFlatRack })
+      ? listContainerTrailers(ft, { isoCode: spec?.isoCode || '', isTank: spec?.category === 'tank', isFlatRack }).filter((t) => isTrailerCompatibleWithCargo(t, cargoLenM))
       : listGeneralCargoTrailers({ lengthM: Number(st.L) || 6, widthM: Number(st.W) || 2.4 });
     const tractors = listCompatibleTractorsForTrailer(rigA.trailer);
     const trOpts = trailers.map((t) => `<option value="${esc(t.id)}" ${t.id === rigA.trailer?.id ? 'selected' : ''}>${esc(isEn ? t.en : t.vi)}</option>`).join('');

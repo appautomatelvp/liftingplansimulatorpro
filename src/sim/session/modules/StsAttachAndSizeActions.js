@@ -225,4 +225,5 @@ export function applyStsSpreaderSize(size, opts, deps) {
     }
     syncSlingSlidersFromState();
     if (typeof updateRiggingBOMUI === 'function') updateRiggingBOMUI();
+    if (syncCargo && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: state.cargoType, L: state.L } }));
 }

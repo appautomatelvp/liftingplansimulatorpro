@@ -92,6 +92,26 @@ export function canCargoFitClearDeck(trailerOrId, { cargoL = 6.058, cargoW = 2.4
   return maxL >= Number(cargoL) - 0.04 && (maxL - Number(cargoL)) >= -0.04 && minClearanceM >= 0;
 }
 
+const STRICT_20FT_ONLY_TRAILERS = new Set([
+  'SKELETON_20FT_2AXLE', 'SKELETON_20FT_US_SLIDER', 'ISO_TANK_20FT_DROPFRAME', 'RGN_LOWBOY_4AXLE', 'LOWBED_5AXLE_RAMPS'
+]);
+
+/**
+ * Pure-SI Trailer-to-Cargo Length Compatibility Gate (v6.2):
+ * - 40ft (~12.192m) & 45ft (~13.716m) containers MUST use 40ft/45ft-capable trailers (blocks all 20ft/RGN/Lowbed trailers!).
+ * - 20ft (~6.058m) containers allow 20ft dedicated or multi-size 20/40ft trailers.
+ */
+export function isTrailerCompatibleWithCargo(trailerSpec, cargoLengthM = 12.192) {
+  const id = typeof trailerSpec === 'string' ? trailerSpec : trailerSpec?.id;
+  const meta = getTrailerRoleMeta(id);
+  if (!meta.topLiftCapable) return false;
+  const lenM = Math.max(2.0, Number(cargoLengthM) || 12.192);
+  const reqFt = lenM >= 13.0 ? 45 : (lenM >= 9.0 ? 40 : 20);
+  if (reqFt >= 40 && STRICT_20FT_ONLY_TRAILERS.has(String(id || ''))) return false;
+  if (Array.isArray(meta.allowedFt) && meta.allowedFt.length > 0 && !meta.allowedFt.includes(reqFt)) return false;
+  return canCargoFitClearDeck(id, { cargoL: lenM });
+}
+
 /**
  * 4-Gate Strict 3D Mechanical & Geometric Coupling Validator:
  * Gate 1: Coupling Class Match (no forced fallback across incompatible sockets!)
