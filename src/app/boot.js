@@ -31,6 +31,7 @@ import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
 import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
 import { installDemoModeController } from '../ui/demo/index.js';
+import { installAaaSceneRealityWatchdog } from '../debug/AaaSceneRealityWatchdog.js';
 
 /**
  * Application boot — wires dependencies, creates runtime, attaches sim bundle,
@@ -103,6 +104,7 @@ export function bootApp(options = {}) {
     runtime.randomSandboxUi = initRandomScenarioSandboxPanel(document, window);
     runtime.contrastUi = initVisualContrastPopover(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
+    runtime.aaaWatchdog = installAaaSceneRealityWatchdog({ runtime, win: window, THREE });
   }
 
   runtime.emit('app:booted', { runtime });
