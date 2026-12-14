@@ -78,7 +78,27 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
     return st?.stsTwistlocksLocked !== false;
   };
 
+  const positionDockAboveBottomBar = () => {
+    const vh = win?.innerHeight || doc.documentElement?.clientHeight || 1080;
+    const baseBar = doc.getElementById('bottom-dock-bar');
+    let nextBottomPx = 14;
+    if (baseBar) {
+      const r = baseBar.getBoundingClientRect();
+      if (r.height > 4 && r.width > 4) {
+        const occupiedFromBottom = Math.max(0, vh - r.top);
+        nextBottomPx = Math.ceil(occupiedFromBottom + 8);
+      }
+    }
+    dock.style.bottom = `${nextBottomPx}px`;
+    const pop = doc.getElementById('sl-visual-contrast-popover');
+    if (pop) {
+      const dRect = dock.getBoundingClientRect();
+      pop.style.bottom = `${Math.ceil(nextBottomPx + (dRect.height || 46) + 8)}px`;
+    }
+  };
+
   const syncDock = () => {
+    positionDockAboveBottomBar();
     const st = getState();
     const isEn = st?.lang === 'en';
     const isSts = st?.beamType === 'container_spreader';
@@ -180,10 +200,16 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
   });
 
   win?.addEventListener?.('safelift:language-changed', syncDock);
+  win?.addEventListener?.('resize', positionDockAboveBottomBar);
   const timer = setInterval(syncDock, 260);
   syncDock();
 
-  const api = { dock, sync: syncDock, destroy: () => { clearInterval(timer); dock.remove(); } };
+  const api = {
+    dock,
+    sync: syncDock,
+    positionDockAboveBottomBar,
+    destroy: () => { clearInterval(timer); win?.removeEventListener?.('resize', positionDockAboveBottomBar); dock.remove(); }
+  };
   if (win) win.__SAFELIFT_SMART_DOCK__ = api;
   return api;
 }

@@ -31,6 +31,7 @@ export function renderStsLabHtml(isEn) {
       <div class="sts-lab-stage-hud">
         <span class="sts-lab-badge">🏗️ ISO 668 / 1161 · 6-FAMILY QC/STS 3D SUITE</span>
         <span class="sts-lab-badge" data-sts-status-pill></span>
+        <button type="button" class="sts-lab-panel-toggle" data-sts-panel-collapse>${isEn ? '◫ Collapse Panel' : '◫ Thu Gọn Bảng'}</button>
       </div>
       <div class="sts-lab-cams">
         ${cams.map(([id, lbl]) => `<button type="button" class="sts-lab-cam-btn" data-sts-cam="${id}">${lbl}</button>`).join('')}

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:00 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: f78e5f7 feat(physics): v6.1 Pha 2 - PerTrailerContactForceSolver & 3-DOF (Heave+Pitch+Roll) isolated suspension for Truck A/B with 4-corner Spatial Gate (2 minutes ago)
-Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:01 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: 6ad695c feat(visuals): v6.1 Pha 3 - Auto-Contrast Container Engine (WCAG pickAutoContrastContainerHex) enabled by default in Tab 3 QC/STS & /app/ (64 seconds ago)
+Tổng: 742 file, 138323 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -144,7 +144,7 @@ Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
 | `scripts/manual_sync_brain_git.ps1` | 122 | Sao lưu thủ công có kiểm duyệt (Cỗ máy thời gian Git) cho Kho Trung Tâm Bộ Não Thứ Hai (hiển thị diff -> hỏi xác nhận Y/N -> commit & push GitHub Private Repo) |
 | `scripts/sync_v50_3d_assets.mjs` | 224 | Giải nén, nén chuẩn Meshopt+WebP (bảo toàn 100% hình học SI) 63 file GLB (STS/Trailer/Tractor) & sinh catalog SI sạch thương hiệu |
-| `src/academy/academy.css` | 189 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D Công Khai SafeLift3D 3.0 (tab chuyên mục, ô tìm kiếm, sơ đồ SVG & nút vào 3D) |
+| `src/academy/academy.css` | 201 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D & Tab 3 3D Công Khai SafeLift3D (Full-Width 16:9 max-width 1760px / 96vw) |
 | `src/academy/academy_3d_param_ui.js` | 170 | Dựng và gắn sự kiện hộp điều khiển thống nhất trong Modal 3D Cẩm nang: Trọng lượng, Có hàng/Rỗng, Vách/Bạt/Thanh ngang, OOG 5 chiều độc lập (Flat Rack/Platform) & Open Top OOG |
 | `src/academy/academy_3d_scene.js` | 148 | Hàm phụ trợ quản lý cảnh Three.js, giải phóng VRAM triệt để & dựng khung đo L×W×H cho Trình xem 3D Cẩm nang |
 | `src/academy/academy_3d_viewer.css` | 106 | Giao diện Modal Trình xem 3D On-Demand cho đủ 23 kiện Cẩm nang 2D (/academy/ & /vi/cam-nang/) |
@@ -155,11 +155,11 @@ Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_project_3d.js` | 228 | Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang |
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
 | `src/academy/academy_renderer.js` | 243 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
-| `src/academy/academy_sts_lab.css` | 151 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 6-Dòng Ngáng QC/STS 3D + Force Chain trên /academy/ và /vi/cam-nang/ |
+| `src/academy/academy_sts_lab.css` | 172 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 6-Dòng Ngáng QC/STS 3D + Force Chain trên /academy/ và /vi/cam-nang/ |
 | `src/academy/academy_sts_lab.js` | 232 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
 | `src/academy/academy_sts_lab_cargo.js` | 231 | Nạp 100% Container ISO .glb v8.0 thật (35 mã), tem ISO 6346/CSC/IMDG, sơn WCAG 2.1 đa màu, chia sẻ GPU BufferGeometry & cáp 4 nhánh cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_render.js` | 54 | Helper tạo URL mở Xưởng 3D (/app/) kèm mã ISO & màu sơn và render HTML Chuỗi Truyền Lực sống (Force Chain) cho Tab 3 /academy/ |
-| `src/academy/academy_sts_lab_ui.js` | 223 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
+| `src/academy/academy_sts_lab_ui.js` | 224 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
 | `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
 | `src/academy/cargo_standards_data.js` | 9 | Tổng hợp đủ 17 nhóm Quy chuẩn Container ISO (đủ 17 mã / 23 .glb) & Hàng Dự Án 3D song ngữ VI/EN cho Cẩm nang 2D |
 | `src/academy/cargo_standards_iso.js` | 8 | Facade gộp đủ 15 nhóm Container ISO chuẩn (10 Họ · 35 Mã ISO · 46 mẫu .glb) cho Cẩm nang 2D |
@@ -446,7 +446,7 @@ Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/workspace_platform_ext.js` | 71 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 196 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
 | `src/seo/geo_structured_data.js` | 91 | Nguồn chân lý Schema.org JSON-LD @graph (SoftwareApplication + Person Lê Việt Phương 14 năm CMIT + FAQPage) & bộ kiểm định GEO/Zero-PII |
-| `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
+| `src/seo/landing.css` | 150 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D Dưới Móc Cẩu (Below-the-Hook) công khai song ngữ EN/VI + đường dẫn mở trực tiếp /app/ |
@@ -685,7 +685,7 @@ Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/LiftMissionUiController.js` | 248 | Bảng điều khiển Lộ trình A→B & Xoay hướng (Lift Mission Planner), Dây mồi Tagline (Line of Fire) & Vật cản Hàng hải trong Tab 6 |
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
-| `src/ui/SmartRiggingDockController.js` | 189 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
+| `src/ui/SmartRiggingDockController.js` | 215 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 206 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |

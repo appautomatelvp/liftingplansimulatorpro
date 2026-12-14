@@ -10,7 +10,7 @@
 #sl-smart-rigging-dock {
   position: fixed;
   left: 50%;
-  bottom: 62px;
+  bottom: 92px;
   transform: translateX(-50%);
   z-index: 46;
   display: flex;
