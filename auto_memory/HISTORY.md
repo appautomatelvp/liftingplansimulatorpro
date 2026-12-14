@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 19:04 [feat] SafeLift3D v5.5: Va 8 anh loi (Gu Twistlock Raycast bolster + an da ke, 45G1 diet trung HC, Bay R2 >=56mm, UN 4 chu so, ISO Tank khung gia do trang, 29P0 CSC Compact + OOG khit san go) & Dai tu Demo v5.5 (bo nen doc 0 deg + nhanh Xe/Mooc, 6/6 cong PASS)
+- Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit trước đó: cb7f918
+- File: TrailerTwistlockVisuals.js, TransportRigBuilder.js, JobsiteSiteVisuals.js, IsoDoorStencilRenderer.js, DynamicDataPlateRenderer.js, SurfaceConformalDecal.js, ContainerMaritimeTagsHook.js, ContainerAnatomyInspectorUi.js, DemoTransportActions.js, DemoTimelineScript.js, DemoSmoothTransitions.js, DemoCameraRig.js, DemoSceneActions.js, DemoDirector.js, v55_visual_polish_and_demo_overhaul.test.js
+
 ## 2026-12-14 18:10 [feat] SafeLift3D v5.4: Ma tran khop noi 4/4 cong (Ro-Ro 3 manh, SPMT 1-1, 0mm xuyen lop/gam), bo loc UI 2 chieu, va shared-GPU dispose, du 35/35 ma ISO, bien CSC/Tank dong & Bolt Seal tay gat Rod #3 (6/6 cong PASS)
 - Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit trước đó: 78390bc
 - File: TransportCompatibilityMatrix.js, TransportRigLoader.js, TransportRigBuilder.js, TransportScenarioPanel.js, DynamicDataPlateRenderer.js, IsoDoorGeometryLayout.js, SafeLiftTagCatalog.js, MaritimeTagRandomizer.js, ContainerMaritimeTagsHook.js, v54_strict_coupling_and_35iso_tags.test.js

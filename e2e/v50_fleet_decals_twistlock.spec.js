@@ -35,13 +35,34 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(450);
     await page.screenshot({ path: 'docs/ui-after/v54_1_roro_3piece.png' });
 
-    // v5.4 Capture 2: Select Highway Standard 04 + SKELETON_40FT_STRAIGHT -> verify 4/4 badge & 0mm wheel clip
+    // v5.4/v5.5 Capture 2: Select Highway Standard 04 + SKELETON_40FT_STRAIGHT -> verify 4/4 badge, bolster twistlocks & hidden ground dunnage!
     await page.selectOption('#sel-transport-trailer-a', 'SKELETON_40FT_STRAIGHT');
     await page.selectOption('#sel-transport-tractor-a', '04_VN_ASIA_CABOVER_6X4_HEAVY');
     await expect(page.locator('#transport-coupling-badge')).toContainText('4/4', { timeout: 6000 });
     await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), { timeout: 20000 });
     await page.waitForTimeout(450);
-    await page.screenshot({ path: 'docs/ui-after/v54_2_highway_45G1.png' });
+    const dunnageHidden = await page.evaluate(() => {
+      const d = window.sceneRenderer?.scene?.getObjectByName('Timber_Dunnage');
+      return !d || d.visible === false;
+    });
+    expect(dunnageHidden).toBe(true);
+    await page.screenshot({ path: 'docs/ui-after/v55_1_trailer_twistlock_no_dunnage.png' });
+
+    // v5.5 Capture 2: Launch Demo Mode while Transport Fleet is active -> verify 0° flat ground & Transport branch auto-activates!
+    await page.click('#btn-start-demo');
+    await page.waitForTimeout(1400);
+    const demoState = await page.evaluate(() => ({
+      slopeDeg: window.__LIFTING_RUNTIME__?.state?.groundSlopeDeg ?? 0,
+      active: Boolean(window.__LIFTING_RUNTIME__?.state?.demoActive)
+    }));
+    expect(demoState.active).toBe(true);
+    expect(demoState.slopeDeg).toBe(0);
+    await page.screenshot({ path: 'docs/ui-after/v55_2_demo_transport_flat_unlocked.png' });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const isClosedAfterDemo = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
+    if (isClosedAfterDemo) await page.click('#btn-toggle-drawer');
+    await page.click('[data-testid="tab-site"]');
 
     // Partial corner toggle (FL) + relock
     const flChip = page.locator('[data-tw-corner="FL"]');
@@ -124,8 +145,14 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(900);
     await page.screenshot({ path: 'docs/ui-after/v54_3_academy_28U1_halfheight.png' });
 
+    // v5.5 Capture 3: ISO Tank 22T6 (white TankPlacardRack, 0 black squares) & Platform 29P0 (OOG flush on wood_deck)
     await page.click('[data-ac3d-fam="tank"]');
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: 'docs/ui-after/v55_3_academy_22T6_white_rack.png' });
+
+    await page.click('[data-ac3d-fam="platform"]');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: 'docs/ui-after/v55_4_academy_29P0_oog_flush.png' });
     await page.click('[data-ac3d-close]');
     await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
 

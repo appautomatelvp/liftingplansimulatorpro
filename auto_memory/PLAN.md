@@ -1,6 +1,6 @@
 # SafeLift3D v5.5 — Vá Triệt Để 8 Ảnh Lỗi Hình Học/Tem/Gù, Đồng Bộ Tồn Đọng v5.4 & Đại Tu Chế Độ Demo Thực Tế (Bỏ Nền Dốc + Tương Thích Xe/Moóc)
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-5-visual-polish-and-demo-overhaul` (đã tạo từ `v5.4` xanh 6/6 cổng + backup checkpoint `_BACKUPS_LOCAL/... (test - safelift3d-v5-5-visual-polish-and-demo-overhaul).zip`)
 - **Khóa `[LOCK-01..06]` & Physics Quarantine:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM, 0 Three.js); mọi file mới/sửa **`< 250` dòng** (kể cả rút gọn `TransportPhysicsProfile.js` từ `251` & `DemoSceneActions.js` từ `259` xuống `<= 240` dòng); **0% thương hiệu hãng thứ 3**; `shadowCasters < 1200`.
 
@@ -44,6 +44,6 @@
   - Xóa sạch 2 file shim chết đã kiểm chứng 0 tham chiếu: `src/sim/cargo/meshes/OpenTopIsoMesh.js` & `src/sim/cargo/meshes/ReeferMachineryMesh.js`.
   - Cập nhật `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` lên chuẩn v5.5 và làm mới `auto_memory/HANDOFF.md` bằng `./scripts/auto_handoff.ps1`.
 
-- [ ] **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + E2E Chromium 1920×1080):**
+- [x] **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + E2E Chromium 1920×1080):**
   - Tạo `test/v55_visual_polish_and_demo_overhaul.test.js` (`< 230` dòng), cập nhật `test/demo_mode_beat_sync.test.js` & `e2e/v50_fleet_decals_twistlock.spec.js` chụp ảnh 1920×1080 nghiệm thu trực quan 8 góc lỗi + 2 nhánh Demo (có xe & không xe).
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `CANVAS_BRIDGE_BLUEPRINT.md` và chốt commit sạch.

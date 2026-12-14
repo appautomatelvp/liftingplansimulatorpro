@@ -29,7 +29,7 @@ export function hideStaticTrailerTwistlockMeshes(THREE, trailerObj, deckY = 1.45
     }
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
     const col = mat?.color;
-    const isYellowLug = Boolean(col && col.r > 0.62 && col.g > 0.42 && col.b < 0.32);
+    const isYellowLug = Boolean(col && col.r > 0.50 && col.g > 0.20 && col.b < 0.18 && col.r > col.b * 3.0);
     if (isYellowLug && o.geometry) {
       box.setFromObject(o).applyMatrix4(invRoot);
       box.getSize(sz);
