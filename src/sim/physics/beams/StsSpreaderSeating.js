@@ -1,6 +1,7 @@
 // @purpose: Hạ đặt ngáng cẩu STS Spreader lên kiện hàng (chốt Twistlock trực tiếp, Khung quá khổ OHF +2.0m hoặc treo cáp)
 import { attachWorld } from './BeamSeedingAndAttach.js';
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../../../core/OhfSpecs.js';
+import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../../core/UnifiedLiftDatumSolver.js';
 
 /**
  * Seat STS spreader onto the cargo footprint:
@@ -57,19 +58,25 @@ export function seatStsSpreaderToCargo(deps) {
         if (phy.cargoQuat) softLockYawQuat(phy.cargoQuat, yaw, 0.0, 1.0);
 
         const ohfOn = isStsOhfActive(state);
-        const isoRoofY = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.591) * 0.5) + (state.H || 2.591) * 0.5;
+        const cargoH = state.H || 2.591;
+        const cargoBottomY = (phy.cargoPos ? phy.cargoPos.y : cargoH * 0.5) - cargoH * 0.5;
+        const isoRoofY = cargoBottomY + cargoH;
         const roof = ohfOn ? isoRoofY : cargoShellTopRaw(phy.cargoPos.x, phy.cargoPos.z, spec);
+        const datumMode = resolveLiftDatumMode(state);
+        const datum = solveLiftDatumFromCargoBottom({
+            mode: datumMode,
+            baseSupportY: Math.max(0, roof - cargoH),
+            targetLiftY: 0,
+            cargoH,
+            cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0)
+        });
         let beamY;
         if (stsDirect) {
-            // Tip ~5 cm into the casting; with OHF add exact 2.438 m stack height so OHF feet land flush on ISO corner holes!
             const tipLocalY = STS_TWISTLOCK_FOOT_Y - STS_TWISTLOCK_TIP_BELOW;
             const ohfLift = ohfOn ? OHF_STACK_HEIGHT_M : 0;
-            beamY = (roof - 0.05) - tipLocalY + ohfLift;
-            beamY = Math.min(beamY, roof + 0.34 + ohfLift);
+            beamY = Math.min((roof - 0.05) - tipLocalY + ohfLift, datum.spreaderCenterY ?? (roof + 0.34 + ohfLift));
         } else {
-            // Cable = H-beam stand-off: yellow frame hangs on lower legs above the roof.
-            const L0 = Math.max(0.8, state.lowerSlingLength || 2.0);
-            beamY = roof + 0.28 + L0;
+            beamY = datum.spreaderCenterY ?? (roof + 0.28 + Math.max(0.8, state.lowerSlingLength || 2.0));
         }
 
         phy.hookPos.x = phy.cargoPos.x;

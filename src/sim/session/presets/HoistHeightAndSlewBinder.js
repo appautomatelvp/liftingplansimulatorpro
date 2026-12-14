@@ -1,4 +1,6 @@
-// @purpose: Gắn sự kiện điều khiển cao độ móc cẩu (input/slider/stepper/preset) và nút quay cần Slew
+// @purpose: Gắn sự kiện điều khiển cao độ móc cẩu & điểm nâng Cargo-Centric thống nhất (input/slider/stepper/preset) và nút quay cần Slew
+import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../../core/UnifiedLiftDatumSolver.js';
+
 export function bindHoistHeightAndSlew(deps) {
     const { THREE, state, phy, syncPoseLockUI } = deps;
 
@@ -39,6 +41,25 @@ export function bindHoistHeightAndSlew(deps) {
         if (inpHookY) inpHookY.value = clampedY.toFixed(2);
         if (valHookY) valHookY.textContent = clampedY.toFixed(1) + 'm';
     };
+
+    // Unified Cargo-Centric Lift API (v6.1): guarantees identical cargoBottomY for Hook & STS Spreader
+    const setUniformCargoLiftClearance = (liftClearanceM) => {
+        const mode = resolveLiftDatumMode(state);
+        const H = Number(state.H) || 2.591;
+        const supY = (typeof deps.supportY === 'function')
+            ? deps.supportY(phy.cargoPos?.x || 0, phy.cargoPos?.z || 0)
+            : Math.max(0, (phy.cargoPos ? (phy.cargoPos.y - H * 0.5) : 0) - (phy.groundClearance || 0));
+        const curCargoBottomY = phy.cargoPos ? (phy.cargoPos.y - H * 0.5) : supY;
+        const liveStackH = Math.max(0.6, (phy.hookPos?.y || (supY + H + 3.2)) - (curCargoBottomY + H));
+        const datum = solveLiftDatumFromCargoBottom({
+            mode, baseSupportY: supY, targetLiftY: Math.max(0, Number(liftClearanceM) || 0),
+            cargoH: H, riggingStackH: liveStackH, cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0),
+            stsTwistlocksLocked: state.stsTwistlocksLocked !== false
+        });
+        setHookHeight(datum.hookY);
+        return datum;
+    };
+    if (typeof window !== 'undefined') window.setUniformCargoLiftClearance = setUniformCargoLiftClearance;
 
     if (numHookY) {
         numHookY.addEventListener('change', e => {

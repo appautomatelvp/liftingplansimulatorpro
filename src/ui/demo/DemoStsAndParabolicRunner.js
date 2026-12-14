@@ -4,6 +4,7 @@ import {
   sampleStsSpreaderDockSequence,
   sampleStsSpreaderReleaseSequence
 } from '../../core/DemoCraneMotionProfile.js';
+import { resolveLiftDatumMode, computeControlOffsetAboveRoof } from '../../core/UnifiedLiftDatumSolver.js';
 
 function getActiveStsSuite(win) {
   const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
@@ -48,18 +49,18 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
   const startParabolicTransferCycle = ({
     pointA, pointB, arcHeightM = 3.2, durSec = 26.0,
     misalignX = 0.11, misalignZ = -0.08, misalignYawDeg = 1.4,
-    onSeatLock = null
+    fromSlot = 'A', toSlot = 'B', onSeatLock = null
   } = {}) => {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     const H = Number(st?.H) || 2.591;
-    const isSts = st?.beamType === 'container_spreader';
+    const datumMode = resolveLiftDatumMode(st);
     const curHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 8.0;
     const curCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : (Number(pointA?.y) || 0);
-    // Keep STS hook stack tight (avoid bloated headroom that skyrockets parabolic apex)
-    const hookAboveBottom = isSts
-      ? Math.min(Math.max(H + 0.55, curHookY - curCargoBottomY), H + 2.85)
-      : Math.max(H + 0.55, curHookY - curCargoBottomY);
+    // Cargo-Centric Datum Parity (v6.1): exact control offset for Hook vs STS Direct / OHF / Cable
+    const hookAboveBottom = datumMode === 'hook'
+      ? Math.max(H + 0.55, curHookY - curCargoBottomY)
+      : (H + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
 
     const pA = pointA || { x: Number(phy.hookTarget.x) || 0, y: Math.max(0, curCargoBottomY), z: Number(phy.hookTarget.z) || 0 };
     const pB = pointB || { x: 0, y: 0, z: 6.2 };
@@ -69,7 +70,7 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
     stsDockJob = null; stsReleaseJob = null;
     parabolicJob = {
       pointA: pA, pointB: pB, arcHeightM, misalignX, misalignZ, misalignYawDeg,
-      hookAboveBottom, cargoH: H, elapsed: 0, duration: Math.max(4.0, Number(durSec) || 26.0),
+      fromSlot, toSlot, hookAboveBottom, cargoH: H, elapsed: 0, duration: Math.max(4.0, Number(durSec) || 26.0),
       liftedNotified: false, tapPlayed: false, seatPlayed: false, onSeatLock
     };
     activePhase = 'check_lift';
@@ -137,13 +138,18 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
       }
       if (u > 0.04 && !parabolicJob.liftedNotified) {
         parabolicJob.liftedNotified = true;
-        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('A', 0, 0);
+        if (parabolicJob.fromSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(parabolicJob.fromSlot, 0, 0);
       }
-      if (sample.contactTap && !parabolicJob.tapPlayed) { parabolicJob.tapPlayed = true; playSubtleMetalTap(win, false); }
+      if (sample.contactTap && !parabolicJob.tapPlayed) {
+        parabolicJob.tapPlayed = true;
+        playSubtleMetalTap(win, false);
+        if (parabolicJob.toSlot) {
+          win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyTwistlockGraze?.(parabolicJob.toSlot, (Number(st?.weight) || 24) * 0.25, parabolicJob.misalignX, parabolicJob.misalignZ);
+        }
+      }
       if (sample.seated && !parabolicJob.seatPlayed) {
         parabolicJob.seatPlayed = true; playSubtleMetalTap(win, true);
-        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('B', Number(st?.weight) || 24, -0.35);
-        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('A', Number(st?.weight) || 24, -0.35);
+        if (parabolicJob.toSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(parabolicJob.toSlot, Number(st?.weight) || 24, -0.35);
         if (typeof parabolicJob.onSeatLock === 'function') parabolicJob.onSeatLock();
       }
       if (u >= 1) {

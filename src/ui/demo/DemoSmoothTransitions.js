@@ -1,18 +1,15 @@
 // @purpose: Bộ điều khiển nâng hạ S-Curve, quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít), Chụp/Nhả STS & nội suy mượt gió/mưa/ánh sáng 60 FPS
 import { createAtmosphereTransition, stepAtmosphereTransition } from './DemoTimeLapseSky.js';
 import { createDemoStsAndParabolicRunner } from './DemoStsAndParabolicRunner.js';
+import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../core/UnifiedLiftDatumSolver.js';
 
 const smoothstep = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function syncDomSliderQuiet(id, val, textId, textVal) {
   if (typeof document === 'undefined') return;
-  const el = document.getElementById(id);
-  if (el) el.value = String(val);
-  if (textId && textVal !== undefined) {
-    const lbl = document.getElementById(textId);
-    if (lbl) lbl.textContent = String(textVal);
-  }
+  const el = document.getElementById(id); if (el) el.value = String(val);
+  if (textId && textVal !== undefined) { const lbl = document.getElementById(textId); if (lbl) lbl.textContent = String(textVal); }
 }
 
 /** Computes exact geometric taut hook elevation (`tautHookY`) for ANY live rig topology. */
@@ -20,6 +17,12 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
   const H = Number(state?.H) || 2.6, L = Number(state?.L) || 6.0, W = Number(state?.W) || 2.4;
   const beamType = state?.beamType || 'none';
   const cargoY = Number(phy?.cargoPos?.y) || (H * 0.5);
+  const datumMode = resolveLiftDatumMode(state);
+  if (datumMode === 'sts_direct' || datumMode === 'sts_ohf') {
+    return solveLiftDatumFromCargoBottom({
+      mode: datumMode, baseSupportY: Math.max(0, cargoY - H * 0.5), targetLiftY: 0, cargoH: H
+    }).hookY;
+  }
 
   let lugY = cargoY + H * 0.5, spanX = L * 0.78, spanZ = W * 0.78;
   const lugs = Array.isArray(state?.lugs) ? state.lugs : [];
@@ -117,17 +120,12 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     return true;
   };
 
-  /** Smooth S-Curve lateral crane travel for Transport Demo lane transfers (Trailer -> Ground / Rig B). */
   const startLateralTransfer = ({ targetX = 0, targetZ = 0, durSec = 6.0 } = {}) => {
     const phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     lateralJob = {
-      startX: Number(phy.hookTarget.x ?? phy.hookPos.x) || 0,
-      startZ: Number(phy.hookTarget.z ?? phy.hookPos.z) || 0,
-      targetX: Number(targetX) || 0,
-      targetZ: Number(targetZ) || 0,
-      elapsed: 0,
-      duration: Math.max(0.5, Number(durSec) || 6.0)
+      startX: Number(phy.hookTarget.x ?? phy.hookPos.x) || 0, startZ: Number(phy.hookTarget.z ?? phy.hookPos.z) || 0,
+      targetX: Number(targetX) || 0, targetZ: Number(targetZ) || 0, elapsed: 0, duration: Math.max(0.5, Number(durSec) || 6.0)
     };
     return true;
   };
@@ -141,14 +139,11 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     const startCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : Math.max(targetSupportY + 2.0, startHookY - H - 3.0);
     const dropM = Math.max(0, startCargoBottomY - targetSupportY);
     const targetHookY = Math.max(targetSupportY + H + 0.55, startHookY - dropM);
-    phy._setDownActive = true;
-    phy.autoHoistActive = true;
-    phy.hoistSpeed = 0;
+    phy._setDownActive = true; phy.autoHoistActive = true; phy.hoistSpeed = 0;
     hoistJob = {
       mode: 'setDown', startY: startHookY, targetY: targetHookY,
       startCargoY: phy.cargoPos ? Number(phy.cargoPos.y) : (targetSupportY + H * 0.5 + dropM),
-      targetCargoY: targetSupportY + H * 0.5,
-      targetSupportY, elapsed: 0, duration: Math.max(0.6, Number(durSec) || 5.5)
+      targetCargoY: targetSupportY + H * 0.5, targetSupportY, elapsed: 0, duration: Math.max(0.6, Number(durSec) || 5.5)
     };
     return true;
   };

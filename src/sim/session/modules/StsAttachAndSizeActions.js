@@ -1,4 +1,6 @@
-// @purpose: Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin
+// @purpose: Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS
+import { resolveLiftDatumMode, recalibrateControlYOnModeSwitch } from '../../../core/UnifiedLiftDatumSolver.js';
+
 export function applyStsAttachMode(mode, deps) {
     const {
         THREE, state, phy, L, clearStsTwinCableFlareState, getRigSpec,
@@ -88,10 +90,24 @@ export function applyStsAttachMode(mode, deps) {
             });
         }
     }
+    const prevCargoH = Number(state.H) || 2.591;
+    const prevCargoBottomY = phy?.cargoPos ? (phy.cargoPos.y - prevCargoH * 0.5) : null;
     if (typeof setSymmetricLugsFromDimensions === 'function') setSymmetricLugsFromDimensions();
     updateStsBeamDimUI();
     if (typeof rebuildCargoAndRig === 'function') rebuildCargoAndRig(false);
     else if (typeof rebuildSpreaderVisuals === 'function') rebuildSpreaderVisuals();
+    if (phy?.cargoPos && prevCargoBottomY !== null && Number.isFinite(prevCargoBottomY)) {
+        const nextH = Number(state.H) || prevCargoH;
+        const baseSupY = Math.max(0, prevCargoBottomY - Math.max(0, Number(phy.groundClearance) || 0));
+        phy.cargoPos.y = prevCargoBottomY + nextH * 0.5;
+        const datum = recalibrateControlYOnModeSwitch({
+            toMode: resolveLiftDatumMode(state), currentCargoBottomY: prevCargoBottomY,
+            baseSupportY: baseSupY, cargoH: nextH, cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0),
+            stsTwistlocksLocked: state.stsTwistlocksLocked !== false
+        });
+        if (phy.hookPos) phy.hookPos.y = datum.hookY;
+        if (phy.hookTarget) phy.hookTarget.y = datum.hookY;
+    }
     if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
     else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
     syncSlingSlidersFromState();

@@ -32,11 +32,7 @@ function hasAnyBrokenStsCable(state, phy) {
     || (state?.gear?.uppers || []).some((u) => Boolean(u?.broken));
 }
 
-/**
- * Hard roof-containment & Direct-Twistlock 0.000 m flush lock in BOTH normal_hoist and dynamic_event:
- * - Direct mode (intact): locks twistlockBottomY === cargoRoofY (0.000 m gap) and moves as 1 smooth unit.
- * - Cable mode: enforces spreaderBottomY >= cargoRoofY (0.000 m roof clipping even when over-lowered).
- */
+/** Hard roof-containment & Direct-Twistlock 0.000 m flush lock (or empty hoist when unlocked). */
 export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHalfH = STS_TWISTLOCK_OFFSET } = {}) {
   if (!isStsSpreaderBeam(state) || !phy) return false;
   const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
@@ -50,11 +46,16 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   const halfH = Math.max(STS_TWISTLOCK_OFFSET, Number(stsHalfH) || STS_TWISTLOCK_OFFSET) + (ohfOn ? OHF_STACK_HEIGHT_M : 0);
   const minCenterY = roofY + halfH;
 
-  // Direct Twistlock mode: zero air gap at every hoist elevation (0 -> 5 -> 0 m) when corners are intact
+  // Direct Twistlock mode: zero air gap when locked; when unlocked (0 deg), allow empty spreader to hoist freely above roof!
+  const twistlocksLocked = state.stsTwistlocksLocked !== false;
   if (isStsDirectMode(state) && !hasAnyBrokenStsCable(state, phy)) {
-    if (phy.cargoPos) {
-      b.x.x = phy.cargoPos.x;
-      b.x.z = phy.cargoPos.z;
+    if (phy.cargoPos) { b.x.x = phy.cargoPos.x; b.x.z = phy.cargoPos.z; }
+  if (b.group?.position && b.x) b.group.position.copy(b.x);
+    if (!twistlocksLocked) {
+      if (b.x.y < minCenterY) { b.x.y = minCenterY; if (b.v && b.v.y < 0) b.v.y = 0; }
+      b.isRestingOnCargo = Math.abs(b.x.y - minCenterY) <= 0.02;
+      if (b.group?.position) b.group.position.copy(b.x);
+      return true;
     }
     b.x.y = minCenterY;
     if (b.v && phy.cargoVel) b.v.y = phy.cargoVel.y;
@@ -75,20 +76,10 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   return false;
 }
 
-function extractYawRad(q) {
-  return q ? Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) : 0;
-}
-function wrapAngleRad(rad) {
-  let a = rad;
-  while (a > Math.PI) a -= Math.PI * 2;
-  while (a < -Math.PI) a += Math.PI * 2;
-  return a;
-}
+function extractYawRad(q) { return q ? Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) : 0; }
+function wrapAngleRad(rad) { let a = rad; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
 
-/**
- * Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) AND locks Y-axis yaw (Anti-Twist < 1 deg)
- * while damping sideways cable jerk in both Direct and 4-Leg Cable modes.
- */
+/** Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) & locks Y-axis yaw (< 1 deg). */
 export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (!isStsSpreaderBeam(state) || !phy) return false;
   if (hasAnyBrokenStsCable(state, phy)) return false;
@@ -99,8 +90,8 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
   if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.y = 0; phy.cargoOmega.z = 0; }
   if (phy.cargoVel) {
-    phy.cargoVel.x = Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.35));
-    phy.cargoVel.z = Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.35));
+    phy.cargoVel.x = Math.abs(phy.cargoVel.x) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.25));
+    phy.cargoVel.z = Math.abs(phy.cargoVel.z) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.25));
   }
   const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
   if (b) {
