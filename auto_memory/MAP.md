@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:10 | Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit cuối: c136823 feat(v5.1): Pha 3 SAE J701/ISO 1726 sliding fifth-wheel swing clearance across all 18x32 pairs (8 minutes ago)
-Tổng: 686 file, 126207 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 16:11 | Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit cuối: ba98372 feat(v5.1-pha4): add 6-DOF Rapier3D tractor-trailer multibody, compound colliders & locked-lift kingpin articulation (60 seconds ago)
+Tổng: 684 file, 126195 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -425,8 +425,6 @@ Tổng: 686 file, 126207 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 237 | Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG) |
 | `src/sim/cargo/meshes/MultiBeamMeshBuilder.js` | 223 | Bảng tên chuẩn ngáng và dựng mô hình 3D cho các cấu hình ngáng đơn, chữ H, đa tầng, giàn, khung và basket |
 | `src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js` | 131 | Dựng lưới bạt PVC động (40×18 phân đoạn) cho Container Open Top (22U1/42U1/45U1) tự trùm mượt lên bề mặt hàng OOG nhô cao (0mm xuyên bạt) |
-| `src/sim/cargo/meshes/OpenTopIsoMesh.js` | 8 | Shim tương thích ngược cho OpenTopIsoMesh (đã thay 100% bằng 23 model .glb chuẩn ISO & OpenTopDynamicTarpMesh ở SafeLift3D 3.1) |
-| `src/sim/cargo/meshes/ReeferMachineryMesh.js` | 4 | Shim tương thích ngược cho ReeferMachineryMesh (đã thay 100% bằng model 22R1 & 45R1 .glb chuẩn ISO ở SafeLift3D 3.1) |
 | `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 149 | Ước tính tự trọng kết cấu dầm (gồm cả Khung OHF khi bật) và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu) |
 | `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 111 | Dựng 4/8 chốt gù Twistlock ISO và vòng đời cụm đồ họa Headblock + 8 sợi cáp tời cho Ngáng STS |
 | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 111 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |

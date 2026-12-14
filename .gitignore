@@ -13,7 +13,9 @@ dist
 playwright-report
 test-results
 docs/ui-after/
+*.zip
 3Dmodels/
+_RAW_ASSETS/
 
 _BACKUPS_LOCAL/
 .env.local
