@@ -7,12 +7,18 @@ const STS_CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 export function getLiveStsCornerLocal(state, index) {
   const [sx, sz] = STS_CORNER_SIGNS[Math.abs(Number(index) || 0) % 4];
-  const pts = Array.isArray(state?.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+  const rawPts = Array.isArray(state?.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
     ? state.stsLiftingPointsLocal
     : computeStsLiftingPointsLocal(
-      { mode: state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : (state?.stsSizeFt || 40)), hasTwinLift: true },
+      {
+        fleet: state?.stsFleetFamily || (state?.stsAttachMode === 'ohf' ? 'ohf' : 'twin_sts'),
+        mode: state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : (state?.stsSizeFt || 40)),
+        tandemGap: state?.stsTandemGapM,
+        hasTwinLift: true
+      },
       STS_ISO.APP_SEATING_OFFSET_Y
     );
+  const pts = rawPts.filter((p) => p.role !== 'ramshorn');
   const hit = pts.find((p) => p.xSide === sx && p.zSide === sz) || pts[0];
   return _vLocal.set(hit.x, hit.y, hit.z);
 }

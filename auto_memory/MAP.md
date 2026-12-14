@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 21:08 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: 5ae746e feat(v5.8-pha2): port 1:1 6-family STS.html PBR & CAD graphics suite (3 minutes ago)
-Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 21:10 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: 805d3ac feat(v5.8-pha3): upgrade Academy Tab 3 STS lab to 100% 6-family STS.html parity (2 minutes ago)
+Tổng: 728 file, 135886 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -394,7 +394,7 @@ Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/UnifiedHoistProfile.js` | 121 | Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedOogAndBeamSync.js` | 170 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
 | `src/rigging/UnifiedPhysicsRuntime.js` | 248 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
-| `src/rigging/UnifiedShackleSync.js` | 70 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay |
+| `src/rigging/UnifiedShackleSync.js` | 76 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/account_privacy_delete.js` | 75 | Cho phép người dùng tự xóa toàn bộ dữ liệu nâng hạ & tài khoản Firebase Auth (tuân thủ dữ liệu cá nhân PRODUCTION) |
@@ -456,10 +456,10 @@ Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 244 | Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG) |
 | `src/sim/cargo/meshes/MultiBeamMeshBuilder.js` | 223 | Bảng tên chuẩn ngáng và dựng mô hình 3D cho các cấu hình ngáng đơn, chữ H, đa tầng, giàn, khung và basket |
 | `src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js` | 131 | Dựng lưới bạt PVC động (40×18 phân đoạn) cho Container Open Top (22U1/42U1/45U1) tự trùm mượt lên bề mặt hàng OOG nhô cao (0mm xuyên bạt) |
-| `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 149 | Ước tính tự trọng kết cấu dầm (gồm cả Khung OHF khi bật) và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu) |
+| `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 158 | Ước tính tự trọng kết cấu dầm (đọc 100% từ StsSuiteSpecs.js cho 6 dòng STS/OHF/HookBeam/Headblock) và phân rã tổng khối lượng bộ treo |
 | `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 61 | Điều phối mỏng giữa vật lý beam và Headblock 1:1 mới trong StsSuiteAssembler (đã xóa 100% Headblock/chân gù STS cũ) |
 | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 111 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |
-| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 96 | Thay thế 100% Ngáng STS Spreader trong /app/ bằng lõi createIsoStsSpreader() port từ STS.html (khớp gù <=3mm, OHF +2.0m & khóa Ma ní đúng 4 tai cẩu Pad-Eyes) |
+| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 152 | Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes) |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 611 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
@@ -535,7 +535,7 @@ Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/cables/CableSwlAndStaticShares.js` | 132 | Tính tải làm việc SWL, khối lượng nghịch đảo cáp, chia tải tĩnh 3x3 và khối lượng sợi cáp |
 | `src/sim/physics/cables/GearAutoSizingAndOverstretch.js` | 188 | Tự động chọn cỡ WLL/đường kính cáp/dầm/ma ní theo tải trọng và xả kéo giãn dư khi khởi nâng |
 | `src/sim/physics/cables/index.js` | 74 | Điểm gom xuất các module tách từ src/sim/physics/cables_break.js (Strangler Fig Wave 8) nối qua GFX.CableBreakModules |
-| `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` | 203 | Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng (đồng bộ Pad-Eyes chuẩn ISO của STS.html) |
+| `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js` | 209 | Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng (đồng bộ Pad-Eyes chuẩn ISO của STS.html) |
 | `src/sim/physics/cables/SnapSparksAndForceFlow.js` | 208 | Hiệu ứng tia lửa khi đứt cáp và luồng lực màu đỏ chạy dọc dây cáp khi căng tách từ cables_break.js |
 | `src/sim/physics/cables/XpbdLoadPublisher.js` | 156 | Xuất sức căng cáp XPBD, kiểm tra ứng suất ma ní và kích hoạt đứt cáp Zone-3 tách từ cables_break.js |
 | `src/sim/physics/cables_break.js` | 127 | Mặt tiền mỏng nối 9 module vật lý đứt cáp, xuất tải XPBD và tốc độ tời (Strangler Fig Wave 8) |
@@ -596,8 +596,9 @@ Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/SlingSlidersSync.js` | 191 | Đồng bộ toàn bộ thanh kéo chiều dài cáp (Upper/Lower/Hanger), chiều dài dầm, góc β/α/LAF, WLL và kích cỡ cáp lên UI |
 | `src/sim/session/modules/SlingTierLengthBinder.js` | 156 | Gắn sự kiện thanh kéo chiều dài và góc cáp Tầng 1 (Upper Bridle) và Tầng 2 (Lower Legs) |
 | `src/sim/session/modules/SlingWllUnitSafetyBinder.js` | 105 | Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ chuẩn an toàn ASME |
-| `src/sim/session/modules/StsAndBeamModeUi.js` | 249 | Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS chuẩn ISO (20/30/40/45ft/Twin, Gắp trực tiếp/OHF/Đấu cáp, Flippers & Twistlock) |
-| `src/sim/session/modules/StsAttachAndSizeActions.js` | 210 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
+| `src/sim/session/modules/StsAndBeamModeUi.js` | 175 | Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS 6 dòng chuẩn ISO (đọc trực tiếp từ StsSuiteSpecs.js) |
+| `src/sim/session/modules/StsAttachAndSizeActions.js` | 212 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
+| `src/sim/session/modules/StsSuiteControlsUi.js` | 142 | Giao diện mở rộng chọn đủ 6 dòng thiết bị QC/STS, thanh trượt Tandem Gap (120-1600mm), Xoay Móc Ramshorn 360°, Flippers & Twistlock trong /app/ |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1169 |  ⚠️>300 |
 | `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu) |

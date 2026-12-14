@@ -1,6 +1,9 @@
-// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS chuẩn ISO (20/30/40/45ft/Twin, Gắp trực tiếp/OHF/Đấu cáp, Flippers & Twistlock)
-import { isStsOhfActive, getOhfSpecForFt, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
-import { STS_ISO_MODES, resolveStsIsoTargets } from '../../../core/StsSpreaderIsoSpecs.js';
+// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS 6 dòng chuẩn ISO (đọc trực tiếp từ StsSuiteSpecs.js)
+import { isStsOhfActive, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
+import {
+  STS_SUITE_MODES, computeStsTargets, getStsEquipmentMassSummary, normalizeStsFleet
+} from '../../../core/sts/StsSuiteSpecs.js';
+import { syncStsSuiteControlsUi } from './StsSuiteControlsUi.js';
 
 export function updateLiftingBeamModeUI(state) {
     const isLb = state.beamType === 'lifting_beam';
@@ -26,7 +29,7 @@ export function updateLiftingBeamModeUI(state) {
 }
 
 export function updateStsBeamDimUI(deps) {
-    const { state, isoTwistlockSpan } = deps;
+    const { state } = deps;
     updateLiftingBeamModeUI(state);
     const isSts = state.beamType === 'container_spreader';
     const stsPanel = document.getElementById('sts-size-panel');
@@ -41,35 +44,36 @@ export function updateStsBeamDimUI(deps) {
     if (autoFit) autoFit.classList.toggle('hidden', isSts);
     if (title) {
         title.textContent = isSts
-            ? '3.2 Cỡ Ngáng STS — Pitch Twistlock ISO'
+            ? '3.2 Hệ Thiết Bị QC / STS — Chuẩn ISO 668 / 1161'
             : '3.2 Kích Thước Dầm Ngáng (Spreader Span)';
     }
     if (!isSts) return;
 
+    const fleet = normalizeStsFleet(state.stsFleetFamily || (isStsOhfActive(state) ? 'ohf' : 'twin_sts'));
     const ft = state.stsTwinLift ? 40 : (Number(state.stsSizeFt) || 40);
-    const isoTargets = resolveStsIsoTargets({ mode: state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : ft), hasTwinLift: true });
+    const modeRaw = state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : ft);
+    const isoTargets = computeStsTargets(fleet, modeRaw, state.stsTwinGapM, state.stsTandemGapM);
+    const massInfo = getStsEquipmentMassSummary(fleet, isoTargets.effMode, state.stsIncludeHeadblock !== false);
+
     const spanX = +(isoTargets.xOuter * 2).toFixed(3);
     const spanZ = 2.259;
     const pitchEl = document.getElementById('v-sts-pitch');
     const ftLbl = document.getElementById('v-sts-ft-label');
     const massEl = document.getElementById('v-sts-mass');
     if (pitchEl) pitchEl.textContent = `${spanX.toFixed(3)} × ${spanZ.toFixed(3)} m`;
-    const modeSpec = STS_ISO_MODES[isoTargets.effMode];
+    const modeSpec = STS_SUITE_MODES[isoTargets.effMode];
     if (ftLbl) {
-        ftLbl.textContent = modeSpec
-            ? `· ${state.lang === 'en' ? modeSpec.labelEn : modeSpec.labelVi}`
-            : (state.stsTwinLift ? '· Twin 2×20 ft' : `· ${ft} ft`);
+        const mLabel = modeSpec ? (state.lang === 'en' ? modeSpec.labelEn : modeSpec.labelVi) : `${ft} ft`;
+        ftLbl.textContent = `· ${isoTargets.equipmentSpec.code} · ${mLabel}`;
     }
-    const ohfOn = isStsOhfActive(state);
+    const ohfOn = isStsOhfActive(state) || fleet === 'ohf';
     if (massEl) {
-        const massT = isoTargets.tareT;
-        const swlT = isoTargets.swlT;
-        const ohfSpec = ohfOn ? getOhfSpecForFt(isoTargets.sizeFt) : null;
-        massEl.textContent = ohfSpec
-            ? `Tự trọng: ${massT.toFixed(1)}t + OHF ${ohfSpec.tareT}t = ${(massT + ohfSpec.tareT).toFixed(1)}t · SWL ${swlT}t`
-            : `Tự trọng: ${massT.toFixed(1)} t · SWL ${swlT} t`;
+        const hbTxt = massInfo.headblockTareT > 0 ? ` + HB ${massInfo.headblockTareT.toFixed(1)}t` : '';
+        massEl.textContent = `Tự trọng: ${massInfo.gearTareT.toFixed(1)}t${hbTxt} = ${massInfo.totalTareT.toFixed(1)}t · SWL ${massInfo.swlT}t`;
     }
-    syncStsIsoControlsUi(stsPanel, state, isoTargets, deps);
+
+    syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, () => updateStsBeamDimUI(deps));
+
     document.querySelectorAll('.btn-sts-size').forEach(btn => {
         const btnFt = parseInt(btn.dataset.stsFt, 10);
         const on = !state.stsTwinLift && btnFt === ft;
@@ -84,7 +88,7 @@ export function updateStsBeamDimUI(deps) {
             first.classList.toggle('text-white', !on);
         }
     });
-    const attach = state.stsAttachMode === 'cable' ? 'cable' : (state.stsAttachMode === 'ohf' ? 'ohf' : 'direct');
+    const attach = state.stsAttachMode === 'cable' ? 'cable' : (ohfOn ? 'ohf' : 'direct');
     document.querySelectorAll('.btn-sts-attach').forEach(btn => {
         const key = btn.dataset.stsAttach;
         const on = key === attach;
@@ -110,7 +114,7 @@ export function updateStsBeamDimUI(deps) {
         ohfBar.classList.toggle('hidden', !ohfOn);
         if (ohfOn) {
             const evalRes = evaluateOhfClearance({
-                ft,
+                ft: isoTargets.sizeFt,
                 cargoWeightT: Number(state.weight) || 24,
                 oogTopAboveRoofM: computeOogOverHeightAboveIsoRoofM(state)
             });
@@ -138,9 +142,6 @@ export function updateStsBeamDimUI(deps) {
         if (cableHang) state.stsSizeLinked = false;
         chkLink.checked = state.stsSizeLinked !== false;
         chkLink.disabled = cableHang;
-        chkLink.title = cableHang
-            ? 'Chế độ cáp/xích: ngáng theo lựa chọn người dùng — không đồng bộ với container'
-            : 'Bật: đổi ngáng ↔ container cùng cỡ ISO. Tắt: chỉnh riêng.';
         const linkLab = (typeof chkLink.closest === 'function') ? chkLink.closest('label') : null;
         if (linkLab && linkLab.classList) linkLab.classList.toggle('opacity-50', cableHang);
     }
@@ -150,9 +151,6 @@ export function updateStsBeamDimUI(deps) {
         cableBtn.disabled = blockCable;
         cableBtn.classList.toggle('opacity-40', blockCable);
         cableBtn.classList.toggle('pointer-events-none', blockCable);
-        cableBtn.title = blockCable
-            ? 'Twin-lift chỉ gắp twistlock (8 chốt) — không treo cáp 4 góc ngoài'
-            : 'Ma ní + cáp/xích từ ngáng xuống tai kiện';
     }
 }
 
@@ -174,76 +172,4 @@ export function applyLiftingBeamModes({ topMode, bottomMode } = {}, deps) {
     syncSlingSlidersFromState();
     updateStsBeamDimUI(deps);
     updateRiggingBOMUI();
-}
-
-function syncStsIsoControlsUi(stsPanel, state, isoTargets, deps) {
-    if (!stsPanel || typeof document === 'undefined') return;
-    const isEn = state.lang === 'en';
-    let wrap = document.getElementById('sts-fleet-cad-selector-wrap');
-    if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.id = 'sts-fleet-cad-selector-wrap';
-        wrap.className = 'flex flex-col gap-1.5 pt-1 border-t border-slate-800/80';
-        wrap.innerHTML = `
-            <label for="sts-fleet-cad-select" class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">${
-                isEn ? 'ISO QC/STS Telescopic Mode (6 Modes)' : 'Chế Độ Ngáng QC/STS Chuẩn ISO (6 Cỡ)'
-            }</label>
-            <select id="sts-fleet-cad-select" class="w-full h-8 px-2 rounded bg-slate-950/90 border border-slate-700 text-[11px] text-slate-100 focus:border-amber-500 outline-none"></select>
-            <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" id="btn-sts-flippers-toggle" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200 hover:border-amber-500"></button>
-                <button type="button" id="btn-sts-locks-toggle" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200 hover:border-amber-500"></button>
-            </div>`;
-        const sel = wrap.querySelector('#sts-fleet-cad-select');
-        Object.values(STS_ISO_MODES).forEach((m) => {
-            const opt = document.createElement('option');
-            opt.value = m.code;
-            opt.textContent = `${isEn ? m.labelEn : m.labelVi} (${m.tareT}t · SWL ${m.swlT}t)`;
-            sel.appendChild(opt);
-        });
-        sel.addEventListener('change', () => {
-            const t = resolveStsIsoTargets({ mode: sel.value, hasTwinLift: true });
-            state.stsIsoMode = t.effMode;
-            state.stsSizeFt = t.sizeFt;
-            state.stsTwinLift = t.isTwin;
-            state.stsFleetTareT = t.tareT;
-            state.stsFleetSwlT = t.swlT;
-            if (state.gear?.beam) {
-                state.gear.beam.lengthM = +(t.xOuter * 2).toFixed(4);
-                state.gear.beam.widthM = 2.259;
-                state.gear.beam.weightT = t.tareT;
-                state.gear.beam.swlT = t.swlT;
-            }
-            deps.rebuildSpreaderVisuals?.();
-            deps.seatStsSpreaderToCargo?.();
-            deps.updateRiggingBOMUI?.();
-            updateStsBeamDimUI(deps);
-        });
-        wrap.querySelector('#btn-sts-flippers-toggle').addEventListener('click', () => {
-            state.stsFlippersDown = !(state.stsFlippersDown === true);
-            deps.rebuildSpreaderVisuals?.();
-            updateStsBeamDimUI(deps);
-        });
-        wrap.querySelector('#btn-sts-locks-toggle').addEventListener('click', () => {
-            state.stsTwistlocksLocked = state.stsTwistlocksLocked === false;
-            deps.rebuildSpreaderVisuals?.();
-            updateStsBeamDimUI(deps);
-        });
-        stsPanel.appendChild(wrap);
-    }
-    const sel = document.getElementById('sts-fleet-cad-select');
-    if (sel && isoTargets && sel.value !== isoTargets.effMode) sel.value = isoTargets.effMode;
-    const fBtn = document.getElementById('btn-sts-flippers-toggle');
-    if (fBtn) {
-        const down = state.stsFlippersDown === true;
-        fBtn.textContent = down ? (isEn ? '🛡️ Flippers: DOWN 0°' : '🛡️ Flippers: MỞ 0°') : (isEn ? '🛡️ Flippers: UP 180°' : '🛡️ Flippers: GẬP 180°');
-        fBtn.classList.toggle('border-amber-500/80', down);
-        fBtn.classList.toggle('text-amber-300', down);
-    }
-    const lBtn = document.getElementById('btn-sts-locks-toggle');
-    if (lBtn) {
-        const lk = state.stsTwistlocksLocked !== false;
-        lBtn.textContent = lk ? (isEn ? '🔒 STS Lock: 90°' : '🔒 Gù STS: KHÓA 90°') : (isEn ? '🔓 STS Lock: 0°' : '🔓 Gù STS: MỞ 0°');
-        lBtn.classList.toggle('border-emerald-500/80', lk);
-        lBtn.classList.toggle('text-emerald-300', lk);
-    }
 }

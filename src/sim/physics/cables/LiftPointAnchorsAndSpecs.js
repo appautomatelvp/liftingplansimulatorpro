@@ -41,13 +41,19 @@ export function spreaderLocalAnchor(i, deps) {
     if (type === 'container_spreader') {
         const sx = posX ? 1 : -1;
         const sz = posZ ? 1 : -1;
-        const pts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+        const rawPts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
             ? state.stsLiftingPointsLocal
             : computeStsLiftingPointsLocal(
-                { mode: state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : (state.stsSizeFt || 40)), hasTwinLift: true },
+                {
+                    fleet: state.stsFleetFamily || (state.stsAttachMode === 'ohf' ? 'ohf' : 'twin_sts'),
+                    mode: state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : (state.stsSizeFt || 40)),
+                    tandemGap: state.stsTandemGapM,
+                    hasTwinLift: true
+                },
                 STS_ISO.APP_SEATING_OFFSET_Y
             );
-        const hitPt = pts.find((p) => p.xSide === sx && p.zSide === sz);
+        const pts = rawPts.filter((p) => p.role !== 'ramshorn');
+        const hitPt = pts.find((p) => p.xSide === sx && p.zSide === sz) || pts[0];
         if (hitPt) return new THREE.Vector3(hitPt.x, hitPt.y, hitPt.z);
     }
     const { spanX, spanZ } = getLPBoundingSpan();

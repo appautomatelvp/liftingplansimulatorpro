@@ -21,6 +21,8 @@ export function applyStsAttachMode(mode, deps) {
         }
     }
     state.stsAttachMode = next;
+    if (next === 'ohf') state.stsFleetFamily = 'ohf';
+    else if (state.stsFleetFamily === 'ohf') state.stsFleetFamily = 'twin_sts';
     state.beamType = 'container_spreader';
     state.hookCount = 1;
     state.hookSwivelEnabled = false;
