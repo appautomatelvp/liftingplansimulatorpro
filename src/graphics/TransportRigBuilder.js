@@ -5,6 +5,7 @@ import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlo
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
+import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
 export { applyTipperAngleInScene };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -141,10 +142,8 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     return layout;
   }
 
-  const root = new THREE.Group();
-  root.name = FLEET_GROUP_NAME;
-  const stamp = `${_layoutCacheKey}`;
-  root.userData._transportStamp = stamp;
+  const root = new THREE.Group(); root.name = FLEET_GROUP_NAME;
+  const stamp = `${_layoutCacheKey}`; root.userData._transportStamp = stamp;
   scene.add(root);
 
   if (layout.dropTarget && layout.mode === 'trailer_to_ground') {
@@ -200,6 +199,10 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           const clearEnv = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
           trailerObj.userData.clearDeckEnvelope = clearEnv;
           twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
+          const initLoadT = rig.role === 'source' ? (Number(state?.weight) || 24) : 0;
+          const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { initialLoadT: initLoadT, trailerLengthM: rig.trailer?.dimsM?.L || 12.2 });
+          root.userData.suspensionRigs = root.userData.suspensionRigs || {};
+          root.userData.suspensionRigs[rig.rigId] = suspRig;
         }
         if (adapterObj && tf.adapterLocal) {
           adapterObj.name = `TransportAdapter_${rig.rigId}`;

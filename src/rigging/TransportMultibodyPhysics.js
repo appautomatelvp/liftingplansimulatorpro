@@ -6,6 +6,7 @@ import {
   KINGPIN_LIMITS_DEG, KINGPIN_BREAK_FORCE_N
 } from '../core/TransportPhysicsProfile.js';
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
+import { detectCargoOnTrailerLoad } from '../core/TrailerSuspensionPhysics.js';
 import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
@@ -159,6 +160,12 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
         syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
       }
+      const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
+      if (suspRig && phy?.cargoPos) {
+        const onLoadT = detectCargoOnTrailerLoad({ cargoBottomY: Number(phy.cargoPos.y) - (Number(state?.H) || 2.591) * 0.5, cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoMassT: Number(state?.weight) || 24, deckFootprint: entry.rig.transform?.deckFootprintWorld, supportTopY: (Number(entry.rig.transform?.deckY) || 1.45) + 0.04 });
+        if (Math.abs(onLoadT - suspRig.state.targetLoadT) > 0.5) suspRig.setLoadT(onLoadT, { cogOffsetXM: Number(state?.cogX) || 0 });
+        suspRig.step(dt);
+      }
 
       const tcDropSpeed = Math.max(tcFloor.impactSpeedMps, (tcAirY <= 0.04 && entry.prevTractorVy < -MIN_VEHICLE_IMPACT_SPEED_MPS) ? -entry.prevTractorVy : 0);
       if (tcDropSpeed >= MIN_VEHICLE_IMPACT_SPEED_MPS && !entry.impactProcessed) {
@@ -196,12 +203,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         onQuickLowerUnlock: () => {
           win?.beginSmoothSetDown?.();
           const poll = setInterval(() => {
-            if ((lastTelemetry?.trailerMinY ?? 0) <= 0.06) {
-              clearInterval(poll);
-              win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 });
-              win?.SafeLiftUnifiedPhysics?.reset?.();
-              renderTransportHazardBanner(document, { active: false });
-            }
+            if ((lastTelemetry?.trailerMinY ?? 0) <= 0.06) { clearInterval(poll); win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }); win?.SafeLiftUnifiedPhysics?.reset?.(); renderTransportHazardBanner(document, { active: false }); }
           }, 180);
           setTimeout(() => clearInterval(poll), 9000);
         },
@@ -228,10 +230,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       return applyTipperAngleInScene({ scene: win?.sceneRenderer?.scene || null, state: st, phy: phyOverride || win?.__LIFTING_RUNTIME__?.phy, layout: getCachedTransferLayout(st), angleDeg: deg, rigId });
     },
     healAll: (sc) => destruction.healAll(sc || win?.sceneRenderer?.scene || null),
-    setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); },
-    isKingpinBreakable: () => kingpinBreakable,
-    getTelemetry: () => lastTelemetry,
-    getTrailerMinY: () => lastTelemetry?.trailerMinY ?? 0
+    setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); }, isKingpinBreakable: () => kingpinBreakable,
+    notifyCargoLoadChange: (rigId = 'A', loadT = 0, impactVyMps = 0) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(loadT, { impactVyMps }); return r?.state || null; },
+    getTelemetry: () => lastTelemetry, getTrailerMinY: () => lastTelemetry?.trailerMinY ?? 0
   };
   if (win) win.__SAFELIFT_TRANSPORT_PHYSICS__ = api;
   return api;

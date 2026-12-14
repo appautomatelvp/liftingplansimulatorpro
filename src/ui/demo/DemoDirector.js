@@ -6,6 +6,8 @@ import { createDemoSceneActions } from './DemoSceneActions.js';
 import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
 
+export const DEMO_HUD_THROTTLE_MS = 100;
+
 export function createDemoDirector({
   runtime = null, audioEngine = null, actions = null, cameraRig = null,
   cues = DEMO_CUES, chapters = DEMO_CHAPTERS, onUpdate = null, onStateChange = null
@@ -18,7 +20,7 @@ export function createDemoDirector({
   let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = DEFAULT_DEMO_DURATION_SEC;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
   let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
-  let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
+  let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05, hudUpdateAccum = 0.1;
   let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
   let lastCtx = { camera: null, controls: null, envManager: null };
   let attachedControls = null, attachedCanvas = null, prevMutedSimAudio = null;
@@ -55,19 +57,10 @@ export function createDemoDirector({
 
   const attachInteractionListeners = (ctx = lastCtx) => {
     const controls = ctx?.controls || null;
-    if (controls && controls !== attachedControls) {
-      attachedControls?.removeEventListener?.('start', markUserCameraOverride);
-      controls.addEventListener?.('start', markUserCameraOverride);
-      attachedControls = controls;
-    }
+    if (controls && controls !== attachedControls) { attachedControls?.removeEventListener?.('start', markUserCameraOverride); controls.addEventListener?.('start', markUserCameraOverride); attachedControls = controls; }
     const canvas = typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : null;
-    if (canvas && canvas !== attachedCanvas) {
-      canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true });
-      canvas.addEventListener('wheel', onCanvasInteract, { passive: true });
-      attachedCanvas = canvas;
-    }
+    if (canvas && canvas !== attachedCanvas) { canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true }); canvas.addEventListener('wheel', onCanvasInteract, { passive: true }); attachedCanvas = canvas; }
   };
-
   const detachInteractionListeners = () => {
     attachedControls?.removeEventListener?.('start', markUserCameraOverride);
     if (attachedCanvas) { attachedCanvas.removeEventListener('pointerdown', onCanvasInteract); attachedCanvas.removeEventListener('wheel', onCanvasInteract); }
@@ -126,19 +119,11 @@ export function createDemoDirector({
   const togglePause = async () => {
     if (!active) return false;
     paused = !paused;
-    if (!paused) { await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); }
-    else { audio.pause(); cc0Audio.pause(); }
+    if (!paused) { await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); } else { audio.pause(); cc0Audio.pause(); }
     emitState(); return paused;
   };
-  const toggleMute = () => {
-    applyAudioMode(audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted');
-    emitState(); return audioMode === 'muted';
-  };
-  const cycleAudioMode = () => {
-    const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted'];
-    applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]);
-    emitState(); return audioMode;
-  };
+  const toggleMute = () => { applyAudioMode(audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted'); emitState(); return audioMode === 'muted'; };
+  const cycleAudioMode = () => { const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted']; applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]); emitState(); return audioMode; };
   const jumpToChapter = (chapterIndex) => {
     if (!active || !activeChapters[chapterIndex]) return false;
     const ch = activeChapters[chapterIndex];
@@ -226,11 +211,15 @@ export function createDemoDirector({
       if (t >= duration - 0.15 && duration > 10) { stop({ restore: true }); return true; }
     }
 
-    onUpdate?.({
-      timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
-      bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
-      bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue
-    });
+    hudUpdateAccum += Math.max(0, Number(dt) || (1 / 60));
+    if (hudUpdateAccum >= DEMO_HUD_THROTTLE_MS / 1000) {
+      hudUpdateAccum = 0;
+      onUpdate?.({
+        timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
+        bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
+        bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue
+      });
+    }
     return true;
   };
 

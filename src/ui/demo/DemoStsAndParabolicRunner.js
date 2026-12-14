@@ -53,9 +53,13 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     const H = Number(st?.H) || 2.591;
+    const isSts = st?.beamType === 'container_spreader';
     const curHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 8.0;
     const curCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : (Number(pointA?.y) || 0);
-    const hookAboveBottom = Math.max(H + 0.55, curHookY - curCargoBottomY);
+    // Keep STS hook stack tight (avoid bloated headroom that skyrockets parabolic apex)
+    const hookAboveBottom = isSts
+      ? Math.min(Math.max(H + 0.55, curHookY - curCargoBottomY), H + 2.85)
+      : Math.max(H + 0.55, curHookY - curCargoBottomY);
 
     const pA = pointA || { x: Number(phy.hookTarget.x) || 0, y: Math.max(0, curCargoBottomY), z: Number(phy.hookTarget.z) || 0 };
     const pB = pointB || { x: 0, y: 0, z: 6.2 };
@@ -66,7 +70,7 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
     parabolicJob = {
       pointA: pA, pointB: pB, arcHeightM, misalignX, misalignZ, misalignYawDeg,
       hookAboveBottom, cargoH: H, elapsed: 0, duration: Math.max(4.0, Number(durSec) || 26.0),
-      tapPlayed: false, seatPlayed: false, onSeatLock
+      liftedNotified: false, tapPlayed: false, seatPlayed: false, onSeatLock
     };
     activePhase = 'check_lift';
     return true;
@@ -131,9 +135,15 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
         const halfR = (sample.swayRollDeg * Math.PI) / 360;
         phy.cargoQuat.set(Math.sin(halfR), 0, 0, Math.cos(halfR));
       }
+      if (u > 0.04 && !parabolicJob.liftedNotified) {
+        parabolicJob.liftedNotified = true;
+        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('A', 0, 0);
+      }
       if (sample.contactTap && !parabolicJob.tapPlayed) { parabolicJob.tapPlayed = true; playSubtleMetalTap(win, false); }
       if (sample.seated && !parabolicJob.seatPlayed) {
         parabolicJob.seatPlayed = true; playSubtleMetalTap(win, true);
+        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('B', Number(st?.weight) || 24, -0.35);
+        win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.('A', Number(st?.weight) || 24, -0.35);
         if (typeof parabolicJob.onSeatLock === 'function') parabolicJob.onSeatLock();
       }
       if (u >= 1) {

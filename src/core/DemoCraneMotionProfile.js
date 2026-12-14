@@ -33,6 +33,14 @@ export const PARABOLIC_CYCLE_PHASES = Object.freeze({
   JOG2_END: 0.88
 });
 
+export const PARABOLIC_PEAK_LIMITS_M = Object.freeze({ minM: 4.0, maxM: 5.0, nominalClearM: 4.3 });
+
+export function computeParabolicPeakBottomY({ yA = 0, yB = 0, obstacleTopY = 0 } = {}) {
+  const refY = Math.max(Number(yA) || 0, Number(yB) || 0, Number(obstacleTopY) || 0);
+  // Uniform real-world apex [4.0m .. 5.0m] across STS Spreader, soft slings & lifting beams (no sky-high STS lifts)
+  return clamp(Math.max(PARABOLIC_PEAK_LIMITS_M.nominalClearM, refY + 3.05), PARABOLIC_PEAK_LIMITS_M.minM, PARABOLIC_PEAK_LIMITS_M.maxM);
+}
+
 export function sampleParabolicCraneCycle(uRaw, opts = {}) {
   const u = clamp(Number(uRaw) || 0, 0, 1);
   const pointA = opts.pointA || { x: 0, y: 0, z: 0 };
@@ -40,8 +48,7 @@ export function sampleParabolicCraneCycle(uRaw, opts = {}) {
   const xA = Number(pointA.x) || 0, yA = Number(pointA.y) || 0, zA = Number(pointA.z) || 0;
   const xB = Number(pointB.x) || 0, yB = Number(pointB.y) || 0, zB = Number(pointB.z) || 0;
 
-  const baseArc = clamp(Number(opts.arcHeightM) || 3.2, 2.6, 3.8);
-  const effArc = clamp(Math.max(baseArc, 2.75 + 0.5 * Math.abs(yB - yA)), 2.6, 3.8);
+  const peakCargoBottomY = computeParabolicPeakBottomY({ yA, yB, obstacleTopY: opts.obstacleTopY ?? 0 });
   const totalSec = Math.max(18, Number(opts.cycleDurationSec) || 26.0);
 
   const misX = Number.isFinite(opts.misalignX) ? Number(opts.misalignX) : 0.11;
@@ -50,9 +57,10 @@ export function sampleParabolicCraneCycle(uRaw, opts = {}) {
   const maxSway = clamp(Number(opts.maxSwayRollDeg) || 2.0, 0.2, 2.2);
 
   const yCheck = yA + 0.40;
-  const yApproachTop = yB + 1.15;
+  const yApproachTop = yB + 0.95;
   const yMisSeat = yB + 0.09;
-  const yRehoist = yB + 0.47;
+  const yRehoist = yB + 0.42;
+  const effArc = Math.max(1.2, peakCargoBottomY - 0.5 * (yCheck + yApproachTop));
 
   if (u <= PARABOLIC_CYCLE_PHASES.CHECK_LIFT_END) {
     const liftDurU = 0.075;
