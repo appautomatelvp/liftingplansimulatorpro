@@ -1,6 +1,7 @@
 // @purpose: Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6
 import * as THREE from 'three';
 import { syncTransportRigsInScene, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+import { createTrailerTwistlockController } from '../graphics/TrailerTwistlockVisuals.js';
 
 const MODE_OPTIONS = Object.freeze([
   { id: 'none', vi: '🚫 Không xe', en: '🚫 No Truck' },
@@ -24,7 +25,8 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
   const getScene = () => win.sceneRenderer?.scene || null;
   const getLang = () => (getState()?.lang === 'en' ? 'en' : 'vi');
 
-  const getTwistlockBridge = () => win.__SAFELIFT_TWISTLOCK_INTERLOCK__ || null;
+  const twistlockCtrl = createTrailerTwistlockController(win);
+  const getTwistlockBridge = () => twistlockCtrl || win.__SAFELIFT_TWISTLOCK_INTERLOCK__ || null;
 
   const syncAll = ({ resetCargoPose = false } = {}) => {
     const st = getState();
@@ -54,7 +56,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       <div class="bg-slate-900/90 border border-slate-800 rounded p-1.5 text-[9.5px] space-y-0.5">
         <div class="flex items-center justify-between text-amber-300 font-bold">
           <span>${esc(label)}</span>
-          <span class="font-mono text-sky-300">Deck ${rig.transform.deckY.toFixed(2)}m · ${rig.trailer?.twCount || 0} Locks</span>
+          <span class="font-mono text-sky-300">${isEn ? 'Deck' : 'Sàn'} ${rig.transform.deckY.toFixed(2)}m · ${rig.trailer?.twCount || 0} ${isEn ? 'Locks' : 'Gù'}</span>
         </div>
         <div class="text-slate-200 truncate" title="${esc(tName)}">🚛 ${esc(tName)}</div>
         <div class="text-slate-400 truncate" title="${esc(trName)}">🛞 ${esc(trName)}</div>
@@ -69,30 +71,35 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     if (!lockState || !lockState.applicable) {
       return `<div class="text-[9px] text-slate-400 bg-slate-900/70 px-2 py-1 rounded border border-slate-800">⛓️ ${isEn ? 'General Cargo — Chain/Strap Lashing Mode (No Container Twistlocks)' : 'Hàng rời/OOG — Chế độ chằng xích/cáp (Không dùng gù Container)'}</div>`;
     }
-    const rA = lockState.rigs?.A;
-    const isLocked = rA?.status === 'LOCKED';
-    const isAnim = rA?.status === 'UNLOCKING' || rA?.status === 'LOCKING';
-    const badgeCls = isLocked
-      ? 'bg-rose-500/20 text-rose-300 border-rose-500/60'
-      : (isAnim ? 'bg-amber-500/20 text-amber-300 border-amber-500/60' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50');
-    const badgeTxt = isLocked
-      ? (isEn ? '🔴 LOCKED — LIFT BLOCKED' : '🔴 ĐANG KHÓA GÙ — CHẶN NÂNG')
-      : (isAnim ? (isEn ? '🟡 ROTATING 90°...' : '🟡 ĐANG XOAY GÙ 90°...') : (isEn ? '🟢 UNLOCKED — SAFE TO LIFT' : '🟢 ĐÃ MỞ GÙ — SẴN SÀNG NÂNG'));
+    const rigList = Object.values(lockState.rigs || {});
     const warnBanner = lockState.lastBlockedMsg
       ? `<div id="transport-twistlock-warning" class="text-[9.5px] font-bold text-rose-200 bg-rose-950/90 border border-rose-500 rounded px-2 py-1">${esc(lockState.lastBlockedMsg)}</div>`
       : '';
-    return `
-      <div class="border-t border-slate-800 pt-1.5 space-y-1.5" id="transport-twistlock-box">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[9.5px] font-bold text-slate-200">🔐 ${isEn ? 'Chassis Twistlocks' : 'Khóa Gù Moóc'}</span>
-          <span id="transport-twistlock-badge" class="text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${badgeTxt}</span>
-        </div>
-        ${warnBanner}
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" id="btn-tw-unlock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${isLocked ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-400 border-slate-700'}" ${!isLocked && !isAnim ? 'disabled' : ''}>🔓 ${isEn ? 'Unlock Twistlocks' : 'Mở Khóa Gù Moóc'}</button>
-          <button type="button" id="btn-tw-lock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${!isLocked ? 'bg-sky-500/25 text-sky-200 border-sky-400/60' : 'bg-slate-900 text-slate-500 border-slate-800'}" ${isLocked ? 'disabled' : ''}>🔒 ${isEn ? 'Lock Twistlocks' : 'Khóa Gù Moóc'}</button>
-        </div>
-      </div>`;
+    const rowsHtml = rigList.map((r) => {
+      const isLocked = r.status === 'LOCKED';
+      const isAnim = r.status === 'UNLOCKING' || r.status === 'LOCKING';
+      const badgeCls = isLocked
+        ? 'bg-rose-500/20 text-rose-300 border-rose-500/60'
+        : (isAnim ? 'bg-amber-500/20 text-amber-300 border-amber-500/60' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50');
+      const badgeTxt = isLocked
+        ? (isEn ? '🔴 LOCKED — LIFT BLOCKED' : '🔴 ĐANG KHÓA — CHẶN NÂNG')
+        : (isAnim ? (isEn ? '🟡 ROTATING 90°...' : '🟡 ĐANG XOAY GÙ 90°...') : (isEn ? '🟢 UNLOCKED — SAFE TO LIFT' : '🟢 ĐÃ MỞ GÙ — SẴN SÀNG NÂNG'));
+      const idAttrU = r.rigId === 'A' ? 'id="btn-tw-unlock"' : '';
+      const idAttrL = r.rigId === 'A' ? 'id="btn-tw-lock"' : '';
+      const badgeId = r.rigId === 'A' ? 'id="transport-twistlock-badge"' : '';
+      return `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[9.5px] font-bold text-slate-200">🔐 ${isEn ? `Chassis ${r.rigId} Twistlocks` : `Khóa Gù Moóc ${r.rigId}`}</span>
+            <span ${badgeId} class="text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" ${idAttrU} data-tw-rig="${r.rigId}" data-tw-action="unlock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${isLocked ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-400 border-slate-700'}" ${!isLocked && !isAnim ? 'disabled' : ''}>🔓 ${isEn ? 'Unlock Twistlocks' : 'Mở Khóa Gù Moóc'}</button>
+            <button type="button" ${idAttrL} data-tw-rig="${r.rigId}" data-tw-action="lock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${!isLocked ? 'bg-sky-500/25 text-sky-200 border-sky-400/60' : 'bg-slate-900 text-slate-500 border-slate-800'}" ${isLocked ? 'disabled' : ''}>🔒 ${isEn ? 'Lock Twistlocks' : 'Khóa Gù Moóc'}</button>
+          </div>
+        </div>`;
+    }).join('');
+    return `<div class="border-t border-slate-800 pt-1.5 space-y-1.5" id="transport-twistlock-box">${warnBanner}${rowsHtml}</div>`;
   };
 
   const renderPanel = () => {
@@ -118,7 +125,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       <div class="bg-slate-950/95 p-2.5 rounded-xl border border-amber-500/50 flex flex-col gap-2 shadow-xl mb-2">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1">
           <span class="font-bold text-[10.5px] text-amber-300">🚛 ${isEn ? '6.0 Tractor + Trailer Transfer (SI 1:1)' : '6.0 Xe Đầu Kéo & Rơ-Moóc (Hệ Mét SI)'}</span>
-          <span class="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700">18×32 Fleet</span>
+          <span class="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700">${isEn ? '18×32 Fleet' : 'Đội xe 18×32'}</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5">${modeBtns}</div>
         ${rigsHtml}
@@ -142,13 +149,12 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       syncAll({ resetCargoPose: true });
       renderPanel();
     });
-    mount.querySelector('#btn-tw-unlock')?.addEventListener('click', () => {
-      getTwistlockBridge()?.toggleRigLock?.('A', false, { onUpdate: renderPanel });
-      renderPanel();
-    });
-    mount.querySelector('#btn-tw-lock')?.addEventListener('click', () => {
-      getTwistlockBridge()?.toggleRigLock?.('A', true, { onUpdate: renderPanel });
-      renderPanel();
+    mount.querySelectorAll('[data-tw-rig]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetLock = btn.dataset.twAction === 'lock';
+        getTwistlockBridge()?.toggleRigLock?.(btn.dataset.twRig || 'A', targetLock, { onUpdate: renderPanel });
+        renderPanel();
+      });
     });
   };
 
@@ -158,6 +164,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     renderPanel();
   });
   win.addEventListener('safelift:language-changed', renderPanel);
+  twistlockCtrl.setOnUpdate?.(renderPanel);
   renderPanel();
   return { refresh: renderPanel, syncAll };
 }

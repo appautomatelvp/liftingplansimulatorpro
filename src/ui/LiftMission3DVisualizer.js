@@ -134,6 +134,14 @@ export function createLiftMission3DVisualizer(win = typeof window !== 'undefined
   };
 
   const start = ({ waypoints, tagline, obstacles, onTick } = {}) => {
+    const preApi = getApi();
+    const twCheck = win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.checkLiftAllowed?.({
+      state: preApi?.getState?.(),
+      phy: preApi?.getPhy?.()
+    });
+    if (twCheck && !twCheck.allowed) {
+      return false;
+    }
     stop();
     playing = true;
     onTickCb = onTick;
