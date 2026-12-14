@@ -224,8 +224,16 @@ export function syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, l
   const rigTel = cargoRig.getRigTelemetry();
   const fc = suite.getForceChainReport({ showCargo: state.showCargo, cargoTonnes: state.cargoTonnes, cargoY: liveCargoY, slingAngleDeg: rigTel.angleDeg, sinTheta: rigTel.sinTheta });
   const fcEl = hostEl.querySelector('[data-sts-force-chain]');
-  if (fcEl) fcEl.innerHTML = renderForceChainHtml(fc, isEn);
+  const fcHash = `${fc.status}|${fc.cargoAirborne}|${fc.totalHookLoad.toFixed(2)}|${fc.totalGearTare.toFixed(2)}|${fc.topDownChain.length}|${isEn}`;
+  if (fcEl && fcEl.dataset.fcHash !== fcHash) {
+    fcEl.dataset.fcHash = fcHash;
+    fcEl.innerHTML = renderForceChainHtml(fc, isEn);
+  }
   const met = hostEl.querySelector('[data-sts-metrics]');
-  if (met) met.innerHTML = `<div>${isEn ? 'Envelope (L×W)' : 'Phủ bì (D×R)'}<b>${env.lengthM.toFixed(3)} × ${env.widthM.toFixed(3)} m</b></div><div>${isEn ? 'Cell-Guide Check' : 'Kiểm Cell-Guide'}<b>${env.cellPass ? '✅ PASS ≤ 2.438m' : '⚠ FLIPPERS OPEN'}</b></div>`;
+  const metHash = `${env.lengthM}|${env.widthM}|${env.cellPass}|${isEn}`;
+  if (met && met.dataset.metHash !== metHash) {
+    met.dataset.metHash = metHash;
+    met.innerHTML = `<div>${isEn ? 'Envelope (L×W)' : 'Phủ bì (D×R)'}<b>${env.lengthM.toFixed(3)} × ${env.widthM.toFixed(3)} m</b></div><div>${isEn ? 'Cell-Guide Check' : 'Kiểm Cell-Guide'}<b>${env.cellPass ? '✅ PASS ≤ 2.438m' : '⚠ FLIPPERS OPEN'}</b></div>`;
+  }
   hostEl.querySelector('[data-sts-launch]')?.setAttribute('href', buildStsLabToAppUrl(state, lang));
 }

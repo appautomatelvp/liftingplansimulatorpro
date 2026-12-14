@@ -52,6 +52,20 @@ function buildTandemCompanionLane(THREE, targets, cargoH) {
   return grp;
 }
 
+function syncTandemCompanionLane(THREE, suiteGroup, fleet, targets, cargoH) {
+  const prev = suiteGroup.getObjectByName('Tandem_Lane2_Companion_Cargo');
+  if (prev) {
+    prev.traverse((o) => {
+      if (o.geometry?.dispose) o.geometry.dispose();
+      if (o.material?.dispose) o.material.dispose();
+    });
+    suiteGroup.remove(prev);
+  }
+  if (fleet === 'tandem_sts') {
+    suiteGroup.add(buildTandemCompanionLane(THREE, targets, cargoH));
+  }
+}
+
 export function buildStsSpreaderMeshes(deps) {
   const {
     THREE, state, spreaderRootGroup,
@@ -67,48 +81,45 @@ export function buildStsSpreaderMeshes(deps) {
   const tandemGap = Math.max(0.120, Math.min(1.600, Number(state?.stsTandemGapM) || 0.400));
   const targets = computeStsTargets(fleet, isoMode, twinGap, tandemGap);
 
-  if (spreaderRootGroup.userData?.stsSuiteHandle) {
-    try { spreaderRootGroup.userData.stsSuiteHandle.dispose(); } catch (_) {}
-    spreaderRootGroup.userData.stsSuiteHandle = null;
-    spreaderRootGroup.userData.isoStsHandle = null;
-  }
-
   const cableHang = fleet === 'hook_beam' || fleet === 'headblock'
     || (typeof isStsDirectAttach === 'function' ? !isStsDirectAttach() : (state.stsAttachMode || 'direct') === 'cable');
   const flippersDown = state.stsFlippersDown === true;
   const locked = state.stsTwistlocksLocked !== false;
-
-  const handle = createIsoStsSpreader({
+  const cfg = {
     fleet,
     mode: targets.effMode,
     twinGap,
     tandemGap,
     locked,
-    seated: !cableHang,
-    withHeadblock: true,
+    landed: !cableHang,
+    showHeadblock: true,
     showRopes: !cableHang,
     hookSwivel: Number(state?.stsHookSwivelDeg) || 0,
     weatheringPct: Number(state?.stsWeatheringPct ?? 65),
     flippers: flippersDown ? 0 : 180
-  });
-  const suite = handle.suite;
+  };
+
+  let suite = spreaderRootGroup.userData?.stsSuiteHandle || null;
+  if (suite && suite.group) {
+    suite.setState(cfg, true);
+  } else {
+    const handle = createIsoStsSpreader({ ...cfg, seated: !cableHang, withHeadblock: true });
+    suite = handle.suite;
+  }
 
   const seatOffsetY = fleet === 'ohf'
     ? (STS_SUITE_ISO.APP_SEATING_OFFSET_Y - STS_SUITE_ISO.OHF_CLEAR_H)
     : STS_SUITE_ISO.APP_SEATING_OFFSET_Y;
-  suite.group.position.y = seatOffsetY;
-  if (fleet === 'tandem_sts') {
-    suite.group.position.z = targets.tandemZ;
-    suite.group.add(buildTandemCompanionLane(THREE, targets, state?.H));
-  }
+  suite.group.position.set(0, seatOffsetY, fleet === 'tandem_sts' ? targets.tandemZ : 0);
+  syncTandemCompanionLane(THREE, suite.group, fleet, targets, state?.H);
 
   suite.group.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.userData.memberId === 'spreader_main') return;
     o.userData.gearKind = 'member';
     o.userData.memberId = 'spreader_main';
     o.userData.memberBody = true;
   });
-  spreaderRootGroup.add(suite.group);
+  if (suite.group.parent !== spreaderRootGroup) spreaderRootGroup.add(suite.group);
 
   const rawLugs = suite.getActiveLiftingPointsLocal(seatOffsetY);
   const cornerLugs = fleet === 'hook_beam'

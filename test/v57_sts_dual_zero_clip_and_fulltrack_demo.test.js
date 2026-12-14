@@ -204,8 +204,7 @@ describe('SafeLift3D v5.7 — Dual STS.html Integration, Zero-Clip Tipper/Clear-
     expect(fs.existsSync(path.join(ROOT, '_INBOX_HTML/02_DONE/STS.html'))).toBe(true);
 
     const v57Files = [
-      'src/core/StsSpreaderIsoSpecs.js', 'src/graphics/StsSpreaderPartsHelper.js',
-      'src/graphics/StsSpreaderMainFrameHelper.js', 'src/graphics/StsSpreaderArticulation.js',
+      'src/core/StsSpreaderIsoSpecs.js',
       'src/graphics/StsSpreaderIsoBuilder.js', 'src/academy/academy_sts_lab.js',
       'src/academy/academy_sts_lab_ui.js', 'src/academy/academy_renderer.js',
       'src/sim/cargo/meshes/StsSpreaderMeshBuilder.js', 'src/graphics/TrailerTipperRig.js',

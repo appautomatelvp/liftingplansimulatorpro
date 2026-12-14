@@ -31,7 +31,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   camera.position.set(11.4, 5.8, 12.2);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(w0, h0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -80,8 +80,21 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     return suite.group.position.y;
   };
 
+  let idleSleeping = false;
+  let lastActivityAt = performance.now();
+  let renderCount = 0;
+  const IDLE_SLEEP_MS = 1000;
+  const wakeRender = () => {
+    lastActivityAt = performance.now();
+    idleSleeping = false;
+  };
+  controls.addEventListener('change', wakeRender);
+  renderer.domElement.addEventListener('pointerdown', wakeRender);
+  renderer.domElement.addEventListener('wheel', wakeRender, { passive: true });
+
   const syncUi = () => syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, lang);
   const pushSuite = (instant = false) => {
+    wakeRender();
     suite.setState(state, instant);
     cargoRig.syncLayout(state);
     const rootY = computeRigElevation();
@@ -139,6 +152,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     const nw = Math.max(300, canvasHost.clientWidth || 720);
     const nh = Math.max(240, canvasHost.clientHeight || 480);
     camera.aspect = nw / nh; camera.updateProjectionMatrix(); renderer.setSize(nw, nh);
+    wakeRender();
   }) : null;
   ro?.observe(canvasHost);
   pushSuite(true);
@@ -149,6 +163,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     rafId = requestAnimationFrame(animate);
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
+    const isAnimating = state.autoSpin || state.autoCycle;
     if (state.autoSpin && state.fleet === 'hook_beam') {
       state.hookSwivel = (state.hookSwivel + dt * 42) % 360;
       suite.setState({ hookSwivel: state.hookSwivel }, false);
@@ -160,22 +175,35 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
       state.hoistY = p < 0.2 ? 0 : (p < 0.5 ? ((p - 0.2) / 0.3) * 2.8 : (p < 0.8 ? (1 - (p - 0.5) / 0.3) * 2.8 : 0));
       suite.setState({ locked: state.locked, hoistY: state.hoistY }, false);
     }
-    suite.step(dt);
+    const poseChanged = suite.step(dt);
+    const controlsMoved = controls.update();
+    if (isAnimating || poseChanged || controlsMoved) {
+      lastActivityAt = now;
+      idleSleeping = false;
+    } else if (now - lastActivityAt >= IDLE_SLEEP_MS) {
+      idleSleeping = true;
+      return;
+    }
     const rootY = computeRigElevation();
     cargoRig.updateSlingsAndCargoPose(state, rootY, liveCargoY, THREE.MathUtils.degToRad(suite.live.hookSwivel));
     uiAcc += dt;
-    if ((state.autoCycle || state.autoSpin || Math.abs(suite.live.hoistY - state.hoistY) > 0.01) && uiAcc > 0.15) { uiAcc = 0; syncUi(); }
-    controls.update();
+    if ((isAnimating || poseChanged) && uiAcc > 0.15) { uiAcc = 0; syncUi(); }
     renderer.render(scene, camera);
+    renderCount += 1;
   };
   rafId = requestAnimationFrame(animate);
 
   return {
     sts: suite,
+    wakeRender,
+    getIdleSleepState: () => ({ sleeping: idleSleeping, renderCount, idleThresholdMs: IDLE_SLEEP_MS }),
     setFleet: (f, m) => { state.fleet = f; if (m) state.mode = m; pushSuite(true); },
     destroy: () => {
       if (disposed) return;
       disposed = true;
+      controls.removeEventListener('change', wakeRender);
+      renderer.domElement.removeEventListener('pointerdown', wakeRender);
+      renderer.domElement.removeEventListener('wheel', wakeRender);
       hostEl.removeEventListener('click', onClick); hostEl.removeEventListener('input', onInput);
       if (rafId != null) cancelAnimationFrame(rafId);
       ro?.disconnect();

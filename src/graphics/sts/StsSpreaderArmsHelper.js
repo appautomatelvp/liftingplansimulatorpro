@@ -57,8 +57,8 @@ export function buildTelescopicArmsAndTwin(mats, root, { hasTwinLift = true, tan
       new THREE.Vector3(0, 0.828, chainZ), new THREE.Vector3(xSide * 0.048, 0.846, chainZ),
       new THREE.Vector3(xSide * 0.048, 0.882, chainZ), new THREE.Vector3(0, 0.900, chainZ)
     ]);
-    const bendLoop = new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 14, 0.019, 10, false), mats.blackRubber);
-    bendLoop.castShadow = true; root.add(bendLoop);
+    const bendLoop = new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 10, 0.019, 6, false), mats.blackRubber);
+    bendLoop.castShadow = false; root.add(bendLoop);
 
     const ebAnchor = createBeveledBox(0.095, 0.078, 0.084, 0.003, mats.darkSteel);
     ebAnchor.position.set(-xSide * (STS_SUITE_ISO.ENDBEAM_INNER_X + 0.042), 0.888, chainZ); arm.add(ebAnchor);

@@ -1,4 +1,4 @@
-// @purpose: Sinh procedural texture PBR 4-octave fBm (sơn phong hóa, vệt dầu mỡ, chevron 45°, lưới sàn, cáp thép 6x36) port 1:1 từ STS.html, an toàn cả headless Node
+// @purpose: Sinh procedural texture PBR 3-octave fBm 256x256 siêu nhanh (<25ms, sơn phong hóa, dầu mỡ, chevron 45°, lưới sàn, cáp thép 6x36) an toàn headless Node
 import * as THREE from 'three';
 
 function hash2(x, y, seed) {
@@ -26,11 +26,13 @@ function tileNoise(u, v, period, seed) {
   return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
 }
 
-function fbmTile(u, v, basePeriod, seed) {
+export const STS_PBR_TEXTURE_SPEC = Object.freeze({ size: 256, octaves: 3 });
+
+function fbmTile(u, v, basePeriod, seed, octaves = STS_PBR_TEXTURE_SPEC.octaves) {
   let val = 0;
   let amp = 0.5;
   let freq = basePeriod;
-  for (let o = 0; o < 4; o++) {
+  for (let o = 0; o < octaves; o++) {
     val += tileNoise(u, v, freq, seed + o * 31) * amp;
     freq *= 2;
     amp *= 0.5;
@@ -149,14 +151,14 @@ export function generateWeatheredPBRMaps(baseHex, opts = {}) {
 }
 
 export function createChevronTexture() {
-  const s = 512;
+  const s = 256;
   const wrap = makeCanvas(s, s);
   if (!wrap) return null;
   const g = wrap.ctx;
   g.fillStyle = '#E69E0C';
   g.fillRect(0, 0, s, s);
   g.fillStyle = '#141518';
-  const step = 64;
+  const step = 32;
   for (let i = -s; i < s * 2; i += step * 2) {
     g.beginPath();
     g.moveTo(i, 0);
@@ -166,10 +168,10 @@ export function createChevronTexture() {
     g.closePath();
     g.fill();
   }
-  for (let k = 0; k < 240; k++) {
+  for (let k = 0; k < 120; k++) {
     const px = hash2(k, 1, 91) * s;
     const py = hash2(k, 2, 91) * s;
-    const pr = 4 + hash2(k, 3, 91) * 18;
+    const pr = 2 + hash2(k, 3, 91) * 9;
     g.fillStyle = `rgba(32, 26, 20, ${0.03 + hash2(k, 4, 91) * 0.06})`;
     g.beginPath();
     g.arc(px, py, pr, 0, Math.PI * 2);

@@ -1,9 +1,13 @@
-// @purpose: Tạo bộ vật liệu PBR 1:1 của STS.html (kèm chỉnh Weathering 0-100%, Stencil 1:1 & Bảng Spec trung tính 0% thương hiệu hãng, dọn VRAM sạch)
+// @purpose: Bộ vật liệu PBR STS có Global Singleton Cache (<2ms lần 2, dọn sạch VRAM khi hết tham chiếu) + Stencil 1:1 & Bảng Spec trung tính 0% thương hiệu hãng
 import * as THREE from 'three';
 import {
   createCanvasTex, generateWeatheredPBRMaps,
   createChevronTexture, createGratingTexture, createWireRopeMaps
 } from './StsPbrTextures.js';
+
+let _sharedMaterialSet = null;
+let _sharedRefCount = 0;
+let _sharedCacheHits = 0;
 
 function stdMat(name, hex, maps, opts = {}) {
   const cfg = { name, metalness: opts.metalness ?? 0.20, roughness: opts.roughness ?? 0.80 };
@@ -15,7 +19,16 @@ function stdMat(name, hex, maps, opts = {}) {
   return new THREE.MeshStandardMaterial(cfg);
 }
 
-export function createStsPbrMaterialSet() {
+export function getStsPbrMaterialCacheStats() {
+  return { warm: Boolean(_sharedMaterialSet), refCount: _sharedRefCount, hits: _sharedCacheHits };
+}
+
+export function createStsPbrMaterialSet(opts = {}) {
+  if (!opts.fresh && _sharedMaterialSet) {
+    _sharedRefCount += 1;
+    _sharedCacheHits += 1;
+    return _sharedMaterialSet;
+  }
   const yellowMaps = generateWeatheredPBRMaps('#E69E0C', { seed: 19, grime: 0.42, scuff: 0.22 });
   const greaseMaps = generateWeatheredPBRMaps('#D9930A', { seed: 53, grime: 0.55, grease: true, scuff: 0.30 });
   const redMaps = generateWeatheredPBRMaps('#D61410', { seed: 83, grime: 0.30, scuff: 0.45 });
@@ -72,7 +85,13 @@ export function createStsPbrMaterialSet() {
     ohfMaps.map, ohfMaps.roughnessMap, ohfMaps.bumpMap,
     wireMaps.map, wireMaps.bumpMap, chevronTex, gratingTex
   ].filter(Boolean);
+  mats._matValues = new Set(Object.values(mats).filter((v) => v && typeof v.dispose === 'function'));
 
+  if (!opts.fresh) {
+    mats._isShared = true;
+    _sharedMaterialSet = mats;
+    _sharedRefCount = 1;
+  }
   return mats;
 }
 
@@ -85,11 +104,18 @@ export function setStsWeatheringIntensity(mats, pct = 65) {
   if (mats.ohfAmber) { mats.ohfAmber.bumpScale = 0.002 + f * 0.011; mats.ohfAmber.roughness = 0.56 + f * 0.32; }
 }
 
-export function disposeStsPbrMaterialSet(mats) {
+export function disposeStsPbrMaterialSet(mats, opts = {}) {
   if (!mats) return;
+  if (mats === _sharedMaterialSet) {
+    _sharedRefCount = Math.max(0, _sharedRefCount - 1);
+    if (!opts.force && _sharedRefCount > 0) return;
+    if (!opts.force && opts.keepWarm) return;
+    _sharedMaterialSet = null;
+    _sharedRefCount = 0;
+  }
   (mats._textures || []).forEach((t) => { try { t.dispose(); } catch (_) {} });
   Object.keys(mats).forEach((k) => {
-    if (k === '_textures') return;
+    if (k.startsWith('_')) return;
     const m = mats[k];
     if (m && typeof m.dispose === 'function') {
       try { m.dispose(); } catch (_) {}

@@ -16,7 +16,7 @@ function getGroovedSheaveGeometry() {
     new THREE.Vector2(0.355, 0.028), new THREE.Vector2(0.275, 0.024),
     new THREE.Vector2(0.068, 0.028)
   ];
-  const geo = new THREE.LatheGeometry(pts, 36);
+  const geo = new THREE.LatheGeometry(pts, 20);
   geo.rotateX(Math.PI / 2);
   return geo;
 }
@@ -27,13 +27,13 @@ function getReevedRopeGeometry() {
   const path = new THREE.CurvePath();
   path.add(new THREE.LineCurve3(new THREE.Vector3(-rPitch, topH, 0), new THREE.Vector3(-rPitch, 0, 0)));
   const arcPts = [];
-  for (let i = 0; i <= 18; i++) {
-    const ang = Math.PI + (i / 18) * Math.PI;
+  for (let i = 0; i <= 12; i++) {
+    const ang = Math.PI + (i / 12) * Math.PI;
     arcPts.push(new THREE.Vector3(Math.cos(ang) * rPitch, Math.sin(ang) * rPitch, 0));
   }
   path.add(new THREE.CatmullRomCurve3(arcPts));
   path.add(new THREE.LineCurve3(new THREE.Vector3(rPitch, 0, 0), new THREE.Vector3(rPitch, topH, 0)));
-  return new THREE.TubeGeometry(path, 52, 0.014, 10, false);
+  return new THREE.TubeGeometry(path, 28, 0.014, 6, false);
 }
 
 function getSheaveShroudGeometry() {
@@ -139,17 +139,17 @@ export function buildHeadblockAssembly(mats, isTandem = false, opts = {}) {
       hb.add(blk);
       [-0.068, 0.068].forEach((oz) => {
         const shv = new THREE.Mesh(sheaveGeo, mats.darkSteel);
-        shv.position.z = oz; shv.castShadow = true; shv.receiveShadow = true;
+        shv.position.z = oz; shv.castShadow = false; shv.receiveShadow = true;
         blk.add(shv); sheaves.push(shv);
-        const hub = createCyl(0.135, 0.135, 0.068, 18, mats.bareWear, 'z');
+        const hub = createCyl(0.135, 0.135, 0.068, 12, mats.bareWear, 'z', { castShadow: false });
         hub.position.z = oz; blk.add(hub);
         const rope = new THREE.Mesh(ropeGeo, mats.darkSteel);
-        rope.position.set(sx, 2.06, sz + oz); rope.castShadow = true;
+        rope.position.set(sx, 2.06, sz + oz); rope.castShadow = false;
         hoistRopesGroup.add(rope);
       });
       [-0.138, 0.138].forEach((cz) => {
         const shroud = new THREE.Mesh(shroudGeo, mats.yellow);
-        shroud.position.set(0, 0, cz); shroud.castShadow = true; shroud.receiveShadow = true;
+        shroud.position.set(0, 0, cz); shroud.castShadow = false; shroud.receiveShadow = true;
         blk.add(shroud);
       });
       [-0.36, 0.36].forEach((kx) => {
@@ -227,8 +227,8 @@ export function buildHeadblockAssembly(mats, isTandem = false, opts = {}) {
     new THREE.Vector3(-0.52, 1.90, umbZ), new THREE.Vector3(-0.52, 1.80, umbZ + 0.07),
     new THREE.Vector3(-0.52, 1.70, umbZ + 0.09), new THREE.Vector3(-0.52, 1.62, umbZ + 0.08)
   ]);
-  const umbMesh = new THREE.Mesh(new THREE.TubeGeometry(umbCurve, 24, 0.024, 12, false), mats.blackRubber);
-  umbMesh.name = 'Umbilical_Power_Cable'; umbMesh.castShadow = true;
+  const umbMesh = new THREE.Mesh(new THREE.TubeGeometry(umbCurve, 14, 0.024, 8, false), mats.blackRubber);
+  umbMesh.name = 'Umbilical_Power_Cable'; umbMesh.castShadow = false;
   hb.add(umbMesh);
 
   hb.userData = { padeyePorts, twistlocks, sheaves, hoistRopesGroup };

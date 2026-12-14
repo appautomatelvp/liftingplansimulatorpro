@@ -1,33 +1,40 @@
 // @purpose: Các khối hình học CAD vát cạnh chuẩn xác (BeveledBox, WorldUVBox, Padeye hàn lỗ xuyên, Đầu gù Twistlock ISO 1161 lofted stadium) port 1:1 từ STS.html
 import * as THREE from 'three';
 
-export function createBeveledBox(w, h, d, bevel = 0.006, mat) {
-  const b = Math.min(bevel, w * 0.22, h * 0.22, d * 0.22);
-  const sw = Math.max(0.002, w - 2 * b);
-  const sh = Math.max(0.002, h - 2 * b);
-  const sd = Math.max(0.002, d - 2 * b);
-  const shape = new THREE.Shape();
-  shape.moveTo(-sw / 2, -sh / 2);
-  shape.lineTo(sw / 2, -sh / 2);
-  shape.lineTo(sw / 2, sh / 2);
-  shape.lineTo(-sw / 2, sh / 2);
-  shape.closePath();
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: sd,
-    bevelEnabled: b > 0.0005,
-    bevelThickness: b,
-    bevelSize: b,
-    bevelSegments: 2
-  });
-  geo.center();
+export function createBeveledBox(w, h, d, bevel = 0.006, mat, opts = {}) {
+  const maxDim = Math.max(w, h, d);
+  const minDim = Math.min(w, h, d);
+  const isSmall = maxDim < 0.25 || minDim < 0.025;
+  let geo;
+  if (isSmall) {
+    geo = new THREE.BoxGeometry(w, h, d);
+  } else {
+    const b = Math.min(bevel, w * 0.22, h * 0.22, d * 0.22);
+    const sw = Math.max(0.002, w - 2 * b);
+    const sh = Math.max(0.002, h - 2 * b);
+    const sd = Math.max(0.002, d - 2 * b);
+    const shape = new THREE.Shape();
+    shape.moveTo(-sw / 2, -sh / 2);
+    shape.lineTo(sw / 2, -sh / 2);
+    shape.lineTo(sw / 2, sh / 2);
+    shape.lineTo(-sw / 2, sh / 2);
+    shape.closePath();
+    geo = new THREE.ExtrudeGeometry(shape, {
+      depth: sd,
+      bevelEnabled: b > 0.0005,
+      bevelThickness: b,
+      bevelSize: b,
+      bevelSegments: 1
+    });
+    geo.center();
+  }
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
+  mesh.castShadow = opts.castShadow ?? (!isSmall && maxDim >= 0.50 && minDim >= 0.08);
   mesh.receiveShadow = true;
   return mesh;
 }
 
-export function createWorldUVBox(w, h, d, materials, uvScale = 1.0) {
+export function createWorldUVBox(w, h, d, materials, uvScale = 1.0, opts = {}) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const uv = geo.attributes.uv;
   const pos = geo.attributes.position;
@@ -44,12 +51,12 @@ export function createWorldUVBox(w, h, d, materials, uvScale = 1.0) {
   }
   uv.needsUpdate = true;
   const mesh = new THREE.Mesh(geo, materials);
-  mesh.castShadow = true;
+  mesh.castShadow = opts.castShadow ?? (Math.max(w, h, d) >= 0.50 && Math.min(w, h, d) >= 0.08);
   mesh.receiveShadow = true;
   return mesh;
 }
 
-export function createBeveledPolygon(points, depth, bevel = 0.004, mat) {
+export function createBeveledPolygon(points, depth, bevel = 0.004, mat, opts = {}) {
   const shape = new THREE.Shape();
   points.forEach(([x, y], idx) => {
     if (idx === 0) shape.moveTo(x, y);
@@ -61,21 +68,24 @@ export function createBeveledPolygon(points, depth, bevel = 0.004, mat) {
     bevelEnabled: bevel > 0.0005,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 2
+    bevelSegments: 1
   });
   geo.translate(0, 0, -(depth - 2 * bevel) / 2);
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
+  mesh.castShadow = opts.castShadow === true;
   mesh.receiveShadow = true;
   return mesh;
 }
 
-export function createCyl(rTop, rBot, len, segs = 20, mat, axis = 'y') {
-  const geo = new THREE.CylinderGeometry(rTop, rBot, len, segs);
+export function createCyl(rTop, rBot, len, segs = 16, mat, axis = 'y', opts = {}) {
+  const maxR = Math.max(rTop, rBot);
+  const isSmall = Math.max(maxR * 2, len) < 0.25 || maxR < 0.05;
+  const effSegs = isSmall ? Math.min(segs, 10) : Math.min(segs, 18);
+  const geo = new THREE.CylinderGeometry(rTop, rBot, len, effSegs);
   if (axis === 'x') geo.rotateZ(Math.PI / 2);
   else if (axis === 'z') geo.rotateX(Math.PI / 2);
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
+  mesh.castShadow = opts.castShadow ?? (!isSmall && maxR >= 0.055 && len >= 0.45);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -109,7 +119,7 @@ export function createWeldedPadeye(mats, scale = 1.0, plateMat = null) {
   });
   earGeo.translate(0, 0, -thick / 2);
   const ear = new THREE.Mesh(earGeo, matPlate);
-  ear.castShadow = true;
+  ear.castShadow = false;
   ear.receiveShadow = true;
   grp.add(ear);
 
@@ -128,7 +138,7 @@ export function createWeldedPadeye(mats, scale = 1.0, plateMat = null) {
   [-1, 1].forEach((s) => {
     const b = new THREE.Mesh(bossGeo, mats.darkSteel);
     b.position.z = s > 0 ? thick / 2 : -thick / 2 - 0.014 * scale;
-    b.castShadow = true;
+    b.castShadow = false;
     grp.add(b);
   });
 
@@ -213,7 +223,7 @@ export function createISOTwistlockAssembly(mats, withFlag = true, withLandingPin
   rotaryPivot.add(shank);
 
   const forgedHead = new THREE.Mesh(getForgedTwistlockHeadGeometry(), mats.bareWear);
-  forgedHead.castShadow = true;
+  forgedHead.castShadow = false;
   forgedHead.receiveShadow = true;
   rotaryPivot.add(forgedHead);
 
