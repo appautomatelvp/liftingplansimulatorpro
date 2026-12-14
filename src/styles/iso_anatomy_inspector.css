@@ -1,0 +1,151 @@
+/* @purpose: Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout */
+.iso-anat-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10040;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.iso-anat-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.iso-anat-card {
+  position: absolute;
+  width: 328px;
+  max-width: calc(100vw - 24px);
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 11px 13px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.iso-anat-card.is-pinned {
+  border-color: #38bdf8;
+  pointer-events: auto;
+}
+
+body.light-theme .iso-anat-card {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+}
+
+.iso-anat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.iso-anat-title {
+  font-weight: 800;
+  font-size: 13px;
+  color: #fbbf24;
+}
+
+body.light-theme .iso-anat-title {
+  color: #b45309;
+}
+
+.iso-anat-std {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+body.light-theme .iso-anat-std {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.iso-anat-live {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin: 6px 0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+}
+
+body.light-theme .iso-anat-live {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.iso-anat-seg { display: inline-block; padding: 1px 4px; border-radius: 4px; font-weight: 800; margin-right: 3px; }
+.iso-anat-seg-owner { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+.iso-anat-seg-cat { background: rgba(168, 85, 247, 0.24); color: #c084fc; }
+.iso-anat-seg-ser { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+.iso-anat-seg-chk { background: rgba(245, 158, 11, 0.28); color: #fbbf24; border: 1px solid #f59e0b; }
+
+.iso-anat-meta {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 5px;
+}
+
+body.light-theme .iso-anat-meta {
+  color: #475569;
+}
+
+.iso-anat-swaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.iso-anat-btn {
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iso-anat-btn:hover { background: #38bdf8; color: #0f172a; }
+body.light-theme .iso-anat-btn { background: #e0f2fe; color: #0369a1; }
+
+.iso-anat-callout-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 23, 42, 0.90);
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.iso-anat-callout-tag:hover { background: #f59e0b; color: #0f172a; }

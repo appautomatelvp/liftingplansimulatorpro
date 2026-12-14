@@ -5,6 +5,7 @@ import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndCont
 import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
 import { animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
 import { bindAcademyMaritimeTagControls } from '../graphics/ContainerMaritimeTagsHook.js';
+import { bindAcademyAnatomyControls } from '../ui/ContainerAnatomyAppBridge.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from './academy_cargo_profiles.js';
 import { defaultWeightForIso, computeDeckOogBox, isAcademyOpenTopOverHeight, bindModalParamInputs } from './academy_3d_param_ui.js';
 import { defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls } from './academy_3d_scene.js';
@@ -33,7 +34,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   let oogW = 1.65, oogH = spec ? +(spec.ext.H * 1.05).toFixed(2) : 2.7;
 
   let rafId = null, renderer = null, controls = null, scene = null, camera = null;
-  let modelRoot = null, oogMesh = null, cageObj = null, destroyed = false;
+  let modelRoot = null, oogMesh = null, cageObj = null, anatomyCtrl = null, destroyed = false;
 
   const currentCtx = () => {
     const isDeck = spec && (spec.category === 'flatrack' || spec.category === 'platform');
@@ -80,6 +81,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     if (destroyed) return;
     destroyed = true;
     cancelFlatRackWallAnimation(modelRoot);
+    anatomyCtrl?.dispose?.();
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
     controls?.dispose?.(); if (scene) disposeSceneTree(scene);
@@ -227,7 +229,8 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();
 
-  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, getPaintHex: () => selectedColor, isEn });
+  if (mode === 'iso') anatomyCtrl = bindAcademyAnatomyControls({ backdrop, THREE, renderer, controls, camera, getModelRoot: () => modelRoot, getSpec: () => spec, isEn });
+  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, getPaintHex: () => selectedColor, isEn, onAfterAttach: () => anatomyCtrl?.rebuild?.() });
   const cageBtn = q('[data-ac3d-cage]');
   cageBtn?.addEventListener('click', () => {
     showCage = !showCage;

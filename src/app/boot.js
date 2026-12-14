@@ -19,6 +19,7 @@ import { initLiftMissionUi } from '../ui/LiftMissionUiController.js';
 import { initTransportScenarioPanel } from '../ui/TransportScenarioPanel.js';
 import { initDualHookUi } from '../ui/DualHookUiController.js';
 import { initIsoContainerSelectorUi } from '../ui/IsoContainerSelectorUi.js';
+import { initAppAnatomyInspectorBridge } from '../ui/ContainerAnatomyAppBridge.js';
 import { initUnifiedPopupOverhaulController } from '../ui/UnifiedPopupOverhaulController.js';
 import { initFiveTabFlowEnhancer } from '../ui/FiveTabFlowEnhancer.js';
 import { initRiggingEquipmentSvgCards } from '../ui/RiggingEquipmentSvg.js';
@@ -86,6 +87,7 @@ export function bootApp(options = {}) {
     runtime.transportPanel = initTransportScenarioPanel(document, window);
     runtime.dualHookUi = initDualHookUi(document, window);
     runtime.isoContainerUi = initIsoContainerSelectorUi(document, window);
+    runtime.anatomyInspector = initAppAnatomyInspectorBridge(document, window);
     runtime.unifiedPopups = initUnifiedPopupOverhaulController(document, window);
     runtime.fiveTabFlow = initFiveTabFlowEnhancer(document, window);
     runtime.riggingSvgCards = initRiggingEquipmentSvgCards(document, window);

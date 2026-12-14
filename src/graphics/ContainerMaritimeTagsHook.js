@@ -75,20 +75,13 @@ function mountDoorRightSealOrTag(obj, { item, rightHw, doorRight, sealMode, slot
   if (isSeal) {
     if (sealMode === 'none') return;
     const xPin = rightHw.outerX + 0.024;
-    if (sealMode === 'handle_hasp' || sealMode === 'both') {
-      const m1 = sealMode === 'both' ? obj.clone(true) : obj;
-      m1.position.set(xPin, rightHw.handleY - 0.02, rightHw.haspZ);
-      m1.rotation.set(0, Math.PI * 0.5, 0);
-      markMeta(m1, 'Vị trí Seal #1: Tai khóa tay cầm Rod #3 (ISO 17712)');
-      doorRight.add(m1);
-    }
-    if (sealMode === 'cam_eyelet' || sealMode === 'both') {
-      const m2 = sealMode === 'both' ? obj.clone(true) : obj;
-      m2.position.set(xPin, rightHw.camBottomY, rightHw.innerRodZ);
-      m2.rotation.set(0, Math.PI * 0.5, 0);
-      markMeta(m2, 'Vị trí Seal #2: Lỗ khoen cam đáy Rod #3 (Hải quan TIR)');
-      doorRight.add(m2);
-    }
+    const placeSeal = (y, z, lbl, cloneIt) => {
+      const m = cloneIt ? obj.clone(true) : obj;
+      m.position.set(xPin, y, z); m.rotation.set(0, Math.PI * 0.5, 0);
+      markMeta(m, lbl); doorRight.add(m);
+    };
+    if (sealMode === 'handle_hasp' || sealMode === 'both') placeSeal(rightHw.handleY - 0.02, rightHw.haspZ, 'Vị trí Seal #1: Tai khóa tay cầm Rod #3 (ISO 17712)', sealMode === 'both');
+    if (sealMode === 'cam_eyelet' || sealMode === 'both') placeSeal(rightHw.camBottomY, rightHw.innerRodZ, 'Vị trí Seal #2: Lỗ khoen cam đáy Rod #3 (Hải quan TIR)', sealMode === 'both');
     return;
   }
 
@@ -99,50 +92,32 @@ function mountDoorRightSealOrTag(obj, { item, rightHw, doorRight, sealMode, slot
   doorRight.add(obj);
 }
 
-export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec, getVariant, getPaintHex, isEn, onAfterAttach } = {}) {
-  let showTags = true;
-  let tagSeed = 101;
-  let customImdgId = undefined;
-  let sealMode = 'handle_hasp';
+export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, renderer, getSpec, getVariant, getPaintHex, isEn, onAfterAttach } = {}) {
+  let showTags = true, tagSeed = 101, customImdgId = undefined, sealMode = 'handle_hasp';
   const tagsBtn = backdrop?.querySelector('[data-ac3d-tags]');
   const randBtn = backdrop?.querySelector('[data-ac3d-tags-rand]');
-
   const syncTags = () => {
     const spec = getSpec?.();
     if (!spec || !scene) return;
     const variant = getVariant?.() || 'default';
-    const acH = variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H;
     attachMaritimeTagsToContainer({
-      THREE, parentGroup: scene, surfaceRoot: scene, spec,
-      L: spec.ext.L, W: spec.ext.W, H: acH,
-      paintHex: getPaintHex?.() || '#1e40af',
-      maxAnisotropy: renderer?.capabilities?.getMaxAnisotropy?.() || 4,
-      verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed',
-      enabled: showTags, customImdgId, sealMode, onAttached: onAfterAttach
+      THREE, parentGroup: scene, surfaceRoot: scene, spec, L: spec.ext.L, W: spec.ext.W,
+      H: variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H,
+      paintHex: getPaintHex?.() || '#1e40af', maxAnisotropy: renderer?.capabilities?.getMaxAnisotropy?.() || 4,
+      verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed', enabled: showTags, customImdgId, sealMode, onAttached: onAfterAttach
     });
   };
   tagsBtn?.addEventListener('click', () => {
-    showTags = !showTags;
-    tagsBtn.classList.toggle('is-active', showTags);
+    showTags = !showTags; tagsBtn.classList.toggle('is-active', showTags);
     tagsBtn.textContent = showTags ? (isEn ? '🏷️ ISO Tags: ON' : '🏷️ Tem chuẩn: BẬT') : (isEn ? '🏷️ ISO Tags: OFF' : '🏷️ Tem chuẩn: TẮT');
     syncTags();
   });
   randBtn?.addEventListener('click', () => {
-    tagSeed = ((tagSeed * 1664525 + 1013904223) >>> 0) % 100000;
-    customImdgId = undefined;
-    if (!showTags) {
-      showTags = true;
-      tagsBtn?.classList.add('is-active');
-      if (tagsBtn) tagsBtn.textContent = isEn ? '🏷️ ISO Tags: ON' : '🏷️ Tem chuẩn: BẬT';
-    }
+    tagSeed = ((tagSeed * 1664525 + 1013904223) >>> 0) % 100000; customImdgId = undefined;
+    if (!showTags) { showTags = true; tagsBtn?.classList.add('is-active'); if (tagsBtn) tagsBtn.textContent = isEn ? '🏷️ ISO Tags: ON' : '🏷️ Tem chuẩn: BẬT'; }
     syncTags();
   });
-  return {
-    syncTags,
-    swapImdgPlacard: (tagId) => { customImdgId = tagId; showTags = true; syncTags(); },
-    setSealMode: (mode) => { sealMode = mode || 'handle_hasp'; syncTags(); },
-    getSealMode: () => sealMode
-  };
+  return { syncTags, swapImdgPlacard: (id) => { customImdgId = id; showTags = true; syncTags(); }, setSealMode: (m) => { sealMode = m || 'handle_hasp'; syncTags(); }, getSealMode: () => sealMode };
 }
 
 export function attachMaritimeTagsToContainer({
@@ -154,12 +129,8 @@ export function attachMaritimeTagsToContainer({
   if (!THREE || !parentGroup || !spec) return;
   const hostSurfaceRoot = surfaceRoot || parentGroup;
   clearMaritimeTagsFromParent(parentGroup);
-
-  // Always apply crisp 4-bay ISO 6346 door stencils (hiding legacy black-dot GLB primitives)
   const doorInfo = applyIsoDoorStencils({ THREE, surfaceRoot: hostSurfaceRoot, spec, paintHex, maxAnisotropy });
-  const tankGeo = spec.category === 'tank'
-    ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin })
-    : null;
+  const tankGeo = spec.category === 'tank' ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin }) : null;
   if (tankGeo) hostSurfaceRoot.userData.isoTankGeo = tankGeo;
   if (!enabled || !isBrowserHttp()) { onAttached?.(null, null); return; }
 
@@ -170,16 +141,13 @@ export function attachMaritimeTagsToContainer({
   tagsGroup.userData._tagStamp = reqStamp;
   parentGroup.add(tagsGroup);
 
-  // Register live swap controller on host root so Anatomy Inspector can swap IMDG 4-sides / Seal positions dynamically
+  const reattach = (patch) => attachMaritimeTagsToContainer({
+    THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
+    seed, collapsed, enabled: true, isDangerousGoods, customImdgId, sealMode, onAttached, ...patch
+  });
   hostSurfaceRoot.userData.maritimeSwapApi = {
-    swapImdgPlacard: (nextId) => attachMaritimeTagsToContainer({
-      THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
-      seed, collapsed, enabled: true, isDangerousGoods: nextId !== null, customImdgId: nextId, sealMode, onAttached
-    }),
-    setSealMode: (nextMode) => attachMaritimeTagsToContainer({
-      THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
-      seed, collapsed, enabled: true, isDangerousGoods, customImdgId, sealMode: nextMode, onAttached
-    }),
+    swapImdgPlacard: (nextId) => reattach({ isDangerousGoods: nextId !== null, customImdgId: nextId }),
+    setSealMode: (nextMode) => reattach({ sealMode: nextMode }),
     getSealMode: () => sealMode
   };
 
@@ -269,6 +237,7 @@ export function attachMaritimeTagsToContainer({
     tagsGroup.userData.selectedTagIds = placements.map((p) => p.item.id);
     if (typeof onAttached === 'function') onAttached(tagsGroup, plan);
     if (typeof window !== 'undefined') {
+      window.__LIFTING_RUNTIME__?.anatomyInspector?.rebuild?.();
       window.sceneRenderer?.invalidateShadows?.();
       window.sceneRenderer?.render?.(1 / 60);
     }

@@ -28,7 +28,7 @@
     - Trên ISO Tank (`22T6`, `22T8`, `42T6`): ẩn `imdg_placard` & `tank_plate` tĩnh lỗi; đặt khay nhôm + Placard + UN cam + Biển áp suất **ngoài hoàn toàn `ladderBBox` (`>= 120 mm`)** gắn chặt vào khung thép; Tam giác điện cao thế `150 mm` sát cạnh ngoài chân thang (`Y ≈ 1.15 m`); uốn cong tem thân trụ bồn.
     - Đánh dấu `userData.swappableSlot = true` + API đổi tem động đồng bộ đủ 4 mặt chuẩn IMDG Code (không rò VRAM).
 
-- [ ] **Pha 4 — Hệ Thống Soi Giải Phẫu Tương Tác ISO 6346 / IMDG Cho Sinh Viên (`ContainerAnatomyInspector`):**
+- [x] **Pha 4 — Hệ Thống Soi Giải Phẫu Tương Tác ISO 6346 / IMDG Cho Sinh Viên (`ContainerAnatomyInspector`):**
   - Tạo `src/graphics/ContainerAnatomyHotspots.js` (`< 210` dòng): sinh 16 hitbox 3D vô hình (`0` shadowCaster) + khung highlight viền vàng/xanh `#F59E0B/#38BDF8` bám đúng từng vùng trên cửa sau (gắn con cánh cửa để xoay theo khi mở cửa), vách hông, nóc, gù góc, lỗ xe nâng, vị trí Seal #1/#2 & tem đang gắn.
   - Tạo `src/ui/ContainerAnatomyInspectorUi.js` (`< 230` dòng) + `src/styles/iso_anatomy_inspector.css` (`< 140` dòng):
     - Hover (throttled 30 Hz) hiện Thẻ giải mã VI/EN + đường dẫn SVG (Leader Line), tách màu 4 phần mã ISO + hiển thị bảng tính **Check Digit Mod-11**, giải nghĩa 4 ký tự Size/Type, quy cách kích thước `mm`, vị trí & nút nhanh **"Đổi tem / Đổi vị trí Seal"** khi Click ghim thẻ.

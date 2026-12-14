@@ -198,7 +198,7 @@ export function renderAcademy3dModalHtml(ctx) {
           <div data-ac3d-params>${renderParamControlsHtml(ctx)}</div>
           <div class="ac3d-row">
             <button type="button" class="ac3d-pill" data-ac3d-cage>📏 ${isEn ? 'L×W×H Frame: OFF' : 'Khung đo L×W×H: TẮT'}</button>
-            ${mode === 'iso' ? `<button type="button" class="ac3d-pill is-active" data-ac3d-tags>🏷️ ${isEn ? 'ISO Tags: ON' : 'Tem chuẩn: BẬT'}</button><button type="button" class="ac3d-pill" data-ac3d-tags-rand>🎲 ${isEn ? 'Random Tags' : 'Đổi tem'}</button>` : ''}
+            ${mode === 'iso' ? `<button type="button" class="ac3d-pill is-active" data-ac3d-tags>🏷️ ${isEn ? 'ISO Tags: ON' : 'Tem chuẩn: BẬT'}</button><button type="button" class="ac3d-pill" data-ac3d-tags-rand>🎲 ${isEn ? 'Random Tags' : 'Đổi tem'}</button><button type="button" class="ac3d-pill is-active" data-ac3d-iso-hover>🔍 ${isEn ? 'ISO Inspect: ON' : 'Soi chuẩn ISO: BẬT'}</button><button type="button" class="ac3d-pill" data-ac3d-iso-callout>📌 ${isEn ? 'ISO Callout' : 'Chú thích ISO'}</button>` : ''}
           </div>
           ${mode === 'iso' ? `
             <div>
