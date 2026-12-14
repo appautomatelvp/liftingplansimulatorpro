@@ -27,40 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/seo/landing.css">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SafeLift3D",
-    "applicationCategory": "EngineeringApplication",
-    "operatingSystem": "Web Browser (Windows, macOS, iPad, Android)",
-    "url": "https://safelift3d.com/",
-    "description": "Free community 3D Below-the-Hook rigging physics simulator and lifting plan tool with B2B Enterprise warehouse & custom 3D asset options.",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "creator": { "@type": "Person", "name": "Lê Việt Phương" }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is SafeLift3D 3.0 used for?",
-        "acceptedAnswer": { "@type": "Answer", "text": "SafeLift3D 3.0 focuses 100% on Below-the-Hook rigging engineering: build 3D cargo models, configure wire rope, alloy chain, webbing slings, shackles, and spreader beams, set a user-defined Hook Reference Envelope, run real-time 3D lift physics, and export reference lift plan PDFs." }
-      },
-      {
-        "@type": "Question",
-        "name": "How are SafeLift3D calculations verified?",
-        "acceptedAnswer": { "@type": "Answer", "text": "All calculations use general engineering mechanics principles for preliminary reference planning (Reference Calculation), backed by automated unit tests. Final lifting plans must always be reviewed and approved by a qualified Appointed Person." }
-      },
-      {
-        "@type": "Question",
-        "name": "Is the 3D rigging simulator free for the community?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. SafeLift3D 3.0 opens the core 3D Below-the-Hook simulator and 4 online engineering calculators free for the rigging community, while B2B Enterprise focuses on company gear inspection inventories, custom 3D project assets, and branded method statement PDFs." }
-      }
-    ]
-  }
+  {"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://safelift3d.com/#software","name":"SafeLift3D","alternateName":"Lifting Plan Simulator Pro","url":"https://safelift3d.com/","applicationCategory":"EngineeringApplication","operatingSystem":"Web Browser (WebGL2 / Desktop & Mobile)","inLanguage":["en","vi"],"description":"Browser-based Below-the-Hook Maritime & Port 3D Lifting Physics Simulator and Engineering Reference Calculation studio.","featureList":["60 Hz Rapier3D Multibody & XPBD Cable Physics","35 ISO 668 / ISO 6346 Container Codes & Mod-11 Anatomy Inspector","6 QC/STS Spreader Families (Twin, Single, Tandem 2x40/4x20, OHF, Cargo Hook Beam, Headblock)","18x32 Port Tractor-Trailer Fleet with ISO 1161 Twistlocks & Chassis Suspension","Engineering Reference Sling Tension, CoG Split & Ground Pressure Calculators"],"author":{"@id":"https://safelift3d.com/#author-le-viet-phuong"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"Person","@id":"https://safelift3d.com/#author-le-viet-phuong","name":"Lê Việt Phương","alternateName":"Le Viet Phuong","jobTitle":"Maritime & Deep-Water Port Operations Specialist / Creator of SafeLift3D","description":"Maritime port operations specialist with 14 years of hands-on deep-water container terminal experience at CMIT (Cai Mep International Terminal), architecting Below-the-Hook 3D lifting physics and port cargo safety workflows in SafeLift3D.","knowsAbout":["Maritime Port Operations","Ship-to-Shore (STS) Quay Crane Spreader Operations","ISO 668 / ISO 6346 Container Standards","Below-the-Hook Rigging Physics","OOG & Project Cargo Lifting Plans"]},{"@type":"FAQPage","@id":"https://safelift3d.com/#faq","mainEntity":[{"@type":"Question","name":"What is SafeLift3D?","acceptedAnswer":{"@type":"Answer","text":"SafeLift3D (Lifting Plan Simulator Pro) is a browser-based Below-the-Hook Maritime & Port 3D Lifting Physics Simulator powered by 60 Hz Rapier3D multibody and XPBD cable dynamics for preliminary engineering reference calculations."}},{"@type":"Question","name":"Who developed SafeLift3D?","acceptedAnswer":{"@type":"Answer","text":"SafeLift3D was created by Lê Việt Phương (Le Viet Phuong), a maritime port operations specialist with 14 years of hands-on deep-water container terminal experience at CMIT (Cai Mep International Terminal)."}},{"@type":"Question","name":"Which maritime and port lifting equipment does SafeLift3D simulate?","acceptedAnswer":{"@type":"Answer","text":"SafeLift3D simulates 35 ISO 668/6346 container codes, 6 QC/STS spreader families (Twin, Single, Tandem 2x40/4x20, OHF +2.0m, Cargo Hook Beam with Ramshorn hook, 8-fall Headblock), and an 18x32 tractor-trailer fleet with ISO 1161 twistlocks and suspension physics."}},{"@type":"Question","name":"Is SafeLift3D free for the community?","acceptedAnswer":{"@type":"Answer","text":"Yes. The core 3D Below-the-Hook simulator, public 2D/3D Knowledge Hub, and 4 engineering reference calculators are 100% free for the community, with B2B Enterprise options for company gear inventories and custom branded method statements."}}]}]}
   </script>
 </head>
 <body>
@@ -163,6 +130,37 @@
           <p>Commission custom 3D models for specialized spreaders or project cargo and export company-branded Method Statement packages.</p>
         </article>
       </div>
+    </section>
+
+    <section id="maritime-capabilities" class="section">
+      <h2>Below-the-Hook Maritime &amp; Port Lifting Physics Architecture</h2>
+      <p class="sub">Engineered specifically for port container terminals, heavy-haul logistics, and OOG project cargo planning — combining real-time 60 Hz Rapier3D multibody &amp; XPBD cable physics with reference engineering calculations.</p>
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag">ISO 668 / 6346 · 35 Codes</span>
+          <h3>Full ISO Container &amp; IMDG Anatomy</h3>
+          <p>35 standardized ISO container codes (Dry, HC, Reefer, Open-Top, Flat Rack, ISO Tank, Platform, Pallet-Wide) with interactive Mod-11 Check Digit decoding, dynamic CSC plates, and IMDG Code placards.</p>
+        </article>
+        <article class="card">
+          <span class="tag">QC / STS · 6 Equipment Families</span>
+          <h3>Ship-to-Shore Spreader &amp; OHF Suite</h3>
+          <p>Simulate Twin-Lift (SL-TL65), Single-Lift (SL-SL41), Tandem 2×40 / 4×20 Quad-Lift (SL-TD100), Overheight Frame OHF +2.0m, DIN 15402B Ramshorn Cargo Hook Beam, and 8-fall Headblock with live Force Chain.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Port Fleet · ISO 1161 Twistlocks</span>
+          <h3>18×32 Tractor-Trailer &amp; Suspension</h3>
+          <p>Strict 4-gate tractor-trailer coupling, forged ISO 1161 corner twistlock interlocks, kingpin shear physics, and 2nd-order air-ride/leaf-spring chassis suspension response during lift-off and touchdown.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="author-eeat" class="section">
+      <h2>About the Author &amp; Port Domain Authority</h2>
+      <article class="card" style="max-width:920px;">
+        <span class="tag">E-E-A-T · Maritime Operations Specialist</span>
+        <h3>Lê Việt Phương — Creator of SafeLift3D</h3>
+        <p>SafeLift3D is architected directly from <strong>14 years of hands-on deep-water container terminal operations experience at CMIT (Cai Mep International Terminal)</strong>. Every twistlock interlock, QC/STS spreader sequence, OOG headroom margin, and container yard transfer trajectory is modeled from real quay-side and heavy-lift field engineering practice — provided as an <em>Engineering Reference Calculation</em> platform with mandatory Appointed Person verification.</p>
+      </article>
     </section>
 
     <section id="faq" class="section faq">

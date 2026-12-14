@@ -23,7 +23,7 @@
     - Đổi màu tức thì `0 ms` (không rebuild mesh, lưu `localStorage`, 0% tên thương hiệu hãng) cho **4 nhóm độc lập**: (1) Container (qua `ContainerPaintAndContrast.js` WCAG 2.1, bảo vệ Reefer trắng & ISO Tank), (2) Ngáng Spreader / Dầm nâng, (3) Đầu kéo / Rơ-moóc, (4) Cáp / Ma ní / Phụ kiện.
     - Bổ sung chế độ **`subtle_edges`** (`EdgesGeometry` góc `28°`, `opacity: 0.24`, có cache, `0 shadowCaster`) trong `CadEdgesAndStudioEnv.js` & preset **"Neutral High-Contrast Studio"** (`#CBD5E1/#94A3B8` ngày, `#1E293B` tối) giúp vật thể 3D tách khối sắc nét.
 
-- [ ] **Pha 4 — Chiến Lược SEO & Định Danh AI/Tìm Kiếm (GEO + JSON-LD `@graph` + E-E-A-T + `llms.txt`):**
+- [x] **Pha 4 — Chiến Lược SEO & Định Danh AI/Tìm Kiếm (GEO + JSON-LD `@graph` + E-E-A-T + `llms.txt`):**
   - Tạo **`public/llms.txt`** (chuẩn `llmstxt.org`, 0 SĐT / 0 email cá nhân) và **`src/seo/geo_structured_data.js` (`< 160L`)**.
   - Cập nhật `index.html`, `vi/index.html`, `academy/index.html`, `vi/cam-nang/index.html`, `scripts/generate-sitemap.mjs`, `public/sitemap.xml`:
     - Bổ sung lớp nội dung tĩnh chuẩn ngữ nghĩa (`<section>/<article>` EN/VI) định vị **SafeLift3D (`https://safelift3d.com`)** chuyên sâu Hàng hải & Cảng biển (Below-the-Hook Maritime Physics, Rapier3D+XPBD, 35 mã ISO 668/6346, 6 dòng Ngáng STS, 18×32 đội xe + Twistlock ISO 1161, *Engineering Reference Calculation + Disclaimer*).

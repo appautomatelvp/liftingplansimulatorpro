@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 22:21 | Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit cuối: dd6a995 feat(ui): v6.0 Pha 2 - 16:9 Workspace (>=72% viewport), Floating Smart Rigging Dock & 1-button 2-state Smart Toggle Buttons (Flippers, Twistlock, STS Size Cycle) (2 minutes ago)
-Tổng: 738 file, 137267 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 22:23 | Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit cuối: 8a7359b feat(visuals): v6.0 Pha 3 - 4-Group 3D Contrast Controller (0ms WCAG 2.1), VisualContrastPopover, Subtle Edges 28deg & Neutral High-Contrast Studio presets (2 minutes ago)
+Tổng: 739 file, 137374 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -90,7 +90,7 @@ Tổng: 738 file, 137267 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
-| `academy/index.html` | 81 |  |
+| `academy/index.html` | 80 |  |
 | `app/index.html` | 2885 |  ⚠️>300 |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
@@ -108,7 +108,7 @@ Tổng: 738 file, 137267 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
 | `gallery/index.html` | 37 |  |
-| `index.html` | 197 |  |
+| `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
 | `package.json` | 42 |  |
 | `playwright.auth.config.js` | 28 |  |
@@ -443,6 +443,7 @@ Tổng: 738 file, 137267 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_platform_ext.js` | 71 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 196 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
+| `src/seo/geo_structured_data.js` | 91 | Nguồn chân lý Schema.org JSON-LD @graph (SoftwareApplication + Person Lê Việt Phương 14 năm CMIT + FAQPage) & bộ kiểm định GEO/Zero-PII |
 | `src/seo/landing.css` | 145 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
@@ -820,11 +821,11 @@ Tổng: 738 file, 137267 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `tools/rigging-wll-lookup/index.html` | 37 |  |
 | `tools/sling-tension-calculator/index.html` | 40 |  |
 | `vercel.json` | 10 |  |
-| `vi/cam-nang/index.html` | 81 |  |
+| `vi/cam-nang/index.html` | 80 |  |
 | `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
 | `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |
 | `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
 | `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 37 |  |
-| `vi/index.html` | 172 |  |
+| `vi/index.html` | 192 |  |
 | `vi/thu-vien-mau/index.html` | 37 |  |
 | `vite.config.js` | 175 |  |
