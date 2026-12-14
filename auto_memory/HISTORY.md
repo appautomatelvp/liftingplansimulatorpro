@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 22:40 [feat] v6.0: Uniform 4-5m Parabolic + 10Hz Demo, 2nd-order TrailerSuspensionPhysics/VisualRig, 16:9 Workspace + Smart Toggle Dock, 4-Group 3D Contrast + Subtle Edges 28deg + Neutral Studio & GEO/SEO JSON-LD @graph + E-E-A-T + llms.txt
+- Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit trước đó: 6a7d4c9
+- File: TrailerSuspension*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,DemoDirector,SmartRiggingDockController,workspace_16x9_dock.css,FleetContrastThemeController,VisualContrastPopover,CadEdgesAndStudioEnv,HorizonSkyDome,llms.txt,geo_structured_data.js,index.html,vi/index.html,v60_*.test.js
+
 ## 2026-12-14 22:04 [feat] v5.9: 60 FPS STS Perf (Singleton PBR <0.01ms, Lazy Build, shadowCasters<=69, Idle Sleep, purge 3 v5.7 files), 35-code Real ISO GLB Tab 3 & 5-Phase Parabolic + STS Dock/Release Demo
 - Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit trước đó: c791d2e
 - File: StsPbrTextures,StsPbrMaterials,StsGeometryPrimitives,StsSuiteLazyFactory,StsSuiteAssembler,StsSpreaderMeshBuilder,StsIsoCargoCatalogHelper,academy_sts_lab*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,Demo*,v59_*.test.js

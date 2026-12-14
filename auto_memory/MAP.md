@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 22:23 | Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit cuối: 8a7359b feat(visuals): v6.0 Pha 3 - 4-Group 3D Contrast Controller (0ms WCAG 2.1), VisualContrastPopover, Subtle Edges 28deg & Neutral High-Contrast Studio presets (2 minutes ago)
-Tổng: 739 file, 137374 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 22:40 | Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit cuối: 6a7d4c9 feat(seo): v6.0 Pha 4 - GEO strategy with public/llms.txt, Schema.org @graph (SoftwareApplication + Person Le Viet Phuong 14yr CMIT + FAQPage) & bilingual E-E-A-T sections (0 PII) (18 minutes ago)
+Tổng: 740 file, 137636 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,7 +103,7 @@ Tổng: 739 file, 137374 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
-| `e2e/v50_fleet_decals_twistlock.spec.js` | 241 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 300 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) ⚠️>250 |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -774,7 +774,7 @@ Tổng: 739 file, 137374 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/saas_access.test.js` | 59 |  |
 | `test/safelift3d_33_ux_beam_ohf.test.js` | 147 | Bộ kiểm thử Golden Test cho SafeLift3D 3.3 (AutoBeamLengthPolicy, Khung OHF 20/40/45ft & audit 3 .glb 0% thương hiệu, Flat Rack giữ kích thước ISO phủ bì & OOG 5 chiều độc lập, Open Top OOG Cẩm nang) |
 | `test/security_headers.test.js` | 48 |  |
-| `test/seo_assets.test.js` | 63 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
+| `test/seo_assets.test.js` | 85 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
 | `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
 | `test/shared_plan_preview.test.js` | 40 | Kiểm thử tính năng Chia sẻ Link Xem Trước 3D Chỉ Đọc (lọc sạch PII, parse /share/:id, giới hạn 48KB) |
 | `test/sim_test_harness.js` | 210 |  |
@@ -815,6 +815,7 @@ Tổng: 739 file, 137374 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v57_sts_dual_zero_clip_and_fulltrack_demo.test.js` | 222 | Golden Tests SafeLift3D v5.7 — Tích hợp kép STS.html (/academy/ Tab 3 + 100% /app/), Ti Ben 4 đốt 0°↔45°, Clear Deck 17 moóc, Real Sub-Mesh AABB & Demo Full-Track 8 Hồi |
 | `test/v58_sts_complete_6family_suite.test.js` | 184 | Golden Tests SafeLift3D v5.8 — Xóa sạch 100% STS cũ, kiểm chứng đủ 6 dòng QC/STS từ STS.html, Force Chain sống, Pad-Eyes <=4mm, 0% thương hiệu & <250L |
 | `test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` | 203 | Golden Tests v5.9 kiểm chứng 60 FPS STS (Singleton PBR <2ms, Lazy Build, shadowCasters<=85, Idle Sleep, xóa 3 file v5.7), ISO .glb thật Tab 3 & Demo Parabol 5 pha + STS Dock/Release |
+| `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

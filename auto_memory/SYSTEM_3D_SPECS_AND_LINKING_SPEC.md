@@ -1,7 +1,22 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.9 (NÂNG CẤP TỪ SAFELIFT3D v5.8)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.0 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v5.9)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-0-suspension-16x9-contrast-geo`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0D. TÓM TẮT CẬP NHẬT CHUẨN HÓA v6.0 (PARABOL 4–5M, HỆ THỐNG TREO NHÚN RƠ-MOÓC, WORKSPACE 16:9 + SMART TOGGLE, TƯƠNG PHẢN 4 NHÓM & SEO/GEO)
+- **Quỹ đạo Parabol 4–5 m đồng nhất & Diệt lag Demo 10 Hz (`DemoCraneMotionProfile.js`, `DemoStsAndParabolicRunner.js`, `DemoDirector.js`):**
+  - Chuẩn hóa `computeParabolicPeakBottomY` kẹp đỉnh đáy kiện hàng trong **`[4.0, 5.0] m`** trên mọi phương án (STS, Cáp mềm, Dầm nâng), kèm Homing & Jiggle `0.30–0.50 m` trước khi sập khít `<= 2 mm`.
+  - Tiết lưu cập nhật DOM HUD Demo `DEMO_HUD_THROTTLE_MS = 100` (`<= 10 Hz`) chống nghẽn trình duyệt.
+- **Hệ Thống Treo Khí Nén & Nhíp Rơ-moóc (`TrailerSuspensionPhysics.js`, `TrailerSuspensionVisualRig.js`, `TransportRigBuilder.js`, `TransportMultibodyPhysics.js`):**
+  - Bộ giải bậc 2 chuẩn SI ($f_n = 1.45\text{ Hz}$, $\zeta = 0.28$, `1.88 mm/t`): nhấc container `30t → 0t` sàn moóc nảy lên **`+5..10 cm`**, đặt chạm gù `0t → 30t` sàn moóc lún xuống **`-5..10 cm`** kèm 2–3 nhịp tắt dần + pitch theo CoG; cụm trục bánh `wheelsAxlesGroup` giữ bám cứng mặt đường `Y = 0.000 m`.
+- **Workspace 16:9, Floating Dock & Smart Toggle Buttons (`SmartRiggingDockController.js`, `workspace_16x9_dock.css`, `StsSuiteControlsUi.js`, `academy_sts_lab_ui.js`):**
+  - Giới hạn chiều rộng bảng thông số để viewport 3D chiếm **`>= 72%`** màn hình 16:9 (`100%` khi thu gọn); đồng bộ 3 nút thông minh (**Flipper** Xanh/Thép `180°` ↔ Vàng/Cam `0°`, **Twistlock** Xanh lá `0°` ↔ Đỏ `90°`, **Cycle Khổ Ngáng** `20→30→40→45→2×20ft`) trên cả `/app/` lẫn Tab 3 `/academy/`.
+- **Tương phản 3D 4 Nhóm Màu Độc Lập, Subtle Edges 28° & Neutral Studio (`FleetContrastThemeController.js`, `VisualContrastPopover.js`, `CadEdgesAndStudioEnv.js`, `HorizonSkyDome.js`):**
+  - Đổi màu `0 ms` lưu `localStorage` cho 4 nhóm (*Container WCAG 2.1, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní*), thêm viền cạnh mảnh `subtle_edges` (`28°`, `opacity: 0.24`, `0 shadowCaster`) và 2 preset `neutral_studio` / `neutral_studio_dark`.
+- **Chiến lược SEO & GEO (`public/llms.txt`, `src/seo/geo_structured_data.js`, `index.html`, `vi/index.html`, `academy/index.html`, `vi/cam-nang/index.html`):**
+  - Bổ sung lớp văn bản tĩnh Hàng hải/Cảng biển, khối **E-E-A-T Tác giả Lê Việt Phương (14 năm thực chiến CMIT)** và Schema.org JSON-LD `@graph` (`SoftwareApplication` + `Person` + `FAQPage`) + `public/llms.txt` với **0 SĐT / 0 email cá nhân**.
 
 ---
 

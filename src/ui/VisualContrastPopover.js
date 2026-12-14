@@ -17,7 +17,7 @@ function ensurePopoverStyles(doc) {
   st.id = 'sl-contrast-popover-style';
   st.textContent = `
     #sl-visual-contrast-popover {
-      position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%);
       width: min(344px, calc(100vw - 24px)); z-index: 52; display: none;
       background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 13px; padding: 11px 12px; color: #e2e8f0;

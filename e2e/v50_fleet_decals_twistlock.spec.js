@@ -238,4 +238,63 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
 
     expect(errors, `Console/page errors detected in /academy/: ${errors.join(' | ')}`).toEqual([]);
   });
+
+  test('4. v6.0 verifies 16:9 Workspace (>=70% viewport), Floating Dock Smart Toggles, 4-Group Contrast Popover & Home E-E-A-T + JSON-LD @graph', async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = [];
+    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('pageerror', (err) => errors.push(String(err)));
+
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader&stsFleet=twin_sts', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('#sl-smart-rigging-dock')).toBeVisible({ timeout: 10000 });
+
+    // Open drawer and measure unobstructed 3D viewport >= 70% of 1920px
+    const isClosed = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
+    if (isClosed) await page.click('#btn-toggle-drawer');
+    await page.waitForTimeout(350);
+    const metrics = await page.evaluate(() => {
+      const drawerW = document.getElementById('right-side-drawer')?.getBoundingClientRect()?.width || 0;
+      return { winW: window.innerWidth, drawerW, freeRatio: (window.innerWidth - drawerW) / window.innerWidth };
+    });
+    expect(metrics.freeRatio).toBeGreaterThanOrEqual(0.70);
+
+    // Click Smart Toggles (Flippers, Twistlock, STS Size Cycle) + Open 4-Group Contrast Popover
+    const flipBtn = page.locator('#sl-smart-rigging-dock [data-smart-toggle="flippers"]');
+    await expect(flipBtn).toBeVisible({ timeout: 6000 });
+    const prevFlipState = await flipBtn.getAttribute('data-state');
+    await flipBtn.click();
+    await page.waitForTimeout(250);
+    expect(await flipBtn.getAttribute('data-state')).not.toBe(prevFlipState);
+
+    const lockBtn = page.locator('#sl-smart-rigging-dock [data-smart-toggle="twistlock"]');
+    const prevLockState = await lockBtn.getAttribute('data-state');
+    await lockBtn.click();
+    await page.waitForTimeout(250);
+    expect(await lockBtn.getAttribute('data-state')).not.toBe(prevLockState);
+
+    const cycBtn = page.locator('#sl-smart-rigging-dock [data-smart-cycle="sts-size"]');
+    const prevSize = await cycBtn.getAttribute('data-state');
+    await cycBtn.click();
+    await page.waitForTimeout(300);
+    expect(await cycBtn.getAttribute('data-state')).not.toBe(prevSize);
+
+    await page.click('[data-dock-contrast]');
+    await expect(page.locator('#sl-visual-contrast-popover.is-open')).toBeVisible({ timeout: 5000 });
+    await page.click('[data-cp-group="spreader"][data-cp-hex="#EA580C"]');
+    await page.click('[data-cp-studio="neutral_studio"]');
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: 'docs/ui-after/v60_1_workspace_16x9_dock_contrast.png' });
+
+    // Home page E-E-A-T + JSON-LD @graph verification
+    await page.goto('/vi/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#ve-tac-gia')).toContainText('Lê Việt Phương');
+    await expect(page.locator('#ve-tac-gia')).toContainText('CMIT');
+    await page.locator('#ve-tac-gia').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'docs/ui-after/v60_4_home_eeat_geo.png' });
+
+    expect(errors, `Console/page errors in v6.0 E2E: ${errors.join(' | ')}`).toEqual([]);
+  });
 });

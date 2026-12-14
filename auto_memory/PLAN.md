@@ -1,6 +1,6 @@
 # SafeLift3D v6.0 — Quỹ Đạo Parabol 4–5m & Hệ Thống Treo Nhún Rơ-Moóc, Workspace 16:9 + Smart Toggle Buttons, Tương Phản 3D 4 Nhóm & Chiến Lược SEO/GEO (`JSON-LD @graph` + E-E-A-T + `llms.txt`)
 
-- **STATUS:** `ACTIVE` (Chờ Founder duyệt gõ `làm tiếp` để chạy liên hoàn Pha 1 → Pha 5).
+- **STATUS:** `DONE` (Hoàn tất 5/5 Pha trên nhánh `draft/safelift3d-v6-0-suspension-16x9-contrast-geo`, xanh 6/6 cổng `auto_verify.ps1` + `120/120` Vitest `670/670` tests + Playwright Chromium 1920×1080 `4/4` `0` lỗi console + `LOCK_DIFF_LINES=0`).
 - **Nhánh thực thi:** `draft/safelift3d-v6-0-suspension-16x9-contrast-geo` (tách sạch từ `v5.9` `2a48ccd`, đã nén backup checkpoint `_BACKUPS_LOCAL/*safelift3d-v6-0-suspension-16x9-contrast-geo*.zip`).
 - **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; không tạo script vá tạm; **0% thương hiệu hãng thứ 3** & **0 SĐT / 0 email cá nhân**; `shadowCasters < 900`, Zero-Alloc rAF & tiết lưu DOM Demo `<= 10 Hz`; xanh **6/6 cổng** `auto_verify.ps1`.
 
@@ -30,7 +30,7 @@
     - Bổ sung khối **E-E-A-T "Về Tác giả / About the Author"**: **Lê Việt Phương** — 14 năm kinh nghiệm thực chiến điều hành khai thác cảng container nước sâu tại **CMIT (Cảng Quốc tế Cái Mép)** (**0 SĐT / 0 email cá nhân**).
     - Nhúng Schema.org JSON-LD `@graph` chuẩn gồm đủ 3 thực thể liên kết: **`SoftwareApplication`**, **`Person`** (`#author-le-viet-phuong` + `knowsAbout` cảng biển/STS/ISO) và **`FAQPage`** (4–5 Q&A chuẩn trích dẫn AI Overview).
 
-- [ ] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng, E2E 1920×1080 & Đồng Bộ Bộ Nhớ:**
+- [x] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng, E2E 1920×1080 & Đồng Bộ Bộ Nhớ:**
   - Tạo **`test/v60_suspension_16x9_contrast_and_geo.test.js` (`< 240L`)**, cập nhật **`test/seo_assets.test.js`** & **`e2e/v50_fleet_decals_twistlock.spec.js`** (chụp & soi ảnh 1920×1080 cho: Workspace 16:9 `>= 70%` + Floating Dock Smart Toggle + Popover 4 Nhóm màu; Rơ-moóc nhún lên/lún xuống giữ bánh `Y = 0`; Demo Parabol đỉnh `<= 5.0 m`; Trang chủ E-E-A-T Lê Việt Phương + JSON-LD `@graph`).
   - Xanh **6/6 cổng** `./scripts/auto_verify.ps1` + 1080p Playwright (`0` lỗi console), `LOCK_DIFF_LINES=0`, cập nhật `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md` (`<= 80L`), `PLAN.md` (`DONE`), chạy `./scripts/auto_canvas_blueprint.ps1`, `./scripts/auto_log.ps1`, `./scripts/auto_handoff.ps1`, `./scripts/auto_check.ps1`.
 
