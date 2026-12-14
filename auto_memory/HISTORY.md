@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 23:45 [feat] v6.2: TrailerTwistlockQuickBar (Rig A/B + 4 corners FL/FR/RL/RR) on Floating Dock & Top Menu, strict isTrailerCompatibleWithCargo (block 20ft on 40/45ft), Demo Act 4 STS 4-leg Pad-Eye sync & Cinema Demo HUD 100% HỒI 1..8 viewport fit
+- Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit trước đó: 0977852
+- File: TrailerTwistlockQuickBar,SmartRiggingDockController,workspace_16x9_dock.css,TransportScenarioPanel,TransportCompatibilityMatrix,TractorTrailerCoupler,TrailerTwistlockInterlock,DemoStsAndParabolicRunner,DemoTransportActions,StsUnifiedPhysicsAdapter,demo_cinematic.css,v62_*.test.js,v61_*.spec.js
+
 ## 2026-12-14 23:14 [feat] v6.1: Cargo-Centric UnifiedLiftDatumSolver (Hook<->STS parity + Twistlock unlock interlock), PerTrailerContactForceSolver & 3-DOF isolated Truck A/B suspension, WCAG Auto-Contrast Container Engine (Tab 3 & /app/) & Full-Width 16:9 with 0px bottom dock overlap
 - Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit trước đó: ed779e6
 - File: UnifiedLiftDatumSolver,PerTrailerContactForceSolver,TrailerSuspensionPhysics,TrailerSuspensionVisualRig,TransportMultibodyPhysics,SmartContainerColorPolicy,FleetContrastThemeController,academy_sts_lab*,landing.css,academy.css,SmartRiggingDockController,v61_*.test.js,v61_*.spec.js

@@ -33,7 +33,7 @@ export function createTwistlockInterlockState({ mode = 'none', isIsoContainer = 
 
   let anyTwistlockRig = false;
   for (const rig of layout.rigs) {
-    const hasTw = (Number(rig.trailer?.twCount) || 0) >= 4;
+    const hasTw = Boolean(isIsoContainer) || (Number(rig.trailer?.twCount) || 0) >= 4;
     if (!hasTw) continue;
     anyTwistlockRig = true;
     const startLocked = rig.role === 'source' && (mode === 'trailer_to_ground' || mode === 'trailer_to_trailer');

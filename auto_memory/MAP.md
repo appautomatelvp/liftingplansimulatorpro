@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:35 | Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit cuối: 126014e feat(transport): v6.2 Pha 2 - Strict isTrailerCompatibleWithCargo (block 20ft trailers on 40/45ft containers + auto-swap on size change) (69 seconds ago)
-Tổng: 745 file, 138990 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:45 | Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit cuối: 0977852 fix(demo): v6.2 Pha 3 - Auto-switch STS Spreader to 4-leg Pad-Eye cable mode on Demo Act 4 CoG tilt (+direct flush quat sync) & fit HỒI 1..8 cleanly inside viewport (10 minutes ago)
+Tổng: 746 file, 139206 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -104,7 +104,7 @@ Tổng: 745 file, 138990 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
 | `e2e/v50_fleet_decals_twistlock.spec.js` | 300 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) ⚠️>250 |
-| `e2e/v61_cargo_datum_trucks_autocontrast_16x9.spec.js` | 120 | Playwright E2E 1920x1080 cho SafeLift3D v6.1 (Full-Width 16:9 /vi/, Tab 3 >=72% + Auto-Contrast, /app/ 0px chồng đè dock đáy, STS +2.5m datum & độc lập Xe A/B) |
+| `e2e/v61_cargo_datum_trucks_autocontrast_16x9.spec.js` | 188 | Playwright E2E 1920x1080 cho SafeLift3D v6.1 (Full-Width 16:9 /vi/, Tab 3 >=72% + Auto-Contrast, /app/ 0px chồng đè dock đáy, STS +2.5m datum & độc lập Xe A/B) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -605,7 +605,7 @@ Tổng: 745 file, 138990 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/SlingTierLengthBinder.js` | 156 | Gắn sự kiện thanh kéo chiều dài và góc cáp Tầng 1 (Upper Bridle) và Tầng 2 (Lower Legs) |
 | `src/sim/session/modules/SlingWllUnitSafetyBinder.js` | 105 | Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ chuẩn an toàn ASME |
 | `src/sim/session/modules/StsAndBeamModeUi.js` | 175 | Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS 6 dòng chuẩn ISO (đọc trực tiếp từ StsSuiteSpecs.js) |
-| `src/sim/session/modules/StsAttachAndSizeActions.js` | 229 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS |
+| `src/sim/session/modules/StsAttachAndSizeActions.js` | 231 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS |
 | `src/sim/session/modules/StsSuiteControlsUi.js` | 140 | Giao diện mở rộng chọn đủ 6 dòng thiết bị QC/STS, thanh trượt Tandem Gap (120-1600mm), Xoay Móc Ramshorn 360°, Flippers & Twistlock trong /app/ |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1169 |  ⚠️>300 |
@@ -821,6 +821,7 @@ Tổng: 745 file, 138990 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` | 203 | Golden Tests v5.9 kiểm chứng 60 FPS STS (Singleton PBR <2ms, Lazy Build, shadowCasters<=85, Idle Sleep, xóa 3 file v5.7), ISO .glb thật Tab 3 & Demo Parabol 5 pha + STS Dock/Release |
 | `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
 | `test/v61_cargo_datum_truck_physics_autocontrast_16x9.test.js` | 193 | Golden Tests v6.1 kiểm chứng Điểm nâng Cargo-Centric (STS ↔ Hook + Unlock Interlock), Nhún 3-DOF độc lập Xe A/B, Auto-Contrast WCAG & Bố cục Full-Width 16:9 |
+| `test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` | 146 | Golden Tests v6.2 kiểm chứng Mở/Khóa Gù Moóc Xe A/B + 4 góc + chặn mở khi treo, Khóa tương thích moóc 40/45ft, Demo Hồi 4 STS 4 cáp & Cinema Demo HUD |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

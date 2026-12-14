@@ -1,7 +1,19 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.1 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.0)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.2 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.1)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0F. TÓM TẮT CẬP NHẬT CHUẨN HÓA v6.2 (ĐIỀU KHIỂN GÙ MOÓC XE A/B + 4 GÓC TRÊN MENU & FLOATING DOCK, KHÓA TƯƠNG THÍCH MOÓC 40/45FT, NGÁNG STS HỒI 4 & DEMO HUD)
+- **Điều khiển Mở/Khóa Gù Rơ-moóc Xe A/B & 4 Góc FL/FR/RL/RR (`src/ui/TrailerTwistlockQuickBar.js`, `SmartRiggingDockController.js`, `workspace_16x9_dock.css`, `TransportScenarioPanel.js`, `boot.js`):**
+  - Tách bạch rõ **`Gù STS` (`STS Lock`)** và **`Gù Moóc Xe A` / `Gù Moóc Xe B`** + popover 4 góc độc lập `FL | FR | RL | RR` ngay trên Floating Dock (`0 px` chồng đè `#bottom-dock-bar`), nút trạng thái `#btn-top-trailer-locks` trên Menu chính và đưa khối Khóa Gù lên đầu Tab 6.
+  - Bảo toàn liên động an toàn chặn mở gù khi moóc đang treo (`trailerMinY > 0.08 m`) & cảnh báo `TWISTLOCK_LOCKED_LIFT_HAZARD`.
+- **Khóa tương thích chiều dài rơ-moóc theo Container (`TransportCompatibilityMatrix.js`, `TractorTrailerCoupler.js`, `TrailerTwistlockInterlock.js`, `StsAttachAndSizeActions.js`):**
+  - Bổ sung `isTrailerCompatibleWithCargo(trailerSpec, cargoLengthM)` cấm tuyệt đối ghép moóc `20ft` (`SKELETON_20FT_*`, `ISO_TANK_20FT_DROPFRAME`, `RGN_LOWBOY_4AXLE`, `LOWBED_5AXLE_RAMPS`) cho công `40ft`/`45ft`, tự động chuyển cặp xe–moóc hợp lệ khi đổi cỡ Container và bảo đảm đủ 4 gù trên cả Xe A & Xe B.
+- **Sửa lỗi Ngáng STS Demo Hồi 4 & Căn gọn Cinema Demo HUD (`DemoStsAndParabolicRunner.js`, `DemoSmoothTransitions.js`, `DemoTransportActions.js`, `StsUnifiedPhysicsAdapter.js`, `demo_cinematic.css`):**
+  - Demo Hồi 4 (`demoEccentricCogTilt`, nghiêng CoG `>= 6°`) tự chuyển Ngáng STS sang chế độ **Đấu cáp 4 nhánh qua 4 Pad-Eyes (`stsAttachMode = 'cable'`)** nối chặt container (và đồng bộ quaternion + khít `<= 3 mm` khi ở `sts_direct`), phục hồi chế độ cũ cuối Hồi 4.
+  - `#demo-cinema-hud` đặt `bottom: calc(env(safe-area-inset-bottom, 0px) + 18px)`, `width: min(1280px, 94vw)` với letterbox `14px` bảo đảm 100% 8 nút `HỒI 1..8` nằm gọn trong màn hình `1920×1080` & `1366×768`.
 
 ---
 
