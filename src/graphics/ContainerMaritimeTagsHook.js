@@ -1,15 +1,13 @@
-// @purpose: Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/)
-import { TAG_LIBRARY_BASE_URL, resolveMaritimeTagTarget, computeAutoPlacementSlots } from '../core/SafeLiftTagCatalog.js';
+// @purpose: Gắn Stencil cửa sau 4 khoang ISO 6346, Biển CSC/Tank động 35 mã, Tem bám mặt 0mm bay, 2 vị trí Seal đúng tay gạt ngang Rod #3 & ISO Tank né thang (/app/ & /academy/)
+import { TAG_LIBRARY_BASE_URL, resolveMaritimeTagTarget, computeAutoPlacementSlots, isIsoTankTarget } from '../core/SafeLiftTagCatalog.js';
 import { generateCompliantContainerTags } from '../core/MaritimeTagRandomizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
 import { collectContainerSurfaceMeshes } from './CurvedSurfaceDecalHelper.js';
 import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
+import { applyDynamicCscPlateTexture, applyDynamicIsoTankPlateTexture } from './DynamicDataPlateRenderer.js';
 import {
-  measureIsoTankGeometry,
-  resolveRearDoorMount,
-  resolveIsoTankPlacement,
-  attachTankMountingBracket,
-  conformDecalToCylinder
+  measureIsoTankGeometry, resolveRearDoorMount, resolveIsoTankPlacement,
+  attachTankMountingBracket, conformDecalToCylinder
 } from './SurfaceConformalDecal.js';
 
 const TAGS_GROUP_NAME = 'MaritimeTagsGroup';
@@ -17,14 +15,8 @@ const SURFACE_OFFSET_M = 0.002;
 let _sharedPlacer = null;
 let _sharedDataPromise = null;
 
-function isBrowserHttp() {
-  return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
-}
-
-function getSharedPlacer() {
-  if (!_sharedPlacer) _sharedPlacer = new MaritimeTagPlacer({ baseUrl: TAG_LIBRARY_BASE_URL, maxCache: 32 });
-  return _sharedPlacer;
-}
+const isBrowserHttp = () => typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
+const getSharedPlacer = () => (_sharedPlacer || (_sharedPlacer = new MaritimeTagPlacer({ baseUrl: TAG_LIBRARY_BASE_URL, maxCache: 32 })));
 
 export async function loadSharedMaritimeTagData(baseUrl = TAG_LIBRARY_BASE_URL) {
   if (!isBrowserHttp() || typeof fetch !== 'function') return null;
@@ -47,49 +39,45 @@ export function clearMaritimeTagsFromParent(parentGroup) {
   if (!parentGroup) return;
   const placer = getSharedPlacer();
   const stale = [];
-  parentGroup.traverse((o) => {
-    if (o.name === TAGS_GROUP_NAME || o.userData?.isDoorAttachedTag) stale.push(o);
-  });
-  for (const node of stale) {
-    node.parent?.remove(node);
-    placer.disposeObject(node);
-  }
+  parentGroup.traverse((o) => { if (o.name === TAGS_GROUP_NAME || o.userData?.isDoorAttachedTag) stale.push(o); });
+  for (const node of stale) { node.parent?.remove(node); placer.disposeObject(node); }
 }
 
-function mountDoorRightSealOrTag(obj, { item, rightHw, doorRight, sealMode, slot }) {
+export function mountDoorRightSealOrTag(obj, { item, rightHw, doorRight, sealMode = 'handle_hasp', slot = {} }) {
   const isSeal = item.id === 'seal_3d_iso17712_bolt' || item.id === 'seal_3d_cable_seal';
-  const markMeta = (target, posLabel) => {
-    target.userData.isDoorAttachedTag = true;
-    target.userData.isMaritimeTag = true;
-    target.userData.swappableSlot = true;
-    target.userData.anatomyHotspotId = 'seal_points_iso17712';
+  const markMeta = (target, posLabel, anchor) => {
+    target.userData = { ...target.userData, isDoorAttachedTag: true, isMaritimeTag: true, swappableSlot: true, anatomyHotspotId: 'seal_points_iso17712', sealAnchorTarget: anchor };
     target.traverse((o) => {
-      o.userData.isMaritimeTag = true;
-      o.userData.noCADEdge = true;
-      o.userData.swappableSlot = true;
-      o.userData.anatomyHotspotId = 'seal_points_iso17712';
+      o.userData.isMaritimeTag = true; o.userData.noCADEdge = true; o.userData.swappableSlot = true; o.userData.anatomyHotspotId = 'seal_points_iso17712';
       if (o.userData.tagMeta) o.userData.tagMeta = { ...o.userData.tagMeta, slotDescVi: posLabel || slot.desc_vi, slotDescEn: slot.desc_en };
     });
   };
+  const haspX = Number.isFinite(rightHw.haspX) ? rightHw.haspX : rightHw.outerX + 0.029;
+  const haspY = Number.isFinite(rightHw.haspY) ? rightHw.haspY : (rightHw.handleY || 0.640);
+  const haspZ = Number.isFinite(rightHw.haspZ) ? rightHw.haspZ : 0.748;
+  const handleBarY = Number.isFinite(rightHw.handleBarY) ? rightHw.handleBarY : 0.600;
+  const camX = Number.isFinite(rightHw.camX) ? rightHw.camX : rightHw.outerX + 0.026;
+  const camY = Number.isFinite(rightHw.camY) ? rightHw.camY : (rightHw.camBottomY || 0.040);
+  const camZ = Number.isFinite(rightHw.camZ) ? rightHw.camZ : (rightHw.innerRodZ || 0.923);
 
   if (isSeal) {
-    if (sealMode === 'none') return;
-    const xPin = rightHw.outerX + 0.024;
-    const placeSeal = (y, z, lbl, cloneIt) => {
+    if (sealMode === 'none') return null;
+    const mounted = [];
+    const placeSeal = (x, y, z, lbl, cloneIt) => {
       const m = cloneIt ? obj.clone(true) : obj;
-      m.position.set(xPin, y, z); m.rotation.set(0, Math.PI * 0.5, 0);
-      markMeta(m, lbl); doorRight.add(m);
+      m.position.set(x, y, z); m.rotation.set(0, Math.PI * 0.5, 0);
+      markMeta(m, lbl, { x, y, z }); doorRight.add(m); mounted.push(m);
     };
-    if (sealMode === 'handle_hasp' || sealMode === 'both') placeSeal(rightHw.handleY - 0.02, rightHw.haspZ, 'Vị trí Seal #1: Tai khóa tay cầm Rod #3 (ISO 17712)', sealMode === 'both');
-    if (sealMode === 'cam_eyelet' || sealMode === 'both') placeSeal(rightHw.camBottomY, rightHw.innerRodZ, 'Vị trí Seal #2: Lỗ khoen cam đáy Rod #3 (Hải quan TIR)', sealMode === 'both');
-    return;
+    if (sealMode === 'handle_hasp' || sealMode === 'both') placeSeal(haspX, haspY, haspZ, 'Vị trí Seal #1: Lỗ tai khóa tay gạt ngang Rod #3 (ISO 17712)', sealMode === 'both');
+    if (sealMode === 'cam_eyelet' || sealMode === 'both') placeSeal(camX, camY, camZ, 'Vị trí Seal #2: Lỗ khoen cam đáy Rod #3 (Hải quan TIR)', sealMode === 'both');
+    return mounted;
   }
-
-  // Hanging CY tag hooked cleanly onto Rod #3 handle arm 80mm outward from hasp
-  obj.position.set(rightHw.outerX + 0.032, rightHw.handleY, rightHw.haspZ - 0.08);
-  obj.rotation.set(0, Math.PI * 0.5, 0);
-  markMeta(obj, slot.desc_vi);
+  const tagPos = { x: haspX + 0.009, y: handleBarY, z: haspZ - 0.070 };
+  obj.position.set(tagPos.x, tagPos.y, tagPos.z);
+  obj.rotation.set(0.21, Math.PI * 0.5, 0);
+  markMeta(obj, slot.desc_vi, tagPos);
   doorRight.add(obj);
+  return [obj];
 }
 
 export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, renderer, getSpec, getVariant, getPaintHex, isEn, onAfterAttach } = {}) {
@@ -136,9 +124,8 @@ export function attachMaritimeTagsToContainer({
 
   const tagsGroup = new THREE.Group();
   tagsGroup.name = TAGS_GROUP_NAME;
-  tagsGroup.userData = { isMaritimeTag: true, noCADEdge: true };
   const reqStamp = `${spec.isoCode}:${seed}:${collapsed ? 1 : 0}:${verticalOrigin}:${customImdgId ?? 'auto'}:${sealMode}:${Number(H).toFixed(2)}`;
-  tagsGroup.userData._tagStamp = reqStamp;
+  tagsGroup.userData = { isMaritimeTag: true, noCADEdge: true, _tagStamp: reqStamp };
   parentGroup.add(tagsGroup);
 
   const reattach = (patch) => attachMaritimeTagsToContainer({
@@ -155,27 +142,18 @@ export function attachMaritimeTagsToContainer({
 
   loadSharedMaritimeTagData().then(async (data) => {
     if (!data || !tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) return;
-    const sizedSpec = {
-      ...spec,
-      ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: Number(H) || spec.ext?.H || 2.591 }
-    };
+    const sizedSpec = { ...spec, ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: Number(H) || spec.ext?.H || 2.591 } };
     const plan = generateCompliantContainerTags({
       isoSpec: sizedSpec, catalog: data.catalog, placementMatrix: data.matrix,
-      seed, isDangerousGoods: customImdgId === null ? false : (customImdgId ? true : isDangerousGoods),
-      collapsed, verticalOrigin
+      seed, isDangerousGoods: customImdgId === null ? false : (customImdgId ? true : isDangerousGoods), collapsed, verticalOrigin
     });
-
-    // Apply explicit dynamic IMDG swap across all 4 faces if requested by user/inspector
     let placements = [...plan.placements];
     if (customImdgId !== undefined) {
       placements = placements.filter((p) => p.item.category !== '01_imdg_placards');
       if (customImdgId) {
         const swapItem = data.catalog.items.find((i) => i.id === customImdgId);
         const tk = resolveMaritimeTagTarget(sizedSpec, data.matrix);
-        if (swapItem) {
-          const slots = computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin });
-          slots.forEach((slot) => placements.push({ item: swapItem, slot }));
-        }
+        if (swapItem) computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin }).forEach((slot) => placements.push({ item: swapItem, slot }));
       }
     }
 
@@ -187,63 +165,52 @@ export function attachMaritimeTagsToContainer({
     }
 
     const surfaceMeshes = collectContainerSurfaceMeshes(hostSurfaceRoot);
+    const mountedPlates = {};
     placements.forEach((p, idx) => {
       const obj = models[idx];
       if (!obj) return;
+      if (p.item.id === 'plate_csc_combined') mountedPlates.csc = applyDynamicCscPlateTexture(THREE, obj, { spec: sizedSpec, maxAnisotropy });
+      else if (p.item.id === 'plate_iso_tank_data') mountedPlates.isoTank = applyDynamicIsoTankPlateTexture(THREE, obj, { spec: sizedSpec, maxAnisotropy });
       const isSwappable = p.item.category === '01_imdg_placards' || p.item.category === '02_imdg_subsidiary_marks';
 
-      // 1. Rear Door 4-Bay Non-Overlapping Mount (Dry / HC / Reefer / OT / Hard-Top)
       const doorMount = resolveRearDoorMount({ item: p.item, slot: p.slot, doorInfo });
       if (doorMount?.skip) { placer.disposeObject(obj); return; }
-      if (doorMount?.doorRightHardware) {
-        mountDoorRightSealOrTag(obj, { item: p.item, rightHw: doorMount.rightHw, doorRight: doorMount.doorRight, sealMode, slot: p.slot });
-        return;
-      }
+      if (doorMount?.doorRightHardware) { mountDoorRightSealOrTag(obj, { item: p.item, rightHw: doorMount.rightHw, doorRight: doorMount.doorRight, sealMode, slot: p.slot }); return; }
       if (doorMount?.parentNode) {
-        obj.position.set(...doorMount.localPos);
-        obj.rotation.set(0, doorMount.localRotY, 0);
-        obj.scale.setScalar(doorMount.scale || 1);
-        obj.userData.isDoorAttachedTag = true;
-        obj.userData.swappableSlot = Boolean(doorMount.swappable);
+        obj.position.set(...doorMount.localPos); obj.rotation.set(0, doorMount.localRotY, 0); obj.scale.setScalar(doorMount.scale || 1);
+        obj.userData.isDoorAttachedTag = true; obj.userData.swappableSlot = Boolean(doorMount.swappable);
         obj.traverse((o) => {
-          o.userData.isMaritimeTag = true; o.userData.noCADEdge = true;
-          o.userData.swappableSlot = Boolean(doorMount.swappable);
+          o.userData.isMaritimeTag = true; o.userData.noCADEdge = true; o.userData.swappableSlot = Boolean(doorMount.swappable);
           o.userData.anatomyHotspotId = p.item.id === 'plate_csc_combined' ? 'csc_acep_plate' : (doorMount.swappable ? 'imdg_placard_and_marks' : undefined);
         });
         doorMount.parentNode.add(obj);
         return;
       }
 
-      // 2. ISO Tank 0mm-Floating Frame Bracket + Ladder-Clear + Conformal Barrel Wrap
-      if (plan.targetKey === 'ISO_Tank' && tankGeo) {
+      if (isIsoTankTarget(plan.targetKey) && tankGeo) {
         const tp = resolveIsoTankPlacement({ item: p.item, slot: p.slot, tankGeo });
         if (tp) {
           const nextSlot = { ...p.slot, pos: tp.pos, normal: tp.normal, scale: tp.scale ?? p.slot.scale };
           if (tp.conformalCylinder) conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: 16, segsV: 4 });
           if (tp.needsBracket) attachTankMountingBracket(THREE, obj, { width: (p.item.dimensions_m?.width || 0.30) + 0.04, height: (p.item.dimensions_m?.height || 0.30) + 0.04 });
-          placer.attachAtLocalSlot(obj, nextSlot, { targetGroup: tagsGroup, surfaceMeshes: null, surfaceOffsetM: 0.001, itemDims: p.item.dimensions_m, targetKey: 'ISO_Tank' });
+          placer.attachAtLocalSlot(obj, nextSlot, { targetGroup: tagsGroup, surfaceMeshes: null, surfaceOffsetM: 0.001, itemDims: p.item.dimensions_m, targetKey: plan.targetKey });
           obj.traverse((o) => { o.userData.swappableSlot = Boolean(tp.swappable); if (tp.swappable) o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
           return;
         }
       }
 
-      // 3. Standard 5-Point Raycast Surface-Locked Side/Front Placement
-      placer.attachAtLocalSlot(obj, p.slot, {
-        targetGroup: tagsGroup, surfaceMeshes, surfaceOffsetM: SURFACE_OFFSET_M,
-        itemDims: p.item.dimensions_m, targetKey: plan.targetKey
-      });
+      placer.attachAtLocalSlot(obj, p.slot, { targetGroup: tagsGroup, surfaceMeshes, surfaceOffsetM: SURFACE_OFFSET_M, itemDims: p.item.dimensions_m, targetKey: plan.targetKey });
       if (isSwappable) obj.traverse((o) => { o.userData.swappableSlot = true; o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
     });
 
     tagsGroup.userData.targetKey = plan.targetKey;
     tagsGroup.userData.selectedTagIds = placements.map((p) => p.item.id);
+    hostSurfaceRoot.userData.lastMountedPlateData = mountedPlates;
     if (typeof onAttached === 'function') onAttached(tagsGroup, plan);
     if (typeof window !== 'undefined') {
       window.__LIFTING_RUNTIME__?.anatomyInspector?.rebuild?.();
       window.sceneRenderer?.invalidateShadows?.();
       window.sceneRenderer?.render?.(1 / 60);
     }
-  }).catch((err) => {
-    console.error('❌ [MARITIME_TAGS - ATTACH]: Lỗi gắn tem container 3D', err);
-  });
+  }).catch((err) => { console.error('❌ [MARITIME_TAGS - ATTACH]: Lỗi gắn tem container 3D', err); });
 }

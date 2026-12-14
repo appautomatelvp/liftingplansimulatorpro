@@ -50,9 +50,18 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC"
       ],
       "forbidden_targets": [],
@@ -60,7 +69,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -91,9 +100,18 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC"
       ],
       "forbidden_targets": [],
@@ -101,7 +119,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -132,15 +150,23 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -171,15 +197,23 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -210,15 +244,23 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -249,15 +291,23 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -288,16 +338,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -328,16 +387,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -368,16 +436,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -408,9 +485,18 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -419,7 +505,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -450,8 +536,16 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -460,7 +554,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -491,16 +585,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
-        "ISO_Tank"
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -531,16 +634,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
-        "ISO_Tank"
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -571,16 +683,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -613,16 +734,25 @@
       "allowed_targets": [
         "Reefer_Std",
         "Reefer_HC",
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -653,16 +783,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -693,8 +832,16 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -703,7 +850,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -738,16 +885,26 @@
         "Project_HeavyLift"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front",
@@ -785,16 +942,26 @@
         "Project_HeavyLift"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front",
@@ -832,16 +999,26 @@
         "Project_HeavyLift"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front",
@@ -875,9 +1052,18 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC"
@@ -887,7 +1073,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -922,16 +1108,26 @@
         "Project_HeavyLift"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front",
@@ -965,16 +1161,25 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [],
       "slot_ids": [
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -1005,9 +1210,18 @@
       "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
-        "ISO_Tank",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1016,7 +1230,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right",
+        "imdg_rear_door_left_bay2",
         "tank_placard_4_sides"
       ],
       "geometry_shape": "diamond",
@@ -1051,16 +1265,26 @@
         "Palletized_Carton"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front",
@@ -1094,9 +1318,18 @@
       "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1135,9 +1368,18 @@
       "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1176,9 +1418,18 @@
       "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1217,9 +1468,18 @@
       "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1258,9 +1518,18 @@
       "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1299,9 +1568,18 @@
       "placement_guide_en": "Place adjacent to primary placard on all 4 CTU walls (250mm); scale 0.4 (100mm) for inner packages.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "Chemical_Drum_IBC"
@@ -1341,8 +1619,16 @@
       "placement_guide_en": "Apply on all 4 exterior walls of the container (250x250mm rotated 45 deg).",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "Palletized_Carton"
@@ -1352,7 +1638,7 @@
         "imdg_side_left",
         "imdg_side_right",
         "imdg_front",
-        "imdg_rear_door_right"
+        "imdg_rear_door_left_bay2"
       ],
       "geometry_shape": "diamond",
       "dimensions_m": {
@@ -1382,18 +1668,28 @@
       "placement_guide_en": "Mount on both sides and both ends of heated ISO Tanks adjacent to the main placard.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "tank_sub_4_sides"
@@ -1426,14 +1722,23 @@
       "placement_guide_en": "Mandatory on the EXTERIOR REAR DOOR at eye level where anyone opening the doors will immediately see it.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "rear_door_right_mid",
@@ -1469,14 +1774,23 @@
       "allowed_targets": [
         "Reefer_Std",
         "Reefer_HC",
+        "Dry_10ft_Offshore",
         "Dry_Std",
-        "Dry_HC"
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
+        "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC"
       ],
       "forbidden_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "rear_door_right_mid"
@@ -1513,16 +1827,26 @@
         "Wooden_Crate"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front"
@@ -1559,16 +1883,26 @@
         "Wooden_Crate"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_side_front"
@@ -1601,16 +1935,26 @@
       "placement_guide_en": "Permanently riveted to the lower-left section of the REAR LEFT DOOR (or end beam on Flat Racks).",
       "applicability": "mandatory",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [],
       "slot_ids": [
@@ -1644,16 +1988,26 @@
       "placement_guide_en": "Affix directly on or immediately next to the CSC plate on the lower REAR LEFT DOOR.",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [],
       "slot_ids": [
@@ -1688,17 +2042,27 @@
       "applicability": "mandatory",
       "allowed_targets": [
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_HC",
         "OpenTop_HC",
         "FlatRack_HC"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Reefer_Std",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "FlatRack_Std",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "hc_tri_side_left",
@@ -1734,17 +2098,27 @@
       "applicability": "mandatory",
       "allowed_targets": [
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_HC",
         "OpenTop_HC",
         "FlatRack_HC"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Reefer_Std",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "FlatRack_Std",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "top_corner_rails"
@@ -1777,12 +2151,13 @@
       "placement_guide_en": "Mandatory immediately adjacent to the roof access ladder on ISO Tanks and Bulk containers.",
       "applicability": "mandatory",
       "allowed_targets": [
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "tank_ladder_base"
@@ -1815,14 +2190,23 @@
       "placement_guide_en": "Center on both bottom side rails / I-beam webs directly between the two forklift pockets (X = [-0.80, +0.80]m).",
       "applicability": "mandatory",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "forbidden_targets": [
-        "ISO_Tank",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas",
         "Reefer_Std",
         "Reefer_HC"
       ],
@@ -1834,7 +2218,7 @@
       "dimensions_m": {
         "width": 0.7,
         "height": 0.09,
-        "thickness": 0.0
+        "thickness": 0
       },
       "anchor_rule": "back_center_flush_z0",
       "glb_path": "glb/03_container_technical_plates/decal_forklift_empty_only.glb",
@@ -1858,18 +2242,28 @@
       "placement_guide_en": "Welded at 4 standardized positions (both side frames, front and rear frames) on ISO Tanks.",
       "applicability": "mandatory",
       "allowed_targets": [
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "tank_placard_4_sides"
@@ -1902,18 +2296,28 @@
       "placement_guide_en": "Permanently riveted to the rear frame of the ISO Tank adjacent to the bottom discharge valve cabinet.",
       "applicability": "mandatory",
       "allowed_targets": [
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "tank_rear_data_plate"
@@ -1946,18 +2350,28 @@
       "placement_guide_en": "Mount on both side shells or upper longitudinal rails of dedicated food-grade ISO Tanks.",
       "applicability": "conditional",
       "allowed_targets": [
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "tank_side_left_mid",
@@ -1995,14 +2409,24 @@
         "Reefer_HC"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "reefer_machinery_front"
@@ -2039,14 +2463,24 @@
         "Reefer_HC"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "rear_door_right_mid"
@@ -2083,14 +2517,24 @@
         "Reefer_HC"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform",
-        "ISO_Tank"
+        "Platform_Std",
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "reefer_machinery_front"
@@ -2462,7 +2906,7 @@
         "Wooden_Crate",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "forbidden_targets": [],
       "slot_ids": [
@@ -2501,7 +2945,7 @@
         "OOG_Machinery",
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "forbidden_targets": [],
       "slot_ids": [
@@ -2540,15 +2984,25 @@
         "FlatRack_Std",
         "FlatRack_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "forbidden_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "slot_ids": [
         "cargo_oog_corners"
@@ -2618,18 +3072,28 @@
       "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "door_lock_handle"
@@ -2662,18 +3126,28 @@
       "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "door_lock_handle"
@@ -2706,18 +3180,28 @@
       "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "door_lock_handle"
@@ -2750,18 +3234,28 @@
       "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "door_lock_handle"
@@ -2794,18 +3288,28 @@
       "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "door_lock_handle"
@@ -2838,17 +3342,26 @@
       "placement_guide_en": "Locked vertically through the seal hasp on the inner locking rod of the REAR RIGHT DOOR.",
       "applicability": "mandatory",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "right_door_seal_hasp"
@@ -2881,18 +3394,28 @@
       "placement_guide_en": "Thread steel cable loop through ISO Tank valve latches, Open Top TIR cable eyes, or rear door hasps.",
       "applicability": "conditional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "right_door_seal_hasp",
@@ -2926,18 +3449,28 @@
       "placement_guide_en": "Mount recessed inside a rear door corrugation valley or front bulkhead vent recess so it stays within ISO outer envelope.",
       "applicability": "optional",
       "allowed_targets": [
+        "Dry_10ft_Offshore",
         "Dry_Std",
+        "Dry_DoubleDoor",
+        "Dry_OpenSide_Std",
+        "Bulk_Vent_Std",
+        "HardTop_Std",
         "Dry_HC",
+        "Dry_OpenSide_HC",
+        "Dry_PalletWide_HC",
+        "HardTop_HC",
         "Reefer_Std",
         "Reefer_HC",
         "OpenTop_Std",
+        "HalfHeight_OpenTop",
         "OpenTop_HC",
-        "ISO_Tank"
+        "ISO_Tank_Liquid",
+        "ISO_Tank_Gas"
       ],
       "forbidden_targets": [
         "FlatRack_Std",
         "FlatRack_HC",
-        "Platform"
+        "Platform_Std"
       ],
       "slot_ids": [
         "rear_door_iot_recess",

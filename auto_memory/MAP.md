@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:46 | Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit cuối: ae63b4b feat(v5.4-pha1): strict 4-gate coupling matrix, role separation (18+32) & 0mm wheel/chassis penetration filter (2 minutes ago)
-Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 17:50 | Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit cuối: 21cbe09 feat(v5.4): pha 2 - 3-piece Ro-Ro adapter rendering & 2-way filtered fleet UI (5 minutes ago)
+Tổng: 701 file, 130132 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -115,8 +115,8 @@ Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `playwright.config.js` | 45 |  |
 | `postcss.config.js` | 6 |  |
 | `public/loading-screen-init.js` | 28 |  |
-| `public/models/maritime-tags/catalog.json` | 2959 |  |
-| `public/models/maritime-tags/placement_matrix.json` | 1334 |  |
+| `public/models/maritime-tags/catalog.json` | 3492 |  |
+| `public/models/maritime-tags/placement_matrix.json` | 2016 |  |
 | `public/safelift3d-icons/README.md` | 29 |  |
 | `README.md` | 81 |  |
 | `scripts/architecture-gate.mjs` | 45 |  |
@@ -207,7 +207,7 @@ Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/LiftMissionEngine.js` | 101 | Lõi tính toán thuần SI cho Lộ trình nâng hạ A → Waypoints → B, nội suy S-Curve mượt và xoay hướng kiện hàng (Target Yaw) |
 | `src/core/LiftPlanModel.js` | 1089 |  ⚠️>300 |
 | `src/core/LocalizedHardwareStress.js` | 100 | Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo ASME B30.26 |
-| `src/core/MaritimeTagRandomizer.js` | 176 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho mọi Container ISO theo đúng quy chuẩn placement_matrix (0 DOM, 0 Three.js) |
+| `src/core/MaritimeTagRandomizer.js` | 160 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho đủ 35/35 Container ISO theo placement_matrix (cấm seal/tag trên Flat Rack/Platform, né cửa hông/2 đầu, 0 DOM/Three.js) |
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
 | `src/core/OhfSpecs.js` | 91 | Nguồn chân lý thuần SI (0 DOM/Three.js) cho 3 mẫu Khung Nâng Quá Khổ OHF (Over-Height Frame 20ft/40ft/45ft) gắn dưới Ngáng cẩu STS Spreader |
@@ -229,7 +229,7 @@ Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/RiggingPlanner.js` | 218 |  |
 | `src/core/RiskAssessmentReport.js` | 232 | Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF |
 | `src/core/RopeConstraint.js` | 115 |  |
-| `src/core/SafeLiftTagCatalog.js` | 130 | Bộ giải mã thuần SI chuẩn hóa mục tiêu Container ISO 6346 & tính tọa độ gắn Tem/Nhãn hàng hải (0 DOM, 0 Three.js) |
+| `src/core/SafeLiftTagCatalog.js` | 173 | Bộ giải mã thuần SI chuẩn hóa mục tiêu đủ 35/35 Container ISO 6346 & tính tọa độ gắn Tem/Nhãn hàng hải có kẹp trần chống bay nóc (0 DOM, 0 Three.js) |
 | `src/core/SimulationEngine.js` | 560 |  ⚠️>300 |
 | `src/core/standards/belowTheHook.js` | 141 |  🔒 |
 | `src/core/standards/chain.js` | 160 |  🔒 |
@@ -261,10 +261,11 @@ Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
 | `src/graphics/ContainerAnatomyHotspots.js` | 186 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
-| `src/graphics/ContainerMaritimeTagsHook.js` | 249 | Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/) |
+| `src/graphics/ContainerMaritimeTagsHook.js` | 216 | Gắn Stencil cửa sau 4 khoang ISO 6346, Biển CSC/Tank động 35 mã, Tem bám mặt 0mm bay, 2 vị trí Seal đúng tay gạt ngang Rod #3 & ISO Tank né thang (/app/ & /academy/) |
 | `src/graphics/ContainerPaintAndContrast.js` | 151 | Đổi màu sơn vỏ thép Container 3D (8 màu công nghiệp + màu tự do) & tự động đổi màu chữ Stencil tương phản cao chuẩn WCAG 2.1 trong 0ms |
 | `src/graphics/CurvedSurfaceDecalHelper.js` | 185 | Bắn tia Raycast 5 điểm khóa tem sát mặt sóng tôn (maxDepth+2mm), uốn cong lưới 16×4 ôm bồn trụ ISO Tank & đo tọa độ tai khóa Door_Right_Pivot |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
+| `src/graphics/DynamicDataPlateRenderer.js` | 183 | Sinh CanvasTexture động 512×588 chuẩn ISO cho Biển Inox CSC/ACEP/TIR & Biển Áp suất ISO Tank (khớp 100% isoCode & tải trọng từng công, 0% in cứng 22G1) |
 | `src/graphics/ElevationRulerMath.js` | 117 | Thuật toán bắt điểm 3D cho thước đo cao độ (lưới khối + dây cáp mảnh + ma ní) |
 | `src/graphics/ElevationRulerTool.js` | 304 | Vẽ cây thước đo cao độ 3D so với mặt đất, cho phép kéo đặt vị trí và điểm đỏ rà chuột mọi chi tiết. ⚠️>300 |
 | `src/graphics/EnvironmentManager.js` | 274 | Quản lý ánh sáng IBL, sương mù chân trời GTA 6, cụm Đèn Pha Cao Áp Khu Vực Làm Việc và đồng bộ Giờ Việt Nam cho cảnh 3D ⚠️>250 |
@@ -277,7 +278,7 @@ Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
 | `src/graphics/index.js` | 112 |  |
 | `src/graphics/IsoContainerGlbLoader.js` | 225 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM |
-| `src/graphics/IsoDoorGeometryLayout.js` | 94 | Đo thực tế 4 thanh khóa (Rod #1..#4) & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) không chồng đè 0mm |
+| `src/graphics/IsoDoorGeometryLayout.js` | 129 | Đo thực tế 4 thanh khóa (Rod #1..#4), cụm tay gạt ngang + tai khóa Rod #3 & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) 0mm chồng đè |
 | `src/graphics/IsoDoorStencilRenderer.js` | 180 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (+2mm Raycast, tự đổi chữ Trắng/Đen WCAG 2.1) |
 | `src/graphics/JobsiteSiteVisuals.js` | 313 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PORT_* 0mm xuyên |

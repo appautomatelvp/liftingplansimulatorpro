@@ -1,14 +1,23 @@
-// @purpose: Đo thực tế 4 thanh khóa (Rod #1..#4) & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) không chồng đè 0mm
+// @purpose: Đo thực tế 4 thanh khóa (Rod #1..#4), cụm tay gạt ngang + tai khóa Rod #3 & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) 0mm chồng đè
 export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
-  const fallback = isLeft
-    ? { outerX: 0.012, minY: 0.02, maxY: 2.27, outerRodZ: -0.47, innerRodZ: -0.93, rodHalfW: 0.028, handleY: 0.88, haspZ: -0.75, camBottomY: 0.14 }
-    : { outerX: 0.012, minY: 0.02, maxY: 2.27, outerRodZ: 0.47, innerRodZ: 0.93, rodHalfW: 0.028, handleY: 0.88, haspZ: 0.75, camBottomY: 0.14 };
+  const sign = isLeft ? -1 : 1;
+  const fallback = {
+    outerX: 0.012, minY: 0.02, maxY: 2.27,
+    outerRodZ: sign * 0.47, innerRodZ: sign * 0.93, rodHalfW: 0.028,
+    handleBarY: 0.600, handleY: 0.640,
+    haspX: 0.041, haspY: 0.640, haspZ: sign * 0.748,
+    camX: 0.038, camY: 0.040, camZ: sign * 0.923,
+    camBottomY: 0.040
+  };
   if (!doorNode) return fallback;
 
   let panelMaxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
   const rodZBuckets = new Map();
+  const handlePts = [];
+  const haspPts = [];
+  const camPts = [];
 
   doorNode.traverse((m) => {
     if (!m.isMesh || !m.geometry) return;
@@ -28,12 +37,27 @@ export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
         if (bb.max.y > maxY) maxY = bb.max.y;
       }
     } else if (/dark_steel|galv_steel/i.test(matName)) {
+      const isDark = /dark_steel/i.test(matName);
       for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
         const y = pos.getY(i);
         const z = pos.getZ(i);
-        if (y > 0.35 && y < 2.05 && Math.abs(z) > 0.25 && Math.abs(z) < 1.02) {
+        const sz = sign * z;
+        if (y > 0.35 && y < 2.05 && sz > 0.25 && sz < 1.02) {
           const b = Math.round(z * 50) / 50;
           rodZBuckets.set(b, (rodZBuckets.get(b) || 0) + 1);
+        }
+        // Scan exact horizontal handle bar on inner locking rod (Rod #3 on right door)
+        if (!isDark && x > 0.030 && y >= 0.50 && y <= 0.68 && sz >= 0.55 && sz <= 0.90) {
+          handlePts.push([x, y, z]);
+        }
+        // Scan exact retainer hasp latch plate on horizontal handle bar
+        if (isDark && x > 0.024 && y >= 0.58 && y <= 0.72 && sz >= 0.66 && sz <= 0.84) {
+          haspPts.push([x, y, z]);
+        }
+        // Scan exact lower TIR cam-keeper eyelet at foot of inner locking rod
+        if (!isDark && x > 0.024 && y >= -0.04 && y <= 0.14 && sz >= 0.86 && sz <= 0.99) {
+          camPts.push([x, y, z]);
         }
       }
     }
@@ -42,21 +66,32 @@ export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
   let outerRodZ = fallback.outerRodZ;
   let innerRodZ = fallback.innerRodZ;
   if (rodZBuckets.size >= 2) {
-    const sign = isLeft ? -1 : 1;
     const nearOuter = [...rodZBuckets.entries()].filter(([z]) => sign * z > 0.35 && sign * z < 0.60).sort((a, b) => b[1] - a[1]);
     const nearInner = [...rodZBuckets.entries()].filter(([z]) => sign * z > 0.82 && sign * z < 1.02).sort((a, b) => b[1] - a[1]);
     if (nearOuter.length) outerRodZ = nearOuter[0][0];
     if (nearInner.length) innerRodZ = nearInner[0][0];
   }
 
+  const outerX = Number.isFinite(panelMaxX) ? panelMaxX : fallback.outerX;
+  const resolvedMinY = Number.isFinite(minY) ? minY : fallback.minY;
+  const resolvedMaxY = Number.isFinite(maxY) ? maxY : fallback.maxY;
+
+  const avgAxis = (pts, idx, def) => (pts.length ? pts.reduce((s, p) => s + p[idx], 0) / pts.length : def);
+  const handleBarY = +avgAxis(handlePts, 1, Math.min(resolvedMinY + 0.58, 0.600)).toFixed(4);
+  const haspX = +Math.max(outerX + 0.025, avgAxis(haspPts, 0, outerX + 0.029)).toFixed(4);
+  const haspY = +avgAxis(haspPts, 1, handleBarY + 0.040).toFixed(4);
+  const haspZ = +avgAxis(haspPts, 2, outerRodZ + sign * 0.28).toFixed(4);
+  const camX = +Math.max(outerX + 0.024, avgAxis(camPts, 0, outerX + 0.026)).toFixed(4);
+  const camY = +Math.max(resolvedMinY + 0.015, avgAxis(camPts, 1, resolvedMinY + 0.025)).toFixed(4);
+  const camZ = +avgAxis(camPts, 2, innerRodZ).toFixed(4);
+
   return {
-    outerX: Number.isFinite(panelMaxX) ? panelMaxX : fallback.outerX,
-    minY: Number.isFinite(minY) ? minY : fallback.minY,
-    maxY: Number.isFinite(maxY) ? maxY : fallback.maxY,
+    outerX, minY: resolvedMinY, maxY: resolvedMaxY,
     outerRodZ, innerRodZ, rodHalfW: 0.028,
-    handleY: Number.isFinite(minY) ? minY + 0.84 : 0.88,
-    haspZ: isLeft ? outerRodZ - 0.28 : outerRodZ + 0.28,
-    camBottomY: Number.isFinite(minY) ? minY + 0.12 : 0.14
+    handleBarY, handleY: haspY,
+    haspX, haspY, haspZ,
+    camX, camY, camZ,
+    camBottomY: camY
   };
 }
 
