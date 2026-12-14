@@ -8,7 +8,7 @@
 - [x] **Pha 1 — Cơ khí 3D Gù Twistlock chuẩn ISO 1161 (0 Z-fighting & Partial Lock):**
   - Cập nhật `src/core/TrailerTwistlockInterlock.js`: trạng thái độc lập 4 góc `locks: { FL, FR, RL, RR }` (mặc định 4/4 `LOCKED`), hỗ trợ mở/khóa đồng loạt và giả lập quên mở 1–2 gù (`Partial Lock Fault`).
   - Nâng cấp `src/graphics/TrailerTwistlockVisuals.js` + `src/graphics/TransportRigBuilder.js`: bỏ khối hộp thô + quả cầu to lơ lửng; dựng cụm **Forged Retractable Twistlock** chuẩn mm (Hộp đế thép đúc bao kín hoàn toàn gù tĩnh `.glb` 0 mm z-fighting + Cổ trụ + Đầu nấm vát thoi ISO 1161 `104×56×68 mm` xoay đúng `90°` + Tay gạt thép rèn ngang hông đồng bộ `90°` + chốt chỉ thị gọn).
-- [ ] **Pha 2 — Tem, Nhãn, Biển & Seal 3D Bám Mặt Thực (0 mm Bay + Uốn Cong ISO Tank + Popover Song Ngữ):**
+- [x] **Pha 2 — Tem, Nhãn, Biển & Seal 3D Bám Mặt Thực (0 mm Bay + Uốn Cong ISO Tank + Popover Song Ngữ):**
   - Tạo `src/graphics/CurvedSurfaceDecalHelper.js` (`< 160` dòng): lấy mẫu Raycast 5 điểm (tâm + 4 góc) khóa bề mặt sóng tôn ở `maxDepth + 2 mm`, và uốn cong lưới phân đoạn `16×4` theo bán kính trụ $R + 2.5\text{ mm}$ cho thân bồn `Tank_Vessel` (ISO Tank).
   - Cập nhật `src/graphics/MaritimeTagPlacer.js` + `src/graphics/ContainerMaritimeTagsHook.js` + `src/core/SafeLiftTagCatalog.js`: chiếu tia Raycast bám vỏ thật (`Body_Shell`, `Door_Left/Right_Pivot`, `Base_Frame`, `Tank_Vessel`, `Tank_Frame`); gắn **Bolt Seal & Hanging Tag làm con trực tiếp của `Door_Right_Pivot`** bám đúng cụm tai khóa; gắn IMDG Tank vào 4 khay nhôm `holder_iso_tank_placard_3d`; thêm **Popover click xem thông tin tem song ngữ VI/EN** đồng bộ trên cả `/app/` và `/academy/`.
 - [ ] **Pha 3 — Khoảng Hở Quay Cua Đầu Kéo ↔ Rơ-Moóc (SAE J701 / ISO 1726):**

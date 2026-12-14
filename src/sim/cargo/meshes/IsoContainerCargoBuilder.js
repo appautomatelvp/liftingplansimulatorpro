@@ -216,6 +216,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') {
           ctx.applyCADFeatureEdges(loaded.root, false);
         }
+        attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
         if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
         window.sceneRenderer?.invalidateShadows?.();
         window.sceneRenderer?.render?.(1 / 60);
@@ -229,18 +230,8 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   group.userData.isoSpec = spec;
   group.userData.measuredDeckTopY = deckTopAbs;
   attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
-  attachMaritimeTagsToContainer({
-    THREE,
-    parentGroup: group,
-    spec,
-    L,
-    W,
-    H,
-    verticalOrigin: 'center',
-    seed: state.maritimeTagSeed ?? 101,
-    collapsed,
-    enabled: state.showMaritimeTags !== false,
-    isDangerousGoods: state.maritimeDgMode ?? null
-  });
+  if (cached) {
+    attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
+  }
   return true;
 }

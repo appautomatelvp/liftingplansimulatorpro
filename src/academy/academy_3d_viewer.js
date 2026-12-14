@@ -227,7 +227,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();
 
-  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, getSpec: () => spec, getVariant: () => variant, isEn });
+  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, isEn });
   const cageBtn = q('[data-ac3d-cage]');
   cageBtn?.addEventListener('click', () => {
     showCage = !showCage;

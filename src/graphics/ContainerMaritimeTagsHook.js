@@ -1,10 +1,16 @@
-// @purpose: Cầu nối dùng chung tải catalog/matrix Tem Hàng hải & gắn tự động lên mọi Container ISO ở /app/ và /academy/
+// @purpose: Cầu nối gắn Tem Hàng Hải bám mặt thực Raycast 5 điểm, uốn cong ISO Tank, gắn Seal/Thẻ treo làm con Door_Right_Pivot & Popover click (/app/ & /academy/)
 import { TAG_LIBRARY_BASE_URL } from '../core/SafeLiftTagCatalog.js';
 import { generateCompliantContainerTags } from '../core/MaritimeTagRandomizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
+import {
+  collectContainerSurfaceMeshes,
+  measureTankVesselCylinder,
+  findDoorRightLatchAnchor
+} from './CurvedSurfaceDecalHelper.js';
+import { bindMaritimeTagClickInspector } from './MaritimeTagPopover.js';
 
 const TAGS_GROUP_NAME = 'MaritimeTagsGroup';
-const SURFACE_OFFSET_M = 0.0045;
+const SURFACE_OFFSET_M = 0.002;
 
 let _sharedPlacer = null;
 let _sharedDataPromise = null;
@@ -45,23 +51,41 @@ export async function loadSharedMaritimeTagData(baseUrl = TAG_LIBRARY_BASE_URL) 
 
 export function clearMaritimeTagsFromParent(parentGroup) {
   if (!parentGroup) return;
-  const existing = parentGroup.getObjectByName(TAGS_GROUP_NAME);
-  if (!existing) return;
-  parentGroup.remove(existing);
-  getSharedPlacer().disposeObject(existing);
+  const placer = getSharedPlacer();
+  const stale = [];
+  parentGroup.traverse((o) => {
+    if (o.name === TAGS_GROUP_NAME || o.userData?.isDoorAttachedTag) stale.push(o);
+  });
+  for (const node of stale) {
+    node.parent?.remove(node);
+    placer.disposeObject(node);
+  }
 }
 
-export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, getSpec, getVariant, isEn } = {}) {
+export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec, getVariant, isEn } = {}) {
   let showTags = true;
   let tagSeed = 101;
   const tagsBtn = backdrop?.querySelector('[data-ac3d-tags]');
   const randBtn = backdrop?.querySelector('[data-ac3d-tags-rand]');
+  if (renderer?.domElement) {
+    bindMaritimeTagClickInspector({
+      THREE,
+      domElement: renderer.domElement,
+      getCamera: () => camera,
+      getScene: () => scene,
+      getIsEn: () => isEn
+    });
+  }
   const syncTags = () => {
     const spec = getSpec?.();
     if (!spec || !scene) return;
     const variant = getVariant?.() || 'default';
     const acH = variant === 'collapsed' && spec.collapsedH ? spec.collapsedH : spec.ext.H;
-    attachMaritimeTagsToContainer({ THREE, parentGroup: scene, spec, L: spec.ext.L, W: spec.ext.W, H: acH, verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed', enabled: showTags });
+    attachMaritimeTagsToContainer({
+      THREE, parentGroup: scene, surfaceRoot: scene, spec,
+      L: spec.ext.L, W: spec.ext.W, H: acH,
+      verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed', enabled: showTags
+    });
   };
   tagsBtn?.addEventListener('click', () => {
     showTags = !showTags;
@@ -84,6 +108,7 @@ export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, getSpec
 export function attachMaritimeTagsToContainer({
   THREE,
   parentGroup,
+  surfaceRoot = null,
   spec,
   L,
   W,
@@ -98,6 +123,16 @@ export function attachMaritimeTagsToContainer({
   if (!THREE || !parentGroup || !spec) return;
   clearMaritimeTagsFromParent(parentGroup);
   if (!enabled || !isBrowserHttp()) return;
+
+  if (typeof window !== 'undefined' && window.sceneRenderer?.renderer?.domElement) {
+    bindMaritimeTagClickInspector({
+      THREE,
+      domElement: window.sceneRenderer.renderer.domElement,
+      getCamera: () => window.sceneRenderer?.camera,
+      getScene: () => window.sceneRenderer?.scene,
+      getIsEn: () => window.__LIFTING_RUNTIME__?.api?.getState?.()?.lang === 'en'
+    });
+  }
 
   const tagsGroup = new THREE.Group();
   tagsGroup.name = TAGS_GROUP_NAME;
@@ -132,12 +167,42 @@ export function attachMaritimeTagsToContainer({
       return;
     }
 
+    const hostSurfaceRoot = surfaceRoot || parentGroup;
+    const surfaceMeshes = collectContainerSurfaceMeshes(hostSurfaceRoot);
+    const tankCylinder = plan.targetKey === 'ISO_Tank' ? measureTankVesselCylinder(THREE, hostSurfaceRoot) : null;
+    const doorAnchor = findDoorRightLatchAnchor(THREE, hostSurfaceRoot);
+
     plan.placements.forEach((p, idx) => {
       const obj = models[idx];
       if (!obj) return;
+      const isDoorHardware = doorAnchor && (p.item.id === 'seal_3d_iso17712_bolt' || p.item.id.startsWith('tag_3d_'));
+      if (isDoorHardware) {
+        const isBolt = p.item.id === 'seal_3d_iso17712_bolt';
+        obj.position.copy(doorAnchor.localLatch);
+        obj.position.y += isBolt ? 0.0 : 0.05;
+        obj.rotation.set(0, Math.PI * 0.5, 0);
+        obj.userData.isDoorAttachedTag = true;
+        obj.userData.isMaritimeTag = true;
+        obj.traverse((o) => {
+          o.userData.isMaritimeTag = true;
+          o.userData.noCADEdge = true;
+          if (o.userData.tagMeta) {
+            o.userData.tagMeta = { ...o.userData.tagMeta, slotDescVi: p.slot.desc_vi, slotDescEn: p.slot.desc_en };
+          }
+        });
+        doorAnchor.doorRightNode.add(obj);
+        return;
+      }
+
+      // On ISO Tank, mount IMDG placards 3 mm flush in front of the 4 aluminum 3D placard holders
+      const tankPlacardOffset = (plan.targetKey === 'ISO_Tank' && p.item.category === '01_imdg_placards') ? 0.008 : SURFACE_OFFSET_M;
       placer.attachAtLocalSlot(obj, p.slot, {
         targetGroup: tagsGroup,
-        surfaceOffsetM: SURFACE_OFFSET_M
+        surfaceMeshes,
+        surfaceOffsetM: tankPlacardOffset,
+        itemDims: p.item.dimensions_m,
+        tankCylinder,
+        targetKey: plan.targetKey
       });
     });
 
