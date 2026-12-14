@@ -51,7 +51,9 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     const chainNote = rig.adapter ? `<div class="text-[8.5px] font-mono text-sky-300">🔗 3-Piece Ro-Ro + ${esc(rig.adapter.id)}</div>` : '';
     const badge4 = cc.isPpuCoupling
       ? '⚙️ 1-1 SPMT PPU Flange · 0mm xuyên'
-      : `✅ 4/4 · Khe cua ${(cc.straightGapM || 0).toFixed(2)}m · Lốp-Gầm +${(cc.wheelUndersideGapM || 0).toFixed(2)}m · 0mm xuyên`;
+      : (cc.isRoro3Piece
+        ? `🔗 3-Piece Ro-Ro · 4/4 · Lốp-Gầm +${(cc.wheelUndersideGapM || 0).toFixed(2)}m · 0mm xuyên`
+        : `✅ 4/4 · Khe cua ${(cc.straightGapM || 0).toFixed(2)}m · Lốp-Gầm +${(cc.wheelUndersideGapM || 0).toFixed(2)}m · 0mm xuyên`);
     const massLine = rig.rigId === 'A'
       ? (isEn ? `⚖️ Tractor ${tcT}t + Trailer ${trT}t + Cargo ${cgT}t = ${(tcT + trT + cgT).toFixed(1)}t locked` : `⚖️ Đầu kéo ${tcT}t + Moóc ${trT}t + Hàng ${cgT}t = ${(tcT + trT + cgT).toFixed(1)}t nếu quên mở gù`)
       : (isEn ? `⚖️ Tractor ${tcT}t + Trailer ${trT}t (Target)` : `⚖️ Đầu kéo ${tcT}t + Moóc ${trT}t (Làn tiếp nhận)`);
@@ -65,7 +67,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
         ${chainNote}
         <div class="text-slate-400 truncate" title="${esc(trName)}">🛞 ${esc(trName)}</div>
         <div class="text-[8.5px] font-mono text-amber-200/95">${massLine}</div>
-        <div class="text-[8.5px] font-mono text-emerald-400">${badge4}</div>
+        <div ${rig.rigId === 'A' ? 'id="transport-coupling-badge"' : ''} class="text-[8.5px] font-mono text-emerald-400">${badge4}</div>
       </div>`;
   };
 

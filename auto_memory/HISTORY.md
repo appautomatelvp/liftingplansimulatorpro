@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 18:10 [feat] SafeLift3D v5.4: Ma tran khop noi 4/4 cong (Ro-Ro 3 manh, SPMT 1-1, 0mm xuyen lop/gam), bo loc UI 2 chieu, va shared-GPU dispose, du 35/35 ma ISO, bien CSC/Tank dong & Bolt Seal tay gat Rod #3 (6/6 cong PASS)
+- Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit trước đó: 78390bc
+- File: TransportCompatibilityMatrix.js, TransportRigLoader.js, TransportRigBuilder.js, TransportScenarioPanel.js, DynamicDataPlateRenderer.js, IsoDoorGeometryLayout.js, SafeLiftTagCatalog.js, MaritimeTagRandomizer.js, ContainerMaritimeTagsHook.js, v54_strict_coupling_and_35iso_tags.test.js
+
 ## 2026-12-14 17:23 [feat] Hoan tat SafeLift3D v5.3: Dai tu vat ly AAA da vat the Dau keo-Ro-mooc (Single-World Rapier3D CCD substeps=8, trong luong thuc 18+32, khop Kingpin 0mm, Hard Floor Guard, but gay 125kN, mop luoi & Reset 100%, 2 xe A/B, khoa lai LOCK-01, 6/6 cong xanh)
 - Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit trước đó: de27a78
 - File: src/core/physics-world/RapierBackend.js, src/core/physics-world/RiggingMultibodyBridge.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/rigging/TransportImpactDestruction.js, src/ui/TransportHazardHud.js, src/ui/TransportScenarioPanel.js, src/sim/session/modules/FullResetHealHelper.js, test/v53_aaa_transport_multibody_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js

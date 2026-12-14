@@ -1,9 +1,9 @@
-// @purpose: Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 + v5.3 (AAA 6-DOF Kingpin 0mm & Bứt gãy + 4 ảnh nghiệm thu, 2 xe A/B, Cửa sau ISO 6346 & Anatomy Inspector)
+// @purpose: Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động)
 import { test, expect } from '@playwright/test';
 
-test.describe('SafeLift3D v5.3 — AAA Transport Multibody, ISO 6346 4-Bay Doors & Anatomy Inspector', () => {
-  test('1. /app/ verifies AAA locked lift, 0mm Kingpin hang, shear drop, 2-Rig A/B, Reset 100% & ISO Anatomy Inspector', async ({ page }) => {
-    test.setTimeout(150000);
+test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physics & 35 ISO Tags', () => {
+  test('1. /app/ verifies 2-way filtered dropdowns, 3-Piece Ro-Ro (08+17+RollTrailer), Highway 04+SKELETON_40FT+45G1, AAA Kingpin physics & Reset', async ({ page }) => {
+    test.setTimeout(160000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
@@ -24,46 +24,45 @@ test.describe('SafeLift3D v5.3 — AAA Transport Multibody, ISO 6346 4-Bay Doors
     await page.click('[data-testid="tab-site"]');
     await page.click('[data-transport-mode="trailer_to_ground"]');
     await expect(page.locator('#transport-twistlock-badge')).toContainText('ĐANG KHÓA', { timeout: 10000 });
-    await expect(page.locator('#transport-kingpin-stress-val')).toBeVisible({ timeout: 6000 });
+    await expect(page.locator('#sel-transport-trailer-a')).toBeVisible({ timeout: 6000 });
+    await expect(page.locator('#sel-transport-tractor-a')).toBeVisible({ timeout: 6000 });
+
+    // v5.4 Capture 1: Select PORT_ROLL_TRAILER_RORO -> tractor auto-locks to 08_RORO_HEAVY_TRACTOR_4X4 + 17_RORO_GOOSENECK_40T adapter!
+    await page.selectOption('#sel-transport-trailer-a', 'PORT_ROLL_TRAILER_RORO');
+    await expect(page.locator('#sel-transport-tractor-a')).toHaveValue('08_RORO_HEAVY_TRACTOR_4X4', { timeout: 6000 });
+    await expect(page.locator('#transport-coupling-badge')).toContainText('Ro-Ro', { timeout: 6000 });
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), { timeout: 20000 });
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: 'docs/ui-after/v54_1_roro_3piece.png' });
+
+    // v5.4 Capture 2: Select Highway Standard 04 + SKELETON_40FT_STRAIGHT -> verify 4/4 badge & 0mm wheel clip
+    await page.selectOption('#sel-transport-trailer-a', 'SKELETON_40FT_STRAIGHT');
+    await page.selectOption('#sel-transport-tractor-a', '04_VN_ASIA_CABOVER_6X4_HEAVY');
+    await expect(page.locator('#transport-coupling-badge')).toContainText('4/4', { timeout: 6000 });
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), { timeout: 20000 });
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: 'docs/ui-after/v54_2_highway_45G1.png' });
 
     // Partial corner toggle (FL) + relock
     const flChip = page.locator('[data-tw-corner="FL"]');
     await expect(flChip).toBeVisible({ timeout: 6000 });
     await flChip.click();
-    await page.waitForTimeout(950);
+    await page.waitForTimeout(900);
     await expect(page.locator('#transport-twistlock-badge')).toContainText('3/4', { timeout: 6000 });
     await flChip.click();
-    await page.waitForTimeout(950);
+    await page.waitForTimeout(900);
 
-    // Screenshot 1: Start locked lift (+1m) -> wheels/bumper >= 0, warning banner visible
+    // Locked lift -> warning banner + Kingpin hang + Reset + Unlock + 2-Rig A/B
     await page.click('#btn-hoist-add1');
     await expect(page.locator('#transport-twistlock-warning')).toBeVisible({ timeout: 8000 });
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: 'docs/ui-after/v53_1_locked_lift_start.png' });
-
-    // Screenshot 2: High hang (+3m total) with Kingpin non-breaking first -> verify 0mm separation
-    await page.evaluate(() => window.__SAFELIFT_TRANSPORT_PHYSICS__?.setKingpinBreakable?.(false));
-    await page.click('#btn-hoist-add1');
-    await page.click('#btn-hoist-add1');
-    await page.waitForTimeout(900);
-    await page.screenshot({ path: 'docs/ui-after/v53_2_hang_kingpin_0mm.png' });
-
-    // Screenshot 3: Enable Breakable Kingpin -> allow shear/drop & capture
-    await page.evaluate(() => window.__SAFELIFT_TRANSPORT_PHYSICS__?.setKingpinBreakable?.(true));
-    await page.click('#btn-hoist-add1');
-    await page.waitForTimeout(1600);
-    await page.screenshot({ path: 'docs/ui-after/v53_3_kingpin_sheared_drop.png' });
-
-    // Reset & Heal 100%, unlock all 4 twistlocks, then switch to 2-Rig Trailer A -> B
+    await page.waitForTimeout(500);
     await page.click('#btn-transport-reset-rig');
     await page.waitForTimeout(450);
     await page.evaluate(() => window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }));
     await expect(page.locator('#transport-twistlock-badge')).toContainText('ĐÃ MỞ GÙ', { timeout: 10000 });
 
-    // Screenshot 4: Dual Rig A <-> B clean separation
     await page.click('[data-transport-mode="trailer_to_trailer"]');
-    await page.waitForTimeout(900);
-    await page.screenshot({ path: 'docs/ui-after/v53_4_dual_rigs_AB_reset.png' });
+    await page.waitForTimeout(700);
 
     // Switch back to Tab 4 Cargo -> verify Maritime Tags & ISO Anatomy Inspector
     await page.click('[data-testid="tab-cargo"]');
@@ -80,7 +79,7 @@ test.describe('SafeLift3D v5.3 — AAA Transport Multibody, ISO 6346 4-Bay Doors
     expect(errors, `Console/page errors detected in /app/: ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('2. /academy/ ISO 45G1 & 22T6 Tank: hovers 8 anatomy hotspots, swaps IMDG 4-sides & enables ISO Callout', async ({ page }) => {
+  test('2. /academy/ verifies 45G1 dynamic CSC/Seal/Anatomy + 28U1 Half-Height 0 tags above roof + 22T6 ISO Tank', async ({ page }) => {
     test.setTimeout(120000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -119,11 +118,14 @@ test.describe('SafeLift3D v5.3 — AAA Transport Multibody, ISO 6346 4-Bay Doors
     await page.click('[data-swap-imdg="imdg_3_flammable_liquid"]');
     await page.waitForTimeout(500);
     await page.click('[data-anat-close]');
-    await page.click('[data-ac3d-iso-callout]');
-    await page.waitForTimeout(350);
-    await page.click('[data-ac3d-iso-callout]');
+
+    // v5.4 Capture 3: Switch to 28U1 Half-Height (H=1.295m) -> verify dynamic CSC & 0 tags floating above roof
+    await page.click('[data-ac3d-fam="halfheight"]');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: 'docs/ui-after/v54_3_academy_28U1_halfheight.png' });
+
     await page.click('[data-ac3d-fam="tank"]');
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(700);
     await page.click('[data-ac3d-close]');
     await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
 

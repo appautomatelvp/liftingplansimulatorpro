@@ -128,10 +128,14 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     trailerBody.add(ph);
 
     if (isBrowserHttp()) {
+      const safeLoad = (url, kind) => loadTransportVehicleGlb(url, kind).catch((err) => {
+        console.error(`❌ [TRANSPORT_RIG - LOAD_${kind.toUpperCase()}]: Không nạp được ${url}`, err);
+        return null;
+      });
       Promise.all([
-        loadTransportVehicleGlb(rig.trailer?.url, 'trailer').catch(() => null),
-        loadTransportVehicleGlb(rig.tractor?.url, 'tractor').catch(() => null),
-        rig.adapter?.url ? loadTransportVehicleGlb(rig.adapter.url, 'tractor').catch(() => null) : Promise.resolve(null)
+        safeLoad(rig.trailer?.url, 'trailer'),
+        safeLoad(rig.tractor?.url, 'tractor'),
+        rig.adapter?.url ? safeLoad(rig.adapter.url, 'tractor') : Promise.resolve(null)
       ]).then(([trailerObj, tractorObj, adapterObj]) => {
         if (!root.parent || root.userData._transportStamp !== stamp) {
           disposeTransportObjectTree(trailerObj);
@@ -173,6 +177,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             tractorBody.add(saddle);
           }
         }
+        root.userData.transportLoaded = Boolean(trailerObj && tractorObj);
         window?.sceneRenderer?.invalidateShadows?.();
         window?.sceneRenderer?.render?.(1 / 60);
       });

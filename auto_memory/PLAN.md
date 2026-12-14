@@ -1,6 +1,6 @@
 # SafeLift3D v5.4 — Tái Kiến Trúc Ma Trận Liên Kết Thực Tế (Strict Typed-Socket Coupling, 0 mm Xuyên Gầm/Bánh Xe & Chuẩn Hóa Tem/Seal/CSC Động Cho Đủ 35 Mã ISO)
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-4-strict-linking-and-iso-profiles` (tách từ mốc `v5.3` xanh 6/6 cổng, có backup checkpoint)
 - **Khóa `[LOCK-01..06]` & Physics Quarantine:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM, 0 Three.js); mọi file mới/sửa `< 250` dòng; **0% thương hiệu hãng thứ 3**; `shadowCasters < 1200`.
 - **Phát hiện thực địa từ đo `.glb` thật (`22G1` `Door_Right_Pivot` `Rod #3`):**
@@ -26,7 +26,7 @@
     - Đổi `imdg_rear_door_right` → `imdg_rear_door_left_bay2` đồng bộ 100% luật 4 khoang cửa sau (`Bay L1/L2/R1/R2`).
   - Cập nhật `src/graphics/IsoDoorGeometryLayout.js` & `src/graphics/ContainerMaritimeTagsHook.js`: quét chính xác tọa độ thực `(haspX, haspY, haspZ)` của **tay gạt ngang + tai khóa trên cột `Rod #3`** (`Door_Right_Pivot`), khóa `Bolt Seal` xuyên đúng lỗ tai khóa (`<= 6 mm`, 0 mm xuyên tôn cửa), móc `Hanging Tag` ôm khít thanh ngang tay cầm cách lẫy `70 mm` nghiêng `12°`, và áp `DynamicDataPlateRenderer` lên mọi biển CSC / ISO Tank Data.
 
-- [ ] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Matrix Audit + 3 Ảnh E2E 1080p + Đồng Bộ Bộ Nhớ):**
+- [x] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Matrix Audit + 3 Ảnh E2E 1080p + Đồng Bộ Bộ Nhớ):**
   - Tạo `test/v54_strict_coupling_and_35iso_tags.test.js` (`< 240` dòng): kiểm toán đủ 100% ma trận ghép (0 adapter/PPU trong danh sách đầu kéo, Ro-Ro chỉ tổ hợp 3 mảnh, SPMT chỉ 1-1 PPU, 15 moóc `NON_LIFT` = 0 xuất hiện trong cẩu container, 100% cặp `VALID` qua đủ 4/4 cổng 0 mm xuyên lốp-gầm), kiểm toán 35/35 mã ISO (0 `null`, CSC động khớp `isoCode` & `maxGrossKg`, `28U1` `topY <= 1.24 m`, Flat Rack/Platform `0` seal/door tag, Bolt Seal `<= 6 mm` tới tai khóa tay gạt ngang `Rod #3`).
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp ảnh 1920×1080 kiểm chứng mắt thường (Tổ hợp 3 mảnh Ro-Ro 0 mm xuyên bánh, Cặp Highway `04 + SKELETON_40FT + 45G1`, cận cảnh `Rod #3` Seal/CSC động & `28U1` Half-Height).
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md` và `CANVAS_BRIDGE_BLUEPRINT.md`.

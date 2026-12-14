@@ -124,9 +124,10 @@ export function buildTrailerPhysicsProfile(rig) {
 
   const wx0 = tf.rigPos[0];
   const wz0 = tf.rigPos[2];
-  const kpWorldX = wx0 + (tf.kpInRig?.[2] ?? 5.0);
-  const kpWorldY = Number(tf.kpInRig?.[1]) || 1.18;
-  const kpWorldZ = wz0 - (tf.kpInRig?.[0] ?? 0);
+  const kpSrc = (tf.couplingCheck?.isRoro3Piece && tf.anchorWorldInRig) ? tf.anchorWorldInRig : (tf.kpInRig || [0, 1.18, 5.2]);
+  const kpWorldX = wx0 + (kpSrc[2] ?? 5.0);
+  const kpWorldY = Number(kpSrc[1]) || 1.18;
+  const kpWorldZ = wz0 - (kpSrc[0] ?? 0);
   const rearShiftX = -(tf.deckCenterZ || 0);
   const trMinX = wx0 + rearShiftX + (Number(tr.minZ) || -L * 0.5);
   const trMaxX = Math.min(wx0 + rearShiftX + (Number(tr.frontZ) || L * 0.5), kpWorldX + 0.85);

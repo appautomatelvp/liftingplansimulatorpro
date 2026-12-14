@@ -1,10 +1,10 @@
-// @purpose: Bộ nạp Lazy-Load Meshopt & cache LRU nghiêm ngặt (tối đa 2 Đầu kéo + 2 Rơ-moóc) kèm dọn sạch VRAM triệt để
+// @purpose: Bộ nạp Lazy-Load Meshopt & cache LRU an toàn (không dispose nhầm GPU buffer dùng chung của prototype khi đổi xe) kèm dọn sạch VRAM triệt để
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-const MAX_TRACTOR_CACHE = 2;
-const MAX_TRAILER_CACHE = 2;
+const MAX_TRACTOR_CACHE = 4;
+const MAX_TRAILER_CACHE = 4;
 
 const _loader = new GLTFLoader();
 _loader.setMeshoptDecoder(MeshoptDecoder);
@@ -13,10 +13,11 @@ const _tractorCache = new Map();
 const _trailerCache = new Map();
 const _inflight = new Map();
 
-export function disposeTransportObjectTree(root) {
+export function disposeTransportObjectTree(root, { forceDisposeShared = false } = {}) {
   if (!root) return;
   root.traverse((obj) => {
     if (!obj.isMesh && !obj.isLine && !obj.isLineSegments) return;
+    if (obj.userData?.isSharedTransportCache && !forceDisposeShared) return;
     obj.geometry?.dispose?.();
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
@@ -34,7 +35,7 @@ function touchCache(map, maxEntries, url, scene) {
   map.set(url, scene);
   while (map.size > maxEntries) {
     const oldest = map.keys().next().value;
-    disposeTransportObjectTree(map.get(oldest));
+    disposeTransportObjectTree(map.get(oldest), { forceDisposeShared: true });
     map.delete(oldest);
   }
 }
@@ -54,6 +55,7 @@ function normalizeGroundedScene(rawScene, roleTag) {
     obj.castShadow = true;
     obj.receiveShadow = true;
     obj.userData.isTransportVehicle = true;
+    obj.userData.isSharedTransportCache = true;
     obj.userData.noCADEdge = true;
   });
   return root;
@@ -85,8 +87,8 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer') {
 }
 
 export function clearTransportRigCaches() {
-  for (const s of _tractorCache.values()) disposeTransportObjectTree(s);
-  for (const s of _trailerCache.values()) disposeTransportObjectTree(s);
+  for (const s of _tractorCache.values()) disposeTransportObjectTree(s, { forceDisposeShared: true });
+  for (const s of _trailerCache.values()) disposeTransportObjectTree(s, { forceDisposeShared: true });
   _tractorCache.clear();
   _trailerCache.clear();
 }

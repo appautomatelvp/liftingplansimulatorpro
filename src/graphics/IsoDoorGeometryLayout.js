@@ -19,6 +19,11 @@ export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
   const haspPts = [];
   const camPts = [];
 
+  doorNode.updateMatrixWorld?.(true);
+  const invDoor = THREE ? new THREE.Matrix4().copy(doorNode.matrixWorld).invert() : null;
+  const localMat = THREE ? new THREE.Matrix4() : null;
+  const tmpV = THREE ? new THREE.Vector3() : null;
+
   doorNode.traverse((m) => {
     if (!m.isMesh || !m.geometry) return;
     const matName = String(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name || '');
@@ -28,10 +33,12 @@ export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
     }
     const pos = m.geometry.attributes?.position;
     if (!pos) return;
+    if (localMat && invDoor) localMat.copy(invDoor).multiply(m.matrixWorld);
     if (/corten_paint|reefer_cladding/i.test(matName)) {
       m.geometry.computeBoundingBox();
-      const bb = m.geometry.boundingBox;
+      const bb = m.geometry.boundingBox?.clone();
       if (bb) {
+        if (localMat) bb.applyMatrix4(localMat);
         if (bb.max.x > panelMaxX) panelMaxX = bb.max.x;
         if (bb.min.y < minY) minY = bb.min.y;
         if (bb.max.y > maxY) maxY = bb.max.y;
@@ -39,9 +46,8 @@ export function measureDoorPivotHardware(THREE, doorNode, isLeft) {
     } else if (/dark_steel|galv_steel/i.test(matName)) {
       const isDark = /dark_steel/i.test(matName);
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
+        let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (tmpV && localMat) { tmpV.set(x, y, z).applyMatrix4(localMat); x = tmpV.x; y = tmpV.y; z = tmpV.z; }
         const sz = sign * z;
         if (y > 0.35 && y < 2.05 && sz > 0.25 && sz < 1.02) {
           const b = Math.round(z * 50) / 50;

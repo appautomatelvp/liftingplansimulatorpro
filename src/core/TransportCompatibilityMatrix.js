@@ -5,6 +5,8 @@ export const MAX_FIFTH_WHEEL_HEIGHT_DIFF_M = 0.14;
 export const MIN_WHEEL_TO_UNDERSIDE_GAP_M = 0.04;
 export const MIN_LANDING_GEAR_TAIL_GAP_M = 0.25;
 export const PORT_HYDRAULIC_RANGE_M = Object.freeze({ min: 0.94, max: 1.40 });
+export const RORO_ADAPTER_ID = '17_RORO_GOOSENECK_40T';
+export const SPMT_PPU_ID = '18_SPMT_DETACHABLE_PPU_360KW';
 
 /** Explicit vehicleRole, couplingClass & rear tire radius for all 18 tractor-folder assets */
 export const TRACTOR_ROLE_META = Object.freeze({
@@ -51,7 +53,7 @@ export const TRAILER_ROLE_META = Object.freeze({
   SPMT_6AXLE_PPU: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['SPMT_PPU_FLANGE'], allowedFt: [], requiresPpuId: '18_SPMT_DETACHABLE_PPU_360KW', landingGearOffsetM: 2.50 },
   LOGGING_POLE_BOLSTER: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65 },
 
-  // 15 NON_LIFT_REFERENCE (closed box/reefer/dump/tanker/auto-carrier -> excluded from container/top-lift selector!)
+  // 15 NON_LIFT_REFERENCE (closed box/reefer/dump/tanker/auto-transporter -> excluded from container/top-lift selector!)
   CURTAINSIDER_EU: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
   WING_VAN_GULLWING: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
   DRY_VAN_53FT: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
