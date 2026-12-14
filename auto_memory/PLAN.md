@@ -39,7 +39,7 @@
       - Bãi trống (`!isTransportActive`): Time-lapse → Nhớm S-Curve + góc/vector → Nâng & xoay Yaw nhẹ → Gió/mưa ngắn nền phẳng `0°` → Cắt 1 nhánh cáp cận cảnh `3.0 s` → Hồi phục 100%.
       - Có Xe/Moóc (`isTransportActive === true`): Mở rộng **Frustum-Fit `Box3`** bao trọn Đầu kéo + Rơ-moóc (A & B) + Hàng + Ngáng + Móc; lướt cận cảnh **tự động mở 4/4 gù Twistlock (`90°→0°`)** kèm phụ đề VI/EN; nhấc tách êm khỏi moóc (0 mm xuyên xe); trình diễn chuyển làn/hạ đặt chuẩn xác; **tuyệt đối KHÔNG cắt cáp thả rơi lên nóc xe/moóc**; Snapshot & Restore 100% vị trí xe, trạng thái từng gù `FL/FR/RL/RR`, thời tiết, móc & camera khi thoát.
 
-- [ ] **Pha 5 — Dọn Sạch Tồn Đọng v5.4 & Đồng Bộ Tài Liệu Hệ Thống:**
+- [x] **Pha 5 — Dọn Sạch Tồn Đọng v5.4 & Đồng Bộ Tài Liệu Hệ Thống:**
   - Rút gọn `src/core/TransportPhysicsProfile.js` (`251 → <= 242` dòng) hết cảnh báo `⚠️>250`.
   - Xóa sạch 2 file shim chết đã kiểm chứng 0 tham chiếu: `src/sim/cargo/meshes/OpenTopIsoMesh.js` & `src/sim/cargo/meshes/ReeferMachineryMesh.js`.
   - Cập nhật `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` lên chuẩn v5.5 và làm mới `auto_memory/HANDOFF.md` bằng `./scripts/auto_handoff.ps1`.

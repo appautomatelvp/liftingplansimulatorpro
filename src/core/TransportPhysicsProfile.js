@@ -183,35 +183,23 @@ export function buildTractorPhysicsProfile(rig, trailerProfile) {
 /** Exact minimum world Y across all 8 corners of every compound box collider (Hard Floor Guard!) */
 export function computeLowestCompoundWorldY(compoundBoxes, tf) {
   let minY = Infinity;
-  const q = tf.quaternion;
-  const p = tf.position;
+  const q = tf.quaternion, p = tf.position;
   for (const box of compoundBoxes) {
-    const o = box.offset;
-    const h = box.halfExtents;
-    for (const sx of [-1, 1]) {
-      for (const sy of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const r = rotateVecByQuat({ x: o.x + sx * h.x, y: o.y + sy * h.y, z: o.z + sz * h.z }, q);
-          const wy = p.y + r.y;
-          if (wy < minY) minY = wy;
-        }
-      }
+    const o = box.offset, h = box.halfExtents;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const wy = p.y + rotateVecByQuat({ x: o.x + sx * h.x, y: o.y + sy * h.y, z: o.z + sz * h.z }, q).y;
+      if (wy < minY) minY = wy;
     }
   }
   return Number.isFinite(minY) ? minY : 0;
 }
 
 export function buildTwistlockCornerJointSpecs({ cargoPos, cargoL, trailerProfile, lockedCornerIds = [] }) {
-  const halfX = cargoL >= 13.0 ? 6.7785 : (cargoL >= 9.0 ? 5.9925 : 2.9265);
-  const halfZ = 1.1295;
+  const halfX = cargoL >= 13.0 ? 6.7785 : (cargoL >= 9.0 ? 5.9925 : 2.9265), halfZ = 1.1295;
   const cornerMap = { FL: [halfX, halfZ], FR: [halfX, -halfZ], RL: [-halfX, halfZ], RR: [-halfX, -halfZ] };
-  const yWorld = trailerProfile.deckTopY;
-  const mx = trailerProfile.meshOriginWorld.x;
-  const mz = trailerProfile.meshOriginWorld.z;
+  const yWorld = trailerProfile.deckTopY, mx = trailerProfile.meshOriginWorld.x, mz = trailerProfile.meshOriginWorld.z;
   return TWISTLOCK_CORNER_IDS.filter((cid) => lockedCornerIds.includes(cid)).map((cid) => {
-    const [cx, cz] = cornerMap[cid];
-    const wx = mx + cx;
-    const wz = mz + cz;
+    const [cx, cz] = cornerMap[cid], wx = mx + cx, wz = mz + cz;
     return {
       cornerId: cid,
       anchorCargo: { x: +(wx - cargoPos.x).toFixed(4), y: +(yWorld - cargoPos.y).toFixed(4), z: +(wz - cargoPos.z).toFixed(4) },

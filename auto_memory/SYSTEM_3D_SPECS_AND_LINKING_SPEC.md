@@ -1,7 +1,20 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.3
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.5
 
-> **Tài liệu kiểm toán chuẩn chân lý** (trích xuất trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-3-aaa-transport-physics`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-5-visual-polish-and-demo-overhaul`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.4 → v5.5
+- **Phân vai 18 tài sản Đầu kéo (`TransportCompatibilityMatrix.js`):** 13 đầu kéo độc lập (`tractor`), 1 phụ kiện cổ ngỗng trung gian (`17_RORO_GOOSENECK_40T` = `adapter` tự động chèn thành tổ hợp 3 mảnh `08 + 17 + PORT_ROLL_TRAILER_RORO`), 1 cụm nguồn (`18_SPMT_DETACHABLE_PPU_360KW` = `ppu_module` khóa 1-1 với `SPMT_6AXLE_PPU`), và 3 xe chuyên dụng (`10/15/16` = `specialized_non_container`).
+- **Phân vai 32 Rơ-moóc & Ma trận 4/4 cổng:** 9 moóc `ISO_CONTAINER_FLEET` + 8 moóc `PROJECT_OOG_FLEET` = 17 moóc cẩu hàng; loại sạch **15 moóc `NON_LIFT_REFERENCE`** (`topLiftCapable: false`: thùng kín/ben/bồn liền/lồng ô tô) khỏi bộ chọn cẩu container; **142 cặp** vượt qua đủ 4 cổng (loại khớp, chiều cao `<= 0.14 m` / thủy lực cảng, SAE J701 `>= 0.65 m` & `>= 0.15 m`, chống xuyên lốp-gầm `>= 40 mm` & chân chống `>= 250 mm`).
+- **Gù Twistlock & Đà kê v5.5:** Bắn Raycast `-Y` CHỈ lên mesh thép dầm Bolster của rơ-moóc (0 gù bay chắn bùn, `<= 4` cụm gù/moóc, ẩn sạch gù tĩnh vàng gốc `.glb`); tự động ẩn đà kê gỗ mặt đất (`Timber_Dunnage.visible = false`) khi đang bật moóc dưới hàng.
+- **Đủ 35/35 Mã Container ISO, Biển CSC/UN Động & ISO Tank/Platform v5.5:**
+  - `imdg_rear_door_left_bay2` nằm trọn trong `Bay L2` (+4.5 mm + `polygonOffset`), `device_3d_iot_smart_tracker` nằm giữa `Bay L1` (cách `Rod #1 >= 30 mm`), ô Check Digit `Bay R2` giữ lề phải `>= 55 mm`, 45G1 diệt trùng tam giác HC (`=== 1`/vách) & đẩy chữ dọc sóng tôn `+4 mm`.
+  - Mọi Bảng UN Cam đi kèm IMDG bắt buộc hiển thị đúng **4 chữ số UN** (`512×205`, `5.2→3105`, `3→1203/1993`, `8→1824/1830`, `9→3082`...).
+  - ISO Tank `22T6/22T8/42T6`: bỏ hoàn toàn tấm nền vuông đen đặc, dựng cụm khung giá đỡ thép trắng **`TankPlacardRack`** (`30×30 mm` nối dầm trên–đáy, 0 mm bay), khay nhôm 45° sáng `#BCC4CE`, Tam giác Điện thu gọn `115 mm` trong `|Z| <= 1.219 m`.
+  - Platform `29P0` (`H = 0.370 m`): xuất **Biển CSC Compact Ngang `200×100 mm`** (`topY <= beamTopY - 0.035 m`) & khóa đáy hàng OOG sát mặt `wood_deck` (`<= 2 mm`).
+- **Chế độ Demo 3D v5.5:** Bỏ hoàn toàn nền đất chéo (`slopeDeg === 0` xuyên suốt Demo); tự động chia 2 nhánh (Bãi trống vs Có Xe/Moóc — mở rộng Frustum-Fit bao trọn Đầu kéo + Moóc A/B, tự mở 4/4 gù Twistlock trước khi kéo, cấm cắt cáp thả đè xe, Snapshot/Restore 100% cả trạng thái từng gù `FL/FR/RL/RR`).
 
 ---
 
@@ -43,8 +56,8 @@
 | 14 | `14_AUS_ROAD_TRAIN_6X4_PRIME_MOVER` | 04_road_train_drawbar | 8.99 × 2.90 × 4.23 | **9,400 kg** (9.40 t) | (0.00, 1.32, -2.30) | -0.826 | -4.180 | INTERMODAL_PORT |
 | 15 | `15_EU_RIGID_6X2_DRAWBAR_TRUCK` | 04_road_train_drawbar | 10.41 × 3.00 × 4.38 | **8,400 kg** (8.40 t) | (0.00, 0.72, -5.17) | 2.100 | -5.240 | FLATBED_CURTAINSIDER, INTERMODAL_PORT |
 | 16 | `16_US_STINGER_CAR_HAULER_TRACTOR` | 05_specialized_coupling | 9.46 × 2.90 × 3.29 | **8,400 kg** (8.40 t) | (0.00, 0.65, -4.45) | -3.350 | -5.040 | HEAVY_HAUL_SPECIALIZED |
-| 17 | `17_RORO_GOOSENECK_40T` | 05_specialized_coupling | 3.81 × 1.32 × 1.71 | **6,500 kg** (6.50 t) | (0.00, 1.24, 1.15) | -2.110 | -2.110 | INTERMODAL_PORT |
-| 18 | `18_SPMT_DETACHABLE_PPU_360KW` | 05_specialized_coupling | 2.56 × 2.46 × 2.70 | **6,500 kg** (6.50 t) | (0.00, 0.93, -1.25) | -0.655 | -1.400 | HEAVY_HAUL_SPECIALIZED |
+| 17 | `17_RORO_GOOSENECK_40T` | adapter (`RORO_GOOSENECK_CHAIN`) | 3.81 × 1.32 × 1.71 | **6,500 kg** (6.50 t) | (0.00, 1.24, 1.15) | -2.110 | -2.110 | Tự chèn tổ hợp 3 mảnh Ro-Ro (không chọn độc lập) |
+| 18 | `18_SPMT_DETACHABLE_PPU_360KW` | ppu_module (`SPMT_PPU_FLANGE`) | 2.56 × 2.46 × 2.70 | **6,500 kg** (6.50 t) | (0.00, 0.93, -1.25) | -0.655 | -1.400 | Khóa 1-1 duy nhất với `SPMT_6AXLE_PPU` |
 
 ---
 

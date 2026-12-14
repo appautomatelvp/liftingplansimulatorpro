@@ -1,24 +1,14 @@
 # TRẠM TIẾP SỨC PHIÊN (HANDOFF — ĐỌC ĐẦU TIÊN KHI ĐỔI TÀI KHOẢN GMAIL)
 > Tự sinh bởi ./scripts/auto_handoff.ps1 — giữ gọn <= 45 dòng & <= 6 KB.
 
-1. **Thời điểm & Nhánh/Commit:** 2026-12-07 14:11 | `draft/safelift3d-v4-7-physics-perf-133007122026` | `afaf7a1 chore(release): SafeLift3D v4.6.1 production readiness (VN privacy consent, self-delete, EN i18n parity)`
-2. **Việc đang làm:** Hoàn tất kiểm toán Red-Team & kiểm thử 6/6 cổng AI Start Kit Pro V7.5
-3. **Mạch suy nghĩ & Quyết định vừa chốt:** Đã vá xong toàn bộ khe hở kể cả lỗi scalar .Count của PowerShell 5.1 trong auto_verify.ps1; 108/108 Vitest (612 tests), build, check:dist và Playwright Chromium thật đều xanh.
-4. **Cách đã thử / Giả thuyết đã loại trừ:** Không chạm PLAN.md v4.7, [LOCK-01..06] và src/
+1. **Thời điểm & Nhánh/Commit:** 2026-12-14 18:47 | `draft/safelift3d-v5-5-visual-polish-and-demo-overhaul` | `8145050 feat(v5.5): pha 4 - Demo v5.5 overhaul (0 deg flat ground, Transport Mode twistlock unlock + expanded Frustum-Fit + snapshot/restore)`
+2. **Việc đang làm:** PLAN.md [ACTIVE]: SafeLift3D v5.5 — Vá Triệt Để 8 Ảnh Lỗi Hình Học/Tem/Gù, Đồng Bộ Tồn Đọng v5.4 & Đại Tu Chế Độ Demo Thực Tế (Bỏ Nền Dốc + Tương Thích Xe/Moóc)
+3. **Mạch suy nghĩ & Quyết định vừa chốt:** (Ghi quyết định kỹ thuật & nguyên nhân gốc vừa chốt khi bàn giao phiên)
+4. **Cách đã thử / Giả thuyết đã loại trừ:** (Chưa ghi giả thuyết loại trừ — tránh lặp lại cách đã thử thất bại)
 5. **File đang sửa dở (tối đa 15 file):**
-   - `M .agents/skills/3d/SKILL.md`
-   - `M .agents/skills/bangiao/SKILL.md`
-   - `M .agents/skills/cloud/SKILL.md`
-   - `M .agents/skills/data/SKILL.md`
-   - `M .agents/skills/debug/SKILL.md`
-   - `M .agents/skills/insight/SKILL.md`
-   - `M .agents/skills/lego/SKILL.md`
-   - `M .agents/skills/plan/SKILL.md`
-   - `M .agents/skills/saas/SKILL.md`
-   - `M .agents/skills/secure/SKILL.md`
-   - `M .agents/skills/ship/SKILL.md`
-   - `M .agents/skills/spec/SKILL.md`
-   - `M .agents/skills/test/SKILL.md`
-   - `M .agents/skills/ui/SKILL.md`
-   - `M .agents/skills/upgrade/SKILL.md`
-6. **LỆNH TIẾP THEO NGAY LẬP TỨC KHI NICK GMAIL MỚI VÀO:** Copy _KIT_UPGRADE_SYNC/ (82 file sạch) sang repo AI START KIT PRO hoặc tiếp tục thực hiện PLAN.md của v4.7.
+   - `M auto_memory/PLAN.md`
+   - `M auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`
+   - `M src/core/TransportPhysicsProfile.js`
+   - `D  src/sim/cargo/meshes/OpenTopIsoMesh.js`
+   - `D  src/sim/cargo/meshes/ReeferMachineryMesh.js`
+6. **LỆNH TIẾP THEO NGAY LẬP TỨC KHI NICK GMAIL MỚI VÀO:** Thực hiện bước tiếp theo trong PLAN.md: **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + E2E Chromium 1920×1080):**
