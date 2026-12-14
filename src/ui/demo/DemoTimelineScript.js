@@ -1,4 +1,4 @@
-// @purpose: Kịch bản Showreel Demo Full-Track 8 Hồi v5.7 chuẩn hóa tNorm∈[0,1] khớp 100% audio.duration (~2:30–3:00), khóa nền phẳng 0° & đủ 6 góc quay điện ảnh
+// @purpose: Kịch bản Showreel Demo Full-Track 8 Hồi v5.9 chuẩn hóa tNorm∈[0,1] (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS & 6 góc quay)
 import {
   DEMO_TRANSPORT_CHAPTERS_T2T, DEMO_TRAILER_TO_TRAILER_CUES,
   DEMO_TRANSPORT_CHAPTERS_T2G, DEMO_TRAILER_TO_GROUND_CUES,
@@ -19,8 +19,8 @@ export const CINEMATIC_CAMERA_PRESETS = Object.freeze([
 
 const OPEN_YARD_CHAPTER_TEMPLATES = Object.freeze([
   { id: 'reveal', tNorm: 0.00, vi: 'Hồi 1 · Hero & STS 3D', en: 'Act 1 · Hero & ISO STS' },
-  { id: 'macro', tNorm: 0.10, vi: 'Hồi 2 · Gù & Nhớm Cáp', en: 'Act 2 · Macro & Pretension' },
-  { id: 'transfer', tNorm: 0.22, vi: 'Hồi 3 · Nâng & Xoay ±40°', en: 'Act 3 · Lift & Yaw ±40°' },
+  { id: 'macro', tNorm: 0.10, vi: 'Hồi 2 · Chụp STS & Nhớm Cáp', en: 'Act 2 · STS Dock & Pretension' },
+  { id: 'transfer', tNorm: 0.22, vi: 'Hồi 3 · Parabol & Căn Gù Khít', en: 'Act 3 · Parabolic & Precision Seat' },
   { id: 'cog', tNorm: 0.38, vi: 'Hồi 4 · Lệch Tâm CoG ≥6°', en: 'Act 4 · Eccentric CoG Tilt' },
   { id: 'storm', tNorm: 0.52, vi: 'Hồi 5 · Bão Cấp 8–9', en: 'Act 5 · Force 8–9 Storm' },
   { id: 'rupture', tNorm: 0.68, vi: 'Hồi 6 · Đứt 1 Cáp XPBD', en: 'Act 6 · 1-Sling XPBD Cut' },
@@ -43,9 +43,9 @@ const OPEN_YARD_CUE_TEMPLATES = Object.freeze([
   },
   {
     tNorm: 0.10, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.65, pitchTarget: 0.25, distMult: 1.06, focusMode: 'rig',
-    vi: '⚡ HỒI 2 · CẬN CẢNH GÙ TWISTLOCK & TAI CẨU PAD-EYE — NHỚM CĂNG CÁP S-CURVE',
-    en: '⚡ ACT 2 · TWISTLOCK & PAD-EYE MACRO — SMOOTH S-CURVE PRE-TENSION',
-    action: 'pretensionSmooth', params: { clearFirst: true, skyTime: '09:00', angleGizmo: true, vectors: true, ruler: true, durationSec: 3.0 }
+    vi: '⚡ HỒI 2 · CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → NHỚM CHỈNH → KHÓA LED XANH) & NHỚM CÁP',
+    en: '⚡ ACT 2 · STS ROOF DOCK (FLIPPERS 0° → MISALIGN → RE-HOIST → GREEN LOCK) & PRE-TENSION',
+    action: 'demoStsDockContainer', params: { clearFirst: true, skyTime: '09:00', angleGizmo: true, vectors: true, ruler: true, durSec: 5.4 }
   },
   {
     tNorm: 0.16, chapter: 1, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'angle', targetYaw: 0.0, pitchTarget: 0.24, distMult: 1.16, focusMode: 'rig',
@@ -60,16 +60,16 @@ const OPEN_YARD_CUE_TEMPLATES = Object.freeze([
     action: 'setProjectionAndTheme', params: { clearFirst: true, mode2D: false, skyTime: '09:00', vectors: true, angleGizmo: true }
   },
   {
-    tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.27, distMult: 1.08, focusMode: 'rig',
-    vi: '▶ HỒI 3 · NHẤC TÁCH S-CURVE (+3.2 m) & TRÌNH DIỄN XOAY YAW ±40° ÊM ÁI',
-    en: '▶ ACT 3 · S-CURVE LIFT-OFF (+3.2 m) & SMOOTH ±40° YAW ORIENTATION',
-    action: 'trialLiftSmooth', params: { clearFirst: true, angleGizmo: true, vectors: true, durationSec: 5.5 }
+    tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'cargo',
+    vi: '▶ HỒI 3 · QUỸ ĐẠO PARABOL A → B · HẠ RÙA LỆCH NHẸ → NHỚM +0.38m → MICRO-JOG NGỒI KHÍT!',
+    en: '▶ ACT 3 · PARABOLIC ARC A → B · CREEP MISALIGN → +0.38m RE-HOIST → MICRO-JOG PRECISION SEAT!',
+    action: 'demoParabolicLiftAndSeat', params: { clearFirst: true, angleGizmo: true, vectors: true, targetX: 0, targetZ: 4.8, targetSupportY: 0, arcHeightM: 3.2, durSec: 18.0 }
   },
   {
-    tNorm: 0.29, chapter: 2, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'fly', orbitDir: 1, yawRate: 0.10, pitchTarget: 0.30, distMult: 1.10, focusMode: 'rig',
-    vi: 'XOAY YAW +40° → -40° → 0° KIỂM TRA CÂN BẰNG TĨNH KHÔNG TRÊN KHÔNG TRUNG',
-    en: 'YAW SWEEP +40° → -40° → 0° VERIFYING AIRBORNE CLEARANCE & STABILITY',
-    action: 'demoYawShowcase', params: { targetYawDeg: 40, durSec: 6.5 }
+    tNorm: 0.34, chapter: 2, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.25, distMult: 0.86, focusMode: 'cargo',
+    vi: '🔓 MỞ GÙ STS (90° → 0°, LED ĐỎ) & RÚT NGÁNG TRỐNG +1.2 m / XOAY YAW KIỂM TRA TĨNH KHÔNG',
+    en: '🔓 UNLOCK STS (90° → 0°, RED LED) & LIFT CLEAR +1.2 m / AIRBORNE YAW VERIFICATION',
+    action: 'demoStsReleaseSpreader', params: { durSec: 3.2 }
   },
   {
     tNorm: 0.38, chapter: 3, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'angle', targetYaw: 0.32, pitchTarget: 0.24, distMult: 1.08, focusMode: 'rig',
@@ -115,8 +115,8 @@ const OPEN_YARD_CUE_TEMPLATES = Object.freeze([
   },
   {
     tNorm: 0.93, chapter: 7, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.06, pitchTarget: 0.44, distMult: 1.76, focusMode: 'rig',
-    vi: '🏆 HỒI 8 · SAFELIFT3D v5.7 — CAE DIGITAL TWIN TOÀN CẢNH ĐẾN NỐT NHẠC CUỐI',
-    en: '🏆 ACT 8 · SAFELIFT3D v5.7 — FULL-TRACK CAE DIGITAL TWIN HERO OUTRO',
+    vi: '🏆 HỒI 8 · SAFELIFT3D v5.9 — CAE DIGITAL TWIN TOÀN CẢNH ĐẾN NỐT NHẠC CUỐI',
+    en: '🏆 ACT 8 · SAFELIFT3D v5.9 — FULL-TRACK CAE DIGITAL TWIN HERO OUTRO',
     action: 'outroCraneOut', params: { clearFirst: true, preset: 'sunset', windMs: 3.5, rainMmH: 0 }
   }
 ]);

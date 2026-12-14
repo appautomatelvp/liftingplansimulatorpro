@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 21:43 | Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit cuối: 0d16ae3 perf(sts): v5.9 Pha 1 - 60 FPS STS PBR Singleton Cache, Lazy Per-Family Build, shadowCasters<=85, Idle Sleep & purge 3 v5.7 files (3 minutes ago)
-Tổng: 729 file, 135670 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 21:47 | Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit cuối: 24a3c9b feat(academy): v5.9 Pha 2 - mount real 35-code ISO GLB v8.0 containers, ISO 6346/CSC/IMDG tags & WCAG 2.1 multi-color paint into Tab 3 STS Lab (4 minutes ago)
+Tổng: 731 file, 136102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -194,6 +194,7 @@ Tổng: 729 file, 135670 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/CraneLoadChartEngine.js` | 281 |  🔒 ⚠️>250 |
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
 | `src/core/DeformableSteelStructure.js` | 245 |  🔒 |
+| `src/core/DemoCraneMotionProfile.js` | 201 | Bộ giải quỹ đạo cẩu bờ chuẩn SI 5 pha (Check-Lift, Parabol + lắc con lắc, Hạ rùa lệch nhẹ, Nhớm lên + 2 nhịp micro-jog căn gù, Ngồi khít <=2mm) & chuỗi Chụp/Nhả Ngáng STS — 0 DOM/Three.js |
 | `src/core/DualHookTandemEngine.js` | 155 | Lõi cân bằng tĩnh học thuần SI cho Chế độ 2 Móc Cẩu (Dual-Hook Tandem Lift & Upending 0°→90°) với 2 Biên Móc Tham Khảo độc lập |
 | `src/core/ElasticSlingEngine.js` | 450 |  ⚠️>300 |
 | `src/core/EngineeringDisclaimer.js` | 36 | Nguồn chân lý song ngữ cho nhãn Tham chiếu Nguyên lý Cơ học, Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật & Ghi công Nhạc Demo (SafeLift3D 3.0) |
@@ -656,14 +657,15 @@ Tổng: 729 file, 135670 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
 | `src/ui/demo/DemoCameraRig.js` | 235 | Bộ điều khiển Camera Điện ảnh v5.6 (6 Góc Quay Điện Ảnh: HERO_LOW_SWEEP, TWISTLOCK_MACRO, TECH_INSPECT_ORBIT, TRANSFER_CHASE_TRACK, TOUCHDOWN_PRECISION, STORM_IMPACT_DRAMATIC + Frustum-Fit Box3) |
-| `src/ui/demo/DemoDirector.js` | 243 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoDirector.js` | 246 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoHudOverlay.js` | 195 | Giao diện thanh Cinema Demo HUD Full-Track 8 Hồi (sóng EQ 8 cột, đồng hồ MM:SS / MM:SS, 8 nút nhảy nhanh Hồi 1..8, ghi công "Freaky" — Aylex & Esc) |
-| `src/ui/demo/DemoSceneActions.js` | 248 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%) |
-| `src/ui/demo/DemoSmoothTransitions.js` | 226 | Bộ điều khiển nâng hạ S-Curve, dịch chuyển ngang êm sang làn đích & nội suy mượt 60 FPS gió/mưa/ánh sáng (KHÔNG nền dốc trong Demo v5.5) |
+| `src/ui/demo/DemoSceneActions.js` | 239 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoSmoothTransitions.js` | 245 | Bộ điều khiển nâng hạ S-Curve, quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít), Chụp/Nhả STS & nội suy mượt gió/mưa/ánh sáng 60 FPS |
+| `src/ui/demo/DemoStsAndParabolicRunner.js` | 188 | Điều phối quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít) & chu trình Chụp/Nhả Ngáng STS Spreader trong Demo 3D 60 FPS |
 | `src/ui/demo/DemoTimeLapseSky.js` | 217 | Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo |
-| `src/ui/demo/DemoTimelineScript.js` | 155 | Kịch bản Showreel Demo Full-Track 8 Hồi v5.7 chuẩn hóa tNorm∈[0,1] khớp 100% audio.duration (~2:30–3:00), khóa nền phẳng 0° & đủ 6 góc quay điện ảnh |
-| `src/ui/demo/DemoTransportActions.js` | 155 | Điều phối kịch bản Demo 3D v5.6 nhánh Xe/Moóc (mở/khóa 4/4 gù Xe A & Xe B, chuyển làn, hạ đặt khít <=10mm & Snapshot/Restore 100%) |
-| `src/ui/demo/DemoTransportTimeline.js` | 145 | 3 Kịch bản Demo Full-Track 8 Hồi v5.7 nhánh Xe–Moóc (T2T/T2G/G2T chuẩn hóa tNorm∈[0,1] khớp ~2:45 bài nhạc, CoG nghiêng, Bão, Cắt cáp bãi trống an toàn & Khóa gù) |
+| `src/ui/demo/DemoTimelineScript.js` | 155 | Kịch bản Showreel Demo Full-Track 8 Hồi v5.9 chuẩn hóa tNorm∈[0,1] (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS & 6 góc quay) |
+| `src/ui/demo/DemoTransportActions.js` | 197 | Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoTransportTimeline.js` | 133 | 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |

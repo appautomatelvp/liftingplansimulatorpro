@@ -19,7 +19,7 @@
   - Hỗ trợ **Chia sẻ GPU Buffer (`BufferGeometry`)** khi nhân bản `2×20ft`, `2×40ft`, `4×20ft` (clone nông chia sẻ geometry, clone riêng material để hỗ trợ *Đa màu tự động*, không `dispose()` geometry thuộc LRU cache của loader) và bảo vệ chống race-condition bằng `requestToken`.
   - **`src/academy/academy_sts_lab_ui.js` & `academy_sts_lab.js` (`< 240L`):** Thêm bộ chọn Mã ISO tương thích cỡ ngáng (`20ft`: `22G1/25G1/22R1/22U1/22P3/22T6/28U1/22U6`; `40ft`: `42G1/45G1/42R1/45R1/42U1/45U1/42P3/45P3/42T6/4EG1/42U6`; `45ft`: `L5G1/L5R1/L5P3/LEG1`; `30ft`: scale chuẩn `9.125 m` kèm ghi chú EU); tự chuyển mã cùng họ khi đổi cỡ (`45R1 → 22R1`, chọn `OHF` → tự đề xuất `42U1`/`42P3` có hàng OOG nhô trong tĩnh không `2.0 m`); chọn màu sơn / *Đa màu tự động*; truyền `iso` & `color` sang `/app/` qua `buildStsLabToAppUrl()` (`src/seo/url_launch_apply.js`).
 
-- [ ] **Pha 3 — Đại Tu Quỹ Đạo Demo 3D Thực Tế Ngoài Cảng (Đường Cong Parabol + Hạ Chậm / Lệch Nhẹ / Nhớm Căn Gù + Chu Trình Chụp/Nhả Ngáng STS):**
+- [x] **Pha 3 — Đại Tu Quỹ Đạo Demo 3D Thực Tế Ngoài Cảng (Đường Cong Parabol + Hạ Chậm / Lệch Nhẹ / Nhớm Căn Gù + Chu Trình Chụp/Nhả Ngáng STS):**
   - Tạo mới **`src/core/DemoCraneMotionProfile.js` (`< 220L`, thuần SI, 0 DOM/Three.js):** Bộ giải 5 giai đoạn theo tiến độ chuẩn hóa `u ∈ [0, 1]` từ A `(xA, yA, zA)` sang B `(xB, yB, zB)`:
     1. `Check-Lift` (`0.00..0.12`): S-curve bậc 5 (`6s⁵ - 15s⁴ + 10s³`) nhấc `yA → yA + 0.40 m` + khựng nhẹ `0.6–0.8 s` kiểm tra phanh.
     2. `Parabolic Transfer Arc` (`0.12..0.56`): di chuyển ngang `S5(p)` kết hợp vòng cung Parabol cao độ (`H_arc ∈ [2.6, 3.8] m`) + lắc con lắc quán tính `|swayRoll| <= 2.2°` tắt dần khi hãm xe con.

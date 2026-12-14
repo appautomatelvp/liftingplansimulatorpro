@@ -1,4 +1,4 @@
-// @purpose: Điều phối kịch bản Demo 3D v5.6 nhánh Xe/Moóc (mở/khóa 4/4 gù Xe A & Xe B, chuyển làn, hạ đặt khít <=10mm & Snapshot/Restore 100%)
+// @purpose: Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%)
 import { getCachedTransferLayout } from '../../graphics/TransportRigBuilder.js';
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../../core/TrailerTwistlockInterlock.js';
 
@@ -92,6 +92,48 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
     ctrl?.toggleRigLock?.(rigId, true, { trailerMinY: 0 });
     if (isHeadless) snapRigLockImmediate(ctrl?.getState?.(), rigId, true);
     return { locked: true, rigId };
+  }
+
+  if (action === 'demoStsDockContainer') {
+    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderDock) {
+      const ok = transitions.startStsSpreaderDock({ durSec: params.durSec || 5.4, misalignX: params.misalignX ?? 0.09, misalignZ: params.misalignZ ?? -0.06 });
+      return { stsDockStarted: ok };
+    }
+    transitions?.startHoistSCurve?.('pretension', { durationSec: params.durSec || 3.0 });
+    return { stsDockStarted: false, fallbackPretension: true };
+  }
+
+  if (action === 'demoStsReleaseSpreader') {
+    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderRelease) {
+      return { stsReleaseStarted: transitions.startStsSpreaderRelease({ durSec: params.durSec || 3.2 }) };
+    }
+    return { stsReleaseStarted: false };
+  }
+
+  if (action === 'transportParabolicTransferCycle' || action === 'demoParabolicLiftAndSeat') {
+    const H = Number(state?.H) || 2.591;
+    const startY = phy?.cargoPos ? Math.max(0, Number(phy.cargoPos.y) - H * 0.5) : (Number(state?.transportSupportY) || 0);
+    const pointA = { x: Number(phy?.hookTarget?.x) || 0, y: startY, z: Number(phy?.hookTarget?.z) || 0 };
+    let pointB = { x: Number(params.targetX ?? 0), y: Number(params.targetSupportY ?? 0), z: Number(params.targetZ ?? 4.8) };
+    if (action === 'transportParabolicTransferCycle') {
+      const dt = layout?.dropTarget;
+      let yB = Number.isFinite(params.targetSupportY) ? params.targetSupportY : (dt?.y ?? 0);
+      if (params.rigId) {
+        const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
+        if (targetRig) {
+          const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
+          yB = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+        }
+      }
+      pointB = { x: dt?.x ?? 0, y: yB, z: dt?.z ?? 6.2 };
+    }
+    const relockRigId = params.relockRigId || null;
+    const started = transitions?.startParabolicTransferCycle?.({
+      pointA, pointB, arcHeightM: params.arcHeightM ?? 3.2, durSec: params.durSec || 21.0,
+      misalignX: params.misalignX ?? 0.11, misalignZ: params.misalignZ ?? -0.08, misalignYawDeg: params.misalignYawDeg ?? 1.4,
+      onSeatLock: relockRigId ? () => executeTransportDemoAction('transportRelockTwistlocks', { rigId: relockRigId }, { state, phy, transitions, win }) : null
+    });
+    return { parabolicStarted: Boolean(started), pointA, pointB };
   }
 
   if (action === 'transportTransferToTarget') {

@@ -1,5 +1,6 @@
-// @purpose: Bộ điều khiển nâng hạ S-Curve, dịch chuyển ngang êm sang làn đích & nội suy mượt 60 FPS gió/mưa/ánh sáng (KHÔNG nền dốc trong Demo v5.5)
+// @purpose: Bộ điều khiển nâng hạ S-Curve, quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít), Chụp/Nhả STS & nội suy mượt gió/mưa/ánh sáng 60 FPS
 import { createAtmosphereTransition, stepAtmosphereTransition } from './DemoTimeLapseSky.js';
+import { createDemoStsAndParabolicRunner } from './DemoStsAndParabolicRunner.js';
 
 const smoothstep = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -76,9 +77,10 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
   return tautMasterY + 0.56;
 }
 
-export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
+export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
   let hoistJob = null, lateralJob = null, weatherRamp = null, atmoJob = null;
-  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; };
+  const parabolicRunner = createDemoStsAndParabolicRunner({ getState, getPhy, getWin });
+  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; parabolicRunner.cancelAll(); };
   const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 
   const startHoistSCurve = (mode = 'trialLift', { durationSec } = {}) => {
@@ -218,9 +220,26 @@ export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
       if (u >= 1) { syncDomSliderQuiet('rng-wind-speed', Math.round(weatherRamp.toWind * 10) / 10); syncDomSliderQuiet('rng-rain-mmh', Math.round(weatherRamp.toRain)); weatherRamp = null; }
     }
 
+    const parStatus = parabolicRunner.step(safeDt);
     if (atmoJob && stepAtmosphereTransition(atmoJob, safeDt)) atmoJob = null;
-    return { hoistActive: Boolean(hoistJob), lateralActive: Boolean(lateralJob), weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta };
+    return {
+      hoistActive: Boolean(hoistJob) || parStatus.active,
+      lateralActive: Boolean(lateralJob) || parStatus.active,
+      parabolicActive: parStatus.active,
+      motionPhase: parStatus.phase,
+      camPresetOverride: parStatus.camPresetOverride,
+      weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta
+    };
   };
 
-  return { startHoistSCurve, startLateralTransfer, startPrecisionSetDown, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
+  return {
+    startHoistSCurve, startLateralTransfer, startPrecisionSetDown,
+    startParabolicTransferCycle: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startParabolicTransferCycle(opts); },
+    startStsSpreaderDock: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderDock(opts); },
+    startStsSpreaderRelease: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderRelease(opts); },
+    getCameraPresetOverride: () => parabolicRunner.getCameraPresetOverride(),
+    getMotionPhase: () => parabolicRunner.getActivePhase(),
+    startWeatherRamp, startAtmosphereTransition, step, cancelAll,
+    isHoisting: () => Boolean(hoistJob) || parabolicRunner.isActive()
+  };
 }

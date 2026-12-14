@@ -172,8 +172,11 @@ export function createDemoDirector({
     if (camera) lastCtx.camera = camera;
     if (controls) { lastCtx.controls = controls; attachInteractionListeners(lastCtx); }
     if (userOverrideChapter === currentChapterIdx) return { overridden: true, chapterIndex: currentChapterIdx };
+    const baseCue = currentCue || activeCues[0] || {};
+    const presetOv = sceneActions.getActiveCameraPresetOverride?.() || null;
+    const effCue = presetOv ? { ...baseCue, camPreset: presetOv, focusMode: presetOv === 'TWISTLOCK_MACRO' ? 'twistlock' : (presetOv === 'TOUCHDOWN_PRECISION' ? 'touchdown' : baseCue.focusMode) } : baseCue;
     return camRig.step({
-      dt, paused, cue: currentCue || activeCues[0], beat: lastBeat,
+      dt, paused, cue: effCue, beat: lastBeat,
       camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
     });
   };

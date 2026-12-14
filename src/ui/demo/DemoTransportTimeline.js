@@ -1,4 +1,4 @@
-// @purpose: 3 Kịch bản Demo Full-Track 8 Hồi v5.7 nhánh Xe–Moóc (T2T/T2G/G2T chuẩn hóa tNorm∈[0,1] khớp ~2:45 bài nhạc, CoG nghiêng, Bão, Cắt cáp bãi trống an toàn & Khóa gù)
+// @purpose: 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống)
 
 export function scaleTimelineToDuration(chapterTemplates, cueTemplates, totalDurationSec = 165.0) {
   const dur = Math.max(60, Number(totalDurationSec) || 165.0);
@@ -16,8 +16,8 @@ export function scaleTimelineToDuration(chapterTemplates, cueTemplates, totalDur
 function buildTransportChapters(modeLabel) {
   return Object.freeze([
     { id: 'reveal', tNorm: 0.00, vi: `Hồi 1 · Hero ${modeLabel}`, en: `Act 1 · Hero ${modeLabel}` },
-    { id: 'unlock', tNorm: 0.10, vi: 'Hồi 2 · Mở 4/4 Gù & Nhớm', en: 'Act 2 · Unlock 4/4 & Pretension' },
-    { id: 'transfer', tNorm: 0.22, vi: 'Hồi 3 · Gắp–Chuyển–Hạ–Khóa', en: 'Act 3 · Pick–Transfer–Seat–Lock' },
+    { id: 'unlock', tNorm: 0.10, vi: 'Hồi 2 · Chụp STS & Mở 4/4 Gù', en: 'Act 2 · STS Dock & Unlock 4/4' },
+    { id: 'transfer', tNorm: 0.22, vi: 'Hồi 3 · Parabol & Căn Gù Khít', en: 'Act 3 · Parabolic & Precision Seat' },
     { id: 'cog', tNorm: 0.38, vi: 'Hồi 4 · Lệch Tâm CoG ≥6°', en: 'Act 4 · Eccentric CoG Tilt' },
     { id: 'storm', tNorm: 0.52, vi: 'Hồi 5 · Bão Cấp 8–9', en: 'Act 5 · Force 8–9 Storm' },
     { id: 'rupture', tNorm: 0.68, vi: 'Hồi 6 · Cắt 1 Cáp Bãi Trống', en: 'Act 6 · Safe Pad 1-Sling Cut' },
@@ -41,34 +41,22 @@ function buildTransportCues({ mode, unlockParams, setDownParams, relockRigId, mo
       action: 'transportUnlockTwistlocks', params: unlockParams
     },
     {
-      tNorm: 0.16, chapter: 1, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'fly', orbitDir: 1, yawRate: 0.10, pitchTarget: 0.34, distMult: 1.08, focusMode: 'rig',
-      vi: '⚡ NHỚM CÁP S-CURVE + VÉC-TƠ LỰC 3D, CUNG GÓC SLING β/α & THƯỚC CAO ĐỘ',
-      en: '⚡ S-CURVE PRE-TENSION + LIVE 3D FORCE VECTORS, SLING ANGLE & RULER',
-      action: 'pretensionSmooth', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durationSec: 3.2 }
+      tNorm: 0.155, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.66, pitchTarget: 0.25, distMult: 0.56, focusMode: 'cargo',
+      vi: '⚡ CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → NHỚM CHỈNH → KHÓA LED XANH) / NHỚM CÁP S-CURVE',
+      en: '⚡ STS DOCKING (FLIPPERS 0° → MISALIGN → RE-HOIST → GREEN LOCK) / S-CURVE PRE-TENSION',
+      action: 'demoStsDockContainer', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durSec: 5.4 }
     },
     {
-      tNorm: 0.22, chapter: 2, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'follow', pitchTarget: 0.31, distMult: 1.08, focusMode: 'cargo',
-      vi: '▶ HỒI 3 · NHẤC TÁCH CONTAINER (+3.2 m) — ĐẦU KÉO & RƠ-MOÓC ĐỨNG YÊN Y = 0.00 m',
-      en: '▶ ACT 3 · CLEAN LIFT-OFF (+3.2 m) — TRACTOR & TRAILER STATIONARY AT Y = 0.00 m',
-      action: 'trialLiftSmooth', params: { clearFirst: true, angleGizmo: true, vectors: true, durationSec: 4.5 }
-    },
-    {
-      tNorm: 0.265, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.28, distMult: 0.98, focusMode: 'cargo',
-      vi: '🎥 BAY BÁM CONTAINER SANG LÀN ĐÍCH — CHUYỂN ĐỘNG ÊM ÁI, 0 mm VA CHẠM',
-      en: '🎥 CHASE-TRACK TRANSFER ACROSS TO TARGET LANE — ZERO COLLISION',
-      action: 'transportTransferToTarget', params: { clearFirst: true, durSec: 6.5 }
-    },
-    {
-      tNorm: 0.315, chapter: 2, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.56, pitchTarget: 0.22, distMult: 0.70, focusMode: 'touchdown', focusRigId: relockRigId || 'A',
-      vi: '🎯 GÓC THẤP CHÍNH XÁC — HẠ ĐẶT CONTAINER CHẠM KHÍT <= 5 mm LÊN ĐÍCH',
-      en: '🎯 PRECISION LOW ANGLE — SEATING CONTAINER FLUSH (<= 5 mm) AT TARGET',
-      action: 'transportPrecisionSetDown', params: { ...setDownParams, durSec: 6.0 }
+      tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.29, distMult: 1.04, focusMode: 'cargo',
+      vi: '▶ HỒI 3 · QUỸ ĐẠO PARABOL A → B · HẠ RÙA LỆCH NHẸ → NHỚM +0.38m → MICRO-JOG CĂN TÂM 4 GÙ!',
+      en: '▶ ACT 3 · PARABOLIC ARC A → B · CREEP MISALIGN → +0.38m RE-HOIST → MICRO-JOG PRECISION SEAT!',
+      action: 'transportParabolicTransferCycle', params: { ...setDownParams, relockRigId, clearFirst: true, arcHeightM: 3.2, durSec: 21.0 }
     },
     {
       tNorm: 0.355, chapter: 2, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.76, pitchTarget: 0.24, distMult: 0.36, focusMode: 'twistlock', focusRigId: relockRigId || 'A',
-      vi: relockRigId ? `🔒 KHÓA CHẶT 4/4 GÙ TWISTLOCK XE ${relockRigId} (0° → 90°) — HOÀN TẤT SANG TẢI!` : '✅ XÁC NHẬN HẠ ĐẶT AN TOÀN TRÊN SÀN BÊ TÔNG Y = 0.00 m!',
-      en: relockRigId ? `🔒 LOCKING 4/4 TWISTLOCKS ON RIG ${relockRigId} (0° → 90°) — TRANSFER COMPLETE!` : '✅ CONCRETE PAD TOUCHDOWN VERIFIED AT Y = 0.00 m!',
-      action: relockRigId ? 'transportRelockTwistlocks' : 'setVisualOverlays', params: relockRigId ? { rigId: relockRigId } : { clearFirst: true, ruler: true }
+      vi: relockRigId ? `🔒 KHÓA CHẶT 4/4 GÙ XE ${relockRigId} (0° → 90°) & NHẢ NGÁNG STS (+1.2 m)!` : '✅ NGỒI KHÍT BÃI Y = 0.00 m — MỞ GÙ STS & RÚT NGÁNG LÊN +1.2 m!',
+      en: relockRigId ? `🔒 LOCKING 4/4 TWISTLOCKS RIG ${relockRigId} (0° → 90°) & RELEASING STS (+1.2 m)!` : '✅ SEATED FLUSH AT Y = 0.00 m — UNLOCKING STS & LIFTING CLEAR (+1.2 m)!',
+      action: 'demoStsReleaseSpreader', params: { relockRigId, durSec: 3.2 }
     },
     {
       tNorm: 0.38, chapter: 3, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'angle', targetYaw: 0.36, pitchTarget: 0.25, distMult: 1.08, focusMode: 'cargo',
@@ -114,8 +102,8 @@ function buildTransportCues({ mode, unlockParams, setDownParams, relockRigId, mo
     },
     {
       tNorm: 0.93, chapter: 7, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.06, pitchTarget: 0.42, distMult: 1.48, focusMode: 'rig',
-      vi: `🏆 HỒI 8 · HOÀN TẤT ${modeTitleVi} · SAFELIFT3D v5.7 DIGITAL TWIN`,
-      en: `🏆 ACT 8 · ${modeTitleEn} COMPLETE · SAFELIFT3D v5.7 DIGITAL TWIN`,
+      vi: `🏆 HỒI 8 · HOÀN TẤT ${modeTitleVi} · SAFELIFT3D v5.9 DIGITAL TWIN`,
+      en: `🏆 ACT 8 · ${modeTitleEn} COMPLETE · SAFELIFT3D v5.9 DIGITAL TWIN`,
       action: 'outroCraneOut', params: { clearFirst: true, preset: 'sunset', windMs: 3.5, rainMmH: 0 }
     }
   ]);
