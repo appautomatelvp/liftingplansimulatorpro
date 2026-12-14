@@ -29,8 +29,8 @@ export function formatSmartToggleDescriptor(kind, value, isEn = false) {
       colorHex: locked ? '#DC2626' : '#16A34A',
       icon: locked ? '🔒' : '🔓',
       label: locked
-        ? (isEn ? '🔒 Twistlock: LOCKED 90°' : '🔒 Gù: ĐÃ KHÓA 90°')
-        : (isEn ? '🔓 Twistlock: UNLOCKED 0°' : '🔓 Gù: MỞ KHÓA 0°')
+        ? (isEn ? '🔒 STS Lock: LOCKED 90°' : '🔒 Gù STS: KHÓA 90°')
+        : (isEn ? '🔓 STS Lock: UNLOCKED 0°' : '🔓 Gù STS: MỞ 0°')
     };
   }
   const cur = String(value || '40ft');
@@ -122,11 +122,12 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
 
     const lockBtn = dock.querySelector('[data-smart-toggle="twistlock"]');
     if (lockBtn) {
-      const d = formatSmartToggleDescriptor('twistlock', isLockActive(st), isEn);
+      const d = formatSmartToggleDescriptor('twistlock', st?.stsTwistlocksLocked !== false, isEn);
       lockBtn.dataset.state = d.state;
       lockBtn.textContent = d.label;
-      lockBtn.style.display = (isSts || hasTransport) ? 'inline-flex' : 'none';
+      lockBtn.style.display = isSts ? 'inline-flex' : 'none';
     }
+    win?.__SAFELIFT_TRAILER_QUICKBAR__?.sync?.();
 
     const cycleBtn = dock.querySelector('[data-smart-cycle="sts-size"]');
     if (cycleBtn) {

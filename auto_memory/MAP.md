@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:16 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: ed779e6 feat(ui): v6.1 Pha 4 - Full-Width 16:9 landing & academy (1760px/95vw), Tab 3 collapsible >=74% 3D & 0px overlap dynamic bottom dock clearance (14 minutes ago)
-Tổng: 744 file, 138641 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:33 | Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit cuối: 137dc7d test(v61): Pha 5 - Golden Tests v6.1 (121/121 Vitest 675 tests), 3/3 1080p Chromium E2E captures (0px dock overlap, Full-Width 16:9, Auto-Contrast) & full auto_memory sync (18 minutes ago)
+Tổng: 745 file, 138919 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -169,7 +169,7 @@ Tổng: 744 file, 138641 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 106 |  |
+| `src/app/boot.js` | 108 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -656,7 +656,7 @@ Tổng: 744 file, 138641 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
 | `src/styles/unified_popup_system.css` | 227 | Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) |
-| `src/styles/workspace_16x9_dock.css` | 119 | Bố cục Workspace 16:9 rộng thoáng (>=72% viewport 3D) & Floating Dock Smart Toggle Buttons (Flipper, Twistlock, Cycle Size, Màu tương phản) |
+| `src/styles/workspace_16x9_dock.css` | 160 | Bố cục Workspace 16:9 rộng thoáng (>=72% viewport 3D) & Floating Dock Smart Toggle Buttons (Flipper, Twistlock, Cycle Size, Màu tương phản) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
 | `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
 | `src/ui/ContainerAnatomyAppBridge.js` | 159 | Cầu nối mỏng kích hoạt Interactive Anatomy Inspector (Hover giải mã + Chú thích toàn bộ ISO Callout) cho cả /academy/ và /app/ |
@@ -686,10 +686,11 @@ Tổng: 744 file, 138641 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/LiftMissionUiController.js` | 248 | Bảng điều khiển Lộ trình A→B & Xoay hướng (Lift Mission Planner), Dây mồi Tagline (Line of Fire) & Vật cản Hàng hải trong Tab 6 |
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
-| `src/ui/SmartRiggingDockController.js` | 215 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
+| `src/ui/SmartRiggingDockController.js` | 216 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
+| `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
-| `src/ui/TransportScenarioPanel.js` | 206 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
+| `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
 | `src/ui/VisualContrastPopover.js` | 136 | Popover chọn màu tương phản nhanh cho 4 nhóm vật thể 3D (Container, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |

@@ -37,6 +37,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     if (resetCargoPose) { win.resetToInitialPreLiftState?.(); win.SafeLiftUnifiedPhysics?.reset?.(); }
     win.sceneRenderer?.invalidateShadows?.();
     win.sceneRenderer?.render?.(1 / 60);
+    win.__SAFELIFT_TRAILER_QUICKBAR__?.sync?.();
     return layout;
   };
 
@@ -158,7 +159,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
         <span class="font-bold text-[10.5px] text-amber-300">🚛 ${isEn ? '6.0 Strict Coupled Fleet (SI 1:1)' : '6.0 Xe Đầu Kéo & Rơ-Moóc (Khớp 4/4 SI)'}</span>
         <span class="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 border border-slate-700">4/4 Strict</span>
       </div>
-      <div class="grid grid-cols-2 gap-1.5">${modeBtns}</div>${rigsHtml}${renderInterlockSlot(st, layout, isEn)}</div>`;
+      <div class="grid grid-cols-2 gap-1.5">${modeBtns}</div>${renderInterlockSlot(st, layout, isEn)}${rigsHtml}</div>`;
 
     mount.querySelectorAll('[data-transport-mode]').forEach((b) => b.addEventListener('click', () => {
       const s = getState(); if (!s) return; s.transportMode = b.dataset.transportMode || 'none'; syncAll({ resetCargoPose: true }); renderPanel();
