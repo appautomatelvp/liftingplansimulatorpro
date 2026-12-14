@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:58 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: e7f2e1f feat(v5.2-pha4): add Interactive ISO 6346 Anatomy Inspector (Hover 30Hz, Leader Line, Mod-11, Live Swap & ISO Callout) in /academy/ & /app/ (16 minutes ago)
+Cập nhật: 2026-12-14 17:00 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 811216d test(v5.2-pha5): add v5.2 ISO 6346 & surface-lock Golden Tests, 1080p E2E & sync project memory (6/6 gates PASS) (2 minutes ago)
 Tổng: 697 file, 128197 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)

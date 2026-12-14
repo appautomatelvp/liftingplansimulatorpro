@@ -1,41 +1,36 @@
-# SafeLift3D v5.2 — Chuẩn hóa Ký hiệu Container ISO 6346 / IMDG 1:1, Khóa Bề Mặt 0 mm Bay & Hệ Thống Soi Giải Phẫu Tương Tác
+# SafeLift3D v5.3 — Đại tu Vật lý AAA Đa vật thể Đầu kéo–Rơ-moóc (Single-World Rapier3D CCD, Trọng lượng thực, Bứt gãy Kingpin & Móp Hư hỏng Khi Rơi)
 
-- **STATUS:** `DONE`
-- **Nhánh thực thi:** `draft/safelift3d-v5-2-iso6346-anatomy-surface-lock` (tách từ mốc `v5.1` đã xanh 6/6 cổng, có backup checkpoint)
-- **Khóa `[LOCK-01..06]` & Physics Quarantine:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, rad`, 0 DOM, 0 Three.js); **0% thương hiệu hãng thứ 3** (dùng White-Label trung tính `ISOU`, `INTL CLASS · ISO 1496`, `MARITIME LOGISTICS`, `ISO-BUILD`); mọi file mới/sửa `< 250` dòng; giữ `shadowCasters < 1200`.
-- **Phát hiện thực địa từ quét `.glb` thật (`22G1`, `22U6`, `22T6`):**
-  - Cửa sau Dry/HC/Reefer/Hard-Top có sẵn 2 primitive lỗi cũ `left_door_stencil` & `right_door_stencil` trên `Door_Left_Pivot` (`+Z`) & `Door_Right_Pivot` (`-Z`), cùng 4 thanh khóa `dark_steel/galv_steel` tại khoảng `Z_local ≈ ±0.45 m` & `±0.94 m` → ẩn 2 primitive cũ, đo chính xác 4 thanh khóa thực tế để chia đúng **4 khoang sạch `Bay L1 / L2 / R1 / R2`** (0 mm đè thanh khóa, 0 chấm đen lỗi texture).
-  - ISO Tank `22T6` có sẵn primitive tĩnh lỗi `imdg_placard` (bị kẹt sau thang `galv_steel`) và `tank_plate` → ẩn 2 primitive tĩnh này, đo `Tank_Vessel` (`R ≈ 1.076 m`), `Tank_Frame` & `ladderBBox` để gắn khay nhôm 3D có chân thép hàn sát khung (0 mm bay, cách thang `>= 120 mm`) và uốn cong `16×4` ôm vỏ trụ bồn (`<= 4 mm`).
+- **STATUS:** `ACTIVE`
+- **Nhánh thực thi:** `draft/safelift3d-v5-3-aaa-transport-physics` (tách từ mốc `v5.2` đã xanh 6/6 cổng, có backup checkpoint)
+- **Mở khóa có kiểm soát `[LOCK-01]` (đã được Founder phê duyệt):** Chỉ bổ sung API tối thiểu vào `src/core/physics-world/RapierBackend.js` (`<= 250` dòng: `generic` joint khóa 3 trục tịnh tiến `Tx/Ty/Tz` + giới hạn góc Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`) và `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng: nâng `substeps = 8`). **KHÓA CỨNG LẠI `[LOCK-01]`** trong `STATE.md` ngay sau khi pass toàn bộ Golden Tests. **0 chạm `[LOCK-02..06]`**.
+- **Chẩn đoán nguyên nhân gốc 4 lỗi v5.1 đã bắt tại trận:**
+  1. **Lỗi tách rời 2–3 m & chìm âm sàn (`Y < 0`):** `TransportTractorBody_A` đặt tâm pivot Three.js tại `(0,0,0)` trong khi mesh đầu kéo nằm lệch `+5.5 m` bên trong → xoay `-20°` quanh `(0,0,0)` kéo mũi đầu kéo cắm `-1.88 m` dưới sàn và xé rời mâm kéo `2.5 m`! **Cách sửa tận gốc:** đặt tâm pivot Three.js trùng khít `worldBodyOrigin` (và áp dụng công thức ngược `meshOrigin = worldPos - R(q) * localOffset`) + **Post-Solve Hard Floor Clamp (`minY >= -0.008 m`)**.
+  2. **Lỗi xuyên thùng xe / xuyên Xe B:** Bổ sung đầy đủ **5 khối Compound Collider cho Đầu kéo** + **4 khối cho Rơ-moóc** trong **cùng 1 Rapier3D World** cho cả Xe A & Xe B (khoảng cách tim `>= 5.2 m`), kích hoạt va chạm rắn kể cả khi gù đã mở (`UNLOCKED`).
 
-## Các bước thực thi (5 Pha MVP — <= 3 file mới/bước, mọi file < 250 dòng)
+## Các bước thực thi (5 Pha MVP — mọi file < 250 dòng)
 
-- [x] **Pha 1 — Bộ Giải mã Chuẩn ISO 6346 & Danh mục 16 Vùng Giải phẫu Thuần SI (`src/core/`):**
-  - Tạo `src/core/Iso6346Decoder.js` (`< 220` dòng, thuần SI): giải mã 11 ký tự (`ownerCode`, `categoryId` `U/J/Z`, `serialNumber`, `checkDigit` kèm bảng diễn giải thuật toán **Mod-11 từng bước**, xử lý dư `10 → 0`), giải mã 4 ký tự Size/Type cho đủ **35 mã ISO** trong `IsoContainerCatalog.js`, tính & xác minh `maxGrossKg === tareKg + payloadKg` (kg/lb & m³/ft³).
-  - Tạo `src/core/ContainerAnatomyCatalog.js` (`< 220` dòng, thuần SI): định nghĩa đủ **16 vùng giải phẫu chuẩn ISO 6346 / CSC / ISO 17712 / IMDG** song ngữ VI/EN (kích thước `mm`, quy định vị trí, ý nghĩa vận hành, cờ `swappable`, họ container áp dụng).
+- [ ] **Pha 1 — Hồ sơ Trọng lượng thực SI, CoG & 5+4 Compound Colliders chính xác tới từng bánh (`src/core/`):**
+  - Cập nhật `src/core/TransportPhysicsProfile.js` (`< 240` dòng, thuần SI):
+    - Áp trọng lượng thực theo phân khúc cho đủ **18 Đầu kéo** (`4×2`: `6,800–7,500 kg`, `6×4`: `8,400–9,600 kg`, `8×4`: `11,200–13,200 kg`, CoG lệch trước Fifth-Wheel `1.6–2.2 m`, `Y ≈ 1.05 m`) & **32 Rơ-moóc** (`20ft xương`: `3,600–4,200 kg`, `40/45ft xương`: `5,500–6,400 kg`, `Flatbed 40ft`: `7,000–8,200 kg`, `Lowboy`: `10,500–16,000 kg`, CoG `55–60%` về đuôi, `Y ≈ 0.78–0.92 m`).
+    - Xây hàm thuần `buildVehicleCompoundColliders(spec)` sinh đủ **5 khối đầu kéo** (Cabin+Cản trước, Chassis+Fifth-Wheel, Bánh trước `Y=0`, Bánh sau `Y=0`, Bình dầu/Bậc) và **4 khối rơ-moóc** (Dầm sàn `deckTopY`, Cổ ngỗng, Cụm bánh sau `Y=0`, Chân chống+Cản sau), kèm `computeLowestWorldCornerY(boxes, tf)` cho Hard Floor Guard.
 
-- [x] **Pha 2 — Đại tu Cửa Sau Container 4 Khoang Chuẩn ISO 6346 (`Bay L1/L2/R1/R2`):**
-  - Tạo `src/graphics/IsoDoorStencilRenderer.js` (`< 230` dòng): đo thực tế 4 thanh khóa `Rod #1..#4`, tay nắm & mặt ngoài `Door_Left_Pivot` / `Door_Right_Pivot`; ẩn primitive cũ `left_door_stencil` / `right_door_stencil`; dựng Canvas độ phân giải cao (`1024×2048`, `SRGBColorSpace`, max anisotropy, tự đổi chữ Trắng/Đen chuẩn tương phản WCAG 2.1 theo màu sơn vỏ) gắn làm con trực tiếp của từng cánh cửa (`+2.0 mm` Raycast) cho đủ 4 khoang:
-    - `Bay L1`: Logo chủ sở hữu trung tính + vùng chừa sạch cho Biển CSC `235×270 mm` + tem `PES` (cách `Rod #1 >= 25 mm`, tay nắm `>= 20 mm`).
-    - `Bay L2`: Huy hiệu Đăng kiểm trung tính `INTL CLASS · ISO 1496` sắc nét (hết lỗi đen đặc) + khoảng trống `~550 mm` dành riêng cho Biển IMDG `250×250 mm`.
-    - `Bay R1`: `ISOU` (chữ `100 mm`) + 4 nhãn `MAX. GROSS / TARE / PAYLOAD / CU. CAP.` (`50 mm`).
-    - `Bay R2`: `200036 [0]` (`100 mm`, cách mép ron `>= 40 mm`) + Mã `45G1/22G1/...` (`100 mm`) + 4 cặp số liệu kg/lb & m³/ft³ thẳng hàng 100% + Tam giác High Cube `2.9m / 9'6"` (chỉ HC) / nhãn `ISO-BUILD`.
-  - Tích hợp gọn vào `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` và `src/academy/academy_3d_viewer.js`.
+- [ ] **Pha 2 — Mở khóa tối thiểu `[LOCK-01]`, Khớp Kingpin Cứng 0 mm & Bứt gãy Chốt Quá tải (`125 kN` + Fatigue):**
+  - Cập nhật tối thiểu `src/core/physics-world/RapierBackend.js` (`<= 250` dòng) & `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng): nâng `substeps = 8`, `solverIterations = 16`, thêm khớp `generic` khóa `Tx/Ty/Tz` + angular limits Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`.
+  - Đại tu `src/rigging/TransportMultibodyPhysics.js` (`< 245` dòng):
+    - Đồng bộ Three.js ↔ Rapier3D đúng tâm pivot (`0.000 mm` lệch, khoảng cách Kingpin ↔ Fifth-Wheel luôn `<= 0.025 m` trước khi gãy!).
+    - Áp dụng **Post-Solve Hard Floor Guard** cho tất cả thân xe A/B & moóc A/B (`minY >= -0.008 m`).
+    - Tính lực kéo đứng + mỏi treo ngược `F_kingpin = m_tractor * (g + max(0, ay)) * (1 + 0.025 * |pitchDeg|) + F_impact` so với `F_break = 125 kN`; khi quá tải / treo `> 0.35 m` quá `1.8–3.5 s` (bật mặc định, có nút tắt) → hủy khớp (`KINGPIN_SHEARED`), tạo xung giật ngược Newton III, đầu kéo rơi tự do `-9.81 m/s²` xuống sàn bê tông!
 
-- [x] **Pha 3 — Khóa Bề Mặt 0 mm Bay Trên Mọi Container & ISO Tank + Đổi Tem Động:**
-  - Tạo `src/graphics/SurfaceConformalDecal.js` (`< 180` dòng): tập hợp Raycast 5 điểm khóa đỉnh sóng tôn (`+2.0 mm`), bộ kiểm tra cấm chồng lấn `forbiddenRects` (0 mm đè bảng trọng lượng / số công / 4 thanh khóa / biển CSC), đo `Tank_Vessel` / `Tank_Frame` / `ladderBBox`, uốn cong lưới `16×4` trên trụ bồn (`R_tank + 2.5 mm`) & dựng chân giá thép 3D nối khay nhôm placard vào khung thép ISO Tank.
-  - Cập nhật `src/graphics/MaritimeTagPlacer.js` & `src/graphics/ContainerMaritimeTagsHook.js`:
-    - 2 vị trí bấm Seal thực tế trên `Door_Right_Pivot` (`Rod #3` Handle Retainer Hasp `#1` mặc định + Lower Cam-Keeper Eyelet TIR `#2` ở đáy `Rod #3`, cho phép chọn `#1 / #2 / Cả 2 / Tắt`) + Thẻ treo CY móc cần tay nắm `Rod #3` (cách lẫy `80 mm`).
-    - Trên ISO Tank (`22T6`, `22T8`, `42T6`): ẩn `imdg_placard` & `tank_plate` tĩnh lỗi; đặt khay nhôm + Placard + UN cam + Biển áp suất **ngoài hoàn toàn `ladderBBox` (`>= 120 mm`)** gắn chặt vào khung thép; Tam giác điện cao thế `150 mm` sát cạnh ngoài chân thang (`Y ≈ 1.15 m`); uốn cong tem thân trụ bồn.
-    - Đánh dấu `userData.swappableSlot = true` + API đổi tem động đồng bộ đủ 4 mặt chuẩn IMDG Code (không rò VRAM).
+- [ ] **Pha 3 — Va chạm Hư hỏng AAA, Móp Lưới Thật & Phục hồi 100% khi Reset:**
+  - Tạo mới `src/rigging/TransportImpactDestruction.js` (`< 220` dòng): phát hiện va đập `v_impact > 1.8 m/s`, tính động năng $E_k = \frac{1}{2} m v^2$, gọi `DynamicMeshDentingEngine` nén lún cục bộ cabin/cản/thành moóc (`0.18–0.35 m`) + vết trầy tối màu, phát tia lửa + bụi bê tông (`ImpactDestructionFX`), dán decal nứt sàn (`spawnFloorImpactDecal`), rung camera nhẹ & âm thanh va đập CC0 (`PhysicsImpactAudio.js`).
+  - Nối `healAll()` vào `src/sim/session/modules/FullResetHealHelper.js` & cập nhật `src/ui/TransportHazardHud.js` hiển thị `% Hư hại`, lực va đập đỉnh (`kN`), trạng thái `KINGPIN SHEARED — TRACTOR DROPPED!` & bài học an toàn.
 
-- [x] **Pha 4 — Hệ Thống Soi Giải Phẫu Tương Tác ISO 6346 / IMDG Cho Sinh Viên (`ContainerAnatomyInspector`):**
-  - Tạo `src/graphics/ContainerAnatomyHotspots.js` (`< 210` dòng): sinh 16 hitbox 3D vô hình (`0` shadowCaster) + khung highlight viền vàng/xanh `#F59E0B/#38BDF8` bám đúng từng vùng trên cửa sau (gắn con cánh cửa để xoay theo khi mở cửa), vách hông, nóc, gù góc, lỗ xe nâng, vị trí Seal #1/#2 & tem đang gắn.
-  - Tạo `src/ui/ContainerAnatomyInspectorUi.js` (`< 230` dòng) + `src/styles/iso_anatomy_inspector.css` (`< 140` dòng):
-    - Hover (throttled 30 Hz) hiện Thẻ giải mã VI/EN + đường dẫn SVG (Leader Line), tách màu 4 phần mã ISO + hiển thị bảng tính **Check Digit Mod-11**, giải nghĩa 4 ký tự Size/Type, quy cách kích thước `mm`, vị trí & nút nhanh **"Đổi tem / Đổi vị trí Seal"** khi Click ghim thẻ.
-    - 2 chế độ: Công tắc **"Soi chuẩn ISO (Hover)"** (bật mặc định ở `/academy/`, nút bật/tắt nhanh ở `/app/`, tự nhường khi kéo CoG/cắt cáp) & nút **"Chú thích toàn bộ (ISO Callout)"** có tự ẩn nhãn mặt khuất (backface occlusion).
-  - Nối gọn vào `/academy/` (`src/academy/academy_3d_viewer.js`) và `/app/` (`src/app/boot.js` / `ViewportPointerMoveUpHandler.js`).
+- [ ] **Pha 4 — Đồng bộ Kịch bản 2 Xe (`Moóc A ↔ Moóc B`), Panel Trọng lượng & Thanh Ứng suất Kingpin:**
+  - Cập nhật `src/graphics/TransportRigBuilder.js`, `src/rigging/UnifiedPhysicsRuntime.js`, `src/sim/physics/step_engine.js`, `src/ui/TransportScenarioPanel.js`:
+    - Đặt pivot `TransportTractorBody_${id}` & `TransportTrailerBody_${id}` chuẩn tâm đồng bộ; đảm bảo cả Xe A & Xe B đều có Compound Colliders rắn trong cùng Rapier3D World (tim cách `>= 5.2 m`, 0 mm xuyên nhau).
+    - Hiển thị bảng khối lượng thực (`Đầu kéo + Moóc + Hàng = Tổng tải kéo nếu quên mở gù`), thanh đo **Ứng suất Chốt Kingpin (%)**, công tắc **"Bứt gãy Kingpin khi quá tải"** & nút 1 chạm **"Hạ & Reset Xe–Moóc"**.
 
-- [x] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + Chụp Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
-  - Tạo `test/v52_iso6346_inspector_and_surface_lock.test.js` (`< 240` dòng): test Mod-11 trên 35 mã + dư `10 → 0`; `maxGrossKg === tareKg + payloadKg`; 0 giao cắt AABB giữa IMDG/CSC với Weight Table/ID/`Rod #1..#4`; Bolt Seal `<= 12 mm` tới lẫy `Rod #3`; ISO Tank khoảng cách khung `<= 5 mm`, 0 giao cắt `ladderBBox`, uốn cong trụ `<= 4 mm` trên 16 cột đỉnh; 0 thương hiệu thứ 3 & Physics Quarantine.
-  - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js`: hover >= 8 vùng giải phẫu kiểm tra nội dung VI/EN, đổi tem động sang `Class 3 Flammable Liquid` đủ 4 mặt, bật chế độ **ISO Callout**, chụp ảnh 1920×1080 cho Dry (`22G1/45G1/22U6`), ISO Tank (`22T6`), và Anatomy Inspector trên `/academy/` & `/app/`.
-  - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md` & `CANVAS_BRIDGE_BLUEPRINT.md`.
+- [ ] **Pha 5 — Kiểm Chứng Định Lượng AAA 6/6 Cổng, Khóa lại `[LOCK-01]` & Đồng bộ Bộ nhớ:**
+  - Tạo `test/v53_aaa_transport_multibody_physics.test.js` (`< 245` dòng): xác minh đủ 5 bất biến (18/18 đầu kéo `6,200–14,000 kg` & CoG trước Fifth-Wheel, 32/32 moóc `3,200–17,000 kg`; khoảng cách Kingpin↔Fifth-Wheel `<= 0.025 m` khi kéo `+3.5 m` & góc chúi mũi `15°–42°`; `minY >= -0.015 m` suốt toàn kịch bản rơi; thả container `1.2 m` `cargoMinY >= supportY - 0.015 m` + 2 xe A/B `0` xuyên; bứt gãy Kingpin + rơi + `impactDamagePct > 10%` + `dentedVertexCount > 0` + Reset phục hồi `< 0.0001 m`).
+  - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp 4 ảnh 1920×1080 nghiệm thu mắt thường (kéo bênh chạm đất, treo 0 mm tách khớp, bứt chốt rơi có móp/tia lửa, 2 xe A/B + Reset).
+  - **KHÓA LẠI `[LOCK-01]`** trong `STATE.md`, chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ toàn bộ bộ nhớ.
