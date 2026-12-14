@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:23 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: de27a78 feat(v5.3-pha2-4): single-world Rapier3D CCD 0mm Kingpin, Hard Floor Guard, 125kN breakable Kingpin, vertex denting & Panel stress HUD (9 minutes ago)
+Cập nhật: 2026-12-14 17:29 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: a34391f test(v5.3-pha5): add v5.3 AAA transport Golden Tests, 4x 1080p E2E captures, re-lock LOCK-01 & sync memory (6/6 gates PASS) (7 minutes ago)
 Tổng: 699 file, 128608 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
