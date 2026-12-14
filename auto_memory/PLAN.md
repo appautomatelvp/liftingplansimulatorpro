@@ -1,6 +1,6 @@
 # SafeLift3D v5.9 — Tối Ưu 60 FPS Diệt Đơ/Lag Hệ STS, Gắn 100% Thư Viện 35 Mã Container ISO `.glb` Thật Vào Tab 3 `/academy/` & Đại Tu Demo Quỹ Đạo Parabol + Hạ Chậm / Lệch / Nhớm Căn Gù Thực Tế
 
-- **STATUS:** `ACTIVE` (Chờ Founder duyệt gõ `làm tiếp` để chạy liên hoàn Pha 1 → Pha 4).
+- **STATUS:** `DONE` (Hoàn tất 4/4 Pha trên nhánh `draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo`, xanh 6/6 cổng `auto_verify.ps1` + `119/119` Vitest `669/669` tests + Playwright Chromium 1920×1080 `3/3` `0` lỗi console + `LOCK_DIFF_LINES=0`).
 - **Nhánh thực thi:** `draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo` (tách sạch từ `v5.8` `7639401`, đã nén backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-213314122026 (test - safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo).zip`, `392.7 MB`).
 - **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; không tạo script vá tạm; **0% thương hiệu hãng thứ 3**; `shadowCasters <= 85` cho 1 cụm STS & `< 900` toàn cảnh `/app/`; `disposeObject3D` sạch VRAM; xanh **6/6 cổng** `auto_verify.ps1`.
 
@@ -30,7 +30,7 @@
     - **Kịch bản Ngáng STS Spreader:** Hạ chụp từ `+1.6 m → +0.15 m` (Flippers `0°` DOWN), lệch nhẹ `±0.09 m` → nhớm lên `+0.32 m` → căn tâm 4 gù nóc → ngồi khít `0.000 m` → khóa STS (`0° → 90°`, LED Xanh) → gập Flippers (`180°` UP) → chạy chu trình Parabol A → B + Hạ chậm/Lệch/Nhớm căn gù → khóa gù moóc → mở khóa STS (`90° → 0°`, LED Đỏ) & nhấc ngáng trống lên `+1.2 m` tách rời nóc container!
     - Bảo toàn trọn vẹn **8 Hồi Full-Track khớp beat (~2:45)** & `slopeDeg === 0`, Hồi 4 lệch CoG `>= 6°`, Hồi 5 bão `>= 18 m/s`, Hồi 6 cắt 1 cáp bãi an toàn XPBD, Hồi 7 hoàng hôn hồi phục, Hồi 8 Outro + Snapshot/Restore 100%.
 
-- [ ] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng, Đo Hiệu Năng, Chụp Ảnh E2E 1920×1080 & Đồng Bộ Bộ Nhớ:**
+- [x] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng, Đo Hiệu Năng, Chụp Ảnh E2E 1920×1080 & Đồng Bộ Bộ Nhớ:**
   - Tạo **`test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` (`< 240L`)** xác minh: 3 file thừa v5.7 đã bị xóa; Lazy Per-Family Build (`1` dòng ban đầu); `shadowCasters <= 85`; vật liệu cached lần 2 `< 2 ms`; Smart Idle Sleep; `academy_sts_lab_cargo.js` gọi thật `loadIsoContainerGlb()` + đồng bộ mã ISO & màu WCAG 2.1; kiểm chứng 100 điểm mẫu `DemoCraneMotionProfile` (`u=0.34` đỉnh parabol `> max(yA,yB)+2.5 m`, `u≈0.68` creep `<= 0.40 m/s` & `hypot >= 0.08 m`, `u≈0.78` nhớm `>= +0.25 m`, `u=1.00` khít `<= 0.002 m`); chuỗi STS dock/release trong Demo; tất cả file `< 250L`; `0%` thương hiệu thứ 3.
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp & soi trực tiếp ảnh 1920×1080 nghiệm thu (Tab 3 Container `.glb` thật trên Tandem / OHF + OOG đa màu, và `/app/` Demo Parabol + STS) với `0` lỗi console.
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, xác nhận `LOCK_DIFF_LINES=0`, cập nhật `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md` (`<= 80L`), `PLAN.md` (`DONE`), chạy `./scripts/auto_canvas_blueprint.ps1`, `./scripts/auto_log.ps1`, `./scripts/auto_handoff.ps1`, `./scripts/auto_check.ps1`.

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 21:47 | Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit cuối: 24a3c9b feat(academy): v5.9 Pha 2 - mount real 35-code ISO GLB v8.0 containers, ISO 6346/CSC/IMDG tags & WCAG 2.1 multi-color paint into Tab 3 STS Lab (4 minutes ago)
-Tổng: 731 file, 136102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 22:04 | Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit cuối: c791d2e feat(demo): v5.9 Pha 3 - 5-phase Parabolic Crane Cycle (check-lift, arc + anti-sway, creep misalign, +0.38m rehoist + 2 micro-jogs, <=2mm seat) & STS Dock/Release choreography (17 minutes ago)
+Tổng: 732 file, 136316 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,7 +103,7 @@ Tổng: 731 file, 136102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
-| `e2e/v50_fleet_decals_twistlock.spec.js` | 230 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 241 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -807,6 +807,7 @@ Tổng: 731 file, 136102 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js` | 217 | Golden Tests v5.6 — Khóa khít gù <=3mm, diệt trùng EMPTY LIFT ONLY, dán thân trụ 24×8 & chỏm cầu 12×12 ISO Tank, 100% Ngáng STS 3D CAD, Demo 6 góc quay/4 kịch bản & dọn shim chết |
 | `test/v57_sts_dual_zero_clip_and_fulltrack_demo.test.js` | 222 | Golden Tests SafeLift3D v5.7 — Tích hợp kép STS.html (/academy/ Tab 3 + 100% /app/), Ti Ben 4 đốt 0°↔45°, Clear Deck 17 moóc, Real Sub-Mesh AABB & Demo Full-Track 8 Hồi |
 | `test/v58_sts_complete_6family_suite.test.js` | 184 | Golden Tests SafeLift3D v5.8 — Xóa sạch 100% STS cũ, kiểm chứng đủ 6 dòng QC/STS từ STS.html, Force Chain sống, Pad-Eyes <=4mm, 0% thương hiệu & <250L |
+| `test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` | 203 | Golden Tests v5.9 kiểm chứng 60 FPS STS (Singleton PBR <2ms, Lazy Build, shadowCasters<=85, Idle Sleep, xóa 3 file v5.7), ISO .glb thật Tab 3 & Demo Parabol 5 pha + STS Dock/Release |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

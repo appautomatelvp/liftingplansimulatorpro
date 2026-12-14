@@ -1,7 +1,22 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.8 (NÂNG CẤP TỪ SAFELIFT3D v5.6 / v5.7)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.9 (NÂNG CẤP TỪ SAFELIFT3D v5.8)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0C. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.9 (60 FPS HỆ STS, 100% CONTAINER ISO `.glb` v8.0 TAB 3 & DEMO QUỸ ĐẠO PARABOL + CĂN GÙ THỰC TẾ)
+- **Tối ưu 60 FPS iGPU cho toàn bộ 6 dòng STS & dọn sạch 3 file thừa v5.7:**
+  - Xóa hẳn `StsSpreaderArticulation.js`, `StsSpreaderMainFrameHelper.js`, `StsSpreaderPartsHelper.js` (`0` tham chiếu).
+  - `StsPbrTextures.js` + `StsPbrMaterials.js`: bản đồ fBm `256×256 / 3 octaves` + **Global Singleton Cache** có refCount (tạo vật liệu lần 2 **`< 0.01 ms`** `<< 2 ms`).
+  - `StsSuiteLazyFactory.js` + `StsSuiteAssembler.js`: **Lazy Per-Family Build** (chỉ dựng đúng `1` dòng ban đầu, dựng lười dòng khác khi bấm đổi) + **Dirty-Flag `getEnvelopeMetrics()`**; kiểm soát **`shadowCasters <= 85`** trên mọi dòng (`twin_sts=33`, `single_sts=25`, `tandem_sts=69`, `ohf=42`, `hook_beam=14`, `headblock=4`).
+  - `StsSpreaderMeshBuilder.js`: **Zero-Rebuild Instance Reuse** (`suite.setState` + `applyPoseInstant` `0 ms` khi đổi cỡ/Flipper/Twistlock/Tandem Gap/Swivel trong `/app/`).
+  - `academy_sts_lab.js` + `academy_sts_lab_ui.js`: **Smart Idle Sleep (`1.0 s`)** ngưng render khi rảnh (`0%` GPU), thức dậy tức thì `0 ms`, trần `DPR <= 1.5`, và hash DOM Force Chain chống ghi `innerHTML` thừa.
+- **Thư viện 35 mã Container ISO `.glb` v8.0 thật trong Tab 3 (`/academy/` & `/vi/cam-nang/`):**
+  - `academy_sts_lab_cargo.js` + `StsIsoCargoCatalogHelper.js`: gỡ 100% hộp procedural giả, nối trực tiếp vào `IsoContainerGlbLoader.js`, gắn tem ISO 6346/CSC/IMDG/ISO Tank (`ContainerMaritimeTagsHook.js`) & 8 màu sơn WCAG 2.1 + *Đa màu tự động* (`ContainerPaintAndContrast.js`, bảo vệ Reefer trắng & thân bồn ISO Tank), chia sẻ GPU `BufferGeometry` an toàn LRU cache, chống race-condition `requestToken`, tự chuyển mã cùng họ khi đổi cỡ (`45R1 → 22R1`, `OHF → 42U1` kèm kiện OOG nhô trong tĩnh không `2.0 m`), và truyền `iso` + `color` + `oog` sang `/app/`.
+- **Đại tu Demo 3D Quỹ đạo Parabol 5 Pha + Hạ chậm/Lệch/Nhớm căn gù + Chụp/Nhả Ngáng STS (`src/core/DemoCraneMotionProfile.js`, `src/ui/demo/DemoStsAndParabolicRunner.js`):**
+  - **5 giai đoạn chuẩn lái cẩu bờ QC/RTG (`u ∈ [0, 1]`):** (1) *Check-Lift* (`0..0.12`, `+0.40 m` + dừng kiểm phanh), (2) *Parabolic Transfer Arc* (`0.12..0.56`, đỉnh `H_arc ∈ [2.6, 3.8] m` + lắc con lắc `|swayRoll| <= 2.2°`), (3) *Creep Approach + Slight Misalignment* (`0.56..0.72`, `<= 0.35 m/s` xuống `yB+0.09 m` lệch `+0.11 m / -0.08 m / +1.4°` + chạm nhẹ CC0), (4) *Micro-Rehoist & 2 Micro-Jog Alignment* (`0.72..0.88`, nhớm `+0.38 m` lên `yB+0.47 m`, 2 nhịp nhích về `0.000 m / 0°`, tự chuyển camera `TWISTLOCK_MACRO`), (5) *Final Precision Seat* (`0.88..1.00`, `<= 0.22 m/s` ngồi khít `<= 2 mm` + khóa 4/4 gù).
+  - **Chu trình Ngáng STS Spreader trong Demo:** Chụp nóc (`+1.6 → +0.15 m`, Flippers `0°` DOWN, lệch `±0.09 m` → nhớm `+0.32 m` → căn tâm → ngồi khít → khóa `90°` LED Xanh → gập Flippers `180°`) và Nhả ngáng sau khi hạ (`90° → 0°` LED Đỏ → rút ngáng trống lên `+1.2 m`), giữ trọn 8 Hồi Full-Track & `slopeDeg === 0`.
 
 ---
 

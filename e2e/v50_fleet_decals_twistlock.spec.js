@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physics & 35 ISO Tags', () => {
   test('1. /app/ verifies 2-way filtered dropdowns, 3-Piece Ro-Ro (08+17+RollTrailer), Highway 04+SKELETON_40FT+45G1, AAA Kingpin physics & Reset', async ({ page }) => {
-    test.setTimeout(160000);
+    test.setTimeout(220000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
@@ -151,22 +151,33 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(650);
     await page.screenshot({ path: 'docs/ui-after/v58_4b_app_ohf_40ft.png' });
 
-    // Tab 3 STS 3D Lab on /vi/cam-nang/ (Lazy-Loaded!)
+    // Tab 3 STS 3D Lab on /vi/cam-nang/ (Lazy-Loaded + v5.9 Real 35-Code ISO GLB Library!)
     await page.goto('/vi/cam-nang/', { waitUntil: 'domcontentloaded' });
     await page.click('[data-academy-tab="sts"]');
     await expect(page.locator('[data-sts-canvas] canvas')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-sts-iso-select]')).toBeVisible({ timeout: 8000 });
+
+    // v5.9 Capture 1: Tandem 4x20ft Quad-Lift with real ISO .glb containers & Multi-Color WCAG 2.1 paint
     await page.click('[data-sts-fleet="tandem_sts"]');
     await page.click('[data-sts-mode="2x20ft_cell"]');
+    await page.selectOption('[data-sts-iso-select]', '22G1');
     await page.click('[data-sts-cam="hero"]');
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: 'docs/ui-after/v58_1_academy_tandem_quad.png' });
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: 'docs/ui-after/v59_1_academy_real_iso_tandem.png' });
+
+    // v5.9 Capture 2: OHF +2.0m auto-switches to 42U1 Open-Top real .glb + protruding OOG cargo
+    await page.click('[data-sts-fleet="ohf"]');
+    await expect(page.locator('[data-sts-iso-select]')).toHaveValue('42U1', { timeout: 6000 });
+    await page.click('[data-sts-cam="hook"]');
+    await page.waitForTimeout(1400);
+    await page.screenshot({ path: 'docs/ui-after/v59_2_academy_real_ohf_oog.png' });
 
     await page.click('[data-sts-fleet="hook_beam"]');
     await page.click('[data-sts-action="lock_lift"]');
     await page.click('[data-sts-cam="hook"]');
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: 'docs/ui-after/v58_2_academy_hookbeam.png' });
-    expect(errors, `Console/page errors in STS v5.8 views: ${errors.join(' | ')}`).toEqual([]);
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: 'docs/ui-after/v59_3_academy_hookbeam_real_glb.png' });
+    expect(errors, `Console/page errors in STS v5.9 views: ${errors.join(' | ')}`).toEqual([]);
   });
 
   test('2. /academy/ verifies 45G1 dynamic CSC/Seal/Anatomy + 28U1 Half-Height 0 tags above roof + 22T6 ISO Tank', async ({ page }) => {

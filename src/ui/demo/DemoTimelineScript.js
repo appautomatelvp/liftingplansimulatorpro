@@ -60,13 +60,13 @@ const OPEN_YARD_CUE_TEMPLATES = Object.freeze([
     action: 'setProjectionAndTheme', params: { clearFirst: true, mode2D: false, skyTime: '09:00', vectors: true, angleGizmo: true }
   },
   {
-    tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'cargo',
+    tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'rig',
     vi: '▶ HỒI 3 · QUỸ ĐẠO PARABOL A → B · HẠ RÙA LỆCH NHẸ → NHỚM +0.38m → MICRO-JOG NGỒI KHÍT!',
     en: '▶ ACT 3 · PARABOLIC ARC A → B · CREEP MISALIGN → +0.38m RE-HOIST → MICRO-JOG PRECISION SEAT!',
     action: 'demoParabolicLiftAndSeat', params: { clearFirst: true, angleGizmo: true, vectors: true, targetX: 0, targetZ: 4.8, targetSupportY: 0, arcHeightM: 3.2, durSec: 18.0 }
   },
   {
-    tNorm: 0.34, chapter: 2, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.25, distMult: 0.86, focusMode: 'cargo',
+    tNorm: 0.34, chapter: 2, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.25, distMult: 1.04, focusMode: 'rig',
     vi: '🔓 MỞ GÙ STS (90° → 0°, LED ĐỎ) & RÚT NGÁNG TRỐNG +1.2 m / XOAY YAW KIỂM TRA TĨNH KHÔNG',
     en: '🔓 UNLOCK STS (90° → 0°, RED LED) & LIFT CLEAR +1.2 m / AIRBORNE YAW VERIFICATION',
     action: 'demoStsReleaseSpreader', params: { durSec: 3.2 }

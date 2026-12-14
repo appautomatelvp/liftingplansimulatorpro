@@ -31,8 +31,8 @@ export function getCompatibleIsoOptionsForSts(fleet, mode) {
       is30ftEuScaled: bucket === 30,
       spec,
       category: spec?.category || 'dry',
-      labelVi: bucket === 30 ? `${code} (Scale 30ft EU · 9.125m)` : `${code} — ${spec?.nameVi || code}`,
-      labelEn: bucket === 30 ? `${code} (30ft EU Scaled · 9.125m)` : `${code} — ${spec?.nameEn || code}`
+      labelVi: bucket === 30 ? `${code} (Scale 30ft EU · 9.125m)` : `${code} — ${spec?.labelVi || spec?.nameVi || code}`,
+      labelEn: bucket === 30 ? `${code} (30ft EU Scaled · 9.125m)` : `${code} — ${spec?.labelEn || spec?.nameEn || code}`
     };
   }).filter((item) => Boolean(item.spec));
 }

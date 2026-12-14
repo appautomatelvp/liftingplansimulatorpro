@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 22:04 [feat] v5.9: 60 FPS STS Perf (Singleton PBR <0.01ms, Lazy Build, shadowCasters<=69, Idle Sleep, purge 3 v5.7 files), 35-code Real ISO GLB Tab 3 & 5-Phase Parabolic + STS Dock/Release Demo
+- Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit trước đó: c791d2e
+- File: StsPbrTextures,StsPbrMaterials,StsGeometryPrimitives,StsSuiteLazyFactory,StsSuiteAssembler,StsSpreaderMeshBuilder,StsIsoCargoCatalogHelper,academy_sts_lab*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,Demo*,v59_*.test.js
+
 ## 2026-12-14 21:26 [feat] SafeLift3D v5.8: xoa sach 100% STS cu va tai cau truc tron ven 1:1 6 dong thiet bi QC/STS tu STS.html cho ca Tab 3 /academy/ va /app/
 - Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit trước đó: 02ca283
 - File: src/core/sts/*,src/graphics/sts/*,src/academy/academy_sts_lab*,src/sim/cargo/meshes/StsSpreaderMeshBuilder.js,src/sim/cargo/meshes/RiggingMassBreakdown.js,src/sim/session/modules/StsSuiteControlsUi.js,test/v58_sts_complete_6family_suite.test.js
