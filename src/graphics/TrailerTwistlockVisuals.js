@@ -170,13 +170,13 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
       const corners = resolveActiveTwistlockCornersLocal(rig.trailer, { cargoL, isIsoContainer: true });
       if (!corners.length) continue;
 
-      // Mount directly onto the moving trailer rig group when present so twistlocks ride with trailer 6-DOF motion!
+      // Mount directly onto TransportTrailerBody so twistlocks move 1:1 with 6-DOF trailer pitch/lift!
       const rigGroup = parentGroup.getObjectByName?.(`TransportRig_${rig.rigId}`);
-      const host = rigGroup || parentGroup;
+      const trailerNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${rig.rigId}`);
+      const host = trailerNode || rigGroup || parentGroup;
       const markersGroup = new THREE.Group();
       markersGroup.name = `TwistlockMarkers_${rig.rigId}`;
-      if (rigGroup) {
-        // Undo rigYawRad (+90deg) so local +X/+Z matches world container span directly inside rigGroup
+      if (trailerNode || rigGroup) {
         markersGroup.rotation.y = -(rig.transform.rigYawRad || 0);
       } else {
         markersGroup.position.set(...rig.transform.rigPos);

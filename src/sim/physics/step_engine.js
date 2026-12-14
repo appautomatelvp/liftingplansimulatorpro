@@ -81,14 +81,12 @@
                 }
             }
 
+            // v5.1 Real Multibody Physics: DO NOT freeze hoist buttons! Notify warning pulse & let UnifiedPhysicsRuntime 6-DOF lift trailer + jackknife kingpin.
             const _twBridge = (typeof window !== 'undefined') ? window.__SAFELIFT_TWISTLOCK_INTERLOCK__ : null;
             const _wantLiftUp = (phy.hoistSpeed || 0) > 0 || phy.autoHoistActive || phy._trialLiftActive
                 || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.06);
-            if (_twBridge && _wantLiftUp && !_twBridge.checkLiftAllowed({ state, phy }).allowed) {
-                if ((phy.hoistSpeed || 0) > 0) phy.hoistSpeed = 0;
-                phy.autoHoistActive = false;
-                phy._trialLiftActive = false;
-                if (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y) phy.hookTarget.y = phy.hookPos.y;
+            if (_twBridge && _wantLiftUp) {
+                _twBridge.checkLiftAllowed({ state, phy });
             }
 
             if (phy.hoistSpeed !== 0) {

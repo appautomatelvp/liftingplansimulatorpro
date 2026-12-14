@@ -61,6 +61,17 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     return { triggered: true, reason: 'cylindrical_slope_roll' };
   }
 
+  // v5.1 Real Multibody Transport Physics: when trailer twistlocks are locked and crane pulls up,
+  // hand over seamlessly to 6-DOF Rapier3D (lifts trailer + bends kingpin + lifts tractor rear axles!)
+  if (state?.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+    const tw = window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.checkLiftAllowed?.({ state, phy });
+    const pullingUp = (phy?.hoistSpeed || 0) > 0 || phy?.autoHoistActive || phy?._trialLiftActive
+      || (phy?.hookTarget && phy?.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05);
+    if (tw && !tw.allowed && pullingUp) {
+      return { triggered: true, reason: 'twistlock_locked_lift' };
+    }
+  }
+
   return { triggered: false, reason: null };
 }
 

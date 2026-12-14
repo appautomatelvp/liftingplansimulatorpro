@@ -17,6 +17,7 @@ import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
 import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush, sampleSlopedPadSurfaceY } from './CargoShapeColliderFactory.js';
 import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
 import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
+import { createTransportMultibodyController } from './TransportMultibodyPhysics.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -36,12 +37,13 @@ export function installUnifiedPhysicsRuntime() {
   let enabled = true, loading = false, mode = 'normal_hoist', eventReason = null, activeScenarioKey = null;
   let bridge = null, warmBridge = null, coupler = null, rupture = null, fracture = null, impactFx = null;
   let oogVisualCenter = null, lastSnapshot = null;
+  const transportPhy = createTransportMultibodyController(window);
 
   const getScenarioKey = (s, p) => {
     const q = (v) => Math.round((Number(v) || 0) * 100);
     return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
   };
-  const disposeActiveBridge = () => { bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
+  const disposeActiveBridge = () => { transportPhy?.reset?.(); bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
   const ensureToggleBtn = () => { const stale = typeof document !== 'undefined' ? document.getElementById('btn-toggle-unified-physics') : null; if (stale?.parentElement) stale.parentElement.removeChild(stale); };
   const syncToggleLabel = () => {};
 
@@ -94,6 +96,7 @@ export function installUnifiedPhysicsRuntime() {
     }
     rupture = new DynamicRuptureHandler({ bridge: targetBridge, coupler });
     fracture = new BreakableJointFracture({ bridge: targetBridge });
+    transportPhy?.mountIntoBridge(targetBridge, state);
     bridge = targetBridge;
     activeScenarioKey = getScenarioKey(state, phy);
   }
@@ -172,6 +175,7 @@ export function installUnifiedPhysicsRuntime() {
       syncDynamicFrictionForRapier({ bridge, phy, state });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
       bridge.stepFrame(frameDt);
+      transportPhy?.stepAndSync({ bridge, state, phy, scene: window.sceneRenderer?.scene, dt: frameDt });
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
       const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });
       enforceBeamCargoNonPenetration({ bridge, phy, state });
