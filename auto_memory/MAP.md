@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 15:32 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 63660c9 feat(v5.0): add mandatory trailer twistlock safety interlock with 3D unlock animation (19 minutes ago)
+Cập nhật: 2026-12-14 15:32 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 5f53883 chore(v5.0): verify 6/6 gates and sync v5.0 memory, blueprint and tests (17 seconds ago)
 Tổng: 681 file, 125062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
