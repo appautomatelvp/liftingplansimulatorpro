@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 22:56 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: 375f5cf test(v60): Pha 5 - Golden Tests v6.0 (120/120 Vitest), 4/4 1080p Chromium E2E captures, bottom dock clearance fix & full auto_memory sync (15 minutes ago)
-Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 22:59 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: 9215505 feat(physics): v6.1 Pha 1 - UnifiedLiftDatumSolver (Cargo-Centric Hook<->STS parity, 0mm mode-switch jump & STS Twistlock unlock interlock) (3 minutes ago)
+Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -32,7 +32,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/physics/flatrack_payload.js (657 dòng)
 - src/sim/physics/footprint_rig.js (869 dòng)
 - src/sim/physics/hoist_contacts.js (1131 dòng)
-- src/sim/physics/step_engine.js (926 dòng)
+- src/sim/physics/step_engine.js (934 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (916 dòng)
 - src/sim/session/prelift_reset.js (1169 dòng)
@@ -217,6 +217,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
 | `src/core/OhfSpecs.js` | 91 | Nguồn chân lý thuần SI (0 DOM/Three.js) cho 3 mẫu Khung Nâng Quá Khổ OHF (Over-Height Frame 20ft/40ft/45ft) gắn dưới Ngáng cẩu STS Spreader |
+| `src/core/PerTrailerContactForceSolver.js` | 184 | Bộ giải lực tiếp xúc 4 góc gù & quản lý hệ treo 3-DOF độc lập tuyệt đối cho từng rơ-moóc Xe A / Xe B chuẩn SI (0 DOM/Three.js) |
 | `src/core/PhysicalCableSolver.js` | 199 |  🔒 |
 | `src/core/physics-world/CannonBackend.js` | 185 |  🔒 |
 | `src/core/physics-world/ConstraintGraph.js` | 158 |  🔒 |
@@ -254,7 +255,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StsSpreaderIsoSpecs.js` | 63 | Facade tương thích ngược cho hằng số & hàm tọa độ Ngáng STS (đọc 100% từ src/core/sts/StsSuiteSpecs.js — 0 trùng lặp) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
 | `src/core/TractorTrailerCoupler.js` | 228 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
-| `src/core/TrailerSuspensionPhysics.js` | 115 | Lõi vật lý hệ thống treo khí nén & nhíp rơ-moóc bậc 2 chuẩn SI (m*y'' + c*y' + k*(y-yEq) = 0, nhấc nảy +5..10cm, hạ lún -5..10cm, 0 DOM/Three.js) |
+| `src/core/TrailerSuspensionPhysics.js` | 150 | Lõi vật lý hệ thống treo khí nén & nhíp rơ-moóc 3-DOF (Heave + Pitch + Roll) chuẩn SI, cô lập từng xe A/B (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportCompatibilityMatrix.js` | 196 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
 | `src/core/TransportFleetCatalog.js` | 79 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
@@ -332,7 +333,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/SurfaceConformalDecal.js` | 227 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
-| `src/graphics/TrailerSuspensionVisualRig.js` | 120 | Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún theo TrailerSuspensionPhysics & đồng bộ gù Twistlock) |
+| `src/graphics/TrailerSuspensionVisualRig.js` | 130 | Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún theo TrailerSuspensionPhysics & đồng bộ gù Twistlock) |
 | `src/graphics/TrailerTipperRig.js` | 232 | Dỡ bỏ khung ben & ti ben đóng băng trên 07_container_tipper_40ft.glb, dựng Cụm Khung Ben + Ti Ben Thủy Lực 4 Đốt xoay thật 0°↔45° (0 mm xuyên container) |
 | `src/graphics/TrailerTwistlockVisuals.js` | 235 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa Raycast -Y lên mặt thép dầm Bolster thật (0 gù bay chắn bùn, 0 gù trùng đôi, xoay 90° & âm thanh CC0) |
 | `src/graphics/TransportRigBuilder.js` | 248 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
@@ -390,7 +391,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsUnifiedPhysicsAdapter.js` | 238 | Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc) |
 | `src/rigging/TransportImpactDestruction.js` | 160 | Hệ thống móp vỏ biến dạng lưới thật, trầy sơn, tia lửa/bụi bê tông, decal nứt sàn, rung camera & phục hồi 100% khi Reset cho Đầu kéo & Rơ-moóc (SafeLift3D v5.3) |
-| `src/rigging/TransportMultibodyPhysics.js` | 239 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
+| `src/rigging/TransportMultibodyPhysics.js` | 245 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 251 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng ⚠️>250 |
 | `src/rigging/UnifiedCableSync.js` | 225 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
@@ -550,7 +551,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/hoist_contacts.js` | 1131 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
-| `src/sim/physics/step_engine.js` | 926 |  ⚠️>300 |
+| `src/sim/physics/step_engine.js` | 934 |  ⚠️>300 |
 | `src/sim/PhysicsImpactAudio.js` | 72 | Bộ tổng hợp âm thanh va đập vật lý 100% Web Audio CC0 theo chất liệu (thép, tôn, gỗ, bê tông, xích, đứt cáp) & động năng rơi (SafeLift3D v4.2 Pha 3) |
 | `src/sim/plan_wizard.js` | 650 |  ⚠️>300 |
 | `src/sim/rigging.js` | 6 |  🔒 |
@@ -670,7 +671,7 @@ Tổng: 741 file, 137931 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/DemoStsAndParabolicRunner.js` | 204 | Điều phối quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít) & chu trình Chụp/Nhả Ngáng STS Spreader trong Demo 3D 60 FPS |
 | `src/ui/demo/DemoTimeLapseSky.js` | 217 | Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo |
 | `src/ui/demo/DemoTimelineScript.js` | 155 | Kịch bản Showreel Demo Full-Track 8 Hồi v5.9 chuẩn hóa tNorm∈[0,1] (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS & 6 góc quay) |
-| `src/ui/demo/DemoTransportActions.js` | 197 | Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoTransportActions.js` | 201 | Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoTransportTimeline.js` | 133 | 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |

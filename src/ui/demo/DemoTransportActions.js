@@ -128,9 +128,13 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
       pointB = { x: dt?.x ?? 0, y: yB, z: dt?.z ?? 6.2 };
     }
     const relockRigId = params.relockRigId || null;
+    const modeNow = state?.transportMode || 'none';
+    const fromSlot = params.fromSlot !== undefined ? params.fromSlot : (modeNow === 'ground_to_trailer' ? null : 'A');
+    const toSlot = params.toSlot !== undefined ? params.toSlot : (params.rigId || (modeNow === 'trailer_to_trailer' ? 'B' : (modeNow === 'ground_to_trailer' ? 'A' : null)));
     const started = transitions?.startParabolicTransferCycle?.({
       pointA, pointB, arcHeightM: params.arcHeightM ?? 3.2, durSec: params.durSec || 21.0,
       misalignX: params.misalignX ?? 0.11, misalignZ: params.misalignZ ?? -0.08, misalignYawDeg: params.misalignYawDeg ?? 1.4,
+      fromSlot, toSlot,
       onSeatLock: relockRigId ? () => executeTransportDemoAction('transportRelockTwistlocks', { rigId: relockRigId }, { state, phy, transitions, win }) : null
     });
     return { parabolicStarted: Boolean(started), pointA, pointB };

@@ -203,7 +203,11 @@
                     phy.legForceN = [0, 0, 0, 0, 0, 0, 0, 0];
                 }
                 phy.groundClearance = 0;
-                const hookY = document.getElementById('inp-hook-y');
+                if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
+            }
+
+            const hookY = document.getElementById('inp-hook-y');
                 if (hookY) {
                     phy.suppressHookInput = true;
                     hookY.value = phy.hookPos.y.toFixed(2);
@@ -297,6 +301,10 @@
                         phy.shock = Math.max(phy.shock || 1, 1.25);
                     }
                 });
+            }
+
+            if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 
             const hookY = document.getElementById('inp-hook-y');

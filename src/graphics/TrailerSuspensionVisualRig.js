@@ -60,7 +60,9 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
 
   const suspState = createTrailerSuspensionState({
     initialLoadT: Number(opts.initialLoadT) || 0,
-    trailerLengthM: Number(opts.trailerLengthM) || 12.2
+    trailerLengthM: Number(opts.trailerLengthM) || 12.2,
+    trailerWidthM: Number(opts.trailerWidthM) || 2.438,
+    datum: opts.datum || 'relative'
   });
 
   let linkedTwistlocks = [];
@@ -74,11 +76,12 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     }
   };
 
-  const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad) => {
+  const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad, rollRad = suspState.rollRad) => {
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
     chassisSprungGroup.position.y = offsetY;
     chassisSprungGroup.rotation.x = pitchRad;
+    chassisSprungGroup.rotation.z = rollRad;
     for (let i = 0; i < linkedTwistlocks.length; i++) {
       const n = linkedTwistlocks[i];
       if (!n?.position) continue;
@@ -93,22 +96,29 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
 
   const step = (dt = 1 / 60) => {
     const out = stepTrailerSuspension(suspState, dt);
-    applyPose(out.offsetY, out.pitchRad);
+    applyPose(out.offsetY, out.pitchRad, out.rollRad);
     return out;
   };
 
   const reset = (initialLoadT = suspState.referenceLoadT) => {
-    const fresh = createTrailerSuspensionState({ initialLoadT, trailerLengthM: suspState.trailerLengthM });
+    const fresh = createTrailerSuspensionState({
+      initialLoadT, trailerLengthM: suspState.trailerLengthM, trailerWidthM: suspState.trailerWidthM, datum: suspState.datum
+    });
     Object.assign(suspState, fresh);
-    applyPose(0, 0);
+    applyPose(suspState.offsetY, 0, 0);
   };
+  applyPose(suspState.offsetY, 0, 0);
 
   const rig = {
+    slotId: opts.slotId || 'A',
+    baseSupportY: Number(opts.baseSupportY) || 1.45,
+    deckFootprintWorld: opts.deckFootprintWorld || null,
     wheelsAxlesGroup,
     chassisSprungGroup,
     wheelMeshCount: wheelMeshes.length,
     chassisMeshCount: chassisMeshes.length,
     state: suspState,
+    getSupportTopY: () => (Number(opts.baseSupportY) || 1.45) + suspState.heaveY,
     bindTwistlockNodes,
     setLoadT,
     step,

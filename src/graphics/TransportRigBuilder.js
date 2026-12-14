@@ -200,7 +200,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           trailerObj.userData.clearDeckEnvelope = clearEnv;
           twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
           const initLoadT = rig.role === 'source' ? (Number(state?.weight) || 24) : 0;
-          const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { initialLoadT: initLoadT, trailerLengthM: rig.trailer?.dimsM?.L || 12.2 });
+          const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: (Number(tf.deckY) || 1.45), deckFootprintWorld: tf.deckFootprintWorld, trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
           root.userData.suspensionRigs = root.userData.suspensionRigs || {};
           root.userData.suspensionRigs[rig.rigId] = suspRig;
         }
