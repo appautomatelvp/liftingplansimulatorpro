@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 00:11 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: 4ec25fe test(v70): Pha 4 - 50-Seed Chaos Monte-Carlo Golden Tests (123/123 Vitest 683 tests), 6/6 gates PASS, re-lock [LOCK-01] & full auto_memory sync (12 minutes ago)
-Tổng: 752 file, 140504 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 00:14 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: 0388221 feat(watchdog): v7.1 Pha 1 - 3D Scene Reality Watchdog (6 AAA rules, ?aaa_probe=1, 0% idle overhead) (3 minutes ago)
+Tổng: 753 file, 140743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -703,6 +703,7 @@ Tổng: 752 file, 140504 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
 | `studio/index.html` | 77 |  |
 | `tailwind.config.js` | 12 |  |
+| `test/aaa_mechanics_ground_truth.test.js` | 218 | Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 142 cặp Xe–Moóc) |
 | `test/academy_2d_hub.test.js` | 60 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
 | `test/admin_users.test.js` | 56 |  |
 | `test/all_16_cargos_hyper_realism.test.js` | 132 | Bộ kiểm thử Golden Physics Gate cho toàn bộ 16 loại hàng (chiều cao thực trueTopY, đà kê dunnage đúng trục, collider ghép Rapier3D, dấu nền dốc -tan(slope), chống lăn lộn ngược & chống báo gãy giả khi đứng yên) |
@@ -827,7 +828,7 @@ Tổng: 752 file, 140504 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
 | `test/v61_cargo_datum_truck_physics_autocontrast_16x9.test.js` | 193 | Golden Tests v6.1 kiểm chứng Điểm nâng Cargo-Centric (STS ↔ Hook + Unlock Interlock), Nhún 3-DOF độc lập Xe A/B, Auto-Contrast WCAG & Bố cục Full-Width 16:9 |
 | `test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` | 146 | Golden Tests v6.2 kiểm chứng Mở/Khóa Gù Moóc Xe A/B + 4 góc + chặn mở khi treo, Khóa tương thích moóc 40/45ft, Demo Hồi 4 STS 4 cáp & Cinema Demo HUD |
-| `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` | 176 | Chaos Monte-Carlo Golden Tests v7.0 (50 hạt giống ngẫu nhiên seed=1..50 trong Rapier3D WASM, UniversalSocketAndLockGraph ISO 1161 250kN, N-body Contact Pairs & Black-Box Scorer) |
+| `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` | 197 | Chaos Monte-Carlo Golden Tests v7.0 (50 hạt giống ngẫu nhiên seed=1..50 trong Rapier3D WASM, UniversalSocketAndLockGraph ISO 1161 250kN, N-body Contact Pairs & Black-Box Scorer) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

@@ -64,7 +64,26 @@ describe('SafeLift3D v7.0 — Unreal AAA Autonomous Multibody Sandbox & 50-Seed 
       }
 
       // Step 30 physics frames (180 substeps) for all 50 simultaneous stochastic bodies in ONE Rapier3D World
-      for (let f = 0; f < 30; f++) bridge.stepFrame(1 / 60);
+      // Track per-frame displacement (Zero-Teleport), speed cap (|v| < 25 m/s), and energy boundedness
+      const prevPos = new Map();
+      let maxSpeedMps = 0;
+      let maxStepJumpM = 0;
+      for (let seed = 1; seed <= 50; seed++) {
+        const tf0 = bridge.getTransform(`mc_cargo_${seed}`);
+        prevPos.set(seed, { ...tf0.position });
+      }
+      for (let f = 0; f < 30; f++) {
+        bridge.stepFrame(1 / 60);
+        for (let seed = 1; seed <= 50; seed++) {
+          const tf = bridge.getTransform(`mc_cargo_${seed}`);
+          const spd = Math.hypot(tf.linvel.x, tf.linvel.y, tf.linvel.z);
+          if (spd > maxSpeedMps) maxSpeedMps = spd;
+          const p0 = prevPos.get(seed);
+          const jump = Math.hypot(tf.position.x - p0.x, tf.position.y - p0.y, tf.position.z - p0.z);
+          if (jump > maxStepJumpM) maxStepJumpM = jump;
+          prevPos.set(seed, { ...tf.position });
+        }
+      }
 
       for (let seed = 1; seed <= 50; seed++) {
         const sc = generateStochasticScenario(seed);
@@ -75,6 +94,8 @@ describe('SafeLift3D v7.0 — Unreal AAA Autonomous Multibody Sandbox & 50-Seed 
         if (bottomY < worstFloorY) worstFloorY = bottomY;
         expect(bottomY, `Floor penetration on seed ${seed}: ${bottomY}`).toBeGreaterThanOrEqual(-0.008);
       }
+      expect(maxSpeedMps, `Unphysical velocity explosion: ${maxSpeedMps} m/s`).toBeLessThan(25.0);
+      expect(maxStepJumpM, `Teleport detected across 50 seeds: ${maxStepJumpM} m/frame`).toBeLessThan(0.45);
     } finally {
       bridge.dispose();
     }
