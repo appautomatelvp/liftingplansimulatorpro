@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:00 | Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit cuối: b158e5b feat(v5.1): Pha 1 forged ISO 1161 twistlocks with 0mm z-fighting and 4-corner partial lock (2 minutes ago)
-Tổng: 683 file, 125597 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 16:02 | Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit cuối: b528d8e feat(v5.1): Pha 2 5-point raycast surface-locked decals, conformal ISO Tank wrapping, Door_Right_Pivot seals and click popover (88 seconds ago)
+Tổng: 683 file, 125669 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -193,7 +193,7 @@ Tổng: 683 file, 125597 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/EngineeringDisclaimer.js` | 36 | Nguồn chân lý song ngữ cho nhãn Tham chiếu Nguyên lý Cơ học, Tuyên bố Miễn trừ Trách nhiệm Kỹ thuật & Ghi công Nhạc Demo (SafeLift3D 3.0) |
 | `src/core/EngineeringEngine.js` | 661 |  ⚠️>300 |
 | `src/core/EnterpriseInspectionPlanner.js` | 182 | Lõi quản trị Kho Dụng cụ Doanh nghiệp B2B (đánh giá hạn kiểm định, tự khóa thiết bị quá hạn, xuất Báo cáo Kế hoạch Kiểm định PDF/CSV & Header Method Statement) |
-| `src/core/generated_transport_specs.js` | 3 | Danh mục SI thuần (tự sinh & làm sạch thương hiệu thứ 3) cho 18 Đầu kéo và 32 Rơ-moóc (0 DOM, 0 Three.js) |
+| `src/core/generated_transport_specs.js` | 3 | Danh mục SI thuần (tự sinh & đo thực đỉnh vertex 50 GLB, 0 thương hiệu thứ 3) cho 18 Đầu kéo và 32 Rơ-moóc (0 DOM, 0 Three.js) |
 | `src/core/GroundPressureEngine.js` | 238 |  🔒 |
 | `src/core/HitchAndPlaybookEngine.js` | 185 | Lõi cơ học thuần SI cho 3 kiểu buộc dây (Direct/Choker/Basket), tính rút chỉnh Pa-lăng xích cân bằng CoG và 6 Bài mẫu Chuyên gia (Expert Playbooks) |
 | `src/core/HookEnvelopeEngine.js` | 106 | Lõi tính toán thuần SI cho Biên Móc Cẩu Tham Khảo (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — không phụ thuộc bảng tải hãng cẩu) |
@@ -241,9 +241,9 @@ Tổng: 683 file, 125597 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/StsFleetCatalog.js` | 45 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (0 DOM, 0 Three.js) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
-| `src/core/TractorTrailerCoupler.js` | 220 | Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin, xoay +Z→+X và tính 3 bố cục nâng hạ Xe ↔ Đất (0 DOM, 0 Three.js) |
+| `src/core/TractorTrailerCoupler.js` | 225 | Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin kèm Sliding Fifth-Wheel Swing Clearance (>= 0.65m thẳng, >= 0.15m cua 45°) (0 DOM, 0 Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
-| `src/core/TransportFleetCatalog.js` | 58 | Danh mục chuẩn SI cho 18 Đầu kéo Tractor & 32 Rơ-moóc Trailer kèm bộ lọc tương thích theo kích thước/loại hàng (0 DOM, 0 Three.js) |
+| `src/core/TransportFleetCatalog.js` | 114 | Danh mục chuẩn SI cho 18 Đầu kéo Tractor & 32 Rơ-moóc Trailer kèm lọc tương thích SAE J701 / ISO 1726 (0 DOM, 0 Three.js) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
@@ -297,7 +297,7 @@ Tổng: 683 file, 125597 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
 | `src/graphics/TrailerTwistlockVisuals.js` | 245 | Cụm 3D Forged Retractable Twistlock ISO 1161 (104×56×68 mm đầu nấm vát, hộp đế đúc che kín gù tĩnh 0 z-fighting, tay gạt ngang đồng bộ 90° & âm thanh CC0) |
-| `src/graphics/TransportRigBuilder.js` | 165 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
+| `src/graphics/TransportRigBuilder.js` | 176 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
 | `src/graphics/TransportRigLoader.js` | 92 | Bộ nạp Lazy-Load Meshopt & cache LRU nghiêm ngặt (tối đa 2 Đầu kéo + 2 Rơ-moóc) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
 | `src/i18n/cms_keys.js` | 183 | Bộ từ điển song ngữ VI/EN chuyên biệt cho hệ thống CMS Enterprise Command Center |

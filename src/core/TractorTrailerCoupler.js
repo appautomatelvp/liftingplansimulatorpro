@@ -1,10 +1,11 @@
-// @purpose: Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin, xoay +Z→+X và tính 3 bố cục nâng hạ Xe ↔ Đất (0 DOM, 0 Three.js)
+// @purpose: Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin kèm Sliding Fifth-Wheel Swing Clearance (>= 0.65m thẳng, >= 0.15m cua 45°) (0 DOM, 0 Three.js)
 import {
   getTractorSpecById,
   getTrailerSpecById,
   listContainerTrailers,
   listGeneralCargoTrailers,
-  listCompatibleTractorsForTrailer
+  listCompatibleTractorsForTrailer,
+  evaluateSwingClearance
 } from './TransportFleetCatalog.js';
 
 export const TRANSFER_MODES = Object.freeze(['none', 'trailer_to_ground', 'ground_to_trailer', 'trailer_to_trailer']);
@@ -80,18 +81,21 @@ export function computeCoupledRigTransform({
   const deckCenterZ = computeTrailerDeckCenterZ(trailer);
   const kp = trailer?.kp || [0, 1.18, 5.2];
   const anchor = tractor?.anchorM || [0, 1.18, -1.63];
+  const swing = evaluateSwingClearance(tractor, trailer);
+  // Apply SAE J701 sliding fifth-wheel offset so cab-to-trailer gap >= 0.65m straight & >= 0.15m at +/-45deg
+  const effectiveAnchorZ = swing.effectiveAnchorZ;
 
   const trailerLocal = [0, 0, -deckCenterZ];
-  const kpInRig = [kp[0], kp[1], kp[2] - deckCenterZ];
+  const kpInRig = [kp[0], kp[1], +(kp[2] - deckCenterZ).toFixed(5)];
   const tractorLocal = [
     +(kpInRig[0] - anchor[0]).toFixed(5),
     0,
-    +(kpInRig[2] - anchor[2]).toFixed(5)
+    +(kpInRig[2] - effectiveAnchorZ).toFixed(5)
   ];
   const anchorWorldInRig = [
     +(tractorLocal[0] + anchor[0]).toFixed(5),
     Number(anchor[1]),
-    +(tractorLocal[2] + anchor[2]).toFixed(5)
+    +(tractorLocal[2] + effectiveAnchorZ).toFixed(5)
   ];
 
   const halfL = Math.max(3.0, Number(trailer?.dimsM?.L || 12.2) * 0.5);
@@ -106,6 +110,7 @@ export function computeCoupledRigTransform({
     tractorLocal,
     kpInRig,
     anchorWorldInRig,
+    swingClearance: swing,
     deckFootprintWorld: {
       minX: (Number(worldCenterX) || 0) - halfL,
       maxX: (Number(worldCenterX) || 0) + halfL,

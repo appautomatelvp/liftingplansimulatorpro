@@ -11,7 +11,7 @@
 - [x] **Pha 2 — Tem, Nhãn, Biển & Seal 3D Bám Mặt Thực (0 mm Bay + Uốn Cong ISO Tank + Popover Song Ngữ):**
   - Tạo `src/graphics/CurvedSurfaceDecalHelper.js` (`< 160` dòng): lấy mẫu Raycast 5 điểm (tâm + 4 góc) khóa bề mặt sóng tôn ở `maxDepth + 2 mm`, và uốn cong lưới phân đoạn `16×4` theo bán kính trụ $R + 2.5\text{ mm}$ cho thân bồn `Tank_Vessel` (ISO Tank).
   - Cập nhật `src/graphics/MaritimeTagPlacer.js` + `src/graphics/ContainerMaritimeTagsHook.js` + `src/core/SafeLiftTagCatalog.js`: chiếu tia Raycast bám vỏ thật (`Body_Shell`, `Door_Left/Right_Pivot`, `Base_Frame`, `Tank_Vessel`, `Tank_Frame`); gắn **Bolt Seal & Hanging Tag làm con trực tiếp của `Door_Right_Pivot`** bám đúng cụm tai khóa; gắn IMDG Tank vào 4 khay nhôm `holder_iso_tank_placard_3d`; thêm **Popover click xem thông tin tem song ngữ VI/EN** đồng bộ trên cả `/app/` và `/academy/`.
-- [ ] **Pha 3 — Khoảng Hở Quay Cua Đầu Kéo ↔ Rơ-Moóc (SAE J701 / ISO 1726):**
+- [x] **Pha 3 — Khoảng Hở Quay Cua Đầu Kéo ↔ Rơ-Moóc (SAE J701 / ISO 1726):**
   - Bổ sung 4 mốc hình học đo thực từ đỉnh vertex (`cabRearZ`, `chassisMinZ`, `frontZ`, `halfW`) cho toàn bộ 18 Đầu kéo & 32 Rơ-moóc trong `src/core/generated_transport_specs.js`.
   - Nâng cấp `src/core/TractorTrailerCoupler.js` & `src/core/TransportFleetCatalog.js`: áp dụng công thức **Sliding Fifth-Wheel Offset** + lọc cặp tương thích đảm bảo 100% cặp hợp lệ đạt $\text{gap}_{\text{straight}} \ge 0.65\text{ m}$ và khoảng hở cua $\pm 45^\circ \ge 0.15\text{ m}$ (0 mm va chạm lưng cabin/ống xả), khớp đĩa mâm kéo Y `< 5 mm`, bánh chạm sàn `Y = 0.000 m`.
 - [ ] **Pha 4 — Đại tu Vật lý Đa vật thể 6-DOF (Compound Colliders 0 mm Xuyên + Nhấc Bênh Khớp Kingpin Khi Quên Mở Gù):**
