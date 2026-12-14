@@ -30,6 +30,15 @@ $ExcludeDirs = @(
     ".next", ".vercel", ".wrangler", "playwright-report", "test-results", "auto_kit", "auto_memory",
     ".cursor", ".agents", "coverage", "AppData", ".github", ".vscode"
 )
+$GitIgnorePath = Join-Path $Root ".gitignore"
+if (Test-Path $GitIgnorePath) {
+    foreach ($giLine in (Get-Content $GitIgnorePath -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+        $trim = $giLine.Trim()
+        if (-not $trim -or $trim.StartsWith('#') -or $trim.StartsWith('!') -or $trim.Contains('*')) { continue }
+        $seg = $trim.TrimEnd('/').Replace('\', '/').Split('/')[0]
+        if ($seg -and ($ExcludeDirs -notcontains $seg)) { $ExcludeDirs += $seg }
+    }
+}
 $CodeExt = @(".js", ".jsx", ".ts", ".tsx", ".html", ".css", ".vue", ".svelte", ".mjs", ".json", ".ps1", ".sh", ".md", ".rules")
 $Skip = @("package-lock.json", "GEMINI.md", "AGENTS.md", "STATE.md", "SPEC.md", "LENH_AT.md")
 

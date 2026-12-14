@@ -29,6 +29,15 @@ $Exclude = @(
     "_INBOX_HTML", "_canvas_modules", "_second_brain", "_EXTERNAL_REVIEW", "_KIT_UPGRADE_SYNC", "_KIT_INBOX_DIFF",
     ".next", ".vercel", ".wrangler", "auto_kit", "auto_memory", ".cursor", ".agents", "coverage", "playwright-report", "test-results"
 )
+$GitIgnorePath = Join-Path $Root ".gitignore"
+if (Test-Path $GitIgnorePath) {
+    foreach ($giLine in (Get-Content $GitIgnorePath -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+        $trim = $giLine.Trim()
+        if (-not $trim -or $trim.StartsWith('#') -or $trim.StartsWith('!') -or $trim.Contains('*')) { continue }
+        $seg = $trim.TrimEnd('/').Replace('\', '/').Split('/')[0]
+        if ($seg -and ($Exclude -notcontains $seg)) { $Exclude += $seg }
+    }
+}
 $Red = 0; $Yellow = 0
 
 function Get-ScopedFiles($dir) {

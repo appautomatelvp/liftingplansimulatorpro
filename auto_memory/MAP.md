@@ -1,19 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-11 15:06 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: afaf7a1 chore(release): SafeLift3D v4.6.1 production readiness (VN privacy consent, self-delete, EN i18n parity) (6 days ago)
-Tổng: 701 file, 220623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 14:16 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 6e4d7b4 chore: AI Starter Kit Pro V8.2 (3 days ago)
+Tổng: 660 file, 118222 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2884 dòng)
-- backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js (11439 dòng)
-- backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js (26653 dòng)
-- backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css (304 dòng)
-- backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css (1657 dòng)
-- backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js (1210 dòng)
-- backsweep.com/backsweep.com/assets/index-CE_mS--q.js (11644 dòng)
-- backsweep.com/backsweep.com/assets/module-BTz9kJpb.js (12496 dòng)
-- backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js (32214 dòng)
-- backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js (1139 dòng)
-- backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts (361 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -102,47 +92,6 @@ Tổng: 701 file, 220623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 |---|---|---|
 | `academy/index.html` | 79 |  |
 | `app/index.html` | 2884 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/analytics-_OBDP_RD.js` | 11439 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/analytics-B23ZrlbO.css` | 1 |  |
-| `backsweep.com/backsweep.com/assets/cameraMoves-H53NYQ4o.js` | 26653 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/consent-CQ9Jbu7l.css` | 304 | cc-main { ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/cookieconsent-BLeCl6BD.css` | 1657 | cc-main { ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/cookieconsent-D-OggBUy.js` | 1210 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/index-C2R-9yT7.css` | 1 |  |
-| `backsweep.com/backsweep.com/assets/index-CE_mS--q.js` | 11644 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/module-BTz9kJpb.js` | 12496 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/Stage-BQY0SxuD.js` | 32214 | ! © 2026 Backsweep. All rights reserved. The models, their geometry and data may not be copied, scraped or reused without permission. ⚠️>300 |
-| `backsweep.com/backsweep.com/assets/Stage-FFo97o-l.css` | 102 |  |
-| `backsweep.com/backsweep.com/ingest/array/phc_rPHALsy27LnPwtcAC8iJ8X4FcnV7uvFxXA7Sbn9RG5Fs/config.js` | 76 |  |
-| `backsweep.com/backsweep.com/ingest/i/v0/e/index.html` | 1 |  |
-| `backsweep.com/backsweep.com/ingest/static/1.438.10/web-vitals-with-attribution.js` | 1139 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/ingest/static/src/entrypoints/web-vitals-with-attribution.ts` | 56 |  |
-| `backsweep.com/backsweep.com/ingest/static/src/utils/globals.ts` | 361 |  ⚠️>300 |
-| `backsweep.com/backsweep.com/studio/crust-brush-bar.html` | 289 |  ⚠️>250 |
-| `backsweep.com/static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092.html` | 124 |  |
-| `backsweep.com/wasm---wasm/9bb51b96.html` | 228 |  |
-| `docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md` | 79 |  |
-| `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
-| `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
-| `docs/architecture/adr/ADR-003-physics-quarantine.md` | 21 |  |
-| `docs/architecture/adr/ADR-004-content-physics-port.md` | 25 |  |
-| `docs/architecture/CONTRIBUTING_ARCHITECTURE.md` | 26 |  |
-| `docs/architecture/INVENTORY.md` | 61 |  |
-| `docs/architecture/MIGRATION_STATUS.md` | 20 |  |
-| `docs/architecture/PERFORMANCE.md` | 31 |  |
-| `docs/architecture/ROADMAP.md` | 43 |  |
-| `docs/architecture/TARGET.md` | 58 |  |
-| `docs/architecture/UI_LAYER.md` | 18 |  |
-| `docs/PRODUCT_UPGRADE_PLAN.md` | 282 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/asset-manifest.schema.json` | 311 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_shackle_25t.manifest.json` | 106 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/example_transformer_66t.manifest.json` | 190 |  |
-| `docs/SafeLift3D_v4_Upgrade_Kit_v2/specs/ui_ux_popup_overhaul_spec.md` | 53 |  |
-| `docs/SECURITY_THREAT_MODEL.md` | 110 |  |
-| `docs/SEO_SEARCH_CONSOLE_GUIDE.md` | 33 |  |
-| `docs/ui-id-registry.md` | 453 |  |
-| `docs/UPGRADE_PLAN_V2_FOR_FLASH.md` | 269 |  |
-| `docs/UPGRADE_PLAN_V3_SUPPLEMENT.md` | 181 |  |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
 | `e2e/emulator_helpers.js` | 67 |  |
@@ -171,13 +120,13 @@ Tổng: 701 file, 220623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/audit-container-glbs.mjs` | 138 | Script kiểm toán nhị phân trực tiếp 46 file .glb Container ISO v8.0 (Box3 thực tế, trục dài, minY, deckTopY, vật liệu & quét thương hiệu thứ 3) |
 | `scripts/auto_backup.ps1` | 103 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
 | `scripts/auto_canvas_blueprint.ps1` | 238 | Tự động tạo/cập nhật auto_memory/CANVAS_BRIDGE_BLUEPRINT.md và xuất 1 file kéo thả duy nhất _canvas_modules/READY_FOR_GEMINI_WEB.md (< 15 KB, đã che sạch email/tài khoản cá nhân) cho Gemini Web Canvas |
-| `scripts/auto_check.ps1` | 301 | KIỂM TRA SỨC KHỎE DỰ ÁN V8.2 (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
+| `scripts/auto_check.ps1` | 310 | KIỂM TRA SỨC KHỎE DỰ ÁN V8.2 (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
 | `scripts/auto_cloud.ps1` | 305 | KIỂM TRA & LIÊN KẾT TÀI KHOẢN CLOUD CỦA THƯ MỤC DỰ ÁN (CHỐNG PUSH / DEPLOY NHẦM NICK) |
 | `scripts/auto_export_context.ps1` | 170 | Gom gọn ngữ cảnh dự án + luật + [LOCKED] + file code mục tiêu thành 1 file duy nhất (_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md) để hỏi/kiểm thử độc lập trên Claude/Gemini Web (đã che email/Cloud cá nhân) |
 | `scripts/auto_export_kit_sync.ps1` | 133 | Gom toàn bộ file nâng cấp dùng chung của AI Start Kit Pro V8.2 từ dự án hiện tại vào _KIT_UPGRADE_SYNC/ (kèm SYNC_MANIFEST.md, loại sạch 100% file & chuỗi đặc thù dự án) |
 | `scripts/auto_handoff.ps1` | 67 | Ghi trạm tiếp sức phiên (auto_memory/HANDOFF.md) để đổi tài khoản Gmail Antigravity không bị đứt mạch suy nghĩ |
 | `scripts/auto_log.ps1` | 41 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên), cập nhật MAP & CANVAS_BRIDGE_BLUEPRINT (khi cần). |
-| `scripts/auto_map.ps1` | 149 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
+| `scripts/auto_map.ps1` | 158 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
 | `scripts/auto_sync_brain.ps1` | 282 | Tự động đồng bộ ảnh chụp dự án (AUTO_SNAPSHOT), brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai mỗi khi git commit (fail-safe tuyệt đối, không bao giờ làm lỗi commit) |
 | `scripts/auto_sync_brain.sh` | 88 | Đồng bộ auto_memory/brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux, fail-safe luôn exit 0) |
 | `scripts/auto_verify.ps1` | 121 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E) phục vụ vòng lặp tự phát hiện & tự sửa lỗi |
@@ -733,7 +682,7 @@ Tổng: 701 file, 220623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/ip_and_trademark_guard.test.js` | 74 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
 | `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D) |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
-| `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V7.5 (ngân sách Rule 24KB, đồng bộ AGENTS/Cursor, đủ 18 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED, _INBOX_HTML & khử rò rỉ gói xuất) |
+| `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V8.2 (ngân sách Rule 24KB, pointer AGENTS/Cursor, đủ 21 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED, _canvas_modules/_INBOX_HTML & khử rò rỉ gói xuất) |
 | `test/liftplan.test.js` | 153 |  |
 | `test/load_path_gravity.test.js` | 62 |  |
 | `test/localized_hardware_stress.test.js` | 88 |  |
