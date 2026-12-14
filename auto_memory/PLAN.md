@@ -29,7 +29,7 @@
     - Đo thực tế `twistlockBottomY` & `headblockAttachY` từ `Box3` của `.glb` STS CAD để 4 chốt gù ngáng ngồi khít `<= 0.005 m` lên nóc container và nối chuẩn cáp tời / móc.
     - Bổ sung bộ chọn nhanh mẫu **Ngáng STS CAD 3D** (`Twin 20/30/40/45ft`, `Single 40ft`, `Twin 2×20ft`, `Tandem 2×40ft`, `Quad 4×20ft`, `OHF 20/40ft`, `Hook Beam 65T`) trên UI `StsAndBeamModeUi.js`, tự cập nhật tự trọng (`8.5–23.5 t`) & SWL (`45–100 t`) vào telemetry.
 
-- [ ] **Pha 4 — Đại Tu Chế Độ Demo Điện Ảnh Kịch Tính v5.6 (`slopeDeg === 0` Khóa Cứng + 6 Góc Quay + 4 Kịch Bản Trọn Vẹn):**
+- [x] **Pha 4 — Đại Tu Chế Độ Demo Điện Ảnh Kịch Tính v5.6 (`slopeDeg === 0` Khóa Cứng + 6 Góc Quay + 4 Kịch Bản Trọn Vẹn):**
   - Cập nhật `src/ui/demo/DemoCameraRig.js`, `src/ui/demo/DemoTimelineScript.js`, `src/ui/demo/DemoTransportActions.js`, `src/ui/demo/DemoSceneActions.js`, `src/ui/demo/DemoSmoothTransitions.js`, `src/ui/demo/DemoDirector.js`, `src/ui/demo/DemoHudOverlay.js`:
     - **Khóa cứng `slopeDeg === 0`** xuyên suốt 100% mọi nhánh Demo.
     - **6 Góc Quay Điện Ảnh thật trong `DemoCameraRig.js`** (Critically-Damped Spring / Hermite mượt, tôn trọng Mouse Override từng hồi): `HERO_LOW_SWEEP`, `TWISTLOCK_MACRO`, `TECH_INSPECT_ORBIT`, `TRANSFER_CHASE_TRACK`, `TOUCHDOWN_PRECISION`, `STORM_IMPACT_DRAMATIC`.

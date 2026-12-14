@@ -130,6 +130,27 @@ export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
     return true;
   };
 
+  /** Smooth S-Curve precision set-down lowering container flush onto targetSupportY (<= 10mm) on Rig B / Rig A / concrete pad. */
+  const startPrecisionSetDown = ({ targetSupportY = 0, durSec = 5.5 } = {}) => {
+    const st = getState?.(), phy = getPhy?.();
+    if (!phy?.hookTarget || !phy?.hookPos) return false;
+    const H = Number(st?.H) || 2.591;
+    const startHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 8.0;
+    const startCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : Math.max(targetSupportY + 2.0, startHookY - H - 3.0);
+    const dropM = Math.max(0, startCargoBottomY - targetSupportY);
+    const targetHookY = Math.max(targetSupportY + H + 0.55, startHookY - dropM);
+    phy._setDownActive = true;
+    phy.autoHoistActive = true;
+    phy.hoistSpeed = 0;
+    hoistJob = {
+      mode: 'setDown', startY: startHookY, targetY: targetHookY,
+      startCargoY: phy.cargoPos ? Number(phy.cargoPos.y) : (targetSupportY + H * 0.5 + dropM),
+      targetCargoY: targetSupportY + H * 0.5,
+      targetSupportY, elapsed: 0, duration: Math.max(0.6, Number(durSec) || 5.5)
+    };
+    return true;
+  };
+
   const startWeatherRamp = ({ windMs, rainMmH, durSec = 3.0 } = {}) => {
     const st = getState?.(); if (!st) return;
     if (!st.wind) st.wind = { baseSpeedMps: 3.5, speedMps: 3.5, enabled: true };
@@ -160,9 +181,18 @@ export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
       const nextY = hoistJob.startY + (hoistJob.targetY - hoistJob.startY) * smoothstep(u);
       hoistDelta = nextY - prevY;
       phy.hookTarget.y = nextY; phy.hoistSpeed = 0; phy.autoHoistActive = true;
-      if (!phy.hoist?.kin) phy.hookPos.y = nextY;
+      if (!phy.hoist?.kin) {
+        phy.hookPos.y = nextY;
+        if (hoistJob.mode === 'setDown' && phy.cargoPos) {
+          phy.cargoPos.y = hoistJob.startCargoY + (hoistJob.targetCargoY - hoistJob.startCargoY) * smoothstep(u);
+          phy.groundClearance = Math.max(0, (phy.cargoPos.y - (Number(st?.H) || 2.591) * 0.5) - (hoistJob.targetSupportY || 0));
+        }
+      }
       if (hoistJob.mode === 'trialLift' && st) st.poseLock = false;
-      if (u >= 1) { if (hoistJob.mode === 'pretension') phy.autoHoistActive = false; hoistJob = null; }
+      if (u >= 1) {
+        if (hoistJob.mode === 'pretension' || hoistJob.mode === 'setDown') phy.autoHoistActive = false;
+        hoistJob = null;
+      }
     }
 
     if (lateralJob && phy?.hookTarget && phy?.hookPos) {
@@ -171,7 +201,10 @@ export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
       const nx = lateralJob.startX + (lateralJob.targetX - lateralJob.startX) * s;
       const nz = lateralJob.startZ + (lateralJob.targetZ - lateralJob.startZ) * s;
       phy.hookTarget.x = nx; phy.hookTarget.z = nz;
-      if (!phy.hoist?.kin) { phy.hookPos.x = nx; phy.hookPos.z = nz; }
+      if (!phy.hoist?.kin) {
+        phy.hookPos.x = nx; phy.hookPos.z = nz;
+        if (phy.cargoPos) { phy.cargoPos.x = nx; phy.cargoPos.z = nz; }
+      }
       if (lateralJob.elapsed >= lateralJob.duration) lateralJob = null;
     }
 
@@ -189,5 +222,5 @@ export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
     return { hoistActive: Boolean(hoistJob), lateralActive: Boolean(lateralJob), weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta };
   };
 
-  return { startHoistSCurve, startLateralTransfer, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
+  return { startHoistSCurve, startLateralTransfer, startPrecisionSetDown, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
 }

@@ -1,11 +1,21 @@
-// @purpose: Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (tự mở rộng bao trọn Đầu kéo + Rơ-moóc A/B + Hàng + Ngáng + Móc khi bật Xe, cận cảnh Twistlock & đồng bộ chuột mượt)
+// @purpose: Bộ điều khiển Camera Điện ảnh v5.6 (6 Góc Quay Điện Ảnh: HERO_LOW_SWEEP, TWISTLOCK_MACRO, TECH_INSPECT_ORBIT, TRANSFER_CHASE_TRACK, TOUCHDOWN_PRECISION, STORM_IMPACT_DRAMATIC + Frustum-Fit Box3)
 import { isTransportScenarioActive } from './DemoTransportActions.js';
+import { getCachedTransferLayout } from '../../graphics/TransportRigBuilder.js';
 
 const MAX_YAW_SPEED = 0.22;
-const MIN_SAFE_PITCH = 0.22;
+const MIN_SAFE_PITCH = 0.20;
 const MAX_SAFE_PITCH = 0.58;
 const HUD_BOTTOM_PADDING = 0.14;
 const TOP_VIEW_PADDING = 0.06;
+
+export const CAMERA_PRESET_TUNING = Object.freeze({
+  HERO_LOW_SWEEP: { lambdaPos: 5.2, lambdaTarget: 4.8, minDist: 8.5 },
+  TWISTLOCK_MACRO: { lambdaPos: 6.4, lambdaTarget: 6.8, minDist: 2.0, macroDistM: 2.6 },
+  TECH_INSPECT_ORBIT: { lambdaPos: 5.4, lambdaTarget: 5.2, minDist: 9.0 },
+  TRANSFER_CHASE_TRACK: { lambdaPos: 6.8, lambdaTarget: 7.2, minDist: 8.0 },
+  TOUCHDOWN_PRECISION: { lambdaPos: 6.0, lambdaTarget: 6.6, minDist: 4.5, maxDist: 14.5 },
+  STORM_IMPACT_DRAMATIC: { lambdaPos: 7.0, lambdaTarget: 6.6, minDist: 7.0 }
+});
 
 function damp(current, target, lambda, dt) {
   const k = 1 - Math.exp(-lambda * Math.min(0.05, Math.max(0.001, dt)));
@@ -17,10 +27,7 @@ function shortestAngleDelta(from, to) {
   return Math.atan2(Math.sin(diff), Math.cos(diff));
 }
 
-/**
- * Computes real Box3 extents from floor y=0 to hookY + exact frustum-fit camera distance.
- * Automatically expands Box3 to include full Tractor + Trailer (A & B if present) when Transport mode is active!
- */
+/** Computes real Box3 extents from floor y=0 to hookY + exact frustum-fit camera distance (auto-expanded for full Tractor+Trailer A/B). */
 export function computeRigFrustumFit(state, phy = null, camera = null) {
   const hasTransport = isTransportScenarioActive(state);
   const isDualRig = state?.transportMode === 'trailer_to_trailer';
@@ -57,16 +64,29 @@ export function computeRigFrustumFit(state, phy = null, camera = null) {
   };
 }
 
-function resolveFocusPoint(focusMode, state, phy, frustum) {
+function resolveFocusPoint(cue, state, phy, frustum) {
+  const focusMode = cue?.focusMode || 'rig';
   const H = Number(state?.H) || 2.6;
   const cPos = phy?.cargoPos || { x: 0, y: H * 0.5, z: 0 };
   const hPos = phy?.hookPos || { x: cPos.x, y: cPos.y + 5.5, z: cPos.z };
   if (focusMode === 'hook') return { x: hPos.x, y: hPos.y - 0.55, z: hPos.z };
   if (focusMode === 'cargo') return { x: cPos.x, y: Math.max(1.0, cPos.y + 0.15), z: cPos.z };
+
+  const layout = isTransportScenarioActive(state) ? getCachedTransferLayout(state) : null;
   if (focusMode === 'twistlock') {
-    const deckY = Number(state?.transportSupportY) || 1.42;
-    const halfL = (Number(state?.L) || 12.192) * 0.44;
-    return { x: halfL, y: deckY + 0.12, z: 1.13 };
+    const targetRig = layout?.rigs?.find((r) => r.rigId === (cue?.focusRigId || 'A')) || layout?.rigs?.[0];
+    const deckY = targetRig?.transform?.deckY ?? (Number(state?.transportSupportY) || 1.42);
+    const rigZ = targetRig?.transform?.rigPos?.[2] ?? 0;
+    const halfX = (Number(state?.L) || 12.192) >= 13.0 ? 6.7545 : ((Number(state?.L) || 12.192) >= 9.0 ? 5.9925 : 2.9265);
+    return { x: halfX, y: deckY + 0.12, z: rigZ + 1.13 };
+  }
+  if (focusMode === 'touchdown') {
+    const dt = layout?.dropTarget;
+    const targetRig = cue?.focusRigId ? layout?.rigs?.find((r) => r.rigId === cue.focusRigId) : null;
+    const tx = dt?.x ?? cPos.x;
+    const tz = targetRig?.transform?.rigPos?.[2] ?? dt?.z ?? cPos.z;
+    const ty = (targetRig?.transform?.deckY ?? dt?.y ?? 0) + 0.35;
+    return { x: tx, y: Math.max(0.45, ty), z: tz };
   }
   return frustum.center;
 }
@@ -93,7 +113,7 @@ export function createDemoCameraRig() {
   const syncFromCamera = (camera, controls) => {
     if (!camera?.position || !controls?.target) return false;
     const dx = camera.position.x - controls.target.x, dy = camera.position.y - controls.target.y, dz = camera.position.z - controls.target.z;
-    const dist = Math.max(3.5, Math.hypot(dx, dy, dz));
+    const dist = Math.max(2.0, Math.hypot(dx, dy, dz));
     currentYaw = Math.atan2(dx, dz);
     currentPitch = clamp(Math.asin(clamp(dy / dist, -0.92, 0.92)), 0.12, 1.15);
     currentDist = dist; currentYawVel = 0;
@@ -106,6 +126,8 @@ export function createDemoCameraRig() {
     const bass = clamp(Number(beat?.bass) || 0, 0, 1);
     const t = Number(beat?.timeSec) || 0;
     const mode = cue?.camMode || 'fly';
+    const presetName = cue?.camPreset || 'HERO_LOW_SWEEP';
+    const presetCfg = CAMERA_PRESET_TUNING[presetName] || CAMERA_PRESET_TUNING.HERO_LOW_SWEEP;
     const baseRate = clamp(Math.abs(cue?.yawRate ?? 0.09), 0, 0.15);
     const orbitDir = (cue?.orbitDir ?? (cue?.yawRate < 0 ? -1 : 1)) >= 0 ? 1 : -1;
 
@@ -116,7 +138,7 @@ export function createDemoCameraRig() {
         currentYaw += currentYawVel * dt;
       } else if (mode === 'angle' && cue?.targetYaw != null) {
         currentYawVel = damp(currentYawVel, 0, 6.5, dt);
-        currentYaw += shortestAngleDelta(currentYaw, cue.targetYaw) * (1 - Math.exp(-5.0 * Math.min(0.05, dt)));
+        currentYaw += shortestAngleDelta(currentYaw, cue.targetYaw) * (1 - Math.exp(-5.2 * Math.min(0.05, dt)));
       } else {
         currentYawVel = damp(currentYawVel, 0, 4.0, dt);
         currentYaw += currentYawVel * dt;
@@ -126,7 +148,7 @@ export function createDemoCameraRig() {
 
     if (!camera || !controls) {
       lastMode = mode;
-      return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode };
+      return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode, camPreset: presetName };
     }
 
     const frustum = computeRigFrustumFit(state, phy, camera);
@@ -135,9 +157,14 @@ export function createDemoCameraRig() {
       const u = clamp((t - (cue.tSec || 0)) / cue.dollyDurSec, 0, 1);
       wantDistMult = (cue.distMult ?? 1.85) + (cue.dollyToMult - (cue.distMult ?? 1.85)) * (u * u * (3 - 2 * u));
     }
-    const wantDist = frustum.fitDist * wantDistMult;
+    let wantDist = presetName === 'TWISTLOCK_MACRO'
+      ? Math.max(presetCfg.minDist, presetCfg.macroDistM || 2.6)
+      : Math.max(presetCfg.minDist || 4.0, frustum.fitDist * wantDistMult);
+    if (presetCfg.maxDist) wantDist = Math.min(presetCfg.maxDist, wantDist);
+
     const wantPitch = clamp(cue?.pitchTarget ?? 0.30, MIN_SAFE_PITCH, MAX_SAFE_PITCH);
-    const focus = resolveFocusPoint(cue?.focusMode || 'rig', state, phy, frustum);
+    const focus = resolveFocusPoint(cue, state, phy, frustum);
+    const minCamY = presetName === 'TWISTLOCK_MACRO' || presetName === 'TOUCHDOWN_PRECISION' ? 1.15 : 1.95;
 
     if (!initialized) {
       currentDist = wantDist; currentPitch = wantPitch;
@@ -145,7 +172,7 @@ export function createDemoCameraRig() {
       if (camera.position) {
         const cosInit = Math.cos(currentPitch);
         camera.position.x = focus.x + Math.sin(currentYaw) * cosInit * currentDist;
-        camera.position.y = Math.max(2.0, focus.y + Math.sin(currentPitch) * currentDist);
+        camera.position.y = Math.max(minCamY, focus.y + Math.sin(currentPitch) * currentDist);
         camera.position.z = focus.z + Math.cos(currentYaw) * cosInit * currentDist;
       }
       lockedPos = camera.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null;
@@ -155,13 +182,13 @@ export function createDemoCameraRig() {
     if (mode === 'lock' && lastMode !== 'lock' && camera.position) lockedPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
     lastMode = mode;
 
-    if (cue && cue !== lastCueRef) { lastCueRef = cue; cueBlendTimer = 0.26; }
+    if (cue && cue !== lastCueRef) { lastCueRef = cue; cueBlendTimer = 0.28; }
     if (cueBlendTimer > 0) cueBlendTimer = Math.max(0, cueBlendTimer - Math.min(0.05, Math.max(0.001, dt)));
-    const blendEase = 1 - Math.min(1, cueBlendTimer / 0.26);
-    const blendScale = 0.74 + 0.26 * (blendEase * blendEase * (3 - 2 * blendEase));
+    const blendEase = 1 - Math.min(1, cueBlendTimer / 0.28);
+    const blendScale = 0.72 + 0.28 * (blendEase * blendEase * (3 - 2 * blendEase));
 
     if (controls.target) {
-      const targetLambda = (mode === 'follow' ? 6.0 : (mode === 'lock' ? 3.8 : 5.2)) * blendScale;
+      const targetLambda = (mode === 'lock' ? 3.8 : presetCfg.lambdaTarget) * blendScale;
       controls.target.x = damp(controls.target.x, focus.x, targetLambda, dt);
       controls.target.y = damp(controls.target.y, focus.y, targetLambda, dt);
       controls.target.z = damp(controls.target.z, focus.z, targetLambda, dt);
@@ -169,17 +196,17 @@ export function createDemoCameraRig() {
 
     if (mode === 'lock' && lockedPos && camera.position) {
       camera.position.x = damp(camera.position.x, lockedPos.x, 4.5 * blendScale, dt);
-      camera.position.y = damp(camera.position.y, Math.max(2.0, lockedPos.y), 4.5 * blendScale, dt);
+      camera.position.y = damp(camera.position.y, Math.max(minCamY, lockedPos.y), 4.5 * blendScale, dt);
       camera.position.z = damp(camera.position.z, lockedPos.z, 4.5 * blendScale, dt);
     } else {
-      currentDist = damp(currentDist, wantDist, (cue?.dollyToMult != null ? 4.4 : 4.2) * blendScale, dt);
-      currentPitch = damp(currentPitch, wantPitch, 4.2 * blendScale, dt);
+      currentDist = damp(currentDist, wantDist, 4.4 * blendScale, dt);
+      currentPitch = damp(currentPitch, wantPitch, 4.4 * blendScale, dt);
       const cosP = Math.cos(currentPitch);
       const desX = (controls.target?.x || 0) + Math.sin(currentYaw) * cosP * currentDist;
-      const desY = Math.max(2.0, (controls.target?.y || 0) + Math.sin(currentPitch) * currentDist);
+      const desY = Math.max(minCamY, (controls.target?.y || 0) + Math.sin(currentPitch) * currentDist);
       const desZ = (controls.target?.z || 0) + Math.cos(currentYaw) * cosP * currentDist;
       if (camera.position) {
-        const posLambda = (mode === 'follow' ? 6.2 : 5.6) * blendScale;
+        const posLambda = presetCfg.lambdaPos * blendScale;
         camera.position.x = damp(camera.position.x, desX, posLambda, dt);
         camera.position.y = damp(camera.position.y, desY, posLambda, dt);
         camera.position.z = damp(camera.position.z, desZ, posLambda, dt);
@@ -201,7 +228,7 @@ export function createDemoCameraRig() {
     }
     if (controls.target && typeof camera.lookAt === 'function') camera.lookAt(controls.target);
     if (typeof camera.updateMatrixWorld === 'function') camera.updateMatrixWorld(true);
-    return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode, fitDist: frustum.fitDist, includesFleet: frustum.includesFleet };
+    return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode, camPreset: presetName, fitDist: frustum.fitDist, includesFleet: frustum.includesFleet };
   };
 
   return { reset, syncFromCamera, triggerImpactShake, step };

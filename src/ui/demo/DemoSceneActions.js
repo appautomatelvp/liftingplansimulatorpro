@@ -217,9 +217,9 @@ export function createDemoSceneActions(runtime = null) {
       case 'setProjectionAndTheme': setOverlays(params); if (params.mode2D !== undefined) setProjection(params.mode2D); break;
       case 'setSkyAndSite': setOverlays(params); break;
       case 'pretension':
-      case 'pretensionSmooth': setOverlays(params); transitions.startHoistSCurve('pretension'); break;
+      case 'pretensionSmooth': setOverlays(params); transitions.startHoistSCurve('pretension', params); break;
       case 'trialLift':
-      case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift'); break;
+      case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift', params); break;
       case 'setWeatherAndSway': setWeather(params); if (params.sway && !isTransportScenarioActive(getState())) clickEl('#btn-swing-test'); break;
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
       case 'safeRecoveryLift':

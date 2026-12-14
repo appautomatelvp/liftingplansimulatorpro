@@ -1,7 +1,7 @@
 // @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { createCc0IndustrialAudio, shouldUseEnterpriseCc0Audio } from './Cc0IndustrialAudio.js';
-import { DEMO_CHAPTERS, DEMO_CUES, DEMO_TRANSPORT_CHAPTERS, DEMO_TRANSPORT_CUES } from './DemoTimelineScript.js';
+import { DEMO_CHAPTERS, DEMO_CUES, resolveDemoScriptForMode } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
 import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
@@ -15,7 +15,7 @@ export function createDemoDirector({
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
 
-  let activeCues = cues, activeChapters = chapters, transportBranchActive = false;
+  let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = 143.5;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
   let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
   let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
@@ -29,7 +29,7 @@ export function createDemoDirector({
   const emitState = () => onStateChange?.({
     active, paused, muted: audioMode === 'muted', audioMode, chapterIndex: currentChapterIdx,
     userOverrideActive: userOverrideChapter === currentChapterIdx, chapters: activeChapters, cue: currentCue,
-    transportBranchActive
+    transportBranchActive, branchId: activeBranchId
   });
 
   const applyAudioMode = (mode) => {
@@ -97,9 +97,12 @@ export function createDemoDirector({
   const start = async (startSec = 0) => {
     if (active) { stop({ restore: true }); return false; }
     const st0 = getState();
-    transportBranchActive = isTransportScenarioActive(st0);
-    activeCues = transportBranchActive ? DEMO_TRANSPORT_CUES : cues;
-    activeChapters = transportBranchActive ? DEMO_TRANSPORT_CHAPTERS : chapters;
+    const resolved = resolveDemoScriptForMode(st0);
+    transportBranchActive = resolved.isTransport;
+    activeBranchId = resolved.branchId;
+    activeCues = transportBranchActive ? resolved.cues : cues;
+    activeChapters = transportBranchActive ? resolved.chapters : chapters;
+    scriptDurationSec = transportBranchActive ? resolved.scriptDurationSec : 143.5;
     active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
@@ -202,14 +205,18 @@ export function createDemoDirector({
 
     const beat = audio.sampleBeatEnergy();
     lastBeat = beat;
-    const t = beat.timeSec, duration = audio.getDuration();
+    const t = beat.timeSec, duration = Math.min(audio.getDuration(), scriptDurationSec);
 
     if (!paused) {
       while (nextCueIdx < activeCues.length && t >= activeCues[nextCueIdx].tSec) { fireCue(activeCues[nextCueIdx]); nextCueIdx++; }
       sceneActions.stepTransitions?.(dt);
-      if (!transportBranchActive && currentChapterIdx === 0 && t < 19.0) {
+      if (currentChapterIdx === 0 && t < (transportBranchActive ? 4.8 : 19.0)) {
         timeLapseAccum += dt;
-        if (timeLapseAccum >= 0.04) { timeLapseAccum = 0; sceneActions.applyTimeLapseAt?.(t, lastCtx.envManager); }
+        if (timeLapseAccum >= 0.04) {
+          timeLapseAccum = 0;
+          const mappedT = transportBranchActive ? (4.0 + (t / 4.8) * 6.0) : t;
+          sceneActions.applyTimeLapseAt?.(mappedT, lastCtx.envManager);
+        }
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
       if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);
@@ -230,6 +237,7 @@ export function createDemoDirector({
     isUserOverriding: () => active && userOverrideChapter === currentChapterIdx,
     isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => activeChapters, getCues: () => activeCues,
-    isTransportBranch: () => transportBranchActive
+    isTransportBranch: () => transportBranchActive,
+    getBranchId: () => activeBranchId
   };
 }
