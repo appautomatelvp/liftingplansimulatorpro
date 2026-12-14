@@ -129,6 +129,9 @@ export function healAllBrokenCablesAndResetFlags({
     if (window.SafeLiftUnifiedPhysics) {
       window.SafeLiftUnifiedPhysics.reset();
     }
+    if (window.__SAFELIFT_TRANSPORT_PHYSICS__) {
+      window.__SAFELIFT_TRANSPORT_PHYSICS__.reset(window.sceneRenderer?.scene || null);
+    }
     if (activeCargoVisual) restoreAllDentedMeshes(activeCargoVisual);
     if (window.sceneRenderer?.scene) {
       restoreAllDentedMeshes(window.sceneRenderer.scene);

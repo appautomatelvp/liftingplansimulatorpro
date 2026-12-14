@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { syncTransportRigsInScene, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
 import { createTrailerTwistlockController } from '../graphics/TrailerTwistlockVisuals.js';
+import { resolveTractorRealMassKg, resolveTrailerRealMassKg } from '../core/TransportPhysicsProfile.js';
 
 const MODE_OPTIONS = Object.freeze([
   { id: 'none', vi: '🚫 Không xe', en: '🚫 No Truck' },
@@ -47,11 +48,18 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     return layout;
   };
 
-  const renderRigSummary = (rig, isEn) => {
+  const renderRigSummary = (rig, isEn, cargoWeightT = 22) => {
     const label = rig.rigId === 'B' ? (isEn ? 'Rig B (Target)' : 'Xe B (Tiếp nhận)') : (isEn ? 'Rig A (Primary)' : 'Xe A (Chính)');
     const tName = rig.tractor?.labelEn || rig.tractor?.id || 'Prime Mover';
     const trName = isEn ? (rig.trailer?.en || rig.trailer?.id) : (rig.trailer?.vi || rig.trailer?.id);
+    const tcT = +(resolveTractorRealMassKg(rig.tractor) / 1000).toFixed(1);
+    const trT = +(resolveTrailerRealMassKg(rig.trailer) / 1000).toFixed(1);
+    const cgT = +(Number(cargoWeightT) || 22).toFixed(1);
+    const sumT = +(tcT + trT + cgT).toFixed(1);
     const kp = rig.transform.kpInRig;
+    const massLine = rig.rigId === 'A'
+      ? (isEn ? `⚖️ Tractor ${tcT}t + Trailer ${trT}t + Cargo ${cgT}t = ${sumT}t locked` : `⚖️ Đầu kéo ${tcT}t + Moóc ${trT}t + Hàng ${cgT}t = ${sumT}t nếu quên mở gù`)
+      : (isEn ? `⚖️ Tractor ${tcT}t + Trailer ${trT}t (Target Lane)` : `⚖️ Đầu kéo ${tcT}t + Moóc ${trT}t (Làn tiếp nhận)`);
     return `
       <div class="bg-slate-900/90 border border-slate-800 rounded p-1.5 text-[9.5px] space-y-0.5">
         <div class="flex items-center justify-between text-amber-300 font-bold">
@@ -60,6 +68,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
         </div>
         <div class="text-slate-200 truncate" title="${esc(tName)}">🚛 ${esc(tName)}</div>
         <div class="text-slate-400 truncate" title="${esc(trName)}">🛞 ${esc(trName)}</div>
+        <div class="text-[8.5px] font-mono text-amber-200/95">${massLine}</div>
         <div class="text-[8.5px] font-mono text-emerald-400">Kingpin ↔ 5th-Wheel SI: (${kp[0].toFixed(2)}, ${kp[1].toFixed(2)}, ${kp[2].toFixed(2)}) m</div>
       </div>`;
   };
@@ -125,9 +134,24 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       return `<button type="button" data-transport-mode="${opt.id}" class="${cls}">${esc(isEn ? opt.en : opt.vi)}</button>`;
     }).join('');
 
+    const tel = win.__SAFELIFT_TRANSPORT_PHYSICS__?.getTelemetry?.() || null;
+    const stressPct = Math.round(tel?.kingpinStressPct || 0);
+    const breakableOn = win.__SAFELIFT_TRANSPORT_PHYSICS__?.isKingpinBreakable?.() !== false;
+    const cargoW = Number(st?.weight) || 22;
     const rigsHtml = layout?.rigs?.length
-      ? `${layout.rigs.map((r) => renderRigSummary(r, isEn)).join('')}
-         <button type="button" id="btn-transport-randomize" class="w-full py-1 px-2 rounded text-[9.5px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">🎲 ${isEn ? 'Randomize Tractor & Trailer Pair' : 'Đổi ngẫu nhiên Đầu kéo & Moóc'}</button>`
+      ? `${layout.rigs.map((r) => renderRigSummary(r, isEn, cargoW)).join('')}
+         <div class="bg-slate-900/90 border border-slate-800 rounded p-1.5 space-y-1">
+           <div class="flex items-center justify-between text-[9px] font-mono">
+             <span class="text-slate-300 font-bold">🔩 ${isEn ? 'Kingpin Stress (125 kN)' : 'Ứng suất Chốt Kingpin (125 kN)'}</span>
+             <span id="transport-kingpin-stress-val" class="${stressPct >= 75 ? 'text-rose-400 font-bold' : 'text-emerald-400'}">${tel?.kingpinSheared ? '💥 SHEARED' : `${stressPct}%`}</span>
+           </div>
+           <div class="w-full h-1.5 bg-slate-800 rounded overflow-hidden"><div id="transport-kingpin-stress-bar" class="h-full ${stressPct >= 75 ? 'bg-rose-500' : 'bg-amber-400'}" style="width:${Math.min(100, stressPct)}%"></div></div>
+           <label class="flex items-center gap-1.5 text-[9px] text-slate-300 cursor-pointer"><input type="checkbox" id="chk-kingpin-breakable" ${breakableOn ? 'checked' : ''}><span>${isEn ? 'Breakable Kingpin on Overload' : 'Bứt gãy Kingpin khi quá tải'}</span></label>
+         </div>
+         <div class="grid grid-cols-2 gap-1.5">
+           <button type="button" id="btn-transport-randomize" class="py-1 px-2 rounded text-[9.5px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">🎲 ${isEn ? 'Random Pair' : 'Đổi cặp Xe'}</button>
+           <button type="button" id="btn-transport-reset-rig" class="py-1 px-2 rounded text-[9.5px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600">↺ ${isEn ? 'Lower & Reset' : 'Hạ & Reset Xe'}</button>
+         </div>`
       : `<div class="text-[9px] text-slate-400">${isEn ? 'Select Trailer → Ground / Ground → Trailer / Trailer A → B to spawn coupled 3D fleet.' : 'Chọn Moóc → Đất / Đất → Moóc / Moóc A → B để hiển thị tổ hợp Đầu kéo & Rơ-moóc 3D.'}</div>`;
 
     mount.innerHTML = `
@@ -157,6 +181,15 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       curSt.transportSeed = (((Number(curSt.transportSeed) || 101) * 1664525 + 1013904223) >>> 0) % 1000000;
       syncAll({ resetCargoPose: true });
       renderPanel();
+    });
+    mount.querySelector('#btn-transport-reset-rig')?.addEventListener('click', () => {
+      win.resetToInitialPreLiftState?.();
+      win.SafeLiftUnifiedPhysics?.reset?.();
+      win.__SAFELIFT_TRANSPORT_PHYSICS__?.reset?.(getScene());
+      renderPanel();
+    });
+    mount.querySelector('#chk-kingpin-breakable')?.addEventListener('change', (ev) => {
+      win.__SAFELIFT_TRANSPORT_PHYSICS__?.setKingpinBreakable?.(Boolean(ev.target.checked));
     });
     mount.querySelectorAll('[data-tw-rig]').forEach((btn) => {
       btn.addEventListener('click', () => {

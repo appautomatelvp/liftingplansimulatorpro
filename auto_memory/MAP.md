@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:08 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: 36eba17 Snapshot 165914122026 (test): truoc khi lam safelift3d-v5-3-aaa-transport-physics (8 minutes ago)
-Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 17:14 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: d6639f8 feat(v5.3-pha1): real vehicle weights (18 tractors + 32 trailers), CoG & 5+4 wheel-exact compound colliders (6 minutes ago)
+Tổng: 698 file, 128420 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -219,7 +219,7 @@ Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/IPhysicsBackend.js` | 106 |  🔒 |
 | `src/core/physics-world/PhysicsWorldManager.js` | 210 |  🔒 |
 | `src/core/physics-world/QUARANTINE.md` | 15 |  🔒 |
-| `src/core/physics-world/RapierBackend.js` | 249 |  🔒 |
+| `src/core/physics-world/RapierBackend.js` | 237 | Cầu nối Rapier3D WASM (CCD, 16 solver iterations, Compound Colliders, Generic/Spherical/Fixed/Rope Joints & Hard Floor Clamp) 🔒 |
 | `src/core/physics-world/RiggingCompoundColliders.js` | 250 | Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật 🔒 |
 | `src/core/physics-world/RiggingMultibodyBridge.js` | 249 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js 🔒 |
 | `src/core/physics-world/Units.js` | 46 |  🔒 |
@@ -360,7 +360,8 @@ Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsStinisDetailsBuilder.js` | 151 | Dựng bộ chi tiết cơ khí 3D chuẩn Stinis Long-Twin cho Ngáng STS: khung chính & thanh ống lồng dày dặn, cụm mấu bắt Twin-Lift đôi ở chính giữa, 4 cánh Flipper hình phễu chữ V màu đỏ đậm #B91C1C, tủ điện/thủy lực xám trắng, thang trèo bảo trì & sọc cảnh báo đen-vàng đúng chuẩn phủ bì ISO 2.438 m |
 | `src/rigging/StsUnifiedPhysicsAdapter.js` | 250 | Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc) |
-| `src/rigging/TransportMultibodyPhysics.js` | 244 | Cầu nối Vật lý Đa vật thể 6-DOF (Rapier3D Compound Colliders Đầu kéo+Moóc, Khớp Kingpin SphericalJoint & 4 Gù Twistlock FL/FR/RL/RR, 0 chạm LOCK-01) |
+| `src/rigging/TransportImpactDestruction.js` | 160 | Hệ thống móp vỏ biến dạng lưới thật, trầy sơn, tia lửa/bụi bê tông, decal nứt sàn, rung camera & phục hồi 100% khi Reset cho Đầu kéo & Rơ-moóc (SafeLift3D v5.3) |
+| `src/rigging/TransportMultibodyPhysics.js` | 232 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwoWayCableCoupler.js` | 251 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng ⚠️>250 |
 | `src/rigging/UnifiedCableSync.js` | 225 | Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js |
@@ -562,7 +563,7 @@ Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/scene/WorldEnvironmentBuilder.js` | 174 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
 | `src/sim/session.js` | 6 |  🔒 |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
-| `src/sim/session/modules/FullResetHealHelper.js` | 140 | Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset |
+| `src/sim/session/modules/FullResetHealHelper.js` | 143 | Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset |
 | `src/sim/session/modules/index.js` | 21 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
 | `src/sim/session/modules/LpCogAndOogDefaults.js` | 139 | Đồng bộ thanh kéo LP/CoG, khởi tạo thông số mặc định hàng quá khổ OOG và cập nhật nhãn trạng thái OOG |
 | `src/sim/session/modules/OogCargoUiSync.js` | 220 | Đồng bộ bảng điều khiển hàng quá khổ OOG (Open Top, Half-Height, Hard-Top OpenRoof, Flat Rack, Platform) và giới hạn thanh kéo |
@@ -651,8 +652,8 @@ Tổng: 697 file, 128223 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
-| `src/ui/TransportHazardHud.js` | 60 | Hiển thị Banner Cảnh báo ĐỎ nhấp nháy trên HUD + phát còi Web Audio CC0 khi nhấc container lúc chưa mở khóa gù moóc |
-| `src/ui/TransportScenarioPanel.js` | 181 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6 |
+| `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
+| `src/ui/TransportScenarioPanel.js` | 214 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6 |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |

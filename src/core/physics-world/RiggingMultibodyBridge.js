@@ -5,7 +5,7 @@ import { G_ACCEL } from './Units.js';
 import { rotateVecByQuatSI, buildCargoColliders, buildSpreaderColliders, buildOogPayloadBodySpec } from './RiggingCompoundColliders.js';
 
 export class RiggingMultibodyBridge {
-  constructor({ fixedDt = 1 / 60, substeps = 6, gravityY = -G_ACCEL } = {}) {
+  constructor({ fixedDt = 1 / 60, substeps = 8, gravityY = -G_ACCEL } = {}) {
     this.backend = new RapierBackend({ gravityY, allowSleep: false });
     this.fixedDt = fixedDt; this.substeps = Math.max(1, substeps); this.simTime = 0;
     this.bodyIds = new Set(); this.beamBodyIds = []; this.bodyMeta = new Map(); this.jointMeta = new Map();

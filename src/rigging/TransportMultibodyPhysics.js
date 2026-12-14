@@ -1,115 +1,89 @@
-// @purpose: Cầu nối Vật lý Đa vật thể 6-DOF (Rapier3D Compound Colliders Đầu kéo+Moóc, Khớp Kingpin SphericalJoint & 4 Gù Twistlock FL/FR/RL/RR, 0 chạm LOCK-01)
+// @purpose: Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi)
 import * as THREE from 'three';
 import {
-  buildTrailerPhysicsProfile,
-  buildTractorPhysicsProfile,
-  buildTwistlockCornerJointSpecs,
-  evaluateTransportArticulation,
-  KINGPIN_LIMITS_DEG
+  buildTrailerPhysicsProfile, buildTractorPhysicsProfile, buildTwistlockCornerJointSpecs,
+  evaluateTransportArticulation, computeLowestCompoundWorldY, rotateVecByQuat,
+  KINGPIN_LIMITS_DEG, KINGPIN_BREAK_FORCE_N
 } from '../core/TransportPhysicsProfile.js';
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
 import { getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
-import { playTransportHazardAlarm, renderTransportHazardBanner } from '../ui/TransportHazardHud.js';
+import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
+import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 
-const _qOrig = new THREE.Quaternion();
-const _qLive = new THREE.Quaternion();
-const _vOff = new THREE.Vector3();
-const _vWorld = new THREE.Vector3();
+const _qYawInv = new THREE.Quaternion(), _qYaw = new THREE.Quaternion(), _qLive = new THREE.Quaternion(), _qRig = new THREE.Quaternion();
+const _vRig = new THREE.Vector3(), _vCog = new THREE.Vector3(), _vRotCog = new THREE.Vector3(), _yAxis = new THREE.Vector3(0, 1, 0);
 
 function addCompoundBoxes(backend, bodyId, boxes) {
-  for (const box of boxes) {
-    backend.addCollider(bodyId, {
-      type: 'box',
-      hx: box.halfExtents.x,
-      hy: box.halfExtents.y,
-      hz: box.halfExtents.z,
-      offset: box.offset,
-      friction: box.friction,
-      restitution: box.restitution
-    });
+  for (const b of boxes) {
+    backend.addCollider(bodyId, { type: 'box', hx: b.halfExtents.x, hy: b.halfExtents.y, hz: b.halfExtents.z, offset: b.offset, friction: b.friction, restitution: b.restitution });
   }
+}
+
+function enforceHardFloorGuard(backend, bodyId, compoundBoxes) {
+  const tf = backend.getTransform(bodyId);
+  if (!tf) return { minY: 0, impactSpeedMps: 0 };
+  const minY = computeLowestCompoundWorldY(compoundBoxes, tf);
+  if (minY < -0.003) {
+    backend.setBodyTranslation?.(bodyId, { x: tf.position.x, y: tf.position.y - minY + 0.0005, z: tf.position.z });
+    const vy = tf.linvel?.y || 0;
+    if (vy < 0) backend.setBodyVelocity?.(bodyId, { x: tf.linvel.x * 0.85, y: Math.min(0.6, -vy * 0.12), z: tf.linvel.z * 0.85 });
+    return { minY: 0, impactSpeedMps: vy < -0.2 ? -vy : 0 };
+  }
+  return { minY, impactSpeedMps: 0 };
+}
+
+function syncRigMeshPivotExact(node, tf, profile, rigPos, yawRad) {
+  if (!node || !tf) return;
+  _qYawInv.setFromAxisAngle(_yAxis, -yawRad);
+  _qYaw.setFromAxisAngle(_yAxis, yawRad);
+  _qLive.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
+  _qRig.copy(_qYawInv).multiply(_qLive).multiply(_qYaw);
+  _vCog.set(profile.bodyOrigin.x - rigPos[0], profile.bodyOrigin.y - rigPos[1], profile.bodyOrigin.z - rigPos[2]).applyQuaternion(_qYawInv);
+  _vRig.set(tf.position.x - rigPos[0], tf.position.y - rigPos[1], tf.position.z - rigPos[2]).applyQuaternion(_qYawInv);
+  _vRotCog.copy(_vCog).applyQuaternion(_qRig);
+  node.position.copy(_vRig).sub(_vRotCog);
+  node.quaternion.copy(_qRig);
 }
 
 export function createTransportMultibodyController(win = typeof window !== 'undefined' ? window : null) {
   const mountedRigs = new Map();
-  let lastTelemetry = null;
-  let lastAlarmMs = 0;
+  const destruction = createTransportImpactDestructionController(win);
+  let lastTelemetry = null, lastAlarmMs = 0, kingpinBreakable = true;
 
   const mountIntoBridge = (bridge, state, layoutOverride = null, interlockOverride = null) => {
-    mountedRigs.clear();
-    lastTelemetry = null;
+    mountedRigs.clear(); lastTelemetry = null;
     if (!bridge?.backend || !state) return [];
     const layout = layoutOverride || getCachedTransferLayout(state);
     if (!layout || layout.mode === 'none' || !layout.rigs?.length) return [];
 
     const interlock = interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null;
-    const cargoTf = bridge.bodyIds?.has('cargo')
-      ? bridge.getTransform('cargo')
-      : { position: { x: 0, y: (layout.supportYAtOrigin || 1.45) + (state.H || 2.59) * 0.5, z: 0 } };
+    const cargoTf = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : { position: { x: 0, y: (layout.supportYAtOrigin || 1.45) + (state.H || 2.59) * 0.5, z: 0 } };
 
     for (const rig of layout.rigs) {
-      const rid = rig.rigId;
-      const trProf = buildTrailerPhysicsProfile(rig);
-      const tcProf = buildTractorPhysicsProfile(rig, trProf);
-      const trailerId = `trailer_${rid}`;
-      const tractorId = `tractor_${rid}`;
+      const rid = rig.rigId, trProf = buildTrailerPhysicsProfile(rig), tcProf = buildTractorPhysicsProfile(rig, trProf);
+      const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
 
-      bridge.backend.createBody({
-        id: trailerId, type: 'dynamic', mass: trProf.massKg,
-        position: trProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 },
-        linearDamping: 0.45, angularDamping: 1.8, ccdEnabled: true
-      });
+      bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
       addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes);
       bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
 
-      bridge.backend.createBody({
-        id: tractorId, type: 'dynamic', mass: tcProf.massKg,
-        position: tcProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 },
-        linearDamping: 0.5, angularDamping: 2.0, ccdEnabled: true
-      });
+      bridge.backend.createBody({ id: tractorId, type: 'dynamic', mass: tcProf.massKg, position: tcProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.30, angularDamping: 1.4, ccdEnabled: true });
       addCompoundBoxes(bridge.backend, tractorId, tcProf.compoundBoxes);
       bridge.backend.setBodyMassAndCoG(tractorId, tcProf.massKg, tcProf.comLocal, tcProf.dims);
 
-      // Real 6-DOF Kingpin SphericalJoint coupling Tractor <-> Trailer
-      const kingpinJointId = `kingpin_${rid}`;
-      bridge.backend.createImpulseJoint({
-        id: kingpinJointId,
-        type: 'spherical',
-        bodyA: tractorId,
-        bodyB: trailerId,
-        anchorA: tcProf.kingpinLocal,
-        anchorB: trProf.kingpinLocal
-      });
+      bridge.backend.createImpulseJoint({ id: kingpinJointId, type: 'generic', bodyA: tractorId, bodyB: trailerId, anchorA: tcProf.kingpinLocal, anchorB: trProf.kingpinLocal, contactsEnabled: false });
 
-      // Individual corner twistlock joints (FL, FR, RL, RR) when cargo sits on locked rig
       const lockedCorners = interlock ? getLockedCornerIds(interlock, rid) : [];
       const twistlockJointIds = [];
       if (lockedCorners.length > 0 && bridge.bodyIds?.has('cargo') && rig.role === 'source') {
-        const specs = buildTwistlockCornerJointSpecs({
-          cargoPos: cargoTf.position,
-          cargoL: Number(state.L) || 6.058,
-          trailerProfile: trProf,
-          lockedCornerIds: lockedCorners
-        });
+        const specs = buildTwistlockCornerJointSpecs({ cargoPos: cargoTf.position, cargoL: Number(state.L) || 6.058, trailerProfile: trProf, lockedCornerIds: lockedCorners });
         for (const sp of specs) {
           const jid = `tw_${rid}_${sp.cornerId}`;
-          bridge.backend.createImpulseJoint({
-            id: jid,
-            type: 'spherical',
-            bodyA: 'cargo',
-            bodyB: trailerId,
-            anchorA: sp.anchorCargo,
-            anchorB: sp.anchorTrailer
-          });
+          bridge.backend.createImpulseJoint({ id: jid, type: 'generic', bodyA: 'cargo', bodyB: trailerId, anchorA: sp.anchorCargo, anchorB: sp.anchorTrailer, contactsEnabled: false });
           twistlockJointIds.push(jid);
         }
       }
-
-      mountedRigs.set(rid, {
-        rig, rid, trailerId, tractorId, kingpinJointId,
-        twistlockJointIds, trProf, tcProf,
-        lockedCount: twistlockJointIds.length
-      });
+      mountedRigs.set(rid, { rig, rid, trailerId, tractorId, kingpinJointId, twistlockJointIds, trProf, tcProf, lockedCount: twistlockJointIds.length, kingpinSheared: false, hangFatigue: 0, kingpinStressPct: 0, prevTractorVy: 0, impactProcessed: false });
     }
     return [...mountedRigs.values()];
   };
@@ -119,10 +93,8 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     for (const entry of mountedRigs.values()) {
       const lockedNow = getLockedCornerIds(interlock, entry.rid);
       for (let i = entry.twistlockJointIds.length - 1; i >= 0; i--) {
-        const jid = entry.twistlockJointIds[i];
-        const cid = jid.split('_').pop();
-        if (!lockedNow.includes(cid)) {
-          bridge.backend.removeImpulseJoint(jid);
+        if (!lockedNow.includes(entry.twistlockJointIds[i].split('_').pop())) {
+          bridge.backend.removeImpulseJoint(entry.twistlockJointIds[i]);
           entry.twistlockJointIds.splice(i, 1);
         }
       }
@@ -130,67 +102,80 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     }
   };
 
-  const stepAndSync = ({ bridge, state, phy, scene, interlockOverride = null } = {}) => {
+  const stepAndSync = ({ bridge, state, phy, scene = null, dt = 1 / 60, interlockOverride = null } = {}) => {
     if (!bridge?.backend || !mountedRigs.size) return null;
-    const interlock = interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null;
-    syncTwistlockJoints(bridge, interlock);
+    syncTwistlockJoints(bridge, interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null);
+    destruction.stepFx(dt);
 
     let primaryTelemetry = null;
     for (const entry of mountedRigs.values()) {
+      enforceHardFloorGuard(bridge.backend, entry.trailerId, entry.trProf.compoundBoxes);
+      const tcFloor = enforceHardFloorGuard(bridge.backend, entry.tractorId, entry.tcProf.compoundBoxes);
       const trTf = bridge.backend.getTransform(entry.trailerId);
       const tcTf = bridge.backend.getTransform(entry.tractorId);
       if (!trTf || !tcTf) continue;
 
-      const liftedRatio = Math.min(1, Math.max(0, (trTf.position.y - entry.trProf.bodyOrigin.y) / 0.35));
-      const addedHookLoadT = entry.lockedCount > 0 && liftedRatio > 0.05
-        ? ((entry.trProf.massKg + entry.tcProf.massKg * 0.35) / 1000) * Math.min(1, liftedRatio * 1.4)
-        : 0;
+      const ay = Math.max(0, ((tcTf.linvel?.y || 0) - entry.prevTractorVy) / Math.max(1 / 120, dt));
+      const trAir = computeLowestCompoundWorldY(entry.trProf.compoundBoxes, trTf) > 0.04;
+      const tcAirY = computeLowestCompoundWorldY(entry.tcProf.compoundBoxes, tcTf);
+      const rawTel = evaluateTransportArticulation({ trailerTf: trTf, tractorTf: tcTf, trailerProfile: entry.trProf, tractorProfile: entry.tcProf, lockedCount: entry.lockedCount, kingpinSheared: entry.kingpinSheared });
 
-      const tel = evaluateTransportArticulation({
-        trailerTf: trTf, tractorTf: tcTf,
-        trailerProfile: entry.trProf, tractorProfile: entry.tcProf,
-        lockedCount: entry.lockedCount, addedHookLoadT
-      });
+      if (!entry.kingpinSheared) {
+        if (rawTel.tractorPitchDeg < KINGPIN_LIMITS_DEG.pitchMin) {
+          const ex = (KINGPIN_LIMITS_DEG.pitchMin - rawTel.tractorPitchDeg) * (Math.PI / 180);
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x + 2.2, y: tcTf.position.y, z: tcTf.position.z });
+        }
+        // Mechanical Fifth-Wheel Pitch Stop ([-18°, +18°] relative angle -> transmits real bending lever to lift tractor rear axle!)
+        if (rawTel.kingpinPitchDeg < -16.0) {
+          const ex = (-16.0 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
+          const leverImp = Math.min(24000, ex * 115000) * dt;
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: leverImp, z: 0 }, { x: tcTf.position.x - 1.9, y: tcTf.position.y, z: tcTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.5, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
+        }
+        const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) : 0;
+        const instantRatio = fKingpinN / KINGPIN_BREAK_FORCE_N;
+        entry.hangFatigue = (tcAirY > 0.35 && (instantRatio > 0.65 || Math.abs(rawTel.tractorPitchDeg) > 22))
+          ? Math.min(1, entry.hangFatigue + dt * (0.38 + Math.max(0, instantRatio - 0.65) * 0.8))
+          : Math.max(0, entry.hangFatigue - dt * 0.25);
+        entry.kingpinStressPct = Math.min(100, Math.max(instantRatio * 100, entry.hangFatigue * 100));
 
-      // Soft mechanical stop when Kingpin reaches ±18° pitch or ±12° roll limit
-      if (Math.abs(tel.kingpinPitchDeg) > KINGPIN_LIMITS_DEG.pitchMax || Math.abs(tel.kingpinRollDeg) > KINGPIN_LIMITS_DEG.rollMax) {
-        const excessRad = (Math.abs(tel.kingpinPitchDeg) - KINGPIN_LIMITS_DEG.pitchMax) * (Math.PI / 180);
-        if (excessRad > 0) {
-          const liftImp = Math.min(6000, excessRad * 24000) * (1 / 60);
-          const frontPt = {
-            x: tcTf.position.x + entry.tcProf.frontAxleProbeLocal.x,
-            y: tcTf.position.y,
-            z: tcTf.position.z
-          };
-          bridge.backend.applyImpulseAtPoint?.(entry.tractorId, { x: 0, y: liftImp, z: 0 }, frontPt);
+        if (kingpinBreakable && (instantRatio >= 1.0 || entry.hangFatigue >= 1.0)) {
+          entry.kingpinSheared = true; entry.kingpinStressPct = 100;
+          bridge.backend.removeImpulseJoint(entry.kingpinJointId);
+          const kpW = rotateVecByQuat(entry.trProf.kingpinLocal, trTf.quaternion);
+          const worldKp = { x: trTf.position.x + kpW.x, y: trTf.position.y + kpW.y, z: trTf.position.z + kpW.z };
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: entry.tcProf.massKg * 0.65, z: 0 }, worldKp);
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: -entry.tcProf.massKg * 0.45, z: 0 }, worldKp);
+          destruction.triggerKingpinShearFx({ scene, worldPoint: worldKp });
         }
       }
 
+      const rigGroup = scene?.getObjectByName?.(`TransportRig_${entry.rid}`);
+      const trNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${entry.rid}`);
+      const tcNode = rigGroup?.getObjectByName?.(`TransportTractorBody_${entry.rid}`);
+      if (rigGroup) {
+        syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
+        syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
+      }
+
+      const tcDropSpeed = Math.max(tcFloor.impactSpeedMps, (tcAirY <= 0.04 && entry.prevTractorVy < -MIN_VEHICLE_IMPACT_SPEED_MPS) ? -entry.prevTractorVy : 0);
+      if (tcDropSpeed >= MIN_VEHICLE_IMPACT_SPEED_MPS && !entry.impactProcessed) {
+        entry.impactProcessed = true;
+        destruction.evaluateVehicleImpact({ vehicleNode: tcNode, scene, worldImpactPoint: { x: tcTf.position.x + 1.0, y: 0.12, z: tcTf.position.z }, impactSpeedMps: tcDropSpeed, massKg: entry.tcProf.massKg });
+      } else if (tcAirY > 0.35) {
+        entry.impactProcessed = false;
+      }
+      entry.prevTractorVy = tcTf.linvel?.y || 0;
+
+      const liftedRatio = Math.min(1, Math.max(0, (trTf.position.y - entry.trProf.bodyOrigin.y) / 0.25));
+      const addedHookLoadT = entry.lockedCount > 0 && liftedRatio > 0.04
+        ? ((entry.trProf.massKg + (entry.kingpinSheared ? 0 : entry.tcProf.massKg * (tcAirY > 0.2 ? 1.0 : 0.45))) / 1000) * Math.min(1, liftedRatio * 1.4) : 0;
+      const tel = {
+        ...evaluateTransportArticulation({ trailerTf: trTf, tractorTf: tcTf, trailerProfile: entry.trProf, tractorProfile: entry.tcProf, lockedCount: entry.lockedCount, addedHookLoadT, kingpinSheared: entry.kingpinSheared, kingpinStressPct: entry.kingpinStressPct }),
+        ...destruction.getSummary(),
+        trailerMassT: +(entry.trProf.massKg / 1000).toFixed(2), tractorMassT: +(entry.tcProf.massKg / 1000).toFixed(2)
+      };
       if (!primaryTelemetry || entry.rid === 'A') primaryTelemetry = tel;
-
-      if (scene) {
-        const rigGroup = scene.getObjectByName?.(`TransportRig_${entry.rid}`);
-        const trNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${entry.rid}`);
-        const tcNode = rigGroup?.getObjectByName?.(`TransportTractorBody_${entry.rid}`);
-        const yawInv = -(entry.rig.transform.rigYawRad || Math.PI * 0.5);
-        _qOrig.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yawInv);
-        const qOrigInv = _qOrig.clone().invert();
-
-        if (trNode) {
-          _vWorld.set(trTf.position.x - entry.trProf.bodyOrigin.x, trTf.position.y - entry.trProf.bodyOrigin.y, trTf.position.z - entry.trProf.bodyOrigin.z);
-          _vWorld.applyQuaternion(_qOrig);
-          trNode.position.copy(_vWorld);
-          _qLive.set(trTf.quaternion.x, trTf.quaternion.y, trTf.quaternion.z, trTf.quaternion.w);
-          trNode.quaternion.copy(_qOrig).multiply(_qLive).multiply(qOrigInv);
-        }
-        if (tcNode) {
-          _vOff.set(tcTf.position.x - entry.tcProf.bodyOrigin.x, tcTf.position.y - entry.tcProf.bodyOrigin.y, tcTf.position.z - entry.tcProf.bodyOrigin.z);
-          _vOff.applyQuaternion(_qOrig);
-          tcNode.position.copy(_vOff);
-          _qLive.set(tcTf.quaternion.x, tcTf.quaternion.y, tcTf.quaternion.z, tcTf.quaternion.w);
-          tcNode.quaternion.copy(_qOrig).multiply(_qLive).multiply(qOrigInv);
-        }
-      }
     }
 
     lastTelemetry = primaryTelemetry;
@@ -199,18 +184,13 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       if (primaryTelemetry.hazardActive) {
         phy.hookLoadT = (Number(phy.hookLoadT) || Number(state?.weight) || 22) + primaryTelemetry.addedHookLoadT;
         const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        if (now - lastAlarmMs > 1800) {
-          lastAlarmMs = now;
-          playTransportHazardAlarm();
-        }
+        if (now - lastAlarmMs > 1800) { lastAlarmMs = now; playTransportHazardAlarm(); }
       }
     }
-
     if (typeof document !== 'undefined' && primaryTelemetry) {
+      syncKingpinStressUi(document, primaryTelemetry);
       renderTransportHazardBanner(document, {
-        active: primaryTelemetry.hazardActive,
-        isEn: state?.lang === 'en',
-        telemetry: primaryTelemetry,
+        active: primaryTelemetry.hazardActive, isEn: state?.lang === 'en', telemetry: primaryTelemetry,
         onQuickLowerUnlock: () => {
           win?.beginSmoothSetDown?.();
           const poll = setInterval(() => {
@@ -222,20 +202,28 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
             }
           }, 180);
           setTimeout(() => clearInterval(poll), 9000);
-        }
+        },
+        onResetRig: () => { win?.resetToInitialPreLiftState?.(); win?.SafeLiftUnifiedPhysics?.reset?.(); }
       });
     }
     return primaryTelemetry;
   };
 
-  const reset = () => {
-    mountedRigs.clear();
-    lastTelemetry = null;
+  const reset = (scene = null) => {
+    mountedRigs.clear(); lastTelemetry = null;
+    const sc = scene || win?.sceneRenderer?.scene || null;
+    destruction.healAll(sc);
+    sc?.getObjectByName?.('SafeLiftTransportFleetGroup')?.traverse?.((o) => {
+      if (/^Transport(Trailer|Tractor)Body_/.test(o.name || '')) { o.position.set(0, 0, 0); o.quaternion.identity(); }
+    });
     if (typeof document !== 'undefined') renderTransportHazardBanner(document, { active: false });
   };
 
   const api = {
     mountIntoBridge, syncTwistlockJoints, stepAndSync, reset,
+    healAll: (sc) => destruction.healAll(sc || win?.sceneRenderer?.scene || null),
+    setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); },
+    isKingpinBreakable: () => kingpinBreakable,
     getTelemetry: () => lastTelemetry,
     getTrailerMinY: () => lastTelemetry?.trailerMinY ?? 0
   };

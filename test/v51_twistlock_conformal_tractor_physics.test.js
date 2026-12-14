@@ -170,8 +170,7 @@ describe('SafeLift3D v5.1 — 5 Quantitative Pillars Golden Tests', () => {
         ctrl.stepAndSync({ bridge, state, interlockOverride: il });
       }
       const cTf = bridge.getTransform('cargo');
-      const trTf = bridge.backend.getTransform('trailer_A');
-      const pen = (trTf.position.y + deckY * 0.5) - (cTf.position.y - state.H * 0.5);
+      const pen = deckY - (cTf.position.y - state.H * 0.5);
       expect(pen).toBeLessThanOrEqual(0.01);
       expect(cTf.position.y - state.H * 0.5).toBeGreaterThan(deckY - 0.05);
       bridge.dispose();
@@ -187,6 +186,7 @@ describe('SafeLift3D v5.1 — 5 Quantitative Pillars Golden Tests', () => {
         hookPos: { x: 0, y: cargoStartY + 4, z: 0 }
       });
       const ctrl = createTransportMultibodyController(null);
+      ctrl.setKingpinBreakable(false);
       const il = makeInterlock(layout, ['FL', 'FR', 'RL', 'RR']);
       ctrl.mountIntoBridge(bridge, state, layout, il);
       let tel = null;

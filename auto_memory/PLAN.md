@@ -14,18 +14,18 @@
     - Áp trọng lượng thực theo phân khúc cho đủ **18 Đầu kéo** (`4×2`: `6,800–7,500 kg`, `6×4`: `8,400–9,600 kg`, `8×4`: `11,200–13,200 kg`, CoG lệch trước Fifth-Wheel `1.6–2.2 m`, `Y ≈ 1.05 m`) & **32 Rơ-moóc** (`20ft xương`: `3,600–4,200 kg`, `40/45ft xương`: `5,500–6,400 kg`, `Flatbed 40ft`: `7,000–8,200 kg`, `Lowboy`: `10,500–16,000 kg`, CoG `55–60%` về đuôi, `Y ≈ 0.78–0.92 m`).
     - Xây hàm thuần `buildVehicleCompoundColliders(spec)` sinh đủ **5 khối đầu kéo** (Cabin+Cản trước, Chassis+Fifth-Wheel, Bánh trước `Y=0`, Bánh sau `Y=0`, Bình dầu/Bậc) và **4 khối rơ-moóc** (Dầm sàn `deckTopY`, Cổ ngỗng, Cụm bánh sau `Y=0`, Chân chống+Cản sau), kèm `computeLowestWorldCornerY(boxes, tf)` cho Hard Floor Guard.
 
-- [ ] **Pha 2 — Mở khóa tối thiểu `[LOCK-01]`, Khớp Kingpin Cứng 0 mm & Bứt gãy Chốt Quá tải (`125 kN` + Fatigue):**
+- [x] **Pha 2 — Mở khóa tối thiểu `[LOCK-01]`, Khớp Kingpin Cứng 0 mm & Bứt gãy Chốt Quá tải (`125 kN` + Fatigue):**
   - Cập nhật tối thiểu `src/core/physics-world/RapierBackend.js` (`<= 250` dòng) & `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng): nâng `substeps = 8`, `solverIterations = 16`, thêm khớp `generic` khóa `Tx/Ty/Tz` + angular limits Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`.
   - Đại tu `src/rigging/TransportMultibodyPhysics.js` (`< 245` dòng):
     - Đồng bộ Three.js ↔ Rapier3D đúng tâm pivot (`0.000 mm` lệch, khoảng cách Kingpin ↔ Fifth-Wheel luôn `<= 0.025 m` trước khi gãy!).
     - Áp dụng **Post-Solve Hard Floor Guard** cho tất cả thân xe A/B & moóc A/B (`minY >= -0.008 m`).
     - Tính lực kéo đứng + mỏi treo ngược `F_kingpin = m_tractor * (g + max(0, ay)) * (1 + 0.025 * |pitchDeg|) + F_impact` so với `F_break = 125 kN`; khi quá tải / treo `> 0.35 m` quá `1.8–3.5 s` (bật mặc định, có nút tắt) → hủy khớp (`KINGPIN_SHEARED`), tạo xung giật ngược Newton III, đầu kéo rơi tự do `-9.81 m/s²` xuống sàn bê tông!
 
-- [ ] **Pha 3 — Va chạm Hư hỏng AAA, Móp Lưới Thật & Phục hồi 100% khi Reset:**
+- [x] **Pha 3 — Va chạm Hư hỏng AAA, Móp Lưới Thật & Phục hồi 100% khi Reset:**
   - Tạo mới `src/rigging/TransportImpactDestruction.js` (`< 220` dòng): phát hiện va đập `v_impact > 1.8 m/s`, tính động năng $E_k = \frac{1}{2} m v^2$, gọi `DynamicMeshDentingEngine` nén lún cục bộ cabin/cản/thành moóc (`0.18–0.35 m`) + vết trầy tối màu, phát tia lửa + bụi bê tông (`ImpactDestructionFX`), dán decal nứt sàn (`spawnFloorImpactDecal`), rung camera nhẹ & âm thanh va đập CC0 (`PhysicsImpactAudio.js`).
   - Nối `healAll()` vào `src/sim/session/modules/FullResetHealHelper.js` & cập nhật `src/ui/TransportHazardHud.js` hiển thị `% Hư hại`, lực va đập đỉnh (`kN`), trạng thái `KINGPIN SHEARED — TRACTOR DROPPED!` & bài học an toàn.
 
-- [ ] **Pha 4 — Đồng bộ Kịch bản 2 Xe (`Moóc A ↔ Moóc B`), Panel Trọng lượng & Thanh Ứng suất Kingpin:**
+- [x] **Pha 4 — Đồng bộ Kịch bản 2 Xe (`Moóc A ↔ Moóc B`), Panel Trọng lượng & Thanh Ứng suất Kingpin:**
   - Cập nhật `src/graphics/TransportRigBuilder.js`, `src/rigging/UnifiedPhysicsRuntime.js`, `src/sim/physics/step_engine.js`, `src/ui/TransportScenarioPanel.js`:
     - Đặt pivot `TransportTractorBody_${id}` & `TransportTrailerBody_${id}` chuẩn tâm đồng bộ; đảm bảo cả Xe A & Xe B đều có Compound Colliders rắn trong cùng Rapier3D World (tim cách `>= 5.2 m`, 0 mm xuyên nhau).
     - Hiển thị bảng khối lượng thực (`Đầu kéo + Moóc + Hàng = Tổng tải kéo nếu quên mở gù`), thanh đo **Ứng suất Chốt Kingpin (%)**, công tắc **"Bứt gãy Kingpin khi quá tải"** & nút 1 chạm **"Hạ & Reset Xe–Moóc"**.

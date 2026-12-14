@@ -1,10 +1,4 @@
-/**
- * ============================================================================
- * RAPIER3D WASM BACKEND (RapierBackend.js)
- * High-performance WASM Rigid Body & Contact Dynamics
- * ============================================================================
- */
-
+// @purpose: Cầu nối Rapier3D WASM (CCD, 16 solver iterations, Compound Colliders, Generic/Spherical/Fixed/Rope Joints & Hard Floor Clamp)
 import { IPhysicsBackend } from './IPhysicsBackend.js';
 import { G_ACCEL } from './Units.js';
 
@@ -121,21 +115,18 @@ export class RapierBackend extends IPhysicsBackend {
         if (angularDamping !== undefined) body.setAngularDamping(angularDamping);
     }
 
-    createImpulseJoint({ id, type = 'spherical', bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, axis = { x: 1, y: 0, z: 0 }, maxLength = 1.0, breakForceN = Infinity }) {
+    createImpulseJoint({ id, type = 'spherical', bodyA, bodyB, anchorA = { x: 0, y: 0, z: 0 }, anchorB = { x: 0, y: 0, z: 0 }, axis = { x: 0, y: 0, z: 1 }, maxLength = 1.0, breakForceN = Infinity, contactsEnabled = true }) {
         const bA = this.bodies.get(bodyA), bB = this.bodies.get(bodyB);
         if (!this.world || !bA || !bB) return null;
         const idQ = { x: 0, y: 0, z: 0, w: 1 };
         let data;
-        if (type === 'rope') {
-            data = RAPIER.JointData.rope(Math.max(0.05, Number(maxLength) || 1.0), anchorA, anchorB);
-        } else if (type === 'fixed') {
-            data = RAPIER.JointData.fixed(anchorA, idQ, anchorB, idQ);
-        } else if (type === 'revolute') {
-            data = RAPIER.JointData.revolute(anchorA, anchorB, axis);
-        } else {
-            data = RAPIER.JointData.spherical(anchorA, anchorB);
-        }
+        if (type === 'rope') data = RAPIER.JointData.rope(Math.max(0.05, Number(maxLength) || 1.0), anchorA, anchorB);
+        else if (type === 'fixed') data = RAPIER.JointData.fixed(anchorA, idQ, anchorB, idQ);
+        else if (type === 'revolute') data = RAPIER.JointData.revolute(anchorA, anchorB, axis);
+        else if (type === 'generic') data = RAPIER.JointData.generic(anchorA, anchorB, axis, RAPIER.JointAxesMask.LinX | RAPIER.JointAxesMask.LinY | RAPIER.JointAxesMask.LinZ);
+        else data = RAPIER.JointData.spherical(anchorA, anchorB);
         const handle = this.world.createImpulseJoint(data, bA, bB, true);
+        if (contactsEnabled === false && typeof handle?.setContactsEnabled === 'function') handle.setContactsEnabled(false);
         this.joints.set(id, { handle, meta: { id, type, bodyA, bodyB, anchorA, anchorB, maxLength, breakForceN, broken: false } });
         return id;
     }
@@ -179,25 +170,12 @@ export class RapierBackend extends IPhysicsBackend {
         }
 
         if (colDesc) {
-            if (shapeDesc.density !== undefined && typeof colDesc.setDensity === 'function') {
-                colDesc.setDensity(shapeDesc.density);
-            } else if (body.userData?.desc?.mass !== undefined && typeof colDesc.setDensity === 'function') {
-                colDesc.setDensity(0);
-            }
+            if (shapeDesc.density !== undefined && typeof colDesc.setDensity === 'function') colDesc.setDensity(shapeDesc.density);
+            else if (body.userData?.desc?.mass !== undefined && typeof colDesc.setDensity === 'function') colDesc.setDensity(0);
             if (shapeDesc.friction !== undefined) colDesc.setFriction(shapeDesc.friction);
             if (shapeDesc.restitution !== undefined) colDesc.setRestitution(shapeDesc.restitution);
-            if (shapeDesc.offset) {
-                colDesc.setTranslation(shapeDesc.offset.x || 0, shapeDesc.offset.y || 0, shapeDesc.offset.z || 0);
-            }
-            if (shapeDesc.orientation) {
-                colDesc.setRotation({
-                    x: shapeDesc.orientation.x || 0,
-                    y: shapeDesc.orientation.y || 0,
-                    z: shapeDesc.orientation.z || 0,
-                    w: shapeDesc.orientation.w !== undefined ? shapeDesc.orientation.w : 1
-                });
-            }
-
+            if (shapeDesc.offset) colDesc.setTranslation(shapeDesc.offset.x || 0, shapeDesc.offset.y || 0, shapeDesc.offset.z || 0);
+            if (shapeDesc.orientation) colDesc.setRotation({ x: shapeDesc.orientation.x || 0, y: shapeDesc.orientation.y || 0, z: shapeDesc.orientation.z || 0, w: shapeDesc.orientation.w !== undefined ? shapeDesc.orientation.w : 1 });
             const collider = this.world.createCollider(colDesc, body);
             const list = this.colliders.get(bodyId) || [];
             list.push(collider);
@@ -221,6 +199,16 @@ export class RapierBackend extends IPhysicsBackend {
         body.applyImpulseAtPoint({ x: impulse.x, y: impulse.y, z: impulse.z }, { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z }, true);
     }
 
+    setBodyTranslation(bodyId, pos) {
+        const body = this.bodies.get(bodyId);
+        if (body && pos) body.setTranslation({ x: pos.x, y: pos.y, z: pos.z }, true);
+    }
+    setBodyVelocity(bodyId, linvel, angvel = null) {
+        const body = this.bodies.get(bodyId);
+        if (!body || !body.isDynamic()) return;
+        if (linvel) body.setLinvel({ x: linvel.x, y: linvel.y, z: linvel.z }, true);
+        if (angvel) body.setAngvel({ x: angvel.x, y: angvel.y, z: angvel.z }, true);
+    }
     setKinematicTarget(bodyId, position, quaternion) {
         const body = this.bodies.get(bodyId);
         if (!body) return;
