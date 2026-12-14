@@ -35,7 +35,10 @@ export function writeAaaDefectReport({
 } = {}) {
   const unique = deduplicateViolations(violations);
   const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
-  const status = unique.length === 0 ? 'PASS (0 VI PHẠM)' : `FAIL (${unique.length} NHÓM LỖI / ${violations.length} LẦN GHI NHẬN)`;
+  const hasTimeout = scenariosSummary.some((s) => s.status === 'TIMEOUT' || s.status === 'CRASH');
+  const status = (unique.length === 0 && !hasTimeout)
+    ? 'PASS (0 VI PHẠM)'
+    : `FAIL (${unique.length} NHÓM LỖI / ${violations.length} LẦN GHI NHẬN${hasTimeout ? ' + TIMEOUT' : ''})`;
 
   const lines = [
     '# BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)',
@@ -51,7 +54,10 @@ export function writeAaaDefectReport({
     lines.push('| Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |');
     lines.push('| :--- | :---: | :---: | :---: |');
     for (const sc of scenariosSummary) {
-      lines.push(`| ${sc.name} | ${sc.framesSampled ?? 0} | ${sc.violations ?? 0} | ${sc.violations > 0 ? '❌ FAIL' : '✅ PASS'} |`);
+      const badge = sc.status === 'TIMEOUT'
+        ? '❌ TIMEOUT'
+        : (sc.status === 'CRASH' ? '❌ CRASH' : (sc.violations > 0 ? '❌ FAIL' : '✅ PASS'));
+      lines.push(`| ${sc.name} | ${sc.framesSampled ?? 0} | ${sc.violations ?? 0} | ${badge} |`);
     }
     lines.push('');
   }

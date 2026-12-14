@@ -96,7 +96,7 @@ export function createDemoSceneActions(runtime = null) {
   const setOverlays = ({ clearFirst, preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler, instantAtmo = false } = {}) => {
     if (clearFirst) clearAllTechOverlays();
     if (skyTime) applySkyTime(skyTime, !instantAtmo);
-    else if (preset && (instantAtmo || !transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.38 }))) setInputVal('sel-gfx-preset', preset, 'change');
+    else if (preset && !transitions.startAtmosphereTransition({ presetKey: preset, durSec: instantAtmo ? 0.05 : 0.38 })) setInputVal('sel-gfx-preset', preset, 'change');
     if (cad !== undefined) setToggleButton('btn-toggle-cad-edges', cad);
     if (xray !== undefined) setToggleButton('btn-xray', xray);
     if (cog !== undefined) setCheckbox('chk-disp-cog', cog);
@@ -157,6 +157,7 @@ export function createDemoSceneActions(runtime = null) {
       rainMmH: Number(st?.weather?.rainBaseMmH ?? parseFloat(val('rng-rain-mmh', 0))), fractureOn: w?.SafeLiftStructuralDamage?.enabled,
       slopeDeg: Number(st?.groundSlopeDeg ?? parseFloat(val('rng-ground-slope', 0))),
       cogX: Number(st?.cogX) || 0, cogY: Number(st?.cogY) || 0, cogZ: Number(st?.cogZ) || 0, cargoYawDeg: Number(st?.cargoYawDeg) || 0,
+      stsAttachMode: st?.stsAttachMode || 'direct', lowerSlingLength: st?.lowerSlingLength, upperSlingLength: st?.upperSlingLength,
       hookPos: phy?.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : null,
       drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
       cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
@@ -179,14 +180,20 @@ export function createDemoSceneActions(runtime = null) {
     setProjection(false); healAndResetRigPreservingCargo();
     if (snap) {
       if (st) { st.groundSlopeDeg = snap.slopeDeg || 0; st.cogX = snap.cogX || 0; st.cogY = snap.cogY || 0; st.cogZ = snap.cogZ || 0; st.cargoYawDeg = snap.cargoYawDeg || 0; }
-      if (phy) phy._demoOnSafeOpenPad = false;
+      if (phy) { phy._demoOnSafeOpenPad = false; phy._demoPreCogStsAttachMode = null; }
+      if (st?.beamType === 'container_spreader' && snap.stsAttachMode && st.stsAttachMode !== snap.stsAttachMode) {
+        if (typeof w?.applyStsAttachMode === 'function') w.applyStsAttachMode(snap.stsAttachMode);
+        else st.stsAttachMode = snap.stsAttachMode;
+      }
       w?.setGroundSlopeVisualSmooth?.(snap.slopeDeg || 0, { syncUi: true });
       setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn, rampSec: 0 });
       if (st?.wind) { st.wind.baseSpeedMps = snap.windMs; st.wind.speedMps = snap.windMs; st.wind.enabled = snap.windMs > 0.01; }
       if (st?.weather) { st.weather.rainBaseMmH = snap.rainMmH; st.weather.rainMmH = snap.rainMmH; }
       if (phy?.hookPos && phy?.hookTarget && snap.hookPos) { Object.assign(phy.hookPos, snap.hookPos); Object.assign(phy.hookTarget, snap.hookPos); }
       if (snap.transport?.active) restoreTransportDemoSnapshot(w, st, snap.transport);
-      setInputVal('sel-gfx-preset', snap.preset, 'change'); setToggleButton('btn-xray', snap.xrayCargo);
+      const curPreset = typeof document !== 'undefined' ? document.getElementById('sel-gfx-preset')?.value : null;
+      if (snap.preset && curPreset !== snap.preset) transitions.startAtmosphereTransition({ presetKey: snap.preset, durSec: 0.05 });
+      setToggleButton('btn-xray', snap.xrayCargo);
       if (snap.displayOptions && st?.displayOptions) { Object.assign(st.displayOptions, snap.displayOptions); w?.syncDisplayOptionsUI?.(); }
       if (snap.mode2D) setProjection(true);
       if (camera?.position && snap.cameraPos) camera.position.set(snap.cameraPos.x, snap.cameraPos.y, snap.cameraPos.z);

@@ -26,10 +26,17 @@ export function snapTwistlockToTrailerBolster(THREE, { cornerLocal, trailerObj, 
   if (!THREE || !cornerLocal) return null;
   if (!trailerObj) return { x: cornerLocal[0], y: cornerLocal[1], z: cornerLocal[2], surfaceDistM: 0, cornerOffsetM: 0, raycasted: false };
 
-  const meshes = [];
+  const meshBounds = [];
+  const tmpBox = new THREE.Box3();
   trailerObj.updateMatrixWorld?.(true);
-  trailerObj.traverse((o) => { if (o.isMesh && o.visible && !o.userData?.isTwistlockHardware) meshes.push(o); });
-  if (!meshes.length) return null;
+  trailerObj.traverse((o) => {
+    if (!o.isMesh || !o.visible || o.userData?.isTwistlockHardware || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    if (!o.geometry.boundingBox) return;
+    tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    meshBounds.push({ mesh: o, minX: tmpBox.min.x - 0.16, maxX: tmpBox.max.x + 0.16, minZ: tmpBox.min.z - 0.16, maxZ: tmpBox.max.z + 0.16 });
+  });
+  if (!meshBounds.length) return null;
 
   hostNode?.updateMatrixWorld?.(true);
   const invHost = hostNode ? new THREE.Matrix4().copy(hostNode.matrixWorld).invert() : new THREE.Matrix4();
@@ -45,9 +52,15 @@ export function snapTwistlockToTrailerBolster(THREE, { cornerLocal, trailerObj, 
     const localInMarkers = new THREE.Vector3(cornerLocal[0] + dx, deckY + 0.50, cornerLocal[2] + dz);
     const localInHost = localInMarkers.clone().applyQuaternion(qUndoYaw);
     const worldOrigin = localInHost.clone().applyMatrix4(hostMat);
+    const cand = [];
+    for (let i = 0; i < meshBounds.length; i++) {
+      const mb = meshBounds[i];
+      if (worldOrigin.x >= mb.minX && worldOrigin.x <= mb.maxX && worldOrigin.z >= mb.minZ && worldOrigin.z <= mb.maxZ) cand.push(mb.mesh);
+    }
+    if (!cand.length) continue;
     ray.set(worldOrigin, down);
     ray.near = 0.01; ray.far = 1.15;
-    const hits = ray.intersectObjects(meshes, false);
+    const hits = ray.intersectObjects(cand, false);
     for (const h of hits) {
       const hitHost = h.point.clone().applyMatrix4(invHost);
       const hitMarkers = hitHost.applyQuaternion(qApplyYaw);
@@ -123,7 +136,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
         it.latchMat.color.setHex(colHex); it.latchMat.emissive.setHex(colHex); it.latchMat.emissiveIntensity = pulseRed ? 1.6 : 0.65;
       });
     }
-    win?.sceneRenderer?.render?.(1 / 60);
+    // Main animation loop renders every frame; avoid duplicate synchronous full-scene render!
   };
 
   const ensureAnimLoop = () => {

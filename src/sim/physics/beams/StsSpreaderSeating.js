@@ -137,12 +137,27 @@ export function seatStsSpreaderToCargo(deps) {
                 phy.hookPos.z = b.x.z;
                 phy.hookTarget.copy(phy.hookPos);
             }
+            let directUpperSpan = 0;
             (phy.cables || []).forEach(c => {
-                if (c.role !== 'leg' || cableIsBroken(c)) return;
-                c.L0 = Math.max(0.04, Math.min(0.12, state.lowerSlingLength || 0.06));
-                c.designL0 = c.L0;
-                c.slack = false;
+                if (cableIsBroken(c)) return;
+                if (c.role === 'leg') {
+                    c.L0 = Math.max(0.04, Math.min(0.12, state.lowerSlingLength || 0.06));
+                    c.designL0 = c.L0;
+                    c.slack = false;
+                } else if (c.role === 'upper') {
+                    const span = attachWorld(c.a, deps).distanceTo(attachWorld(c.b, deps));
+                    if (Number.isFinite(span) && span > 0.1) {
+                        c.L0 = span; c.designL0 = span; c.slack = false;
+                        if (span > directUpperSpan) directUpperSpan = span;
+                        const up = state.gear?.uppers?.[c.index];
+                        if (up) up.lengthM = span;
+                    }
+                }
             });
+            if (directUpperSpan > 0.1) {
+                state.upperSlingLength = directUpperSpan;
+                state.slingLength = directUpperSpan;
+            }
             phy._stsPinsSnug = true;
         } else if (!stsDirect && b && b.x) {
             // Cable hang: equalize 4 lower legs + upper bridle to live spans.

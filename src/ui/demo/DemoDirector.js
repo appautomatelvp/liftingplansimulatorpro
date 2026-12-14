@@ -111,7 +111,8 @@ export function createDemoDirector({
     if (simAudio && typeof simAudio.setMuted === 'function') prevMutedSimAudio = Boolean(simAudio.muted);
     configureDemoCameraHandsOff(lastCtx); attachInteractionListeners(lastCtx);
     if (shouldUseEnterpriseCc0Audio() && audioMode === 'music') audioMode = 'cc0';
-    await audio.play(startSec); applyAudioMode(audioMode);
+    await Promise.race([Promise.resolve(audio.play(startSec)).catch(() => {}), new Promise((r) => setTimeout(r, 120))]);
+    applyAudioMode(audioMode);
     while (nextCueIdx < activeCues.length && activeCues[nextCueIdx].tSec <= startSec + 0.05) { fireCue(activeCues[nextCueIdx]); nextCueIdx++; }
     emitState(); return true;
   };

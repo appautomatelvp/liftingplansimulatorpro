@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-15 01:43 [fix] SafeLift3D v7.1.1: Triet tieu 5 loi 3D/vat ly that tu AAA Watchdog (CoG -Y, Trailer/Tipper floor clamp + pitch guard, CableArcLengthGuard 1-chieu, xoa double-render/PMREM Demo 2 xe) -> npm run test:aaa 4/4 PASS 0 vi pham, auto_verify 5/5 xanh, 0 cham LOCK
+- Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: b239cd4
+- File: src/rigging/CableArcLengthGuard.js, src/graphics/CoGGizmoHelper.js, src/graphics/TrailerSuspensionVisualRig.js, src/graphics/MeshPenetrationGuard.js, src/rigging/TransportMultibodyPhysics.js, src/sim/rigging/draw_update.js, src/graphics/TransportRigBuilder.js, src/graphics/TrailerTwistlockVisuals.js, src/graphics/SceneRenderer.js, e2e/aaa_visual_physics_watchdog.spec.js
+
 ## 2026-12-15 00:30 [feat] v7.1 AAA Physics & 3D Visual Reality Watchdog (1920x1080): 6 AAA rules probe (?aaa_probe=1), analytical ground-truth + 46 GLB + 142 fleet audit, 1080p E2E watchdog + AAA_DEFECT_REPORT.md, pruned 28 redundant legacy tests (96/96 Vitest 552/552 PASS, 0 LOCK touch)
 - Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: fdc29cf
 - File: AaaSceneRealityWatchdog,AaaWatchdogRules,boot.js,aaa_mechanics_ground_truth.test.js,v70_*.test.js,aaa_defect_reporter.mjs,aaa_visual_physics_watchdog.spec.js,package.json,AAA_DEFECT_REPORT.md

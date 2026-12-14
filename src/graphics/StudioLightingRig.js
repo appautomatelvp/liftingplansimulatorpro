@@ -166,7 +166,7 @@ export function drawStudioSoftboxHighlightsOnCanvas(ctx, width, height, intensit
   ctx.restore();
 }
 
-const snapQuarter = (v) => Math.max(1.0, Math.round(v * 4) / 4);
+const snapQuarter = (v) => Math.max(0.5, Math.round(v * 4) / 4);
 
 /**
  * Adaptive DPR controller (inspired by Backsweep's stepped DPR scaler):
@@ -188,8 +188,8 @@ export function createAdaptiveDprController({
   };
 
   let state = {
-    minDpr: Math.max(0.75, Number(minDpr) || 1.0),
-    maxDpr: Math.max(1.0, Number(maxDpr) || 1.5),
+    minDpr: Math.max(0.5, Number(minDpr) || 1.0),
+    maxDpr: Math.max(0.5, Number(maxDpr) || 1.5),
     devicePixelRatio: Math.max(1.0, Number(devicePixelRatio) || 1.0),
     isTablet: Boolean(isTablet),
     ceiling: 1.0,

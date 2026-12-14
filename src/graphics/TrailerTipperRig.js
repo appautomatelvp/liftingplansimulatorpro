@@ -9,7 +9,7 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
   if (!THREE || !trailerObj) return { hiddenMeshes: 0, clippedTriangles: 0 };
   trailerObj.updateMatrixWorld?.(true);
   const invRoot = new THREE.Matrix4().copy(trailerObj.matrixWorld).invert();
-  const box = new THREE.Box3();
+  const toRoot = new THREE.Matrix4(), box = new THREE.Box3();
   const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
   const cutoffY = deckY + 0.05;
   let hiddenMeshes = 0, clippedTriangles = 0;
@@ -18,7 +18,10 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
     if (!o.isMesh || !o.geometry || o.userData?.isTipperRig) return;
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
     const matName = String(mat?.name || '');
-    box.setFromObject(o).applyMatrix4(invRoot);
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    if (!o.geometry.boundingBox) return;
+    toRoot.multiplyMatrices(invRoot, o.matrixWorld);
+    box.copy(o.geometry.boundingBox).applyMatrix4(toRoot);
     if (box.max.y <= cutoffY) return;
 
     if (/Paint_HeavyYellow|PaletteMaterial00[34]/i.test(matName) && box.min.y >= 0.35) {
@@ -31,7 +34,6 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
     if (!pos) return;
     const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     const gPos = geo.attributes.position;
-    const toRoot = new THREE.Matrix4().multiplyMatrices(invRoot, o.matrixWorld);
     const keepPos = [];
     const normAttr = geo.attributes.normal;
     const uvAttr = geo.attributes.uv;

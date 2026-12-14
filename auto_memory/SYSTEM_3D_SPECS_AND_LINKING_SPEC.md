@@ -1,7 +1,21 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v7.0 (UNREAL AAA PHYSICS SANDBOX · NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.2)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v7.1.1 (AAA WATCHDOG 1920×1080 & 0 VI PHẠM 6 LUẬT VẬT LÝ)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-15`, nhánh `feat/safelift3d-v7-1-aaa-watchdog-test-audit`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0H. TÓM TẮT CẬP NHẬT CHUẨN HÓA v7.1 & v7.1.1 (AAA PHYSICS & 3D VISUAL REALITY WATCHDOG 1920×1080 + TRIỆT TIÊU 5 LỖI THẬT)
+- **Đầu dò Thực tế 3D Thời gian Thực & 6 Luật Bất Biến AAA (`src/debug/AaaSceneRealityWatchdog.js`, `src/debug/AaaWatchdogRules.js`, `scripts/aaa_defect_reporter.mjs`, `e2e/aaa_visual_physics_watchdog.spec.js`):**
+  - Đọc trực tiếp `Box3`/`matrixWorld`/`Quaternion` của Mesh Three.js thật mỗi 5 frame (chỉ bật khi `?aaa_probe=1`, **0% overhead FPS thường**), kiểm nghiêm 6 luật `Zero-Gap`, `Zero-Clipping/Floor (>= -8 mm)`, `Cable Law ([0.995..1.02] taut, [0.98..1.015] & T===0 slack)`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`.
+  - Chụp ảnh riêng `1920×1080` theo từng bộ `(scenario, actOrPhase, ruleId)`, ghi rõ `❌ TIMEOUT` khi quá ngân sách, xuất tự động `auto_memory/AAA_DEFECT_REPORT.md`.
+- **Đối chiếu Cơ học Giải tích & Tinh gọn Bộ Test (`test/aaa_mechanics_ground_truth.test.js`, `test/v70_*`):**
+  - Khớp tam giác lực 2/4 nhánh (`<= 1.5%`), cân bằng CoG 3 trục + dây dọi Rapier3D, Chaos 6-DOF (4/4 gù đứt Kingpin `125 kN`, 1/4 góc `RR` vặn xoắn, `Twin-20ft` lệch tải, Flat Rack dốc bão mưa), kiểm toán 46 `.glb` Container + 142 cặp Xe–Moóc + Tipper `0°↔45°`; dọn 28 file test cũ trùng lặp/còn tên hãng (`123 → 96` file Vitest, `552/552` PASS, `0` chạm `[LOCK-01..06]`).
+- **Triệt tiêu tận gốc 5 lỗi 3D/Vật lý thật trong v7.1.1 (`0` nới lỏng ngưỡng Watchdog):**
+  1. **Sàn Container `Cargo ↔ Floor` (`-25.5 mm → 0 mm`):** Rút ngắn thanh dẫn trục `-Y` của `CoG_Axis_Handles` (`src/graphics/CoGGizmoHelper.js`) không đâm vượt đáy container xuống sàn.
+  2. **Rơ-moóc Ti Ben `Trailer_A ↔ Floor` (`-45.1 mm / -120.4 mm → 0 mm`):** Phân loại đúng trục bánh Meshopt gộp, giữ nguyên phân cấp nhóm `ArticulatedTipperRig` trên `chassisSprungGroup`, khóa chặn `minAllowedOffset` tính đủ độ hạ góc nghiêng `pitch/roll` (`TrailerSuspensionVisualRig.js`) và xả sạch `tipperRigs`/`suspensionRigs` khi Reset (`FullResetHealHelper.js`).
+  3. **Cáp giãn & co rút ăng-ten (`src/rigging/CableArcLengthGuard.js`, `draw_update.js`, `StsSpreaderSeating.js`, `StsAttachAndSizeActions.js`, `DemoSceneActions.js`):** Khóa bất biến chiều dài cung `[0.985..1.012] × L0` cho cả cáp đứng lẫn cáp chùng, ép `tensionT = 0` đúng luật cáp một chiều, không tái sử dụng nét vẽ căng cũ khi cáp vừa chùng, đồng bộ `stsAttachMode` khi thoát Demo đột ngột (`Esc`).
+  4. **Hiệu năng Demo 2 Xe `Trailer A ↔ B`:** Xóa vòng lặp render trùng trong `TrailerTwistlockVisuals.js` và render đồng bộ thừa trong `TransportRigBuilder.js`/`TransportScenarioPanel.js`, lọc hộp giới hạn trước khi Raycast gù, tối ưu `geometry.boundingBox` thay `Box3.setFromObject`, bỏ rebuild PMREM khi dừng Demo và đặt trần `0.5× DPR` / `512px` trên WebGL phần mềm (SwiftShader).
 
 ---
 

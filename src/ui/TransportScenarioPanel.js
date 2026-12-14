@@ -36,7 +36,6 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     const layout = syncTransportRigsInScene({ THREE, scene: getScene(), state: st, twistlockVisuals: getTwistlockBridge()?.visuals || null });
     if (resetCargoPose) { win.resetToInitialPreLiftState?.(); win.SafeLiftUnifiedPhysics?.reset?.(); }
     win.sceneRenderer?.invalidateShadows?.();
-    win.sceneRenderer?.render?.(1 / 60);
     win.__SAFELIFT_TRAILER_QUICKBAR__?.sync?.();
     return layout;
   };

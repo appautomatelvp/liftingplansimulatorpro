@@ -289,10 +289,18 @@
             let rawPts;
             let usedDynamicXPBD = false;
             const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
-            if (typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
+            const isGeomSlack = !meta.broken && cable && workLen > 0.25 && chord < workLen * 0.995;
+            if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
+            const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < workLen * 0.985 || (cable._morphArcM || 0) > workLen * 1.012);
+            if (!staleSlackArc && typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
                 slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
                 physicallyTaut, beamResting, isOverloaded, state, phy, actualTension
             })) {
+                if (cable && !cable.broken) {
+                    cable._liveL0 = workLen;
+                    cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
+                    cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
+                }
                 slingObj.group.visible = true;
                 return;
             }
@@ -466,6 +474,14 @@
             pts[0].copy(pointA);
             if (!isBrokenStub) {
                 pts[pts.length - 1].copy(end);
+                if (cable && !cable.broken && typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength) {
+                    const fY = (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02;
+                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY });
+                    cable._liveL0 = workLen;
+                    cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
+                    cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
+                    if (chord < workLen * 0.995) cable.tensionT = 0;
+                }
             }
             if (!physicallyTaut && typeof RIG !== 'undefined' && RIG.applySlingPoolCapsuleSeparation) {
                 RIG.applySlingPoolCapsuleSeparation(slingObj, sling3DPool, pts, simPad);

@@ -13,10 +13,11 @@ export function isWheelOrAxleMesh(mesh, localBox, localSize) {
   const matNm = String(mat?.name || '');
   if (WHEEL_NAME_RE.test(nm) || WHEEL_NAME_RE.test(matNm)) return true;
   if (!localBox || !localSize) return false;
-  // Low-ground rubber/tire geometry touching road Y=0 and staying below deck bolster
-  const isLowGround = localBox.min.y <= 0.18 && localBox.max.y <= 1.15 && localSize.y <= 1.12;
+  // Low-ground rubber/tire/bogie geometry touching road Y=0 (including Meshopt-merged multi-axle groups)
+  const isLowGround = localBox.min.y <= 0.18 && localBox.max.y <= 1.28 && localSize.y <= 1.24;
+  const touchesRoad = localBox.min.y <= 0.08 && localBox.max.y <= 1.32;
   const isCompactAxleOrTire = localSize.z <= 1.35 || (localSize.x <= 2.65 && localSize.y <= 0.42);
-  return isLowGround && isCompactAxleOrTire;
+  return touchesRoad || (isLowGround && isCompactAxleOrTire);
 }
 
 export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
@@ -32,14 +33,21 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   const box = new THREE.Box3();
   const size = new THREE.Vector3();
   const allMeshes = [];
-  trailerObj.traverse((o) => { if (o.isMesh) allMeshes.push(o); });
+  const tipperRigGroup = trailerObj.getObjectByName?.('ArticulatedTipperRig') || null;
+  trailerObj.traverse((o) => { if (o.isMesh && !o.userData?.isTipperRig) allMeshes.push(o); });
 
+  const toRoot = new THREE.Matrix4();
+  const measureLocalMeshBox = (m) => {
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    toRoot.multiplyMatrices(invRoot, m.matrixWorld);
+    return box.copy(m.geometry.boundingBox).applyMatrix4(toRoot);
+  };
   const wheelMeshes = [];
   const chassisMeshes = [];
   for (let i = 0; i < allMeshes.length; i++) {
     const m = allMeshes[i];
     if (!m.geometry) continue;
-    box.setFromObject(m).applyMatrix4(invRoot);
+    measureLocalMeshBox(m);
     box.getSize(size);
     if (isWheelOrAxleMesh(m, box, size)) wheelMeshes.push(m);
     else chassisMeshes.push(m);
@@ -53,10 +61,20 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     if (typeof wheelsAxlesGroup.attach === 'function') wheelsAxlesGroup.attach(wheelMeshes[i]);
     else wheelsAxlesGroup.add(wheelMeshes[i]);
   }
+  let minSprungLocalY = Infinity, maxSprungExtentZ = 4.0, maxSprungExtentX = 1.25;
   for (let i = 0; i < chassisMeshes.length; i++) {
+    measureLocalMeshBox(chassisMeshes[i]);
+    if (Number.isFinite(box.min.y)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
+    if (Number.isFinite(box.min.z)) maxSprungExtentZ = Math.max(maxSprungExtentZ, Math.abs(box.min.z), Math.abs(box.max.z));
+    if (Number.isFinite(box.min.x)) maxSprungExtentX = Math.max(maxSprungExtentX, Math.abs(box.min.x), Math.abs(box.max.x));
     if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(chassisMeshes[i]);
     else chassisSprungGroup.add(chassisMeshes[i]);
   }
+  if (tipperRigGroup) {
+    if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(tipperRigGroup);
+    else chassisSprungGroup.add(tipperRigGroup);
+  }
+  const safeMinSprungY = Number.isFinite(minSprungLocalY) ? minSprungLocalY : 0.35;
 
   const suspState = createTrailerSuspensionState({
     initialLoadT: Number(opts.initialLoadT) || 0,
@@ -77,15 +95,21 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   };
 
   const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad, rollRad = suspState.rollRad) => {
+    // Hard physical concrete floor stop: heave + pitch + roll NEVER push low bumper/chassis below Y = 0
+    const effPitch = Math.max(-0.035, Math.min(0.035, Number(pitchRad) || 0));
+    const effRoll = Math.max(-0.04, Math.min(0.04, Number(rollRad) || 0));
+    const tiltDropY = Math.abs(Math.sin(effPitch)) * maxSprungExtentZ + Math.abs(Math.sin(effRoll)) * maxSprungExtentX;
+    const minAllowedOffset = tiltDropY - safeMinSprungY + 0.004;
+    const clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
-    chassisSprungGroup.position.y = offsetY;
-    chassisSprungGroup.rotation.x = pitchRad;
-    chassisSprungGroup.rotation.z = rollRad;
+    chassisSprungGroup.position.y = clampedY;
+    chassisSprungGroup.rotation.x = effPitch;
+    chassisSprungGroup.rotation.z = effRoll;
     for (let i = 0; i < linkedTwistlocks.length; i++) {
       const n = linkedTwistlocks[i];
       if (!n?.position) continue;
-      n.position.y = (baseLockYs.get(n) ?? n.position.y) + offsetY;
+      n.position.y = (baseLockYs.get(n) ?? n.position.y) + clampedY;
     }
   };
 

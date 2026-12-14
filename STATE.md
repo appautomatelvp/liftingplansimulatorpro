@@ -59,7 +59,10 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
-- **✅ ĐÃ HOÀN TẤT V7.1 (`feat/safelift3d-v7-1-aaa-watchdog-test-audit` — `0` chạm `[LOCK-01..06]`, `96/96` Vitest `552/552` PASS + Build `7.58s` + Dist Hygiene PASS; `npm run test:aaa` soi trung thực phát hiện 5 lỗi 3D/vật lý thật tại `auto_memory/AAA_DEFECT_REPORT.md`):**
+- **✅ ĐÃ HOÀN TẤT V7.1.1 (`feat/safelift3d-v7-1-aaa-watchdog-test-audit` — `0` chạm `[LOCK-01..06]`, `0` nới lỏng ngưỡng Watchdog, `npm run test:aaa` xanh **4/4 kịch bản Chromium `1920×1080` · 0 vi phạm**, `auto_verify.ps1` xanh toàn bộ `96/96` Vitest `552/552` PASS + Build `7.78s` + Dist Hygiene PASS):**
+  - **Vá Reporter Watchdog:** Ảnh chụp riêng theo `(scenario, actOrPhase, ruleId)` + tự ghi `❌ TIMEOUT` vào Bảng 1 `auto_memory/AAA_DEFECT_REPORT.md`.
+  - **Sửa triệt để 5/5 lỗi thật:** (1) `CoGGizmoHelper.js` thu gọn thanh `-Y` không chọc âm sàn `-25.5mm`; (2) `TrailerSuspensionVisualRig.js` + `FullResetHealHelper.js` giữ nguyên cụm `ArticulatedTipperRig`, phân loại đúng bánh Meshopt gộp & khóa chặn độ hạ theo `pitch/roll`; (3–4) `src/rigging/CableArcLengthGuard.js` + móc mỏng `draw_update.js` + `StsSpreaderSeating.js` + `DemoSceneActions.js` giữ bất biến `[0.985..1.012]×L0` và `T===0` khi chùng; (5) Xóa vòng lặp render trùng Twistlock, bỏ render đồng bộ khi nạp xe, lọc hộp giới hạn trước Raycast, tối ưu `geometry.boundingBox`, bỏ rebuild PMREM khi dừng Demo & đặt trần `0.5× DPR / 512px` trên WebGL phần mềm.
+- **✅ ĐÃ HOÀN TẤT V7.1 (`feat/safelift3d-v7-1-aaa-watchdog-test-audit` — `0` chạm `[LOCK-01..06]`, `96/96` Vitest `552/552` PASS + Build `7.58s` + Dist Hygiene PASS):**
   - **Pha 1:** `src/debug/AaaSceneRealityWatchdog.js` (`195L`, đo `Box3` `O(số mesh)` theo `matrixWorld`, chỉ chạy khi `?aaa_probe=1`, 0% overhead thường) + `src/debug/AaaWatchdogRules.js` (`232L`, 6 Luật AAA) + móc mỏng trong `src/app/boot.js`.
   - **Pha 2:** `test/aaa_mechanics_ground_truth.test.js` (`202L`, tam giác lực 2/4 nhánh, CoG 3 trục + dây dọi Rapier3D, Chaos 6-DOF 4/4 & 1/4 gù, Twin-20ft, Flat Rack dốc bão mưa, 46 `.glb` + 142 cặp Xe–Moóc + Tipper) & nâng cấp 50-Seed (`v70_*`: Zero-Teleport + `|v| < 25 m/s`).
   - **Pha 3:** `e2e/aaa_visual_physics_watchdog.spec.js` (`217L`, `1920×1080`) + `scripts/aaa_defect_reporter.mjs` (`82L`, tự sinh `auto_memory/AAA_DEFECT_REPORT.md` + ảnh `test-results/aaa_defects/`) + `npm run test:aaa`.

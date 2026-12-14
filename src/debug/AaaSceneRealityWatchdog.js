@@ -22,16 +22,21 @@ function polylineLen(pts) {
   return sum;
 }
 
-function extractCables(phy) {
+function extractCables(phy, state) {
   const out = [];
   let maxShackleGapM = null;
+  const isSts = state?.beamType === 'container_spreader';
+  const isStsRigidDirect = isSts && (state.stsAttachMode || 'direct') !== 'cable';
+  if (isStsRigidDirect) return { cables: out, brokenCount: 0, maxShackleGapM: null };
   const list = Array.isArray(phy?.cables) ? phy.cables : [];
   for (let i = 0; i < list.length; i++) {
     const c = list[i];
     if (!c) continue;
-    const L0 = Number(c.L0) || 0;
-    const wA = c.wA || c.pA || (Array.isArray(c.xpbdNodes) ? c.xpbdNodes[0] : null);
-    const wB = c.wB || c.pB || (Array.isArray(c.xpbdNodes) ? c.xpbdNodes[c.xpbdNodes.length - 1] : null);
+    // STS uppers are hidden internal headblock-to-spreader links (matches step_engine.js:866)
+    if (isSts && c.role === 'upper') continue;
+    const L0 = (Number.isFinite(c._liveL0) && c._liveL0 > 0.25) ? c._liveL0 : (Number(c.L0) || 0);
+    const wA = c._liveA || c.wA || c.pA || (Array.isArray(c.xpbdNodes) ? c.xpbdNodes[0] : null);
+    const wB = c._liveB || c.wB || c.pB || (Array.isArray(c.xpbdNodes) ? c.xpbdNodes[c.xpbdNodes.length - 1] : null);
     const chord = (wA && wB) ? Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) : L0;
     const arcLen = Number.isFinite(c._morphArcM) ? c._morphArcM : (polylineLen(c.xpbdNodes) ?? chord);
     if (!c.broken && c.wB && Array.isArray(c.xpbdNodes) && c.xpbdNodes.length >= 2) {
@@ -55,18 +60,25 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     if (!obj || !obj.visible) return null;
     obj.updateMatrixWorld(true);
     _box.makeEmpty();
-    obj.traverse((m) => {
-      if (!m.visible || !m.isMesh || !m.geometry) return;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      if (m.geometry.boundingBox) {
-        _mBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
-        _box.union(_mBox);
+    let lowestMesh = '';
+    let lowestY = Infinity;
+    const visit = (m) => {
+      if (!m || !m.visible) return;
+      if (m.isMesh && m.geometry) {
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        if (m.geometry.boundingBox) {
+          _mBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+          if (_mBox.min.y < lowestY) { lowestY = _mBox.min.y; lowestMesh = m.name || m.parent?.name || 'mesh'; }
+          _box.union(_mBox);
+        }
       }
-    });
+      if (m.children) for (let i = 0; i < m.children.length; i++) visit(m.children[i]);
+    };
+    visit(obj);
     obj.getWorldPosition(_v);
     obj.getWorldQuaternion(_q);
     const plain = boxToPlain(_box);
-    return plain ? { ...plain, pos: [_v.x, _v.y, _v.z], quat: [_q.x, _q.y, _q.z, _q.w] } : null;
+    return plain ? { ...plain, lowestMesh, pos: [_v.x, _v.y, _v.z], quat: [_q.x, _q.y, _q.z, _q.w] } : null;
   };
 
   function extractRigs(scene, state, phy, cargoObj) {
@@ -127,7 +139,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     const spreaderNode = findByGearKind(scene, 'beam');
     const cargo = measureObject(cargoNode);
     const spreader = measureObject(spreaderNode);
-    const { cables, brokenCount, maxShackleGapM } = extractCables(phy);
+    const { cables, brokenCount, maxShackleGapM } = extractCables(phy, state);
     const { rigs, lockedLift, rigBSusp } = extractRigs(scene, state, phy, cargo);
 
     const isSts = state.beamType === 'container_spreader';

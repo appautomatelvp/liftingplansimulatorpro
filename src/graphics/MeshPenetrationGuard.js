@@ -45,7 +45,7 @@ export function measureClearDeckEnvelope(THREE, trailerObj, { deckY = 1.45, trai
     toRoot.multiplyMatrices(invRoot, o.matrixWorld);
 
     let obsFrontMinZ = Infinity, obsRearMaxZ = -Infinity, hasHigh = false;
-    const stride = pos.count > 6000 ? 3 : 1;
+    const stride = pos.count > 1500 ? Math.ceil(pos.count / 1500) : 1;
     for (let i = 0; i < pos.count; i += stride) {
       v.fromBufferAttribute(pos, i).applyMatrix4(toRoot);
       if (v.y >= deckBandLow && v.y <= deckBandHigh && Math.abs(v.x) <= 1.15) {
@@ -109,7 +109,9 @@ function collectVehicleSubMeshBoxes(THREE, rootObj, minY = 0.25) {
     if (!o.isMesh || !o.visible || !o.geometry) return;
     if (o.userData?.isTwistlockHardware || o.userData?.isTipperRig) return;
     if (/FifthWheelCouplingPlate/i.test(o.name || '')) return;
-    const b = new THREE.Box3().setFromObject(o);
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    if (!o.geometry.boundingBox) return;
+    const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
     if (b.isEmpty() || b.max.y <= minY) return;
     b.min.y = Math.max(b.min.y, minY);
     boxes.push({ name: o.name || 'submesh', box: b });
@@ -154,4 +156,35 @@ export function auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerO
 /** Locks flush cargo seating elevation to measured deck support surface (<= 2mm tolerance). */
 export function computeFlushCargoSupportY({ measuredDeckTopY = 0, twistlockSeatOffsetM = 0 } = {}) {
   return +(Math.max(0, Number(measuredDeckTopY) || 0) + Math.max(0, Number(twistlockSeatOffsetM) || 0)).toFixed(4);
+}
+
+/** Clamps a Rapier-synced vehicle body node so its real transformed 3D mesh Box3 NEVER sinks below Y = 0. */
+export function clampVehicleNodeAboveFloor(THREE, node, minFloorY = 0) {
+  if (!THREE || !node) return 0;
+  const sig = `${node.children?.length || 0}:${node.children?.[0]?.uuid || ''}`;
+  let lb = node.userData._cachedVehicleLocalBoxSig === sig ? node.userData._cachedVehicleLocalBox : null;
+  if (!lb) {
+    node.updateMatrixWorld?.(true);
+    const inv = new THREE.Matrix4().copy(node.matrixWorld).invert();
+    const toNode = new THREE.Matrix4(), b = new THREE.Box3();
+    lb = new THREE.Box3();
+    node.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (!o.geometry.boundingBox) return;
+      toNode.multiplyMatrices(inv, o.matrixWorld);
+      lb.union(b.copy(o.geometry.boundingBox).applyMatrix4(toNode));
+    });
+    if (lb.isEmpty()) return 0;
+    node.userData._cachedVehicleLocalBox = lb;
+    node.userData._cachedVehicleLocalBoxSig = sig;
+  }
+  node.updateMatrix();
+  const wb = new THREE.Box3().copy(lb).applyMatrix4(node.matrix);
+  if (wb.min.y < minFloorY) {
+    const lift = minFloorY - wb.min.y;
+    node.position.y += lift;
+    return lift;
+  }
+  return 0;
 }

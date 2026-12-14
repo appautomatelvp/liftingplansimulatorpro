@@ -47,12 +47,13 @@ export function createCoGAxisHandles(THREE) {
 
   const specs = [
     { axis: 'x', label: 'X', hex: '#f87171', color: 0xef4444, rot: [0, 0, -Math.PI / 2], pos: [0.85, 0, 0], negPos: [-0.85, 0, 0], conePos: [1.48, 0, 0], badgePos: [1.82, 0, 0] },
-    { axis: 'y', label: 'Y', hex: '#4ade80', color: 0x22c55e, rot: [0, 0, 0], pos: [0, 0.85, 0], negPos: [0, -0.85, 0], conePos: [0, 1.48, 0], badgePos: [0, 1.82, 0] },
+    { axis: 'y', label: 'Y', hex: '#4ade80', color: 0x22c55e, rot: [0, 0, 0], pos: [0, 0.85, 0], negPos: [0, -0.46, 0], conePos: [0, 1.48, 0], badgePos: [0, 1.82, 0] },
     { axis: 'z', label: 'Z', hex: '#60a5fa', color: 0x3b82f6, rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0.85], negPos: [0, 0, -0.85], conePos: [0, 0, 1.48], badgePos: [0, 0, 1.82] }
   ];
 
   const shaftGeo = new THREE.CylinderGeometry(0.032, 0.032, 1.28, 10);
   const negBarGeo = new THREE.CylinderGeometry(0.014, 0.014, 1.35, 8);
+  const negBarYGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.86, 8);
   const coneGeo = new THREE.ConeGeometry(0.115, 0.30, 12);
   const hitCylGeo = new THREE.CylinderGeometry(0.16, 0.16, 1.75, 8);
   const hitCylMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthTest: false, depthWrite: false });
@@ -67,7 +68,7 @@ export function createCoGAxisHandles(THREE) {
     shaft.renderOrder = 999;
     shaft.userData = { dragType: 'cog', cogAxis: sp.axis };
 
-    const negBar = new THREE.Mesh(negBarGeo, negMat);
+    const negBar = new THREE.Mesh(sp.axis === 'y' ? negBarYGeo : negBarGeo, negMat);
     negBar.rotation.set(...sp.rot);
     negBar.position.set(...sp.negPos);
     negBar.renderOrder = 998;

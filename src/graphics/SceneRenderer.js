@@ -71,9 +71,11 @@ export class SceneRenderer {
         // Align shadow map with selected quality tier (cap iGPU/software GPUs for cool laptop operation)
         if (this.envManager.sunLight) {
             const q0 = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-            const cappedShadow = this.currentQuality === 'ultra'
-                ? q0.shadowMapSize
-                : Math.min(q0.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q0.shadowMapSize);
+            const cappedShadow = this.gpuProfile?.isSoftware
+                ? 512
+                : (this.currentQuality === 'ultra'
+                    ? q0.shadowMapSize
+                    : Math.min(q0.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q0.shadowMapSize));
             this.envManager.sunLight.shadow.mapSize.set(cappedShadow, cappedShadow);
         }
         this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager });
@@ -113,11 +115,14 @@ export class SceneRenderer {
         );
         this._isTabletTouch = isTabletTouch;
         this.gpuProfile = detectGpuHardwareProfile(this.renderer);
-        const effMaxDpr = this.currentQuality === 'ultra'
-            ? (quality.maxDPR || 2.0)
-            : Math.min(quality.maxDPR || 1.5, this.gpuProfile.recommendedMaxDpr || 1.5);
+        if (this.gpuProfile.isSoftware && typeof document !== 'undefined') document.body?.classList?.add('software-webgl');
+        const effMaxDpr = this.gpuProfile.isSoftware
+            ? 0.5
+            : (this.currentQuality === 'ultra'
+                ? (quality.maxDPR || 2.0)
+                : Math.min(quality.maxDPR || 1.5, this.gpuProfile.recommendedMaxDpr || 1.5));
         this.dprController = createAdaptiveDprController({
-            minDpr: 1.0, maxDpr: effMaxDpr,
+            minDpr: Math.min(1.0, effMaxDpr), maxDpr: effMaxDpr,
             devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch
         });
         this.renderer.setSize(width, height);
@@ -306,13 +311,15 @@ export class SceneRenderer {
         this.currentQuality = qualityKey;
         const q = QUALITY_TIERS[qualityKey];
 
+        const capDpr = this.gpuProfile?.isSoftware ? 0.5 : (qualityKey === 'ultra' ? q.maxDPR : Math.min(q.maxDPR, this.gpuProfile?.recommendedMaxDpr || q.maxDPR));
         const nextDpr = this.dprController
-            ? this.dprController.setBounds({ maxDpr: q.maxDPR, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch })
-            : Math.min(window.devicePixelRatio || 1, q.maxDPR);
+            ? this.dprController.setBounds({ minDpr: Math.min(1.0, capDpr), maxDpr: capDpr, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch })
+            : Math.min(window.devicePixelRatio || 1, capDpr);
         this.renderer.setPixelRatio(nextDpr);
         this.applyShadowType(q.shadowType || 'pcf');
         if (this.envManager && this.envManager.sunLight) {
-            this.envManager.sunLight.shadow.mapSize.set(q.shadowMapSize, q.shadowMapSize);
+            const capSh = this.gpuProfile?.isSoftware ? 512 : (qualityKey === 'ultra' ? q.shadowMapSize : Math.min(q.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q.shadowMapSize));
+            this.envManager.sunLight.shadow.mapSize.set(capSh, capSh);
             if (this.envManager.sunLight.shadow.map) {
                 this.envManager.sunLight.shadow.map.dispose();
                 this.envManager.sunLight.shadow.map = null;

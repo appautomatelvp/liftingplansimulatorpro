@@ -8,6 +8,7 @@ import {
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
 import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
 import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
+import { clampVehicleNodeAboveFloor } from '../graphics/MeshPenetrationGuard.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 
@@ -40,6 +41,7 @@ function syncRigMeshPivotExact(node, tf, profile, rigPos, yawRad) {
   _vRig.set(tf.position.x - rigPos[0], tf.position.y - rigPos[1], tf.position.z - rigPos[2]).applyQuaternion(_qYawInv);
   _vRotCog.copy(_vCog).applyQuaternion(_qRig);
   node.position.copy(_vRig).sub(_vRotCog); node.quaternion.copy(_qRig);
+  clampVehicleNodeAboveFloor(THREE, node, 0);
 }
 
 export function createTransportMultibodyController(win = typeof window !== 'undefined' ? window : null) {

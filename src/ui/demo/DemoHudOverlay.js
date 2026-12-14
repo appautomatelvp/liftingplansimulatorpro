@@ -104,7 +104,9 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const syncState = (st) => {
     lastState = { ...lastState, ...st };
     const vi = isViLang(win);
-    if (st?.chapters && st.chapters !== renderedChapters) {
+    const nextKey = Array.isArray(st?.chapters) ? st.chapters.map((c) => c.vi || c.en).join('|') : '';
+    const prevKey = Array.isArray(renderedChapters) ? renderedChapters.map((c) => c.vi || c.en).join('|') : '';
+    if (st?.chapters && nextKey !== prevKey) {
       renderedChapters = st.chapters;
       renderChapterButtons(renderedChapters);
     }

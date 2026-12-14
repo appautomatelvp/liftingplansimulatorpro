@@ -43,6 +43,10 @@ export function healAllBrokenCablesAndResetFlags({
       c._unifiedWhipUpperPts = null;
       c._unifiedWhipLowerPts = null;
       c.xpbdNodes = null;
+      c._liveA = null;
+      c._liveB = null;
+      c._liveL0 = null;
+      c._morphArcM = null;
       c.tensionT = 0;
       c.slack = true;
     }
@@ -131,6 +135,14 @@ export function healAllBrokenCablesAndResetFlags({
     }
     if (window.__SAFELIFT_TRANSPORT_PHYSICS__) {
       window.__SAFELIFT_TRANSPORT_PHYSICS__.reset(window.sceneRenderer?.scene || null);
+    }
+    const fleetGrp = window.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup');
+    if (fleetGrp?.userData?.tipperRigs) {
+      if (state) { state.transportTipperAngleDeg = 0; state._tipperCargoPose = null; }
+      Object.values(fleetGrp.userData.tipperRigs).forEach((tr) => tr?.setAngleDeg?.(0));
+    }
+    if (fleetGrp?.userData?.suspensionRigs) {
+      Object.values(fleetGrp.userData.suspensionRigs).forEach((sr) => sr?.reset?.(0));
     }
     if (activeCargoVisual) restoreAllDentedMeshes(activeCargoVisual);
     if (window.sceneRenderer?.scene) {

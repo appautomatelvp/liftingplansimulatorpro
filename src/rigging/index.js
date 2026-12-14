@@ -25,6 +25,7 @@ export * from './RuptureTelemetryCalculator.js';
 export * from './UnifiedEnvironmentSync.js';
 export * from './NormalHoistPhysicsSync.js';
 export * from './InextensibleCableGuard.js';
+export * from './CableArcLengthGuard.js';
 export * from './SolidCollisionGuard.js';
 export * from './CableSurfaceWrapSolver.js';
 export * from './CargoShapeColliderFactory.js';

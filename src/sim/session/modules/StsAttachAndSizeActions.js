@@ -48,7 +48,7 @@ export function applyStsAttachMode(mode, deps) {
     }
     if (next === 'direct' || next === 'ohf') {
         state.lowerSlingLength = 0.06;
-        state.upperSlingLength = 0.28;
+        state.upperSlingLength = 0.34;
         state.slingLength = state.upperSlingLength;
         state.slingUserSet = true;
         state.lugElevPreset = 'top';

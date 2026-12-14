@@ -45,14 +45,23 @@ function normalizeGroundedScene(rawScene, roleTag) {
   root.name = `Transport_${roleTag}_Root`;
   root.add(rawScene);
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  if (Number.isFinite(box.min.y)) {
-    rawScene.position.y -= box.min.y;
-  }
+  let minY = Infinity;
+  const tmpBox = new THREE.Box3(), sz = new THREE.Vector3();
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry) return;
+    if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+    if (!obj.geometry.boundingBox) return;
+    tmpBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
+    if (tmpBox.min.y < minY) minY = tmpBox.min.y;
+  });
+  if (Number.isFinite(minY)) rawScene.position.y -= minY;
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
-    obj.castShadow = true;
+    const bb = obj.geometry?.boundingBox;
+    if (bb) bb.getSize(sz);
+    const maxDim = bb ? Math.max(sz.x, sz.y, sz.z) : 1.0;
+    obj.castShadow = maxDim >= 1.2;
     obj.receiveShadow = true;
     obj.userData.isTransportVehicle = true;
     obj.userData.isSharedTransportCache = true;

@@ -1,39 +1,16 @@
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-14 17:27:45
+- **Thời điểm kiểm định:** 2026-12-14 18:42:30
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
-- **Kết quả tổng hợp:** **FAIL (17 NHÓM LỖI / 53 LẦN GHI NHẬN)**
+- **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 34 | 6 | ❌ FAIL |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 37 | 1 | ❌ FAIL |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 86 | 46 | ❌ FAIL |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 251 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 38 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 45 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 87 | 0 | ✅ PASS |
 
-## 2. Bảng Tổng Hợp Lỗi Phát Hiện
-| # | Luật AAA | Kịch bản / Hồi | Frame | Đối tượng | Sai số thực vs Ngưỡng | Số lần | File nghi phạm | Ảnh chụp 1920×1080 |
-| :---: | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :--- |
-| 1 | `AAA_02_ZERO_CLIPPING` | Scenario_2_Random_6DOF / Seed_3 | 31 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/2_6_DOF_Autonomous_Sandb_AAA_02_ZERO_CLIPPING_31.png) |
-| 2 | `AAA_02_ZERO_CLIPPING` | Scenario_2_Random_6DOF / Seed_7 | 34 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/2_6_DOF_Autonomous_Sandb_AAA_02_ZERO_CLIPPING_31.png) |
-| 3 | `AAA_02_ZERO_CLIPPING` | Scenario_2_Random_6DOF / Seed_17 | 34 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/2_6_DOF_Autonomous_Sandb_AAA_02_ZERO_CLIPPING_31.png) |
-| 4 | `AAA_02_ZERO_CLIPPING` | Scenario_2_Random_6DOF / Seed_29 | 34 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/2_6_DOF_Autonomous_Sandb_AAA_02_ZERO_CLIPPING_31.png) |
-| 5 | `AAA_02_ZERO_CLIPPING` | Scenario_2_Random_6DOF / Seed_42 | 34 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 2 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/2_6_DOF_Autonomous_Sandb_AAA_02_ZERO_CLIPPING_31.png) |
-| 6 | `AAA_02_ZERO_CLIPPING` | Scenario_3_Dirty_Workflows / Reset_Heal | 37 | Trailer_A ↔ Floor | `minY=-45.1mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/3_Dirty_Workflows_Hot_Sw_AAA_02_ZERO_CLIPPING_37.png) |
-| 7 | `AAA_02_ZERO_CLIPPING` | Scenario_4_Esc_Abort / Baseline | 35 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 1 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 8 | `AAA_02_ZERO_CLIPPING` | Scenario_4_Esc_Abort / Esc_Act_4 | 40 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 5 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 9 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_4 | 55 | Cable_0 | `tautRatio=7.6372 (L=16.268/L0=2.130)` (ngưỡng `[0.995, 1.020]`) | 3 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 10 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_4 | 55 | Cable_1 | `tautRatio=5.0185 (L=10.690/L0=2.130)` (ngưỡng `[0.995, 1.020]`) | 3 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 11 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_4 | 55 | Cable_2 | `tautRatio=8.1522 (L=17.365/L0=2.130)` (ngưỡng `[0.995, 1.020]`) | 3 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 12 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_4 | 55 | Cable_3 | `tautRatio=8.8626 (L=18.879/L0=2.130)` (ngưỡng `[0.995, 1.020]`) | 3 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 13 | `AAA_02_ZERO_CLIPPING` | Scenario_4_Esc_Abort / Esc_Act_6 | 70 | Cargo ↔ Floor | `minY=-25.5mm` (ngưỡng `>= -8mm`) | 5 | `src/graphics/MeshPenetrationGuard.js`<br>`src/graphics/TrailerTipperRig.js`<br>`src/rigging/TransportMultibodyPhysics.js`<br>`src/sim/physics/beams/BeamSolidDepenetration.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 14 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_6 | 70 | Cable_0 | `tautRatio=0.9295 (L=2.219/L0=2.388)` (ngưỡng `[0.995, 1.020]`) | 6 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 15 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_6 | 70 | Cable_1 | `tautRatio=0.9295 (L=2.219/L0=2.388)` (ngưỡng `[0.995, 1.020]`) | 7 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 16 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_6 | 70 | Cable_2 | `tautRatio=0.9295 (L=2.219/L0=2.388)` (ngưỡng `[0.995, 1.020]`) | 5 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-| 17 | `AAA_03_CABLE_LAW` | Scenario_4_Esc_Abort / Esc_Act_6 | 70 | Cable_3 | `tautRatio=0.9295 (L=2.219/L0=2.388)` (ngưỡng `[0.995, 1.020]`) | 5 | `src/sim/rigging/draw_update.js`<br>`src/rigging/SlackCatenaryArc.js`<br>`src/rigging/TwoWayCableCoupler.js` | [PNG](test-results/aaa_defects/4_Sudden_Demo_Esc_Abort__AAA_02_ZERO_CLIPPING_35.png) |
-
-## 3. Đề Xuất Kế Hoạch Sửa Lỗi Từng Bước
-1. **Xử lý `AAA_02_ZERO_CLIPPING` (Zero Mesh Clipping & Floor Guard):** Kiểm tra Box3 va chạm thực tế, nới khoảng hở cơ khí tối thiểu (>=5mm) hoặc khóa Hard Floor Guard minY >= -8mm trước khi đẩy lên mesh.
-   - *File cần soi trước:* src/graphics/MeshPenetrationGuard.js, src/graphics/TrailerTipperRig.js, src/rigging/TransportMultibodyPhysics.js, src/sim/physics/beams/BeamSolidDepenetration.js
-2. **Xử lý `AAA_03_CABLE_LAW` (Inextensible & Unilateral Cable Law):** Khóa bất biến chiều dài cung dây XPBD khi căng [0.995..1.02]*L0 và ép lực căng T===0 cùng đường võng [0.98..1.015]*L0 khi chùng.
-   - *File cần soi trước:* src/sim/rigging/draw_update.js, src/rigging/SlackCatenaryArc.js, src/rigging/TwoWayCableCoupler.js
+## 2. Kết luận
+Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

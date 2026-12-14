@@ -124,13 +124,16 @@ export function evaluateSixAaaRules(snap, prev, ctx, tracker) {
 
   // --- AAA-02: Zero Mesh Clipping & Floor Guard ---
   const floorChecks = [
-    ['Cargo', snap.cargo?.minY],
-    ['STS_Spreader', snap.spreader?.minY],
-    ...(snap.rigs || []).flatMap((r) => [[`Trailer_${r.id}`, r.trailerBox?.minY], [`Tractor_${r.id}`, r.tractorBox?.minY]])
+    ['Cargo', snap.cargo?.minY, snap.cargo?.lowestMesh],
+    ['STS_Spreader', snap.spreader?.minY, snap.spreader?.lowestMesh],
+    ...(snap.rigs || []).flatMap((r) => [
+      [`Trailer_${r.id}`, r.trailerBox?.minY, r.trailerBox?.lowestMesh],
+      [`Tractor_${r.id}`, r.tractorBox?.minY, r.tractorBox?.lowestMesh]
+    ])
   ];
-  for (const [name, minY] of floorChecks) {
+  for (const [name, minY, meshTag] of floorChecks) {
     if (Number.isFinite(minY) && minY < -0.008) {
-      add('AAA_02_ZERO_CLIPPING', [name, 'Floor'], `minY=${(minY * 1000).toFixed(1)}mm`, '>= -8mm');
+      add('AAA_02_ZERO_CLIPPING', [name, 'Floor'], `minY=${(minY * 1000).toFixed(1)}mm (${meshTag || 'mesh'})`, '>= -8mm');
     }
   }
   if (snap.spreader && snap.cargo && snap.stsBeamBottomY != null && !snap.isOhf) {
