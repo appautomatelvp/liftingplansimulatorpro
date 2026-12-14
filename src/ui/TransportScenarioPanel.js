@@ -1,0 +1,163 @@
+// @purpose: Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6
+import * as THREE from 'three';
+import { syncTransportRigsInScene, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+
+const MODE_OPTIONS = Object.freeze([
+  { id: 'none', vi: '🚫 Không xe', en: '🚫 No Truck' },
+  { id: 'trailer_to_ground', vi: '🚛 Moóc → Đất', en: '🚛 Trailer → Ground' },
+  { id: 'ground_to_trailer', vi: '🏗️ Đất → Moóc', en: '🏗️ Ground → Trailer' },
+  { id: 'trailer_to_trailer', vi: '🔄 Moóc A → B', en: '🔄 Trailer A → B' }
+]);
+
+function esc(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+export function initTransportScenarioPanel(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
+  if (!doc || !win) return null;
+  const mount = doc.getElementById('transport-scenario-mount');
+  if (!mount) return null;
+
+  const getApi = () => win.__LIFTING_RUNTIME__?.api || null;
+  const getState = () => getApi()?.getState?.() || null;
+  const getPhy = () => getApi()?.getPhy?.() || null;
+  const getScene = () => win.sceneRenderer?.scene || null;
+  const getLang = () => (getState()?.lang === 'en' ? 'en' : 'vi');
+
+  const getTwistlockBridge = () => win.__SAFELIFT_TWISTLOCK_INTERLOCK__ || null;
+
+  const syncAll = ({ resetCargoPose = false } = {}) => {
+    const st = getState();
+    const scene = getScene();
+    if (!st) return null;
+    const layout = syncTransportRigsInScene({
+      THREE,
+      scene,
+      state: st,
+      twistlockVisuals: getTwistlockBridge()?.visuals || null
+    });
+    if (resetCargoPose) {
+      win.resetToInitialPreLiftState?.();
+      win.SafeLiftUnifiedPhysics?.reset?.();
+    }
+    win.sceneRenderer?.invalidateShadows?.();
+    win.sceneRenderer?.render?.(1 / 60);
+    return layout;
+  };
+
+  const renderRigSummary = (rig, isEn) => {
+    const label = rig.rigId === 'B' ? (isEn ? 'Rig B (Target)' : 'Xe B (Tiếp nhận)') : (isEn ? 'Rig A (Primary)' : 'Xe A (Chính)');
+    const tName = rig.tractor?.labelEn || rig.tractor?.id || 'Prime Mover';
+    const trName = isEn ? (rig.trailer?.en || rig.trailer?.id) : (rig.trailer?.vi || rig.trailer?.id);
+    const kp = rig.transform.kpInRig;
+    return `
+      <div class="bg-slate-900/90 border border-slate-800 rounded p-1.5 text-[9.5px] space-y-0.5">
+        <div class="flex items-center justify-between text-amber-300 font-bold">
+          <span>${esc(label)}</span>
+          <span class="font-mono text-sky-300">Deck ${rig.transform.deckY.toFixed(2)}m · ${rig.trailer?.twCount || 0} Locks</span>
+        </div>
+        <div class="text-slate-200 truncate" title="${esc(tName)}">🚛 ${esc(tName)}</div>
+        <div class="text-slate-400 truncate" title="${esc(trName)}">🛞 ${esc(trName)}</div>
+        <div class="text-[8.5px] font-mono text-emerald-400">Kingpin ↔ 5th-Wheel SI: (${kp[0].toFixed(2)}, ${kp[1].toFixed(2)}, ${kp[2].toFixed(2)}) m</div>
+      </div>`;
+  };
+
+  const renderInterlockSlot = (st, layout, isEn) => {
+    if (!layout || layout.mode === 'none') return '';
+    const bridge = getTwistlockBridge();
+    const lockState = bridge?.getUiStatus?.({ state: st, phy: getPhy() }) || null;
+    if (!lockState || !lockState.applicable) {
+      return `<div class="text-[9px] text-slate-400 bg-slate-900/70 px-2 py-1 rounded border border-slate-800">⛓️ ${isEn ? 'General Cargo — Chain/Strap Lashing Mode (No Container Twistlocks)' : 'Hàng rời/OOG — Chế độ chằng xích/cáp (Không dùng gù Container)'}</div>`;
+    }
+    const rA = lockState.rigs?.A;
+    const isLocked = rA?.status === 'LOCKED';
+    const isAnim = rA?.status === 'UNLOCKING' || rA?.status === 'LOCKING';
+    const badgeCls = isLocked
+      ? 'bg-rose-500/20 text-rose-300 border-rose-500/60'
+      : (isAnim ? 'bg-amber-500/20 text-amber-300 border-amber-500/60' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50');
+    const badgeTxt = isLocked
+      ? (isEn ? '🔴 LOCKED — LIFT BLOCKED' : '🔴 ĐANG KHÓA GÙ — CHẶN NÂNG')
+      : (isAnim ? (isEn ? '🟡 ROTATING 90°...' : '🟡 ĐANG XOAY GÙ 90°...') : (isEn ? '🟢 UNLOCKED — SAFE TO LIFT' : '🟢 ĐÃ MỞ GÙ — SẴN SÀNG NÂNG'));
+    const warnBanner = lockState.lastBlockedMsg
+      ? `<div id="transport-twistlock-warning" class="text-[9.5px] font-bold text-rose-200 bg-rose-950/90 border border-rose-500 rounded px-2 py-1">${esc(lockState.lastBlockedMsg)}</div>`
+      : '';
+    return `
+      <div class="border-t border-slate-800 pt-1.5 space-y-1.5" id="transport-twistlock-box">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[9.5px] font-bold text-slate-200">🔐 ${isEn ? 'Chassis Twistlocks' : 'Khóa Gù Moóc'}</span>
+          <span id="transport-twistlock-badge" class="text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${badgeTxt}</span>
+        </div>
+        ${warnBanner}
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btn-tw-unlock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${isLocked ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-400 border-slate-700'}" ${!isLocked && !isAnim ? 'disabled' : ''}>🔓 ${isEn ? 'Unlock Twistlocks' : 'Mở Khóa Gù Moóc'}</button>
+          <button type="button" id="btn-tw-lock" class="py-1 px-2 rounded text-[9.5px] font-bold border ${!isLocked ? 'bg-sky-500/25 text-sky-200 border-sky-400/60' : 'bg-slate-900 text-slate-500 border-slate-800'}" ${isLocked ? 'disabled' : ''}>🔒 ${isEn ? 'Lock Twistlocks' : 'Khóa Gù Moóc'}</button>
+        </div>
+      </div>`;
+  };
+
+  const renderPanel = () => {
+    const st = getState();
+    const isEn = getLang() === 'en';
+    const mode = st?.transportMode || 'none';
+    const layout = getCachedTransferLayout(st);
+
+    const modeBtns = MODE_OPTIONS.map((opt) => {
+      const on = opt.id === mode;
+      const cls = on
+        ? 'py-1 px-1.5 rounded text-[9.5px] font-bold border bg-amber-400 text-slate-950 border-amber-300 shadow'
+        : 'py-1 px-1.5 rounded text-[9.5px] font-semibold border bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500';
+      return `<button type="button" data-transport-mode="${opt.id}" class="${cls}">${esc(isEn ? opt.en : opt.vi)}</button>`;
+    }).join('');
+
+    const rigsHtml = layout?.rigs?.length
+      ? `${layout.rigs.map((r) => renderRigSummary(r, isEn)).join('')}
+         <button type="button" id="btn-transport-randomize" class="w-full py-1 px-2 rounded text-[9.5px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">🎲 ${isEn ? 'Randomize Tractor & Trailer Pair' : 'Đổi ngẫu nhiên Đầu kéo & Moóc'}</button>`
+      : `<div class="text-[9px] text-slate-400">${isEn ? 'Select Trailer → Ground / Ground → Trailer / Trailer A → B to spawn coupled 3D fleet.' : 'Chọn Moóc → Đất / Đất → Moóc / Moóc A → B để hiển thị tổ hợp Đầu kéo & Rơ-moóc 3D.'}</div>`;
+
+    mount.innerHTML = `
+      <div class="bg-slate-950/95 p-2.5 rounded-xl border border-amber-500/50 flex flex-col gap-2 shadow-xl mb-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1">
+          <span class="font-bold text-[10.5px] text-amber-300">🚛 ${isEn ? '6.0 Tractor + Trailer Transfer (SI 1:1)' : '6.0 Xe Đầu Kéo & Rơ-Moóc (Hệ Mét SI)'}</span>
+          <span class="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700">18×32 Fleet</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">${modeBtns}</div>
+        ${rigsHtml}
+        ${renderInterlockSlot(st, layout, isEn)}
+      </div>
+    `;
+
+    mount.querySelectorAll('[data-transport-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const curSt = getState();
+        if (!curSt) return;
+        curSt.transportMode = btn.dataset.transportMode || 'none';
+        syncAll({ resetCargoPose: true });
+        renderPanel();
+      });
+    });
+    mount.querySelector('#btn-transport-randomize')?.addEventListener('click', () => {
+      const curSt = getState();
+      if (!curSt) return;
+      curSt.transportSeed = (((Number(curSt.transportSeed) || 101) * 1664525 + 1013904223) >>> 0) % 1000000;
+      syncAll({ resetCargoPose: true });
+      renderPanel();
+    });
+    mount.querySelector('#btn-tw-unlock')?.addEventListener('click', () => {
+      getTwistlockBridge()?.toggleRigLock?.('A', false, { onUpdate: renderPanel });
+      renderPanel();
+    });
+    mount.querySelector('#btn-tw-lock')?.addEventListener('click', () => {
+      getTwistlockBridge()?.toggleRigLock?.('A', true, { onUpdate: renderPanel });
+      renderPanel();
+    });
+  };
+
+  win.addEventListener('safelift:cargo-changed', () => {
+    const st = getState();
+    if (st?.transportMode && st.transportMode !== 'none') syncAll({ resetCargoPose: true });
+    renderPanel();
+  });
+  win.addEventListener('safelift:language-changed', renderPanel);
+  renderPanel();
+  return { refresh: renderPanel, syncAll };
+}

@@ -46,6 +46,8 @@ export function initFiveTabFlowEnhancer(doc = document, win = window) {
     wrap.appendChild(a3.details);
 
     sitePage.prepend(wrap);
+    const transEl = doc.getElementById('transport-scenario-mount');
+    if (transEl) sitePage.prepend(transEl);
 
     const syncAccLang = () => {
       const isEn = win.__LIFTING_RUNTIME__?.api?.getState?.()?.lang === 'en';

@@ -1,9 +1,9 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 15:07 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 12c9369 feat(v5.0): standard-compliant maritime decals and 3D tags on all containers (5 minutes ago)
-Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 15:10 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 667af22 feat(v5.0): integrate 13 Meshopt-compressed STS Fleet CAD spreaders and 50 transport assets (3 minutes ago)
+Tổng: 679 file, 124781 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (2884 dòng)
+- app/index.html (2885 dòng)
 - e2e/layout.spec.js (319 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -36,7 +36,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (916 dòng)
 - src/sim/session/prelift_reset.js (1169 dòng)
-- src/sim/state.js (617 dòng)
+- src/sim/state.js (620 dòng)
 - src/sim/telemetry.js (1054 dòng)
 - src/sim/weather_fx.js (596 dòng)
 - src/styles/app.css (1023 dòng)
@@ -91,7 +91,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | File | Dòng | Mục đích |
 |---|---|---|
 | `academy/index.html` | 79 |  |
-| `app/index.html` | 2884 |  ⚠️>300 |
+| `app/index.html` | 2885 |  ⚠️>300 |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
 | `e2e/emulator_helpers.js` | 67 |  |
@@ -162,7 +162,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 97 |  |
+| `src/app/boot.js` | 99 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -241,6 +241,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StsFleetCatalog.js` | 45 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (0 DOM, 0 Three.js) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
 | `src/core/TractorTrailerCoupler.js` | 220 | Toán học SI (m, rad) ghép ngẫu nhiên Đầu kéo ↔ Rơ-moóc khớp Fifth-Wheel ↔ Kingpin, xoay +Z→+X và tính 3 bố cục nâng hạ Xe ↔ Đất (0 DOM, 0 Three.js) |
+| `src/core/TrailerTwistlockInterlock.js` | 115 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock Moóc Chở Container (chặn nâng khi khóa, mở/khóa xoay 90° trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportFleetCatalog.js` | 58 | Danh mục chuẩn SI cho 18 Đầu kéo Tractor & 32 Rơ-moóc Trailer kèm bộ lọc tương thích theo kích thước/loại hàng (0 DOM, 0 Three.js) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
@@ -267,7 +268,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GtaAtmosphericSky.js` | 234 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio |
 | `src/graphics/HorizonSkyDome.js` | 135 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
-| `src/graphics/index.js` | 106 |  |
+| `src/graphics/index.js` | 112 |  |
 | `src/graphics/IsoContainerGlbLoader.js` | 225 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM |
 | `src/graphics/JobsiteSiteVisuals.js` | 313 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PORT_* 0mm xuyên |
@@ -292,6 +293,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StsFleetCadLoader.js` | 162 | Bộ nạp Lazy-Load Meshopt & cache LRU (tối đa 4 mẫu) cho 13 mô hình .glb Ngáng chụp STS Fleet CAD |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
+| `src/graphics/TrailerTwistlockVisuals.js` | 162 | Hiển thị 3D, hiệu ứng xoay 90° Mở/Khóa gù Twistlock trên rơ-moóc, nháy đỏ chặn nâng & âm thanh cơ khí Web Audio CC0 |
 | `src/graphics/TransportRigBuilder.js` | 151 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
 | `src/graphics/TransportRigLoader.js` | 92 | Bộ nạp Lazy-Load Meshopt & cache LRU nghiêm ngặt (tối đa 2 Đầu kéo + 2 Rơ-moóc) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
@@ -545,7 +547,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/scene/MaterialsAndSlingFactory.js` | 196 | Khởi tạo thư viện vật liệu PBR công nghiệp (nạp lười Lazy Getter cho vật liệu ít dùng) và vật liệu dây cẩu EN 1492 động theo WLL |
 | `src/sim/scene/MobileAndCrawlerCraneBuilder.js` | 226 | Dựng mô hình 3D cẩu lốp địa hình Liebherr LTM 1200-5.1 và cẩu xích cần giàn Liebherr LR 1300 tách từ scene.js |
 | `src/sim/scene/SceneBootstrap.js` | 200 | Khởi tạo Scene, PerspectiveCamera, WebGLRenderer/SceneRenderer, OrbitControls, sàn bê tông, lưới kỹ thuật và sự kiện chuột tách từ scene.js |
-| `src/sim/scene/TerrainGeometryAndSupport.js` | 128 | Dựng hình học mặt sàn tròn, địa hình gồ ghề/đất đầm, cao độ & pháp tuyến bề mặt đỡ tách từ scene.js |
+| `src/sim/scene/TerrainGeometryAndSupport.js` | 134 | Dựng hình học mặt sàn tròn, địa hình gồ ghề/đất đầm, cao độ & pháp tuyến bề mặt đỡ tách từ scene.js |
 | `src/sim/scene/WorldEnvironmentBuilder.js` | 174 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
 | `src/sim/session.js` | 6 |  🔒 |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
@@ -589,7 +591,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/presets/UiI18nEngine.js` | 234 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
 | `src/sim/session/presets_events.js` | 155 | --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
-| `src/sim/state.js` | 617 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
+| `src/sim/state.js` | 620 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
 | `src/sim/telemetry.js` | 1054 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
 | `src/sim/ui-layout.js` | 241 |  |
 | `src/sim/weather_fx.js` | 596 |  ⚠️>300 |
@@ -625,7 +627,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |
-| `src/ui/FiveTabFlowEnhancer.js` | 100 | Điều phối luồng 6 Tab (3×2) ngăn kéo phải: giữ cụm thao tác Container ở Tab 4 và gom Tab 6 thành 3 mục Accordion 6.1/6.2/6.3 sạch song ngữ |
+| `src/ui/FiveTabFlowEnhancer.js` | 102 | Điều phối luồng 6 Tab (3×2) ngăn kéo phải: giữ cụm thao tác Container ở Tab 4 và gom Tab 6 thành 3 mục Accordion 6.1/6.2/6.3 sạch song ngữ |
 | `src/ui/HitchAndPlaybookUiController.js` | 197 | Giao diện điều khiển Kiểu buộc dây (Direct/Choker/Basket), Miếng lót góc bảo vệ cáp, Pa-lăng xích chỉnh CoG & 6 Bài mẫu Chuyên gia (Expert Playbooks) trong Tab 4 |
 | `src/ui/HookEnvelopeUiController.js` | 136 | Điều khiển giao diện Tab 5 "Biên Móc Cẩu Tham Khảo" (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — thay thế hoàn toàn xe cẩu 3D & bảng tải hãng cẩu) |
 | `src/ui/IsoContainerSelectorUi.js` | 247 | Điều khiển bộ chọn 10 Họ · 35 Mã Container ISO (46 mẫu .glb), 3 kiểu biến thể ngữ cảnh, khóa kích thước ISO 668 & Màu sơn thông minh WCAG 2.1 trong Tab 1 |
@@ -635,6 +637,7 @@ Tổng: 676 file, 124321 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
+| `src/ui/TransportScenarioPanel.js` | 163 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6 |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |

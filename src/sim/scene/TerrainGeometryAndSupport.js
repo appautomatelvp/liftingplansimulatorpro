@@ -88,6 +88,8 @@ export function createCircularGroundGeometry(radius = 460, groundId = 'flat', de
 export function supportY(x, z, deps) {
   const { state, dunnageGroup, GFX } = deps;
   const base = groundSurfaceY(x, z, state);
+  const deckY = GFX?.getTransportDeckSupportY?.(x, z, state) || 0;
+  if (deckY > base) return deckY;
   if (dunnageGroup && GFX && GFX.evaluateDunnageSupportSurface) {
     return GFX.evaluateDunnageSupportSurface(x, z, dunnageGroup, base).y;
   }
@@ -98,6 +100,10 @@ export function supportY(x, z, deps) {
 // terrain/dunnage normal lets a load settle and slide on a slope realistically.
 export function supportNormal(x, z, deps) {
   const { THREE, state, dunnageGroup, GFX } = deps;
+  const deckY = GFX?.getTransportDeckSupportY?.(x, z, state) || 0;
+  if (deckY > groundSurfaceY(x, z, state)) {
+    return new THREE.Vector3(0, 1, 0);
+  }
   if (dunnageGroup && GFX && GFX.evaluateDunnageSupportSurface) {
     const surf = GFX.evaluateDunnageSupportSurface(x, z, dunnageGroup, groundSurfaceY(x, z, state));
     if (surf && surf.normal) return new THREE.Vector3(surf.normal.x, surf.normal.y, surf.normal.z).normalize();
