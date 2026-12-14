@@ -26,6 +26,8 @@ import { initRiggingEquipmentSvgCards } from '../ui/RiggingEquipmentSvg.js';
 import { initVisualPlanStackSvgEnhancer } from '../ui/VisualPlanStackSvg.js';
 import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
 import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController.js';
+import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
+import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -40,7 +42,7 @@ export function bootApp(options = {}) {
 
   window.CANNON = CANNON;
   window.CAE = CAE;
-  window.GFX = GFX;
+  window.GFX = Object.assign({}, GFX, { applySubtleFeatureEdges });
   window.RIG = RIG;
   initHookEnvelopeBridge();
 
@@ -95,6 +97,7 @@ export function bootApp(options = {}) {
     runtime.planStackSvg = initVisualPlanStackSvgEnhancer(document, window);
     runtime.aaaGraphics = initAaaPostAndHdriRig(window, document);
     runtime.smartDock = initSmartRiggingDockController(document, window);
+    runtime.contrastUi = initVisualContrastPopover(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 

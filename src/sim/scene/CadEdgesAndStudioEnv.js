@@ -51,6 +51,48 @@ export function applyCADFeatureEdges(rootGroup, useLightEdge = false, deps) {
   }
 }
 
+let _subtleEdgeMatLight = null;
+let _subtleEdgeMatDark = null;
+
+// Subtle 28° edge highlighting (opacity 0.24, cached EdgesGeometry, 0 shadowCaster) for crisp 3D depth separation
+export function applySubtleFeatureEdges(rootGroup, enabled = true, { THREE, isDark = false, thresholdDeg = 28, opacity = 0.24 } = {}) {
+  if (!rootGroup || !THREE) return 0;
+  if (!enabled) {
+    rootGroup.traverse((o) => { if (o.userData?.isSubtleEdge) o.visible = false; });
+    return 0;
+  }
+  if (!_subtleEdgeMatLight) _subtleEdgeMatLight = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity, depthWrite: false });
+  if (!_subtleEdgeMatDark) _subtleEdgeMatDark = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity, depthWrite: false });
+  const mat = isDark ? _subtleEdgeMatDark : _subtleEdgeMatLight;
+  let activeCount = 0;
+
+  rootGroup.traverse((obj) => {
+    if (obj.userData?.isSubtleEdge) { obj.material = mat; obj.visible = true; activeCount++; return; }
+    if (!obj.isMesh || !obj.visible || !obj.geometry || obj.userData?.noCADEdge || obj.userData?.isMaritimeTag) return;
+    const count = obj.geometry.attributes?.position?.count || 0;
+    if (count < 8 || count > 45000) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    if (mats.some((m) => m && (m.transparent || /stencil|plate|placard|tape|label|decal|sky|ground|water/i.test(String(m.name || ''))))) return;
+    if (obj.children.some((c) => c.userData?.isSubtleEdge)) return;
+    try {
+      obj.geometry.userData = obj.geometry.userData || {};
+      let geo = obj.geometry.userData._cachedSubtleEdges28;
+      if (!geo) {
+        geo = new THREE.EdgesGeometry(obj.geometry, thresholdDeg);
+        obj.geometry.userData._cachedSubtleEdges28 = geo;
+      }
+      const line = new THREE.LineSegments(geo, mat);
+      line.userData.isSubtleEdge = true;
+      line.castShadow = false;
+      line.receiveShadow = false;
+      line.raycast = () => {};
+      obj.add(line);
+      activeCount++;
+    } catch (_) {}
+  });
+  return activeCount;
+}
+
 // Generates a Procedural Studio HDRI Reflection Environment so forged steel & wire ropes look razor-sharp
 export function createStudioEnvironmentMap(rendererInstance, THREE) {
   const pmremGenerator = new THREE.PMREMGenerator(rendererInstance);

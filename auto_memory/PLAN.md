@@ -18,7 +18,7 @@
     - Bố cục Workspace 16:9 gọn thoáng (viewport 3D **`>= 72%`** bề rộng ở `1920×1080` & `1366×768`, `100%` khi thu gọn panel 1 chạm).
     - **Floating Dock cạnh dưới** gọn không che vật thể 3D: Kéo/Hạ, **Smart Toggle Flippers** (`180°` Xanh dương/Xám thép thu gọn ↔ `0°` Vàng/Cam mở dẫn hướng), **Smart Toggle Twistlock** (`0°` Xanh lá mở khóa ↔ `90°` Đỏ đã khóa), **Cycle Khổ Ngáng** (`20ft → 30ft → 40ft → 45ft → 2×20ft`), Demo & nút mở Bảng Màu Tương Phản — đồng bộ cả `/app/` lẫn Tab 3 `/academy/`, giữ nguyên ID cũ không vỡ test hồi quy.
 
-- [ ] **Pha 3 — Tối Ưu Thị Giác & Tương Phản Môi Trường 3D (4 Nhóm Màu Độc Lập + Subtle Edges + Neutral Studio):**
+- [x] **Pha 3 — Tối Ưu Thị Giác & Tương Phản Môi Trường 3D (4 Nhóm Màu Độc Lập + Subtle Edges + Neutral Studio):**
   - Tạo **`src/graphics/FleetContrastThemeController.js` (`< 210L`)** & **`src/ui/VisualContrastPopover.js` (`< 180L`)**; cập nhật `src/sim/scene/CadEdgesAndStudioEnv.js`, `src/graphics/EnvironmentManager.js`, `src/graphics/StudioLightingRig.js`, `src/app/boot.js`:
     - Đổi màu tức thì `0 ms` (không rebuild mesh, lưu `localStorage`, 0% tên thương hiệu hãng) cho **4 nhóm độc lập**: (1) Container (qua `ContainerPaintAndContrast.js` WCAG 2.1, bảo vệ Reefer trắng & ISO Tank), (2) Ngáng Spreader / Dầm nâng, (3) Đầu kéo / Rơ-moóc, (4) Cáp / Ma ní / Phụ kiện.
     - Bổ sung chế độ **`subtle_edges`** (`EdgesGeometry` góc `28°`, `opacity: 0.24`, có cache, `0 shadowCaster`) trong `CadEdgesAndStudioEnv.js` & preset **"Neutral High-Contrast Studio"** (`#CBD5E1/#94A3B8` ngày, `#1E293B` tối) giúp vật thể 3D tách khối sắc nét.
