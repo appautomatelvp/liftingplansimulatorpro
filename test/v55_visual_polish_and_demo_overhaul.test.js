@@ -194,11 +194,13 @@ describe('SafeLift3D v5.5 — 8 Visual/Geometry Fixes, Backlog Cleanup & Demo v5
     expect(lockState.rigs.A.status).toBe('PARTIAL_LOCK');
   });
 
-  it('5. Line budget (<250L), headless shims verified & 0% third-party brands', () => {
-    // OpenTopIsoMesh & ReeferMachineryMesh are verified imported by src/sim/cargo/meshes/index.js for headless fallback
+  it('5. Line budget (<250L), dead shims permanently deleted & 0% third-party brands', () => {
+    // v5.6: Dead no-op shims OpenTopIsoMesh.js & ReeferMachineryMesh.js permanently deleted with 0 references
+    expect(fs.existsSync(path.join(ROOT, 'src/sim/cargo/meshes/OpenTopIsoMesh.js'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src/sim/cargo/meshes/ReeferMachineryMesh.js'))).toBe(false);
     const meshesIndex = fs.readFileSync(path.join(ROOT, 'src/sim/cargo/meshes/index.js'), 'utf8');
-    expect(meshesIndex).toContain('OpenTopIsoMesh.js');
-    expect(meshesIndex).toContain('ReeferMachineryMesh.js');
+    expect(meshesIndex).not.toContain('OpenTopIsoMesh.js');
+    expect(meshesIndex).not.toContain('ReeferMachineryMesh.js');
     for (const rel of [
       'src/core/TransportPhysicsProfile.js', 'src/ui/demo/DemoSceneActions.js', 'src/ui/demo/DemoTransportActions.js',
       'src/ui/demo/DemoDirector.js', 'src/graphics/TrailerTwistlockVisuals.js', 'src/graphics/DynamicDataPlateRenderer.js'

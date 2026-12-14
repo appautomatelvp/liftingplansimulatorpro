@@ -1,20 +1,21 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.5
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.6
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-5-visual-polish-and-demo-overhaul`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
 
 ---
 
-## 0. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.4 → v5.5
+## 0. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.4 → v5.6
 - **Phân vai 18 tài sản Đầu kéo (`TransportCompatibilityMatrix.js`):** 13 đầu kéo độc lập (`tractor`), 1 phụ kiện cổ ngỗng trung gian (`17_RORO_GOOSENECK_40T` = `adapter` tự động chèn thành tổ hợp 3 mảnh `08 + 17 + PORT_ROLL_TRAILER_RORO`), 1 cụm nguồn (`18_SPMT_DETACHABLE_PPU_360KW` = `ppu_module` khóa 1-1 với `SPMT_6AXLE_PPU`), và 3 xe chuyên dụng (`10/15/16` = `specialized_non_container`).
-- **Phân vai 32 Rơ-moóc & Ma trận 4/4 cổng:** 9 moóc `ISO_CONTAINER_FLEET` + 8 moóc `PROJECT_OOG_FLEET` = 17 moóc cẩu hàng; loại sạch **15 moóc `NON_LIFT_REFERENCE`** (`topLiftCapable: false`: thùng kín/ben/bồn liền/lồng ô tô) khỏi bộ chọn cẩu container; **142 cặp** vượt qua đủ 4 cổng (loại khớp, chiều cao `<= 0.14 m` / thủy lực cảng, SAE J701 `>= 0.65 m` & `>= 0.15 m`, chống xuyên lốp-gầm `>= 40 mm` & chân chống `>= 250 mm`).
-- **Gù Twistlock & Đà kê v5.5:** Bắn Raycast `-Y` CHỈ lên mesh thép dầm Bolster của rơ-moóc (0 gù bay chắn bùn, `<= 4` cụm gù/moóc, ẩn sạch gù tĩnh vàng gốc `.glb`); tự động ẩn đà kê gỗ mặt đất (`Timber_Dunnage.visible = false`) khi đang bật moóc dưới hàng.
-- **Đủ 35/35 Mã Container ISO, Biển CSC/UN Động & ISO Tank/Platform v5.5:**
-  - `imdg_rear_door_left_bay2` nằm trọn trong `Bay L2` (+4.5 mm + `polygonOffset`), `device_3d_iot_smart_tracker` nằm giữa `Bay L1` (cách `Rod #1 >= 30 mm`), ô Check Digit `Bay R2` giữ lề phải `>= 55 mm`, 45G1 diệt trùng tam giác HC (`=== 1`/vách) & đẩy chữ dọc sóng tôn `+4 mm`.
-  - Mọi Bảng UN Cam đi kèm IMDG bắt buộc hiển thị đúng **4 chữ số UN** (`512×205`, `5.2→3105`, `3→1203/1993`, `8→1824/1830`, `9→3082`...).
-  - ISO Tank `22T6/22T8/42T6`: bỏ hoàn toàn tấm nền vuông đen đặc, dựng cụm khung giá đỡ thép trắng **`TankPlacardRack`** (`30×30 mm` nối dầm trên–đáy, 0 mm bay), khay nhôm 45° sáng `#BCC4CE`, Tam giác Điện thu gọn `115 mm` trong `|Z| <= 1.219 m`.
-  - Platform `29P0` (`H = 0.370 m`): xuất **Biển CSC Compact Ngang `200×100 mm`** (`topY <= beamTopY - 0.035 m`) & khóa đáy hàng OOG sát mặt `wood_deck` (`<= 2 mm`).
-- **Chế độ Demo 3D v5.5:** Bỏ hoàn toàn nền đất chéo (`slopeDeg === 0` xuyên suốt Demo); tự động chia 2 nhánh (Bãi trống vs Có Xe/Moóc — mở rộng Frustum-Fit bao trọn Đầu kéo + Moóc A/B, tự mở 4/4 gù Twistlock trước khi kéo, cấm cắt cáp thả đè xe, Snapshot/Restore 100% cả trạng thái từng gù `FL/FR/RL/RR`).
+- **Phân vai 32 Rơ-moóc & Ma trận 4/4 cổng:** 9 moóc `ISO_CONTAINER_FLEET` + 8 moóc `PROJECT_OOG_FLEET` = **17 moóc cẩu hàng** (`topLiftCapable: true`); loại sạch **15 moóc `NON_LIFT_REFERENCE`** (`topLiftCapable: false`: thùng kín/ben/bồn liền/lồng ô tô) khỏi bộ chọn cẩu container; **142 cặp** vượt qua đủ 4 cổng (loại khớp, chiều cao `<= 0.14 m` / thủy lực cảng, SAE J701 `>= 0.65 m` & `>= 0.15 m`, chống xuyên lốp-gầm `>= 40 mm` & chân chống `>= 250 mm`).
+- **Khóa khít 0 mm Gù Rơ-moóc ↔ Container v5.6 (`<= 3 mm`):** Đo tâm bolster thực `bolsterCenterLocalX` trên từng moóc (`SKELETON_20FT_2AXLE: -0.5535 m`, `SKELETON_20FT_US_SLIDER: -1.8935 m`, `ISO_TANK_20FT_DROPFRAME: +1.150 m`, `LOWBED: -1.400 m`, `STEP_DECK: -1.700 m`) → dịch cả tổ hợp theo `cargoAlignOffsetX = -bolsterCenterLocalX`; ẩn sạch toàn bộ dải gù tĩnh gốc (kể cả gù thừa trên moóc 12–16 gù) và chỉ dựng đúng 4 cụm gù hoạt động; tự ẩn đà kê gỗ (`Timber_Dunnage`) khi bật moóc.
+- **Đủ 35/35 Mã Container ISO, Diệt trùng `EMPTY LIFT ONLY` & Dán Trực Tiếp Thân Trụ ISO Tank v5.6:**
+  - Luật **Single Source of Truth (`inspectBakedContainerMarkings`)**: cấm spawn `decal_forklift_empty_only` nếu `.glb` đã có sẵn chữ nâng rỗng (`=== 1` dòng/bên), cấm spawn trùng tam giác/băng HC, chống race-condition bằng `requestToken`.
+  - `imdg_rear_door_left_bay2` nằm trọn trong `Bay L2` (+4.5 mm + `polygonOffset`), `device_3d_iot_smart_tracker` giữa `Bay L1`, ô Check Digit `Bay R2` giữ lề phải `>= 55 mm`, 100% Bảng UN Cam điền đủ **4 chữ số UN** (`512×205`), Platform `29P0` dùng **CSC Compact Ngang `200×100 mm`** & OOG sát `wood_deck` (`<= 2 mm`).
+  - **ISO Tank `22T6/22T8/42T6` (0 thanh giá đỡ tự chế):** Gỡ bỏ 100% `TankPlacardRack` của v5.5; toàn bộ tem 2 mặt hông (IMDG, UN 4 số ở `+0.36 m`, `FOODSTUFFS ONLY`, Ô nhiễm biển/Nhiệt độ) uốn cong đồng tâm **`24 × 8`** trực tiếp lên thân trụ tròn `Tank_Vessel` (`R + 0.0025 m`); tem 2 đầu chiếu Raycast **`12 × 12`** trực tiếp lên chỏm cầu cong `Tank_Vessel` cách thang `>= 140 mm`; `plate_iso_tank_data` & Tam giác Điện `115 mm` ốp sát dầm thép có sẵn của `Tank_Frame` (`<= 3 mm`, `|Z| <= 1.219 m`).
+- **Ngáng STS 3D CAD Mới 100% Mặc Định v5.6:** Gỡ bỏ nhánh `.obj` cũ đè trong `StsSpreaderMeshBuilder.js`, kích hoạt 100% bộ **13 mẫu Ngáng STS Fleet CAD `.glb` (`?v=v56`)** kèm bộ chọn nhanh 12 cấu hình trên UI (`Twin 20/30/40/45ft`, `Single 40ft`, `Twin 2×20ft`, `Tandem 2×40ft`, `Quad 4×20ft`, `OHF`, `Hook Beam 65T`), tự cập nhật tự trọng (`8.5–23.5 t`) & SWL (`45–100 t`).
+- **Chế độ Demo Điện Ảnh Kịch Tính v5.6:** Khóa cứng `slopeDeg === 0`; 6 góc quay điện ảnh (`HERO_LOW_SWEEP`, `TWISTLOCK_MACRO`, `TECH_INSPECT_ORBIT`, `TRANSFER_CHASE_TRACK`, `TOUCHDOWN_PRECISION`, `STORM_IMPACT_DRAMATIC`) & 4 kịch bản trọn vẹn (`trailer_to_trailer`, `trailer_to_ground`, `ground_to_trailer` 38–40s hoàn tất mở gù → nhấc → sang làn → **hạ đặt khít `<= 10 mm`** → **khóa 4/4 gù**; Bãi trống có bão cấp 8–9 + cắt 1 nhánh cáp + zoom 3.2 s + hồi phục 100%).
+- **Dọn nợ kỹ thuật:** Đã xóa hẳn 2 file shim chết `OpenTopIsoMesh.js` & `ReeferMachineryMesh.js` (0 tham chiếu toàn repo).
 
 ---
 
@@ -38,26 +39,26 @@
 - **Phân bố trọng lượng thực & CoG (`TransportPhysicsProfile.js`):** `4×2`: `6.8–7.5 t`, `6×4`: `8.4–9.6 t`, `8×4/10×4`: `11.2–13.2 t`; CoG động cơ+cabin nằm lệch **trước mâm kéo Fifth-Wheel `1.65 – 2.15 m`** tại `Y = 1.05 m` → khi bị nhấc treo lơ lửng tự nhiên chúi mũi **`19° – 35°`**.
 - **5 Khối Compound Box Colliders:** (1) `tractor_cab_bumper`, (2) `tractor_chassis_fifthwheel` (đỉnh thấp hơn mặt dưới dầm moóc `>= 60 mm`), (3) `tractor_front_wheels` (`Y = 0.000 m`), (4) `tractor_rear_wheels` (`Y = 0.000 m`), (5) `tractor_fuel_steps`.
 
-| # | ID Đầu kéo | Phân khúc | L × W × H (m) | Khối lượng thực (kg / t) | Mâm kéo `anchorM` (X,Y,Z m) | Lưng Cabin `cabRearZ` (m) | Đuôi Chassis `minZ` (m) | Tương thích Moóc |
+| # | ID Đầu kéo | Vai trò / Lớp khớp | L × W × H (m) | Khối lượng thực (kg / t) | Mâm kéo `anchorM` (X,Y,Z m) | Lưng Cabin `cabRearZ` (m) | Đuôi Chassis `minZ` (m) | Phạm vi ghép 4/4 cổng |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| 1 | `01_EU_CABOVER_4X2_STANDARD` | 01_highway_intermodal | 6.30 × 3.00 × 4.38 | **7,200 kg** (7.20 t) | (0.00, 1.18, -1.63) | 0.462 | -3.030 | INTERMODAL_PORT, FLATBED_CURTAINSIDER, BOX_REEFER, TANKERS |
-| 2 | `02_EU_CABOVER_4X2_LOWDECK_MEGA` | 01_highway_intermodal | 6.29 × 3.00 × 4.34 | **7,050 kg** (7.05 t) | (0.00, 0.96, -1.63) | 0.490 | -3.010 | INTERMODAL_PORT, FLATBED_CURTAINSIDER, HEAVY_HAUL_SPECIALIZED |
-| 3 | `03_EU_CABOVER_6X2_MIDLIFT` | 01_highway_intermodal | 6.61 × 3.00 × 4.38 | **8,400 kg** (8.40 t) | (0.00, 1.18, -1.50) | 0.762 | -3.030 | INTERMODAL_PORT, BOX_REEFER, TANKERS |
-| 4 | `04_VN_ASIA_CABOVER_6X4_HEAVY` | 01_highway_intermodal | 7.30 × 3.00 × 4.50 | **8,800 kg** (8.80 t) | (0.00, 1.34, -1.71) | 0.914 | -3.530 | INTERMODAL_PORT, DUMP_TIPPER, TANKERS |
-| 5 | `05_US_CONVENTIONAL_6X4_DAYCAB` | 01_highway_intermodal | 7.37 × 2.90 × 3.53 | **8,500 kg** (8.50 t) | (0.00, 1.22, -1.71) | -0.048 | -3.550 | INTERMODAL_PORT, DUMP_TIPPER, HEAVY_HAUL_SPECIALIZED |
-| 6 | `06_US_CONVENTIONAL_6X4_SLEEPER` | 01_highway_intermodal | 8.47 × 2.90 × 4.17 | **9,100 kg** (9.10 t) | (0.00, 1.22, -2.16) | -1.148 | -4.000 | FLATBED_CURTAINSIDER, BOX_REEFER, HEAVY_HAUL_SPECIALIZED |
-| 7 | `07_PORT_TERMINAL_TRACTOR_4X2` | 02_port_roro | 5.40 × 2.63 × 3.38 | **6,800 kg** (6.80 t) | (0.06, 1.28, -1.48) | -0.120 | -2.560 | INTERMODAL_PORT |
-| 8 | `08_RORO_HEAVY_TRACTOR_4X4` | 02_port_roro | 5.65 × 2.63 × 3.44 | **7,400 kg** (7.40 t) | (0.06, 1.38, -1.58) | -0.020 | -2.710 | INTERMODAL_PORT |
-| 9 | `09_HEAVY_HAUL_8X4_SLT_PRIME_MOVER` | 03_heavy_haul_oog | 8.56 × 3.00 × 4.22 | **11,600 kg** (11.60 t) | (0.00, 1.38, -2.38) | 0.514 | -4.180 | HEAVY_HAUL_SPECIALIZED |
-| 10 | `10_HEAVY_HAUL_10X4_BALLAST_TRACTOR` | 03_heavy_haul_oog | 9.63 × 3.08 × 4.24 | **13,200 kg** (13.20 t) | (0.00, 0.88, -4.63) | -4.250 | -4.707 | HEAVY_HAUL_SPECIALIZED |
-| 11 | `11_US_OILFIELD_6X6_WINCH_TRACTOR` | 03_heavy_haul_oog | 8.83 × 2.90 × 3.71 | **9,600 kg** (9.60 t) | (0.00, 1.44, -2.10) | -0.174 | -4.380 | HEAVY_HAUL_SPECIALIZED, INTERMODAL_PORT |
-| 12 | `12_HEAVY_HAUL_8X6_TRIDRIVE_TRACTOR` | 03_heavy_haul_oog | 9.30 × 2.90 × 4.25 | **12,200 kg** (12.20 t) | (0.00, 1.38, -1.95) | -0.556 | -4.480 | HEAVY_HAUL_SPECIALIZED, INTERMODAL_PORT |
-| 13 | `13_MILITARY_HET_8X8_TRACTOR` | 03_heavy_haul_oog | 9.21 × 3.04 × 3.63 | **12,800 kg** (12.80 t) | (0.00, 1.50, -1.85) | -0.409 | -4.530 | HEAVY_HAUL_SPECIALIZED |
-| 14 | `14_AUS_ROAD_TRAIN_6X4_PRIME_MOVER` | 04_road_train_drawbar | 8.99 × 2.90 × 4.23 | **9,400 kg** (9.40 t) | (0.00, 1.32, -2.30) | -0.826 | -4.180 | INTERMODAL_PORT |
-| 15 | `15_EU_RIGID_6X2_DRAWBAR_TRUCK` | 04_road_train_drawbar | 10.41 × 3.00 × 4.38 | **8,400 kg** (8.40 t) | (0.00, 0.72, -5.17) | 2.100 | -5.240 | FLATBED_CURTAINSIDER, INTERMODAL_PORT |
-| 16 | `16_US_STINGER_CAR_HAULER_TRACTOR` | 05_specialized_coupling | 9.46 × 2.90 × 3.29 | **8,400 kg** (8.40 t) | (0.00, 0.65, -4.45) | -3.350 | -5.040 | HEAVY_HAUL_SPECIALIZED |
-| 17 | `17_RORO_GOOSENECK_40T` | adapter (`RORO_GOOSENECK_CHAIN`) | 3.81 × 1.32 × 1.71 | **6,500 kg** (6.50 t) | (0.00, 1.24, 1.15) | -2.110 | -2.110 | Tự chèn tổ hợp 3 mảnh Ro-Ro (không chọn độc lập) |
-| 18 | `18_SPMT_DETACHABLE_PPU_360KW` | ppu_module (`SPMT_PPU_FLANGE`) | 2.56 × 2.46 × 2.70 | **6,500 kg** (6.50 t) | (0.00, 0.93, -1.25) | -0.655 | -1.400 | Khóa 1-1 duy nhất với `SPMT_6AXLE_PPU` |
+| 1 | `01_EU_CABOVER_4X2_STANDARD` | `tractor` · `FW_STD_HIGHWAY` | 6.30 × 3.00 × 4.38 | **7,200 kg** (7.20 t) | (0.00, 1.18, -1.63) | 0.462 | -3.030 | Moóc tiêu chuẩn (`kpY ∈ [1.04, 1.32] m`) |
+| 2 | `02_EU_CABOVER_4X2_LOWDECK_MEGA` | `tractor` · `FW_LOWDECK_MEGA` | 6.29 × 3.00 × 4.34 | **7,050 kg** (7.05 t) | (0.00, 0.96, -1.63) | 0.490 | -3.010 | Moóc gầm thấp / Slider / Combi EU (`kpY <= 1.10 m`) |
+| 3 | `03_EU_CABOVER_6X2_MIDLIFT` | `tractor` · `FW_STD_HIGHWAY` | 6.61 × 3.00 × 4.38 | **8,400 kg** (8.40 t) | (0.00, 1.18, -1.50) | 0.762 | -3.030 | Moóc tiêu chuẩn (`kpY ∈ [1.04, 1.32] m`) |
+| 4 | `04_VN_ASIA_CABOVER_6X4_HEAVY` | `tractor` · `FW_STD_HIGHWAY` | 7.30 × 3.00 × 4.50 | **8,800 kg** (8.80 t) | (0.00, 1.34, -1.71) | 0.914 | -3.530 | Moóc tiêu chuẩn & Heavy (`kpY ∈ [1.20, 1.48] m`) |
+| 5 | `05_US_CONVENTIONAL_6X4_DAYCAB` | `tractor` · `FW_STD_HIGHWAY` | 7.37 × 2.90 × 3.53 | **8,500 kg** (8.50 t) | (0.00, 1.22, -1.71) | -0.048 | -3.550 | Moóc tiêu chuẩn (`kpY ∈ [1.08, 1.36] m`) |
+| 6 | `06_US_CONVENTIONAL_6X4_SLEEPER` | `tractor` · `FW_STD_HIGHWAY` | 8.47 × 2.90 × 4.17 | **9,100 kg** (9.10 t) | (0.00, 1.22, -2.16) | -1.148 | -4.000 | Moóc tiêu chuẩn (`kpY ∈ [1.08, 1.36] m`) |
+| 7 | `07_PORT_TERMINAL_TRACTOR_4X2` | `tractor` · `FW_PORT_TERMINAL` | 5.40 × 2.63 × 3.38 | **6,800 kg** (6.80 t) | (0.06, 1.28, -1.48) | -0.120 | -2.560 | Mâm nâng thủy lực `[0.94, 1.40] m` (cả Bomb Cart) |
+| 8 | `08_RORO_HEAVY_TRACTOR_4X4` | `tractor` · `FW_PORT_TERMINAL` | 5.65 × 2.63 × 3.44 | **7,400 kg** (7.40 t) | (0.06, 1.38, -1.58) | -0.020 | -2.710 | Mâm thủy lực + Tổ hợp 3 mảnh Ro-Ro (`08 + 17`) |
+| 9 | `09_HEAVY_HAUL_8X4_SLT_PRIME_MOVER` | `tractor` · `FW_HEAVY_3_5IN` | 8.56 × 3.00 × 4.22 | **11,600 kg** (11.60 t) | (0.00, 1.38, -2.38) | 0.514 | -4.180 | Heavy Haul 3.5" (`LOWBED`, `RGN`, `STEP_DECK`) |
+| 10 | `10_HEAVY_HAUL_10X4_BALLAST_TRACTOR` | `specialized_non_container` · `DRAWBAR_BALLAST` | 9.63 × 3.08 × 4.24 | **13,200 kg** (13.20 t) | (0.00, 0.88, -4.63) | -4.250 | -4.707 | Ẩn khỏi cẩu container (đầu kéo dằn tải drawbar) |
+| 11 | `11_US_OILFIELD_6X6_WINCH_TRACTOR` | `tractor` · `FW_HEAVY_3_5IN` | 8.83 × 2.90 × 3.71 | **9,600 kg** (9.60 t) | (0.00, 1.44, -2.10) | -0.174 | -4.380 | Heavy Haul 3.5" (`LOWBED`, `STEP_DECK`, OOG) |
+| 12 | `12_HEAVY_HAUL_8X6_TRIDRIVE_TRACTOR` | `tractor` · `FW_HEAVY_3_5IN` | 9.30 × 2.90 × 4.25 | **12,200 kg** (12.20 t) | (0.00, 1.38, -1.95) | -0.556 | -4.480 | Heavy Haul 3.5" (`LOWBED`, `RGN`, `STEP_DECK`) |
+| 13 | `13_MILITARY_HET_8X8_TRACTOR` | `tractor` · `FW_HEAVY_3_5IN` | 9.21 × 3.04 × 3.63 | **12,800 kg** (12.80 t) | (0.00, 1.50, -1.85) | -0.409 | -4.530 | Heavy Haul 3.5" hạng nặng |
+| 14 | `14_AUS_ROAD_TRAIN_6X4_PRIME_MOVER` | `tractor` · `FW_STD_HIGHWAY` | 8.99 × 2.90 × 4.23 | **9,400 kg** (9.40 t) | (0.00, 1.32, -2.30) | -0.826 | -4.180 | Moóc tiêu chuẩn & Heavy (`kpY ∈ [1.18, 1.46] m`) |
+| 15 | `15_EU_RIGID_6X2_DRAWBAR_TRUCK` | `specialized_non_container` · `DRAWBAR_RIGID` | 10.41 × 3.00 × 4.38 | **8,400 kg** (8.40 t) | (0.00, 0.72, -5.17) | 2.100 | -5.240 | Ẩn khỏi cẩu container (xe tải thùng kéo móc kéo) |
+| 16 | `16_US_STINGER_CAR_HAULER_TRACTOR` | `specialized_non_container` · `STINGER_AUTO` | 9.46 × 2.90 × 3.29 | **8,400 kg** (8.40 t) | (0.00, 0.65, -4.45) | -3.350 | -5.040 | Khóa 1-1 duy nhất với `AUTO_TRANSPORTER_OPEN` |
+| 17 | `17_RORO_GOOSENECK_40T` | `adapter` · `RORO_GOOSENECK_CHAIN` | 3.81 × 1.32 × 1.71 | **6,500 kg** (6.50 t) | (0.00, 1.24, 1.15) | -2.110 | -2.110 | Phụ kiện tự chèn giữa `08` & `PORT_ROLL_TRAILER` |
+| 18 | `18_SPMT_DETACHABLE_PPU_360KW` | `ppu_module` · `SPMT_PPU_FLANGE` | 2.56 × 2.46 × 2.70 | **6,500 kg** (6.50 t) | (0.00, 0.93, -1.25) | -0.655 | -1.400 | Khóa 1-1 duy nhất với `SPMT_6AXLE_PPU` |
 
 ---
 
@@ -67,49 +68,48 @@
 - **Chiều cao mặt tựa hàng thực tế (`supportY`):** Với moóc có gù Twistlock (`twCount >= 4`), nâng thêm `+0.038 m` (`+38 mm`) cho hộp đế thép đúc Twistlock ôm kín gù tĩnh GLB (0 mm z-fighting).
 - **4 Khối Compound Box Colliders:** (1) `trailer_deck` (mặt trên khít `deckTopY` sai số `<= 1 mm`), (2) `trailer_gooseneck`, (3) `trailer_rear_bogie` (`Y = 0.000 m`), (4) `trailer_landing_gear` (cách sàn `0.28 m` để đầu kéo gánh tải mũi).
 
-| # | ID Rơ-moóc | Tên tiếng Việt | Nhóm | L × W × H (m) | Sàn `deckY` (m) | Khối lượng (kg / t) | Số Gù (`tw`) / Cỡ ft | Chốt Kingpin `kp` (X,Y,Z m) | Mũi `frontZ` (m) | Số đầu kéo hợp lệ |
+| # | ID Rơ-moóc | Tên tiếng Việt | Khả năng cẩu (`topLift`) | L × W × H (m) | Sàn `deckY` (m) | Khối lượng (kg / t) | Số Gù / Cỡ ft | Tâm Bolster `bolsterCtrZ` (m) | Chốt Kingpin `kp` (X,Y,Z m) | Cặp 4/4 hợp lệ |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | `SKELETON_20FT_2AXLE` | Moóc xương 20ft 2 trục (4 gù dồn đuôi, nhíp lá) | INTERMODAL_PORT | 7.38 × 2.66 × 1.54 | 1.45 | **3,800 kg** (3.80 t) | 4 / 20ft | (0.00, 1.18, 2.85) | 3.732 | 10 |
-| 2 | `SKELETON_20FT_US_SLIDER` | Moóc xương 20ft 3 trục trượt Mỹ (bầu hơi) | INTERMODAL_PORT | 10.19 × 2.66 × 1.30 | 1.22 | **4,150 kg** (4.15 t) | 4 / 20ft | (0.00, 0.96, 4.25) | 5.182 | 7 |
-| 3 | `SKELETON_40FT_STRAIGHT` | Moóc xương 40ft sàn thẳng 12 khóa gù (bầu hơi) | INTERMODAL_PORT | 12.58 × 2.66 × 1.57 | 1.48 | **5,800 kg** (5.80 t) | 12 / 20/40ft | (0.00, 1.21, 5.20) | 6.332 | 10 |
-| 4 | `GOOSENECK_40FT_HC` | Moóc xương cổ cò 40ft High-Cube (bầu hơi) | INTERMODAL_PORT | 12.58 × 2.66 × 1.41 | 1.28 | **5,800 kg** (5.80 t) | 4 / 40ft | (0.00, 1.19, 5.20) | 6.332 | 10 |
-| 5 | `EXTENDABLE_COMBI_EU` | Moóc xương rút đa năng EU 20/40/45ft (bầu hơi) | INTERMODAL_PORT | 13.86 × 2.66 × 1.27 | 1.15 | **6,350 kg** (6.35 t) | 16 / 20/40/45ft | (0.00, 1.06, 5.55) | 6.983 | 10 |
-| 6 | `ISO_TANK_20FT_DROPFRAME` | Moóc khung võng chở ISO Tank 20ft (bầu hơi) | INTERMODAL_PORT | 12.66 × 2.66 × 2.75 | 1.08 | **4,150 kg** (4.15 t) | 4 / 20ft | (0.00, 1.12, 5.45) | 6.382 | 10 |
-| 7 | `CONTAINER_TIPPER_40FT` | Moóc ben nâng đổ container 40ft (ty ben đầu) | INTERMODAL_PORT | 12.73 × 2.66 × 4.70 | 1.44 | **5,800 kg** (5.80 t) | 6 / 20/40ft | (0.00, 1.16, 5.20) | 6.392 | 10 |
-| 8 | `PORT_BOMB_CART_45FT` | Moóc phễu nội cảng Bomb Cart 45ft/40ft/2x20ft (nhíp lá) | INTERMODAL_PORT | 14.54 × 3.18 × 1.80 | 1.38 | **6,350 kg** (6.35 t) | 0 / 20/40/45ft | (0.00, 0.94, 5.95) | 7.270 | 7 |
-| 9 | `PORT_ROLL_TRAILER_RORO` | Moóc sàn lăn bánh đặc Ro-Ro Port 40ft 100T | INTERMODAL_PORT | 12.53 × 2.65 × 1.10 | 0.78 | **5,800 kg** (5.80 t) | 12 / 20/40ft | (0.00, 0.72, 5.45) | 6.260 | 8 |
-| 10 | `FLATBED_STD_40FT` | Moóc sàn phẳng 40ft 12 gù âm sàn (bầu hơi) | FLATBED_CURTAINSIDER | 12.61 × 2.69 × 2.92 | 1.48 | **7,600 kg** (7.60 t) | 12 / 20/40ft | (0.00, 1.16, 5.15) | 6.358 | 3 |
-| 11 | `DROPSIDE_40FT` | Moóc sàn lửng có bửng mở 40ft (bầu hơi) | FLATBED_CURTAINSIDER | 12.61 × 2.69 × 2.72 | 1.48 | **7,600 kg** (7.60 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 5.15) | 6.358 | 3 |
-| 12 | `STEEL_COIL_WELL` | Moóc sàn rãnh V chuyên chở cuộn thép (bầu hơi) | FLATBED_CURTAINSIDER | 12.61 × 2.69 × 3.07 | 1.48 | **7,600 kg** (7.60 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 5.15) | 6.358 | 3 |
-| 13 | `CURTAINSIDER_EU` | Moóc phủ bạt kéo hông Tautliner EU (bầu hơi) | FLATBED_CURTAINSIDER | 13.76 × 2.74 × 4.19 | 1.44 | **7,600 kg** (7.60 t) | 0 / OOG/Hàng rời | (0.00, 1.14, 5.50) | 6.932 | 3 |
-| 14 | `WING_VAN_GULLWING` | Moóc thùng cánh dơi mở thủy lực (bầu hơi) | FLATBED_CURTAINSIDER | 13.76 × 3.55 × 4.62 | 1.48 | **7,600 kg** (7.60 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 5.50) | 6.932 | 3 |
-| 15 | `DRY_VAN_53FT` | Moóc thùng kín 53ft chuẩn Bắc Mỹ (bầu hơi) | BOX_REEFER | 16.31 × 2.76 × 4.12 | 1.46 | **8,400 kg** (8.40 t) | 0 / OOG/Hàng rời | (0.00, 1.18, 7.05) | 8.207 | 3 |
-| 16 | `REEFER_STD` | Moóc thùng lạnh cách nhiệt nguyên khối (bầu hơi) | BOX_REEFER | 15.22 × 2.76 × 4.12 | 1.46 | **8,400 kg** (8.40 t) | 0 / OOG/Hàng rời | (0.00, 1.18, 6.50) | 7.890 | 3 |
-| 17 | `WALKING_FLOOR` | Moóc sàn trượt thủy lực Walking Floor (bầu hơi) | BOX_REEFER | 14.11 × 2.71 × 4.20 | 1.46 | **8,400 kg** (8.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 5.95) | 7.280 | 3 |
-| 18 | `END_DUMP_FRONT_HOIST` | Moóc ben tự đổ ty ben đầu Thùng U (nhíp lá) | DUMP_TIPPER | 10.70 × 2.56 × 4.63 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 3.87) | 5.372 | 2 |
-| 19 | `END_DUMP_BELLY_HOIST` | Moóc ben khung rời ty ben bụng (nhíp lá) | DUMP_TIPPER | 10.90 × 2.56 × 3.00 | 1.35 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 3.94) | 5.472 | 2 |
-| 20 | `SIDE_DUMP_TUB_JET` | Moóc ben đổ hông xi-lanh ngoài xi-lanh ngoài (bầu hơi) | DUMP_TIPPER | 12.30 × 2.56 × 3.44 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.44) | 6.173 | 2 |
-| 21 | `HOPPER_GRAIN` | Moóc phễu xả đáy đôi chở nông sản/ngũ cốc (bầu hơi) | DUMP_TIPPER | 12.90 × 2.61 × 3.55 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.66) | 6.472 | 2 |
-| 22 | `TANKER_FUEL_ALU` | Moóc bồn nhôm bầu dục chở xăng dầu (ADR, bầu hơi) | TANKERS | 12.70 × 2.58 × 3.44 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.59) | 6.372 | 3 |
-| 23 | `TANKER_CHEMICAL_RINGED` | Moóc bồn inox vòng gân chở hóa chất (ADR, bầu hơi) | TANKERS | 12.70 × 2.58 × 3.66 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.59) | 6.372 | 3 |
-| 24 | `TANKER_FOOD_SANITARY` | Moóc bồn inox vi sinh chở thực phẩm/sữa (bầu hơi) | TANKERS | 12.72 × 2.58 × 3.80 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.59) | 6.372 | 3 |
-| 25 | `TANKER_LPG_BULLET` | Moóc bồn áp lực cao chở khí hóa lỏng LPG (bầu hơi) | TANKERS | 13.10 × 2.63 × 3.93 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.73) | 6.572 | 3 |
-| 26 | `TANKER_CEMENT_3CONE` | Moóc bồn xi măng rời 3 rốn xả khí nén (bầu hơi) | TANKERS | 12.70 × 2.58 × 4.15 | 1.48 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 4.59) | 6.372 | 3 |
-| 27 | `LOWBED_5AXLE_RAMPS` | Moóc lùn 5 trục cầu thủy lực & 12 gù (nhíp lá) | HEAVY_HAUL_SPECIALIZED | 15.99 × 3.17 × 3.49 | 0.92 | **13,800 kg** (13.80 t) | 12 / 20/40ft | (0.00, 1.24, 6.75) | 8.033 | 7 |
-| 28 | `RGN_LOWBOY_4AXLE` | Moóc rút cổ cò thủy lực RGN 4 trục (bầu hơi) | HEAVY_HAUL_SPECIALIZED | 16.36 × 3.13 × 1.96 | 0.62 | **12,400 kg** (12.40 t) | 4 / 20ft | (0.00, 1.20, 7.05) | 8.233 | 7 |
-| 29 | `STEP_DECK_53FT` | Moóc sàn 2 cấp Step-Deck 53ft 12 gù (bầu hơi) | HEAVY_HAUL_SPECIALIZED | 16.32 × 2.71 × 1.54 | 1.04 | **9,200 kg** (9.20 t) | 12 / 20/40ft | (0.00, 1.27, 7.05) | 8.212 | 7 |
-| 30 | `SPMT_6AXLE_PPU` | Xe tự hành SPMT 6 dòng trục kèm PPU (thủy lực) | HEAVY_HAUL_SPECIALIZED | 10.65 × 3.13 × 2.83 | 1.18 | **15,800 kg** (15.80 t) | 0 / OOG/Hàng rời | (0.00, 0.93, 4.50) | 6.100 | 10 |
-| 31 | `AUTO_TRANSPORTER_OPEN` | Moóc lồng chở ô tô 2 tầng mở (ty nâng, bầu hơi) | HEAVY_HAUL_SPECIALIZED | 17.16 × 2.62 × 2.66 | 0.95 | **9,200 kg** (9.20 t) | 0 / OOG/Hàng rời | (0.00, 0.91, 5.90) | 7.032 | 3 |
-| 32 | `LOGGING_POLE_BOLSTER` | Moóc cọc đứng chở gỗ cây / ống dài (nhíp lá) | HEAVY_HAUL_SPECIALIZED | 12.58 × 2.56 × 3.74 | 1.42 | **7,400 kg** (7.40 t) | 0 / OOG/Hàng rời | (0.00, 1.16, 5.15) | 6.332 | 7 |
+| 1 | `SKELETON_20FT_2AXLE` | Moóc xương 20ft 2 trục (4 gù dồn đuôi, nhíp lá) | ✅ `ISO_CONTAINER_FLEET` | 7.38 × 2.66 × 1.54 | 1.45 | **3,800 kg** (3.80 t) | 4 / 20ft | `-0.5535` | (0.00, 1.18, 2.85) | **7** |
+| 2 | `SKELETON_20FT_US_SLIDER` | Moóc xương 20ft 3 trục trượt Mỹ (bầu hơi) | ✅ `ISO_CONTAINER_FLEET` | 10.19 × 2.66 × 1.30 | 1.22 | **4,150 kg** (4.15 t) | 4 / 20ft | `-1.8935` | (0.00, 0.96, 4.25) | **3** |
+| 3 | `SKELETON_40FT_STRAIGHT` | Moóc xương 40ft sàn thẳng 12 khóa gù (bầu hơi) | ✅ `ISO_CONTAINER_FLEET` | 12.58 × 2.66 × 1.57 | 1.48 | **5,800 kg** (5.80 t) | 12 / 20/40ft | `0.0000` | (0.00, 1.21, 5.20) | **8** |
+| 4 | `GOOSENECK_40FT_HC` | Moóc xương cổ cò 40ft High-Cube (bầu hơi) | ✅ `ISO_CONTAINER_FLEET` | 12.58 × 2.66 × 1.41 | 1.28 | **5,800 kg** (5.80 t) | 4 / 40ft | `0.0000` | (0.00, 1.19, 5.20) | **7** |
+| 5 | `EXTENDABLE_COMBI_EU` | Moóc xương rút đa năng EU 20/40/45ft (bầu hơi) | ✅ `ISO_CONTAINER_FLEET` | 13.86 × 2.66 × 1.27 | 1.15 | **6,350 kg** (6.35 t) | 16 / 20/40/45ft | `0.0000` | (0.00, 1.06, 5.55) | **3** |
+| 6 | `ISO_TANK_20FT_DROPFRAME` | Moóc khung võng chở ISO Tank 20ft (bầu hơi) | ✅ `ISO_CONTAINER_FLEET` | 12.66 × 2.66 × 2.75 | 1.08 | **4,150 kg** (4.15 t) | 4 / 20ft | `+1.1500` | (0.00, 1.12, 5.45) | **6** |
+| 7 | `CONTAINER_TIPPER_40FT` | Moóc ben nâng đổ container 40ft (ty ben đầu) | ✅ `ISO_CONTAINER_FLEET` | 12.73 × 2.66 × 4.70 | 1.44 | **5,800 kg** (5.80 t) | 6 / 20/40ft | `0.0000` | (0.00, 1.16, 5.20) | **6** |
+| 8 | `PORT_BOMB_CART_45FT` | Moóc phễu nội cảng Bomb Cart 45ft/40ft/2x20ft | ✅ `ISO_CONTAINER_FLEET` | 14.54 × 3.18 × 1.80 | 1.38 | **6,350 kg** (6.35 t) | 0 / 20/40/45ft | `0.0000` | (0.00, 0.94, 5.95) | **2** (`07/08`) |
+| 9 | `PORT_ROLL_TRAILER_RORO` | Moóc sàn lăn bánh đặc Ro-Ro Port 40ft 100T | ✅ `ISO_CONTAINER_FLEET` | 12.53 × 2.65 × 1.10 | 0.78 | **5,800 kg** (5.80 t) | 12 / 20/40ft | `0.0000` | (0.00, 0.72, 5.45) | **1** (`08+17`) |
+| 10 | `FLATBED_STD_40FT` | Moóc sàn phẳng 40ft 12 gù âm sàn (bầu hơi) | ✅ `PROJECT_OOG_FLEET` | 12.61 × 2.69 × 2.92 | 1.48 | **7,600 kg** (7.60 t) | 12 / 20/40ft+OOG | `0.0000` | (0.00, 1.16, 5.15) | **6** |
+| 11 | `DROPSIDE_40FT` | Moóc sàn lửng có bửng mở 40ft (bầu hơi) | ✅ `PROJECT_OOG_FLEET` | 12.61 × 2.69 × 2.72 | 1.48 | **7,600 kg** (7.60 t) | 0 / Project | `+0.0515` | (0.00, 1.16, 5.15) | **4** |
+| 12 | `STEEL_COIL_WELL` | Moóc sàn rãnh V chuyên chở cuộn thép (bầu hơi) | ✅ `PROJECT_OOG_FLEET` | 12.61 × 2.69 × 3.07 | 1.48 | **7,600 kg** (7.60 t) | 0 / Coil/Pipe | `+0.0515` | (0.00, 1.16, 5.15) | **4** |
+| 13 | `CURTAINSIDER_EU` | Moóc phủ bạt kéo hông Tautliner EU | ⛔ `NON_LIFT_REFERENCE` | 13.76 × 2.74 × 4.19 | 1.44 | **7,600 kg** (7.60 t) | 0 / Không cẩu nóc | `+0.0510` | (0.00, 1.14, 5.50) | 4 (ẩn UI cẩu) |
+| 14 | `WING_VAN_GULLWING` | Moóc thùng cánh dơi mở thủy lực | ⛔ `NON_LIFT_REFERENCE` | 13.76 × 3.55 × 4.62 | 1.48 | **7,600 kg** (7.60 t) | 0 / Không cẩu nóc | `+0.0510` | (0.00, 1.16, 5.50) | 4 (ẩn UI cẩu) |
+| 15 | `DRY_VAN_53FT` | Moóc thùng kín 53ft chuẩn Bắc Mỹ | ⛔ `NON_LIFT_REFERENCE` | 16.31 × 2.76 × 4.12 | 1.46 | **8,400 kg** (8.40 t) | 0 / Không cẩu nóc | `+0.0510` | (0.00, 1.18, 7.05) | 5 (ẩn UI cẩu) |
+| 16 | `REEFER_STD` | Moóc thùng lạnh cách nhiệt nguyên khối | ⛔ `NON_LIFT_REFERENCE` | 15.22 × 2.76 × 4.12 | 1.46 | **8,400 kg** (8.40 t) | 0 / Không cẩu nóc | `+0.2800` | (0.00, 1.18, 6.50) | 5 (ẩn UI cẩu) |
+| 17 | `WALKING_FLOOR` | Moóc sàn trượt thủy lực Walking Floor | ⛔ `NON_LIFT_REFERENCE` | 14.11 × 2.71 × 4.20 | 1.46 | **8,400 kg** (8.40 t) | 0 / Không cẩu nóc | `+0.2250` | (0.00, 1.16, 5.95) | 4 (ẩn UI cẩu) |
+| 18 | `END_DUMP_FRONT_HOIST` | Moóc ben tự đổ ty ben đầu Thùng U | ⛔ `NON_LIFT_REFERENCE` | 10.70 × 2.56 × 4.63 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0205` | (0.00, 1.16, 3.87) | 4 (ẩn UI cẩu) |
+| 19 | `END_DUMP_BELLY_HOIST` | Moóc ben khung rời ty ben bụng | ⛔ `NON_LIFT_REFERENCE` | 10.90 × 2.56 × 3.00 | 1.35 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 3.94) | 4 (ẩn UI cẩu) |
+| 20 | `SIDE_DUMP_TUB_JET` | Moóc ben đổ hông xi-lanh ngoài | ⛔ `NON_LIFT_REFERENCE` | 12.30 × 2.56 × 3.44 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0215` | (0.00, 1.16, 4.44) | 4 (ẩn UI cẩu) |
+| 21 | `HOPPER_GRAIN` | Moóc phễu xả đáy đôi chở ngũ cốc | ⛔ `NON_LIFT_REFERENCE` | 12.90 × 2.61 × 3.55 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 4.66) | 4 (ẩn UI cẩu) |
+| 22 | `TANKER_FUEL_ALU` | Moóc bồn nhôm bầu dục chở xăng dầu | ⛔ `NON_LIFT_REFERENCE` | 12.70 × 2.58 × 3.44 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 4.59) | 4 (ẩn UI cẩu) |
+| 23 | `TANKER_CHEMICAL_RINGED` | Moóc bồn inox vòng gân chở hóa chất | ⛔ `NON_LIFT_REFERENCE` | 12.70 × 2.58 × 3.66 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 4.59) | 4 (ẩn UI cẩu) |
+| 24 | `TANKER_FOOD_SANITARY` | Moóc bồn inox vi sinh chở thực phẩm | ⛔ `NON_LIFT_REFERENCE` | 12.72 × 2.58 × 3.80 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0135` | (0.00, 1.16, 4.59) | 4 (ẩn UI cẩu) |
+| 25 | `TANKER_LPG_BULLET` | Moóc bồn áp lực cao chở LPG | ⛔ `NON_LIFT_REFERENCE` | 13.10 × 2.63 × 3.93 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 4.73) | 3 (ẩn UI cẩu) |
+| 26 | `TANKER_CEMENT_3CONE` | Moóc bồn xi măng rời 3 rốn xả | ⛔ `NON_LIFT_REFERENCE` | 12.70 × 2.58 × 4.15 | 1.48 | **7,400 kg** (7.40 t) | 0 / Không cẩu nóc | `+0.0210` | (0.00, 1.16, 4.59) | 4 (ẩn UI cẩu) |
+| 27 | `LOWBED_5AXLE_RAMPS` | Moóc lùn 5 trục cầu thủy lực & 12 gù | ✅ `PROJECT_OOG_FLEET` | 15.99 × 3.17 × 3.49 | 0.92 | **13,800 kg** (13.80 t) | 12 / 20/40ft+OOG | `-1.4000` | (0.00, 1.24, 6.75) | **8** |
+| 28 | `RGN_LOWBOY_4AXLE` | Moóc rút cổ cò thủy lực RGN 4 trục | ✅ `PROJECT_OOG_FLEET` | 16.36 × 3.13 × 1.96 | 0.62 | **12,400 kg** (12.40 t) | 4 / 20ft+OOG | `+1.1500` | (0.00, 1.20, 7.05) | **6** |
+| 29 | `STEP_DECK_53FT` | Moóc sàn 2 cấp Step-Deck 53ft 12 gù | ✅ `PROJECT_OOG_FLEET` | 16.32 × 2.71 × 1.54 | 1.04 | **9,200 kg** (9.20 t) | 12 / 20/40ft+OOG | `-1.7000` | (0.00, 1.27, 7.05) | **8** |
+| 30 | `SPMT_6AXLE_PPU` | Xe tự hành SPMT 6 dòng trục kèm PPU | ✅ `PROJECT_OOG_FLEET` | 10.65 × 3.13 × 2.83 | 1.18 | **15,800 kg** (15.80 t) | 0 / Super Heavy | `+0.7750` | (0.00, 0.93, 4.50) | **1** (`18_PPU`) |
+| 31 | `AUTO_TRANSPORTER_OPEN` | Moóc lồng chở ô tô 2 tầng mở | ⛔ `NON_LIFT_REFERENCE` | 17.16 × 2.62 × 2.66 | 0.95 | **9,200 kg** (9.20 t) | 0 / Không cẩu nóc | `-1.5490` | (0.00, 0.91, 5.90) | 1 (`16` ẩn cẩu) |
+| 32 | `LOGGING_POLE_BOLSTER` | Moóc cọc đứng chở gỗ cây / ống dài | ✅ `PROJECT_OOG_FLEET` | 12.58 × 2.56 × 3.74 | 1.42 | **7,400 kg** (7.40 t) | 0 / Pipe/Timber | `+0.0410` | (0.00, 1.16, 5.15) | **4** |
 
 ---
 
 ## 4. QUY TẮC LIÊN KẾT ĐẦU KÉO ↔ RƠ-MOÓC ↔ GÙ TWISTLOCK ↔ CONTAINER (LINKING & PHYSICS RULES)
 
-### 4.1 Ghép nối & Khe hở quay cua SAE J701 / ISO 1726 (`18 × 32 = 576` cặp)
-- **Khoảng nhô mũi moóc:** $K_{\text{front}} = \text{frontZ} - \text{kpZ}$ ; Bán kính quét góc mũi: $R_{\text{swing}} = \sqrt{K_{\text{front}}^2 + W_{\text{half}}^2}$.
-- **Bắt buộc đồng thời:** Khe thẳng từ lưng cabin đến mũi moóc $\text{gap}_{\text{straight}} \ge 0.65\text{ m}$ VÀ khoảng hở khi bẻ lái $\pm 45^\circ \ge 0.15\text{ m}$ (0 mm va chạm cabin/ống xả).
-- **Sliding Fifth-Wheel Offset:** Tự động trượt tâm mâm kéo lùi trong giới hạn khung chassis đầu kéo (`<= 1.45 m`, không vượt đuôi chassis) để đảm bảo 100% cặp hợp lệ đạt chuẩn quay cua; đồng thời dựng đĩa đệm `FifthWheelCouplingPlate` bù sai lệch chiều cao Y `< 5 mm` trong khi toàn bộ bánh xe đầu kéo & moóc chạm đúng `Y = 0.000 m`.
+### 4.1 Ma trận Khớp nối Nghiêm ngặt 4/4 Cổng (`142` cặp `VALID` — `TransportCompatibilityMatrix.js`)
+- **4 Cổng kiểm toán bắt buộc:** (1) Cùng `couplingClass` (tách riêng 3 mảnh Ro-Ro `08+17+PORT_ROLL_TRAILER_RORO` & 1-1 SPMT `18+SPMT_6AXLE_PPU`); (2) Chênh cao mâm kéo `|anchorY - kpY| <= 0.14 m` (hoặc mâm nâng thủy lực cảng `[0.94, 1.40] m`); (3) Khe hở quay cua SAE J701 (`gapStraight >= 0.65 m` & bẻ lái `±45° >= 0.15 m`); (4) Chống xuyên 3D lốp-gầm (`>= 40 mm`) & chân chống sau đuôi chassis (`>= 250 mm`).
+- **Khóa khít tâm Bolster (`cargoAlignOffsetX = -bolsterCenterLocalX`):** Toàn bộ tổ hợp Đầu kéo + Adapter + Rơ-moóc tự dịch để tâm 4 gù hoạt động trên moóc trùng khít tâm Container (`X = 0, Z = laneZ`) sai số `<= 0.003 m` (`3 mm`).
 - **3 Kịch bản vận tải & Khoảng cách 2 làn:** `trailer_to_ground` (Moóc A tại `Z = 0`, bãi hạ tại `Z = max(5.2, W + 2.8)`), `ground_to_trailer` (Hàng tại `Z = 0`, Moóc A tại `Z = laneOffsetZ`), `trailer_to_trailer` (Moóc A tại `Z = 0`, Moóc B tại `Z = laneOffsetZ >= 5.2 m` → khe hở ngang mặt ngoài 2 xe `> 2.2 m`, 0 mm xuyên nhau).
 
 ### 4.2 Cơ khí Khớp Kingpin ↔ Fifth-Wheel & Bứt gãy Quá tải (`Rapier3D Single-World`)
@@ -121,7 +121,7 @@
 ### 4.3 Khóa Gù Twistlock 3D chuẩn ISO 1161
 - **Hình học 4 chi tiết:** Hộp đế thép đúc `186 × 98 × 186 mm` (nâng tựa `+38 mm` che kín 100% gù tĩnh GLB) + Trục cổ thép `Ø48 mm` + Đầu nấm vát hình thoi **`104 × 56 × 68 mm`** + Tay gạt thép rèn ngang hông đồng bộ xoay + chốt chỉ thị gọn (0 quả cầu lơ lửng).
 - **Góc xoay & Thời gian:** **MỞ (`UNLOCKED`)** = `0°` (dọc trục X khớp rãnh `124 × 63.5 mm`) ↔ **KHÓA (`LOCKED`)** = `90°` (ngang trục Z gài dưới lỗ gù), thời gian xoay `0.85 s`.
-- **4 Góc độc lập (`FL / FR / RL / RR`) & Chặn mở giữa không trung:** Tọa độ tim lỗ gù `Z = ±1.1295 m`, `X = ±2.9265 m` (20ft) / `±5.9925 m` (40ft) / `±6.7785 m` (45ft). Cấm mở khóa khi moóc đang treo (`trailerMinY > 0.08 m`). Kéo khi còn `>= 1` gù khóa lập tức chuyển sang 6-DOF Rapier3D (nhấc moóc + bênh đầu kéo / xoắn lệch khi khóa 1–2 gù + báo đỏ `TWISTLOCK_LOCKED_LIFT_HAZARD`).
+- **4 Góc độc lập (`FL / FR / RL / RR`) & Chặn mở giữa không trung:** Tọa độ tim lỗ gù `Z = ±1.1295 m`, `X = ±2.9265 m` (20ft) / `±5.9925 m` (40ft) / `±6.7545 m` (45ft, khớp ISO 668 `13.509 m`). Ẩn toàn bộ gù thừa trên moóc 12–16 gù, chỉ dựng đúng 4 gù hoạt động khóa khít `<= 3 mm` với Corner Casting. Cấm mở khóa khi moóc đang treo (`trailerMinY > 0.08 m`). Kéo khi còn `>= 1` gù khóa lập tức chuyển sang 6-DOF Rapier3D (nhấc moóc + bênh đầu kéo / xoắn lệch khi khóa 1–2 gù + báo đỏ `TWISTLOCK_LOCKED_LIFT_HAZARD`).
 
 ---
 
@@ -178,7 +178,7 @@
 | 1 | `twin_20` | Ngáng STS Twin-Lift 20ft | twin | 20ft | 6.058 × 2.438 | 5.853 × 2.259 | 8.5 | 50 |
 | 2 | `twin_30` | Ngáng STS Twin-Lift 30ft | twin | 30ft | 9.125 × 2.438 | 8.918 × 2.259 | 9.8 | 55 |
 | 3 | `twin_40` | Ngáng STS Twin-Lift 40ft | twin | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 11.2 | 65 |
-| 4 | `twin_45` | Ngáng STS Twin-Lift 45ft | twin | 45ft | 13.716 × 2.438 | 13.557 × 2.259 | 12.0 | 65 |
+| 4 | `twin_45` | Ngáng STS Twin-Lift 45ft | twin | 45ft | 13.716 × 2.438 | 13.509 × 2.259 | 12.0 | 65 |
 | 5 | `twin_2x20_cell` | Ngáng STS Đôi 2×20ft Khít Hầm | twin_2x20_cell | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 11.5 | 65 |
 | 6 | `twin_2x20_sep400` | Ngáng STS Đôi 2×20ft Hở 400mm | twin_2x20_sep400 | 40ft | 12.592 × 2.438 | 12.385 × 2.259 | 11.8 | 65 |
 | 7 | `single_40` | Ngáng STS Đơn 40ft | single | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 9.2 | 45 |
@@ -221,11 +221,11 @@
   - **#2 (Tùy chọn Hải quan TIR — Lower Cam Eyelet):** `(outerX + 0.024, camBottomY, innerRodZ)` — gắn tại lỗ khoen cam đáy `Rod #3`.
   - **Thẻ treo bãi CY (`tag_3d_*`):** Móc vòng dây ôm cần tay nắm ngang `Rod #3` (`haspZ - 0.08 m`), làm con trực tiếp `Door_Right_Pivot` để xoay đồng bộ khi mở cửa.
 - **Vách hông & Mặt trước Container Khô/Lạnh/OT/HT:** Raycast lưới **5 điểm** (tâm + 4 góc) vào `Body_Shell`, đẩy mặt tem ra đúng `maxDepth + 0.002 m` (2 mm trên đỉnh sóng tôn cao nhất, 0 mm bay/chìm).
-- **ISO Tank (`22T6`, `22T8`, `42T6`):**
-  - Ẩn 2 primitive tĩnh lỗi (`imdg_placard` kẹt sau thang & `tank_plate`).
-  - **Khay gài Placard nhôm 3D + Bảng UN cam + Biển áp suất:** Hàn kèm **chân giá thép 3D** gắn chặt vào `Tank_Frame` (`<= 5 mm`, 0 mm treo lơ lửng); ở 2 đầu trước/sau bắt buộc đặt lệch sang phía đối diện thang leo cách `ladderBBox >= 120 mm` (thực tế `>= 140 mm`).
-  - **Tam giác điện cao thế (`150 mm`):** Gắn trên thanh khung đứng sát cạnh ngoài chân thang (`Y ≈ 1.15 m`).
-  - **Tem dán thân trụ bồn (`FOODSTUFFS ONLY`, Nhiệt độ cao...):** Uốn cong lưới phân đoạn `16 × 4` đồng tâm lên mặt trụ `R_tank + 0.0025 m` (sai số bán kính `<= 4 mm` trên toàn bộ đỉnh).
+- **ISO Tank (`22T6`, `22T8`, `42T6`) — v5.6 (0 thanh giá đỡ tự chế):**
+  - Ẩn toàn bộ primitive tĩnh lỗi (`imdg_placard`, `tank_plate`, khung chữ thập cũ) và gỡ bỏ 100% `TankPlacardRack` / khay gài bay ngoài khung.
+  - **Toàn bộ tem 2 mặt hông (`±Z` — IMDG `250×250 mm`, UN Cam 4 số `300×120 mm` tại `X = +0.36 m`, Ô nhiễm biển / Nhiệt độ / `FOODSTUFFS ONLY` tại `X = -0.44 m`):** Uốn cong đồng tâm lưới **`24 × 8` segments** trực tiếp lên thân trụ tròn `Tank_Vessel` tại `R_vessel + 0.0025 m`, pháp tuyến hướng tâm + `polygonOffset (-2, -2)` (**0 mm bay**).
+  - **Tem 2 đầu trước/sau (`±X`):** Chiếu lưới **`12 × 12` segments** bằng Raycast trực tiếp bám sát mặt chỏm cầu cong của `Tank_Vessel` tại vùng thoáng đối diện thang leo (cách `ladderBBox >= 140 mm`, trên hộp van xả đáy) ở `+0.0025 m`.
+  - **Biển áp suất `plate_iso_tank_data` (`300×200 mm`), CSC & Tam giác điện cao thế thu gọn (`115 mm`):** Ốp sát trực tiếp lên dầm thép có sẵn của `Tank_Frame` (`<= 3 mm` Raycast, `|Z| <= 1.219 m`, 0 thanh phụ).
 
 ### 7.3 Danh mục 16 Vùng Giải Phẫu Tương Tác (`ContainerAnatomyCatalog.js` — Hover 30 Hz + Callout)
 
@@ -255,7 +255,7 @@
 | 1 | `imdg_side_left` | +Z | (0,0,1) | `x_rel=0, y_m=1.45, z_rel=0.5` | Vách hông trái (giữa vách, cao ~1.45m) |
 | 2 | `imdg_side_right` | -Z | (0,0,-1) | `x_rel=0, y_m=1.45, z_rel=-0.5` | Vách hông phải (giữa vách, cao ~1.45m) |
 | 3 | `imdg_front` | -X | (-1,0,0) | `x_rel=-0.5, y_m=1.45, z_rel=0` | Vách đầu trước (tâm ngang, cao ~1.45m) |
-| 4 | `imdg_rear_door_right` | +X | (1,0,0) | `x_rel=0.5, y_m=1.45, z_rel=-0.24` | Cửa phải phía sau (cao ~1.45m, dưới bảng tải) |
+| 4 | `imdg_rear_door_left_bay2` | +X | (1,0,0) | `x_rel=0.5, y_m=1.32, z_rel=0.22` | Khoang giữa cửa trái Bay L2 (0 mm đè thanh khóa & bảng tải) |
 | 5 | `imdg_un_panel_side_left` | +Z | (0,0,1) | `x_rel=0, x_off_m=0.38, y_m=1.45, z_rel=0.5` | Vách trái, sát cạnh Placard chính (+0.38m) |
 | 6 | `imdg_un_panel_side_right` | -Z | (0,0,-1) | `x_rel=0, x_off_m=-0.38, y_m=1.45, z_rel=-0.5` | Vách phải, sát cạnh Placard chính (-0.38m) |
 | 7 | `imdg_un_panel_front` | -X | (-1,0,0) | `x_rel=-0.5, y_m=1.15, z_rel=0` | Đầu trước, ngay dưới Placard chính |
@@ -298,30 +298,30 @@
 
 | # | Tag ID | Nhóm | Tên tiếng Việt | Tiêu chuẩn / IMDG | Kích thước W×H (m) | Slot gắn chuẩn |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | `imdg_1_1_explosive` | `01_imdg_placards` | Nhóm 1.1 – Chất nổ (Nổ khối) | IMDG Code Ch. 5.3 / 5.2 · Class 1.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 2 | `imdg_1_2_explosive` | `01_imdg_placards` | Nhóm 1.2 – Chất nổ (Nguy cơ văng mảnh) | IMDG Code Ch. 5.3 / 5.2 · Class 1.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 3 | `imdg_1_3_explosive` | `01_imdg_placards` | Nhóm 1.3 – Chất nổ (Cháy / Nổ nhẹ) | IMDG Code Ch. 5.3 / 5.2 · Class 1.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 4 | `imdg_1_4_explosive` | `01_imdg_placards` | Nhóm 1.4 – Chất nổ (Ít nguy hiểm) | IMDG Code Ch. 5.3 / 5.2 · Class 1.4 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 5 | `imdg_1_5_explosive` | `01_imdg_placards` | Nhóm 1.5 – Chất nổ rất kém nhạy | IMDG Code Ch. 5.3 / 5.2 · Class 1.5 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 6 | `imdg_1_6_explosive` | `01_imdg_placards` | Nhóm 1.6 – Vật phẩm cực kém nhạy nổ | IMDG Code Ch. 5.3 / 5.2 · Class 1.6 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 7 | `imdg_2_1_flammable_gas` | `01_imdg_placards` | Nhóm 2.1 – Khí dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 2.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 8 | `imdg_2_2_non_flammable_gas` | `01_imdg_placards` | Nhóm 2.2 – Khí không cháy, không độc | IMDG Code Ch. 5.3 / 5.2 · Class 2.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 9 | `imdg_2_3_toxic_gas` | `01_imdg_placards` | Nhóm 2.3 – Khí độc | IMDG Code Ch. 5.3 / 5.2 · Class 2.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 10 | `imdg_3_flammable_liquid` | `01_imdg_placards` | Nhóm 3 – Chất lỏng dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 11 | `imdg_4_1_flammable_solid` | `01_imdg_placards` | Nhóm 4.1 – Chất rắn dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 12 | `imdg_4_2_spontaneously_combustible` | `01_imdg_placards` | Nhóm 4.2 – Chất dễ tự bốc cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 13 | `imdg_4_3_dangerous_when_wet` | `01_imdg_placards` | Nhóm 4.3 – Gặp nước sinh khí dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 14 | `imdg_5_1_oxidizing` | `01_imdg_placards` | Nhóm 5.1 – Chất oxy hóa | IMDG Code Ch. 5.3 / 5.2 · Class 5.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 15 | `imdg_5_2_organic_peroxide` | `01_imdg_placards` | Nhóm 5.2 – Peroxit hữu cơ | IMDG Code Ch. 5.3 / 5.2 · Class 5.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 16 | `imdg_6_1_toxic` | `01_imdg_placards` | Nhóm 6.1 – Chất độc | IMDG Code Ch. 5.3 / 5.2 · Class 6.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 17 | `imdg_6_2_infectious` | `01_imdg_placards` | Nhóm 6.2 – Chất lây nhiễm | IMDG Code Ch. 5.3 / 5.2 · Class 6.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
+| 1 | `imdg_1_1_explosive` | `01_imdg_placards` | Nhóm 1.1 – Chất nổ (Nổ khối) | IMDG Code Ch. 5.3 / 5.2 · Class 1.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 2 | `imdg_1_2_explosive` | `01_imdg_placards` | Nhóm 1.2 – Chất nổ (Nguy cơ văng mảnh) | IMDG Code Ch. 5.3 / 5.2 · Class 1.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 3 | `imdg_1_3_explosive` | `01_imdg_placards` | Nhóm 1.3 – Chất nổ (Cháy / Nổ nhẹ) | IMDG Code Ch. 5.3 / 5.2 · Class 1.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 4 | `imdg_1_4_explosive` | `01_imdg_placards` | Nhóm 1.4 – Chất nổ (Ít nguy hiểm) | IMDG Code Ch. 5.3 / 5.2 · Class 1.4 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 5 | `imdg_1_5_explosive` | `01_imdg_placards` | Nhóm 1.5 – Chất nổ rất kém nhạy | IMDG Code Ch. 5.3 / 5.2 · Class 1.5 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 6 | `imdg_1_6_explosive` | `01_imdg_placards` | Nhóm 1.6 – Vật phẩm cực kém nhạy nổ | IMDG Code Ch. 5.3 / 5.2 · Class 1.6 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 7 | `imdg_2_1_flammable_gas` | `01_imdg_placards` | Nhóm 2.1 – Khí dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 2.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 8 | `imdg_2_2_non_flammable_gas` | `01_imdg_placards` | Nhóm 2.2 – Khí không cháy, không độc | IMDG Code Ch. 5.3 / 5.2 · Class 2.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 9 | `imdg_2_3_toxic_gas` | `01_imdg_placards` | Nhóm 2.3 – Khí độc | IMDG Code Ch. 5.3 / 5.2 · Class 2.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 10 | `imdg_3_flammable_liquid` | `01_imdg_placards` | Nhóm 3 – Chất lỏng dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 11 | `imdg_4_1_flammable_solid` | `01_imdg_placards` | Nhóm 4.1 – Chất rắn dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 12 | `imdg_4_2_spontaneously_combustible` | `01_imdg_placards` | Nhóm 4.2 – Chất dễ tự bốc cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 13 | `imdg_4_3_dangerous_when_wet` | `01_imdg_placards` | Nhóm 4.3 – Gặp nước sinh khí dễ cháy | IMDG Code Ch. 5.3 / 5.2 · Class 4.3 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 14 | `imdg_5_1_oxidizing` | `01_imdg_placards` | Nhóm 5.1 – Chất oxy hóa | IMDG Code Ch. 5.3 / 5.2 · Class 5.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 15 | `imdg_5_2_organic_peroxide` | `01_imdg_placards` | Nhóm 5.2 – Peroxit hữu cơ | IMDG Code Ch. 5.3 / 5.2 · Class 5.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 16 | `imdg_6_1_toxic` | `01_imdg_placards` | Nhóm 6.1 – Chất độc | IMDG Code Ch. 5.3 / 5.2 · Class 6.1 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 17 | `imdg_6_2_infectious` | `01_imdg_placards` | Nhóm 6.2 – Chất lây nhiễm | IMDG Code Ch. 5.3 / 5.2 · Class 6.2 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
 | 18 | `imdg_7a_radioactive_i` | `01_imdg_placards` | Nhóm 7A – Phóng xạ Cấp I (Nhãn kiện) | IMDG Code Ch. 5.3 / 5.2 · Class 7A | 0.1414×0.1414 | `cargo_side_front, cargo_side_back` |
 | 19 | `imdg_7b_radioactive_ii` | `01_imdg_placards` | Nhóm 7B – Phóng xạ Cấp II (Nhãn kiện) | IMDG Code Ch. 5.3 / 5.2 · Class 7B | 0.1414×0.1414 | `cargo_side_front, cargo_side_back` |
 | 20 | `imdg_7c_radioactive_iii` | `01_imdg_placards` | Nhóm 7C – Phóng xạ Cấp III (Nhãn kiện) | IMDG Code Ch. 5.3 / 5.2 · Class 7C | 0.1414×0.1414 | `cargo_side_front, cargo_side_back` |
-| 21 | `imdg_7d_radioactive_placard` | `01_imdg_placards` | Nhóm 7D – Biển Phóng xạ (Vỏ container) | IMDG Code Ch. 5.3 / 5.2 · Class 7D | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
+| 21 | `imdg_7d_radioactive_placard` | `01_imdg_placards` | Nhóm 7D – Biển Phóng xạ (Vỏ container) | IMDG Code Ch. 5.3 / 5.2 · Class 7D | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
 | 22 | `imdg_7e_fissile` | `01_imdg_placards` | Nhóm 7E – Vật liệu phân hạch (Nhãn kiện) | IMDG Code Ch. 5.3 / 5.2 · Class 7E | 0.1414×0.1414 | `cargo_side_front, cargo_side_back` |
-| 23 | `imdg_8_corrosive` | `01_imdg_placards` | Nhóm 8 – Chất ăn mòn | IMDG Code Ch. 5.3 / 5.2 · Class 8 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
-| 24 | `imdg_9_miscellaneous` | `01_imdg_placards` | Nhóm 9 – Hàng nguy hiểm khác | IMDG Code Ch. 5.3 / 5.2 · Class 9 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right, tank_placard_4_sides` |
+| 23 | `imdg_8_corrosive` | `01_imdg_placards` | Nhóm 8 – Chất ăn mòn | IMDG Code Ch. 5.3 / 5.2 · Class 8 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
+| 24 | `imdg_9_miscellaneous` | `01_imdg_placards` | Nhóm 9 – Hàng nguy hiểm khác | IMDG Code Ch. 5.3 / 5.2 · Class 9 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2, tank_placard_4_sides` |
 | 25 | `imdg_9a_lithium_battery` | `01_imdg_placards` | Nhóm 9A – Nhãn kiện Pin Lithium/Sodium-ion | IMDG Code Ch. 5.3 / 5.2 · Class 9A | 0.1414×0.1414 | `cargo_side_front, cargo_side_back` |
 | 26 | `mark_orange_panel_blank` | `02_imdg_subsidiary_marks` | Bảng số UN nền cam (Trống) | IMDG Code 5.3.2.1 | 0.3×0.12 | `imdg_un_panel_side_left, imdg_un_panel_side_right, imdg_un_panel_front, imdg_un_panel_rear` |
 | 27 | `mark_orange_panel_un1203` | `02_imdg_subsidiary_marks` | Bảng UN 1203 – Xăng / Nhiên liệu dễ cháy | IMDG Code 5.3.2.1 · UN 1203 | 0.3×0.12 | `imdg_un_panel_side_left, imdg_un_panel_side_right, imdg_un_panel_front, imdg_un_panel_rear` |
@@ -329,7 +329,7 @@
 | 29 | `mark_orange_panel_un1824` | `02_imdg_subsidiary_marks` | Bảng UN 1824 – Dung dịch Xút ăn mòn (NaOH) | IMDG Code 5.3.2.1 · UN 1824 | 0.3×0.12 | `imdg_un_panel_side_left, imdg_un_panel_side_right, imdg_un_panel_front, imdg_un_panel_rear` |
 | 30 | `mark_orange_panel_un3082` | `02_imdg_subsidiary_marks` | Bảng UN 3082 – Chất lỏng nguy hại môi trường | IMDG Code 5.3.2.1 · UN 3082 | 0.3×0.12 | `imdg_un_panel_side_left, imdg_un_panel_side_right, imdg_un_panel_front, imdg_un_panel_rear` |
 | 31 | `mark_marine_pollutant` | `02_imdg_subsidiary_marks` | Tem Ô nhiễm biển (250mm) | IMDG Code 5.3.2.3 | 0.3536×0.3536 | `imdg_sub_side_left, imdg_sub_side_right, imdg_sub_front, imdg_sub_rear` |
-| 32 | `mark_limited_quantities` | `02_imdg_subsidiary_marks` | Tem Số lượng hạn chế – LQ (250mm) | IMDG Code 3.4.5.5 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_right` |
+| 32 | `mark_limited_quantities` | `02_imdg_subsidiary_marks` | Tem Số lượng hạn chế – LQ (250mm) | IMDG Code 3.4.5.5 | 0.3536×0.3536 | `imdg_side_left, imdg_side_right, imdg_front, imdg_rear_door_left_bay2` |
 | 33 | `mark_elevated_temperature` | `02_imdg_subsidiary_marks` | Tem Nhiệt độ cao (Tam giác 250mm) | IMDG Code 5.3.2.2 | 0.25×0.2165 | `tank_sub_4_sides` |
 | 34 | `mark_fumigation_un3359` | `02_imdg_subsidiary_marks` | Biển Cảnh báo Hun trùng – UN 3359 (400×300mm) | IMDG Code 5.5.2.3 · UN 3359 | 0.4×0.3 | `rear_door_right_mid, rear_door_left_mid` |
 | 35 | `mark_coolant_asphyxiation` | `02_imdg_subsidiary_marks` | Biển Cảnh báo Khí ngạt / Đá khô (150×250mm) | IMDG Code 5.5.3.6 · UN 1845 | 0.15×0.25 | `rear_door_right_mid` |

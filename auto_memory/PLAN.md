@@ -39,7 +39,7 @@
       3. `ground_to_trailer`: Toàn cảnh bãi + Xe A chờ sẵn mở gù `0°` → Nhấc khỏi mặt sàn + Tech Overlays → Sang làn căn thẳng tâm 4 gù Xe A → **Hạ đặt chạm khít `<= 10 mm` lên Xe A** → **Khóa 4/4 gù Xe A (`0°→90°`)** → Chào kết & Restore 100%.
       4. **Bãi trống (không xe):** Bình minh → nắng sáng + CAD/X-Ray → Nhấc cao + Tech Overlays + Yaw → **Cơn bão kịch tính (Gió cấp 8–9 + Mưa lớn + Ma sát ướt, nền phẳng `0°`)** → **Cắt 1 nhánh cáp + Cận cảnh 3.2 s đứt cáp XPBD & va chạm sàn bê tông** → Hồi phục hoàng hôn 100% & Restore.
 
-- [ ] **Pha 5 — Dọn Sạch Tồn Đọng v5.5 (Xóa 2 File Shim Chết) & Đồng Bộ Toàn Diện `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`:**
+- [x] **Pha 5 — Dọn Sạch Tồn Đọng v5.5 (Xóa 2 File Shim Chết) & Đồng Bộ Toàn Diện `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`:**
   - Gỡ bỏ sạch tham chiếu tới `OpenTopIsoMesh.js` & `ReeferMachineryMesh.js` trong `src/sim/cargo/meshes/index.js`, `src/sim/cargo/specialty_meshes.js`, `src/sim/cargo/containers_iso.js`, `src/sim/cargo/meshes/IndustrialCargoBuilder.js` (giữ nguyên fallback siêu gọn cho test headless); kiểm tra grep đệ quy `0` tham chiếu toàn repo rồi xóa hẳn 2 file khỏi ổ cứng và Git index.
   - Rà soát & sửa sạch toàn bộ số liệu v5.3 lỗi thời ở các mục 2, 3, 4, 6, 7 trong `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` lên chuẩn v5.6 (`142` cặp `4/4` cổng, tách vai trò `17/18/15 moóc NON_LIFT`, `imdg_rear_door_left_bay2`, dán thân trụ ISO Tank `24×8`, 13 mẫu STS CAD mặc định, 4 kịch bản Demo điện ảnh).
 

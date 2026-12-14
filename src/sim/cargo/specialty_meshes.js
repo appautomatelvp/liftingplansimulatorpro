@@ -1,22 +1,7 @@
 /**
- * cargo/specialty_meshes — reefer, open-top, car/ship, rebuild helpers
+ * cargo/specialty_meshes — car/ship & cargo mesh rebuild helpers
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
-        function addReeferMachineryUnit(targetGroup, L, W, H) {
-            return GFX.SpecialtyMeshes.addReeferMachineryUnit(targetGroup, L, W, H, { THREE });
-        }
-
-        function addOpenTopTopAssembly(targetGroup, L, W, H) {
-            return GFX.SpecialtyMeshes.addOpenTopTopAssembly(targetGroup, L, W, H, { THREE, MATS, state });
-        }
-
-        function addIsoFamily(group, type, L, W, H) {
-            return GFX.SpecialtyMeshes.addIsoFamily(group, type, L, W, H, {
-                THREE, MATS, addOpenTopContainer3D, addFlatRackContainer3D,
-                addIsoTankContainer3D, addCornerCastings, addDeckOogCargoOverlay, addCorrugatedShell
-            });
-        }
-
         function addRealisticCar(group, L, W, H) {
             return GFX.SpecialtyMeshes.addRealisticCar(group, L, W, H, { THREE, MATS });
         }
@@ -37,8 +22,7 @@
                 tintIsoCadClone, stampIsoTopTwistlockHoles, addOpenTopOogCargoAndTarp,
                 measureCadDeckTopY, addDeckOogCargoOverlay, installIsoTankPressureVesselBarrel,
                 addIsoTankXBracing, buildFrom20ftCadLengthened,
-                addReeferMachineryUnit, addOpenTopTopAssembly,
-                addIsoFamily, addCorrugatedShell, addRealisticCar, addRealisticShip
+                addCorrugatedShell, addRealisticCar, addRealisticShip
             });
         }
 

@@ -261,7 +261,6 @@
             group.add(clone);
             restampSideCorrugation(group, L, W, H, bodyMat);
 
-            if (type === 'opentop') addOpenTopTopAssembly(group, L, W, H);
             if (type === 'iso40hc') {
                 const stripeGeo = new THREE.BoxGeometry(0.32, 0.12, 0.02);
                 const stripeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.2 });
