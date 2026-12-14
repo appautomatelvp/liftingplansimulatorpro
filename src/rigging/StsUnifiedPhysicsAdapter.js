@@ -60,8 +60,10 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
     b.x.y = minCenterY;
     if (b.v && phy.cargoVel) b.v.y = phy.cargoVel.y;
     else if (b.v && b.v.y < 0) b.v.y = 0;
+    if (phy.cargoQuat && b.q?.copy) b.q.copy(phy.cargoQuat);
     b.isRestingOnCargo = (phy.groundClearance || 0) <= 0.05;
     if (b.group?.position) b.group.position.copy(b.x);
+    if (phy.cargoQuat && b.group?.quaternion?.copy) b.group.quaternion.copy(phy.cargoQuat);
     return true;
   }
 

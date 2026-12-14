@@ -232,6 +232,7 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     startParabolicTransferCycle: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startParabolicTransferCycle(opts); },
     startStsSpreaderDock: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderDock(opts); },
     startStsSpreaderRelease: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderRelease(opts); },
+    syncStsForEccentricCogTilt: (opts) => parabolicRunner.syncStsForEccentricCogTilt(opts),
     getCameraPresetOverride: () => parabolicRunner.getCameraPresetOverride(),
     getMotionPhase: () => parabolicRunner.getActivePhase(),
     startWeatherRamp, startAtmosphereTransition, step, cancelAll,

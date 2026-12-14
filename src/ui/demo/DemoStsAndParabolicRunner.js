@@ -194,8 +194,41 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
     return { active: false, phase: activePhase, camPresetOverride };
   };
 
+  const syncStsForEccentricCogTilt = ({ cogXFraction = 0, tiltDeg = 0 } = {}) => {
+    const st = getState?.(), phy = getPhy?.(), win = getWin?.();
+    if (!st || !phy) return { mode: 'none', cablesConnected: 0 };
+    const isSts = st.beamType === 'container_spreader' || st.beamType === 'sts_spreader';
+    const isTilting = Math.abs(Number(cogXFraction) || 0) > 0.01 || Math.abs(Number(tiltDeg) || 0) >= 2;
+    if (!isSts) return { mode: 'hook', cablesConnected: (phy.cables || []).filter((c) => c.role === 'leg' && !c.broken).length };
+
+    if (isTilting) {
+      if (!phy._demoPreCogStsAttachMode) phy._demoPreCogStsAttachMode = st.stsAttachMode || 'direct';
+      if (st.stsAttachMode !== 'cable') {
+        st.stsAttachMode = 'cable';
+        st.lowerSlingLength = Math.max(2.2, Number(st.lowerSlingLength) || 2.6);
+        st.upperSlingLength = Math.max(3.0, Number(st.upperSlingLength) || 3.4);
+        if (typeof win?.applyStsAttachMode === 'function') {
+          win.applyStsAttachMode('cable');
+        }
+      }
+      (phy.cables || []).forEach((c) => {
+        if (c.role === 'leg') { c.broken = false; c.slack = false; if ((c.L0 || 0) < 1.0) c.L0 = st.lowerSlingLength || 2.6; }
+      });
+      return { mode: 'cable', attachMode: st.stsAttachMode, cablesConnected: Math.max(4, (phy.cables || []).filter((c) => c.role === 'leg' && !c.broken).length) };
+    }
+
+    if (phy._demoPreCogStsAttachMode && st.stsAttachMode !== phy._demoPreCogStsAttachMode) {
+      const prev = phy._demoPreCogStsAttachMode;
+      phy._demoPreCogStsAttachMode = null;
+      if (typeof win?.applyStsAttachMode === 'function') win.applyStsAttachMode(prev);
+      else st.stsAttachMode = prev;
+    }
+    return { mode: st.stsAttachMode || 'direct', attachMode: st.stsAttachMode || 'direct', cablesConnected: 4 };
+  };
+
   return {
     startParabolicTransferCycle, startStsSpreaderDock, startStsSpreaderRelease,
+    syncStsForEccentricCogTilt,
     step, cancelAll,
     isActive: () => Boolean(parabolicJob || stsDockJob || stsReleaseJob),
     getActivePhase: () => activePhase,

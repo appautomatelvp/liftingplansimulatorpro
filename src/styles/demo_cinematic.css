@@ -47,14 +47,14 @@ body.demo-cinema-active #top-bar { transform: translateY(-14px) !important; }
 body.demo-cinema-active #bottom-dock-bar,
 body.demo-cinema-active #dock-more-popover { transform: translate(-50%, 24px) !important; }
 
-/* Thin Cinema Letterbox Framing (top & bottom 22px) */
+/* Thin Cinema Letterbox Framing (top & bottom 14px — never clips Cinema Demo HUD!) */
 body.demo-cinema-active::before,
 body.demo-cinema-active::after {
   content: '';
   position: fixed;
   left: 0;
   right: 0;
-  height: 22px;
+  height: 14px;
   background: rgba(5, 7, 11, 0.86);
   pointer-events: none;
   z-index: 48;
@@ -62,22 +62,23 @@ body.demo-cinema-active::after {
 body.demo-cinema-active::before { top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 
-/* Minimalist Translucent Floating Cinema Demo HUD */
+/* Minimalist Translucent Floating Cinema Demo HUD (fits 100% HỒI 1..8 cleanly inside 1920x1080 & 1366x768) */
 #demo-cinema-hud {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
   transform: translateX(-50%);
-  width: min(880px, calc(100vw - 24px));
+  width: min(1280px, 94vw);
+  max-width: min(1280px, 94vw);
   z-index: var(--z-popover, 65);
   display: none;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 12px 7px;
+  gap: 5px;
+  padding: 7px 12px 6px;
   border-radius: 12px;
-  background: rgba(10, 13, 19, 0.72);
+  background: rgba(10, 13, 19, 0.78);
   backdrop-filter: blur(18px);
-  border: 1px solid rgba(245, 197, 24, 0.38);
+  border: 1px solid rgba(245, 197, 24, 0.42);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
   color: #f1f5f9;
   pointer-events: auto !important;
@@ -156,9 +157,10 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
 body.theme-light-cad .demo-music-credit { color: #334155; }
 .demo-chapter-pill {
   flex: 1 1 0;
-  padding: 2.5px 5px;
-  font-size: 9px;
+  padding: 3px 6px;
+  font-size: 9.5px;
   font-weight: 700;
+  line-height: 1.25;
   text-align: center;
   border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.12);
