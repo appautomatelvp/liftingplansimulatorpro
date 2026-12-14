@@ -112,11 +112,13 @@ describe('SafeLift3D v5.5 — 8 Visual/Geometry Fixes, Backlog Cleanup & Demo v5
       frameHalfL: 3.029, frameHalfW: 1.219, frameMinY: 0, frameMaxY: 2.591,
       ladderBBox: { xMin: 2.68, xMax: 3.05, yMin: 0.14, yMax: 2.55, zMin: -0.20, zMax: 0.90 }
     };
-    const rackGroup = buildIsoTankPlacardRacks(THREE, tankGeo);
-    expect(rackGroup.children.length).toBeGreaterThanOrEqual(12);
+    // v5.6: ZERO synthetic TankPlacardRack struts! Decals wrap directly onto Tank_Vessel cylinder (24x8) & end domes (12x12)
+    expect(buildIsoTankPlacardRacks(THREE, tankGeo)).toBeNull();
     const sideHolder = resolveIsoTankPlacement({ item: { id: 'holder_iso_tank_placard_3d', category: '05_terminal_tags_and_seals_3d' }, slot: { normal: [0, 0, 1] }, tankGeo });
-    expect(Math.abs(sideHolder.pos[2] - tankGeo.frameHalfW)).toBeLessThanOrEqual(0.004);
-    expect(sideHolder.aluminumDiamondOnly).toBe(true);
+    expect(sideHolder.skip).toBe(true);
+    const sideImdg = resolveIsoTankPlacement({ item: { id: 'imdg_3_flammable_liquid', category: '01_imdg_placards' }, slot: { normal: [0, 0, 1] }, tankGeo });
+    expect(sideImdg.conformalCylinder).toBe(true);
+    expect(Math.abs(sideImdg.pos[2] - (tankGeo.radiusM + 0.0025))).toBeLessThanOrEqual(0.001);
     const elec = resolveIsoTankPlacement({ item: { id: 'decal_electrical_danger', category: '03_container_technical_plates' }, slot: { normal: [1, 0, 0] }, tankGeo });
     expect(elec.maxOuterZ).toBeLessThanOrEqual(1.219);
 

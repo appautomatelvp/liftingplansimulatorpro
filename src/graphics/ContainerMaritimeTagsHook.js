@@ -1,4 +1,4 @@
-// @purpose: Gắn Stencil cửa sau 4 khoang, Biển CSC/Tank/UN 4 số động, diệt trùng HC & đẩy chữ sóng tôn +4mm, TankPlacardRack trắng ISO Tank & Bolt Seal Rod #3 (/app/ & /academy/)
+// @purpose: Gắn Stencil cửa sau 4 khoang, Single-Source-of-Truth diệt trùng tem/EMPTY LIFT ONLY, dán trụ 24×8 & chỏm cầu 12×12 ISO Tank & chống race condition (/app/ & /academy/)
 import { TAG_LIBRARY_BASE_URL, resolveMaritimeTagTarget, computeAutoPlacementSlots, isIsoTankTarget } from '../core/SafeLiftTagCatalog.js';
 import { generateCompliantContainerTags, resolveUnNumberForImdg } from '../core/MaritimeTagRandomizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
@@ -7,37 +7,17 @@ import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
 import { applyDynamicCscPlateTexture, applyDynamicIsoTankPlateTexture, applyDynamicUnOrangePanelTexture } from './DynamicDataPlateRenderer.js';
 import {
   measureIsoTankGeometry, resolveRearDoorMount, resolveIsoTankPlacement,
-  buildIsoTankPlacardRacks, styleIsoTankAluminumHolder, conformDecalToCylinder
+  conformDecalToCylinder, projectDecalOntoDomedSurface,
+  inspectBakedContainerMarkings, filterDeduplicatedPlacements
 } from './SurfaceConformalDecal.js';
 
+export { inspectBakedContainerMarkings, filterDeduplicatedPlacements };
+export const inspectAndPolishContainerBakedDecals = inspectBakedContainerMarkings;
+
 const TAGS_GROUP_NAME = 'MaritimeTagsGroup', SURFACE_OFFSET_M = 0.0045;
-let _sharedPlacer = null, _sharedDataPromise = null;
+let _sharedPlacer = null, _sharedDataPromise = null, _attachSeq = 0;
 const isBrowserHttp = () => typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
 const getSharedPlacer = () => (_sharedPlacer || (_sharedPlacer = new MaritimeTagPlacer({ baseUrl: TAG_LIBRARY_BASE_URL, maxCache: 32 })));
-
-/** Detects baked High Cube markings inside GLB (to avoid duplicate HC triangles) & lifts vertical side valley text +4mm. */
-export function inspectAndPolishContainerBakedDecals(surfaceRoot) {
-  const res = { hasBakedHcTri: false, hasBakedHcTape: false, liftedValleyMeshes: 0 };
-  if (!surfaceRoot) return res;
-  surfaceRoot.traverse((o) => {
-    if (!o.isMesh) return;
-    const matList = Array.isArray(o.material) ? o.material : [o.material];
-    const sig = `${o.name || ''} ${matList.map((m) => m?.name || '').join(' ')}`;
-    if (/hc_tri|hc_triangle|hc_albedo/i.test(sig)) res.hasBakedHcTri = true;
-    if (/retro_hc_tape|hc_tape/i.test(sig)) res.hasBakedHcTape = true;
-    if (/vert_id_valley|vert_iso_valley/i.test(sig)) {
-      if (!o.userData._v55ValleyLifted) {
-        o.geometry?.computeBoundingBox?.();
-        const cz = o.geometry?.boundingBox ? (o.geometry.boundingBox.min.z + o.geometry.boundingBox.max.z) * 0.5 : (o.position?.z || 0);
-        o.position.z += (cz >= 0 ? 1 : -1) * 0.004;
-        o.userData._v55ValleyLifted = true;
-      }
-      matList.forEach((m) => { if (m) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false; } });
-      res.liftedValleyMeshes++;
-    }
-  });
-  return res;
-}
 
 function applyAntiZFightPolygonOffset(obj) {
   obj?.traverse?.((o) => {
@@ -135,32 +115,31 @@ export function attachMaritimeTagsToContainer({
 } = {}) {
   if (!THREE || !parentGroup || !spec) return;
   const hostSurfaceRoot = surfaceRoot || parentGroup;
+  const requestToken = ++_attachSeq;
+  parentGroup.userData._maritimeAttachToken = requestToken;
   clearMaritimeTagsFromParent(parentGroup);
+
   const doorInfo = applyIsoDoorStencils({ THREE, surfaceRoot: hostSurfaceRoot, spec, paintHex, maxAnisotropy });
-  const bakedInfo = inspectAndPolishContainerBakedDecals(hostSurfaceRoot);
+  const bakedInfo = inspectBakedContainerMarkings(hostSurfaceRoot);
   const tankGeo = spec.category === 'tank' ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin }) : null;
   if (tankGeo) hostSurfaceRoot.userData.isoTankGeo = tankGeo;
   if (!enabled || !isBrowserHttp()) { onAttached?.(null, null); return; }
 
   const tagsGroup = new THREE.Group();
   tagsGroup.name = TAGS_GROUP_NAME;
-  const reqStamp = `${spec.isoCode}:${seed}:${collapsed ? 1 : 0}:${verticalOrigin}:${customImdgId ?? 'auto'}:${sealMode}:${Number(H).toFixed(2)}`;
-  tagsGroup.userData = { isMaritimeTag: true, noCADEdge: true, _tagStamp: reqStamp, blackBackingCount: 0 };
+  tagsGroup.userData = { isMaritimeTag: true, noCADEdge: true, _requestToken: requestToken, blackBackingCount: 0, hasTankPlacardRack: false };
   parentGroup.add(tagsGroup);
 
   const reattach = (patch) => attachMaritimeTagsToContainer({
     THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
     seed, collapsed, enabled: true, isDangerousGoods, customImdgId, sealMode, onAttached, ...patch
   });
-  const swapApi = {
-    swapImdgPlacard: (nextId) => reattach({ isDangerousGoods: nextId !== null, customImdgId: nextId }),
-    setSealMode: (nextMode) => reattach({ sealMode: nextMode }), getSealMode: () => sealMode
-  };
+  const swapApi = { swapImdgPlacard: (nextId) => reattach({ isDangerousGoods: nextId !== null, customImdgId: nextId }), setSealMode: (m) => reattach({ sealMode: m }), getSealMode: () => sealMode };
   hostSurfaceRoot.userData.maritimeSwapApi = swapApi;
   for (let cur = doorInfo?.doorLeft?.parent; cur && cur !== hostSurfaceRoot; cur = cur.parent) cur.userData.maritimeSwapApi = swapApi;
 
   loadSharedMaritimeTagData().then(async (data) => {
-    if (!data || !tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) return;
+    if (!data || !tagsGroup.parent || parentGroup.userData._maritimeAttachToken !== requestToken) return;
     const effH = Number(H) || spec.ext?.H || 2.591;
     const sizedSpec = { ...spec, ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: effH } };
     const plan = generateCompliantContainerTags({
@@ -179,21 +158,14 @@ export function attachMaritimeTagsToContainer({
         if (swapItem) computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin }).forEach((slot) => placements.push({ item: swapItem, slot, resolvedUnNumber: activeUn }));
       }
     }
-    // Eliminate duplicate HC triangles/tape on side walls when GLB already carries baked HC markings!
-    placements = placements.filter((p) => {
-      if (bakedInfo.hasBakedHcTri && p.item.id === 'decal_high_cube_29m' && (p.slot.face === '+Z' || p.slot.face === '-Z')) return false;
-      if (bakedInfo.hasBakedHcTape && p.item.id === 'decal_high_cube_tape' && (p.slot.face === '+Z' || p.slot.face === '-Z')) return false;
-      return true;
-    });
-
-    if (isIsoTankTarget(plan.targetKey) && tankGeo) {
-      const racks = buildIsoTankPlacardRacks(THREE, tankGeo);
-      if (racks) { tagsGroup.add(racks); tagsGroup.userData.hasTankPlacardRack = true; }
-    }
+    placements = filterDeduplicatedPlacements(placements, bakedInfo);
 
     const placer = getSharedPlacer();
     const models = await Promise.all(placements.map((p) => placer.loadTagModel(p.item).catch(() => null)));
-    if (!tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) { models.forEach((m) => m && placer.disposeObject(m)); return; }
+    if (!tagsGroup.parent || parentGroup.userData._maritimeAttachToken !== requestToken) {
+      models.forEach((m) => m && placer.disposeObject(m));
+      return;
+    }
 
     const surfaceMeshes = collectContainerSurfaceMeshes(hostSurfaceRoot);
     const mountedPlates = {};
@@ -222,11 +194,15 @@ export function attachMaritimeTagsToContainer({
 
       if (isIsoTankTarget(plan.targetKey) && tankGeo) {
         const tp = resolveIsoTankPlacement({ item: p.item, slot: p.slot, tankGeo });
+        if (tp?.skip) { placer.disposeObject(obj); return; }
         if (tp) {
           const nextSlot = { ...p.slot, pos: tp.pos, normal: tp.normal, scale: tp.scale ?? p.slot.scale };
-          if (tp.aluminumDiamondOnly) styleIsoTankAluminumHolder(THREE, obj);
-          if (tp.conformalCylinder) conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: 16, segsV: 4 });
-          placer.attachAtLocalSlot(obj, nextSlot, { targetGroup: tagsGroup, surfaceMeshes: null, surfaceOffsetM: 0.001, itemDims: p.item.dimensions_m, targetKey: plan.targetKey });
+          if (tp.conformalCylinder) conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: tp.segsU || 24, segsV: tp.segsV || 8 });
+          if (tp.conformalDome) projectDecalOntoDomedSurface(THREE, obj, { vesselMeshes: tankGeo.vesselMeshes, hostGroup: hostSurfaceRoot, localPos: tp.pos, localNormal: tp.normal, segsU: tp.segsU || 12, segsV: tp.segsV || 12, clearanceM: 0.0025 });
+          placer.attachAtLocalSlot(obj, nextSlot, {
+            targetGroup: tagsGroup, surfaceMeshes: tp.snapToFrameBeam ? tankGeo.frameMeshes : null,
+            surfaceOffsetM: tp.snapToFrameBeam ? 0.0025 : 0.0, itemDims: p.item.dimensions_m, targetKey: plan.targetKey
+          });
           obj.traverse((o) => { o.userData.swappableSlot = Boolean(tp.swappable); if (tp.swappable) o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
           return;
         }

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 19:25 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 013a528 feat(v5.5): pha 6 - Golden Tests 5/5, E2E 1080p 5/5 (4 visual captures) & memory sync (6/6 gates PASS) (20 minutes ago)
-Tổng: 704 file, 130778 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 19:28 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 5ad52ac feat(v5.6-p1): align trailer bolster center to cargo corners (<=3mm) and hide merged static twistlock bands (3 minutes ago)
+Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -261,9 +261,9 @@ Tổng: 704 file, 130778 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
 | `src/graphics/ContainerAnatomyHotspots.js` | 186 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
-| `src/graphics/ContainerMaritimeTagsHook.js` | 250 | Gắn Stencil cửa sau 4 khoang, Biển CSC/Tank/UN 4 số động, diệt trùng HC & đẩy chữ sóng tôn +4mm, TankPlacardRack trắng ISO Tank & Bolt Seal Rod #3 (/app/ & /academy/) |
+| `src/graphics/ContainerMaritimeTagsHook.js` | 226 | Gắn Stencil cửa sau 4 khoang, Single-Source-of-Truth diệt trùng tem/EMPTY LIFT ONLY, dán trụ 24×8 & chỏm cầu 12×12 ISO Tank & chống race condition (/app/ & /academy/) |
 | `src/graphics/ContainerPaintAndContrast.js` | 151 | Đổi màu sơn vỏ thép Container 3D (8 màu công nghiệp + màu tự do) & tự động đổi màu chữ Stencil tương phản cao chuẩn WCAG 2.1 trong 0ms |
-| `src/graphics/CurvedSurfaceDecalHelper.js` | 185 | Bắn tia Raycast 5 điểm khóa tem sát mặt sóng tôn (maxDepth+2mm), uốn cong lưới 16×4 ôm bồn trụ ISO Tank & đo tọa độ tai khóa Door_Right_Pivot |
+| `src/graphics/CurvedSurfaceDecalHelper.js` | 177 | Raycast 5 điểm khóa tem sóng tôn (+2mm), uốn trụ 24×8 & chiếu chỏm cầu 12×12 Tank_Vessel ISO Tank, đo tai khóa Door_Right_Pivot |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
 | `src/graphics/DynamicDataPlateRenderer.js` | 193 | Sinh CanvasTexture động chuẩn ISO cho Biển CSC (Chuẩn & Compact Ngang 200×100mm cho 29P0), Biển Áp suất ISO Tank & Bảng UN Cam 4 chữ số (0 bảng trống, 0 in cứng 22G1) |
 | `src/graphics/ElevationRulerMath.js` | 117 | Thuật toán bắt điểm 3D cho thước đo cao độ (lưới khối + dây cáp mảnh + ma ní) |
@@ -303,7 +303,7 @@ Tổng: 704 file, 130778 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
 | `src/graphics/StsFleetCadLoader.js` | 162 | Bộ nạp Lazy-Load Meshopt & cache LRU (tối đa 4 mẫu) cho 13 mô hình .glb Ngáng chụp STS Fleet CAD |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
-| `src/graphics/SurfaceConformalDecal.js` | 202 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm chống Z-fighting, cụm TankPlacardRack thép trắng 2 thanh đứng ISO Tank & Tam giác điện 115mm <=1.219m) |
+| `src/graphics/SurfaceConformalDecal.js` | 227 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
 | `src/graphics/TrailerTwistlockVisuals.js` | 235 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa Raycast -Y lên mặt thép dầm Bolster thật (0 gù bay chắn bùn, 0 gù trùng đôi, xoay 90° & âm thanh CC0) |
 | `src/graphics/TransportRigBuilder.js` | 226 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
@@ -776,10 +776,10 @@ Tổng: 704 file, 130778 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v47_multitier_and_perf.test.js` | 150 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
 | `test/v50_fleet_decals_twistlock.test.js` | 177 | Golden Tests SafeLift3D v5.0 — Tem Hàng Hải chuẩn ISO, 13 STS Fleet CAD, 18 Tractor × 32 Trailer SI Coupling & Khóa An Toàn Gù Moóc |
 | `test/v51_twistlock_conformal_tractor_physics.test.js` | 244 | Bộ kiểm thử Golden định lượng 5 trụ cột SafeLift3D v5.1 (Twistlock ISO 1161, Tem bám mặt & uốn cong ISO Tank, 576 cặp SAE J701, Vật lý Rapier3D 6-DOF xe-moóc) |
-| `test/v52_iso6346_inspector_and_surface_lock.test.js` | 150 | Bộ kiểm thử Golden định lượng SafeLift3D v5.2 (ISO 6346 Mod-11 trên 35 mã, 0mm đè cửa sau 4 khoang, 0mm bay & né thang ISO Tank, 16 Anatomy Hotspots 0 shadowCaster & 0% IP thứ 3) |
+| `test/v52_iso6346_inspector_and_surface_lock.test.js` | 153 | Bộ kiểm thử Golden định lượng SafeLift3D v5.2 (ISO 6346 Mod-11 trên 35 mã, 0mm đè cửa sau 4 khoang, 0mm bay & né thang ISO Tank, 16 Anatomy Hotspots 0 shadowCaster & 0% IP thứ 3) |
 | `test/v53_aaa_transport_multibody_physics.test.js` | 181 | Bộ kiểm thử Golden định lượng AAA SafeLift3D v5.3 (Trọng lượng thực 18+32, Khớp Kingpin <=25mm, 0mm chìm sàn, 2 xe A/B không xuyên & Bứt gãy Kingpin + Móp + Reset 100%) |
 | `test/v54_strict_coupling_and_35iso_tags.test.js` | 198 | Golden Tests định lượng SafeLift3D v5.4 — Kiểm toán 100% Ma trận Khớp Nối 4/4 Cổng (0mm xuyên lốp/gầm, Ro-Ro 3 mảnh, SPMT 1-1), Đủ 35/35 Mã ISO, Biển CSC/Tank động & Bolt Seal Rod #3 |
-| `test/v55_visual_polish_and_demo_overhaul.test.js` | 208 | Golden Tests định lượng SafeLift3D v5.5 — Gù Twistlock Bolster Raycast & ẩn đà kê, 45G1/22R1/UN 4 số/Hover, ISO Tank Rack trắng & 29P0 CSC/OOG, Demo v5.5 (0° nền phẳng + Xe/Moóc) |
+| `test/v55_visual_polish_and_demo_overhaul.test.js` | 210 | Golden Tests định lượng SafeLift3D v5.5 — Gù Twistlock Bolster Raycast & ẩn đà kê, 45G1/22R1/UN 4 số/Hover, ISO Tank Rack trắng & 29P0 CSC/OOG, Demo v5.5 (0° nền phẳng + Xe/Moóc) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

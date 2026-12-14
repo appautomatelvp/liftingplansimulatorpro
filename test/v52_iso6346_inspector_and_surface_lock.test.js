@@ -101,23 +101,26 @@ describe('SafeLift3D v5.2 — ISO 6346 Decoder, 0mm Surface Lock & Anatomy Inspe
     expect(legacyImdg.visible).toBe(false);
 
     // Check rear placard, pressure data plate & side holder clearance from Tank_Frame (<= 5mm) and ladder (>= 120mm)
+    // v5.6: Rear IMDG wraps conformally onto domed end head of Tank_Vessel >= 140mm clear of ladder (0 fake racks!)
     const rearPlacard = resolveIsoTankPlacement({ item: { id: 'imdg_3_flammable_liquid', category: '01_imdg_placards' }, slot: { normal: [1, 0, 0] }, tankGeo });
-    expect(Math.abs(rearPlacard.pos[0] - tankGeo.frameHalfL)).toBeLessThanOrEqual(0.005);
-    expect(Math.abs(rearPlacard.pos[2] - tankGeo.ladderBBox.zMin)).toBeGreaterThanOrEqual(0.12);
-    expect(rearPlacard.pos[2]).toBeLessThan(tankGeo.ladderBBox.zMin - 0.12);
+    expect(rearPlacard.conformalDome).toBe(true);
+    expect(Math.abs(rearPlacard.pos[2] - tankGeo.ladderBBox.zMin)).toBeGreaterThanOrEqual(0.14);
+    expect(rearPlacard.pos[2]).toBeLessThan(tankGeo.ladderBBox.zMin - 0.14);
 
     const dataPlate = resolveIsoTankPlacement({ item: { id: 'plate_iso_tank_data', category: '03_container_technical_plates' }, slot: { normal: [1, 0, 0] }, tankGeo });
-    expect(dataPlate.pos[2]).toBeLessThan(tankGeo.ladderBBox.zMin - 0.12);
+    expect(dataPlate.snapToFrameBeam).toBe(true);
+    expect(dataPlate.pos[2]).toBeLessThan(tankGeo.ladderBBox.zMin - 0.14);
 
-    const sideHolder = resolveIsoTankPlacement({ item: { id: 'holder_iso_tank_placard_3d', category: '05_terminal_tags_and_seals_3d' }, slot: { normal: [0, 0, 1] }, tankGeo });
-    expect(Math.abs(sideHolder.pos[2] - tankGeo.frameHalfW)).toBeLessThanOrEqual(0.005);
-    expect(sideHolder.needsBracket).toBe(true);
+    // Side IMDG wraps conformally (24x8) directly onto curved Tank_Vessel barrel at R + 2.5mm
+    const sideImdg = resolveIsoTankPlacement({ item: { id: 'imdg_3_flammable_liquid', category: '01_imdg_placards' }, slot: { normal: [0, 0, 1] }, tankGeo });
+    expect(sideImdg.conformalCylinder).toBe(true);
+    expect(Math.abs(sideImdg.pos[2] - (tankGeo.radiusM + 0.0025))).toBeLessThanOrEqual(0.001);
 
-    // Conformal 16x4 barrel wrap radial accuracy <= 4mm on every single vertex
+    // Conformal 24x8 barrel wrap radial accuracy <= 3mm on every single vertex
     const decalGroup = new THREE.Group();
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(0.90, 0.42), new THREE.MeshBasicMaterial());
     decalGroup.add(quad);
-    expect(conformDecalToCylinder(THREE, decalGroup, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: 16, segsV: 4 })).toBe(true);
+    expect(conformDecalToCylinder(THREE, decalGroup, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: 24, segsV: 8 })).toBe(true);
     const pos = quad.geometry.attributes.position;
     let maxErr = 0;
     for (let i = 0; i < pos.count; i++) {

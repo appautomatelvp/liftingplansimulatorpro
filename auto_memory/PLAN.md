@@ -13,7 +13,7 @@
     - Trên rơ-moóc đa năng 12–16 gù (`SKELETON_40FT_STRAIGHT`, `EXTENDABLE_COMBI_EU`, `FLATBED_STD_40FT`, `LOWBED_5AXLE_RAMPS`): chỉ dựng & kích hoạt **đúng 4 cụm gù ứng với cỡ container hiện tại**, ẩn/gập phẳng toàn bộ vị trí gù thừa.
     - Đồng bộ ngược `cargoAlignOffsetX` vào khớp Kingpin và 4 khớp Twistlock trong Rapier3D (`TransportMultibodyPhysics.js`) để không sinh lực giật ngang khi bắt đầu kéo.
 
-- [ ] **Pha 2 — Diệt Tận Gốc Trùng Tem (`EMPTY LIFT ONLY` === 1/bên) & Dán Trực Tiếp Lên Thân Trụ Tròn ISO Tank (`Tank_Vessel`):**
+- [x] **Pha 2 — Diệt Tận Gốc Trùng Tem (`EMPTY LIFT ONLY` === 1/bên) & Dán Trực Tiếp Lên Thân Trụ Tròn ISO Tank (`Tank_Vessel`):**
   - Cập nhật `src/graphics/ContainerMaritimeTagsHook.js`, `src/graphics/SurfaceConformalDecal.js`, `src/graphics/CurvedSurfaceDecalHelper.js`, `src/core/MaritimeTagRandomizer.js`:
     - Xây dựng `inspectBakedContainerMarkings(containerRoot)` tuân thủ **Single Source of Truth**: nếu `.glb` đã có vật liệu/mesh nâng rỗng (`empty_lift_rail`, `beam_marking`, `beam_swl`, `beam_id`, `beam_wt`) → **CẤM TUYỆT ĐỐI** spawn `decal_forklift_empty_only` (xóa 100% chữ đôi bóng ma trên Flat Rack/Dry/Platform); không spawn trùng tam giác/băng HC đã có trong `.glb`; ẩn CSC gốc cũ và chỉ hiện CSC động `DynamicDataPlateRenderer.js`; bổ sung `clearExistingMaritimeTags` + `disposeObject3D` + `requestToken` chống race condition sinh 2 bộ tem đè nhau.
     - **ISO Tank (`22T6 / 22T8 / 42T6`) — XÓA SẠCH thanh giá đỡ tự sinh `TankPlacardRack` (0 mesh tự đẻ thêm!):**
