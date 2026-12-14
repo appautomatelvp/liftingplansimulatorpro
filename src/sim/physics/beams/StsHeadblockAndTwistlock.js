@@ -192,7 +192,8 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
         currentLiftY: Math.max(0, prevCargoY - floorY),
         targetLiftY: Math.max(0, pose.cargoY - floorY),
         dt: dtSec,
-        maxSpeedMps: (rising ? rates.up : rates.down) * 1.05
+        maxSpeedMps: (rising ? rates.up : rates.down) * 1.05,
+        rampBandM: 0
     });
     const nextY = floorY + stepped.nextLiftY;
 

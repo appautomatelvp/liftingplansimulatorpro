@@ -1,7 +1,19 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.0 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v5.9)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.1 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.0)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-0-suspension-16x9-contrast-geo`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0E. TÓM TẮT CẬP NHẬT CHUẨN HÓA v6.1 (ĐIỂM NÂNG CARGO-CENTRIC STS ↔ HOOK, NHÚN 3-DOF ĐỘC LẬP TỪNG XE A/B, AUTO-CONTRAST CONTAINER & FULL-WIDTH 16:9 SẠCH DOCK)
+- **Điểm nâng thống nhất Cargo-Centric (`src/core/UnifiedLiftDatumSolver.js`, `StsUnifiedPhysicsAdapter.js`, `StsHeadblockAndTwistlock.js`, `StsSpreaderSeating.js`, `HoistHeightAndSlewBinder.js`, `StsAttachAndSizeActions.js`, `DemoStsAndParabolicRunner.js`, `DemoSmoothTransitions.js`):**
+  - Lấy `targetCargoBottomY = baseSupportY + targetLiftY` làm biến điều khiển chung cho cả 4 chế độ (`hook`, `sts_direct`, `sts_ohf`, `sts_cable`/`hook_beam`), giữ nguyên cao độ `0 mm` khi chuyển Hook ↔ STS và áp khóa liên động **STS Twistlock `UNLOCKED (0°)`** (chỉ nâng ngáng STS rỗng, container đứng yên trên nền/moóc).
+- **Vật lý nhún 3-DOF độc lập từng Xe A/B (`src/core/PerTrailerContactForceSolver.js`, `TrailerSuspensionPhysics.js`, `TrailerSuspensionVisualRig.js`, `TransportRigBuilder.js`, `TransportMultibodyPhysics.js`, `DemoTransportActions.js`):**
+  - Cô lập 100% `rigA` ≠ `rigB` theo Spatial Gate 4 góc (`±0.18 m`): Xe A có tải 30t lún sẵn `<= -0.045 m`, Xe B trống `0.000 m`; nhấc khỏi Xe A chỉ Xe A hồi về `0.000 m`; cạ gù lệch góc trên Xe B chỉ Xe B lún nhẹ & nghiêng `pitchRad`/`rollRad`; đặt tải 30t lên Xe B chỉ Xe B lún `<= -0.045 m`, Xe A đứng yên tuyệt đối `0.000 m`.
+- **Auto-Contrast Container mặc định (`SmartContainerColorPolicy.js`, `FleetContrastThemeController.js`, `VisualContrastPopover.js`, `academy_sts_lab_cargo.js`, `academy_sts_lab.js`, `IsoContainerCargoBuilder.js`, `ThemeGraphicsAndPanelsBinder.js`):**
+  - Hàm thuần `pickAutoContrastContainerHex` đạt WCAG `>= 3.2:1` nền tối (`#2563EB/#DC2626/#059669/#E2E8F0`) & `>= 3.5:1` nền sáng (`#991B1B/#1E3A8A/#065F46/#334155`), bảo vệ trắng phản nhiệt Reefer & thân bồn ISO Tank, đa màu Twin/Tandem, bật mặc định `autoContrast: true` ở cả Tab 3 `/academy/` & `/app/`.
+- **Full-Width 16:9 & `0 px` chồng đè Dock đáy (`landing.css`, `academy.css`, `academy_sts_lab.css`, `workspace_16x9_dock.css`, `SmartRiggingDockController.js`):**
+  - `.wrap` đạt `max-width: min(1760px, 95vw)` (`/vi/` rộng `>= 1650 px`, 4 công cụ 1 hàng), Tab 3 `/academy/` vùng 3D `>= 74%` kèm nút `Collapse Panel` (`> 94%`); `#sl-smart-rigging-dock` định vị động phía trên `#bottom-dock-bar` bảo đảm **`intersectionArea === 0` (`0 px` chồng đè)**.
 
 ---
 

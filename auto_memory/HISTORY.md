@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 23:14 [feat] v6.1: Cargo-Centric UnifiedLiftDatumSolver (Hook<->STS parity + Twistlock unlock interlock), PerTrailerContactForceSolver & 3-DOF isolated Truck A/B suspension, WCAG Auto-Contrast Container Engine (Tab 3 & /app/) & Full-Width 16:9 with 0px bottom dock overlap
+- Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit trước đó: ed779e6
+- File: UnifiedLiftDatumSolver,PerTrailerContactForceSolver,TrailerSuspensionPhysics,TrailerSuspensionVisualRig,TransportMultibodyPhysics,SmartContainerColorPolicy,FleetContrastThemeController,academy_sts_lab*,landing.css,academy.css,SmartRiggingDockController,v61_*.test.js,v61_*.spec.js
+
 ## 2026-12-14 22:40 [feat] v6.0: Uniform 4-5m Parabolic + 10Hz Demo, 2nd-order TrailerSuspensionPhysics/VisualRig, 16:9 Workspace + Smart Toggle Dock, 4-Group 3D Contrast + Subtle Edges 28deg + Neutral Studio & GEO/SEO JSON-LD @graph + E-E-A-T + llms.txt
 - Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit trước đó: 6a7d4c9
 - File: TrailerSuspension*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,DemoDirector,SmartRiggingDockController,workspace_16x9_dock.css,FleetContrastThemeController,VisualContrastPopover,CadEdgesAndStudioEnv,HorizonSkyDome,llms.txt,geo_structured_data.js,index.html,vi/index.html,v60_*.test.js

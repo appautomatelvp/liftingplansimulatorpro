@@ -16,7 +16,8 @@ export function computeStaticSuspensionEqM(loadT, referenceLoadT = 0, opts = {})
   const mmPerT = Number(opts.mmPerTonne) || TRAILER_SUSPENSION_DEFAULTS.mmPerTonne;
   const maxSt = Number(opts.maxStaticStrokeM) || TRAILER_SUSPENSION_DEFAULTS.maxStaticStrokeM;
   const deltaT = clamp(Number(loadT) || 0, 0, 45) - clamp(Number(referenceLoadT) || 0, 0, 45);
-  return clamp((-deltaT * mmPerT) / 1000, -maxSt, maxSt);
+  const raw = (-deltaT * mmPerT) / 1000;
+  return raw === 0 ? 0 : clamp(raw, -maxSt, maxSt);
 }
 
 export function createTrailerSuspensionState({

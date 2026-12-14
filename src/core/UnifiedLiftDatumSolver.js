@@ -205,9 +205,12 @@ export function stepUniformSCurveLiftY({
   const err = tgt - cur;
   if (Math.abs(err) <= 1e-4) return { nextLiftY: tgt, velocityMps: 0, arrived: true };
   const vmax = Math.max(0.05, (Number(maxSpeedMps) || LIFT_DATUM_DEFAULTS.baseHoistSpeedMps) * Math.max(0.1, Number(speedScale) || 1.0));
-  const u = clamp(Math.abs(err) / Math.max(0.05, Number(rampBandM) || 0.45), 0.12, 1.0);
-  const smoothFactor = u * u * (3 - 2 * u);
-  const speed = vmax * Math.max(0.18, smoothFactor);
+  const band = rampBandM === 0 ? 0 : Math.max(0.001, Number(rampBandM) || 0.45);
+  let speed = vmax;
+  if (band > 0 && Math.abs(err) < band) {
+    const u = clamp(Math.abs(err) / band, 0.12, 1.0);
+    speed = vmax * Math.max(0.18, u * u * (3 - 2 * u));
+  }
   const maxStep = speed * safeDt;
   const step = clamp(err, -maxStep, maxStep);
   const nextLiftY = cur + step;
