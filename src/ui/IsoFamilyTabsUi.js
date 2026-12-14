@@ -141,6 +141,8 @@ export function renderIsoSelectorHtml({
         <div class="flex items-center gap-1.5 flex-wrap">
           ${swatchesHtml}
           <button type="button" id="btn-iso-paint-reset" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">↺ ${isEn ? 'Auto' : 'Chuẩn'}</button>
+          <button type="button" id="btn-iso-tags-toggle" class="px-1.5 py-0.5 rounded text-[9px] ${st?.showMaritimeTags !== false ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-slate-800 text-slate-400 border-slate-600'} border">🏷️ ${isEn ? (st?.showMaritimeTags !== false ? 'Tags: ON' : 'Tags: OFF') : (st?.showMaritimeTags !== false ? 'Tem: BẬT' : 'Tem: TẮT')}</button>
+          <button type="button" id="btn-iso-tags-rand" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">🎲 ${isEn ? 'Random Tags' : 'Đổi tem'}</button>
         </div>
       </div>
     </div>

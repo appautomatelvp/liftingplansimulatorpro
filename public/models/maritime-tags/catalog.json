@@ -1,0 +1,2959 @@
+{
+  "schema": "safelift3d.maritime-tags.v2",
+  "version": "2.0.0",
+  "units": "SI_METERS",
+  "coordinate_system": "Y_UP_FRONT_PLUS_Z",
+  "threejs_compat": ">=0.170.0",
+  "white_label": true,
+  "total_assets": 70,
+  "categories": [
+    {
+      "id": "01_imdg_placards",
+      "name_en": "IMDG Dangerous Goods Placards & Labels",
+      "name_vi": "Biển & Nhãn Hàng Nguy Hiểm IMDG (9 Nhóm)"
+    },
+    {
+      "id": "02_imdg_subsidiary_marks",
+      "name_en": "IMDG Subsidiary Marks & UN Panels",
+      "name_vi": "Tem Phụ, Bảng UN Cam, Ô nhiễm biển & Hun trùng"
+    },
+    {
+      "id": "03_container_technical_plates",
+      "name_en": "Container CSC, ISO Tank & Reefer Plates",
+      "name_vi": "Biển Kỹ thuật CSC, ISO Tank, High Cube & Reefer"
+    },
+    {
+      "id": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Handling, ISPM 15 & OOG Cargo",
+      "name_vi": "Ký hiệu Xếp dỡ ISO 780, CoG, Gỗ IPPC & Hàng OOG"
+    },
+    {
+      "id": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Hanging Tags, Seals & IoT",
+      "name_vi": "Thẻ Treo Bãi Cảng, Chì Niêm Phong & IoT 3D"
+    }
+  ],
+  "items": [
+    {
+      "id": "imdg_1_1_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.1 Explosives (Mass Explosion)",
+      "name_vi": "Nhóm 1.1 – Chất nổ (Nổ khối)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.1",
+      "imdg_un": null,
+      "meaning_vi": "Chất và vật phẩm có nguy cơ gây nổ toàn khối ngay lập tức (như thuốc nổ TNT, kíp nổ).",
+      "meaning_en": "Substances and articles with a mass explosion hazard affecting virtually the entire load instantaneously.",
+      "function_vi": "Cảnh báo cách ly đặc biệt trên tàu/bãi, cấm xếp gần nguồn nhiệt, tia lửa điện và khu vực sinh hoạt.",
+      "function_en": "Enforces strict vessel stowage segregation, explosion-proof handling, and exclusion zones.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_1_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_1_explosive.png",
+      "tris": 12,
+      "glb_bytes": 24736
+    },
+    {
+      "id": "imdg_1_2_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.2 Explosives (Projection Hazard)",
+      "name_vi": "Nhóm 1.2 – Chất nổ (Nguy cơ văng mảnh)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.2",
+      "imdg_un": null,
+      "meaning_vi": "Chất nổ có nguy cơ văng mảnh mạnh nhưng không nổ toàn khối.",
+      "meaning_en": "Substances and articles with a projection hazard but not a mass explosion hazard.",
+      "function_vi": "Cảnh báo vùng nguy hiểm văng mảnh khi chữa cháy và quy định tách cách ly trên bãi CY.",
+      "function_en": "Alerts emergency responders to fragment projection hazard and yard segregation rules.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_2_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_2_explosive.png",
+      "tris": 12,
+      "glb_bytes": 25376
+    },
+    {
+      "id": "imdg_1_3_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.3 Explosives (Fire / Minor Blast)",
+      "name_vi": "Nhóm 1.3 – Chất nổ (Cháy / Nổ nhẹ)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.3",
+      "imdg_un": null,
+      "meaning_vi": "Chất nổ có nguy cơ cháy lớn, tỏa nhiệt bức xạ mạnh hoặc nổ/văng mảnh nhẹ.",
+      "meaning_en": "Substances with fire hazard and either minor blast or minor projection hazard.",
+      "function_vi": "Bắt buộc tách biệt với chất dễ cháy khác và chuẩn bị phương án phun nước dập cháy bức xạ.",
+      "function_en": "Requires fire-isolation stowage and high-volume thermal radiation firefighting readiness.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_3_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_3_explosive.png",
+      "tris": 12,
+      "glb_bytes": 25820
+    },
+    {
+      "id": "imdg_1_4_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.4 Explosives (Minor Hazard)",
+      "name_vi": "Nhóm 1.4 – Chất nổ (Ít nguy hiểm)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.4",
+      "imdg_un": null,
+      "meaning_vi": "Vật phẩm nổ chỉ gây nguy hiểm nhẹ, tác động giới hạn bên trong kiện hàng (VD: pháo tín hiệu, túi khí).",
+      "meaning_en": "Substances and articles presenting no significant hazard; effects largely confined to the package.",
+      "function_vi": "Nhận diện hàng nhóm 1.4 khi xếp dỡ; lưu ý nhóm 1.4S được miễn dán placard ngoài vỏ container.",
+      "function_en": "Identifies minor explosive cargo; note Division 1.4S is exempt from exterior CTU placarding.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_4_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_4_explosive.png",
+      "tris": 12,
+      "glb_bytes": 17036
+    },
+    {
+      "id": "imdg_1_5_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.5 Very Insensitive Explosives",
+      "name_vi": "Nhóm 1.5 – Chất nổ rất kém nhạy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.5",
+      "imdg_un": null,
+      "meaning_vi": "Chất nổ có nguy cơ nổ khối nhưng cực kỳ kém nhạy với va đập hay cháy thông thường.",
+      "meaning_en": "Very insensitive substances which have a mass explosion hazard under extreme initiation.",
+      "function_vi": "Yêu cầu cách ly tuyệt đối khỏi kíp nổ nhóm 1.1 và nguồn nhiệt cao.",
+      "function_en": "Mandates strict segregation from detonators and high-energy thermal sources.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_5_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_5_explosive.png",
+      "tris": 12,
+      "glb_bytes": 19656
+    },
+    {
+      "id": "imdg_1_6_explosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 1.6 Extremely Insensitive Articles",
+      "name_vi": "Nhóm 1.6 – Vật phẩm cực kém nhạy nổ",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "1.6",
+      "imdg_un": null,
+      "meaning_vi": "Vật phẩm chứa chất nổ cực kỳ kém nhạy, xác suất kích nổ ngoài ý muốn gần như bằng không.",
+      "meaning_en": "Extremely insensitive articles which do not have a mass explosion hazard.",
+      "function_vi": "Phục vụ phân loại xếp tàu an toàn theo bảng cách ly IMDG Code.",
+      "function_en": "Used for IMDG vessel stowage segregation and customs DG verification.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_1_6_explosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_1_6_explosive.png",
+      "tris": 12,
+      "glb_bytes": 19624
+    },
+    {
+      "id": "imdg_2_1_flammable_gas",
+      "category": "01_imdg_placards",
+      "name_en": "Class 2.1 Flammable Gas",
+      "name_vi": "Nhóm 2.1 – Khí dễ cháy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "2.1",
+      "imdg_un": null,
+      "meaning_vi": "Khí hóa lỏng/nén dễ bắt cháy trong không khí (LPG, Propan, Butan, Hydro, Acetylen).",
+      "meaning_en": "Flammable compressed or liquefied gases (LPG, Propane, Hydrogen, Acetylene).",
+      "function_vi": "Cấm lửa, cấm hàn cắt, cấm xếp dưới boong kín không thông gió; thường đi trên ISO Tank T50 hoặc Dry.",
+      "function_en": "Prohibits ignition sources and unventilated under-deck stowage; common on ISO Tanks & Dry CTUs.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_2_1_flammable_gas.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_2_1_flammable_gas.png",
+      "tris": 12,
+      "glb_bytes": 27828
+    },
+    {
+      "id": "imdg_2_2_non_flammable_gas",
+      "category": "01_imdg_placards",
+      "name_en": "Class 2.2 Non-Flammable Non-Toxic Gas",
+      "name_vi": "Nhóm 2.2 – Khí không cháy, không độc",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "2.2",
+      "imdg_un": null,
+      "meaning_vi": "Khí nén/hóa lỏng gây ngạt hoặc oxy hóa ở áp suất cao (Nitơ lỏng, Argon, CO2, Heli).",
+      "meaning_en": "Non-flammable, non-toxic compressed or cryogenic gases (LN2, Argon, CO2, Helium).",
+      "function_vi": "Cảnh báo nguy cơ nổ áp suất bồn khi gặp nhiệt và nguy cơ ngạt oxy khi rò rỉ trong hầm tàu.",
+      "function_en": "Warns of high-pressure vessel rupture under fire and asphyxiation risk if leaking in holds.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_2_2_non_flammable_gas.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_2_2_non_flammable_gas.png",
+      "tris": 12,
+      "glb_bytes": 30684
+    },
+    {
+      "id": "imdg_2_3_toxic_gas",
+      "category": "01_imdg_placards",
+      "name_en": "Class 2.3 Toxic Gas",
+      "name_vi": "Nhóm 2.3 – Khí độc",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "2.3",
+      "imdg_un": null,
+      "meaning_vi": "Khí có độc tính cực cao qua đường hô hấp (Clo, Amoniac khan, Phosgene).",
+      "meaning_en": "Gases toxic or corrosive to humans via inhalation (Chlorine, Anhydrous Ammonia).",
+      "function_vi": "Yêu cầu xếp trên boong thoáng (On Deck Only), cách xa khu sinh hoạt thủy thủ đoàn và thực phẩm.",
+      "function_en": "Mandates On-Deck-Only stowage clear of living quarters and foodstuffs; requires SCBA response.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_2_3_toxic_gas.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_2_3_toxic_gas.png",
+      "tris": 12,
+      "glb_bytes": 32604
+    },
+    {
+      "id": "imdg_3_flammable_liquid",
+      "category": "01_imdg_placards",
+      "name_en": "Class 3 Flammable Liquid",
+      "name_vi": "Nhóm 3 – Chất lỏng dễ cháy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "3",
+      "imdg_un": null,
+      "meaning_vi": "Chất lỏng có điểm chớp cháy <= 60°C (xăng, dung môi, sơn, methanol, cồn công nghiệp).",
+      "meaning_en": "Liquids with flashpoint <= 60°C (gasoline, solvents, paints, methanol, ethanol).",
+      "function_vi": "Nhóm phổ biến nhất trên ISO Tank T11 và container khô; cấm nguồn lửa và yêu cầu nối đất chống tĩnh điện khi bơm.",
+      "function_en": "Most common hazard on T11 ISO Tanks and Dry containers; prohibits ignition and requires static bonding.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_3_flammable_liquid.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_3_flammable_liquid.png",
+      "tris": 12,
+      "glb_bytes": 27460
+    },
+    {
+      "id": "imdg_4_1_flammable_solid",
+      "category": "01_imdg_placards",
+      "name_en": "Class 4.1 Flammable Solid",
+      "name_vi": "Nhóm 4.1 – Chất rắn dễ cháy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "4.1",
+      "imdg_un": null,
+      "meaning_vi": "Chất rắn dễ bắt cháy do ma sát/tia lửa, chất tự phản ứng hoặc chất nổ giảm nhạy.",
+      "meaning_en": "Flammable solids, self-reactive substances, polymerizing substances, and desensitized explosives.",
+      "function_vi": "Yêu cầu bảo vệ tránh nguồn nhiệt trực tiếp; một số chất tự phản ứng cần chạy container lạnh Reefer kiểm soát nhiệt độ.",
+      "function_en": "Requires protection from heat/friction; self-reactive grades may require temperature-controlled Reefers.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_4_1_flammable_solid.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_4_1_flammable_solid.png",
+      "tris": 12,
+      "glb_bytes": 36904
+    },
+    {
+      "id": "imdg_4_2_spontaneously_combustible",
+      "category": "01_imdg_placards",
+      "name_en": "Class 4.2 Spontaneously Combustible",
+      "name_vi": "Nhóm 4.2 – Chất dễ tự bốc cháy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "4.2",
+      "imdg_un": null,
+      "meaning_vi": "Chất tự phát nhiệt hoặc tự bốc cháy khi tiếp xúc không khí (than hoạt tính, phốt pho trắng, bột cá).",
+      "meaning_en": "Pyrophoric and self-heating substances liable to spontaneous combustion in air (charcoal, fishmeal).",
+      "function_vi": "Cảnh báo theo dõi nhiệt độ container trên bãi/tàu, tránh xếp sát vách khoang máy nóng.",
+      "function_en": "Alerts yard/ship officers to monitor self-heating and stow away from heated engine bulkheads.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_4_2_spontaneously_combustible.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_4_2_spontaneously_combustible.png",
+      "tris": 12,
+      "glb_bytes": 34572
+    },
+    {
+      "id": "imdg_4_3_dangerous_when_wet",
+      "category": "01_imdg_placards",
+      "name_en": "Class 4.3 Dangerous When Wet",
+      "name_vi": "Nhóm 4.3 – Gặp nước sinh khí dễ cháy",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "4.3",
+      "imdg_un": null,
+      "meaning_vi": "Chất khi tiếp xúc với nước hoặc hơi ẩm sẽ giải phóng khí dễ cháy (Canxi Cacbua, Natri kim loại, bột nhôm).",
+      "meaning_en": "Substances which in contact with water emit flammable gases (Calcium Carbide, Sodium, Aluminum powder).",
+      "function_vi": "CẢNH BÁO CỰC QUAN TRỌNG CHO PCCC: TUYỆT ĐỐI CẤM DÙNG NƯỚC để dập cháy; bắt buộc container kín nước 100%.",
+      "function_en": "CRITICAL FIRE SAFETY: DO NOT USE WATER to extinguish; requires 100% weather-tight container integrity.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_4_3_dangerous_when_wet.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_4_3_dangerous_when_wet.png",
+      "tris": 12,
+      "glb_bytes": 31904
+    },
+    {
+      "id": "imdg_5_1_oxidizing",
+      "category": "01_imdg_placards",
+      "name_en": "Class 5.1 Oxidizing Substance",
+      "name_vi": "Nhóm 5.1 – Chất oxy hóa",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "5.1",
+      "imdg_un": null,
+      "meaning_vi": "Chất giải phóng oxy làm bùng cháy mãnh liệt vật liệu khác (Amoni Nitrat, Oxy già nồng độ cao, Clorat).",
+      "meaning_en": "Substances releasing oxygen that cause or contribute to combustion of other materials (Nitrates, Peroxides).",
+      "function_vi": "Cấm xếp chung/gần chất dễ cháy nhóm 3, 4 và dầu mỡ; sàn gỗ container phải sạch tuyệt đối.",
+      "function_en": "Must segregate from flammable liquids/solids and oils; requires clean, uncontaminated container floors.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_5_1_oxidizing.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_5_1_oxidizing.png",
+      "tris": 12,
+      "glb_bytes": 29420
+    },
+    {
+      "id": "imdg_5_2_organic_peroxide",
+      "category": "01_imdg_placards",
+      "name_en": "Class 5.2 Organic Peroxides",
+      "name_vi": "Nhóm 5.2 – Peroxit hữu cơ",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "5.2",
+      "imdg_un": null,
+      "meaning_vi": "Hợp chất hữu cơ không bền nhiệt, có thể phân hủy tỏa nhiệt tự tăng tốc (SADT) gây cháy nổ.",
+      "meaning_en": "Thermally unstable organic compounds prone to exothermic self-accelerating decomposition (SADT).",
+      "function_vi": "Thường vận chuyển bằng container lạnh Reefer có giám sát nhiệt độ liên tục (Control & Emergency Temp).",
+      "function_en": "Frequently shipped in Reefer containers with strict continuous temperature monitoring.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Reefer_Std",
+        "Reefer_HC",
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_5_2_organic_peroxide.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_5_2_organic_peroxide.png",
+      "tris": 12,
+      "glb_bytes": 31916
+    },
+    {
+      "id": "imdg_6_1_toxic",
+      "category": "01_imdg_placards",
+      "name_en": "Class 6.1 Toxic Substance",
+      "name_vi": "Nhóm 6.1 – Chất độc",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "6.1",
+      "imdg_un": null,
+      "meaning_vi": "Hóa chất gây tử vong hoặc tổn thương nghiêm trọng khi nuốt, hít phải hoặc tiếp xúc qua da (thuốc trừ sâu, xyanua, phenol).",
+      "meaning_en": "Substances liable to cause death or serious injury if swallowed, inhaled, or absorbed through skin.",
+      "function_vi": "Bắt buộc tách biệt khỏi thực phẩm, thức ăn chăn nuôi và khu vực sinh hoạt; cần đồ bảo hộ khi xử lý rò rỉ.",
+      "function_en": "Must segregate from foodstuffs and crew quarters; requires chemical PPE during spill response.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_6_1_toxic.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_6_1_toxic.png",
+      "tris": 12,
+      "glb_bytes": 29720
+    },
+    {
+      "id": "imdg_6_2_infectious",
+      "category": "01_imdg_placards",
+      "name_en": "Class 6.2 Infectious Substance",
+      "name_vi": "Nhóm 6.2 – Chất lây nhiễm",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "6.2",
+      "imdg_un": null,
+      "meaning_vi": "Mẫu bệnh phẩm, chất chứa mầm bệnh sinh học có nguy cơ lây nhiễm cho người hoặc động vật.",
+      "meaning_en": "Substances known or reasonably expected to contain pathogens causing infectious disease.",
+      "function_vi": "Áp dụng quy trình kiểm dịch sinh học khẩn cấp nếu kiện hàng bị vỡ/rò rỉ trong quá trình cẩu nâng.",
+      "function_en": "Triggers biohazard containment protocol immediately if packaging is breached during lifting.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_6_2_infectious.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_6_2_infectious.png",
+      "tris": 12,
+      "glb_bytes": 37452
+    },
+    {
+      "id": "imdg_7a_radioactive_i",
+      "category": "01_imdg_placards",
+      "name_en": "Class 7A Radioactive White-I (Label)",
+      "name_vi": "Nhóm 7A – Phóng xạ Cấp I (Nhãn kiện)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "7A",
+      "imdg_un": null,
+      "meaning_vi": "Nhãn dán kiện hàng phóng xạ cấp I-White (suất liều bề mặt <= 0.005 mSv/h, chỉ số vận tải TI = 0).",
+      "meaning_en": "Package label for Category I-White radioactive material (surface dose <= 0.005 mSv/h, TI = 0).",
+      "function_vi": "Chỉ dán lên 2 mặt đối diện của kiện hàng/thùng chì bên trong, KHÔNG dán thay thế Placard 7D ngoài vỏ container.",
+      "function_en": "Applied on two opposite sides of inner packages only; does NOT replace Class 7D CTU placard.",
+      "placement_guide_vi": "Dán trên mặt đứng kiện hàng/thùng gỗ bên trong (không dán lên vỏ container ngoài).",
+      "placement_guide_en": "Apply to vertical faces of inner packages/crates only (do NOT apply as exterior CTU placard).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.1414,
+        "height": 0.1414,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_7a_radioactive_i.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_7a_radioactive_i.png",
+      "tris": 12,
+      "glb_bytes": 34344
+    },
+    {
+      "id": "imdg_7b_radioactive_ii",
+      "category": "01_imdg_placards",
+      "name_en": "Class 7B Radioactive Yellow-II (Label)",
+      "name_vi": "Nhóm 7B – Phóng xạ Cấp II (Nhãn kiện)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "7B",
+      "imdg_un": null,
+      "meaning_vi": "Nhãn dán kiện hàng phóng xạ cấp II-Yellow (0.005 < suất liều <= 0.5 mSv/h, TI <= 1).",
+      "meaning_en": "Package label for Category II-Yellow radioactive material (surface dose <= 0.5 mSv/h, TI <= 1).",
+      "function_vi": "Ghi rõ đồng vị, hoạt độ và chỉ số vận tải TI trên kiện hàng để tính khoảng cách an toàn cho công nhân.",
+      "function_en": "Declares radionuclide, activity, and Transport Index (TI) for worker radiation standoff distance.",
+      "placement_guide_vi": "Dán trên mặt đứng kiện hàng/thùng gỗ bên trong (không dán lên vỏ container ngoài).",
+      "placement_guide_en": "Apply to vertical faces of inner packages/crates only (do NOT apply as exterior CTU placard).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.1414,
+        "height": 0.1414,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_7b_radioactive_ii.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_7b_radioactive_ii.png",
+      "tris": 12,
+      "glb_bytes": 33520
+    },
+    {
+      "id": "imdg_7c_radioactive_iii",
+      "category": "01_imdg_placards",
+      "name_en": "Class 7C Radioactive Yellow-III (Label)",
+      "name_vi": "Nhóm 7C – Phóng xạ Cấp III (Nhãn kiện)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "7C",
+      "imdg_un": null,
+      "meaning_vi": "Nhãn dán kiện hàng phóng xạ cấp III-Yellow (suất liều > 0.5 mSv/h hoặc TI > 1).",
+      "meaning_en": "Package label for Category III-Yellow radioactive material (surface dose > 0.5 mSv/h or TI > 1).",
+      "function_vi": "Bắt buộc giới hạn thời gian tiếp xúc gần kiện hàng khi móc cáp/chằng buộc và áp dụng khoảng cách an toàn cao nhất.",
+      "function_en": "Enforces strict time/distance radiation protection during rigging and lashing operations.",
+      "placement_guide_vi": "Dán trên mặt đứng kiện hàng/thùng gỗ bên trong (không dán lên vỏ container ngoài).",
+      "placement_guide_en": "Apply to vertical faces of inner packages/crates only (do NOT apply as exterior CTU placard).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.1414,
+        "height": 0.1414,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_7c_radioactive_iii.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_7c_radioactive_iii.png",
+      "tris": 12,
+      "glb_bytes": 33596
+    },
+    {
+      "id": "imdg_7d_radioactive_placard",
+      "category": "01_imdg_placards",
+      "name_en": "Class 7D Radioactive Placard (CTU)",
+      "name_vi": "Nhóm 7D – Biển Phóng xạ (Vỏ container)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "7D",
+      "imdg_un": null,
+      "meaning_vi": "Biển báo tiêu chuẩn bắt buộc gắn trên 4 mặt ngoài vỏ container chở vật liệu phóng xạ.",
+      "meaning_en": "Standard 250mm exterior CTU placard required on all 4 sides of containers carrying Class 7 cargo.",
+      "function_vi": "Cảnh báo khu vực cảng/tàu áp dụng khoảng cách an toàn phóng xạ và cách ly phim/thực phẩm/thủy thủ.",
+      "function_en": "Signals terminal and vessel planners to enforce radiation segregation distances on yard and ship.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_7d_radioactive_placard.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_7d_radioactive_placard.png",
+      "tris": 12,
+      "glb_bytes": 28972
+    },
+    {
+      "id": "imdg_7e_fissile",
+      "category": "01_imdg_placards",
+      "name_en": "Class 7E Fissile Material (Label)",
+      "name_vi": "Nhóm 7E – Vật liệu phân hạch (Nhãn kiện)",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "7E",
+      "imdg_un": null,
+      "meaning_vi": "Nhãn phụ chỉ số an toàn tới hạn (CSI) cho vật liệu phân hạch hạt nhân.",
+      "meaning_en": "Subsidiary Criticality Safety Index (CSI) label for fissile nuclear materials.",
+      "function_vi": "Kiểm soát tổng CSI khi gom nhiều kiện để ngăn phản ứng dây chuyền tới hạn.",
+      "function_en": "Controls cumulative CSI limits across grouped packages to prevent nuclear criticality.",
+      "placement_guide_vi": "Dán trên mặt đứng kiện hàng/thùng gỗ bên trong (không dán lên vỏ container ngoài).",
+      "placement_guide_en": "Apply to vertical faces of inner packages/crates only (do NOT apply as exterior CTU placard).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.1414,
+        "height": 0.1414,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_7e_fissile.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_7e_fissile.png",
+      "tris": 12,
+      "glb_bytes": 27480
+    },
+    {
+      "id": "imdg_8_corrosive",
+      "category": "01_imdg_placards",
+      "name_en": "Class 8 Corrosive Substance",
+      "name_vi": "Nhóm 8 – Chất ăn mòn",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "8",
+      "imdg_un": null,
+      "meaning_vi": "Axit mạnh, kiềm/xút ăn mòn phá hủy mô sống và ăn mòn thép/nhôm kết cấu tàu (H2SO4, HCl, NaOH).",
+      "meaning_en": "Acids and alkalis causing severe skin burns and structural steel/aluminum corrosion (H2SO4, NaOH).",
+      "function_vi": "Cảnh báo tách riêng axit và kiềm; nếu rò rỉ trên tàu/bãi có thể ăn mòn sàn container và cáp thép nâng hạ.",
+      "function_en": "Enforces acid/alkali segregation; leaks rapidly damage container steel and lifting wire ropes.",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_8_corrosive.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_8_corrosive.png",
+      "tris": 12,
+      "glb_bytes": 28880
+    },
+    {
+      "id": "imdg_9_miscellaneous",
+      "category": "01_imdg_placards",
+      "name_en": "Class 9 Miscellaneous Dangerous Goods",
+      "name_vi": "Nhóm 9 – Hàng nguy hiểm khác",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "9",
+      "imdg_un": null,
+      "meaning_vi": "Hàng nguy hiểm không thuộc 8 nhóm trên (Pin Lithium số lượng lớn, chất gây hại môi trường UN 3077/3082, amiăng, thiết bị từ tính).",
+      "meaning_en": "Miscellaneous dangerous substances (bulk Lithium batteries, environmentally hazardous UN 3077/3082, magnetized cargo).",
+      "function_vi": "ĐÂY LÀ BIỂN DUY NHẤT ĐƯỢC PHÉP DÁN VỎ CONTAINER cho hàng pin Lithium (không dùng nhãn 9A dán vỏ cont).",
+      "function_en": "Official exterior CTU placard for Class 9 including Lithium battery shipments (never use 9A on exterior).",
+      "placement_guide_vi": "Bắt buộc dán đủ 4 MẶT NGOÀI container (2 vách hông, đầu trước, cửa phải sau) ở cao độ dễ nhìn (~1.3–1.6m) hoặc gài vào 4 khay nhôm của ISO Tank.",
+      "placement_guide_en": "Mandatory on ALL 4 EXTERIOR SIDES (both side walls, front bulkhead, rear right door) at ~1.3–1.6m height, or inside the 4 ISO Tank placard frames.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "ISO_Tank",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right",
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_9_miscellaneous.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_9_miscellaneous.png",
+      "tris": 12,
+      "glb_bytes": 26000
+    },
+    {
+      "id": "imdg_9a_lithium_battery",
+      "category": "01_imdg_placards",
+      "name_en": "Class 9A Lithium Battery Label (Package)",
+      "name_vi": "Nhóm 9A – Nhãn kiện Pin Lithium/Sodium-ion",
+      "standard": "IMDG Code Ch. 5.3 / 5.2",
+      "imdg_class": "9A",
+      "imdg_un": null,
+      "meaning_vi": "Nhãn kiện hàng chuyên biệt cho Pin Lithium-ion / Lithium Metal / Sodium-ion đóng trong thùng carton hoặc kiện gỗ.",
+      "meaning_en": "Dedicated package hazard label for Lithium-ion, Lithium Metal, and Sodium-ion battery packages.",
+      "function_vi": "CẢNH BÁO LUẬT IMDG: CHỈ DÁN LÊN KIỆN HÀNG BÊN TRONG, CẤM dán làm biển vỏ container (vỏ cont phải dùng Class 9).",
+      "function_en": "IMDG RULE: PACKAGE ONLY — FORBIDDEN as exterior container placard (use Class 9 on CTU exterior).",
+      "placement_guide_vi": "Dán trên mặt đứng kiện hàng/thùng gỗ bên trong (không dán lên vỏ container ngoài).",
+      "placement_guide_en": "Apply to vertical faces of inner packages/crates only (do NOT apply as exterior CTU placard).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.1414,
+        "height": 0.1414,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/01_imdg_placards/imdg_9a_lithium_battery.glb",
+      "texture_path": "textures/01_imdg_placards/imdg_9a_lithium_battery.png",
+      "tris": 12,
+      "glb_bytes": 22548
+    },
+    {
+      "id": "mark_orange_panel_blank",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "UN Orange Panel (Blank)",
+      "name_vi": "Bảng số UN nền cam (Trống)",
+      "standard": "IMDG Code 5.3.2.1",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Bảng nhận diện số UN chuẩn IMDG 300×120mm (bản trống để điền/tùy biến mã hóa chất 4 chữ số).",
+      "meaning_en": "Standard 300x120mm IMDG UN orange identification panel (blank template for custom 4-digit UN numbers).",
+      "function_vi": "Giúp lực lượng PCCC/cảng tra cứu tức thì mã hóa chất trong Sổ tay Ứng cứu Khẩn cấp (EmS/ERG) từ xa.",
+      "function_en": "Enables immediate emergency response (EmS/ERG) chemical identification from a safe standoff distance.",
+      "placement_guide_vi": "Gắn ngay bên cạnh (hoặc ngay dưới) Placard chính trên cả 4 mặt ISO Tank hoặc container chở 1 mã UN duy nhất > 4,000 kg.",
+      "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_un_panel_side_left",
+        "imdg_un_panel_side_right",
+        "imdg_un_panel_front",
+        "imdg_un_panel_rear"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.12,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_orange_panel_blank.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_orange_panel_blank.png",
+      "tris": 12,
+      "glb_bytes": 4844
+    },
+    {
+      "id": "mark_orange_panel_un1203",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Orange Panel UN 1203 (Gasoline)",
+      "name_vi": "Bảng UN 1203 – Xăng / Nhiên liệu dễ cháy",
+      "standard": "IMDG Code 5.3.2.1",
+      "imdg_class": null,
+      "imdg_un": "1203",
+      "meaning_vi": "Mã UN 1203 định danh hàng Xăng động cơ / Nhiên liệu dễ cháy (đi kèm Placard Class 3).",
+      "meaning_en": "UN 1203 identifies Motor Spirit / Gasoline / Petrol (paired with Class 3 Flammable Liquid placard).",
+      "function_vi": "Giúp lực lượng PCCC/cảng tra cứu tức thì mã hóa chất trong Sổ tay Ứng cứu Khẩn cấp (EmS/ERG) từ xa.",
+      "function_en": "Enables immediate emergency response (EmS/ERG) chemical identification from a safe standoff distance.",
+      "placement_guide_vi": "Gắn ngay bên cạnh (hoặc ngay dưới) Placard chính trên cả 4 mặt ISO Tank hoặc container chở 1 mã UN duy nhất > 4,000 kg.",
+      "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_un_panel_side_left",
+        "imdg_un_panel_side_right",
+        "imdg_un_panel_front",
+        "imdg_un_panel_rear"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.12,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_orange_panel_un1203.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_orange_panel_un1203.png",
+      "tris": 12,
+      "glb_bytes": 18580
+    },
+    {
+      "id": "mark_orange_panel_un1993",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Orange Panel UN 1993 (Flam. Liq.)",
+      "name_vi": "Bảng UN 1993 – Chất lỏng dễ cháy N.O.S.",
+      "standard": "IMDG Code 5.3.2.1",
+      "imdg_class": null,
+      "imdg_un": "1993",
+      "meaning_vi": "Mã UN 1993 định danh Chất lỏng dễ cháy không nêu tên cụ thể (Flammable Liquid N.O.S., đi kèm Class 3).",
+      "meaning_en": "UN 1993 identifies Flammable Liquid, N.O.S. (paired with Class 3 placard on ISO Tanks / Dry CTUs).",
+      "function_vi": "Giúp lực lượng PCCC/cảng tra cứu tức thì mã hóa chất trong Sổ tay Ứng cứu Khẩn cấp (EmS/ERG) từ xa.",
+      "function_en": "Enables immediate emergency response (EmS/ERG) chemical identification from a safe standoff distance.",
+      "placement_guide_vi": "Gắn ngay bên cạnh (hoặc ngay dưới) Placard chính trên cả 4 mặt ISO Tank hoặc container chở 1 mã UN duy nhất > 4,000 kg.",
+      "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_un_panel_side_left",
+        "imdg_un_panel_side_right",
+        "imdg_un_panel_front",
+        "imdg_un_panel_rear"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.12,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_orange_panel_un1993.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_orange_panel_un1993.png",
+      "tris": 12,
+      "glb_bytes": 18504
+    },
+    {
+      "id": "mark_orange_panel_un1824",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Orange Panel UN 1824 (NaOH Solution)",
+      "name_vi": "Bảng UN 1824 – Dung dịch Xút ăn mòn (NaOH)",
+      "standard": "IMDG Code 5.3.2.1",
+      "imdg_class": null,
+      "imdg_un": "1824",
+      "meaning_vi": "Mã UN 1824 định danh Dung dịch Natri Hydroxit / Xút lỏng ăn mòn (đi kèm Placard Class 8).",
+      "meaning_en": "UN 1824 identifies Sodium Hydroxide Solution / Caustic Soda (paired with Class 8 Corrosive placard).",
+      "function_vi": "Giúp lực lượng PCCC/cảng tra cứu tức thì mã hóa chất trong Sổ tay Ứng cứu Khẩn cấp (EmS/ERG) từ xa.",
+      "function_en": "Enables immediate emergency response (EmS/ERG) chemical identification from a safe standoff distance.",
+      "placement_guide_vi": "Gắn ngay bên cạnh (hoặc ngay dưới) Placard chính trên cả 4 mặt ISO Tank hoặc container chở 1 mã UN duy nhất > 4,000 kg.",
+      "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_un_panel_side_left",
+        "imdg_un_panel_side_right",
+        "imdg_un_panel_front",
+        "imdg_un_panel_rear"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.12,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_orange_panel_un1824.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_orange_panel_un1824.png",
+      "tris": 12,
+      "glb_bytes": 16868
+    },
+    {
+      "id": "mark_orange_panel_un3082",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Orange Panel UN 3082 (Env. Hazard)",
+      "name_vi": "Bảng UN 3082 – Chất lỏng nguy hại môi trường",
+      "standard": "IMDG Code 5.3.2.1",
+      "imdg_class": null,
+      "imdg_un": "3082",
+      "meaning_vi": "Mã UN 3082 định danh Chất lỏng nguy hại môi trường biển (đi kèm Class 9 & Tem Ô nhiễm biển).",
+      "meaning_en": "UN 3082 identifies Environmentally Hazardous Liquid, N.O.S. (paired with Class 9 + Marine Pollutant).",
+      "function_vi": "Giúp lực lượng PCCC/cảng tra cứu tức thì mã hóa chất trong Sổ tay Ứng cứu Khẩn cấp (EmS/ERG) từ xa.",
+      "function_en": "Enables immediate emergency response (EmS/ERG) chemical identification from a safe standoff distance.",
+      "placement_guide_vi": "Gắn ngay bên cạnh (hoặc ngay dưới) Placard chính trên cả 4 mặt ISO Tank hoặc container chở 1 mã UN duy nhất > 4,000 kg.",
+      "placement_guide_en": "Mount immediately adjacent to or below the primary IMDG placard on all 4 sides of ISO Tanks or single-UN loads > 4,000 kg.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_un_panel_side_left",
+        "imdg_un_panel_side_right",
+        "imdg_un_panel_front",
+        "imdg_un_panel_rear"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.12,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_orange_panel_un3082.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_orange_panel_un3082.png",
+      "tris": 12,
+      "glb_bytes": 21844
+    },
+    {
+      "id": "mark_marine_pollutant",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Marine Pollutant Mark (250mm)",
+      "name_vi": "Tem Ô nhiễm biển (250mm)",
+      "standard": "IMDG Code 5.3.2.3",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Dấu hiệu nhận biết hóa chất gây độc hại nghiêm trọng cho hệ sinh thái biển nếu rơi rớt hoặc rò rỉ xuống nước.",
+      "meaning_en": "Identifies substances severely toxic to aquatic life and marine ecosystems if spilled overboard.",
+      "function_vi": "Bắt buộc ưu tiên xếp hầm kín (under-deck) hoặc vị trí bảo vệ chống rơi xuống biển khi gặp bão.",
+      "function_en": "Directs vessel planners to prioritize protected/under-deck stowage to prevent overboard loss.",
+      "placement_guide_vi": "Dán ngay cạnh Placard chính trên cả 4 mặt container/ISO Tank (cỡ 250mm); kiện hàng lẻ dùng tỷ lệ 0.4 (100mm).",
+      "placement_guide_en": "Place adjacent to primary placard on all 4 CTU walls (250mm); scale 0.4 (100mm) for inner packages.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank",
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "Chemical_Drum_IBC"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_sub_side_left",
+        "imdg_sub_side_right",
+        "imdg_sub_front",
+        "imdg_sub_rear"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_marine_pollutant.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_marine_pollutant.png",
+      "tris": 12,
+      "glb_bytes": 24948
+    },
+    {
+      "id": "mark_limited_quantities",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Limited Quantities Mark – LQ (250mm)",
+      "name_vi": "Tem Số lượng hạn chế – LQ (250mm)",
+      "standard": "IMDG Code 3.4.5.5",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Hàng nguy hiểm đóng gói từng chai/lọ dung tích nhỏ đạt ngưỡng miễn giảm quy định nghiêm ngặt của IMDG.",
+      "meaning_en": "Dangerous goods packed in small inner receptacles qualifying for IMDG Limited Quantity exemptions.",
+      "function_vi": "Thay thế placard nhóm nguy hiểm riêng lẻ khi toàn bộ container chỉ chứa hàng LQ.",
+      "function_en": "Replaces individual class placards when the entire CTU contains only Limited Quantity cargo.",
+      "placement_guide_vi": "Dán trên cả 4 mặt ngoài vỏ container (cỡ 250×250mm xoay 45°).",
+      "placement_guide_en": "Apply on all 4 exterior walls of the container (250x250mm rotated 45 deg).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "imdg_side_left",
+        "imdg_side_right",
+        "imdg_front",
+        "imdg_rear_door_right"
+      ],
+      "geometry_shape": "diamond",
+      "dimensions_m": {
+        "width": 0.3536,
+        "height": 0.3536,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_limited_quantities.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_limited_quantities.png",
+      "tris": 12,
+      "glb_bytes": 10764
+    },
+    {
+      "id": "mark_elevated_temperature",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Elevated Temperature Mark (250mm Triangle)",
+      "name_vi": "Tem Nhiệt độ cao (Tam giác 250mm)",
+      "standard": "IMDG Code 5.3.2.2",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cảnh báo bồn đang chứa chất lỏng ở nhiệt độ >= 100°C hoặc chất rắn >= 240°C (VD: nhựa đường nóng, lưu huỳnh nóng chảy).",
+      "meaning_en": "Warns that the tank carries liquids >= 100°C or solids >= 240°C (e.g., hot bitumen, molten sulfur).",
+      "function_vi": "Cảnh báo nguy cơ bỏng nhiệt nghiêm trọng cho công nhân cảng/thủy thủ khi tiếp cận van xả và vỏ bồn.",
+      "function_en": "Alerts stevedores and crew to severe thermal burn hazards near tank valves and shell cladding.",
+      "placement_guide_vi": "Gắn trên 2 vách hông và 2 đầu của ISO Tank gia nhiệt (bên cạnh Placard chính).",
+      "placement_guide_en": "Mount on both sides and both ends of heated ISO Tanks adjacent to the main placard.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "tank_sub_4_sides"
+      ],
+      "geometry_shape": "triangle",
+      "dimensions_m": {
+        "width": 0.25,
+        "height": 0.2165,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_elevated_temperature.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_elevated_temperature.png",
+      "tris": 8,
+      "glb_bytes": 34752
+    },
+    {
+      "id": "mark_fumigation_un3359",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Fumigation Warning Sign – UN 3359 (400×300mm)",
+      "name_vi": "Biển Cảnh báo Hun trùng – UN 3359 (400×300mm)",
+      "standard": "IMDG Code 5.5.2.3",
+      "imdg_class": null,
+      "imdg_un": "3359",
+      "meaning_vi": "Cảnh báo container đã được bơm thuốc diệt côn trùng độc hại (Methyl Bromide / Phosphine) để kiểm dịch nông sản/gỗ.",
+      "meaning_en": "Warns that the unit has been treated with toxic fumigant gas (Methyl Bromide / Phosphine) for quarantine.",
+      "function_vi": "NGĂN NGỪA TỬ VONG DO NGỘ ĐỘC KHÍ: Bắt buộc thông gió và đo khí an toàn trước khi bất kỳ ai mở cửa bước vào.",
+      "function_en": "PREVENTS FATAL GAS POISONING: Mandates full ventilation and gas clearance testing before anyone enters.",
+      "placement_guide_vi": "Bắt buộc dán ngay mặt ngoài CỬA SAU CONTAINER ở vị trí tầm mắt mà người mở cửa phải nhìn thấy ngay lập tức.",
+      "placement_guide_en": "Mandatory on the EXTERIOR REAR DOOR at eye level where anyone opening the doors will immediately see it.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [
+        "ISO_Tank",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "rear_door_right_mid",
+        "rear_door_left_mid"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.4,
+        "height": 0.3,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_fumigation_un3359.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_fumigation_un3359.png",
+      "tris": 12,
+      "glb_bytes": 69676
+    },
+    {
+      "id": "mark_coolant_asphyxiation",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Coolant / Dry Ice Asphyxiation Warning (150×250mm)",
+      "name_vi": "Biển Cảnh báo Khí ngạt / Đá khô (150×250mm)",
+      "standard": "IMDG Code 5.5.3.6",
+      "imdg_class": null,
+      "imdg_un": "1845",
+      "meaning_vi": "Cảnh báo bên trong container sử dụng Đá khô (CO2 rắn UN 1845) hoặc Nitơ lỏng để làm mát/bảo quản hàng hóa.",
+      "meaning_en": "Warns that Dry Ice (UN 1845) or Liquid Nitrogen is used inside for cooling/conditioning cargo.",
+      "function_vi": "Cảnh báo nguy cơ thiếu oxy gây ngất xỉu/tử vong ngay khi mở cửa vào trong; bắt buộc mở cửa thông thoáng trước.",
+      "function_en": "Warns of oxygen-deficient atmosphere causing rapid asphyxiation upon entry; ventilate doors first.",
+      "placement_guide_vi": "Dán tại mặt ngoài CỬA SAU CONTAINER ngang tầm mắt, ngay cạnh tay khóa mở cửa.",
+      "placement_guide_en": "Place on EXTERIOR REAR DOOR at eye level next to the primary door locking handles.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Reefer_Std",
+        "Reefer_HC",
+        "Dry_Std",
+        "Dry_HC"
+      ],
+      "forbidden_targets": [
+        "ISO_Tank",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "rear_door_right_mid"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.25,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_coolant_asphyxiation.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_coolant_asphyxiation.png",
+      "tris": 12,
+      "glb_bytes": 67876
+    },
+    {
+      "id": "mark_lithium_battery_un3480",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Lithium Battery Mark – UN 3480 (100×100mm)",
+      "name_vi": "Tem Pin Lithium – UN 3480 (100×100mm)",
+      "standard": "IMDG Code 5.2.1.10",
+      "imdg_class": null,
+      "imdg_un": "3480",
+      "meaning_vi": "Dấu hiệu nhận diện kiện hàng chứa Pin Lithium-ion (UN 3480) thuộc diện miễn giảm một phần (SP 188).",
+      "meaning_en": "Identifies packages containing Lithium-ion batteries (UN 3480) shipped under Special Provision 188.",
+      "function_vi": "Cảnh báo xử lý cẩn trọng, không quăng quật/đè nặng tránh chập cháy nhiệt (thermal runaway).",
+      "function_en": "Signals careful handling to avoid crushing or puncturing cells and triggering thermal runaway.",
+      "placement_guide_vi": "CHỈ DÁN TRÊN MẶT NGOÀI KIỆN HÀNG / THÙNG CARTON (100×100mm), không dán ngoài vỏ container.",
+      "placement_guide_en": "PACKAGE ONLY — apply on outer cartons/crates (100x100mm), never on exterior container walls.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Palletized_Carton",
+        "Wooden_Crate"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.1,
+        "height": 0.1,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_lithium_battery_un3480.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_lithium_battery_un3480.png",
+      "tris": 12,
+      "glb_bytes": 80108
+    },
+    {
+      "id": "mark_excepted_quantities",
+      "category": "02_imdg_subsidiary_marks",
+      "name_en": "Excepted Quantities Mark – EQ (100×100mm)",
+      "name_vi": "Tem Số lượng miễn trừ – EQ (100×100mm)",
+      "standard": "IMDG Code 3.5.4.2",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Tem nhận diện hóa chất mẫu/dược phẩm đóng dung tích siêu nhỏ (vài ml/g) đạt chuẩn Số lượng Miễn trừ (EQ).",
+      "meaning_en": "Marks packages containing tiny laboratory/sample quantities qualifying for Excepted Quantities rules.",
+      "function_vi": "Cho phép thông quan/xếp dỡ theo quy trình miễn giảm nhưng vẫn giữ cảnh báo an toàn cho kiện hàng.",
+      "function_en": "Indicates exempted small-quantity hazmat packaging for customs and warehouse handling.",
+      "placement_guide_vi": "CHỈ DÁN TRÊN KIỆN HÀNG / THÙNG CARTON (100×100mm).",
+      "placement_guide_en": "PACKAGE ONLY — apply to outer shipping carton (100x100mm).",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Palletized_Carton",
+        "Wooden_Crate"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_side_front"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.1,
+        "height": 0.1,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/02_imdg_subsidiary_marks/mark_excepted_quantities.glb",
+      "texture_path": "textures/02_imdg_subsidiary_marks/mark_excepted_quantities.png",
+      "tris": 12,
+      "glb_bytes": 88576
+    },
+    {
+      "id": "plate_csc_combined",
+      "category": "03_container_technical_plates",
+      "name_en": "Combined CSC / ACEP / TIR Data Plate (235×270mm 3D)",
+      "name_vi": "Biển An toàn CSC / ACEP / TIR Inox (235×270mm 3D)",
+      "standard": "CSC 1972 / ISO 6346",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Giấy khai sinh & Giấy phép lưu hành quốc tế bằng inox tán đinh của container (gồm CSC, ACEP, Hải quan TIR và xử lý gỗ sàn).",
+      "meaning_en": "Permanent riveted stainless-steel safety approval plate (CSC structural rating, ACEP, TIR customs seal, timber treatment).",
+      "function_vi": "Chứng minh container đủ điều kiện an toàn kết cấu để nâng cẩu và xếp chồng (Max Gross, Stacking 192t, Racking 150kN).",
+      "function_en": "Legally certifies structural safety for crane lifting and multi-tier vessel stacking (Max Gross, 192t stacking, 150kN racking).",
+      "placement_guide_vi": "Bắt buộc tán đinh cố định ở góc dưới bên trái CỬA TRÁI phía sau (hoặc đầu dầm đối với Flat Rack).",
+      "placement_guide_en": "Permanently riveted to the lower-left section of the REAR LEFT DOOR (or end beam on Flat Racks).",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "rear_door_left_lower"
+      ],
+      "geometry_shape": "metal_plate",
+      "dimensions_m": {
+        "width": 0.235,
+        "height": 0.27,
+        "thickness": 0.0034
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/plate_csc_combined.glb",
+      "texture_path": "textures/03_container_technical_plates/plate_csc_combined.png",
+      "tris": 204,
+      "glb_bytes": 80604
+    },
+    {
+      "id": "decal_acep_pes_inspection",
+      "category": "03_container_technical_plates",
+      "name_en": "ACEP / PES Periodic Inspection Decal (120×50mm)",
+      "name_vi": "Tem gia hạn kiểm định ACEP / PES (120×50mm)",
+      "standard": "CSC 1972 Reg. 2",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Tem dán xác nhận ngày kiểm định kết cấu định kỳ tiếp theo (NED) theo chương trình PES (mỗi 30 tháng).",
+      "meaning_en": "Periodic Examination Scheme (PES) decal displaying the Next Examination Date (NED) per CSC 30-month cycles.",
+      "function_vi": "Cho giám định viên cảng/IICL kiểm tra nhanh container còn hạn kiểm định an toàn để đóng hàng xuất khẩu hay không.",
+      "function_en": "Allows terminal/IICL inspectors to verify valid structural certification before stuffing and vessel loading.",
+      "placement_guide_vi": "Dán trực tiếp lên hoặc ngay sát cạnh Biển CSC trên góc dưới CỬA TRÁI phía sau.",
+      "placement_guide_en": "Affix directly on or immediately next to the CSC plate on the lower REAR LEFT DOOR.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "rear_door_left_lower_adj"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.12,
+        "height": 0.05,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_acep_pes_inspection.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_acep_pes_inspection.png",
+      "tris": 12,
+      "glb_bytes": 17232
+    },
+    {
+      "id": "decal_high_cube_29m",
+      "category": "03_container_technical_plates",
+      "name_en": "High Cube 2.9m / 9'6\" Triangle (220mm)",
+      "name_vi": "Tam giác cảnh báo High Cube 2.9m / 9'6\" (220mm)",
+      "standard": "ISO 6346 Clause 6.3",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Biển tam giác vàng-đen bắt buộc cho mọi container cao hơn chuẩn 2.6m (container High Cube cao 2,896mm / 9'6\").",
+      "meaning_en": "Mandatory yellow-and-black height warning triangle for containers exceeding 2.6m (High Cube 2,896mm / 9'6\").",
+      "function_vi": "Cảnh báo lái xe đầu kéo, tài xế cầu giàn và điều độ hầm tàu về chiều cao vượt chuẩn để tránh va cầu/cửa hầm.",
+      "function_en": "Warns truck drivers, crane operators, and stowage planners of extra height to avoid bridge/hatch clearance strikes.",
+      "placement_guide_vi": "Dán ở góc trên bên phải của 2 vách hông (ngay dưới số công) và trên cửa phải phía sau của container High Cube.",
+      "placement_guide_en": "Place near the upper-right of both side walls (below container ID) and upper rear right door on High Cube units only.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Dry_HC",
+        "Reefer_HC",
+        "OpenTop_HC",
+        "FlatRack_HC"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Reefer_Std",
+        "OpenTop_Std",
+        "FlatRack_Std",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "hc_tri_side_left",
+        "hc_tri_side_right",
+        "hc_tri_rear_door"
+      ],
+      "geometry_shape": "triangle",
+      "dimensions_m": {
+        "width": 0.22,
+        "height": 0.1905,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_high_cube_29m.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_high_cube_29m.png",
+      "tris": 8,
+      "glb_bytes": 42736
+    },
+    {
+      "id": "decal_high_cube_tape",
+      "category": "03_container_technical_plates",
+      "name_en": "High Cube Retro-Reflective Tape (350×50mm)",
+      "name_vi": "Băng phản quang vàng-đen High Cube (350×50mm)",
+      "standard": "ISO 6346 Clause 6.3",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Dải sọc phản quang vàng-đen đặc trưng dọc thanh xà dọc đỉnh (top side rail) cạnh 4 gù trên của container High Cube.",
+      "meaning_en": "Retro-reflective black-and-yellow chevron strip along top corner rails identifying High Cube height.",
+      "function_vi": "Phản xạ ánh đèn pha bãi cảng/xe đầu kéo vào ban đêm giúp nhận diện tức thì container 9'6\" từ xa.",
+      "function_en": "Reflects yard floodlights and truck headlights at night for instant 9'6\" height recognition.",
+      "placement_guide_vi": "Dán ôm sát dọc thanh dầm nóc cạnh 4 góc trên của container High Cube (25G1, 45G1, L5G1, 45R1, 45U1, 45P3, L5P3).",
+      "placement_guide_en": "Mount along top side rails and header beams adjacent to the 4 top corner castings on High Cube containers.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Dry_HC",
+        "Reefer_HC",
+        "OpenTop_HC",
+        "FlatRack_HC"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Reefer_Std",
+        "OpenTop_Std",
+        "FlatRack_Std",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "top_corner_rails"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.35,
+        "height": 0.05,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_high_cube_tape.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_high_cube_tape.png",
+      "tris": 12,
+      "glb_bytes": 5228
+    },
+    {
+      "id": "decal_electrical_danger",
+      "category": "03_container_technical_plates",
+      "name_en": "Overhead Electrical Danger Sign (150mm Triangle)",
+      "name_vi": "Cảnh báo Điện cao thế trên không (Tam giác 150mm)",
+      "standard": "ISO 6346 Clause 6.2",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Biển tam giác tia sét cảnh báo nguy cơ phóng điện cao thế từ đường dây điện trên cao (đường sắt điện khí hóa/cầu cảng).",
+      "meaning_en": "High-voltage overhead contact wire warning triangle required on containers equipped with roof access ladders.",
+      "function_vi": "Cảnh báo nhân viên tuyệt đối kiểm tra không gian trên đầu trước khi leo thang lên nóc ISO Tank / Bulk.",
+      "function_en": "Warns personnel to check overhead live wire clearances before climbing ISO Tank or Bulk container ladders.",
+      "placement_guide_vi": "Bắt buộc gắn ngay sát chân thang leo nóc (góc sau bên phải khung ISO Tank hoặc Bulk container).",
+      "placement_guide_en": "Mandatory immediately adjacent to the roof access ladder on ISO Tanks and Bulk containers.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "tank_ladder_base"
+      ],
+      "geometry_shape": "triangle",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.1299,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_electrical_danger.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_electrical_danger.png",
+      "tris": 8,
+      "glb_bytes": 30560
+    },
+    {
+      "id": "decal_forklift_empty_only",
+      "category": "03_container_technical_plates",
+      "name_en": "Forklift Empty Lift Only Stencil (700×90mm)",
+      "name_vi": "Tem nâng rỗng FORKLIFT EMPTY LIFT ONLY (700×90mm)",
+      "standard": "ISO 1496-1 / 1496-5",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Dòng chữ sơn định vị giữa 2 lỗ xỏ càng xe nâng, quy định chỉ được dùng xe nâng (forklift) nâng khi container đang RỖNG.",
+      "meaning_en": "Stencil centered between forklift pockets restricting forklift handling to EMPTY units only.",
+      "function_vi": "Ngăn ngừa gãy dầm đáy, thủng sàn gỗ hoặc lật xe nâng nếu nâng container đang đóng đầy hàng bằng càng forklift.",
+      "function_en": "Prevents bottom rail buckling, floor collapse, or forklift tip-over from lifting laden units via pockets.",
+      "placement_guide_vi": "Dán chính giữa mặt ngoài dầm đáy chữ I (khoảng trống giữa 2 lỗ càng X = [-0.80, +0.80]m) ở cả 2 bên hông.",
+      "placement_guide_en": "Center on both bottom side rails / I-beam webs directly between the two forklift pockets (X = [-0.80, +0.80]m).",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "forbidden_targets": [
+        "ISO_Tank",
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "slot_ids": [
+        "bottom_rail_center_left",
+        "bottom_rail_center_right"
+      ],
+      "geometry_shape": "transparent_stencil",
+      "dimensions_m": {
+        "width": 0.7,
+        "height": 0.09,
+        "thickness": 0.0
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_forklift_empty_only.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_forklift_empty_only.png",
+      "tris": 2,
+      "glb_bytes": 8296
+    },
+    {
+      "id": "holder_iso_tank_placard_3d",
+      "category": "03_container_technical_plates",
+      "name_en": "ISO Tank 3D Aluminum Placard Holder Frame (265×265mm)",
+      "name_vi": "Khay gài biển nguy hiểm nhôm 3D cho ISO Tank (265×265mm)",
+      "standard": "ISO 1496-3 / IMDG",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Khung gài bằng nhôm/inox xoay 45° hàn cố định trên khung bồn ISO Tank, có kẹp lò xo giữ chặt biển IMDG 250×250mm.",
+      "meaning_en": "Permanently welded 45-deg diamond aluminum slide-in frame with retention clip holding 250x250mm IMDG placards.",
+      "function_vi": "Cho phép thay đổi nhanh biển hàng nguy hiểm sau mỗi chuyến tẩy rửa bồn mà không làm bẩn vỏ inox bồn.",
+      "function_en": "Allows rapid swapping of IMDG hazard placards between chemical voyages without adhesive residue on tank cladding.",
+      "placement_guide_vi": "Hàn cố định đủ 4 chiếc tại 2 khung hông và 2 đầu khung của ISO Tank (22T6/22T8/42T6).",
+      "placement_guide_en": "Welded at 4 standardized positions (both side frames, front and rear frames) on ISO Tanks.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "tank_placard_4_sides"
+      ],
+      "geometry_shape": "placard_holder_3d",
+      "dimensions_m": {
+        "width": 0.3748,
+        "height": 0.3808,
+        "thickness": 0.01
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/holder_iso_tank_placard_3d.glb",
+      "texture_path": null,
+      "tris": 120,
+      "glb_bytes": 9860
+    },
+    {
+      "id": "plate_iso_tank_data",
+      "category": "03_container_technical_plates",
+      "name_en": "ISO Tank Spec & Periodic Hydro Test Plate (300×200mm 3D)",
+      "name_vi": "Biển Thông số & Kiểm định Áp suất ISO Tank (300×200mm 3D)",
+      "standard": "ISO 1496-3 / IMDG 6.7",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Tấm biển thép không gỉ khắc mã bồn T-Code (T11/T14/T50), dung tích, áp suất thiết kế MAWP và dấu đóng hạn thử áp 2.5 năm / 5 năm.",
+      "meaning_en": "Stamped stainless-steel data plate listing UN Portable Tank T-Code, capacity, MAWP, and 2.5-yr / 5-yr hydrostatic test stamps.",
+      "function_vi": "Căn cứ pháp lý bắt buộc để kiểm tra bồn có đủ chuẩn chứa hóa chất nguy hiểm và còn hạn thử áp suất thủy lực hay không.",
+      "function_en": "Legal verification of tank pressure rating, shell thickness, and valid 2.5/5-year periodic pressure tests.",
+      "placement_guide_vi": "Gắn cố định trên khung sau gần hộp van xả đáy của ISO Tank.",
+      "placement_guide_en": "Permanently riveted to the rear frame of the ISO Tank adjacent to the bottom discharge valve cabinet.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "tank_rear_data_plate"
+      ],
+      "geometry_shape": "metal_plate",
+      "dimensions_m": {
+        "width": 0.3,
+        "height": 0.2,
+        "thickness": 0.0034
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/plate_iso_tank_data.glb",
+      "texture_path": "textures/03_container_technical_plates/plate_iso_tank_data.png",
+      "tris": 204,
+      "glb_bytes": 66948
+    },
+    {
+      "id": "sign_tank_foodstuffs_only",
+      "category": "03_container_technical_plates",
+      "name_en": "ISO Tank Product Sign: FOODSTUFFS ONLY (450×100mm)",
+      "name_vi": "Biển Bồn chuyên dụng: FOODSTUFFS ONLY (450×100mm)",
+      "standard": "ISO Tank Operational",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Biển nhận diện ISO Tank chuyên chở thực phẩm lỏng (dầu ăn, rượu, siro, sữa), cấm tuyệt đối đóng hóa chất công nghiệp.",
+      "meaning_en": "Identifies dedicated food-grade ISO Tanks (edible oils, juices, potable spirits), strictly prohibiting industrial chemicals.",
+      "function_vi": "Chống nhiễm chéo hóa chất độc hại trong chuỗi cung ứng thực phẩm và giúp bãi cảng phân luồng tẩy rửa riêng.",
+      "function_en": "Prevents cross-contamination with industrial chemicals and directs dedicated food-grade wash bay routing.",
+      "placement_guide_vi": "Gắn trên thân bồn ở cả 2 bên hông (hoặc thanh khung dọc phía trên) của ISO Tank thực phẩm.",
+      "placement_guide_en": "Mount on both side shells or upper longitudinal rails of dedicated food-grade ISO Tanks.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "tank_side_left_mid",
+        "tank_side_right_mid"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.45,
+        "height": 0.1,
+        "thickness": 0.0012
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/sign_tank_foodstuffs_only.glb",
+      "texture_path": "textures/03_container_technical_plates/sign_tank_foodstuffs_only.png",
+      "tris": 12,
+      "glb_bytes": 19668
+    },
+    {
+      "id": "decal_reefer_pti_passed",
+      "category": "03_container_technical_plates",
+      "name_en": "Reefer Pre-Trip Inspection: PTI PASSED (120×80mm)",
+      "name_vi": "Tem kiểm tra máy lạnh: PTI PASSED (120×80mm)",
+      "standard": "IICL Reefer Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Tem xác nhận container lạnh đã hoàn tất kiểm tra chạy thử máy lạnh, cảm biến nhiệt và vệ sinh khoang (Pre-Trip Inspection).",
+      "meaning_en": "Certifies the Reefer machinery, compressor, sensors, and insulated box passed Pre-Trip Inspection (PTI).",
+      "function_vi": "Đảm bảo cho chủ hàng và tài xế nhận cont rỗng rằng máy lạnh hoạt động tốt, đủ điều kiện đóng hàng đông lạnh/nông sản.",
+      "function_en": "Assures shippers and depot dispatchers that the refrigeration unit is tested and cleared for cold-chain stuffing.",
+      "placement_guide_vi": "Dán ngay mặt trước cụm máy lạnh Reefer (cạnh bảng điều khiển điện tử) hoặc gần cửa sau.",
+      "placement_guide_en": "Affix on the front Reefer machinery panel next to the digital controller box.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "reefer_machinery_front"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.12,
+        "height": 0.08,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_reefer_pti_passed.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_reefer_pti_passed.png",
+      "tris": 12,
+      "glb_bytes": 16904
+    },
+    {
+      "id": "decal_reefer_ca_warning",
+      "category": "03_container_technical_plates",
+      "name_en": "Reefer Controlled Atmosphere CA Warning (250×180mm)",
+      "name_vi": "Cảnh báo Khí quyển kiểm soát CA – Thiếu Oxy (250×180mm)",
+      "standard": "Reefer Safety / IMDG",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cảnh báo container lạnh đang chạy chế độ Khí quyển Kiểm soát (bơm Nitơ, giảm O2 xuống ~2–5% để giữ tươi trái cây xuất khẩu).",
+      "meaning_en": "Warns the Reefer operates under Controlled Atmosphere (elevated N2/CO2, depleted O2 ~2-5% for fresh produce).",
+      "function_vi": "Cảnh báo nguy cơ ngạt thở tử vong tức thì nếu bước vào container khi chưa mở cửa thông gió tối thiểu 30 phút.",
+      "function_en": "Prevents fatal hypoxia upon entry; mandates opening doors and ventilating thoroughly before unloading.",
+      "placement_guide_vi": "Bắt buộc dán ngay tầm mắt trên CỬA SAU container lạnh có màng CA.",
+      "placement_guide_en": "Mandatory at eye level on the EXTERIOR REAR DOOR of CA-equipped Reefer containers.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "rear_door_right_mid"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.25,
+        "height": 0.18,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_reefer_ca_warning.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_reefer_ca_warning.png",
+      "tris": 12,
+      "glb_bytes": 25352
+    },
+    {
+      "id": "decal_reefer_high_voltage",
+      "category": "03_container_technical_plates",
+      "name_en": "Reefer High Voltage 380/440V & Auto-Start Fan (150×100mm)",
+      "name_vi": "Cảnh báo Điện 380/440V & Quạt tự khởi động (150×100mm)",
+      "standard": "IEC / Reefer Safety",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cảnh báo nguồn điện 3 pha công nghiệp 380/440V và quạt dàn ngưng có thể tự động khởi động bất ngờ khi đang cắm điện bãi/tàu.",
+      "meaning_en": "Warns of live 3-phase 380/440V industrial power and condenser fans that auto-start without warning.",
+      "function_vi": "Bảo vệ kỹ thuật viên lạnh và công nhân cảng khỏi điện giật và tai nạn kẹt tay khi kiểm tra máy lạnh.",
+      "function_en": "Protects reefer technicians and terminal staff from electrocution and sudden fan blade injury.",
+      "placement_guide_vi": "Dán trực tiếp trên nắp tủ điện và lưới bảo vệ quạt mặt trước cụm máy lạnh Reefer.",
+      "placement_guide_en": "Mount directly on the electrical control box and fan grille of the front Reefer machinery unit.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Reefer_Std",
+        "Reefer_HC"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "reefer_machinery_front"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.1,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/03_container_technical_plates/decal_reefer_high_voltage.glb",
+      "texture_path": "textures/03_container_technical_plates/decal_reefer_high_voltage.png",
+      "tris": 12,
+      "glb_bytes": 18260
+    },
+    {
+      "id": "iso780_center_of_gravity",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Center of Gravity (150mm)",
+      "name_vi": "ISO 780 – Tâm trọng lực CoG (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Ký hiệu xác định chính xác vị trí Tâm Trọng Lực (Center of Gravity) của kiện hàng/máy móc siêu trường siêu trọng.",
+      "meaning_en": "Marks the exact horizontal and vertical Center of Gravity (CoG) projection of heavy or asymmetric cargo.",
+      "function_vi": "Cực kỳ quan trọng cho kỹ sư rigging: giúp bố trí móc cẩu thẳng tâm CoG và chọn chiều dài nhánh cáp để hàng không bị nghiêng lật.",
+      "function_en": "Critical for rigging engineers to align the crane hook over the CoG and balance sling leg lengths without tilting.",
+      "placement_guide_vi": "Dán trên cả 4 mặt đứng của kiện hàng (2 mặt hông & 2 đầu) thẳng trục chiếu tâm CoG thực tế.",
+      "placement_guide_en": "Apply on all 4 vertical sides of the package/machine aligned directly with the true CoG axes.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Project_HeavyLift",
+        "OOG_Machinery",
+        "Wooden_Crate",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_cog_4_sides"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_center_of_gravity.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_center_of_gravity.png",
+      "tris": 12,
+      "glb_bytes": 32540
+    },
+    {
+      "id": "iso780_sling_here",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Sling Here (150mm)",
+      "name_vi": "ISO 780 – Vị trí móc cáp cẩu (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Chỉ định chính xác vị trí khung gầm chịu lực được phép luồn dây cáp/đai vải cẩu nâng kiện hàng.",
+      "meaning_en": "Indicates the exact structurally reinforced points where lifting slings must be positioned.",
+      "function_vi": "Ngăn ngừa móc cáp sai vị trí gây bóp méo vỏ kiện gỗ, gãy thân máy hoặc trượt rơi kiện hàng khỏi đai nâng.",
+      "function_en": "Prevents placing slings on weak crate panels that could crush cargo or cause sling slippage.",
+      "placement_guide_vi": "Dán ở mép dưới 2 mặt đối diện của kiện hàng đúng vị trí đặt dây cáp (Sling points).",
+      "placement_guide_en": "Apply near the lower edge on two opposite faces directly above the designated sling bearing points.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Project_HeavyLift",
+        "OOG_Machinery",
+        "Wooden_Crate"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_sling_points"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_sling_here.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_sling_here.png",
+      "tris": 12,
+      "glb_bytes": 23884
+    },
+    {
+      "id": "iso780_fragile",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Fragile (150mm)",
+      "name_vi": "ISO 780 – Hàng dễ vỡ (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cảnh báo bên trong kiện chứa thiết bị dễ vỡ, nhạy cảm chấn động (kính, sứ cách điện, linh kiện điện tử chính xác).",
+      "meaning_en": "Indicates fragile contents susceptible to shock or rough handling (glass, insulators, precision electronics).",
+      "function_vi": "Yêu cầu tốc độ hạ tời êm (soft touchdown), tránh va đập mạnh và không quăng quật khi xếp dỡ.",
+      "function_en": "Mandates gentle crane touchdown, cushioned handling, and shock-free stowing.",
+      "placement_guide_vi": "Dán tại góc trên bên trái của cả 4 mặt đứng kiện hàng.",
+      "placement_guide_en": "Place near the upper-left corner on all 4 vertical faces of the package.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_upper_corners"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_fragile.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_fragile.png",
+      "tris": 12,
+      "glb_bytes": 19844
+    },
+    {
+      "id": "iso780_this_way_up",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 This Way Up (150mm)",
+      "name_vi": "ISO 780 – Chiều đặt kiện hướng lên (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Quy định chiều đặt đứng đúng duy nhất của kiện hàng, cấm lật ngược hoặc đặt nghiêng.",
+      "meaning_en": "Specifies the mandatory upright orientation of the package; do not invert or lay on side.",
+      "function_vi": "Bảo vệ máy móc có dầu bôi trơn, bình ắc quy hoặc thiết bị quang học khỏi rò rỉ và hư hỏng cơ khí.",
+      "function_en": "Protects oil-filled machinery, batteries, and sensitive assemblies from leakage or internal damage.",
+      "placement_guide_vi": "Dán tại góc trên bên trái của 4 mặt đứng kiện hàng, mũi tên luôn chỉ thẳng lên trục +Y.",
+      "placement_guide_en": "Place near upper-left corners on 4 vertical faces with arrows pointing strictly along +Y.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton",
+        "Project_HeavyLift"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_upper_corners"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_this_way_up.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_this_way_up.png",
+      "tris": 12,
+      "glb_bytes": 17640
+    },
+    {
+      "id": "iso780_keep_dry",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Keep Dry (150mm)",
+      "name_vi": "ISO 780 – Tránh mưa ẩm (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Ký hiệu chiếc ô che mưa: hàng hóa kỵ nước, dễ rỉ sét, chập điện hoặc hư hỏng nếu gặp mưa/ẩm mặn biển.",
+      "meaning_en": "Umbrella & raindrops symbol: cargo must be kept dry and protected from rain, spray, and humidity.",
+      "function_vi": "Bắt buộc che bạt kín khi để trên Flat Rack/Open Top hoặc lưu kho có mái che, không làm hàng dưới trời mưa lớn.",
+      "function_en": "Requires waterproof tarping on Flat Racks/Open Tops or covered warehouse storage during rain.",
+      "placement_guide_vi": "Dán cạnh các ký hiệu xếp dỡ trên 2 hoặc 4 mặt đứng của kiện hàng.",
+      "placement_guide_en": "Apply alongside other handling marks on 2 or 4 vertical faces of the crate/carton.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton",
+        "Project_HeavyLift",
+        "OOG_Machinery"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_keep_dry.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_keep_dry.png",
+      "tris": 12,
+      "glb_bytes": 26820
+    },
+    {
+      "id": "iso780_keep_away_heat",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Keep Away from Heat (150mm)",
+      "name_vi": "ISO 780 – Tránh nhiệt / Ánh nắng (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cảnh báo hàng hóa nhạy nhiệt, cần tránh ánh nắng trực tiếp và các nguồn phát nhiệt (như vách hầm máy tàu).",
+      "meaning_en": "Cargo must be shielded from direct sunlight and radiant heat sources (e.g., ship engine bulkheads).",
+      "function_vi": "Giúp điều độ xếp bãi/tàu tránh phơi nắng lâu hoặc xếp cạnh nguồn nhiệt cao.",
+      "function_en": "Guides stowage planners to shade cargo and stow clear of hot machinery spaces.",
+      "placement_guide_vi": "Dán trên các mặt đứng của kiện hàng dễ bị biến tính do nhiệt.",
+      "placement_guide_en": "Apply on vertical sides of heat-sensitive crates and cartons.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_keep_away_heat.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_keep_away_heat.png",
+      "tris": 12,
+      "glb_bytes": 34992
+    },
+    {
+      "id": "iso780_use_no_hooks",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Use No Hand Hooks (150mm)",
+      "name_vi": "ISO 780 – Không dùng móc tay (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cấm công nhân bốc xếp dùng móc sắt cầm tay (stevedore hand hook) móc kéo làm rách bao bì/kiện hàng.",
+      "meaning_en": "Prohibits stevedores from using manual hand hooks that puncture sacks, bales, or crates.",
+      "function_vi": "Bảo vệ bao jumbo, kiện vải, bao hóa chất và kiện gỗ mỏng khỏi rách thủng gây rơi vãi hàng.",
+      "function_en": "Protects woven bags, bales, and soft packaging from punctures and cargo spillage.",
+      "placement_guide_vi": "Dán trên mặt hông của bao kiện, thùng carton hoặc kiện gỗ.",
+      "placement_guide_en": "Apply on visible side faces of sacks, bales, cartons, or light crates.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_use_no_hooks.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_use_no_hooks.png",
+      "tris": 12,
+      "glb_bytes": 34856
+    },
+    {
+      "id": "iso780_do_not_stack",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Do Not Stack (150mm)",
+      "name_vi": "ISO 780 – Không xếp chồng (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cấm tuyệt đối xếp chồng bất kỳ kiện hàng nào khác lên phía trên nóc kiện hàng này.",
+      "meaning_en": "Strictly prohibits stacking any additional cargo or packages on top of this unit.",
+      "function_vi": "Tránh sập nắp thùng máy mỏng, gãy phụ kiện nhô cao trên nóc hoặc vỡ hàng chịu tải kém.",
+      "function_en": "Prevents crushing thin-walled machinery housings, protruding top fittings, or fragile goods.",
+      "placement_guide_vi": "Dán trên cả 4 mặt đứng và mặt nóc kiện hàng.",
+      "placement_guide_en": "Place on all 4 vertical faces and top face of non-stackable cargo.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "Chemical_Drum_IBC",
+        "Palletized_Carton",
+        "Project_HeavyLift",
+        "OOG_Machinery"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_do_not_stack.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_do_not_stack.png",
+      "tris": 12,
+      "glb_bytes": 32452
+    },
+    {
+      "id": "iso780_no_forklift",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISO 780 Do Not Use Forklift (150mm)",
+      "name_vi": "ISO 780 – Cấm nâng bằng xe nâng (150mm)",
+      "standard": "ISO 780:2015",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Cấm dùng càng xe nâng xúc từ đáy kiện (chỉ được nâng bằng cẩu trục qua tai cẩu/dây cáp hoặc nâng từ mặt quy định).",
+      "meaning_en": "Prohibits lifting this cargo with a forklift truck (must use overhead crane slings/pad-eyes).",
+      "function_vi": "Ngăn ngừa càng xe nâng đâm thủng đáy máy, làm cong trục gầm hoặc trượt đổ kiện hàng trọng tâm cao.",
+      "function_en": "Prevents forklift tines from puncturing equipment undersides or tipping top-heavy cargo.",
+      "placement_guide_vi": "Dán ở phần thấp gần đáy kiện trên những mặt cấm đút càng xe nâng.",
+      "placement_guide_en": "Apply near the bottom edge on all faces where forklift entry is prohibited.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Project_HeavyLift",
+        "OOG_Machinery",
+        "Wooden_Crate",
+        "Palletized_Carton"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_lower_sides"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.15,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/iso780_no_forklift.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/iso780_no_forklift.png",
+      "tris": 12,
+      "glb_bytes": 55728
+    },
+    {
+      "id": "mark_ispm15_ippc",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "ISPM 15 IPPC Wood Packaging Stamp (150×75mm)",
+      "name_vi": "Dấu Kiểm dịch Gỗ Quốc tế ISPM 15 – IPPC (150×75mm)",
+      "standard": "FAO ISPM 15",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Chứng nhận gỗ đóng kiện, pallet và đà kê (dunnage) đã được xử lý nhiệt (HT) diệt sâu mọt theo chuẩn quốc tế IPPC.",
+      "meaning_en": "Certifies wooden crates, pallets, and dunnage have undergone Heat Treatment (HT) per FAO ISPM 15.",
+      "function_vi": "Bắt buộc để thông quan kiểm dịch thực vật tại cảng nhập khẩu (EU, Mỹ, Úc, Nhật...); thiếu dấu sẽ bị buộc tái xuất.",
+      "function_en": "Mandatory for phytosanitary customs clearance worldwide; unstamped wood packaging faces rejection/quarantine.",
+      "placement_guide_vi": "Đóng dấu/dán trên 2 mặt đối diện dễ thấy của kiện gỗ, pallet hoặc thanh đà kê gỗ trên Flat Rack.",
+      "placement_guide_en": "Stamp/affix on two opposite visible faces of wooden crates, pallets, and Flat Rack timber dunnage.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Wooden_Crate",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.15,
+        "height": 0.075,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/mark_ispm15_ippc.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/mark_ispm15_ippc.png",
+      "tris": 12,
+      "glb_bytes": 27460
+    },
+    {
+      "id": "banner_heavy_lift",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "CAUTION – HEAVY LIFT Banner (400×180mm)",
+      "name_vi": "Biển cảnh báo CAUTION – HEAVY LIFT (400×180mm)",
+      "standard": "Heavy Lift / Rigging Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Biển cảnh báo kiện hàng siêu trọng cần lập Phương án Nâng hạ (Lifting Plan) và kiểm tra kỹ SWL cáp/ma ní/dầm ngáng.",
+      "meaning_en": "Alerts riggers and crane crews to heavy-lift cargo requiring an engineered Lifting Plan and verified SWL gear.",
+      "function_vi": "Nhắc nhở bắt buộc dùng dầm ngáng (Spreader/Lifting Beam), kiểm tra tải trọng nền và khoảng cách an toàn khi cẩu.",
+      "function_en": "Prompts strict spreader beam selection, ground bearing verification, and exclusion zones during lifting.",
+      "placement_guide_vi": "Gắn trên 2 mặt hông chính của kiện hàng dự án, máy biến áp, bồn áp lực hoặc dầm biên Flat Rack chở hàng nặng.",
+      "placement_guide_en": "Mount on both main sides of heavy project cargo, transformers, vessels, or heavy-laden Flat Racks.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Project_HeavyLift",
+        "OOG_Machinery",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.4,
+        "height": 0.18,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/banner_heavy_lift.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/banner_heavy_lift.png",
+      "tris": 12,
+      "glb_bytes": 22264
+    },
+    {
+      "id": "banner_oog_overwidth",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "OUT OF GAUGE (OOG) – OVERWIDTH Banner (400×150mm)",
+      "name_vi": "Biển Hàng quá khổ OUT OF GAUGE (OOG) (400×150mm)",
+      "standard": "OOG Maritime Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Biển nhận diện hàng hóa vượt khổ tiêu chuẩn (vượt rộng, vượt cao hoặc vượt dài khỏi biên khung ISO 2.438m/2.896m).",
+      "meaning_en": "Identifies Out-of-Gauge cargo protruding beyond standard ISO container width, height, or length envelopes.",
+      "function_vi": "Báo hiệu cần dùng Khung Nâng Quá Khổ (OHF) hoặc đấu cáp 4 nhánh, cấm hạ trực tiếp ngáng STS gây đè vỡ hàng.",
+      "function_en": "Signals requirement for Over-Height Frame (OHF) or 4-leg wire slings; prohibits direct STS spreader seating.",
+      "placement_guide_vi": "Gắn nổi bật ở 4 góc nhô ra của kiện hàng OOG trên Flat Rack / Open Top / Platform.",
+      "placement_guide_en": "Attach prominently to the protruding corners of OOG cargo mounted on Flat Racks, Open Tops, or Platforms.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "OOG_Machinery",
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "Platform"
+      ],
+      "forbidden_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "ISO_Tank"
+      ],
+      "slot_ids": [
+        "cargo_oog_corners"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.4,
+        "height": 0.15,
+        "thickness": 0.001
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/banner_oog_overwidth.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/banner_oog_overwidth.png",
+      "tris": 12,
+      "glb_bytes": 19704
+    },
+    {
+      "id": "stencil_project_shipping_mark",
+      "category": "04_iso780_handling_and_oog",
+      "name_en": "Project Cargo Shipping Mark Table (400×250mm)",
+      "name_vi": "Bảng Shipping Mark Kiện Hàng Dự Án (400×250mm)",
+      "standard": "Project Cargo Standard",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Bảng thông số kỹ thuật tổng hợp in trên kiện hàng dự án (Số kiện, Trọng lượng Gross/Net, Kích thước L×W×H, Tọa độ CoG, SWL tai cẩu).",
+      "meaning_en": "Comprehensive project-cargo stencil table displaying Package No., Gross/Net Weight, Dimensions, CoG, and Pad-eye SWL.",
+      "function_vi": "Cung cấp đầy đủ số liệu đầu vào trực tiếp ngoài hiện trường để kỹ sư đối chiếu với bản vẽ Phương án Nâng hạ.",
+      "function_en": "Gives field engineers instant verification of package mass, dimensions, CoG, and pad-eye ratings before lifting.",
+      "placement_guide_vi": "Dán ở trung tâm 2 mặt hông chính của kiện hàng dự án/kiện gỗ lớn.",
+      "placement_guide_en": "Place centrally on both primary side walls of project cargo crates or heavy machinery skids.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Project_HeavyLift",
+        "OOG_Machinery",
+        "Wooden_Crate"
+      ],
+      "forbidden_targets": [],
+      "slot_ids": [
+        "cargo_side_front",
+        "cargo_side_back"
+      ],
+      "geometry_shape": "rect",
+      "dimensions_m": {
+        "width": 0.4,
+        "height": 0.25,
+        "thickness": 0.0008
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/04_iso780_handling_and_oog/stencil_project_shipping_mark.glb",
+      "texture_path": "textures/04_iso780_handling_and_oog/stencil_project_shipping_mark.png",
+      "tris": 12,
+      "glb_bytes": 87224
+    },
+    {
+      "id": "tag_3d_damaged_bad_order",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Tag: DAMAGED / BAD ORDER (80×160mm)",
+      "name_vi": "Thẻ treo 3D: HƯ HỎNG / CHỜ SỬA CHỮA (80×160mm)",
+      "standard": "Terminal / Depot CY Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thẻ đỏ cảnh báo container bị hư hỏng kết cấu/vỏ/sàn (không đạt chuẩn IICL), đang bị giữ chờ chuyển xưởng sửa chữa (M&R).",
+      "meaning_en": "Red depot status tag flagging structural/floor/door damage (non-IICL), quarantined for M&R workshop repair.",
+      "function_vi": "Ngăn chặn tuyệt đối việc cấp nhầm container hư hỏng cho khách đóng hàng xuất khẩu hoặc xếp lên tàu.",
+      "function_en": "Prevents accidental dispatch of structurally damaged containers for export stuffing or vessel loading.",
+      "placement_guide_vi": "Buộc treo bằng dây kẽm trực tiếp vào tay cầm thanh khóa cửa phải (hoặc chốt khóa van ISO Tank).",
+      "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "door_lock_handle"
+      ],
+      "geometry_shape": "hanging_tag_3d",
+      "dimensions_m": {
+        "width": 0.08,
+        "height": 0.2059,
+        "thickness": 0.0045
+      },
+      "anchor_rule": "top_eyelet_loop_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/tag_3d_damaged_bad_order.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/tag_3d_damaged_bad_order.png",
+      "tris": 532,
+      "glb_bytes": 53540
+    },
+    {
+      "id": "tag_3d_customs_hold",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Tag: CUSTOMS HOLD / INSPECTION (80×160mm)",
+      "name_vi": "Thẻ treo 3D: HẢI QUAN GIỮ / KIỂM HÓA (80×160mm)",
+      "standard": "Terminal / Depot CY Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thẻ cam báo hiệu container đang bị Hải quan tạm giữ để soi chiếu hoặc kiểm hóa thực tế tại bãi kiểm hóa.",
+      "meaning_en": "Orange terminal tag indicating the container is placed on Customs Hold for X-ray scanning or physical inspection.",
+      "function_vi": "Cấm tự ý giao hàng ra cổng hoặc xếp lên tàu khi chưa có lệnh giải phóng (Customs Release).",
+      "function_en": "Blocks gate-out release or vessel loading until formal Customs clearance is issued.",
+      "placement_guide_vi": "Buộc treo bằng dây kẽm trực tiếp vào tay cầm thanh khóa cửa phải (hoặc chốt khóa van ISO Tank).",
+      "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "door_lock_handle"
+      ],
+      "geometry_shape": "hanging_tag_3d",
+      "dimensions_m": {
+        "width": 0.08,
+        "height": 0.2059,
+        "thickness": 0.0045
+      },
+      "anchor_rule": "top_eyelet_loop_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/tag_3d_customs_hold.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/tag_3d_customs_hold.png",
+      "tris": 532,
+      "glb_bytes": 53924
+    },
+    {
+      "id": "tag_3d_clean_food_grade",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Tag: CLEAN / FOOD GRADE / IICL (80×160mm)",
+      "name_vi": "Thẻ treo 3D: SẠCH / ĐẠT CHUẨN FOOD GRADE (80×160mm)",
+      "standard": "Terminal / Depot CY Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thẻ xanh lá xác nhận container rỗng đã vệ sinh sạch, không mùi, kín sáng/kín nước và đạt chuẩn đóng thực phẩm/nông sản.",
+      "meaning_en": "Green depot tag certifying an empty unit is washed, odor-free, light/water-tight, and cleared for Food-Grade cargo.",
+      "function_vi": "Giúp tài xế và điều độ bãi nhận nhanh đúng container đạt tiêu chuẩn cao để cấp cho nhà máy đóng hàng.",
+      "function_en": "Allows fast yard identification and dispatch of certified clean food-grade containers.",
+      "placement_guide_vi": "Buộc treo bằng dây kẽm trực tiếp vào tay cầm thanh khóa cửa phải (hoặc chốt khóa van ISO Tank).",
+      "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "door_lock_handle"
+      ],
+      "geometry_shape": "hanging_tag_3d",
+      "dimensions_m": {
+        "width": 0.08,
+        "height": 0.2059,
+        "thickness": 0.0045
+      },
+      "anchor_rule": "top_eyelet_loop_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/tag_3d_clean_food_grade.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/tag_3d_clean_food_grade.png",
+      "tris": 532,
+      "glb_bytes": 57496
+    },
+    {
+      "id": "tag_3d_quarantine",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Tag: QUARANTINE / BIOSECURITY (80×160mm)",
+      "name_vi": "Thẻ treo 3D: CÁCH LY / KIỂM DỊCH (80×160mm)",
+      "standard": "Terminal / Depot CY Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thẻ sọc vàng-đen báo hiệu container bị cách ly kiểm dịch thực vật/động vật (phát hiện côn trùng, đất bùn hoặc chưa hun trùng).",
+      "meaning_en": "Yellow-black striped tag denoting Biosecurity / Quarantine hold due to pests, soil contamination, or pending treatment.",
+      "function_vi": "Cách ly tại khu vực riêng của cảng, cấm di chuyển ra ngoài cho tới khi cơ quan kiểm dịch xử lý xong.",
+      "function_en": "Confines unit to designated quarantine zone until biosecurity inspection/washdown clears it.",
+      "placement_guide_vi": "Buộc treo bằng dây kẽm trực tiếp vào tay cầm thanh khóa cửa phải (hoặc chốt khóa van ISO Tank).",
+      "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "door_lock_handle"
+      ],
+      "geometry_shape": "hanging_tag_3d",
+      "dimensions_m": {
+        "width": 0.08,
+        "height": 0.2059,
+        "thickness": 0.0045
+      },
+      "anchor_rule": "top_eyelet_loop_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/tag_3d_quarantine.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/tag_3d_quarantine.png",
+      "tris": 532,
+      "glb_bytes": 63352
+    },
+    {
+      "id": "tag_3d_empty_dispatch",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Terminal Tag: EMPTY / READY DISPATCH (80×160mm)",
+      "name_vi": "Thẻ treo 3D: RỖNG / SẴN SÀNG CẤP CONT (80×160mm)",
+      "standard": "Terminal / Depot CY Ops",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thẻ xanh dương xác nhận container rỗng đã kiểm tra xong và sẵn sàng xuất bãi cấp cho lệnh giao nhận (Booking).",
+      "meaning_en": "Blue depot tag confirming an inspected empty container is available and cleared for booking dispatch.",
+      "function_vi": "Hỗ trợ quản lý tồn bãi trực quan giữa cont đang chờ giám định và cont sẵn sàng giao khách.",
+      "function_en": "Distinguishes ready-for-dispatch empties from uninspected turn-in units in the CY stack.",
+      "placement_guide_vi": "Buộc treo bằng dây kẽm trực tiếp vào tay cầm thanh khóa cửa phải (hoặc chốt khóa van ISO Tank).",
+      "placement_guide_en": "Tied via galvanized wire directly onto the rear right door locking handle (or ISO Tank valve latch).",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "door_lock_handle"
+      ],
+      "geometry_shape": "hanging_tag_3d",
+      "dimensions_m": {
+        "width": 0.08,
+        "height": 0.2059,
+        "thickness": 0.0045
+      },
+      "anchor_rule": "top_eyelet_loop_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/tag_3d_empty_dispatch.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/tag_3d_empty_dispatch.png",
+      "tris": 532,
+      "glb_bytes": 54264
+    },
+    {
+      "id": "seal_3d_iso17712_bolt",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D ISO 17712 High-Security Bolt Seal (85mm)",
+      "name_vi": "Chì cối niêm phong 3D ISO 17712 (85mm)",
+      "standard": "ISO 17712:2013 (H)",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Chì cối thép lõi cứng bọc nhựa ABS cấp độ An ninh Cao (High Security – H) theo chuẩn ISO 17712, khắc mã serial & mã vạch duy nhất.",
+      "meaning_en": "ISO 17712 High-Security ('H') hardened steel bolt seal with yellow ABS anti-spin body and laser-engraved unique serial/barcode.",
+      "function_vi": "Niêm phong chống trộm & chống mở cửa trái phép (chỉ cắt được bằng kìm cộng lực); đối chiếu số seal trên vận đơn B/L khi giao nhận.",
+      "function_en": "Tamper-evident anti-theft security seal requiring bolt cutters to remove; serial is verified against the Bill of Lading.",
+      "placement_guide_vi": "Bấm khóa xuyên thẳng qua tai khóa niêm phong (seal hasp) trên thanh gài cửa phải phía sau (bên trái tay khóa chính).",
+      "placement_guide_en": "Locked vertically through the seal hasp on the inner locking rod of the REAR RIGHT DOOR.",
+      "applicability": "mandatory",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "right_door_seal_hasp"
+      ],
+      "geometry_shape": "bolt_seal_3d",
+      "dimensions_m": {
+        "width": 0.0216,
+        "height": 0.085,
+        "thickness": 0.0225
+      },
+      "anchor_rule": "pin_center_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/seal_3d_iso17712_bolt.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/seal_3d_iso17712_bolt.png",
+      "tris": 712,
+      "glb_bytes": 46960
+    },
+    {
+      "id": "seal_3d_cable_seal",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Metal Cable Seal (ISO 17712)",
+      "name_vi": "Chì cáp niêm phong 3D (ISO 17712)",
+      "standard": "ISO 17712:2013 (H)",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Chì dây cáp thép xoắn (Ø3.5mm) rút khóa 1 chiều trong thân nhôm anodized khắc mã serial chuẩn ISO 17712.",
+      "meaning_en": "One-way pull-tight braided steel cable seal (3.5mm dia) with laser-etched anodized aluminum lock block per ISO 17712.",
+      "function_vi": "Dùng niêm phong linh hoạt cho các vị trí lỗ lệch tâm như nắp hố người (manlid), van xả đáy/đỉnh ISO Tank hoặc cửa container hàng giá trị cao.",
+      "function_en": "Provides flexible tamper-evident sealing for misaligned latches, ISO Tank manlids/valves, and high-value doors.",
+      "placement_guide_vi": "Luồn vòng cáp qua tai khóa van ISO Tank, chốt bạt Open Top hoặc tay khóa cửa container rồi rút chặt.",
+      "placement_guide_en": "Thread steel cable loop through ISO Tank valve latches, Open Top TIR cable eyes, or rear door hasps.",
+      "applicability": "conditional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "right_door_seal_hasp",
+        "tank_valve_box"
+      ],
+      "geometry_shape": "cable_seal_3d",
+      "dimensions_m": {
+        "width": 0.0495,
+        "height": 0.1345,
+        "thickness": 0.01
+      },
+      "anchor_rule": "loop_apex_origin",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/seal_3d_cable_seal.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/seal_3d_cable_seal.png",
+      "tris": 1012,
+      "glb_bytes": 47712
+    },
+    {
+      "id": "device_3d_iot_smart_tracker",
+      "category": "05_terminal_tags_and_seals_3d",
+      "name_en": "3D Smart Container IoT / GPS Tracker (160×80×28mm)",
+      "name_vi": "Thiết bị định vị thông minh IoT / GPS 3D (160×80×28mm)",
+      "standard": "Smart Container / ISO 18185",
+      "imdg_class": null,
+      "imdg_un": null,
+      "meaning_vi": "Thiết bị Smart Container gắn ngoài tích hợp GPS/4G/BLE, cảm biến va đập (shock), nhiệt độ, độ ẩm và mở cửa thời gian thực.",
+      "meaning_en": "Rugged external Smart Container telematics tracker (GPS/Cellular/BLE) monitoring location, shock, temperature, and door-open events.",
+      "function_vi": "Theo dõi vị trí tàu/xe, phát hiện va đập mạnh trong quá trình cẩu hạ và cảnh báo mở cửa trái phép về trung tâm điều hành.",
+      "function_en": "Streams live geolocation, crane impact/shock alerts, cold-chain telemetry, and unauthorized door-open alarms.",
+      "placement_guide_vi": "Bắt vít/nam châm cố định trong rãnh lõm sóng tôn trên cửa phải sau hoặc đầu trước gần lỗ thông gió (tránh va đập ngoài biên ISO).",
+      "placement_guide_en": "Mount recessed inside a rear door corrugation valley or front bulkhead vent recess so it stays within ISO outer envelope.",
+      "applicability": "optional",
+      "allowed_targets": [
+        "Dry_Std",
+        "Dry_HC",
+        "Reefer_Std",
+        "Reefer_HC",
+        "OpenTop_Std",
+        "OpenTop_HC",
+        "ISO_Tank"
+      ],
+      "forbidden_targets": [
+        "FlatRack_Std",
+        "FlatRack_HC",
+        "Platform"
+      ],
+      "slot_ids": [
+        "rear_door_iot_recess",
+        "front_bulkhead_upper"
+      ],
+      "geometry_shape": "iot_tracker_3d",
+      "dimensions_m": {
+        "width": 0.184,
+        "height": 0.084,
+        "thickness": 0.026
+      },
+      "anchor_rule": "back_center_flush_z0",
+      "glb_path": "glb/05_terminal_tags_and_seals_3d/device_3d_iot_smart_tracker.glb",
+      "texture_path": "textures/05_terminal_tags_and_seals_3d/device_3d_iot_smart_tracker.png",
+      "tris": 144,
+      "glb_bytes": 25092
+    }
+  ]
+}

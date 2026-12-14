@@ -3,20 +3,12 @@ import { ISO_FAMILIES, getIsoContainerSpec, resolveContainerGlbUrl } from '../co
 import { stripContainerWeathering, withGlbCacheBust } from '../graphics/IsoContainerGlbLoader.js';
 import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
 import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
-import {
-  animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows
-} from '../graphics/FlatRackWallAnimator.js';
+import { animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
+import { bindAcademyMaritimeTagControls } from '../graphics/ContainerMaritimeTagsHook.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from './academy_cargo_profiles.js';
-import {
-  defaultWeightForIso, computeDeckOogBox, isAcademyOpenTopOverHeight, bindModalParamInputs
-} from './academy_3d_param_ui.js';
-import {
-  defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls
-} from './academy_3d_scene.js';
-import {
-  buildAcademyTo3dUrl, renderSpecTableRows, renderIsoFamilyAndSiblingBar,
-  renderSmartSwatchesHtml, renderProfileDetailsHtml, renderParamControlsHtml, renderAcademy3dModalHtml
-} from './academy_3d_viewer_ui.js';
+import { defaultWeightForIso, computeDeckOogBox, isAcademyOpenTopOverHeight, bindModalParamInputs } from './academy_3d_param_ui.js';
+import { defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls } from './academy_3d_scene.js';
+import { buildAcademyTo3dUrl, renderSpecTableRows, renderIsoFamilyAndSiblingBar, renderSmartSwatchesHtml, renderProfileDetailsHtml, renderParamControlsHtml, renderAcademy3dModalHtml } from './academy_3d_viewer_ui.js';
 
 export { buildAcademyTo3dUrl };
 
@@ -29,6 +21,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   let variant = mode === 'iso' ? defaultVariantForSpec(spec) : 'default';
   let selectedColor = null, showRoofBows = true, wallBlockedMsg = '';
   let showCage = false;
+  let tagCtrl = null;
 
   let L = projectProfile ? projectProfile.defaultDims.L : spec.ext.L;
   let W = projectProfile ? projectProfile.defaultDims.W : spec.ext.W;
@@ -155,6 +148,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
       if (spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
       if (spec.variantType === 'wall') setFlatRackEndWallsProgress(modelRoot, variant === 'collapsed' ? 1 : 0);
       onAfterMount?.(modelRoot);
+      tagCtrl?.syncTags?.();
       syncOogOverlayMesh();
       syncContrastBadge();
       updateLaunchAndMeta();
@@ -217,7 +211,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     setVariant: (v) => { variant = v; wallBlockedMsg = ''; }, setShowRoofBows: (v) => { showRoofBows = v; },
     getModelRoot: () => modelRoot, isDestroyed: () => destroyed,
     switchIsoCode, updateLaunchAndMeta, loadIsoModel,
-    onVariantSettled: () => rerenderParamsCard(),
+    onVariantSettled: () => { rerenderParamsCard(); tagCtrl?.syncTags?.(); },
     onWallBlocked: () => {
       wallBlockedMsg = isEn ? '⚠️ Cargo on deck blocks folding! Switch to Empty Tare, fold walls first, then reload cargo.' : '⚠️ Đang có hàng trên sàn nên vách bị cấn! Chuyển sang "Cont rỗng", gập vách trước rồi mới bật lại hàng.';
       rerenderParamsCard();
@@ -233,6 +227,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();
 
+  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, getSpec: () => spec, getVariant: () => variant, isEn });
   const cageBtn = q('[data-ac3d-cage]');
   cageBtn?.addEventListener('click', () => {
     showCage = !showCage;

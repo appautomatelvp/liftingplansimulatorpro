@@ -17,6 +17,7 @@ import {
   animateFlatRackEndWalls
 } from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
+import { attachMaritimeTagsToContainer } from '../../../graphics/ContainerMaritimeTagsHook.js';
 
 function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight, cargoH) {
   if (!root || !spec) return;
@@ -228,5 +229,18 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   group.userData.isoSpec = spec;
   group.userData.measuredDeckTopY = deckTopAbs;
   attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
+  attachMaritimeTagsToContainer({
+    THREE,
+    parentGroup: group,
+    spec,
+    L,
+    W,
+    H,
+    verticalOrigin: 'center',
+    seed: state.maritimeTagSeed ?? 101,
+    collapsed,
+    enabled: state.showMaritimeTags !== false,
+    isDangerousGoods: state.maritimeDgMode ?? null
+  });
   return true;
 }
