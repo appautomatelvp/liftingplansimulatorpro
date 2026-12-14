@@ -40,7 +40,7 @@
     4. **Kiểm toán hình học thật 46 `.glb` Container ISO & 142 cặp Đầu kéo–Rơ-moóc** + bảo toàn bất biến Tipper `0°↔45°` / Clear Deck / STS Pad-Eye từ các file cũ sắp tinh gọn.
   - Nâng cấp **`test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` (`<= 235L`)**: bổ sung kiểm tra bảo toàn năng lượng, không nhảy cóc (`Zero-Teleport`), và chặn vận tốc phi vật lý (`|v| < 25 m/s`) trên toàn bộ 50 Seed.
 
-- [ ] **Pha 3 — E2E Watchdog Chromium `1920×1080` & Tự Sinh Báo Cáo Lỗi (`AAA_DEFECT_REPORT.md`):**
+- [x] **Pha 3 — E2E Watchdog Chromium `1920×1080` & Tự Sinh Báo Cáo Lỗi (`AAA_DEFECT_REPORT.md`):**
   - Tạo **`scripts/aaa_defect_reporter.mjs` (`<= 190L`)**: nhận danh sách vi phạm + đường dẫn ảnh chụp `test-results/aaa_defects/<ruleId>_<frame>.png`, xuất bảng chi tiết ra **`auto_memory/AAA_DEFECT_REPORT.md`** (Ảnh + Luật vi phạm + Tọa độ/Độ lệch thực tế + File nghi phạm + Đề xuất từng bước sửa lỗi cụ thể).
   - Tạo **`e2e/aaa_visual_physics_watchdog.spec.js` (`<= 235L`)** chạy độc quyền ở `1920×1080` (`/app/?aaa_probe=1`) qua 4 kịch bản thực chiến:
     1. **Full 8-Act Cinema Demo** (Bãi trống & Xe A ↔ Xe B): `HỒI 1 → HỒI 8`, kiểm 0 vi phạm 6 Luật AAA + toàn bộ nút `HỒI 1..8` gọn trong `1920×1080`.

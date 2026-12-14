@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 00:14 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: 0388221 feat(watchdog): v7.1 Pha 1 - 3D Scene Reality Watchdog (6 AAA rules, ?aaa_probe=1, 0% idle overhead) (3 minutes ago)
-Tổng: 753 file, 140743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 00:16 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: c3f6f8a test(ground-truth): v7.1 Pha 2 - AAA analytical mechanics, field chaos, 46 GLB + 142 fleet audit & upgraded 50-seed invariants (79 seconds ago)
+Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -92,6 +92,7 @@ Tổng: 753 file, 140743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 |---|---|---|
 | `academy/index.html` | 80 |  |
 | `app/index.html` | 2885 |  ⚠️>300 |
+| `e2e/aaa_visual_physics_watchdog.spec.js` | 227 | E2E Watchdog Chromium 1920x1080 giám sát 6 Luật AAA qua 4 kịch bản thực chiến & tự sinh auto_memory/AAA_DEFECT_REPORT.md |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
 | `e2e/emulator_helpers.js` | 67 |  |
@@ -111,7 +112,7 @@ Tổng: 753 file, 140743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `gallery/index.html` | 37 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
-| `package.json` | 42 |  |
+| `package.json` | 43 |  |
 | `playwright.auth.config.js` | 28 |  |
 | `playwright.config.js` | 45 |  |
 | `postcss.config.js` | 6 |  |
@@ -120,6 +121,7 @@ Tổng: 753 file, 140743 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `public/models/maritime-tags/placement_matrix.json` | 2016 |  |
 | `public/safelift3d-icons/README.md` | 29 |  |
 | `README.md` | 81 |  |
+| `scripts/aaa_defect_reporter.mjs` | 89 | Tự sinh báo cáo lỗi 3D & vật lý AAA (auto_memory/AAA_DEFECT_REPORT.md) kèm ảnh 1920x1080, file nghi phạm & kế hoạch sửa lỗi từng bước |
 | `scripts/architecture-gate.mjs` | 45 |  |
 | `scripts/audit-container-glbs.mjs` | 138 | Script kiểm toán nhị phân trực tiếp 46 file .glb Container ISO v8.0 (Box3 thực tế, trục dài, minY, deckTopY, vật liệu & quét thương hiệu thứ 3) |
 | `scripts/auto_backup.ps1` | 103 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
