@@ -1,6 +1,6 @@
 # SafeLift3D v5.1 — Đại tu Vật lý Đầu kéo–Rơ-moóc, Gù Twistlock 3D, Tem Ôm Bề Mặt Cong & Tinh gọn Hệ thống
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-1-physics-twistlock-decals` (tách từ mốc `v5.0` đã xanh 6/6 cổng)
 - **Khóa `[LOCK-01..06]`:** **0 chạm tuyệt đối!** Đã xác minh `RapierBackend.js` có sẵn đầy đủ API `createBody`, `setBodyMassAndCoG`, `addCollider`, `createImpulseJoint` (`spherical`/`fixed`/`revolute`), `removeImpulseJoint`, `addForceAtPoint`, `hasContactBetween` → xây mới `src/rigging/TransportMultibodyPhysics.js` (`< 240` dòng) mà **KHÔNG cần mở khóa `[LOCK-01]`**.
 
@@ -20,6 +20,6 @@
 - [x] **Pha 5 — Tinh gọn Toàn diện Hệ thống & Dọn Tài sản Rác (Repo Diet — Đã dọn tài sản thừa trong Git & khóa `.gitignore`; chờ `"ĐỒNG Ý"` cho 3 thư mục local không track):**
   - Đã kiểm toán dung lượng TRƯỚC xóa: `3Dmodels/` (`316.65 MB`), `_BACKUPS_LOCAL/` (`1,904.27 MB` — giữ 1 bản mới nhất, xóa 71 bản cũ), `backsweep.com/` (`3.98 MB`), `public/models/maritime-tags/textures/` (`1.84 MB`, 0 ref runtime), 2 shim chết (`OpenTopIsoMesh.js`, `ReeferMachineryMesh.js`, 0 ref), cập nhật `.gitignore`.
   - Sau khi được `"ĐỒNG Ý"`, dọn sạch và xuất bảng so sánh dung lượng TRƯỚC vs SAU (`repo`, `public/models/`, `dist/`).
-- [ ] **Pha 6 — Kiểm chứng Định lượng 6/6 Cổng (Golden Tests + Playwright E2E 1920×1080 + Đồng bộ Bộ nhớ):**
+- [x] **Pha 6 — Kiểm chứng Định lượng 6/6 Cổng (Golden Tests + Playwright E2E 1920×1080 + Đồng bộ Bộ nhớ):**
   - Tạo `test/v51_twistlock_conformal_tractor_physics.test.js` kiểm chứng định lượng 100% 5 chỉ số (0 z-fighting & `90° ± 0.1°`, decal `<= 4 mm` & ISO Tank `<= 5 mm` & seal child `Door_Right_Pivot`, toàn bộ `18×32 = 576` cặp swing clearance, rơi 1 m `penetration <= 0.01 m`, kéo khi `LOCKED` nhấc `trailerMinY > 0.30 m` & `|kingpinPitchDeg| > 5°` & `+4.5t` Hook Load + cờ `TWISTLOCK_LOCKED_LIFT_HAZARD`, mở 4/4 gù tách êm `trailerMinY <= 0.02 m`).
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` (chụp ảnh kiểm chứng Chromium 1920×1080), chạy `./scripts/auto_verify.ps1 -WithE2E` xanh 6/6 cổng, chạy `./scripts/auto_log.ps1` đồng bộ toàn bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `CANVAS_BRIDGE_BLUEPRINT.md`.

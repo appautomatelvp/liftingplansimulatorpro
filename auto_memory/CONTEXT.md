@@ -1,7 +1,7 @@
 # Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng & ≤ 12 KB, cập nhật khi có quyết định mới)
 
 ## 1. App này là gì
-- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v5.0`)**
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v5.1`)**
 - Định vị chiến lược 3.0: Nền tảng mô phỏng vật lý 3D **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật 2D công khai (Miễn phí 100% cho cộng đồng kỹ sư; thương mại hóa ở tầng **B2B Enterprise Custom**: Quản lý kho & kế hoạch kiểm định dụng cụ, Custom 3D Asset, Hồ sơ Method Statement PDF thương hiệu doanh nghiệp).
 - Người dùng: Kỹ sư lập phương án làm hàng (Appointed Person / Rigging Engineer), cảng biển, công ty vận tải siêu trường siêu trọng & nhà thầu EPC.
 
@@ -29,6 +29,7 @@
 - **LocalStorage Keys:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
 ## 5. Quyết định quan trọng (mới nhất ở trên) — chi tiết đầy đủ xem `auto_memory/HISTORY.md`
+- [2026-12-14] **V5.1 ĐẠI TU VẬT LÝ XE–MOÓC 6-DOF, GÙ TWISTLOCK ISO 1161, TEM ÔM BỀ MẶT CONG & TINH GỌN REPO:** Dựng cụm Forged Twistlock ISO 1161 `0°↔90°` + 4 góc `FL/FR/RL/RR` (0 z-fighting, 0 quả cầu lơ lửng); Raycast 5 điểm bám sóng tôn (`<= 4mm`), uốn cong `16×4` ôm ISO Tank (`<= 5mm`), Bolt Seal/Tag gắn con `Door_Right_Pivot` + Popover VI/EN; Sliding Fifth-Wheel Offset đảm bảo 100% cặp trong ma trận `18×32=576` đạt SAE J701 (`>= 0.65m` thẳng & `>= 0.15m` cua `±45°`); Rapier3D 6-DOF Compound Colliders (`0` chạm `[LOCK-01]`) + khớp Kingpin `SphericalJoint` nhấc bênh moóc & đầu kéo khi quên mở gù (`TWISTLOCK_LOCKED_LIFT_HAZARD`); dọn 69 PNG trùng lặp & siết `.gitignore`. Xanh 6/6 cổng (`test/v51_twistlock_conformal_tractor_physics.test.js` 5/5, `111/111` Vitest, Playwright 1080p `5/5`).
 - [2026-12-14] **V5.0 4 THƯ VIỆN 3D (TEM HÀNG HẢI, 13 STS CAD, 18 ĐẦU KÉO × 32 MOÓC SI & KHÓA GÙ AN TOÀN):** Nén Meshopt+WebP 63 GLB (`454.4 MB → 74.2 MB`, `MeshoptDecoder` + LRU cache); gắn Tem/Nhãn chuẩn ISO/IMDG tự động trên cả `/app/` (`-H/2`) & `/academy/` (`0`); ghép ngẫu nhiên 18 Tractor × 32 Trailer khớp Fifth-Wheel↔Kingpin `<1mm` hỗ trợ 3 phương án `Moóc ↔ Đất / Moóc A ↔ B`; Khóa gù Twistlock mặc định `LOCKED` chặn nâng & hiệu ứng mở gù 90° (`test/v50_fleet_decals_twistlock.test.js`, `e2e/v50_fleet_decals_twistlock.spec.js`, xanh 6/6 cổng `110/110` Vitest `621` tests + Playwright `5/5`).
 - [2026-12-14] **V4.7 ĐỒNG BỘ VẬT LÝ & TỐI ƯU 60 FPS:** Hoàn tất dầm nhiều tầng `spatial8`/`inline8` (8 nhánh cân bằng), nối ma sát mưa & Tagline đơn phương vào `normal_hoist` (`NormalHoistPhysicsSync.js`), giảm còn `468` `shadowCasters` (`< 1200`) + Zero-Alloc `contactLocals`, lọc `.gitignore` khỏi `MAP.md` & xanh 6/6 cổng (`109/109` Vitest `616` tests + E2E).
 - [2026-12-07] **NÂNG CẤP BỘ KIT TỰ KIỂM CHỨNG & TRÍ NHỚ (`V7.3`):** `auto_map.ps1` bỏ trần 500 file & đọc `[LOCKED]` từ `STATE.md`; `auto_check.ps1` thêm 3 cổng (rule `<= 24 KB`, `CONTEXT <= 80 dòng & 12 KB`, khóa `[LOCKED]` trên `git diff`); thêm `auto_verify.ps1` chạy chuỗi 6 cổng tự kiểm chứng & sửa lỗi (tối đa 3 lượt); xuất đối chiếu tại `docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md`.

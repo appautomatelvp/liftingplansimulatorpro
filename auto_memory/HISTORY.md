@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 16:22 [feat] Hoan tat SafeLift3D v5.1: Gu Twistlock ISO 1161 4 goc, Tem bam mat & uon cong ISO Tank, khe ho quay cua 576 cap SAE J701, Vat ly 6-DOF Rapier3D xe-mooc & tinh gon repo (6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit trước đó: 84a0489
+- File: test/v51_twistlock_conformal_tractor_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/graphics/CurvedSurfaceDecalHelper.js, src/graphics/TrailerTwistlockVisuals.js
+
 ## 2026-12-14 15:32 [feat] SafeLift3D v5.0: Maritime Decals, 13 STS Fleet CAD, 18x32 Coupled Tractor-Trailer Fleet & Mandatory Twistlock Interlock
 - Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: 63660c9
 - File: public/models/*, src/core/*, src/graphics/*, src/ui/TransportScenarioPanel.js, test/v50_fleet_decals_twistlock.test.js, e2e/v50_fleet_decals_twistlock.spec.js
