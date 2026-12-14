@@ -128,7 +128,7 @@ export function buildTrailerPhysicsProfile(rig) {
   const kpWorldX = wx0 + (kpSrc[2] ?? 5.0);
   const kpWorldY = Number(kpSrc[1]) || 1.18;
   const kpWorldZ = wz0 - (kpSrc[0] ?? 0);
-  const rearShiftX = -(tf.deckCenterZ || 0);
+  const rearShiftX = Number.isFinite(tf.cargoAlignOffsetX) ? tf.cargoAlignOffsetX : -(tf.deckCenterZ || 0);
   const trMinX = wx0 + rearShiftX + (Number(tr.minZ) || -L * 0.5);
   const trMaxX = Math.min(wx0 + rearShiftX + (Number(tr.frontZ) || L * 0.5), kpWorldX + 0.85);
   const tractorChassisTopY = Math.min(0.88, Math.max(0.62, kpWorldY - 0.14));
@@ -138,7 +138,8 @@ export function buildTrailerPhysicsProfile(rig) {
   const compoundBoxes = buildVehicleCompoundColliders('trailer', { bodyOrigin, deckTopY, tractorChassisTopY, kpWorldX, kpWorldY, trMinX, trMaxX, W, L });
   return {
     rigId: rig?.rigId || 'A', massKg, dims: { l: L, w: W, h: deckTopY },
-    deckTopY, tractorChassisTopY, bodyOrigin, meshOriginWorld: { x: wx0, y: 0, z: wz0 },
+    deckTopY, tractorChassisTopY, cargoAlignOffsetX: +rearShiftX.toFixed(4),
+    bodyOrigin, meshOriginWorld: { x: wx0, y: 0, z: wz0 },
     comLocal: { x: 0, y: 0, z: 0 },
     kingpinWorld: { x: +kpWorldX.toFixed(4), y: +kpWorldY.toFixed(4), z: +kpWorldZ.toFixed(4) },
     kingpinLocal: { x: +(kpWorldX - bodyOrigin.x).toFixed(4), y: +(kpWorldY - bodyOrigin.y).toFixed(4), z: +(kpWorldZ - bodyOrigin.z).toFixed(4) },
@@ -195,7 +196,7 @@ export function computeLowestCompoundWorldY(compoundBoxes, tf) {
 }
 
 export function buildTwistlockCornerJointSpecs({ cargoPos, cargoL, trailerProfile, lockedCornerIds = [] }) {
-  const halfX = cargoL >= 13.0 ? 6.7785 : (cargoL >= 9.0 ? 5.9925 : 2.9265), halfZ = 1.1295;
+  const halfX = cargoL >= 13.0 ? 6.7545 : (cargoL >= 9.0 ? 5.9925 : 2.9265), halfZ = 1.1295;
   const cornerMap = { FL: [halfX, halfZ], FR: [halfX, -halfZ], RL: [-halfX, halfZ], RR: [-halfX, -halfZ] };
   const yWorld = trailerProfile.deckTopY, mx = trailerProfile.meshOriginWorld.x, mz = trailerProfile.meshOriginWorld.z;
   return TWISTLOCK_CORNER_IDS.filter((cid) => lockedCornerIds.includes(cid)).map((cid) => {

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 19:05 | Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit cuối: cb7f918 chore(v5.5): pha 5 - trim TransportPhysicsProfile <=240L, drop 2 dead shims, sync v5.5 3D spec & HANDOFF (17 minutes ago)
-Tổng: 704 file, 130735 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 19:25 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 013a528 feat(v5.5): pha 6 - Golden Tests 5/5, E2E 1080p 5/5 (4 visual captures) & memory sync (6/6 gates PASS) (20 minutes ago)
+Tổng: 704 file, 130778 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -243,11 +243,11 @@ Tổng: 704 file, 130735 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/StsFleetCatalog.js` | 45 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (0 DOM, 0 Three.js) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
-| `src/core/TractorTrailerCoupler.js` | 192 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
+| `src/core/TractorTrailerCoupler.js` | 219 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportCompatibilityMatrix.js` | 185 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
 | `src/core/TransportFleetCatalog.js` | 74 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
-| `src/core/TransportPhysicsProfile.js` | 239 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
+| `src/core/TransportPhysicsProfile.js` | 240 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
@@ -305,8 +305,8 @@ Tổng: 704 file, 130735 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/SurfaceConformalDecal.js` | 202 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm chống Z-fighting, cụm TankPlacardRack thép trắng 2 thanh đứng ISO Tank & Tam giác điện 115mm <=1.219m) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
-| `src/graphics/TrailerTwistlockVisuals.js` | 230 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa Raycast -Y lên mặt thép dầm Bolster thật (0 gù bay chắn bùn, 0 gù trùng đôi, xoay 90° & âm thanh CC0) |
-| `src/graphics/TransportRigBuilder.js` | 216 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
+| `src/graphics/TrailerTwistlockVisuals.js` | 235 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa Raycast -Y lên mặt thép dầm Bolster thật (0 gù bay chắn bùn, 0 gù trùng đôi, xoay 90° & âm thanh CC0) |
+| `src/graphics/TransportRigBuilder.js` | 226 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
 | `src/graphics/TransportRigLoader.js` | 94 | Bộ nạp Lazy-Load Meshopt & cache LRU an toàn (không dispose nhầm GPU buffer dùng chung của prototype khi đổi xe) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
 | `src/i18n/cms_keys.js` | 183 | Bộ từ điển song ngữ VI/EN chuyên biệt cho hệ thống CMS Enterprise Command Center |

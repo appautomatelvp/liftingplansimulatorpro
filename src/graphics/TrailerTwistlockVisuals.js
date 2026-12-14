@@ -21,10 +21,10 @@ function playMechanicalLockClick(unlocking) {
   } catch (err) { console.error('❌ [TWISTLOCK - AUDIO]:', err); }
 }
 
-/** Raycasts vertically (-Y) strictly against TrailerMesh bolster steel (never TractorMesh/fenders). */
+/** Raycasts vertically (-Y) strictly against TrailerMesh bolster steel, locking X/Z within <= 3mm of container corner casting. */
 export function snapTwistlockToTrailerBolster(THREE, { cornerLocal, trailerObj, hostNode, deckY = 1.45, rigYawRad = 0 } = {}) {
   if (!THREE || !cornerLocal) return null;
-  if (!trailerObj) return { x: cornerLocal[0], y: cornerLocal[1], z: cornerLocal[2], surfaceDistM: 0, raycasted: false };
+  if (!trailerObj) return { x: cornerLocal[0], y: cornerLocal[1], z: cornerLocal[2], surfaceDistM: 0, cornerOffsetM: 0, raycasted: false };
 
   const meshes = [];
   trailerObj.updateMatrixWorld?.(true);
@@ -38,23 +38,28 @@ export function snapTwistlockToTrailerBolster(THREE, { cornerLocal, trailerObj, 
   const qApplyYaw = qUndoYaw.clone().invert();
   const ray = new THREE.Raycaster();
   const down = new THREE.Vector3(0, -1, 0);
-  const xOffsets = [0, -0.08, 0.08, -0.16, 0.16, -0.25, 0.25, -0.34, 0.34];
-  const zOffsets = [0, -0.05, 0.05];
+  // Probe bolster steel height near exact container corner; NEVER shift twistlock X/Z off corner casting (> 3mm)!
+  const probes = [[0, 0], [0, -0.04], [0, 0.04], [-0.05, 0], [0.05, 0], [-0.12, 0], [0.12, 0]];
 
-  for (const dx of xOffsets) {
-    for (const dz of zOffsets) {
-      const localInMarkers = new THREE.Vector3(cornerLocal[0] + dx, deckY + 0.50, cornerLocal[2] + dz);
-      const localInHost = localInMarkers.clone().applyQuaternion(qUndoYaw);
-      const worldOrigin = localInHost.clone().applyMatrix4(hostMat);
-      ray.set(worldOrigin, down);
-      ray.near = 0.01; ray.far = 1.15;
-      const hits = ray.intersectObjects(meshes, false);
-      for (const h of hits) {
-        const hitHost = h.point.clone().applyMatrix4(invHost);
-        const hitMarkers = hitHost.applyQuaternion(qApplyYaw);
-        if (hitMarkers.y >= deckY - 0.38 && hitMarkers.y <= deckY + 0.14) {
-          return { x: +hitMarkers.x.toFixed(4), y: +hitMarkers.y.toFixed(4), z: +hitMarkers.z.toFixed(4), surfaceDistM: 0, raycasted: true };
-        }
+  for (const [dx, dz] of probes) {
+    const localInMarkers = new THREE.Vector3(cornerLocal[0] + dx, deckY + 0.50, cornerLocal[2] + dz);
+    const localInHost = localInMarkers.clone().applyQuaternion(qUndoYaw);
+    const worldOrigin = localInHost.clone().applyMatrix4(hostMat);
+    ray.set(worldOrigin, down);
+    ray.near = 0.01; ray.far = 1.15;
+    const hits = ray.intersectObjects(meshes, false);
+    for (const h of hits) {
+      const hitHost = h.point.clone().applyMatrix4(invHost);
+      const hitMarkers = hitHost.applyQuaternion(qApplyYaw);
+      if (hitMarkers.y >= deckY - 0.34 && hitMarkers.y <= deckY + 0.12) {
+        return {
+          x: +cornerLocal[0].toFixed(4),
+          y: +hitMarkers.y.toFixed(4),
+          z: +cornerLocal[2].toFixed(4),
+          surfaceDistM: 0,
+          cornerOffsetM: 0,
+          raycasted: true
+        };
       }
     }
   }

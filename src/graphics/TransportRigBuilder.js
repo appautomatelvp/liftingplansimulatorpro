@@ -13,7 +13,7 @@ function isBrowserHttp() {
   return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
 }
 
-/** Hides duplicate static yellow/named twistlock lugs baked inside trailer GLBs so only 1 forged lock sits per corner. */
+/** Hides ALL static baked twistlock meshes/merged bands inside trailer GLBs (including 12-16 lock unused positions) so ONLY 4 active forged locks sit per corner. */
 export function hideStaticTrailerTwistlockMeshes(THREE, trailerObj, deckY = 1.45) {
   if (!THREE || !trailerObj) return 0;
   trailerObj.updateMatrixWorld?.(true);
@@ -24,18 +24,28 @@ export function hideStaticTrailerTwistlockMeshes(THREE, trailerObj, deckY = 1.45
   trailerObj.traverse((o) => {
     if (!o.isMesh || o.userData?.isTwistlockHardware) return;
     const nm = String(o.name || '').toLowerCase();
-    if (/twistlock|lock_head|corner_lock|iso_lock|tw_lug/.test(nm)) {
+    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    const matName = String(mat?.name || '').toLowerCase();
+    if (/twistlock|lock_head|corner_lock|iso_lock|tw_lug|twist_lock/.test(nm) || /twistlock|twist_lock/.test(matName)) {
       o.visible = false; hidden++; return;
     }
-    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!o.geometry) return;
+    box.setFromObject(o).applyMatrix4(invRoot);
+    box.getSize(sz);
+    const verts = o.geometry.attributes?.position?.count || 0;
     const col = mat?.color;
     const isYellowLug = Boolean(col && col.r > 0.50 && col.g > 0.20 && col.b < 0.18 && col.r > col.b * 3.0);
-    if (isYellowLug && o.geometry) {
-      box.setFromObject(o).applyMatrix4(invRoot);
-      box.getSize(sz);
-      if (sz.x < 0.30 && sz.y < 0.26 && sz.z < 0.30 && box.max.y >= deckY - 0.06 && box.min.y >= deckY - 0.28) {
-        o.visible = false; hidden++;
+    if (isYellowLug && sz.x < 0.30 && sz.y < 0.26 && sz.z < 0.30 && box.max.y >= deckY - 0.06 && box.min.y >= deckY - 0.28) {
+      o.visible = false; hidden++; return;
+    }
+    // Merged Meshopt twistlock cone/handle band (e.g. PaletteMaterial004 on skeletons, 003 on flatbed/stepdeck, 002 on lowbed/RGN)
+    const isPaletteBand = /^palettematerial00[234]$/.test(matName);
+    if (isPaletteBand && verts <= 3600 && sz.x >= 1.9 && sz.y <= 0.26 && box.min.y >= deckY - 0.25 && box.max.y <= deckY + 0.14 && box.max.y >= deckY + 0.015) {
+      if (!trailerObj.userData.measuredBolsterSpanZ) {
+        trailerObj.userData.measuredBolsterSpanZ = [+box.min.z.toFixed(4), +box.max.z.toFixed(4)];
+        trailerObj.userData.measuredBolsterCenterZ = +((box.min.z + box.max.z) * 0.5).toFixed(4);
       }
+      o.visible = false; hidden++;
     }
   });
   return hidden;

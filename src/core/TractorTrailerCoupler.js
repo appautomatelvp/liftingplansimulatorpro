@@ -60,20 +60,42 @@ export function selectRandomCompatibleTractor(trailer, { seed = 101, preferredTr
   return pool[seededIndex(seed + 7919, pool.length)];
 }
 
+const MEASURED_GLB_BOLSTER_CENTER_Z = Object.freeze({
+  SKELETON_20FT_US_SLIDER: -1.8935,
+  RGN_LOWBOY_4AXLE: 1.15
+});
+
+export function resolveTrailerBolsterCenterZ(trailer, cargoL = 12.192) {
+  if (!trailer) return 0;
+  const id = String(trailer.id || '').toUpperCase();
+  if (Object.prototype.hasOwnProperty.call(MEASURED_GLB_BOLSTER_CENTER_Z, id)) {
+    return MEASURED_GLB_BOLSTER_CENTER_Z[id];
+  }
+  const twZ = Array.isArray(trailer.twZ) ? trailer.twZ : [];
+  if (twZ.length >= 2 && Number.isFinite(twZ[0]) && Number.isFinite(twZ[1])) {
+    return +((twZ[0] + twZ[1]) * 0.5).toFixed(4);
+  }
+  const minZ = Number.isFinite(trailer.minZ) ? trailer.minZ : -(Number(trailer.dimsM?.L) || cargoL) * 0.5;
+  const maxZ = Number.isFinite(trailer.frontZ) ? trailer.frontZ : (Number(trailer.dimsM?.L) || cargoL) * 0.5;
+  return +((minZ + maxZ) * 0.5).toFixed(4);
+}
+
 /**
  * Computes exact SI 3D transforms for coupled Tractor + optional Ro-Ro Gooseneck Adapter + Trailer
- * strictly using 4-gate validateCouplingPair3D (0mm wheel/chassis penetration, tires at Y=0.000m).
+ * strictly using 4-gate validateCouplingPair3D and aligning active bolster center to X=0 (<= 3mm error).
  */
-export function computeCoupledRigTransform({ trailer, tractor, worldCenterX = 0, worldCenterZ = 0, rigYawRad = Math.PI * 0.5 }) {
+export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, worldCenterX = 0, worldCenterZ = 0, rigYawRad = Math.PI * 0.5 }) {
   const kp = trailer?.kp || [0, 1.18, 5.2];
   const anchor = tractor?.anchorM || [0, 1.18, -1.63];
   const check = validateCouplingPair3D(tractor, trailer);
   const adapter = check.adapterId ? getTractorSpecById(check.adapterId) : null;
   const effectiveAnchorZ = check.valid ? check.effectiveAnchorZ : anchor[2];
 
-  const deckCenterZ = trailer?.id?.includes('SKELETON_20FT_2AXLE') ? -0.15 : -0.35;
-  const trailerLocal = [0, 0, -deckCenterZ];
-  const kpInRig = [kp[0] + trailerLocal[0], kp[1], kp[2] + trailerLocal[2]];
+  const bolsterCenterLocalX = resolveTrailerBolsterCenterZ(trailer, cargoL);
+  const cargoAlignOffsetX = +(-bolsterCenterLocalX).toFixed(4);
+  const deckCenterZ = bolsterCenterLocalX;
+  const trailerLocal = [0, 0, cargoAlignOffsetX];
+  const kpInRig = [kp[0] + trailerLocal[0], kp[1], +(kp[2] + trailerLocal[2]).toFixed(4)];
 
   let tractorLocal;
   let adapterLocal = null;
@@ -104,6 +126,9 @@ export function computeCoupledRigTransform({ trailer, tractor, worldCenterX = 0,
   const tL = Number(trailer?.dimsM?.L) || 12.2;
   const tW = Number(trailer?.dimsM?.W) || 2.55;
 
+  const minLocalZ = Number.isFinite(trailer?.minZ) ? trailer.minZ : -tL * 0.5;
+  const maxLocalZ = Number.isFinite(trailer?.frontZ) ? trailer.frontZ : tL * 0.5;
+
   return {
     rigPos: [worldCenterX, 0, worldCenterZ],
     rigYawRad,
@@ -112,6 +137,8 @@ export function computeCoupledRigTransform({ trailer, tractor, worldCenterX = 0,
     adapterLocal,
     adapter,
     deckCenterZ,
+    bolsterCenterLocalX,
+    cargoAlignOffsetX,
     deckY,
     kpInRig,
     anchorWorldInRig,
@@ -119,17 +146,17 @@ export function computeCoupledRigTransform({ trailer, tractor, worldCenterX = 0,
     swingClearance: check,
     couplingErrorM: check.isRoro3Piece || check.isPpuCoupling ? 0 : Math.hypot(kpInRig[0] - anchorWorldInRig[0], kpInRig[2] - anchorWorldInRig[2]),
     deckFootprintWorld: {
-      minX: worldCenterX - tL * 0.52,
-      maxX: worldCenterX + tL * 0.52,
-      minZ: worldCenterZ - tW * 0.56,
-      maxZ: worldCenterZ + tW * 0.56
+      minX: +(worldCenterX + cargoAlignOffsetX + minLocalZ - 0.12).toFixed(4),
+      maxX: +(worldCenterX + cargoAlignOffsetX + maxLocalZ + 0.12).toFixed(4),
+      minZ: +(worldCenterZ - tW * 0.56).toFixed(4),
+      maxZ: +(worldCenterZ + tW * 0.56).toFixed(4)
     }
   };
 }
 
 export function resolveActiveTwistlockCornersLocal(trailer, { cargoL = 12.192, isIsoContainer = true } = {}) {
   if (!isIsoContainer || !trailer || (Number(trailer.twCount) || 0) < 4) return [];
-  const halfX = cargoL >= 13.0 ? 6.7785 : (cargoL >= 9.0 ? 5.9925 : 2.9265);
+  const halfX = cargoL >= 13.0 ? 6.7545 : (cargoL >= 9.0 ? 5.9925 : 2.9265);
   const halfZ = 1.1295;
   const y = Number(trailer.deckY) || 1.45;
   return [[halfX, y, halfZ], [halfX, y, -halfZ], [-halfX, y, halfZ], [-halfX, y, -halfZ]];
@@ -148,7 +175,7 @@ export function computeTransferScenarioLayout({
   const laneOffsetZ = Math.max(5.2, (Number(W) || 2.438) + 2.8);
 
   const mkRig = (rigId, role, trailer, tractor, wz) => {
-    const transform = computeCoupledRigTransform({ trailer, tractor, worldCenterX: 0, worldCenterZ: wz });
+    const transform = computeCoupledRigTransform({ trailer, tractor, cargoL: L, worldCenterX: 0, worldCenterZ: wz });
     return { rigId, role, trailer, tractor, adapter: transform.adapter || null, transform };
   };
 
