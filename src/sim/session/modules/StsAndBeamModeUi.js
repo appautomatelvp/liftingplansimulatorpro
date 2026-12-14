@@ -1,5 +1,6 @@
 // @purpose: Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp)
 import { isStsOhfActive, getOhfSpecForFt, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
+import { listSelectableStsFleetModels, resolveStsFleetModelForState, getStsFleetModelById } from '../../../core/StsFleetCatalog.js';
 
 export function updateLiftingBeamModeUI(state) {
     const isLb = state.beamType === 'lifting_beam';
@@ -46,24 +47,31 @@ export function updateStsBeamDimUI(deps) {
     if (!isSts) return;
 
     const ft = state.stsTwinLift ? 40 : (Number(state.stsSizeFt) || 40);
+    const fleetEntry = resolveStsFleetModelForState(state, { ft });
     const iso = (typeof isoTwistlockSpan === 'function')
         ? isoTwistlockSpan(ft)
         : { spanX: 11.985, spanZ: 2.259 };
+    const spanX = fleetEntry && state.stsFleetModelId ? fleetEntry.spanX : iso.spanX;
+    const spanZ = fleetEntry && state.stsFleetModelId ? fleetEntry.spanZ : iso.spanZ;
     const pitchEl = document.getElementById('v-sts-pitch');
     const ftLbl = document.getElementById('v-sts-ft-label');
     const massEl = document.getElementById('v-sts-mass');
-    if (pitchEl) pitchEl.textContent = `${iso.spanX.toFixed(3)} × ${iso.spanZ.toFixed(3)} m`;
+    if (pitchEl) pitchEl.textContent = `${spanX.toFixed(3)} × ${spanZ.toFixed(3)} m`;
     if (ftLbl) {
-        ftLbl.textContent = state.stsTwinLift ? '· Twin 2×20 ft' : `· ${ft} ft`;
+        ftLbl.textContent = fleetEntry
+            ? `· ${state.lang === 'en' ? fleetEntry.labelEn : fleetEntry.labelVi}`
+            : (state.stsTwinLift ? '· Twin 2×20 ft' : `· ${ft} ft`);
     }
     const ohfOn = isStsOhfActive(state);
     if (massEl) {
-        const massT = ft <= 20 ? 8.5 : (ft >= 45 ? 11.2 : 9.5);
+        const massT = fleetEntry ? fleetEntry.tareT : (ft <= 20 ? 8.5 : (ft >= 45 ? 11.2 : 9.5));
+        const swlT = fleetEntry ? fleetEntry.swlT : 65;
         const ohfSpec = ohfOn ? getOhfSpecForFt(ft) : null;
         massEl.textContent = ohfSpec
-            ? `Tự trọng: ~${massT.toFixed(1)}t + OHF ${ohfSpec.tareT}t = ${(massT + ohfSpec.tareT).toFixed(1)}t`
-            : `Tự trọng: ~${massT.toFixed(1)} t`;
+            ? `Tự trọng: ${massT.toFixed(1)}t + OHF ${ohfSpec.tareT}t = ${(massT + ohfSpec.tareT).toFixed(1)}t · SWL ${swlT}t`
+            : `Tự trọng: ${massT.toFixed(1)} t · SWL ${swlT} t`;
     }
+    syncStsFleetCadSelectorUi(stsPanel, state, fleetEntry, deps);
     document.querySelectorAll('.btn-sts-size').forEach(btn => {
         const btnFt = parseInt(btn.dataset.stsFt, 10);
         const on = !state.stsTwinLift && btnFt === ft;
@@ -168,4 +176,52 @@ export function applyLiftingBeamModes({ topMode, bottomMode } = {}, deps) {
     syncSlingSlidersFromState();
     updateStsBeamDimUI(deps);
     updateRiggingBOMUI();
+}
+
+function syncStsFleetCadSelectorUi(stsPanel, state, activeEntry, deps) {
+    if (!stsPanel || typeof document === 'undefined') return;
+    let wrap = document.getElementById('sts-fleet-cad-selector-wrap');
+    if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'sts-fleet-cad-selector-wrap';
+        wrap.className = 'flex flex-col gap-1 pt-1 border-t border-slate-800/80';
+        const lbl = document.createElement('label');
+        lbl.htmlFor = 'sts-fleet-cad-select';
+        lbl.className = 'text-[10px] font-semibold uppercase tracking-wider text-amber-300/90';
+        lbl.textContent = state.lang === 'en' ? '3D STS Fleet CAD Model (12 Variants)' : 'Mẫu Ngáng STS 3D CAD (12 Cấu Hình)';
+        const sel = document.createElement('select');
+        sel.id = 'sts-fleet-cad-select';
+        sel.className = 'w-full h-8 px-2 rounded bg-slate-950/90 border border-slate-700 text-[11px] text-slate-100 focus:border-amber-500 outline-none';
+        listSelectableStsFleetModels().forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = `${state.lang === 'en' ? m.labelEn : m.labelVi} (${m.tareT}t · SWL ${m.swlT}t)`;
+            sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+            const picked = getStsFleetModelById(sel.value);
+            if (!picked) return;
+            state.stsFleetModelId = picked.id;
+            state.stsSizeFt = picked.ft;
+            state.stsTwinLift = picked.mode.startsWith('twin_2x20');
+            state.stsSingleLift = picked.mode === 'single';
+            if (picked.mode === 'ohf') state.stsAttachMode = 'ohf';
+            if (state.gear?.beam) {
+                state.gear.beam.lengthM = picked.spanX;
+                state.gear.beam.widthM = picked.spanZ;
+                state.gear.beam.weightT = picked.tareT;
+                state.gear.beam.swlT = picked.swlT;
+            }
+            state.stsFleetTareT = picked.tareT;
+            state.stsFleetSwlT = picked.swlT;
+            deps.rebuildSpreaderVisuals?.();
+            deps.seatStsSpreaderToCargo?.();
+            deps.updateRiggingBOMUI?.();
+            updateStsBeamDimUI(deps);
+        });
+        wrap.append(lbl, sel);
+        stsPanel.appendChild(wrap);
+    }
+    const sel = document.getElementById('sts-fleet-cad-select');
+    if (sel && activeEntry && sel.value !== activeEntry.id) sel.value = activeEntry.id;
 }

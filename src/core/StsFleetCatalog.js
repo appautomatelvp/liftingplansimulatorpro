@@ -1,11 +1,12 @@
-// @purpose: Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (0 DOM, 0 Three.js)
+// @purpose: Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (?v=v56, tự trọng 8.5–23.5t & SWL 45–100t, 0 DOM/Three.js)
 export const STS_FLEET_BASE_URL = '/models/sts-fleet';
+export const STS_FLEET_ASSET_VERSION = 'v56';
 
 export const STS_FLEET_CATALOG = Object.freeze([
   { id: 'twin_20', mode: 'twin', ft: 20, outerL: 6.058, outerW: 2.438, spanX: 5.853, spanZ: 2.259, tareT: 8.5, swlT: 50, url: `${STS_FLEET_BASE_URL}/01_TwinLift_STS_20ft.glb`, labelVi: 'Ngáng STS Twin-Lift 20ft', labelEn: 'STS Twin-Lift Spreader 20ft' },
   { id: 'twin_30', mode: 'twin', ft: 30, outerL: 9.125, outerW: 2.438, spanX: 8.918, spanZ: 2.259, tareT: 9.8, swlT: 55, url: `${STS_FLEET_BASE_URL}/02_TwinLift_STS_30ft.glb`, labelVi: 'Ngáng STS Twin-Lift 30ft', labelEn: 'STS Twin-Lift Spreader 30ft' },
   { id: 'twin_40', mode: 'twin', ft: 40, outerL: 12.192, outerW: 2.438, spanX: 11.985, spanZ: 2.259, tareT: 11.2, swlT: 65, url: `${STS_FLEET_BASE_URL}/03_TwinLift_STS_40ft.glb`, labelVi: 'Ngáng STS Twin-Lift 40ft', labelEn: 'STS Twin-Lift Spreader 40ft' },
-  { id: 'twin_45', mode: 'twin', ft: 45, outerL: 13.716, outerW: 2.438, spanX: 13.557, spanZ: 2.259, tareT: 12.0, swlT: 65, url: `${STS_FLEET_BASE_URL}/04_TwinLift_STS_45ft.glb`, labelVi: 'Ngáng STS Twin-Lift 45ft', labelEn: 'STS Twin-Lift Spreader 45ft' },
+  { id: 'twin_45', mode: 'twin', ft: 45, outerL: 13.716, outerW: 2.438, spanX: 13.509, spanZ: 2.259, tareT: 12.0, swlT: 65, url: `${STS_FLEET_BASE_URL}/04_TwinLift_STS_45ft.glb`, labelVi: 'Ngáng STS Twin-Lift 45ft', labelEn: 'STS Twin-Lift Spreader 45ft' },
   { id: 'twin_2x20_cell', mode: 'twin_2x20_cell', ft: 40, outerL: 12.192, outerW: 2.438, spanX: 11.985, spanZ: 2.259, tareT: 11.5, swlT: 65, url: `${STS_FLEET_BASE_URL}/05_TwinLift_STS_2x20_Cell.glb`, labelVi: 'Ngáng STS Đôi 2×20ft Khít Hầm', labelEn: 'STS Twin 2×20ft Cell-Guide' },
   { id: 'twin_2x20_sep400', mode: 'twin_2x20_sep400', ft: 40, outerL: 12.592, outerW: 2.438, spanX: 12.385, spanZ: 2.259, tareT: 11.8, swlT: 65, url: `${STS_FLEET_BASE_URL}/06_TwinLift_STS_2x20_Sep400mm.glb`, labelVi: 'Ngáng STS Đôi 2×20ft Hở 400mm', labelEn: 'STS Twin 2×20ft Sep 400mm' },
   { id: 'single_40', mode: 'single', ft: 40, outerL: 12.192, outerW: 2.438, spanX: 11.985, spanZ: 2.259, tareT: 9.2, swlT: 45, url: `${STS_FLEET_BASE_URL}/07_SingleLift_STS_40ft.glb`, labelVi: 'Ngáng STS Đơn 40ft', labelEn: 'STS Single-Lift Spreader 40ft' },
@@ -23,8 +24,18 @@ export function getStsFleetModelById(id) {
   return STS_BY_ID.get(id) || null;
 }
 
+export function getStsFleetGlbUrl(entryOrId) {
+  const entry = typeof entryOrId === 'string' ? STS_BY_ID.get(entryOrId) : entryOrId;
+  if (!entry?.url) return '';
+  return `${entry.url}?v=${STS_FLEET_ASSET_VERSION}`;
+}
+
 export function listAllStsFleetUrls() {
   return STS_FLEET_CATALOG.map((m) => m.url);
+}
+
+export function listSelectableStsFleetModels() {
+  return STS_FLEET_CATALOG.filter((m) => m.id !== 'headblock_65t');
 }
 
 export function resolveStsFleetModelForState(state = {}, fit = {}) {
@@ -36,7 +47,7 @@ export function resolveStsFleetModelForState(state = {}, fit = {}) {
     if (ft <= 20) return STS_BY_ID.get('twin_20');
     if (ft <= 30) return STS_BY_ID.get('twin_30');
     if (ft >= 45) return STS_BY_ID.get('twin_45');
-    return STS_BY_ID.get('twin_40');
+    return (Number(state?.stsTwinGapM) || 0) >= 0.25 ? STS_BY_ID.get('twin_2x20_sep400') : STS_BY_ID.get('twin_2x20_cell');
   }
   if (ft <= 20) return STS_BY_ID.get('twin_20');
   if (ft <= 30) return STS_BY_ID.get('twin_30');

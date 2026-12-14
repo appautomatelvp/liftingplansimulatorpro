@@ -22,7 +22,7 @@
       - **2 đầu trước/sau:** Chiếu lưới phân đoạn **`12 × 12` segments** bằng Raycast trực tiếp bám sát mặt chỏm cầu cong `Tank_Vessel` tại vùng thoáng đối diện thang leo (`>= 140 mm` cách `ladderBBox`, trên hộp van xả đáy) ở `+0.0025 m`.
       - **`plate_iso_tank_data` (`300×200 mm`) & Tam giác Điện cao thế (`115 mm`):** Ốp trực tiếp lên dầm thép có sẵn của `Tank_Frame` (`<= 3 mm` Raycast, 0 thanh phụ).
 
-- [ ] **Pha 3 — Kích Hoạt 100% Ngáng STS Spreader 3D CAD Mới (QC Spreader Fleet) & Bộ Chọn Nhanh UI:**
+- [x] **Pha 3 — Kích Hoạt 100% Ngáng STS Spreader 3D CAD Mới (QC Spreader Fleet) & Bộ Chọn Nhanh UI:**
   - Kiểm tra đồng bộ 13 file `.glb` mới nhất từ `3Dmodels/SafeLift3D_STS_Fleet_CAD.zip` → `public/models/sts-fleet/` (cache-bust `?v=v56`).
   - Cập nhật `src/core/StsFleetCatalog.js`, `src/graphics/StsFleetCadLoader.js`, `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js`, `src/sim/session/modules/StsAndBeamModeUi.js`, `src/sim/session/modules/StsAttachAndSizeActions.js`:
     - **Sửa tận gốc lỗi ngáng cũ đè ngáng mới:** Trong `StsSpreaderMeshBuilder.js`, ưu tiên 100% đường nạp `StsFleetCadLoader` (13 mẫu `.glb` CAD thật) thay vì bị `customBeamMeshes['sts_spreader_*']` (`.obj` cũ) chặn; bỏ lớp `STS_OuterCornerPads` & `applyBrommaStsChassisFinish` vẽ đè lên CAD thật; ẩn/gỡ sạch placeholder procedural ngay khi `.glb` tải xong; gắn `userData.isStsCadModel = true` và đánh dấu `isSharedStsCache` chống dispose nhầm buffer dùng chung.

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 19:28 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 5ad52ac feat(v5.6-p1): align trailer bolster center to cargo corners (<=3mm) and hide merged static twistlock bands (3 minutes ago)
-Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 19:31 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 992e3ae feat(v5.6-p2): enforce single-source tag dedup, remove fake TankPlacardRack, wrap ISO Tank barrel 24x8 & end domes 12x12 (3 minutes ago)
+Tổng: 704 file, 130782 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -241,7 +241,7 @@ Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/standards/syntheticSling.js` | 112 |  🔒 |
 | `src/core/standards/wireRope.js` | 101 |  🔒 |
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
-| `src/core/StsFleetCatalog.js` | 45 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (0 DOM, 0 Three.js) |
+| `src/core/StsFleetCatalog.js` | 56 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (?v=v56, tự trọng 8.5–23.5t & SWL 45–100t, 0 DOM/Three.js) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
 | `src/core/TractorTrailerCoupler.js` | 219 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
@@ -301,7 +301,7 @@ Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SmoothGroundSlope.js` | 106 | Cập nhật góc nghiêng nền dốc mượt 60 FPS trực tiếp bằng transform kèm khối nêm nền 3D động (Zero-Rebuild, hiện khối 3D đầy đủ tức thì từ khung hình 1) |
 | `src/graphics/SolidShellSealer.js` | 112 | Bịt kín lõi/đáy rỗng và bật hai mặt vật liệu cho xe 3D và kiện hàng tránh nhìn xuyên |
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
-| `src/graphics/StsFleetCadLoader.js` | 162 | Bộ nạp Lazy-Load Meshopt & cache LRU (tối đa 4 mẫu) cho 13 mô hình .glb Ngáng chụp STS Fleet CAD |
+| `src/graphics/StsFleetCadLoader.js` | 188 | Bộ nạp mặc định 100% 13 mô hình .glb Ngáng STS Fleet CAD (?v=v56, cache LRU an toàn buffer, đo twistlockBottomY & headblockAttachY thực) |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/SurfaceConformalDecal.js` | 227 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
@@ -439,7 +439,7 @@ Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 149 | Ước tính tự trọng kết cấu dầm (gồm cả Khung OHF khi bật) và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu) |
 | `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 111 | Dựng 4/8 chốt gù Twistlock ISO và vòng đời cụm đồ họa Headblock + 8 sợi cáp tời cho Ngáng STS |
 | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 111 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |
-| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 178 | Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Khung quá khổ OHF 20/40/45ft, chân twistlock & ma ní) |
+| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 89 | Dựng 100% Ngáng STS Spreader 3D CAD mới mặc định (13 mẫu GLB Fleet CAD, ẩn sạch ngáng procedural cũ, khớp gù <=5mm & khung OHF) |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 611 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
@@ -576,8 +576,8 @@ Tổng: 704 file, 130776 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/SlingSlidersSync.js` | 191 | Đồng bộ toàn bộ thanh kéo chiều dài cáp (Upper/Lower/Hanger), chiều dài dầm, góc β/α/LAF, WLL và kích cỡ cáp lên UI |
 | `src/sim/session/modules/SlingTierLengthBinder.js` | 156 | Gắn sự kiện thanh kéo chiều dài và góc cáp Tầng 1 (Upper Bridle) và Tầng 2 (Lower Legs) |
 | `src/sim/session/modules/SlingWllUnitSafetyBinder.js` | 105 | Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ chuẩn an toàn ASME |
-| `src/sim/session/modules/StsAndBeamModeUi.js` | 171 | Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp) |
-| `src/sim/session/modules/StsAttachAndSizeActions.js` | 205 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
+| `src/sim/session/modules/StsAndBeamModeUi.js` | 227 | Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp) |
+| `src/sim/session/modules/StsAttachAndSizeActions.js` | 207 | Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1169 |  ⚠️>300 |
 | `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu) |

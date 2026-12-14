@@ -110,6 +110,8 @@ export function applyStsSpreaderSize(size, opts, deps) {
     const syncCargo = !(opts && opts.skipCargo === true) && (linked || !!(opts && opts.forceCargo));
     let ft = 40;
     const isTwin = (size === 'twin' || size === 'Twin');
+    if (opts && opts.fleetModelId) state.stsFleetModelId = opts.fleetModelId;
+    else state.stsFleetModelId = null;
     if (isTwin) {
         state.stsTwinLift = true;
         state.stsSizeFt = 40;
