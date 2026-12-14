@@ -151,6 +151,18 @@ export function computeAutoPlacementSlots(dims, targetKey, tagItem, matrix, opti
       yRelOverride: targetMeta?.y_rel_override || null,
       slotId: sid
     });
+    if (sid === 'tank_placard_4_sides' || sid === 'tank_sub_4_sides') {
+      const faces = [
+        ['pz', '+Z', [0, 0, 1]],
+        ['nz', '-Z', [0, 0, -1]],
+        ['px', '+X', [1, 0, 0]],
+        ['nx', '-X', [-1, 0, 0]]
+      ];
+      for (const [sfx, face, normal] of faces) {
+        out.push({ slotId: `${sid}_${sfx}`, face, pos: [...pos], normal, scale, desc_vi: slot.desc_vi || '', desc_en: slot.desc_en || '' });
+      }
+      continue;
+    }
     out.push({
       slotId: sid,
       face: slot.face,

@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 20:03 [feat] Hoan tat SafeLift3D v5.6: khoa khit gu <=3mm, diet trung EMPTY LIFT ONLY, dan than tru 24x8 & chom cau 12x12 ISO Tank, bat 100% Ngang STS 3D CAD moi (?v=v56), dai tu Demo dien anh 6 goc quay/4 kich ban, xoa 2 shim chet & xanh 6/6 cong (116/116 Vitest 649 tests + Playwright 1080p 3/3)
+- Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit trước đó: 544f333
+- File: TractorTrailerCoupler.js,TransportRigBuilder.js,TrailerTwistlockVisuals.js,CurvedSurfaceDecalHelper.js,SurfaceConformalDecal.js,ContainerMaritimeTagsHook.js,SafeLiftTagCatalog.js,MaritimeTagRandomizer.js,StsFleetCatalog.js,StsFleetCadLoader.js,StsSpreaderMeshBuilder.js,StsAndBeamModeUi.js,DemoTransportTimeline.js,DemoTimelineScript.js,DemoCameraRig.js,DemoSmoothTransitions.js,DemoTransportActions.js,DemoDirector.js,DemoHudOverlay.js,SYSTEM_3D_SPECS_AND_LINKING_SPEC.md,v56_twistlock_align_tank_sts_and_cinematic_demo.test.js
+
 ## 2026-12-14 19:04 [feat] SafeLift3D v5.5: Va 8 anh loi (Gu Twistlock Raycast bolster + an da ke, 45G1 diet trung HC, Bay R2 >=56mm, UN 4 chu so, ISO Tank khung gia do trang, 29P0 CSC Compact + OOG khit san go) & Dai tu Demo v5.5 (bo nen doc 0 deg + nhanh Xe/Mooc, 6/6 cong PASS)
 - Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit trước đó: cb7f918
 - File: TrailerTwistlockVisuals.js, TransportRigBuilder.js, JobsiteSiteVisuals.js, IsoDoorStencilRenderer.js, DynamicDataPlateRenderer.js, SurfaceConformalDecal.js, ContainerMaritimeTagsHook.js, ContainerAnatomyInspectorUi.js, DemoTransportActions.js, DemoTimelineScript.js, DemoSmoothTransitions.js, DemoCameraRig.js, DemoSceneActions.js, DemoDirector.js, v55_visual_polish_and_demo_overhaul.test.js

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 19:37 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 02819c8 feat(v5.6-p4): build 6-angle 4-branch cinematic Demo v5.6 (0 deg flat ground, precision set-down & destination twistlock lock) (3 minutes ago)
-Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 20:03 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 544f333 refactor(v5.6-p5): delete dead shims OpenTopIsoMesh/ReeferMachineryMesh (0 refs) and sync SYSTEM_3D_SPECS_AND_LINKING_SPEC.md to v5.6 (27 minutes ago)
+Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,7 +103,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
-| `e2e/v50_fleet_decals_twistlock.spec.js` | 161 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 189 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1–v5.4 (Ma trận 4/4 cổng, Ro-Ro 3 mảnh, Highway 45G1, AAA 6-DOF Kingpin & Cẩm nang 28U1 Half-Height/CSC động) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -207,7 +207,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/LiftMissionEngine.js` | 101 | Lõi tính toán thuần SI cho Lộ trình nâng hạ A → Waypoints → B, nội suy S-Curve mượt và xoay hướng kiện hàng (Target Yaw) |
 | `src/core/LiftPlanModel.js` | 1089 |  ⚠️>300 |
 | `src/core/LocalizedHardwareStress.js` | 100 | Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo ASME B30.26 |
-| `src/core/MaritimeTagRandomizer.js` | 178 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho đủ 35/35 Container ISO + ánh xạ bắt buộc mã 4 số UN theo nhóm IMDG (0 bảng UN cam trống, 0 DOM/Three.js) |
+| `src/core/MaritimeTagRandomizer.js` | 179 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho đủ 35/35 Container ISO + ánh xạ bắt buộc mã 4 số UN theo nhóm IMDG (0 bảng UN cam trống, 0 DOM/Three.js) |
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
 | `src/core/OhfSpecs.js` | 91 | Nguồn chân lý thuần SI (0 DOM/Three.js) cho 3 mẫu Khung Nâng Quá Khổ OHF (Over-Height Frame 20ft/40ft/45ft) gắn dưới Ngáng cẩu STS Spreader |
@@ -229,7 +229,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/RiggingPlanner.js` | 218 |  |
 | `src/core/RiskAssessmentReport.js` | 232 | Danh gia ma tran rui ro JSA/HSE dong (Dat nen, Goc Sling, Lech CoG, Gio, Kiem dinh) & Header/Footer/Watermark xuat PDF |
 | `src/core/RopeConstraint.js` | 115 |  |
-| `src/core/SafeLiftTagCatalog.js` | 173 | Bộ giải mã thuần SI chuẩn hóa mục tiêu đủ 35/35 Container ISO 6346 & tính tọa độ gắn Tem/Nhãn hàng hải có kẹp trần chống bay nóc (0 DOM, 0 Three.js) |
+| `src/core/SafeLiftTagCatalog.js` | 185 | Bộ giải mã thuần SI chuẩn hóa mục tiêu đủ 35/35 Container ISO 6346 & tính tọa độ gắn Tem/Nhãn hàng hải có kẹp trần chống bay nóc (0 DOM, 0 Three.js) |
 | `src/core/SimulationEngine.js` | 560 |  ⚠️>300 |
 | `src/core/standards/belowTheHook.js` | 141 |  🔒 |
 | `src/core/standards/chain.js` | 160 |  🔒 |
@@ -263,7 +263,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/ContainerAnatomyHotspots.js` | 186 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
 | `src/graphics/ContainerMaritimeTagsHook.js` | 226 | Gắn Stencil cửa sau 4 khoang, Single-Source-of-Truth diệt trùng tem/EMPTY LIFT ONLY, dán trụ 24×8 & chỏm cầu 12×12 ISO Tank & chống race condition (/app/ & /academy/) |
 | `src/graphics/ContainerPaintAndContrast.js` | 151 | Đổi màu sơn vỏ thép Container 3D (8 màu công nghiệp + màu tự do) & tự động đổi màu chữ Stencil tương phản cao chuẩn WCAG 2.1 trong 0ms |
-| `src/graphics/CurvedSurfaceDecalHelper.js` | 177 | Raycast 5 điểm khóa tem sóng tôn (+2mm), uốn trụ 24×8 & chiếu chỏm cầu 12×12 Tank_Vessel ISO Tank, đo tai khóa Door_Right_Pivot |
+| `src/graphics/CurvedSurfaceDecalHelper.js` | 212 | Raycast 5 điểm khóa tem sóng tôn (+2mm), uốn trụ 24×8 & chiếu chỏm cầu 12×12 Tank_Vessel ISO Tank, đo tai khóa Door_Right_Pivot |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
 | `src/graphics/DynamicDataPlateRenderer.js` | 193 | Sinh CanvasTexture động chuẩn ISO cho Biển CSC (Chuẩn & Compact Ngang 200×100mm cho 29P0), Biển Áp suất ISO Tank & Bảng UN Cam 4 chữ số (0 bảng trống, 0 in cứng 22G1) |
 | `src/graphics/ElevationRulerMath.js` | 117 | Thuật toán bắt điểm 3D cho thước đo cao độ (lưới khối + dây cáp mảnh + ma ní) |
@@ -634,7 +634,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
 | `src/ui/demo/DemoCameraRig.js` | 235 | Bộ điều khiển Camera Điện ảnh v5.6 (6 Góc Quay Điện Ảnh: HERO_LOW_SWEEP, TWISTLOCK_MACRO, TECH_INSPECT_ORBIT, TRANSFER_CHASE_TRACK, TOUCHDOWN_PRECISION, STORM_IMPACT_DRAMATIC + Frustum-Fit Box3) |
 | `src/ui/demo/DemoDirector.js` | 243 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
-| `src/ui/demo/DemoHudOverlay.js` | 189 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc) |
+| `src/ui/demo/DemoHudOverlay.js` | 195 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc) |
 | `src/ui/demo/DemoSceneActions.js` | 240 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoSmoothTransitions.js` | 226 | Bộ điều khiển nâng hạ S-Curve, dịch chuyển ngang êm sang làn đích & nội suy mượt 60 FPS gió/mưa/ánh sáng (KHÔNG nền dốc trong Demo v5.5) |
 | `src/ui/demo/DemoTimeLapseSky.js` | 217 | Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo |
@@ -779,6 +779,7 @@ Tổng: 703 file, 130993 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v53_aaa_transport_multibody_physics.test.js` | 181 | Bộ kiểm thử Golden định lượng AAA SafeLift3D v5.3 (Trọng lượng thực 18+32, Khớp Kingpin <=25mm, 0mm chìm sàn, 2 xe A/B không xuyên & Bứt gãy Kingpin + Móp + Reset 100%) |
 | `test/v54_strict_coupling_and_35iso_tags.test.js` | 198 | Golden Tests định lượng SafeLift3D v5.4 — Kiểm toán 100% Ma trận Khớp Nối 4/4 Cổng (0mm xuyên lốp/gầm, Ro-Ro 3 mảnh, SPMT 1-1), Đủ 35/35 Mã ISO, Biển CSC/Tank động & Bolt Seal Rod #3 |
 | `test/v55_visual_polish_and_demo_overhaul.test.js` | 212 | Golden Tests định lượng SafeLift3D v5.5 — Gù Twistlock Bolster Raycast & ẩn đà kê, 45G1/22R1/UN 4 số/Hover, ISO Tank Rack trắng & 29P0 CSC/OOG, Demo v5.5 (0° nền phẳng + Xe/Moóc) |
+| `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js` | 221 | Golden Tests v5.6 — Khóa khít gù <=3mm, diệt trùng EMPTY LIFT ONLY, dán thân trụ 24×8 & chỏm cầu 12×12 ISO Tank, 100% Ngáng STS 3D CAD, Demo 6 góc quay/4 kịch bản & dọn shim chết |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

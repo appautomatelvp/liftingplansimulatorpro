@@ -1,6 +1,6 @@
 # SafeLift3D v5.6 — Khóa Khít 0 mm Gù Xe–Container, Diệt Trùng Tem & Dán Thân Trụ ISO Tank, Kích Hoạt 100% Ngáng STS 3D Mới & Đại Tu Demo Điện Ảnh Kịch Tính
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo` (tách sạch từ `v5.5` `013a528`, đã tạo backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-191714122026 (test - safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo).zip`).
 - **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; **0% thương hiệu hãng thứ 3**; `shadowCasters < 1200`; `disposeObject3D` sạch VRAM.
 
@@ -43,7 +43,7 @@
   - Gỡ bỏ sạch tham chiếu tới `OpenTopIsoMesh.js` & `ReeferMachineryMesh.js` trong `src/sim/cargo/meshes/index.js`, `src/sim/cargo/specialty_meshes.js`, `src/sim/cargo/containers_iso.js`, `src/sim/cargo/meshes/IndustrialCargoBuilder.js` (giữ nguyên fallback siêu gọn cho test headless); kiểm tra grep đệ quy `0` tham chiếu toàn repo rồi xóa hẳn 2 file khỏi ổ cứng và Git index.
   - Rà soát & sửa sạch toàn bộ số liệu v5.3 lỗi thời ở các mục 2, 3, 4, 6, 7 trong `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` lên chuẩn v5.6 (`142` cặp `4/4` cổng, tách vai trò `17/18/15 moóc NON_LIFT`, `imdg_rear_door_left_bay2`, dán thân trụ ISO Tank `24×8`, 13 mẫu STS CAD mặc định, 4 kịch bản Demo điện ảnh).
 
-- [ ] **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + 4 Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
+- [x] **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + 4 Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
   - Tạo `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js` (`< 240` dòng), cập nhật `test/demo_mode_beat_sync.test.js`, `test/v55_visual_polish_and_demo_overhaul.test.js` & `e2e/v50_fleet_decals_twistlock.spec.js` (chụp đủ 4 ảnh 1920×1080: gù khóa khít 0 mm + `EMPTY LIFT ONLY` 1 dòng, ISO Tank `22T6` 0 thanh đỡ tự chế + tem uốn cong thân trụ, Ngáng STS 3D CAD mới ngồi khít nóc container, Demo `trailer_to_trailer` hạ đặt + khóa 4/4 gù trên Xe B).
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, kiểm chứng 0 diff `[LOCK-01..06]`, đồng bộ `CANVAS_BRIDGE_BLUEPRINT.md`, `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `HANDOFF.md` và chốt commit sạch.
 

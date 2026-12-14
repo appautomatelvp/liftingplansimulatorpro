@@ -104,21 +104,21 @@ export const DEMO_CUES = Object.freeze([
     params: { clearFirst: true, preset: 'night' }
   },
   {
-    tSec: 65.0, chapter: 3, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'lock', pitchTarget: 0.24, distMult: 1.06, focusMode: 'cargo',
+    tSec: 65.0, chapter: 3, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'lock', pitchTarget: 0.24, distMult: 1.06, focusMode: 'rig',
     vi: '⛈️ BÃO GIÓ CẤP 8–9 (21 m/s) · MƯA LỚN 85 mm/h & MA SÁT ƯỚT TRÊN BÃI PHẲNG 0.0°',
     en: '⛈️ FORCE 8–9 GALE (21 m/s) · 85 mm/h HEAVY RAIN & WET FRICTION ON FLAT 0.0° QUAY',
     action: 'setWeatherAndSway',
     params: { windMs: 21, gust: true, rainMmH: 85, rampSec: 2.8, sway: true }
   },
   {
-    tSec: 77.2, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.26, distMult: 1.02, focusMode: 'cargo',
+    tSec: 77.2, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.26, distMult: 1.04, focusMode: 'rig',
     vi: '💥 HỒI 5 · CẮT 1 NHÁNH CÁP DƯỚI — SÓNG QUẬT XPBD & MẤT CÂN BẰNG 6-DOF!',
     en: '💥 ACT 5 · 1-SLING RUPTURE — XPBD CABLE WHIP & 6-DOF DYNAMIC IMPACT!',
     action: 'cutDynamicCable',
     params: { clearFirst: true, preferTier: 'lower', fractureOn: true, shake: 0.28 }
   },
   {
-    tSec: 78.0, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'angle', targetYaw: 0.85, pitchTarget: 0.24, distMult: 0.90, focusMode: 'cargo',
+    tSec: 78.0, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'angle', targetYaw: 0.85, pitchTarget: 0.24, distMult: 1.04, focusMode: 'rig',
     vi: '🎥 CẬN CẢNH KỊCH TÍNH 3.2 GIÂY — CÁP ĐỨT XPBD, TIA LỬA & VA CHẠM SÀN BÊ TÔNG',
     en: '🎥 3.2s DRAMATIC ZOOM — XPBD PARTED SLING, SPARKS & CONCRETE FLOOR IMPACT',
     action: 'setFocusInspect',

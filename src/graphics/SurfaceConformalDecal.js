@@ -143,12 +143,12 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
     const plateZ = isCsc ? Math.max(-0.98, clearOppZ - 0.28) : clearOppZ;
     return { pos: [fL + 0.0025, tankGeo.frameMinY + 0.145, plateZ], normal: [1, 0, 0], scale: isCsc ? 0.72 : 0.85, snapToFrameBeam: true };
   }
-  // 3. ALL Side Decals (±Z): wrap conformally (24x8) DIRECTLY onto curved Tank_Vessel barrel at R + 0.0025m!
+  // 3. ALL Side Decals (±Z): wrap conformally (24x8) DIRECTLY onto open unobstructed Tank_Vessel barrel bay (clear of center vertical frame post at x=0!)
   if (Math.abs(nz) > 0.7) {
     const signZ = nz >= 0 ? 1 : -1;
     const isOrange = item.id.includes('orange_panel');
     const isSub = /foodstuffs|elevated_temperature|marine_pollutant/i.test(item.id);
-    const xPos = isOrange ? 0.36 : (isSub ? -0.44 : 0.0);
+    const xPos = isOrange ? 0.94 : (isSub ? -0.68 : 0.58);
     return {
       pos: [xPos, midY, vZ + signZ * (R + 0.0025)],
       normal: [0, 0, signZ],

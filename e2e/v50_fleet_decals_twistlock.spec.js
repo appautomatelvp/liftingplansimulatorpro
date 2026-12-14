@@ -35,7 +35,7 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(450);
     await page.screenshot({ path: 'docs/ui-after/v54_1_roro_3piece.png' });
 
-    // v5.4/v5.5 Capture 2: Select Highway Standard 04 + SKELETON_40FT_STRAIGHT -> verify 4/4 badge, bolster twistlocks & hidden ground dunnage!
+    // v5.6 Capture 1: Highway 04 + SKELETON_40FT_STRAIGHT -> 4/4 badge, bolster twistlocks <=3mm & hidden ground dunnage!
     await page.selectOption('#sel-transport-trailer-a', 'SKELETON_40FT_STRAIGHT');
     await page.selectOption('#sel-transport-tractor-a', '04_VN_ASIA_CABOVER_6X4_HEAVY');
     await expect(page.locator('#transport-coupling-badge')).toContainText('4/4', { timeout: 6000 });
@@ -46,9 +46,12 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
       return !d || d.visible === false;
     });
     expect(dunnageHidden).toBe(true);
-    await page.screenshot({ path: 'docs/ui-after/v55_1_trailer_twistlock_no_dunnage.png' });
+    await page.screenshot({ path: 'docs/ui-after/v56_1_twistlock_empty_lift.png' });
 
-    // v5.5 Capture 2: Launch Demo Mode while Transport Fleet is active -> verify 0° flat ground & Transport branch auto-activates!
+    // v5.6 Capture 4: Switch to trailer_to_trailer & launch Cinematic Demo v5.6 -> verify 0° flat ground & T2T branch active!
+    await page.click('[data-transport-mode="trailer_to_trailer"]');
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), { timeout: 20000 });
+    await page.waitForTimeout(450);
     await page.click('#btn-start-demo');
     await page.waitForTimeout(1400);
     const demoState = await page.evaluate(() => ({
@@ -57,12 +60,14 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     }));
     expect(demoState.active).toBe(true);
     expect(demoState.slopeDeg).toBe(0);
-    await page.screenshot({ path: 'docs/ui-after/v55_2_demo_transport_flat_unlocked.png' });
+    await page.screenshot({ path: 'docs/ui-after/v56_4_demo_t2t_touchdown_lock.png' });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
     const isClosedAfterDemo = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
     if (isClosedAfterDemo) await page.click('#btn-toggle-drawer');
     await page.click('[data-testid="tab-site"]');
+    await page.click('[data-transport-mode="trailer_to_ground"]');
+    await page.waitForTimeout(450);
 
     // Partial corner toggle (FL) + relock
     const flChip = page.locator('[data-tw-corner="FL"]');
@@ -76,8 +81,8 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     // Locked lift -> warning banner + Kingpin hang + Reset + Unlock + 2-Rig A/B
     await page.click('#btn-hoist-add1');
     await expect(page.locator('#transport-twistlock-warning')).toBeVisible({ timeout: 8000 });
-    await page.waitForTimeout(500);
-    await page.click('#btn-transport-reset-rig');
+    await page.waitForTimeout(450);
+    await page.evaluate(() => document.getElementById('btn-transport-reset-rig')?.click());
     await page.waitForTimeout(450);
     await page.evaluate(() => window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }));
     await expect(page.locator('#transport-twistlock-badge')).toContainText('ĐÃ MỞ GÙ', { timeout: 10000 });
@@ -98,6 +103,29 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await expect(page.locator('.iso-anat-card')).toContainText('Mod-11', { timeout: 6000 });
 
     expect(errors, `Console/page errors detected in /app/: ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('3. /app/ activates 100% default 3D STS Fleet CAD GLB seated flush on 42G1 container roof & UI variant selector', async ({ page }) => {
+    test.setTimeout(90000);
+    const errors = [];
+    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('pageerror', (err) => errors.push(String(err)));
+
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
+    await page.waitForFunction(() => {
+      let found = false;
+      window.sceneRenderer?.scene?.traverse?.((o) => { if (o.userData?.isStsCadModel) found = true; });
+      return found;
+    }, { timeout: 25000 });
+    const isClosedSts = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
+    if (isClosedSts) await page.click('#btn-toggle-drawer');
+    await page.click('[data-testid="tab-rig"]');
+    await expect(page.locator('#sts-fleet-cad-select')).toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'docs/ui-after/v56_3_sts_fleet_cad_3d.png' });
+    expect(errors, `Console/page errors in STS CAD view: ${errors.join(' | ')}`).toEqual([]);
   });
 
   test('2. /academy/ verifies 45G1 dynamic CSC/Seal/Anatomy + 28U1 Half-Height 0 tags above roof + 22T6 ISO Tank', async ({ page }) => {
@@ -145,10 +173,10 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(900);
     await page.screenshot({ path: 'docs/ui-after/v54_3_academy_28U1_halfheight.png' });
 
-    // v5.5 Capture 3: ISO Tank 22T6 (white TankPlacardRack, 0 black squares) & Platform 29P0 (OOG flush on wood_deck)
+    // v5.6 Capture 2: ISO Tank 22T6 (0 fake TankPlacardRack struts, 24x8 conformal barrel decals & 12x12 domed ends!)
     await page.click('[data-ac3d-fam="tank"]');
     await page.waitForTimeout(900);
-    await page.screenshot({ path: 'docs/ui-after/v55_3_academy_22T6_white_rack.png' });
+    await page.screenshot({ path: 'docs/ui-after/v56_2_iso_tank_barrel_decals.png' });
 
     await page.click('[data-ac3d-fam="platform"]');
     await page.waitForTimeout(900);

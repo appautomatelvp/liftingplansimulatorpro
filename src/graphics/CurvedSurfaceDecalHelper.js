@@ -61,7 +61,44 @@ function enablePolygonOffset(obj) {
   });
 }
 
-/** Conforms a flat decal quad onto a horizontal cylindrical shell (ISO Tank Tank_Vessel) using 24x8 segments at R + 2.5mm. */
+function buildConformalBasePlane(THREE, obj, segsU, segsV) {
+  const srcPos = obj.geometry.attributes?.position;
+  const bb = obj.geometry.boundingBox;
+  const w = Math.max(0.05, bb.max.x - bb.min.x), h = Math.max(0.05, bb.max.y - bb.min.y);
+  // Detect 4-vertex 45°-rotated IMDG diamond quad (v = (0,±r), (±r,0)) to preserve exact diamond silhouette & glTF UVs!
+  let isDiamond = false;
+  if (srcPos && srcPos.count === 4 && Math.abs(w - h) < 0.015) {
+    let tipHits = 0;
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(srcPos.getX(i)) < 0.01 || Math.abs(srcPos.getY(i)) < 0.01) tipHits++;
+    }
+    isDiamond = tipHits === 4;
+  }
+  const side = isDiamond ? w / Math.SQRT2 : w;
+  const plane = new THREE.PlaneGeometry(side, isDiamond ? side : h, segsU, segsV);
+  const pos = plane.attributes.position, uv = plane.attributes.uv;
+  const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+  const isGltfTex = Boolean(mat?.map && mat.map.flipY === false);
+  const halfDiag = Math.max(0.05, w * 0.5);
+  for (let i = 0; i < pos.count; i++) {
+    if (isDiamond) {
+      const px = pos.getX(i), py = pos.getY(i);
+      const rx = (px - py) * Math.SQRT1_2, ry = (px + py) * Math.SQRT1_2;
+      pos.setXY(i, rx, ry);
+      if (uv) {
+        const u = 0.5 + (rx / halfDiag) * 0.488;
+        const v = isGltfTex ? (0.5 - (ry / halfDiag) * 0.488) : (0.5 + (ry / halfDiag) * 0.488);
+        uv.setXY(i, u, v);
+      }
+    } else if (isGltfTex && uv) {
+      uv.setY(i, 1 - uv.getY(i));
+    }
+  }
+  if (uv) uv.needsUpdate = true;
+  return plane;
+}
+
+/** Conforms a flat decal quad (or 45° IMDG diamond) onto a horizontal cylindrical shell (ISO Tank Tank_Vessel) using 24x8 segments at R + 2.5mm. */
 export function conformDecalToCylinder(THREE, tagObj, { radiusM = 1.076, radialOffsetM = 0.0025, segsU = 24, segsV = 8 } = {}) {
   if (!THREE || !tagObj || !(radiusM > 0.2)) return false;
   const R = radiusM + radialOffsetM;
@@ -72,8 +109,7 @@ export function conformDecalToCylinder(THREE, tagObj, { radiusM = 1.076, radialO
     obj.geometry.computeBoundingBox();
     const bb = obj.geometry.boundingBox;
     if (!bb || Math.abs(bb.max.z - bb.min.z) > 0.03) return;
-    const w = Math.max(0.05, bb.max.x - bb.min.x), h = Math.max(0.05, bb.max.y - bb.min.y);
-    const curved = new THREE.PlaneGeometry(w, h, segsU, segsV);
+    const curved = buildConformalBasePlane(THREE, obj, segsU, segsV);
     const pos = curved.attributes.position, nrm = curved.attributes.normal;
     for (let i = 0; i < pos.count; i++) {
       const vx = pos.getX(i), vy = pos.getY(i), theta = vy / R;
@@ -90,7 +126,7 @@ export function conformDecalToCylinder(THREE, tagObj, { radiusM = 1.076, radialO
   return wrappedAny;
 }
 
-/** Projects a flat decal (12x12 grid) via per-vertex Raycast directly onto curved domed end head of ISO Tank Tank_Vessel (+2.5mm). */
+/** Projects a flat decal (12x12 grid, preserving 45° IMDG diamond) via per-vertex Raycast directly onto curved domed end head of ISO Tank Tank_Vessel (+2.5mm). */
 export function projectDecalOntoDomedSurface(THREE, tagObj, {
   vesselMeshes = [], hostGroup = null, localPos = [0, 1.32, 0], localNormal = [1, 0, 0],
   domeRadiusM = 1.35, segsU = 12, segsV = 12, clearanceM = 0.0025
@@ -112,8 +148,7 @@ export function projectDecalOntoDomedSurface(THREE, tagObj, {
     obj.geometry.computeBoundingBox();
     const bb = obj.geometry.boundingBox;
     if (!bb || Math.abs(bb.max.z - bb.min.z) > 0.03) return;
-    const w = Math.max(0.05, bb.max.x - bb.min.x), h = Math.max(0.05, bb.max.y - bb.min.y);
-    const grid = new THREE.PlaneGeometry(w, h, segsU, segsV), pos = grid.attributes.position;
+    const grid = buildConformalBasePlane(THREE, obj, segsU, segsV), pos = grid.attributes.position;
     let centerDepth = null;
 
     if (canRay) {

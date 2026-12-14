@@ -68,7 +68,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const creditEl = doc.getElementById('demo-music-credit');
   const eqBars = Array.from(doc.querySelectorAll('#demo-eq-bars .demo-eq-bar'));
 
-  let chapterBtns = [];
+  let chapterBtns = [], renderedChapters = null;
   let lastState = { active: false, paused: false, muted: false, audioMode: 'music', chapterIndex: 0, cue: null };
 
   const renderChapterButtons = (chapters) => {
@@ -85,7 +85,8 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
       return btn;
     });
   };
-  renderChapterButtons(director.getChapters());
+  renderedChapters = director.getChapters();
+  renderChapterButtons(renderedChapters);
 
   const syncTopButton = () => {
     if (!topBtn) return;
@@ -103,6 +104,10 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const syncState = (st) => {
     lastState = { ...lastState, ...st };
     const vi = isViLang(win);
+    if (st?.chapters && st.chapters !== renderedChapters) {
+      renderedChapters = st.chapters;
+      renderChapterButtons(renderedChapters);
+    }
     hudEl.classList.toggle('is-visible', Boolean(lastState.active));
     syncTopButton();
     if (captionEl && lastState.cue) {
@@ -160,7 +165,8 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
     }
   };
   const onLangChange = () => {
-    renderChapterButtons(director.getChapters());
+    renderedChapters = director.getChapters();
+  renderChapterButtons(renderedChapters);
     syncState(lastState);
   };
 

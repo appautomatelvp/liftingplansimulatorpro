@@ -162,14 +162,15 @@ export function generateCompliantContainerTags({
 
   for (const tagId of chosenIds) {
     const item = itemById.get(tagId);
+    const isTankHolder = tagId === 'holder_iso_tank_placard_3d';
     const slots = computeAutoPlacementSlots({ L, W, H }, targetKey, item, placementMatrix, { verticalOrigin });
     for (const s of slots) {
-      if (occupiedSlots.has(s.slotId)) continue;
+      if (!isTankHolder && occupiedSlots.has(s.slotId)) continue;
       if (isWallFolded && (s.face === '+X' || s.face === '-X')) continue;
       if (isFlatOrPlatform && (s.face === '+Z' || s.face === '-Z') && !(s.slotId.includes('rail') || s.slotId.includes('corner') || s.slotId.includes('cargo_'))) continue;
       if (isOpenSide && s.face === '+Z' && !s.slotId.includes('rail')) continue;
       if (isDoubleDoor && s.face === '-X' && s.slotId === 'front_bulkhead_upper') continue;
-      occupiedSlots.add(s.slotId);
+      if (!isTankHolder) occupiedSlots.add(s.slotId);
       placements.push({ item, slot: s, resolvedUnNumber: item.id.includes('orange_panel') ? (resolvedUnNumber || resolveUnNumberForImdg(primaryImdgId, item.id, seed)) : null });
     }
   }

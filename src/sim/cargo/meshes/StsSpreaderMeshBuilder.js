@@ -39,7 +39,7 @@ export function buildStsSpreaderMeshes(deps) {
     spreaderRootGroup.userData.stsSwlT = fleetEntry.swlT;
   }
 
-  // v5.6: 100% DEFAULT to 13-model 3D STS Fleet CAD GLBs (never shadowed by legacy customBeamMeshes .obj!)
+  // v5.6: 100% DEFAULT to 13-model 3D STS Fleet CAD GLBs (never shadowed by legacy OBJ loaders!)
   mountStsFleetCadIntoGroup({
     spreaderRootGroup,
     fleetEntry,
