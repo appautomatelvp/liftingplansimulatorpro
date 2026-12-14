@@ -7,6 +7,10 @@ import {
   tierFloorY,
   multiTierStructuralSep
 } from '../src/sim/physics/beams/MultiTierRiggingLayout.js';
+import {
+  resolveNormalHoistFriction,
+  applyNormalHoistTaglineImpulse
+} from '../src/rigging/NormalHoistPhysicsSync.js';
 
 describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FPS Perf', () => {
   it('1. spatial8 3-tier beam lifts 16t cargo >= 2.0m cleanly with 8 taut legs and intact tier separation', () => {
@@ -75,5 +79,43 @@ describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FP
     const sumLegT = legs.reduce((s, c) => s + (c.tensionT || 0), 0);
     expect(sumLegT).toBeGreaterThan(20.0 * 0.9);
     expect(sumLegT).toBeLessThan(20.0 * 1.15);
+  });
+
+  it('3. NormalHoistPhysicsSync adapts dry/wet friction and applies unilateral tagline pull only when taut', () => {
+    const dryConcrete = resolveNormalHoistFriction({ cargoMaterialClass: 'forged_steel', siteSurface: 'concrete', weather: { rainMmH: 0 } }, {});
+    const wetConcrete = resolveNormalHoistFriction({ cargoMaterialClass: 'forged_steel', siteSurface: 'concrete', weather: { rainMmH: 25 } }, {});
+    expect(dryConcrete).toBeCloseTo(0.40, 2);
+    expect(wetConcrete).toBeCloseTo(0.25, 2);
+    expect(wetConcrete).toBeLessThan(dryConcrete);
+
+    const drySteel = resolveNormalHoistFriction({ cargoMaterialClass: 'forged_steel', siteSurface: 'forged_steel', weather: { rainMmH: 0 } }, {});
+    const wetSteel = resolveNormalHoistFriction({ cargoMaterialClass: 'forged_steel', siteSurface: 'forged_steel', weather: { rainMmH: 25 } }, {});
+    expect(drySteel).toBeCloseTo(0.15, 2);
+    expect(wetSteel).toBeCloseTo(0.08, 2);
+
+    // Tagline slack near origin (1 tagline at +X operator=8m, anchor=+2.76m -> dist=5.24 < rest=7.4) -> 0 force
+    const vSlack = new THREE.Vector3(0, 0, 0);
+    const resSlack = applyNormalHoistTaglineImpulse({
+      state: { L: 6, taglineCount: 1, taglineHandlerDistM: 8 },
+      phy: { groundClearance: 2.0, cargoPos: new THREE.Vector3(0, 3.0, 0) },
+      dt: 1 / 60,
+      invMass: 1 / 10000,
+      vCom: vSlack
+    });
+    expect(resSlack.applied).toBe(false);
+    expect(resSlack.tensionN).toBe(0);
+
+    // Cargo drifts -5m in X -> stretched past restLengthM -> pulls +X back toward operator
+    const vTaut = new THREE.Vector3(0, 0, 0);
+    const resTaut = applyNormalHoistTaglineImpulse({
+      state: { L: 6, taglineCount: 1, taglineHandlerDistM: 8 },
+      phy: { groundClearance: 2.0, cargoPos: new THREE.Vector3(-5.0, 3.0, 0) },
+      dt: 1 / 60,
+      invMass: 1 / 10000,
+      vCom: vTaut
+    });
+    expect(resTaut.applied).toBe(true);
+    expect(resTaut.tensionN).toBeGreaterThan(0);
+    expect(vTaut.x).toBeGreaterThan(0);
   });
 });

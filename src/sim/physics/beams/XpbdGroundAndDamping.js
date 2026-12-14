@@ -14,7 +14,7 @@ import { keepSolidsApart } from './BeamSolidDepenetration.js';
 
 export function stepXpbdSubstepContactsAndDamping(ctx, deps) {
     const {
-        THREE, state, phy, G_EARTH,
+        THREE, state, phy, RIG, G_EARTH,
         supportY, supportNormal, cableInvMass, alphaFromTorque,
         simAudio, integrateBrokenCableStubs
     } = deps;
@@ -150,6 +150,9 @@ export function stepXpbdSubstepContactsAndDamping(ctx, deps) {
     omega.multiplyScalar(Math.exp(-dt * cargoDamp));
     vCom.x *= Math.exp(-dt * planDamp);
     vCom.z *= Math.exp(-dt * planDamp);
+    if (airborne && RIG && RIG.applyNormalHoistTaglineImpulse) {
+        RIG.applyNormalHoistTaglineImpulse({ state, phy, dt, invMass, vCom });
+    }
     if (omega.length() > 2.8) omega.setLength(2.8);
     if (vCom.length() > 14.0) vCom.setLength(14.0);
     (phy.beams || []).forEach(b => {

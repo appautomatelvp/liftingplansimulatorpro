@@ -52,7 +52,9 @@ export function runXpbdFrame(frameDt, deps) {
     const slideCogX = cogX + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.x * 0.72 : 0);
     const slideCogZ = cogZ + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.z * 0.72 : 0);
     const invI = inertiaInverseAboutCog(mass, L, W, H, slideCogX, cogY, slideCogZ);
-    const mu = state.groundId === 'soil' ? 0.62 : (state.groundId === 'rough' ? 0.48 : 0.5);
+    const mu = (RIG && RIG.resolveNormalHoistFriction)
+        ? RIG.resolveNormalHoistFriction(state, phy)
+        : (state.groundId === 'soil' ? 0.62 : (state.groundId === 'rough' ? 0.48 : 0.5));
     (phy.cables || []).forEach(c => { c._sum = 0; c._n = 0; });
 
     syncCableRest(false, deps);
