@@ -1,36 +1,32 @@
-# SafeLift3D v5.3 — Đại tu Vật lý AAA Đa vật thể Đầu kéo–Rơ-moóc (Single-World Rapier3D CCD, Trọng lượng thực, Bứt gãy Kingpin & Móp Hư hỏng Khi Rơi)
+# SafeLift3D v5.4 — Tái Kiến Trúc Ma Trận Liên Kết Thực Tế (Strict Typed-Socket Coupling, 0 mm Xuyên Gầm/Bánh Xe & Chuẩn Hóa Tem/Seal/CSC Động Cho Đủ 35 Mã ISO)
 
-- **STATUS:** `DONE`
-- **Nhánh thực thi:** `draft/safelift3d-v5-3-aaa-transport-physics` (tách từ mốc `v5.2` đã xanh 6/6 cổng, có backup checkpoint)
-- **Mở khóa có kiểm soát `[LOCK-01]` (đã được Founder phê duyệt):** Chỉ bổ sung API tối thiểu vào `src/core/physics-world/RapierBackend.js` (`<= 250` dòng: `generic` joint khóa 3 trục tịnh tiến `Tx/Ty/Tz` + giới hạn góc Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`) và `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng: nâng `substeps = 8`). **KHÓA CỨNG LẠI `[LOCK-01]`** trong `STATE.md` ngay sau khi pass toàn bộ Golden Tests. **0 chạm `[LOCK-02..06]`**.
-- **Chẩn đoán nguyên nhân gốc 4 lỗi v5.1 đã bắt tại trận:**
-  1. **Lỗi tách rời 2–3 m & chìm âm sàn (`Y < 0`):** `TransportTractorBody_A` đặt tâm pivot Three.js tại `(0,0,0)` trong khi mesh đầu kéo nằm lệch `+5.5 m` bên trong → xoay `-20°` quanh `(0,0,0)` kéo mũi đầu kéo cắm `-1.88 m` dưới sàn và xé rời mâm kéo `2.5 m`! **Cách sửa tận gốc:** đặt tâm pivot Three.js trùng khít `worldBodyOrigin` (và áp dụng công thức ngược `meshOrigin = worldPos - R(q) * localOffset`) + **Post-Solve Hard Floor Clamp (`minY >= -0.008 m`)**.
-  2. **Lỗi xuyên thùng xe / xuyên Xe B:** Bổ sung đầy đủ **5 khối Compound Collider cho Đầu kéo** + **4 khối cho Rơ-moóc** trong **cùng 1 Rapier3D World** cho cả Xe A & Xe B (khoảng cách tim `>= 5.2 m`), kích hoạt va chạm rắn kể cả khi gù đã mở (`UNLOCKED`).
+- **STATUS:** `ACTIVE`
+- **Nhánh thực thi:** `draft/safelift3d-v5-4-strict-linking-and-iso-profiles` (tách từ mốc `v5.3` xanh 6/6 cổng, có backup checkpoint)
+- **Khóa `[LOCK-01..06]` & Physics Quarantine:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM, 0 Three.js); mọi file mới/sửa `< 250` dòng; **0% thương hiệu hãng thứ 3**; `shadowCasters < 1200`.
+- **Phát hiện thực địa từ đo `.glb` thật (`22G1` `Door_Right_Pivot` `Rod #3`):**
+  - Cụm tai khóa & tay gạt ngang của cột khóa trong cửa phải (`Rod #3`) nằm thực tế tại **`Y ≈ 0.657 m`**, **`Z ≈ 0.748 m`**, **`X ≈ 0.031–0.049 m`** (v5.2 trước đó dùng công thức ước lượng `Y = 0.86 m`, cao hơn lẫy thật `~20 cm`!). Pha 3 sẽ quét chính xác trực tiếp cụm lẫy & tay gạt ngang `Rod #3` từ đỉnh geometry để khóa Bolt Seal `<= 3 mm` và móc Hanging Tag ôm khít thanh ngang tay cầm!
 
-## Các bước thực thi (5 Pha MVP — mọi file < 250 dòng)
+## Các bước thực thi (4 Pha MVP — mọi file < 250 dòng)
 
-- [x] **Pha 1 — Hồ sơ Trọng lượng thực SI, CoG & 5+4 Compound Colliders chính xác tới từng bánh (`src/core/`):**
-  - Cập nhật `src/core/TransportPhysicsProfile.js` (`< 240` dòng, thuần SI):
-    - Áp trọng lượng thực theo phân khúc cho đủ **18 Đầu kéo** (`4×2`: `6,800–7,500 kg`, `6×4`: `8,400–9,600 kg`, `8×4`: `11,200–13,200 kg`, CoG lệch trước Fifth-Wheel `1.6–2.2 m`, `Y ≈ 1.05 m`) & **32 Rơ-moóc** (`20ft xương`: `3,600–4,200 kg`, `40/45ft xương`: `5,500–6,400 kg`, `Flatbed 40ft`: `7,000–8,200 kg`, `Lowboy`: `10,500–16,000 kg`, CoG `55–60%` về đuôi, `Y ≈ 0.78–0.92 m`).
-    - Xây hàm thuần `buildVehicleCompoundColliders(spec)` sinh đủ **5 khối đầu kéo** (Cabin+Cản trước, Chassis+Fifth-Wheel, Bánh trước `Y=0`, Bánh sau `Y=0`, Bình dầu/Bậc) và **4 khối rơ-moóc** (Dầm sàn `deckTopY`, Cổ ngỗng, Cụm bánh sau `Y=0`, Chân chống+Cản sau), kèm `computeLowestWorldCornerY(boxes, tf)` cho Hard Floor Guard.
+- [x] **Pha 1 — Ma Trận Khớp Nối Nghiêm Ngặt Đầu Kéo ↔ Rơ-Moóc ↔ Hàng Hóa (`src/core/`):**
+  - Tạo mới `src/core/TransportCompatibilityMatrix.js` (`< 230` dòng, thuần SI):
+    - Phân vai tường minh 18 tài sản Đầu kéo (`vehicleRole`: `tractor` vs `adapter` `17_RORO_GOOSENECK_40T` vs `ppu_module` `18_SPMT_DETACHABLE_PPU_360KW` vs `specialized_non_container` `10/15/16`) và `couplingClass` (`FW_STD_HIGHWAY`, `FW_LOWDECK_MEGA`, `FW_PORT_TERMINAL`, `FW_HEAVY_3_5IN`, `RORO_GOOSENECK_CHAIN`, `SPMT_PPU_FLANGE`, `STINGER_AUTO`).
+    - Phân vai 32 Rơ-moóc theo `liftCapability` (`ISO_CONTAINER_FLEET` 9 moóc chuyên container, `PROJECT_OOG_FLEET` 8 moóc dự án/OOG, `NON_LIFT_REFERENCE` 15 moóc thùng kín/bồn/ben loại sạch khỏi kịch bản cẩu container).
+    - Cổng kiểm toán 4 chiều `validateCouplingPair3D(tractor, trailer)`: (1) Cùng `couplingClass`, (2) Chiều cao mâm kéo `|anchorY - kpY| <= 0.14 m` (hoặc hành trình thủy lực `FW_PORT_TERMINAL [0.94..1.40] m`), (3) Khe quay cua SAE J701 (`gapStraight >= 0.65 m` & `swing45 >= 0.15 m`), (4) **Chống xuyên 3D Gầm & Bánh xe** (`trailerFrontUndersideY >= tractorRearWheelTopY + 0.04 m` & `landingGearX` lùi sau đuôi chassis đầu kéo `>= 0.25 m`). Loại bỏ ngay mọi cặp rớt 1 trong 4 cổng — tuyệt đối không ép ghép bằng fallback!
+  - Cập nhật `src/core/TransportFleetCatalog.js` & `src/core/TractorTrailerCoupler.js` sử dụng nguồn chân lý từ `TransportCompatibilityMatrix.js`, hỗ trợ `adapter` cho tổ hợp 3 mảnh Ro-Ro và `ppu_module` 1-1 cho SPMT.
 
-- [x] **Pha 2 — Mở khóa tối thiểu `[LOCK-01]`, Khớp Kingpin Cứng 0 mm & Bứt gãy Chốt Quá tải (`125 kN` + Fatigue):**
-  - Cập nhật tối thiểu `src/core/physics-world/RapierBackend.js` (`<= 250` dòng) & `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng): nâng `substeps = 8`, `solverIterations = 16`, thêm khớp `generic` khóa `Tx/Ty/Tz` + angular limits Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`.
-  - Đại tu `src/rigging/TransportMultibodyPhysics.js` (`< 245` dòng):
-    - Đồng bộ Three.js ↔ Rapier3D đúng tâm pivot (`0.000 mm` lệch, khoảng cách Kingpin ↔ Fifth-Wheel luôn `<= 0.025 m` trước khi gãy!).
-    - Áp dụng **Post-Solve Hard Floor Guard** cho tất cả thân xe A/B & moóc A/B (`minY >= -0.008 m`).
-    - Tính lực kéo đứng + mỏi treo ngược `F_kingpin = m_tractor * (g + max(0, ay)) * (1 + 0.025 * |pitchDeg|) + F_impact` so với `F_break = 125 kN`; khi quá tải / treo `> 0.35 m` quá `1.8–3.5 s` (bật mặc định, có nút tắt) → hủy khớp (`KINGPIN_SHEARED`), tạo xung giật ngược Newton III, đầu kéo rơi tự do `-9.81 m/s²` xuống sàn bê tông!
+- [ ] **Pha 2 — Dựng Tổ Hợp 3 Mảnh Ro-Ro, 1-1 SPMT & Bộ Lọc UI 2 Chiều (`src/graphics/`, `src/ui/`):**
+  - Cập nhật `src/graphics/TransportRigBuilder.js` & `src/rigging/TransportMultibodyPhysics.js`: khi chọn `PORT_ROLL_TRAILER_RORO` tự nạp `08_RORO_HEAVY_4X4` + chèn `17_RORO_GOOSENECK_40T` đúng khớp nối (0 mm xuyên bánh sau); khi chọn `SPMT_6AXLE_PPU` tự gắn `18_SPMT_DETACHABLE_PPU_360KW` vào đúng mặt bích mũi.
+  - Cập nhật `src/ui/TransportScenarioPanel.js`: dropdown Rơ-moóc chỉ liệt kê moóc chở được kiện hàng đang chọn; dropdown Đầu kéo tự lọc chỉ giữ các đầu kéo vượt qua **4/4 cổng `validateCouplingPair3D`** (kèm badge `Chuẩn khớp · Khe cua · Lốp-Gầm · 0mm xuyên`); nút **Đổi cặp ngẫu nhiên** chỉ chọn trong tập `VALID 4/4`.
 
-- [x] **Pha 3 — Va chạm Hư hỏng AAA, Móp Lưới Thật & Phục hồi 100% khi Reset:**
-  - Tạo mới `src/rigging/TransportImpactDestruction.js` (`< 220` dòng): phát hiện va đập `v_impact > 1.8 m/s`, tính động năng $E_k = \frac{1}{2} m v^2$, gọi `DynamicMeshDentingEngine` nén lún cục bộ cabin/cản/thành moóc (`0.18–0.35 m`) + vết trầy tối màu, phát tia lửa + bụi bê tông (`ImpactDestructionFX`), dán decal nứt sàn (`spawnFloorImpactDecal`), rung camera nhẹ & âm thanh va đập CC0 (`PhysicsImpactAudio.js`).
-  - Nối `healAll()` vào `src/sim/session/modules/FullResetHealHelper.js` & cập nhật `src/ui/TransportHazardHud.js` hiển thị `% Hư hại`, lực va đập đỉnh (`kN`), trạng thái `KINGPIN SHEARED — TRACTOR DROPPED!` & bài học an toàn.
+- [ ] **Pha 3 — Chuẩn Hóa Đủ 35/35 Mã ISO Trong Ma Trận Tem, Biển CSC/Tank Động & Seal Đúng Tay Gạt Ngang `Rod #3`:**
+  - Tạo mới `src/graphics/DynamicDataPlateRenderer.js` (`< 190` dòng): sinh **CanvasTexture động 512×588** cho `plate_csc_combined` (in đúng `ISOU...`, đúng mã ISO hiện tại `45G1/22U6/42P3/28U1/22T8/LEG1`, đúng `maxGrossKg/tareKg/payloadKg` — **0 lần in nhầm `22G1`**) và cho `plate_iso_tank_data` (`22T6: T11 · 24,000 L · 4.0 BAR`, `22T8: T50 · 24,500 L · 22.0 BAR`, `42T6: T11 · 44,000 L · 4.0 BAR`).
+  - Cập nhật `public/models/maritime-tags/placement_matrix.json`, `src/core/SafeLiftTagCatalog.js` & `src/core/MaritimeTagRandomizer.js`:
+    - Ánh xạ tường minh đủ **35/35 mã ISO** sang đúng Target Profile (`Dry_10ft_Offshore`, `Dry_Std`, `Dry_HC`, `Dry_DoubleDoor`, `Dry_OpenSide`, `Dry_PalletWide_HC`, `Bulk_Vent_Std`, `Reefer_Std/HC`, `OpenTop_Std/HC`, `HalfHeight_OpenTop` `28U1` dùng `y_rel = 0.52` + clamp `y <= H - tagH/2 - 0.12` không bay nóc, `HardTop_Std/HC`, `FlatRack_Std/HC` cấm seal/door tag/IMDG hông, `Platform_Std` cấm mọi tem cửa/vách/HC, `ISO_Tank_Liquid/Gas`).
+    - Đổi `imdg_rear_door_right` → `imdg_rear_door_left_bay2` đồng bộ 100% luật 4 khoang cửa sau (`Bay L1/L2/R1/R2`).
+  - Cập nhật `src/graphics/IsoDoorGeometryLayout.js` & `src/graphics/ContainerMaritimeTagsHook.js`: quét chính xác tọa độ thực `(haspX, haspY, haspZ)` của **tay gạt ngang + tai khóa trên cột `Rod #3`** (`Door_Right_Pivot`), khóa `Bolt Seal` xuyên đúng lỗ tai khóa (`<= 6 mm`, 0 mm xuyên tôn cửa), móc `Hanging Tag` ôm khít thanh ngang tay cầm cách lẫy `70 mm` nghiêng `12°`, và áp `DynamicDataPlateRenderer` lên mọi biển CSC / ISO Tank Data.
 
-- [x] **Pha 4 — Đồng bộ Kịch bản 2 Xe (`Moóc A ↔ Moóc B`), Panel Trọng lượng & Thanh Ứng suất Kingpin:**
-  - Cập nhật `src/graphics/TransportRigBuilder.js`, `src/rigging/UnifiedPhysicsRuntime.js`, `src/sim/physics/step_engine.js`, `src/ui/TransportScenarioPanel.js`:
-    - Đặt pivot `TransportTractorBody_${id}` & `TransportTrailerBody_${id}` chuẩn tâm đồng bộ; đảm bảo cả Xe A & Xe B đều có Compound Colliders rắn trong cùng Rapier3D World (tim cách `>= 5.2 m`, 0 mm xuyên nhau).
-    - Hiển thị bảng khối lượng thực (`Đầu kéo + Moóc + Hàng = Tổng tải kéo nếu quên mở gù`), thanh đo **Ứng suất Chốt Kingpin (%)**, công tắc **"Bứt gãy Kingpin khi quá tải"** & nút 1 chạm **"Hạ & Reset Xe–Moóc"**.
-
-- [x] **Pha 5 — Kiểm Chứng Định Lượng AAA 6/6 Cổng, Khóa lại `[LOCK-01]` & Đồng bộ Bộ nhớ:**
-  - Tạo `test/v53_aaa_transport_multibody_physics.test.js` (`< 245` dòng): xác minh đủ 5 bất biến (18/18 đầu kéo `6,200–14,000 kg` & CoG trước Fifth-Wheel, 32/32 moóc `3,200–17,000 kg`; khoảng cách Kingpin↔Fifth-Wheel `<= 0.025 m` khi kéo `+3.5 m` & góc chúi mũi `15°–42°`; `minY >= -0.015 m` suốt toàn kịch bản rơi; thả container `1.2 m` `cargoMinY >= supportY - 0.015 m` + 2 xe A/B `0` xuyên; bứt gãy Kingpin + rơi + `impactDamagePct > 10%` + `dentedVertexCount > 0` + Reset phục hồi `< 0.0001 m`).
-  - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp 4 ảnh 1920×1080 nghiệm thu mắt thường (kéo bênh chạm đất, treo 0 mm tách khớp, bứt chốt rơi có móp/tia lửa, 2 xe A/B + Reset).
-  - **KHÓA LẠI `[LOCK-01]`** trong `STATE.md`, chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ toàn bộ bộ nhớ.
+- [ ] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Matrix Audit + 3 Ảnh E2E 1080p + Đồng Bộ Bộ Nhớ):**
+  - Tạo `test/v54_strict_coupling_and_35iso_tags.test.js` (`< 240` dòng): kiểm toán đủ 100% ma trận ghép (0 adapter/PPU trong danh sách đầu kéo, Ro-Ro chỉ tổ hợp 3 mảnh, SPMT chỉ 1-1 PPU, 15 moóc `NON_LIFT` = 0 xuất hiện trong cẩu container, 100% cặp `VALID` qua đủ 4/4 cổng 0 mm xuyên lốp-gầm), kiểm toán 35/35 mã ISO (0 `null`, CSC động khớp `isoCode` & `maxGrossKg`, `28U1` `topY <= 1.24 m`, Flat Rack/Platform `0` seal/door tag, Bolt Seal `<= 6 mm` tới tai khóa tay gạt ngang `Rod #3`).
+  - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp ảnh 1920×1080 kiểm chứng mắt thường (Tổ hợp 3 mảnh Ro-Ro 0 mm xuyên bánh, Cặp Highway `04 + SKELETON_40FT + 45G1`, cận cảnh `Rod #3` Seal/CSC động & `28U1` Half-Height).
+  - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md` và `CANVAS_BRIDGE_BLUEPRINT.md`.

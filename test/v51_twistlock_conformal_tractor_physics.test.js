@@ -43,7 +43,7 @@ function makeInterlock(layout, lockedCorners) {
 
 describe('SafeLift3D v5.1 — 5 Quantitative Pillars Golden Tests', () => {
   it('1. Forged ISO 1161 Twistlock: 90°±0.1° cone+lever sync, 0 floating spheres, partial 4-corner fault & mid-air unlock guard', () => {
-    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '22G1', L: 6.058, W: 2.438, H: 2.591, seed: 101 });
+    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '22G1', L: 6.058, W: 2.438, H: 2.591, seed: 101, preferredTrailerA: 'SKELETON_20FT_US_SLIDER', preferredTractorA: '02_EU_CABOVER_4X2_LOWDECK_MEGA' });
     let il = createTwistlockInterlockState({ mode: 'trailer_to_ground', isIsoContainer: true, layout });
     expect(getLockedCornerIds(il, 'A')).toEqual(['FL', 'FR', 'RL', 'RR']);
     expect(TWISTLOCK_HOUSING_SEAT_OFFSET_M).toBeGreaterThanOrEqual(0.03);
@@ -145,12 +145,12 @@ describe('SafeLift3D v5.1 — 5 Quantitative Pillars Golden Tests', () => {
       }
     }
     expect(totalChecked).toBe(576);
-    expect(compatibleCount).toBeGreaterThanOrEqual(150);
+    expect(compatibleCount).toBeGreaterThanOrEqual(120);
   });
 
   it('4. Real Rapier3D 6-DOF Transport Physics: 1m drop <=10mm pen, LOCKED lift bends Kingpin & raises tractor rear, UNLOCKED lifts cleanly', async () => {
     const state = { transportMode: 'trailer_to_ground', cargoType: 'ISO Container 20ft', L: 6.058, W: 2.438, H: 2.591, weight: 22 };
-    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '22G1', L: 6.058, W: 2.438, H: 2.591, seed: 101 });
+    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '22G1', L: 6.058, W: 2.438, H: 2.591, seed: 101, preferredTrailerA: 'SKELETON_20FT_US_SLIDER', preferredTractorA: '02_EU_CABOVER_4X2_LOWDECK_MEGA' });
     const deckY = layout.supportYAtOrigin + TWISTLOCK_HOUSING_SEAT_OFFSET_M;
 
     // 4A. 1.0 m drop onto solid trailer deck -> penetration <= 0.01 m

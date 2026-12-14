@@ -1,114 +1,74 @@
-// @purpose: Danh mục chuẩn SI cho 18 Đầu kéo Tractor & 32 Rơ-moóc Trailer kèm lọc tương thích SAE J701 / ISO 1726 (0 DOM, 0 Three.js)
+// @purpose: Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js)
 import { TRACTOR_SPECS_V5, TRAILER_SPECS_V5 } from './generated_transport_specs.js';
+import {
+  MIN_STRAIGHT_CAB_GAP_M,
+  MIN_TURN45_CLEARANCE_M,
+  getTractorRoleMeta,
+  getTrailerRoleMeta,
+  validateCouplingPair3D
+} from './TransportCompatibilityMatrix.js';
 
-export const TRANSPORT_TRACTORS = TRACTOR_SPECS_V5;
-export const TRANSPORT_TRAILERS = TRAILER_SPECS_V5;
+export { MIN_STRAIGHT_CAB_GAP_M, MIN_TURN45_CLEARANCE_M, getTractorRoleMeta, getTrailerRoleMeta, validateCouplingPair3D };
+
+export const TRANSPORT_TRACTORS = Object.freeze(
+  TRACTOR_SPECS_V5.map((t) => Object.freeze({ ...t, ...getTractorRoleMeta(t) }))
+);
+export const TRANSPORT_TRAILERS = Object.freeze(
+  TRAILER_SPECS_V5.map((t) => Object.freeze({ ...t, ...getTrailerRoleMeta(t) }))
+);
 
 const TRACTOR_BY_ID = new Map(TRANSPORT_TRACTORS.map((t) => [t.id, t]));
 const TRAILER_BY_ID = new Map(TRANSPORT_TRAILERS.map((t) => [t.id, t]));
 
-export const MIN_STRAIGHT_CAB_GAP_M = 0.65;
-export const MIN_TURN45_CLEARANCE_M = 0.15;
+export function getTractorSpecById(id) { return TRACTOR_BY_ID.get(id) || null; }
+export function getTrailerSpecById(id) { return TRAILER_BY_ID.get(id) || null; }
 
-export function getTractorSpecById(id) {
-  return TRACTOR_BY_ID.get(id) || null;
+/** Standalone prime movers only (strictly excludes 17_RORO_GOOSENECK_40T adapter & 18_SPMT_PPU module!) */
+export function listStandaloneTractors() {
+  return TRANSPORT_TRACTORS.filter((t) => t.vehicleRole === 'tractor');
 }
 
-export function getTrailerSpecById(id) {
-  return TRAILER_BY_ID.get(id) || null;
-}
-
-/**
- * Evaluates SAE J701 / ISO 1726 cab-to-trailer swing clearance with realistic Sliding Fifth-Wheel Offset.
- * Guarantees straightGap >= 0.65 m AND +/-45 deg corner swing clearance >= 0.15 m (0 mm cab/exhaust collision).
- */
+/** Backward-compatible alias delegating strictly to 4-gate validateCouplingPair3D */
 export function evaluateSwingClearance(tractor, trailer) {
-  if (!tractor || !trailer) {
-    return { compatible: false, straightGapM: -9, turn45ClearanceM: -9, slideOffsetZ: 0, effectiveAnchorZ: 0, kFrontM: 0, rSwingM: 0 };
-  }
-  const kpZ = Number(trailer.kp?.[2]) || 0;
-  const frontZ = Number(trailer.frontZ ?? (trailer.dimsM?.L || 12.2) * 0.5);
-  const kFrontM = Math.max(0.15, frontZ - kpZ);
-  const wHalfM = Math.min(1.26, Number(trailer.halfW ?? (trailer.dimsM?.W || 2.5) * 0.5));
-  const rSwingM = Math.hypot(kFrontM, wHalfM);
-  const sweep45M = kFrontM * Math.SQRT1_2 + wHalfM * Math.SQRT1_2;
-
-  const anchorZ = Number(tractor.anchorM?.[2]) || -1.6;
-  const cabRearZ = Number(tractor.cabRearZ ?? 0);
-  const chassisMinZ = Number(tractor.chassisMinZ ?? (anchorZ - 1.4));
-
-  // Distance needed from effective kingpin anchor to cab rear to guarantee BOTH straight >= 0.65 m & turn 45 deg >= 0.15 m
-  const reqDistM = Math.max(kFrontM + MIN_STRAIGHT_CAB_GAP_M, rSwingM + MIN_TURN45_CLEARANCE_M);
-  const nativeDistM = cabRearZ - anchorZ;
-  const rawSlideM = Math.max(0, reqDistM - nativeDistM);
-
-  // Check if sliding fifth-wheel back stays physically on tractor rear frame rails (up to chassis rear - 0.08m or max 1.35m slide)
-  const effectiveAnchorZ = +(anchorZ - rawSlideM).toFixed(4);
-  const maxRearAllowedZ = chassisMinZ - 0.12;
-  const fitsChassis = rawSlideM <= 1.45 && effectiveAnchorZ >= maxRearAllowedZ;
-
-  const actualDistM = cabRearZ - effectiveAnchorZ;
-  const straightGapM = +(actualDistM - kFrontM).toFixed(4);
-  const turn45ClearanceM = +(actualDistM - Math.max(sweep45M, rSwingM)).toFixed(4);
-
-  return {
-    compatible: fitsChassis && straightGapM >= MIN_STRAIGHT_CAB_GAP_M - 1e-4 && turn45ClearanceM >= MIN_TURN45_CLEARANCE_M - 1e-4,
-    straightGapM,
-    turn45ClearanceM,
-    slideOffsetZ: +rawSlideM.toFixed(4),
-    effectiveAnchorZ,
-    kFrontM: +kFrontM.toFixed(4),
-    rSwingM: +rSwingM.toFixed(4)
-  };
+  return validateCouplingPair3D(tractor, trailer);
 }
 
-export function listContainerTrailers(ft = 40) {
+/** Lists ONLY top-lift-capable container trailers that actually carry the requested ISO size & category (0 NON_LIFT_REFERENCE!) */
+export function listContainerTrailers(ft = 40, { isoCode = '', isTank = false, isFlatRack = false } = {}) {
   const normFt = ft <= 20 ? 20 : (ft >= 45 ? 45 : 40);
-  return TRANSPORT_TRAILERS.filter((t) => t.twCount >= 4 && Array.isArray(t.ft) && t.ft.includes(normFt));
+  const code = String(isoCode || '').toUpperCase();
+  const tankMode = isTank || /^22T|^42T/i.test(code);
+  const hc40 = /^4[25E]/.test(code);
+
+  return TRANSPORT_TRAILERS.filter((t) => {
+    if (!t.topLiftCapable) return false;
+    if (t.liftCapability !== 'ISO_CONTAINER_FLEET' && !(isFlatRack && t.liftCapability === 'PROJECT_OOG_FLEET')) return false;
+    if (!Array.isArray(t.allowedFt) || !t.allowedFt.includes(normFt)) return false;
+    if (t.id === 'GOOSENECK_40FT_HC' && !hc40 && normFt !== 40) return false;
+    if (tankMode && normFt === 20 && t.id === 'CONTAINER_TIPPER_40FT') return false;
+    if (listCompatibleTractorsForTrailer(t).length === 0) return false;
+    return true;
+  });
 }
 
+/** Lists ONLY top-lift-capable Project/OOG trailers (strictly excludes 15 NON_LIFT_REFERENCE closed/dump/tanker trailers!) */
 export function listGeneralCargoTrailers({ lengthM = 6.0, widthM = 2.4 } = {}) {
   return TRANSPORT_TRAILERS.filter((t) => {
-    if (t.cat === 'DUMP_TIPPER' || t.cat === 'TANKERS' || t.cat === 'BOX_REEFER') return false;
-    if (t.id === 'AUTO_TRANSPORTER_OPEN' || t.id === 'LOGGING_POLE_BOLSTER') return false;
+    if (!t.topLiftCapable || t.liftCapability === 'NON_LIFT_REFERENCE') return false;
+    if (t.liftCapability !== 'PROJECT_OOG_FLEET' && t.id !== 'PORT_ROLL_TRAILER_RORO') return false;
     const okLen = t.dimsM.L >= Math.max(6.0, Number(lengthM) || 6.0);
-    const okWid = t.dimsM.W >= Math.min(3.15, (Number(widthM) || 2.4) * 0.85);
-    return okLen && okWid;
+    const okWid = t.dimsM.W >= Math.min(3.15, (Number(widthM) || 2.4) * 0.80);
+    return okLen && okWid && listCompatibleTractorsForTrailer(t).length > 0;
   });
 }
 
+/** Lists ONLY tractors (or locked 1-1 PPU for SPMT) that pass ALL 4/4 gates of validateCouplingPair3D (ZERO forced fallback!) */
 export function listCompatibleTractorsForTrailer(trailer) {
-  if (!trailer) return TRANSPORT_TRACTORS;
-  const kpY = Number(trailer.kp?.[1]) || 1.18;
-  const isPortRoll = trailer.id.includes('PORT_ROLL_TRAILER');
-  const isSpmt = trailer.id.includes('SPMT');
-
-  const baseCandidates = TRANSPORT_TRACTORS.filter((tr) => {
-    if (tr.id.includes('GOOSENECK') || tr.id.includes('SPMT') || tr.id.includes('STINGER')) return false;
-    return evaluateSwingClearance(tr, trailer).compatible;
-  });
-
-  if (isPortRoll) {
-    const exact = baseCandidates.filter((tr) => tr.cat === '02_port_roro' || tr.cat === '01_highway_intermodal');
-    if (exact.length) return exact;
+  if (!trailer) return [];
+  const trMeta = getTrailerRoleMeta(trailer);
+  if (trMeta.requiresPpuId) {
+    const ppu = getTractorSpecById(trMeta.requiresPpuId);
+    return ppu ? [ppu] : [];
   }
-  if (isSpmt) {
-    const exact = baseCandidates.filter((tr) => tr.cat === '03_heavy_haul_oog' || tr.cat === '01_highway_intermodal');
-    if (exact.length) return exact;
-  }
-
-  const strict = baseCandidates.filter((tr) => {
-    const catMatch = Array.isArray(tr.compatCats) && tr.compatCats.includes(trailer.cat);
-    const hDiff = Math.abs((tr.anchorM?.[1] ?? 1.2) - kpY);
-    const isPortHyd = tr.cat === '02_port_roro' && hDiff <= 0.45;
-    return (catMatch && hDiff <= 0.35) || (trailer.cat === 'INTERMODAL_PORT' && isPortHyd);
-  });
-  if (strict.length) return strict;
-  if (baseCandidates.length) return baseCandidates;
-
-  // Fallback for ultra-long gooseneck trailers: choose highest-clearance prime movers
-  return TRANSPORT_TRACTORS
-    .filter((tr) => !tr.id.includes('GOOSENECK') && !tr.id.includes('SPMT') && !tr.id.includes('STINGER'))
-    .sort((a, b) => evaluateSwingClearance(b, trailer).straightGapM - evaluateSwingClearance(a, trailer).straightGapM)
-    .slice(0, 4);
+  return TRANSPORT_TRACTORS.filter((tc) => validateCouplingPair3D(tc, trailer).valid);
 }
