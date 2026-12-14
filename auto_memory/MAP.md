@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 14:42 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 67b73a7 perf(v4.7): cut sling shadowCasters to 468 (<1200) and zero-alloc contactLocals (6 minutes ago)
+Cập nhật: 2026-12-14 14:57 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 876df6b feat(v4.7): clean Tab 6 VI tagline text, stabilize E2E screenshots & finalize v4.7 docs (15 minutes ago)
 Tổng: 662 file, 118484 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
