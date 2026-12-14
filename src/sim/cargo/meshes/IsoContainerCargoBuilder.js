@@ -200,6 +200,13 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
         if (Number.isFinite(loaded.measuredDeckTopY)) {
           state.measuredDeckTopY = loaded.measuredDeckTopY;
+          group.userData.measuredDeckTopY = loaded.measuredDeckTopY;
+          if (spec.category === 'flatrack' || spec.category === 'platform') {
+            const oldOog = group.getObjectByName('flatRackOogCargo');
+            if (oldOog) group.remove(oldOog);
+            const exactDeckLocalY = -H * 0.5 + loaded.measuredDeckTopY;
+            if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
+          }
         }
         const liveColor = resolveSmartColorForContext({
           category: spec.category,

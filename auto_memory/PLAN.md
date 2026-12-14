@@ -12,7 +12,7 @@
     - Bắn tia **Raycast thẳng đứng (`-Y`)** từ `(x_tw, deckY + 0.50, z_tw)` CHỈ vào mesh của **Rơ-moóc (`TrailerMesh`)** (loại trừ 100% đầu kéo/chắn bùn). Nếu lệch mép, dò tìm mặt thép dầm bolster gần nhất trong bán kính `<= 0.35 m` dọc trục X của moóc; không có bolster hợp lệ thì không dựng gù bay; đảm bảo mỗi moóc có `<= 4` cụm gù đang hoạt động, `0` gù chồng đôi và khoảng cách đế gù tới mặt bolster `<= 0.005 m`.
   - Cập nhật `src/graphics/JobsiteSiteVisuals.js` & `src/ui/TransportScenarioPanel.js`: tự động ẩn đà kê gỗ (`dunnageGroup.visible = false`) khi `transportActive === true` (`trailer_to_ground` / `trailer_to_trailer`), hiện lại sạch khi tắt xe.
 
-- [ ] **Pha 2 — Vá 4 Lỗi Hiển Thị Trên Container Khô / Lạnh (`45G1`, `22R1` & Cửa Sau `Bay L2/R2` — Ảnh 3, 4, 5):**
+- [x] **Pha 2 — Vá 4 Lỗi Hiển Thị Trên Container Khô / Lạnh (`45G1`, `22R1` & Cửa Sau `Bay L2/R2` — Ảnh 3, 4, 5):**
   - Cập nhật `src/graphics/ContainerMaritimeTagsHook.js` & `src/graphics/SurfaceConformalDecal.js`:
     - Quét mesh/material có sẵn trong `.glb` (`hc_tri`, `hc_albedo`, `retro_hc_tape`, `hc_triangle`): nếu container HC đã có tam giác `2.9m / 9'6"` & băng phản quang sẵn trên 2 vách hông → **không spawn trùng** `decal_high_cube_29m` / `decal_high_cube_tape` (tổng số tam giác HC mỗi vách hông `=== 1`).
     - Đẩy chữ dọc vách hông (`vert_id_valley`, `vert_iso_valley`) nổi thêm `+0.004 m` theo pháp tuyến `±Z` + `polygonOffset (-2, -2)` + `depthWrite: false` chống cắt đứt bởi sóng tôn.
@@ -23,7 +23,7 @@
     - Đo bề rộng sạch `Bay R2`, giữ lề phải bắt buộc **`>= 55 mm`** trước mép ron phải + auto-fit font chuỗi `6 số seri + [Check Digit]` để khung vuông `[7]` không bao giờ cấn mép.
     - Nâng cấp định vị Thẻ Hover trong `ContainerAnatomyInspectorUi.js` né hoàn toàn Bounding Box 2D vùng đang highlight (nửa phải → đẩy trái/xuống dưới cách `>= 36 px` & kẹp trong viewport).
 
-- [ ] **Pha 3 — Vá Triệt Để ISO Tank `22T6 / 22T8 / 42T6` & Platform `29P0` (Ảnh 6, 7, 8):**
+- [x] **Pha 3 — Vá Triệt Để ISO Tank `22T6 / 22T8 / 42T6` & Platform `29P0` (Ảnh 6, 7, 8):**
   - Cập nhật `src/graphics/SurfaceConformalDecal.js` & `src/graphics/ContainerMaritimeTagsHook.js`:
     - Bỏ hoàn toàn tấm vuông đen đặc sau biển hình thoi ISO Tank; dùng khay nhôm hình thoi 45° sáng `#BCC4CE` (`metalness: 0.78`, `roughness: 0.34`) và ẩn khung chữ thập/hình thoi cũ lệch của `.glb`.
     - Dựng cụm **Giá Đỡ Thép Trắng (`TankPlacardRack`)** gồm 2 thanh đứng `30×30 mm` đồng màu `Tank_Frame` hàn nối liền từ dầm ngang trên xuống dầm ngang đáy khung (nằm gọn trong phủ bì `2.438 m`, đầu sau né thang `>= 140 mm`) → gắn khay nhôm IMDG + Bảng UN Cam 4 số + Biển áp suất `plate_iso_tank_data` tựa lưng `<= 3 mm` lên 2 thanh đứng này (**0 mm bay!**).

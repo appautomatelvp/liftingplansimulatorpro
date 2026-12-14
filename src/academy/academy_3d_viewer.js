@@ -110,14 +110,15 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   const syncOogOverlayMesh = () => {
     if (oogMesh) { scene.remove(oogMesh); disposeSceneTree(oogMesh); oogMesh = null; }
     if (mode !== 'iso' || !spec || !oogEnabled) return;
+    const exactDeckTopY = project3dMod.measureWoodDeckTopY(THREE, modelRoot, spec.deckTopY || 0.368);
     if (spec.category === 'flatrack' || spec.category === 'platform') {
       const b = computeDeckOogBox(spec, { oogOh, oogOwL, oogOwR, oogOlF, oogOlR });
-      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: spec.deckTopY || 0.62 });
+      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: exactDeckTopY });
       scene.add(oogMesh);
     } else if (spec.variantType === 'tarp' || (spec.variantType === 'roof' && variant === 'openRoof')) {
       const overH = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });
       if (modelRoot && spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
-      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, { L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH, deckTopY: spec.deckTopY || 0.165, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp' });
+      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, { L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH, deckTopY: exactDeckTopY, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp' });
       scene.add(oogMesh);
     }
   };

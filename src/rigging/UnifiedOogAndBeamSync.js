@@ -40,13 +40,13 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
     const cH = Math.max(0.4, Number(oogMeta.cH) || 1.8);
     const centerY = Number.isFinite(oogMeta.centerY)
       ? oogMeta.centerY
-      : ((Number.isFinite(oogMeta.cargoBottomY) ? oogMeta.cargoBottomY : (deckTopLocalY + 0.14)) + cH * 0.5);
+      : ((Number.isFinite(oogMeta.cargoBottomY) ? oogMeta.cargoBottomY : deckTopLocalY) + cH * 0.5);
     oogVisualCenter = { x: Number(oogMeta.offsetX) || 0, y: centerY, z: Number(oogMeta.offsetZ) || 0 };
     const oogSt = phy?.oogState;
     const lashSecured = !(oogSt && (oogSt.strapsBroken || oogSt.status === 'sliding' || oogSt.status === 'falling' || oogSt.status === 'grounded'));
     oogPayload = {
       massKg: oogMassKg, L: cL, W: cW, H: cH,
-      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.015), z: oogVisualCenter.z },
+      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5), z: oogVisualCenter.z },
       lashSecured,
       lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.22
     };
