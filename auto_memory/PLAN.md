@@ -15,7 +15,7 @@
     - Cổng kiểm toán 4 chiều `validateCouplingPair3D(tractor, trailer)`: (1) Cùng `couplingClass`, (2) Chiều cao mâm kéo `|anchorY - kpY| <= 0.14 m` (hoặc hành trình thủy lực `FW_PORT_TERMINAL [0.94..1.40] m`), (3) Khe quay cua SAE J701 (`gapStraight >= 0.65 m` & `swing45 >= 0.15 m`), (4) **Chống xuyên 3D Gầm & Bánh xe** (`trailerFrontUndersideY >= tractorRearWheelTopY + 0.04 m` & `landingGearX` lùi sau đuôi chassis đầu kéo `>= 0.25 m`). Loại bỏ ngay mọi cặp rớt 1 trong 4 cổng — tuyệt đối không ép ghép bằng fallback!
   - Cập nhật `src/core/TransportFleetCatalog.js` & `src/core/TractorTrailerCoupler.js` sử dụng nguồn chân lý từ `TransportCompatibilityMatrix.js`, hỗ trợ `adapter` cho tổ hợp 3 mảnh Ro-Ro và `ppu_module` 1-1 cho SPMT.
 
-- [ ] **Pha 2 — Dựng Tổ Hợp 3 Mảnh Ro-Ro, 1-1 SPMT & Bộ Lọc UI 2 Chiều (`src/graphics/`, `src/ui/`):**
+- [x] **Pha 2 — Dựng Tổ Hợp 3 Mảnh Ro-Ro, 1-1 SPMT & Bộ Lọc UI 2 Chiều (`src/graphics/`, `src/ui/`):**
   - Cập nhật `src/graphics/TransportRigBuilder.js` & `src/rigging/TransportMultibodyPhysics.js`: khi chọn `PORT_ROLL_TRAILER_RORO` tự nạp `08_RORO_HEAVY_4X4` + chèn `17_RORO_GOOSENECK_40T` đúng khớp nối (0 mm xuyên bánh sau); khi chọn `SPMT_6AXLE_PPU` tự gắn `18_SPMT_DETACHABLE_PPU_360KW` vào đúng mặt bích mũi.
   - Cập nhật `src/ui/TransportScenarioPanel.js`: dropdown Rơ-moóc chỉ liệt kê moóc chở được kiện hàng đang chọn; dropdown Đầu kéo tự lọc chỉ giữ các đầu kéo vượt qua **4/4 cổng `validateCouplingPair3D`** (kèm badge `Chuẩn khớp · Khe cua · Lốp-Gầm · 0mm xuyên`); nút **Đổi cặp ngẫu nhiên** chỉ chọn trong tập `VALID 4/4`.
 

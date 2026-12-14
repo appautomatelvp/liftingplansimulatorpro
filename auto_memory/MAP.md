@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:43 | Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit cuối: cfbfd7f docs(v5.3): add complete 3D specs, scale & linking reference in auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md (14 minutes ago)
-Tổng: 700 file, 128718 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 17:46 | Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit cuối: ae63b4b feat(v5.4-pha1): strict 4-gate coupling matrix, role separation (18+32) & 0mm wheel/chassis penetration filter (2 minutes ago)
+Tổng: 700 file, 128705 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -305,7 +305,7 @@ Tổng: 700 file, 128718 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SurfaceConformalDecal.js` | 218 | Khóa bề mặt 0mm bay (cấm chồng đè cửa sau 4 khoang, đo Tank_Vessel/Tank_Frame/ladderBBox trên ISO Tank, chân giá thép nối khung & uốn cong trụ 16×4) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
 | `src/graphics/TrailerTwistlockVisuals.js` | 245 | Cụm 3D Forged Retractable Twistlock ISO 1161 (104×56×68 mm đầu nấm vát, hộp đế đúc che kín gù tĩnh 0 z-fighting, tay gạt ngang đồng bộ 90° & âm thanh CC0) |
-| `src/graphics/TransportRigBuilder.js` | 176 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
+| `src/graphics/TransportRigBuilder.js` | 185 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
 | `src/graphics/TransportRigLoader.js` | 92 | Bộ nạp Lazy-Load Meshopt & cache LRU nghiêm ngặt (tối đa 2 Đầu kéo + 2 Rơ-moóc) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
 | `src/i18n/cms_keys.js` | 183 | Bộ từ điển song ngữ VI/EN chuyên biệt cho hệ thống CMS Enterprise Command Center |
@@ -654,7 +654,7 @@ Tổng: 700 file, 128718 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
-| `src/ui/TransportScenarioPanel.js` | 214 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc (Đất ↔ Moóc, Moóc ↔ Đất, Moóc A ↔ Moóc B), ghép ngẫu nhiên & Khóa gù Twistlock trong Tab 6 |
+| `src/ui/TransportScenarioPanel.js` | 192 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |

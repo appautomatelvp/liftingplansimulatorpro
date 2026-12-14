@@ -130,17 +130,18 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     if (isBrowserHttp()) {
       Promise.all([
         loadTransportVehicleGlb(rig.trailer?.url, 'trailer').catch(() => null),
-        loadTransportVehicleGlb(rig.tractor?.url, 'tractor').catch(() => null)
-      ]).then(([trailerObj, tractorObj]) => {
+        loadTransportVehicleGlb(rig.tractor?.url, 'tractor').catch(() => null),
+        rig.adapter?.url ? loadTransportVehicleGlb(rig.adapter.url, 'tractor').catch(() => null) : Promise.resolve(null)
+      ]).then(([trailerObj, tractorObj, adapterObj]) => {
         if (!root.parent || root.userData._transportStamp !== stamp) {
           disposeTransportObjectTree(trailerObj);
           disposeTransportObjectTree(tractorObj);
+          disposeTransportObjectTree(adapterObj);
           return;
         }
         trailerBody.remove(ph);
         disposeTransportObjectTree(ph);
         if (trailerObj) {
-          // Hide any standalone static twistlock sub-meshes inside trailer GLB to prevent 0mm z-fighting
           trailerObj.traverse((o) => {
             if (!o.isMesh) return;
             const nm = String(o.name || '').toLowerCase();
@@ -149,20 +150,28 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           trailerObj.position.set(...tf.trailerLocal);
           trailerBody.add(trailerObj);
         }
+        if (adapterObj && tf.adapterLocal) {
+          adapterObj.name = `TransportAdapter_${rig.rigId}`;
+          adapterObj.position.set(...tf.adapterLocal);
+          trailerBody.add(adapterObj);
+        }
         if (tractorObj) {
           tractorObj.position.set(...tf.tractorLocal);
           tractorBody.add(tractorObj);
         }
-        // Forged Fifth-Wheel saddle bridge ensuring < 5 mm visual kingpin contact while all tires stay at Y = 0.000 m
-        const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
-        if (yDiff > 0.004 || (tf.swingClearance?.slideOffsetZ || 0) > 0.01) {
-          const bridgeH = Math.max(0.055, yDiff + 0.045);
-          const plateMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.80 });
-          const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 18), plateMat);
-          saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`;
-          saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
-          saddle.userData.noCADEdge = true;
-          tractorBody.add(saddle);
+        // Forged Fifth-Wheel saddle bridge (standard fifth-wheel only; skipped on 3-piece Ro-Ro & 1-1 SPMT flange)
+        const cc = tf.couplingCheck || {};
+        if (!cc.isPpuCoupling && !cc.isRoro3Piece) {
+          const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
+          if (yDiff > 0.004 || (tf.swingClearance?.slideOffsetZ || 0) > 0.01) {
+            const bridgeH = Math.max(0.055, yDiff + 0.045);
+            const plateMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.80 });
+            const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 18), plateMat);
+            saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`;
+            saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
+            saddle.userData.noCADEdge = true;
+            tractorBody.add(saddle);
+          }
         }
         window?.sceneRenderer?.invalidateShadows?.();
         window?.sceneRenderer?.render?.(1 / 60);
