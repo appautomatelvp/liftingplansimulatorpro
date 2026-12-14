@@ -94,7 +94,8 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   if (!THREE || !dunnageGroup) return null;
   disposeGroupChildren(THREE, dunnageGroup);
   dunnageGroup.name = 'Timber_Dunnage';
-  dunnageGroup.visible = true;
+  const transportUnderCargo = state?.transportMode === 'trailer_to_ground' || state?.transportMode === 'trailer_to_trailer';
+  dunnageGroup.visible = !transportUnderCargo;
 
   const cfg = readJobsiteVisualConfig(state);
   const L = Math.max(1.8, state?.L || 6.0);

@@ -1,4 +1,4 @@
-// @purpose: Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock
+// @purpose: Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from '../core/TractorTrailerCoupler.js';
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlock.js';
@@ -11,6 +11,41 @@ let _layoutCache = null;
 
 function isBrowserHttp() {
   return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
+}
+
+/** Hides duplicate static yellow/named twistlock lugs baked inside trailer GLBs so only 1 forged lock sits per corner. */
+export function hideStaticTrailerTwistlockMeshes(THREE, trailerObj, deckY = 1.45) {
+  if (!THREE || !trailerObj) return 0;
+  trailerObj.updateMatrixWorld?.(true);
+  const invRoot = new THREE.Matrix4().copy(trailerObj.matrixWorld).invert();
+  const box = new THREE.Box3(), sz = new THREE.Vector3();
+  let hidden = 0;
+
+  trailerObj.traverse((o) => {
+    if (!o.isMesh || o.userData?.isTwistlockHardware) return;
+    const nm = String(o.name || '').toLowerCase();
+    if (/twistlock|lock_head|corner_lock|iso_lock|tw_lug/.test(nm)) {
+      o.visible = false; hidden++; return;
+    }
+    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    const col = mat?.color;
+    const isYellowLug = Boolean(col && col.r > 0.62 && col.g > 0.42 && col.b < 0.32);
+    if (isYellowLug && o.geometry) {
+      box.setFromObject(o).applyMatrix4(invRoot);
+      box.getSize(sz);
+      if (sz.x < 0.30 && sz.y < 0.26 && sz.z < 0.30 && box.max.y >= deckY - 0.06 && box.min.y >= deckY - 0.28) {
+        o.visible = false; hidden++;
+      }
+    }
+  });
+  return hidden;
+}
+
+export function syncGroundDunnageVisibilityForTransport(scene, mode = 'none') {
+  if (!scene) return;
+  const hideDunnage = mode === 'trailer_to_ground' || mode === 'trailer_to_trailer';
+  const dunnage = scene.getObjectByName?.('Timber_Dunnage');
+  if (dunnage) dunnage.visible = !hideDunnage;
 }
 
 export function getCachedTransferLayout(state = {}) {
@@ -28,13 +63,7 @@ export function getCachedTransferLayout(state = {}) {
   if (key === _layoutCacheKey && _layoutCache) return _layoutCache;
 
   _layoutCache = computeTransferScenarioLayout({
-    mode,
-    isIsoContainer,
-    isoCode,
-    L,
-    W,
-    H,
-    seed,
+    mode, isIsoContainer, isoCode, L, W, H, seed,
     preferredTrailerA: state?.transportTrailerAId || null,
     preferredTractorA: state?.transportTractorAId || null
   });
@@ -90,9 +119,9 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
   clearTransportFleetGroup(scene);
 
   const layout = getCachedTransferLayout(state);
-  if (state) {
-    state.transportSupportY = layout.supportYAtOrigin || 0;
-  }
+  if (state) state.transportSupportY = layout.supportYAtOrigin || 0;
+  syncGroundDunnageVisibilityForTransport(scene, layout?.mode || 'none');
+
   if (!layout || layout.mode === 'none' || !layout.rigs.length) {
     twistlockVisuals?.clear?.();
     onLoaded?.(layout);
@@ -146,13 +175,10 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
         trailerBody.remove(ph);
         disposeTransportObjectTree(ph);
         if (trailerObj) {
-          trailerObj.traverse((o) => {
-            if (!o.isMesh) return;
-            const nm = String(o.name || '').toLowerCase();
-            if (nm.includes('twistlock') || nm.includes('iso_lock')) o.visible = false;
-          });
           trailerObj.position.set(...tf.trailerLocal);
           trailerBody.add(trailerObj);
+          hideStaticTrailerTwistlockMeshes(THREE, trailerObj, tf.deckY);
+          twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
         }
         if (adapterObj && tf.adapterLocal) {
           adapterObj.name = `TransportAdapter_${rig.rigId}`;
@@ -163,7 +189,6 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           tractorObj.position.set(...tf.tractorLocal);
           tractorBody.add(tractorObj);
         }
-        // Forged Fifth-Wheel saddle bridge (standard fifth-wheel only; skipped on 3-piece Ro-Ro & 1-1 SPMT flange)
         const cc = tf.couplingCheck || {};
         if (!cc.isPpuCoupling && !cc.isRoro3Piece) {
           const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
@@ -178,6 +203,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           }
         }
         root.userData.transportLoaded = Boolean(trailerObj && tractorObj);
+        syncGroundDunnageVisibilityForTransport(scene, layout.mode);
         window?.sceneRenderer?.invalidateShadows?.();
         window?.sceneRenderer?.render?.(1 / 60);
       });
