@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 20:59 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: f509a4a feat(v5.7-pha5): archive STS.html, add v5.7 Golden Tests & 6 1080p E2E captures, sync memory/specs (6/6 gates GREEN) (12 minutes ago)
-Tổng: 714 file, 133293 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 21:05 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: f69d4ef feat(v5.8-pha1): purge legacy STS builders and build pure SI 6-family STS core (6 minutes ago)
+Tổng: 726 file, 135515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -308,8 +308,20 @@ Tổng: 714 file, 133293 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SmoothGroundSlope.js` | 106 | Cập nhật góc nghiêng nền dốc mượt 60 FPS trực tiếp bằng transform kèm khối nêm nền 3D động (Zero-Rebuild, hiện khối 3D đầy đủ tức thì từ khung hình 1) |
 | `src/graphics/SolidShellSealer.js` | 112 | Bịt kín lõi/đáy rỗng và bật hai mặt vật liệu cho xe 3D và kiện hàng tránh nhìn xuyên |
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
+| `src/graphics/sts/StsFlipperPrimitives.js` | 178 | Dựng cụm Flipper dẫn hướng liền khối V-Scoop 45° (corner) & Flipper đầu dọc cho khe giữa Tandem (endface) chuẩn Cell-Guide ISO 668 |
+| `src/graphics/sts/StsGeometryPrimitives.js` | 235 | Các khối hình học CAD vát cạnh chuẩn xác (BeveledBox, WorldUVBox, Padeye hàn lỗ xuyên, Đầu gù Twistlock ISO 1161 lofted stadium) port 1:1 từ STS.html |
+| `src/graphics/sts/StsHeadblockBuilder.js` | 236 | Dựng cụm Headblock chuẩn STS.html 1:1 (dầm hộp chevron, 4 gù dưới, 4 tai cẩu console góc ngoài, 4 cụm puly rãnh V Lathe Ø0.71m, 8 cáp U-reeved, lan can + thang OSHA + cáp Umbilical) |
+| `src/graphics/sts/StsHookBeamBuilder.js` | 210 | Dựng Dầm Móc Cẩu Hạng Nặng SL-CHB65 (2 lỗ càng xe nâng xuyên thấu 360×115mm, 4 tai cẩu góc ngoài, chân chống A-frame Ø124mm, xoay 360°, Móc đôi Ramshorn DIN 15402B) |
+| `src/graphics/sts/StsOhfBuilder.js` | 124 | Dựng Khung Nâng Quá Khổ OHF (20/40/45ft, cam #E66E00 linear, tĩnh không 2.00m, rộng <=2.426m, 4 chân chevron, chốt gù liên động) port 1:1 từ STS.html |
+| `src/graphics/sts/StsPbrMaterials.js` | 194 | Tạo bộ vật liệu PBR 1:1 của STS.html (kèm chỉnh Weathering 0-100%, Stencil 1:1 & Bảng Spec trung tính 0% thương hiệu hãng, dọn VRAM sạch) |
+| `src/graphics/sts/StsPbrTextures.js` | 229 | Sinh procedural texture PBR 4-octave fBm (sơn phong hóa, vệt dầu mỡ, chevron 45°, lưới sàn, cáp thép 6x36) port 1:1 từ STS.html, an toàn cả headless Node |
+| `src/graphics/sts/StsRiggingHardwareHelper.js` | 192 | Dựng phần cứng treo cáp chuẩn cảng biển (Ma ní Omega Ramshorn & Standard, Đầu bấm chì Thimble+Ferrule, Móc gù container ISO 1161, Dây cáp catenary bảo toàn độ dài) |
+| `src/graphics/sts/StsSpreaderArmsHelper.js` | 215 | Dựng 2 cánh ống lồng dầm I sole 5.0m bám dầu mỡ, xích dẫn cáp polymer 180°, Endbeam chevron, 4 tai cẩu 40T OOG, Flippers & hệ Twin-Lift Drop Box bọc giáp |
+| `src/graphics/sts/StsSpreaderRigBuilder.js` | 185 | Dựng Khung Trung Tâm Ngáng STS 5.400m (UHMWPE pads, cầu Headblock, Tủ HPU + motor/van/solenoid/lọc đỏ, dải 4 đèn LED mái che rỗng, xi-lanh trung tâm) port 1:1 từ STS.html |
+| `src/graphics/sts/StsSuiteAssembler.js` | 259 | Bộ lắp ráp hợp nhất 1:1 toàn bộ 6 dòng thiết bị QC/STS từ STS.html (twin_sts, single_sts, tandem_sts, ohf, hook_beam, headblock) kèm animation mượt & dọn sạch VRAM ⚠️>250 |
+| `src/graphics/sts/StsTandemBridgeBuilder.js` | 119 | Dựng Cầu Thủy Lực Tách Ngang Tandem Headblock (2 xi-lanh đối xứng + 2 hộp trượt UHMWPE + clevis + ống dầu cho khoảng hở 120-1600mm) port 1:1 từ STS.html |
 | `src/graphics/StsSpreaderArticulation.js` | 247 | Dựng cụm Monolithic V-Scoop Flippers (0°↔180° không xuyên ISO 2.438m), cụm Twin-Lift Drop Box, Headblock & bộ nội suy chuyển động ống lồng mượt |
-| `src/graphics/StsSpreaderIsoBuilder.js` | 228 | Factory chuẩn hóa createIsoStsSpreader(config) port 1:1 từ STS.html — dùng chung cho cả Tab 3 /academy/ và 100% Ngáng STS trong /app/, có dispose() sạch VRAM |
+| `src/graphics/StsSpreaderIsoBuilder.js` | 74 | Adapter tương thích ngược createIsoStsSpreader() gọi trực tiếp vào StsSuiteAssembler 1:1 (đủ 6 dòng thiết bị từ STS.html, dọn sạch VRAM) |
 | `src/graphics/StsSpreaderMainFrameHelper.js` | 97 | Dựng Khung Giữa 5.40m (Main Center Frame), Tủ Thủy Lực HPU, Đèn Tín Hiệu LED & Xi-lanh Ống Lồng chuẩn ISO cho Ngáng QC/STS |
 | `src/graphics/StsSpreaderPartsHelper.js` | 242 | Thư viện vật liệu PBR công nghiệp & cụm chi tiết rèn ISO 1161 (Pad-Eye 40T, Twistlock đầu nấm stadium, Monolithic V-Scoop Flipper, nhãn SWL trung tính) |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |

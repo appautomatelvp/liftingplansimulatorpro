@@ -12,7 +12,7 @@
   - Thay thế `src/core/StsFleetCatalog.js` thành facade mỏng đọc 100% từ nguồn chân lý mới `src/core/sts/StsSuiteSpecs.js` (không còn 2 bảng thông số mâu thuẫn).
   - Rút gọn `src/sim/cargo/meshes/StsFeetAndHeadblock.js` bỏ toàn bộ khối Headblock cũ & chân gù cũ (chỉ điều phối sạch sang `StsSuiteAssembler` mới) và kiểm tra sạch mọi tham chiếu trong `StsSpreaderMeshBuilder.js`, `StsHeadblockAndTwistlock.js`, `StsSpreaderSeating.js`, `RiggingMassBreakdown.js`.
 
-- [ ] **Pha 2 — Tái Cấu Trúc 1:1 Toàn Bộ Lõi `STS.html` Thành Bộ Module Chuẩn (`src/core/sts/` & `src/graphics/sts/`):**
+- [x] **Pha 2 — Tái Cấu Trúc 1:1 Toàn Bộ Lõi `STS.html` Thành Bộ Module Chuẩn (`src/core/sts/` & `src/graphics/sts/`):**
   - **2A. Thuần SI (`src/core/sts/` — 0 DOM/Three.js):**
     - `src/core/sts/StsSuiteSpecs.js` (`< 230L`): đủ hằng số ISO 668/1161, 6 cỡ ống lồng, `OHF_ASSETS` (`20/40/45ft: 2.3/3.2/3.6t, SWL 50t, Clear H 2.00m`), 6 dòng `EQUIPMENT_SPECS` + `tandem_headblock` (`SL-HB65 5.5t/65t`, `SL-THB100 12.5t/100t`, `SL-SL41 9.5t/41t`, `SL-TL65 12.2t/41-65t`, `SL-TD100 26.0t/100t`, `SL-CHB65 4.5t/65t`), `computeStsTargets()`, `computeStsLiftingPointsLocal()` (Pad-Eyes Spreader / Headblock / Ramshorn / Tandem), `computeStsTwistlockPointsLocal()` (4/8/16 gù).
     - `src/core/sts/StsForceChainEngine.js` (`< 210L`): bộ tính **Live Top-Down Structural Force Chain** tích lũy từ đáy lên đỉnh (`Cargo [khi cargoY > 0.015m]` → Slings/OHF → Spreader/Hook Beam → Headblock → Crane Hoist Ropes 8-Fall), xuất `totalGearTare`, `netCargoSWL`, `totalHookLoad`, `utilPct`, `status` (`SAFE|WARN|OVERLOAD`).
