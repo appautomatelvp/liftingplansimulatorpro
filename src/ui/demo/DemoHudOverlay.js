@@ -1,4 +1,4 @@
-// @purpose: Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc)
+// @purpose: Giao diện thanh Cinema Demo HUD Full-Track 8 Hồi (sóng EQ 8 cột, đồng hồ MM:SS / MM:SS, 8 nút nhảy nhanh Hồi 1..8, ghi công "Freaky" — Aylex & Esc)
 import { getDemoAudioCredit } from '../../core/EngineeringDisclaimer.js';
 
 function isViLang(win) {
@@ -43,7 +43,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
           <span class="demo-eq-bar"></span><span class="demo-eq-bar"></span>
           <span class="demo-eq-bar"></span><span class="demo-eq-bar"></span>
         </div>
-        <span id="demo-time-label" class="demo-time-label">00:00 / 02:23</span>
+        <span id="demo-time-label" class="demo-time-label">00:00 / 02:45</span>
         <div class="demo-hud-controls">
           <button id="btn-demo-pause" type="button" class="pendant-btn !py-0.5 !px-2 text-[10px] font-bold">⏸</button>
           <button id="btn-demo-mute" type="button" class="pendant-btn !py-0.5 !px-2 text-[10px] font-bold">🔊</button>

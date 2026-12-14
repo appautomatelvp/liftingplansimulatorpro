@@ -21,6 +21,7 @@ export function captureTransportDemoSnapshot(win, state) {
     seed: state?.transportSeed ?? 101,
     trailerAId: state?.transportTrailerAId || null,
     tractorAId: state?.transportTractorAId || null,
+    tipperAngleDeg: Number(state?.transportTipperAngleDeg) || 0,
     locksByRig
   };
 }
@@ -41,6 +42,10 @@ export function restoreTransportDemoSnapshot(win, state, snap) {
   const ctrl = win?.__SAFELIFT_TWISTLOCK_INTERLOCK__ || null;
   const tp = win?.__SAFELIFT_TRANSPORT_PHYSICS__ || null;
   tp?.reset?.(win?.sceneRenderer?.scene || null);
+  if (state && snap.tipperAngleDeg !== undefined) {
+    state.transportTipperAngleDeg = Number(snap.tipperAngleDeg) || 0;
+    tp?.setTipperAngle?.(state.transportTipperAngleDeg, 'A');
+  }
   if (ctrl && snap.locksByRig) {
     const cur = ctrl.getState?.();
     for (const [rid, corners] of Object.entries(snap.locksByRig)) {
@@ -96,6 +101,33 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
       return { transferred: true, target: dt };
     }
     return { transferred: false };
+  }
+
+  if (action === 'transportMoveToSafeOpenPad') {
+    const safeZ = -Math.max(7.2, (Number(state?.W) || 2.438) + 4.8);
+    if (phy?.hookTarget) {
+      transitions?.startLateralTransfer?.({ targetX: 0, targetZ: safeZ, durSec: params.durSec || 4.5 });
+      phy._demoOnSafeOpenPad = true;
+      return { movedToSafePad: true, safeZ };
+    }
+    return { movedToSafePad: false, safeZ };
+  }
+
+  if (action === 'demoEccentricCogTilt') {
+    if (params.unlockBeforeLiftRigId) executeTransportDemoAction('transportUnlockTwistlocks', { rigId: params.unlockBeforeLiftRigId }, { state, phy, transitions, win });
+    const frac = Number(params.cogXFraction) || 0;
+    if (state) { state.cogX = +((Number(state.L) || 6.058) * frac).toFixed(3); state.poseLock = false; }
+    if (Math.abs(frac) > 0.01 && (phy?.groundClearance || 0) < 0.8) transitions?.startHoistSCurve?.('trialLift', { durationSec: 2.2 });
+    if (phy?.cargoQuat?.set) {
+      const rad = ((Number(params.tiltDeg) || 0) * Math.PI) / 180;
+      phy.cargoQuat.set(0, 0, Math.sin(rad * 0.5), Math.cos(rad * 0.5));
+    }
+    return { cogX: state?.cogX || 0, tiltDeg: Number(params.tiltDeg) || 0 };
+  }
+
+  if (action === 'demoYawShowcase') {
+    if (state) state.cargoYawDeg = Number(params.targetYawDeg) || 0;
+    return { yawDeg: state?.cargoYawDeg || 0 };
   }
 
   if (action === 'transportReturnToOrigin') {

@@ -35,14 +35,14 @@ function createMockDom() {
 }
 
 describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-Curve & Zero Cargo Reset', () => {
-  it('1. Enforces strict ZERO-REBUILD 7-act timeline, gentle yaw speeds (<=0.15 base) & all 4 camera modes', () => {
+  it('1. Enforces strict ZERO-REBUILD 8-act Full-Track timeline, gentle yaw speeds (<=0.15 base) & all 4 camera modes', () => {
     expect(existsSync(resolve(process.cwd(), 'public/audio/safelift-demo-theme.mp3'))).toBe(true);
-    expect(DEMO_CHAPTERS).toHaveLength(7);
+    expect(DEMO_CHAPTERS).toHaveLength(8);
     let prevT = -1;
     const modes = new Set();
     for (const cue of DEMO_CUES) {
       expect(cue.tSec).toBeGreaterThanOrEqual(prevT);
-      expect(cue.tSec).toBeLessThan(143.5);
+      expect(cue.tSec).toBeLessThan(165.0);
       expect(FORBIDDEN_REBUILD.has(cue.action)).toBe(false);
       expect(cue.params?.cargo).toBeUndefined();
       expect(cue.params?.beam).toBeUndefined();

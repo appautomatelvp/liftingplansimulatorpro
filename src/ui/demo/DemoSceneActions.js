@@ -116,10 +116,9 @@ export function createDemoSceneActions(runtime = null) {
 
   const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
 
-  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.32, fractureOn, clearFirst } = {}) => {
+  const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.32, fractureOn, clearFirst, allowCutOnOpenPad = false } = {}) => {
     const st = getState(), phy = getPhy();
-    // HARD SAFETY RULE v5.5: NEVER drop cargo onto truck/trailer roof in Transport Demo!
-    if (isTransportScenarioActive(st)) return { cut: false, skippedTransportSafety: true, cutList: [] };
+    if (isTransportScenarioActive(st) && !(allowCutOnOpenPad && phy?._demoOnSafeOpenPad)) return { cut: false, skippedTransportSafety: true, cutList: [] };
     if (clearFirst) clearAllTechOverlays();
     if (!st && !phy) return { cut: false, cutList: [] };
     if (fractureOn !== undefined) setWeather({ fractureOn });
@@ -161,6 +160,8 @@ export function createDemoSceneActions(runtime = null) {
       rainMmH: Number(st?.weather?.rainBaseMmH ?? parseFloat(val('rng-rain-mmh', 0))),
       fractureOn: w?.SafeLiftStructuralDamage?.enabled,
       slopeDeg: Number(st?.groundSlopeDeg ?? parseFloat(val('rng-ground-slope', 0))),
+      cogX: Number(st?.cogX) || 0, cogY: Number(st?.cogY) || 0, cogZ: Number(st?.cogZ) || 0,
+      cargoYawDeg: Number(st?.cargoYawDeg) || 0,
       hookPos: phy?.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : null,
       drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
       cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
@@ -182,7 +183,12 @@ export function createDemoSceneActions(runtime = null) {
     const snap = snapshot, st = getState(), phy = getPhy(), w = getWin();
     setProjection(false); healAndResetRigPreservingCargo();
     if (snap) {
-      if (st) st.groundSlopeDeg = snap.slopeDeg || 0;
+      if (st) {
+        st.groundSlopeDeg = snap.slopeDeg || 0;
+        st.cogX = snap.cogX || 0; st.cogY = snap.cogY || 0; st.cogZ = snap.cogZ || 0;
+        st.cargoYawDeg = snap.cargoYawDeg || 0;
+      }
+      if (phy) phy._demoOnSafeOpenPad = false;
       if (w?.setGroundSlopeVisualSmooth) w.setGroundSlopeVisualSmooth(snap.slopeDeg || 0, { syncUi: true });
       setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn, rampSec: 0 });
       if (st?.wind) { st.wind.baseSpeedMps = snap.windMs; st.wind.speedMps = snap.windMs; st.wind.enabled = snap.windMs > 0.01; }
@@ -205,26 +211,28 @@ export function createDemoSceneActions(runtime = null) {
 
   const execute = (action, params = {}) => {
     closeUiPanels();
-    enforceFlatGroundZero(); // 0° flat ground strictly enforced throughout 100% of Demo!
-    if (String(action || '').startsWith('transport')) {
-      return executeTransportDemoAction(action, params, { state: getState(), phy: getPhy(), transitions, win: getWin() });
+    enforceFlatGroundZero();
+    const act = String(action || '');
+    if (act.startsWith('transport') || act === 'demoEccentricCogTilt' || act === 'demoYawShowcase') {
+      if (act === 'demoEccentricCogTilt') setOverlays(params);
+      return executeTransportDemoAction(act, params, { state: getState(), phy: getPhy(), transitions, win: getWin() });
     }
-    switch (action) {
+    switch (act) {
       case 'cinemaReveal': prewarmDemoEnvironments(); setProjection(false); setOverlays({ ...params, instantAtmo: true }); setWeather(params); break;
-      case 'setVisualOverlays':
-      case 'setAtmosphere':
-      case 'setFocusInspect': setOverlays(params); break;
+      case 'setVisualOverlays': case 'setAtmosphere': case 'setFocusInspect': case 'setSkyAndSite': setOverlays(params); break;
       case 'setProjectionAndTheme': setOverlays(params); if (params.mode2D !== undefined) setProjection(params.mode2D); break;
-      case 'setSkyAndSite': setOverlays(params); break;
-      case 'pretension':
-      case 'pretensionSmooth': setOverlays(params); transitions.startHoistSCurve('pretension', params); break;
-      case 'trialLift':
-      case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift', params); break;
+      case 'pretension': case 'pretensionSmooth': setOverlays(params); transitions.startHoistSCurve('pretension', params); break;
+      case 'trialLift': case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift', params); break;
       case 'setWeatherAndSway': setWeather(params); if (params.sway && !isTransportScenarioActive(getState())) clickEl('#btn-swing-test'); break;
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
       case 'safeRecoveryLift':
-        setProjection(false); healAndResetRigPreservingCargo(); setWeather(params); setOverlays(params);
-        transitions.startHoistSCurve('trialLift'); break;
+        setProjection(false); healAndResetRigPreservingCargo();
+        if (getState()) { getState().cogX = 0; getState().cargoYawDeg = 0; }
+        if (getPhy()) getPhy()._demoOnSafeOpenPad = false;
+        setWeather(params); setOverlays(params);
+        if (params.relockRigId && isTransportScenarioActive(getState())) executeTransportDemoAction('transportRelockTwistlocks', { rigId: params.relockRigId }, { state: getState(), phy: getPhy(), transitions, win: getWin() });
+        else transitions.startHoistSCurve('trialLift');
+        break;
       case 'outroCraneOut': setOverlays(params); setWeather(params); break;
       default: break;
     }

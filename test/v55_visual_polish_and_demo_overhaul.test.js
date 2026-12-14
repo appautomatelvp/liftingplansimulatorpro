@@ -141,7 +141,9 @@ describe('SafeLift3D v5.5 — 8 Visual/Geometry Fixes, Backlog Cleanup & Demo v5
     for (const c of [...DEMO_CUES, ...DEMO_TRANSPORT_CUES]) {
       expect(c.params?.slopeDeg ?? 0).toBe(0);
     }
-    expect(DEMO_TRANSPORT_CUES.some((c) => c.action === 'cutDynamicCable')).toBe(false);
+    const cutCues = DEMO_TRANSPORT_CUES.filter((c) => c.action === 'cutDynamicCable');
+    expect(cutCues.every((c) => c.params?.allowCutOnOpenPad === true)).toBe(true);
+    expect(DEMO_TRANSPORT_CUES.some((c) => c.action === 'transportMoveToSafeOpenPad')).toBe(true);
     expect(DEMO_TRANSPORT_CUES.some((c) => c.action === 'transportUnlockTwistlocks')).toBe(true);
 
     // Expanded Frustum-Fit covers full Tractor + Trailer

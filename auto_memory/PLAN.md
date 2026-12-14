@@ -30,7 +30,7 @@
     - Kiểm toán giao cắt Real Sub-Mesh AABB Đầu kéo ↔ Rơ-moóc (`<= 5 mm`, trượt Sliding Fifth-Wheel nếu cần) và khóa `cargoBottomY === measuredSupportTopY` (`<= 2 mm`).
     - Dịch chuyển 4 dấu góc chữ L (`CompassAndHomePadMarks.js`) sang bãi hạ đích khi `trailer_to_ground` và ẩn sạch dưới gầm bánh xe khi `trailer_to_trailer`.
 
-- [ ] **Pha 4 — Đại Tu Chế Độ Demo 3D Full-Track (~2:30–3:00 Khớp 100% Độ Dài Bài Nhạc & Nhịp Beat 8 Hồi):**
+- [x] **Pha 4 — Đại Tu Chế Độ Demo 3D Full-Track (~2:30–3:00 Khớp 100% Độ Dài Bài Nhạc & Nhịp Beat 8 Hồi):**
   - Cập nhật `src/ui/demo/DemoTimelineScript.js`, `src/ui/demo/DemoTransportTimeline.js`, `src/ui/demo/DemoDirector.js`, `src/ui/demo/DemoCameraRig.js`, `src/ui/demo/DemoSceneActions.js`, `src/ui/demo/DemoTransportActions.js`, `src/ui/demo/DemoSmoothTransitions.js`, `src/ui/demo/DemoHudOverlay.js`:
     - Xóa hẳn trần `38–40 s` — đọc `totalDuration = audioEngine.getDuration()` (fallback `165.0 s`), mọi mốc 8 Hồi chuẩn hóa theo `tNorm ∈ [0.00, 1.00]`, nối trực tiếp `DemoAudioBeatEngine` (Bass + Beat Peak) đồng bộ nhịp chuyển góc/hiệu ứng, khóa cứng `slopeDeg === 0`.
     - Xây đủ **8 Hồi kịch tính** (`Hồi 1` Hero + Time-Lapse + CAD/X-Ray; `Hồi 2` Twistlock Macro STS/Moóc + Nhớm cáp + Overlays 3D; `Hồi 3` Trọn chu trình Gắp–Chuyển–Hạ `<= 5 mm`–Khóa 4/4 gù; `Hồi 4` Kéo lệch CoG nghiêng một bên `|tilt| >= 6°` + cảnh báo + cân bằng lại; `Hồi 5` Bão cấp 8–9 `>= 18 m/s` + mưa lớn + đèn pha; `Hồi 6` Dịch bãi trống an toàn + Cắt 1 nhánh cáp đúng cú drop nhạc + Zoom va chạm XPBD/tia lửa/bụi/móp; `Hồi 7` Hoàng hôn hồi phục 100% + hạ đặt & khóa gù; `Hồi 8` Outro cuối bài + Snapshot/Restore 100% kể cả góc Ti Ben & CoG).

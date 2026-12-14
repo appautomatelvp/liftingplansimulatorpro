@@ -1,7 +1,7 @@
 // @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { createCc0IndustrialAudio, shouldUseEnterpriseCc0Audio } from './Cc0IndustrialAudio.js';
-import { DEMO_CHAPTERS, DEMO_CUES, resolveDemoScriptForMode } from './DemoTimelineScript.js';
+import { DEMO_CHAPTERS, DEMO_CUES, DEFAULT_DEMO_DURATION_SEC, resolveDemoScriptForMode } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
 import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
@@ -15,7 +15,7 @@ export function createDemoDirector({
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
 
-  let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = 143.5;
+  let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = DEFAULT_DEMO_DURATION_SEC;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
   let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
   let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
@@ -94,15 +94,16 @@ export function createDemoDirector({
     emitState();
   };
 
+  const syncTimelineToTrackDuration = (durSec) => {
+    const resolved = resolveDemoScriptForMode(getState() || {}, Math.max(60, Number(durSec) || DEFAULT_DEMO_DURATION_SEC));
+    transportBranchActive = resolved.isTransport; activeBranchId = resolved.branchId;
+    activeCues = resolved.cues; activeChapters = resolved.chapters; scriptDurationSec = resolved.scriptDurationSec;
+    return resolved;
+  };
+
   const start = async (startSec = 0) => {
     if (active) { stop({ restore: true }); return false; }
-    const st0 = getState();
-    const resolved = resolveDemoScriptForMode(st0);
-    transportBranchActive = resolved.isTransport;
-    activeBranchId = resolved.branchId;
-    activeCues = transportBranchActive ? resolved.cues : cues;
-    activeChapters = transportBranchActive ? resolved.chapters : chapters;
-    scriptDurationSec = transportBranchActive ? resolved.scriptDurationSec : 143.5;
+    syncTimelineToTrackDuration(audio.getDuration());
     active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
@@ -124,42 +125,28 @@ export function createDemoDirector({
 
   const togglePause = async () => {
     if (!active) return false;
-    if (paused) { paused = false; await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); }
-    else { paused = true; audio.pause(); cc0Audio.pause(); }
-    emitState();
-    return paused;
+    paused = !paused;
+    if (!paused) { await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); }
+    else { audio.pause(); cc0Audio.pause(); }
+    emitState(); return paused;
   };
-
   const toggleMute = () => {
-    const nextMode = audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted';
-    applyAudioMode(nextMode);
-    emitState();
-    return audioMode === 'muted';
+    applyAudioMode(audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted');
+    emitState(); return audioMode === 'muted';
   };
-
   const cycleAudioMode = () => {
     const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted'];
-    const next = order[(order.indexOf(audioMode) + 1) % order.length];
-    applyAudioMode(next);
-    emitState();
-    return audioMode;
+    applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]);
+    emitState(); return audioMode;
   };
-
   const jumpToChapter = (chapterIndex) => {
     if (!active || !activeChapters[chapterIndex]) return false;
     const ch = activeChapters[chapterIndex];
     audio.seek(ch.tSec);
-    let targetIdx = activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05);
-    if (targetIdx < 0) targetIdx = 0;
-    nextCueIdx = targetIdx;
+    nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
     reclaimCameraForNewChapter(chapterIndex);
-    if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) {
-      sceneActions.execute('trialLift', {});
-    }
-    fireCue(activeCues[nextCueIdx]);
-    nextCueIdx++;
-    emitState();
-    return true;
+    if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});
+    fireCue(activeCues[nextCueIdx]); nextCueIdx++; emitState(); return true;
   };
 
   const stop = ({ restore = true } = {}) => {
@@ -205,17 +192,30 @@ export function createDemoDirector({
 
     const beat = audio.sampleBeatEnergy();
     lastBeat = beat;
-    const t = beat.timeSec, duration = Math.min(audio.getDuration(), scriptDurationSec);
+    const liveDur = audio.getDuration();
+    if (Math.abs(liveDur - scriptDurationSec) > 1.5 && liveDur >= 60) {
+      syncTimelineToTrackDuration(liveDur);
+      emitState();
+    }
+    const t = beat.timeSec, duration = scriptDurationSec;
 
     if (!paused) {
-      while (nextCueIdx < activeCues.length && t >= activeCues[nextCueIdx].tSec) { fireCue(activeCues[nextCueIdx]); nextCueIdx++; }
+      while (nextCueIdx < activeCues.length) {
+        const nextC = activeCues[nextCueIdx];
+        const due = nextC.beatSynced
+          ? ((t >= nextC.tSec - 0.35 && beat.isBeatHit) || t >= nextC.tSec + 0.85)
+          : (t >= nextC.tSec);
+        if (!due) break;
+        fireCue(nextC);
+        nextCueIdx++;
+      }
       sceneActions.stepTransitions?.(dt);
-      if (currentChapterIdx === 0 && t < (transportBranchActive ? 4.8 : 19.0)) {
+      const act1End = activeChapters[1]?.tSec || 16.5;
+      if (currentChapterIdx === 0 && t < act1End) {
         timeLapseAccum += dt;
         if (timeLapseAccum >= 0.04) {
           timeLapseAccum = 0;
-          const mappedT = transportBranchActive ? (4.0 + (t / 4.8) * 6.0) : t;
-          sceneActions.applyTimeLapseAt?.(mappedT, lastCtx.envManager);
+          sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
         }
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
