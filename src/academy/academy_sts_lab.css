@@ -1,0 +1,182 @@
+/* @purpose: Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 Mô phỏng Ngáng QC/STS 3D trên /academy/ và /vi/cam-nang/ */
+.sts-lab-shell {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 360px);
+  gap: 14px;
+  align-items: start;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78));
+  border: 1px solid rgba(245, 197, 24, 0.28);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.sts-lab-stage-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0b1220 100%);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  aspect-ratio: 16 / 10;
+  min-height: 440px;
+}
+
+.sts-lab-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sts-lab-stage-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.sts-lab-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(245, 197, 24, 0.45);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sts-lab-cams {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sts-lab-cam-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sts-lab-cam-btn:hover {
+  border-color: #f59e0b;
+  color: #fde047;
+}
+
+.sts-lab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.sts-lab-sec-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f59e0b;
+  margin: 0 0 6px;
+}
+
+.sts-lab-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sts-lab-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sts-lab-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sts-lab-btn {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sts-lab-btn:hover {
+  border-color: #f59e0b;
+}
+
+.sts-lab-btn.is-on {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #fde047;
+}
+
+.sts-lab-btn.is-ok {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.sts-lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.sts-lab-metrics b {
+  display: block;
+  color: #f8fafc;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.sts-lab-launch {
+  display: block;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .sts-lab-shell {
+    grid-template-columns: 1fr;
+  }
+  .sts-lab-stage-wrap {
+    min-height: 320px;
+  }
+}

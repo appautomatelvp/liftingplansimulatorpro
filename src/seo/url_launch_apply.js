@@ -28,6 +28,9 @@ export function parseLaunchQueryParams(search = '') {
   const beam = VALID_BEAMS.has(qs.get('beam') || '') ? qs.get('beam') : null;
   const rawStsAttach = qs.get('stsAttach') || '';
   const stsAttach = (rawStsAttach === 'ohf' || rawStsAttach === 'cable' || rawStsAttach === 'direct') ? rawStsAttach : null;
+  const stsMode = qs.get('stsMode') || null;
+  const stsLocks = qs.has('stsLocks') ? qs.get('stsLocks') !== '0' : null;
+  const stsFlippers = qs.get('stsFlippers') || null;
   const crane = VALID_CRANES.has(qs.get('crane') || '') ? qs.get('crane') : null;
   const slingType = VALID_SLINGS.has(qs.get('slingType') || '') ? qs.get('slingType') : null;
   const num = (k, min, max) => {
@@ -50,7 +53,7 @@ export function parseLaunchQueryParams(search = '') {
   const cogX = num('cogX', -8, 8);
   const cogZ = num('cogZ', -4, 4);
   if (!sample && !fromTool && !cargo && !iso && !beam && !crane && !slingType && load == null && L == null) return null;
-  return { sample, fromTool, cargo, iso, variant, color, oog, bows, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR, beam, stsAttach, crane, slingType, load, L, W, H, cogX, cogZ };
+  return { sample, fromTool, cargo, iso, variant, color, oog, bows, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR, beam, stsAttach, stsMode, stsLocks, stsFlippers, crane, slingType, load, L, W, H, cogX, cogZ };
 }
 
 function applyDeckOogDeltasFromParams(state, spec, params) {
@@ -131,7 +134,11 @@ export function applyUrlLaunchParamsToSim({ search, state, hooks = {}, doc = typ
     }
     if (params.beam === 'container_spreader') {
       state.stsAttachMode = params.stsAttach || 'direct';
-      state.stsSizeFt = (state.L || params.L || 12) >= 13 ? 45 : ((state.L || params.L || 12) >= 10 ? 40 : 20);
+      if (params.stsMode) state.stsIsoMode = params.stsMode;
+      if (params.stsLocks !== null) state.stsTwistlocksLocked = params.stsLocks;
+      if (params.stsFlippers) state.stsFlippersDown = params.stsFlippers === 'down';
+      const inferredFt = params.stsMode?.includes('45') ? 45 : (params.stsMode?.includes('30') ? 30 : (params.stsMode === '20ft' ? 20 : null));
+      state.stsSizeFt = inferredFt || ((state.L || params.L || 12) >= 13 ? 45 : ((state.L || params.L || 12) >= 10 ? 40 : 20));
     }
   }
   if (params.crane) state.craneType = params.crane;

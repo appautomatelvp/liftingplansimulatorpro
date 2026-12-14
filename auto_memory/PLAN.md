@@ -1,52 +1,46 @@
-# SafeLift3D v5.6 — Khóa Khít 0 mm Gù Xe–Container, Diệt Trùng Tem & Dán Thân Trụ ISO Tank, Kích Hoạt 100% Ngáng STS 3D Mới & Đại Tu Demo Điện Ảnh Kịch Tính
+# SafeLift3D v5.7 — Tích Hợp Kép `STS.html` (Tab 3 `/academy/` + Thay Thế 100% STS `/app/`), Tổng Diệt Xuyên Khối 3D (Ti Ben + Khoang Sàn Thật) & Đại Tu Demo Full-Track Khớp Beat
 
-- **STATUS:** `DONE`
-- **Nhánh thực thi:** `draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo` (tách sạch từ `v5.5` `013a528`, đã tạo backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-191714122026 (test - safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo).zip`).
-- **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; **0% thương hiệu hãng thứ 3**; `shadowCasters < 1200`; `disposeObject3D` sạch VRAM.
+- **STATUS:** `ACTIVE`
+- **Nhánh thực thi:** `draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo` (tách sạch từ `v5.6` `d98891a`, đã nén backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-201514122026 (test - safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo).zip`).
+- **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; **0% thương hiệu hãng thứ 3** (lọc sạch `'Crosby'` & `'Evergreen'` từ `STS.html`); `shadowCasters < 1200`; `disposeObject3D` sạch VRAM.
 
-## Các bước thực thi (6 Pha MVP — mỗi file `< 250` dòng)
+## Kiểm toán Xung đột & Phân rã `_INBOX_HTML/01_NEW_FEATURES/STS.html` (`6,811` dòng)
+- **Thương hiệu cần lọc sạch:** 2 chuỗi phát hiện trong `STS.html` (`Crosby`, `Evergreen`) → thay bằng nhãn kỹ thuật trung tính SafeLift3D.
+- **Tách rạch ròi Logic SI vs Đồ họa vs UI (`< 250` dòng/file):**
+  - `src/core/StsSpreaderIsoSpecs.js` (thuần SI, 0 DOM/Three.js): hằng số ISO 668/1161, 6 chế độ (`20ft / 30ft / 40ft / 45ft / 2x20ft_cell / 2x20ft_sep`), tự trọng/SWL, công thức tọa độ tức thì `computeStsTwistlockLocals()` & `computeStsLiftingPointsLocal()` (`X = ±(xOuter - 0.035)`, `Z = ±0.875`).
+  - `src/graphics/StsSpreaderPartsHelper.js`, `src/graphics/StsSpreaderArticulation.js`, `src/graphics/StsSpreaderIsoBuilder.js`: dựng đầy đủ Main Frame, Staggered Telescopic I-Beams, End Beams, HPU Cabinet, LED Signal Bank, Twin-Lift Separating Carriages + Drop Boxes, 4/8 Forged Stadium Twistlocks (`0°↔90°` + landing pins + flags), Monolithic V-Scoop Corner Flippers (`0°↔180°`), Headblock Interface & 4 Welded 40T OOG Lifting Pad-Eyes; export `createIsoStsSpreader(config)` có `dispose()` sạch VRAM.
+  - `src/academy/academy_sts_lab.js` + `src/academy/academy_sts_lab.css` (scoped `.sts-lab-*`, Lazy-Load 0 KB khi chưa mở Tab 3, `destroy()` khi rời tab).
 
-- [x] **Pha 1 — Khóa Khít Tuyệt Đối 0 mm Gù Rơ-moóc ↔ Corner Casting Container (`<= 3 mm`):**
-  - Cập nhật `src/core/TractorTrailerCoupler.js`, `src/core/TransportPhysicsProfile.js`, `src/graphics/TransportRigBuilder.js`, `src/graphics/TrailerTwistlockVisuals.js`, `src/rigging/TransportMultibodyPhysics.js`:
-    - Quét trực tiếp vị trí thực tế các dầm ngang đỡ gù (`bolster`) trên `.glb` rơ-moóc (và bảng `bolsterCentersByFt` đã đo) ứng với cỡ container đang chọn (`20ft: spanX = 5.853 m`, `40ft: 11.985 m`, `45ft: 13.509 m`, `Z = ±1.1295 m`) để tính chính xác `bolsterCenterLocalX = (xFrontBolster + xRearBolster) / 2`.
-    - Dịch chuyển toàn bộ tổ hợp (Rơ-moóc + Đầu kéo + Adapter) theo `cargoAlignOffsetX = -bolsterCenterLocalX` sao cho **tâm 4 gù hoạt động trên moóc trùng khít tâm Container (`X = 0, Z = laneZ`) sai số `<= 0.003 m` (`3 mm`)** ở mọi kịch bản (`trailer_to_ground`, `ground_to_trailer`, `trailer_to_trailer`).
-    - Trên rơ-moóc đa năng 12–16 gù (`SKELETON_40FT_STRAIGHT`, `EXTENDABLE_COMBI_EU`, `FLATBED_STD_40FT`, `LOWBED_5AXLE_RAMPS`): chỉ dựng & kích hoạt **đúng 4 cụm gù ứng với cỡ container hiện tại**, ẩn/gập phẳng toàn bộ vị trí gù thừa.
-    - Đồng bộ ngược `cargoAlignOffsetX` vào khớp Kingpin và 4 khớp Twistlock trong Rapier3D (`TransportMultibodyPhysics.js`) để không sinh lực giật ngang khi bắt đầu kéo.
+## Các bước thực thi (5 Pha MVP — mỗi file `< 250` dòng)
 
-- [x] **Pha 2 — Diệt Tận Gốc Trùng Tem (`EMPTY LIFT ONLY` === 1/bên) & Dán Trực Tiếp Lên Thân Trụ Tròn ISO Tank (`Tank_Vessel`):**
-  - Cập nhật `src/graphics/ContainerMaritimeTagsHook.js`, `src/graphics/SurfaceConformalDecal.js`, `src/graphics/CurvedSurfaceDecalHelper.js`, `src/core/MaritimeTagRandomizer.js`:
-    - Xây dựng `inspectBakedContainerMarkings(containerRoot)` tuân thủ **Single Source of Truth**: nếu `.glb` đã có vật liệu/mesh nâng rỗng (`empty_lift_rail`, `beam_marking`, `beam_swl`, `beam_id`, `beam_wt`) → **CẤM TUYỆT ĐỐI** spawn `decal_forklift_empty_only` (xóa 100% chữ đôi bóng ma trên Flat Rack/Dry/Platform); không spawn trùng tam giác/băng HC đã có trong `.glb`; ẩn CSC gốc cũ và chỉ hiện CSC động `DynamicDataPlateRenderer.js`; bổ sung `clearExistingMaritimeTags` + `disposeObject3D` + `requestToken` chống race condition sinh 2 bộ tem đè nhau.
-    - **ISO Tank (`22T6 / 22T8 / 42T6`) — XÓA SẠCH thanh giá đỡ tự sinh `TankPlacardRack` (0 mesh tự đẻ thêm!):**
-      - Đo chính xác `(vesselCenterY, vesselCenterZ, R_vessel, L_cyl)` của `Tank_Vessel`.
-      - **2 mặt hông:** Dán trực tiếp IMDG (`250×250 mm`), Bảng UN Cam 4 số (`300×120 mm`, cạnh `+0.36 m`), Ô nhiễm biển / Nhiệt độ cao, `FOODSTUFFS ONLY` (`450×100 mm`) ôm cong đồng tâm lên thân trụ `Tank_Vessel` bằng lưới **`24 × 8` segments** tại bán kính `R_vessel + 0.0025 m`, pháp tuyến hướng tâm + `polygonOffset (-2, -2)`.
-      - **2 đầu trước/sau:** Chiếu lưới phân đoạn **`12 × 12` segments** bằng Raycast trực tiếp bám sát mặt chỏm cầu cong `Tank_Vessel` tại vùng thoáng đối diện thang leo (`>= 140 mm` cách `ladderBBox`, trên hộp van xả đáy) ở `+0.0025 m`.
-      - **`plate_iso_tank_data` (`300×200 mm`) & Tam giác Điện cao thế (`115 mm`):** Ốp trực tiếp lên dầm thép có sẵn của `Tank_Frame` (`<= 3 mm` Raycast, 0 thanh phụ).
+- [x] **Pha 1 — Bóc Tách Lõi Chuẩn ISO Từ `STS.html` & Dựng Tab 3 Độc Lập Trên `/academy/` + `/vi/cam-nang/`:**
+  - Tạo `src/core/StsSpreaderIsoSpecs.js`, `src/graphics/StsSpreaderPartsHelper.js`, `src/graphics/StsSpreaderArticulation.js`, `src/graphics/StsSpreaderIsoBuilder.js` (đủ `createIsoStsSpreader(config)` với `updateConfig`, `stepAnimation`, `getTwistlockWorldPoints`, `getLiftingPointsLocal`, `getLiftingPointsWorld`, `getBoundsMetrics`, `dispose`).
+  - Tạo `src/academy/academy_sts_lab.js` + `src/academy/academy_sts_lab.css` (scoped `.sts-lab-*`, Lazy-Load Three.js chỉ khi bấm Tab 3, dọn sạch WebGLRenderer & VRAM khi rời Tab 3; đủ điều khiển đổi cỡ ống lồng mượt, Flippers độc lập/tất cả, khóa/mở Twistlock `0°↔90°`, bật/tắt Container mẫu chụp khít `0 mm`, highlight Lifting Points, đổi góc máy nhanh + nút **"Đưa cấu hình STS này vào Xưởng 3D (/app/)"**).
+  - Cập nhật thanh điều hướng 4 Tab song ngữ VI/EN trong `src/academy/academy_renderer.js`, `academy/index.html`, `vi/cam-nang/index.html` & `src/seo/url_launch_apply.js` (Tab 3 `3. STS / QC Spreader 3D` / `3. Mô phỏng Ngáng QC / STS (3D)` ngay cạnh `2. Container & Project Cargo`).
 
-- [x] **Pha 3 — Kích Hoạt 100% Ngáng STS Spreader 3D CAD Mới (QC Spreader Fleet) & Bộ Chọn Nhanh UI:**
-  - Kiểm tra đồng bộ 13 file `.glb` mới nhất từ `3Dmodels/SafeLift3D_STS_Fleet_CAD.zip` → `public/models/sts-fleet/` (cache-bust `?v=v56`).
-  - Cập nhật `src/core/StsFleetCatalog.js`, `src/graphics/StsFleetCadLoader.js`, `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js`, `src/sim/session/modules/StsAndBeamModeUi.js`, `src/sim/session/modules/StsAttachAndSizeActions.js`:
-    - **Sửa tận gốc lỗi ngáng cũ đè ngáng mới:** Trong `StsSpreaderMeshBuilder.js`, ưu tiên 100% đường nạp `StsFleetCadLoader` (13 mẫu `.glb` CAD thật) thay vì bị `customBeamMeshes['sts_spreader_*']` (`.obj` cũ) chặn; bỏ lớp `STS_OuterCornerPads` & `applyBrommaStsChassisFinish` vẽ đè lên CAD thật; ẩn/gỡ sạch placeholder procedural ngay khi `.glb` tải xong; gắn `userData.isStsCadModel = true` và đánh dấu `isSharedStsCache` chống dispose nhầm buffer dùng chung.
-    - Đo thực tế `twistlockBottomY` & `headblockAttachY` từ `Box3` của `.glb` STS CAD để 4 chốt gù ngáng ngồi khít `<= 0.005 m` lên nóc container và nối chuẩn cáp tời / móc.
-    - Bổ sung bộ chọn nhanh mẫu **Ngáng STS CAD 3D** (`Twin 20/30/40/45ft`, `Single 40ft`, `Twin 2×20ft`, `Tandem 2×40ft`, `Quad 4×20ft`, `OHF 20/40ft`, `Hook Beam 65T`) trên UI `StsAndBeamModeUi.js`, tự cập nhật tự trọng (`8.5–23.5 t`) & SWL (`45–100 t`) vào telemetry.
+- [ ] **Pha 2 — Thay Thế 100% Ngáng STS Spreader Bên Trong `/app/` Bằng Lõi `STS.html` Mới:**
+  - Cập nhật `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` & `src/sim/cargo/meshes/StsFeetAndHeadblock.js`: thay thế 100% đường dựng STS cũ (bỏ cả GLB cũ sai tỷ lệ lẫn procedural cũ) bằng `createIsoStsSpreader()`; bảo toàn 100% Khung OHF (`20/40/45ft`, `+2.0 m` khớp `0.000 m`), chốt gù ngồi khít nóc container `<= 3 mm`, Flippers ôm ngoài `2.438 m` không xuyên vỏ.
+  - Cập nhật `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js`, `src/rigging/UnifiedShackleSync.js`, `src/rigging/StsUnifiedPhysicsAdapter.js`: đọc trực tiếp `getLiftingPointsLocal()` từ `StsSpreaderIsoBuilder` để tâm chốt Ma ní khóa khít **`<= 0.004 m`** vào đúng lỗ tai cẩu Lifting Point ở mọi cỡ (`20/30/40/45ft/Twin`) khi chạy chế độ Đấu cáp 4 nhánh (`cable`).
+  - Cập nhật `src/sim/session/modules/StsAndBeamModeUi.js` & `src/sim/session/modules/StsAttachAndSizeActions.js`: đồng bộ đủ nút chức năng STS mới (cỡ `20/30/40/45ft/Twin`, `Gắp trực tiếp / OHF +2.0m / Đấu cáp qua Lifting Points`, Đóng/Mở Flippers, Khóa/Mở Twistlock STS) cùng tự trọng & SWL thật vào Telemetry.
 
-- [x] **Pha 4 — Đại Tu Chế Độ Demo Điện Ảnh Kịch Tính v5.6 (`slopeDeg === 0` Khóa Cứng + 6 Góc Quay + 4 Kịch Bản Trọn Vẹn):**
-  - Cập nhật `src/ui/demo/DemoCameraRig.js`, `src/ui/demo/DemoTimelineScript.js`, `src/ui/demo/DemoTransportActions.js`, `src/ui/demo/DemoSceneActions.js`, `src/ui/demo/DemoSmoothTransitions.js`, `src/ui/demo/DemoDirector.js`, `src/ui/demo/DemoHudOverlay.js`:
-    - **Khóa cứng `slopeDeg === 0`** xuyên suốt 100% mọi nhánh Demo.
-    - **6 Góc Quay Điện Ảnh thật trong `DemoCameraRig.js`** (Critically-Damped Spring / Hermite mượt, tôn trọng Mouse Override từng hồi): `HERO_LOW_SWEEP`, `TWISTLOCK_MACRO`, `TECH_INSPECT_ORBIT`, `TRANSFER_CHASE_TRACK`, `TOUCHDOWN_PRECISION`, `STORM_IMPACT_DRAMATIC`.
-    - **4 Kịch Bản Showreel Trọn Vẹn (~35–42 giây/lượt, phụ đề VI/EN, Snapshot & Restore 100%):**
-      1. `trailer_to_trailer`: Toàn cảnh 2 đoàn xe → Cận cảnh mở 4/4 gù Xe A (xác nhận Xe B mở `0°`) → Nhấc tách + Tech Overlays → Bay bám ngang sang Xe B → **Hạ đặt chạm khít `<= 10 mm` lên Xe B** → **Khóa 4/4 gù Xe B (`0°→90°`)** → Chào kết & Restore 100%.
-      2. `trailer_to_ground`: Toàn cảnh → Mở 4/4 gù Xe A → Nhấc tách + Tech Overlays → Sang làn bãi → **Hạ đặt chạm khít `Y = 0.000 m` (`<= 10 mm`)** → Chào kết & Restore 100%.
-      3. `ground_to_trailer`: Toàn cảnh bãi + Xe A chờ sẵn mở gù `0°` → Nhấc khỏi mặt sàn + Tech Overlays → Sang làn căn thẳng tâm 4 gù Xe A → **Hạ đặt chạm khít `<= 10 mm` lên Xe A** → **Khóa 4/4 gù Xe A (`0°→90°`)** → Chào kết & Restore 100%.
-      4. **Bãi trống (không xe):** Bình minh → nắng sáng + CAD/X-Ray → Nhấc cao + Tech Overlays + Yaw → **Cơn bão kịch tính (Gió cấp 8–9 + Mưa lớn + Ma sát ướt, nền phẳng `0°`)** → **Cắt 1 nhánh cáp + Cận cảnh 3.2 s đứt cáp XPBD & va chạm sàn bê tông** → Hồi phục hoàng hôn 100% & Restore.
+- [ ] **Pha 3 — Tổng Kiểm Toán & Diệt Tận Gốc 0 mm Xuyên Khối 3D Toàn Hệ Thống (Ti Ben + Khoang Sàn Thật + Va Chạm Lưới Thực):**
+  - Tạo `src/graphics/TrailerTipperRig.js`: ẩn/cắt sạch khung ben vàng & ti ben đóng băng cao `4.70 m` trong `07_container_tipper_40ft.glb`, dựng **Cụm Khung Ben + Ti Ben Thủy Lực 4 Đốt Khớp Nối Thật** quay quanh bản lề đuôi (`0°` mặc định nằm phẳng hoàn toàn → 0 mm xuyên container; kéo thanh trượt **"Góc nâng Ti Ben `0°–45°`"** trong `TransportScenarioPanel.js` làm khung ben, 4 đốt ti ben, container khóa gù & collider mặt nghiêng Rapier3D nghiêng đồng bộ `0° ↔ 45°`).
+  - Tạo `src/graphics/MeshPenetrationGuard.js` & cập nhật `src/core/TransportCompatibilityMatrix.js`, `src/core/TractorTrailerCoupler.js`, `src/graphics/TransportRigBuilder.js`, `src/graphics/TrailerTwistlockVisuals.js`, `src/rigging/TransportMultibodyPhysics.js`, `src/sim/scene/CompassAndHomePadMarks.js`:
+    - Đo **Khoang Sàn Trống Thực (`Clear Deck Envelope`)** cho đủ 17 moóc cẩu hàng (phát hiện vách chắn đầu `Headboard`, bậc cổ ngỗng `Gooseneck Step`, cầu dẫn `Rear Ramps`, phễu `Bomb Cart`) → cấm ghép hàng vượt khoang sàn trống và kẹp `cargoAlignOffsetX` cách mọi vách/bậc `>= 40 mm`.
+    - Kiểm toán giao cắt Real Sub-Mesh AABB Đầu kéo ↔ Rơ-moóc (`<= 5 mm`, trượt Sliding Fifth-Wheel nếu cần) và khóa `cargoBottomY === measuredSupportTopY` (`<= 2 mm`).
+    - Dịch chuyển 4 dấu góc chữ L (`CompassAndHomePadMarks.js`) sang bãi hạ đích khi `trailer_to_ground` và ẩn sạch dưới gầm bánh xe khi `trailer_to_trailer`.
 
-- [x] **Pha 5 — Dọn Sạch Tồn Đọng v5.5 (Xóa 2 File Shim Chết) & Đồng Bộ Toàn Diện `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`:**
-  - Gỡ bỏ sạch tham chiếu tới `OpenTopIsoMesh.js` & `ReeferMachineryMesh.js` trong `src/sim/cargo/meshes/index.js`, `src/sim/cargo/specialty_meshes.js`, `src/sim/cargo/containers_iso.js`, `src/sim/cargo/meshes/IndustrialCargoBuilder.js` (giữ nguyên fallback siêu gọn cho test headless); kiểm tra grep đệ quy `0` tham chiếu toàn repo rồi xóa hẳn 2 file khỏi ổ cứng và Git index.
-  - Rà soát & sửa sạch toàn bộ số liệu v5.3 lỗi thời ở các mục 2, 3, 4, 6, 7 trong `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` lên chuẩn v5.6 (`142` cặp `4/4` cổng, tách vai trò `17/18/15 moóc NON_LIFT`, `imdg_rear_door_left_bay2`, dán thân trụ ISO Tank `24×8`, 13 mẫu STS CAD mặc định, 4 kịch bản Demo điện ảnh).
+- [ ] **Pha 4 — Đại Tu Chế Độ Demo 3D Full-Track (~2:30–3:00 Khớp 100% Độ Dài Bài Nhạc & Nhịp Beat 8 Hồi):**
+  - Cập nhật `src/ui/demo/DemoTimelineScript.js`, `src/ui/demo/DemoTransportTimeline.js`, `src/ui/demo/DemoDirector.js`, `src/ui/demo/DemoCameraRig.js`, `src/ui/demo/DemoSceneActions.js`, `src/ui/demo/DemoTransportActions.js`, `src/ui/demo/DemoSmoothTransitions.js`, `src/ui/demo/DemoHudOverlay.js`:
+    - Xóa hẳn trần `38–40 s` — đọc `totalDuration = audioEngine.getDuration()` (fallback `165.0 s`), mọi mốc 8 Hồi chuẩn hóa theo `tNorm ∈ [0.00, 1.00]`, nối trực tiếp `DemoAudioBeatEngine` (Bass + Beat Peak) đồng bộ nhịp chuyển góc/hiệu ứng, khóa cứng `slopeDeg === 0`.
+    - Xây đủ **8 Hồi kịch tính** (`Hồi 1` Hero + Time-Lapse + CAD/X-Ray; `Hồi 2` Twistlock Macro STS/Moóc + Nhớm cáp + Overlays 3D; `Hồi 3` Trọn chu trình Gắp–Chuyển–Hạ `<= 5 mm`–Khóa 4/4 gù; `Hồi 4` Kéo lệch CoG nghiêng một bên `|tilt| >= 6°` + cảnh báo + cân bằng lại; `Hồi 5` Bão cấp 8–9 `>= 18 m/s` + mưa lớn + đèn pha; `Hồi 6` Dịch bãi trống an toàn + Cắt 1 nhánh cáp đúng cú drop nhạc + Zoom va chạm XPBD/tia lửa/bụi/móp; `Hồi 7` Hoàng hôn hồi phục 100% + hạ đặt & khóa gù; `Hồi 8` Outro cuối bài + Snapshot/Restore 100% kể cả góc Ti Ben & CoG).
+    - Nâng cấp `DemoHudOverlay.js` hiển thị `MM:SS / MM:SS`, thanh tiến độ và **8 nút nhảy nhanh `Hồi 1..8`**.
 
-- [x] **Pha 6 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + 4 Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
-  - Tạo `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js` (`< 240` dòng), cập nhật `test/demo_mode_beat_sync.test.js`, `test/v55_visual_polish_and_demo_overhaul.test.js` & `e2e/v50_fleet_decals_twistlock.spec.js` (chụp đủ 4 ảnh 1920×1080: gù khóa khít 0 mm + `EMPTY LIFT ONLY` 1 dòng, ISO Tank `22T6` 0 thanh đỡ tự chế + tem uốn cong thân trụ, Ngáng STS 3D CAD mới ngồi khít nóc container, Demo `trailer_to_trailer` hạ đặt + khóa 4/4 gù trên Xe B).
-  - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, kiểm chứng 0 diff `[LOCK-01..06]`, đồng bộ `CANVAS_BRIDGE_BLUEPRINT.md`, `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `HANDOFF.md` và chốt commit sạch.
+- [ ] **Pha 5 — Dọn Inbox `STS.html`, Kiểm Chứng 6/6 Cổng & Chụp Ảnh E2E 1920×1080:**
+  - Di chuyển `_INBOX_HTML/01_NEW_FEATURES/STS.html` → `_INBOX_HTML/02_DONE/STS.html` (sạch cảnh báo inbox `auto_check.ps1`).
+  - Tạo Golden Test `test/v57_sts_dual_zero_clip_and_fulltrack_demo.test.js` (`< 240` dòng), cập nhật `test/academy_2d_hub.test.js`, `test/demo_mode_beat_sync.test.js` & `e2e/v50_fleet_decals_twistlock.spec.js` chụp đủ bộ ảnh 1920×1080 (Tab 3 `/academy/`, STS mới trong `/app/` direct & cable pad-eyes, `CONTAINER_TIPPER_40FT` `0°` & `25°`, kiểm chứng 0 xuyên `FLATBED/LOWBED/STEP_DECK`, Demo Full-Track Hồi 2/4/5/6).
+  - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, xác minh `0 diff` trên `[LOCK-01..06]`, đồng bộ `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `HANDOFF.md`, `CANVAS_BRIDGE_BLUEPRINT.md` và chốt commit sạch.
 
 ## Bổ sung sau (nếu Founder cần)
-- Tinh chỉnh preset góc máy riêng cho chế độ Dual-Hook 2 cẩu trong Demo điện ảnh.
-- Tùy chọn chuyển đổi màu sơn / độ bám bụi thời tiết cho bộ 13 Ngáng STS CAD 3D.
+- Bổ sung chế độ Dual Tandem `2×40ft` / Quad `4×20ft` dùng 2 cụm `createIsoStsSpreader()` song song nối qua `TandemSeparatorBridge` ngay trên Tab 3 `/academy/`.
+- Bổ sung preset góc nghiêng Ti Ben tự động trong kịch bản Demo riêng cho `CONTAINER_TIPPER_40FT`.

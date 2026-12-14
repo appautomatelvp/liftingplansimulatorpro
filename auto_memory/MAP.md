@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 20:03 | Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit cuối: 544f333 refactor(v5.6-p5): delete dead shims OpenTopIsoMesh/ReeferMachineryMesh (0 refs) and sync SYSTEM_3D_SPECS_AND_LINKING_SPEC.md to v5.6 (27 minutes ago)
-Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 20:23 | Nhánh: draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo | Commit cuối: d98891a test(v5.6-p6): verify 6/6 gates (116/116 Vitest 649 tests + 4x 1080p Playwright captures) and sync v5.6 memory (20 minutes ago)
+Tổng: 712 file, 132898 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -90,7 +90,7 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
-| `academy/index.html` | 79 |  |
+| `academy/index.html` | 81 |  |
 | `app/index.html` | 2885 |  ⚠️>300 |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
@@ -154,7 +154,10 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_iso_profiles.js` | 173 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & tải sàn ISO 1496) cho 10 họ Container ISO |
 | `src/academy/academy_project_3d.js` | 228 | Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang |
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
-| `src/academy/academy_renderer.js` | 220 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D Công Khai (chuyển 3 tab, phân loại 10 Họ Container ISO + Hàng Dự Án đồng bộ Xưởng 3D, tìm kiếm tức thì & mở 3D) |
+| `src/academy/academy_renderer.js` | 243 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
+| `src/academy/academy_sts_lab.css` | 182 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 Mô phỏng Ngáng QC/STS 3D trên /academy/ và /vi/cam-nang/ |
+| `src/academy/academy_sts_lab.js` | 229 | Phòng thí nghiệm 3D độc lập cho Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ (Lazy-Load 0 KB khi chưa bấm, dọn sạch VRAM khi rời tab) |
+| `src/academy/academy_sts_lab_ui.js` | 121 | Giao diện HTML song ngữ VI/EN, lưới container mẫu & liên kết mở /app/ cho Tab 3 Phòng thí nghiệm Ngáng QC/STS 3D |
 | `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
 | `src/academy/cargo_standards_data.js` | 9 | Tổng hợp đủ 17 nhóm Quy chuẩn Container ISO (đủ 17 mã / 23 .glb) & Hàng Dự Án 3D song ngữ VI/EN cho Cẩm nang 2D |
 | `src/academy/cargo_standards_iso.js` | 8 | Facade gộp đủ 15 nhóm Container ISO chuẩn (10 Họ · 35 Mã ISO · 46 mẫu .glb) cho Cẩm nang 2D |
@@ -242,6 +245,7 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/standards/wireRope.js` | 101 |  🔒 |
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/StsFleetCatalog.js` | 56 | Danh mục thuần SI 13 mẫu Ngáng chụp Container STS Fleet CAD chuẩn công nghiệp (?v=v56, tự trọng 8.5–23.5t & SWL 45–100t, 0 DOM/Three.js) |
+| `src/core/StsSpreaderIsoSpecs.js` | 222 | Hằng số & công thức hình học thuần SI chuẩn ISO 668/1161 cho Ngáng QC/STS Spreader (port 1:1 từ STS.html, 0 DOM/Three.js, 0% thương hiệu hãng) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
 | `src/core/TractorTrailerCoupler.js` | 219 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 179 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
@@ -302,6 +306,10 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SolidShellSealer.js` | 112 | Bịt kín lõi/đáy rỗng và bật hai mặt vật liệu cho xe 3D và kiện hàng tránh nhìn xuyên |
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
 | `src/graphics/StsFleetCadLoader.js` | 188 | Bộ nạp mặc định 100% 13 mô hình .glb Ngáng STS Fleet CAD (?v=v56, cache LRU an toàn buffer, đo twistlockBottomY & headblockAttachY thực) |
+| `src/graphics/StsSpreaderArticulation.js` | 247 | Dựng cụm Monolithic V-Scoop Flippers (0°↔180° không xuyên ISO 2.438m), cụm Twin-Lift Drop Box, Headblock & bộ nội suy chuyển động ống lồng mượt |
+| `src/graphics/StsSpreaderIsoBuilder.js` | 228 | Factory chuẩn hóa createIsoStsSpreader(config) port 1:1 từ STS.html — dùng chung cho cả Tab 3 /academy/ và 100% Ngáng STS trong /app/, có dispose() sạch VRAM |
+| `src/graphics/StsSpreaderMainFrameHelper.js` | 97 | Dựng Khung Giữa 5.40m (Main Center Frame), Tủ Thủy Lực HPU, Đèn Tín Hiệu LED & Xi-lanh Ống Lồng chuẩn ISO cho Ngáng QC/STS |
+| `src/graphics/StsSpreaderPartsHelper.js` | 242 | Thư viện vật liệu PBR công nghiệp & cụm chi tiết rèn ISO 1161 (Pad-Eye 40T, Twistlock đầu nấm stadium, Monolithic V-Scoop Flipper, nhãn SWL trung tính) |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/SurfaceConformalDecal.js` | 227 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
@@ -421,7 +429,7 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D Dưới Móc Cẩu (Below-the-Hook) công khai song ngữ EN/VI + đường dẫn mở trực tiếp /app/ |
-| `src/seo/url_launch_apply.js` | 194 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Cẩm nang 2D/3D, Thư viện mẫu & Công cụ tính vào state khởi động Xưởng 3D (đủ 35 mã ISO + OOG + 8 Hàng Dự Án) |
+| `src/seo/url_launch_apply.js` | 201 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Cẩm nang 2D/3D, Thư viện mẫu & Công cụ tính vào state khởi động Xưởng 3D (đủ 35 mã ISO + OOG + 8 Hàng Dự Án) |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
@@ -786,7 +794,7 @@ Tổng: 704 file, 131296 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `tools/rigging-wll-lookup/index.html` | 37 |  |
 | `tools/sling-tension-calculator/index.html` | 40 |  |
 | `vercel.json` | 10 |  |
-| `vi/cam-nang/index.html` | 79 |  |
+| `vi/cam-nang/index.html` | 81 |  |
 | `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
 | `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |
 | `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
