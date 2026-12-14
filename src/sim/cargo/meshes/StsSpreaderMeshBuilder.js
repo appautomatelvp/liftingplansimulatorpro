@@ -1,6 +1,8 @@
 // @purpose: Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Khung quá khổ OHF 20/40/45ft, chân twistlock & ma ní)
 import { isStsOhfActive } from '../../../core/OhfSpecs.js';
+import { resolveStsFleetModelForState } from '../../../core/StsFleetCatalog.js';
 import { mountOhfFrameUnderSts } from '../../../graphics/OhfFrameLoader.js';
+import { mountStsFleetCadIntoGroup } from '../../../graphics/StsFleetCadLoader.js';
 
 export function buildStsSpreaderMeshes(deps) {
     const {
@@ -28,6 +30,7 @@ export function buildStsSpreaderMeshes(deps) {
         ? 'sts_spreader_twin'
         : (ft <= 20 ? 'sts_spreader_20' : (ft >= 45 ? 'sts_spreader_45' : 'sts_spreader_40'));
     const stsCad = customBeamMeshes && customBeamMeshes[stsKey];
+    const fleetEntry = !stsCad ? resolveStsFleetModelForState(state, fit) : null;
 
     if (stsCad) {
         const cad = stsCad.clone(true);
@@ -101,30 +104,29 @@ export function buildStsSpreaderMeshes(deps) {
         cad.userData.memberBody = true;
         spreaderRootGroup.add(cad);
     } else {
-        const yellow = MATS.spreaderYellow || MATS.yellowHazard;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(outerL * 0.52, 0.55, 0.85), yellow);
-        bar.userData.gearKind = 'member';
-        bar.userData.memberId = 'spreader_main';
-        bar.userData.memberBody = true;
-        spreaderRootGroup.add(bar);
-        [-1, 1].forEach(sx => {
-            const end = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, Math.min(2.438, outerW)), yellow);
-            end.position.set(sx * (halfOuterX - 0.275), -0.09, 0);
-            end.userData.gearKind = 'member';
-            end.userData.memberId = sx > 0 ? 'endPlus' : 'endMinus';
-            end.userData.memberBody = true;
-            spreaderRootGroup.add(end);
+        mountStsFleetCadIntoGroup({
+            spreaderRootGroup, fleetEntry, RIG, targetOuterL, targetOuterW,
+            fallbackBuilder: (target) => {
+                const yellow = MATS.spreaderYellow || MATS.yellowHazard;
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(outerL * 0.52, 0.55, 0.85), yellow);
+                bar.userData.gearKind = 'member'; bar.userData.memberId = 'spreader_main'; bar.userData.memberBody = true;
+                target.add(bar);
+                [-1, 1].forEach(sx => {
+                    const end = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, Math.min(2.438, outerW)), yellow);
+                    end.position.set(sx * (halfOuterX - 0.275), -0.09, 0);
+                    end.userData.gearKind = 'member'; end.userData.memberId = sx > 0 ? 'endPlus' : 'endMinus'; end.userData.memberBody = true;
+                    target.add(end);
+                });
+                if (state.stsTwinLift) {
+                    [-1, 1].forEach(sx => {
+                        const midBlock = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.45, outerW), yellow);
+                        midBlock.position.set(sx * 0.1405, -0.05, 0);
+                        midBlock.userData.gearKind = 'member'; midBlock.userData.memberId = sx > 0 ? 'twinCenterPlus' : 'twinCenterMinus'; midBlock.userData.memberBody = true;
+                        target.add(midBlock);
+                    });
+                }
+            }
         });
-        if (state.stsTwinLift) {
-            [-1, 1].forEach(sx => {
-                const midBlock = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.45, outerW), yellow);
-                midBlock.position.set(sx * 0.1405, -0.05, 0);
-                midBlock.userData.gearKind = 'member';
-                midBlock.userData.memberId = sx > 0 ? 'twinCenterPlus' : 'twinCenterMinus';
-                midBlock.userData.memberBody = true;
-                spreaderRootGroup.add(midBlock);
-            });
-        }
     }
 
     // Corner locator pads: guarantee yellow reaches exactly ±outer/2 even if CAD drifts
@@ -148,7 +150,7 @@ export function buildStsSpreaderMeshes(deps) {
     if (isStsOhfActive(state)) {
         mountOhfFrameUnderSts({ THREE, spreaderRootGroup, ft, stsUndersideY: -0.34 });
     }
-    if (RIG && RIG.applyBrommaStsChassisFinish) {
+    if (!spreaderRootGroup.userData.hasRealStsCad && RIG && RIG.applyBrommaStsChassisFinish) {
         RIG.applyBrommaStsChassisFinish(THREE, spreaderRootGroup, {
             outerL: targetOuterL, outerW: targetOuterW, halfX, halfZ
         });
