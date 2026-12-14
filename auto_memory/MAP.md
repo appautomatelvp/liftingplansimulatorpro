@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:23 | Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit cuối: 84a0489 chore(v5.1-pha5): prune 69 unused maritime tag PNG duplicates, 2 dead shims & harden .gitignore (12 minutes ago)
-Tổng: 687 file, 126465 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 16:35 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 1a9b361 test(v5.1-pha6): add v5.1 quantitative Golden Tests, 1080p Chromium E2E & sync project memory (6/6 gates PASS) (12 minutes ago)
+Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -185,6 +185,7 @@ Tổng: 687 file, 126465 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/AssetSpecs.js` | 446 |  ⚠️>300 |
 | `src/core/AutoBeamLengthPolicy.js` | 34 | Hàm thuần SI (0 DOM/Three.js) tự động tính chiều dài dầm ngáng (Spreader/Lifting Beam) khớp chuẩn bước gù ISO hoặc mô-đun theo chiều dài kiện hàng |
 | `src/core/CadSolidSchema.js` | 257 | Lõi dữ liệu tham số chuẩn SI cho Visual 3D CAD Studio (10+ hình khối, khối đùn 2D Extrude, tổng tải trọng chung 3B, tính CoG theo thể tích, Undo/Redo 50 bước, nhân bản/gương đối xứng — cách ly tuyệt đối khỏi DOM/Three.js) ⚠️>250 |
+| `src/core/ContainerAnatomyCatalog.js` | 257 | Danh mục thuần SI 16 vùng Giải phẫu Container chuẩn ISO 6346 / CSC / ISO 17712 / IMDG song ngữ VI/EN (0% thương hiệu hãng thứ 3, 0 DOM/Three.js) ⚠️>250 |
 | `src/core/CraneLoadChartEngine.js` | 281 |  🔒 ⚠️>250 |
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
 | `src/core/DeformableSteelStructure.js` | 245 |  🔒 |
@@ -201,6 +202,7 @@ Tổng: 687 file, 126465 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/index.js` | 175 |  |
 | `src/core/iso/IsoSpecsSpecial.js` | 145 | Danh mục thông số chuẩn ISO 668 thuần SI (0 DOM/Three.js) cho nhóm Container Đặc biệt: Flat Rack, ISO Tank, Platform, Double Door, Open Side & Pallet-Wide (16 mã ISO) |
 | `src/core/iso/IsoSpecsStandard.js` | 186 | Danh mục thông số chuẩn ISO 668 thuần SI (0 DOM/Three.js) cho nhóm Container Tiêu chuẩn, Lạnh, Mở nóc, Half-Height, Hard-Top, Rời & Thông gió (19 mã ISO) |
+| `src/core/Iso6346Decoder.js` | 178 | Bộ giải mã thuần SI chuẩn ISO 6346 (11 ký tự + bảng Mod-11 từng bước, 4 ký tự Size/Type cho đủ 35 mã ISO & đối chiếu tải trọng kg/lb, 0 DOM/Three.js) |
 | `src/core/IsoContainerCatalog.js` | 174 | Nguồn chân lý thuần SI (0 DOM/Three.js) tổng hợp 10 Họ · 35 Mã ISO Container · 46 biến thể .glb chuẩn ISO 668 & ISO 6346 |
 | `src/core/LiftMissionEngine.js` | 101 | Lõi tính toán thuần SI cho Lộ trình nâng hạ A → Waypoints → B, nội suy S-Curve mượt và xoay hướng kiện hàng (Target Yaw) |
 | `src/core/LiftPlanModel.js` | 1089 |  ⚠️>300 |
