@@ -74,7 +74,7 @@ export function computeIsoDoorBayLayout({ leftHw, rightHw, isHighCube = false } 
   const l1CenterZ = (bayL1.zMin + bayL1.zMax) * 0.5;
   const l2CenterZ = (bayL2.zMin + bayL2.zMax) * 0.5;
   const cscRect = { zMin: l1CenterZ - 0.118, zMax: l1CenterZ + 0.118, yMin: lh.minY + 0.18, yMax: lh.minY + 0.45 };
-  const imdgRect = { zMin: l2CenterZ - 0.175, zMax: l2CenterZ + 0.175, yMin: lh.minY + 0.92, yMax: lh.minY + 1.27 };
+  const imdgRect = { zMin: l2CenterZ - 0.162, zMax: l2CenterZ + 0.162, yMin: lh.minY + 0.94, yMax: lh.minY + 1.264 };
   const idRect = { zMin: bayR2.zMin, zMax: bayR1.zMax, yMin: doorTop - 0.48, yMax: doorTop - 0.14 };
   const weightRect = { zMin: bayR2.zMin, zMax: bayR1.zMax, yMin: doorTop - 1.32, yMax: doorTop - 0.62 };
 

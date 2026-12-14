@@ -169,6 +169,11 @@ export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e
 
   mountLeaf(doorLeft, 'left', leftHw);
   mountLeaf(doorRight, 'right', rightHw);
+  for (let cur = doorLeft.parent; cur; cur = cur.parent) {
+    cur.userData.iso6346Profile = profile;
+    cur.userData.isoDoorLayout = layout;
+    if (cur === surfaceRoot) break;
+  }
   surfaceRoot.userData.iso6346Profile = profile;
   surfaceRoot.userData.isoDoorLayout = layout;
   return { profile, layout, doorLeft, doorRight };

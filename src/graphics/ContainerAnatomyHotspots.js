@@ -167,11 +167,12 @@ export function mountAnatomyHotspots({ THREE, surfaceRoot, spec, L, W, H, vertic
     if (_wNrm.dot(_toCam) <= 0.12) return { visible: false, x: 0, y: 0 }; // Backface occlusion!
     const ndc = _wPos.clone().project(camera);
     if (ndc.z < -1 || ndc.z > 1) return { visible: false, x: 0, y: 0 };
-    return {
-      visible: true,
-      x: rect.left + (ndc.x * 0.5 + 0.5) * rect.width,
-      y: rect.top + (-ndc.y * 0.5 + 0.5) * rect.height
-    };
+    const sx = rect.left + (ndc.x * 0.5 + 0.5) * rect.width;
+    const sy = rect.top + (-ndc.y * 0.5 + 0.5) * rect.height;
+    if (sx < rect.left + 12 || sx > rect.right - 12 || sy < rect.top + 12 || sy > rect.bottom - 12) {
+      return { visible: false, x: sx, y: sy };
+    }
+    return { visible: true, x: sx, y: sy };
   };
 
   return {

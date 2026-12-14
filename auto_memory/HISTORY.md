@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 16:58 [feat] Hoan tat SafeLift3D v5.2: Giai ma ISO 6346 Mod-11 35 ma, cua sau 4 khoang Bay L1/L2/R1/R2, khoa be mat 0mm bay & ISO Tank ne thang, 2 vi tri Seal Rod #3 va Interactive Anatomy Inspector /academy/ & /app/ (6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit trước đó: e7f2e1f
+- File: src/core/Iso6346Decoder.js, src/core/ContainerAnatomyCatalog.js, src/graphics/IsoDoorGeometryLayout.js, src/graphics/IsoDoorStencilRenderer.js, src/graphics/SurfaceConformalDecal.js, src/graphics/ContainerMaritimeTagsHook.js, src/graphics/ContainerAnatomyHotspots.js, src/ui/ContainerAnatomyInspectorUi.js, src/ui/ContainerAnatomyAppBridge.js, test/v52_iso6346_inspector_and_surface_lock.test.js, e2e/v50_fleet_decals_twistlock.spec.js
+
 ## 2026-12-14 16:22 [feat] Hoan tat SafeLift3D v5.1: Gu Twistlock ISO 1161 4 goc, Tem bam mat & uon cong ISO Tank, khe ho quay cua 576 cap SAE J701, Vat ly 6-DOF Rapier3D xe-mooc & tinh gon repo (6/6 cong xanh)
 - Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit trước đó: 84a0489
 - File: test/v51_twistlock_conformal_tractor_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/graphics/CurvedSurfaceDecalHelper.js, src/graphics/TrailerTwistlockVisuals.js

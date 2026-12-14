@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:42 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 18d54be feat(v5.2-pha2-3): 4-bay ISO 6346 door stencils, 0mm-float surface lock, dual Rod#3 seal points, ISO Tank ladder clearance & live IMDG swap (4 minutes ago)
-Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 16:58 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: e7f2e1f feat(v5.2-pha4): add Interactive ISO 6346 Anatomy Inspector (Hover 30Hz, Leader Line, Mod-11, Live Swap & ISO Callout) in /academy/ & /app/ (16 minutes ago)
+Tổng: 697 file, 128197 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,7 +103,7 @@ Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
-| `e2e/v50_fleet_decals_twistlock.spec.js` | 91 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 (Gù Twistlock 3D ISO 1161 & 4 góc FL/FR/RL/RR, Vật lý nâng bênh moóc khi khóa gù, Tem bám mặt /app/ & /academy/) |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 125 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 (Đội xe & Gù 4 góc, Cửa sau 4 khoang ISO 6346, ISO Tank né thang, Hover >=8 vùng Anatomy Inspector, Đổi tem động & Callout) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -259,8 +259,8 @@ Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
-| `src/graphics/ContainerAnatomyHotspots.js` | 185 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
-| `src/graphics/ContainerMaritimeTagsHook.js` | 247 | Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/) |
+| `src/graphics/ContainerAnatomyHotspots.js` | 186 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
+| `src/graphics/ContainerMaritimeTagsHook.js` | 249 | Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/) |
 | `src/graphics/ContainerPaintAndContrast.js` | 151 | Đổi màu sơn vỏ thép Container 3D (8 màu công nghiệp + màu tự do) & tự động đổi màu chữ Stencil tương phản cao chuẩn WCAG 2.1 trong 0ms |
 | `src/graphics/CurvedSurfaceDecalHelper.js` | 185 | Bắn tia Raycast 5 điểm khóa tem sát mặt sóng tôn (maxDepth+2mm), uốn cong lưới 16×4 ôm bồn trụ ISO Tank & đo tọa độ tai khóa Door_Right_Pivot |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
@@ -277,7 +277,7 @@ Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/index.js` | 112 |  |
 | `src/graphics/IsoContainerGlbLoader.js` | 225 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM |
 | `src/graphics/IsoDoorGeometryLayout.js` | 94 | Đo thực tế 4 thanh khóa (Rod #1..#4) & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) không chồng đè 0mm |
-| `src/graphics/IsoDoorStencilRenderer.js` | 175 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (+2mm Raycast, tự đổi chữ Trắng/Đen WCAG 2.1) |
+| `src/graphics/IsoDoorStencilRenderer.js` | 180 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (+2mm Raycast, tự đổi chữ Trắng/Đen WCAG 2.1) |
 | `src/graphics/JobsiteSiteVisuals.js` | 313 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PORT_* 0mm xuyên |
 | `src/graphics/MaritimeTagPlacer.js` | 157 | Bộ nạp Lazy-Load LRU (tối đa 32 tem) & gắn Tem/Nhãn/Biển 3D hàng hải bám mặt thực Raycast 5 điểm & uốn cong trụ ISO Tank (Three.js r170) |
@@ -626,7 +626,7 @@ Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/unified_popup_system.css` | 227 | Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
 | `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
-| `src/ui/ContainerAnatomyAppBridge.js` | 150 | Cầu nối mỏng kích hoạt Interactive Anatomy Inspector (Hover giải mã + Chú thích toàn bộ ISO Callout) cho cả /academy/ và /app/ |
+| `src/ui/ContainerAnatomyAppBridge.js` | 159 | Cầu nối mỏng kích hoạt Interactive Anatomy Inspector (Hover giải mã + Chú thích toàn bộ ISO Callout) cho cả /academy/ và /app/ |
 | `src/ui/ContainerAnatomyInspectorUi.js` | 237 | Giao diện Interactive Anatomy Inspector (Hover 30Hz + SVG Leader Line + Bảng giải mã Mod-11/Size-Type + Đổi tem/Seal động + Chế độ ISO Callout) cho /academy/ & /app/ |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
@@ -772,6 +772,7 @@ Tổng: 696 file, 127996 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v47_multitier_and_perf.test.js` | 150 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
 | `test/v50_fleet_decals_twistlock.test.js` | 177 | Golden Tests SafeLift3D v5.0 — Tem Hàng Hải chuẩn ISO, 13 STS Fleet CAD, 18 Tractor × 32 Trailer SI Coupling & Khóa An Toàn Gù Moóc |
 | `test/v51_twistlock_conformal_tractor_physics.test.js` | 244 | Bộ kiểm thử Golden định lượng 5 trụ cột SafeLift3D v5.1 (Twistlock ISO 1161, Tem bám mặt & uốn cong ISO Tank, 576 cặp SAE J701, Vật lý Rapier3D 6-DOF xe-moóc) |
+| `test/v52_iso6346_inspector_and_surface_lock.test.js` | 150 | Bộ kiểm thử Golden định lượng SafeLift3D v5.2 (ISO 6346 Mod-11 trên 35 mã, 0mm đè cửa sau 4 khoang, 0mm bay & né thang ISO Tank, 16 Anatomy Hotspots 0 shadowCaster & 0% IP thứ 3) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

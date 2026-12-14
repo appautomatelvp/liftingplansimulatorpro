@@ -145,11 +145,13 @@ export function attachMaritimeTagsToContainer({
     THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
     seed, collapsed, enabled: true, isDangerousGoods, customImdgId, sealMode, onAttached, ...patch
   });
-  hostSurfaceRoot.userData.maritimeSwapApi = {
+  const swapApi = {
     swapImdgPlacard: (nextId) => reattach({ isDangerousGoods: nextId !== null, customImdgId: nextId }),
     setSealMode: (nextMode) => reattach({ sealMode: nextMode }),
     getSealMode: () => sealMode
   };
+  hostSurfaceRoot.userData.maritimeSwapApi = swapApi;
+  for (let cur = doorInfo?.doorLeft?.parent; cur && cur !== hostSurfaceRoot; cur = cur.parent) cur.userData.maritimeSwapApi = swapApi;
 
   loadSharedMaritimeTagData().then(async (data) => {
     if (!data || !tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) return;

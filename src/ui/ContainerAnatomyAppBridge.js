@@ -141,10 +141,19 @@ export function initAppAnatomyInspectorBridge(doc = document, win = window) {
     mountButtons();
     if (!inspector && win.sceneRenderer?.renderer?.domElement) ensureInspector();
   };
-  setTimeout(tryInit, 600);
+  setTimeout(tryInit, 400);
+  if (typeof MutationObserver === 'function') {
+    const drawer = doc.getElementById('right-side-drawer') || doc.body;
+    const obs = new MutationObserver(() => {
+      if (!doc.getElementById('btn-app-iso-anatomy-hover') && doc.getElementById('btn-iso-tags-rand')) {
+        mountButtons();
+      }
+    });
+    obs.observe(drawer, { childList: true, subtree: true });
+  }
   win.addEventListener('safelift:language-changed', () => { syncLabels(); inspector?.renderCallouts?.(); });
   return {
-    rebuild: () => { ensureInspector()?.rebuildHotspots(); },
+    rebuild: () => { mountButtons(); ensureInspector()?.rebuildHotspots(); },
     getInspector: () => ensureInspector()
   };
 }

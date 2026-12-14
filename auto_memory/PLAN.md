@@ -1,6 +1,6 @@
 # SafeLift3D v5.2 — Chuẩn hóa Ký hiệu Container ISO 6346 / IMDG 1:1, Khóa Bề Mặt 0 mm Bay & Hệ Thống Soi Giải Phẫu Tương Tác
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-2-iso6346-anatomy-surface-lock` (tách từ mốc `v5.1` đã xanh 6/6 cổng, có backup checkpoint)
 - **Khóa `[LOCK-01..06]` & Physics Quarantine:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, rad`, 0 DOM, 0 Three.js); **0% thương hiệu hãng thứ 3** (dùng White-Label trung tính `ISOU`, `INTL CLASS · ISO 1496`, `MARITIME LOGISTICS`, `ISO-BUILD`); mọi file mới/sửa `< 250` dòng; giữ `shadowCasters < 1200`.
 - **Phát hiện thực địa từ quét `.glb` thật (`22G1`, `22U6`, `22T6`):**
@@ -35,7 +35,7 @@
     - 2 chế độ: Công tắc **"Soi chuẩn ISO (Hover)"** (bật mặc định ở `/academy/`, nút bật/tắt nhanh ở `/app/`, tự nhường khi kéo CoG/cắt cáp) & nút **"Chú thích toàn bộ (ISO Callout)"** có tự ẩn nhãn mặt khuất (backface occlusion).
   - Nối gọn vào `/academy/` (`src/academy/academy_3d_viewer.js`) và `/app/` (`src/app/boot.js` / `ViewportPointerMoveUpHandler.js`).
 
-- [ ] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + Chụp Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
+- [x] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng (Golden Tests + Chụp Ảnh E2E 1920×1080 + Đồng Bộ Bộ Nhớ):**
   - Tạo `test/v52_iso6346_inspector_and_surface_lock.test.js` (`< 240` dòng): test Mod-11 trên 35 mã + dư `10 → 0`; `maxGrossKg === tareKg + payloadKg`; 0 giao cắt AABB giữa IMDG/CSC với Weight Table/ID/`Rod #1..#4`; Bolt Seal `<= 12 mm` tới lẫy `Rod #3`; ISO Tank khoảng cách khung `<= 5 mm`, 0 giao cắt `ladderBBox`, uốn cong trụ `<= 4 mm` trên 16 cột đỉnh; 0 thương hiệu thứ 3 & Physics Quarantine.
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js`: hover >= 8 vùng giải phẫu kiểm tra nội dung VI/EN, đổi tem động sang `Class 3 Flammable Liquid` đủ 4 mặt, bật chế độ **ISO Callout**, chụp ảnh 1920×1080 cho Dry (`22G1/45G1/22U6`), ISO Tank (`22T6`), và Anatomy Inspector trên `/academy/` & `/app/`.
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md` & `CANVAS_BRIDGE_BLUEPRINT.md`.
