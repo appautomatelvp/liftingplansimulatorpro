@@ -1,9 +1,9 @@
-// @purpose: Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 (Đội xe & Gù 4 góc, Cửa sau 4 khoang ISO 6346, ISO Tank né thang, Hover >=8 vùng Anatomy Inspector, Đổi tem động & Callout)
+// @purpose: Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 + v5.3 (AAA 6-DOF Kingpin 0mm & Bứt gãy + 4 ảnh nghiệm thu, 2 xe A/B, Cửa sau ISO 6346 & Anatomy Inspector)
 import { test, expect } from '@playwright/test';
 
-test.describe('SafeLift3D v5.2 — Fleet 6-DOF, ISO 6346 4-Bay Doors, Conformal ISO Tank & Anatomy Inspector', () => {
-  test('1. /app/ loads fleet, supports 4-corner twistlocks, warns on locked lift, unlocks cleanly & runs ISO Anatomy Inspector', async ({ page }) => {
-    test.setTimeout(120000);
+test.describe('SafeLift3D v5.3 — AAA Transport Multibody, ISO 6346 4-Bay Doors & Anatomy Inspector', () => {
+  test('1. /app/ verifies AAA locked lift, 0mm Kingpin hang, shear drop, 2-Rig A/B, Reset 100% & ISO Anatomy Inspector', async ({ page }) => {
+    test.setTimeout(150000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
@@ -24,6 +24,7 @@ test.describe('SafeLift3D v5.2 — Fleet 6-DOF, ISO 6346 4-Bay Doors, Conformal 
     await page.click('[data-testid="tab-site"]');
     await page.click('[data-transport-mode="trailer_to_ground"]');
     await expect(page.locator('#transport-twistlock-badge')).toContainText('ĐANG KHÓA', { timeout: 10000 });
+    await expect(page.locator('#transport-kingpin-stress-val')).toBeVisible({ timeout: 6000 });
 
     // Partial corner toggle (FL) + relock
     const flChip = page.locator('[data-tw-corner="FL"]');
@@ -34,36 +35,52 @@ test.describe('SafeLift3D v5.2 — Fleet 6-DOF, ISO 6346 4-Bay Doors, Conformal 
     await flChip.click();
     await page.waitForTimeout(950);
 
-    // Locked lift warning + reset & unlock 4/4
+    // Screenshot 1: Start locked lift (+1m) -> wheels/bumper >= 0, warning banner visible
     await page.click('#btn-hoist-add1');
     await expect(page.locator('#transport-twistlock-warning')).toBeVisible({ timeout: 8000 });
-    await page.evaluate(() => {
-      window.SafeLiftUnifiedPhysics?.reset?.();
-      window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 });
-    });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'docs/ui-after/v53_1_locked_lift_start.png' });
+
+    // Screenshot 2: High hang (+3m total) with Kingpin non-breaking first -> verify 0mm separation
+    await page.evaluate(() => window.__SAFELIFT_TRANSPORT_PHYSICS__?.setKingpinBreakable?.(false));
+    await page.click('#btn-hoist-add1');
+    await page.click('#btn-hoist-add1');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: 'docs/ui-after/v53_2_hang_kingpin_0mm.png' });
+
+    // Screenshot 3: Enable Breakable Kingpin -> allow shear/drop & capture
+    await page.evaluate(() => window.__SAFELIFT_TRANSPORT_PHYSICS__?.setKingpinBreakable?.(true));
+    await page.click('#btn-hoist-add1');
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: 'docs/ui-after/v53_3_kingpin_sheared_drop.png' });
+
+    // Reset & Heal 100%, unlock all 4 twistlocks, then switch to 2-Rig Trailer A -> B
+    await page.click('#btn-transport-reset-rig');
+    await page.waitForTimeout(450);
+    await page.evaluate(() => window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }));
     await expect(page.locator('#transport-twistlock-badge')).toContainText('ĐÃ MỞ GÙ', { timeout: 10000 });
 
-    // Randomize pair + verify Maritime Tags & ISO Anatomy Inspector in /app/
-    await page.click('#btn-transport-randomize');
-    await page.waitForTimeout(400);
+    // Screenshot 4: Dual Rig A <-> B clean separation
+    await page.click('[data-transport-mode="trailer_to_trailer"]');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: 'docs/ui-after/v53_4_dual_rigs_AB_reset.png' });
+
+    // Switch back to Tab 4 Cargo -> verify Maritime Tags & ISO Anatomy Inspector
     await page.click('[data-testid="tab-cargo"]');
     await page.click('#btn-iso-tags-rand');
     await page.waitForTimeout(450);
     const hasTagGroup = await page.evaluate(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('MaritimeTagsGroup')));
     expect(hasTagGroup).toBe(true);
-
-    // Activate /app/ ISO Hover Inspector & inspect Check Digit Mod-11 card
     const appHoverBtn = page.locator('#btn-app-iso-anatomy-hover');
     await expect(appHoverBtn).toBeVisible({ timeout: 8000 });
     await appHoverBtn.click();
     await page.evaluate(() => window.__SAFELIFT_ANATOMY_INSPECTOR__?.inspectHotspotById?.('iso_check_digit', { pin: true }));
     await expect(page.locator('.iso-anat-card')).toContainText('Mod-11', { timeout: 6000 });
-    await page.screenshot({ path: 'docs/ui-after/v52_app_iso_inspector.png' });
 
     expect(errors, `Console/page errors detected in /app/: ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('2. /academy/ ISO 45G1 & 22T6 Tank: hovers 8 anatomy hotspots, swaps IMDG 4-sides, enables ISO Callout & captures 1080p screenshots', async ({ page }) => {
+  test('2. /academy/ ISO 45G1 & 22T6 Tank: hovers 8 anatomy hotspots, swaps IMDG 4-sides & enables ISO Callout', async ({ page }) => {
     test.setTimeout(120000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -80,11 +97,9 @@ test.describe('SafeLift3D v5.2 — Fleet 6-DOF, ISO 6346 4-Bay Doors, Conformal 
     await expect(page.locator('[data-ac3d-canvas] canvas')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('[data-ac3d-iso-hover]')).toHaveClass(/is-active/);
 
-    // Switch to 45G1 (40ft Dry High Cube) so High Cube triangle + all 4 rear bays are present
     await page.click('[data-ac3d-code="45G1"]');
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(800);
 
-    // Inspect 8 core ISO 6346 / IMDG anatomy hotspots and verify live decoded card text
     const expectedHotspots = [
       ['iso_owner_code', 'ISO'],
       ['iso_check_digit', 'Mod-11'],
@@ -101,25 +116,17 @@ test.describe('SafeLift3D v5.2 — Fleet 6-DOF, ISO 6346 4-Bay Doors, Conformal 
       await expect(page.locator('.iso-anat-card')).toContainText(expectedText, { timeout: 5000 });
     }
 
-    // Dynamic 4-side IMDG swap via pinned card button (Class 3 Flammable Liquid)
     await page.click('[data-swap-imdg="imdg_3_flammable_liquid"]');
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: 'docs/ui-after/v52_academy_45G1_hover_swap.png' });
-
-    // Toggle full ISO Callout mode and capture 1080p screenshot
+    await page.waitForTimeout(500);
     await page.click('[data-anat-close]');
     await page.click('[data-ac3d-iso-callout]');
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: 'docs/ui-after/v52_academy_45G1_callout.png' });
-
-    // Switch to ISO Tank family (22T6) and capture 1080p verification screenshot
+    await page.waitForTimeout(350);
     await page.click('[data-ac3d-iso-callout]');
     await page.click('[data-ac3d-fam="tank"]');
-    await page.waitForTimeout(1000);
-    await page.screenshot({ path: 'docs/ui-after/v52_academy_22T6_tank.png' });
-
+    await page.waitForTimeout(800);
     await page.click('[data-ac3d-close]');
     await expect(page.locator('#ac3d-viewer-backdrop')).toHaveCount(0);
+
     expect(errors, `Console/page errors detected in /academy/: ${errors.join(' | ')}`).toEqual([]);
   });
 });

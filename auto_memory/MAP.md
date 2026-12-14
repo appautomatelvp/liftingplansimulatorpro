@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 17:14 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: d6639f8 feat(v5.3-pha1): real vehicle weights (18 tractors + 32 trailers), CoG & 5+4 wheel-exact compound colliders (6 minutes ago)
-Tổng: 698 file, 128420 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 17:23 | Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit cuối: de27a78 feat(v5.3-pha2-4): single-world Rapier3D CCD 0mm Kingpin, Hard Floor Guard, 125kN breakable Kingpin, vertex denting & Panel stress HUD (9 minutes ago)
+Tổng: 699 file, 128608 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,7 +103,7 @@ Tổng: 698 file, 128420 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
-| `e2e/v50_fleet_decals_twistlock.spec.js` | 125 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 (Đội xe & Gù 4 góc, Cửa sau 4 khoang ISO 6346, ISO Tank né thang, Hover >=8 vùng Anatomy Inspector, Đổi tem động & Callout) |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 132 | Kiểm thử E2E Chromium 1920x1080 cho SafeLift3D v5.1 + v5.2 + v5.3 (AAA 6-DOF Kingpin 0mm & Bứt gãy + 4 ảnh nghiệm thu, 2 xe A/B, Cửa sau ISO 6346 & Anatomy Inspector) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -774,6 +774,7 @@ Tổng: 698 file, 128420 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v50_fleet_decals_twistlock.test.js` | 177 | Golden Tests SafeLift3D v5.0 — Tem Hàng Hải chuẩn ISO, 13 STS Fleet CAD, 18 Tractor × 32 Trailer SI Coupling & Khóa An Toàn Gù Moóc |
 | `test/v51_twistlock_conformal_tractor_physics.test.js` | 244 | Bộ kiểm thử Golden định lượng 5 trụ cột SafeLift3D v5.1 (Twistlock ISO 1161, Tem bám mặt & uốn cong ISO Tank, 576 cặp SAE J701, Vật lý Rapier3D 6-DOF xe-moóc) |
 | `test/v52_iso6346_inspector_and_surface_lock.test.js` | 150 | Bộ kiểm thử Golden định lượng SafeLift3D v5.2 (ISO 6346 Mod-11 trên 35 mã, 0mm đè cửa sau 4 khoang, 0mm bay & né thang ISO Tank, 16 Anatomy Hotspots 0 shadowCaster & 0% IP thứ 3) |
+| `test/v53_aaa_transport_multibody_physics.test.js` | 181 | Bộ kiểm thử Golden định lượng AAA SafeLift3D v5.3 (Trọng lượng thực 18+32, Khớp Kingpin <=25mm, 0mm chìm sàn, 2 xe A/B không xuyên & Bứt gãy Kingpin + Móp + Reset 100%) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

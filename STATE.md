@@ -49,7 +49,7 @@
 
 | Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
 | :--- | :--- | :--- | :--- |
-| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` (sau khi hoàn tất Pha 2–3 v4.0 và pass 100% Golden Tests) |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` (`substeps=8`, `generic` joint + Hard Floor Guard) | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` sau nâng cấp v5.3 và pass 100% Golden Tests (`113/113`) |
 | **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tiêu chuẩn cáp, xích, góc sling ASME B30.9 | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
 | **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
 | **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
@@ -59,6 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT V5.3 (`draft/safelift3d-v5-3-aaa-transport-physics` — mở khóa tối thiểu `[LOCK-01]` đã khóa cứng lại, `0` chạm `[LOCK-02..06]`, xanh 6/6 Cổng: `113/113` Vitest `634` tests + Build `8.11s` + Playwright `5/5` 1920×1080 `0` lỗi console):**
+  - **Pha 1 — Trọng lượng thực SI & 5+4 Compound Colliders (`TransportPhysicsProfile.js`):** Đủ 18 Đầu kéo (`6,500–13,200 kg`, CoG lệch trước Fifth-Wheel `1.65–2.15 m`, `Y=1.05 m`) & 32 Rơ-moóc (`3,800–15,800 kg`); 5 khối đầu kéo + 4 khối moóc chạm bánh `Y = 0.000 m` & `deckTopY` chuẩn tới `1 mm`.
+  - **Pha 2 — Single-World Rapier3D CCD (`substeps=8`, `solverIterations=16`), Khớp Kingpin 0 mm & Bứt gãy `125 kN` (`RapierBackend.js`, `RiggingMultibodyBridge.js`, `TransportMultibodyPhysics.js`):** Đồng bộ tâm CoG Three.js ↔ Rapier3D (`nodePos = p_rig - q_rig * c_rig` → sai số tách khớp `0.000 m`, chúi mũi tự nhiên `19–22°`); **Hard Floor Guard** (`minY >= -0.008 m`, 0 mm chìm sàn); cơ chế bứt gãy Kingpin quá tải / mỏi treo ngược (`KINGPIN_SHEARED`) tạo giật ngược Newton III & rơi tự do `-9.81 m/s²`.
+  - **Pha 3 & 4 — Móp hư hỏng AAA, Reset 100% & 2 Xe A/B (`TransportImpactDestruction.js`, `FullResetHealHelper.js`, `TransportHazardHud.js`, `TransportScenarioPanel.js`):** Va đập `> 1.8 m/s` gây móp đỉnh lưới thật (`DynamicMeshDentingEngine`), trầy sơn, tia lửa/bụi bê tông, decal nứt sàn, rung camera & âm thanh CC0; bấm Reset phục hồi `< 0.0001 m`; hiển thị bảng tải thực (`Đầu kéo + Moóc + Hàng`), thanh **Ứng suất Kingpin (%)**, công tắc bứt gãy & 2 xe `Moóc A ↔ B` không xuyên nhau.
+  - **Pha 5 — Nghiệm thu 6/6 Cổng & Khóa lại `[LOCK-01]`:** `test/v53_aaa_transport_multibody_physics.test.js` (4/4), 4 ảnh Playwright 1080p (`v53_1..4_*.png`) xác nhận trực quan 0 mm tách khớp & 0 mm chìm sàn, khóa cứng lại `[LOCK-01]` trong `STATE.md`.
 - **✅ ĐÃ HOÀN TẤT V5.2 (`draft/safelift3d-v5-2-iso6346-anatomy-surface-lock` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `112/112` Vitest `630` tests + Build `7.83s` + Playwright `5/5` 1920×1080 `0` lỗi console):**
   - **Pha 1 — Giải mã ISO 6346 & 16 Vùng Giải phẫu SI (`Iso6346Decoder.js`, `ContainerAnatomyCatalog.js`):** Giải mã 11 ký tự + bảng tính **Check Digit Mod-11 từng bước** (xử lý dư `10 → 0`), giải mã 4 ký tự Size/Type cho đủ **35 mã ISO**, xác minh `maxGrossKg === tareKg + payloadKg`, 0% thương hiệu hãng thứ 3 (White-Label `ISOU`, `INTL CLASS · ISO 1496`, `MARITIME LOGISTICS`, `ISO-BUILD`).
   - **Pha 2 — Đại tu Cửa sau 4 Khoang Chuẩn (`IsoDoorGeometryLayout.js`, `IsoDoorStencilRenderer.js`):** Đo thực tế 4 thanh khóa `Rod #1..#4`, ẩn hoàn toàn stencil cũ lỗi đen, vẽ Canvas `1024×2048` WCAG 2.1 Trắng/Đen chia chính xác `Bay L1 / L2 / R1 / R2` gắn con cánh cửa (`0 mm` đè chạm thanh khóa/chữ).
@@ -101,4 +106,4 @@
 - [x] Toàn bộ file code mới từ v4.0 → v4.6.1 đều `<= 250` dòng, mở đầu `@purpose`, không sinh `patch*.js` (xác minh bởi `./scripts/auto_check.ps1`).
 - [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `[LOCK-01..06]` khóa cứng) và qua `npm run architecture:gate`.
 - [x] Đã tích hợp bộ tự kiểm chứng 6 cổng `./scripts/auto_verify.ps1` và cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md` qua `./scripts/auto_log.ps1`.
-- [x] Mốc `v5.2` đã qua toàn bộ **`112/112` file Vitest (`630` tests)**, `npm run build`, `npm run check:dist` và Playwright Chromium 1920×1080 (`5/5`, `0` lỗi console).
+- [x] Mốc `v5.3` đã qua toàn bộ **`113/113` file Vitest (`634` tests)**, `npm run build`, `npm run check:dist`, Playwright Chromium 1920×1080 (`5/5`, 4 ảnh kiểm chứng, `0` lỗi console) và đã khóa cứng lại `[LOCK-01]`.

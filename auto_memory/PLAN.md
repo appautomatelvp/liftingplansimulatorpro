@@ -1,6 +1,6 @@
 # SafeLift3D v5.3 — Đại tu Vật lý AAA Đa vật thể Đầu kéo–Rơ-moóc (Single-World Rapier3D CCD, Trọng lượng thực, Bứt gãy Kingpin & Móp Hư hỏng Khi Rơi)
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-3-aaa-transport-physics` (tách từ mốc `v5.2` đã xanh 6/6 cổng, có backup checkpoint)
 - **Mở khóa có kiểm soát `[LOCK-01]` (đã được Founder phê duyệt):** Chỉ bổ sung API tối thiểu vào `src/core/physics-world/RapierBackend.js` (`<= 250` dòng: `generic` joint khóa 3 trục tịnh tiến `Tx/Ty/Tz` + giới hạn góc Pitch `[-25°,+18°]` / Roll `±12°` / Yaw `±65°`, `setBodyTranslation`, `getJointWorldSeparation`) và `src/core/physics-world/RiggingMultibodyBridge.js` (`<= 250` dòng: nâng `substeps = 8`). **KHÓA CỨNG LẠI `[LOCK-01]`** trong `STATE.md` ngay sau khi pass toàn bộ Golden Tests. **0 chạm `[LOCK-02..06]`**.
 - **Chẩn đoán nguyên nhân gốc 4 lỗi v5.1 đã bắt tại trận:**
@@ -30,7 +30,7 @@
     - Đặt pivot `TransportTractorBody_${id}` & `TransportTrailerBody_${id}` chuẩn tâm đồng bộ; đảm bảo cả Xe A & Xe B đều có Compound Colliders rắn trong cùng Rapier3D World (tim cách `>= 5.2 m`, 0 mm xuyên nhau).
     - Hiển thị bảng khối lượng thực (`Đầu kéo + Moóc + Hàng = Tổng tải kéo nếu quên mở gù`), thanh đo **Ứng suất Chốt Kingpin (%)**, công tắc **"Bứt gãy Kingpin khi quá tải"** & nút 1 chạm **"Hạ & Reset Xe–Moóc"**.
 
-- [ ] **Pha 5 — Kiểm Chứng Định Lượng AAA 6/6 Cổng, Khóa lại `[LOCK-01]` & Đồng bộ Bộ nhớ:**
+- [x] **Pha 5 — Kiểm Chứng Định Lượng AAA 6/6 Cổng, Khóa lại `[LOCK-01]` & Đồng bộ Bộ nhớ:**
   - Tạo `test/v53_aaa_transport_multibody_physics.test.js` (`< 245` dòng): xác minh đủ 5 bất biến (18/18 đầu kéo `6,200–14,000 kg` & CoG trước Fifth-Wheel, 32/32 moóc `3,200–17,000 kg`; khoảng cách Kingpin↔Fifth-Wheel `<= 0.025 m` khi kéo `+3.5 m` & góc chúi mũi `15°–42°`; `minY >= -0.015 m` suốt toàn kịch bản rơi; thả container `1.2 m` `cargoMinY >= supportY - 0.015 m` + 2 xe A/B `0` xuyên; bứt gãy Kingpin + rơi + `impactDamagePct > 10%` + `dentedVertexCount > 0` + Reset phục hồi `< 0.0001 m`).
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp 4 ảnh 1920×1080 nghiệm thu mắt thường (kéo bênh chạm đất, treo 0 mm tách khớp, bứt chốt rơi có móp/tia lửa, 2 xe A/B + Reset).
   - **KHÓA LẠI `[LOCK-01]`** trong `STATE.md`, chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, chạy `./scripts/auto_log.ps1` đồng bộ toàn bộ bộ nhớ.

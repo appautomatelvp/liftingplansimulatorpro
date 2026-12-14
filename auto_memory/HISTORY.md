@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 17:23 [feat] Hoan tat SafeLift3D v5.3: Dai tu vat ly AAA da vat the Dau keo-Ro-mooc (Single-World Rapier3D CCD substeps=8, trong luong thuc 18+32, khop Kingpin 0mm, Hard Floor Guard, but gay 125kN, mop luoi & Reset 100%, 2 xe A/B, khoa lai LOCK-01, 6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit trước đó: de27a78
+- File: src/core/physics-world/RapierBackend.js, src/core/physics-world/RiggingMultibodyBridge.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/rigging/TransportImpactDestruction.js, src/ui/TransportHazardHud.js, src/ui/TransportScenarioPanel.js, src/sim/session/modules/FullResetHealHelper.js, test/v53_aaa_transport_multibody_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js
+
 ## 2026-12-14 16:58 [feat] Hoan tat SafeLift3D v5.2: Giai ma ISO 6346 Mod-11 35 ma, cua sau 4 khoang Bay L1/L2/R1/R2, khoa be mat 0mm bay & ISO Tank ne thang, 2 vi tri Seal Rod #3 va Interactive Anatomy Inspector /academy/ & /app/ (6/6 cong xanh)
 - Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit trước đó: e7f2e1f
 - File: src/core/Iso6346Decoder.js, src/core/ContainerAnatomyCatalog.js, src/graphics/IsoDoorGeometryLayout.js, src/graphics/IsoDoorStencilRenderer.js, src/graphics/SurfaceConformalDecal.js, src/graphics/ContainerMaritimeTagsHook.js, src/graphics/ContainerAnatomyHotspots.js, src/ui/ContainerAnatomyInspectorUi.js, src/ui/ContainerAnatomyAppBridge.js, test/v52_iso6346_inspector_and_surface_lock.test.js, e2e/v50_fleet_decals_twistlock.spec.js
