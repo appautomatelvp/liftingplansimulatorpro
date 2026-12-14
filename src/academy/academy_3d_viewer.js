@@ -220,14 +220,14 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     onColorPick: (rawHex) => {
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: rawHex, bgMode: 'dark' });
       if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
-      syncContrastBadge(); updateLaunchAndMeta();
+      tagCtrl?.syncTags?.(); syncContrastBadge(); updateLaunchAndMeta();
     }
   });
 
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();
 
-  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, isEn });
+  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, getPaintHex: () => selectedColor, isEn });
   const cageBtn = q('[data-ac3d-cage]');
   cageBtn?.addEventListener('click', () => {
     showCage = !showCage;

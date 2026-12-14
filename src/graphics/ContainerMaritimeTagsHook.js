@@ -1,17 +1,19 @@
-// @purpose: Cầu nối gắn Tem Hàng Hải bám mặt thực Raycast 5 điểm, uốn cong ISO Tank, gắn Seal/Thẻ treo làm con Door_Right_Pivot & Popover click (/app/ & /academy/)
-import { TAG_LIBRARY_BASE_URL } from '../core/SafeLiftTagCatalog.js';
+// @purpose: Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/)
+import { TAG_LIBRARY_BASE_URL, resolveMaritimeTagTarget, computeAutoPlacementSlots } from '../core/SafeLiftTagCatalog.js';
 import { generateCompliantContainerTags } from '../core/MaritimeTagRandomizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
+import { collectContainerSurfaceMeshes } from './CurvedSurfaceDecalHelper.js';
+import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
 import {
-  collectContainerSurfaceMeshes,
-  measureTankVesselCylinder,
-  findDoorRightLatchAnchor
-} from './CurvedSurfaceDecalHelper.js';
-import { bindMaritimeTagClickInspector } from './MaritimeTagPopover.js';
+  measureIsoTankGeometry,
+  resolveRearDoorMount,
+  resolveIsoTankPlacement,
+  attachTankMountingBracket,
+  conformDecalToCylinder
+} from './SurfaceConformalDecal.js';
 
 const TAGS_GROUP_NAME = 'MaritimeTagsGroup';
 const SURFACE_OFFSET_M = 0.002;
-
 let _sharedPlacer = null;
 let _sharedDataPromise = null;
 
@@ -20,9 +22,7 @@ function isBrowserHttp() {
 }
 
 function getSharedPlacer() {
-  if (!_sharedPlacer) {
-    _sharedPlacer = new MaritimeTagPlacer({ baseUrl: TAG_LIBRARY_BASE_URL, maxCache: 32 });
-  }
+  if (!_sharedPlacer) _sharedPlacer = new MaritimeTagPlacer({ baseUrl: TAG_LIBRARY_BASE_URL, maxCache: 32 });
   return _sharedPlacer;
 }
 
@@ -31,14 +31,8 @@ export async function loadSharedMaritimeTagData(baseUrl = TAG_LIBRARY_BASE_URL) 
   if (!_sharedDataPromise) {
     const clean = baseUrl.replace(/\/+$/, '');
     _sharedDataPromise = Promise.all([
-      fetch(`${clean}/catalog.json`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} catalog.json`);
-        return r.json();
-      }),
-      fetch(`${clean}/placement_matrix.json`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} placement_matrix.json`);
-        return r.json();
-      })
+      fetch(`${clean}/catalog.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
+      fetch(`${clean}/placement_matrix.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     ]).then(([catalog, matrix]) => ({ catalog, matrix }))
       .catch((err) => {
         _sharedDataPromise = null;
@@ -62,20 +56,57 @@ export function clearMaritimeTagsFromParent(parentGroup) {
   }
 }
 
-export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec, getVariant, isEn } = {}) {
+function mountDoorRightSealOrTag(obj, { item, rightHw, doorRight, sealMode, slot }) {
+  const isSeal = item.id === 'seal_3d_iso17712_bolt' || item.id === 'seal_3d_cable_seal';
+  const markMeta = (target, posLabel) => {
+    target.userData.isDoorAttachedTag = true;
+    target.userData.isMaritimeTag = true;
+    target.userData.swappableSlot = true;
+    target.userData.anatomyHotspotId = 'seal_points_iso17712';
+    target.traverse((o) => {
+      o.userData.isMaritimeTag = true;
+      o.userData.noCADEdge = true;
+      o.userData.swappableSlot = true;
+      o.userData.anatomyHotspotId = 'seal_points_iso17712';
+      if (o.userData.tagMeta) o.userData.tagMeta = { ...o.userData.tagMeta, slotDescVi: posLabel || slot.desc_vi, slotDescEn: slot.desc_en };
+    });
+  };
+
+  if (isSeal) {
+    if (sealMode === 'none') return;
+    const xPin = rightHw.outerX + 0.024;
+    if (sealMode === 'handle_hasp' || sealMode === 'both') {
+      const m1 = sealMode === 'both' ? obj.clone(true) : obj;
+      m1.position.set(xPin, rightHw.handleY - 0.02, rightHw.haspZ);
+      m1.rotation.set(0, Math.PI * 0.5, 0);
+      markMeta(m1, 'Vị trí Seal #1: Tai khóa tay cầm Rod #3 (ISO 17712)');
+      doorRight.add(m1);
+    }
+    if (sealMode === 'cam_eyelet' || sealMode === 'both') {
+      const m2 = sealMode === 'both' ? obj.clone(true) : obj;
+      m2.position.set(xPin, rightHw.camBottomY, rightHw.innerRodZ);
+      m2.rotation.set(0, Math.PI * 0.5, 0);
+      markMeta(m2, 'Vị trí Seal #2: Lỗ khoen cam đáy Rod #3 (Hải quan TIR)');
+      doorRight.add(m2);
+    }
+    return;
+  }
+
+  // Hanging CY tag hooked cleanly onto Rod #3 handle arm 80mm outward from hasp
+  obj.position.set(rightHw.outerX + 0.032, rightHw.handleY, rightHw.haspZ - 0.08);
+  obj.rotation.set(0, Math.PI * 0.5, 0);
+  markMeta(obj, slot.desc_vi);
+  doorRight.add(obj);
+}
+
+export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec, getVariant, getPaintHex, isEn, onAfterAttach } = {}) {
   let showTags = true;
   let tagSeed = 101;
+  let customImdgId = undefined;
+  let sealMode = 'handle_hasp';
   const tagsBtn = backdrop?.querySelector('[data-ac3d-tags]');
   const randBtn = backdrop?.querySelector('[data-ac3d-tags-rand]');
-  if (renderer?.domElement) {
-    bindMaritimeTagClickInspector({
-      THREE,
-      domElement: renderer.domElement,
-      getCamera: () => camera,
-      getScene: () => scene,
-      getIsEn: () => isEn
-    });
-  }
+
   const syncTags = () => {
     const spec = getSpec?.();
     if (!spec || !scene) return;
@@ -84,7 +115,10 @@ export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera,
     attachMaritimeTagsToContainer({
       THREE, parentGroup: scene, surfaceRoot: scene, spec,
       L: spec.ext.L, W: spec.ext.W, H: acH,
-      verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed', enabled: showTags
+      paintHex: getPaintHex?.() || '#1e40af',
+      maxAnisotropy: renderer?.capabilities?.getMaxAnisotropy?.() || 4,
+      verticalOrigin: 'bottom', seed: tagSeed, collapsed: variant === 'collapsed',
+      enabled: showTags, customImdgId, sealMode, onAttached: onAfterAttach
     });
   };
   tagsBtn?.addEventListener('click', () => {
@@ -95,6 +129,7 @@ export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera,
   });
   randBtn?.addEventListener('click', () => {
     tagSeed = ((tagSeed * 1664525 + 1013904223) >>> 0) % 100000;
+    customImdgId = undefined;
     if (!showTags) {
       showTags = true;
       tagsBtn?.classList.add('is-active');
@@ -102,45 +137,51 @@ export function bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera,
     }
     syncTags();
   });
-  return { syncTags };
+  return {
+    syncTags,
+    swapImdgPlacard: (tagId) => { customImdgId = tagId; showTags = true; syncTags(); },
+    setSealMode: (mode) => { sealMode = mode || 'handle_hasp'; syncTags(); },
+    getSealMode: () => sealMode
+  };
 }
 
 export function attachMaritimeTagsToContainer({
-  THREE,
-  parentGroup,
-  surfaceRoot = null,
-  spec,
-  L,
-  W,
-  H,
-  verticalOrigin = 'bottom',
-  seed = 101,
-  collapsed = false,
-  enabled = true,
-  isDangerousGoods = null,
-  onAttached = null
+  THREE, parentGroup, surfaceRoot = null, spec, L, W, H,
+  paintHex = '#1e40af', maxAnisotropy = 4, verticalOrigin = 'bottom',
+  seed = 101, collapsed = false, enabled = true, isDangerousGoods = null,
+  customImdgId = undefined, sealMode = 'handle_hasp', onAttached = null
 } = {}) {
   if (!THREE || !parentGroup || !spec) return;
+  const hostSurfaceRoot = surfaceRoot || parentGroup;
   clearMaritimeTagsFromParent(parentGroup);
-  if (!enabled || !isBrowserHttp()) return;
 
-  if (typeof window !== 'undefined' && window.sceneRenderer?.renderer?.domElement) {
-    bindMaritimeTagClickInspector({
-      THREE,
-      domElement: window.sceneRenderer.renderer.domElement,
-      getCamera: () => window.sceneRenderer?.camera,
-      getScene: () => window.sceneRenderer?.scene,
-      getIsEn: () => window.__LIFTING_RUNTIME__?.api?.getState?.()?.lang === 'en'
-    });
-  }
+  // Always apply crisp 4-bay ISO 6346 door stencils (hiding legacy black-dot GLB primitives)
+  const doorInfo = applyIsoDoorStencils({ THREE, surfaceRoot: hostSurfaceRoot, spec, paintHex, maxAnisotropy });
+  const tankGeo = spec.category === 'tank'
+    ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin })
+    : null;
+  if (tankGeo) hostSurfaceRoot.userData.isoTankGeo = tankGeo;
+  if (!enabled || !isBrowserHttp()) { onAttached?.(null, null); return; }
 
   const tagsGroup = new THREE.Group();
   tagsGroup.name = TAGS_GROUP_NAME;
-  tagsGroup.userData.isMaritimeTag = true;
-  tagsGroup.userData.noCADEdge = true;
-  const reqStamp = `${spec.isoCode}:${seed}:${collapsed ? 1 : 0}:${verticalOrigin}:${Number(L).toFixed(2)}:${Number(H).toFixed(2)}`;
+  tagsGroup.userData = { isMaritimeTag: true, noCADEdge: true };
+  const reqStamp = `${spec.isoCode}:${seed}:${collapsed ? 1 : 0}:${verticalOrigin}:${customImdgId ?? 'auto'}:${sealMode}:${Number(H).toFixed(2)}`;
   tagsGroup.userData._tagStamp = reqStamp;
   parentGroup.add(tagsGroup);
+
+  // Register live swap controller on host root so Anatomy Inspector can swap IMDG 4-sides / Seal positions dynamically
+  hostSurfaceRoot.userData.maritimeSwapApi = {
+    swapImdgPlacard: (nextId) => attachMaritimeTagsToContainer({
+      THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
+      seed, collapsed, enabled: true, isDangerousGoods: nextId !== null, customImdgId: nextId, sealMode, onAttached
+    }),
+    setSealMode: (nextMode) => attachMaritimeTagsToContainer({
+      THREE, parentGroup, surfaceRoot, spec, L, W, H, paintHex, maxAnisotropy, verticalOrigin,
+      seed, collapsed, enabled: true, isDangerousGoods, customImdgId, sealMode: nextMode, onAttached
+    }),
+    getSealMode: () => sealMode
+  };
 
   loadSharedMaritimeTagData().then(async (data) => {
     if (!data || !tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) return;
@@ -149,63 +190,83 @@ export function attachMaritimeTagsToContainer({
       ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: Number(H) || spec.ext?.H || 2.591 }
     };
     const plan = generateCompliantContainerTags({
-      isoSpec: sizedSpec,
-      catalog: data.catalog,
-      placementMatrix: data.matrix,
-      seed,
-      isDangerousGoods,
-      collapsed,
-      verticalOrigin
+      isoSpec: sizedSpec, catalog: data.catalog, placementMatrix: data.matrix,
+      seed, isDangerousGoods: customImdgId === null ? false : (customImdgId ? true : isDangerousGoods),
+      collapsed, verticalOrigin
     });
-    tagsGroup.userData.targetKey = plan.targetKey;
-    tagsGroup.userData.selectedTagIds = plan.selectedTagIds;
+
+    // Apply explicit dynamic IMDG swap across all 4 faces if requested by user/inspector
+    let placements = [...plan.placements];
+    if (customImdgId !== undefined) {
+      placements = placements.filter((p) => p.item.category !== '01_imdg_placards');
+      if (customImdgId) {
+        const swapItem = data.catalog.items.find((i) => i.id === customImdgId);
+        const tk = resolveMaritimeTagTarget(sizedSpec, data.matrix);
+        if (swapItem) {
+          const slots = computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin });
+          slots.forEach((slot) => placements.push({ item: swapItem, slot }));
+        }
+      }
+    }
 
     const placer = getSharedPlacer();
-    const models = await Promise.all(plan.placements.map((p) => placer.loadTagModel(p.item).catch(() => null)));
+    const models = await Promise.all(placements.map((p) => placer.loadTagModel(p.item).catch(() => null)));
     if (!tagsGroup.parent || tagsGroup.userData._tagStamp !== reqStamp) {
       models.forEach((m) => m && placer.disposeObject(m));
       return;
     }
 
-    const hostSurfaceRoot = surfaceRoot || parentGroup;
     const surfaceMeshes = collectContainerSurfaceMeshes(hostSurfaceRoot);
-    const tankCylinder = plan.targetKey === 'ISO_Tank' ? measureTankVesselCylinder(THREE, hostSurfaceRoot) : null;
-    const doorAnchor = findDoorRightLatchAnchor(THREE, hostSurfaceRoot);
-
-    plan.placements.forEach((p, idx) => {
+    placements.forEach((p, idx) => {
       const obj = models[idx];
       if (!obj) return;
-      const isDoorHardware = doorAnchor && (p.item.id === 'seal_3d_iso17712_bolt' || p.item.id.startsWith('tag_3d_'));
-      if (isDoorHardware) {
-        const isBolt = p.item.id === 'seal_3d_iso17712_bolt';
-        obj.position.copy(doorAnchor.localLatch);
-        obj.position.y += isBolt ? 0.0 : 0.05;
-        obj.rotation.set(0, Math.PI * 0.5, 0);
+      const isSwappable = p.item.category === '01_imdg_placards' || p.item.category === '02_imdg_subsidiary_marks';
+
+      // 1. Rear Door 4-Bay Non-Overlapping Mount (Dry / HC / Reefer / OT / Hard-Top)
+      const doorMount = resolveRearDoorMount({ item: p.item, slot: p.slot, doorInfo });
+      if (doorMount?.skip) { placer.disposeObject(obj); return; }
+      if (doorMount?.doorRightHardware) {
+        mountDoorRightSealOrTag(obj, { item: p.item, rightHw: doorMount.rightHw, doorRight: doorMount.doorRight, sealMode, slot: p.slot });
+        return;
+      }
+      if (doorMount?.parentNode) {
+        obj.position.set(...doorMount.localPos);
+        obj.rotation.set(0, doorMount.localRotY, 0);
+        obj.scale.setScalar(doorMount.scale || 1);
         obj.userData.isDoorAttachedTag = true;
-        obj.userData.isMaritimeTag = true;
+        obj.userData.swappableSlot = Boolean(doorMount.swappable);
         obj.traverse((o) => {
-          o.userData.isMaritimeTag = true;
-          o.userData.noCADEdge = true;
-          if (o.userData.tagMeta) {
-            o.userData.tagMeta = { ...o.userData.tagMeta, slotDescVi: p.slot.desc_vi, slotDescEn: p.slot.desc_en };
-          }
+          o.userData.isMaritimeTag = true; o.userData.noCADEdge = true;
+          o.userData.swappableSlot = Boolean(doorMount.swappable);
+          o.userData.anatomyHotspotId = p.item.id === 'plate_csc_combined' ? 'csc_acep_plate' : (doorMount.swappable ? 'imdg_placard_and_marks' : undefined);
         });
-        doorAnchor.doorRightNode.add(obj);
+        doorMount.parentNode.add(obj);
         return;
       }
 
-      // On ISO Tank, mount IMDG placards 3 mm flush in front of the 4 aluminum 3D placard holders
-      const tankPlacardOffset = (plan.targetKey === 'ISO_Tank' && p.item.category === '01_imdg_placards') ? 0.008 : SURFACE_OFFSET_M;
+      // 2. ISO Tank 0mm-Floating Frame Bracket + Ladder-Clear + Conformal Barrel Wrap
+      if (plan.targetKey === 'ISO_Tank' && tankGeo) {
+        const tp = resolveIsoTankPlacement({ item: p.item, slot: p.slot, tankGeo });
+        if (tp) {
+          const nextSlot = { ...p.slot, pos: tp.pos, normal: tp.normal, scale: tp.scale ?? p.slot.scale };
+          if (tp.conformalCylinder) conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: 16, segsV: 4 });
+          if (tp.needsBracket) attachTankMountingBracket(THREE, obj, { width: (p.item.dimensions_m?.width || 0.30) + 0.04, height: (p.item.dimensions_m?.height || 0.30) + 0.04 });
+          placer.attachAtLocalSlot(obj, nextSlot, { targetGroup: tagsGroup, surfaceMeshes: null, surfaceOffsetM: 0.001, itemDims: p.item.dimensions_m, targetKey: 'ISO_Tank' });
+          obj.traverse((o) => { o.userData.swappableSlot = Boolean(tp.swappable); if (tp.swappable) o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
+          return;
+        }
+      }
+
+      // 3. Standard 5-Point Raycast Surface-Locked Side/Front Placement
       placer.attachAtLocalSlot(obj, p.slot, {
-        targetGroup: tagsGroup,
-        surfaceMeshes,
-        surfaceOffsetM: tankPlacardOffset,
-        itemDims: p.item.dimensions_m,
-        tankCylinder,
-        targetKey: plan.targetKey
+        targetGroup: tagsGroup, surfaceMeshes, surfaceOffsetM: SURFACE_OFFSET_M,
+        itemDims: p.item.dimensions_m, targetKey: plan.targetKey
       });
+      if (isSwappable) obj.traverse((o) => { o.userData.swappableSlot = true; o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
     });
 
+    tagsGroup.userData.targetKey = plan.targetKey;
+    tagsGroup.userData.selectedTagIds = placements.map((p) => p.item.id);
     if (typeof onAttached === 'function') onAttached(tagsGroup, plan);
     if (typeof window !== 'undefined') {
       window.sceneRenderer?.invalidateShadows?.();

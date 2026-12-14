@@ -13,7 +13,7 @@
   - Tạo `src/core/Iso6346Decoder.js` (`< 220` dòng, thuần SI): giải mã 11 ký tự (`ownerCode`, `categoryId` `U/J/Z`, `serialNumber`, `checkDigit` kèm bảng diễn giải thuật toán **Mod-11 từng bước**, xử lý dư `10 → 0`), giải mã 4 ký tự Size/Type cho đủ **35 mã ISO** trong `IsoContainerCatalog.js`, tính & xác minh `maxGrossKg === tareKg + payloadKg` (kg/lb & m³/ft³).
   - Tạo `src/core/ContainerAnatomyCatalog.js` (`< 220` dòng, thuần SI): định nghĩa đủ **16 vùng giải phẫu chuẩn ISO 6346 / CSC / ISO 17712 / IMDG** song ngữ VI/EN (kích thước `mm`, quy định vị trí, ý nghĩa vận hành, cờ `swappable`, họ container áp dụng).
 
-- [ ] **Pha 2 — Đại tu Cửa Sau Container 4 Khoang Chuẩn ISO 6346 (`Bay L1/L2/R1/R2`):**
+- [x] **Pha 2 — Đại tu Cửa Sau Container 4 Khoang Chuẩn ISO 6346 (`Bay L1/L2/R1/R2`):**
   - Tạo `src/graphics/IsoDoorStencilRenderer.js` (`< 230` dòng): đo thực tế 4 thanh khóa `Rod #1..#4`, tay nắm & mặt ngoài `Door_Left_Pivot` / `Door_Right_Pivot`; ẩn primitive cũ `left_door_stencil` / `right_door_stencil`; dựng Canvas độ phân giải cao (`1024×2048`, `SRGBColorSpace`, max anisotropy, tự đổi chữ Trắng/Đen chuẩn tương phản WCAG 2.1 theo màu sơn vỏ) gắn làm con trực tiếp của từng cánh cửa (`+2.0 mm` Raycast) cho đủ 4 khoang:
     - `Bay L1`: Logo chủ sở hữu trung tính + vùng chừa sạch cho Biển CSC `235×270 mm` + tem `PES` (cách `Rod #1 >= 25 mm`, tay nắm `>= 20 mm`).
     - `Bay L2`: Huy hiệu Đăng kiểm trung tính `INTL CLASS · ISO 1496` sắc nét (hết lỗi đen đặc) + khoảng trống `~550 mm` dành riêng cho Biển IMDG `250×250 mm`.
@@ -21,7 +21,7 @@
     - `Bay R2`: `200036 [0]` (`100 mm`, cách mép ron `>= 40 mm`) + Mã `45G1/22G1/...` (`100 mm`) + 4 cặp số liệu kg/lb & m³/ft³ thẳng hàng 100% + Tam giác High Cube `2.9m / 9'6"` (chỉ HC) / nhãn `ISO-BUILD`.
   - Tích hợp gọn vào `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` và `src/academy/academy_3d_viewer.js`.
 
-- [ ] **Pha 3 — Khóa Bề Mặt 0 mm Bay Trên Mọi Container & ISO Tank + Đổi Tem Động:**
+- [x] **Pha 3 — Khóa Bề Mặt 0 mm Bay Trên Mọi Container & ISO Tank + Đổi Tem Động:**
   - Tạo `src/graphics/SurfaceConformalDecal.js` (`< 180` dòng): tập hợp Raycast 5 điểm khóa đỉnh sóng tôn (`+2.0 mm`), bộ kiểm tra cấm chồng lấn `forbiddenRects` (0 mm đè bảng trọng lượng / số công / 4 thanh khóa / biển CSC), đo `Tank_Vessel` / `Tank_Frame` / `ladderBBox`, uốn cong lưới `16×4` trên trụ bồn (`R_tank + 2.5 mm`) & dựng chân giá thép 3D nối khay nhôm placard vào khung thép ISO Tank.
   - Cập nhật `src/graphics/MaritimeTagPlacer.js` & `src/graphics/ContainerMaritimeTagsHook.js`:
     - 2 vị trí bấm Seal thực tế trên `Door_Right_Pivot` (`Rod #3` Handle Retainer Hasp `#1` mặc định + Lower Cam-Keeper Eyelet TIR `#2` ở đáy `Rod #3`, cho phép chọn `#1 / #2 / Cả 2 / Tắt`) + Thẻ treo CY móc cần tay nắm `Rod #3` (cách lẫy `80 mm`).

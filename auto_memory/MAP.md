@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 16:35 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 1a9b361 test(v5.1-pha6): add v5.1 quantitative Golden Tests, 1080p Chromium E2E & sync project memory (6/6 gates PASS) (12 minutes ago)
-Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 16:38 | Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit cuối: 34604b5 feat(v5.2-pha1): add pure-SI ISO 6346 Mod-11 decoder & 16-hotspot anatomy catalog (3 minutes ago)
+Tổng: 691 file, 127500 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -17,6 +17,7 @@ Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/core/RiggingDictionary.js (434 dòng)
 - src/core/SimulationEngine.js (560 dòng)
 - src/graphics/ElevationRulerTool.js (304 dòng)
+- src/graphics/IsoDoorStencilRenderer.js (321 dòng)
 - src/graphics/JobsiteSiteVisuals.js (313 dòng)
 - src/graphics/SceneRenderer.js (356 dòng)
 - src/i18n/keys.js (598 dòng)
@@ -259,7 +260,7 @@ Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 238 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
-| `src/graphics/ContainerMaritimeTagsHook.js` | 217 | Cầu nối gắn Tem Hàng Hải bám mặt thực Raycast 5 điểm, uốn cong ISO Tank, gắn Seal/Thẻ treo làm con Door_Right_Pivot & Popover click (/app/ & /academy/) |
+| `src/graphics/ContainerMaritimeTagsHook.js` | 278 | Gắn Stencil cửa sau 4 khoang ISO 6346, Tem/Placard bám mặt 0mm bay, 2 vị trí Seal Rod #3, ISO Tank né thang & API đổi tem/seal động (/app/ & /academy/) ⚠️>250 |
 | `src/graphics/ContainerPaintAndContrast.js` | 151 | Đổi màu sơn vỏ thép Container 3D (8 màu công nghiệp + màu tự do) & tự động đổi màu chữ Stencil tương phản cao chuẩn WCAG 2.1 trong 0ms |
 | `src/graphics/CurvedSurfaceDecalHelper.js` | 185 | Bắn tia Raycast 5 điểm khóa tem sát mặt sóng tôn (maxDepth+2mm), uốn cong lưới 16×4 ôm bồn trụ ISO Tank & đo tọa độ tai khóa Door_Right_Pivot |
 | `src/graphics/CustomCargoMeshBuilder.js` | 122 | Dựng nhóm lưới Three.js sắc nét chuẩn PBR (có castShadow, underside shading, padeye 3D) từ bản vẽ JSON của CustomCargoSchema |
@@ -275,6 +276,7 @@ Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
 | `src/graphics/index.js` | 112 |  |
 | `src/graphics/IsoContainerGlbLoader.js` | 225 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM |
+| `src/graphics/IsoDoorStencilRenderer.js` | 321 | Đo thực tế 4 thanh khóa cửa (Rod #1..#4), ẩn stencil cũ lỗi & vẽ Canvas chuẩn ISO 6346 siêu nét 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (+2mm Raycast) ⚠️>300 |
 | `src/graphics/JobsiteSiteVisuals.js` | 313 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PORT_* 0mm xuyên |
 | `src/graphics/MaritimeTagPlacer.js` | 157 | Bộ nạp Lazy-Load LRU (tối đa 32 tem) & gắn Tem/Nhãn/Biển 3D hàng hải bám mặt thực Raycast 5 điểm & uốn cong trụ ISO Tank (Three.js r170) |
@@ -298,6 +300,7 @@ Tổng: 689 file, 126900 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
 | `src/graphics/StsFleetCadLoader.js` | 162 | Bộ nạp Lazy-Load Meshopt & cache LRU (tối đa 4 mẫu) cho 13 mô hình .glb Ngáng chụp STS Fleet CAD |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
+| `src/graphics/SurfaceConformalDecal.js` | 218 | Khóa bề mặt 0mm bay (cấm chồng đè cửa sau 4 khoang, đo Tank_Vessel/Tank_Frame/ladderBBox trên ISO Tank, chân giá thép nối khung & uốn cong trụ 16×4) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
 | `src/graphics/TrailerTwistlockVisuals.js` | 245 | Cụm 3D Forged Retractable Twistlock ISO 1161 (104×56×68 mm đầu nấm vát, hộp đế đúc che kín gù tĩnh 0 z-fighting, tay gạt ngang đồng bộ 90° & âm thanh CC0) |
 | `src/graphics/TransportRigBuilder.js` | 176 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
