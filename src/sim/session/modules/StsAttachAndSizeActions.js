@@ -115,6 +115,7 @@ export function applyStsSpreaderSize(size, opts, deps) {
     if (isTwin) {
         state.stsTwinLift = true;
         state.stsSizeFt = 40;
+        state.stsIsoMode = '2x20ft_cell';
         ft = 40;
         if (state.stsAttachMode !== 'direct') state.stsAttachMode = 'direct';
     } else {
@@ -122,8 +123,10 @@ export function applyStsSpreaderSize(size, opts, deps) {
         ft = Number(size) || 40;
         if (ft <= 20) ft = 20;
         else if (ft >= 45) ft = 45;
+        else if (ft >= 28 && ft <= 32) ft = 30;
         else ft = 40;
         state.stsSizeFt = ft;
+        state.stsIsoMode = `${ft}ft`;
     }
 
     const iso = (typeof isoTwistlockSpan === 'function')

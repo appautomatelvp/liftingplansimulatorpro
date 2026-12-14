@@ -665,16 +665,17 @@
                     });
                 } else {
                     const yTop = 0.22;
-                    const yLow = -0.28;
+                    const padPts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+                        ? state.stsLiftingPointsLocal : null;
+                    const yLow = padPts ? padPts[0].y : -0.1658;
+                    const padX = Math.max(0.5, hangX - 0.035), padZ = 0.875;
                     cables.push({ role: 'upper', index: 1, a: endOf('hook'), b: endOf('body', 'assembly', hangX, yTop, 0) });
                     cables.push({ role: 'upper', index: 0, a: endOf('hook'), b: endOf('body', 'assembly', -hangX, yTop, 0) });
-                    const corners = [
-                        [hangX, hangZ], [-hangX, hangZ], [-hangX, -hangZ], [hangX, -hangZ]
-                    ];
-                    corners.forEach((c, i) => {
+                    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sz], i) => {
+                        const hit = padPts ? padPts.find((p) => p.xSide === sx && p.zSide === sz) : null;
                         cables.push({
                             role: 'leg', index: i,
-                            a: endOf('body', 'assembly', c[0], yLow, c[1]),
+                            a: endOf('body', 'assembly', hit ? hit.x : sx * padX, hit ? hit.y : yLow, hit ? hit.z : sz * padZ),
                             b: endOf('cargo', null, 0, 0, 0, i)
                         });
                     });

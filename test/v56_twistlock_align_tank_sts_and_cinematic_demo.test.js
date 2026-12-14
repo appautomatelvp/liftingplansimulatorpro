@@ -136,7 +136,7 @@ describe('SafeLift3D v5.6 — Zero-Offset Bolster Twistlocks, Barrel-Wrapped ISO
     }
     const builderSrc = fs.readFileSync(path.join(ROOT, 'src/sim/cargo/meshes/StsSpreaderMeshBuilder.js'), 'utf8');
     expect(builderSrc).not.toContain('customBeamMeshes');
-    expect(builderSrc).toContain('mountStsFleetCadIntoGroup');
+    expect(builderSrc).toContain('createIsoStsSpreader');
 
     // Calibrated STS CAD tags isStsCadModel=true and seats bottom flush at -0.340m (<=5mm)
     const dummyCad = new THREE.Group();

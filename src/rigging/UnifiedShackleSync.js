@@ -1,18 +1,20 @@
-// @purpose: Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào điểm neo tai cẩu thực tế trên Spreader/Cargo kể cả khi cắt cáp hoặc đổi kích thước Spreader (40ft <-> 20ft), triệt tiêu 100% ma ní bay lơ lửng giữa không trung
+// @purpose: Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay
 import * as THREE from 'three';
+import { STS_ISO, computeStsLiftingPointsLocal } from '../core/StsSpreaderIsoSpecs.js';
 
 const _vLocal = new THREE.Vector3();
 const STS_CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
-const STS_PIN_SPAN_X = { 20: 5.853, 30: 8.918, 40: 11.985, 45: 13.557 };
 
 export function getLiveStsCornerLocal(state, index) {
-  const ft = Number(state?.stsSizeFt) || 40;
-  const spanX = Number(state?.gear?.beam?.lengthM) > 1.5
-    ? Number(state.gear.beam.lengthM)
-    : (STS_PIN_SPAN_X[ft] || (ft <= 20 ? 5.853 : (ft >= 45 ? 13.557 : 11.985)));
-  const spanZ = Number(state?.gear?.beam?.widthM) > 0.8 ? Math.min(2.34, Number(state.gear.beam.widthM)) : 2.259;
   const [sx, sz] = STS_CORNER_SIGNS[Math.abs(Number(index) || 0) % 4];
-  return _vLocal.set(sx * spanX * 0.5, -0.28, sz * spanZ * 0.5);
+  const pts = Array.isArray(state?.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+    ? state.stsLiftingPointsLocal
+    : computeStsLiftingPointsLocal(
+      { mode: state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : (state?.stsSizeFt || 40)), hasTwinLift: true },
+      STS_ISO.APP_SEATING_OFFSET_Y
+    );
+  const hit = pts.find((p) => p.xSide === sx && p.zSide === sz) || pts[0];
+  return _vLocal.set(hit.x, hit.y, hit.z);
 }
 
 /**
@@ -36,7 +38,9 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
       g.position.set(loc.x, loc.y, loc.z);
       g.visible = true;
       const c = (phy?.cables || []).find((k) => k?.role === 'leg' && k.index === link.index);
-      if (c?.a?.local && Math.abs(c.a.local.x - loc.x) > 0.12) c.a.local.set(loc.x, loc.y, loc.z);
+      if (c?.a?.local && (Math.abs(c.a.local.x - loc.x) > 0.004 || Math.abs(c.a.local.y - loc.y) > 0.004 || Math.abs(c.a.local.z - loc.z) > 0.004)) {
+        c.a.local.set(loc.x, loc.y, loc.z);
+      }
       return;
     }
 

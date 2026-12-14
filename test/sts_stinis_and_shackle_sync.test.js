@@ -81,7 +81,7 @@ describe('STS Stinis Long-Twin & Zero Floating Shackles', () => {
     for (let i = 0; i < 4; i++) {
       const [sx, sz] = signs[i];
       const sh = jointLinks[i];
-      const target = new THREE.Vector3(sx * halfX20, -0.28, sz * halfZ);
+      const target = new THREE.Vector3(sx * (halfX20 - 0.035), -0.1658, sz * 0.875);
       expect(sh.position.distanceTo(target)).toBeLessThanOrEqual(0.15);
       expect(Math.abs(sh.position.x)).toBeLessThan(3.1); // strictly NOT at old 40ft (±5.99 m)
       expect(cables[i].a.local.distanceTo(target)).toBeLessThanOrEqual(0.15);

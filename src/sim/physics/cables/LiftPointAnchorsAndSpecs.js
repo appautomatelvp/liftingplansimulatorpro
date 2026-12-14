@@ -1,4 +1,5 @@
-// @purpose: Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng
+// @purpose: Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng (đồng bộ Pad-Eyes chuẩn ISO của STS.html)
+import { STS_ISO, computeStsLiftingPointsLocal } from '../../../core/StsSpreaderIsoSpecs.js';
 
 export function spreaderLocalAnchor(i, deps) {
     const { THREE, state, tierPlan, memberSpec, getLPBoundingSpan, STS_TWISTLOCK_FOOT_Y, spanBase } = deps;
@@ -36,6 +37,18 @@ export function spreaderLocalAnchor(i, deps) {
         const bar = memberSpec(posX ? 'barPos' : 'barNeg');
         const x = posX ? spanBase().spanX / 2 : -spanBase().spanX / 2;
         return new THREE.Vector3(x, -0.14, posZ ? bar.a : bar.b);
+    }
+    if (type === 'container_spreader') {
+        const sx = posX ? 1 : -1;
+        const sz = posZ ? 1 : -1;
+        const pts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+            ? state.stsLiftingPointsLocal
+            : computeStsLiftingPointsLocal(
+                { mode: state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : (state.stsSizeFt || 40)), hasTwinLift: true },
+                STS_ISO.APP_SEATING_OFFSET_Y
+            );
+        const hitPt = pts.find((p) => p.xSide === sx && p.zSide === sz);
+        if (hitPt) return new THREE.Vector3(hitPt.x, hitPt.y, hitPt.z);
     }
     const { spanX, spanZ } = getLPBoundingSpan();
     const yOff = type === 'container_spreader' ? -0.28 : 0;

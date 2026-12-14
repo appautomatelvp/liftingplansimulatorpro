@@ -1,5 +1,6 @@
 // @purpose: Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc)
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../core/OhfSpecs.js';
+import { STS_ISO, computeStsLiftingPointsLocal } from '../core/StsSpreaderIsoSpecs.js';
 
 export const STS_TWISTLOCK_OFFSET = 0.34;
 export const isStsSpreaderBeam = (state) => state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
@@ -75,10 +76,8 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
 }
 
 function extractYawRad(q) {
-  if (!q) return 0;
-  return Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z));
+  return q ? Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) : 0;
 }
-
 function wrapAngleRad(rad) {
   let a = rad;
   while (a > Math.PI) a -= Math.PI * 2;
@@ -97,7 +96,6 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
 
   const targetYaw = ((Number(state.cargoYawDeg) || 0) * Math.PI) / 180;
   const qy = Math.sin(targetYaw * 0.5), qw = Math.cos(targetYaw * 0.5);
-
   if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
   if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.y = 0; phy.cargoOmega.z = 0; }
   if (phy.cargoVel) {
@@ -108,10 +106,7 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (b) {
     if (b.q?.set) b.q.set(0, qy, 0, qw);
     if (b.w) { b.w.x = 0; b.w.y = 0; b.w.z = 0; }
-    if (b.v) {
-      b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25));
-      b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25));
-    }
+    if (b.v) { b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25)); b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25)); }
     if (!isStsDirectMode(state) && phy.hookPos && b.x) {
       b.x.x += (phy.hookPos.x - b.x.x) * 0.18;
       b.x.z += (phy.hookPos.z - b.x.z) * 0.18;
@@ -228,22 +223,24 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
   }
 
   const lugs = Array.isArray(state?.lugs) && state.lugs.length >= 4 ? state.lugs : [
-    { x: bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: bHz },
-    { x: -bHx, y: H * 0.5, z: -bHz }, { x: bHx, y: H * 0.5, z: -bHz }
+    { x: bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: -bHz }, { x: bHx, y: H * 0.5, z: -bHz }
   ];
+  const padPoints = Array.isArray(state?.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+    ? state.stsLiftingPointsLocal
+    : computeStsLiftingPointsLocal({ mode: state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : (state?.stsSizeFt || 40)), hasTwinLift: true }, STS_ISO.APP_SEATING_OFFSET_Y);
   const fallbackL0 = Math.max(0.25, Number(state?.lowerSlingLength) || 2.0);
   lugs.slice(0, 4).forEach((lug, i) => {
-    const anchorA = { x: Math.sign(lug.x || 1) * bHx, y: -bHy, z: Math.sign(lug.z || 1) * bHz };
+    const sx = (lug.x ?? 1) >= 0 ? 1 : -1, sz = (lug.z ?? 1) >= 0 ? 1 : -1;
+    const pad = padPoints.find((p) => p.xSide === sx && p.zSide === sz);
+    const anchorA = pad ? { x: pad.x, y: pad.y, z: pad.z } : { x: sx * bHx, y: -bHy, z: sz * bHz };
     const anchorB = { x: lug.x, y: lug.y, z: lug.z };
-    const pA = bridge.localToWorld(beamId, anchorA);
-    const pB = bridge.localToWorld('cargo', anchorB);
+    const pA = bridge.localToWorld(beamId, anchorA), pB = bridge.localToWorld('cargo', anchorB);
     const span = Math.max(0.25, Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z));
     const simLeg = (phy?.cables || []).find((c) => c.role === 'leg' && c.index === i);
     const restLen = Math.max(0.25, Number(simLeg?.L0) > 0.2 ? Number(simLeg.L0) : (Number(state?.lowerSlingLength) > 0.2 ? fallbackL0 : span));
     coupler.registerCableLink({
       id: `leg_${i}`, bodyA: beamId, localAnchorA: anchorA, bodyB: 'cargo', localAnchorB: anchorB,
-      restLengthM: restLen, jointMaxLength: Math.max(restLen, span + 0.002),
-      material: state?.slingType || 'wire', mblN: mblBaseN
+      restLengthM: restLen, jointMaxLength: Math.max(restLen, span + 0.002), material: state?.slingType || 'wire', mblN: mblBaseN
     });
   });
   return true;
