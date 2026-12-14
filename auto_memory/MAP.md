@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 00:16 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: c3f6f8a test(ground-truth): v7.1 Pha 2 - AAA analytical mechanics, field chaos, 46 GLB + 142 fleet audit & upgraded 50-seed invariants (79 seconds ago)
-Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 00:31 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: fdc29cf test(e2e-aaa): v7.1 Pha 3 - 1920x1080 Chromium AAA Watchdog spec, defect reporter & npm run test:aaa (15 minutes ago)
+Tổng: 727 file, 135972 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -40,7 +40,6 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/telemetry.js (1054 dòng)
 - src/sim/weather_fx.js (596 dòng)
 - src/styles/app.css (1023 dòng)
-- test/cable_morphology_and_deformation.test.js (426 dòng)
 - test/custom_slings.test.js (712 dòng)
 - test/engineering.test.js (410 dòng)
 - test/firestore-rules-emulator.mjs (351 dòng)
@@ -92,7 +91,7 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 |---|---|---|
 | `academy/index.html` | 80 |  |
 | `app/index.html` | 2885 |  ⚠️>300 |
-| `e2e/aaa_visual_physics_watchdog.spec.js` | 227 | E2E Watchdog Chromium 1920x1080 giám sát 6 Luật AAA qua 4 kịch bản thực chiến & tự sinh auto_memory/AAA_DEFECT_REPORT.md |
+| `e2e/aaa_visual_physics_watchdog.spec.js` | 239 | E2E Watchdog Chromium 1920x1080 giám sát 6 Luật AAA qua 4 kịch bản thực chiến & tự sinh auto_memory/AAA_DEFECT_REPORT.md |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
 | `e2e/emulator_helpers.js` | 67 |  |
@@ -266,7 +265,7 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/TransportPhysicsProfile.js` | 240 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/core/UnifiedLiftDatumSolver.js` | 218 | Bộ giải điểm nâng thống nhất Cargo-Centric chuẩn SI (đồng nhất chuyển động kiện hàng giữa Hook, STS Direct, STS+OHF & STS Cable, 0 DOM/Three.js) |
 | `src/core/UniversalSocketAndLockGraph.js` | 242 | Đồ thị khớp nối cơ khí vạn năng N-body chuẩn SI (ISO 1161 Twistlock 250kN & Padeye/Shackle, tự nhận diện/khóa/nhả/đứt động trong Rapier3D, 0 DOM/Three.js) |
-| `src/debug/AaaSceneRealityWatchdog.js` | 208 | Đầu dò 3D thời gian thực đọc trực tiếp Three.js Box3/Quaternion/WorldPos mỗi 5 frame (?aaa_probe=1, 0% overhead khi tắt) |
+| `src/debug/AaaSceneRealityWatchdog.js` | 216 | Đầu dò 3D thời gian thực đọc trực tiếp Three.js Box3/Quaternion/WorldPos mỗi 5 frame (?aaa_probe=1, 0% overhead khi tắt) |
 | `src/debug/AaaWatchdogRules.js` | 243 | Đánh giá 6 Luật Bất Biến AAA trên hình học 3D thực (Box3, Quaternion, WorldPos, Cable Polyline & Telemetry) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
@@ -708,9 +707,7 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/aaa_mechanics_ground_truth.test.js` | 218 | Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 142 cặp Xe–Moóc) |
 | `test/academy_2d_hub.test.js` | 60 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
 | `test/admin_users.test.js` | 56 |  |
-| `test/all_16_cargos_hyper_realism.test.js` | 132 | Bộ kiểm thử Golden Physics Gate cho toàn bộ 16 loại hàng (chiều cao thực trueTopY, đà kê dunnage đúng trục, collider ghép Rapier3D, dấu nền dốc -tan(slope), chống lăn lộn ngược & chống báo gãy giả khi đứng yên) |
 | `test/app_check_config.test.js` | 29 |  |
-| `test/arc_length_invariance.test.js` | 161 | Bộ Golden Tests khóa cứng bảo toàn tổng chiều dài cung dây 100% (0.98*L0 <= sum(|P[i+1]-P[i]|) <= 1.01*L0) khi hạ móc chùng cáp, Smooth Touchdown 25t không bật dựng Spreader (< 15 deg) và restLengthM bất biến 100% |
 | `test/architecture/characterization_baseline.test.js` | 62 |  |
 | `test/architecture/content_and_port.test.js` | 76 |  |
 | `test/architecture/domain_facade.test.js` | 26 |  |
@@ -721,7 +718,6 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/auth_screen.test.js` | 68 |  |
 | `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
 | `test/cable_dynamics_xpbd.test.js` | 107 |  |
-| `test/cable_morphology_and_deformation.test.js` | 426 |  ⚠️>300 |
 | `test/cable_whip_recoil.test.js` | 92 |  |
 | `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
 | `test/cargo_labels.test.js` | 63 |  |
@@ -730,7 +726,6 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/cms_data.test.js` | 187 |  |
 | `test/cog_gizmo_drag.test.js` | 131 |  |
 | `test/cog_tilt_stability.test.js` | 231 |  |
-| `test/compound_collider_zero_penetration.test.js` | 67 |  |
 | `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
 | `test/demo_mode_beat_sync.test.js` | 242 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
@@ -753,12 +748,9 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/hitch_playbooks_and_b2b_inspection.test.js` | 89 | Golden Test kiểm chứng Kiểu buộc Hitch (Direct/Choker/Basket), Pa-lăng xích chỉnh CoG, 6 Bài mẫu Chuyên gia và Kế hoạch Kiểm định Kho B2B |
 | `test/hook_envelope_engine.test.js` | 115 | Golden Test kiểm chứng lõi Biên Móc Tham Khảo (HookEnvelopeEngine), alias thương hiệu trung tính và bộ lọc âm thanh CC0 Enterprise |
 | `test/hybrid_handover_hoist.test.js` | 152 | Bộ Golden Tests kiểm chứng Seamless Hybrid Handover: bật ⚡ Vật lý 3D + Kéo lên 3m không sụt góc (< 0.5°), L0 bất biến 100%, nghiêng < 0.5°; cắt 1 cáp chuyển tức thì sang dynamic_event cho Rapier3D giải 6-DOF thật không xuyên sàn |
-| `test/hyper_realistic_physics_pbr.test.js` | 184 | Kiểm thử Vàng 3 trụ cột: Va chạm CCD & Ma sát, Cẩu 20 tấn lệch tâm + Cắt cáp quật XPBD, và Vật liệu PBR Ứng suất |
 | `test/i18n_keys.test.js` | 56 |  |
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
-| `test/inextensible_cable_and_reset.test.js` | 241 | Kiểm chứng chống giãn dây thun cáp (đứt MBL), cuộn cáp tự nhiên trên sàn, Reset chữa lành 100% cáp đã cắt và điều khiển HUD gọn 3x2 |
-| `test/inextensible_cable_lift.test.js` | 157 | Bộ Golden Tests kiểm chứng Hard RopeJoint không giãn thun (< 1% độ giãn) khi nâng kiện 25 tấn qua Spreader 1.5 tấn, chống bắn ngáng Spreader và gỡ RopeJoint tức thì khi cắt cáp |
 | `test/ip_and_trademark_guard.test.js` | 74 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
 | `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D) |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
@@ -767,7 +759,6 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/load_path_gravity.test.js` | 62 |  |
 | `test/localized_hardware_stress.test.js` | 88 |  |
 | `test/mission_tagline_obstacles.test.js` | 82 | Golden Test kiểm chứng Lộ trình A→B (S-Curve + Target Yaw), An toàn Dây mồi Tagline (Line of Fire) & Khoảng hở Vật cản Hàng hải |
-| `test/optimize_horizon_cargo_perf.test.js` | 272 | Kiểm thử tự động cho hòa chân trời, 3D Steel Pipe / Vehicle, cache CAD và tối ưu hiệu năng ⚠️>250 |
 | `test/ortho_camera_and_theme_toggle.test.js` | 98 | Kiểm thử chuyển đổi 3D Perspective <-> 2D Orthographic, resize chuẩn và đổi nhanh 1 chạm Dark Studio <-> Light CAD Sheet |
 | `test/performance_idle_and_ram.test.js` | 173 | Bộ test hồi quy chống nặng máy/hú quạt: 60 FPS cap + Smart Idle Sleep, Shadow Freeze + nhận diện iGPU Intel Arc, cache góc mặt đất, cache cáp chùng, Lazy PBR & hoãn Rapier3D WASM khi rảnh |
 | `test/phase1_core_safety.test.js` | 208 |  |
@@ -776,10 +767,8 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/pipeline.test.js` | 232 |  |
 | `test/pretension_nhom_cap.test.js` | 238 | Kiểm thử vàng nút Nhớm Cáp (pretensionRig): kiện chạm đất 0.00m và toàn bộ hệ cáp căng đúng chiều dài thực |
 | `test/rigging.test.js` | 1375 |  ⚠️>300 |
-| `test/rigging_alarms_and_tolerances.test.js` | 213 |  |
 | `test/rigging_groups_and_dynamics.test.js` | 84 |  |
 | `test/rigging_physics_and_alarms.test.js` | 305 | test/rigging_physics_and_alarms.test.js ⚠️>300 |
-| `test/rigging_realism_sts_contact.test.js` | 187 | Bộ kiểm thử vàng xác minh tiếp xúc bề mặt 3D thực (0mm khe hở), dầm chữ H, kích thước STS ISO 668/1161 và vật lý đứt cáp |
 | `test/risk_assessment_pdf.test.js` | 66 | Tests cho Dynamic JSA/HSE Risk Assessment Matrix & PDF Branding/Watermark (Trial do dam vs Pro thanh manh) |
 | `test/runtime_flags.test.js` | 96 |  |
 | `test/rupture_no_pop_and_beam_twist.test.js` | 186 | Bộ Golden Tests khóa chặt 3 lỗi cắt cáp thực tế: Zero Upward Pop (cắt 1-2 cáp lúc bàn giao span > L0 không bao giờ nảy lên y <= y0+0.01, vy <= 0.05 m/s) và True 3D H-Beam Twist (cắt 1 cáp dưới trên H-Beam làm H-Beam nghiêng/vặn > 3° và kiện đối xứng chúi góc cắt > 2°) |
@@ -792,39 +781,21 @@ Tổng: 755 file, 141060 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
 | `test/sling_angle_gizmo.test.js` | 57 |  |
-| `test/smooth_hoist_lower_realism.test.js` | 132 | Bộ Golden Tests thao tác Kéo/Hạ cơ bản 25 tấn: hạ giữa trời 4m -> 1m không chùng cáp ảo (100% taut), không nghiêng (< 3°), không quá tải giả (< 1.35x tải tĩnh), và hạ chạm đất 0.0° Spreader cân đối 2 đầu (< 0.15m, < 5°) |
-| `test/solid_collision_and_settling.test.js` | 77 |  |
-| `test/solid_collision_and_sliding.test.js` | 106 |  |
-| `test/solid_stacking_and_gravity.test.js` | 176 | Bộ Golden Tests chống xuyên & chống bay (Full Solid-Body Collision & Strict Gravity): thả rơi Spreader 1.5t lên nóc kiện, nghiêng Flat Rack 35° cho kiện gỗ OOG trượt cấn vách đỏ không xuyên, và khóa cáp chùng lực = 0 rũ xuống sàn |
 | `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
-| `test/sts_basket_bridle_realism.test.js` | 187 | Bộ 3 Golden Tests khóa chặt STS Container Spreader (Gắp trực tiếp 40ft thẳng ngang < 2° không xuyên nóc không văng), Basket Spreader 2 thanh bám khít điểm neo dây không bay lơ lửng, và Bridle Sling 4-Leg cắt 1 dây LP1 chúi > 3° không nảy lên trời |
-| `test/sts_limits_atmosphere_perf.test.js` | 181 | Bộ 3 Golden Tests khóa chặt Bản Nâng Cấp Lớn: (1) STS Hoist Limit <= maxHoistY (không vút 60m) + Anti-Twist yaw < 1.0° sau 600 khung Kéo, (2) Giờ VN 17:00 đỉnh trời xanh lam không bệt cam + Đêm/Dark Studio có workZoneLightIntensity >= 1.2, (3) DOM throttle <= 25 lần/giây + disposeObject3D giải phóng sạch GPU & adaptive shadow governor |
-| `test/sts_ram_bromma_precision.test.js` | 184 | Bộ 3 Golden Tests khóa chặt STS chuẩn RAM Spreaders / Bromma: (1) Gắp trực tiếp dính khít 0.000 m (<= 0.005 m) suốt 0->5->0 m, (2) End-Beam chuẩn ISO <= 2.45 m không lòi cạnh & Headblock gắn liền trực tiếp lên đỉnh Spreader (<= 0.15 m), (3) Đấu cáp 4 nhánh êm theo L0 = 2.0m/4.0m (|vx|,|vz| < 0.5 m/s) & cắt 1 cáp dưới trôi ngang < 1.5 m |
-| `test/sts_stinis_and_shackle_sync.test.js` | 160 | Bộ 3 Golden Tests khóa chặt STS Stinis Long-Twin & Ma ní không bay lơ lửng: (1) cắt 4 cáp ở 40ft rồi đổi sang 20ft -> mọi ma ní bám sát <= 0.15 m tại 4 góc 20ft mới, (2) cắt 2 cáp dưới bên phải (leg_2 & leg_3) khi 8 cáp tời trên còn nguyên -> góc nghiêng ngáng STS < 15° (không ngửa 45°), (3) kiểm chứng lưới 3D Stinis Long-Twin (twinLiftBoxes, 4 Flipper đỏ chữ V #B91C1C, tủ thủy lực, thang bảo trì, Headblock gắn liền, khổ ISO <= 2.45 m) |
-| `test/sts_twin_cable_flare.test.js` | 106 |  |
-| `test/sts_zero_clipping_and_realism.test.js` | 162 | Bộ 3 Golden Tests khóa chặt STS Spreader: hạ quá thấp y=0.5m ở cả direct & cable không xuyên nóc container (spreaderBottomY >= cargoRoofY - 0.005), Kéo/Hạ 180 khung giữ thẳng < 0.3° không giật lắc, 4 sợi cáp dưới chùng 0 điểm xuyên vỏ container & 8 cáp Headblock Bromma tách 4 cụm puly đứng song song |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
-| `test/taut_cable_and_pendulum_drop.test.js` | 195 | Bộ Golden Tests khóa chặt 3 lỗi thực tế: cáp căng thẳng tuyệt đối không rung rinh (< 1 mm lệch ngang), cắt 1 cáp trên Spreader làm đầu tự do chúi xuống > 3.0m & góc > 35° (con lắc thật + dây đứt rơi), và cáp nguyên vẹn luôn <= 1.01*L0 khi kiện nghiêng/rơi |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |
 | `test/telemetry_usage.test.js` | 50 |  |
 | `test/tier_entitlements_cms.test.js` | 110 | Kiểm thử Nguồn chân lý Ma trận Gói Dịch Vụ CMS (Free / Trial 24h / Pro / Enterprise), hết hạn Trial và Ngoại lệ riêng từng User |
 | `test/trial_access.test.js` | 146 | Unit tests cho trial_access (24h Pro trial, device fingerprint anti-abuse, countdown & expiry) |
 | `test/unified_multibody_physics.test.js` | 163 | Golden Tests kiểm chứng Hyper-Realistic Unified Physics Engine (Rapier3D WASM + Two-Way XPBD + Breakable Joints) trên 3 kịch bản: nâng kiện 20t lệch CoG, đứt 1/4 cáp ở 5m & rơi đập sàn gãy chi tiết fragile |
-| `test/unified_physics_realism_audit.test.js` | 170 | Bộ Golden Tests khóa chặt 8 hạng mục Hợp nhất 1 Bộ máy Vật lý & Chuẩn hóa 3D (xóa mâu thuẫn ON/OFF, khóa DANGER khi đứt cáp, Basket không xuyên góc, nền dốc 5° nổi trên sàn, OOG Coulomb lashing, 0 decal bay lơ lửng, thước STS & góc bất lợi H-Beam) |
 | `test/unreal_physics_chaos_suite.test.js` | 184 | Bộ kiểm thử Chaos chuẩn Unreal/BeamNG khóa chặt 10 bất biến vật lý mới (đứt quá tải đồng bộ, ShadowFreeze, chống xuyên sàn/dầm, CoG thật, HUD 0 số ma, lăn dốc 5°, hư hại động năng, cẩu lật & chặn xuyên cabin) |
-| `test/v2_ux_dunnage_ruler_regression.test.js` | 159 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/v4_real_wiring_integration.test.js` | 110 | Integration Tests kiểm chứng đấu nối thật toàn bộ SafeLift3D v4.0 (ma sát mưa Rapier3D, biến dạng móp đỉnh lưới dent_* + decal sàn + khôi phục Reset, EffectComposer Ultra/High & 3D Hitch Gear) |
 | `test/v47_multitier_and_perf.test.js` | 150 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
-| `test/v50_fleet_decals_twistlock.test.js` | 176 | Golden Tests SafeLift3D v5.0 — Tem Hàng Hải chuẩn ISO, 13 STS Fleet CAD, 18 Tractor × 32 Trailer SI Coupling & Khóa An Toàn Gù Moóc |
-| `test/v51_twistlock_conformal_tractor_physics.test.js` | 244 | Bộ kiểm thử Golden định lượng 5 trụ cột SafeLift3D v5.1 (Twistlock ISO 1161, Tem bám mặt & uốn cong ISO Tank, 576 cặp SAE J701, Vật lý Rapier3D 6-DOF xe-moóc) |
 | `test/v52_iso6346_inspector_and_surface_lock.test.js` | 153 | Bộ kiểm thử Golden định lượng SafeLift3D v5.2 (ISO 6346 Mod-11 trên 35 mã, 0mm đè cửa sau 4 khoang, 0mm bay & né thang ISO Tank, 16 Anatomy Hotspots 0 shadowCaster & 0% IP thứ 3) |
 | `test/v53_aaa_transport_multibody_physics.test.js` | 181 | Bộ kiểm thử Golden định lượng AAA SafeLift3D v5.3 (Trọng lượng thực 18+32, Khớp Kingpin <=25mm, 0mm chìm sàn, 2 xe A/B không xuyên & Bứt gãy Kingpin + Móp + Reset 100%) |
 | `test/v54_strict_coupling_and_35iso_tags.test.js` | 198 | Golden Tests định lượng SafeLift3D v5.4 — Kiểm toán 100% Ma trận Khớp Nối 4/4 Cổng (0mm xuyên lốp/gầm, Ro-Ro 3 mảnh, SPMT 1-1), Đủ 35/35 Mã ISO, Biển CSC/Tank động & Bolt Seal Rod #3 |
-| `test/v55_visual_polish_and_demo_overhaul.test.js` | 214 | Golden Tests định lượng SafeLift3D v5.5 — Gù Twistlock Bolster Raycast & ẩn đà kê, 45G1/22R1/UN 4 số/Hover, ISO Tank Rack trắng & 29P0 CSC/OOG, Demo v5.5 (0° nền phẳng + Xe/Moóc) |
-| `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js` | 217 | Golden Tests v5.6 — Khóa khít gù <=3mm, diệt trùng EMPTY LIFT ONLY, dán thân trụ 24×8 & chỏm cầu 12×12 ISO Tank, 100% Ngáng STS 3D CAD, Demo 6 góc quay/4 kịch bản & dọn shim chết |
-| `test/v57_sts_dual_zero_clip_and_fulltrack_demo.test.js` | 222 | Golden Tests SafeLift3D v5.7 — Tích hợp kép STS.html (/academy/ Tab 3 + 100% /app/), Ti Ben 4 đốt 0°↔45°, Clear Deck 17 moóc, Real Sub-Mesh AABB & Demo Full-Track 8 Hồi |
 | `test/v58_sts_complete_6family_suite.test.js` | 184 | Golden Tests SafeLift3D v5.8 — Xóa sạch 100% STS cũ, kiểm chứng đủ 6 dòng QC/STS từ STS.html, Force Chain sống, Pad-Eyes <=4mm, 0% thương hiệu & <250L |
 | `test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` | 203 | Golden Tests v5.9 kiểm chứng 60 FPS STS (Singleton PBR <2ms, Lazy Build, shadowCasters<=85, Idle Sleep, xóa 3 file v5.7), ISO .glb thật Tab 3 & Demo Parabol 5 pha + STS Dock/Release |
 | `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |

@@ -5,8 +5,23 @@ import { test, expect } from '@playwright/test';
 import { writeAaaDefectReport } from '../scripts/aaa_defect_reporter.mjs';
 
 const DEFECT_SHOT_DIR = path.resolve('test-results/aaa_defects');
-const ALL_VIOLATIONS = [];
-const SCENARIO_SUMMARY = [];
+const STATE_LOG_PATH = path.join(DEFECT_SHOT_DIR, 'run_state.json');
+
+function loadRunState() {
+  try { return JSON.parse(fs.readFileSync(STATE_LOG_PATH, 'utf8')); }
+  catch { return { violations: [], scenarios: [] }; }
+}
+
+function saveAndEmitReport(scenarioEntry, newViolations) {
+  fs.mkdirSync(DEFECT_SHOT_DIR, { recursive: true });
+  const st = loadRunState();
+  st.scenarios = st.scenarios.filter((s) => s.name !== scenarioEntry.name);
+  st.scenarios.push(scenarioEntry);
+  st.violations = st.violations.filter((v) => v.scenarioGroup !== scenarioEntry.name);
+  for (const v of newViolations) st.violations.push({ ...v, scenarioGroup: scenarioEntry.name });
+  fs.writeFileSync(STATE_LOG_PATH, JSON.stringify(st, null, 2), 'utf8');
+  writeAaaDefectReport({ violations: st.violations, scenariosSummary: st.scenarios, viewport: '1920x1080' });
+}
 
 async function bootAppWithProbe(page, query = 'lang=vi&cargo=iso40&iso=42G1&beam=container_spreader&stsFleet=twin_sts') {
   const errors = [];
@@ -44,20 +59,17 @@ async function collectAndSnap(page, scenarioName, consoleErrors) {
   if (list.length > 0) {
     fs.mkdirSync(DEFECT_SHOT_DIR, { recursive: true });
     const first = list[0];
-    const shotRel = `test-results/aaa_defects/${first.ruleId}_${first.frameIndex || 0}.png`;
+    const tag = scenarioName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24);
+    const shotRel = `test-results/aaa_defects/${tag}_${first.ruleId}_${first.frameIndex || 0}.png`;
     await page.screenshot({ path: path.resolve(shotRel), fullPage: false });
-    list.forEach((v) => { v.screenshot = shotRel; ALL_VIOLATIONS.push(v); });
+    list.forEach((v) => { v.screenshot = shotRel; });
   }
-  SCENARIO_SUMMARY.push({ name: scenarioName, framesSampled: rep.frameIndex || 0, violations: list.length });
+  saveAndEmitReport({ name: scenarioName, framesSampled: rep.frameIndex || 0, violations: list.length }, list);
   return list;
 }
 
-test.describe.serial('SafeLift3D v7.1 — AAA Physics & 3D Visual Reality Watchdog (1920x1080)', () => {
+test.describe('SafeLift3D v7.1 — AAA Physics & 3D Visual Reality Watchdog (1920x1080)', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
-
-  test.afterAll(() => {
-    writeAaaDefectReport({ violations: ALL_VIOLATIONS, scenariosSummary: SCENARIO_SUMMARY, viewport: '1920x1080' });
-  });
 
   test('1. Full 8-Act Cinema Demo (Open Yard & Trailer A <-> B) passes 6 AAA Rules & HỒI 1..8 fit 1920x1080', async ({ page }) => {
     test.setTimeout(120000);

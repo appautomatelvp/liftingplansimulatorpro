@@ -46,7 +46,7 @@ function extractCables(phy) {
 
 export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE }) {
   if (!win || !THREE) return null;
-  const _box = new THREE.Box3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+  const _box = new THREE.Box3(), _mBox = new THREE.Box3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
   let active = false, frameIndex = 0, expectedJumpSamples = 0, stableStaticCount = 0;
   let prevSnap = null, lastSnap = null, origRender = null, hookedRenderer = null;
   const violations = [], tracker = { rupture: null }, ctx = { scenario: 'default', actOrPhase: 'idle' };
@@ -54,7 +54,15 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
   const measureObject = (obj) => {
     if (!obj || !obj.visible) return null;
     obj.updateMatrixWorld(true);
-    _box.setFromObject(obj);
+    _box.makeEmpty();
+    obj.traverse((m) => {
+      if (!m.visible || !m.isMesh || !m.geometry) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      if (m.geometry.boundingBox) {
+        _mBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+        _box.union(_mBox);
+      }
+    });
     obj.getWorldPosition(_v);
     obj.getWorldQuaternion(_q);
     const plain = boxToPlain(_box);

@@ -1,6 +1,6 @@
 # SafeLift3D v7.1 — AAA Physics & 3D Visual Reality Watchdog (1920×1080) & Tinh Gọn Bộ Test Cũ
 
-- **STATUS:** `ACTIVE` (Chờ Founder gõ `làm tiếp` + `ĐỒNG Ý` cho danh sách xóa 28 file test cũ trùng lặp ở Pha 4)
+- **STATUS:** `DONE` (Hoàn tất 4/4 Pha v7.1; `npm run test:aaa` đã soi ra **5 lỗi 3D/vật lý thật** trên `v7.0` ghi nhận trung thực tại `auto_memory/AAA_DEFECT_REPORT.md` — xem Mục **"Kế Hoạch Đề Xuất Sửa 5 Lỗi Thật (v7.1.1)"** bên dưới để Founder duyệt).
 - **Nhánh thực thi:** `feat/safelift3d-v7-1-aaa-watchdog-test-audit` (tách sạch từ v7.0 `4ec25fe`, đã chạy `./scripts/auto_backup.ps1`).
 - **Quyền `[LOCK]`:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`).
 - **Ràng buộc bất biến:**
@@ -50,7 +50,7 @@
     - Nếu có BẤT KỲ vi phạm nào: chụp ảnh `1920×1080`, ghi `auto_memory/AAA_DEFECT_REPORT.md` và **FAIL** trung thực.
   - Thêm script **`"test:aaa"`** trong **`package.json`**: chạy `vitest run test/aaa_mechanics_ground_truth.test.js test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` + `playwright test e2e/aaa_visual_physics_watchdog.spec.js --project=fhd-1080p --reporter=list`.
 
-- [ ] **Pha 4 — Dọn Dẹp & Tinh Gọn 28 File Test Cũ Trùng Lặp (Cần `"ĐỒNG Ý"` của Founder) + Nghiệm Thu Trung Thực:**
+- [x] **Pha 4 — Dọn Dẹp & Tinh Gọn 28 File Test Cũ Trùng Lặp (Cần `"ĐỒNG Ý"` của Founder) + Nghiệm Thu Trung Thực:**
   - **CẤM XÓA** toàn bộ test thuộc `[LOCKED]` (`seo_mini_tools.test.js`...), bảo mật, SaaS/Firestore, IP/Trademark, Kiến trúc, Kit, tiêu chuẩn lõi (`engineering`, `standards_compliance_engine`, `dnv_four_point_lift`, `golden_physics_invariants`, `v52..v54`, `v58..v70`, `unified_multibody_physics`, `unreal_physics_chaos_suite`, `physics_master_blueprint`...).
   - **Danh sách 28 file test cũ đề xuất xóa sau khi bảo toàn 100% bất biến sống (giảm `123 → 96` file Vitest, kèm `aaa_mechanics_ground_truth.test.js`):**
     - *Nhóm A — 3 file STS mang tên thương hiệu bên thứ 3 đã xóa code ở v5.8:*
@@ -90,6 +90,25 @@
   - **Chạy nghiệm thu trung thực:**
     - Chạy **`npm run test:aaa`** soi trực tiếp trên `v7.0`. Nếu phát hiện lỗi 3D/vật lý thật → xuất nguyên trạng `auto_memory/AAA_DEFECT_REPORT.md` + ảnh `1920×1080` và đề xuất kế hoạch sửa lỗi cho Founder duyệt (tuyệt đối không sửa test cho xanh giả).
     - Chạy `./scripts/auto_verify.ps1`, `./scripts/auto_log.ps1`, `./scripts/auto_map.ps1`, `./scripts/auto_handoff.ps1`.
+
+## Kế Hoạch Đề Xuất Sửa 5 Lỗi Thật Phát Hiện Bởi `npm run test:aaa` (Chờ Founder duyệt → v7.1.1)
+> Nguồn sự thật: `auto_memory/AAA_DEFECT_REPORT.md` + ảnh chụp thực `1920×1080` trong `test-results/aaa_defects/`. **0% nới lỏng test!**
+
+1. **Lỗi 1 (`AAA_02_ZERO_CLIPPING` — `Cargo ↔ Floor: minY = -25.5 mm`):**
+   - *Hiện tượng:* Container ISO `42G1` chìm `-25.5 mm` dưới mặt sàn `Y = 0` ngay từ khi tải trang, trên cả 5 Seed Sandbox (`3, 7, 17, 29, 42`) và Demo.
+   - *Nguyên nhân nghi phạm & Hướng sửa:* Kiểm tra độ lệch tâm dọc `-H/2` giữa `cargoRootGroup` (`src/sim/cargo/shell_rebuild.js` / `IsoContainerCargoBuilder.js`) với `Box3.min.y` thực tế của `.glb` container v8 (có thể phần gờ đáy/gù góc hoặc đệm dưới đẩy `minY` xuống `-25.5 mm`), chuẩn hóa `minY === 0.000 m` khi `groundClearance === 0`.
+2. **Lỗi 2 (`AAA_02_ZERO_CLIPPING` — `Trailer_A ↔ Floor: minY = -45.1 mm`):**
+   - *Hiện tượng:* Sau khi nghiêng Ti Ben `CONTAINER_TIPPER_40FT` `0° → 45°` rồi bấm Reset về `0°`, Rơ-moóc A chìm `-45.1 mm` dưới sàn.
+   - *Nguyên nhân nghi phạm & Hướng sửa:* Kiểm tra `src/graphics/TrailerTipperRig.js` & `src/graphics/TransportRigBuilder.js` (vị trí `TipperSubframePivot` hoặc bánh xe/chân chống khi reset trạng thái ti ben và hệ treo nhún).
+3. **Lỗi 3 (`AAA_03_CABLE_LAW` — Giãn cáp `5.0× – 8.86× L0` tại Demo Hồi 4):**
+   - *Hiện tượng:* Ở Demo Hồi 4 (STS chuyển sang 4 cáp Pad-Eye kéo lệch CoG), 4 cáp bị kéo dài `10.69 m – 18.88 m` trong khi `L0 = 2.130 m`.
+   - *Nguyên nhân nghi phạm & Hướng sửa:* Khi `DemoStsAndParabolicRunner.js` / `StsAttachAndSizeActions.js` chuyển `stsAttachMode` sang `cable` ở Hồi 4, bắt buộc tái tính lại `L0` chuẩn và đồng bộ tọa độ neo móc/ngáng trước khi vẽ dây trong `src/sim/rigging/draw_update.js`.
+4. **Lỗi 4 (`AAA_03_CABLE_LAW` — Co rút ăng-ten `0.9295 × L0` tại Demo Hồi 6):**
+   - *Hiện tượng:* Ở Hồi 6, 4 cáp vẽ chiều dài `2.219 m / L0 = 2.388 m` (`92.95%`, ngắn hơn ngưỡng bảo toàn chiều dài cung `>= 98%`).
+   - *Nguyên nhân nghi phạm & Hướng sửa:* Ép đường võng catenary/XPBD bảo toàn chiều dài cung `[0.98..1.015] * L0` trong `src/sim/rigging/draw_update.js` & `src/rigging/SlackCatenaryArc.js` khi khoảng cách 2 đầu `< 0.995 * L0`.
+5. **Lỗi 5 (Hiệu năng/Timeout ở Demo `Trailer A <-> B` Kịch bản 1):**
+   - *Hiện tượng:* Khi bật `trailer_to_trailer` + bấm Demo và nhảy nhanh Hồi 1 → 4 → 6 trên headless Chromium `1920×1080`, thời gian xử lý chạm `120 s`.
+   - *Nguyên nhân nghi phạm & Hướng sửa:* Soi `src/ui/demo/DemoTransportActions.js` & `src/graphics/TransportRigBuilder.js` xem có bị lặp rebuild GLB/đèn/shadow map khi chuyển Hồi trong Demo 2 xe hay không.
 
 ## Bổ sung sau (nếu Founder cần)
 - Tự động chạy `npm run test:aaa` theo lịch ban đêm (CI nightly) và lưu lịch sử biểu đồ sai số 6 Luật AAA qua từng phiên bản.
