@@ -11,6 +11,7 @@ export class RiggingMultibodyBridge {
     this.bodyIds = new Set(); this.beamBodyIds = []; this.bodyMeta = new Map(); this.jointMeta = new Map();
     this.substepCallbacks = []; this.floorY = 0; this.ready = false;
     this._hoistCurrentPos = null; this._hoistGoalPos = null; this._hoistMaxSpeedMps = 2.4; this._minHoistY = -Infinity;
+    this._hoistVel = { x: 0, y: 0, z: 0 }; this._hoistMaxAccelMps2 = 0; this._activeAntiSway = true;
     this._swayDampingScale = 1.0; this._upwardClamp = new Map();
     this.loop = new FixedStepLoop({ fixedDt: this.fixedDt, substeps: this.substeps, onSubstep: (h, idx) => this._stepSubstep(h, idx) });
   }
@@ -40,27 +41,11 @@ export class RiggingMultibodyBridge {
     if (!this.ready) throw new Error('RiggingMultibodyBridge.init() must be awaited first.');
     this.floorY = floorY; this.beamBodyIds = [];
 
-    // 1. Static ground deck (y = floorY) + optional timber/steel dunnage sleepers
-    this._registerBody(
-      { id: 'floor', type: 'fixed', position: { x: 0, y: floorY - 0.5, z: 0 } },
-      { type: 'box', hx: 40, hy: 0.5, hz: 40, friction: 0.65, restitution: 0.04 }
-    );
-    dunnage.forEach((d, i) => {
-      this._registerBody(
-        { id: `dunnage_${i}`, type: 'fixed', position: d.pos, rotation: d.rotation || { x: 0, y: 0, z: 0, w: 1 } },
-        { type: 'box', hx: (d.L || 2.4) * 0.5, hy: (d.H || 0.2) * 0.5, hz: (d.W || 0.25) * 0.5, friction: 0.55, restitution: 0.08 }
-      );
-    });
-
-    // 2. Kinematic Hoist Anchor + Kinematic Hook Block (eliminates 3-tier 55:1 dynamic hook resonance)
-    this._hoistCurrentPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
-    this._hoistGoalPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
+    this._registerBody({ id: 'floor', type: 'fixed', position: { x: 0, y: floorY - 0.5, z: 0 } }, { type: 'box', hx: 40, hy: 0.5, hz: 40, friction: 0.65, restitution: 0.04 });
+    dunnage.forEach((d, i) => this._registerBody({ id: `dunnage_${i}`, type: 'fixed', position: d.pos, rotation: d.rotation || { x: 0, y: 0, z: 0, w: 1 } }, { type: 'box', hx: (d.L || 2.4) * 0.5, hy: (d.H || 0.2) * 0.5, hz: (d.W || 0.25) * 0.5, friction: 0.55, restitution: 0.08 }));
+    this._hoistCurrentPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z }; this._hoistGoalPos = { x: hookPos.x, y: hookPos.y, z: hookPos.z };
     this._registerBody({ id: 'hoist_anchor', type: 'kinematicPosition', position: { x: hookPos.x, y: hookPos.y + 0.45, z: hookPos.z } }, null);
-    this._registerBody(
-      { id: 'hook_block', type: 'kinematicPosition', position: { ...hookPos } },
-      skipHookCollider ? null : { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.04 },
-      { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 }
-    );
+    this._registerBody({ id: 'hook_block', type: 'kinematicPosition', position: { ...hookPos } }, skipHookCollider ? null : { type: 'box', hx: 0.22, hy: 0.28, hz: 0.18, friction: 0.4, restitution: 0.04 }, { x: 0, y: 0, z: 0 }, { l: 0.44, h: 0.56, w: 0.36 });
 
     // 3. Optional 1 or N Dynamic Spreader / H-Beam / Basket Bars with solid Compound Colliders (linearDamping <= 0.05!)
     const beamList = Array.isArray(beams) && beams.length ? beams : (beam && beam.type !== 'none' ? [beam] : []);
@@ -85,30 +70,17 @@ export class RiggingMultibodyBridge {
       buildCargoColliders({ ...cargo, L: cL, W: cW, H: cH }), cargo.cogLocal || { x: 0, y: 0, z: 0 }, { l: cL, h: cH, w: cW }
     );
 
-    // 5. Optional Independent Dynamic OOG Payload (wooden crate / machinery resting on Flat Rack deck)
     if (oogPayload) {
       const spec = buildOogPayloadBodySpec({ cargo: { ...cargo, L: cL, W: cW, H: cH, pos: cPos }, oog: oogPayload });
-      this._registerBody(
-        { id: spec.id, type: 'dynamic', mass: spec.massKg, position: spec.worldPos, rotation: spec.rotation, ccdEnabled: true, linearDamping: 0.2, angularDamping: 0.32 },
-        spec.collider, { x: 0, y: 0, z: 0 }, spec.dims
-      );
-      if (spec.lashSecured) {
-        this.createJoint({ id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: spec.id, anchorA: spec.localCenter, anchorB: { x: 0, y: 0, z: 0 }, breakForceN: spec.lashingBreakForceN });
-      }
+      this._registerBody({ id: spec.id, type: 'dynamic', mass: spec.massKg, position: spec.worldPos, rotation: spec.rotation, ccdEnabled: true, linearDamping: 0.2, angularDamping: 0.32 }, spec.collider, { x: 0, y: 0, z: 0 }, spec.dims);
+      if (spec.lashSecured) this.createJoint({ id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: spec.id, anchorA: spec.localCenter, anchorB: { x: 0, y: 0, z: 0 }, breakForceN: spec.lashingBreakForceN });
     }
-
-    // 6. Optional Dynamic Shackles connected to Cargo padeyes via Revolute/Spherical Joints
     shackles.forEach((sh, i) => {
       const shId = sh.id || `shackle_${i}`, lug = sh.localLug || { x: 0, y: cH * 0.5, z: 0 };
-      this._registerBody(
-        { id: shId, type: 'dynamic', mass: Math.max(4, sh.massKg || 18), position: { x: cPos.x + lug.x, y: cPos.y + lug.y + 0.12, z: cPos.z + lug.z }, ccdEnabled: true, linearDamping: 1.4, angularDamping: 2.0 },
-        { type: 'sphere', radius: 0.09, friction: 0.4, restitution: 0.08 }, { x: 0, y: 0, z: 0 }, { l: 0.18, h: 0.22, w: 0.14 }
-      );
+      this._registerBody({ id: shId, type: 'dynamic', mass: Math.max(4, sh.massKg || 18), position: { x: cPos.x + lug.x, y: cPos.y + lug.y + 0.12, z: cPos.z + lug.z }, ccdEnabled: true, linearDamping: 1.4, angularDamping: 2.0 }, { type: 'sphere', radius: 0.09, friction: 0.4, restitution: 0.08 }, { x: 0, y: 0, z: 0 }, { l: 0.18, h: 0.22, w: 0.14 });
       this.createJoint({ id: `joint_${shId}`, type: sh.jointType || 'revolute', bodyA: 'cargo', bodyB: shId, anchorA: lug, anchorB: { x: 0, y: -0.12, z: 0 }, axis: { x: 1, y: 0, z: 0 } });
     });
-    // Zero-dt commit so Rapier3D immediately materializes invMass & invInertia before any frame-0 handover impulse
-    this.backend.step(0);
-    return this;
+    this.backend.step(0); return this;
   }
 
   createJoint(desc) { const id = this.backend.createImpulseJoint(desc); if (id) this.jointMeta.set(id, { ...desc, broken: false }); return id; }
@@ -116,6 +88,23 @@ export class RiggingMultibodyBridge {
   removeJoint(jointId) { const ok = this.backend.removeImpulseJoint(jointId); const m = this.jointMeta.get(jointId); if (m) m.broken = true; return ok; }
   setBodyDamping(bodyId, linearDamping, angularDamping) { this.backend.setBodyDamping(bodyId, linearDamping, angularDamping); }
   setSwayDampingScale(scale = 1.0) { this._swayDampingScale = Math.max(0, Math.min(2, Number(scale) || 0)); }
+  setActiveAntiSway(enabled = true) { this._activeAntiSway = Boolean(enabled); this.setSwayDampingScale(this._activeAntiSway ? 1.0 : 0.08); }
+  setHoistAccelLimit(maxAccelMps2 = 0) { this._hoistMaxAccelMps2 = Math.max(0, Number(maxAccelMps2) || 0); }
+  registerDynamicEntity(desc, colliders, comLocal = null, dims = null) { return this._registerBody({ type: 'dynamic', ccdEnabled: true, ...desc }, colliders, comLocal, dims); }
+  collectBodyContactPairs(bodyId) {
+    const out = [];
+    if (!this.ready || !this.bodyIds.has(bodyId)) return out;
+    for (const otherId of this.bodyIds) {
+      if (otherId === bodyId || otherId === 'floor') continue;
+      if (!this.backend.hasContactBetween(bodyId, otherId)) continue;
+      const oMeta = this.bodyMeta.get(otherId), oTf = this.backend.getTransform(otherId);
+      if (!oTf) continue;
+      const massKg = oMeta?.massKg || 0;
+      const downSpd = Math.max(0, -(oTf.linvel?.y || 0));
+      out.push({ bodyA: bodyId, bodyB: otherId, otherBodyId: otherId, normalForceN: massKg * G_ACCEL * (1 + downSpd * 0.35), worldPoint: oTf.position, closingSpeedMps: downSpd });
+    }
+    return out;
+  }
   armUpwardClamp(bodyId = 'cargo', substeps = 24, maxUpMps = 0) { this._upwardClamp.set(bodyId, { rem: Math.max(1, substeps), maxUpMps }); }
 
   clampUpwardVelocity(bodyId = 'cargo', maxUpMps = 0) {
@@ -179,9 +168,18 @@ export class RiggingMultibodyBridge {
     const dx = this._hoistGoalPos.x - this._hoistCurrentPos.x, dy = this._hoistGoalPos.y - this._hoistCurrentPos.y, dz = this._hoistGoalPos.z - this._hoistCurrentPos.z;
     const dist = Math.hypot(dx, dy, dz);
     if (dist > 1e-7) {
-      const s = Math.min(dist / remSteps, this._hoistMaxSpeedMps * h) / dist;
-      this._hoistCurrentPos = { x: this._hoistCurrentPos.x + dx * s, y: this._hoistCurrentPos.y + dy * s, z: this._hoistCurrentPos.z + dz * s };
-    }
+      const targetSpd = Math.min(dist / (remSteps * Math.max(1e-5, h)), this._hoistMaxSpeedMps);
+      const ux = dx / dist, uy = dy / dist, uz = dz / dist;
+      let vx = ux * targetSpd, vy = uy * targetSpd, vz = uz * targetSpd;
+      if (this._hoistMaxAccelMps2 > 0.05) {
+        const dvMax = this._hoistMaxAccelMps2 * h;
+        const dvx = vx - this._hoistVel.x, dvy = vy - this._hoistVel.y, dvz = vz - this._hoistVel.z;
+        const dv = Math.hypot(dvx, dvy, dvz);
+        if (dv > dvMax) { const k = dvMax / dv; vx = this._hoistVel.x + dvx * k; vy = this._hoistVel.y + dvy * k; vz = this._hoistVel.z + dvz * k; }
+      }
+      this._hoistVel = { x: vx, y: vy, z: vz };
+      this._hoistCurrentPos = { x: this._hoistCurrentPos.x + vx * h, y: this._hoistCurrentPos.y + vy * h, z: this._hoistCurrentPos.z + vz * h };
+    } else { this._hoistVel = { x: 0, y: 0, z: 0 }; }
     this._syncKinematicHook(this._hoistCurrentPos);
   }
 
@@ -236,13 +234,7 @@ export class RiggingMultibodyBridge {
   }
 
   stepFrame(frameDt = this.fixedDt) { return this.loop.advance(frameDt); }
-  createSecondaryHookBody(pos = { x: 2, y: 12, z: 0 }, massKg = 600) {
-    if (!this.ready || this.bodyIds.has('hook_block_2')) return null;
-    this.backend.createBody('hook_block_2', { type: 'kinematic', position: pos, mass: massKg });
-    this.bodyIds.add('hook_block_2');
-    this.bodyMeta.set('hook_block_2', { type: 'kinematic', massKg });
-    return 'hook_block_2';
-  }
+  createSecondaryHookBody(pos = { x: 2, y: 12, z: 0 }, massKg = 600) { if (!this.ready || this.bodyIds.has('hook_block_2')) return null; this.backend.createBody('hook_block_2', { type: 'kinematic', position: pos, mass: massKg }); this.bodyIds.add('hook_block_2'); this.bodyMeta.set('hook_block_2', { type: 'kinematic', massKg }); return 'hook_block_2'; }
   getTransform(bodyId) { return this.backend.getTransform(bodyId); }
   getSnapshot() { const bodies = {}; for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id); return { simTime: this.simTime, bodies }; }
   dispose() { this.backend.dispose(); this.bodyIds.clear(); this.beamBodyIds = []; this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }

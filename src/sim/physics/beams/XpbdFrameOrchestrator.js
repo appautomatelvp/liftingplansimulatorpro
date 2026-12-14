@@ -77,8 +77,8 @@ export function runXpbdFrame(frameDt, deps) {
     const clearance = xpbdCtx.clearance;
 
     (phy.cables || []).forEach(c => { c.tensionT = c._n ? c._sum / c._n : 0; });
-    const stsDirectNow = (typeof isStsDirectAttach === 'function') && isStsDirectAttach();
-    if (state.beamType === 'container_spreader') enforceStsSpreaderAsHeadblock(frameDt, deps);
+    const stsDirectNow = (typeof isStsDirectAttach === 'function') && isStsDirectAttach() && !state.autonomousSandboxMode;
+    if (state.beamType === 'container_spreader' && !state.autonomousSandboxMode) enforceStsSpreaderAsHeadblock(frameDt, deps);
     if (stsDirectNow) {
         enforceStsDirectTwistlockCouple(frameDt, deps);
         if (RIG && RIG.populateStsDirectTensions) {

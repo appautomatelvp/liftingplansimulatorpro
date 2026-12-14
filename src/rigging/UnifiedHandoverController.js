@@ -22,6 +22,11 @@ function computeCableAngleDeg(a, b) {
  * Normal vertical hoisting/lowering stays in `normal_hoist` (zero tilt jitter, exact 42 deg cable angle, immutable L0).
  */
 export function detectDynamicEvent({ state, phy, structuralDamageSummary = null } = {}) {
+  // v7.0 Unreal AAA Continuous 6-DOF Sandbox Mode: run full Rapier3D N-body dynamics from frame 1
+  if (state?.autonomousSandboxMode === true) {
+    return { triggered: true, reason: 'autonomous_6dof_sandbox' };
+  }
+
   const anyGearBroken = (state?.gear?.uppers || []).some((u) => Boolean(u?.broken))
     || (state?.gear?.legs || []).some((l) => Boolean(l?.broken));
   const anyCableBroken = (phy?.cables || []).some((c) => Boolean(c?.broken));
