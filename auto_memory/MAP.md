@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:52 | Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit cuối: ba516d1 feat(physics): v7.0 Pha 1 - UniversalSocketAndLockGraph (ISO 1161 250kN + Padeye/Shackle N-body auto-lock/break) & Rapier Contact-Pair trailer load solver (2 minutes ago)
-Tổng: 747 file, 139487 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:53 | Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit cuối: 8976327 feat(physics): v7.0 Pha 2 - Minimal [LOCK-01] Active Anti-Sway + finite hoist accel + N-body contact pairs & continuous 6-DOF Autonomous Sandbox runtime (79 seconds ago)
+Tổng: 749 file, 139872 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -169,7 +169,7 @@ Tổng: 747 file, 139487 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 108 |  |
+| `src/app/boot.js` | 110 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -248,6 +248,7 @@ Tổng: 747 file, 139487 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/standards/steelGrades.js` | 99 |  🔒 |
 | `src/core/standards/syntheticSling.js` | 112 |  🔒 |
 | `src/core/standards/wireRope.js` | 101 |  🔒 |
+| `src/core/StochasticScenarioEngine.js` | 204 | Bộ sinh hàng trăm tình huống nâng hạ ngẫu nhiên tái lập 100% theo hạt giống Seed (Mulberry32 PRNG) + Hộp đen Chấm điểm Kỹ thuật chuẩn SI (0 DOM/Three.js) |
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/sts/StsForceChainEngine.js` | 135 | Bộ tính Chuỗi Truyền Lực Kết Cấu Từ Đáy Lên Đỉnh (Live Top-Down Force Chain) thuần SI port 1:1 từ STS.html (0 DOM/Three.js) |
 | `src/core/sts/StsIsoCargoCatalogHelper.js` | 74 | Bộ lọc & tự động đồng bộ mã Container ISO (.glb v8.0) theo cỡ Ngáng STS (20/30/40/45ft, Twin, Tandem, OHF) — thuần SI 0 DOM/Three.js |
@@ -685,6 +686,7 @@ Tổng: 747 file, 139487 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/IsoFamilyTabsUi.js` | 202 | Dựng HTML cho bộ chọn 1.1A Container ISO 3.2C (10 Họ · 35 Mã ISO, bỏ dropdown thừa, bật/tắt Thanh ngang nóc Open Top & Màu sơn WCAG 2.1) |
 | `src/ui/LiftMission3DVisualizer.js` | 202 | Lớp vẽ 3D Quỹ đạo nâng A→B, Vòng cấm Drop Zone, Dây mồi Tagline, Vật cản Hàng hải và bộ chạy trình diễn A→B mượt 60 FPS |
 | `src/ui/LiftMissionUiController.js` | 248 | Bảng điều khiển Lộ trình A→B & Xoay hướng (Lift Mission Planner), Dây mồi Tagline (Line of Fire) & Vật cản Hàng hải trong Tab 6 |
+| `src/ui/RandomScenarioSandboxPanel.js` | 179 | Bảng điều khiển Sandbox Vật lý 6-DOF & Bộ sinh Tình huống Ngẫu nhiên theo Seed (gắn Menu chính & Tab 6 + Hộp đen Chấm điểm) |
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/SmartRiggingDockController.js` | 216 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
