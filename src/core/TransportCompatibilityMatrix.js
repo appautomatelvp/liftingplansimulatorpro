@@ -32,26 +32,26 @@ export const TRACTOR_ROLE_META = Object.freeze({
 
 /** Explicit liftCapability, allowedCouplingClasses & cargo constraints for all 32 trailers */
 export const TRAILER_ROLE_META = Object.freeze({
-  // 9 ISO_CONTAINER_FLEET
-  SKELETON_20FT_2AXLE: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.35 },
-  SKELETON_20FT_US_SLIDER: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.55 },
-  ISO_TANK_20FT_DROPFRAME: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], tankSpecialist: true, landingGearOffsetM: 2.65 },
-  SKELETON_40FT_STRAIGHT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65 },
-  GOOSENECK_40FT_HC: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [40], landingGearOffsetM: 2.65 },
-  EXTENDABLE_COMBI_EU: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.75 },
-  CONTAINER_TIPPER_40FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65 },
-  PORT_BOMB_CART_45FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.85 },
-  PORT_ROLL_TRAILER_RORO: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['RORO_GOOSENECK_CHAIN'], allowedFt: [20, 40], requiresAdapterId: '17_RORO_GOOSENECK_40T', landingGearOffsetM: 3.10 },
+  // 9 ISO_CONTAINER_FLEET (with measured SI Clear Deck Envelopes [clearDeckMinZ..clearDeckMaxZ] & clearDeckWidthM)
+  SKELETON_20FT_2AXLE: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.35, clearDeckMinZ: -3.65, clearDeckMaxZ: 3.73, clearDeckLenM: 7.38, clearDeckWidthM: 2.66 },
+  SKELETON_20FT_US_SLIDER: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.55, clearDeckMinZ: -4.98, clearDeckMaxZ: 5.10, clearDeckLenM: 10.08, clearDeckWidthM: 2.66 },
+  ISO_TANK_20FT_DROPFRAME: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], tankSpecialist: true, landingGearOffsetM: 2.65, clearDeckMinZ: -2.05, clearDeckMaxZ: 4.35, clearDeckLenM: 6.40, clearDeckWidthM: 2.62, deckObstacle: 'gooseneck_and_rear_walkway' },
+  SKELETON_40FT_STRAIGHT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.28, clearDeckLenM: 12.50, clearDeckWidthM: 2.66 },
+  GOOSENECK_40FT_HC: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [40], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.26, clearDeckLenM: 12.48, clearDeckWidthM: 2.66, deckObstacle: 'gooseneck_tunnel' },
+  EXTENDABLE_COMBI_EU: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.75, clearDeckMinZ: -6.86, clearDeckMaxZ: 6.94, clearDeckLenM: 13.80, clearDeckWidthM: 2.66 },
+  CONTAINER_TIPPER_40FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.26, clearDeckLenM: 12.48, clearDeckWidthM: 2.66, hasTipperRig: true },
+  PORT_BOMB_CART_45FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.85, clearDeckMinZ: -6.92, clearDeckMaxZ: 6.92, clearDeckLenM: 13.84, clearDeckWidthM: 2.54, deckObstacle: 'guide_funnels' },
+  PORT_ROLL_TRAILER_RORO: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['RORO_GOOSENECK_CHAIN'], allowedFt: [20, 40], requiresAdapterId: '17_RORO_GOOSENECK_40T', landingGearOffsetM: 3.10, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.20, clearDeckLenM: 12.42, clearDeckWidthM: 2.65 },
 
-  // 8 PROJECT_OOG_FLEET
-  FLATBED_STD_40FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65 },
-  DROPSIDE_40FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65 },
-  STEEL_COIL_WELL: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65 },
-  LOWBED_5AXLE_RAMPS: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_HEAVY_3_5IN', 'FW_STD_HIGHWAY'], allowedFt: [20, 40], landingGearOffsetM: 3.05 },
-  RGN_LOWBOY_4AXLE: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_HEAVY_3_5IN', 'FW_STD_HIGHWAY'], allowedFt: [20], landingGearOffsetM: 3.15 },
-  STEP_DECK_53FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_HEAVY_3_5IN'], allowedFt: [20, 40], landingGearOffsetM: 2.95 },
-  SPMT_6AXLE_PPU: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['SPMT_PPU_FLANGE'], allowedFt: [], requiresPpuId: '18_SPMT_DETACHABLE_PPU_360KW', landingGearOffsetM: 2.50 },
-  LOGGING_POLE_BOLSTER: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65 },
+  // 8 PROJECT_OOG_FLEET (strict Clear Deck Envelope excludes headboards, gooseneck steps & rear ramps!)
+  FLATBED_STD_40FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.18, clearDeckLenM: 12.40, clearDeckWidthM: 2.69, deckObstacle: 'front_headboard' },
+  DROPSIDE_40FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65, clearDeckMinZ: -6.20, clearDeckMaxZ: 6.12, clearDeckLenM: 12.32, clearDeckWidthM: 2.52, deckObstacle: 'front_headboard_and_gates' },
+  STEEL_COIL_WELL: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65, clearDeckMinZ: -6.18, clearDeckMaxZ: 6.08, clearDeckLenM: 12.26, clearDeckWidthM: 2.62, deckObstacle: 'front_headboard' },
+  LOWBED_5AXLE_RAMPS: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_HEAVY_3_5IN', 'FW_STD_HIGHWAY'], allowedFt: [20], landingGearOffsetM: 3.05, clearDeckMinZ: -6.05, clearDeckMaxZ: 3.25, clearDeckLenM: 9.30, clearDeckWidthM: 3.12, deckObstacle: 'gooseneck_step_and_rear_ramps' },
+  RGN_LOWBOY_4AXLE: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_HEAVY_3_5IN', 'FW_STD_HIGHWAY'], allowedFt: [20], landingGearOffsetM: 3.15, clearDeckMinZ: -4.20, clearDeckMaxZ: 4.55, clearDeckLenM: 8.75, clearDeckWidthM: 3.08, deckObstacle: 'gooseneck_step_and_rear_deck' },
+  STEP_DECK_53FT: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_HEAVY_3_5IN'], allowedFt: [20, 40], landingGearOffsetM: 2.95, clearDeckMinZ: -8.02, clearDeckMaxZ: 4.46, clearDeckLenM: 12.48, clearDeckWidthM: 2.71, deckObstacle: 'front_upper_step' },
+  SPMT_6AXLE_PPU: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['SPMT_PPU_FLANGE'], allowedFt: [], requiresPpuId: '18_SPMT_DETACHABLE_PPU_360KW', landingGearOffsetM: 2.50, clearDeckMinZ: -4.50, clearDeckMaxZ: 5.85, clearDeckLenM: 10.35, clearDeckWidthM: 3.10 },
+  LOGGING_POLE_BOLSTER: { liftCapability: 'PROJECT_OOG_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [], landingGearOffsetM: 2.65, clearDeckMinZ: -6.10, clearDeckMaxZ: 6.10, clearDeckLenM: 12.20, clearDeckWidthM: 2.56 },
 
   // 15 NON_LIFT_REFERENCE (closed box/reefer/dump/tanker/auto-transporter -> excluded from container/top-lift selector!)
   CURTAINSIDER_EU: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
@@ -79,6 +79,17 @@ export function getTractorRoleMeta(tractorOrId) {
 export function getTrailerRoleMeta(trailerOrId) {
   const id = typeof trailerOrId === 'string' ? trailerOrId : trailerOrId?.id;
   return TRAILER_ROLE_META[id] || { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: [], allowedFt: [] };
+}
+
+/** Pure-SI Clear Deck Envelope check: blocks pairing cargo longer/wider than unobstructed deck between headboard, gooseneck & ramps. */
+export function canCargoFitClearDeck(trailerOrId, { cargoL = 6.058, cargoW = 2.438, minClearanceM = 0.04 } = {}) {
+  const meta = getTrailerRoleMeta(trailerOrId);
+  if (!meta.topLiftCapable) return false;
+  const maxL = Number.isFinite(meta.clearDeckLenM) ? meta.clearDeckLenM : 0;
+  const maxW = Number.isFinite(meta.clearDeckWidthM) ? meta.clearDeckWidthM : 2.60;
+  if (Number(cargoL) > maxL + 0.04) return false;
+  if (Number(cargoW) > maxW + 0.35 && meta.deckObstacle === 'front_headboard_and_gates') return false;
+  return maxL >= Number(cargoL) - 0.04 && (maxL - Number(cargoL)) >= -0.04 && minClearanceM >= 0;
 }
 
 /**

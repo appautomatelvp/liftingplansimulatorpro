@@ -3,6 +3,9 @@ import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from '../core/TractorTrailerCoupler.js';
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlock.js';
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
+import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
+import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
+export { applyTipperAngleInScene };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
 
@@ -188,6 +191,14 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           trailerObj.position.set(...tf.trailerLocal);
           trailerBody.add(trailerObj);
           hideStaticTrailerTwistlockMeshes(THREE, trailerObj, tf.deckY);
+          if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
+            stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);
+            const tipRig = mountArticulatedTipperRig(THREE, trailerObj, { deckY: tf.deckY, angleDeg: Number(state?.transportTipperAngleDeg) || 0 });
+            root.userData.tipperRigs = root.userData.tipperRigs || {};
+            root.userData.tipperRigs[rig.rigId] = tipRig;
+          }
+          const clearEnv = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
+          trailerObj.userData.clearDeckEnvelope = clearEnv;
           twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
         }
         if (adapterObj && tf.adapterLocal) {
@@ -198,6 +209,14 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
         if (tractorObj) {
           tractorObj.position.set(...tf.tractorLocal);
           tractorBody.add(tractorObj);
+          if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
+            const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
+            if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 0.75) {
+              tractorObj.position.z += audit.recommendedSlideM;
+            }
+            root.userData.penetrationAudit = root.userData.penetrationAudit || {};
+            root.userData.penetrationAudit[rig.rigId] = audit;
+          }
         }
         const cc = tf.couplingCheck || {};
         if (!cc.isPpuCoupling && !cc.isRoro3Piece) {

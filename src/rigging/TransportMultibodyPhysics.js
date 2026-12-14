@@ -6,7 +6,7 @@ import {
   KINGPIN_LIMITS_DEG, KINGPIN_BREAK_FORCE_N
 } from '../core/TransportPhysicsProfile.js';
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
-import { getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 
@@ -63,7 +63,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const rid = rig.rigId, trProf = buildTrailerPhysicsProfile(rig), tcProf = buildTractorPhysicsProfile(rig, trProf);
       const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
 
-      bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
+      const tipRad = (rig.trailer?.id === 'CONTAINER_TIPPER_40FT' ? (Number(state.transportTipperAngleDeg) || 0) : 0) * (Math.PI / 180);
+      const trQuat = tipRad > 0.005 ? { x: 0, y: 0, z: Math.sin(tipRad * 0.5), w: Math.cos(tipRad * 0.5) } : { x: 0, y: 0, z: 0, w: 1 };
+      bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: trQuat, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
       addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes);
       bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
 
@@ -221,6 +223,10 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
 
   const api = {
     mountIntoBridge, syncTwistlockJoints, stepAndSync, reset,
+    setTipperAngle: (deg, rigId = 'A', stateOverride = null, phyOverride = null) => {
+      const st = stateOverride || win?.__LIFTING_RUNTIME__?.state;
+      return applyTipperAngleInScene({ scene: win?.sceneRenderer?.scene || null, state: st, phy: phyOverride || win?.__LIFTING_RUNTIME__?.phy, layout: getCachedTransferLayout(st), angleDeg: deg, rigId });
+    },
     healAll: (sc) => destruction.healAll(sc || win?.sceneRenderer?.scene || null),
     setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); },
     isKingpinBreakable: () => kingpinBreakable,

@@ -1,6 +1,6 @@
 // @purpose: Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock
 import * as THREE from 'three';
-import { syncTransportRigsInScene, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+import { syncTransportRigsInScene, getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
 import { createTrailerTwistlockController } from '../graphics/TrailerTwistlockVisuals.js';
 import { resolveTractorRealMassKg, resolveTrailerRealMassKg } from '../core/TransportPhysicsProfile.js';
 import { listContainerTrailers, listGeneralCargoTrailers, listCompatibleTractorsForTrailer } from '../core/TransportFleetCatalog.js';
@@ -84,12 +84,17 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
     const tractors = listCompatibleTractorsForTrailer(rigA.trailer);
     const trOpts = trailers.map((t) => `<option value="${esc(t.id)}" ${t.id === rigA.trailer?.id ? 'selected' : ''}>${esc(isEn ? t.en : t.vi)}</option>`).join('');
     const tcOpts = tractors.map((t) => `<option value="${esc(t.id)}" ${t.id === rigA.tractor?.id ? 'selected' : ''}>${esc(t.labelEn || t.id)}</option>`).join('');
+    const tipAngle = Math.round(Number(st.transportTipperAngleDeg) || 0);
+    const tipperHtml = rigA.trailer?.id === 'CONTAINER_TIPPER_40FT'
+      ? `<label class="flex flex-col gap-0.5 pt-1 border-t border-slate-800"><div class="flex justify-between text-amber-300 font-bold"><span>🏗️ ${isEn ? 'Tipper Hydraulic Angle (0°–45°)' : 'Góc nâng Ti Ben (0°–45°)'}</span><span id="val-tipper-angle" class="font-mono">${tipAngle}°</span></div><input type="range" id="inp-tipper-angle" min="0" max="45" step="1" value="${tipAngle}" class="w-full accent-amber-400"></label>`
+      : '';
     return `
       <div class="grid grid-cols-1 gap-1 bg-slate-900/70 p-1.5 rounded border border-slate-800 text-[9px]">
         <label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">${isEn ? `Trailer A (${trailers.length} cargo-matched)` : `Chọn Rơ-moóc A (${trailers.length} mẫu chở được hàng này)`}</span>
           <select id="sel-transport-trailer-a" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9.5px] text-slate-100">${trOpts}</select></label>
         <label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">${isEn ? `Tractor A (${tractors.length} verified 4/4)` : `Chọn Đầu kéo A (${tractors.length} mẫu chuẩn khớp 4/4)`}</span>
           <select id="sel-transport-tractor-a" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9.5px] text-slate-100">${tcOpts}</select></label>
+        ${tipperHtml}
       </div>`;
   };
 
@@ -159,7 +164,14 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
       const s = getState(); if (!s) return; s.transportMode = b.dataset.transportMode || 'none'; syncAll({ resetCargoPose: true }); renderPanel();
     }));
     mount.querySelector('#sel-transport-trailer-a')?.addEventListener('change', (ev) => {
-      const s = getState(); if (!s) return; s.transportTrailerAId = ev.target.value || null; s.transportTractorAId = null; syncAll({ resetCargoPose: true }); renderPanel();
+      const s = getState(); if (!s) return; s.transportTrailerAId = ev.target.value || null; s.transportTractorAId = null; s.transportTipperAngleDeg = 0; syncAll({ resetCargoPose: true }); renderPanel();
+    });
+    mount.querySelector('#inp-tipper-angle')?.addEventListener('input', (ev) => {
+      const s = getState(); if (!s) return;
+      const deg = Number(ev.target.value) || 0;
+      const lbl = mount.querySelector('#val-tipper-angle'); if (lbl) lbl.textContent = `${Math.round(deg)}°`;
+      applyTipperAngleInScene({ scene: getScene(), state: s, phy: getPhy(), layout: getCachedTransferLayout(s), angleDeg: deg, rigId: 'A' });
+      win.sceneRenderer?.invalidateShadows?.(); win.sceneRenderer?.render?.(1 / 60);
     });
     mount.querySelector('#sel-transport-tractor-a')?.addEventListener('change', (ev) => {
       const s = getState(); if (!s) return; s.transportTractorAId = ev.target.value || null; syncAll({ resetCargoPose: true }); renderPanel();

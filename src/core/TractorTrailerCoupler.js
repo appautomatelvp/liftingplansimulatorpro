@@ -92,8 +92,17 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
   const effectiveAnchorZ = check.valid ? check.effectiveAnchorZ : anchor[2];
 
   const bolsterCenterLocalX = resolveTrailerBolsterCenterZ(trailer, cargoL);
-  const cargoAlignOffsetX = +(-bolsterCenterLocalX).toFixed(4);
-  const deckCenterZ = bolsterCenterLocalX;
+  let cargoAlignOffsetX = +(-bolsterCenterLocalX).toFixed(4);
+  if (trailer?.deckObstacle && Number.isFinite(trailer?.clearDeckMinZ) && Number.isFinite(trailer?.clearDeckMaxZ)) {
+    const halfL = Math.max(0.5, Number(cargoL) || 6.058) * 0.5;
+    const minCenter = trailer.clearDeckMinZ + 0.04 + halfL;
+    const maxCenter = trailer.clearDeckMaxZ - 0.04 - halfL;
+    if (minCenter <= maxCenter) {
+      const clampedCenter = Math.max(minCenter, Math.min(maxCenter, bolsterCenterLocalX));
+      cargoAlignOffsetX = +(-clampedCenter).toFixed(4);
+    }
+  }
+  const deckCenterZ = -cargoAlignOffsetX;
   const trailerLocal = [0, 0, cargoAlignOffsetX];
   const kpInRig = [kp[0] + trailerLocal[0], kp[1], +(kp[2] + trailerLocal[2]).toFixed(4)];
 
