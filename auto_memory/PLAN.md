@@ -13,7 +13,7 @@
     - Khống chế cao độ đỉnh tuyệt đối Parabol đồng nhất mọi phương án (STS, Cáp mềm, Dầm): `peakCargoBottomY = clamp(max(yA, yB, obstacleTopY) + 4.3, 4.0, 5.0)` — sửa dứt điểm lỗi STS nâng vống quá cao; Homing & Jiggle `0.30–0.50 m` trước khi sập khít `<= 2 mm`.
     - Zero-Alloc rAF (cache biến nháp module-level) + tiết lưu cập nhật DOM/HUD Demo xuống **`<= 10 Hz`** (`>= 100 ms`).
 
-- [ ] **Pha 2 — Tối Ưu Giao Diện Workspace 16:9 & Smart Toggle Buttons (1 Nút 2 Trạng Thái):**
+- [x] **Pha 2 — Tối Ưu Giao Diện Workspace 16:9 & Smart Toggle Buttons (1 Nút 2 Trạng Thái):**
   - Tạo **`src/ui/SmartRiggingDockController.js` (`< 220L`)** & **`src/styles/workspace_16x9_dock.css` (`< 180L`)**; cập nhật `src/sim/ui-layout.js`, `src/sim/session/presets/DrawerAndPanelController.js`, `src/sim/session/modules/StsSuiteControlsUi.js`, `src/sim/session/modules/StsAndBeamModeUi.js`, `src/academy/academy_sts_lab_ui.js`, `src/academy/academy_sts_lab.js`, `src/app/boot.js`:
     - Bố cục Workspace 16:9 gọn thoáng (viewport 3D **`>= 72%`** bề rộng ở `1920×1080` & `1366×768`, `100%` khi thu gọn panel 1 chạm).
     - **Floating Dock cạnh dưới** gọn không che vật thể 3D: Kéo/Hạ, **Smart Toggle Flippers** (`180°` Xanh dương/Xám thép thu gọn ↔ `0°` Vàng/Cam mở dẫn hướng), **Smart Toggle Twistlock** (`0°` Xanh lá mở khóa ↔ `90°` Đỏ đã khóa), **Cycle Khổ Ngáng** (`20ft → 30ft → 40ft → 45ft → 2×20ft`), Demo & nút mở Bảng Màu Tương Phản — đồng bộ cả `/app/` lẫn Tab 3 `/academy/`, giữ nguyên ID cũ không vỡ test hồi quy.

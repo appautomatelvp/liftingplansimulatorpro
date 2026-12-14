@@ -54,6 +54,7 @@ export function renderStsLabHtml(isEn) {
           <button type="button" class="sts-lab-btn" data-sts-mode="2x20ft_cell">Twin 76mm</button>
           <button type="button" class="sts-lab-btn" data-sts-mode="2x20ft_sep">Twin 400mm</button>
         </div>
+        <button type="button" class="sts-lab-btn" data-smart-cycle="sts-size" style="width:100%;margin-top:5px;"></button>
         <div class="sts-lab-slider-row" data-sts-twin-gap-wrap>
           <label><span>Twin Gap</span><b data-sts-twin-gap-val>400 mm</b></label>
           <input type="range" min="76" max="1600" step="20" value="400" data-sts-twin-gap />
@@ -81,8 +82,8 @@ export function renderStsLabHtml(isEn) {
       <div>
         <h4 class="sts-lab-sec-title">${isEn ? '4. Twistlocks, Flippers & Ramshorn Swivel' : '4. Gù Khóa, Flippers & Xoay Móc Ramshorn'}</h4>
         <div class="sts-lab-grid-2" style="margin-bottom:5px;">
-          <button type="button" class="sts-lab-btn" data-sts-lock-toggle></button>
-          <button type="button" class="sts-lab-btn" data-sts-flippers-all></button>
+          <button type="button" class="sts-lab-btn" data-sts-lock-toggle data-smart-toggle="twistlock" data-state="locked"></button>
+          <button type="button" class="sts-lab-btn" data-sts-flippers-all data-smart-toggle="flippers" data-state="stowed"></button>
         </div>
         <div class="sts-lab-grid-4">
           ${STS_FLIPPER_KEYS.map((k) => `<button type="button" class="sts-lab-btn" data-sts-flip="${k}">${k}</button>`).join('')}
@@ -172,14 +173,22 @@ export function syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, l
 
   const lockBtn = hostEl.querySelector('[data-sts-lock-toggle]');
   if (lockBtn) {
-    lockBtn.classList.toggle('is-ok', state.locked);
-    lockBtn.textContent = state.locked ? (isEn ? '🔒 Twistlocks: 90°' : '🔒 Gù: KHÓA 90°') : (isEn ? '🔓 Twistlocks: 0°' : '🔓 Gù: MỞ 0°');
+    lockBtn.dataset.state = state.locked ? 'locked' : 'unlocked';
+    lockBtn.textContent = state.locked ? (isEn ? '🔒 Locked 90°' : '🔒 Đã Khóa 90°') : (isEn ? '🔓 Unlocked 0°' : '🔓 Mở Khóa 0°');
   }
   const allDown = STS_FLIPPER_KEYS.every((k) => state.flippers[k] < 90);
   const flipAllBtn = hostEl.querySelector('[data-sts-flippers-all]');
   if (flipAllBtn) {
-    flipAllBtn.classList.toggle('is-on', allDown);
-    flipAllBtn.textContent = allDown ? (isEn ? '🛡️ Flippers: 0°' : '🛡️ Flippers: MỞ 0°') : (isEn ? '🛡️ Flippers: 180°' : '🛡️ Flippers: GẬP 180°');
+    flipAllBtn.dataset.state = allDown ? 'deployed' : 'stowed';
+    flipAllBtn.textContent = allDown ? (isEn ? '▼ Flippers: OPEN 0°' : '▼ Flipper: MỞ 0°') : (isEn ? '▲ Flippers: STOWED 180°' : '▲ Flipper: THU 180°');
+  }
+  const cycBtn = hostEl.querySelector('[data-smart-cycle="sts-size"]');
+  if (cycBtn) {
+    const order = ['20ft', '30ft', '40ft', '45ft', '2x20ft_sep'];
+    const cur = t.effMode === '2x20ft_cell' ? '2x20ft_sep' : t.effMode;
+    const nxt = order[(order.indexOf(cur) + 1) % order.length];
+    cycBtn.disabled = isSling;
+    cycBtn.textContent = isEn ? `⇄ Cycle Size: ${t.effMode} → ${nxt}` : `⇄ Đổi Nhanh Khổ: ${t.effMode} → ${nxt}`;
   }
   hostEl.querySelectorAll('[data-sts-flip]').forEach((b) => {
     const k = b.getAttribute('data-sts-flip'); const down = state.flippers[k] < 90;

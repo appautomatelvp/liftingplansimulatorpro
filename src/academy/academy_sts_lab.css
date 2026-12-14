@@ -75,6 +75,11 @@
 .sts-lab-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .sts-lab-btn.is-on { background: #f59e0b; color: #0f172a; border-color: #fde047; }
 .sts-lab-btn.is-ok { background: rgba(22, 163, 74, 0.22); border-color: #22c55e; color: #86efac; }
+.sts-lab-btn[data-smart-toggle="flippers"][data-state="stowed"] { background: rgba(30, 58, 138, 0.32); border-color: #3b82f6; color: #bfdbfe; }
+.sts-lab-btn[data-smart-toggle="flippers"][data-state="deployed"] { background: rgba(234, 88, 12, 0.28); border-color: #f59e0b; color: #fde047; }
+.sts-lab-btn[data-smart-toggle="twistlock"][data-state="unlocked"] { background: rgba(22, 163, 74, 0.24); border-color: #16a34a; color: #86efac; }
+.sts-lab-btn[data-smart-toggle="twistlock"][data-state="locked"] { background: rgba(220, 38, 38, 0.28); border-color: #dc2626; color: #fca5a5; }
+.sts-lab-btn[data-smart-cycle="sts-size"] { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.65); color: #fde047; }
 
 .sts-lab-slider-row { margin-top: 5px; }
 .sts-lab-slider-row label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 2px; }

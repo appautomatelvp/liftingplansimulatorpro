@@ -32,8 +32,8 @@ export function syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, refres
         <input id="inp-sts-ramshorn-swivel" type="range" min="0" max="360" step="5" value="0" class="w-full accent-amber-500" />
       </div>
       <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" id="btn-sts-flippers-toggle" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200 hover:border-amber-500"></button>
-        <button type="button" id="btn-sts-locks-toggle" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200 hover:border-amber-500"></button>
+        <button type="button" id="btn-sts-flippers-toggle" data-smart-toggle="flippers" data-state="stowed" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200"></button>
+        <button type="button" id="btn-sts-locks-toggle" data-smart-toggle="twistlock" data-state="locked" class="h-8 px-2 rounded border border-slate-700 bg-slate-950/90 text-[10px] font-bold text-slate-200"></button>
       </div>`;
 
     const famSel = wrap.querySelector('#sts-fleet-family-select');
@@ -128,15 +128,13 @@ export function syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, refres
   const fBtn = document.getElementById('btn-sts-flippers-toggle');
   if (fBtn) {
     const down = state.stsFlippersDown === true;
-    fBtn.textContent = down ? (isEn ? '🛡️ Flippers: DOWN 0°' : '🛡️ Flippers: MỞ 0°') : (isEn ? '🛡️ Flippers: UP 180°' : '🛡️ Flippers: GẬP 180°');
-    fBtn.classList.toggle('border-amber-500/80', down);
-    fBtn.classList.toggle('text-amber-300', down);
+    fBtn.dataset.state = down ? 'deployed' : 'stowed';
+    fBtn.textContent = down ? (isEn ? '▼ Flippers: OPEN 0°' : '▼ Flipper: MỞ 0°') : (isEn ? '▲ Flippers: STOWED 180°' : '▲ Flipper: THU 180°');
   }
   const lBtn = document.getElementById('btn-sts-locks-toggle');
   if (lBtn) {
     const lk = state.stsTwistlocksLocked !== false;
-    lBtn.textContent = lk ? (isEn ? '🔒 STS Lock: 90°' : '🔒 Gù STS: KHÓA 90°') : (isEn ? '🔓 STS Lock: 0°' : '🔓 Gù STS: MỞ 0°');
-    lBtn.classList.toggle('border-emerald-500/80', lk);
-    lBtn.classList.toggle('text-emerald-300', lk);
+    lBtn.dataset.state = lk ? 'locked' : 'unlocked';
+    lBtn.textContent = lk ? (isEn ? '🔒 STS Lock: LOCKED 90°' : '🔒 Gù STS: KHÓA 90°') : (isEn ? '🔓 STS Lock: UNLOCKED 0°' : '🔓 Gù STS: MỞ 0°');
   }
 }

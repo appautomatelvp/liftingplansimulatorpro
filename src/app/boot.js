@@ -25,6 +25,7 @@ import { initFiveTabFlowEnhancer } from '../ui/FiveTabFlowEnhancer.js';
 import { initRiggingEquipmentSvgCards } from '../ui/RiggingEquipmentSvg.js';
 import { initVisualPlanStackSvgEnhancer } from '../ui/VisualPlanStackSvg.js';
 import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
+import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController.js';
 import { installDemoModeController } from '../ui/demo/index.js';
 
 /**
@@ -93,6 +94,7 @@ export function bootApp(options = {}) {
     runtime.riggingSvgCards = initRiggingEquipmentSvgCards(document, window);
     runtime.planStackSvg = initVisualPlanStackSvgEnhancer(document, window);
     runtime.aaaGraphics = initAaaPostAndHdriRig(window, document);
+    runtime.smartDock = initSmartRiggingDockController(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
   }
 

@@ -108,6 +108,12 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     if (flBtn) { state.fleet = flBtn.getAttribute('data-sts-fleet'); state.autoCycle = false; pushSuite(false); applyCamera(state.fleet === 'hook_beam' || state.fleet === 'ohf' ? 'hook' : 'hero'); return; }
     const mBtn = e.target?.closest?.('[data-sts-mode]');
     if (mBtn && !mBtn.disabled) { state.mode = mBtn.getAttribute('data-sts-mode'); pushSuite(false); return; }
+    if (e.target?.closest?.('[data-smart-cycle="sts-size"]')) {
+      const order = ['20ft', '30ft', '40ft', '45ft', '2x20ft_sep'];
+      const cur = state.mode === '2x20ft_cell' ? '2x20ft_sep' : state.mode;
+      state.mode = order[(order.indexOf(cur) + 1) % order.length];
+      pushSuite(false); return;
+    }
     const tpBtn = e.target?.closest?.('[data-sts-tgap-preset]');
     if (tpBtn) {
       state.tandemGap = Number(tpBtn.getAttribute('data-sts-tgap-preset')) / 1000;

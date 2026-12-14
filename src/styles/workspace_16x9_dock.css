@@ -1,0 +1,119 @@
+/* @purpose: Bố cục Workspace 16:9 rộng thoáng (>=72% viewport 3D) & Floating Dock Smart Toggle Buttons (Flipper, Twistlock, Cycle Size, Màu tương phản) */
+
+@media (min-width: 1200px) {
+  #right-side-drawer {
+    width: clamp(300px, 24vw, 390px) !important;
+    max-width: 26vw !important;
+  }
+}
+
+#sl-smart-rigging-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(10px);
+  max-width: calc(100vw - 24px);
+  flex-wrap: nowrap;
+  pointer-events: auto;
+}
+
+body.drawer-open #sl-smart-rigging-dock {
+  left: calc((100vw - clamp(300px, 24vw, 390px)) * 0.5);
+}
+
+body.demo-cinema-active #sl-smart-rigging-dock {
+  display: none !important;
+}
+
+.sl-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s, background 0.14s, color 0.14s, transform 0.1s;
+}
+
+.sl-dock-btn:hover {
+  border-color: #f59e0b;
+  transform: translateY(-1px);
+}
+
+.sl-dock-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(148, 163, 184, 0.26);
+  flex-shrink: 0;
+}
+
+/* Smart Toggle 1: Flippers — Blue/Steel (Stowed 180°) <-> Amber/Orange (Deployed 0°) */
+[data-smart-toggle="flippers"][data-state="stowed"] {
+  background: rgba(30, 58, 138, 0.32) !important;
+  border-color: #3b82f6 !important;
+  color: #bfdbfe !important;
+}
+
+[data-smart-toggle="flippers"][data-state="deployed"] {
+  background: rgba(234, 88, 12, 0.28) !important;
+  border-color: #f59e0b !important;
+  color: #fde047 !important;
+}
+
+/* Smart Toggle 2: Twistlock — Green (Unlocked 0°) <-> Warning Red (Locked 90°) */
+[data-smart-toggle="twistlock"][data-state="unlocked"] {
+  background: rgba(22, 163, 74, 0.24) !important;
+  border-color: #16a34a !important;
+  color: #86efac !important;
+}
+
+[data-smart-toggle="twistlock"][data-state="locked"] {
+  background: rgba(220, 38, 38, 0.28) !important;
+  border-color: #dc2626 !important;
+  color: #fca5a5 !important;
+}
+
+/* Smart Cycle 3: STS Size Cycle Button */
+[data-smart-cycle="sts-size"] {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  color: #fde047 !important;
+}
+
+.sl-dock-btn.is-contrast-open {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+@media (max-width: 900px) {
+  #sl-smart-rigging-dock {
+    bottom: 8px;
+    padding: 4px 6px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .sl-dock-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}
