@@ -1,32 +1,38 @@
-# SafeLift3D v6.2 — Điều Khiển Mở/Khóa Gù Rơ-Moóc (Xe A/B + 4 Góc FL/FR/RL/RR) Trên Menu & Floating Dock, Khóa Tương Thích Moóc Theo Cỡ Container, Sửa Lỗi Ngáng STS Hồi 4 & Căn Gọn Demo HUD
+# SafeLift3D v7.0 (Unreal AAA Physics Sandbox) — Động Lực Học Đa Vật Thể Độc Lập 100% Trong 1 Thế Giới Rapier3D, Đồ Thị Khớp Nối ISO 1161 Vạn Năng & Bộ Sinh Hàng Trăm Tình Huống Ngẫu Nhiên
 
-- **STATUS:** `DONE` (Hoàn tất 4/4 Pha trên nhánh `draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud`, xanh 6/6 cổng `auto_verify.ps1` + `122/122` Vitest `679/679` tests + Playwright Chromium 1920×1080 `4/4` `0` lỗi console + `LOCK_DIFF_LINES=0`).
-- **Nhánh thực thi:** `draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud` (tách sạch từ `v6.1` `137dc7d`, đã chạy `./scripts/auto_backup.ps1`).
-- **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng** (KHÔNG nhồi `DemoSceneActions.js` đang `239L`; không nhồi `e2e/v50_*` đang `300L`, cập nhật `e2e/v61_*` giữ `< 210L`); không tạo script vá tạm; **0% thương hiệu hãng thứ 3** & **0 SĐT / 0 email cá nhân**; `shadowCasters < 900`; Zero-Alloc rAF; xanh **6/6 cổng** `auto_verify.ps1`.
+- **STATUS:** `ACTIVE` (Chờ Founder gõ `làm tiếp` để chạy liên hoàn 4 Pha MVP).
+- **Nhánh thực thi:** `feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox` (tách sạch từ `v6.2` `69dbc76`, đã chạy `./scripts/auto_backup.ps1`).
+- **Quyền `[LOCK]`:** Mở khóa có kiểm soát duy nhất **`[LOCK-01]`** (`src/core/physics-world/RiggingMultibodyBridge.js`, `src/core/physics-world/RiggingCompoundColliders.js` — giữ `< 250` dòng/file, thuần SI `0 DOM / 0 Three.js`, khóa cứng lại sau khi pass Golden Tests). **0 chạm tuyệt đối `[LOCK-02..06]`** (`standards/*`, `CraneLoadChartEngine.js`, `firestore.rules`, `manifest.js`, `utils/*`, `mini_tools_engine.js`).
+- **Ràng buộc bất biến:** Mọi file mới/sửa **`< 250` dòng**; không tạo script vá tạm; **0% thương hiệu hãng thứ 3**; **0 SĐT / 0 email cá nhân**; `shadowCasters < 900`; Zero-Alloc rAF; xanh **6/6 cổng** `auto_verify.ps1`.
 
 ## Các bước thực thi (4 Pha MVP — mỗi file mới/sửa `< 245` dòng)
 
-- [x] **Pha 1 — Đưa Điều Khiển Mở/Khóa Gù Rơ-Moóc (Xe A/B + 4 Góc FL/FR/RL/RR) Lên Menu Chính & Floating Dock:**
-  - Tạo mới **`src/ui/TrailerTwistlockQuickBar.js` (`< 210L`)**:
-    - Tách bạch rõ 2 nhóm gù: **`Gù Ngáng STS`** (`0° MỞ` ↔ `90° KHÓA`) vs **`Gù Moóc Xe A`** (`Moóc A: MỞ GÙ 0°` `#16A34A` ↔ `KHÓA GÙ 90°` `#DC2626`) & **`Gù Moóc Xe B`** (hiện khi `trailer_to_trailer`), tự ẩn khi `transportMode === 'none'`.
-    - Kèm popover/cụm **4 nút chốt góc độc lập `FL | FR | RL | RR`** cho từng xe hiển thị số góc khóa (`0/4..4/4`), đồng bộ 2 chiều tức thì với `TrailerTwistlockInterlock.js` (`0.85 s` xoay `0° ↔ 90°`), `TrailerTwistlockVisuals.js` + âm thanh chốt thép CC0.
-    - Giữ nguyên liên động an toàn: chặn mở gù khi moóc đang treo (`trailerMinY > 0.08 m`) và bật `TWISTLOCK_LOCKED_LIFT_HAZARD` khi kéo lúc còn `>= 1` góc khóa.
-  - Cập nhật **`SmartRiggingDockController.js`**, **`workspace_16x9_dock.css`**, **`TransportScenarioPanel.js`** (đưa cụm Khóa Gù Rơ-moóc lên đầu panel ngay sau 4 nút chế độ, không giấu dưới đáy), **`TopDropdownsAndTogglesBinder.js`**, **`boot.js`**: delegate gọn sang `TrailerTwistlockQuickBar.js`, giữ `0 px` chồng đè với `#bottom-dock-bar`.
+- [ ] **Pha 1 — Đồ Thị Khớp Nối & Tiếp Xúc Vạn Năng (Universal N-Body Socket & Contact Graph):**
+  - Tạo mới **`src/core/UniversalSocketAndLockGraph.js` (`< 230L`, thuần SI, 0 DOM/Three.js):**
+    - Chuẩn hóa 4 loại cổng cơ khí vạn năng trên mọi thực thể 3D (không hardcode Xe A/B): `ISO_1161_TWISTLOCK_MALE`, `ISO_1161_CORNER_CASTING_FEMALE`, `PADEYE_LIFT_POINT`, `SHACKLE_PIN`.
+    - Tự động nhận diện & khóa/nhả động: khi bất kỳ chốt `MALE` nào tiếp cận lỗ `FEMALE` trong vùng bắt (`dist <= 0.035 m`, lệch góc `<= 4°`) và chốt xoay về `90° LOCKED`, tự sinh **Breakable Generic/Fixed Joint** trong Rapier3D với ngưỡng phá hủy cắt/kéo chuẩn ISO 1161 **`250 kN`** (hoặc `WLL × SF` cho `PADEYE ↔ SHACKLE`); khi mở về `0° UNLOCKED` hoặc tải vượt ngưỡng, khớp tự giải phóng về tiếp xúc vật rắn tự do!
+  - Nâng cấp **`src/core/PerTrailerContactForceSolver.js` (`< 230L`, thuần SI):**
+    - Bổ sung `solveTrailerContactFromRapierPairs` đọc trực tiếp xung lực tiếp xúc từ Rapier3D Contact Pairs tác dụng lên mặt sàn của bất kỳ rơ-moóc nào trong cảnh (Container 30t, Ngáng STS 12t rơi trúng, hay xe khác va chạm) để kích hoạt hệ treo 3-DOF (`Heave + Pitch + Roll`) độc lập của đúng rơ-moóc đó.
 
-- [x] **Pha 2 — Khóa Tương Thích Chiều Dài Rơ-Moóc Theo Container (Chặn Ghép Moóc 20ft Cho Công 40ft/45ft):**
-  - Cập nhật **`src/core/TransportCompatibilityMatrix.js` (`< 230L`, thuần SI)**: bổ sung hàm thuần **`isTrailerCompatibleWithCargo(trailerSpec, cargoLengthM)`** — công `40ft` (`~12.192 m`) / `45ft` (`~13.716 m`) CHỈ cho phép moóc `40ft`/`45ft` (`SKELETON_40FT_STRAIGHT`, `GOOSENECK_40FT_HC`, `EXTENDABLE_COMBI_EU`, `CONTAINER_TIPPER_40FT`, `PORT_BOMB_CART_45FT`, `PORT_ROLL_TRAILER_RORO`, `FLATBED_STD_40FT`, `STEP_DECK_53FT`), **CẤM TUYỆT ĐỐI** moóc `20ft` (`SKELETON_20FT_*`, `ISO_TANK_20FT_DROPFRAME`, `RGN_LOWBOY_4AXLE`, `LOWBED_5AXLE_RAMPS`). Công `20ft` cho phép moóc `20ft` hoặc đa năng `20/40ft`.
-  - Cập nhật **`src/core/TractorTrailerCoupler.js`**, **`src/ui/TransportScenarioPanel.js`**, **`src/ui/IsoContainerSelectorUi.js`**: lọc cả Xe A lẫn Xe B qua `isTrailerCompatibleWithCargo`, tự động đổi sang cặp `(Đầu kéo + Rơ-moóc)` hợp lệ khi đổi cỡ Container (`20ft ↔ 40ft ↔ 45ft`) cả trên UI lẫn Demo và căn 4 gù khít `<= 0.003 m`.
+- [ ] **Pha 2 — 100% Động Lực Học 6-DOF Liên Tục Dưới Móc Cẩu & Mở Khóa Có Kiểm Soát `[LOCK-01]`:**
+  - Cập nhật tối thiểu `[LOCK-01]` **`src/core/physics-world/RiggingMultibodyBridge.js` (`<= 248L`)** & **`src/core/physics-world/RiggingCompoundColliders.js` (`<= 248L`)**:
+    - Dẫn động Kinematic duy nhất cho Móc cẩu / Trolley với gia tốc động cơ tời hữu hạn (`_hoistMaxAccelMps2`) + bộ giảm chấn chống lắc chủ động **Active Anti-Sway Damping** bật/tắt được (`setActiveAntiSway(enabled)`).
+    - Bổ sung API `collectBodyContactPairs(bodyId)` & đăng ký động đa thực thể bất kỳ (`registerDynamicEntity`) để toàn bộ vật thể dưới móc chạy 6-DOF liên tục trong cùng 1 Rapier3D World.
+  - Cập nhật **`src/rigging/UnifiedHandoverController.js`**, **`src/rigging/UnifiedPhysicsRuntime.js`** & **`src/sim/physics/beams/XpbdFrameOrchestrator.js`** (mọi file `< 248L`):
+    - Hỗ trợ chế độ **`autonomousSandboxMode`** chạy 6-DOF liên tục từ khung hình 1 (va chạm N-body, Newton III, ma sát Coulomb khô/ướt, móp lưới, vỡ chi tiết, `UniversalSocketAndLockGraph` & tiếp xúc Rơ-moóc thực), đồng thời bảo toàn 100% tương thích với 122 test hồi quy cũ.
 
-- [x] **Pha 3 — Sửa Triệt Để Lỗi Ngáng STS Bay Tách Khỏi Container Trong Demo Hồi 4 & Căn Gọn Cinema Demo HUD:**
-  - Cập nhật **`src/ui/demo/DemoStsAndParabolicRunner.js`**, **`src/ui/demo/DemoSmoothTransitions.js`** (0 dòng nhồi vào `DemoSceneActions.js`!) & **`src/rigging/StsUnifiedPhysicsAdapter.js`**:
-    - Khi Demo Hồi 4 (`demoEccentricCogTilt`, nghiêng CoG `>= 6°`) chạy với Ngáng STS Spreader: tự động chuyển sang **`attachMode = 'cable'`** đấu **4 sợi cáp thép + 4 ma ní hữu hình** từ 4 lỗ tai cẩu 40T OOG Pad-Eyes (`Y_pin = -0.1658 m`) xuống 4 góc nóc container (`0 mm` bay tách) và cân bằng CoG + phục hồi chế độ cũ cuối Hồi 4.
-    - Chốt bất biến cho `sts_direct`: khi còn ở chế độ gắp trực tiếp, ngáng STS luôn ngồi khít `<= 0.003 m` trên nóc & nghiêng đồng bộ quaternion với container.
-  - Cập nhật **`src/styles/demo_cinematic.css`** & **`src/ui/demo/DemoHudOverlay.js`**: đặt `#demo-cinema-hud` ở `bottom: calc(env(safe-area-inset-bottom, 0px) + 18px)`, `width: min(1280px, 94vw)`, tinh gọn padding 2 hàng & letterbox mỏng để **100% nút `HỒI 1..8` nằm gọn trong viewport `1920×1080` & `1366×768`** (`rect.bottom <= window.innerHeight - 12`, không cắt cụt).
+- [ ] **Pha 3 — Bộ Sinh Hàng Trăm Tình Huống Ngẫu Nhiên Có Hạt Giống (`Seeded Stochastic Scenario Engine`) & Hộp Đen Chấm Điểm:**
+  - Tạo mới **`src/core/StochasticScenarioEngine.js` (`< 230L`, thuần SI, PRNG Mulberry32 theo `seed`):**
+    - Tổ hợp ngẫu nhiên có thể tái lập 100%: 35 mã Container ISO / 8 Hàng Dự Án / OOG + 1 hoặc 2 làn từ 142 cặp Đầu kéo × Rơ-moóc hợp lệ 4/4 cổng (`isTrailerCompatibleWithCargo`).
+    - Sinh biến số bất định hiện trường: lệch CoG ẩn (`ΔX ∈ [-0.85, +0.85] m`, `ΔZ ∈ [-0.35, +0.35] m`), kẹt gù ngẫu nhiên `1/4` hoặc `2/4` góc (`FL/FR/RL/RR`), gió giật Beaufort `0..9` kèm hướng xoay, mưa ướt giảm `μ`, cạnh sắc thiếu lót góc giảm bền `D/d`, đà kê gỗ lệch / nền dốc `0°..4.5°`.
+    - Sinh mục tiêu hạ đặt (`x, y, z, yawDeg`, `toleranceM = 0.015`) & **Telemetry Black-Box Scorer (`evaluateSandboxTelemetryBlackBox`)** chấm điểm `0..100` (sai số đặt gù `<= 15 mm`, góc nghiêng max, `% WLL`, va chạm/cạ gù & biên bản sự cố).
+  - Tạo mới **`src/ui/RandomScenarioSandboxPanel.js` (`< 220L`)** & gắn vào **`src/app/boot.js`**: nút `🎲 Tình huống Ngẫu nhiên` trên thanh công cụ chính & Tab 6, chọn Seed, công tắc `Active Anti-Sway` & `6-DOF Sandbox`, thẻ điểm Black-Box thời gian thực.
 
-- [x] **Pha 4 — Kiểm Chứng Định Lượng 6/6 Cổng, Golden Tests & E2E 1920×1080:**
-  - Tạo **`test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` (`< 220L`)** kiểm chứng đủ 3 trụ cột (mở/khóa độc lập Xe A/B + 4 góc + chặn mở khi treo + hazard; `isTrailerCompatibleWithCargo` chặn moóc 20ft cho 40/45ft & auto-swap; Demo Hồi 4 STS cable 4 nhánh / direct flush `<= 0.005 m`).
-  - Mở rộng **`e2e/v61_cargo_datum_trucks_autocontrast_16x9.spec.js` (`< 210L`)** trên Chromium `1920×1080`: kiểm tra `trailer_to_trailer` thấy & bấm được nút `Gù Moóc Xe A` / `Xe B` + `FL/FR/RL/RR` (`0 px` chồng đè dock đáy), bật Cinema Demo nhảy `HỒI 4` đo `HỒI 1..8` `rect.bottom <= window.innerHeight - 8` và Ngáng STS không bay tách rời container.
-  - Xanh **6/6 cổng** `./scripts/auto_verify.ps1`, `LOCK_DIFF_LINES=0`, cập nhật `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md` (`<= 12 KB`), `PLAN.md`, chạy `auto_canvas_blueprint.ps1`, `auto_log.ps1`, `auto_handoff.ps1`.
+- [ ] **Pha 4 — Kiểm Chứng Chaos Monte-Carlo (50 Seed Ngẫu Nhiên), 6/6 Cổng & Khóa Lại `[LOCK-01]`:**
+  - Tạo **`test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` (`< 240L`)**:
+    - Chạy mô phỏng headless qua **50 hạt giống ngẫu nhiên (`seed = 1..50`)** của `StochasticScenarioEngine` + Rapier3D + `UniversalSocketAndLockGraph`: xác minh `0` rơi xuyên sàn (`minY >= -0.008 m`), `0` `NaN`/`Infinity`, khóa/mở & đứt `250 kN` Socket ISO 1161 chính xác, và phát hiện đúng cảnh báo khi kẹt `1/4` gù moóc hoặc lệch CoG lớn.
+  - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, xác minh `LOCK_DIFF` chỉ nằm trong `[LOCK-01]` (`0` dòng chạm `[LOCK-02..06]`), khóa cứng lại `[LOCK-01]` trong `STATE.md`, đồng bộ toàn bộ `auto_memory/` lên **v7.0** (`auto_canvas_blueprint.ps1`, `auto_log.ps1`, `auto_handoff.ps1`, `auto_check.ps1`).
 
 ## Bổ sung sau (nếu Founder cần)
-- Nút phím tắt nhanh (`Shift+A` / `Shift+B`) mở/khóa nhanh toàn bộ gù Xe A / Xe B trong Xưởng 3D.
+- Bảng xếp hạng huấn luyện nội bộ doanh nghiệp (Leaderboard theo Seed chuẩn đào tạo lái cẩu / Appointed Person).
+- Xuất file PDF Biên bản Đánh giá Hộp đen (Black-Box Incident & Score Report) cho đào tạo an toàn cảng.

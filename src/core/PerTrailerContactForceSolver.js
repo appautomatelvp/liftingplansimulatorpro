@@ -182,3 +182,51 @@ export function createDualTrailerSuspensionBank(trailerSpecs = []) {
 
   return { slots, stepAll, notifyDirectLoad, notifyTwistlockGraze, getSlotState };
 }
+
+/**
+ * N-Body Rapier3D Contact Pair Trailer Load Resolver (v7.0):
+ * Aggregates real downward contact forces & lever arms from ANY body pressing or impacting
+ * onto ANY trailer deck (`trailerBodyId`), driving independent 3-DOF Heave + Pitch + Roll.
+ */
+export function solveTrailerContactFromRapierPairs({
+  trailerBodyId,
+  trailerSpec = {},
+  contactPairs = [],
+  gravity = G_STD
+} = {}) {
+  const cx = Number(trailerSpec.centerX) || 0;
+  const cz = Number(trailerSpec.centerZ) || 0;
+  let totalNormalN = 0;
+  let weightedX = 0;
+  let weightedZ = 0;
+  let maxImpactVy = 0;
+  let contactCount = 0;
+
+  for (let i = 0; i < contactPairs.length; i++) {
+    const p = contactPairs[i];
+    if (!p) continue;
+    if (trailerBodyId && p.bodyA !== trailerBodyId && p.bodyB !== trailerBodyId) continue;
+    const fN = Math.max(0, Number(p.normalForceN) || 0);
+    if (fN <= 1) continue;
+    const px = Number(p.worldPoint?.x ?? cx);
+    const pz = Number(p.worldPoint?.z ?? cz);
+    totalNormalN += fN;
+    weightedX += (px - cx) * fN;
+    weightedZ += (pz - cz) * fN;
+    const spd = Math.max(0, Number(p.closingSpeedMps) || 0);
+    if (spd > maxImpactVy) maxImpactVy = spd;
+    contactCount++;
+  }
+
+  if (totalNormalN <= 1) {
+    return { contactCount: 0, normalForceN: 0, effectiveLoadT: 0, leverX: 0, leverZ: 0, impactVyMps: 0 };
+  }
+  return {
+    contactCount,
+    normalForceN: totalNormalN,
+    effectiveLoadT: totalNormalN / (1000 * gravity),
+    leverX: weightedX / totalNormalN,
+    leverZ: weightedZ / totalNormalN,
+    impactVyMps: maxImpactVy > 0.08 ? -maxImpactVy : 0
+  };
+}
