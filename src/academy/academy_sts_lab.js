@@ -1,9 +1,10 @@
-// @purpose: Phòng thí nghiệm 3D độc lập cho Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ (Lazy-Load 0 KB khi chưa bấm, dọn sạch VRAM khi rời tab)
+// @purpose: Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { STS_ISO, STS_FLIPPER_KEYS, resolveStsIsoTargets } from '../core/StsSpreaderIsoSpecs.js';
-import { createIsoStsSpreader } from '../graphics/StsSpreaderIsoBuilder.js';
-import { buildSampleContainerGroup, disposeGroupMeshes, buildStsLabToAppUrl, renderStsLabHtml } from './academy_sts_lab_ui.js';
+import { STS_FLIPPER_KEYS, computeStsTargets } from '../core/sts/StsSuiteSpecs.js';
+import { createStsFleetSuite } from '../graphics/sts/StsSuiteAssembler.js';
+import { createStsLabCargoAndRig } from './academy_sts_lab_cargo.js';
+import { buildStsLabToAppUrl, renderStsLabHtml, syncStsLabUi } from './academy_sts_lab_ui.js';
 
 export { buildStsLabToAppUrl };
 
@@ -11,11 +12,12 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   if (!hostEl || typeof document === 'undefined') return { destroy: () => {} };
   const isEn = lang === 'en';
   const state = {
-    mode: '40ft',
-    locked: true,
-    showCargo: true,
-    highlightLiftingPoints: false,
-    flippers: { FL: 0, FR: 0, RL: 0, RR: 0 }
+    fleet: 'twin_sts', mode: '40ft', twinGap: 0.400, tandemGap: 0.400,
+    locked: true, landed: true, showHeadblock: true, showRopes: true,
+    showCargo: true, showGhostISO: false, showCellGuide: false,
+    highlightLiftingPoints: false, hookSwivel: 0, autoSpin: false,
+    hoistY: 0, autoCycle: false, cargoTonnes: 32, weatheringPct: 65,
+    flippers: { FL: 180, FR: 180, RL: 180, RR: 180 }
   };
 
   hostEl.innerHTML = renderStsLabHtml(isEn);
@@ -24,9 +26,9 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   scene.background = new THREE.Color(0x0b1220);
 
   const w0 = Math.max(320, canvasHost.clientWidth || 720);
-  const h0 = Math.max(260, canvasHost.clientHeight || 450);
-  const camera = new THREE.PerspectiveCamera(40, w0 / h0, 0.1, 140);
-  camera.position.set(9.8, 5.2, 10.6);
+  const h0 = Math.max(260, canvasHost.clientHeight || 480);
+  const camera = new THREE.PerspectiveCamera(40, w0 / h0, 0.1, 180);
+  camera.position.set(11.4, 5.8, 12.2);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -34,196 +36,151 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.10;
   canvasHost.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.target.set(0, 0.3, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.target.set(0, 0.8, 0);
 
   scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
-  const dir = new THREE.DirectionalLight(0xffffff, 1.45);
-  dir.position.set(10, 16, 11);
-  dir.castShadow = true;
-  dir.shadow.mapSize.set(1024, 1024);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.48);
+  dir.position.set(11, 18, 12); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024);
   scene.add(dir);
-  const fill = new THREE.DirectionalLight(0x93c5fd, 0.55);
-  fill.position.set(-9, 6, -8);
-  scene.add(fill);
+  const fill = new THREE.DirectionalLight(0x93c5fd, 0.58);
+  fill.position.set(-10, 7, -9); scene.add(fill);
+  const grid = new THREE.GridHelper(28, 28, 0x475569, 0x1e293b);
+  grid.position.y = -2.60; scene.add(grid);
 
-  const grid = new THREE.GridHelper(24, 24, 0x475569, 0x1e293b);
-  grid.position.y = -2.60;
-  scene.add(grid);
-
-  const sts = createIsoStsSpreader({ ...state, withHeadblock: true, seated: true });
-  scene.add(sts.group);
-
-  let sampleCargo = null;
-  const rebuildSampleCargo = () => {
-    if (sampleCargo) {
-      scene.remove(sampleCargo);
-      disposeGroupMeshes(sampleCargo);
-      sampleCargo = null;
-    }
-    if (state.showCargo) {
-      sampleCargo = buildSampleContainerGroup(state.mode);
-      scene.add(sampleCargo);
-    }
-  };
-
-  const syncUi = () => {
-    const m = sts.getBoundsMetrics(0);
-    const lugs = sts.getLiftingPointsLocal(0);
-    hostEl.querySelectorAll('[data-sts-mode]').forEach((b) => {
-      b.classList.toggle('is-on', b.getAttribute('data-sts-mode') === state.mode);
-    });
-    const lockBtn = hostEl.querySelector('[data-sts-lock-toggle]');
-    if (lockBtn) {
-      lockBtn.classList.toggle('is-ok', state.locked);
-      lockBtn.textContent = state.locked
-        ? (isEn ? '🔒 Twistlocks: 90° LOCKED' : '🔒 Gù Twistlock: KHÓA 90°')
-        : (isEn ? '🔓 Twistlocks: 0° UNLOCKED' : '🔓 Gù Twistlock: MỞ 0°');
-    }
-    const allDown = STS_FLIPPER_KEYS.every((k) => state.flippers[k] < 90);
-    const flipAllBtn = hostEl.querySelector('[data-sts-flippers-all]');
-    if (flipAllBtn) {
-      flipAllBtn.classList.toggle('is-on', allDown);
-      flipAllBtn.textContent = allDown
-        ? (isEn ? '🛡️ Flippers: DOWN (0°)' : '🛡️ Flippers: ĐANG MỞ (0°)')
-        : (isEn ? '🛡️ Flippers: STOWED (180°)' : '🛡️ Flippers: GẬP GỌN (180°)');
-    }
-    hostEl.querySelectorAll('[data-sts-flip]').forEach((b) => {
-      const k = b.getAttribute('data-sts-flip');
-      const down = state.flippers[k] < 90;
-      b.classList.toggle('is-on', down);
-      b.textContent = `${k} ${down ? '0°' : '180°'}`;
-    });
-    const cargoBtn = hostEl.querySelector('[data-sts-cargo-toggle]');
-    if (cargoBtn) {
-      cargoBtn.classList.toggle('is-on', state.showCargo);
-      cargoBtn.textContent = isEn
-        ? (state.showCargo ? '📦 Sample Container: ON' : '📦 Sample Container: OFF')
-        : (state.showCargo ? '📦 Container mẫu: HIỆN' : '📦 Container mẫu: ẨN');
-    }
-    const lugBtn = hostEl.querySelector('[data-sts-lugs-toggle]');
-    if (lugBtn) {
-      lugBtn.classList.toggle('is-on', state.highlightLiftingPoints);
-      lugBtn.textContent = isEn
-        ? (state.highlightLiftingPoints ? '🪝 OOG Pad-Eyes: ON' : '🪝 Highlight Pad-Eyes')
-        : (state.highlightLiftingPoints ? '🪝 Tai cẩu 40T: BẬT' : '🪝 Soi Tai cẩu 40T');
-    }
-    const pill = hostEl.querySelector('[data-sts-status-pill]');
-    if (pill) pill.textContent = `${m.effMode.toUpperCase()} · SWL ${m.swlT}T · TARE ${m.tareT}T`;
-    const met = hostEl.querySelector('[data-sts-metrics]');
-    if (met) {
-      met.innerHTML = `
-        <div>${isEn ? 'Ext. Span (L×W)' : 'Phủ bì (D×R)'}<b>${m.extLenM.toFixed(3)} × ${m.extWidthM.toFixed(3)} m</b></div>
-        <div>${isEn ? 'Twistlock Pitch' : 'Tâm 4 Gù ISO'}<b>${m.twistlockSpanX.toFixed(3)} × ${m.twistlockSpanZ.toFixed(3)} m</b></div>
-        <div>${isEn ? 'SWL / Self-Weight' : 'Tải SWL / Tự trọng'}<b>${m.swlT} t / ${m.tareT} t</b></div>
-        <div>${isEn ? '4× Pad-Eye Bore' : '4× Tai cẩu OOG'}<b>X=±${Math.abs(lugs[0].x).toFixed(3)}m · Z=±${STS_ISO.PADEYE_Z}m</b></div>`;
-    }
-    const launch = hostEl.querySelector('[data-sts-launch]');
-    if (launch) launch.setAttribute('href', buildStsLabToAppUrl(state, lang));
-  };
+  const suite = createStsFleetSuite(state);
+  scene.add(suite.group);
+  const cargoRig = createStsLabCargoAndRig(suite.mats);
+  scene.add(cargoRig.group);
 
   const applyCamera = (preset) => {
-    const t = resolveStsIsoTargets({ mode: state.mode, hasTwinLift: true });
-    if (preset === 'top') { camera.position.set(0.01, 16.5, 0.01); controls.target.set(0, 0.4, 0); }
-    else if (preset === 'end') { camera.position.set(t.xOuter + 2.8, 1.35, 2.7); controls.target.set(t.xOuter, 0.25, 0.7); }
-    else if (preset === 'lug') { camera.position.set(t.xOuter - 2.2, 1.35, 3.8); controls.target.set(t.xOuter - 0.15, 0.25, 0.7); }
-    else { camera.position.set(t.xOuter * 1.35 + 2.6, 4.8, 9.6); controls.target.set(0, 0.25, 0); }
+    const t = computeStsTargets(state.fleet, state.mode, state.twinGap, state.tandemGap);
+    if (preset === 'top') { camera.position.set(0.01, 18.5, 0.01); controls.target.set(0, 0.6, 0); }
+    else if (preset === 'end') { camera.position.set(t.xOuter + 3.0, 1.6, 3.2); controls.target.set(t.xOuter, 0.5, 0.8); }
+    else if (preset === 'lug') { camera.position.set(t.xOuter - 2.4, 1.5, 4.0); controls.target.set(t.xOuter - 0.1, 0.4, 0.7); }
+    else if (preset === 'hpu') { camera.position.set(-2.4, 2.9, -3.1); controls.target.set(-0.3, 1.2, -0.3); }
+    else if (preset === 'hook') { camera.position.set(3.4, 2.2, 4.2); controls.target.set(0, 1.2, 0); }
+    else if (preset === 'cell') { camera.position.set(t.extLenM * 0.85, 2.6, 0.01); controls.target.set(0, 0.6, 0); }
+    else { camera.position.set(Math.max(8.5, t.xOuter * 1.45 + 2.8), 5.4, Math.max(9.8, t.extWidthM * 2.4 + 4.2)); controls.target.set(0, 0.8, 0); }
     controls.update();
   };
 
+  let liveCargoY = 0;
+  const computeRigElevation = () => {
+    const isSling = (state.fleet === 'hook_beam' || state.fleet === 'headblock') && state.showCargo;
+    const slingOffsetY = isSling ? (state.fleet === 'hook_beam' ? 2.45 : 1.85) : 0;
+    const hTaut = state.fleet === 'hook_beam' ? 0.35 : (state.fleet === 'headblock' ? 0.30 : 0);
+    liveCargoY = isSling ? Math.max(0, suite.live.hoistY - hTaut) : (state.showCargo && state.locked ? suite.live.hoistY : 0);
+    suite.group.position.y = suite.live.hoistY + slingOffsetY;
+    return suite.group.position.y;
+  };
+
+  const syncUi = () => syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, lang);
+  const pushSuite = (instant = false) => {
+    suite.setState(state, instant);
+    cargoRig.syncLayout(state);
+    const rootY = computeRigElevation();
+    cargoRig.updateSlingsAndCargoPose(state, rootY, liveCargoY, THREE.MathUtils.degToRad(suite.live.hookSwivel));
+    syncUi();
+  };
+
   const onClick = (e) => {
-    const modeBtn = e.target?.closest?.('[data-sts-mode]');
-    if (modeBtn) {
-      state.mode = modeBtn.getAttribute('data-sts-mode') || '40ft';
-      sts.updateConfig({ mode: state.mode });
-      rebuildSampleCargo();
-      syncUi();
-      return;
+    const flBtn = e.target?.closest?.('[data-sts-fleet]');
+    if (flBtn) { state.fleet = flBtn.getAttribute('data-sts-fleet'); state.autoCycle = false; pushSuite(false); applyCamera(state.fleet === 'hook_beam' || state.fleet === 'ohf' ? 'hook' : 'hero'); return; }
+    const mBtn = e.target?.closest?.('[data-sts-mode]');
+    if (mBtn && !mBtn.disabled) { state.mode = mBtn.getAttribute('data-sts-mode'); pushSuite(false); return; }
+    const tpBtn = e.target?.closest?.('[data-sts-tgap-preset]');
+    if (tpBtn) {
+      state.tandemGap = Number(tpBtn.getAttribute('data-sts-tgap-preset')) / 1000;
+      const sl = hostEl.querySelector('[data-sts-tandem-gap]'); if (sl) sl.value = String(Math.round(state.tandemGap * 1000));
+      pushSuite(false); return;
     }
-    if (e.target?.closest?.('[data-sts-lock-toggle]')) {
-      state.locked = !state.locked;
-      sts.updateConfig({ locked: state.locked });
-      syncUi();
-      return;
-    }
+    if (e.target?.closest?.('[data-sts-lock-toggle]')) { state.locked = !state.locked; pushSuite(false); return; }
     if (e.target?.closest?.('[data-sts-flippers-all]')) {
       const next = STS_FLIPPER_KEYS.every((k) => state.flippers[k] < 90) ? 180 : 0;
-      STS_FLIPPER_KEYS.forEach((k) => { state.flippers[k] = next; });
-      sts.updateConfig({ flippers: state.flippers });
-      syncUi();
-      return;
+      STS_FLIPPER_KEYS.forEach((k) => { state.flippers[k] = next; }); pushSuite(false); return;
     }
-    const flipBtn = e.target?.closest?.('[data-sts-flip]');
-    if (flipBtn) {
-      const k = flipBtn.getAttribute('data-sts-flip');
-      state.flippers[k] = state.flippers[k] < 90 ? 180 : 0;
-      sts.updateConfig({ flippers: state.flippers });
-      syncUi();
-      return;
+    const fBtn = e.target?.closest?.('[data-sts-flip]');
+    if (fBtn) { const k = fBtn.getAttribute('data-sts-flip'); state.flippers[k] = state.flippers[k] < 90 ? 180 : 0; pushSuite(false); return; }
+    if (e.target?.closest?.('[data-sts-autospin]')) { state.autoSpin = !state.autoSpin; syncUi(); return; }
+    const tog = e.target?.closest?.('[data-sts-toggle]');
+    if (tog) { const key = tog.getAttribute('data-sts-toggle'); state[key] = !state[key]; pushSuite(false); return; }
+    const act = e.target?.closest?.('[data-sts-action]');
+    if (act) {
+      const a = act.getAttribute('data-sts-action');
+      if (a === 'lock_lift') { state.autoCycle = false; state.locked = true; state.hoistY = 2.6; }
+      else if (a === 'land_release') { state.autoCycle = false; state.hoistY = 0; state.locked = false; }
+      else if (a === 'auto_cycle') { state.autoCycle = !state.autoCycle; }
+      const hsl = hostEl.querySelector('[data-sts-hoist]'); if (hsl) hsl.value = state.hoistY.toFixed(2);
+      pushSuite(false); return;
     }
-    if (e.target?.closest?.('[data-sts-cargo-toggle]')) {
-      state.showCargo = !state.showCargo;
-      sts.updateConfig({ seated: state.showCargo });
-      rebuildSampleCargo();
-      syncUi();
-      return;
-    }
-    if (e.target?.closest?.('[data-sts-lugs-toggle]')) {
-      state.highlightLiftingPoints = !state.highlightLiftingPoints;
-      sts.updateConfig({ highlightLiftingPoints: state.highlightLiftingPoints });
-      if (state.highlightLiftingPoints) applyCamera('lug');
-      syncUi();
-      return;
-    }
-    const camBtn = e.target?.closest?.('[data-sts-cam]');
-    if (camBtn) applyCamera(camBtn.getAttribute('data-sts-cam'));
+    const cBtn = e.target?.closest?.('[data-sts-cam]');
+    if (cBtn) applyCamera(cBtn.getAttribute('data-sts-cam'));
   };
-  hostEl.addEventListener('click', onClick);
 
+  const onInput = (e) => {
+    const el = e.target;
+    if (el.matches?.('[data-sts-twin-gap]')) { state.twinGap = Number(el.value) / 1000; pushSuite(false); }
+    else if (el.matches?.('[data-sts-tandem-gap]')) { state.tandemGap = Number(el.value) / 1000; pushSuite(false); }
+    else if (el.matches?.('[data-sts-swivel]')) { state.hookSwivel = Number(el.value); state.autoSpin = false; pushSuite(false); }
+    else if (el.matches?.('[data-sts-hoist]')) { state.hoistY = Number(el.value); state.autoCycle = false; pushSuite(false); }
+    else if (el.matches?.('[data-sts-weather]')) { state.weatheringPct = Number(el.value); pushSuite(false); }
+    else if (el.matches?.('[data-sts-mass]')) { state.cargoTonnes = Number(el.value); syncUi(); }
+  };
+
+  hostEl.addEventListener('click', onClick);
+  hostEl.addEventListener('input', onInput);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
     const nw = Math.max(300, canvasHost.clientWidth || 720);
-    const nh = Math.max(240, canvasHost.clientHeight || 450);
-    camera.aspect = nw / nh;
-    camera.updateProjectionMatrix();
-    renderer.setSize(nw, nh);
+    const nh = Math.max(240, canvasHost.clientHeight || 480);
+    camera.aspect = nw / nh; camera.updateProjectionMatrix(); renderer.setSize(nw, nh);
   }) : null;
   ro?.observe(canvasHost);
+  pushSuite(true);
 
-  rebuildSampleCargo();
-  syncUi();
-
-  let rafId = null, lastT = performance.now(), disposed = false;
+  let rafId = null; let lastT = performance.now(); let disposed = false; let cycT = 0; let uiAcc = 0;
   const animate = (now) => {
     if (disposed) return;
     rafId = requestAnimationFrame(animate);
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
-    sts.stepAnimation(dt);
+    if (state.autoSpin && state.fleet === 'hook_beam') {
+      state.hookSwivel = (state.hookSwivel + dt * 42) % 360;
+      suite.setState({ hookSwivel: state.hookSwivel }, false);
+    }
+    if (state.autoCycle) {
+      cycT += dt;
+      const p = (cycT % 8) / 8;
+      state.locked = p > 0.12 && p < 0.88;
+      state.hoistY = p < 0.2 ? 0 : (p < 0.5 ? ((p - 0.2) / 0.3) * 2.8 : (p < 0.8 ? (1 - (p - 0.5) / 0.3) * 2.8 : 0));
+      suite.setState({ locked: state.locked, hoistY: state.hoistY }, false);
+    }
+    suite.step(dt);
+    const rootY = computeRigElevation();
+    cargoRig.updateSlingsAndCargoPose(state, rootY, liveCargoY, THREE.MathUtils.degToRad(suite.live.hookSwivel));
+    uiAcc += dt;
+    if ((state.autoCycle || state.autoSpin || Math.abs(suite.live.hoistY - state.hoistY) > 0.01) && uiAcc > 0.15) { uiAcc = 0; syncUi(); }
     controls.update();
     renderer.render(scene, camera);
   };
   rafId = requestAnimationFrame(animate);
 
   return {
-    sts,
+    sts: suite,
+    setFleet: (f, m) => { state.fleet = f; if (m) state.mode = m; pushSuite(true); },
     destroy: () => {
       if (disposed) return;
       disposed = true;
-      hostEl.removeEventListener('click', onClick);
+      hostEl.removeEventListener('click', onClick); hostEl.removeEventListener('input', onInput);
       if (rafId != null) cancelAnimationFrame(rafId);
       ro?.disconnect();
-      sts.dispose();
-      if (sampleCargo) disposeGroupMeshes(sampleCargo);
-      grid.geometry?.dispose?.();
-      grid.material?.dispose?.();
-      controls.dispose();
-      renderer.dispose();
-      renderer.domElement?.remove();
+      suite.dispose(); cargoRig.dispose();
+      grid.geometry?.dispose?.(); grid.material?.dispose?.();
+      controls.dispose(); renderer.dispose(); renderer.domElement?.remove();
     }
   };
 }

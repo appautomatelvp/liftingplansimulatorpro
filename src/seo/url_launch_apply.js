@@ -28,6 +28,7 @@ export function parseLaunchQueryParams(search = '') {
   const beam = VALID_BEAMS.has(qs.get('beam') || '') ? qs.get('beam') : null;
   const rawStsAttach = qs.get('stsAttach') || '';
   const stsAttach = (rawStsAttach === 'ohf' || rawStsAttach === 'cable' || rawStsAttach === 'direct') ? rawStsAttach : null;
+  const stsFleet = qs.get('stsFleet') || null;
   const stsMode = qs.get('stsMode') || null;
   const stsLocks = qs.has('stsLocks') ? qs.get('stsLocks') !== '0' : null;
   const stsFlippers = qs.get('stsFlippers') || null;
@@ -38,6 +39,9 @@ export function parseLaunchQueryParams(search = '') {
     const v = Number(qs.get(k));
     return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : null;
   };
+  const twinGap = num('twinGap', 0.076, 1.600);
+  const tandemGap = num('tandemGap', 0.120, 1.600);
+  const hookSwivel = num('hookSwivel', 0, 360);
   const load = num('load', 0.5, 250);
   const L = num('L', 1, 30);
   const W = num('W', 0.6, 12);
@@ -53,7 +57,7 @@ export function parseLaunchQueryParams(search = '') {
   const cogX = num('cogX', -8, 8);
   const cogZ = num('cogZ', -4, 4);
   if (!sample && !fromTool && !cargo && !iso && !beam && !crane && !slingType && load == null && L == null) return null;
-  return { sample, fromTool, cargo, iso, variant, color, oog, bows, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR, beam, stsAttach, stsMode, stsLocks, stsFlippers, crane, slingType, load, L, W, H, cogX, cogZ };
+  return { sample, fromTool, cargo, iso, variant, color, oog, bows, oogL, oogW, oogH, oogOh, oogOwL, oogOwR, oogOlF, oogOlR, beam, stsFleet, stsAttach, stsMode, twinGap, tandemGap, hookSwivel, stsLocks, stsFlippers, crane, slingType, load, L, W, H, cogX, cogZ };
 }
 
 function applyDeckOogDeltasFromParams(state, spec, params) {
@@ -133,8 +137,12 @@ export function applyUrlLaunchParamsToSim({ search, state, hooks = {}, doc = typ
       state.liftingBeamBottomMode = 'cable';
     }
     if (params.beam === 'container_spreader') {
-      state.stsAttachMode = params.stsAttach || 'direct';
+      if (params.stsFleet) state.stsFleetFamily = params.stsFleet;
+      state.stsAttachMode = params.stsAttach || (params.stsFleet === 'ohf' ? 'ohf' : (params.stsFleet === 'hook_beam' || params.stsFleet === 'headblock' ? 'cable' : 'direct'));
       if (params.stsMode) state.stsIsoMode = params.stsMode;
+      if (params.twinGap != null) state.stsTwinGapM = params.twinGap;
+      if (params.tandemGap != null) state.stsTandemGapM = params.tandemGap;
+      if (params.hookSwivel != null) state.stsHookSwivelDeg = params.hookSwivel;
       if (params.stsLocks !== null) state.stsTwistlocksLocked = params.stsLocks;
       if (params.stsFlippers) state.stsFlippersDown = params.stsFlippers === 'down';
       const inferredFt = params.stsMode?.includes('45') ? 45 : (params.stsMode?.includes('30') ? 30 : (params.stsMode === '20ft' ? 20 : null));

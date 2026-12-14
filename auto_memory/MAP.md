@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 21:05 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: f69d4ef feat(v5.8-pha1): purge legacy STS builders and build pure SI 6-family STS core (6 minutes ago)
-Tổng: 726 file, 135515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 21:08 | Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit cuối: 5ae746e feat(v5.8-pha2): port 1:1 6-family STS.html PBR & CAD graphics suite (3 minutes ago)
+Tổng: 727 file, 135739 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -155,9 +155,10 @@ Tổng: 726 file, 135515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_project_3d.js` | 228 | Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang |
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
 | `src/academy/academy_renderer.js` | 243 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
-| `src/academy/academy_sts_lab.css` | 182 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 Mô phỏng Ngáng QC/STS 3D trên /academy/ và /vi/cam-nang/ |
-| `src/academy/academy_sts_lab.js` | 229 | Phòng thí nghiệm 3D độc lập cho Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ (Lazy-Load 0 KB khi chưa bấm, dọn sạch VRAM khi rời tab) |
-| `src/academy/academy_sts_lab_ui.js` | 121 | Giao diện HTML song ngữ VI/EN, lưới container mẫu & liên kết mở /app/ cho Tab 3 Phòng thí nghiệm Ngáng QC/STS 3D |
+| `src/academy/academy_sts_lab.css` | 130 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 6-Dòng Ngáng QC/STS 3D + Force Chain trên /academy/ và /vi/cam-nang/ |
+| `src/academy/academy_sts_lab.js` | 186 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
+| `src/academy/academy_sts_lab_cargo.js` | 201 | Dựng 1/2/4 container mẫu, khung Ghost ISO, rãnh Cell-Guide tàu & bộ cáp 4 nhánh có Ma ní Omega/Thimble/Móc gù cho Tab 3 /academy/ |
+| `src/academy/academy_sts_lab_ui.js` | 231 | Giao diện HTML song ngữ VI/EN đầy đủ 100% tính năng STS.html (6 dòng thiết bị, Tandem/Twin Gap, Ramshorn Swivel, PBR Weathering, Force Chain sống, 7 góc camera) |
 | `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
 | `src/academy/cargo_standards_data.js` | 9 | Tổng hợp đủ 17 nhóm Quy chuẩn Container ISO (đủ 17 mã / 23 .glb) & Hàng Dự Án 3D song ngữ VI/EN cho Cẩm nang 2D |
 | `src/academy/cargo_standards_iso.js` | 8 | Facade gộp đủ 15 nhóm Container ISO chuẩn (10 Họ · 35 Mã ISO · 46 mẫu .glb) cho Cẩm nang 2D |
@@ -442,7 +443,7 @@ Tổng: 726 file, 135515 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D Dưới Móc Cẩu (Below-the-Hook) công khai song ngữ EN/VI + đường dẫn mở trực tiếp /app/ |
-| `src/seo/url_launch_apply.js` | 201 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Cẩm nang 2D/3D, Thư viện mẫu & Công cụ tính vào state khởi động Xưởng 3D (đủ 35 mã ISO + OOG + 8 Hàng Dự Án) |
+| `src/seo/url_launch_apply.js` | 209 | Áp dụng đầy đủ tham số mở chạy thử 3D từ Cẩm nang 2D/3D, Thư viện mẫu & Công cụ tính vào state khởi động Xưởng 3D (đủ 35 mã ISO + OOG + 8 Hàng Dự Án) |
 | `src/shared/events.js` | 31 |  |
 | `src/shared/index.js` | 1 |  |
 | `src/sim/audio.js` | 725 |  ⚠️>300 |
