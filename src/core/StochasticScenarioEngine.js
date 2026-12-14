@@ -2,6 +2,7 @@
 import { ISO_CONTAINER_CATALOG } from './IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from './TractorTrailerCoupler.js';
 
+const ISO_SPECS_LIST = Object.freeze(Array.isArray(ISO_CONTAINER_CATALOG) ? ISO_CONTAINER_CATALOG : Object.values(ISO_CONTAINER_CATALOG || {}));
 const CORNERS = Object.freeze(['FL', 'FR', 'RL', 'RR']);
 const BEAUFORT_WIND_MPS = Object.freeze([0.3, 1.2, 2.8, 4.8, 7.2, 9.8, 12.6, 15.8, 19.2, 23.0]);
 
@@ -45,8 +46,8 @@ export function generateStochasticScenario(seed = 1, opts = {}) {
 
   const useIso = opts.forceIso !== undefined ? Boolean(opts.forceIso) : rng() < 0.72;
   let cargo;
-  if (useIso) {
-    const spec = pickFrom(rng, ISO_CONTAINER_CATALOG);
+  if (useIso && ISO_SPECS_LIST.length) {
+    const spec = pickFrom(rng, ISO_SPECS_LIST);
     const maxPayT = Math.max(8, (Number(spec.maxGrossKg) || 30480) / 1000);
     const tareT = Math.max(1.8, (Number(spec.tareKg) || 2300) / 1000);
     const massT = roundTo(tareT + (maxPayT - tareT) * (0.45 + rng() * 0.50), 1);

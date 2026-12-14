@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 23:53 | Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit cuối: 8976327 feat(physics): v7.0 Pha 2 - Minimal [LOCK-01] Active Anti-Sway + finite hoist accel + N-body contact pairs & continuous 6-DOF Autonomous Sandbox runtime (79 seconds ago)
-Tổng: 749 file, 139872 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:59 | Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit cuối: 4068390 feat(sandbox): v7.0 Pha 3 - Seeded StochasticScenarioEngine (Mulberry32 PRNG, hidden CoG, jammed twistlocks, weather & Black-Box Scorer) + RandomScenarioSandboxPanel (6 minutes ago)
+Tổng: 750 file, 140051 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -248,7 +248,7 @@ Tổng: 749 file, 139872 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/standards/steelGrades.js` | 99 |  🔒 |
 | `src/core/standards/syntheticSling.js` | 112 |  🔒 |
 | `src/core/standards/wireRope.js` | 101 |  🔒 |
-| `src/core/StochasticScenarioEngine.js` | 204 | Bộ sinh hàng trăm tình huống nâng hạ ngẫu nhiên tái lập 100% theo hạt giống Seed (Mulberry32 PRNG) + Hộp đen Chấm điểm Kỹ thuật chuẩn SI (0 DOM/Three.js) |
+| `src/core/StochasticScenarioEngine.js` | 205 | Bộ sinh hàng trăm tình huống nâng hạ ngẫu nhiên tái lập 100% theo hạt giống Seed (Mulberry32 PRNG) + Hộp đen Chấm điểm Kỹ thuật chuẩn SI (0 DOM/Three.js) |
 | `src/core/StructuralContactEngine.js` | 193 | Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js) |
 | `src/core/sts/StsForceChainEngine.js` | 135 | Bộ tính Chuỗi Truyền Lực Kết Cấu Từ Đáy Lên Đỉnh (Live Top-Down Force Chain) thuần SI port 1:1 từ STS.html (0 DOM/Three.js) |
 | `src/core/sts/StsIsoCargoCatalogHelper.js` | 74 | Bộ lọc & tự động đồng bộ mã Container ISO (.glb v8.0) theo cỡ Ngáng STS (20/30/40/45ft, Twin, Tandem, OHF) — thuần SI 0 DOM/Three.js |
@@ -263,7 +263,7 @@ Tổng: 749 file, 139872 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/TransportFleetCatalog.js` | 79 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
 | `src/core/TransportPhysicsProfile.js` | 240 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/core/UnifiedLiftDatumSolver.js` | 218 | Bộ giải điểm nâng thống nhất Cargo-Centric chuẩn SI (đồng nhất chuyển động kiện hàng giữa Hook, STS Direct, STS+OHF & STS Cable, 0 DOM/Three.js) |
-| `src/core/UniversalSocketAndLockGraph.js` | 240 | Đồ thị khớp nối cơ khí vạn năng N-body chuẩn SI (ISO 1161 Twistlock 250kN & Padeye/Shackle, tự nhận diện/khóa/nhả/đứt động trong Rapier3D, 0 DOM/Three.js) |
+| `src/core/UniversalSocketAndLockGraph.js` | 242 | Đồ thị khớp nối cơ khí vạn năng N-body chuẩn SI (ISO 1161 Twistlock 250kN & Padeye/Shackle, tự nhận diện/khóa/nhả/đứt động trong Rapier3D, 0 DOM/Three.js) |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
@@ -825,6 +825,7 @@ Tổng: 749 file, 139872 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
 | `test/v61_cargo_datum_truck_physics_autocontrast_16x9.test.js` | 193 | Golden Tests v6.1 kiểm chứng Điểm nâng Cargo-Centric (STS ↔ Hook + Unlock Interlock), Nhún 3-DOF độc lập Xe A/B, Auto-Contrast WCAG & Bố cục Full-Width 16:9 |
 | `test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` | 146 | Golden Tests v6.2 kiểm chứng Mở/Khóa Gù Moóc Xe A/B + 4 góc + chặn mở khi treo, Khóa tương thích moóc 40/45ft, Demo Hồi 4 STS 4 cáp & Cinema Demo HUD |
+| `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` | 176 | Chaos Monte-Carlo Golden Tests v7.0 (50 hạt giống ngẫu nhiên seed=1..50 trong Rapier3D WASM, UniversalSocketAndLockGraph ISO 1161 250kN, N-body Contact Pairs & Black-Box Scorer) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

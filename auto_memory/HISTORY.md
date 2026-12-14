@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 23:59 [feat] v7.0 Unreal AAA Physics Sandbox: UniversalSocketAndLockGraph (ISO 1161 250kN + Padeye/Shackle), Rapier Contact-Pair trailer load solver, minimal [LOCK-01] Active Anti-Sway + finite hoist accel (re-locked), StochasticScenarioEngine (Mulberry32 50-Seed Chaos Monte-Carlo) + RandomScenarioSandboxPanel & Black-Box Scorer
+- Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit trước đó: 4068390
+- File: UniversalSocketAndLockGraph,PerTrailerContactForceSolver,RiggingMultibodyBridge,UnifiedHandoverController,UnifiedPhysicsRuntime,XpbdFrameOrchestrator,StochasticScenarioEngine,RandomScenarioSandboxPanel,boot.js,v70_*.test.js
+
 ## 2026-12-14 23:45 [feat] v6.2: TrailerTwistlockQuickBar (Rig A/B + 4 corners FL/FR/RL/RR) on Floating Dock & Top Menu, strict isTrailerCompatibleWithCargo (block 20ft on 40/45ft), Demo Act 4 STS 4-leg Pad-Eye sync & Cinema Demo HUD 100% HỒI 1..8 viewport fit
 - Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit trước đó: 0977852
 - File: TrailerTwistlockQuickBar,SmartRiggingDockController,workspace_16x9_dock.css,TransportScenarioPanel,TransportCompatibilityMatrix,TractorTrailerCoupler,TrailerTwistlockInterlock,DemoStsAndParabolicRunner,DemoTransportActions,StsUnifiedPhysicsAdapter,demo_cinematic.css,v62_*.test.js,v61_*.spec.js

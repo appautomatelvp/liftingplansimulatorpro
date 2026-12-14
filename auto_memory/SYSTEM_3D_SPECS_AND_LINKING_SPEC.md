@@ -1,7 +1,19 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v6.2 (NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.1)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v7.0 (UNREAL AAA PHYSICS SANDBOX · NÂNG CẤP TỪ SAFELIFT3D v5.6 → v6.2)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0G. TÓM TẮT CẬP NHẬT CHUẨN HÓA v7.0 (UNREAL AAA AUTONOMOUS MULTIBODY SANDBOX, ĐỒ THỊ SOCKET ISO 1161 VẠN NĂNG & 50-SEED CHAOS MONTE-CARLO)
+- **Đồ thị Khớp nối & Tiếp xúc Vạn năng N-Body (`src/core/UniversalSocketAndLockGraph.js`, `src/core/PerTrailerContactForceSolver.js`):**
+  - Chuẩn hóa 4 loại cổng cơ khí vạn năng trên mọi thực thể 3D (`ISO_1161_TWISTLOCK_MALE`, `ISO_1161_CORNER_CASTING_FEMALE`, `PADEYE_LIFT_POINT`, `SHACKLE_PIN`): tự động nhận diện trong vùng bắt (`<= 35 mm`, `<= 4°`), tự sinh **Breakable Generic Joint** trong Rapier3D với giới hạn cắt/kéo **`250 kN`** (ISO 1161), tự giải phóng khi mở `0°` và bứt gãy vĩnh viễn khi quá tải.
+  - Bổ sung `solveTrailerContactFromRapierPairs` đọc trực tiếp xung lực tiếp xúc N-Body từ Rapier3D Contact Pairs để kích hoạt hệ treo 3-DOF (`Heave + Pitch + Roll`) độc lập cho bất kỳ rơ-moóc nào bị đè/va chạm.
+- **Mở khóa có kiểm soát & Khóa lại `[LOCK-01]` (`RiggingMultibodyBridge.js`, `UnifiedHandoverController.js`, `UnifiedPhysicsRuntime.js`, `XpbdFrameOrchestrator.js`):**
+  - Dẫn động Kinematic duy nhất cho Móc cẩu / Trolley với gia tốc hữu hạn (`setHoistAccelLimit`) + **Active Anti-Sway Damping** bật/tắt được (`setActiveAntiSway`); bổ sung `registerDynamicEntity` & `collectBodyContactPairs` cho chế độ `autonomousSandboxMode` 6-DOF liên tục.
+- **Bộ sinh Hàng trăm Tình huống Ngẫu nhiên có Seed & Hộp đen Chấm điểm (`src/core/StochasticScenarioEngine.js`, `src/ui/RandomScenarioSandboxPanel.js`):**
+  - Mulberry32 PRNG tái lập 100% theo `seed`: bốc ngẫu nhiên 35 mã ISO + 8 Hàng Dự Án + 142 cặp Xe–Moóc 4/4 cổng + CoG ẩn (`±0.85 m / ±0.35 m`), kẹt `1/4`–`2/4` gù, gió Beaufort `0..9`, mưa ướt giảm `μ`, thiếu lót góc `D/d`, nền dốc `0..4.5°` + chấm điểm Telemetry Black-Box (`0..100`, Grade `A/B/C/FAIL`).
+  - Xanh **50-Seed Chaos Monte-Carlo** (`test/v70_aaa_autonomous_multibody_and_random_seeds.test.js`: `0` xuyên sàn `minY >= -8 mm`, `0` NaN/Infinity).
 
 ---
 

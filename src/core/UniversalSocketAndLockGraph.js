@@ -166,6 +166,8 @@ export function createUniversalSocketAndLockGraph({
       if (estLoadN > lock.peakLoadN) lock.peakLoadN = estLoadN;
       if (estLoadN >= lock.breakForceN) {
         bridge.breakJoint?.(jid);
+        mSock.sheared = true;
+        mSock.locked = false;
         socketToJoint.delete(lock.maleKey);
         socketToJoint.delete(lock.femaleKey);
         activeLocks.delete(jid);
@@ -182,7 +184,7 @@ export function createUniversalSocketAndLockGraph({
         const sB = all[j];
         if (sA.bodyId === sB.bodyId || socketToJoint.has(sB.key)) continue;
         const pair = areSocketTypesCompatible(sA, sB);
-        if (!pair.ok || !pair.male.locked) continue;
+        if (!pair.ok || !pair.male.locked || pair.male.sheared) continue;
         if (pair.male.type === SOCKET_TYPES.SHACKLE_PIN && pair.male.pinDiaMm > 0 && pair.female.holeDiaMm > 0) {
           if (pair.male.pinDiaMm + 1.0 > pair.female.holeDiaMm) continue;
         }

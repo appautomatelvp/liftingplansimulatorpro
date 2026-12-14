@@ -49,7 +49,7 @@
 
 | Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
 | :--- | :--- | :--- | :--- |
-| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` (`substeps=8`, `generic` joint + Hard Floor Guard) | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` sau nâng cấp v5.3 và pass 100% Golden Tests (`113/113`) |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` (`substeps=8`, Active Anti-Sway, finite hoist accel, N-body contact pairs & Hard Floor Guard) | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` sau nâng cấp có kiểm soát v7.0 và pass 100% 50-Seed Monte-Carlo + Golden Tests (`123/123`) |
 | **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tiêu chuẩn cáp, xích, góc sling ASME B30.9 | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
 | **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
 | **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
@@ -59,6 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT V7.0 (`feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox` — mở tối thiểu `[LOCK-01]` đã khóa cứng lại, `0` chạm `[LOCK-02..06]`, xanh 6/6 Cổng: `123/123` Vitest `683/683` tests + 50-Seed Chaos Monte-Carlo Rapier3D WASM + Build + Playwright Chromium 1920×1080 `4/4` `0` lỗi console):**
+  - **Pha 1 — Đồ thị Khớp nối & Tiếp xúc Vạn năng N-Body (`UniversalSocketAndLockGraph.js`, `PerTrailerContactForceSolver.js`):** 4 cổng cơ khí vạn năng (`ISO_1161_TWISTLOCK_MALE/FEMALE`, `PADEYE_LIFT_POINT`, `SHACKLE_PIN`), tự bắt/khóa `<= 35 mm` & `<= 4°`, bứt gãy `250 kN` ISO 1161, đọc trực tiếp Rapier3D Contact Pairs cho hệ treo 3-DOF độc lập mọi rơ-moóc.
+  - **Pha 2 — Mở khóa tối thiểu `[LOCK-01]` & 6-DOF Sandbox liên tục (`RiggingMultibodyBridge.js`, `UnifiedHandoverController.js`, `UnifiedPhysicsRuntime.js`, `XpbdFrameOrchestrator.js`):** Active Anti-Sway bật/tắt được, gia tốc tời hữu hạn, `registerDynamicEntity`, `collectBodyContactPairs` & chế độ `autonomousSandboxMode` 6-DOF từ khung hình 1.
+  - **Pha 3 — Bộ sinh Tình huống Ngẫu nhiên Seeded & Hộp đen Chấm điểm (`StochasticScenarioEngine.js`, `RandomScenarioSandboxPanel.js`, `boot.js`):** Mulberry32 PRNG theo Seed tái lập 100%, tổ hợp 35 mã ISO + 8 Hàng Dự Án + 142 cặp Xe–Moóc + CoG ẩn + kẹt `1/4`–`2/4` gù + gió Beaufort `0..9` + mưa ướt + thiếu lót góc `D/d` + chấm điểm Telemetry Black-Box `0..100`.
+  - **Pha 4 — Chaos Monte-Carlo 50 Seeds & 6/6 Cổng:** `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` (`4/4`, 50 seeds `0` xuyên sàn `minY >= -8 mm`, `0` NaN/Infinity), khóa cứng lại `[LOCK-01]`.
 - **✅ ĐÃ HOÀN TẤT V6.2 (`draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `122/122` Vitest `679/679` tests + Build + Playwright Chromium 1920×1080 `4/4` `0` lỗi console + ảnh nghiệm thu `v62_*.png`):**
   - **Pha 1 — Gù Rơ-moóc Xe A/B + 4 Góc trên Menu & Floating Dock (`TrailerTwistlockQuickBar.js`, `SmartRiggingDockController.js`, `workspace_16x9_dock.css`, `TransportScenarioPanel.js`, `boot.js`):** Tách bạch `Gù STS` và `Gù Moóc Xe A/B` + popover 4 góc `FL/FR/RL/RR` đồng bộ 2 chiều, giữ `0 px` chồng đè dock đáy & đưa khối Khóa Gù lên đầu Tab 6.
   - **Pha 2 — Khóa Tương Thích Moóc 40/45ft (`TransportCompatibilityMatrix.js`, `TractorTrailerCoupler.js`, `TrailerTwistlockInterlock.js`, `StsAttachAndSizeActions.js`):** `isTrailerCompatibleWithCargo` chặn moóc 20ft cho công 40/45ft, tự đổi cặp xe–moóc khi đổi cỡ Container & cấp đủ 4 gù cho cả Xe A & Xe B.
@@ -157,4 +162,4 @@
 - [x] Toàn bộ file code mới từ v4.0 → v4.6.1 đều `<= 250` dòng, mở đầu `@purpose`, không sinh `patch*.js` (xác minh bởi `./scripts/auto_check.ps1`).
 - [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `[LOCK-01..06]` khóa cứng) và qua `npm run architecture:gate`.
 - [x] Đã tích hợp bộ tự kiểm chứng 6 cổng `./scripts/auto_verify.ps1` và cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md` qua `./scripts/auto_log.ps1`.
-- [x] Mốc `v6.2` đã qua toàn bộ **`122/122` file Vitest (`679/679` tests)**, `npm run build`, `npm run check:dist`, Playwright Chromium 1920×1080 (`4/4`, ảnh kiểm chứng `v62_*.png`, `0` lỗi console) và giữ **0 chạm `[LOCK-01..06]`**.
+- [x] Mốc `v7.0` đã qua toàn bộ **`123/123` file Vitest (`683/683` tests, gồm 50-Seed Chaos Monte-Carlo Rapier3D WASM)**, `npm run build`, `npm run check:dist`, Playwright Chromium 1920×1080 (`4/4`, `0` lỗi console), khóa cứng lại `[LOCK-01]` và giữ **0 chạm `[LOCK-02..06]`**.
