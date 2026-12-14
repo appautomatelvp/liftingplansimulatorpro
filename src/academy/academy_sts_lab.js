@@ -12,7 +12,8 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   if (!hostEl || typeof document === 'undefined') return { destroy: () => {} };
   const isEn = lang === 'en';
   const state = {
-    fleet: 'twin_sts', mode: '40ft', twinGap: 0.400, tandemGap: 0.400,
+    fleet: 'twin_sts', mode: '40ft', isoCode: '42G1', paintHex: '#1B3B5F', multiColor: true,
+    twinGap: 0.400, tandemGap: 0.400,
     locked: true, landed: true, showHeadblock: true, showRopes: true,
     showCargo: true, showGhostISO: false, showCellGuide: false,
     highlightLiftingPoints: false, hookSwivel: 0, autoSpin: false,
@@ -54,7 +55,15 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
 
   const suite = createStsFleetSuite(state);
   scene.add(suite.group);
-  const cargoRig = createStsLabCargoAndRig(suite.mats);
+  let idleSleeping = false;
+  let lastActivityAt = performance.now();
+  let renderCount = 0;
+  const IDLE_SLEEP_MS = 1000;
+  const wakeRender = () => {
+    lastActivityAt = performance.now();
+    idleSleeping = false;
+  };
+  const cargoRig = createStsLabCargoAndRig(suite.mats, { onAsyncReady: wakeRender });
   scene.add(cargoRig.group);
 
   const applyCamera = (preset) => {
@@ -80,14 +89,6 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     return suite.group.position.y;
   };
 
-  let idleSleeping = false;
-  let lastActivityAt = performance.now();
-  let renderCount = 0;
-  const IDLE_SLEEP_MS = 1000;
-  const wakeRender = () => {
-    lastActivityAt = performance.now();
-    idleSleeping = false;
-  };
   controls.addEventListener('change', wakeRender);
   renderer.domElement.addEventListener('pointerdown', wakeRender);
   renderer.domElement.addEventListener('wheel', wakeRender, { passive: true });
@@ -113,6 +114,9 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
       const sl = hostEl.querySelector('[data-sts-tandem-gap]'); if (sl) sl.value = String(Math.round(state.tandemGap * 1000));
       pushSuite(false); return;
     }
+    const paintBtn = e.target?.closest?.('[data-sts-paint]');
+    if (paintBtn) { state.paintHex = paintBtn.getAttribute('data-sts-paint'); state.multiColor = false; pushSuite(false); return; }
+    if (e.target?.closest?.('[data-sts-multicolor]')) { state.multiColor = !state.multiColor; pushSuite(false); return; }
     if (e.target?.closest?.('[data-sts-lock-toggle]')) { state.locked = !state.locked; pushSuite(false); return; }
     if (e.target?.closest?.('[data-sts-flippers-all]')) {
       const next = STS_FLIPPER_KEYS.every((k) => state.flippers[k] < 90) ? 180 : 0;
@@ -146,8 +150,14 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     else if (el.matches?.('[data-sts-mass]')) { state.cargoTonnes = Number(el.value); syncUi(); }
   };
 
+  const onChange = (e) => {
+    const el = e.target;
+    if (el.matches?.('[data-sts-iso-select]')) { state.isoCode = el.value; pushSuite(false); }
+  };
+
   hostEl.addEventListener('click', onClick);
   hostEl.addEventListener('input', onInput);
+  hostEl.addEventListener('change', onChange);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
     const nw = Math.max(300, canvasHost.clientWidth || 720);
     const nh = Math.max(240, canvasHost.clientHeight || 480);
@@ -204,7 +214,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
       controls.removeEventListener('change', wakeRender);
       renderer.domElement.removeEventListener('pointerdown', wakeRender);
       renderer.domElement.removeEventListener('wheel', wakeRender);
-      hostEl.removeEventListener('click', onClick); hostEl.removeEventListener('input', onInput);
+      hostEl.removeEventListener('click', onClick); hostEl.removeEventListener('input', onInput); hostEl.removeEventListener('change', onChange);
       if (rafId != null) cancelAnimationFrame(rafId);
       ro?.disconnect();
       suite.dispose(); cargoRig.dispose();

@@ -1,62 +1,19 @@
-// @purpose: Giao diện HTML song ngữ VI/EN đầy đủ 100% tính năng STS.html (6 dòng thiết bị, Tandem/Twin Gap, Ramshorn Swivel, PBR Weathering, Force Chain sống, 7 góc camera)
-import { STS_SUITE_MODES, STS_FLIPPER_KEYS, computeStsTargets } from '../core/sts/StsSuiteSpecs.js';
+// @purpose: Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống)
+import { STS_FLIPPER_KEYS, computeStsTargets } from '../core/sts/StsSuiteSpecs.js';
+import { getCompatibleIsoOptionsForSts } from '../core/sts/StsIsoCargoCatalogHelper.js';
+import { CONTAINER_PAINT_SWATCHES } from '../graphics/ContainerPaintAndContrast.js';
+import { buildStsLabToAppUrl, renderForceChainHtml } from './academy_sts_lab_render.js';
 
-export function buildStsLabToAppUrl(state, lang = 'vi') {
-  const t = computeStsTargets(state.fleet || 'twin_sts', state.mode || '40ft', state.twinGap, state.tandemGap);
-  const iso = STS_SUITE_MODES[t.effMode]?.defaultIsoCode || '42G1';
-  const cargo = t.sizeFt >= 45 ? 'iso45' : (t.sizeFt <= 20 ? 'iso20' : 'iso40');
-  const attach = t.fleet === 'ohf' ? 'ohf' : ((t.fleet === 'hook_beam' || t.fleet === 'headblock' || state.highlightLiftingPoints) ? 'cable' : 'direct');
-  const qs = new URLSearchParams({
-    lang: lang === 'en' ? 'en' : 'vi',
-    cargo,
-    iso,
-    beam: 'container_spreader',
-    stsFleet: t.fleet,
-    stsMode: t.effMode,
-    stsAttach: attach,
-    twinGap: t.gap.toFixed(3),
-    tandemGap: t.tandemGap.toFixed(3),
-    hookSwivel: String(Math.round(state.hookSwivel || 0)),
-    stsLocks: state.locked ? '1' : '0',
-    stsFlippers: Object.values(state.flippers || {}).some((d) => d < 90) ? 'down' : 'up'
-  });
-  return `/app/?${qs.toString()}`;
-}
-
-export function renderForceChainHtml(report, isEn) {
-  const gCls = !report.cargoGross ? 'is-muted' : (report.cargoAirborne ? 'is-ok' : 'is-warn');
-  const gLabel = !report.cargoGross
-    ? (isEn ? 'EMPTY GEAR (0.0 t)' : 'KHÔNG HÀNG (0.0 t)')
-    : (report.cargoAirborne
-      ? (isEn ? `AIRBORNE • Yard R = 0.0 t` : `ĐANG NHẤC • Phản lực bãi = 0.0 t`)
-      : (isEn ? `ON YARD • Yard R = ${report.groundReaction.toFixed(1)} t` : `NẰM BÃI • Phản lực bãi = ${report.groundReaction.toFixed(1)} t`));
-  const stCls = report.status === 'OVERLOAD' ? 'is-over' : (report.status === 'WARN' ? 'is-warn' : 'is-ok');
-
-  const rows = report.topDownChain.map((n, idx) => {
-    const rCls = n.state === 'OVERLOAD' ? 'is-over' : (n.state === 'WARN' ? 'is-warn' : 'is-ok');
-    return `<div class="sts-fc-row">
-      <div class="sts-fc-name"><b>${idx === 0 ? '▲' : '↳'} ${n.label}</b><span>${n.tare > 0 ? `Tare ${n.tare.toFixed(1)}t · ` : ''}${n.note}</span></div>
-      <div class="sts-fc-val"><b>${n.loadBelow.toFixed(1)}/${n.swl.toFixed(0)}t</b><em class="sts-fc-pill ${rCls}">${Math.round(n.utilPct)}%</em></div>
-    </div>`;
-  }).join('');
-
-  return `<div class="sts-fc-banner ${gCls}">${gLabel} <strong class="sts-fc-pill ${stCls}">${report.status}</strong></div>
-    <div class="sts-fc-list">${rows}</div>
-    <div class="sts-fc-foot">
-      <span>${isEn ? 'Gear Tare' : 'Tự trọng Gear'}: <b>${report.totalGearTare.toFixed(1)}t</b></span>
-      <span>${isEn ? 'Net Cargo SWL' : 'SWL Hàng'}: <b>${report.netCargoSWL.toFixed(1)}t</b></span>
-      <span>${isEn ? 'Gross Hook' : 'Tổng Móc'}: <b>${report.totalHookLoad.toFixed(1)}t</b></span>
-    </div>`;
-}
+export { buildStsLabToAppUrl, renderForceChainHtml };
 
 export function renderStsLabHtml(isEn) {
   const fleets = [
-    ['twin_sts', isEn ? 'Twin-Lift SL-TL65' : 'Twin-Lift SL-TL65'],
-    ['single_sts', isEn ? 'Single SL-SL41' : 'Single SL-SL41'],
-    ['tandem_sts', isEn ? 'Tandem 2×40 / 4×20' : 'Tandem 2×40 / 4×20'],
+    ['twin_sts', 'Twin-Lift SL-TL65'],
+    ['single_sts', 'Single SL-SL41'],
+    ['tandem_sts', 'Tandem 2×40 / 4×20'],
     ['ohf', isEn ? 'OHF +2.0m Frame' : 'Khung OHF +2.0m'],
     ['hook_beam', isEn ? 'Hook Beam SL-CHB65' : 'Dầm Móc SL-CHB65'],
-    ['headblock', isEn ? 'Headblock SL-HB65' : 'Headblock SL-HB65']
+    ['headblock', 'Headblock SL-HB65']
   ];
   const cams = [
     ['hero', isEn ? '🎥 Hero 3/4' : '🎥 Góc 3/4'],
@@ -113,7 +70,16 @@ export function renderStsLabHtml(isEn) {
       </div>
 
       <div>
-        <h4 class="sts-lab-sec-title">${isEn ? '3. Twistlocks, Flippers & Ramshorn Swivel' : '3. Gù Khóa, Flippers & Xoay Móc Ramshorn'}</h4>
+        <h4 class="sts-lab-sec-title">${isEn ? '3. Real ISO Container (.glb v8.0) & Paint' : '3. Container ISO Thật (.glb v8.0) & Màu Sơn'}</h4>
+        <select class="sts-lab-select" data-sts-iso-select></select>
+        <div class="sts-lab-swatches">
+          ${CONTAINER_PAINT_SWATCHES.map((sw) => `<button type="button" class="sts-lab-swatch" data-sts-paint="${sw.hex}" title="${isEn ? sw.labelEn : sw.labelVi}" style="background:${sw.hex};"></button>`).join('')}
+          <button type="button" class="sts-lab-btn" data-sts-multicolor>${isEn ? '🎨 Multi' : '🎨 Đa màu'}</button>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="sts-lab-sec-title">${isEn ? '4. Twistlocks, Flippers & Ramshorn Swivel' : '4. Gù Khóa, Flippers & Xoay Móc Ramshorn'}</h4>
         <div class="sts-lab-grid-2" style="margin-bottom:5px;">
           <button type="button" class="sts-lab-btn" data-sts-lock-toggle></button>
           <button type="button" class="sts-lab-btn" data-sts-flippers-all></button>
@@ -131,7 +97,7 @@ export function renderStsLabHtml(isEn) {
       </div>
 
       <div>
-        <h4 class="sts-lab-sec-title">${isEn ? '4. Hoist Cycle & Visual QA Layers' : '4. Nâng Hạ Cẩu & Lớp Kiểm Tra CAD'}</h4>
+        <h4 class="sts-lab-sec-title">${isEn ? '5. Hoist Cycle & Visual QA Layers' : '5. Nâng Hạ Cẩu & Lớp Kiểm Tra CAD'}</h4>
         <div class="sts-lab-slider-row">
           <label><span>${isEn ? 'Hoist Elevation Y' : 'Cao độ nâng tời Y'}</span><b data-sts-hoist-val>0.00 m</b></label>
           <input type="range" min="0" max="4.5" step="0.05" value="0" data-sts-hoist />
@@ -156,7 +122,7 @@ export function renderStsLabHtml(isEn) {
       </div>
 
       <div>
-        <h4 class="sts-lab-sec-title">${isEn ? '5. Live Top-Down Structural Force Chain' : '5. Chuỗi Truyền Lực Sống Từ Đáy Lên Đỉnh'}</h4>
+        <h4 class="sts-lab-sec-title">${isEn ? '6. Live Top-Down Structural Force Chain' : '6. Chuỗi Truyền Lực Sống Từ Đáy Lên Đỉnh'}</h4>
         <div class="sts-lab-slider-row">
           <label><span>${isEn ? 'Gross Cargo Mass' : 'Tổng tải trọng hàng'}</span><b data-sts-mass-val>32.0 t</b></label>
           <input type="range" min="0" max="100" step="1" value="32" data-sts-mass />
@@ -181,12 +147,24 @@ export function syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, l
     const mk = b.getAttribute('data-sts-mode');
     b.classList.toggle('is-on', mk === t.effMode);
     b.disabled = isSling || (state.fleet === 'single_sts' && mk.startsWith('2x20ft')) || (state.fleet === 'ohf' && (mk === '30ft' || mk.startsWith('2x20ft'))) || (isTandem && (mk === '30ft' || mk === '45ft'));
-    if (isTandem) {
-      b.textContent = mk === '20ft' ? '2×20ft' : (mk === '40ft' ? '2×40ft' : (mk === '2x20ft_cell' ? '4×20 Cell' : (mk === '2x20ft_sep' ? '4×20 Sep' : mk)));
-    } else {
-      b.textContent = mk === '2x20ft_cell' ? 'Twin 76mm' : (mk === '2x20ft_sep' ? 'Twin 400mm' : mk);
-    }
+    b.textContent = isTandem
+      ? (mk === '20ft' ? '2×20ft' : (mk === '40ft' ? '2×40ft' : (mk === '2x20ft_cell' ? '4×20 Cell' : (mk === '2x20ft_sep' ? '4×20 Sep' : mk))))
+      : (mk === '2x20ft_cell' ? 'Twin 76mm' : (mk === '2x20ft_sep' ? 'Twin 400mm' : mk));
   });
+
+  const isoSel = hostEl.querySelector('[data-sts-iso-select]');
+  if (isoSel) {
+    const opts = getCompatibleIsoOptionsForSts(state.fleet, isSling ? '20ft' : t.effMode);
+    const optKey = `${opts.map((o) => o.isoCode).join(',')}|${isEn}`;
+    if (isoSel.dataset.optKey !== optKey) {
+      isoSel.dataset.optKey = optKey;
+      isoSel.innerHTML = opts.map((o) => `<option value="${o.isoCode}">${isEn ? o.labelEn : o.labelVi}</option>`).join('');
+    }
+    if (state.isoCode && isoSel.value !== state.isoCode) isoSel.value = state.isoCode;
+  }
+  hostEl.querySelectorAll('[data-sts-paint]').forEach((b) => b.classList.toggle('is-on', !state.multiColor && b.getAttribute('data-sts-paint') === state.paintHex));
+  hostEl.querySelector('[data-sts-multicolor]')?.classList.toggle('is-on', !!state.multiColor);
+
   const show = (sel, on) => { const e = hostEl.querySelector(sel); if (e) e.style.display = on ? 'block' : 'none'; };
   show('[data-sts-twin-gap-wrap]', t.effMode === '2x20ft_sep' && !isSling);
   show('[data-sts-tandem-gap-wrap]', isTandem);
@@ -218,17 +196,14 @@ export function syncStsLabUi(hostEl, state, suite, cargoRig, liveCargoY, isEn, l
   setTxt('[data-sts-hoist-val]', `${state.hoistY.toFixed(2)} m`);
   setTxt('[data-sts-weather-val]', `${state.weatheringPct}%`);
   setTxt('[data-sts-mass-val]', `${state.cargoTonnes.toFixed(1)} t`);
-  setTxt('[data-sts-status-pill]', `${t.equipmentSpec.code} · ${t.effMode.toUpperCase()} · SWL ${t.swlT}T · TARE ${t.tareT}T`);
+  setTxt('[data-sts-status-pill]', `${t.equipmentSpec.code} · ${t.effMode.toUpperCase()} · ${state.isoCode || '42G1'} · SWL ${t.swlT}T`);
 
   const env = suite.getEnvelopeMetrics();
   const rigTel = cargoRig.getRigTelemetry();
   const fc = suite.getForceChainReport({ showCargo: state.showCargo, cargoTonnes: state.cargoTonnes, cargoY: liveCargoY, slingAngleDeg: rigTel.angleDeg, sinTheta: rigTel.sinTheta });
   const fcEl = hostEl.querySelector('[data-sts-force-chain]');
   const fcHash = `${fc.status}|${fc.cargoAirborne}|${fc.totalHookLoad.toFixed(2)}|${fc.totalGearTare.toFixed(2)}|${fc.topDownChain.length}|${isEn}`;
-  if (fcEl && fcEl.dataset.fcHash !== fcHash) {
-    fcEl.dataset.fcHash = fcHash;
-    fcEl.innerHTML = renderForceChainHtml(fc, isEn);
-  }
+  if (fcEl && fcEl.dataset.fcHash !== fcHash) { fcEl.dataset.fcHash = fcHash; fcEl.innerHTML = renderForceChainHtml(fc, isEn); }
   const met = hostEl.querySelector('[data-sts-metrics]');
   const metHash = `${env.lengthM}|${env.widthM}|${env.cellPass}|${isEn}`;
   if (met && met.dataset.metHash !== metHash) {

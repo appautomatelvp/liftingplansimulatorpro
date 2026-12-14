@@ -82,6 +82,18 @@
 .sts-lab-slider-row input[type="range"] { width: 100%; accent-color: #f59e0b; cursor: pointer; }
 .sts-lab-inline { display: flex; gap: 6px; align-items: center; }
 
+.sts-lab-select {
+  width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid #334155;
+  background: #0f172a; color: #f8fafc; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.sts-lab-swatches { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.sts-lab-swatch {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer; padding: 0; transition: transform 0.12s, border-color 0.12s;
+}
+.sts-lab-swatch:hover { transform: scale(1.12); border-color: #fde047; }
+.sts-lab-swatch.is-on { border-color: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.4); }
+
 .sts-fc-box {
   margin-top: 5px; padding: 7px; border-radius: 8px;
   background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.2);
