@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 14:42 [feat] SafeLift3D v4.7: hoan tat dam nhieu tang 4/8 nhanh, dong bo ma sat mua/Tagline vao normal_hoist, toi uu 468 shadow casters (<1200) & Zero-Alloc contactLocals, dong bo test Kit V8.2, sach 100% VI Tab 6 & xanh 6/6 cong
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: 67b73a7
+- File: test/kit_governance_and_scripts.test.js,scripts/auto_map.ps1,scripts/auto_check.ps1,src/sim/physics/beams/MultiTierRiggingLayout.js,src/sim/physics/beams/BeamRestAndVisuals.js,src/sim/physics/beams/BeamSolidDepenetration.js,src/sim/physics/beams/HookTautSyncAndStateHelpers.js,src/sim/physics/footprint_rig.js,src/sim/physics/hoist_contacts.js,src/sim/session/prelift_reset.js,src/rigging/NormalHoistPhysicsSync.js,src/sim/physics/beams/XpbdFrameOrchestrator.js,src/sim/physics/beams/XpbdGroundAndDamping.js,src/sim/rigging/pool/ArticulatedSlingPoolFactory.js,src/sim/rigging/pool/HookBlockAndPoolBuilder.js,src/sim/physics/beams/CargoContactsAndBridleBalance.js,src/core/TaglineAndObstacleEngine.js,e2e/safelift3d_v4_aaa.spec.js,test/v47_multitier_and_perf.test.js
+
 ## 2026-12-07 14:11 [feat] Kiem toan Red-Team & gia co toan dien AI Start Kit Pro V7.5: dong bo 4 file auto_kit, du 18 cap Skills/Rules, them cong anti-drift + _INBOX_HTML + Firebase tong quat trong auto_check, chong treo Playwright --reporter=list + sua nhan trung thuc PowerShell 5.1 trong auto_verify, Zero-Edit _KIT_UPGRADE_SYNC (82 file) & bo test kit_governance_and_scripts.test.js (108/108 Vitest 612 tests + Playwright xanh)
 - Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
 - File: auto_kit/debug.md,auto_kit/upgrade.md,auto_kit/ship.md,auto_kit/secure.md,.agents/skills/*,.cursor/rules/*,scripts/auto_check.ps1,scripts/auto_handoff.ps1,scripts/auto_verify.ps1,scripts/auto_export_kit_sync.ps1,test/kit_governance_and_scripts.test.js,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md

@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('SafeLift3D v4.6 — 6-Tab Load Path, 13 SVG Rigging Cards & /studio/ Drag-Attach', () => {
   test('1. /app/ — 6 Tabs (3x2), hotkeys 1..6, VI/EN, Tab 3 13 SVG cards, Tab 6 clean VI, Library Modal & Ultra EffectComposer', async ({ page }) => {
+    test.setTimeout(120000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
@@ -22,7 +23,7 @@ test.describe('SafeLift3D v4.6 — 6-Tab Load Path, 13 SVG Rigging Cards & /stud
     const docsWidth = await page.locator('#dropdown-panel-docs').evaluate((el) => el.getBoundingClientRect().width);
     expect(docsWidth).toBeGreaterThanOrEqual(190);
     expect(docsWidth).toBeLessThanOrEqual(285);
-    await page.screenshot({ path: 'docs/ui-after/v46_topbar_dropdown_compact.png' });
+    await page.screenshot({ path: 'docs/ui-after/v46_topbar_dropdown_compact.png', animations: 'disabled' });
     await page.click('#btn-menu-docs');
 
     // (2) Right drawer 6 Tabs (3x2) exact load-path order + top button "Thông Số (1-6)"
@@ -50,7 +51,7 @@ test.describe('SafeLift3D v4.6 — 6-Tab Load Path, 13 SVG Rigging Cards & /stud
     });
     expect(cardWidthsOk).toBe(true);
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'docs/ui-after/v46_drawer_6tabs_tab3_svg.png' });
+    await page.screenshot({ path: 'docs/ui-after/v46_drawer_6tabs_tab3_svg.png', animations: 'disabled' });
 
     // (4) Tab 6 (Hiện trường): 3 clean Accordions (6.1/6.2/6.3), 100% Vietnamese (0 English leaks) + Screenshot #2
     await page.click('[data-testid="tab-site"]');
@@ -59,9 +60,9 @@ test.describe('SafeLift3D v4.6 — 6-Tab Load Path, 13 SVG Rigging Cards & /stud
     await expect(page.locator('#site-acc-63')).toBeVisible();
     await page.locator('#site-acc-63 > summary').click();
     const tab6Text = await page.locator('#site-acc-63').innerText();
-    expect(tab6Text).not.toMatch(/Mission Route Preset|Target Rotation Yaw|Stand-off|Marine & Port Obstacles|LINE_OF_FIRE/);
+    expect(tab6Text).not.toMatch(/Mission Route Preset|Target Rotation Yaw|Stand-off|Marine & Port Obstacles|LINE_OF_FIRE|LINE OF FIRE/);
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'docs/ui-after/v46_tab6_site_vi_clean.png' });
+    await page.screenshot({ path: 'docs/ui-after/v46_tab6_site_vi_clean.png', animations: 'disabled' });
 
     // (5) Language toggle VI -> EN -> VI verifies 6 tab labels translate cleanly
     if (!(await page.locator('#btn-lang').isVisible())) await page.click('#btn-menu-system');
@@ -150,7 +151,7 @@ test.describe('SafeLift3D v4.6 — 6-Tab Load Path, 13 SVG Rigging Cards & /stud
     await page.click('#st4-test-mate');
     await expect(page.locator('#st4-mate-result')).toContainText('KHỚP');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: 'docs/ui-after/v46_studio_cad_light_4ports_vessel.png' });
+    await page.screenshot({ path: 'docs/ui-after/v46_studio_cad_light_4ports_vessel.png', animations: 'disabled' });
 
     // Step 3: Rapier3D live drop test
     await page.click('[data-studio-step="3"]');

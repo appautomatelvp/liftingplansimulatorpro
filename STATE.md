@@ -59,6 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT V4.7 (`draft/safelift3d-v4-7-physics-perf-133007122026` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `109/109` Vitest `616` tests + Build + Playwright `3/3` `0` lỗi console):**
+  - Khơi thông cổng Kit V8.2 (`kit_governance_and_scripts.test.js` 5/5) và tự lọc thư mục `.gitignore` khỏi `auto_map.ps1`/`auto_check.ps1` (`660` file sạch).
+  - Hoàn tất cơ học dầm nhiều tầng 4/8 điểm (`MultiTierRiggingLayout.js`, `BeamRestAndVisuals.js`, `BeamSolidDepenetration.js`, `footprint_rig.js`, `prelift_reset.js`), nâng `spatial8`/`inline8` `>= 2.0m` cân bằng đủ 8 nhánh.
+  - Đồng bộ ma sát Khô/Mưa ướt & lực ghìm Tagline đơn phương vào `normal_hoist` (`NormalHoistPhysicsSync.js` ↔ `XpbdFrameOrchestrator.js` & `XpbdGroundAndDamping.js`).
+  - Tối ưu 60 FPS iGPU: giảm pool cáp còn `36×32` + tắt đổ bóng phụ (`468` `shadowCasters < 1200`), Zero-Alloc cache 29 điểm `contactLocals`, vá sạch `VÙNG NGUY HIỂM` Tab 6 & ổn định screenshot E2E.
 - **✅ ĐÃ HOÀN TẤT V4.6.1 (KIỂM TOÁN ỔN ĐỊNH, ĐỒNG BỘ RULE ANTIGRAVITY + CURSOR & DỌN CODE CHẾT):**
   - Đồng bộ & vá cắt xén 24 KB: `AGENTS.md` (`15.3 KB`), `GEMINI.md` (`1.1 KB` pointer), `.cursor/rules/auto_kit.mdc` (`15.4 KB`, bỏ `.cursorrules` trùng lặp); bật `trigger: always_on` cho `.agents/rules/safelift3d_v4_*.md` và khóa cứng lại `[LOCK-01..06]`.
   - Xóa `src/styles/composer_modal.css`, `src/utils/localCadVault.js`, ~142 dòng HTML ẩn & ~105 dòng listener chết trong `app/index.html` + `src/sim/library/core.js`, dọn `docs/ui-after/` cũ & `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (giữ 2 JSON `specs/example_*.manifest.json` cho Golden Test). Xanh 6/6 cổng (`107/107` Vitest `606` tests + Playwright `2/2`).
@@ -80,4 +85,4 @@
 - [x] Toàn bộ file code mới từ v4.0 → v4.6.1 đều `<= 250` dòng, mở đầu `@purpose`, không sinh `patch*.js` (xác minh bởi `./scripts/auto_check.ps1`).
 - [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `[LOCK-01..06]` khóa cứng) và qua `npm run architecture:gate`.
 - [x] Đã tích hợp bộ tự kiểm chứng 6 cổng `./scripts/auto_verify.ps1` và cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md` qua `./scripts/auto_log.ps1`.
-- [x] Mốc `v4.6.1` đã qua toàn bộ **`107/107` file Vitest (`606` tests)**, `npm run build`, `npm run check:dist` và Playwright Chromium (`0` lỗi console).
+- [x] Mốc `v4.7` đã qua toàn bộ **`109/109` file Vitest (`616` tests)**, `npm run build`, `npm run check:dist` và Playwright Chromium (`3/3`, `0` lỗi console).

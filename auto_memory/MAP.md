@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 14:36 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 0868236 feat(v4.7): sync rain friction and unilateral tagline pull into normal_hoist (5 minutes ago)
-Tổng: 662 file, 118483 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 14:42 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 67b73a7 perf(v4.7): cut sling shadowCasters to 468 (<1200) and zero-alloc contactLocals (6 minutes ago)
+Tổng: 662 file, 118484 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2884 dòng)
@@ -99,7 +99,7 @@ Tổng: 662 file, 118483 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/saas-accessibility.spec.js` | 151 |  |
 | `e2e/safelift3d_31b.spec.js` | 97 | Kiểm thử E2E trên Chromium thật cho SafeLift3D 3.1B+3.1C (mặc định Ẩn Hết, CAD Edges đồng nhất, Flat Rack gập vách 0mm xuyên OOG, Reefer 40ft, màu tương phản nền & Cẩm nang 17 khối ảnh 3/4 xoay 3D) |
 | `e2e/safelift3d_32_iso_library.spec.js` | 294 | Kiểm thử E2E thực tế trên Chromium cho SafeLift3D 3.2 (10 họ · 35 mã ISO · 46 .glb, khóa cứng kích thước ISO 668, 42R1/L5R1, 28U1 bạt động, 42U6 mở/đóng nắp, 22P1, 4EG1, 22T8/42T6 bồn trắng, Cẩm nang 3D & 0 lỗi console) ⚠️>250 |
-| `e2e/safelift3d_v4_aaa.spec.js` | 163 | Full Playwright E2E Self-Check for SafeLift3D v4.6 (6-Tab 3x2 load-path + hotkeys 1..6 + VI/EN, Tab 3 13 SVG 2-col cards, Tab 6 VI clean, /studio/ drag-drop 3D pad-eyes + 4-corner symmetry + RoomEnvironment CAD lighting + originRule sync, Ultra EffectComposer & 4 1080p screenshots) |
+| `e2e/safelift3d_v4_aaa.spec.js` | 164 | Full Playwright E2E Self-Check for SafeLift3D v4.6 (6-Tab 3x2 load-path + hotkeys 1..6 + VI/EN, Tab 3 13 SVG 2-col cards, Tab 6 VI clean, /studio/ drag-drop 3D pad-eyes + 4-corner symmetry + RoomEnvironment CAD lighting + originRule sync, Ultra EffectComposer & 4 1080p screenshots) |
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
