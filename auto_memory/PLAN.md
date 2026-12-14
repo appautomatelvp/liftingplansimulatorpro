@@ -1,6 +1,6 @@
 # SafeLift3D v5.7 — Tích Hợp Kép `STS.html` (Tab 3 `/academy/` + Thay Thế 100% STS `/app/`), Tổng Diệt Xuyên Khối 3D (Ti Ben + Khoang Sàn Thật) & Đại Tu Demo Full-Track Khớp Beat
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE`
 - **Nhánh thực thi:** `draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo` (tách sạch từ `v5.6` `d98891a`, đã nén backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-201514122026 (test - safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo).zip`).
 - **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`); `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng**; **0% thương hiệu hãng thứ 3** (lọc sạch `'Crosby'` & `'Evergreen'` từ `STS.html`); `shadowCasters < 1200`; `disposeObject3D` sạch VRAM.
 
@@ -36,7 +36,7 @@
     - Xây đủ **8 Hồi kịch tính** (`Hồi 1` Hero + Time-Lapse + CAD/X-Ray; `Hồi 2` Twistlock Macro STS/Moóc + Nhớm cáp + Overlays 3D; `Hồi 3` Trọn chu trình Gắp–Chuyển–Hạ `<= 5 mm`–Khóa 4/4 gù; `Hồi 4` Kéo lệch CoG nghiêng một bên `|tilt| >= 6°` + cảnh báo + cân bằng lại; `Hồi 5` Bão cấp 8–9 `>= 18 m/s` + mưa lớn + đèn pha; `Hồi 6` Dịch bãi trống an toàn + Cắt 1 nhánh cáp đúng cú drop nhạc + Zoom va chạm XPBD/tia lửa/bụi/móp; `Hồi 7` Hoàng hôn hồi phục 100% + hạ đặt & khóa gù; `Hồi 8` Outro cuối bài + Snapshot/Restore 100% kể cả góc Ti Ben & CoG).
     - Nâng cấp `DemoHudOverlay.js` hiển thị `MM:SS / MM:SS`, thanh tiến độ và **8 nút nhảy nhanh `Hồi 1..8`**.
 
-- [ ] **Pha 5 — Dọn Inbox `STS.html`, Kiểm Chứng 6/6 Cổng & Chụp Ảnh E2E 1920×1080:**
+- [x] **Pha 5 — Dọn Inbox `STS.html`, Kiểm Chứng 6/6 Cổng & Chụp Ảnh E2E 1920×1080:**
   - Di chuyển `_INBOX_HTML/01_NEW_FEATURES/STS.html` → `_INBOX_HTML/02_DONE/STS.html` (sạch cảnh báo inbox `auto_check.ps1`).
   - Tạo Golden Test `test/v57_sts_dual_zero_clip_and_fulltrack_demo.test.js` (`< 240` dòng), cập nhật `test/academy_2d_hub.test.js`, `test/demo_mode_beat_sync.test.js` & `e2e/v50_fleet_decals_twistlock.spec.js` chụp đủ bộ ảnh 1920×1080 (Tab 3 `/academy/`, STS mới trong `/app/` direct & cable pad-eyes, `CONTAINER_TIPPER_40FT` `0°` & `25°`, kiểm chứng 0 xuyên `FLATBED/LOWBED/STEP_DECK`, Demo Full-Track Hồi 2/4/5/6).
   - Chạy `./scripts/auto_verify.ps1 -WithE2E` xanh **6/6 cổng**, xác minh `0 diff` trên `[LOCK-01..06]`, đồng bộ `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `HANDOFF.md`, `CANVAS_BRIDGE_BLUEPRINT.md` và chốt commit sạch.

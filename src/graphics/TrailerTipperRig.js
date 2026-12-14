@@ -221,9 +221,12 @@ export function applyTipperAngleInScene({ scene, state, phy, layout = null, angl
       deckY: rig.transform.deckY, cargoH: Number(state.H) || 2.591,
       rigPos: rig.transform.rigPos, rigYawRad: rig.transform.rigYawRad || Math.PI * 0.5
     });
+    if (state) state._tipperCargoPose = clamped > 0.1 ? { ...pose.cargoWorldPos, rad: pose.angleRad } : null;
     phy.cargoPos.set?.(pose.cargoWorldPos.x, pose.cargoWorldPos.y, pose.cargoWorldPos.z);
     const half = pose.angleRad * 0.5;
     phy.cargoQuat.set?.(0, 0, Math.sin(half), Math.cos(half));
+  } else if (state && clamped <= 0.1) {
+    state._tipperCargoPose = null;
   }
   return res;
 }

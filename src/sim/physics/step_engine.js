@@ -322,6 +322,12 @@
         }
 
         function applyLockedPose() {
+            if (state._tipperCargoPose && (Number(state.transportTipperAngleDeg) || 0) > 0.1) {
+                const tp = state._tipperCargoPose;
+                phy.cargoPos.set(tp.x, tp.y, tp.z);
+                phy.cargoQuat.set(0, 0, Math.sin(tp.rad * 0.5), Math.cos(tp.rad * 0.5));
+                phy.cargoOmega.set(0, 0, 0); phy.cargoVel.set(0, 0, 0); phy.groundClearance = 0; return;
+            }
             const slopeDeg = Math.max(0, Math.min(5, Number(state.groundSlopeDeg) || 0));
             const eul = new THREE.Euler(
                 THREE.MathUtils.degToRad(state.cargoPitchTrimDeg),

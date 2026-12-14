@@ -35,6 +35,18 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(450);
     await page.screenshot({ path: 'docs/ui-after/v54_1_roro_3piece.png' });
 
+    // v5.7 Capture 3: CONTAINER_TIPPER_40FT at 0° (flat, 0mm clip) & 25° (4-stage hydraulic ram extended!)
+    await page.selectOption('#sel-transport-trailer-a', 'CONTAINER_TIPPER_40FT');
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.tipperRigs?.A), { timeout: 20000 });
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: 'docs/ui-after/v57_3_tipper_0deg.png' });
+    await page.evaluate(() => {
+      const inp = document.getElementById('inp-tipper-angle');
+      if (inp) { inp.value = '25'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: 'docs/ui-after/v57_3b_tipper_25deg.png' });
+
     // v5.6 Capture 1: Highway 04 + SKELETON_40FT_STRAIGHT -> 4/4 badge, bolster twistlocks <=3mm & hidden ground dunnage!
     await page.selectOption('#sel-transport-trailer-a', 'SKELETON_40FT_STRAIGHT');
     await page.selectOption('#sel-transport-tractor-a', '04_VN_ASIA_CABOVER_6X4_HEAVY');
@@ -48,7 +60,7 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     expect(dunnageHidden).toBe(true);
     await page.screenshot({ path: 'docs/ui-after/v56_1_twistlock_empty_lift.png' });
 
-    // v5.6 Capture 4: Switch to trailer_to_trailer & launch Cinematic Demo v5.6 -> verify 0° flat ground & T2T branch active!
+    // v5.7 Capture 4: Switch to trailer_to_trailer & launch Full-Track 8-Act Demo -> verify 0° flat ground & 8 chapter pills!
     await page.click('[data-transport-mode="trailer_to_trailer"]');
     await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), { timeout: 20000 });
     await page.waitForTimeout(450);
@@ -56,11 +68,14 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     await page.waitForTimeout(1400);
     const demoState = await page.evaluate(() => ({
       slopeDeg: window.__LIFTING_RUNTIME__?.state?.groundSlopeDeg ?? 0,
-      active: Boolean(window.__LIFTING_RUNTIME__?.state?.demoActive)
+      active: Boolean(window.__LIFTING_RUNTIME__?.state?.demoActive),
+      chapterCount: document.querySelectorAll('#demo-chapters-row .demo-chapter-pill').length,
+      timeText: document.getElementById('demo-time-label')?.textContent || ''
     }));
     expect(demoState.active).toBe(true);
     expect(demoState.slopeDeg).toBe(0);
-    await page.screenshot({ path: 'docs/ui-after/v56_4_demo_t2t_touchdown_lock.png' });
+    expect(demoState.chapterCount).toBe(8);
+    await page.screenshot({ path: 'docs/ui-after/v57_4_demo_fulltrack_8acts.png' });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
     const isClosedAfterDemo = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
@@ -105,27 +120,37 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     expect(errors, `Console/page errors detected in /app/: ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('3. /app/ activates 100% default 3D STS Fleet CAD GLB seated flush on 42G1 container roof & UI variant selector', async ({ page }) => {
-    test.setTimeout(90000);
+  test('3. /app/ activates 100% STS.html ISO Spreader (Direct & Cable Pad-Eyes) + /vi/cam-nang/ Tab 3 STS 3D Lab', async ({ page }) => {
+    test.setTimeout(100000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader', { waitUntil: 'domcontentloaded' });
+    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader&stsFlippers=down', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
-    await page.waitForFunction(() => {
-      let found = false;
-      window.sceneRenderer?.scene?.traverse?.((o) => { if (o.userData?.isStsCadModel) found = true; });
-      return found;
-    }, { timeout: 25000 });
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('ISO_STS_Spreader_Root')), { timeout: 20000 });
     const isClosedSts = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
     if (isClosedSts) await page.click('#btn-toggle-drawer');
     await page.click('[data-testid="tab-rig"]');
     await expect(page.locator('#sts-fleet-cad-select')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('#btn-sts-flippers-toggle')).toBeVisible({ timeout: 6000 });
     await page.waitForTimeout(500);
-    await page.screenshot({ path: 'docs/ui-after/v56_3_sts_fleet_cad_3d.png' });
-    expect(errors, `Console/page errors in STS CAD view: ${errors.join(' | ')}`).toEqual([]);
+    await page.screenshot({ path: 'docs/ui-after/v57_2_app_sts_iso_direct.png' });
+
+    await page.click('#btn-sts-attach-cable');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'docs/ui-after/v57_2b_app_sts_cable_padeyes.png' });
+
+    // Tab 3 STS 3D Lab on /vi/cam-nang/ (Lazy-Loaded!)
+    await page.goto('/vi/cam-nang/', { waitUntil: 'domcontentloaded' });
+    await page.click('[data-academy-tab="sts"]');
+    await expect(page.locator('[data-sts-canvas] canvas')).toBeVisible({ timeout: 15000 });
+    await page.click('[data-sts-lugs-toggle]');
+    await page.click('[data-sts-cam="hero"]');
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'docs/ui-after/v57_1_academy_sts_tab3.png' });
+    expect(errors, `Console/page errors in STS v5.7 views: ${errors.join(' | ')}`).toEqual([]);
   });
 
   test('2. /academy/ verifies 45G1 dynamic CSC/Seal/Anatomy + 28U1 Half-Height 0 tags above roof + 22T6 ISO Tank', async ({ page }) => {

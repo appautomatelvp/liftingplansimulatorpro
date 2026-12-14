@@ -131,7 +131,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
     const t = resolveStsIsoTargets({ mode: state.mode, hasTwinLift: true });
     if (preset === 'top') { camera.position.set(0.01, 16.5, 0.01); controls.target.set(0, 0.4, 0); }
     else if (preset === 'end') { camera.position.set(t.xOuter + 2.8, 1.35, 2.7); controls.target.set(t.xOuter, 0.25, 0.7); }
-    else if (preset === 'lug') { camera.position.set(t.xOuter - 1.4, -0.35, 2.35); controls.target.set(t.xOuter - 0.04, 0.18, 0.875); }
+    else if (preset === 'lug') { camera.position.set(t.xOuter - 2.2, 1.35, 3.8); controls.target.set(t.xOuter - 0.15, 0.25, 0.7); }
     else { camera.position.set(t.xOuter * 1.35 + 2.6, 4.8, 9.6); controls.target.set(0, 0.25, 0); }
     controls.update();
   };

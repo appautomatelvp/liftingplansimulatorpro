@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 20:46 [feat] SafeLift3D v5.7: Dual STS.html integration (Academy Tab 3 Lazy-Load + 100% /app/ STS & 40T Pad-Eyes), 4-stage Tipper rig 0-45deg, 17-trailer Clear Deck Envelope + real sub-mesh AABB, Full-Track 8-Act Beat Demo (165s) & archive STS.html
+- Nhánh: draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo | Commit trước đó: 96fdd3a
+- File: StsSpreaderIsoSpecs.js,StsSpreaderIsoBuilder.js,academy_sts_lab.js,StsSpreaderMeshBuilder.js,TrailerTipperRig.js,MeshPenetrationGuard.js,DemoTimelineScript.js,DemoTransportTimeline.js,DemoDirector.js
+
 ## 2026-12-14 20:03 [feat] Hoan tat SafeLift3D v5.6: khoa khit gu <=3mm, diet trung EMPTY LIFT ONLY, dan than tru 24x8 & chom cau 12x12 ISO Tank, bat 100% Ngang STS 3D CAD moi (?v=v56), dai tu Demo dien anh 6 goc quay/4 kich ban, xoa 2 shim chet & xanh 6/6 cong (116/116 Vitest 649 tests + Playwright 1080p 3/3)
 - Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit trước đó: 544f333
 - File: TractorTrailerCoupler.js,TransportRigBuilder.js,TrailerTwistlockVisuals.js,CurvedSurfaceDecalHelper.js,SurfaceConformalDecal.js,ContainerMaritimeTagsHook.js,SafeLiftTagCatalog.js,MaritimeTagRandomizer.js,StsFleetCatalog.js,StsFleetCadLoader.js,StsSpreaderMeshBuilder.js,StsAndBeamModeUi.js,DemoTransportTimeline.js,DemoTimelineScript.js,DemoCameraRig.js,DemoSmoothTransitions.js,DemoTransportActions.js,DemoDirector.js,DemoHudOverlay.js,SYSTEM_3D_SPECS_AND_LINKING_SPEC.md,v56_twistlock_align_tank_sts_and_cinematic_demo.test.js

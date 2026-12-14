@@ -1,7 +1,19 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.6
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.7 (NÂNG CẤP TỪ SAFELIFT3D v5.6)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0A. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.7 (TÍCH HỢP KÉP `STS.html` + TI BEN 4 ĐỐT + CLEAR DECK 17 MOÓC + FULL-TRACK 8 HỒI)
+- **Tích hợp kép lõi `STS.html` chuẩn ISO 668 / ISO 1161 (`StsSpreaderIsoSpecs.js`, `StsSpreaderPartsHelper.js`, `StsSpreaderMainFrameHelper.js`, `StsSpreaderArticulation.js`, `StsSpreaderIsoBuilder.js`):**
+  - Lọc sạch 100% 2 thương hiệu hãng trong `STS.html` (`Crosby`, `Evergreen`) → 0% thương hiệu thứ 3; đủ 6 chế độ ống lồng (`20ft / 30ft / 40ft / 45ft / 2x20ft_cell / 2x20ft_sep`), 4/8 gù stadium rèn `0°↔90°`, 4 cánh V-Scoop Flippers `0°↔180°` không xuyên khổ `2.438 m`, tủ HPU, dải LED tín hiệu, Twin-Lift Drop Box và 4 tai cẩu hàn lõm **40T OOG Pad-Eyes** tại chính xác `X = ±(xOuter - 0.035)`, `Y_pin = +0.1742 m` (trong `/app/` tại `Y = -0.1658 m`), `Z = ±0.875 m`.
+  - **Tab 3 độc lập ở `/academy/` & `/vi/cam-nang/` (`academy_sts_lab.js`, `academy_sts_lab_ui.js`, `academy_sts_lab.css`):** Lazy-Load `0 KB` Three.js khi chưa mở Tab 3, dọn sạch WebGLRenderer/VRAM khi rời tab, đủ điều khiển tương tác & nút 1 chạm đẩy thẳng cấu hình sang `/app/`.
+  - **Thay thế 100% Ngáng STS bên trong `/app/` (`StsSpreaderMeshBuilder.js`, `LiftPointAnchorsAndSpecs.js`, `hoist_contacts.js`, `UnifiedShackleSync.js`, `StsUnifiedPhysicsAdapter.js`, `StsAndBeamModeUi.js`):** Khớp gù nóc container `<= 3 mm`, giữ nguyên OHF `+2.0 m`, và khóa tâm chốt Ma ní & cáp 4 nhánh vào đúng lỗ **Lifting Points (Pad-Eyes)** với sai số `<= 4 mm` trên đủ cỡ `20/30/40/45ft/Twin`.
+- **Tổng diệt xuyên khối 3D (`TrailerTipperRig.js`, `MeshPenetrationGuard.js`, `TransportCompatibilityMatrix.js`, `CompassAndHomePadMarks.js`):**
+  - **`CONTAINER_TIPPER_40FT`:** Bóc sạch khung ben vàng & ti ben đóng băng cao `4.70 m` trong `.glb`, dựng **Cụm Khung Ben + Ti Ben Thủy Lực 4 Đốt** xoay quanh bản lề đuôi `0° ↔ 45°` (mặc định `0°` phẳng 100%, 0 mm xuyên container; kéo thanh trượt `Góc nâng Ti Ben` trong Tab 6 nghiêng đồng bộ khung ben, 4 đốt ti ben, container khóa gù & collider mặt nghiêng Rapier3D).
+  - **Khoang Sàn Trống Thực (`Clear Deck Envelope`) cho đủ 17 moóc:** Đo trực tiếp vách chắn đầu (`FLATBED/DROPSIDE/COIL`), bậc cổ ngỗng & cầu dẫn (`LOWBED_5AXLE_RAMPS` `9.30 m` chặn container 40ft, `RGN` `8.75 m`, `STEP_DECK` `12.48 m`) → kẹp hàng cách mọi vách/bậc `>= 40 mm`; kiểm toán Real Sub-Mesh AABB Đầu kéo ↔ Rơ-moóc `<= 5 mm`; dịch 4 dấu chữ L sàn sang bãi hạ (`trailer_to_ground`) và ẩn sạch dưới gầm bánh xe (`trailer_to_trailer`).
+- **Chế độ Demo Full-Track 8 Hồi (`DemoTimelineScript.js`, `DemoTransportTimeline.js`, `DemoDirector.js`, `DemoHudOverlay.js`):** Xóa trần `38–40 s`, chuẩn hóa `tNorm ∈ [0, 1]` khớp 100% `audio.duration` (dự phòng `165.0 s`), khóa `slopeDeg === 0`, 8 Hồi có kéo lệch CoG nghiêng `>= 6°`, bão `>= 18 m/s`, cắt 1 cáp XPBD đúng cú drop nhạc trên bãi trống an toàn (0% rủi ro đè xe), hồi phục hoàng hôn + Snapshot/Restore 100% kể cả góc Ti Ben & CoG; HUD hiển thị `MM:SS / MM:SS` + 8 nút `Hồi 1..8`.
 
 ---
 
