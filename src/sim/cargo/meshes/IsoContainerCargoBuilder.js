@@ -10,7 +10,7 @@ import {
   loadIsoContainerGlb
 } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
-import { detectSceneBgMode, resolveSmartColorForContext } from '../../../graphics/SmartContainerColorPolicy.js';
+import { detectSceneBgMode, resolveSmartColorForContext, pickAutoContrastContainerHex } from '../../../graphics/SmartContainerColorPolicy.js';
 import {
   syncOpenTopRoofBows,
   setFlatRackEndWallsProgress,
@@ -169,11 +169,9 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const paintOpts = { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly };
   state.isoCode = spec.isoCode;
   const bgMode = detectSceneBgMode();
-  const activeColor = resolveSmartColorForContext({
-    category: spec.category,
-    currentColor: state.containerColor,
-    bgMode
-  });
+  const activeColor = state.autoContrast !== false
+    ? pickAutoContrastContainerHex({ category: spec.category, presetId: bgMode === 'dark' ? 'dark_studio' : 'industrial_daylight', slotIndex: 0 })
+    : resolveSmartColorForContext({ category: spec.category, currentColor: state.containerColor, bgMode });
   state.containerColor = activeColor;
 
   const cached = getCachedIsoContainerClone(url, glbOpts);
@@ -208,11 +206,10 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
             if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
           }
         }
-        const liveColor = resolveSmartColorForContext({
-          category: spec.category,
-          currentColor: state.containerColor,
-          bgMode: detectSceneBgMode()
-        });
+        const liveBg = detectSceneBgMode();
+        const liveColor = state.autoContrast !== false
+          ? pickAutoContrastContainerHex({ category: spec.category, presetId: liveBg === 'dark' ? 'dark_studio' : 'industrial_daylight', slotIndex: 0 })
+          : resolveSmartColorForContext({ category: spec.category, currentColor: state.containerColor, bgMode: liveBg });
         state.containerColor = liveColor;
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);

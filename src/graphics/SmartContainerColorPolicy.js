@@ -44,6 +44,18 @@ const DEFAULT_DARK_BY_CATEGORY = Object.freeze({
   tank: '#1B3B5F'
 });
 
+export const AUTO_CONTRAST_DARK_BG_POOL = Object.freeze(['#2563EB', '#DC2626', '#059669', '#E2E8F0']);
+export const AUTO_CONTRAST_LIGHT_BG_POOL = Object.freeze(['#991B1B', '#1E3A8A', '#065F46', '#334155']);
+const REEFER_THERMAL_POOL = Object.freeze(['#F1F5F9', '#CBD5E1', '#E2E8F0', '#F8FAFC']);
+const CATEGORY_SLOT_SEED = Object.freeze({ dry: 0, flatrack: 1, opentop: 1, halfheight: 1, hardtop: 2, bulk_vent: 2, openside_pw: 0, platform: 3, tank: 0, reefer: 0 });
+
+export function computeContrastRatio(hexA, hexB) {
+  const l1 = computeRelativeLuminance(hexA);
+  const l2 = computeRelativeLuminance(hexB);
+  const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 export function detectSceneBgMode(presetId = null) {
   const id = String(
     presetId ||
@@ -51,7 +63,35 @@ export function detectSceneBgMode(presetId = null) {
     (typeof document !== 'undefined' ? document.getElementById('sel-gfx-preset')?.value : null) ||
     'industrial_daylight'
   ).toLowerCase();
-  return (id === 'dark_studio' || id === 'night') ? 'dark' : 'light';
+  return (id === 'dark_studio' || id === 'night' || id === 'neutral_studio_dark') ? 'dark' : 'light';
+}
+
+/**
+ * Pure WCAG Auto-Contrast Container Color Picker (v6.1):
+ * - Dark bg (L < 0.25): rotates vivid high-contrast tones distinct from dark backdrop & #E69E0C spreader.
+ * - Light bg (L >= 0.25): rotates deep marine tones (CR >= 3.5:1).
+ * - Protects Reefer thermal white/silver & keeps ISO Tank barrel stainless (returns frame paint only).
+ * - Rotates distinct colors per slotIndex for Twin 2x20ft / Tandem 2x40ft / Quad 4x20ft.
+ */
+export function pickAutoContrastContainerHex({
+  category = 'dry',
+  bgHex = null,
+  bgLuminance = null,
+  presetId = null,
+  slotIndex = 0
+} = {}) {
+  const cat = String(category || 'dry').toLowerCase();
+  const idx = Math.max(0, Math.floor(Number(slotIndex) || 0));
+  if (cat === 'reefer') return REEFER_THERMAL_POOL[idx % REEFER_THERMAL_POOL.length];
+
+  let lum = Number.isFinite(bgLuminance) ? Number(bgLuminance) : null;
+  if (lum === null && bgHex) lum = computeRelativeLuminance(bgHex);
+  if (lum === null) lum = detectSceneBgMode(presetId) === 'dark' ? 0.015 : 0.72;
+
+  const isDarkBg = lum < 0.25;
+  const pool = isDarkBg ? AUTO_CONTRAST_DARK_BG_POOL : AUTO_CONTRAST_LIGHT_BG_POOL;
+  const seed = CATEGORY_SLOT_SEED[cat] ?? 0;
+  return pool[(seed + idx) % pool.length];
 }
 
 export function getSmartPaletteForContainer(category = 'dry', bgMode = 'light') {

@@ -1,6 +1,7 @@
 // @purpose: Bộ điều khiển đổi màu tương phản tức thì 0ms (0 rebuild) cho 4 nhóm độc lập (Container WCAG 2.1, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral
 import * as THREE from 'three';
 import { applyContainerPaintAndContrast } from './ContainerPaintAndContrast.js';
+import { pickAutoContrastContainerHex } from './SmartContainerColorPolicy.js';
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 
 export const CONTRAST_STORAGE_KEY = 'safelift_contrast_theme_v1';
@@ -36,10 +37,11 @@ export const CONTRAST_COLOR_GROUPS = Object.freeze({
 });
 
 export const DEFAULT_CONTRAST_THEME = Object.freeze({
-  container: '#1C4E80',
+  container: '#1E3A8A',
   spreader: '#E69E0C',
   vehicle: '#1E3A8A',
   rigging: '#CBD5E1',
+  autoContrast: true,
   subtleEdges: true,
   studioMode: 'default'
 });
@@ -148,9 +150,33 @@ export function createFleetContrastThemeController(win = typeof window !== 'unde
 
   const setGroupColor = (groupId, hex) => {
     if (!CONTRAST_COLOR_GROUPS[groupId] || !isPaintableHex(hex)) return null;
+    if (groupId === 'container') theme.autoContrast = false;
     theme[groupId] = hex;
     saveTheme(theme);
-    return applyFleetGroupColor(groupId, hex, getContext());
+    const ctx = getContext();
+    if (groupId === 'container' && ctx.state) ctx.state.autoContrast = false;
+    return applyFleetGroupColor(groupId, hex, ctx);
+  };
+
+  const syncAutoContrast = (presetId = null) => {
+    if (!theme.autoContrast) return null;
+    const ctx = getContext();
+    const spec = resolveIsoSpecFromState(ctx.state || {});
+    const livePreset = presetId || (theme.studioMode !== 'default' ? theme.studioMode : win?.envManager?.currentPresetId);
+    const hex = pickAutoContrastContainerHex({ category: spec?.category || 'dry', presetId: livePreset, slotIndex: 0 });
+    theme.container = hex;
+    if (ctx.state) ctx.state.autoContrast = true;
+    saveTheme(theme);
+    return applyFleetGroupColor('container', hex, ctx);
+  };
+
+  const setAutoContrast = (enabled) => {
+    theme.autoContrast = Boolean(enabled);
+    const ctx = getContext();
+    if (ctx.state) ctx.state.autoContrast = theme.autoContrast;
+    saveTheme(theme);
+    if (theme.autoContrast) return syncAutoContrast();
+    return null;
   };
 
   const setSubtleEdges = (enabled) => {
@@ -168,6 +194,7 @@ export function createFleetContrastThemeController(win = typeof window !== 'unde
     saveTheme(theme);
     if (presetId !== 'default') win?.envManager?.applyPreset?.(presetId);
     setSubtleEdges(theme.subtleEdges);
+    if (theme.autoContrast) syncAutoContrast(presetId);
     return presetId;
   };
 
@@ -175,14 +202,18 @@ export function createFleetContrastThemeController(win = typeof window !== 'unde
     theme = { ...DEFAULT_CONTRAST_THEME };
     saveTheme(theme);
     const ctx = getContext();
+    if (ctx.state) ctx.state.autoContrast = true;
     for (const gid of Object.keys(CONTRAST_COLOR_GROUPS)) applyFleetGroupColor(gid, theme[gid], ctx);
     setSubtleEdges(true);
+    syncAutoContrast();
     return { ...theme };
   };
 
   return {
     getTheme: () => ({ ...theme }),
     setGroupColor,
+    setAutoContrast,
+    syncAutoContrast,
     setSubtleEdges,
     setStudioMode,
     resetDefaults

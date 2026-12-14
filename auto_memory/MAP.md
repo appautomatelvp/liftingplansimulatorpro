@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 22:59 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: 9215505 feat(physics): v6.1 Pha 1 - UnifiedLiftDatumSolver (Cargo-Centric Hook<->STS parity, 0mm mode-switch jump & STS Twistlock unlock interlock) (3 minutes ago)
-Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 23:00 | Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit cuối: f78e5f7 feat(physics): v6.1 Pha 2 - PerTrailerContactForceSolver & 3-DOF (Heave+Pitch+Roll) isolated suspension for Truck A/B with 4-corner Spatial Gate (2 minutes ago)
+Tổng: 742 file, 138258 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -156,8 +156,8 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
 | `src/academy/academy_renderer.js` | 243 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
 | `src/academy/academy_sts_lab.css` | 151 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 6-Dòng Ngáng QC/STS 3D + Force Chain trên /academy/ và /vi/cam-nang/ |
-| `src/academy/academy_sts_lab.js` | 231 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
-| `src/academy/academy_sts_lab_cargo.js` | 228 | Nạp 100% Container ISO .glb v8.0 thật (35 mã), tem ISO 6346/CSC/IMDG, sơn WCAG 2.1 đa màu, chia sẻ GPU BufferGeometry & cáp 4 nhánh cho Tab 3 /academy/ |
+| `src/academy/academy_sts_lab.js` | 232 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
+| `src/academy/academy_sts_lab_cargo.js` | 231 | Nạp 100% Container ISO .glb v8.0 thật (35 mã), tem ISO 6346/CSC/IMDG, sơn WCAG 2.1 đa màu, chia sẻ GPU BufferGeometry & cáp 4 nhánh cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_render.js` | 54 | Helper tạo URL mở Xưởng 3D (/app/) kèm mã ISO & màu sơn và render HTML Chuỗi Truyền Lực sống (Force Chain) cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_ui.js` | 223 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
 | `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
@@ -283,7 +283,7 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/ElevationRulerTool.js` | 304 | Vẽ cây thước đo cao độ 3D so với mặt đất, cho phép kéo đặt vị trí và điểm đỏ rà chuột mọi chi tiết. ⚠️>300 |
 | `src/graphics/EnvironmentManager.js` | 274 | Quản lý ánh sáng IBL, sương mù chân trời GTA 6, cụm Đèn Pha Cao Áp Khu Vực Làm Việc và đồng bộ Giờ Việt Nam cho cảnh 3D ⚠️>250 |
 | `src/graphics/FlatRackWallAnimator.js` | 177 | Điều khiển chuyển động gập/dựng vách đầu Flat Rack mượt mà theo khớp bản lề GLB và bật/tắt thanh kèo nóc (Roof Bows) cho Open Top |
-| `src/graphics/FleetContrastThemeController.js` | 190 | Bộ điều khiển đổi màu tương phản tức thì 0ms (0 rebuild) cho 4 nhóm độc lập (Container WCAG 2.1, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
+| `src/graphics/FleetContrastThemeController.js` | 221 | Bộ điều khiển đổi màu tương phản tức thì 0ms (0 rebuild) cho 4 nhóm độc lập (Container WCAG 2.1, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
 | `src/graphics/ForceVectorField.js` | 122 | Trường mũi tên véc-tơ lực 3D thời gian thực từ CoG & các điểm nối (tái sử dụng pool, không cấp phát mỗi khung hình) |
 | `src/graphics/GraphicsToneHelper.js` | 114 | Điều chỉnh và lưu độ sáng tối (Brightness) và tương phản (Contrast) cho khung hình 3D như game |
 | `src/graphics/GroundHorizonFade.js` | 46 | Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời không lộ đường cắt |
@@ -312,7 +312,7 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/SceneRenderer.js` | 356 |  ⚠️>300 |
 | `src/graphics/ShadowFreezeAndGpuProfile.js` | 123 | Nhận diện iGPU laptop (Intel Arc/Iris/UHD, SwiftShader) để tối ưu shadow/DPR và đóng băng Shadow Map khi vật thể đứng yên (Shadow Freeze) |
 | `src/graphics/SlingAngleGizmo.js` | 200 | Gizmo 3D cung góc dây cáp tương tác (hover/chọn): đường ngang đứt nét, vector dây, quạt cung xanh/vàng/đỏ, nhãn độ |
-| `src/graphics/SmartContainerColorPolicy.js` | 142 | Chính sách chọn màu vỏ Container sát thực tế ngành hàng hải (Reefer chỉ trắng phản nhiệt) & tương phản chủ động theo màu nền Tối/Sáng |
+| `src/graphics/SmartContainerColorPolicy.js` | 182 | Chính sách chọn màu vỏ Container sát thực tế ngành hàng hải (Reefer chỉ trắng phản nhiệt) & tương phản chủ động theo màu nền Tối/Sáng |
 | `src/graphics/SmoothGroundSlope.js` | 106 | Cập nhật góc nghiêng nền dốc mượt 60 FPS trực tiếp bằng transform kèm khối nêm nền 3D động (Zero-Rebuild, hiện khối 3D đầy đủ tức thì từ khung hình 1) |
 | `src/graphics/SolidShellSealer.js` | 112 | Bịt kín lõi/đáy rỗng và bật hai mặt vật liệu cho xe 3D và kiện hàng tránh nhìn xuyên |
 | `src/graphics/SpecialtyCargoMeshes.js` | 163 | Dựng khối 3D ống thép siêu trường Steel Pipe (OOG) và xe buýt procedural đồng bộ CAD |
@@ -460,7 +460,7 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/BeamHardwareDressing.js` | 116 | Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích Modulift, vòng gân, điểm chọn, ma ní khớp) |
 | `src/sim/cargo/meshes/index.js` | 24 | Điểm gom xuất các module 3D tách từ specialty_meshes.js (Strangler Fig Wave 1) nối qua GFX.SpecialtyMeshes |
 | `src/sim/cargo/meshes/IndustrialCargoBuilder.js` | 224 | Điều phối dựng mọi loại kiện hàng 3D (chế độ X-Ray, ISO procedural, thùng gỗ, bồn áp lực, máy biến áp, tuabin gió, máy xúc, giàn khoan & CAD tùy chỉnh) |
-| `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 244 | Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG) |
+| `src/sim/cargo/meshes/IsoContainerCargoBuilder.js` | 241 | Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG) |
 | `src/sim/cargo/meshes/MultiBeamMeshBuilder.js` | 223 | Bảng tên chuẩn ngáng và dựng mô hình 3D cho các cấu hình ngáng đơn, chữ H, đa tầng, giàn, khung và basket |
 | `src/sim/cargo/meshes/OpenTopDynamicTarpMesh.js` | 131 | Dựng lưới bạt PVC động (40×18 phân đoạn) cho Container Open Top (22U1/42U1/45U1) tự trùm mượt lên bề mặt hàng OOG nhô cao (0mm xuyên bạt) |
 | `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 158 | Ước tính tự trọng kết cấu dầm (đọc 100% từ StsSuiteSpecs.js cho 6 dòng STS/OHF/HookBeam/Headblock) và phân rã tổng khối lượng bộ treo |
@@ -623,7 +623,7 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/presets/OrientationAndDualProjBinder.js` | 203 | Gắn sự kiện xoay góc Yaw/Pitch/Roll, hướng kéo Pull Vector, chế độ 3D/2D Dual Projection và nút góc nhìn Camera Preset |
 | `src/sim/session/presets/RiggingStoreCardsBinder.js` | 140 | Gắn sự kiện chọn thẻ Dầm ngáng (Spreader/H-Beam/STS), chủng loại Cáp treo và Phụ kiện Ma ní/Móc |
 | `src/sim/session/presets/SiteEngineeringCalculator.js` | 218 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
-| `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 190 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
+| `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 192 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/TopDropdownsAndTogglesBinder.js` | 184 | Quản lý menu dropdown thanh trên, nút HUD mở rộng, checkbox hiển thị 3D và 4 nút bật/tắt nhanh (Quick Toggles) |
 | `src/sim/session/presets/UiDictCargoRigging.js` | 228 | Từ điển song ngữ VI -> EN (phần 2/4: kiện hàng, OOG, dầm ngáng STS, cáp treo, BOM & khấu trừ tải) |
 | `src/sim/session/presets/UiDictCoreNav.js` | 229 | Từ điển song ngữ VI -> EN (phần 1/4: điều hướng chính, kiện hàng cơ bản, CoG, LP, hiện trường & thông số cốt lõi) |
@@ -690,7 +690,7 @@ Tổng: 742 file, 138178 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 206 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản từ Xưởng /studio/) |
-| `src/ui/VisualContrastPopover.js` | 130 | Popover chọn màu tương phản nhanh cho 4 nhóm vật thể 3D (Container, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
+| `src/ui/VisualContrastPopover.js` | 136 | Popover chọn màu tương phản nhanh cho 4 nhóm vật thể 3D (Container, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Container/Flat Rack) và gắn tự động vào #plan-wizard-body |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |

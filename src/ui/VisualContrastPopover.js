@@ -73,6 +73,7 @@ export function initVisualContrastPopover(doc = typeof document !== 'undefined' 
       </div>
       ${groupsHtml}
       <div class="sl-cp-foot">
+        <button type="button" class="sl-cp-btn ${cur.autoContrast !== false ? 'is-on' : ''}" data-cp-auto style="grid-column:1/-1;">${en ? '⚡ Auto Contrast Container (ON/OFF)' : '⚡ Tự Động Tương Phản Màu Container (Auto)'}</button>
         <button type="button" class="sl-cp-btn ${cur.subtleEdges ? 'is-on' : ''}" data-cp-edges>${en ? '✨ Subtle Edges 28°' : '✨ Viền Mảnh 28°'}</button>
         <button type="button" class="sl-cp-btn ${cur.studioMode === 'neutral_studio' ? 'is-on' : ''}" data-cp-studio="neutral_studio">${en ? '☀️ Studio Neutral' : '☀️ Studio Trung Tính'}</button>
         <button type="button" class="sl-cp-btn ${cur.studioMode === 'neutral_studio_dark' ? 'is-on' : ''}" data-cp-studio="neutral_studio_dark">${en ? '🌙 Studio Dark' : '🌙 Studio Tối'}</button>
@@ -91,6 +92,11 @@ export function initVisualContrastPopover(doc = typeof document !== 'undefined' 
     const dot = e.target.closest('[data-cp-group]');
     if (dot) {
       controller.setGroupColor(dot.getAttribute('data-cp-group'), dot.getAttribute('data-cp-hex'));
+      render();
+      return;
+    }
+    if (e.target.closest('[data-cp-auto]')) {
+      controller.setAutoContrast(controller.getTheme().autoContrast === false);
       render();
       return;
     }

@@ -39,6 +39,7 @@ export function bindThemeGraphicsAndPanels(drawerState, deps) {
         if (btnPop) btnPop.textContent = isLight ? '🌙 Chuyển về Dark Studio' : '☀️ Chuyển sang Light CAD Sheet';
         const sel = document.getElementById('sel-gfx-preset');
         if (sel && sel.value !== presetId) sel.value = presetId;
+        window.__SAFELIFT_CONTRAST_UI__?.controller?.syncAutoContrast?.(presetId);
     };
     const studioThemeCtl = (GFX && GFX.createQuickStudioThemeController)
         ? GFX.createQuickStudioThemeController({
@@ -57,6 +58,7 @@ export function bindThemeGraphicsAndPanels(drawerState, deps) {
             const em = window.envManager || (typeof getEnvManager === 'function' ? getEnvManager() : null);
             if (em) em.applyPreset(e.target.value);
             if (studioThemeCtl) studioThemeCtl.syncFromPreset(e.target.value);
+            window.__SAFELIFT_CONTRAST_UI__?.controller?.syncAutoContrast?.(e.target.value);
         });
     }
     ['btn-quick-studio-theme', 'btn-gfx-quick-theme'].forEach(id => {

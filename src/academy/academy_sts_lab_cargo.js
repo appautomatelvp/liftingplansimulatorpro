@@ -8,6 +8,7 @@ import {
 import { loadIsoContainerGlb } from '../graphics/IsoContainerGlbLoader.js';
 import { attachMaritimeTagsToContainer, clearMaritimeTagsFromParent } from '../graphics/ContainerMaritimeTagsHook.js';
 import { applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
+import { pickAutoContrastContainerHex } from '../graphics/SmartContainerColorPolicy.js';
 import {
   createRiggingOmegaShackle, createThimbleAndSwagedFerrule,
   createISOCornerLugHook, createDynamicCatenaryRopeMesh
@@ -106,9 +107,11 @@ export function createStsLabCargoAndRig(mats, opts = {}) {
         wrapper.position.set(slots[idx].cx, -targetH, slots[idx].cz);
         wrapper.add(res.root);
 
-        const paintHex = resolveSlotPaintHex({
-          slotIndex: idx, isoCategory: spec.category, paintHex: state.paintHex, multiColor: state.multiColor && slots.length > 1
-        });
+        const useAuto = state.autoContrast !== false && (!state.paintHex || state.paintHex === 'auto' || state.multiColor);
+        const paintHex = useAuto
+          ? pickAutoContrastContainerHex({ category: spec.category, bgHex: '#0b1120', slotIndex: idx })
+          : resolveSlotPaintHex({ slotIndex: idx, isoCategory: spec.category, paintHex: state.paintHex, multiColor: state.multiColor && slots.length > 1 });
+        wrapper.userData.appliedPaintHex = paintHex;
         applyContainerPaintAndContrast(res.root, paintHex, { category: spec.category, tankFrameOnly: spec.category === 'tank' });
         if (isOhf && (spec.category === 'opentop' || spec.category === 'flatrack')) {
           wrapper.add(createOhfProtrudingOogBlock(targetL, targetW, targetH));

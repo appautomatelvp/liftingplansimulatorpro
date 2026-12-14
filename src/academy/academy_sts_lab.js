@@ -12,7 +12,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
   if (!hostEl || typeof document === 'undefined') return { destroy: () => {} };
   const isEn = lang === 'en';
   const state = {
-    fleet: 'twin_sts', mode: '40ft', isoCode: '42G1', paintHex: '#1B3B5F', multiColor: true,
+    fleet: 'twin_sts', mode: '40ft', isoCode: '42G1', paintHex: 'auto', autoContrast: true, multiColor: true,
     twinGap: 0.400, tandemGap: 0.400,
     locked: true, landed: true, showHeadblock: true, showRopes: true,
     showCargo: true, showGhostISO: false, showCellGuide: false,
@@ -121,8 +121,9 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
       pushSuite(false); return;
     }
     const paintBtn = e.target?.closest?.('[data-sts-paint]');
-    if (paintBtn) { state.paintHex = paintBtn.getAttribute('data-sts-paint'); state.multiColor = false; pushSuite(false); return; }
-    if (e.target?.closest?.('[data-sts-multicolor]')) { state.multiColor = !state.multiColor; pushSuite(false); return; }
+    if (paintBtn) { state.paintHex = paintBtn.getAttribute('data-sts-paint'); state.autoContrast = false; state.multiColor = false; pushSuite(false); return; }
+    if (e.target?.closest?.('[data-sts-multicolor]')) { state.multiColor = !state.multiColor; if (state.multiColor) { state.autoContrast = true; state.paintHex = 'auto'; } pushSuite(false); return; }
+    if (e.target?.closest?.('[data-sts-panel-collapse]')) { hostEl.querySelector('.sts-lab-shell')?.classList.toggle('is-panel-collapsed'); wakeRender(); return; }
     if (e.target?.closest?.('[data-sts-lock-toggle]')) { state.locked = !state.locked; pushSuite(false); return; }
     if (e.target?.closest?.('[data-sts-flippers-all]')) {
       const next = STS_FLIPPER_KEYS.every((k) => state.flippers[k] < 90) ? 180 : 0;
