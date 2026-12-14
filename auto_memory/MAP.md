@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 15:13 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: d0ad601 feat(v5.0): add SI-aligned random-coupled tractor-trailer fleet and 3 lifting transfer modes (2 minutes ago)
-Tổng: 679 file, 124807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 15:32 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 63660c9 feat(v5.0): add mandatory trailer twistlock safety interlock with 3D unlock animation (19 minutes ago)
+Tổng: 681 file, 125062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -103,6 +103,7 @@ Tổng: 679 file, 124807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/seo-and-platform.spec.js` | 114 | Kiểm thử E2E trên Chromium thật cho SEO song ngữ (/ & /vi/), 4 công cụ tính miễn phí, Thư viện mẫu (/gallery/) và Nền tảng 3D Cargo Composer (/app/) |
 | `e2e/structural-fracture.spec.js` | 88 | Kiểm thử E2E trên Chromium thật cho Vật lý Va chạm & Gãy rơi chi tiết 3D (ô tô bị cáp ép gãy gương rơi chạm sàn + HUD báo cáo tổn hại + CAD Studio gắn độ bền chi tiết) |
 | `e2e/unified-physics.spec.js` | 28 | Kiểm thử trình duyệt Chromium xác nhận chế độ Vật lý 3D hợp nhất duy nhất luôn bật mặc định (không chia nút Bật/Tắt gây nhiễu) và chạy sạch không lỗi console/WASM |
+| `e2e/v50_fleet_decals_twistlock.spec.js` | 77 | Kiểm thử E2E Chromium cho SafeLift3D v5.0 (Tem hàng hải /app/ & /academy/, Ngáng STS CAD, Đội xe Tractor-Trailer & Khóa gù an toàn) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -293,7 +294,7 @@ Tổng: 679 file, 124807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StsFleetCadLoader.js` | 162 | Bộ nạp Lazy-Load Meshopt & cache LRU (tối đa 4 mẫu) cho 13 mô hình .glb Ngáng chụp STS Fleet CAD |
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
-| `src/graphics/TrailerTwistlockVisuals.js` | 163 | Hiển thị 3D, hiệu ứng xoay 90° Mở/Khóa gù Twistlock trên rơ-moóc, nháy đỏ chặn nâng & âm thanh cơ khí Web Audio CC0 |
+| `src/graphics/TrailerTwistlockVisuals.js` | 166 | Hiển thị 3D, hiệu ứng xoay 90° Mở/Khóa gù Twistlock trên rơ-moóc, nháy đỏ chặn nâng & âm thanh cơ khí Web Audio CC0 |
 | `src/graphics/TransportRigBuilder.js` | 151 | Dựng tổ hợp Đầu kéo + Rơ-moóc trong cảnh 3D chuẩn SI (+Z→+X), tính chiều cao mặt sàn moóc supportY O(1) & đồng bộ khóa gù Twistlock |
 | `src/graphics/TransportRigLoader.js` | 92 | Bộ nạp Lazy-Load Meshopt & cache LRU nghiêm ngặt (tối đa 2 Đầu kéo + 2 Rơ-moóc) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
@@ -755,6 +756,7 @@ Tổng: 679 file, 124807 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/v4_real_wiring_integration.test.js` | 110 | Integration Tests kiểm chứng đấu nối thật toàn bộ SafeLift3D v4.0 (ma sát mưa Rapier3D, biến dạng móp đỉnh lưới dent_* + decal sàn + khôi phục Reset, EffectComposer Ultra/High & 3D Hitch Gear) |
 | `test/v47_multitier_and_perf.test.js` | 150 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
+| `test/v50_fleet_decals_twistlock.test.js` | 175 | Golden Tests SafeLift3D v5.0 — Tem Hàng Hải chuẩn ISO, 13 STS Fleet CAD, 18 Tractor × 32 Trailer SI Coupling & Khóa An Toàn Gù Moóc |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

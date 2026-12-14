@@ -59,6 +59,11 @@
 ---
 
 ## 4. CÔNG VIỆC ĐANG LÀM DỞ (ONGOING WORK)
+- **✅ ĐÃ HOÀN TẤT V5.0 (`draft/safelift3d-v4-7-physics-perf-133007122026` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `110/110` Vitest `621` tests + Build `6.56s` + Playwright `5/5` `0` lỗi console):**
+  - **Tem/Nhãn Hàng Hải chuẩn ISO/IMDG (`/app/` & `/academy/`):** `SafeLiftTagCatalog.js` + `MaritimeTagRandomizer.js` + `MaritimeTagPlacer.js` + `ContainerMaritimeTagsHook.js` gắn tự động & ngẫu nhiên đúng chuẩn (CSC/Bolt Seal/HC `>=2.85m`/Reefer 440V/4-mặt IMDG/ẩn khi Flat Rack gập vách), bù tâm `-H/2` (`/app/`) vs đáy `0` (`/academy/`).
+  - **Nén Meshopt+WebP 63 GLB (`454.4 MB → 74.2 MB`) & 13 Ngáng STS Fleet CAD:** `scripts/sync_v50_3d_assets.mjs`, `StsFleetCatalog.js`, `StsFleetCadLoader.js` (MeshoptDecoder + LRU cache) nối vào `StsSpreaderMeshBuilder.js`.
+  - **Đội xe 18 Đầu kéo × 32 Rơ-moóc SI 1:1 & 3 Kịch bản nâng (`Đất ↔ Moóc`, `Moóc A ↔ B`):** `TransportFleetCatalog.js` + `TractorTrailerCoupler.js` (khớp Fifth-Wheel ↔ Kingpin `<1mm`, xoay `+Z→+X`, sạch 100% thương hiệu thứ 3), `TransportRigLoader.js`, `TransportRigBuilder.js`, `TerrainGeometryAndSupport.js` (`supportY` sàn moóc, 0 ảnh hưởng khi tắt), `TransportScenarioPanel.js`.
+  - **Khóa An Toàn Gù Twistlock Moóc Chở Container (`TrailerTwistlockInterlock.js` & `TrailerTwistlockVisuals.js`):** Mặc định `LOCKED` chặn nâng tại `step_engine.js` & `LiftMission3DVisualizer.js`, mở/khóa xoay `90°` trong `0.85s` + nháy đỏ & âm thanh cơ khí Web Audio CC0.
 - **✅ ĐÃ HOÀN TẤT V4.7 (`draft/safelift3d-v4-7-physics-perf-133007122026` — `0` chạm `[LOCK-01..06]`, xanh 6/6 Cổng: `109/109` Vitest `616` tests + Build + Playwright `3/3` `0` lỗi console):**
   - Khơi thông cổng Kit V8.2 (`kit_governance_and_scripts.test.js` 5/5) và tự lọc thư mục `.gitignore` khỏi `auto_map.ps1`/`auto_check.ps1` (`660` file sạch).
   - Hoàn tất cơ học dầm nhiều tầng 4/8 điểm (`MultiTierRiggingLayout.js`, `BeamRestAndVisuals.js`, `BeamSolidDepenetration.js`, `footprint_rig.js`, `prelift_reset.js`), nâng `spatial8`/`inline8` `>= 2.0m` cân bằng đủ 8 nhánh.
@@ -85,4 +90,4 @@
 - [x] Toàn bộ file code mới từ v4.0 → v4.6.1 đều `<= 250` dòng, mở đầu `@purpose`, không sinh `patch*.js` (xác minh bởi `./scripts/auto_check.ps1`).
 - [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `[LOCK-01..06]` khóa cứng) và qua `npm run architecture:gate`.
 - [x] Đã tích hợp bộ tự kiểm chứng 6 cổng `./scripts/auto_verify.ps1` và cập nhật `auto_memory/HISTORY.md` + `auto_memory/MAP.md` qua `./scripts/auto_log.ps1`.
-- [x] Mốc `v4.7` đã qua toàn bộ **`109/109` file Vitest (`616` tests)**, `npm run build`, `npm run check:dist` và Playwright Chromium (`3/3`, `0` lỗi console).
+- [x] Mốc `v5.0` đã qua toàn bộ **`110/110` file Vitest (`621` tests)**, `npm run build`, `npm run check:dist` và Playwright Chromium (`5/5`, `0` lỗi console).

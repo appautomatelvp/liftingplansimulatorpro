@@ -58,11 +58,13 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     if (rafId || typeof win?.requestAnimationFrame !== 'function') return;
     lastTs = performance.now();
     const tick = (now) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      const dt = Math.max(0.001, (now - lastTs) / 1000);
       lastTs = now;
+      const wasAnimating = Object.values(interlock.rigs || {}).some((r) => r.status === 'UNLOCKING' || r.status === 'LOCKING');
       const animating = stepTwistlockInterlock(interlock, dt);
       const pulsing = now < pulseUntil;
       updateMeshes();
+      if (wasAnimating && !animating) onPanelUpdate?.();
       if (animating || pulsing) {
         rafId = win.requestAnimationFrame(tick);
       } else {
@@ -132,6 +134,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
       onPanelUpdate = onUpdate || onPanelUpdate;
       const started = beginTwistlockToggle(interlock, rigId, targetLock);
       if (started) {
+        pulseUntil = 0;
         playMechanicalLockClick(!targetLock);
         ensureAnimLoop();
       }
