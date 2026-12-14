@@ -32,7 +32,7 @@
     - Xuất biến thể **Biển CSC Compact Ngang (`200×100 mm`)** khi bụng dầm `< 0.30 m` (`29P0` cao `370 mm` hoặc Flat Rack gập), căn giữa lòng bụng dầm (`topY <= beamTopY - 0.035 m`).
     - Khóa đáy hàng OOG trên `29P0/42P0/22P3/42P3` bám khít `measuredDeckTopY` của `wood_deck` (`<= 0.002 m`, 0 mm khe hở không khí & 0 mm xuyên sàn gỗ).
 
-- [ ] **Pha 4 — Đại Tu Chế Độ Demo 3D (`SafeLiftDemo` v5.5 — Bỏ Nền Dốc & Tương Thích Xe/Moóc):**
+- [x] **Pha 4 — Đại Tu Chế Độ Demo 3D (`SafeLiftDemo` v5.5 — Bỏ Nền Dốc & Tương Thích Xe/Moóc):**
   - Cập nhật `src/ui/demo/DemoTimelineScript.js`, `src/ui/demo/DemoSmoothTransitions.js`, `src/ui/demo/DemoSceneActions.js` (`<= 240` dòng), `src/ui/demo/DemoCameraRig.js`, `src/ui/demo/DemoDirector.js` & tạo mới `src/ui/demo/DemoTransportActions.js` (`< 150` dòng):
     - **Bỏ hoàn toàn nền đất chéo:** Gỡ 100% `slopeDeg` / `SmoothGroundSlope` khỏi Demo timeline & actions → `slopeDeg === 0` xuyên suốt 100% thời lượng Demo.
     - **Demo 2 nhánh theo ngữ cảnh (`!isTransportActive` vs `isTransportActive`):**

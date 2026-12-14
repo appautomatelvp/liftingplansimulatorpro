@@ -1,4 +1,5 @@
-// @purpose: Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (bao trọn y=0..hookY với bottomPadding 14% cho Demo HUD), 4 chế độ êm ái (<=0.22 rad/s) & đồng bộ chuột mượt
+// @purpose: Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (tự mở rộng bao trọn Đầu kéo + Rơ-moóc A/B + Hàng + Ngáng + Móc khi bật Xe, cận cảnh Twistlock & đồng bộ chuột mượt)
+import { isTransportScenarioActive } from './DemoTransportActions.js';
 
 const MAX_YAW_SPEED = 0.22;
 const MIN_SAFE_PITCH = 0.22;
@@ -10,48 +11,49 @@ function damp(current, target, lambda, dt) {
   const k = 1 - Math.exp(-lambda * Math.min(0.05, Math.max(0.001, dt)));
   return current + (target - current) * k;
 }
-
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-
 function shortestAngleDelta(from, to) {
   const diff = (to - from) % (Math.PI * 2);
   return Math.atan2(Math.sin(diff), Math.cos(diff));
 }
 
 /**
- * Computes real Box3 extents from floor y=0 to hookY + exact frustum-fit camera distance
- * using `camera.fov`, `camera.aspect`, and `bottomPadding = 14%` for the Demo HUD bar.
+ * Computes real Box3 extents from floor y=0 to hookY + exact frustum-fit camera distance.
+ * Automatically expands Box3 to include full Tractor + Trailer (A & B if present) when Transport mode is active!
  */
 export function computeRigFrustumFit(state, phy = null, camera = null) {
-  const L = Math.max(Number(state?.L) || 6.0, Number(state?.beamL) || 0, Number(state?.gear?.beam?.lengthM) || 0);
-  const W = Math.max(Number(state?.W) || 2.4, Number(state?.oogCargoW) || 0);
+  const hasTransport = isTransportScenarioActive(state);
+  const isDualRig = state?.transportMode === 'trailer_to_trailer';
+  const baseL = Math.max(Number(state?.L) || 6.0, Number(state?.beamL) || 0, Number(state?.gear?.beam?.lengthM) || 0);
+  const baseW = Math.max(Number(state?.W) || 2.4, Number(state?.oogCargoW) || 0);
+  const L = hasTransport ? Math.max(baseL + 8.5, 20.5) : baseL;
+  const W = hasTransport ? (isDualRig ? Math.max(baseW + 6.4, 9.2) : Math.max(baseW + 1.8, 4.4)) : baseW;
   const H = Number(state?.H) || 2.6;
-  const cPos = phy?.cargoPos || { x: 0, y: H * 0.5, z: 0 };
-  const hPos = phy?.hookPos || { x: cPos.x, y: Math.max(H + 5.0, cPos.y + 6.0), z: cPos.z };
+  const supportY = hasTransport ? (Number(state?.transportSupportY) || 1.45) : 0;
+  const cPos = phy?.cargoPos || { x: 0, y: supportY + H * 0.5, z: 0 };
+  const hPos = phy?.hookPos || { x: cPos.x, y: Math.max(supportY + H + 5.0, cPos.y + 6.0), z: cPos.z };
 
   const minY = 0;
-  const maxY = Math.max(H + 3.6, hPos.y + 1.25, cPos.y + H * 0.5 + 1.4);
-  const boxH = Math.max(4.0, maxY - minY);
-  const horizHalf = Math.max(2.6, 0.5 * Math.hypot(L, W) + 0.85);
+  const maxY = Math.max(supportY + H + 3.6, hPos.y + 1.25, cPos.y + H * 0.5 + 1.4);
+  const boxH = Math.max(4.2, maxY - minY);
+  const horizHalf = Math.max(2.6, 0.5 * Math.hypot(L, W) + (hasTransport ? 1.4 : 0.85));
 
   const fovDeg = Number(camera?.fov) || 45;
   const aspect = Math.max(0.8, Number(camera?.aspect) || (16 / 9));
-  const vFovRad = (fovDeg * Math.PI) / 180;
-  const tanHalfV = Math.max(0.18, Math.tan(vFovRad * 0.5));
+  const tanHalfV = Math.max(0.18, Math.tan(((fovDeg * Math.PI) / 180) * 0.5));
   const tanHalfH = tanHalfV * aspect;
 
-  // Reserve 14% bottom padding for Demo HUD + 8% top margin so Hook + Spreader + Cargo ALWAYS stay 100% framed
   const usableV = Math.max(0.55, 1.0 - HUD_BOTTOM_PADDING - TOP_VIEW_PADDING - 0.02);
   const distV = (boxH * 0.56) / (usableV * tanHalfV);
-  const distH = horizHalf / (0.80 * tanHalfH);
-  const fitDist = Math.max(11.5, Math.max(distV, distH) + horizHalf * 0.45);
+  const distH = horizHalf / ((hasTransport ? 0.74 : 0.80) * tanHalfH);
+  const fitDist = Math.max(hasTransport ? 18.5 : 11.5, Math.max(distV, distH) + horizHalf * 0.45);
 
   const centerY = minY + boxH * 0.49 - boxH * (HUD_BOTTOM_PADDING * 0.28);
+  const centerX = (cPos.x + hPos.x) * 0.5 + (hasTransport ? 2.2 : 0);
+  const centerZ = (cPos.z + hPos.z) * 0.5 + (isDualRig ? 2.4 : 0);
   return {
-    fitDist,
-    boxH,
-    horizHalf,
-    center: { x: (cPos.x + hPos.x) * 0.5, y: Math.max(1.4, centerY), z: (cPos.z + hPos.z) * 0.5 }
+    fitDist, boxH, horizHalf, includesFleet: hasTransport,
+    center: { x: centerX, y: Math.max(1.4, centerY), z: centerZ }
   };
 }
 
@@ -61,27 +63,22 @@ function resolveFocusPoint(focusMode, state, phy, frustum) {
   const hPos = phy?.hookPos || { x: cPos.x, y: cPos.y + 5.5, z: cPos.z };
   if (focusMode === 'hook') return { x: hPos.x, y: hPos.y - 0.55, z: hPos.z };
   if (focusMode === 'cargo') return { x: cPos.x, y: Math.max(1.0, cPos.y + 0.15), z: cPos.z };
+  if (focusMode === 'twistlock') {
+    const deckY = Number(state?.transportSupportY) || 1.42;
+    const halfL = (Number(state?.L) || 12.192) * 0.44;
+    return { x: halfL, y: deckY + 0.12, z: 1.13 };
+  }
   return frustum.center;
 }
 
 export function createDemoCameraRig() {
-  let currentYaw = 0.65;
-  let currentYawVel = 0.08;
-  let currentPitch = 0.28;
-  let currentDist = 24;
-  let initialized = false;
-  let lockedPos = null;
-  let lastMode = 'fly';
-  let lastCueRef = null;
-  let cueBlendTimer = 0;
-  let shakeAmp = 0;
-  let shakeTime = 0;
-  let shakeDur = 0.7;
+  let currentYaw = 0.65, currentYawVel = 0.08, currentPitch = 0.28, currentDist = 24;
+  let initialized = false, lockedPos = null, lastMode = 'fly', lastCueRef = null;
+  let cueBlendTimer = 0, shakeAmp = 0, shakeTime = 0, shakeDur = 0.7;
 
   const triggerImpactShake = (amp = 0.22, durSec = 0.72) => {
     shakeAmp = Math.max(shakeAmp, clamp(Number(amp) || 0.2, 0.05, 0.45));
-    shakeTime = 0;
-    shakeDur = Math.max(0.25, Number(durSec) || 0.72);
+    shakeTime = 0; shakeDur = Math.max(0.25, Number(durSec) || 0.72);
   };
 
   const reset = (initialCue = null) => {
@@ -89,35 +86,23 @@ export function createDemoCameraRig() {
     currentYaw = initialCue?.targetYaw ?? 0.65;
     currentYawVel = clamp(dir * Math.abs(initialCue?.yawRate ?? 0.08), -MAX_YAW_SPEED, MAX_YAW_SPEED);
     currentPitch = clamp(initialCue?.pitchTarget ?? 0.28, MIN_SAFE_PITCH, MAX_SAFE_PITCH);
-    initialized = false;
-    lockedPos = null;
-    lastMode = initialCue?.camMode || 'fly';
-    lastCueRef = initialCue;
-    cueBlendTimer = 0;
-    shakeAmp = 0;
-    shakeTime = 0;
+    initialized = false; lockedPos = null; lastMode = initialCue?.camMode || 'fly';
+    lastCueRef = initialCue; cueBlendTimer = 0; shakeAmp = 0; shakeTime = 0;
   };
 
-  /** Seeds spherical pose directly from live camera so reclaiming control after mouse drag has ZERO jump. */
   const syncFromCamera = (camera, controls) => {
     if (!camera?.position || !controls?.target) return false;
-    const dx = camera.position.x - controls.target.x;
-    const dy = camera.position.y - controls.target.y;
-    const dz = camera.position.z - controls.target.z;
+    const dx = camera.position.x - controls.target.x, dy = camera.position.y - controls.target.y, dz = camera.position.z - controls.target.z;
     const dist = Math.max(3.5, Math.hypot(dx, dy, dz));
     currentYaw = Math.atan2(dx, dz);
     currentPitch = clamp(Math.asin(clamp(dy / dist, -0.92, 0.92)), 0.12, 1.15);
-    currentDist = dist;
-    currentYawVel = 0;
+    currentDist = dist; currentYawVel = 0;
     lockedPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
     initialized = true;
     return true;
   };
 
-  const step = ({
-    dt = 1 / 60, paused = false, cue = {}, beat = {},
-    camera = null, controls = null, state = null, phy = null
-  } = {}) => {
+  const step = ({ dt = 1 / 60, paused = false, cue = {}, beat = {}, camera = null, controls = null, state = null, phy = null } = {}) => {
     const bass = clamp(Number(beat?.bass) || 0, 0, 1);
     const t = Number(beat?.timeSec) || 0;
     const mode = cue?.camMode || 'fly';
@@ -148,19 +133,15 @@ export function createDemoCameraRig() {
     let wantDistMult = cue?.distMult ?? 1.05;
     if (cue?.dollyToMult != null && cue?.dollyDurSec > 0) {
       const u = clamp((t - (cue.tSec || 0)) / cue.dollyDurSec, 0, 1);
-      const smoothU = u * u * (3 - 2 * u);
-      wantDistMult = (cue.distMult ?? 1.85) + (cue.dollyToMult - (cue.distMult ?? 1.85)) * smoothU;
+      wantDistMult = (cue.distMult ?? 1.85) + (cue.dollyToMult - (cue.distMult ?? 1.85)) * (u * u * (3 - 2 * u));
     }
     const wantDist = frustum.fitDist * wantDistMult;
     const wantPitch = clamp(cue?.pitchTarget ?? 0.30, MIN_SAFE_PITCH, MAX_SAFE_PITCH);
     const focus = resolveFocusPoint(cue?.focusMode || 'rig', state, phy, frustum);
 
     if (!initialized) {
-      currentDist = wantDist;
-      currentPitch = wantPitch;
-      if (controls.target) {
-        controls.target.x = focus.x; controls.target.y = focus.y; controls.target.z = focus.z;
-      }
+      currentDist = wantDist; currentPitch = wantPitch;
+      if (controls.target) { controls.target.x = focus.x; controls.target.y = focus.y; controls.target.z = focus.z; }
       if (camera.position) {
         const cosInit = Math.cos(currentPitch);
         camera.position.x = focus.x + Math.sin(currentYaw) * cosInit * currentDist;
@@ -171,15 +152,10 @@ export function createDemoCameraRig() {
       initialized = true;
     }
 
-    if (mode === 'lock' && lastMode !== 'lock' && camera.position) {
-      lockedPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-    }
+    if (mode === 'lock' && lastMode !== 'lock' && camera.position) lockedPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
     lastMode = mode;
 
-    if (cue && cue !== lastCueRef) {
-      lastCueRef = cue;
-      cueBlendTimer = 0.26;
-    }
+    if (cue && cue !== lastCueRef) { lastCueRef = cue; cueBlendTimer = 0.26; }
     if (cueBlendTimer > 0) cueBlendTimer = Math.max(0, cueBlendTimer - Math.min(0.05, Math.max(0.001, dt)));
     const blendEase = 1 - Math.min(1, cueBlendTimer / 0.26);
     const blendScale = 0.74 + 0.26 * (blendEase * blendEase * (3 - 2 * blendEase));
@@ -210,11 +186,9 @@ export function createDemoCameraRig() {
       }
     }
 
-    // Subtle damped impact camera micro-shake on cable rupture so 6-DOF shock is visibly felt!
     if (shakeAmp > 0.002 && camera.position) {
       shakeTime += Math.min(0.05, Math.max(0.001, dt));
-      const decay = Math.max(0, 1 - shakeTime / shakeDur);
-      const env = shakeAmp * decay * decay;
+      const decay = Math.max(0, 1 - shakeTime / shakeDur), env = shakeAmp * decay * decay;
       camera.position.x += Math.sin(shakeTime * 54) * env;
       camera.position.y += Math.cos(shakeTime * 67) * env * 0.75;
       camera.position.z += Math.sin(shakeTime * 43 + 1.1) * env * 0.6;
@@ -225,12 +199,9 @@ export function createDemoCameraRig() {
       camera.zoom = clamp(24 / Math.max(8, currentDist), 0.45, 2.1);
       camera.updateProjectionMatrix();
     }
-    if (controls.target && typeof camera.lookAt === 'function') {
-      camera.lookAt(controls.target);
-    }
+    if (controls.target && typeof camera.lookAt === 'function') camera.lookAt(controls.target);
     if (typeof camera.updateMatrixWorld === 'function') camera.updateMatrixWorld(true);
-
-    return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode, fitDist: frustum.fitDist };
+    return { camDist: currentDist, camPitch: currentPitch, camYaw: currentYaw, yawVel: currentYawVel, camMode: mode, fitDist: frustum.fitDist, includesFleet: frustum.includesFleet };
   };
 
   return { reset, syncFromCamera, triggerImpactShake, step };

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 18:43 | Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit cuối: 6d6107e feat(v5.5): pha 1 - raycast twistlocks to trailer bolster steel, hide duplicate lugs & hide ground dunnage under trailer (6 minutes ago)
-Tổng: 702 file, 130451 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 18:47 | Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit cuối: 5089f6a feat(v5.5): pha 2+3 - fix 45G1 HC dedup, Bay R2 >=55mm margin, 4-digit UN panels, ISO Tank white racks & 29P0 compact CSC/OOG flush deck (3 minutes ago)
+Tổng: 703 file, 130512 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -634,13 +634,14 @@ Tổng: 702 file, 130451 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
-| `src/ui/demo/DemoCameraRig.js` | 237 | Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (bao trọn y=0..hookY với bottomPadding 14% cho Demo HUD), 4 chế độ êm ái (<=0.22 rad/s) & đồng bộ chuột mượt |
-| `src/ui/demo/DemoDirector.js` | 248 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoCameraRig.js` | 208 | Bộ điều khiển Camera Cinematic Frustum-Fit Box3 (tự mở rộng bao trọn Đầu kéo + Rơ-moóc A/B + Hàng + Ngáng + Móc khi bật Xe, cận cảnh Twistlock & đồng bộ chuột mượt) |
+| `src/ui/demo/DemoDirector.js` | 235 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoHudOverlay.js` | 189 | Giao diện thanh Cinema Demo HUD (sóng EQ 8 cột, phụ đề 7 Hồi VI/EN, ghi công nhạc "Freaky" — Aylex, nút chọn chế độ âm thanh Nhạc/CC0/Tắt và Thoát Esc) |
-| `src/ui/demo/DemoSceneActions.js` | 259 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động) ⚠️>250 |
-| `src/ui/demo/DemoSmoothTransitions.js` | 228 | Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng và nội suy mượt 60 FPS gió/mưa/độ dốc/ánh sáng chuyển cảnh không spam DOM cho Demo |
+| `src/ui/demo/DemoSceneActions.js` | 240 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoSmoothTransitions.js` | 193 | Bộ điều khiển nâng hạ S-Curve, dịch chuyển ngang êm sang làn đích & nội suy mượt 60 FPS gió/mưa/ánh sáng (KHÔNG nền dốc trong Demo v5.5) |
 | `src/ui/demo/DemoTimeLapseSky.js` | 217 | Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo |
-| `src/ui/demo/DemoTimelineScript.js` | 167 | Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, Frustum-Fit toàn cảnh không khuất đáy, nâng hạ S-Curve mượt, cận cảnh duy nhất 3.3s lúc đứt cáp Hồi 5 & Show-Then-Hide) |
+| `src/ui/demo/DemoTimelineScript.js` | 218 | Kịch bản Showreel Demo v5.5 Zero-Rebuild (0° nền phẳng tuyệt đối — Bỏ nền dốc; 2 nhánh thông minh: Bãi trống & Tương thích Xe Đầu kéo/Rơ-moóc) |
+| `src/ui/demo/DemoTransportActions.js` | 112 | Điều phối kịch bản Demo 3D nhánh Xe/Moóc (mở 4/4 gù Twistlock an toàn, nhấc tách/chuyển làn không cắt cáp đè xe & Snapshot/Restore 100% trạng thái từng gù FL/FR/RL/RR) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |
@@ -689,7 +690,7 @@ Tổng: 702 file, 130451 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/compound_collider_zero_penetration.test.js` | 67 |  |
 | `test/custom_cargo_composer.test.js` | 66 | Golden Test cho CustomCargoSchema (tính CoG gia quyền theo khối con, hộp bao, tai cẩu) và CustomCargoMeshBuilder (dựng lưới Three.js + padeye) |
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
-| `test/demo_mode_beat_sync.test.js` | 248 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
+| `test/demo_mode_beat_sync.test.js` | 242 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
 | `test/deployment_environment.test.js` | 21 |  |
 | `test/dnv_four_point_lift.test.js` | 93 |  |
 | `test/dual_hook_tandem_upending.test.js` | 75 | Golden Test kiểm chứng cân bằng tĩnh học 2 Móc Cẩu (Dual-Hook Tandem & Upending 0°→90°), quá tải độc lập từng móc & va chạm đuôi sàn |

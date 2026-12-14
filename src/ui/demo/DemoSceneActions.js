@@ -1,8 +1,12 @@
-// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo (khóa cứng kiện hàng gốc không reset về flatrack, S-Curve nâng hạ, nội suy gió/mưa, Show-Then-Hide & cắt cáp động)
+// @purpose: Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%)
 import { healAllBrokenCablesAndResetFlags } from '../../sim/session/modules/FullResetHealHelper.js';
 import { LIGHTING_PRESETS } from '../../graphics/HorizonSkyDome.js';
 import { sampleTimeLapseAtmosphere, applyTimeLapseAtmosphere, prewarmDemoEnvironments } from './DemoTimeLapseSky.js';
 import { createDemoSmoothTransitions } from './DemoSmoothTransitions.js';
+import {
+  isTransportScenarioActive, captureTransportDemoSnapshot,
+  restoreTransportDemoSnapshot, executeTransportDemoAction
+} from './DemoTransportActions.js';
 
 export { sampleTimeLapseAtmosphere };
 
@@ -10,8 +14,7 @@ function clickEl(sel) { const el = typeof document !== 'undefined' ? document.qu
 function setInputVal(id, value, ev = 'input') {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (!el) return false;
-  el.value = String(value);
-  el.dispatchEvent(new Event(ev, { bubbles: true }));
+  el.value = String(value); el.dispatchEvent(new Event(ev, { bubbles: true }));
   if (ev !== 'change') el.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 }
@@ -28,7 +31,6 @@ function setToggleButton(id, wantActive) {
   return true;
 }
 
-/** Dynamically picks unbroken cables on ANY rigging topology (2-leg, 4-leg, H-Beam, STS, Basket). */
 export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAllTier = false } = {}) {
   const live = [];
   if (Array.isArray(phy?.cables) && phy.cables.length > 0) {
@@ -41,9 +43,7 @@ export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAl
     (state.gear.uppers || []).forEach((g, idx) => { if (g && !g.broken) live.push({ role: 'upper', index: idx, simCable: null }); });
   }
   if (!live.length) return [];
-  const primary = preferTier === 'upper'
-    ? live.filter((c) => c.role === 'upper')
-    : live.filter((c) => c.role === 'leg' || c.role === 'hanger');
+  const primary = preferTier === 'upper' ? live.filter((c) => c.role === 'upper') : live.filter((c) => c.role === 'leg' || c.role === 'hanger');
   const pool = primary.length > 0 ? primary : live;
   return cutAllTier ? pool : [pool[0]];
 }
@@ -51,35 +51,34 @@ export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAl
 export function createDemoSceneActions(runtime = null) {
   const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
   const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
+  const getWin = () => (typeof window !== 'undefined' ? window : runtime?.win || null);
   const transitions = createDemoSmoothTransitions({ getState, getPhy });
   let snapshot = null;
 
   const closeUiPanels = () => {
-    if (typeof window !== 'undefined') window.UI?.layout?.closeAllMenus?.();
+    getWin()?.UI?.layout?.closeAllMenus?.();
     const drawer = typeof document !== 'undefined' ? document.getElementById('right-side-drawer') : null;
     if (drawer?.classList.contains('drawer-open')) clickEl('#btn-close-drawer');
   };
 
-  /** Turns off all overlapping technical visual overlays in 1 single batched pass (zero DOM event cascade). */
+  const enforceFlatGroundZero = () => {
+    const st = getState();
+    if (st) st.groundSlopeDeg = 0;
+    const w = getWin();
+    if (w?.setGroundSlopeVisualSmooth) w.setGroundSlopeVisualSmooth(0, { syncUi: true });
+    else setInputVal('rng-ground-slope', 0, 'input');
+  };
+
   const clearAllTechOverlays = () => {
     const st = getState();
     if (st?.xrayCargo) setToggleButton('btn-xray', false);
     if (st?.displayOptions) {
-      const hadCad = Boolean(st.displayOptions.showCADEdges);
-      const hadVec = Boolean(st.displayOptions.showVectors);
-      Object.assign(st.displayOptions, {
-        showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off',
-        showVectors: false, showForces: false, showRuler: false
-      });
+      const hadCad = Boolean(st.displayOptions.showCADEdges), hadVec = Boolean(st.displayOptions.showVectors);
+      Object.assign(st.displayOptions, { showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off', showVectors: false, showForces: false, showRuler: false });
       if (hadCad) setToggleButton('btn-toggle-cad-edges', false);
       if (hadVec) setToggleButton('btn-toggle-vectors', false);
-      if (typeof document !== 'undefined') {
-        ['chk-disp-cog', 'chk-disp-angle-gizmo', 'chk-disp-ruler'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.checked = false;
-        });
-      }
-      if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
+      if (typeof document !== 'undefined') ['chk-disp-cog', 'chk-disp-angle-gizmo', 'chk-disp-ruler'].forEach((id) => { const el = document.getElementById(id); if (el) el.checked = false; });
+      getWin()?.syncDisplayOptionsUI?.();
     }
     if (st) st.xrayCargo = false;
   };
@@ -87,7 +86,7 @@ export function createDemoSceneActions(runtime = null) {
   const applySkyTime = (skyTime, smooth = true) => {
     if (smooth && transitions.startAtmosphereTransition({ skyTime, durSec: 0.42 })) return;
     setInputVal('sel-gfx-preset', 'industrial_daylight', 'change');
-    const em = typeof window !== 'undefined' ? window.envManager : null;
+    const em = getWin()?.envManager;
     if (em?.applyVietnamHorizonAtmosphere) {
       const isoMap = { '09:00': '2026-06-15T02:00:00Z', '17:00': '2026-06-15T10:00:00Z', '22:00': '2026-06-15T15:00:00Z' };
       em.applyVietnamHorizonAtmosphere(LIGHTING_PRESETS.industrial_daylight, new Date(isoMap[skyTime] || isoMap['09:00']));
@@ -97,13 +96,7 @@ export function createDemoSceneActions(runtime = null) {
   const setOverlays = ({ clearFirst, preset, skyTime, cad, xray, cog, angleGizmo, vectors, ruler, instantAtmo = false } = {}) => {
     if (clearFirst) clearAllTechOverlays();
     if (skyTime) applySkyTime(skyTime, !instantAtmo);
-    else if (preset) {
-      if (!instantAtmo && transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.38 })) {
-        // Fast 0.38s cross-fade via pre-warmed PMREM cache
-      } else {
-        setInputVal('sel-gfx-preset', preset, 'change');
-      }
-    }
+    else if (preset && (instantAtmo || !transitions.startAtmosphereTransition({ presetKey: preset, durSec: 0.38 }))) setInputVal('sel-gfx-preset', preset, 'change');
     if (cad !== undefined) setToggleButton('btn-toggle-cad-edges', cad);
     if (xray !== undefined) setToggleButton('btn-xray', xray);
     if (cog !== undefined) setCheckbox('chk-disp-cog', cog);
@@ -116,30 +109,18 @@ export function createDemoSceneActions(runtime = null) {
     if (gust !== undefined) setCheckbox('chk-wind-gust', gust);
     if (windMs !== undefined || rainMmH !== undefined) {
       if (rampSec > 0) transitions.startWeatherRamp({ windMs, rainMmH, durSec: rampSec });
-      else {
-        if (windMs !== undefined) setInputVal('rng-wind-speed', windMs, 'input');
-        if (rainMmH !== undefined) setInputVal('rng-rain-mmh', rainMmH, 'input');
-      }
+      else { if (windMs !== undefined) setInputVal('rng-wind-speed', windMs, 'input'); if (rainMmH !== undefined) setInputVal('rng-rain-mmh', rainMmH, 'input'); }
     }
-    if (fractureOn !== undefined && typeof window !== 'undefined') window.SafeLiftStructuralDamage?.setEnabled?.(Boolean(fractureOn));
-  };
-
-  const setSiteControls = ({ dunnageQty, dunnageSection, cargoSoil, slopeDeg, rampSec = 0 } = {}) => {
-    if (dunnageQty !== undefined) setInputVal('sel-dunnage-qty', dunnageQty, 'change');
-    if (dunnageSection !== undefined) setInputVal('sel-dunnage-section', dunnageSection, 'change');
-    if (cargoSoil !== undefined) setInputVal('sel-cargo-soil', cargoSoil, 'change');
-    if (slopeDeg !== undefined) {
-      if (rampSec > 0) transitions.startSlopeRamp(slopeDeg, rampSec);
-      else if (typeof window !== 'undefined' && window.setGroundSlopeVisualSmooth) window.setGroundSlopeVisualSmooth(slopeDeg, { syncUi: true });
-      else setInputVal('rng-ground-slope', slopeDeg, 'input');
-    }
+    if (fractureOn !== undefined) getWin()?.SafeLiftStructuralDamage?.setEnabled?.(Boolean(fractureOn));
   };
 
   const setProjection = (mode2D) => clickEl(mode2D ? '#btn-proj-2d' : '#btn-proj-3d');
 
   const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.32, fractureOn, clearFirst } = {}) => {
-    if (clearFirst) clearAllTechOverlays();
     const st = getState(), phy = getPhy();
+    // HARD SAFETY RULE v5.5: NEVER drop cargo onto truck/trailer roof in Transport Demo!
+    if (isTransportScenarioActive(st)) return { cut: false, skippedTransportSafety: true, cutList: [] };
+    if (clearFirst) clearAllTechOverlays();
     if (!st && !phy) return { cut: false, cutList: [] };
     if (fractureOn !== undefined) setWeather({ fractureOn });
     const targets = selectLiveCablesForCut({ phy, state: st, preferTier, cutAllTier });
@@ -149,31 +130,25 @@ export function createDemoSceneActions(runtime = null) {
       const gearArr = item.role === 'upper' ? st?.gear?.uppers : (item.role === 'hanger' ? st?.gear?.hangers : st?.gear?.legs);
       if (Array.isArray(gearArr) && gearArr[item.index]) gearArr[item.index].broken = true;
       if (item.simCable) item.simCable.broken = true;
-      if (typeof window !== 'undefined') window.SafeLiftUnifiedPhysics?.cutCable?.(item.index, item.role);
+      getWin()?.SafeLiftUnifiedPhysics?.cutCable?.(item.index, item.role);
       cutList.push({ role: item.role, index: item.index });
     }
     if (phy && shake > 0) phy.shakeAmp = Math.max(phy.shakeAmp || 0, shake);
     return { cut: true, cutList };
   };
 
-  /**
-   * STRICT ZERO CARGO RESET: heals broken cables & seats the user's CURRENT cargo/beam/sling cleanly.
-   * NEVER clicks `#btn-hard-reset` (which could invoke `resetToUserInitialBaselineState` and revert to flatrack!).
-   */
   const healAndResetRigPreservingCargo = () => {
     transitions.cancelAll();
-    const st = getState(), phy = getPhy();
+    const st = getState(), phy = getPhy(), w = getWin();
     healAllBrokenCablesAndResetFlags({ state: st, phy });
     if (phy) phy.damagePct = 0;
-    if (typeof window !== 'undefined') {
-      window.SafeLiftStructuralDamage?.reset?.();
-      window.SafeLiftUnifiedPhysics?.reset?.();
-      if (typeof window.resetToInitialPreLiftState === 'function') window.resetToInitialPreLiftState();
-    }
+    w?.SafeLiftStructuralDamage?.reset?.();
+    w?.SafeLiftUnifiedPhysics?.reset?.();
+    if (typeof w?.resetToInitialPreLiftState === 'function') w.resetToInitialPreLiftState();
   };
 
   const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const st = getState(), phy = getPhy(), doc = typeof document !== 'undefined' ? document : null;
+    const st = getState(), phy = getPhy(), w = getWin(), doc = typeof document !== 'undefined' ? document : null;
     const val = (id, fb) => doc?.getElementById(id)?.value ?? fb;
     const chk = (id, fb) => (doc?.getElementById(id) ? Boolean(doc.getElementById(id).checked) : fb);
     snapshot = {
@@ -184,18 +159,16 @@ export function createDemoSceneActions(runtime = null) {
       windMs: Number(st?.wind?.baseSpeedMps ?? parseFloat(val('rng-wind-speed', 3.5))),
       gust: chk('chk-wind-gust', false),
       rainMmH: Number(st?.weather?.rainBaseMmH ?? parseFloat(val('rng-rain-mmh', 0))),
-      fractureOn: typeof window !== 'undefined' ? window.SafeLiftStructuralDamage?.enabled : undefined,
-      dunnageQty: val('sel-dunnage-qty', '2'), dunnageSection: val('sel-dunnage-section', '200x200'),
-      cargoSoil: val('sel-cargo-soil', 'concrete'), slopeDeg: Number(st?.groundSlopeDeg ?? parseFloat(val('rng-ground-slope', 0))),
-      hookPosY: Number.isFinite(phy?.hookPos?.y) ? phy.hookPos.y : null,
+      fractureOn: w?.SafeLiftStructuralDamage?.enabled,
+      slopeDeg: Number(st?.groundSlopeDeg ?? parseFloat(val('rng-ground-slope', 0))),
+      hookPos: phy?.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : null,
       drawerOpen: Boolean(doc?.getElementById('right-side-drawer')?.classList?.contains('drawer-open')),
       cameraPos: camera?.position ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
       controlsTarget: controls?.target ? { x: controls.target.x, y: controls.target.y, z: controls.target.z } : null,
-      camFollow: st?.cameraFollow ? {
-        behavior: st.cameraFollow.behavior, enabled: st.cameraFollow.enabled,
-        smart: st.cameraFollow.smart, userManual: st.cameraFollow.userManual
-      } : null
+      camFollow: st?.cameraFollow ? { behavior: st.cameraFollow.behavior, enabled: st.cameraFollow.enabled, smart: st.cameraFollow.smart, userManual: st.cameraFollow.userManual } : null,
+      transport: captureTransportDemoSnapshot(w, st)
     };
+    enforceFlatGroundZero();
     return snapshot;
   };
 
@@ -206,21 +179,25 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const restoreWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
-    const snap = snapshot, st = getState(), phy = getPhy();
+    const snap = snapshot, st = getState(), phy = getPhy(), w = getWin();
     setProjection(false); healAndResetRigPreservingCargo();
     if (snap) {
-      setSiteControls({ dunnageQty: snap.dunnageQty, dunnageSection: snap.dunnageSection, cargoSoil: snap.cargoSoil, slopeDeg: snap.slopeDeg, rampSec: 0 });
+      if (st) st.groundSlopeDeg = snap.slopeDeg || 0;
+      if (w?.setGroundSlopeVisualSmooth) w.setGroundSlopeVisualSmooth(snap.slopeDeg || 0, { syncUi: true });
       setWeather({ windMs: snap.windMs, gust: snap.gust, rainMmH: snap.rainMmH, fractureOn: snap.fractureOn, rampSec: 0 });
       if (st?.wind) { st.wind.baseSpeedMps = snap.windMs; st.wind.speedMps = snap.windMs; st.wind.enabled = snap.windMs > 0.01; }
       if (st?.weather) { st.weather.rainBaseMmH = snap.rainMmH; st.weather.rainMmH = snap.rainMmH; }
-      if (phy && snap.hookPosY != null && phy.hookPos && phy.hookTarget) { phy.hookPos.y = snap.hookPosY; phy.hookTarget.y = snap.hookPosY; }
+      if (phy && snap.hookPos && phy.hookPos && phy.hookTarget) {
+        Object.assign(phy.hookPos, snap.hookPos); Object.assign(phy.hookTarget, snap.hookPos);
+      }
+      if (snap.transport?.active) restoreTransportDemoSnapshot(w, st, snap.transport);
       setInputVal('sel-gfx-preset', snap.preset, 'change'); setToggleButton('btn-xray', snap.xrayCargo);
-      if (snap.displayOptions && st?.displayOptions) { Object.assign(st.displayOptions, snap.displayOptions); if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.(); }
+      if (snap.displayOptions && st?.displayOptions) { Object.assign(st.displayOptions, snap.displayOptions); w?.syncDisplayOptionsUI?.(); }
       if (snap.mode2D) setProjection(true);
       if (camera?.position && snap.cameraPos) camera.position.set(snap.cameraPos.x, snap.cameraPos.y, snap.cameraPos.z);
       if (controls?.target && snap.controlsTarget) controls.target.set(snap.controlsTarget.x, snap.controlsTarget.y, snap.controlsTarget.z);
       if (controls) controls.enabled = true;
-      if (st?.cameraFollow && snap.camFollow) { Object.assign(st.cameraFollow, snap.camFollow); if (typeof window !== 'undefined') window.syncCameraFollowUI?.(); }
+      if (st?.cameraFollow && snap.camFollow) { Object.assign(st.cameraFollow, snap.camFollow); w?.syncCameraFollowUI?.(); }
       if (snap.drawerOpen) clickEl('#btn-toggle-drawer');
     }
     snapshot = null;
@@ -228,26 +205,30 @@ export function createDemoSceneActions(runtime = null) {
 
   const execute = (action, params = {}) => {
     closeUiPanels();
+    enforceFlatGroundZero(); // 0° flat ground strictly enforced throughout 100% of Demo!
+    if (String(action || '').startsWith('transport')) {
+      return executeTransportDemoAction(action, params, { state: getState(), phy: getPhy(), transitions, win: getWin() });
+    }
     switch (action) {
       case 'cinemaReveal': prewarmDemoEnvironments(); setProjection(false); setOverlays({ ...params, instantAtmo: true }); setWeather(params); break;
       case 'setVisualOverlays':
       case 'setAtmosphere':
       case 'setFocusInspect': setOverlays(params); break;
       case 'setProjectionAndTheme': setOverlays(params); if (params.mode2D !== undefined) setProjection(params.mode2D); break;
-      case 'setSkyAndSite': setOverlays(params); setSiteControls(params); break;
+      case 'setSkyAndSite': setOverlays(params); break;
       case 'pretension':
-      case 'pretensionSmooth': transitions.startHoistSCurve('pretension'); break;
+      case 'pretensionSmooth': setOverlays(params); transitions.startHoistSCurve('pretension'); break;
       case 'trialLift':
-      case 'trialLiftSmooth': transitions.startHoistSCurve('trialLift'); break;
-      case 'setWeatherAndSway': setWeather(params); if (params.sway) clickEl('#btn-swing-test'); break;
+      case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift'); break;
+      case 'setWeatherAndSway': setWeather(params); if (params.sway && !isTransportScenarioActive(getState())) clickEl('#btn-swing-test'); break;
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
       case 'safeRecoveryLift':
-        setProjection(false); healAndResetRigPreservingCargo();
-        setSiteControls({ ...params, rampSec: 0 }); setWeather(params); setOverlays(params);
+        setProjection(false); healAndResetRigPreservingCargo(); setWeather(params); setOverlays(params);
         transitions.startHoistSCurve('trialLift'); break;
-      case 'outroCraneOut': setOverlays(params); break;
+      case 'outroCraneOut': setOverlays(params); setWeather(params); break;
       default: break;
     }
+    return true;
   };
 
   return {

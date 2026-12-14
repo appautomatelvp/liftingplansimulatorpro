@@ -1,4 +1,4 @@
-// @purpose: Bộ điều khiển nâng hạ S-Curve thích nghi khóa thời lượng và nội suy mượt 60 FPS gió/mưa/độ dốc/ánh sáng chuyển cảnh không spam DOM cho Demo
+// @purpose: Bộ điều khiển nâng hạ S-Curve, dịch chuyển ngang êm sang làn đích & nội suy mượt 60 FPS gió/mưa/ánh sáng (KHÔNG nền dốc trong Demo v5.5)
 import { createAtmosphereTransition, stepAtmosphereTransition } from './DemoTimeLapseSky.js';
 
 const smoothstep = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
@@ -14,20 +14,13 @@ function syncDomSliderQuiet(id, val, textId, textVal) {
   }
 }
 
-/**
- * Computes exact geometric taut hook elevation (`tautHookY`) for ANY live rig topology
- * (direct 2/4-leg, spreader, lifting beam, H-frame, STS, oversized 19.75m Pressure Vessel).
- */
+/** Computes exact geometric taut hook elevation (`tautHookY`) for ANY live rig topology. */
 export function computeAdaptiveTautHookY({ state, phy } = {}) {
-  const H = Number(state?.H) || 2.6;
-  const L = Number(state?.L) || 6.0;
-  const W = Number(state?.W) || 2.4;
+  const H = Number(state?.H) || 2.6, L = Number(state?.L) || 6.0, W = Number(state?.W) || 2.4;
   const beamType = state?.beamType || 'none';
   const cargoY = Number(phy?.cargoPos?.y) || (H * 0.5);
 
-  let lugY = cargoY + H * 0.5;
-  let spanX = L * 0.78;
-  let spanZ = W * 0.78;
+  let lugY = cargoY + H * 0.5, spanX = L * 0.78, spanZ = W * 0.78;
   const lugs = Array.isArray(state?.lugs) ? state.lugs : [];
   if (lugs.length > 0) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sumY = 0;
@@ -44,9 +37,7 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
   }
 
   let horizU = Math.max(0.35, spanX * 0.5);
-  if (beamType === 'none' || beamType === 'basket' || beamType === 'frame') {
-    horizU = Math.max(0.35, Math.hypot(spanX * 0.5, spanZ * 0.5));
-  }
+  if (beamType === 'none' || beamType === 'basket' || beamType === 'frame') horizU = Math.max(0.35, Math.hypot(spanX * 0.5, spanZ * 0.5));
 
   const cables = Array.isArray(phy?.cables) ? phy.cables : [];
   const legCables = cables.filter((c) => c && !c.broken && c.role === 'leg');
@@ -74,31 +65,22 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
       }
     } else upperDrop = isStsDirect ? 0.65 : Math.max(1.2, horizU * 0.85);
 
-    const sepMap = {
-      spreader: 0.44, lifting_beam: 0.48, frame: 0.36, basket: 0.28,
-      container_spreader: 0.50, inline4: 1.85, inline8: 2.35, spatial8: 2.35
-    };
+    const sepMap = { spreader: 0.44, lifting_beam: 0.48, frame: 0.36, basket: 0.28, container_spreader: 0.50, inline4: 1.85, inline8: 2.35, spatial8: 2.35 };
     if (beamType === 'cascaded' || beamType === 'modular_truss') {
       const hMax = hangerCables.length ? Math.max(...hangerCables.map((c) => Number(c.L0) || 1.0)) : 1.0;
       beamSep = 0.44 + hMax;
     } else beamSep = sepMap[beamType] ?? 0.44;
   }
 
-  const tautMasterY = beamType === 'none'
-    ? (lugY + 0.12 + lowerDrop)
-    : (lugY + 0.12 + lowerDrop + beamSep + upperDrop);
+  const tautMasterY = beamType === 'none' ? (lugY + 0.12 + lowerDrop) : (lugY + 0.12 + lowerDrop + beamSep + upperDrop);
   return tautMasterY + 0.56;
 }
 
-export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = null } = {}) {
-  let hoistJob = null, slopeRamp = null, weatherRamp = null, atmoJob = null;
-  const cancelAll = () => { hoistJob = null; slopeRamp = null; weatherRamp = null; atmoJob = null; };
+export function createDemoSmoothTransitions({ getState, getPhy } = {}) {
+  let hoistJob = null, lateralJob = null, weatherRamp = null, atmoJob = null;
+  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; };
   const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 
-  /**
-   * Adaptive Duration-Locked S-Curve Hoist (`mode: 'pretension' | 'trialLift'`).
-   * Auto-solves `tautHookY` & `liftTargetY` so even a 19.75m Pressure Vessel lifts cleanly within Act 3.
-   */
   const startHoistSCurve = (mode = 'trialLift', { durationSec } = {}) => {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookPos || !phy?.hookTarget) return false;
@@ -118,17 +100,13 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
       if (typeof window !== 'undefined' && typeof window.autoPositionHookForLift === 'function' && phy.hoist?.kin) {
         const prevT = phy.hookTarget.y;
         window.autoPositionHookForLift(liftOffset);
-        if (Number.isFinite(phy.hookTarget.y) && phy.hookTarget.y > startY + 0.2) {
-          computedTarget = Math.max(computedTarget, phy.hookTarget.y);
-        }
+        if (Number.isFinite(phy.hookTarget.y) && phy.hookTarget.y > startY + 0.2) computedTarget = Math.max(computedTarget, phy.hookTarget.y);
         phy.hookTarget.y = prevT;
       }
       targetY = computedTarget;
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 5.5;
       if (st) { st.poseLock = false; st.holdCableLength = false; st.heldCableL0 = null; }
-      if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') {
-        window.relieveCableOverstretch({ rising: true, margin: 0.025 });
-      }
+      if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') window.relieveCableOverstretch({ rising: true, margin: 0.025 });
       phy._setDownActive = false; phy._nhomFreezeSpreader = false;
       phy._trialLiftActive = false; phy._autoTargetClearanceM = liftOffset;
       phy.autoHoistActive = true; phy.hoistSpeed = 0; phy._stsPinsSnug = true;
@@ -137,24 +115,23 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
     return true;
   };
 
-  /** Smooth 60 FPS Zero-Rebuild Ground Slope ramp (continuous float deg, zero DOM spam). */
-  const startSlopeRamp = (toDeg, durSec = 2.2) => {
-    const st = getState?.();
-    const fromDeg = Number(st?.groundSlopeDeg) || 0;
-    const targetDeg = clamp(Number(toDeg) || 0, -15, 15);
-    const applySlope = (deg, syncUi) => {
-      if (typeof applySlopeFn === 'function') applySlopeFn(deg, { syncUi });
-      else if (typeof window !== 'undefined' && window.setGroundSlopeVisualSmooth) window.setGroundSlopeVisualSmooth(deg, { syncUi });
-      else if (st) st.groundSlopeDeg = deg;
+  /** Smooth S-Curve lateral crane travel for Transport Demo lane transfers (Trailer -> Ground / Rig B). */
+  const startLateralTransfer = ({ targetX = 0, targetZ = 0, durSec = 6.0 } = {}) => {
+    const phy = getPhy?.();
+    if (!phy?.hookTarget || !phy?.hookPos) return false;
+    lateralJob = {
+      startX: Number(phy.hookTarget.x ?? phy.hookPos.x) || 0,
+      startZ: Number(phy.hookTarget.z ?? phy.hookPos.z) || 0,
+      targetX: Number(targetX) || 0,
+      targetZ: Number(targetZ) || 0,
+      elapsed: 0,
+      duration: Math.max(0.5, Number(durSec) || 6.0)
     };
-    if (durSec <= 0.05 || Math.abs(targetDeg - fromDeg) < 1e-4) { slopeRamp = null; applySlope(targetDeg, true); return; }
-    slopeRamp = { fromDeg, toDeg: targetDeg, elapsed: 0, duration: durSec, applySlope };
+    return true;
   };
 
-  /** Smooth 60 FPS Wind & Rain ramp updating live `state.wind`/`state.weather` directly. */
   const startWeatherRamp = ({ windMs, rainMmH, durSec = 3.0 } = {}) => {
-    const st = getState?.();
-    if (!st) return;
+    const st = getState?.(); if (!st) return;
     if (!st.wind) st.wind = { baseSpeedMps: 3.5, speedMps: 3.5, enabled: true };
     if (!st.weather) st.weather = { rainBaseMmH: 0, rainMmH: 0, wetFactor: 0 };
     const fromWind = Number(st.wind.baseSpeedMps ?? st.wind.speedMps ?? 3.5);
@@ -182,47 +159,35 @@ export function createDemoSmoothTransitions({ getState, getPhy, applySlopeFn = n
       const prevY = Number(phy.hookTarget.y ?? phy.hookPos.y) || hoistJob.startY;
       const nextY = hoistJob.startY + (hoistJob.targetY - hoistJob.startY) * smoothstep(u);
       hoistDelta = nextY - prevY;
-      // Drive ONLY hookTarget.y through the real physics winch (NEVER teleport hookPos or hoist.kin!)
-      phy.hookTarget.y = nextY;
-      phy.hoistSpeed = 0;
-      phy.autoHoistActive = true;
+      phy.hookTarget.y = nextY; phy.hoistSpeed = 0; phy.autoHoistActive = true;
       if (!phy.hoist?.kin) phy.hookPos.y = nextY;
       if (hoistJob.mode === 'trialLift' && st) st.poseLock = false;
-      if (u >= 1) {
-        if (hoistJob.mode === 'pretension') phy.autoHoistActive = false;
-        hoistJob = null;
-      }
+      if (u >= 1) { if (hoistJob.mode === 'pretension') phy.autoHoistActive = false; hoistJob = null; }
     }
 
-    if (slopeRamp) {
-      slopeRamp.elapsed = Math.min(slopeRamp.duration, slopeRamp.elapsed + safeDt);
-      const u = slopeRamp.elapsed / slopeRamp.duration;
-      const done = u >= 1;
-      slopeRamp.applySlope(done ? slopeRamp.toDeg : (slopeRamp.fromDeg + (slopeRamp.toDeg - slopeRamp.fromDeg) * smoothstep(u)), done);
-      if (done) slopeRamp = null;
+    if (lateralJob && phy?.hookTarget && phy?.hookPos) {
+      lateralJob.elapsed = Math.min(lateralJob.duration, lateralJob.elapsed + safeDt);
+      const s = smoothstep(lateralJob.elapsed / lateralJob.duration);
+      const nx = lateralJob.startX + (lateralJob.targetX - lateralJob.startX) * s;
+      const nz = lateralJob.startZ + (lateralJob.targetZ - lateralJob.startZ) * s;
+      phy.hookTarget.x = nx; phy.hookTarget.z = nz;
+      if (!phy.hoist?.kin) { phy.hookPos.x = nx; phy.hookPos.z = nz; }
+      if (lateralJob.elapsed >= lateralJob.duration) lateralJob = null;
     }
 
     if (weatherRamp && st) {
       weatherRamp.elapsed = Math.min(weatherRamp.duration, weatherRamp.elapsed + safeDt);
-      const u = weatherRamp.elapsed / weatherRamp.duration;
-      const s = smoothstep(u);
+      const u = weatherRamp.elapsed / weatherRamp.duration, s = smoothstep(u);
       const w = weatherRamp.fromWind + (weatherRamp.toWind - weatherRamp.fromWind) * s;
       const r = weatherRamp.fromRain + (weatherRamp.toRain - weatherRamp.fromRain) * s;
       st.wind.baseSpeedMps = w; st.wind.speedMps = w; st.wind.enabled = w > 0.01;
       st.weather.rainBaseMmH = r; st.weather.rainMmH = r;
-      if (u >= 1) {
-        syncDomSliderQuiet('rng-wind-speed', Math.round(weatherRamp.toWind * 10) / 10);
-        syncDomSliderQuiet('rng-rain-mmh', Math.round(weatherRamp.toRain));
-        weatherRamp = null;
-      }
+      if (u >= 1) { syncDomSliderQuiet('rng-wind-speed', Math.round(weatherRamp.toWind * 10) / 10); syncDomSliderQuiet('rng-rain-mmh', Math.round(weatherRamp.toRain)); weatherRamp = null; }
     }
 
-    if (atmoJob && stepAtmosphereTransition(atmoJob, safeDt)) {
-      atmoJob = null;
-    }
-
-    return { hoistActive: Boolean(hoistJob), slopeActive: Boolean(slopeRamp), weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta };
+    if (atmoJob && stepAtmosphereTransition(atmoJob, safeDt)) atmoJob = null;
+    return { hoistActive: Boolean(hoistJob), lateralActive: Boolean(lateralJob), weatherActive: Boolean(weatherRamp), atmoActive: Boolean(atmoJob), hoistDelta };
   };
 
-  return { startHoistSCurve, startSlopeRamp, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
+  return { startHoistSCurve, startLateralTransfer, startWeatherRamp, startAtmosphereTransition, step, cancelAll, isHoisting: () => Boolean(hoistJob) };
 }
