@@ -11,6 +11,7 @@ import {
   resolveNormalHoistFriction,
   applyNormalHoistTaglineImpulse
 } from '../src/rigging/NormalHoistPhysicsSync.js';
+import { contactLocals } from '../src/sim/physics/beams/CargoContactsAndBridleBalance.js';
 
 describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FPS Perf', () => {
   it('1. spatial8 3-tier beam lifts 16t cargo >= 2.0m cleanly with 8 taut legs and intact tier separation', () => {
@@ -117,5 +118,33 @@ describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FP
     expect(resTaut.applied).toBe(true);
     expect(resTaut.tensionN).toBeGreaterThan(0);
     expect(vTaut.x).toBeGreaterThan(0);
+  });
+
+  it('4. 60 FPS perf optimization keeps sling shadowCasters < 1200 and Zero-Alloc contactLocals reuses vectors', () => {
+    const sim = createHeadlessSim();
+    const pool = sim.getSlingPool();
+    expect(pool.length).toBe(36);
+    let shadowCasters = 0;
+    pool.forEach((s) => {
+      s.group?.traverse?.((n) => {
+        if (n.isMesh && n.castShadow) shadowCasters += 1;
+      });
+    });
+    expect(shadowCasters).toBeLessThan(1200);
+    expect(shadowCasters).toBeLessThanOrEqual(500);
+
+    const phy = { cargoPos: new THREE.Vector3(), cargoQuat: new THREE.Quaternion(), supportLocals: [] };
+    const state = { L: 6.0, W: 2.4, H: 2.5, beamType: 'spreader' };
+    const deps = { THREE, state, phy, GFX: null, dunnageGroup: null };
+    const first = contactLocals(deps).slice();
+    const second = contactLocals(deps);
+    expect(first.length).toBe(29);
+    expect(second.length).toBe(29);
+    expect(second[0]).toBe(first[0]);
+    expect(second[28]).toBe(first[28]);
+
+    state.L = 12.192;
+    const resized = contactLocals(deps);
+    expect(resized[0]).not.toBe(first[0]);
   });
 });

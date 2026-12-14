@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-14 14:32 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 4fd9251 feat(v4.7): fix multi-tier 4/8-point beam mechanics, hanger lift release & sub-beam collider length (2 minutes ago)
-Tổng: 662 file, 118437 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-14 14:36 | Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit cuối: 0868236 feat(v4.7): sync rain friction and unilateral tagline pull into normal_hoist (5 minutes ago)
+Tổng: 662 file, 118483 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2884 dòng)
@@ -462,7 +462,7 @@ Tổng: 662 file, 118437 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/beams/BeamSeedingAndAttach.js` | 184 | Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung |
 | `src/sim/physics/beams/BeamSolidDepenetration.js` | 244 | Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu |
 | `src/sim/physics/beams/CableEndComplianceAndBeamGeo.js` | 201 | Tính độ mềm/xung đầu dây XPBD, hình học đoạn dầm ngáng và hộp va chạm thân cẩu |
-| `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 72 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
+| `src/sim/physics/beams/CargoContactsAndBridleBalance.js` | 84 | Giải thoát hộp va chạm, xung triệt tiêu vận tốc đóng, tập điểm tiếp xúc kiện hàng và cân bằng dầm |
 | `src/sim/physics/beams/HookTautSyncAndStateHelpers.js` | 205 | Đồng bộ cao độ móc cẩu căng cáp và các hàm trợ giúp trọng tâm, trạng thái đứt cáp, treo dầm |
 | `src/sim/physics/beams/index.js` | 126 | Điểm gom xuất các module tách từ src/sim/physics/beams_seed.js (Strangler Fig Wave 7) nối qua GFX.BeamPhysicsModules |
 | `src/sim/physics/beams/MultiTierRiggingLayout.js` | 80 | Tính toán khoảng cách phân tầng, sàn tựa theo tầng và chiều cao cấu trúc cho dầm nhiều tầng (4/8 điểm) |
@@ -500,7 +500,7 @@ Tổng: 662 file, 118437 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging.js` | 6 |  🔒 |
 | `src/sim/rigging/draw_update.js` | 916 | Slack cable morphology is solved by a persistent material-aware XPBD chain. ⚠️>300 |
 | `src/sim/rigging/hook_pool.js` | 181 |  |
-| `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 77 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
+| `src/sim/rigging/pool/ArticulatedSlingPoolFactory.js` | 82 | Khởi tạo một đơn vị dây cáp 3D khớp nối hoàn chỉnh trong sling3DPool (đoạn ống, mắt xích InstancedMesh, dải cáp bẹ và các đầu khóa) |
 | `src/sim/rigging/pool/CargoShellLocalPushSpecials.js` | 220 | Đẩy điểm cáp ra ngoài vỏ kiện hàng đặc thù trong hệ tọa độ cục bộ (bồn áp lực/ống, Open Top, Flat Rack OOG, Platform, ISO Tank) |
 | `src/sim/rigging/pool/CargoShellPushAndTopY.js` | 133 | Đẩy điểm cáp khỏi vỏ 3D kiện hàng (cả hệ tọa độ cục bộ & thế giới) và tìm cao độ đỉnh vỏ kiện tại (X, Z) |
 | `src/sim/rigging/pool/CargoWrapSolidAndRoof.js` | 243 | Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp |
@@ -737,7 +737,7 @@ Tổng: 662 file, 118437 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v2_ux_dunnage_ruler_regression.test.js` | 159 | Kiểm thử hồi quy 7 tính năng mới: Lashing khít đáy, SWL >= 12MT, Chỉnh đồng bộ, Hạ êm, Góc xoay mượt, Gỗ kê đỡ/nghiêng kiện, Thước cao độ 3D + Điểm đỏ. |
 | `test/v3_ruler_drag_hoist_sts_gear_regression.test.js` | 449 | Kiểm thử hồi quy 6 nâng cấp mới: bỏ cục tời khi tắt cẩu 3D, kéo đặt thước 3D & bắt Điểm Đỏ cáp/ma ní, dblclick Hạ/Kéo, mở khóa chỉnh cáp, hết giật STS Direct. ⚠️>300 |
 | `test/v4_real_wiring_integration.test.js` | 110 | Integration Tests kiểm chứng đấu nối thật toàn bộ SafeLift3D v4.0 (ma sát mưa Rapier3D, biến dạng móp đỉnh lưới dent_* + decal sàn + khôi phục Reset, EffectComposer Ultra/High & 3D Hitch Gear) |
-| `test/v47_multitier_and_perf.test.js` | 121 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
+| `test/v47_multitier_and_perf.test.js` | 150 | Kiểm chứng hồi quy v4.7: Cơ học Dầm Nhiều Tầng (spatial8/inline8), Đồng bộ Ma sát mưa & Tagline normal_hoist, và Tối ưu 60 FPS (Shadow Casters < 1200 & Zero-Alloc contactLocals) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

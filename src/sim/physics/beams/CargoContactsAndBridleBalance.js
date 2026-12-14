@@ -47,22 +47,34 @@ export function contactLocals(deps) {
         return twinPts;
     }
     const { L, W, H } = state;
-    const pts = [];
-    [-1, 1].forEach(x => [-1, 1].forEach(y => [-1, 1].forEach(z => {
-        pts.push(new THREE.Vector3(x * L / 2, y * H / 2, z * W / 2));
-    })));
-    // Underside rib grid aligned with exact dunnage sleeper stations (±0.39L, ±0.13L, 0)
-    [-0.39, -0.26, -0.13, 0, 0.13, 0.26, 0.39].forEach(fx => {
-        [-0.46, 0, 0.46].forEach(fz => {
-            pts.push(new THREE.Vector3(fx * L, -H / 2, fz * W));
+    const key = `${Number(L).toFixed(3)}|${Number(W).toFixed(3)}|${Number(H).toFixed(3)}`;
+    let cache = phy._contactLocalsCache;
+    if (!cache || cache.key !== key) {
+        const base = [];
+        [-1, 1].forEach(x => [-1, 1].forEach(y => [-1, 1].forEach(z => {
+            base.push(new THREE.Vector3(x * L / 2, y * H / 2, z * W / 2));
+        })));
+        // Underside rib grid aligned with exact dunnage sleeper stations (±0.39L, ±0.13L, 0)
+        [-0.39, -0.26, -0.13, 0, 0.13, 0.26, 0.39].forEach(fx => {
+            [-0.46, 0, 0.46].forEach(fz => {
+                base.push(new THREE.Vector3(fx * L, -H / 2, fz * W));
+            });
         });
-    });
-    if (GFX && GFX.sampleDunnageContactPointsForCargo && dunnageGroup) {
-        GFX.sampleDunnageContactPointsForCargo({
-            THREE, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat, L, W, H, dunnageGroup
-        }).forEach(p => pts.push(p));
+        cache = { key, base };
+        phy._contactLocalsCache = cache;
     }
-    (phy.supportLocals || []).forEach(p => pts.push(p.clone()));
+    const pts = phy._contactLocalsOut || (phy._contactLocalsOut = []);
+    pts.length = 0;
+    for (let i = 0; i < cache.base.length; i++) pts.push(cache.base[i]);
+    if (GFX && GFX.sampleDunnageContactPointsForCargo && dunnageGroup) {
+        const dynPts = GFX.sampleDunnageContactPointsForCargo({
+            THREE, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat, L, W, H, dunnageGroup
+        });
+        for (let i = 0; i < dynPts.length; i++) pts.push(dynPts[i]);
+    }
+    if (Array.isArray(phy.supportLocals)) {
+        for (let i = 0; i < phy.supportLocals.length; i++) pts.push(phy.supportLocals[i]);
+    }
     return pts;
 }
 
