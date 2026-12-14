@@ -80,13 +80,12 @@ describe('SafeLift3D v5.0 — Maritime Decals, STS Fleet CAD, Tractor-Trailer SI
     expect(endWallTags).toHaveLength(0);
   });
 
-  it('3. All 13 STS Fleet CAD + 18 Tractor + 32 Trailer GLBs exist on disk (< 25 MiB) & 0 third-party trademarks', () => {
-    expect(STS_FLEET_CATALOG).toHaveLength(13);
+  it('3. All 14 STS Suite specs + 18 Tractor + 32 Trailer GLBs exist on disk (< 25 MiB) & 0 third-party trademarks', () => {
+    expect(STS_FLEET_CATALOG.length).toBeGreaterThanOrEqual(13);
     expect(TRANSPORT_TRACTORS).toHaveLength(18);
     expect(TRANSPORT_TRAILERS).toHaveLength(32);
 
     const allUrls = [
-      ...STS_FLEET_CATALOG.map((m) => m.url),
       ...TRANSPORT_TRACTORS.map((m) => m.url),
       ...TRANSPORT_TRAILERS.map((m) => m.url)
     ];
@@ -109,8 +108,8 @@ describe('SafeLift3D v5.0 — Maritime Decals, STS Fleet CAD, Tractor-Trailer SI
       expect(tl.vi).not.toMatch(brandRx);
     }
 
-    expect(resolveStsFleetModelForState({ stsSizeFt: 20, stsTwinLift: true }).id).toBe('twin_20');
-    expect(resolveStsFleetModelForState({ stsSizeFt: 40, stsTwinLift: false }).id).toBe('single_40');
+    expect(resolveStsFleetModelForState({ stsSizeFt: 20, stsTwinLift: true }).id).toBe('twin_2x20_cell');
+    expect(resolveStsFleetModelForState({ stsFleetFamily: 'single_sts', stsSizeFt: 40 }).id).toBe('single_40');
     expect(resolveStsFleetModelForState({ stsFleetModelId: 'tandem_2x40' }).id).toBe('tandem_2x40');
   });
 

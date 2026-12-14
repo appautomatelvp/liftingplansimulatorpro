@@ -1,7 +1,8 @@
 // @purpose: Facade tương thích ngược cho hằng số & hàm tọa độ Ngáng STS (đọc 100% từ src/core/sts/StsSuiteSpecs.js — 0 trùng lặp)
 import {
   STS_SUITE_ISO, STS_SUITE_MODES, STS_SUITE_SPECS, STS_FLIPPER_KEYS,
-  normalizeStsSizeMode, computeStsTargets, computeStsTwistlockPointsLocal, computeStsLiftingPointsLocal
+  normalizeStsSizeMode, computeStsTargets, computeStsTwistlockPointsLocal,
+  computeStsLiftingPointsLocal as computeSuiteLiftingPointsLocal
 } from './sts/StsSuiteSpecs.js';
 
 export const STS_ISO = Object.freeze({
@@ -35,7 +36,7 @@ export function computeStsTwistlockLocals(config = {}, seatingOffsetY = 0) {
 export function computeStsLiftingPointsLocal(config = {}, seatingOffsetY = 0) {
   const fleet = config.fleet || (config.hasTwinLift === false ? 'single_sts' : 'twin_sts');
   const t = computeStsTargets(fleet, config.mode ?? config.sizeFt ?? '40ft', config.twinGap, config.tandemGap);
-  return computeStsLiftingPointsLocal(fleet, t.xOuter, t.tandemGap, seatingOffsetY);
+  return computeSuiteLiftingPointsLocal(fleet, t.xOuter, t.tandemGap, seatingOffsetY);
 }
 
 export function computeStsBoundsMetrics(config = {}, seatingOffsetY = 0) {

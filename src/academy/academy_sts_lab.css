@@ -2,7 +2,7 @@
 .sts-lab-shell {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 390px);
+  grid-template-columns: minmax(0, 1fr) 370px;
   gap: 14px;
   align-items: start;
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.80));
@@ -13,12 +13,13 @@
 
 .sts-lab-stage-wrap {
   position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 640px;
   border-radius: 12px;
   overflow: hidden;
   background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0b1220 100%);
   border: 1px solid rgba(148, 163, 184, 0.22);
-  aspect-ratio: 16 / 10;
-  min-height: 520px;
 }
 
 .sts-lab-canvas { width: 100%; height: 100%; display: block; }
@@ -48,9 +49,12 @@
 .sts-lab-cam-btn:hover { border-color: #f59e0b; color: #fde047; }
 
 .sts-lab-panel {
+  min-width: 0;
+  position: relative;
+  z-index: 2;
   display: flex; flex-direction: column; gap: 9px;
   background: rgba(15, 23, 42, 0.90); border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 12px; padding: 11px; max-height: 680px; overflow-y: auto;
+  border-radius: 12px; padding: 11px; max-height: 640px; overflow-y: auto;
 }
 
 .sts-lab-sec-title {

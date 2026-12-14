@@ -60,7 +60,7 @@ export function buildSnagFreeISOOHF(mats, sizeKeyRaw = '40ft') {
 
       const tl = createISOTwistlockAssembly(mats, true, false);
       tl.grp.position.set(cx, 0, cz);
-      if (tl.lockFlag) tl.lockFlag.position.z = sz < 0 ? -0.090 : 0.090;
+      if (tl.lockFlag) tl.lockFlag.position.z = sz < 0 ? -0.082 : 0.082;
       botTwistlocks.add(tl.grp);
       twistlocks.push(tl);
     });

@@ -1,6 +1,6 @@
 # SafeLift3D v5.8 — Xóa Sạch 100% STS Cũ & Tái Cấu Trúc Trọn Vẹn 1:1 Toàn Bộ 6 Dòng Thiết Bị QC/STS Từ `STS.html`
 
-- **STATUS:** `ACTIVE`
+- **STATUS:** `DONE` (Hoàn tất 5/5 Pha trên nhánh `draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy`, xanh 6/6 cổng `auto_verify.ps1` + Playwright Chromium 1920×1080 `0` lỗi console + `LOCK_DIFF_LINES=0`).
 - **Nhánh thực thi:** `draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy` (tách sạch từ `v5.7` `f509a4a`, đã nén backup checkpoint `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-205314122026 (test - safelift3d-v5-8-full-sts-suite-6families-purge-legacy).zip`, `389.5 MB`).
 - **Nguồn chuẩn duy nhất:** `_INBOX_HTML/02_DONE/STS.html` (`334,610` bytes, `6,811` dòng, bản mới nhất `2026-12-14 19:52:11`).
 - **Ràng buộc bất biến:** **0 chạm tuyệt đối `[LOCK-01..06]`**; `src/core/` thuần SI (`m, kg, s, N, rad`, 0 DOM/Three.js); mọi file mới/sửa **`< 250` dòng** (chia đúng số module để giữ **100% độ trung thực đồ họa 4-octave fBm PBR & cơ khí 1:1** của `STS.html`); **0% thương hiệu hãng thứ 3** (lọc sạch `Crosby`, `Evergreen`, `Hapag`, `Bromma`, `Stinis`, `Helac`, `Harting`, `TSF` & không tự nhận chứng nhận `EN 13155`/`ASME B30.20`); `shadowCasters < 1200`; `disposeObject3D` sạch VRAM; xanh **6/6 cổng** `auto_verify.ps1`.
@@ -34,7 +34,7 @@
   - Cập nhật `src/sim/cargo/meshes/RiggingMassBreakdown.js`: đọc 100% tự trọng & SWL thật từ `StsSuiteSpecs.js` (`SL-TL65: 12.2t`, `SL-SL41: 9.5t`, `SL-TD100: 26.0t + 12.5t`, `SL-HB65: 5.5t`, `SL-CHB65: 4.5t`, `OHF: 2.3/3.2/3.6t`).
   - Cập nhật `src/sim/physics/cables/LiftPointAnchorsAndSpecs.js`, `src/rigging/UnifiedShackleSync.js`, `src/rigging/StsUnifiedPhysicsAdapter.js`: khóa Ma ní & cáp 4 nhánh `<= 4 mm` vào đúng điểm treo của từng dòng (`Spreader 40T Pad-Eyes`, `Headblock 4×12.5t Outboard Pad-Eyes`, `Hook Beam Ramshorn / 4 góc ngoài`).
 
-- [ ] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng & Chụp Ảnh E2E 1920×1080 Đủ 6 Dòng Thiết Bị:**
+- [x] **Pha 5 — Kiểm Chứng Định Lượng 6/6 Cổng & Chụp Ảnh E2E 1920×1080 Đủ 6 Dòng Thiết Bị:**
   - Tạo Golden Tests `test/v58_sts_complete_6family_suite.test.js` (`< 240L`), chuyển các test STS cũ (`test/sts_ram_bromma_precision.test.js`, `test/sts_stinis_and_shackle_sync.test.js`, `test/sts_zero_clipping_and_realism.test.js`, `test/v50_fleet_decals_twistlock.test.js`, `test/v56_twistlock_align_tank_sts_and_cinematic_demo.test.js`) sang kiểm chứng trên `StsSuiteAssembler` mới (0% import file đã xóa).
   - Cập nhật `e2e/v50_fleet_decals_twistlock.spec.js` chụp & soi trực tiếp 4 nhóm ảnh 1920×1080: (1) Tab 3 `/academy/` Tandem `SL-TD100` `2×40ft` & `4×20ft Quad-Lift`, (2) Tab 3 `/academy/` Cargo Hook Beam `SL-CHB65` + Ramshorn + 4 cáp có Master Shackle, (3) `/app/` Twin-Lift `SL-TL65` + Headblock `SL-HB65` mới 100%, (4) `/app/` Tandem `SL-TD100` `2×40ft` & OHF `40ft` cam `#E66E00`.
   - Xanh **6/6 cổng** `./scripts/auto_verify.ps1`, kiểm chứng `0 diff` trên `[LOCK-01..06]`, cập nhật toàn bộ mục 6.1 của `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md` cùng `STATE.md`, `CONTEXT.md`, `MAP.md`, `HISTORY.md`, `HANDOFF.md`, `CANVAS_BRIDGE_BLUEPRINT.md`.

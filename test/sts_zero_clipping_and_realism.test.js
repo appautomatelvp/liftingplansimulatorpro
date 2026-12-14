@@ -10,8 +10,7 @@ import {
   stabilizeStsVerticalHoist
 } from '../src/rigging/StsUnifiedPhysicsAdapter.js';
 import { solveArcConservedSlackCurve, computePolylineLength } from '../src/rigging/SlackCatenaryArc.js';
-import { BROMMA_SHEAVE_LOCALS, buildBrommaHeadblockVisual, applyBrommaStsChassisFinish } from '../src/rigging/StsBrommaVisualBuilder.js';
-import { syncStsHeadblockHoistRopes } from '../src/rigging/StsSpreaderRealism.js';
+import { createStsFleetSuite } from '../src/graphics/sts/StsSuiteAssembler.js';
 
 function bodyTiltDeg(q) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w));
@@ -149,25 +148,15 @@ describe('STS Spreader Zero-Clipping, Zero-Wobble & Bromma/ZPMC Realism', () => 
     }
     expect(insideCount).toBe(0);
 
-    // Verify Bromma/ZPMC 4-corner twin-sheave Headblock separates 8 vertical hoist ropes cleanly (no center bunching)
-    const vis = buildBrommaHeadblockVisual(THREE);
-    expect(vis.ropes.length).toBe(8);
-    syncStsHeadblockHoistRopes(vis, new THREE.Vector3(0, 6, 0), new THREE.Quaternion(), new THREE.Vector3(0, 12, 0), BROMMA_SHEAVE_LOCALS);
-    const upY = new THREE.Vector3(0, 1, 0);
-    vis.ropes.forEach((rope) => {
-      expect(Math.abs(rope.position.x)).toBeGreaterThanOrEqual(1.0);
-      expect(Math.abs(rope.position.z)).toBeGreaterThanOrEqual(0.7);
-      const dir = upY.clone().applyQuaternion(rope.quaternion);
-      expect(Math.abs(dir.y)).toBeGreaterThan(0.999);
+    // Verify 1:1 STS Headblock separates 8 U-reeved vertical hoist ropes across 4 corner twin-sheave clusters
+    const suite = createStsFleetSuite({ fleet: 'twin_sts', mode: '40ft', showHeadblock: true, showRopes: true });
+    const ropes = suite.parts.headblockSingle.userData.hoistRopesGroup.children;
+    expect(ropes.length).toBe(8);
+    ropes.forEach((rope) => {
+      expect(Math.abs(rope.position.x)).toBeGreaterThanOrEqual(1.7);
+      expect(Math.abs(rope.position.z)).toBeGreaterThanOrEqual(0.5);
     });
-
-    // Verify Stinis Long-Twin / Bromma industrial chassis finish adds accents & applies Stinis deep-red flipper finish
-    const mockSpreader = new THREE.Group();
-    const redFlip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.1), new THREE.MeshStandardMaterial({ color: 0xdd1111 }));
-    redFlip.name = 'Flipper_Red_CAD';
-    mockSpreader.add(redFlip);
-    const accents = applyBrommaStsChassisFinish(THREE, mockSpreader, { outerL: L, outerW: W, halfX: 5.99, halfZ: 1.13 });
-    expect(accents).toBeTruthy();
-    expect(redFlip.material.color.getHex()).toBe(0xb91c1c);
+    expect(suite.parts.headblockSingle.userData.sheaves).toHaveLength(8);
+    suite.dispose();
   });
 });

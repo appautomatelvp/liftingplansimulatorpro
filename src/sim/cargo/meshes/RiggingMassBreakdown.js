@@ -14,9 +14,9 @@ function resolveStsStateMassKg(state) {
 
 export function estimateMemberStructuralMassKg(id, deps) {
     const { state } = deps;
-    const rec = memberStore(id, state);
+    const rec = state?.gear ? memberStore(id, state) : null;
     if (rec && rec.massT != null && rec.massT > 0) return rec.massT * 1000;
-    const spec = memberSpec(id, deps);
+    const spec = typeof deps?.getRigSpec === 'function' ? memberSpec(id, deps) : null;
     const len = spec ? spec.length : 3.5;
     const type = state.beamType;
     if (type === 'spreader') {

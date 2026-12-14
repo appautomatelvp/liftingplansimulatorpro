@@ -14,14 +14,9 @@ import {
 } from '../src/rigging/StsUnifiedPhysicsAdapter.js';
 import {
   computeIsoContainerSpreaderSpec,
-  calibrateStsCadToIsoEnvelope,
-  syncStsHeadblockHoistRopes
+  calibrateStsCadToIsoEnvelope
 } from '../src/rigging/StsSpreaderRealism.js';
-import {
-  BROMMA_SHEAVE_LOCALS,
-  buildBrommaHeadblockVisual,
-  applyBrommaStsChassisFinish
-} from '../src/rigging/StsBrommaVisualBuilder.js';
+import { createStsFleetSuite } from '../src/graphics/sts/StsSuiteAssembler.js';
 
 function bodyTiltDeg(q) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w));
@@ -103,48 +98,19 @@ describe('STS RAM/Bromma Precision: 0mm Twistlock, Integrated Headblock & Exact 
       expect(cal.outerZ).toBeLessThanOrEqual(2.44);
       expect(cal.outerX).toBeLessThanOrEqual(expectedL + 0.01);
 
-      spreaderRoot.add(mockCad);
-      applyBrommaStsChassisFinish(THREE, spreaderRoot, { outerL: spec.outerLength, outerW: spec.outerWidth, halfX: spec.halfX, halfZ: spec.halfZ });
-
-      // Measure End-Beam + all visible RAM/Bromma accents (including our 4 new hinged Flippers)
-      cadFlipper.visible = false;
-      spreaderRoot.updateMatrixWorld(true);
-      const envBox = new THREE.Box3();
-      spreaderRoot.traverse((o) => { if (o.isMesh && o.visible) envBox.expandByObject(o); });
-      const envSize = new THREE.Vector3();
-      envBox.getSize(envSize);
-      expect(envSize.z).toBeLessThanOrEqual(2.45);
-      expect(envSize.x).toBeLessThanOrEqual(expectedL + 0.02);
-
-      // Verify 4 corner Twistlock boxes sit flush at y = -0.340 m
-      const tl0 = spreaderRoot.getObjectByName('RAM_TwistlockBox_0');
-      expect(tl0).toBeTruthy();
-      const tlBox = new THREE.Box3().setFromObject(tl0);
-      expect(Math.abs(tlBox.min.y - (-STS_TWISTLOCK_OFFSET))).toBeLessThanOrEqual(0.005);
+      // Verify authentic 1:1 StsSuiteAssembler ISO envelope (width <= 2.438m stowed, twistlocks at Y = 0.000m)
+      const suite = createStsFleetSuite({ fleet: 'twin_sts', mode: `${ft}ft`, flippers: 180, showHeadblock: true });
+      const env = suite.getEnvelopeMetrics();
+      expect(env.widthM).toBeLessThanOrEqual(2.44);
+      expect(env.lengthM).toBeLessThanOrEqual(expectedL + 0.02);
+      expect(env.cellPass).toBe(true);
+      const tls = suite.getActiveTwistlocksWorld();
+      expect(tls).toHaveLength(4);
+      tls.forEach((p) => expect(Math.abs(p.world.y)).toBeLessThanOrEqual(0.005));
+      expect(suite.parts.headblockSingle.userData.sheaves).toHaveLength(8);
+      expect(suite.parts.headblockSingle.userData.hoistRopesGroup.children).toHaveLength(8);
+      suite.dispose();
     }
-
-    // Verify Headblock sits DIRECTLY on top of Spreader even when hook/trolley is 8 m higher
-    const vis = buildBrommaHeadblockVisual(THREE);
-    expect(vis.block.getObjectByName('Headblock_Safety_Handrail')).toBeTruthy();
-    expect(vis.block.getObjectByName('Headblock_SheaveCluster_3')).toBeTruthy();
-    expect(vis.block.getObjectByName('Headblock_LockPin_3')).toBeTruthy();
-
-    const beamPos = new THREE.Vector3(0, 3.0, 0);
-    const highHookPos = new THREE.Vector3(0, 11.0, 0);
-    syncStsHeadblockHoistRopes(vis, beamPos, new THREE.Quaternion(), highHookPos, BROMMA_SHEAVE_LOCALS);
-    vis.root.updateMatrixWorld(true);
-
-    const hbBox = new THREE.Box3().setFromObject(vis.block);
-    const spreaderTopY = beamPos.y + STS_TWISTLOCK_OFFSET;
-    const verticalGap = Math.abs(hbBox.min.y - spreaderTopY);
-    expect(verticalGap).toBeLessThanOrEqual(0.15);
-
-    // Verify 8 hoist ropes start at Headblock top and rise vertically up toward overhead Trolley
-    vis.ropes.forEach((rope) => {
-      const rBox = new THREE.Box3().setFromObject(rope);
-      expect(rBox.min.y).toBeGreaterThanOrEqual(vis.block.position.y);
-      expect(rBox.max.y).toBeGreaterThanOrEqual(highHookPos.y - 0.1);
-    });
   });
 
   it('3. 4-Leg Cable mode (L0 = 2.0 m & 4.0 m): smooth hoist without sideways jerk (|vx|,|vz| < 0.5 m/s) & lateral drift < 1.5 m after cutting 1 lower leg', async () => {

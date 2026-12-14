@@ -52,10 +52,12 @@ export function createCanvasTex(canvas, isSRGB = true, repX = 1, repY = 1) {
 function makeCanvas(w, h) {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
+  if (!c || typeof c.getContext !== 'function') return null;
   c.width = w;
   c.height = h;
-  const ctx = c.getContext ? c.getContext('2d') : null;
-  return ctx ? { c, ctx } : null;
+  const ctx = c.getContext('2d');
+  if (!ctx || typeof ctx.fillRect !== 'function') return null;
+  return { c, ctx };
 }
 
 export function generateWeatheredPBRMaps(baseHex, opts = {}) {
@@ -74,9 +76,10 @@ export function generateWeatheredPBRMaps(baseHex, opts = {}) {
   const g0 = (hexInt >> 8) & 255;
   const b0 = hexInt & 255;
 
-  const imgA = aWrap.ctx.createImageData(size, size);
-  const imgR = rWrap.ctx.createImageData(size, size);
-  const imgB = bWrap.ctx.createImageData(size, size);
+  const imgA = aWrap.ctx.createImageData?.(size, size);
+  const imgR = rWrap.ctx.createImageData?.(size, size);
+  const imgB = bWrap.ctx.createImageData?.(size, size);
+  if (!imgA?.data || !imgR?.data || !imgB?.data) return { map: null, roughnessMap: null, bumpMap: null };
 
   for (let y = 0; y < size; y++) {
     const v = y / size;

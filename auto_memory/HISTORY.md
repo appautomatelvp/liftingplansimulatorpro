@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-14 21:26 [feat] SafeLift3D v5.8: xoa sach 100% STS cu va tai cau truc tron ven 1:1 6 dong thiet bi QC/STS tu STS.html cho ca Tab 3 /academy/ va /app/
+- Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit trước đó: 02ca283
+- File: src/core/sts/*,src/graphics/sts/*,src/academy/academy_sts_lab*,src/sim/cargo/meshes/StsSpreaderMeshBuilder.js,src/sim/cargo/meshes/RiggingMassBreakdown.js,src/sim/session/modules/StsSuiteControlsUi.js,test/v58_sts_complete_6family_suite.test.js
+
 ## 2026-12-14 20:46 [feat] SafeLift3D v5.7: Dual STS.html integration (Academy Tab 3 Lazy-Load + 100% /app/ STS & 40T Pad-Eyes), 4-stage Tipper rig 0-45deg, 17-trailer Clear Deck Envelope + real sub-mesh AABB, Full-Track 8-Act Beat Demo (165s) & archive STS.html
 - Nhánh: draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo | Commit trước đó: 96fdd3a
 - File: StsSpreaderIsoSpecs.js,StsSpreaderIsoBuilder.js,academy_sts_lab.js,StsSpreaderMeshBuilder.js,TrailerTipperRig.js,MeshPenetrationGuard.js,DemoTimelineScript.js,DemoTransportTimeline.js,DemoDirector.js

@@ -120,37 +120,53 @@ test.describe('SafeLift3D v5.4 — Strict 4-Gate Fleet, Ro-Ro 3-Piece, AAA Physi
     expect(errors, `Console/page errors detected in /app/: ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('3. /app/ activates 100% STS.html ISO Spreader (Direct & Cable Pad-Eyes) + /vi/cam-nang/ Tab 3 STS 3D Lab', async ({ page }) => {
-    test.setTimeout(100000);
+  test('3. /app/ & /vi/cam-nang/ Tab 3 verify 100% 6-Family STS.html Suite (Twin, Tandem 2x40/4x20, OHF #E66E00, Cargo Hook Beam & 0 legacy ghosts)', async ({ page }) => {
+    test.setTimeout(120000);
     const errors = [];
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(String(err)));
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader&stsFlippers=down', { waitUntil: 'domcontentloaded' });
+    await page.goto('/app/?lang=vi&cargo=iso40&iso=42G1&beam=container_spreader&stsFleet=twin_sts&stsFlippers=down', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#canvas-container canvas')).toBeVisible({ timeout: 20000 });
-    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('ISO_STS_Spreader_Root')), { timeout: 20000 });
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('SafeLift3D_STS_Fleet_Root')), { timeout: 20000 });
+    const hasLegacyHb = await page.evaluate(() => Boolean(window.sceneRenderer?.scene?.getObjectByName('STS_HeadblockVisual')));
+    expect(hasLegacyHb).toBe(false);
+
     const isClosedSts = await page.locator('#right-side-drawer').evaluate((el) => el.classList.contains('drawer-closed'));
     if (isClosedSts) await page.click('#btn-toggle-drawer');
     await page.click('[data-testid="tab-rig"]');
-    await expect(page.locator('#sts-fleet-cad-select')).toBeVisible({ timeout: 8000 });
-    await expect(page.locator('#btn-sts-flippers-toggle')).toBeVisible({ timeout: 6000 });
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: 'docs/ui-after/v57_2_app_sts_iso_direct.png' });
+    await expect(page.locator('#sts-fleet-family-select')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('#sts-fleet-cad-select')).toBeVisible({ timeout: 6000 });
+    await page.waitForTimeout(550);
+    await page.screenshot({ path: 'docs/ui-after/v58_3_app_twin_headblock.png' });
 
-    await page.click('#btn-sts-attach-cable');
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: 'docs/ui-after/v57_2b_app_sts_cable_padeyes.png' });
+    // Switch to Tandem 2x40ft in /app/
+    await page.selectOption('#sts-fleet-family-select', 'tandem_sts');
+    await page.waitForTimeout(650);
+    await page.screenshot({ path: 'docs/ui-after/v58_4_app_tandem_2x40.png' });
+
+    // Switch to OHF 40ft (#E66E00) in /app/
+    await page.selectOption('#sts-fleet-family-select', 'ohf');
+    await page.waitForTimeout(650);
+    await page.screenshot({ path: 'docs/ui-after/v58_4b_app_ohf_40ft.png' });
 
     // Tab 3 STS 3D Lab on /vi/cam-nang/ (Lazy-Loaded!)
     await page.goto('/vi/cam-nang/', { waitUntil: 'domcontentloaded' });
     await page.click('[data-academy-tab="sts"]');
     await expect(page.locator('[data-sts-canvas] canvas')).toBeVisible({ timeout: 15000 });
-    await page.click('[data-sts-lugs-toggle]');
+    await page.click('[data-sts-fleet="tandem_sts"]');
+    await page.click('[data-sts-mode="2x20ft_cell"]');
     await page.click('[data-sts-cam="hero"]');
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: 'docs/ui-after/v57_1_academy_sts_tab3.png' });
-    expect(errors, `Console/page errors in STS v5.7 views: ${errors.join(' | ')}`).toEqual([]);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'docs/ui-after/v58_1_academy_tandem_quad.png' });
+
+    await page.click('[data-sts-fleet="hook_beam"]');
+    await page.click('[data-sts-action="lock_lift"]');
+    await page.click('[data-sts-cam="hook"]');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'docs/ui-after/v58_2_academy_hookbeam.png' });
+    expect(errors, `Console/page errors in STS v5.8 views: ${errors.join(' | ')}`).toEqual([]);
   });
 
   test('2. /academy/ verifies 45G1 dynamic CSC/Seal/Anatomy + 28U1 Half-Height 0 tags above roof + 22T6 ISO Tank', async ({ page }) => {

@@ -1,7 +1,7 @@
 // @purpose: Bộ lắp ráp hợp nhất 1:1 toàn bộ 6 dòng thiết bị QC/STS từ STS.html (twin_sts, single_sts, tandem_sts, ohf, hook_beam, headblock) kèm animation mượt & dọn sạch VRAM
 import * as THREE from 'three';
 import {
-  STS_SUITE_ISO, STS_SUITE_SPECS, STS_FLIPPER_KEYS,
+  STS_SUITE_ISO, STS_SUITE_MODES, STS_SUITE_SPECS, STS_FLIPPER_KEYS,
   computeStsTargets, computeStsLiftingPointsLocal, computeStsTwistlockPointsLocal,
   normalizeStsFleet, normalizeStsSizeMode, resolveOhfSizeKey
 } from '../../core/sts/StsSuiteSpecs.js';
@@ -16,8 +16,20 @@ import { disposeObject3D } from '../PerformanceOptimizer.js';
 
 function normalizeFlippers(val) {
   if (typeof val === 'number') return { FL: val, FR: val, RL: val, RR: val };
-  const src = val || {};
-  return { FL: src.FL ?? 180, FR: src.FR ?? 180, RL: src.RL ?? 180, RR: src.RR ?? 180 };
+  const s = val || {};
+  return { FL: s.FL ?? 180, FR: s.FR ?? 180, RL: s.RL ?? 180, RR: s.RR ?? 180 };
+}
+
+function measureTrueWorldBounds(obj) {
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  obj.updateMatrixWorld(true);
+  obj.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+  });
+  return box;
 }
 
 export function createStsFleetSuite(initialConfig = {}) {
@@ -70,7 +82,6 @@ export function createStsFleetSuite(initialConfig = {}) {
   function syncSceneFromLive() {
     const f = targetState.fleet;
     const t = computeStsTargets(f, targetState.mode, targetState.twinGap, live.tandemGap);
-
     twinSpreader.root.visible = (f === 'twin_sts' || f === 'ohf');
     singleSpreader.root.visible = (f === 'single_sts');
     tandemLeft.root.visible = (f === 'tandem_sts');
@@ -83,27 +94,19 @@ export function createStsFleetSuite(initialConfig = {}) {
     if (f === 'ohf') ohfManager.setSize(resolveOhfSizeKey(targetState.mode));
     twinSpreader.root.position.y = (f === 'ohf') ? STS_SUITE_ISO.OHF_CLEAR_H : 0.000;
     singleSpreader.root.position.y = 0.000;
-
-    if (f === 'hook_beam') headblockSingle.position.y = STS_SUITE_ISO.HOOK_BEAM_TOP_Y - STS_SUITE_ISO.HEADBLOCK_BASE_Y;
-    else if (f === 'ohf') headblockSingle.position.y = STS_SUITE_ISO.OHF_CLEAR_H;
-    else headblockSingle.position.y = 0.000;
+    headblockSingle.position.y = f === 'hook_beam' ? (STS_SUITE_ISO.HOOK_BEAM_TOP_Y - STS_SUITE_ISO.HEADBLOCK_BASE_Y) : (f === 'ohf' ? STS_SUITE_ISO.OHF_CLEAR_H : 0.000);
     headblockTandemGroup.position.y = 0.000;
 
     const sheaveAngle = live.hoistY / STS_SUITE_ISO.SHEAVE_PITCH_RADIUS;
-    headblockSingle.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
-    headblockTandemLeft.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
-    headblockTandemRight.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
+    [headblockSingle, headblockTandemLeft, headblockTandemRight].forEach((hb) => {
+      hb.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
+      hb.userData.hoistRopesGroup.visible = targetState.showRopes;
+    });
 
     const tandemZ = STS_SUITE_ISO.HALF_WIDTH_EXT + live.tandemGap * 0.5;
-    tandemLeft.root.position.z = -tandemZ;
-    tandemRight.root.position.z = tandemZ;
-    headblockTandemLeft.position.z = -tandemZ;
-    headblockTandemRight.position.z = tandemZ;
+    tandemLeft.root.position.z = -tandemZ; tandemRight.root.position.z = tandemZ;
+    headblockTandemLeft.position.z = -tandemZ; headblockTandemRight.position.z = tandemZ;
     tandemBridge.update(tandemZ);
-
-    headblockSingle.userData.hoistRopesGroup.visible = targetState.showRopes;
-    headblockTandemLeft.userData.hoistRopesGroup.visible = targetState.showRopes;
-    headblockTandemRight.userData.hoistRopesGroup.visible = targetState.showRopes;
 
     const activeFlippers = f === 'ohf' ? { FL: 180, FR: 180, RL: 180, RR: 180 } : live.flippers;
     if (twinSpreader.root.visible) applySpreaderPose(twinSpreader, mats, live.xOuter, live.xInner, live.twinDropY, activeFlippers, live.lockRad, live.pinY, targetState.locked);
@@ -173,40 +176,24 @@ export function createStsFleetSuite(initialConfig = {}) {
     live.lockRad = THREE.MathUtils.lerp(live.lockRad, targetState.locked ? Math.PI / 2 : 0, Math.min(1, dt * 11));
     live.pinY = THREE.MathUtils.lerp(live.pinY, targetState.landed ? 0.012 : -0.018, Math.min(1, dt * 12));
     live.hookSwivel = THREE.MathUtils.lerp(live.hookSwivel, targetState.hookSwivel, s);
-    STS_FLIPPER_KEYS.forEach((k) => {
-      const want = targetState.fleet === 'ohf' ? 180 : targetState.flippers[k];
-      live.flippers[k] = THREE.MathUtils.lerp(live.flippers[k], want, s);
-    });
+    STS_FLIPPER_KEYS.forEach((k) => { live.flippers[k] = THREE.MathUtils.lerp(live.flippers[k], targetState.fleet === 'ohf' ? 180 : targetState.flippers[k], s); });
     syncSceneFromLive();
   }
 
   function syncHoistMotion(hoistY) {
     targetState.hoistY = Math.max(0, Number(hoistY) || 0);
     live.hoistY = targetState.hoistY;
-    const sheaveAngle = live.hoistY / STS_SUITE_ISO.SHEAVE_PITCH_RADIUS;
-    headblockSingle.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
-    headblockTandemLeft.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
-    headblockTandemRight.userData.sheaves.forEach((s) => { s.rotation.z = sheaveAngle; });
-  }
-
-  function getActiveObject() {
-    const f = targetState.fleet;
-    if (f === 'single_sts') return singleSpreader.root;
-    if (f === 'ohf') return ohfManager.group;
-    if (f === 'tandem_sts') return tandemLeft.root;
-    if (f === 'hook_beam') return cargoBeam.group;
-    if (f === 'headblock') return headblockSingle;
-    return twinSpreader.root;
+    const ang = live.hoistY / STS_SUITE_ISO.SHEAVE_PITCH_RADIUS;
+    [headblockSingle, headblockTandemLeft, headblockTandemRight].forEach((hb) => hb.userData.sheaves.forEach((s) => { s.rotation.z = ang; }));
   }
 
   function getEnvelopeMetrics() {
-    const active = getActiveObject();
-    group.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(active);
+    const f = targetState.fleet;
+    const active = f === 'single_sts' ? singleSpreader.root : (f === 'ohf' ? ohfManager.group : (f === 'tandem_sts' ? tandemLeft.root : (f === 'hook_beam' ? cargoBeam.group : (f === 'headblock' ? headblockSingle : twinSpreader.root))));
     const size = new THREE.Vector3();
-    box.getSize(size);
-    const t = computeStsTargets(targetState.fleet, targetState.mode, targetState.twinGap, live.tandemGap);
-    const isoLimitL = t.isTwin ? (12.116 + t.gap) : t.extLenM;
+    measureTrueWorldBounds(active).getSize(size);
+    const t = computeStsTargets(f, targetState.mode, targetState.twinGap, live.tandemGap);
+    const isoLimitL = t.isTwin ? (12.116 + t.gap) : (STS_SUITE_MODES[t.effMode]?.extL || t.extLenM);
     const cellPass = (size.z <= STS_SUITE_ISO.WIDTH_EXT + 0.003) && (size.x <= isoLimitL + 0.005);
     return { widthM: +size.z.toFixed(3), lengthM: +size.x.toFixed(3), heightM: +size.y.toFixed(3), cellPass, targets: t };
   }
@@ -214,43 +201,24 @@ export function createStsFleetSuite(initialConfig = {}) {
   function getActiveLiftingPointsLocal(offsetY = 0) {
     return computeStsLiftingPointsLocal(targetState.fleet, live.xOuter, live.tandemGap, offsetY);
   }
-
   function getActiveLiftingPointsWorld() {
     group.updateMatrixWorld(true);
-    return getActiveLiftingPointsLocal(0).map((p) => {
-      const v = new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(group.matrixWorld);
-      return { ...p, world: v };
-    });
+    return getActiveLiftingPointsLocal(0).map((p) => ({ ...p, world: new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(group.matrixWorld) }));
   }
-
   function getActiveTwistlocksWorld() {
     group.updateMatrixWorld(true);
     const t = computeStsTargets(targetState.fleet, targetState.mode, targetState.twinGap, live.tandemGap);
-    return computeStsTwistlockPointsLocal(targetState.fleet, t, live.tandemGap, 0).map((p) => {
-      const v = new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(group.matrixWorld);
-      return { ...p, world: v };
-    });
+    return computeStsTwistlockPointsLocal(targetState.fleet, t, live.tandemGap, 0).map((p) => ({ ...p, world: new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(group.matrixWorld) }));
   }
-
   function getForceChainReport(cargoOpts = {}) {
-    return computeStsForceChain({
-      fleet: targetState.fleet, mode: targetState.mode, twinGap: targetState.twinGap,
-      tandemGap: live.tandemGap, ohfSize: ohfManager.getActiveSize(),
-      showHeadblock: targetState.showHeadblock, ...cargoOpts
-    });
+    return computeStsForceChain({ fleet: targetState.fleet, mode: targetState.mode, twinGap: targetState.twinGap, tandemGap: live.tandemGap, ohfSize: ohfManager.getActiveSize(), showHeadblock: targetState.showHeadblock, ...cargoOpts });
   }
-
-  function dispose() {
-    disposeObject3D(group);
-    disposeStsPbrMaterialSet(mats);
-  }
+  function dispose() { disposeObject3D(group); disposeStsPbrMaterialSet(mats); }
 
   setStsWeatheringIntensity(mats, targetState.weatheringPct);
   applyPoseInstant();
-
   return {
-    group, mats, state: targetState, live,
-    setState, step, applyPoseInstant, syncHoistMotion,
+    group, mats, state: targetState, live, setState, step, applyPoseInstant, syncHoistMotion,
     setWeathering: (pct) => setState({ weatheringPct: pct }),
     getActiveTwistlocksWorld, getActiveLiftingPointsLocal, getActiveLiftingPointsWorld,
     getEnvelopeMetrics, getForceChainReport, dispose,

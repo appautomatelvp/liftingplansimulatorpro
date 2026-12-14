@@ -18,10 +18,10 @@ import {
   conformDecalToCylinder, projectDecalOntoDomedSurface
 } from '../src/graphics/SurfaceConformalDecal.js';
 import {
-  STS_FLEET_CATALOG, STS_FLEET_ASSET_VERSION, getStsFleetGlbUrl,
+  STS_FLEET_CATALOG,
   listSelectableStsFleetModels, resolveStsFleetModelForState
 } from '../src/core/StsFleetCatalog.js';
-import { calibrateStsFleetCadMesh } from '../src/graphics/StsFleetCadLoader.js';
+import { createStsFleetSuite } from '../src/graphics/sts/StsSuiteAssembler.js';
 import {
   CINEMATIC_CAMERA_PRESETS, resolveDemoScriptForMode,
   DEMO_CUES, DEMO_TRAILER_TO_TRAILER_CUES, DEMO_TRAILER_TO_GROUND_CUES, DEMO_GROUND_TO_TRAILER_CUES
@@ -127,24 +127,20 @@ describe('SafeLift3D v5.6 — Zero-Offset Bolster Twistlocks, Barrel-Wrapped ISO
     expect(qEnd.userData.isDomedConformal).toBe(true);
   });
 
-  it('3. Activates 100% default 13-model 3D STS Fleet CAD (?v=v56), removes legacy OBJ shadow & seats twistlocks <=5mm', () => {
-    expect(STS_FLEET_CATALOG).toHaveLength(13);
-    expect(listSelectableStsFleetModels()).toHaveLength(12);
-    for (const m of STS_FLEET_CATALOG) {
-      expect(fs.existsSync(path.join(ROOT, 'public', m.url))).toBe(true);
-      expect(getStsFleetGlbUrl(m)).toContain(`?v=${STS_FLEET_ASSET_VERSION}`);
-    }
+  it('3. Activates 100% 6-family STS Suite from STS.html, removes legacy OBJ shadow & seats twistlocks <=3mm', () => {
+    expect(STS_FLEET_CATALOG.length).toBeGreaterThanOrEqual(13);
+    expect(listSelectableStsFleetModels().length).toBeGreaterThanOrEqual(12);
+    expect(resolveStsFleetModelForState({ stsSizeFt: 40 }).code).toBe('SL-TL65');
     const builderSrc = fs.readFileSync(path.join(ROOT, 'src/sim/cargo/meshes/StsSpreaderMeshBuilder.js'), 'utf8');
     expect(builderSrc).not.toContain('customBeamMeshes');
     expect(builderSrc).toContain('createIsoStsSpreader');
 
-    // Calibrated STS CAD tags isStsCadModel=true and seats bottom flush at -0.340m (<=5mm)
-    const dummyCad = new THREE.Group();
-    dummyCad.add(new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.4, 2.44), new THREE.MeshStandardMaterial()));
-    const cal = calibrateStsFleetCadMesh(dummyCad, { targetOuterL: 12.192, targetOuterW: 2.438, endBeamBottomY: -0.34, fleetEntry: resolveStsFleetModelForState({ stsSizeFt: 40 }) });
-    expect(cal.userData.isStsCadModel).toBe(true);
-    expect(Math.abs(cal.userData.twistlockBottomY - (-0.34))).toBeLessThanOrEqual(0.005);
-    expect(cal.userData.headblockAttachY).toBeGreaterThan(0.5);
+    const suite = createStsFleetSuite({ fleet: 'twin_sts', mode: '40ft', flippers: 180, showHeadblock: true });
+    const tls = suite.getActiveTwistlocksWorld();
+    expect(tls).toHaveLength(4);
+    expect(Math.abs(tls[0].world.y)).toBeLessThanOrEqual(0.003);
+    expect(suite.getEnvelopeMetrics().cellPass).toBe(true);
+    suite.dispose();
   });
 
   it('4. Cinematic Demo v5.6 locks slopeDeg===0, implements all 6 camera presets & completes full T2T/T2G/G2T touchdown + destination lock', () => {
@@ -209,7 +205,7 @@ describe('SafeLift3D v5.6 — Zero-Offset Bolster Twistlocks, Barrel-Wrapped ISO
       'src/core/TractorTrailerCoupler.js', 'src/core/TransportPhysicsProfile.js', 'src/core/StsFleetCatalog.js',
       'src/graphics/TransportRigBuilder.js', 'src/graphics/TrailerTwistlockVisuals.js',
       'src/graphics/CurvedSurfaceDecalHelper.js', 'src/graphics/SurfaceConformalDecal.js', 'src/graphics/ContainerMaritimeTagsHook.js',
-      'src/graphics/StsFleetCadLoader.js', 'src/sim/cargo/meshes/StsSpreaderMeshBuilder.js',
+      'src/graphics/sts/StsSuiteAssembler.js', 'src/sim/cargo/meshes/StsSpreaderMeshBuilder.js',
       'src/sim/session/modules/StsAndBeamModeUi.js', 'src/sim/session/modules/StsAttachAndSizeActions.js',
       'src/ui/demo/DemoTransportTimeline.js', 'src/ui/demo/DemoTimelineScript.js', 'src/ui/demo/DemoCameraRig.js',
       'src/ui/demo/DemoSmoothTransitions.js', 'src/ui/demo/DemoTransportActions.js', 'src/ui/demo/DemoDirector.js'

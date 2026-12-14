@@ -59,13 +59,14 @@ export function mountAcademyStsLab(hostEl, lang = 'vi') {
 
   const applyCamera = (preset) => {
     const t = computeStsTargets(state.fleet, state.mode, state.twinGap, state.tandemGap);
-    if (preset === 'top') { camera.position.set(0.01, 18.5, 0.01); controls.target.set(0, 0.6, 0); }
-    else if (preset === 'end') { camera.position.set(t.xOuter + 3.0, 1.6, 3.2); controls.target.set(t.xOuter, 0.5, 0.8); }
-    else if (preset === 'lug') { camera.position.set(t.xOuter - 2.4, 1.5, 4.0); controls.target.set(t.xOuter - 0.1, 0.4, 0.7); }
-    else if (preset === 'hpu') { camera.position.set(-2.4, 2.9, -3.1); controls.target.set(-0.3, 1.2, -0.3); }
-    else if (preset === 'hook') { camera.position.set(3.4, 2.2, 4.2); controls.target.set(0, 1.2, 0); }
-    else if (preset === 'cell') { camera.position.set(t.extLenM * 0.85, 2.6, 0.01); controls.target.set(0, 0.6, 0); }
-    else { camera.position.set(Math.max(8.5, t.xOuter * 1.45 + 2.8), 5.4, Math.max(9.8, t.extWidthM * 2.4 + 4.2)); controls.target.set(0, 0.8, 0); }
+    const baseY = suite.group.position.y || 0;
+    if (preset === 'top') { camera.position.set(0.01, baseY + 18.5, 0.01); controls.target.set(0, baseY + 0.6, 0); }
+    else if (preset === 'end') { camera.position.set(t.xOuter + 3.0, baseY + 1.6, 3.2); controls.target.set(t.xOuter, baseY + 0.5, 0.8); }
+    else if (preset === 'lug') { camera.position.set(t.xOuter - 2.4, baseY + 1.5, 4.0); controls.target.set(t.xOuter - 0.1, baseY + 0.4, 0.7); }
+    else if (preset === 'hpu') { camera.position.set(-2.4, baseY + 2.9, -3.1); controls.target.set(-0.3, baseY + 1.2, -0.3); }
+    else if (preset === 'hook') { camera.position.set(5.8, baseY + 1.8, 7.2); controls.target.set(0, Math.max(0.6, baseY - 0.3), 0); }
+    else if (preset === 'cell') { camera.position.set(t.extLenM * 0.85, baseY + 2.6, 0.01); controls.target.set(0, baseY + 0.6, 0); }
+    else { camera.position.set(Math.max(8.5, t.xOuter * 1.45 + 2.8), baseY + 5.4, Math.max(9.8, t.extWidthM * 2.4 + 4.2)); controls.target.set(0, baseY + 0.6, 0); }
     controls.update();
   };
 

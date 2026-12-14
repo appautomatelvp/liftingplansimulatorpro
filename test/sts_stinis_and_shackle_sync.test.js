@@ -13,14 +13,9 @@ import {
 } from '../src/rigging/StsUnifiedPhysicsAdapter.js';
 import {
   computeIsoContainerSpreaderSpec,
-  calibrateStsCadToIsoEnvelope,
-  syncStsHeadblockHoistRopes
+  calibrateStsCadToIsoEnvelope
 } from '../src/rigging/StsSpreaderRealism.js';
-import {
-  BROMMA_SHEAVE_LOCALS,
-  buildBrommaHeadblockVisual,
-  applyBrommaStsChassisFinish
-} from '../src/rigging/StsBrommaVisualBuilder.js';
+import { createStsFleetSuite } from '../src/graphics/sts/StsSuiteAssembler.js';
 
 function bodyTiltDeg(q) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w));
@@ -149,46 +144,17 @@ describe('STS Stinis Long-Twin & Zero Floating Shackles', () => {
       mockCad.add(chassis);
 
       const cal = calibrateStsCadToIsoEnvelope(mockCad, spec);
-      // Beefy industrial height preserved (NOT squashed to 0.68 m pancake!)
       expect(cal.outerY).toBeGreaterThanOrEqual(0.95);
       expect(cal.outerZ).toBeLessThanOrEqual(2.44);
 
-      spreaderRoot.add(mockCad);
-      const accents = applyBrommaStsChassisFinish(THREE, spreaderRoot, { outerL: spec.outerLength, outerW: spec.outerWidth, halfX: spec.halfX, halfZ: spec.halfZ });
-      expect(accents).toBeTruthy();
-
-      // Center Twin-Lift assembly (2 dual Twistlock boxes)
-      expect(accents.getObjectByName('Stinis_TwinLift_Center')).toBeTruthy();
-      expect(accents.userData.twinLiftBoxes).toHaveLength(2);
-
-      // 4 deep-red V-funnel Flippers (#B91C1C, each has rotary hub + 2 V-chute wings)
-      expect(accents.userData.vFlippers).toHaveLength(4);
-      accents.userData.vFlippers.forEach((vFlip) => {
-        expect(vFlip.children.length).toBeGreaterThanOrEqual(3);
-        const redWing = vFlip.children.find((m) => m.material?.color?.getHex?.() === 0xb91c1c);
-        expect(redWing).toBeTruthy();
-      });
-
-      // Industrial deck details: Hydraulic cabinet & Maintenance access ladder
-      expect(accents.getObjectByName('Stinis_Hydraulic_Cabinet')).toBeTruthy();
-      expect(accents.getObjectByName('Stinis_Access_Ladder')).toBeTruthy();
-
-      // Exact ISO outer width <= 2.45 m (2.438 m standard, zero ugly overhang)
-      spreaderRoot.updateMatrixWorld(true);
-      const envBox = new THREE.Box3();
-      spreaderRoot.traverse((o) => { if (o.isMesh && o.visible) envBox.expandByObject(o); });
-      const envSize = new THREE.Vector3();
-      envBox.getSize(envSize);
-      expect(envSize.z).toBeLessThanOrEqual(2.45);
+      const suite = createStsFleetSuite({ fleet: 'twin_sts', mode: `${ft}ft`, flippers: 180, showHeadblock: true });
+      const spRoot = suite.parts.twinSpreader.root;
+      expect(spRoot.getObjectByName('04_TwinLift_Separating_System')).toBeTruthy();
+      expect(spRoot.getObjectByName('HPU_Hydraulic_Cabinet')).toBeTruthy();
+      expect(Object.keys(suite.parts.twinSpreader.flippers)).toHaveLength(4);
+      expect(suite.getEnvelopeMetrics().widthM).toBeLessThanOrEqual(2.44);
+      expect(suite.parts.headblockSingle.userData.hoistRopesGroup.children).toHaveLength(8);
+      suite.dispose();
     }
-
-    // Integrated Headblock mounted directly on Spreader top (<= 0.15 m gap) with 8 vertical trolley ropes
-    const vis = buildBrommaHeadblockVisual(THREE);
-    const beamPos = new THREE.Vector3(0, 4.0, 0);
-    syncStsHeadblockHoistRopes(vis, beamPos, new THREE.Quaternion(), new THREE.Vector3(0, 12.0, 0), BROMMA_SHEAVE_LOCALS);
-    vis.root.updateMatrixWorld(true);
-    const hbBox = new THREE.Box3().setFromObject(vis.block);
-    expect(Math.abs(hbBox.min.y - (beamPos.y + STS_TWISTLOCK_OFFSET))).toBeLessThanOrEqual(0.15);
-    expect(vis.ropes).toHaveLength(8);
   });
 });

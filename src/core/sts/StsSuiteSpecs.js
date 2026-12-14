@@ -1,33 +1,15 @@
 // @purpose: Nguồn chân lý thuần SI (0 DOM/Three.js) cho toàn bộ 6 dòng thiết bị QC/STS + Tandem Headblock port 1:1 từ STS.html (0% thương hiệu hãng thứ 3)
 
 export const STS_SUITE_ISO = Object.freeze({
-  WIDTH_EXT: 2.438,
-  HALF_WIDTH_EXT: 1.219,
-  Z_TWISTLOCK: 1.1295,
-  END_OFFSET_X: 0.1025,
-  MAIN_FRAME_HALF_X: 2.700,
-  ENDBEAM_INNER_X: 0.175,
-  ENDBEAM_OUTER_X: 0.096,
-  ENDBEAM_HALF_Z: 1.212,
-  SLIDING_BEAM_LEN: 5.000,
-  OHF_CLEAR_H: 2.438,
-  OHF_INTERIOR_CLEAR_H: 2.000,
-  HEADBLOCK_BASE_Y: 1.480,
-  HOOK_BEAM_TOP_Y: 2.250,
-  SHEAVE_PITCH_RADIUS: 0.324,
-  PADEYE_OFFSET_X: 0.035,
-  PADEYE_MOUNT_Y: 0.280,
-  PADEYE_PIN_Y: 0.1742,
-  PADEYE_BOTTOM_Y: 0.09876,
-  PADEYE_Z: 0.875,
-  PADEYE_HOLE_RADIUS_M: 0.0322,
-  APP_SEATING_OFFSET_Y: -0.340
+  WIDTH_EXT: 2.438, HALF_WIDTH_EXT: 1.219, Z_TWISTLOCK: 1.1295, END_OFFSET_X: 0.1025,
+  MAIN_FRAME_HALF_X: 2.700, ENDBEAM_INNER_X: 0.175, ENDBEAM_OUTER_X: 0.096, ENDBEAM_HALF_Z: 1.212,
+  SLIDING_BEAM_LEN: 5.000, OHF_CLEAR_H: 2.438, OHF_INTERIOR_CLEAR_H: 2.000,
+  HEADBLOCK_BASE_Y: 1.480, HOOK_BEAM_TOP_Y: 2.250, SHEAVE_PITCH_RADIUS: 0.324,
+  PADEYE_OFFSET_X: 0.035, PADEYE_MOUNT_Y: 0.280, PADEYE_PIN_Y: 0.1742, PADEYE_BOTTOM_Y: 0.09876,
+  PADEYE_Z: 0.875, PADEYE_HOLE_RADIUS_M: 0.0322, APP_SEATING_OFFSET_Y: -0.340
 });
 
-export const STS_SUITE_FAMILIES = Object.freeze([
-  'twin_sts', 'single_sts', 'tandem_sts', 'ohf', 'hook_beam', 'headblock'
-]);
-
+export const STS_SUITE_FAMILIES = Object.freeze(['twin_sts', 'single_sts', 'tandem_sts', 'ohf', 'hook_beam', 'headblock']);
 export const STS_FLIPPER_KEYS = Object.freeze(['FL', 'FR', 'RL', 'RR']);
 
 export const STS_SUITE_MODES = Object.freeze({
@@ -47,74 +29,53 @@ export const STS_OHF_ASSETS = Object.freeze({
 
 export const STS_SUITE_SPECS = Object.freeze({
   headblock: {
-    id: 'headblock', code: 'SL-HB65',
-    nameVi: 'Cụm Puly Đầu Ngáng Headblock (SL-HB65)', nameEn: 'QC Headblock Sheave Assembly (SL-HB65)',
-    title: 'STS QUAY CRANE HEADBLOCK — MODEL SL-HB65',
-    stencil: 'STS HEADBLOCK • SWL 65T • LUGS 4×12.5T',
+    id: 'headblock', code: 'SL-HB65', nameVi: 'Cụm Puly Đầu Ngáng Headblock (SL-HB65)', nameEn: 'QC Headblock Sheave Assembly (SL-HB65)',
+    title: 'STS QUAY CRANE HEADBLOCK — MODEL SL-HB65', stencil: 'STS HEADBLOCK • SWL 65T • LUGS 4×12.5T',
     swlText: 'SWL: 65,000 KG (TWISTLOCKS) | LUGS: 4 × 12,500 KG (50T)',
     swlT: 65.0, singleSwlT: 65.0, lugSwlT: 50.0, tareT: 5.5, proofLoadT: 81.25,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'MAX TILT/TRIM ±5° • SAFETY FACTOR ≥ 3:1 YIELD'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'MAX TILT/TRIM ±5° • SAFETY FACTOR ≥ 3:1 YIELD'
   },
   tandem_headblock: {
-    id: 'tandem_headblock', code: 'SL-THB100',
-    nameVi: 'Đầu Ngáng Đôi Tandem Headblock (SL-THB100)', nameEn: 'STS Tandem Headblock (SL-THB100)',
-    title: 'STS TANDEM HEADBLOCK — MODEL SL-THB100',
-    stencil: 'TANDEM HEADBLOCK • SWL 100T (2×50T)',
+    id: 'tandem_headblock', code: 'SL-THB100', nameVi: 'Đầu Ngáng Đôi Tandem Headblock (SL-THB100)', nameEn: 'STS Tandem Headblock (SL-THB100)',
+    title: 'STS TANDEM HEADBLOCK — MODEL SL-THB100', stencil: 'TANDEM HEADBLOCK • SWL 100T (2×50T)',
     swlText: 'SWL: 100,000 KG (2 × 50,000 KG) | DUAL INTERLOCK',
     swlT: 100.0, singleSwlT: 100.0, lugSwlT: 50.0, tareT: 12.5, proofLoadT: 125.0,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'MAX LOAD IMBALANCE ≤ 10% • DUAL HYD SPACING'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'MAX LOAD IMBALANCE ≤ 10% • DUAL HYD SPACING'
   },
   single_sts: {
-    id: 'single_sts', code: 'SL-SL41',
-    nameVi: 'Ngáng QC Đơn Single-Lift (SL-SL41)', nameEn: 'Single-Lift STS Spreader (SL-SL41)',
-    title: 'SINGLE-LIFT STS SPREADER — MODEL SL-SL41',
-    stencil: 'SWL 41T SINGLE • LUGS 4×10T',
+    id: 'single_sts', code: 'SL-SL41', nameVi: 'Ngáng QC Đơn Single-Lift (SL-SL41)', nameEn: 'Single-Lift STS Spreader (SL-SL41)',
+    title: 'SINGLE-LIFT STS SPREADER — MODEL SL-SL41', stencil: 'SWL 41T SINGLE • LUGS 4×10T',
     swlText: 'SWL: 41,000 KG (20/30/40/45FT) | LUGS: 4 × 10,000 KG',
     swlT: 41.0, singleSwlT: 41.0, lugSwlT: 40.0, tareT: 9.5, proofLoadT: 51.25,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'MAX ECCENTRICITY ±10% • CELL-GUIDE FIT'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'MAX ECCENTRICITY ±10% • CELL-GUIDE FIT'
   },
   twin_sts: {
-    id: 'twin_sts', code: 'SL-TL65',
-    nameVi: 'Ngáng QC Kép Twin-Lift (SL-TL65)', nameEn: 'Twin-Lift STS Spreader (SL-TL65)',
-    title: 'TWIN-LIFT STS SPREADER — MODEL SL-TL65',
-    stencil: 'SWL 41T SINGLE / TWIN 2×32.5T (65T)',
+    id: 'twin_sts', code: 'SL-TL65', nameVi: 'Ngáng QC Kép Twin-Lift (SL-TL65)', nameEn: 'Twin-Lift STS Spreader (SL-TL65)',
+    title: 'TWIN-LIFT STS SPREADER — MODEL SL-TL65', stencil: 'SWL 41T SINGLE / TWIN 2×32.5T (65T)',
     swlText: 'SWL: 41,000 KG SINGLE | 2 × 32,500 KG = 65,000 KG TWIN',
     swlT: 65.0, singleSwlT: 41.0, lugSwlT: 40.0, tareT: 12.2, proofLoadT: 81.25,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'TWIN GAP 76–1600MM • MAX ECCENTRICITY ±10%'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'TWIN GAP 76–1600MM • MAX ECCENTRICITY ±10%'
   },
   tandem_sts: {
-    id: 'tandem_sts', code: 'SL-TD100',
-    nameVi: 'Ngáng QC Đôi Tandem 2×40 / 4×20 (SL-TD100)', nameEn: 'Tandem STS Spreader 2×40 / 4×20 (SL-TD100)',
-    title: 'TANDEM STS SPREADER — MODEL SL-TD100',
-    stencil: 'TANDEM SWL 100T (2×50T / 4×25T)',
+    id: 'tandem_sts', code: 'SL-TD100', nameVi: 'Ngáng QC Đôi Tandem 2×40 / 4×20 (SL-TD100)', nameEn: 'Tandem STS Spreader 2×40 / 4×20 (SL-TD100)',
+    title: 'TANDEM STS SPREADER — MODEL SL-TD100', stencil: 'TANDEM SWL 100T (2×50T / 4×25T)',
     swlText: 'SWL: 100,000 KG (2×40FT OR 4×20FT QUAD-LIFT)',
     swlT: 100.0, singleSwlT: 100.0, lugSwlT: 80.0, tareT: 26.0, proofLoadT: 125.0,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'END-FACE INNER FLIPPERS • ZERO GAP CROSSING'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'END-FACE INNER FLIPPERS • ZERO GAP CROSSING'
   },
   ohf: {
-    id: 'ohf', code: 'SL-OHF50',
-    nameVi: 'Khung Nâng Quá Khổ OHF +2.0m (SL-OHF50)', nameEn: 'Over-Height Frame OHF +2.0m (SL-OHF50)',
-    title: 'OVER-HEIGHT FRAME — MODEL SL-OHF50',
-    stencil: 'OVER-HEIGHT FRAME • SWL 50T • CLEAR H 2.0M',
+    id: 'ohf', code: 'SL-OHF50', nameVi: 'Khung Nâng Quá Khổ OHF +2.0m (SL-OHF50)', nameEn: 'Over-Height Frame OHF +2.0m (SL-OHF50)',
+    title: 'OVER-HEIGHT FRAME — MODEL SL-OHF50', stencil: 'OVER-HEIGHT FRAME • SWL 50T • CLEAR H 2.0M',
     swlText: 'SWL: 50,000 KG | CLEAR HEIGHT: 2.00 M (SEAT 2.438 M)',
     swlT: 50.0, singleSwlT: 50.0, lugSwlT: 40.0, tareT: 3.2, proofLoadT: 62.5,
-    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc',
-    notes: 'MECH INTERLOCKED TWISTLOCKS • SNAG-FREE PROFILE'
+    standard: 'ISO 668 • ISO 1161 • Ref Engineering Calc', notes: 'MECH INTERLOCKED TWISTLOCKS • SNAG-FREE PROFILE'
   },
   hook_beam: {
-    id: 'hook_beam', code: 'SL-CHB65',
-    nameVi: 'Dầm Móc Cẩu Hạng Nặng Ramshorn (SL-CHB65)', nameEn: 'Heavy-Lift Cargo Hook Beam (SL-CHB65)',
-    title: 'HEAVY-LIFT CARGO HOOK BEAM — MODEL SL-CHB65',
-    stencil: 'CARGO HOOK BEAM • SWL 65T (DIN 15402B)',
+    id: 'hook_beam', code: 'SL-CHB65', nameVi: 'Dầm Móc Cẩu Hạng Nặng Ramshorn (SL-CHB65)', nameEn: 'Heavy-Lift Cargo Hook Beam (SL-CHB65)',
+    title: 'HEAVY-LIFT CARGO HOOK BEAM — MODEL SL-CHB65', stencil: 'CARGO HOOK BEAM • SWL 65T (DIN 15402B)',
     swlText: 'SWL: 65,000 KG RAMSHORN HOOK | AUX LUGS: 4 × 12.5T',
     swlT: 65.0, singleSwlT: 65.0, lugSwlT: 50.0, tareT: 4.5, proofLoadT: 81.25,
-    standard: 'ISO 668 • ISO 1161 • DIN 15402B • Ref Calc',
-    notes: '360° AXIAL SWIVEL • SAFETY LATCH MANDATORY'
+    standard: 'ISO 668 • ISO 1161 • DIN 15402B • Ref Calc', notes: '360° AXIAL SWIVEL • SAFETY LATCH MANDATORY'
   }
 });
 
@@ -130,12 +91,7 @@ export function normalizeStsFleet(raw) {
 }
 
 export function normalizeStsSizeMode(raw) {
-  if (typeof raw === 'number') {
-    if (raw >= 44) return '45ft';
-    if (raw >= 38) return '40ft';
-    if (raw >= 28) return '30ft';
-    return '20ft';
-  }
+  if (typeof raw === 'number') return raw >= 44 ? '45ft' : (raw >= 38 ? '40ft' : (raw >= 28 ? '30ft' : '20ft'));
   const s = String(raw || '').trim().toLowerCase();
   if (s === '2x20ft_cell' || s === 'twin_2x20_cell' || s === 'twin_cell' || s === 'quad_4x20') return '2x20ft_cell';
   if (s === '2x20ft_sep' || s === 'twin_2x20_sep400' || s === 'twin_2x20' || s === 'twin') return '2x20ft_sep';
@@ -147,9 +103,7 @@ export function normalizeStsSizeMode(raw) {
 
 export function resolveOhfSizeKey(mode) {
   const m = normalizeStsSizeMode(mode);
-  if (m === '20ft') return '20ft';
-  if (m === '45ft') return '45ft';
-  return '40ft';
+  return m === '20ft' ? '20ft' : (m === '45ft' ? '45ft' : '40ft');
 }
 
 export function computeStsTargets(fleetRaw = 'twin_sts', modeRaw = '40ft', twinGapRaw = 0.400, tandemGapRaw = 0.400) {
@@ -162,9 +116,7 @@ export function computeStsTargets(fleetRaw = 'twin_sts', modeRaw = '40ft', twinG
 
   const spec = STS_SUITE_MODES[effMode] || STS_SUITE_MODES['40ft'];
   const isTwin = Boolean(spec.twin && (fleet === 'twin_sts' || fleet === 'tandem_sts'));
-  const gap = effMode === '2x20ft_sep'
-    ? Math.max(0.076, Math.min(1.600, Number(twinGapRaw) || spec.gap))
-    : spec.gap;
+  const gap = effMode === '2x20ft_sep' ? Math.max(0.076, Math.min(1.600, Number(twinGapRaw) || spec.gap)) : spec.gap;
   const tandemGap = Math.max(0.120, Math.min(1.600, Number(tandemGapRaw) || 0.400));
   const xInner = isTwin ? (gap * 0.5 + STS_SUITE_ISO.END_OFFSET_X) : 0.3025;
   const xOuter = isTwin ? (xInner + STS_SUITE_MODES['20ft'].pitch) : spec.xOuter;
@@ -201,9 +153,7 @@ export function computeStsLiftingPointsLocal(fleetRaw = 'twin_sts', xOuter = 5.9
     }
     return pts;
   }
-  const laneOffsets = fleet === 'tandem_sts'
-    ? [-(STS_SUITE_ISO.HALF_WIDTH_EXT + tandemGap * 0.5), STS_SUITE_ISO.HALF_WIDTH_EXT + tandemGap * 0.5]
-    : [0];
+  const laneOffsets = fleet === 'tandem_sts' ? [-(STS_SUITE_ISO.HALF_WIDTH_EXT + tandemGap * 0.5), STS_SUITE_ISO.HALF_WIDTH_EXT + tandemGap * 0.5] : [0];
   laneOffsets.forEach((zLane, li) => {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       pts.push({

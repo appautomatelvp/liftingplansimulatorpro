@@ -10,8 +10,8 @@ export function getMonolithicVScoopGeometry() {
   const halfThick = 0.011;
 
   function sampleVSection(t) {
-    const apexZ = 0.148 + t * 0.072;
-    const wingLen = 0.155 + t * 0.038;
+    const apexZ = 0.148 + t * 0.068;
+    const wingLen = 0.140 + t * 0.028;
     const wingAng = THREE.MathUtils.degToRad(45 + t * 7.5);
     const bendR = 0.028;
     const outerPts = [];
@@ -124,9 +124,9 @@ export function buildFlipperAssembly(mats, xSide, zSide, key, mode = 'corner') {
     return { mount, pivot };
   }
 
-  const pivX = xSide * 0.028;
+  const pivX = xSide * 0.022;
   const pivY = 0.635;
-  const pivZ = zSide * 1.144;
+  const pivZ = zSide * 1.124;
   const hingeFrame = new THREE.Group();
   hingeFrame.position.set(pivX, pivY, pivZ);
   hingeFrame.rotation.y = Math.atan2(xSide * Math.SQRT1_2, zSide * Math.SQRT1_2);

@@ -1,5 +1,5 @@
 # GÓI 1-FILE KÉO THẢ CHO GEMINI WEB CANVAS — LIFTING PLAN SIMULATOR PRO
-> Tự sinh lúc 2026-12-14 20:46 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
+> Tự sinh lúc 2026-12-14 21:26 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
 
 # CANVAS BRIDGE BLUEPRINT — HỒ SƠ KỸ THUẬT CHO GEMINI WEB CANVAS
 > Tự đồng bộ khi dự án đổi cấu trúc, giao diện, thư viện hoặc dữ liệu. Upload thư mục `auto_memory/` lên Gemini Web Chat/Canvas để tạo module `.html` khớp 100% với app mà không cần giải thích lại.
@@ -9,7 +9,7 @@ Hãy đóng vai Senior Frontend / 3D Engineer. Tạo giúp tôi **ĐÚNG 1 FILE 
 
 ## 2. Ảnh chụp công nghệ & Thư viện (Tech & Libs Snapshot)
 <!-- AUTO_TECH_START -->
-- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-14 20:46)
+- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-14 21:26)
 - **Ngăn xếp chính:** Three.js 3D + Tailwind CSS + Vite + Firebase
 - **Thư viện runtime:** @dimforge/rapier3d-compat@^0.21.0, cannon-es@^0.20.0, firebase@^13.3.0, three@^0.170.0
 - **Công cụ build/style:** postcss@^8.4.49, tailwindcss@^3.4.17, vite@^6.4.6, vitest@^4.1.12
@@ -50,7 +50,7 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 # Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng & ≤ 12 KB, cập nhật khi có quyết định mới)
 
 ## 1. App này là gì
-- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v5.7`)**
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v5.8`)**
 - Định vị chiến lược 3.0: Nền tảng mô phỏng vật lý 3D **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật 2D công khai (Miễn phí 100% cho cộng đồng kỹ sư; thương mại hóa ở tầng **B2B Enterprise Custom**: Quản lý kho & kế hoạch kiểm định dụng cụ, Custom 3D Asset, Hồ sơ Method Statement PDF thương hiệu doanh nghiệp).
 - Người dùng: Kỹ sư lập phương án làm hàng (Appointed Person / Rigging Engineer), cảng biển, công ty vận tải siêu trường siêu trọng & nhà thầu EPC.
 
@@ -78,7 +78,8 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 - **LocalStorage Keys:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
 ## 5. Quyết định quan trọng (mới nhất ở trên) — chi tiết đầy đủ xem `auto_memory/HISTORY.md`
-- [2026-12-14] **V5.7 TÍCH HỢP KÉP `STS.html`, TI BEN 4 ĐỐT 0°↔45°, CLEAR DECK 17 MOÓC & DEMO FULL-TRACK 8 HỒI:** Port 1:1 lõi `STS.html` (0% hãng thứ 3, 6 cỡ ISO, 4/8 gù stadium, 4 V-Scoop Flippers, 4 tai cẩu 40T OOG Pad-Eyes) thành Tab 3 Lazy-Load ở `/academy/` + `/vi/cam-nang/` (`academy_sts_lab.js`) VÀ thay thế 100% STS trong `/app/` (khóa Ma ní & cáp 4 nhánh `<=4mm` vào đúng Pad-Eyes, giữ OHF `+2.0m`); tháo khung ben đóng băng `4.70m` của `CONTAINER_TIPPER_40FT`, dựng Ti Ben thủy lực 4 đốt xoay đồng bộ `0°↔45°` (`TrailerTipperRig.js`); đo Clear Deck Envelope 17 moóc (`MeshPenetrationGuard.js`, chặn 40ft trên `LOWBED`, cách vách chắn đầu `>=40mm`), Real Sub-Mesh AABB Đầu kéo↔Moóc `<=5mm`, dịch/ẩn 4 dấu L sàn khỏi gầm bánh; đại tu Demo Full-Track 8 Hồi khớp 100% độ dài track nhạc (`tNorm∈[0,1]`, bỏ trần 38–40s, CoG nghiêng `>=6°`, bão `>=18m/s`, cắt 1 cáp bãi trống an toàn, 8 nút `Hồi 1..8`); dọn `STS.html` sang `_INBOX_HTML/02_DONE/`. `0` chạm `[LOCK-01..06]`, xanh 6/6 cổng.
+- [2026-12-14] **V5.8 XÓA SẠCH 100% STS CŨ & BỘ 6 DÒNG THIẾT BỊ QC/STS 1:1 TỪ `STS.html`:** Xóa vĩnh viễn 3 file dựng STS cũ (`StsBrommaVisualBuilder.js`, `StsStinisDetailsBuilder.js`, `StsFleetCadLoader.js`), gỡ sạch Headblock/chân gù cũ trong `StsFeetAndHeadblock.js`, gom `StsFleetCatalog.js` & `RiggingMassBreakdown.js` về nguồn chân lý duy nhất `src/core/sts/StsSuiteSpecs.js` (`+ StsForceChainEngine.js`). Tách trọn bộ 12 module đồ họa PBR 4-octave fBm & CAD (`src/graphics/sts/*`, `<240L`/file, 0% thương hiệu hãng, 0 tự nhận `EN 13155`/`ASME B30.20`) cho đủ 6 dòng thiết bị (`Twin SL-TL65 12.2t`, `Single SL-SL41 9.5t`, `Tandem SL-TD100 26.0t+12.5t`, `OHF SL-OHF50 #E66E00`, `Cargo Hook Beam SL-CHB65 4.5t` 2 lỗ càng xuyên thấu + móc đôi Ramshorn, `Headblock SL-HB65 5.5t`). Đồng bộ 100% cả Tab 3 `/academy/` (đủ Force Chain sống, Tandem/Twin Gap, Ramshorn Swivel, Weathering, 7 góc camera, Lazy-Load `0 KB`, sửa grid `0 px` chồng lấn) lẫn `/app/` (gồm Tandem 2 làn container & khóa Ma ní `<=4mm`). `0` chạm `[LOCK-01..06]`, xanh 6/6 cổng (`118/118` Vitest + Build + 1080p E2E).
+- [2026-12-14] **V5.7 TÍCH HỢP KÉP `STS.html`, TI BEN 4 ĐỐT 0°↔45°, CLEAR DECK 17 MOÓC & DEMO FULL-TRACK 8 HỒI:** Port lõi `STS.html` vào Tab 3 `/academy/` & `/app/`; Ti Ben thủy lực 4 đốt `0°↔45°` cho `CONTAINER_TIPPER_40FT`; Clear Deck 17 moóc (`MeshPenetrationGuard.js`) & Demo Full-Track 8 Hồi khớp 100% nhạc (`tNorm∈[0,1]`, `slopeDeg===0`). `0` chạm `[LOCK-01..06]`.
 - [2026-12-14] **V5.6 KHÓA KHÍT 0 MM GÙ XE–CONT, DÁN THÂN TRỤ ISO TANK, 100% NGÁNG STS CAD MỚI & DEMO ĐIỆN ẢNH:** Đo `bolsterCenterLocalX` & dịch tổ hợp theo `cargoAlignOffsetX` khóa 4 gù khít Corner Casting `<=3mm`; diệt trùng `EMPTY LIFT ONLY` (`===1`/bên); xóa `TankPlacardRack` giả, dán tem hông ISO Tank uốn cong `24×8` & chỏm cầu `12×12` lên `Tank_Vessel`; xóa 2 shim chết `OpenTopIsoMesh.js`/`ReeferMachineryMesh.js`.
 - [2026-12-14] **V5.5 VÁ 8 ẢNH LỖI HÌNH HỌC/TEM/GÙ & ĐẠI TU DEMO v5.5 (BỎ NỀN DỐC + XE/MOÓC):** Raycast `-Y` khóa gù Twistlock lên mặt thép bolster rơ-moóc (0 gù bay chắn bùn, ẩn gù vàng trùng gốc) + tự ẩn đà kê gỗ khi có moóc; diệt trùng HC `45G1` (`===1`/vách) + đẩy chữ dọc sóng tôn `+4mm`, lề phải Check Digit `Bay R2 >= 56mm`, hộp `IoT` giữa `Bay L1`, Hover né box `>=36px`, vẽ động đủ **4 chữ số UN** trên mọi Bảng UN Cam; ISO Tank `22T6/22T8/42T6` bỏ mảng vuông đen, Tam giác điện `115mm` (`|Z|<=1.219m`); `29P0` xuất CSC Compact `200×100mm` & đáy hàng OOG khít `wood_deck` (`<=2mm`); rút `TransportPhysicsProfile.js` (`239L`) & `DemoSceneActions.js` (`240L`). `0` chạm `[LOCK-01..06]`, xanh 6/6 cổng (`115/115` Vitest `644` tests).
 - [2026-12-14] **V5.4 MA TRẬN KHỚP NỐI 4/4 CỔNG, RO-RO 3 MẢNH, 35/35 MÃ ISO & BIỂN CSC ĐỘNG:** Phân vai 18 đầu kéo/adapter/PPU (`17`=`adapter`, `18`=`ppu_module`) & 32 moóc (loại 15 moóc `NON_LIFT_REFERENCE`), kiểm toán 4 cổng chống xuyên lốp-gầm `>=40mm` (`142` cặp chuẩn, Ro-Ro 3 mảnh, SPMT 1-1, vá shared-GPU dispose `TransportRigLoader.js`); phủ đủ 35/35 mã ISO (`imdg_rear_door_left_bay2`, `28U1` `topY<=1.24m`), CSC/Tank động (`DynamicDataPlateRenderer.js`) & Bolt Seal `Rod #3` (`<=6mm`). Xanh 6/6 cổng (`114/114` Vitest `639` tests).
@@ -86,8 +87,6 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 - [2026-12-14] **V5.0 4 THƯ VIỆN 3D (TEM HÀNG HẢI, 13 STS CAD, 18 ĐẦU KÉO × 32 MOÓC SI):** Nén Meshopt+WebP 63 GLB (`454.4 → 74.2 MB`, `MeshoptDecoder` + LRU cache); gắn Tem/Nhãn chuẩn ISO/IMDG (`/app/` & `/academy/`); ghép Đầu kéo × Rơ-moóc hỗ trợ 3 phương án `Moóc ↔ Đất / Moóc A ↔ B`.
 - [2026-12-14] **V4.7 ĐỒNG BỘ VẬT LÝ & TỐI ƯU 60 FPS:** Hoàn tất dầm nhiều tầng `spatial8`/`inline8` (8 nhánh cân bằng), nối ma sát mưa & Tagline đơn phương vào `normal_hoist` (`NormalHoistPhysicsSync.js`), giảm còn `468` `shadowCasters` (`< 1200`) + Zero-Alloc `contactLocals`, lọc `.gitignore` khỏi `MAP.md` & xanh 6/6 cổng (`109/109` Vitest `616` tests + E2E).
 - [2026-12-07] **NÂNG CẤP BỘ KIT TỰ KIỂM CHỨNG & TRÍ NHỚ (`V7.3`):** `auto_map.ps1` bỏ trần 500 file & đọc `[LOCKED]` từ `STATE.md`; `auto_check.ps1` thêm 3 cổng (rule `<= 24 KB`, `CONTEXT <= 80 dòng & 12 KB`, khóa `[LOCKED]` trên `git diff`); thêm `auto_verify.ps1` chạy chuỗi 6 cổng tự kiểm chứng & sửa lỗi (tối đa 3 lượt); xuất đối chiếu tại `docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md`.
-- [2026-12-05] **V4.6.1 PRODUCTION & ĐỒNG BỘ RULE:** Bổ sung tick điều khoản `false`, tự xóa tài khoản/dữ liệu, `VITE_APP_ENV=production`; chống cắt 24 KB (`AGENTS.md <= 18 KB` + `GEMINI.md` pointer + `always_on` cho `.agents/rules/safelift3d_v4_*.md`), đồng bộ `.cursor/rules/auto_kit.mdc`, khóa cứng lại `[LOCK-01..06]`, xóa code/tài liệu chết.
-- [2026-12-05] **V4.6 GIAO DIỆN 6 TAB & `/studio/` KÉO THẢ:** Khôi phục 6 Tab (3×2) đúng trình tự truyền lực (`1..6`), Tab 3 có 13 SVG kỹ thuật 2 cột (`RiggingEquipmentSvg.js`), `/studio/` 3 bước kéo thả điểm nâng 3D 0mm + ánh sáng `RoomEnvironment` CAD sáng `#E5E9EF`.
-- [2026-12-05] **V4.0–V4.5 ĐẠI TU 3 P
+- [2026-12-05] **V4.6.1 PRODUCTION & ĐỒNG BỘ RULE:** Bổ sung tick điều khoản `false`, tự xóa tài khoản/dữ liệu, `VITE_APP_ENV=production`; chống cắt 24 KB (`AGENTS.md <= 18 KB` + `GEMINI.md
 
 _(Đã tự rút gọn để giữ < 15 KB cho Gemini Web Canvas)_

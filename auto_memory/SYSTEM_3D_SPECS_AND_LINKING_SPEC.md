@@ -1,7 +1,16 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.7 (NÂNG CẤP TỪ SAFELIFT3D v5.6)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v5.8 (NÂNG CẤP TỪ SAFELIFT3D v5.6 / v5.7)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-14`, nhánh `draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0B. TÓM TẮT CẬP NHẬT CHUẨN HÓA v5.8 (XÓA SẠCH 100% STS CŨ & BỘ 6 DÒNG THIẾT BỊ QC/STS 1:1 TỪ `STS.html`)
+- **Xóa sạch 100% di tích STS cũ (0 mesh lẫn lộn):** Đã xóa vĩnh viễn 3 file dựng STS cũ (`StsBrommaVisualBuilder.js`, `StsStinisDetailsBuilder.js`, `StsFleetCadLoader.js`), rút gọn `StsFeetAndHeadblock.js` không còn dựng Headblock/chân gù cũ, và gom `StsFleetCatalog.js` + `RiggingMassBreakdown.js` về 1 nguồn chân lý duy nhất `src/core/sts/StsSuiteSpecs.js`.
+- **Tái cấu trúc trọn vẹn 1:1 toàn bộ 6 dòng thiết bị QC/STS từ `STS.html` (14 module `< 240` dòng, 0% thương hiệu hãng thứ 3):**
+  - `src/core/sts/`: `StsSuiteSpecs.js` (đủ 6 dòng + Tandem Headblock + tọa độ Pad-Eyes/Ramshorn/Twistlocks) & `StsForceChainEngine.js` (Live Top-Down Force Chain tách Ground Reaction vs Airborne load, `SAFE | WARN | OVERLOAD`).
+  - `src/graphics/sts/`: `StsPbrTextures.js`, `StsPbrMaterials.js` (4-octave fBm weathered PBR, dầu mỡ, chevron 45°, Weathering `0–100%`), `StsGeometryPrimitives.js`, `StsFlipperPrimitives.js` (V-Scoop `corner` 45° + `endface` cho khe giữa Tandem), `StsHeadblockBuilder.js` (puly rãnh V Lathe `Ø0.71 m` xoay theo `hoistY/0.324`, 8 cáp U-reeved, thang OSHA `165 mm`, cáp Umbilical), `StsTandemBridgeBuilder.js` (cầu thủy lực tách ngang `120–1600 mm`), `StsSpreaderRigBuilder.js` + `StsSpreaderArmsHelper.js` (HPU chi tiết, 4 đèn LED mái che rỗng, dầm I sole `5.0 m` dầu mỡ + xích polymer Drag Chain `180°`, Twin-Lift Drop Box bọc giáp), `StsOhfBuilder.js` (OHF `#E66E00` linear `[0.791,0.155,0]`, Clear H `2.00 m`, rộng `<= 2.431 m`), `StsHookBeamBuilder.js` (`SL-CHB65`, 2 lỗ càng xe nâng xuyên thấu `360×115 mm`, 4 tai cẩu góc ngoài, chân chống A-frame `Ø124 mm`, xoay `360°`, Móc đôi Ramshorn DIN 15402B + 2 lẫy đỏ), `StsRiggingHardwareHelper.js`, `StsSuiteAssembler.js`.
+- **Đồng bộ 100% ở cả Tab 3 `/academy/` (`/vi/cam-nang/`) và Xưởng `/app/`:** Đủ 6 dòng thiết bị, Tandem `2×40ft` & Quad `4×20ft`, Tandem Gap `120–1600 mm`, Ramshorn Swivel `0°–360°`, PBR Weathering `0–100%`, Live Top-Down Force Chain, 7 góc camera nhanh, và khóa Ma ní `<= 4 mm` vào đúng Pad-Eyes / Ramshorn của từng dòng.
 
 ---
 
@@ -181,25 +190,19 @@
 
 ---
 
-## 6. NGÁNG STS FLEET CAD (13 MẪU), KHUNG OHF (3 MẪU) & THIẾT BỊ DƯỚI MÓC
+## 6. HỆ 6 DÒNG THIẾT BỊ QC / STS CHUẨN ISO (`StsSuiteSpecs.js` & `StsSuiteAssembler.js` — PORT 1:1 TỪ `STS.html`)
 
-### 6.1 13 Mẫu Ngáng STS Container Spreader CAD (`public/models/sts-fleet/`)
+### 6.1 Bảng Thông Số Kỹ Thuật 6 Dòng Thiết Bị QC / STS + Tandem Headblock (Nguồn Chân Lý Duy Nhất)
 
-| # | ID | Tên tiếng Việt | Chế độ | Cỡ (ft) | Phủ bì L × W (m) | Nhịp gù `spanX × spanZ` (m) | Tự trọng (t) | SWL (t) |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | `twin_20` | Ngáng STS Twin-Lift 20ft | twin | 20ft | 6.058 × 2.438 | 5.853 × 2.259 | 8.5 | 50 |
-| 2 | `twin_30` | Ngáng STS Twin-Lift 30ft | twin | 30ft | 9.125 × 2.438 | 8.918 × 2.259 | 9.8 | 55 |
-| 3 | `twin_40` | Ngáng STS Twin-Lift 40ft | twin | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 11.2 | 65 |
-| 4 | `twin_45` | Ngáng STS Twin-Lift 45ft | twin | 45ft | 13.716 × 2.438 | 13.509 × 2.259 | 12.0 | 65 |
-| 5 | `twin_2x20_cell` | Ngáng STS Đôi 2×20ft Khít Hầm | twin_2x20_cell | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 11.5 | 65 |
-| 6 | `twin_2x20_sep400` | Ngáng STS Đôi 2×20ft Hở 400mm | twin_2x20_sep400 | 40ft | 12.592 × 2.438 | 12.385 × 2.259 | 11.8 | 65 |
-| 7 | `single_40` | Ngáng STS Đơn 40ft | single | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 9.2 | 45 |
-| 8 | `tandem_2x40` | Ngáng STS Tandem Đôi 2×40ft | tandem_2x40 | 40ft | 12.192 × 5.100 | 11.985 × 4.800 | 22.0 | 85 |
-| 9 | `quad_4x20` | Ngáng STS Quad 4×20ft | quad_4x20 | 40ft | 12.192 × 5.100 | 11.985 × 4.800 | 23.5 | 100 |
-| 10 | `ohf_20` | Khung OOG 20ft STS CAD | ohf | 20ft | 6.058 × 2.438 | 5.853 × 2.259 | 3.2 | 45 |
-| 11 | `ohf_40` | Khung OOG 40ft STS CAD | ohf | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 4.8 | 50 |
-| 12 | `hook_beam_65t` | Dầm Móc Cẩu Hạng Nặng 65T | hook_beam | 40ft | 12.192 × 2.438 | 11.985 × 2.259 | 6.5 | 65 |
-| 13 | `headblock_65t` | Cụm Puly Đầu Ngáng Headblock 65T | headblock | 40ft | 5.200 × 2.200 | 4.800 × 2.000 | 4.5 | 65 |
+| # | Family ID | Mã Model | Tên Thiết Bị (White-Label SafeLift3D) | Tự trọng (t) | SWL Gù / Móc (t) | SWL Tai Cẩu Lugs (t) | Proof Load 1.25× (t) | Tọa độ Điểm Neo / Lifting Points Local (m) |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | `twin_sts` | **`SL-TL65`** | Ngáng QC Ống Lồng Kép Twin-Lift (20/30/40/45ft & 2×20ft) | **12.2** | **41.0** đơn / **65.0** đôi | **40.0** (4×10t) | 81.25 | 4× OOG Pad-Eyes: `X = ±(xOuter-0.035), Y = +0.1742, Z = ±0.875` |
+| 2 | `single_sts` | **`SL-SL41`** | Ngáng QC Ống Lồng Đơn Single-Lift (20/30/40/45ft) | **9.5** | **41.0** | **40.0** (4×10t) | 51.25 | 4× OOG Pad-Eyes: `X = ±(xOuter-0.035), Y = +0.1742, Z = ±0.875` |
+| 3 | `tandem_sts` | **`SL-TD100`** | Ngáng QC Đôi Tandem (`2×40ft` / `4×20ft` Quad, Gap `120–1600mm`) | **26.0** | **100.0** (`2×50t / 4×25t`) | **80.0** (8×10t) | 125.00 | 8× OOG Pad-Eyes trên 2 làn `Z = ±(1.219 + gap/2) ± 0.875`; Inner Flipper `endface` |
+| 4 | `ohf` | **`SL-OHF50`** | Khung Nâng Quá Khổ OHF (`20/40/45ft`, `#E66E00`, Clear H `2.00m`) | **2.3 / 3.2 / 3.6** | **50.0** | **40.0** | 62.50 | Gắn khít dưới `SL-TL65` tại `Y = 2.438 m`, 4 gù đáy tại `Y = 0.000 m`, phủ bì `<= 2.431 m` |
+| 5 | `hook_beam` | **`SL-CHB65`** | Dầm Móc Cẩu Hạng Nặng Ramshorn (`DIN 15402B`, xoay `360°`, 2 lỗ càng `360×115mm`) | **4.5** | **65.0** | **50.0** (4×12.5t) | 81.25 | 2× Ramshorn Saddle: `X = ±0.314, Y = 0.844, Z = 0`; 4× Outer Pad-Eyes: `X = ±2.400, Y = 1.564, Z = ±0.800` |
+| 6 | `headblock` | **`SL-HB65`** | Cụm Puly Đầu Ngáng Headblock (`Ø0.71m` Lathe V-groove, 8 cáp U-reeved, thang OSHA) | **5.5** | **65.0** | **50.0** (4×12.5t) | 81.25 | 4× Outboard Console Pad-Eyes: `X = ±2.320, Y = 1.584, Z = ±1.018` |
+| + | `tandem_headblock` | **`SL-THB100`** | Đầu Ngáng Đôi Tandem Headblock + Cầu Thủy Lực Tách Ngang | **12.5** | **100.0** (`2×50t`) | **50.0** | 125.00 | Đồng bộ theo `tandemZ = 1.219 + tandemGap/2`, xoay puly `θ = hoistY / 0.324` |
 
 ### 6.2 3 Mẫu Khung Nâng Quá Khổ OHF (`public/models/OHF/`, gắn khít `0.000 m` dưới Ngáng STS)
 - Tĩnh không OOG chuẩn: **`2.000 m`** (`2,000 mm`) · Đệm ngồi đáy `0.065 m` · Đỉnh gài STS `2.503 m` · Chiều cao xếp chồng cộng thêm `2.438 m` · SWL `50 t`.
