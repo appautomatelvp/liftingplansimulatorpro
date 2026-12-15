@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 01:43 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: b239cd4 chore(test-aaa): v7.1 Pha 4 - prune 28 redundant legacy tests (96/96 Vitest 552/552 PASS), save honest AAA_DEFECT_REPORT.md & sync memory (72 minutes ago)
+Cập nhật: 2026-12-15 08:03 | Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit cuối: fe53869 fix(v7.1.1): eliminate all 5 AAA Watchdog 3D/physics defects (4/4 PASS, 0 violations, 0 LOCK touches) (6 hours ago)
 Tổng: 728 file, 136225 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
