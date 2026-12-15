@@ -1,5 +1,5 @@
 # GÓI 1-FILE KÉO THẢ CHO GEMINI WEB CANVAS — LIFTING PLAN SIMULATOR PRO
-> Tự sinh lúc 2026-12-15 09:57 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
+> Tự sinh lúc 2026-12-15 18:19 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
 
 # CANVAS BRIDGE BLUEPRINT — HỒ SƠ KỸ THUẬT CHO GEMINI WEB CANVAS
 > Tự đồng bộ khi dự án đổi cấu trúc, giao diện, thư viện hoặc dữ liệu. Upload thư mục `auto_memory/` lên Gemini Web Chat/Canvas để tạo module `.html` khớp 100% với app mà không cần giải thích lại.
@@ -9,7 +9,7 @@ Hãy đóng vai Senior Frontend / 3D Engineer. Tạo giúp tôi **ĐÚNG 1 FILE 
 
 ## 2. Ảnh chụp công nghệ & Thư viện (Tech & Libs Snapshot)
 <!-- AUTO_TECH_START -->
-- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-15 09:57)
+- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-15 18:19)
 - **Ngăn xếp chính:** Three.js 3D + Tailwind CSS + Vite + Firebase
 - **Thư viện runtime:** @dimforge/rapier3d-compat@^0.21.0, cannon-es@^0.20.0, firebase@^13.3.0, three@^0.170.0
 - **Công cụ build/style:** postcss@^8.4.49, tailwindcss@^3.4.17, vite@^6.4.6, vitest@^4.1.12
@@ -50,42 +50,46 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 # Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng & ≤ 12 KB, cập nhật khi có quyết định mới)
 
 ## 1. App này là gì
-- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v7.3A`)**
-- Định vị chiến lược 3.0: Nền tảng mô phỏng vật lý 3D **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật 2D công khai (Miễn phí 100% cho cộng đồng kỹ sư; thương mại hóa ở tầng **B2B Enterprise Custom**: Quản lý kho & kế hoạch kiểm định dụng cụ, Custom 3D Asset, Hồ sơ Method Statement PDF thương hiệu doanh nghiệp).
-- Người dùng: Kỹ sư lập phương án làm hàng (Appointed Person / Rigging Engineer), cảng biển, công ty vận tải siêu trường siêu trọng & nhà thầu EPC.
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v8.1`)**
+- Định vị 3.0: Nền tảng mô phỏng vật lý 3D **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật `/academy/` miễn phí 100% cho cộng đồng; thương mại hóa ở tầng **B2B Enterprise Custom** (quản lý kho/kiểm định, Custom 3D Asset, PDF Method Statement thương hiệu doanh nghiệp).
+- Người dùng: Kỹ sư lập phương án nâng hạ (Appointed Person / Rigging Engineer), cảng biển, vận tải siêu trường siêu trọng & nhà thầu EPC.
 
 ## 2. Công nghệ
-- Khung: `3d` + `saas` (Khung 8B + 8A: Three.js r170 + Rapier3D / Cannon Physics + Vite + Firebase Auth/Firestore/AppCheck)
-- Hosting: Cloudflare Pages / Vercel | Dữ liệu & Auth: Firebase (`[REDACTED_ACCOUNT]`, Staging: `[REDACTED_ACCOUNT]-staging`) + App Check (`ReCaptchaEnterpriseProvider`)
+- Khung: `3d` + `saas` (Three.js r170 + Rapier3D WASM / XPBD + Vite + Firebase Auth/Firestore/AppCheck)
+- Hosting: Cloudflare Pages / Vercel | Firebase (`[REDACTED_ACCOUNT]`, Staging: `[REDACTED_ACCOUNT]-staging`) + App Check (`ReCaptchaEnterpriseProvider`)
 - Giai đoạn: `PRODUCTION` (chi tiết ở `STATE.md`)
 
-## 3. Cấu trúc tóm tắt (chi tiết từng file ở `auto_memory/MAP.md` — 670+ file)
-- `src/core/` : **VÙNG CÁCH LY KỸ THUẬT (`Physics Quarantine`)** — `physics-world/` (Rapier, Cannon, FixedStepLoop), `standards/` (RiggingRuleEngine, wireRope, chain, slingAngle), `EngineeringEngine.js`, `CraneLoadChartEngine.js`. **CẤM import DOM, React hoặc Three.js vào đây.**
-- `src/graphics/` : Chỉ VẼ 3D (`SceneRenderer.js`, `PBRMaterialFactory.js`, `EnvironmentManager.js`).
-- `src/rigging/`, `src/sim/`, `src/simulation/` : Mô hình cáp XPBD, trạng thái & vòng lặp mô phỏng.
-- `src/saas/` : Tầng đăng nhập, workspace, admin dashboard, môi trường triển khai.
-- `src/ui/`, `src/app/`, `src/studio/` : Giao diện điều khiển `/app/` & Xưởng chuẩn hóa `/studio/` (tách chunk riêng).
-- `test/`, `e2e/` : Kiểm thử tự động Vitest & Playwright Chromium thật.
+## 3. Cấu trúc tóm tắt (chi tiết ở `auto_memory/MAP.md`)
+- `src/core/` : **VÙNG CÁCH LY KỸ THUẬT (`Physics Quarantine`)** — `physics-world/` (Rapier, Cannon, FixedStepLoop), `standards/`, `EngineeringEngine.js`, `CraneLoadChartEngine.js`. **CẤM import DOM, React hoặc Three.js.**
+- `src/graphics/` : Chỉ VẼ 3D (`SceneRenderer.js`, `PBRMaterialFactory.js`, `TransportRigBuilder.js`, `ConcaveGlbSubMeshSplitter.js`).
+- `src/rigging/`, `src/sim/`, `src/simulation/` : Vật lý đa vật thể Rapier3D, cáp XPBD, phá hủy xung lực & vòng lặp mô phỏng.
+- `src/saas/`, `src/ui/`, `src/app/`, `src/studio/`, `test/`, `e2e/` : Auth/Firestore, UI `/app/`, Xưởng `/studio/` (chunk riêng), kiểm thử Vitest & Playwright.
 
-## 4. Hợp đồng dữ liệu Firestore & LocalStorage (Bất khả xâm phạm khi nâng cấp)
-- **Firestore Collections (`firestore.rules`):**
-  - `users/{uid}`: Hồ sơ người dùng (`role`: `user|admin|support|catalog-editor`, `tier`: `free|premium|pro|enterprise`, `trialStartedAt`, `trialEndsAt`, `deviceFingerprint`, `status`: `active|locked|banned`).
-  - `trial_devices/{fpHash}`: Chống nhận lại Trial 24h trên cùng thiết bị; `system_config/feature_locks`: ma trận khóa 3 trạng thái realtime (`active|tier_locked|upgrading`).
-  - `users/{uid}/equipment/{itemId}`: Thiết bị cá nhân (slot `1..20` free, `1..200` pro/trial).
-  - `users/{uid}/liftPlans/{itemId}`: Phương án nâng hạ (`snapshot` JSON ≤ 48 KB, tăng `revision` mỗi lần lưu).
-  - `users/{uid}/meta/usage`: Bộ đếm quota ghi mỗi ngày (`DAILY_WRITE_LIMIT = 200`).
-  - `config/featureFlags`, `adminAuditLogs/{logId}`, `catalog/{itemId}`.
-- **LocalStorage Keys:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
+## 4. Hợp đồng dữ liệu Firestore & LocalStorage (Bất khả xâm phạm)
+- **Firestore (`firestore.rules`):** `users/{uid}` (`role`, `tier`, `trialStartedAt`, `trialEndsAt`, `deviceFingerprint`, `status`), `trial_devices/{fpHash}`, `system_config/feature_locks`, `users/{uid}/equipment/{itemId}`, `users/{uid}/liftPlans/{itemId}` (`snapshot` ≤ 48 KB), `users/{uid}/meta/usage` (`DAILY_WRITE_LIMIT = 200`), `config/featureFlags`, `adminAuditLogs/{logId}`, `catalog/{itemId}`.
+- **LocalStorage:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
-## 5. Quyết định quan trọng (mới nhất ở trên) — chi tiết đầy đủ xem `auto_memory/HISTORY.md`
-- [2026-12-15] **V7.3A KIỂM TOÁN 3D SUB-MESH, KHỚP MA NÍ & TRIỆT TIÊU 100% LỖI THỰC TẾ A/B/C (`0 / 0 / 0`):** Dựng `AaaSubMeshAndJointAuditor.js` (lazy `?aaa_probe=1`, `13.4 kB`) + 3 shard `aaa_reality_matrix_audit.spec.js` (`~40s` Intel Arc `1920×1080`); triệt tiêu `60 → 0` lỗi Nhóm A (`45/45` cặp moóc×container `0mm` xuyên & `0mm` lệch gù, khóa công năng 7 moóc dự án, `laneOffsetZ=5.8m`), `85 → 0` lỗi thép thật Nhóm B (đồng phẳng ma ní `0°` đủ 6 loại dầm, `STS 0mm` nóc, `MasterLink 0mm` Basket), và `10/10` PASS Nhóm C (`park_apply.js` + `persistToState`). Xanh `npm run test:aaa` `4/4` (`25.79s`, `0` vi phạm) & `auto_verify.ps1` `5/5` (`97/97` Vitest `560/560`), `0` chạm `[LOCK-01..06]`.
-- [2026-12-15] **V7.2.1 HẠ TẦNG TEST SIÊU TỐC (INTEL ARC GPU + 4 WORKERS + LIVE PROGRESS/ETA @ `1920×1080`):** Mở khóa ANGLE D3D11 bắt thật **`Intel(R) Arc(TM) 130T GPU (16GB)`** trên 4 workers song song (`playwright.config.js`), tách shard AAA (`aaa_watchdog_helpers.js` + `playwright_progress_reporter.mjs` gom 4/4 shard 0 xung đột), thêm Live Progress/ETA non-TTY cho Vitest/Playwright/`auto_verify.ps1`, tinh gọn 13→10 file E2E & vá 2 lỗi UI thật (`FiveTabFlowEnhancer.js`, tooltip EN/VI). Kết quả thực: `test:aaa` **25.62s** (`4/4 PASS`, `0` vi phạm), full 10 file E2E **59.18s** (`30 PASS, 0 FAIL, 5 SKIP`), 97 Vitest **83.32s** (`560/560`), `0` chạm `[LOCK-01..06]`.
-- [2026-12-15] **V7.2 HỆ THỐNG DEMO HƯỚNG TẬP TÍNH CẢNG SOP, VẬT LÝ GAME AAA & ĐẠO DIỄN ĐIỆN ẢNH:** Tạo `src/core/demo/EntityTraitRegistry.js` (`207L`) & `PortSopChoreographyCompiler.js` (`203L`, thuần SI 4 nhánh A/B/C/D, giảm `40%` gia tốc chống slosh ISO Tank, bỏ gù moóc cho Bomb Cart/SPMT, pha sự cố `JAMMED_CORNER_RR_RECOVERY` vs `WIND_AND_CABLE_EVENT`); tạo `DemoActuatorInterpolator.js` (`202L`), `DemoMechanicalAudioCues.js` (`156L`, 5 âm CC0), `DemoShotGrammar.js` (`127L`, 6 cỡ cảnh `<=0.22 rad/s`), `TraitDrivenDemoRunner.js` (`225L`) & nối hook mỏng vào `DemoDirector/CameraRig/HudOverlay`; xanh 10 tổ hợp SOP (`v72_*.test.js` `8/8`) + `npm run test:aaa` `4/4 PASS` (`0` vi phạm), `0` chạm `[LOCK-01..06]`.
-- [2026-12-15] **V7.1 & V7.1.1 AAA WATCHDOG (1920×1080), TINH GỌN TEST & TRIỆT TIÊU 5 LỖI 3D/VẬT LÝ THẬT:** Dựng `AaaSceneRealityWatchdog.js` + `AaaWatchdogRules.js` (6 Luật AAA, `?aaa_probe=1`, 0% overhead thường), `aaa_mechanics_ground_truth.test.js`, `e2e/aaa_visual_physics_watchdog.spec.js` (`1920×1080`), `npm run test:aaa` và dọn 28 file test cũ (`123 → 96` Vitest, `552/552` PASS); sửa triệt để 5 lỗi thật (`CoGGizmoHelper.js`, `TrailerSuspensionVisualRig.js`, `FullResetHealHelper.js`, `CableArcLengthGuard.js`, `draw_update.js`, `TransportRigBuilder.js`, `TrailerTwistlockVisuals.js`, `SceneRenderer.js`) không nới lỏng ngưỡng → **`npm run test:aaa` 4/4 PASS (0 vi phạm)**, `0` chạm `[LOCK-01..06]`.
-- [2026-12-14] **V7.0 UNREAL AAA AUTONOMOUS MULTIBODY SANDBOX, ĐỒ THỊ SOCKET ISO 1161 & 50-SEED CHAOS MONTE-CARLO:** Tạo `UniversalSocketAndLockGraph.js` tự bắt/khóa/nhả/đứt `250 kN` ISO 1161 (`<=35mm`, `<=4°`) & Padeye/Shackle cho N vật thể; nâng `PerTrailerContactForceSolver.js` đọc trực tiếp Rapier3D Contact Pairs; mở tối thiểu `[LOCK-01]` (`RiggingMultibodyBridge.js`: Active Anti-Sway, gia tốc tời hữu hạn, `registerDynamicEntity`, `collectBodyContactPairs` rồi khóa cứng lại); tạo `StochasticScenarioEngine.js` (Mulberry32 PRNG 35 ISO + 8 Project + 142 cặp Xe–Moóc + CoG ẩn + kẹt gù + gió/mưa + Black-Box Scorer) & `RandomScenarioSandboxPanel.js`; xanh 50-Seed Chaos Monte-Carlo (`0` xuyên sàn, `0` NaN), `123/123` Vitest (`683` tests), `0` chạm `[LOCK-02..06]`.
-- [2026-12-14] **V6.2 GÙ MOÓC XE A/B + 4 GÓC TRÊN MENU & FLOATING DOCK, KHÓA MOÓC 40/45FT, STS HỒI 4 & DEMO HUD:** `TrailerTwistlockQuickBar.js` tách rõ `Gù STS` vs `Gù Moóc Xe A/B` + 4 góc `FL/FR/RL/RR` (`0 px` chồng đè); `isTrailerCompatibleWithCargo` chặn moóc 20ft cho 40/45ft; Demo Hồi 4 tự đấu 4 cáp STS & `HỒI 1..8` trọn khung. `0` chạm `[LOCK-01..06]`.
-- [2026-12-14] **V6.1 CARGO-CENTRIC STS↔HOOK, NHÚN 3-DOF XE A/B, AUTO-CONTRAST & FULL-WIDTH 16:9:** `UnifiedLiftDatumSolver.js` đồng nhất `targetCargoBottomY` + khóa mở gù STS `0°`; `PerTrailerContactForceSolver.js` 3-DOF cô lập Xe A ≠ Xe B; Auto-Contrast WCAG mặc định Tab 3 & `/app/`; Full-Width 16:9 (`1760px/95vw`) & `0 px` chồng đè dock đáy. `0` chạm `[LOCK-01..06]`.
-- [2026-12-14] **V6.0 PARABOL 4–5M, HỆ THỐNG TREO NHÚN RƠ-MOÓC, WORKSPACE 16:9 + SMART TOGGLE, TƯƠNG PHẢN 4 NHÓM & SEO/GEO:** Khống chế đỉnh Parabol `[4.0, 5.0] m` + Demo HUD `<= 10 Hz`; hệ treo rơ-moóc bậc 2; Workspace 16:9 + Floating Dock 3 nút Smart Toggle; bảng tương phản 4 nhóm + `Subtle Edges 28°` + `Neutral Studio`; SEO/GEO (`llms.txt`, JSON-LD `@graph` + E-E-A-T Lê Việt Phương CMIT, 0 PII). `0` chạm `[LOCK-01..06]`.
-- [2026-12-14] **V5.9 TỐI ƯU 60 FPS DIỆT ĐƠ/LAG HỆ STS, GẮN 100% CONTAINER ISO `.glb` v8.0 VÀO TAB 3 & ĐẠI TU DEMO PARABOL + CĂN GÙ THỰC TẾ:** Xóa 3 file thừa v5.7; PBR `256×256/3-oct` Singleton Cache (`<0.01 ms`), Lazy Per-Family Build (`shadowCasters<=69`), Zero-Rebuild `/app/`, Idle Sleep Tab 
+## 5. Quyết định quan trọng (mới nhất ở trên — lịch sử cũ ở `auto_memory/HISTORY.md`)
+- [2026-12-15] **V8.1 PHYSICS TRUTH & SELF-VERIFYING PIPELINE (`feat/[REDACTED_ACCOUNT]-v8-1-physics-truth`):** Chẩn đoán gốc (`PHYSICS_ROOT_CAUSE_V81.md`) → Kim tự tháp Headless Node `test/physics_truth/` (`L0–L4`, `30/30 PASS` trong `~9s`) → Mở khóa có kiểm soát `[LOCK-01]` (Contact Manifold thật, `collisionGroups/solverGroups`, `refreshMassProperties`, OOG 1:1) rồi **khóa cứng lại** (`LOCK_DIFF = 0`) → Nướng offline `106/106` Physics Contracts SI (`physics:contract-gate`) → Khớp Twistlock P4 đúng bậc tự do + 4 đế gù `+38 mm`, gỡ kẹp recoil `12 kN`, xóa 42 dòng vá giả ở `UniversalSolidColliderSync.js` → Cổng tự động `npm run test:physics` (`p95 = 3.36 ms <= 4.0 ms`, `auto_memory/physics_report.md`), `npm run replay <id>`, `npm run new:physics-feature <ten>`. Chaos Fuzzer `FINAL_V81`: `AAA-U1` giảm `-95.4%` (`1874→86`), `AAA-U2=0`, `AAA-U4=0`, `artifacts/v81_chaos_sheets/contact_sheet.html` (`108` PNG). Hồ sơ AI ngoài gom 1 chỗ tại `auto_memory/GEMINI_CLAUDE_*.md`.
+- [2026-12-15] **V8.0 EMERGENT SINGLE-TRUTH PHYSICS, IMPULSE DESTRUCTION & ANTI-CHEAT CHAOS FUZZER:** Dựng `AaaUniversalPhysicsOracle.js` (`AAA-U1..U4` quét OBB SAT N×N `>12mm`, cáp phẳng đứng trọng lực chống phình `<=5% L0`, trọng lực nổi sinh/anti-teleport, vỡ thùng gỗ thật `aspect>=3.5`) + `v80_chaos_physics_fuzzer.spec.js` (24 Seeds + 12 Holdout Seeds `101..112`) + `v80_contact_sheet_builder.mjs`; xây `UniversalSolidColliderSync.js` (H-Beam 3 thanh, FlatRack+OOG, Trailer/Tractor & Dunnage chung 1 thế giới Rapier3D qua `registerDynamicEntity`/`collectBodyContactPairs`), `ConcaveGlbSubMeshSplitter.js` (tách GLB lõm theo root-space), `PhysicsAuthorityGuard.js`, cáp võng phẳng đứng (`AAA-U2: 2742→0` trên 36/36 Seeds), và thùng gỗ lắp ghép đa mảnh `DestructibleCrateAssembler.js` (`16–24` ván dài `aspect>=4.0`). Kết quả: `AAA-U1` giảm **94.9%** (`1874→96`), `AAA-U2 = 0` (`36/36` Seeds), `AAA-U4 = 0`, `npm run test:aaa` **4/4 PASS (0 vi phạm cả 15 luật)**, `0` chạm `[LOCK-01..06]`.
+- [2026-12-15] **V7.5–V7.7 TRỌNG LỰC DẦM NGÁNG, PHÁ HỦY THEO ĐỘNG NĂNG Ek & 11 LUẬT GAME QA:** Cấm dầm bay khi cáp trên chùng; `ImpactEnergyDamageModel.js` 3 mức năng lượng + `HollowShellCollisionGuard.js` 5 mặt đặc; phá hủy riêng từng họ ISO (`BulkOrganicFlowMesh.js` 2 lưới 6-DOF, `OpenTopRoofBreachPhysics.js`, Reefer cavity `0.80m`); 5 luật Game QA (`AaaDestructionQaProbe.js`), ép `DoubleSide` 100% vỏ container ISO, chống bung cửa trên không & `InextensibleCableGuard.js`.
+- [2026-12-15] **V7.2–V7.4 DEMO SOP HƯỚNG TẬP TÍNH, HẠ TẦNG TEST INTEL ARC, KIỂM TOÁN SUB-MESH & PHÁ HỦY CÓ CẤU TRÚC:** `EntityTraitRegistry` + `PortSopChoreographyCompiler` (4 nhánh SOP, 8 Hồi điện ảnh); mở Intel Arc GPU 4 workers (`test:aaa ~26s`); triệt tiêu lỗi sub-mesh/ma ní A/B/C (`0/0/0`); đứt xích văng 2 nửa mắt chữ C EN 818 + bung cửa + Failure Lab 1 chạm (`PhysicsDrivenDemoAdapter.js`).
+- [2026-12-14..15] **V7.0–V7.1.1 SANDBOX ĐA VẬT THỂ & AAA WATCHDOG:** `UniversalSocketAndLockGraph.js` ISO 1161 (`250 kN`), `StochasticScenarioEngine.js` (Mulberry32 50-Seed Monte-Carlo), `AaaSceneRealityWatchdog.js` + `AaaWatchdogRules.js` (`1920×1080`, `0%` overhead thường).
+- [2026-12-14] **V5.0–V6.2 THƯ VIỆN 3D FLEET/TAGS/STS 6 DÒNG, NHÚN 3-DOF, CARGO-CENTRIC & SEO/GEO:** 63 GLB Meshopt (`74 MB`), 18 Đầu kéo × 32 Moóc (`142` cặp), 35 ISO + CSC/UN động + Anatomy Inspector, 6 dòng STS từ `STS.html` (PBR `256×256` 60 FPS), Parabol `4–5m`, nhún 3-DOF Xe A/B độc lập, Workspace 16:9, Auto-Contrast WCAG, GEO `llms.txt` & JSON-LD (0 PII).
+- [2026-12-03..14] **V3.0–V4.7 NỀN TẢNG VẬT LÝ, `/studio/`, 6 TAB & KIT V8.2:** Rapier3D+XPBD (`1/60`), 46 `.glb` container v8, OHF (`+2.0m`), `/academy/`, `/studio/` tách chunk riêng, GPU Adaptive 3A, PRODUCTION + 6 cổng `auto_verify.ps1`.
 
-_(Đã tự rút gọn để giữ < 15 KB cho Gemini Web Canvas)_
+## 6. Quy ước riêng & Điều CẤM
+- Đơn vị trong `/src/core/`: chuẩn SI (`m, kg, s, N, rad`); chỉ đổi đơn vị ở UI.
+- Three.js: `SRGBColorSpace`, `ACESFilmicToneMapping`, hỗ trợ `QUALITY_TIERS` (`ultra`, `high`, `studio`, `performance`).
+- **Pháp lý/IP 3.0:** 0% tên hãng thứ 3 (`Liebherr`, `Bromma`, `Stinis`, `ZPMC`, `Modulift`, `Crosby`, `Carrier`, `Thermo King`, `Kato`...); gắn *Reference Calculation + Disclaimer*; giữ nhạc Aylex miễn phí 100%.
+- CẤM gọi thẳng vật lý ngoài `/src/core/physics-world/`; CẤM sửa `[LOCK-01..06]`; CẤM tạo script vá tạm `patch*.js`, `fix*.js`.
+
+---
+## PHỤ LỤC B — GU GIAO TIẾP & THIẾT KẾ CỦA FOUNDER
+## 1. Vai trò & Cách giao tiếp
+- Founder không chuyên lập trình; trả lời tiếng Việt ngắn gọn, trực diện.
+- Khi gặp thuật ngữ kỹ thuật, kèm 1 câu ví von đời thường dễ hiểu.
+
+## 2. Gu thiết kế UI/UX mặc định
+- Giao diện gọn, hiện đại, mobile-first (nút bấm >= 44px), số liệu thẳng hàng `tabular-nums`.
+- Ưa thích 3 phong cách chính: (a) Dashboard thẻ sạch rõ số liệu, (b) Bảng quản lý dễ lọc/tìm nhanh, (c) Không gian 3D/mô phỏng trực quan ít rối chữ.

@@ -1,4 +1,15 @@
-# SafeLift3D v8.0 — Vật Lý Nổi Sinh 1 Chân Lý (Emergent Single-Truth Physics), Phá Hủy Theo Xung Lực Thật & Tòa Án Chaos Fuzzer Chống Lách Luật
+# SafeLift3D v8.1 — Physics Truth & Self-Verifying Pipeline (Pha 0 → Pha 4)
+
+- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` ĐÃ KHÓA CỨNG LẠI (`LOCK_DIFF_FILES = 0`)**:
+  - **Pha 0:** Chẩn đoán gốc + tái hiện Rapier3D WASM (`auto_memory/PHYSICS_ROOT_CAUSE_V81.md`).
+  - **Pha 1:** Kim tự tháp Headless Node `test/physics_truth/` L0–L4 (`BEFORE 16/28 → AFTER 30/30 PASS`, `auto_memory/PHYSICS_TRUTH_BASELINE_V81.md`).
+  - **Pha 2:** Mở khóa có kiểm soát `[LOCK-01]` (Contact Manifolds thật, `collisionGroups/solverGroups`, `refreshMassProperties`, OOG 1:1), nướng `106/106` Physics Contracts SI (`scripts/bake_physics_colliders.mjs` + `physics:contract-gate`), khớp Twistlock P4 (`TwistlockJointConstraintBuilder.js`).
+  - **Pha 3:** Gỡ kẹp recoil `12 kN`, 4 đế gù `+38 mm`, xóa 42 dòng vá giả ở `UniversalSolidColliderSync.js`, bỏ kẹp `state.H*0.5` & sửa API `SolidCollisionGuard.js`, đạt `28/28` Physics Truth & **khóa cứng lại `[LOCK-01]`**.
+  - **Pha 4:** Cổng `npm run test:physics` (`p95 = 3.36 ms <= 4.0 ms`, `auto_memory/physics_report.md`, tích hợp vào `auto_verify.ps1`), `npm run replay <id>`, `npm run new:physics-feature <ten>`, `artifacts/v81_chaos_sheets/contact_sheet.html` (`108` PNG bền vững sau `test:aaa`), `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.0 — Emergent Single-Truth Physics
 
 - **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF BEFORE MERGING main)` — Đã triển khai trọn vẹn **Phương án 1** (không nới lỏng bất kỳ ngưỡng số học nào của Oracle/Fuzzer, `LOCK_DIFF_FILES = 0`): `./scripts/auto_verify.ps1` **5/5 PASS (101/101 Vitest + Build + Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**; 24-Seed Chaos Fuzzer giảm **-100%** `AAA-U2` (`2742 → 0`), **-92.9%** mẫu `AAA-U1` (`1874 → 133`), `AAA-U4 = 0`, `HOLDOUT 101..112`: `7/12 PASS (U2=0, U4=0)`. Dừng trước khi merge `main` chờ Founder kiểm tra mắt thường `test-results/v80_chaos_sheets/contact_sheet.html`.
 - **Nhánh thực thi:** `feat/safelift3d-v8-0-emergent-physics-and-chaos-qa` (đã chốt sạch v7.5–v7.7 tại commit `20f94a2` và sao lưu `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-145015122026 (test - v8-0-emergent-physics-and-chaos-qa).zip`).

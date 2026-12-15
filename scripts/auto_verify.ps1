@@ -21,7 +21,7 @@ if (Test-Path $TimingPath) {
     } catch {}
 }
 
-$TotalGates = if ($WithE2E) { 6 } else { 5 }
+$TotalGates = if ($WithE2E) { 7 } else { 6 }
 $GateIdx = 0
 $ScriptWatch = [System.Diagnostics.Stopwatch]::StartNew()
 
@@ -84,6 +84,11 @@ $AutoCheckPath = Join-Path $PSScriptRoot "auto_check.ps1"
 # Cổng 2: Architecture Gate
 [void](Invoke-Gate "Cong 2: Architecture Gate" (Has-PkgScript $Pkg "architecture:gate") "Không có architecture:gate" {
     npm run architecture:gate
+})
+
+# Cổng 2b: Physics Truth & Contract Gate (v8.1)
+[void](Invoke-Gate "Cong 2b: Physics Truth Gate" (Has-PkgScript $Pkg "test:physics") "Không có test:physics" {
+    npm run test:physics
 })
 
 # Cổng 3: Unit / Golden / IP Tests (with live progress bar + ETA)

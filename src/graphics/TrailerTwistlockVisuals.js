@@ -221,7 +221,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     getState: () => interlock,
     getUiStatus: () => ({ ...interlock }),
     setOnUpdate: (fn) => { onPanelUpdate = fn; },
-    setAllRigLocks: (locked = false) => { setAllRigLocks(interlock, locked); updateMeshes(); onPanelUpdate?.(); return interlock; },
+    setAllRigLocks: (lockedOrRig = false, maybeLocked = undefined) => { const f = typeof lockedOrRig === 'string' ? Boolean(maybeLocked) : Boolean(lockedOrRig); setAllRigLocks(interlock, f); updateMeshes(); onPanelUpdate?.(); return interlock; },
     setCornerLocksImmediate: (rigId = 'A', corners = []) => { setCornerLocksImmediate(interlock, rigId, corners); updateMeshes(); onPanelUpdate?.(); return interlock; },
     toggleRigLock: (rigId = 'A', targetLock = false, { onUpdate, cornerId = null, trailerMinY = 0 } = {}) => {
       onPanelUpdate = onUpdate || onPanelUpdate;

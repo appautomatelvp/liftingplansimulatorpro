@@ -110,11 +110,52 @@ function ensureHBeamThreeBarColliders(bridge, state) {
   meta._v80HBeamUpgraded = true;
 }
 
+function ensurePipeCradleCollider(bridge, state) {
+  if (!bridge?.ready || !bridge.bodyIds.has('cargo')) return;
+  const ct = String(state?.cargoType || '').toLowerCase();
+  if (ct !== 'pipe' && ct !== 'steel_pipe') return;
+  const meta = bridge.bodyMeta.get('cargo');
+  if (!meta || meta._v81PipeCradleAdded) return;
+  const L = Number(meta.dims?.l || state.L) || 11.8, W = Number(meta.dims?.w || state.W) || 0.90, H = Number(meta.dims?.h || state.H) || 0.90;
+  const rad = Math.max(0.28, Math.min(W, H) * 0.39), cH = Math.max(0.16, H - rad * 2);
+  const cradleCol = { name: 'pipe_cradle_base', type: 'box', hx: L * 0.48, hy: cH * 0.5, hz: W * 0.48, offset: { x: 0, y: -H * 0.5 + cH * 0.5, z: 0 }, friction: 0.55, restitution: 0.08 };
+  bridge.backend.addCollider('cargo', cradleCol);
+  meta.colliders.push(cradleCol);
+  meta._v81PipeCradleAdded = true;
+}
+
+function ensureTrailerVisualDeckCollider(bridge, state) {
+  if (!bridge?.ready || !state?.transportMode || state.transportMode === 'none') return;
+  const layout = getCachedTransferLayout(state);
+  for (const rig of layout?.rigs || []) {
+    const tid = `trailer_${rig.rigId}`;
+    if (!bridge.bodyIds.has(tid)) continue;
+    const meta = bridge.bodyMeta.get(tid);
+    if (!meta || meta._v81VisualDeckAdded) continue;
+    const fp = rig?.transform?.deckFootprintWorld;
+    if (!fp) continue;
+    const trTf = bridge.getTransform(tid);
+    const deckTopY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state);
+    if (!(deckTopY > 0.3 && deckTopY < 2.2)) continue;
+    const deckCol = {
+      name: 'trailer_visual_deck_guard', type: 'box',
+      hx: Math.max(2.0, (fp.maxX - fp.minX) * 0.5), hy: 0.08, hz: Math.max(1.1, (fp.maxZ - fp.minZ) * 0.48),
+      offset: { x: +(0.5 * (fp.minX + fp.maxX) - trTf.position.x).toFixed(4), y: +(deckTopY - 0.08 - trTf.position.y).toFixed(4), z: +(0.5 * (fp.minZ + fp.maxZ) - trTf.position.z).toFixed(4) },
+      friction: 0.72, restitution: 0.06
+    };
+    bridge.backend.addCollider(tid, deckCol);
+    meta.colliders.push(deckCol);
+    meta._v81VisualDeckAdded = true;
+  }
+}
+
 export function syncUniversalSolidColliders({ bridge, state, phy, scene } = {}) {
   if (!bridge?.ready || !state || !phy) return { supportY: 0, contactImpacts: [], maxCrushForceN: 0 };
   registerLiveDunnageIntoBridge(bridge, scene);
   registerTransportIndexIntoBridge(bridge);
   ensureHBeamThreeBarColliders(bridge, state);
+  ensurePipeCradleCollider(bridge, state);
+  ensureTrailerVisualDeckCollider(bridge, state);
 
   const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4;
   const cTf = bridge.bodyIds.has('cargo') ? bridge.getTransform('cargo') : null;

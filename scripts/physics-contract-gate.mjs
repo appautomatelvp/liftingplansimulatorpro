@@ -26,6 +26,9 @@ function checkEntry(label, contract, expectedGlbUrl = null) {
   if (!contract) { failures.push(`${label}: missing physics contract`); return; }
   const res = validatePhysicsContract(contract);
   if (!res.valid) failures.push(`${label}: ${res.errors.join(' | ')}`);
+  if (contract.dims && (contract.dims.L > 30 || contract.dims.H > 12 || contract.dims.W > 10)) {
+    failures.push(`${label}: non-SI quantized dims (${contract.dims.L}x${contract.dims.W}x${contract.dims.H}m)`);
+  }
   if (expectedGlbUrl) {
     const liveHash = hashGlb(expectedGlbUrl);
     if (!liveHash) failures.push(`${label}: missing .glb on disk (${expectedGlbUrl})`);
