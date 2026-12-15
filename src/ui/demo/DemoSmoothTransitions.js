@@ -42,22 +42,15 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 
   let horizU = Math.max(0.35, spanX * 0.5);
   if (beamType === 'none' || beamType === 'basket' || beamType === 'frame') horizU = Math.max(0.35, Math.hypot(spanX * 0.5, spanZ * 0.5));
-
   const cables = Array.isArray(phy?.cables) ? phy.cables : [];
   const legCables = cables.filter((c) => c && !c.broken && c.role === 'leg');
   const upperCables = cables.filter((c) => c && !c.broken && c.role === 'upper');
   const hangerCables = cables.filter((c) => c && !c.broken && c.role === 'hanger');
-
-  let lowerDrop = 1.6;
-  if (legCables.length > 0) {
-    lowerDrop = 0;
-    for (let i = 0; i < legCables.length; i++) {
-      const len = Number(legCables[i].L0) || 2.0;
-      const hL = beamType === 'none'
-        ? horizU
-        : (beamType === 'spreader' ? Math.min(len * 0.85, Math.max(0, spanZ * 0.5 - 0.16)) : Math.min(len * 0.65, Math.max(0, spanZ * 0.15)));
-      lowerDrop = Math.max(lowerDrop, Math.sqrt(Math.max(0.04, len * len - hL * hL)));
-    }
+  let lowerDrop = legCables.length ? 0 : 1.6;
+  for (let i = 0; i < legCables.length; i++) {
+    const len = Number(legCables[i].L0) || 2.0;
+    const hL = beamType === 'none' ? horizU : (beamType === 'spreader' ? Math.min(len * 0.85, Math.max(0, spanZ * 0.5 - 0.16)) : Math.min(len * 0.65, Math.max(0, spanZ * 0.15)));
+    lowerDrop = Math.max(lowerDrop, Math.sqrt(Math.max(0.04, len * len - hL * hL)));
   }
 
   let upperDrop = 0, beamSep = 0;
@@ -85,7 +78,7 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
   let hoistJob = null, lateralJob = null, weatherRamp = null, atmoJob = null;
   const parabolicRunner = createDemoStsAndParabolicRunner({ getState, getPhy, getWin, computeTautHookY: computeAdaptiveTautHookY });
-  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; parabolicRunner.cancelAll(); };
+  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; parabolicRunner.cancelAll(); const p = getPhy?.(); if (p) { p.autoHoistActive = false; p.hoistSpeed = 0; } };
   const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 
   const startHoistSCurve = (mode = 'trialLift', { durationSec } = {}) => {
@@ -239,8 +232,9 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     startParabolicTransferCycle: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startParabolicTransferCycle(opts); },
     startStsSpreaderDock: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderDock(opts); },
     startStsSpreaderRelease: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderRelease(opts); },
+    startStsSmoothRecovery: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSmoothRecovery(opts); },
     startChassisLanding: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startChassisLanding(opts); },
-    syncStsForEccentricCogTilt: (opts) => parabolicRunner.syncStsForEccentricCogTilt(opts),
+    syncStsForEccentricCogTilt: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.syncStsForEccentricCogTilt(opts); },
     getCameraPresetOverride: () => parabolicRunner.getCameraPresetOverride(),
     getMotionPhase: () => parabolicRunner.getActivePhase(),
     startWeatherRamp, startAtmosphereTransition, step, cancelAll,

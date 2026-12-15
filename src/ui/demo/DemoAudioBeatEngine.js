@@ -47,7 +47,7 @@ export function analyzeFrequencyBins(freqBytes, prevBassAvg = 0, outBars = null)
   return { bass, mid, high, energy, isBeatHit, nextBassAvg, bars };
 }
 
-export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallbackDurationSec = 165.0 } = {}) {
+export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallbackDurationSec = 144.005 } = {}) {
   let audioEl = null;
   let audioCtx = null;
   let analyser = null;

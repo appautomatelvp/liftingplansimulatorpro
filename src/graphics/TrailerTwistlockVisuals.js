@@ -193,6 +193,12 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     },
     getState: () => interlock,
     getUiStatus: () => ({ ...interlock }),
+    step: (dt = 1 / 60) => {
+      if (!interlock.applicable) return false;
+      const moving = stepTwistlockInterlock(interlock, Math.max(0.001, Math.min(0.05, Number(dt) || (1 / 60))));
+      if (moving) { updateMeshes(); onPanelUpdate?.(); }
+      return moving;
+    },
     setOnUpdate: (fn) => { onPanelUpdate = fn; },
     setAllRigLocks: (lockedOrRig = false, maybeLocked = undefined) => { const f = typeof lockedOrRig === 'string' ? Boolean(maybeLocked) : Boolean(lockedOrRig); setAllRigLocks(interlock, f); updateMeshes(); onPanelUpdate?.(); return interlock; },
     setCornerLocksImmediate: (rigId = 'A', corners = []) => { setCornerLocksImmediate(interlock, rigId, corners); updateMeshes(); onPanelUpdate?.(); return interlock; },

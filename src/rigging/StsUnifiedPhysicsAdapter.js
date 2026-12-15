@@ -1,6 +1,7 @@
 // @purpose: Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc)
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../core/OhfSpecs.js';
 import { STS_ISO, computeStsLiftingPointsLocal } from '../core/StsSpreaderIsoSpecs.js';
+import { applySingleWriterStsRoofContainment } from './StsTransformAuthority.js';
 
 export const STS_TWISTLOCK_OFFSET = 0.34;
 export const isStsSpreaderBeam = (state) => state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
@@ -32,50 +33,9 @@ function hasAnyBrokenStsCable(state, phy) {
     || (state?.gear?.uppers || []).some((u) => Boolean(u?.broken));
 }
 
-/** Hard roof-containment & Direct-Twistlock 0.000 m flush lock (or empty hoist when unlocked). */
-export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHalfH = STS_TWISTLOCK_OFFSET } = {}) {
-  if (!isStsSpreaderBeam(state) || !phy) return false;
-  const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
-  if (!b || !b.x) return false;
-
-  const cargoH = Math.max(0.5, Number(state.H) || 2.591);
-  const baseRoofY = (phy.cargoPos ? phy.cargoPos.y : cargoH * 0.5) + cargoH * 0.5;
-  const ohfOn = isStsOhfActive(state);
-  const oogExtra = (!ohfOn && state.cargoType === 'flatrack' && state.oogHasCargo !== false) ? Math.max(0, Number(state.oogOh) || 0) : 0;
-  const roofY = ohfOn ? baseRoofY : (Number.isFinite(cargoRoofY) ? Math.max(baseRoofY + oogExtra, cargoRoofY) : (baseRoofY + oogExtra));
-  const halfH = Math.max(STS_TWISTLOCK_OFFSET, Number(stsHalfH) || STS_TWISTLOCK_OFFSET) + (ohfOn ? OHF_STACK_HEIGHT_M : 0);
-  const minCenterY = roofY + halfH;
-
-  // Direct Twistlock mode: zero air gap when locked; when unlocked (0 deg), allow empty spreader to hoist freely above roof!
-  const twistlocksLocked = state.stsTwistlocksLocked !== false;
-  if (isStsDirectMode(state) && !hasAnyBrokenStsCable(state, phy)) {
-    if (phy.cargoPos) { b.x.x = phy.cargoPos.x; b.x.z = phy.cargoPos.z; }
-  if (b.group?.position && b.x) b.group.position.copy(b.x);
-    if (!twistlocksLocked) {
-      if (b.x.y < minCenterY) { b.x.y = minCenterY; if (b.v && b.v.y < 0) b.v.y = 0; }
-      b.isRestingOnCargo = Math.abs(b.x.y - minCenterY) <= 0.02;
-      if (b.group?.position) b.group.position.copy(b.x);
-      return true;
-    }
-    b.x.y = minCenterY;
-    if (b.v && phy.cargoVel) b.v.y = phy.cargoVel.y;
-    else if (b.v && b.v.y < 0) b.v.y = 0;
-    if (phy.cargoQuat && b.q?.copy) b.q.copy(phy.cargoQuat);
-    b.isRestingOnCargo = (phy.groundClearance || 0) <= 0.05;
-    if (b.group?.position) b.group.position.copy(b.x);
-    if (phy.cargoQuat && b.group?.quaternion?.copy) b.group.quaternion.copy(phy.cargoQuat);
-    return true;
-  }
-
-  if (b.x.y <= minCenterY + 0.002) {
-    if (b.x.y < minCenterY) b.x.y = minCenterY;
-    if (b.v && b.v.y < 0) b.v.y = 0;
-    b.isRestingOnCargo = true;
-    if (b.group?.position) b.group.position.y = b.x.y;
-    return true;
-  }
-  if (b.x.y > minCenterY + 0.04) b.isRestingOnCargo = false;
-  return false;
+/** Hard roof-containment & Direct-Twistlock 0.000 m flush lock (delegated to single-writer StsTransformAuthority). */
+export function enforceStsRoofContainment(opts = {}) {
+  return applySingleWriterStsRoofContainment(opts);
 }
 
 function extractYawRad(q) { return q ? Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) : 0; }
@@ -91,7 +51,8 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   const qy = Math.sin(targetYaw * 0.5), qw = Math.cos(targetYaw * 0.5);
   if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
   if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.y = 0; phy.cargoOmega.z = 0; }
-  if (phy.cargoVel) {
+  const stsDirect = isStsDirectMode(state);
+  if (!stsDirect && phy.cargoVel) {
     phy.cargoVel.x = Math.abs(phy.cargoVel.x) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.25));
     phy.cargoVel.z = Math.abs(phy.cargoVel.z) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.25));
   }
@@ -99,13 +60,15 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (b) {
     if (b.q?.set) b.q.set(0, qy, 0, qw);
     if (b.w) { b.w.x = 0; b.w.y = 0; b.w.z = 0; }
-    if (b.v) { b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25)); b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25)); }
-    if (!isStsDirectMode(state) && phy.hookPos && b.x) {
-      b.x.x += (phy.hookPos.x - b.x.x) * 0.18;
-      b.x.z += (phy.hookPos.z - b.x.z) * 0.18;
+    if (!stsDirect) {
+      if (b.v) { b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25)); b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25)); }
+      if (phy.hookPos && b.x) {
+        b.x.x += (phy.hookPos.x - b.x.x) * 0.18;
+        b.x.z += (phy.hookPos.z - b.x.z) * 0.18;
+      }
+      if (b.group?.position && b.x) b.group.position.copy(b.x);
+      if (b.group?.quaternion?.set) b.group.quaternion.set(0, qy, 0, qw);
     }
-    if (b.group?.position && b.x) b.group.position.copy(b.x);
-    if (b.group?.quaternion?.set) b.group.quaternion.set(0, qy, 0, qw);
   }
   return true;
 }

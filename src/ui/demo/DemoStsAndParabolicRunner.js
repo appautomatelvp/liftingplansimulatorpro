@@ -8,6 +8,8 @@ import { resolveLiftDatumMode, computeControlOffsetAboveRoof } from '../../core/
 import { applyHookDrivenMotionStep } from './choreography/PhysicsDrivenDemoAdapter.js';
 import { createChassisLandingDemoBridge } from './choreography/ChassisLandingDemoBridge.js';
 import { applyAntiCullAndBounds } from './choreography/DemoPrewarmAndAntiCull.js';
+import { createStsDemoStateRunner } from './choreography/StsDemoStateRunner.js';
+import { isStsDirectRig } from '../../rigging/StsTransformAuthority.js';
 
 function getActiveStsSuite(win) {
   const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
@@ -30,13 +32,6 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   let camPresetOverride = null;
   let activePhase = 'idle';
 
-  const cancelAll = () => {
-    parabolicJob = null; stsDockJob = null; stsReleaseJob = null; chassisLanding.cancel();
-    camPresetOverride = null; activePhase = 'idle';
-    const phy = getPhy?.();
-    if (phy) { phy._demoCameraPresetOverride = null; phy._demoMotionPhase = 'idle'; }
-  };
-
   const applyStsRigPose = (locked, flippersDeg) => {
     const st = getState?.(), suite = getActiveStsSuite(getWin?.());
     if (st) { st.stsTwistlocksLocked = Boolean(locked); st.stsFlippersDown = flippersDeg < 90; }
@@ -44,6 +39,14 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
       suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
       applyAntiCullAndBounds(getWin?.()?.spreaderRootGroup, { forceAll: true });
     }
+  };
+  const stsRunner = createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRigPose, playMetalTap: playSubtleMetalTap });
+
+  const cancelAll = () => {
+    parabolicJob = null; stsDockJob = null; stsReleaseJob = null; chassisLanding.cancel(); stsRunner.cancel();
+    camPresetOverride = null; activePhase = 'idle';
+    const phy = getPhy?.();
+    if (phy) { phy._demoCameraPresetOverride = null; phy._demoMotionPhase = 'idle'; }
   };
 
   const startParabolicTransferCycle = ({
@@ -53,6 +56,10 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   } = {}) => {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
+    if (isStsDirectRig(st)) {
+      cancelAll();
+      return stsRunner.startTransfer({ pointA, pointB, arcHeightM, durSec, misalignX, misalignZ, fromSlot, toSlot, onSeatLock });
+    }
     const H = Number(st?.H) || 2.591;
     const datumMode = resolveLiftDatumMode(st);
     const curHookY = Number(phy.hookPos.y ?? phy.hookTarget.y) || 8.0;
@@ -85,33 +92,22 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   const startStsSpreaderDock = ({ durSec = 5.6, misalignX = 0.09, misalignZ = -0.06 } = {}) => {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos || st?.beamType !== 'container_spreader') return false;
-    const H = Number(st?.H) || 2.591, hasTransport = Boolean(st?.transportMode && st.transportMode !== 'none');
-    const supportY = hasTransport && Number.isFinite(st?.transportSupportY) ? Number(st.transportSupportY) : Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5);
-    const datumMode = resolveLiftDatumMode(st);
-    const ohfExtra = datumMode === 'sts_ohf' ? 2.0 : 0;
-    const baseHookY = hasTransport ? (supportY + H + 0.34 + 0.22 + ohfExtra) : (Number(phy.hookTarget.y ?? phy.hookPos.y) || 6.0);
-    const baseX = Number(phy.cargoPos?.x ?? phy.hookTarget.x) || 0, baseZ = Number(phy.cargoPos?.z ?? phy.hookTarget.z) || 0;
-    if (hasTransport && phy.cargoPos) { phy.cargoPos.y = supportY + H * 0.5; phy.cargoVel?.set?.(0, 0, 0); phy.groundClearance = 0; }
-    parabolicJob = null; stsReleaseJob = null;
-    stsDockJob = { baseX, baseY: baseHookY, baseZ, supportY, cargoH: H, ohfExtra, keepFlush: hasTransport, misalignX, misalignZ, elapsed: 0, duration: Math.max(1.5, Number(durSec) || 5.6), lockedPlayed: false };
-    applyStsRigPose(false, 0); activePhase = 'sts_dock_approach';
-    return true;
+    cancelAll();
+    return stsRunner.startDock({ durSec, misalignX, misalignZ });
   };
 
-  const startStsSpreaderRelease = ({ durSec = 3.2 } = {}) => {
+  const startStsSpreaderRelease = ({ durSec = 3.2, relockRigId = null } = {}) => {
     const st = getState?.(), phy = getPhy?.();
-    if (!phy?.hookTarget || !phy?.hookPos) return false;
-    if (st?.beamType !== 'container_spreader') return false;
-    const baseHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 6.0;
-    parabolicJob = null; stsDockJob = null;
-    stsReleaseJob = { baseY: baseHookY, elapsed: 0, duration: Math.max(1.0, Number(durSec) || 3.2), unlockedPlayed: false };
-    applyStsRigPose(false, 180);
-    activePhase = 'sts_release_unlock';
-    return true;
+    if (!phy?.hookTarget || !phy?.hookPos || st?.beamType !== 'container_spreader') return false;
+    cancelAll();
+    return stsRunner.startRelease({ durSec, relockRigId });
   };
+
+  const startStsSmoothRecovery = (opts = {}) => { cancelAll(); return stsRunner.startSmoothRecovery(opts); };
 
   const step = (dt = 1 / 60) => {
     const safeDt = Math.max(0.001, Math.min(0.05, dt));
+    if (stsRunner.isActive()) { const res = stsRunner.step(safeDt); activePhase = res.phase; camPresetOverride = res.camPresetOverride; return res; }
     if (chassisLanding.isActive()) { const res = chassisLanding.step(safeDt); activePhase = res.phase; camPresetOverride = res.camPresetOverride; return res; }
     const st = getState?.(), phy = getPhy?.(), win = getWin?.();
 
@@ -205,38 +201,24 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
     const isTilting = Math.abs(Number(cogXFraction) || 0) > 0.01 || Math.abs(Number(tiltDeg) || 0) >= 2;
     if (!isSts) return { mode: 'hook', cablesConnected: (phy.cables || []).filter((c) => c.role === 'leg' && !c.broken).length };
 
-    if (isTilting) {
-      if (!phy._demoPreCogStsAttachMode) phy._demoPreCogStsAttachMode = st.stsAttachMode || 'direct';
-      if (st.stsAttachMode !== 'cable') {
-        st.stsAttachMode = 'cable';
-        st.lowerSlingLength = Math.max(2.2, Number(st.lowerSlingLength) || 2.6);
-        st.upperSlingLength = Math.max(3.0, Number(st.upperSlingLength) || 3.4);
-        if (typeof win?.applyStsAttachMode === 'function') {
-          win.applyStsAttachMode('cable');
-        }
-      }
-      (phy.cables || []).forEach((c) => {
-        if (c.role === 'leg') { c.broken = false; c.slack = false; if ((c.L0 || 0) < 1.0) c.L0 = st.lowerSlingLength || 2.6; }
-      });
-      return { mode: 'cable', attachMode: st.stsAttachMode, cablesConnected: Math.max(4, (phy.cables || []).filter((c) => c.role === 'leg' && !c.broken).length) };
+    // v8.7.1: NEVER hot-swap STS Direct to 'cable' mid-air! Keep 'direct' & tilt naturally on hoist ropes.
+    if (isStsDirectRig(st)) {
+      return { mode: 'direct', attachMode: 'direct', cablesConnected: 4, modeSwapBlocked: true };
     }
-
-    if (phy._demoPreCogStsAttachMode && st.stsAttachMode !== phy._demoPreCogStsAttachMode) {
-      const prev = phy._demoPreCogStsAttachMode;
-      phy._demoPreCogStsAttachMode = null;
-      if (typeof win?.applyStsAttachMode === 'function') win.applyStsAttachMode(prev);
-      else st.stsAttachMode = prev;
+    if (isTilting) {
+      return { mode: 'cable', attachMode: 'cable', cablesConnected: Math.max(4, (phy.cables || []).filter((c) => c.role === 'leg' && !c.broken).length) };
     }
     return { mode: st.stsAttachMode || 'direct', attachMode: st.stsAttachMode || 'direct', cablesConnected: 4 };
   };
 
   return {
-    startParabolicTransferCycle, startStsSpreaderDock, startStsSpreaderRelease,
+    startParabolicTransferCycle, startStsSpreaderDock, startStsSpreaderRelease, startStsSmoothRecovery,
     startChassisLanding: (opts) => { cancelAll(); return chassisLanding.startLanding(opts); },
     syncStsForEccentricCogTilt,
     step, cancelAll,
-    isActive: () => Boolean(parabolicJob || stsDockJob || stsReleaseJob || chassisLanding.isActive()),
+    isActive: () => Boolean(parabolicJob || stsDockJob || stsReleaseJob || chassisLanding.isActive() || stsRunner.isActive()),
     getActivePhase: () => activePhase,
-    getCameraPresetOverride: () => camPresetOverride
+    getCameraPresetOverride: () => camPresetOverride,
+    getStsFsmState: () => stsRunner.getFsmState()
   };
 }

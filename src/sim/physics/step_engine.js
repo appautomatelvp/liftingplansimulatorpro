@@ -210,6 +210,7 @@
                 }
                 phy.groundClearance = 0;
                 if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
                 window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 
@@ -328,6 +329,7 @@
             }
 
             if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
                 window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 

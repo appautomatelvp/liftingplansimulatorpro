@@ -11,6 +11,12 @@ import {
     LIFT_DATUM_DEFAULTS
 } from '../../../core/UnifiedLiftDatumSolver.js';
 import { syncManualStsLandingAndSlack } from '../../../rigging/StsLandingPinAndSlackController.js';
+import {
+    tagStsDirectVirtualConstraints,
+    stepUnlockedEmptyStsSpreader,
+    stepLockedStsHeadblock,
+    syncLockedStsBeamY
+} from '../../../rigging/StsTransformAuthority.js';
 
 /**
  * STS direct only: yellow spreader tracks the trolley as a headblock.
@@ -23,30 +29,15 @@ export function enforceStsSpreaderAsHeadblock(frameDt, deps) {
         : (state.stsAttachMode || 'direct') === 'cable') return;
     const b = (phy.beams || [])[0];
     if (!b || !b.x) return;
-    // Safety Interlock (v6.1): when STS Twistlocks are UNLOCKED (0 deg), hoisting lifts ONLY the empty spreader!
+    tagStsDirectVirtualConstraints(state, phy);
+    const dt = Math.max(1e-4, frameDt || 0.016);
+    // Safety Interlock (v6.1/v8.7.1): when STS Twistlocks are UNLOCKED (0 deg), hoist smoothly moves ONLY the empty spreader!
     if (state.stsTwistlocksLocked === false) {
-        const H0 = state.H || 2.591;
-        const gBase = (typeof supportY === 'function') ? supportY(phy.cargoPos?.x || 0, phy.cargoPos?.z || 0) : 0;
-        if (phy.cargoPos && (phy.groundClearance || 0) <= 0.08) {
-            phy.cargoPos.y = gBase + H0 * 0.5;
-            if (phy.cargoVel) phy.cargoVel.set(0, 0, 0);
-            phy.groundClearance = 0;
-        }
-        phy._stsPinsSnug = false;
-        b.isRestingOnCargo = false;
-        syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY: gBase + H0 + LIFT_DATUM_DEFAULTS.stsHalfHeightM, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt: frameDt || 0.016 });
+        const roofContactY = stepUnlockedEmptyStsSpreader({ state, phy, beam: b, supportY, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt });
+        syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt });
         return;
     }
-    const dt = Math.max(1e-4, frameDt || 0.016);
     const rates = cargoHoistRates();
-    const blendXZ = Math.min(1, 6 * dt);
-
-    b.x.x = THREE.MathUtils.lerp(b.x.x, phy.hookPos.x, blendXZ);
-    b.x.z = THREE.MathUtils.lerp(b.x.z, phy.hookPos.z, blendXZ);
-    if (b.v) {
-        b.v.x = THREE.MathUtils.lerp(b.v.x || 0, phy.hookVel ? phy.hookVel.x : 0, blendXZ);
-        b.v.z = THREE.MathUtils.lerp(b.v.z || 0, phy.hookVel ? phy.hookVel.z : 0, blendXZ);
-    }
 
     let maxLegOver = 0;
     (phy.cables || []).forEach(c => {
@@ -66,23 +57,10 @@ export function enforceStsSpreaderAsHeadblock(frameDt, deps) {
         mode: datumMode, baseSupportY: groundY, targetLiftY: 0, cargoH: state.H || 2.591
     });
     const roofContactY = restDatum.spreaderCenterY ?? (groundY + (state.H || 2.591) + LIFT_DATUM_DEFAULTS.stsHalfHeightM);
-    const stepSpeed = rising ? rates.up : rates.down;
-    const desiredBeamY = Math.max(roofContactY, phy.hookPos.y - LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM);
-    const nextBeamY = (RIG && RIG.computeStsHeadblockFollow)
-        ? RIG.computeStsHeadblockFollow({
-            hookPosY: phy.hookPos.y,
-            beamY: b.x.y,
-            roofContactY,
-            maxSpeedMps: stepSpeed,
-            dt
-        })
-        : desiredBeamY;
-    const prevBeamY = b.x.y;
-    b.x.y = nextBeamY;
-    if (b.v) {
-        const rawVy = (nextBeamY - prevBeamY) / dt;
-        b.v.y = THREE.MathUtils.clamp(rawVy, -rates.down * 1.05, rates.up * 1.05);
-    }
+    const stepSpeed = Math.max(2.4, rising ? rates.up : rates.down);
+    stepLockedStsHeadblock({
+        beam: b, phy, roofContactY, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, maxSpeedMps: stepSpeed, dt
+    });
 
     (phy.cables || []).forEach(c => {
         if (c.role !== 'upper' || cableIsBroken(c, state)) return;
@@ -191,7 +169,7 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
             yawRad: yaw, floorY: groundBaseY, brokenCorners
         })
         : { clampedBeamY: Math.max(floorY + 0.34, b.x.y - ohfExtra), cargoY: Math.max(floorY, b.x.y - ohfExtra - 0.34 - H * 0.5), clearance: Math.max(0, b.x.y - ohfExtra - 0.34 - H * 0.5 - floorY), quat: null, seatedOnDeck: false };
-    b.x.y = pose.clampedBeamY + ohfExtra;
+    syncLockedStsBeamY(b, pose.clampedBeamY + ohfExtra);
     const rates = (typeof cargoHoistRates === 'function') ? cargoHoistRates() : { up: 0.85, down: 0.85 };
     const dtSec = Math.max(1e-4, frameDt || (1 / 60));
     const prevCargoY = phy.cargoPos.y || (groundBaseY + H * 0.5);
@@ -199,7 +177,7 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
         currentLiftY: Math.max(0, prevCargoY - floorY),
         targetLiftY: Math.max(0, pose.cargoY - floorY),
         dt: dtSec,
-        maxSpeedMps: (rising ? rates.up : rates.down) * 1.05,
+        maxSpeedMps: Math.max(2.4, (rising ? rates.up : rates.down) * 1.05),
         rampBandM: 0
     });
     const nextY = floorY + stepped.nextLiftY;
@@ -209,7 +187,7 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
         phy.cargoPos.x = b.x.x;
         phy.cargoPos.z = b.x.z;
         phy.cargoPos.y = nextY;
-        b.x.y = nextY + H * 0.5 + 0.34 + ohfExtra;
+        syncLockedStsBeamY(b, nextY + H * 0.5 + 0.34 + ohfExtra);
         phy.solverMaxOverrun = 0;
 
         if (phy.cargoVel) {

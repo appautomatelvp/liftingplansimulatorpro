@@ -96,20 +96,26 @@ export function applyStsAttachMode(mode, deps) {
     updateStsBeamDimUI();
     if (typeof rebuildCargoAndRig === 'function') rebuildCargoAndRig(false);
     else if (typeof rebuildSpreaderVisuals === 'function') rebuildSpreaderVisuals();
+    if (phy) {
+        // v8.7.1: always cancel stale hoist motion & poseLock on mode switch so hook stays consistent with spreader
+        phy.autoHoistActive = false; phy.hoistSpeed = 0; phy._setDownActive = false;
+    }
+    if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
+    else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
     if (phy?.cargoPos && prevCargoBottomY !== null && Number.isFinite(prevCargoBottomY)) {
         const nextH = Number(state.H) || prevCargoH;
         const baseSupY = Math.max(0, prevCargoBottomY - Math.max(0, Number(phy.groundClearance) || 0));
         phy.cargoPos.y = prevCargoBottomY + nextH * 0.5;
-        const datum = recalibrateControlYOnModeSwitch({
-            toMode: resolveLiftDatumMode(state), currentCargoBottomY: prevCargoBottomY,
-            baseSupportY: baseSupY, cargoH: nextH, cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0),
-            stsTwistlocksLocked: state.stsTwistlocksLocked !== false
-        });
-        if (phy.hookPos) phy.hookPos.y = datum.hookY;
-        if (phy.hookTarget) phy.hookTarget.y = datum.hookY;
+        if (next === 'direct' || next === 'ohf') {
+            const datum = recalibrateControlYOnModeSwitch({
+                toMode: resolveLiftDatumMode(state), currentCargoBottomY: prevCargoBottomY,
+                baseSupportY: baseSupY, cargoH: nextH, cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0),
+                stsTwistlocksLocked: state.stsTwistlocksLocked !== false
+            });
+            if (phy.hookPos) phy.hookPos.y = datum.hookY;
+            if (phy.hookTarget) phy.hookTarget.y = datum.hookY;
+        }
     }
-    if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
-    else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
     syncSlingSlidersFromState();
     if (typeof updateRiggingBOMUI === 'function') updateRiggingBOMUI();
 }

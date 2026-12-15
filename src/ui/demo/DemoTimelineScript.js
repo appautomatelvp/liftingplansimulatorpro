@@ -6,7 +6,7 @@ import {
   scaleTimelineToDuration
 } from './DemoTransportTimeline.js';
 
-export const DEFAULT_DEMO_DURATION_SEC = 165.0;
+export const DEFAULT_DEMO_DURATION_SEC = 144.005;
 
 export const CINEMATIC_CAMERA_PRESETS = Object.freeze([
   'HERO_LOW_SWEEP',

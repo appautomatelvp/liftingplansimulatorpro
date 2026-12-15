@@ -1138,6 +1138,10 @@
 
         function clampBeamAboveCargoRoof(b) {
             if (!b || state.beamType === 'none') return;
+            // v8.7.1: STS Direct single transform authority — skip redundant depenetrate/visual-copy fighting
+            const isStsDirectNow = state.beamType === 'container_spreader'
+                && (typeof isStsDirectAttach === 'function' ? isStsDirectAttach() : (state.stsAttachMode || 'direct') !== 'cable');
+            if (isStsDirectNow) return;
             const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
             const rawFloorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
             const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;

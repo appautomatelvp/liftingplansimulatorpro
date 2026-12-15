@@ -50,6 +50,8 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
         getRigSpec, cargoShellTopRaw
     } = deps;
     if (!b || !activeCargoVisual) return false;
+    // v8.7.1: STS Direct roof clearance is owned solely by StsHeadblockAndTwistlock / StsTransformAuthority
+    if (state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable') return false;
     if (state.beamType !== 'basket' && RIG && RIG.buildCompoundBeamCollider && RIG.resolveCompoundContact && phy.cargoPos) {
         const cargoCol = RIG.buildCompoundCargoCollider({ center: phy.cargoPos, quat: phy.cargoQuat, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.6 });
         const isMtBeam = state.beamType === 'spatial8' || state.beamType === 'inline8' || state.beamType === 'inline4' || state.beamType === 'cascaded' || state.beamType === 'modular_truss';
@@ -190,7 +192,8 @@ export function keepSolidsApart(invMass, invI, vCom, omega, deps) {
         { c: phy.hookPos.clone().add(new THREE.Vector3(0, 0.34, 0)), r: 0.26 },
         { c: phy.hookPos.clone().add(new THREE.Vector3(0, -0.32, 0)), r: 0.16 }
     ];
-    const skipHookPush = state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook';
+    // v8.7.1: móc nằm trong headblock STS theo thiết kế — không đẩy móc ra khỏi ngáng STS
+    const skipHookPush = (state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook') || state.beamType === 'container_spreader';
     if (!skipHookPush) hooks.forEach(hk => {
         beams.forEach(b => beamSegments(b, deps).forEach(ends => {
             const axis = ends[1].clone().sub(ends[0]);

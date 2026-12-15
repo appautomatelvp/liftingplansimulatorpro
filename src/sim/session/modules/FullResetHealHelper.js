@@ -9,7 +9,8 @@ export function healAllBrokenCablesAndResetFlags({
   state,
   phy,
   sling3DPool = null,
-  activeCargoVisual = null
+  activeCargoVisual = null,
+  preservePositions = false
 } = {}) {
   let hadBroken = false;
 
@@ -106,7 +107,7 @@ export function healAllBrokenCablesAndResetFlags({
     phy.legTensions = [0, 0, 0, 0, 0, 0, 0, 0];
     phy.upperTensions = [0, 0, 0, 0, 0, 0, 0, 0];
 
-    if (phy.cargoPos) { phy.cargoPos.x = 0; phy.cargoPos.z = 0; }
+    if (!preservePositions && phy.cargoPos) { phy.cargoPos.x = 0; phy.cargoPos.z = 0; }
     if (phy.cargoQuat?.identity) phy.cargoQuat.identity();
     if (phy.cargoVel?.set) phy.cargoVel.set(0, 0, 0);
     if (phy.cargoOmega?.set) phy.cargoOmega.set(0, 0, 0);
@@ -117,7 +118,7 @@ export function healAllBrokenCablesAndResetFlags({
         if (b.v?.set) b.v.set(0, 0, 0);
         if (b.w?.set) b.w.set(0, 0, 0);
         if (b.q?.identity) b.q.identity();
-        if (b.x) { b.x.x = 0; b.x.z = 0; }
+        if (!preservePositions && b.x) { b.x.x = 0; b.x.z = 0; }
         if (b.group?.quaternion?.identity) b.group.quaternion.identity();
       });
     }

@@ -83,7 +83,7 @@ describe('SafeLift3D v6.2 — Trailer Twistlock QuickBar, Cargo-Length Trailer L
     }
   });
 
-  it('3. Switches STS Spreader to 4-leg Pad-Eye cables on Demo Act 4 CoG tilt (>=6 deg) & keeps direct mode flush + quat-synced', () => {
+  it('3. Keeps STS Spreader in direct mode on Demo Act 4 CoG tilt (v8.7.1 zero mid-air cable swap) & keeps direct mode flush + quat-synced', () => {
     const state = { beamType: 'container_spreader', stsAttachMode: 'direct', stsTwistlocksLocked: true, L: 12.192, W: 2.438, H: 2.591, cogX: 0 };
     const phy = {
       cargoPos: { x: 0, y: 4.5, z: 0 },
@@ -94,15 +94,14 @@ describe('SafeLift3D v6.2 — Trailer Twistlock QuickBar, Cargo-Length Trailer L
     };
     const runner = createDemoStsAndParabolicRunner({ getState: () => state, getPhy: () => phy, getWin: () => ({}) });
 
-    // Enter Demo Act 4 eccentric tilt (7.5 deg) -> auto switches to 'cable' with 4 intact legs
+    // Enter Demo Act 4 eccentric tilt -> v8.7.1 strictly forbids hot-swapping direct -> cable mid-air!
     const resTilt = executeTransportDemoAction('demoEccentricCogTilt', { cogXFraction: 0.16, tiltDeg: 7.5 }, {
       state, phy, transitions: { syncStsForEccentricCogTilt: runner.syncStsForEccentricCogTilt }, win: {}
     });
-    expect(state.stsAttachMode).toBe('cable');
-    expect(resTilt.stsSync.cablesConnected).toBe(4);
-    expect(phy.cables.every((c) => !c.broken && c.L0 >= 2.2)).toBe(true);
+    expect(state.stsAttachMode).toBe('direct');
+    expect(resTilt.stsSync.modeSwapBlocked).toBe(true);
 
-    // Re-center CoG -> restores original 'direct' attach mode cleanly
+    // Re-center CoG -> remains 'direct' cleanly
     executeTransportDemoAction('demoEccentricCogTilt', { cogXFraction: 0, tiltDeg: 0 }, {
       state, phy, transitions: { syncStsForEccentricCogTilt: runner.syncStsForEccentricCogTilt }, win: {}
     });
