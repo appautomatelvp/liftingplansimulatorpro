@@ -181,9 +181,13 @@ export function beamIsSuspended(b, deps) {
     if (!b) return true;
     // Basket bars resting on the cargo (or hanging with slack uppers) are NOT suspended
     if (b.isRestingOnCargo) return false;
-    // Direct STS headblock: always treated suspended so twistlock legs haul cargo.
+    // Direct STS headblock or Direct-Hook H-Beam: always treated suspended unless pin failed.
     if (state.beamType === 'container_spreader'
         && typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
+        return true;
+    }
+    if (state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook'
+        && !(phy.cables || []).some(c => c.role === 'upper' && cableIsBroken(c, state))) {
         return true;
     }
     const uppers = (phy.cables || []).filter(c => (c.role === 'upper' || c.role === 'hanger') && !cableIsBroken(c, state) && c.b && c.b.body === b);

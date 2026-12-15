@@ -126,12 +126,14 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     const ups = (phy.cables || []).filter(c =>
         (c.role === 'upper' || c.role === 'hanger') && !cableIsBroken(c, state) && c.b && c.b.body === b
     );
-    const uppersSlack = !ups.length || ups.every(c => {
+    const uppersSlack = ups.length > 0 && ups.every(c => {
         const chord = attachWorld(c.a, deps).distanceTo(attachWorld(c.b, deps));
         return chord < (c.L0 || 1) * 0.995;
     });
     const isStsCable = state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') === 'cable';
-    if (uppersSlack && !isStsCable && b.x.y > seatY && (state.poseLock || (phy.groundClearance || 0) <= 0.05 || b.x.y < seatY + 0.45)) {
+    const isLbDirectTop = state.beamType === 'lifting_beam' && (state.liftingBeamTopMode || 'bridle2') === 'direct_hook';
+    const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
+    if (uppersSlack && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > seatY && b.x.y < seatY + 0.45) {
         b.x.y = seatY;
         if (b.v && b.v.y > 0) b.v.y = 0;
     }

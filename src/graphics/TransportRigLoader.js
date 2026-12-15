@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -55,6 +56,8 @@ function normalizeGroundedScene(rawScene, roleTag) {
     if (tmpBox.min.y < minY) minY = tmpBox.min.y;
   });
   if (Number.isFinite(minY)) rawScene.position.y -= minY;
+  if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
+  else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene);
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;

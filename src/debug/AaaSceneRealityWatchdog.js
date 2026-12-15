@@ -1,6 +1,7 @@
 // @purpose: Đầu dò 3D thời gian thực đọc trực tiếp Three.js Box3/Quaternion/WorldPos mỗi 5 frame (?aaa_probe=1, 0% overhead khi tắt)
 import { evaluateSixAaaRules } from './AaaWatchdogRules.js';
 import { captureDestructionQaSnapshot } from './AaaDestructionQaProbe.js';
+import { createUniversalPhysicsOracle } from './AaaUniversalPhysicsOracle.js';
 import { isStsOhfActive } from '../core/OhfSpecs.js';
 
 function boxToPlain(b) {
@@ -56,6 +57,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
   let active = false, frameIndex = 0, expectedJumpSamples = 0, stableStaticCount = 0;
   let prevSnap = null, lastSnap = null, origRender = null, hookedRenderer = null;
   const violations = [], tracker = { rupture: null }, ctx = { scenario: 'default', actOrPhase: 'idle' };
+  const universalOracle = createUniversalPhysicsOracle({ THREE });
 
   const measureObject = (obj) => {
     if (!obj || !obj.visible) return null;
@@ -185,9 +187,11 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     const snap = captureSnapshot();
     if (!snap) return [];
     const found = evaluateSixAaaRules(snap, prevSnap, ctx, tracker);
+    const uFound = universalOracle.evaluate({ scene: win.sceneRenderer?.scene, state: runtime?.api?.getState?.() || runtime?.state || {}, phy: runtime?.api?.getPhy?.() || runtime?.phy || {}, snap, ctx, win });
     for (const v of found) violations.push(v);
+    for (const v of uFound) violations.push(v);
     prevSnap = snap; lastSnap = snap;
-    return found;
+    return found.concat(uFound);
   }
 
   function start(opts = {}) {
@@ -221,7 +225,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     setContext: (next = {}) => Object.assign(ctx, next),
     markExpectedJump: (samples = 2) => { expectedJumpSamples = Math.max(expectedJumpSamples, samples); },
     getReport: () => ({ active, frameIndex, violationCount: violations.length, violations: violations.slice(), context: { ...ctx } }),
-    resetReport: () => { violations.length = 0; prevSnap = null; tracker.rupture = null; stableStaticCount = 0; expectedJumpSamples = 2; }
+    resetReport: () => { violations.length = 0; prevSnap = null; tracker.rupture = null; stableStaticCount = 0; expectedJumpSamples = 2; universalOracle.reset(); }
   };
 
   win.__SAFELIFT_AAA_WATCHDOG__ = api;

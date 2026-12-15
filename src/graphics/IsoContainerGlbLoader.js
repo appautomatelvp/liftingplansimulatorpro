@@ -1,6 +1,7 @@
 // @purpose: Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 
 const MAX_CACHE_ENTRIES = 6;
 const GLB_ASSET_VERSION = 'v8';
@@ -112,11 +113,12 @@ export function stripContainerWeathering(root) {
   return root;
 }
 
-function normalizeParsedGlb(rawScene) {
+function normalizeParsedGlb(rawScene, url = '') {
   const root = new THREE.Group();
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
   stripContainerWeathering(root);
+  decomposeHollowContainerMeshes(THREE, rawScene, /OpenTop|22U1|42U1|45U1|28U1/i.test(String(url)));
 
   // Align long axis to X if model was exported along Z
   const initBox = new THREE.Box3().setFromObject(root);
@@ -214,7 +216,7 @@ export async function loadIsoContainerGlb(url, opts = {}) {
         withGlbCacheBust(url),
         (gltf) => {
           try {
-            const entry = normalizeParsedGlb(gltf.scene);
+            const entry = normalizeParsedGlb(gltf.scene, url);
             touchLru(url, entry);
             resolve(entry);
           } catch (err) {

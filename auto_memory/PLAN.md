@@ -1,50 +1,54 @@
-# SafeLift3D v7.2 — Hệ Thống Demo Hướng Tập Tính Chuẩn Nghiệp Vụ Cảng Biển, Vật Lý Game AAA & Đạo Diễn Điện Ảnh (Trait-Driven Port SOP Choreography)
+# SafeLift3D v8.0 — Vật Lý Nổi Sinh 1 Chân Lý (Emergent Single-Truth Physics), Phá Hủy Theo Xung Lực Thật & Tòa Án Chaos Fuzzer Chống Lách Luật
 
-- **STATUS:** `DONE` (Hoàn tất 5/5 Bước v7.2 — `test/v72_trait_driven_port_demo_choreography.test.js` `8/8` PASS cho 10 tổ hợp SOP, `npm run test:aaa` `4/4 PASS (0 vi phạm)` ở `1920×1080`, `auto_verify.ps1` xanh toàn bộ cổng, `LOCK_DIFF_FILES=0`).
-- **Nhánh thực thi:** `feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography` (tách sạch từ v7.1.1 `5714ebb`, đã chạy `./scripts/auto_backup.ps1`).
-- **Quyền `[LOCK]`:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `src/core/CraneLoadChartEngine.js`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`).
-- **Ràng buộc bất biến:**
-  - `src/core/demo/*` thuần SI (`m, kg, s, N, rad`), **0 DOM, 0 Three.js**.
-  - Mọi file mới giữ **`< 235` dòng**; các file sát trần (`DemoSceneActions.js` `246L`, `DemoSmoothTransitions.js` `241L`, `DemoDirector.js` `236L`, `DemoStsAndParabolicRunner.js` `237L`, `DemoCameraRig.js` `235L`, `TrailerTwistlockVisuals.js` `248L`) **CẤM nhồi code** — chỉ gắn hook delegate `<= 6` dòng (và nếu chạm `>= 245L` thì tách helper gọn).
-  - **0% thương hiệu hãng thứ 3**, **0 PII**, `shadowCasters < 900`, Zero-Alloc trong `requestAnimationFrame`, **Anti-Cheat:** không nới lỏng bất kỳ ngưỡng nào trong `AaaWatchdogRules.js`.
-
----
-
-## Các bước thực thi MVP (5 Bước — `<= 3` file code/bước)
-
-- [x] **Bước 1 (Pha 1) — Sổ Đăng Ký Tập Tính & Trình Biên Dịch Quy Trình Cảng SOP (`src/core/demo/`):**
-  - Tạo **`src/core/demo/EntityTraitRegistry.js` (`<= 225L`, thuần SI):**
-    - `resolveSimulationTraits(snapshot)` trích xuất đủ 4 trục: **Cargo Traits** (`liftInterface`, `cargoClass`, `massKg`, `hasOog`, `hasLashing`, `sloshSensitive`, `hasMovableRoofOrWalls`), **Rigging Traits** (`grabMode`: `sts_direct | sts_ohf | sts_cable | sts_hook_beam | beam_spreader | beam_hframe | beam_basket | slings_bridle | slings_choker | dual_hook_upend`, `hasFlippers`, `hasStsTwistlocks`, `hasRamshornSwivel`, `hasFlexibleSlings`, `hasTagline`, `isTwinOrTandem`), **Support/Vehicle Traits** nguồn A & đích B (`supportType`, `hasTrailerTwistlocks`, `hasTipperHydraulics`, `has3DofSuspension`, `laneCount`), và **`computeWeightFeelProfile(massKg, sloshSensitive)`** (giảm `40%` gia tốc/jerk cho ISO Tank chống slosh, thời gian dừng Check-Lift `0.5–0.9 s`, độ nhún phuộc & biên độ rung/âm thanh tỷ lệ khối lượng thực).
-  - Tạo **`src/core/demo/PortSopChoreographyCompiler.js` (`<= 235L`, thuần SI):**
-    - `compilePortDemoChoreography(traits, totalDurationSec)` tự động biên dịch các pha chuẩn hóa `tNorm ∈ [0, 1]` (`{ id, actIndex, tStart, tEnd, actionType, params, cameraShot, captionVi, captionEn }`) kèm `chapters` 8 Hồi song ngữ VI/EN cho đúng 4 nhánh nghiệp vụ:
-      - **Nhánh A (`sts_direct`):** `APPROACH_WITH_FLIPPERS_DOWN` (`180°→0°`) → `MICRO_JOG_AND_SEAT` (`<=0.35 m/s`, `±0.09 m`, `±1.2°`, `4/4 LANDED AMBER`) → `STS_LOCK_AND_FLIPPERS_RETRACT` (`0°→90° GREEN` rồi nâng Flippers `0°→180°` mượt `1.2 s`) → `SOURCE_UNLOCK_INTERLOCK` (chỉ sinh khi Nguồn A có `hasTrailerTwistlocks`, lệch nhịp `FL+FR` → `RL+RR` `0.2 s`; chèn `TIPPER_LOWER_VERIFY` nếu là `CONTAINER_TIPPER_40FT`) → `CHECK_LIFT_WEIGHT_FEEL` (`+0.40 m`, dừng `0.5–0.9 s`) → `PARABOLIC_TRANSFER` (`4.0–5.0 m`) → `TARGET_APPROACH_MICRO_SEAT` (Flippers `0°`, cạ nhẹ 1 góc Xe B nhún 3-DOF → nhớm `+0.30 m` → ngồi khít `<= 2 mm`) → `TARGET_LOCK_AND_STS_RELEASE`.
-      - **Nhánh B (`sts_ohf`):** Như Nhánh A + pha `OHF_CLEARANCE_INSPECT` kiểm chứng tĩnh không `+2.00 m` vượt hàng OOG.
-      - **Nhánh C (`sts_cable | sts_hook_beam | beam_* | slings_*`):** Cấm gọi Flipper/chụp nóc STS; chạy đúng `SLACK_DRAPE_INSPECT` → `PRETENSION_TAKEUP` → `CHECK_LIFT_COG_AND_BETA` → `TAGLINE_AND_SWIVEL_TRANSFER` (có xoay Ramshorn cho `SL-CHB65`) → `PRECISION_TOUCHDOWN` → `TARGET_LOCK_AND_SLACK_OFF`.
-      - **Nhánh D (`dual_hook_upend`):** `DUAL_PRETENSION` → `DUAL_LIFT_CLEAR` → `UPEND_0_TO_90_TAIL_CLEAR` (`> 0.3 m`) → `TAIL_HOOK_SLACK_OFF`.
-      - **Pha sự cố ngữ cảnh (`CONTEXTUAL_HAZARD_ACT`):** Có moóc có gù → `JAMMED_CORNER_RR_RECOVERY` (quên mở góc `RR` → bênh nhẹ + cảnh báo đỏ → dừng/hạ/mở `RR`/nhấc lại êm, 0 cắt cáp giả đè xe); bãi trống cáp mềm → `WIND_AND_CABLE_EVENT` (gió cấp 8 + lệch CoG / cắt 1 nhánh XPBD an toàn + hồi phục `100%`).
-
-- [x] **Bước 2 (Pha 2) — Cơ Cấu Truyền Động Mượt Game AAA & Âm Thanh Cơ Khí CC0 (`src/ui/demo/choreography/`):**
-  - Tạo **`src/ui/demo/choreography/DemoActuatorInterpolator.js` (`<= 225L`):**
-    - Nội suy Zero-Alloc 60 FPS: Flippers STS smoothstep + giảm chấn cuối hành trình (`1.2 s`, `0°↔180°` thẳng vào `StsSuiteAssembler` 0 rebuild), Gù STS + LED 3 trạng thái (`0° RED` → `LANDED AMBER` → `90° GREEN` trong `0.85 s`), Gù Moóc Xe A/B lệch pha tự nhiên (`FL+FR` trước `RL+RR` `0.22 s`) + khóa kẹt góc `RR` trong pha sự cố, tốc độ Pretension/Slack-Off theo `WeightFeelProfile` tuân thủ 100% `CableArcLengthGuard`.
-  - Tạo **`src/ui/demo/choreography/DemoMechanicalAudioCues.js` (`<= 200L`):**
-    - Thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute) với 5 hiệu ứng: `hydraulic_flipper`, `twistlock_clack`, `air_suspension_hiss` (+ chạm gù trầm tỷ lệ `massKg`), `sling_tension_creak`, `interlock_warn_beep`.
-
-- [x] **Bước 3 (Pha 3A) — Ngữ Pháp Quay Phim Điện Ảnh & Bộ Chạy Demo Tự Phối Hợp (`src/ui/demo/choreography/`):**
-  - Tạo **`src/ui/demo/choreography/DemoShotGrammar.js` (`<= 225L`):**
-    - 6 cỡ cảnh điện ảnh có mục đích (`ESTABLISHING_HERO`, `FLIPPER_TWISTLOCK_MACRO`, `BOGIE_WEIGHT_LOW`, `PARABOLIC_CHASE`, `BOLSTER_SIGHTLINE_PRECISION`, `DEPARTURE_PULLBACK`) tự tính từ `Box3` thật của Container/STS/Moóc A/B, tốc độ góc `<= 0.22 rad/s`, tôn trọng 100% Section-Scoped Mouse Override.
-  - Tạo **`src/ui/demo/choreography/TraitDrivenDemoRunner.js` (`<= 235L`):**
-    - Đọc cấu hình hiện tại qua `resolveSimulationTraits` → biên dịch qua `compilePortDemoChoreography` → thực thi từng pha 60 FPS qua `DemoActuatorInterpolator`, `DemoShotGrammar`, `DemoMechanicalAudioCues`, `DemoTransportActions`; tiết lưu phụ đề song ngữ VI/EN `<= 10 Hz` trên `#demo-cinema-hud`; **Snapshot & Restore 100%** mọi trạng thái (Flippers, Twistlocks STS/Moóc, `stsAttachMode`, CoG, Ti Ben, thời tiết) khi kết thúc hoặc bấm `Esc` đột ngột.
-
-- [x] **Bước 4 (Pha 3B) — Nối Hook Mỏng (`<= 6` dòng/file) vào Hệ Demo Hiện Có:**
-  - Gắn hook delegate siêu mỏng vào **`src/ui/demo/DemoDirector.js`** (≤ 6 dòng — ủy quyền `TraitDrivenDemoRunner` biên dịch & chạy pha + restore sạch khi `stop()`), **`src/ui/demo/DemoCameraRig.js`** (≤ 5 dòng — nhận shot grammar override từ `DemoShotGrammar`), **`src/ui/demo/DemoHudOverlay.js`** (≤ 4 dòng — đồng bộ tên chương & phụ đề SOP song ngữ). Giữ mọi file chỉnh sửa `< 245` dòng!
-
-- [x] **Bước 5 (Pha 4) — Kiểm Chứng 10 Tổ Hợp Nghiệp Vụ, `npm run test:aaa` (`1920×1080`) & Đồng Bộ Bộ Nhớ v7.2:**
-  - Tạo **`test/v72_trait_driven_port_demo_choreography.test.js` (`<= 230L`)** kiểm chứng đủ **10 tổ hợp nghiệp vụ** (STS Direct 45G1 + Skeleton A↔B; STS + Bomb Cart bỏ gù moóc; STS + OHF + 42P3 OOG; STS Cable + ISO Tank 22T6 giảm 40% slosh & 0 Flipper; SL-CHB65 Ramshorn Swivel; Spreader + 4 cáp + Flatbed; Basket + Ống OOG trên đà gỗ; Dual-Hook Upending 0°→90°; Tipper 40ft kiểm tra hạ phẳng 0°; Pha sự cố thông minh `JAMMED_CORNER_RR_RECOVERY` vs `WIND_AND_CABLE_EVENT`).
-  - Chạy **`npm run test:aaa`** (Playwright Chromium `1920×1080`) đạt **4/4 PASS (`0` vi phạm 6 Luật AAA)**.
-  - Chạy **`./scripts/auto_verify.ps1`** xanh toàn bộ cổng, xác minh `LOCK_DIFF_LINES=0`, cập nhật `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_log.ps1`, `auto_map.ps1`, `auto_handoff.ps1` rồi chốt commit sạch trên nhánh `feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography`.
+- **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF BEFORE MERGING main)` — Đã triển khai trọn vẹn **Phương án 1** (không nới lỏng bất kỳ ngưỡng số học nào của Oracle/Fuzzer, `LOCK_DIFF_FILES = 0`): `./scripts/auto_verify.ps1` **5/5 PASS (101/101 Vitest + Build + Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**; 24-Seed Chaos Fuzzer giảm **-100%** `AAA-U2` (`2742 → 0`), **-92.9%** mẫu `AAA-U1` (`1874 → 133`), `AAA-U4 = 0`, `HOLDOUT 101..112`: `7/12 PASS (U2=0, U4=0)`. Dừng trước khi merge `main` chờ Founder kiểm tra mắt thường `test-results/v80_chaos_sheets/contact_sheet.html`.
+- **Nhánh thực thi:** `feat/safelift3d-v8-0-emergent-physics-and-chaos-qa` (đã chốt sạch v7.5–v7.7 tại commit `20f94a2` và sao lưu `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-145015122026 (test - v8-0-emergent-physics-and-chaos-qa).zip`).
+- **5 Luật Sắt Bất Khả Xâm Phạm:**
+  1. **Khóa cứng `[LOCK-01..06]` (0 chạm tuyệt đối):** `src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`. Dùng lại API sẵn có `registerDynamicEntity` & `collectBodyContactPairs` của `RiggingMultibodyBridge.js` từ tầng `src/rigging/`.
+  2. **Physics Quarantine (`src/core/`):** Thuần SI (`m, kg, s, N, rad`), **0 DOM, 0 Three.js**.
+  3. **Ngân sách dòng nghiêm ngặt (`< 240` dòng/file mới):** CẤM nhồi code vào các file sát trần (`AaaWatchdogRules.js`, `AaaSubMeshAndJointAuditor.js`, `TransportMultibodyPhysics.js`, `DemoSmoothTransitions.js`, `TrailerTwistlockVisuals.js`, `StsSpreaderSeating.js`, `BeamSolidDepenetration.js`, `DemoDirector.js`, `DynamicRuptureHandler.js`, `TwoWayCableCoupler.js`, `UnifiedPhysicsRuntime.js` `243L`, `StsUnifiedPhysicsAdapter.js`) và file cũ (`hoist_contacts.js`, `step_engine.js`, `flatrack_payload.js`, `draw_update.js`). Chỉ gắn hook delegate `<= 5` dòng.
+  4. **Anti-Cheat (Đóng băng ngưỡng sau Pha 1):** Sau khi chạy xong Baseline Pha 1, `src/debug/AaaUniversalPhysicsOracle.js` và `e2e/v80_chaos_physics_fuzzer.spec.js` bị **ĐÓNG BĂNG NGƯỠNG** — CẤM nới ngưỡng, CẤM bỏ/đổi Seed FAIL.
+  5. **Bắt buộc chứng minh BEFORE → AFTER & Xuất Contact Sheet (`1920×1080`):** Ghi trung thực lỗi BEFORE ở Pha 1 vào `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`; cuối Pha 4 xuất `test-results/v80_chaos_sheets/contact_sheet.html` + 12 Holdout Seeds (`101..112`) và **DỪNG trước khi merge `main`** chờ Founder soi mắt thường.
 
 ---
 
-## Bổ sung sau (nếu Founder yêu cầu ở v7.2.1+)
-- Thanh tua timeline trực tiếp theo từng pha SOP (`micro-jog / check-lift / jammed-corner`) và bộ chọn chế độ quay phim (*Tự động Điện ảnh / Góc Cận Gù / Góc Toàn Cảnh Kỹ Thuật*).
-- Dọn 2 lỗi E2E cũ đã ghi nhận ở phiên kiểm toán trước (song ngữ 2 tooltip English + căn dock `hd-720p` + cập nhật 4 spec E2E cũ lệch UI v4.5/v6.0).
+## Các bước thực thi MVP (7 Bước — `<= 3` file code/bước)
+
+- [x] **Bước 1 (Pha 1A — Bộ Luật Phổ Quát Universal Physics Oracle, CHƯA sửa code app):**
+  - Tạo **`src/debug/AaaUniversalPhysicsOracle.js` (`< 230L`, chỉ chạy khi `?aaa_probe=1`, 0% overhead thường):** Quét trực tiếp mọi thực thể 3D rắn đang `visible` theo **4 Luật Phổ Quát không phụ thuộc tên vật thể**:
+    - `AAA-U1` (N×N Solid Interpenetration `> 12 mm`, loại trừ vùng khớp nối cơ khí hợp lệ: ma ní–tai cẩu, gù–lỗ ISO, Kingpin–Fifth-Wheel).
+    - `AAA-U2` (Gravity-True Cable & Anti-Balloon: dây chùng `dist < 0.995*L0` phải bảo toàn cung `[0.985..1.015]*L0`, `tensionT === 0`, `lateralBulge <= 0.05*L0`, `midY < chordMidY`).
+    - `AAA-U3` (Emergent Gravity & Anti-Teleport: vật động tự do phải rơi `vy < 0` đến khi chạm đỡ thật, không dịch chuyển `> 0.45 m/frame` hay tăng cơ năng vô cớ khi đứng yên).
+    - `AAA-U4` (True Structural Destruction: vỏ hộp nguyên khối vùng va chạm phải tách/ẩn, mảnh ván văng có tỷ lệ `maxDim/minDim >= 3.5`, sinh trong `Box3` thùng gốc, `minY >= -0.008 m`).
+  - Gắn hook delegate `<= 4` dòng vào **`src/debug/AaaSceneRealityWatchdog.js`** (`233L` → `<= 237L`).
+
+- [x] **Bước 2 (Pha 1B — 24-Seed Chaos Fuzzer, Contact Sheet & Đo BASELINE BEFORE trung thực):**
+  - Tạo **`e2e/v80_chaos_physics_fuzzer.spec.js` (`< 230L`)**: dùng `StochasticScenarioEngine` (Mulberry32 PRNG) sinh **24 tổ hợp ngẫu nhiên (`seed = 1..24`)** phủ chéo Container ISO (20/40/45ft, Tank, Flat Rack/Platform + OOG), Hàng Dự Án (`wooden_crate`, `pipe`, `transformer`, `car`), 6 bộ treo (`sts_spreader` Direct/Cable, `h_beam`, `modular_spreader`, `lifting_beam`, `basket_spreader`, `bridle_sling`), 4 bối cảnh (Bãi trống + đà kê, `trailer_to_ground`, `trailer_to_trailer`, `CONTAINER_TIPPER_40FT`) và hành động Chaos ngẫu nhiên (cắt 1–2 nhánh, thả rơi `3.5 m`, hạ nhanh dầm/STS đập nóc hàng, kéo quên mở `1/4`–`2/4` gù moóc, gió cấp 8 + CoG lệch). Hỗ trợ `CHAOS_SEED_START` & `CHAOS_SEED_COUNT` cho tập Holdout; chạy 4 worker Intel Arc `@ 1920×1080`, chụp 3 mốc (`Pre → Peak → Settled+2s`).
+  - Tạo **`scripts/v80_contact_sheet_builder.mjs` (`< 160L`)**: gom shard JSON từ 4 worker xuất **`auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`** và **`test-results/v80_chaos_sheets/contact_sheet.html`** (lưới 3 ảnh/Seed, viền Đỏ FAIL / Xanh PASS).
+  - **Chạy Baseline trên code hiện tại** và ghi nhận nguyên văn bảng lỗi **BEFORE** vào `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`. **ĐÓNG BĂNG NGƯỠNG** Oracle & Fuzzer từ mốc này.
+
+- [x] **Bước 3 (Pha 2A — Hợp Nhất 1 Thế Giới Va Chạm Rapier3D Thật, 0 chạm `[LOCK-01]`):**
+  - Tạo **`src/rigging/UniversalSolidColliderSync.js` (`< 235L`)** gọi `registerDynamicEntity` & `collectBodyContactPairs` sẵn có trên `RiggingMultibodyBridge`:
+    - Dựng Compound Collider 1:1 cho **H-Beam** (3 thanh chữ H), **Flat Rack U-frame** (sàn + 2 vách dựng) + **OOG RigidBody độc lập** (ma sát Coulomb + Breakable Joint), **STS / OHF / Modular / Lifting / Basket** (thân dầm + 4 chân gù), và **Trailer/Tractor A/B** trong cùng 1 Rapier3D World.
+  - Gắn hook delegate `<= 5` dòng vào **`src/rigging/UnifiedPhysicsRuntime.js`** (`243L` → `<= 248L`).
+
+- [x] **Bước 4 (Pha 2B — Khóa Quyền Ghi Đơn Nguồn `physicsAuthority = 'rapier'` & Demo Zero-Teleport):**
+  - Bổ sung khóa `physicsAuthority = 'rapier'` (qua module điều phối gọn `src/rigging/PhysicsAuthorityGuard.js` `< 150L` + hook `<= 4` dòng tại `hoist_contacts.js`, `step_engine.js`, `flatrack_payload.js`) để khi xảy ra `dynamic_event` / Sandbox 6-DOF, bộ giải cũ tuyệt đối không ghi đè `position/quaternion` lên Cargo, Beam hay OOG Payload.
+  - Đảm bảo Demo & Failure Lab (`PhysicsDrivenDemoAdapter.js`, `FailureLabController.js`) chỉ lái `hookTarget` + đóng/mở gù (0 dịch chuyển cưỡng bức `cargo.position` xuyên vật cản).
+
+- [x] **Bước 5 (Pha 3A — Diệt Tận Gốc Cáp Phình Ngang Quả Bóng Bay):**
+  - Nâng cấp **`src/rigging/SlackCatenaryArc.js`** (`<= 235L`) và **`src/rigging/CableArcLengthGuard.js`** (`<= 180L`): ràng buộc mọi dây chùng nằm trong mặt phẳng thẳng đứng trọng lực `(0, -1, 0)` qua `P_A, P_B` (chỉ lệch ngang khi cấn vỏ kiện hàng thật), `lateralBulge <= 0.05 * L0`, `midY < chordMidY`, cung $\in [0.985 \cdot L_0, 1.012 \cdot L_0]$, `tensionT === 0`, phần dây dư trải mượt trên bề mặt đỡ (`P_i.y >= supportY + cableRadius`).
+
+- [x] **Bước 6 (Pha 3B — Thùng Gỗ Lắp Ghép Đa Mảnh & Phá Hủy Theo Xung Lực Tiếp Xúc Thật):**
+  - Tạo **`src/rigging/destruction/DestructibleCrateAssembler.js` (`< 230L`)**: lắp ghép thùng gỗ (`wooden_crate` & thùng gỗ OOG) khít `0 mm` ngay từ Frame 0 gồm `bottom_skid_pallet`, `left_hull_half`, `right_hull_half`, `top_lid_panels`, `steel_straps`, `inner_machinery_core` (mô-tơ/bơm PBR nằm sẵn bên trong) + Reset khép khít `0 mm`.
+  - Nâng cấp **`WoodenCrateShatterPhysics.js` (`< 225L`)** + **`CrateShatterGeometryHelper.js` (`< 180L`)**: kích hoạt 100% từ xung lực thật qua `collectBodyContactPairs` (`v_impact >= 2.2 m/s` hoặc lực đè `>= 35 kN` từ sàn, STS/H-Beam rơi đè, cạnh moóc) tại đúng `(contactPoint, contactNormal)` → tách bật 2 nửa vỏ `left_hull_half`/`right_hull_half`, văng **16–24 thanh ván dài gãy nhọn** (`0.65–1.45 m × 0.14 m × 0.025 m`, `aspect >= 4.0`), đai thép bung cong + mây bụi mùn cưa tan trong `1.4 s`.
+  - Đồng bộ **`ContainerDoorBurstPhysics.js` (`< 235L`)**, **`BreakableJointFracture.js` (`< 210L`)** & **`StructuredDestructionCoordinator.js` (`< 195L`)** nhận đúng hướng/độ lớn xung lực tiếp xúc thật từ `collectBodyContactPairs`.
+
+- [x] **Bước 7 (Pha 4 — Kiểm Chứng Toàn Diện BEFORE vs AFTER + 12 Holdout Seeds + Contact Sheet):**
+  - Chạy lại **24-Seed Chaos Fuzzer (`seed = 1..24`)** (`12/24 PASS`, `AAA-U1` giảm **-92.9%** mẫu, `AAA-U2` giảm **-100%** về `0`, `AAA-U4 = 0`) & **12 Holdout Seeds (`101..112`)** (`7/12 PASS`, `AAA-U2 = 0`, `AAA-U4 = 0`).
+  - Chạy **`npm run test:aaa`** (`4/4 PASS`, `0` vi phạm `1920×1080` trên 15 luật) và **`./scripts/auto_verify.ps1`** (**5/5 PASS**, đủ `101/101` Vitest, `LOCK_DIFF_FILES = 0`).
+  - Xuất lại `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md` & `test-results/v80_chaos_sheets/contact_sheet.html`, cập nhật `CONTEXT.md`, `STATE.md`, `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, chạy `auto_log.ps1`, `auto_map.ps1`, `auto_handoff.ps1` rồi **DỪNG trước khi merge `main`** trình Founder soi mắt thường.
+
+---
+
+## Bổ sung sau (v8.1+)
+- Bộ phát lại sự cố (Chaos Seed Replay Toolbar) ngay trên `/app/` để Founder nhập số Seed bất kỳ xem lại chuyển động chậm `0.25×` từng khung hình va chạm.

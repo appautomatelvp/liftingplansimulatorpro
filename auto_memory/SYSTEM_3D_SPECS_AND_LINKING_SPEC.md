@@ -487,3 +487,15 @@
 | **Custom Lego Asset (`/studio/`)** | Chuẩn gói `model.glb + manifest.json` (tách chunk riêng `41.3 kB`), kéo thả điểm nâng 3D 0 mm + nhân 4 góc đối xứng | Tự sinh Compound Colliders + Port Protocol + kiểm thử thả rơi Rapier3D trước khi đưa sang `/app/` |
 | **Cần cẩu & Biên móc tham chiếu** | 4 cấu hình tham chiếu (Mobile/All-Terrain, Crawler, Port Pedestal/STS, Overhead Bridge) + Dual-Hook 2 móc đồng bộ | Không mang tên hãng thứ 3; Móc cẩu điều khiển Kinematic nối cáp mềm XPBD & Rapier3D Rope/Spring Constraint |
 | **Hiện trường, Nền dốc & Đà kê** | Sàn bê tông 200 m (`Y = 0`), Nền dốc 3D `DynamicSlopeWedge3D` (hiện khối tức thì), Đà kê gỗ/thép (`dunnage`), Môi trường thời tiết (Gió Beaufort + Mưa ướt đổi ma sát), Vật cản hiện trường & Dây dẫn hướng Tagline | Sàn & đà kê là Fixed Colliders trong Rapier3D; đà gỗ bị nén vỡ khi va đập quá tải (`evaluateDunnageContactAndCrush`) |
+
+---
+
+## 9. VẬT LÝ NỔI SINH ĐƠN NGUỒN, TÁCH KHỐI LÕM GLB & PHÁ HỦY XUNG LỰC THẬT (v8.0)
+
+| Cơ chế / Module | Quy tắc hình học & vật lý bất biến |
+| :--- | :--- |
+| **Tách khối lõm GLB theo hệ trục gốc (`ConcaveGlbSubMeshSplitter.js`)** | Tự động tách sub-mesh gộp lõm thành hộp lồi sát thịt: đầu kéo (`cab` + `chassis`), rơ-moóc (`gooseneck` + `deck` + `rear`), 8 gù góc container (`Corner_Castings_Mesh` theo 8 góc phần tám) và thùng Open-Top 5 tấm vách đặc (`floor + 4 walls`). |
+| **Đồng bộ 1 Thế giới Rapier3D (`UniversalSolidColliderSync.js` + `PhysicsAuthorityGuard.js`)** | Toàn bộ Container, OOG Payload, Dầm ngáng (gồm H-Beam 3 thanh), Rơ-moóc/Đầu kéo A/B và Đà kê chạy chung 1 thế giới Rapier3D (`collectBodyContactPairs`); khóa `physicsAuthority = 'rapier'` cấm bộ giải legacy ghi đè tọa độ. |
+| **Cáp chùng phẳng trọng lực (`SlackCatenaryArc.js` + `CableArcLengthGuard.js`)** | Dây chùng (`chord < 0.995 × L0`) bắt buộc võng xuống dưới trong mặt phẳng thẳng đứng trọng lực (`midY < chordMidY`, `lateralBulge <= 5% L0`, chiều dài cung `[0.985..1.012] × L0`, `tensionT === 0`). |
+| **Thùng gỗ đa mảnh & Phá hủy xung lực thật (`DestructibleCrateAssembler.js` + `WoodenCrateShatterPhysics.js`)** | Thùng gỗ lắp ghép 6 cụm thật ngay từ Frame 0 (`bottom_skid_pallet`, `left/right_hull_half`, `top_lid_panels`, `steel_straps`, `inner_machinery_core`), kích nổ theo xung lực tiếp xúc thật (`v_impact >= 2.2 m/s` hoặc lực đè `>= 35 kN`) văng 16–24 thanh ván dài (`aspect >= 4.0`). |
+| **Tòa án Kiểm định Phổ quát (`AaaUniversalPhysicsOracle.js` + `v80_chaos_physics_fuzzer.spec.js`)** | 4 luật phổ quát `AAA-U1..U4` (`12 mm`, `5% L0`, `0.45 m/frame`, `aspect >= 3.5`) chạy song song 4 worker Intel Arc `1920×1080` trên 24 Seed Baseline (`1..24`) + 12 Seed Holdout (`101..112`), xuất `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md` và `test-results/v80_chaos_sheets/contact_sheet.html`. |

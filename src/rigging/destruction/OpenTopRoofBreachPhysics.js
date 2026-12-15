@@ -69,7 +69,7 @@ export function createOpenTopRoofBreachController({ scene } = {}) {
   const evaluateImpact = ({ cargoRootGroup, state = {}, cargoPos = null, cargoQuat = null, impactSpeedMps = 0, dropHeightM = 0, massKg = 20000, floorY = 0, targetScene = null, energyInfo = null } = {}) => {
     if (!cargoRootGroup) return false;
     const energy = energyInfo || evaluateImpactEnergyTier({ massKg, impactSpeedMps, dropHeightM });
-    if (energy.tier === 'light') return false;
+    if (energy.tier === 'light' || (dropHeightM < 0.70 && impactSpeedMps < 3.0)) return false;
     const sc = targetScene || scene;
     if (!root.parent && sc) sc.add(root);
     lastCargoRoot = cargoRootGroup;

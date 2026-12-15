@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-15 16:39 [feat] SafeLift3D v8.0 emergent single-truth physics, gravity-plane cables, multi-part crate destruction & anti-cheat Chaos Fuzzer
+- Nhánh: feat/safelift3d-v8-0-emergent-physics-and-chaos-qa | Commit trước đó: 20f94a2
+- File: AaaUniversalPhysicsOracle.js,UniversalSolidColliderSync.js,ConcaveGlbSubMeshSplitter.js,PhysicsAuthorityGuard.js,DestructibleCrateAssembler.js,SlackCatenaryArc.js,CableArcLengthGuard.js,v80_chaos_physics_fuzzer.spec.js
+
 ## 2026-12-15 11:38 [feat] v7.3B Structured AAA Destruction: 1:1 chain C-half-links, container door burst + gravity-draped broken stubs, wooden crate shatter revealing PBR pump/motor + floor shackles, 100% Reset
 - Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 7ab746f
 - File: src/rigging/destruction/*, src/rigging/BrokenCableWhipXPBD.js, src/rigging/DynamicRuptureHandler.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/TwoWayCableCoupler.js, src/rigging/UnifiedCableSync.js, src/core/TractorTrailerCoupler.js, src/sim/physics/footprint_rig.js, e2e/v73b_structured_destruction.spec.js

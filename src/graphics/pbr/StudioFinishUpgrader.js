@@ -12,7 +12,7 @@ export const INDUSTRIAL_FINISH_PROFILES = {
     envMapIntensity: 1.28,
     clearcoat: 0.16,
     clearcoatRoughness: 0.42,
-    underside: 0.46,
+    underside: 0.58,
     distanceFade: [0.10, 0.38]
   },
   wire_rope: {
@@ -62,6 +62,7 @@ function chainShaderPatch(material, keyProp, cacheTag, patcher) {
  * so heavy steel hooks, beams and cargo look physically grounded instead of floating.
  */
 export function applyUndersideShading(material, undersideFactor = 0.55) {
+  if (material?.userData?.__undersideShadeKey) return material;
   const val = Math.max(0.25, Math.min(0.95, Number(undersideFactor) || 0.55));
   const tag = `underside_${val.toFixed(2)}`;
   return chainShaderPatch(material, '__undersideShadeKey', tag, (shader) => {

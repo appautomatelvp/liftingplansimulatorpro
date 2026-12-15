@@ -1,17 +1,31 @@
-// @purpose: Khóa bất biến chiều dài cung dây cáp (cấm giãn >1.015*L0, cấm co rút ăng-ten <0.985*L0 & bắt buộc võng trĩu xuống -Y chuẩn catenary trọng lực -9.81 m/s², triệt tiêu 100% lỗi vồng ngược cái dù)
-function measurePolylineArc(pts) {
+// @purpose: Khóa bất biến chiều dài cung dây cáp (cấm giãn >1.012*L0, cấm co rút <0.985*L0, giữ dây chùng trong mặt phẳng trọng lực (0,-1,0) với lateralBulge <= 4% L0 & võng trĩu midY < chordMidY)
+export function measurePolylineArc(pts) {
   if (!Array.isArray(pts) || pts.length < 2) return 0;
   let total = 0;
   for (let i = 1; i < pts.length; i++) total += pts[i].distanceTo(pts[i - 1]);
   return total;
 }
 
-/** Exact hyperbolic gravity catenary y(x) = a*(cosh((x-x0)/a) - cosh(x0/a)): ALWAYS bows strictly downward (-Y). */
+export function measureMaxLateralBulge(pts, pointA, pointB) {
+  if (!Array.isArray(pts) || pts.length < 3 || !pointA || !pointB) return 0;
+  const hx = pointB.x - pointA.x, hz = pointB.z - pointA.z;
+  const hLen = Math.hypot(hx, hz);
+  const nx = hLen > 0.02 ? -hz / hLen : 0, nz = hLen > 0.02 ? hx / hLen : 0;
+  let maxLat = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const dx = pts[i].x - pointA.x, dz = pts[i].z - pointA.z;
+    const lat = hLen > 0.02 ? Math.abs(dx * nx + dz * nz) : Math.hypot(dx, dz);
+    if (lat > maxLat) maxLat = lat;
+  }
+  return maxLat;
+}
+
+/** Exact hyperbolic gravity catenary y(x) = a*(cosh((x-x0)/a) - cosh(x0/a)): 0mm lateral bulge, strictly downward (-Y). */
 function fillTrueGravityCatenary(pts, pointA, pointB, targetLen, floorY = 0.02) {
   const n = pts.length - 1;
   const dx = pointB.x - pointA.x, dz = pointB.z - pointA.z, v = pointB.y - pointA.y;
   const h = Math.hypot(dx, dz);
-  if (h < 0.08 || !(targetLen > Math.abs(v) + 1e-4)) return -1;
+  if (h < 0.04 || !(targetLen > Math.abs(v) + 1e-4)) return -1;
   const r = Math.sqrt(Math.max(0, targetLen * targetLen - v * v)) / h;
   if (!(r > 1.000001)) return -1;
 
@@ -44,52 +58,70 @@ function fillTrueGravityCatenary(pts, pointA, pointB, targetLen, floorY = 0.02) 
   return hitFloor && arc < targetLen * 0.988 ? -1 : arc;
 }
 
+/**
+ * Strictly vertical-plane gravity droop (0mm out-of-plane bulge) with bounded <= 3.8% L0 floor ripple
+ * ONLY when floorY physically prevents deeper vertical -Y droop.
+ */
 function buildExactCatenaryInto(pts, pointA, pointB, targetLen, floorY = 0.02) {
   const n = pts.length - 1;
   if (n < 2) return measurePolylineArc(pts);
 
-  // 1. Always try exact downward gravity catenary first (0% outward/upward umbrella bow!)
+  // 1. Exact analytical hyperbolic catenary in vertical gravity plane (0.0mm lateral bulge)
   const catArc = fillTrueGravityCatenary(pts, pointA, pointB, targetLen, floorY);
   if (catArc > 0 && catArc >= targetLen * 0.988 && catArc <= targetLen * 1.012) return catArc;
 
-  // 2. Fallback for dead-vertical or floor-clamped cables: sag downward (-Y) first, coil laterally only if floor blocks
+  // 2. Pure vertical-plane (-Y) J/U droop binary search (works even for dead-vertical anchors h < 0.04!)
   const chord = pointA.distanceTo(pointB);
-  const dx = pointB.x - pointA.x, dy = pointB.y - pointA.y, dz = pointB.z - pointA.z;
-  const horiz = Math.hypot(dx, dz);
-  const vertFrac = chord > 1e-4 ? Math.min(1, Math.abs(dy) / chord) : 1;
-  let bx = 0, by = -1, bz = 0;
-  if (vertFrac > 0.92 || Math.min(pointA.y, pointB.y) - floorY < (targetLen - chord) * 0.6) {
-    const mx = 0.5 * (pointA.x + pointB.x), mz = 0.5 * (pointA.z + pointB.z);
-    const mr = Math.hypot(mx, mz);
-    const ox = mr > 0.05 ? mx / mr : (horiz > 1e-4 ? -dz / horiz : 1);
-    const oz = mr > 0.05 ? mz / mr : (horiz > 1e-4 ? dx / horiz : 0);
-    const latW = vertFrac > 0.92 ? 0.55 : 0.42;
-    const inv = 1 / Math.hypot(ox * latW, -0.85, oz * latW);
-    bx = ox * latW * inv; by = -0.85 * inv; bz = oz * latW * inv;
-  }
-
-  let lo = 0;
-  let hi = Math.max(0.08, Math.sqrt(Math.max(0, targetLen * targetLen - chord * chord)) * 1.35 + Math.max(0, targetLen - chord) * 1.5);
-  for (let iter = 0; iter < 18; iter++) {
+  let lo = 0, hi = Math.max(0.08, (targetLen - chord) * 2.2 + 0.5);
+  for (let iter = 0; iter < 22; iter++) {
     const mid = 0.5 * (lo + hi);
     for (let i = 0; i <= n; i++) {
-      const t = i / n, w = mid * Math.sin(Math.PI * t);
+      const t = i / n;
       pts[i].lerpVectors(pointA, pointB, t);
-      pts[i].x += bx * w;
-      pts[i].y = i === 0 || i === n ? pts[i].y : Math.max(floorY, pts[i].y + by * w);
-      pts[i].z += bz * w;
+      if (i > 0 && i < n) pts[i].y = Math.max(floorY, pts[i].y - mid * Math.sin(Math.PI * t));
     }
     if (measurePolylineArc(pts) < targetLen) lo = mid; else hi = mid;
   }
   pts[0].copy(pointA);
   pts[n].copy(pointB);
-  return measurePolylineArc(pts);
+  let arc = measurePolylineArc(pts);
+  if (arc >= targetLen * 0.988 && arc <= targetLen * 1.012) return arc;
+
+  // 3. Floor-blocked excess rope: absorb remaining slack along chord-axis fold + tiny bounded lateral <= 0.038 * L0
+  const dx = pointB.x - pointA.x, dz = pointB.z - pointA.z;
+  const hLen = Math.hypot(dx, dz);
+  const tx = hLen > 0.02 ? dx / hLen : 1, tz = hLen > 0.02 ? dz / hLen : 0;
+  const nx = -tz, nz = tx;
+  const maxLat = targetLen * 0.038;
+  const evalWave = (amp) => {
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      pts[i].lerpVectors(pointA, pointB, t);
+      if (i > 0 && i < n) {
+        const env = Math.sin(Math.PI * t);
+        pts[i].y = Math.max(floorY, pts[i].y - hi * env);
+        const along = amp * env * Math.sin(2 * Math.PI * t);
+        const lat = Math.min(maxLat, amp * 0.25) * env * Math.sin(3 * Math.PI * t);
+        pts[i].x += tx * along + nx * lat;
+        pts[i].z += tz * along + nz * lat;
+      }
+    }
+    pts[0].copy(pointA); pts[n].copy(pointB);
+    return measurePolylineArc(pts);
+  };
+  let sLo = 0, sHi = Math.max(0.35, (targetLen - arc) * 1.6);
+  while (evalWave(sHi) < targetLen && sHi < targetLen * 2.5) sHi *= 1.6;
+  for (let iter = 0; iter < 20; iter++) {
+    const amp = 0.5 * (sLo + sHi);
+    if (evalWave(amp) < targetLen) sLo = amp; else sHi = amp;
+  }
+  return evalWave(0.5 * (sLo + sHi));
 }
 
 /**
- * Enforces strict inextensible, unilateral & gravity-downward (-Y) arc conservation on rendered cable polylines:
- * - Taut (chord >= 0.995 * L0): pulls runaway XPBD/collision zigzags back to straight chord (<= 1.012 * L0)
- * - Slack (chord < 0.995 * L0): guarantees arc in [0.988 * L0, 1.012 * L0] AND downward gravity droop (midY < avgEndY)
+ * Enforces strict inextensible, unilateral & vertical gravity-plane (-Y) arc conservation on cable polylines:
+ * - Taut (chord >= 0.995 * L0): straightens runaway zigzags to <= 1.012 * L0
+ * - Slack (chord < 0.995 * L0): guarantees arc in [0.988 * L0, 1.012 * L0], lateralBulge <= 0.045 * L0 & midY < chordMidY
  */
 export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { isTaut = false, floorY = 0.02, role = 'leg' } = {}) {
   if (!Array.isArray(pts) || pts.length < 2 || !pointA || !pointB) return 0;
@@ -113,11 +145,13 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
 
   const avgY = 0.5 * (pointA.y + pointB.y);
   const midY = pts[Math.floor(n * 0.5)].y;
-  const horiz = Math.hypot(pointB.x - pointA.x, pointB.z - pointA.z);
-  const umbrellaInverted = (role === 'upper' || horiz >= 0.25) && midY >= avgY - 0.02 && avgY > floorY + 0.15;
+  const maxLat = measureMaxLateralBulge(pts, pointA, pointB);
+  const badSag = midY >= avgY - 0.002 && avgY > floorY + 0.04;
+  const badBalloon = maxLat > L0 * 0.045;
 
-  if (umbrellaInverted || arc > L0 * 1.010 || arc < L0 * 0.990) {
-    arc = buildExactCatenaryInto(pts, pointA, pointB, L0, floorY);
+  if (badSag || badBalloon || arc > L0 * 1.010 || arc < L0 * 0.988) {
+    const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
+    arc = buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
   }
   return arc;
 }

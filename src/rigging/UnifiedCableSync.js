@@ -1,5 +1,6 @@
 // @purpose: Đồng bộ 1:1 chiều dài L0, tọa độ neo localAnchorA/B từ phy.cables sang Rapier3D RopeJoint (khắc phục ngược upper_0/upper_1) và đẩy ngược vị trí dây căng/chùng/đứt (tipU/tipL rơi theo trọng lực) ra Three.js
 import * as THREE from 'three';
+import { enforceCablePolylineArcLength } from './CableArcLengthGuard.js';
 
 const _up = new THREE.Vector3(0, 1, 0);
 const _dir = new THREE.Vector3();
@@ -182,7 +183,24 @@ export function syncLinksToSimCables({ coupler, rupture, phy, state = null, hwMe
     if (!simCable) return;
     simCable.tensionT = l.tensionT;
     simCable.slack = l.slack;
-    if (Array.isArray(l.worldPts) && l.worldPts.length >= 2) simCable.xpbdNodes = l.worldPts;
+    if (!l.broken && Array.isArray(l.worldPts) && l.worldPts.length >= 2) {
+      const pA = l.worldPts[0], pB = l.worldPts[l.worldPts.length - 1];
+      const chord = pA.distanceTo(pB);
+      const isGeomSlack = chord < l.restLengthM * 0.995;
+      if (isGeomSlack) {
+        simCable.tensionT = 0; simCable.slack = true;
+        if (isLeg && Array.isArray(phy.legTensions)) phy.legTensions[idx] = 0;
+        else if (role === 'upper' && Array.isArray(phy.upperTensions)) phy.upperTensions[idx] = 0;
+      }
+      const arc = enforceCablePolylineArcLength(l.worldPts, pA, pB, l.restLengthM, { isTaut: !isGeomSlack, floorY: 0.025, role });
+      simCable._liveL0 = l.restLengthM;
+      simCable._liveA = pA.clone();
+      simCable._liveB = pB.clone();
+      simCable._morphArcM = arc;
+      simCable.xpbdNodes = l.worldPts;
+    } else if (Array.isArray(l.worldPts) && l.worldPts.length >= 2) {
+      simCable.xpbdNodes = l.worldPts;
+    }
 
     // Reverse-sync Rapier3D MBL overload rupture back to simCable & state.gear so draw_update splits into falling red stubs (zero 10m ghost lines!)
     if (l.broken) {

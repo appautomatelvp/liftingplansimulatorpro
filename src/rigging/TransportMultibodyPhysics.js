@@ -66,12 +66,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const tipRad = (rig.trailer?.id === 'CONTAINER_TIPPER_40FT' ? (Number(state.transportTipperAngleDeg) || 0) : 0) * (Math.PI / 180);
       const trQuat = tipRad > 0.005 ? { x: 0, y: 0, z: Math.sin(tipSign * tipRad * 0.5), w: Math.cos(tipRad * 0.5) } : { x: 0, y: 0, z: 0, w: 1 };
       bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: trQuat, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
-      addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes);
-      bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
-
+      addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes); bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
       bridge.backend.createBody({ id: tractorId, type: 'dynamic', mass: tcProf.massKg, position: tcProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.30, angularDamping: 1.4, ccdEnabled: true });
-      addCompoundBoxes(bridge.backend, tractorId, tcProf.compoundBoxes);
-      bridge.backend.setBodyMassAndCoG(tractorId, tcProf.massKg, tcProf.comLocal, tcProf.dims);
+      addCompoundBoxes(bridge.backend, tractorId, tcProf.compoundBoxes); bridge.backend.setBodyMassAndCoG(tractorId, tcProf.massKg, tcProf.comLocal, tcProf.dims);
 
       bridge.backend.createImpulseJoint({ id: kingpinJointId, type: 'generic', bodyA: tractorId, bodyB: trailerId, anchorA: tcProf.kingpinLocal, anchorB: trProf.kingpinLocal, contactsEnabled: false });
 
@@ -127,12 +124,12 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
           const ex = (KINGPIN_LIMITS_DEG.pitchMin - rawTel.tractorPitchDeg) * (Math.PI / 180);
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x + 2.2, y: tcTf.position.y, z: tcTf.position.z });
         }
-        // Mechanical Fifth-Wheel Pitch Stop ([-18°, +18°] relative angle -> transmits real bending lever to lift tractor rear axle!)
+        // Mechanical Fifth-Wheel Pitch Stop ([-18°, +18°] relative angle -> transmits controlled bending lever without launching load)
         if (rawTel.kingpinPitchDeg < -16.0) {
           const ex = (-16.0 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
-          const leverImp = Math.min(24000, ex * 115000) * dt;
+          const leverImp = Math.min(4500, ex * 28000) * dt;
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: leverImp, z: 0 }, { x: tcTf.position.x - 1.9, y: tcTf.position.y, z: tcTf.position.z });
-          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.5, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.35, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
         }
         const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) : 0;
         const instantRatio = fKingpinN / KINGPIN_BREAK_FORCE_N;
@@ -146,8 +143,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
           bridge.backend.removeImpulseJoint(entry.kingpinJointId);
           const kpW = rotateVecByQuat(entry.trProf.kingpinLocal, trTf.quaternion);
           const worldKp = { x: trTf.position.x + kpW.x, y: trTf.position.y + kpW.y, z: trTf.position.z + kpW.z };
-          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: entry.tcProf.massKg * 0.65, z: 0 }, worldKp);
-          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: -entry.tcProf.massKg * 0.45, z: 0 }, worldKp);
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: entry.tcProf.massKg * 0.05, z: 0 }, worldKp);
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: -entry.tcProf.massKg * 0.18, z: 0 }, worldKp);
+          bridge.clampUpwardVelocity?.('cargo', 1.0); bridge.clampUpwardVelocity?.(entry.trailerId, 1.0);
           destruction.triggerKingpinShearFx({ scene, worldPoint: worldKp });
         }
       }

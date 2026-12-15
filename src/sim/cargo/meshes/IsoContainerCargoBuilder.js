@@ -90,6 +90,10 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
     const wR = wL.clone();
     wR.position.x = L * 0.5 - wt * 0.5;
     holder.add(deck, wL, wR);
+  } else if (isOpenTopTarpIsoSpec(spec)) {
+    const t = 0.08, wh = H - 0.14;
+    const mk = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; };
+    holder.add(mk(L, 0.14, W, 0, -H * 0.5 + 0.07, 0), mk(L, wh, t, 0, 0.07, -W * 0.5 + t * 0.5), mk(L, wh, t, 0, 0.07, W * 0.5 - t * 0.5), mk(t, wh, W - t * 2, -L * 0.5 + t * 0.5, 0.07, 0), mk(t, wh, W - t * 2, L * 0.5 - t * 0.5, 0.07, 0));
   } else {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), mat);
     holder.add(mesh);

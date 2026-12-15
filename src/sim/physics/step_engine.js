@@ -55,14 +55,16 @@
                         && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
                     const stsRoofFloor = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.59) * 0.5) + (state.H || 2.59) * 0.5 + 0.72;
                     const stsAtRoof = stsMode && !stsDirectDown && phy.beams?.[0]?.x && phy.beams[0].x.y <= stsRoofFloor;
-                    const allSlackNow = stsDirectDown || stsAtRoof || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
+                    const beamsRested = stsDirectDown || stsAtRoof || !(phy.beams && phy.beams.length) || phy.beams.every(b => b.isRestingOnCargo);
+                    const allSlackNow = stsDirectDown || stsAtRoof || (beamsRested && typeof attachWorld === 'function' && (phy.cables || []).every(c => {
                         if (typeof cableIsBroken === 'function' && cableIsBroken(c)) return true;
-                        return c.slack || attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
+                        return attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
                     }));
                     if (allSlackNow && typeof finishSmoothSetDown === 'function') {
                         finishSmoothSetDown();
                     } else {
-                        phy.hoistSpeed = (typeof hoistHoldSpeed === 'function') ? hoistHoldSpeed(-1) : -0.35;
+                        const basePay = (typeof hoistHoldSpeed === 'function') ? hoistHoldSpeed(-1) : -0.55;
+                        phy.hoistSpeed = Math.min(-1.25, basePay);
                     }
                 } else {
                     state.poseLock = false;
@@ -166,9 +168,6 @@
                         phy.hoist.kin.y = phy.hookTarget.y - phy.hoist.off.y;
                     }
                 }
-                if (typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
-                    RIG.enforceHookInextensibleCeiling({ phy, state, attachWorld });
-                }
                 stepCornerYield(frameDt);
                 // Nhớm cáp: keep light pretension + non-slack flags so ropes DRAW taut
                 // while cargo stays on the quay. Blanking tensions forced a gravity belly.
@@ -207,6 +206,7 @@
                     phy.upperTensions = [0, 0, 0, 0, 0, 0, 0, 0];
                     phy.legSlacks = [true, true, true, true, true, true, true, true];
                     phy.legForceN = [0, 0, 0, 0, 0, 0, 0, 0];
+                    (phy.cables || []).forEach(c => { if (c && !(typeof cableIsBroken === 'function' && cableIsBroken(c))) c.slack = true; });
                 }
                 phy.groundClearance = 0;
                 if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
@@ -242,8 +242,8 @@
                     frameDt
                 });
                 if (handled) {
+                    phy.physicsAuthority = 'rapier';
                     if (typeof stepWindField === 'function') stepWindField(frameDt);
-                    stepFlatRackPayloadPhysics(frameDt);
                     if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
                     else publishCableLoads();
                     if (phy._structuralDmgUnifiedHandled) {
@@ -267,7 +267,21 @@
                     return;
                 }
             }
+            phy.physicsAuthority = 'legacy';
+            if (typeof supportY === 'function' && phy.cargoPos) phy._v80SupportY = supportY(phy.cargoPos.x, phy.cargoPos.z);
             runXpbdFrame(frameDt);
+            if (typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength && typeof attachWorld === 'function') {
+                (phy.cables || []).forEach((c) => {
+                    if (!c || c.broken || !c.slack || (state.beamType === 'container_spreader' && c.role === 'upper')) return;
+                    const pA = attachWorld(c.a), pB = attachWorld(c.b), L0 = Number(c._liveL0) > 0.25 ? c._liveL0 : (Number(c.L0) || 0);
+                    if (!pA || !pB || L0 <= 0.25) return;
+                    if (pA.distanceTo(pB) < L0 * 0.995) {
+                        if (!Array.isArray(c.xpbdNodes) || c.xpbdNodes.length < 9) c.xpbdNodes = Array.from({ length: 13 }, (_, k) => new THREE.Vector3().lerpVectors(pA, pB, k / 12));
+                        c._morphArcM = RIG.enforceCablePolylineArcLength(c.xpbdNodes, pA, pB, L0, { isTaut: false, floorY: 0.025, role: c.role || 'leg' });
+                        c._liveA = c._liveA ? c._liveA.copy(pA) : pA.clone(); c._liveB = c._liveB ? c._liveB.copy(pB) : pB.clone();
+                    }
+                });
+            }
             if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
                 RIG.enforceStsRoofContainment({ state, phy });
                 RIG.stabilizeStsVerticalHoist?.({ state, phy });
@@ -284,7 +298,7 @@
             }
 
             sanitizeSimBodies();
-            if (typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
+            if ((phy._twistlockPinned || state._trailerTwistlocksLockedActive) && typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
                 RIG.enforceHookInextensibleCeiling({ phy, state, attachWorld });
             }
             if (typeof RIG !== 'undefined' && RIG.computeLoadPathConnectivity) {

@@ -132,7 +132,7 @@ export function createContainerDoorBurstController({ scene } = {}) {
 
   const evaluateImpact = ({
     cargoRootGroup, state = null, cargoQuat = null, impactSpeedMps = 0, dropHeightM = 0,
-    massKg = 24000, floorY = 0, groundClearance = null, targetScene = null, energyInfo = null
+    massKg = 24000, floorY = 0, groundClearance = null, targetScene = null, energyInfo = null, contactImpacts = []
   } = {}) => {
     if (burst || !cargoRootGroup || isIsoTankContainer(state || {})) return false;
 
@@ -171,8 +171,12 @@ export function createContainerDoorBurstController({ scene } = {}) {
       if (node.userData._origDoorRotY == null) node.userData._origDoorRotY = node.rotation.y;
       leaves.push({ side, node, openSign, maxOpenRad, angleRad: Math.abs(node.rotation.y - node.userData._origDoorRotY), omega: (2.8 + impulseMul * 1.55) * eScale, clanked: false });
     };
-    registerLeaf(right, 'right', 1, 1.0, pinRight);
-    if (energy.doorMode === 'both_leaves' || pinRight) registerLeaf(left, 'left', -1, 0.74, pinLeft);
+    // Bias left vs right door burst energy from real Rapier3D contactNormal.z (corner impact opens impacted side harder!)
+    const hitNz = Number(contactImpacts?.[0]?.contactNormal?.z) || 0;
+    const rightBias = hitNz < -0.2 ? 0.65 : (hitNz > 0.2 ? 1.25 : 1.0);
+    const leftBias = hitNz > 0.2 ? 0.65 : (hitNz < -0.2 ? 1.25 : 0.78);
+    registerLeaf(right, 'right', 1, rightBias, pinRight);
+    if (energy.doorMode === 'both_leaves' || pinRight || hitNz < -0.2) registerLeaf(left, 'left', -1, leftBias, pinLeft);
     if (!leaves.length) return false;
 
     popAttachedSeals(cargoRootGroup, energy.effSpeedMps);

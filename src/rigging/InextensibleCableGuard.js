@@ -23,9 +23,9 @@ export function computeAxialOverstretchTensionN({ dist = 0, restLengthM = 1, mbl
   const strain = ext / L0;
   if (strain <= STRAIN_DEADBAND) return 0;
 
-  const fractureStrain = getMaterialFractureStrain(material);
+  const fractureStrain = Math.max(0.16, getMaterialFractureStrain(material) * 3.0);
   const safeMbl = Math.max(1000, Number(mblN) || 350000);
-  const norm = (strain - STRAIN_DEADBAND) / Math.max(0.005, fractureStrain - STRAIN_DEADBAND);
+  const norm = (strain - STRAIN_DEADBAND) / Math.max(0.01, fractureStrain - STRAIN_DEADBAND);
   return Math.min(safeMbl * 3.0, Math.max(0, norm * safeMbl));
 }
 
@@ -34,9 +34,9 @@ export function shouldForceOverstretchSnap({ dist = 0, restLengthM = 1, tensionN
   const L0 = Math.max(0.08, Number(restLengthM) || 1);
   const strain = Math.max(0, ((Number(dist) || 0) - L0) / L0);
   const fractureStrain = getMaterialFractureStrain(material);
-  const hardSnapStrain = Math.max(0.06, fractureStrain * 1.35);
+  const hardSnapStrain = Math.max(0.28, fractureStrain * 4.5);
 
-  if (strain >= hardSnapStrain && overstretchSubsteps >= 4) return true;
+  if (strain >= hardSnapStrain && overstretchSubsteps >= 14) return true;
   if (strain >= fractureStrain && tensionN >= mblN && overstretchSubsteps >= 5) return true;
   return false;
 }
@@ -88,9 +88,13 @@ export function enforceHookInextensibleCeiling({ phy, state, attachWorld } = {})
     }
     if (!(worstExcessY > 1e-4) || !worstCable) break;
     // Clamp hook downward to exact inextensible envelope (never stretches past 1.012 * L0)
+    // Only overwrite operator hookTarget/hookVel when cargo is physically pinned (poseLock or locked twistlocks),
+    // otherwise free hoist commands (testLift / crane winch) continue lifting cargo smoothly without rubber-band stretch.
     if (phy.hookPos) phy.hookPos.y -= worstExcessY;
-    if (phy.hookTarget && phy.hookTarget.y > phy.hookPos.y) phy.hookTarget.y = phy.hookPos.y;
-    if (phy.hookVel && phy.hookVel.y > 0) phy.hookVel.y = 0;
+    if (isPinned) {
+      if (phy.hookTarget && phy.hookTarget.y > phy.hookPos.y) phy.hookTarget.y = phy.hookPos.y;
+      if (phy.hookVel && phy.hookVel.y > 0) phy.hookVel.y = 0;
+    }
     if (Array.isArray(phy.beams)) {
       for (let b = 0; b < phy.beams.length; b++) {
         if (phy.beams[b]?.x && worstCable.role === 'leg') phy.beams[b].x.y -= worstExcessY * 0.85;

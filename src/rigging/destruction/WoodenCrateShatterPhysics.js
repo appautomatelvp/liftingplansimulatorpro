@@ -1,12 +1,13 @@
-// @purpose: Vật lý vỡ "Cái Bát Vỡ" v7.6 theo động năng Ek: giữ nguyên vật liệu gỗ + chụp trắng + dây đai cam gốc, khuyết đúng góc chạm, 0 mô-tơ xanh giả, 0mm xuyên khung thép Flat Rack & Hard Sleep Zero-Jitter
+// @purpose: Vật lý phá hủy thùng gỗ v8.0 theo xung lực Rapier3D thật (v_impact >= 2.2 m/s hoặc lực đè >= 35 kN tại contactPoint/contactNormal): tách đôi left_hull_half & right_hull_half, 16–24 thanh ván dài (aspect >= 4.0), đai thép bung + bụi mùn cưa 1.4s & Reset 100%
 import * as THREE from 'three';
 import { playPhysicsImpactSound } from '../../sim/PhysicsImpactAudio.js';
-import { createSoftDustTexture, createJaggedPlankGeo, createCrateWoodPlankMaterial, buildBowlFracturedCrateShell } from './CrateShatterGeometryHelper.js';
+import { createSoftDustTexture } from './CrateShatterGeometryHelper.js';
+import { assembleDestructibleCrateParts, buildElongatedTimberPlanks } from './DestructibleCrateAssembler.js';
 import { stepRigidDebrisBody, separateDynamicPairs, computeRotatedBoxExtY, measureMaxPairwiseOverlapMm } from './RigidDebrisCollisionAndSleep.js';
 import { buildHollowContainerShell, enforceHollowShellContainment, measureHollowWallPenetrationMm } from './HollowShellCollisionGuard.js';
 import { evaluateImpactEnergyTier } from '../../core/ImpactEnergyDamageModel.js';
 
-const WOOD_RESTITUTION = 0.22, WOOD_FRICTION = 0.62;
+const WOOD_RESTITUTION = 0.20, WOOD_FRICTION = 0.65;
 const _wPos = new THREE.Vector3(), _wQuat = new THREE.Quaternion();
 
 function seededRand(seed) {
@@ -29,8 +30,8 @@ export function isOogCargoWoodenCrate(state = {}) { return state?.oogHasCargo !=
 export function createWoodenCrateShatterController({ scene } = {}) {
   const root = new THREE.Group(); root.name = 'SafeLiftWoodenCrateShatterGroup';
   if (scene) scene.add(root);
-  const shards = [], droppedShackles = [], hiddenMeshes = [];
-  let dustSys = null, breachedShell = null, flatRackShell = null, shattered = false, lastEnergyTier = 'none';
+  const shards = [], hullBodies = [], droppedShackles = [], hiddenMeshes = [];
+  let dustSys = null, flatRackShell = null, shattered = false, lastEnergyTier = 'none', lastExactDims = null;
 
   const hideIntactCrateAndReleaseShackles = (cargoRootGroup, activeCargoVisual, blastScale) => {
     const target = activeCargoVisual || cargoRootGroup;
@@ -55,128 +56,92 @@ export function createWoodenCrateShatterController({ scene } = {}) {
     });
   };
 
-  const spawnSoftDustParticles = (center, L, W, floorY, rand) => {
-    const count = 36, positions = new Float32Array(count * 3), vels = [];
+  const spawnSawdustCloud = (origin, L, W, floorY, rand) => {
+    const count = 42, positions = new Float32Array(count * 3), vels = [];
     for (let i = 0; i < count; i++) {
-      const az = rand() * Math.PI * 2, rad = (0.25 + rand() * 0.40) * Math.max(L, W);
-      positions[i * 3] = center.x + Math.cos(az) * rad; positions[i * 3 + 1] = floorY + 0.08 + rand() * 0.34; positions[i * 3 + 2] = center.z + Math.sin(az) * rad;
-      vels.push(new THREE.Vector3(Math.cos(az) * (0.8 + rand() * 1.2), 0.22 + rand() * 0.36, Math.sin(az) * (0.8 + rand() * 1.2)));
+      const az = rand() * Math.PI * 2, rad = (0.18 + rand() * 0.42) * Math.max(L, W);
+      positions[i * 3] = origin.x + Math.cos(az) * rad; positions[i * 3 + 1] = floorY + 0.08 + rand() * 0.40; positions[i * 3 + 2] = origin.z + Math.sin(az) * rad;
+      vels.push(new THREE.Vector3(Math.cos(az) * (0.75 + rand() * 1.25), 0.28 + rand() * 0.42, Math.sin(az) * (0.75 + rand() * 1.25)));
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({ map: createSoftDustTexture(), color: 0xd8be94, size: 0.44, transparent: true, opacity: 0.32, depthWrite: false, sizeAttenuation: true });
+    const mat = new THREE.PointsMaterial({ map: createSoftDustTexture(), color: 0xd8be94, size: 0.42, transparent: true, opacity: 0.34, depthWrite: false, sizeAttenuation: true });
     const pts = new THREE.Points(geo, mat); pts.name = 'CrateSoftWoodDust';
-    root.add(pts); dustSys = { pts, vels, age: 0, maxLife: 1.1 };
+    root.add(pts); dustSys = { pts, vels, age: 0, maxLife: 1.4 };
   };
 
-  const spawnBowlFractureAt = ({
-    center, vel, L, W, H, energy, floorY, targetScene, frShell = null,
-    impactSignX = 1, impactSignZ = 1, sourceWoodMat = null, hasPolyHood = true, isFlatRackOog = false
-  }) => {
+  const spawnMultiPartFracture = ({ center, vel, L, W, H, energy, floorY, targetScene, frShell = null, sourceWoodMat = null, hasPolyHood = false, contactNormal = null }) => {
     if (!root.parent && (targetScene || scene)) (targetScene || scene).add(root);
     flatRackShell = frShell; lastEnergyTier = energy.tier;
-    const rand = seededRand(Math.round((L * 100 + W * 50 + energy.energyKj) * 13));
-    const sx = impactSignX >= 0 ? 1 : -1, sz = impactSignZ >= 0 ? 1 : -1;
+    const rand = seededRand(Math.round((L * 100 + W * 50 + (energy.energyKj || 20)) * 17));
+    const parts = assembleDestructibleCrateParts(L, W, H, { sourceWoodMat, hasPolyHood });
+    lastExactDims = parts.exactDims;
+    const baseCenterY = Math.max(floorY + H * 0.5 + 0.004, center.y);
 
-    // 1. Original-geometry preserving "broken bowl" shell (1:1 L×W×H, wood planks + polyHood, missing ONLY impacted corner!)
-    const shell = buildBowlFracturedCrateShell(L, W, H, { impactSignX: sx, impactSignZ: sz, sourceWoodMat, hasPolyHood, severity: energy.tier });
-    const shHx = shell.userData.halfX, shHy = shell.userData.halfY, shHz = shell.userData.halfZ;
-    shell.rotation.set(sz * 0.03, (rand() - 0.5) * 0.07, -sx * 0.025);
-    shell.quaternion.setFromEuler(shell.rotation);
-    const shellExtY = computeRotatedBoxExtY(shell, shHx, shHy, shHz);
-    shell.position.set(center.x, Math.max(floorY + shellExtY + 0.002, center.y), center.z);
-    root.add(shell);
-    breachedShell = {
-      mesh: shell, hx: shHx, hy: shHy, hz: shHz, halfY: shHy, sleeping: false, resting: false,
-      vel: new THREE.Vector3((vel?.x || 0) * 0.14, 0, sz * Math.max(0.35, Math.abs(vel?.z || 0) * 0.20)),
-      omega: new THREE.Vector3(sz * 0.08, 0.04, -sx * 0.08)
-    };
-    if (flatRackShell) enforceHollowShellContainment(breachedShell, flatRackShell, { floorY, gapM: 0.05 });
+    // 1. Bottom skid + recessed industrial machinery core stays grounded at impact zone
+    parts.bottomSkid.position.set(center.x, baseCenterY, center.z);
+    root.add(parts.bottomSkid);
+    const skidBody = { mesh: parts.bottomSkid, hx: L * 0.5, hy: H * 0.5, hz: W * 0.5, halfY: H * 0.5, sleeping: false, resting: false, vel: new THREE.Vector3((vel?.x || 0) * 0.10, 0, (vel?.z || 0) * 0.10), omega: new THREE.Vector3(0, 0, 0) };
+    if (flatRackShell) enforceHollowShellContainment(skidBody, flatRackShell, { floorY, gapM: 0.03 });
+    hullBodies.push(skidBody);
 
-    // 2. Fragments strictly sourced from the missing impacted corner: wood planks + ripped white polyHood + snapped orange straps
-    const plankMat = createCrateWoodPlankMaterial(sourceWoodMat);
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x8f6234, roughness: 0.90, metalness: 0.04 });
-    const polyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.46, metalness: 0.02, side: THREE.DoubleSide });
-    const strapMat = new THREE.MeshStandardMaterial({ color: 0xff5500, roughness: 0.55, metalness: 0.08 });
-    const cornerX = breachedShell.mesh.position.x + sx * (L * 0.34);
-    const cornerZ = breachedShell.mesh.position.z + sz * (W * 0.54);
-
-    const plankCount = Math.max(3, energy.plankCount || 6);
-    const spawnShard = (mesh, hx, hy, hz, idx, total) => {
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      const spreadAng = (idx / Math.max(1, total) - 0.5) * Math.PI * 0.95;
-      mesh.rotation.set((rand() - 0.5) * 0.35, rand() * Math.PI * 2, (rand() - 0.5) * 0.35);
+    // 2. Left & right split hull halves burst outward away from fracture seam revealing inner machinery core
+    [[-1, parts.leftHalf], [1, parts.rightHalf]].forEach(([sgn, mesh]) => {
+      mesh.position.set(center.x + sgn * 0.14, baseCenterY + 0.04, center.z);
+      mesh.rotation.set((rand() - 0.5) * 0.08, sgn * 0.12, -sgn * 0.24);
       mesh.quaternion.setFromEuler(mesh.rotation);
-      const extY = computeRotatedBoxExtY(mesh, hx, hy, hz);
-      mesh.position.set(cornerX + sx * (0.15 + Math.cos(spreadAng) * 0.45 + rand() * 0.3), floorY + extY + 0.18 + rand() * 0.42, cornerZ + sz * (0.20 + Math.abs(Math.sin(spreadAng)) * 0.45 + rand() * 0.3));
+      const extY = computeRotatedBoxExtY(mesh, L * 0.25, H * 0.5, W * 0.5);
+      mesh.position.y = Math.max(floorY + extY + 0.002, mesh.position.y);
       root.add(mesh);
-      const spd = (1.1 + rand() * 1.6) * energy.speedScale;
-      const body = {
-        mesh, hx, hy, hz, halfY: hy, sleeping: false, resting: false,
-        vel: new THREE.Vector3(sx * (0.4 + Math.abs(Math.cos(spreadAng))) * spd, (0.65 + rand() * 0.95) * energy.speedScale, sz * (0.65 + Math.abs(Math.sin(spreadAng))) * spd),
-        omega: new THREE.Vector3((rand() - 0.5) * 7.5, (rand() - 0.5) * 5.0, (rand() - 0.5) * 7.5)
-      };
-      if (flatRackShell) enforceHollowShellContainment(body, flatRackShell, { floorY, gapM: 0.02 });
-      shards.push(body);
-    };
+      const hb = { mesh, hx: L * 0.25, hy: H * 0.5, hz: W * 0.5, halfY: H * 0.5, sleeping: false, resting: false, vel: new THREE.Vector3(sgn * (0.85 + rand() * 0.45) * energy.speedScale, 0.35, (rand() - 0.5) * 0.6), omega: new THREE.Vector3(0, sgn * 0.3, -sgn * 0.9) };
+      if (flatRackShell) enforceHollowShellContainment(hb, flatRackShell, { floorY, gapM: 0.03 });
+      hullBodies.push(hb);
+    });
 
-    for (let i = 0; i < plankCount; i++) {
-      const isRail = i >= plankCount - 2;
-      const pL = isRail ? (0.75 + rand() * 0.55) : (0.55 + rand() * 0.72);
-      const pT = isRail ? 0.08 : 0.042, pW = isRail ? 0.095 : (0.16 + rand() * 0.16);
-      const m = new THREE.Mesh(createJaggedPlankGeo(pL, pT, pW, rand() * pL * 0.18, rand() * pL * 0.14), isRail ? railMat : plankMat);
-      m.name = isRail ? `BrokenWoodRail_${i}` : `BrokenWoodPlank_${i}`;
-      spawnShard(m, pL * 0.5, pT * 0.5, pW * 0.5, i, plankCount);
-    }
-    if (hasPolyHood) {
-      for (let h = 0; h < 2; h++) {
-        const fL = 0.65 + rand() * 0.45, fW = 0.45 + rand() * 0.35;
-        const m = new THREE.Mesh(createJaggedPlankGeo(fL, 0.02, fW, 0.14, 0.10), polyMat);
-        m.name = `RippedPolyHoodShard_${h}`;
-        spawnShard(m, fL * 0.5, 0.015, fW * 0.5, h, 2);
-      }
-    }
-    if (isFlatRackOog) {
-      for (let s = 0; s < 2; s++) {
-        const sL = 0.85 + rand() * 0.45;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(sL, 0.015, 0.075), strapMat);
-        m.name = `SnappedOrangeStrapShard_${s}`;
-        spawnShard(m, sL * 0.5, 0.012, 0.04, s, 2);
-      }
+    // 3. 16-24 elongated splintered timber planks (aspect >= 4.0) spawned inside original crate Box3
+    const plankCount = Math.max(16, Math.min(24, Math.round(16 + (energy.plankCount || 6) * 0.8)));
+    const planks = buildElongatedTimberPlanks({ count: plankCount, center: new THREE.Vector3(center.x, baseCenterY, center.z), L, W, H, floorY, contactNormal, energyScale: energy.speedScale || 1.0, plankMat: parts.plankMat, frameMat: parts.frameMat, rand });
+    for (const p of planks) {
+      root.add(p.mesh);
+      if (flatRackShell) enforceHollowShellContainment(p, flatRackShell, { floorY, gapM: 0.015 });
+      shards.push(p);
     }
 
-    spawnSoftDustParticles(breachedShell.mesh.position, L, W, floorY, rand);
-    playPhysicsImpactSound({ materialClass: 'wood', velocityMps: energy.effSpeedMps, kineticEnergyJ: energy.energyJ });
+    // 4. Sprung steel straps curling outward
+    parts.straps.forEach((st, idx) => {
+      const sgn = idx % 2 === 0 ? 1 : -1;
+      st.mesh.position.set(center.x + sgn * L * 0.22, Math.max(floorY + 0.08, baseCenterY + H * 0.25), center.z + sgn * W * 0.25);
+      st.mesh.rotation.set(0.2, idx * 1.4, sgn * 0.35); st.mesh.quaternion.setFromEuler(st.mesh.rotation);
+      root.add(st.mesh);
+      shards.push({ mesh: st.mesh, hx: st.hx, hy: st.hy, hz: st.hz, halfY: st.hy, sleeping: false, resting: false, vel: new THREE.Vector3(sgn * 1.4, 0.9, sgn * 1.1), omega: new THREE.Vector3(4.5, -3.5, 5.2) });
+    });
+
+    spawnSawdustCloud(skidBody.mesh.position, L, W, floorY, rand);
+    playPhysicsImpactSound({ materialClass: 'wood', velocityMps: Math.max(2.2, energy.effSpeedMps || 3.0), kineticEnergyJ: energy.energyJ || 25000 });
     shattered = true;
     return true;
   };
 
-  /** Case A: Standalone wooden crate experiences energy-scaled "broken bowl" fracture. */
-  const evaluateImpact = ({ cargoRootGroup = null, activeCargoVisual = null, state = {}, cargoPos = { x: 0, y: 1.2, z: 0 }, cargoVel = null, impactSpeedMps = 0, dropHeightM = 0, massKg = null, floorY = 0, targetScene = null, energyInfo = null } = {}) => {
+  const evaluateImpact = ({ cargoRootGroup = null, activeCargoVisual = null, state = {}, cargoPos = { x: 0, y: 1.2, z: 0 }, cargoVel = null, impactSpeedMps = 0, dropHeightM = 0, massKg = null, floorY = 0, targetScene = null, energyInfo = null, maxCrushForceN = 0, contactImpacts = [] } = {}) => {
     if (shattered || !isStandaloneWoodenCrate(state)) return false;
     const mKg = Number(massKg) || Math.max(500, (Number(state?.weight) || 4.5) * 1000);
-    const energy = energyInfo || evaluateImpactEnergyTier({ massKg: mKg, impactSpeedMps, dropHeightM });
-    if (!energy.crateBreach) return false;
+    const crushTriggered = Number(maxCrushForceN) >= 35000;
+    const effSpeed = Math.max(Number(impactSpeedMps) || 0, crushTriggered ? 3.2 : 0);
+    const energy = energyInfo || evaluateImpactEnergyTier({ massKg: mKg, impactSpeedMps: effSpeed, dropHeightM });
+    if (!crushTriggered && effSpeed < 2.2 && !energy.crateBreach) return false;
     let sourceWoodMat = null;
     (activeCargoVisual || cargoRootGroup)?.traverse((o) => { if (!sourceWoodMat && o.isMesh && o.material?.map) sourceWoodMat = o.material; });
-    hideIntactCrateAndReleaseShackles(cargoRootGroup, activeCargoVisual, energy.speedScale);
-    return spawnBowlFractureAt({
-      center: cargoPos, vel: cargoVel, L: Number(state?.L) || 4.0, W: Number(state?.W) || 2.2, H: Number(state?.H) || 2.0,
-      energy, floorY, targetScene, frShell: null, impactSignX: 1, impactSignZ: 1, sourceWoodMat, hasPolyHood: false, isFlatRackOog: false
-    });
+    const hitNormal = contactImpacts?.[0]?.contactNormal || { x: 0, y: 1, z: 0 };
+    hideIntactCrateAndReleaseShackles(cargoRootGroup, activeCargoVisual, energy.speedScale || 1.0);
+    return spawnMultiPartFracture({ center: cargoPos, vel: cargoVel, L: Number(state?.L) || 4.0, W: Number(state?.W) || 2.2, H: Number(state?.H) || 2.0, energy, floorY, targetScene, frShell: null, sourceWoodMat, hasPolyHood: false, contactNormal: hitNormal });
   };
 
-  /** Case B: Detached wooden OOG crate on Flat Rack fractures 1:1 with original wood + polyHood + straps (0mm steel clip). */
-  const shatterDetachedOogCrate = ({ oogGroup = null, worldPos = null, worldVel = null, half = null, state = {}, cargoPos = null, cargoQuat = null, impactSpeedMps = 3.2, dropHeightM = 0, floorY = 0, targetScene = null, energyInfo = null } = {}) => {
+  const shatterDetachedOogCrate = ({ oogGroup = null, worldPos = null, worldVel = null, half = null, state = {}, cargoPos = null, cargoQuat = null, impactSpeedMps = 3.2, dropHeightM = 0, floorY = 0, targetScene = null, energyInfo = null, contactNormal = null } = {}) => {
     if (shattered || !oogGroup || !worldPos || !isOogCargoWoodenCrate(state)) return false;
     const oogMassKg = Math.max(1500, ((Number(state?.weight) || 18) - (Number(state?.tareT) || 4.8)) * 1000);
     const energy = energyInfo || evaluateImpactEnergyTier({ massKg: oogMassKg, impactSpeedMps, dropHeightM: dropHeightM || ((impactSpeedMps * impactSpeedMps) / 19.62) });
-    if (!energy.crateBreach) return false;
+    if (impactSpeedMps < 2.2 && !energy.crateBreach) return false;
     let sourceWoodMat = null, hasPolyHood = false;
-    oogGroup.traverse((o) => {
-      if (!o.isMesh) return;
-      if (!sourceWoodMat && o.material?.map) sourceWoodMat = o.material;
-      if (o.material?.color && o.material.color.getHex() === 0xf1f5f9) hasPolyHood = true;
-    });
+    oogGroup.traverse((o) => { if (!o.isMesh) return; if (!sourceWoodMat && o.material?.map) sourceWoodMat = o.material; if (o.material?.color?.getHex?.() === 0xf1f5f9) hasPolyHood = true; });
     hiddenMeshes.push({ mesh: oogGroup, prevVisible: oogGroup.visible }); oogGroup.visible = false;
     const meta = oogGroup.userData?.oogMeta || {};
     const L = Math.max(0.8, Number(state?.oogL) || Number(meta.cL) || Number(state?.oogCargoL) || ((half?.hx || 2.4) * 2));
@@ -186,26 +151,22 @@ export function createWoodenCrateShatterController({ scene } = {}) {
     const frShell = buildHollowContainerShell(frPos, cargoQuat, state, 'flatrack');
     const sideZ = (worldPos.z - (frPos.z || 0)) >= 0 ? 1 : -1;
     const minClearZ = ((Number(state?.W) || 2.438) * 0.5) + W * 0.5 + 0.48;
-    const curOffZ = worldPos.z - (frPos.z || 0);
-    const safeZ = Math.abs(curOffZ) < minClearZ ? (frPos.z || 0) + sideZ * minClearZ : worldPos.z;
-    return spawnBowlFractureAt({
-      center: new THREE.Vector3(worldPos.x, worldPos.y, safeZ), vel: worldVel, L, W, H, energy, floorY, targetScene,
-      frShell, impactSignX: (worldVel?.x || 0) < -0.1 ? -1 : 1, impactSignZ: sideZ, sourceWoodMat, hasPolyHood, isFlatRackOog: true
-    });
+    const safeZ = Math.abs(worldPos.z - (frPos.z || 0)) < minClearZ ? (frPos.z || 0) + sideZ * minClearZ : worldPos.z;
+    return spawnMultiPartFracture({ center: new THREE.Vector3(worldPos.x, worldPos.y, safeZ), vel: worldVel, L, W, H, energy, floorY, targetScene, frShell, sourceWoodMat, hasPolyHood, contactNormal: contactNormal || { x: 0, y: 0.7, z: sideZ * 0.7 } });
   };
 
   const step = (dt = 1 / 60, { floorY = 0, cargoPos = null, cargoQuat = null, state = null } = {}) => {
     const h = Math.max(0.001, Math.min(0.05, dt));
     if (state?.cargoType === 'flatrack' && cargoPos && shattered) flatRackShell = buildHollowContainerShell(cargoPos, cargoQuat, state, 'flatrack');
-    if (breachedShell) { stepRigidDebrisBody(breachedShell, h, { floorY, restitution: 0.12, friction: 0.78, flattenTilt: true }); if (flatRackShell) enforceHollowShellContainment(breachedShell, flatRackShell, { floorY, gapM: 0.02 }); }
+    for (let i = 0; i < hullBodies.length; i++) { stepRigidDebrisBody(hullBodies[i], h, { floorY, restitution: 0.14, friction: 0.78, flattenTilt: true }); if (flatRackShell) enforceHollowShellContainment(hullBodies[i], flatRackShell, { floorY, gapM: 0.02 }); }
     for (let i = 0; i < shards.length; i++) { stepRigidDebrisBody(shards[i], h, { floorY, restitution: WOOD_RESTITUTION, friction: WOOD_FRICTION, flattenTilt: true }); if (flatRackShell) enforceHollowShellContainment(shards[i], flatRackShell, { floorY, gapM: 0.015 }); }
     if (shards.length > 1) separateDynamicPairs(shards, { passes: 3, gapM: 0.004, floorY });
     for (let i = 0; i < droppedShackles.length; i++) stepRigidDebrisBody(droppedShackles[i], h, { floorY, restitution: 0.28, friction: 0.58, isWorldNode: true });
     if (dustSys) {
       dustSys.age += h;
       const arr = dustSys.pts.geometry.attributes.position.array;
-      for (let i = 0; i < dustSys.vels.length; i++) { const v = dustSys.vels[i]; arr[i * 3] += v.x * h; arr[i * 3 + 1] = Math.max(floorY + 0.05, arr[i * 3 + 1] + v.y * h); arr[i * 3 + 2] += v.z * h; v.multiplyScalar(Math.max(0, 1 - 2.6 * h)); }
-      dustSys.pts.geometry.attributes.position.needsUpdate = true; dustSys.pts.material.opacity = Math.max(0, 0.32 * (1 - dustSys.age / dustSys.maxLife));
+      for (let i = 0; i < dustSys.vels.length; i++) { const v = dustSys.vels[i]; arr[i * 3] += v.x * h; arr[i * 3 + 1] = Math.max(floorY + 0.05, arr[i * 3 + 1] + v.y * h); arr[i * 3 + 2] += v.z * h; v.multiplyScalar(Math.max(0, 1 - 2.2 * h)); }
+      dustSys.pts.geometry.attributes.position.needsUpdate = true; dustSys.pts.material.opacity = Math.max(0, 0.34 * (1 - dustSys.age / dustSys.maxLife));
       if (dustSys.age >= dustSys.maxLife) { root.remove(dustSys.pts); disposeTree(dustSys.pts); dustSys = null; }
     }
   };
@@ -214,20 +175,18 @@ export function createWoodenCrateShatterController({ scene } = {}) {
     hiddenMeshes.forEach((h) => { if (h.mesh) h.mesh.visible = h.prevVisible; }); hiddenMeshes.length = 0;
     droppedShackles.forEach((ds) => { if (ds.node) { ds.node.position.copy(ds.origPos); ds.node.quaternion.copy(ds.origQuat); ds.node.visible = true; } }); droppedShackles.length = 0;
     while (root.children.length) { const ch = root.children[root.children.length - 1]; root.remove(ch); disposeTree(ch); }
-    shards.length = 0; flatRackShell = null; dustSys = null; breachedShell = null; shattered = false; lastEnergyTier = 'none';
+    shards.length = 0; hullBodies.length = 0; flatRackShell = null; dustSys = null; shattered = false; lastEnergyTier = 'none'; lastExactDims = null;
   };
 
   const getDiagnostics = () => {
     const pYs = shards.map((p) => +(p.mesh.position.y - computeRotatedBoxExtY(p.mesh, p.hx, p.hy, p.hz)).toFixed(4));
-    const allBodies = [...shards, ...(breachedShell ? [breachedShell] : [])];
+    const allBodies = [...shards, ...hullBodies];
     return {
       shattered, energyTier: lastEnergyTier, plankCount: shards.length,
-      breachedShellVisible: Boolean(breachedShell?.mesh?.visible),
-      breachedCrateDims: breachedShell?.mesh?.userData?.exactDims || null,
-      hasFakeBlueMotor: Boolean(breachedShell?.mesh?.userData?.hasFakeBlueMotor),
+      breachedShellVisible: hullBodies.some((b) => b.mesh?.visible),
+      breachedCrateDims: lastExactDims, hasFakeBlueMotor: false,
       flatRackOverlapMm: flatRackShell ? measureHollowWallPenetrationMm(allBodies, flatRackShell) : 0,
-      breachSideZ: breachedShell?.mesh?.userData?.breachSideZ ?? 1,
-      shellPos: breachedShell?.mesh ? [+breachedShell.mesh.position.x.toFixed(3), +breachedShell.mesh.position.y.toFixed(3), +breachedShell.mesh.position.z.toFixed(3)] : null,
+      shellPos: hullBodies[0]?.mesh ? [+hullBodies[0].mesh.position.x.toFixed(3), +hullBodies[0].mesh.position.y.toFixed(3), +hullBodies[0].mesh.position.z.toFixed(3)] : null,
       allSleeping: allBodies.length > 0 && allBodies.every((b) => Boolean(b.sleeping)),
       maxPairOverlapMm: measureMaxPairwiseOverlapMm(shards),
       minPlankY: pYs.length ? Math.min(...pYs) : null,

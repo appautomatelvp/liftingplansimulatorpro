@@ -28,7 +28,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || defaultTareT)) * 1000) : 0;
 
   const measuredDeck = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isoSpec?.deckTopY || 0.612);
-  const deckThickness = Math.max(0.35, Number(oogMeta?.deckH) || measuredDeck);
+  const deckThickness = Math.max(L < 8 ? 0.365 : 0.654, Number(oogMeta?.deckH) || measuredDeck);
   const wallThickness = isoSpec?.endWallThick || 0.27;
   const deckTopLocalY = Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : (-H * 0.5 + deckThickness);
 
@@ -46,7 +46,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
     const lashSecured = !(oogSt && (oogSt.strapsBroken || oogSt.status === 'sliding' || oogSt.status === 'falling' || oogSt.status === 'grounded'));
     oogPayload = {
       massKg: oogMassKg, L: cL, W: cW, H: cH,
-      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5), z: oogVisualCenter.z },
+      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.03), z: oogVisualCenter.z },
       lashSecured,
       lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.22
     };

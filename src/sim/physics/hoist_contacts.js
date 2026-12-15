@@ -3,6 +3,7 @@
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
         function clampHookOutOfSolids() {
+            if (phy.physicsAuthority === 'rapier') return;
             const masterBottomOffset = 0.58; // Outer bottom of red Master Link below phy.hookPos.y
             let minHookY = supportY(phy.hookPos.x, phy.hookPos.z) + masterBottomOffset + 0.02;
 
@@ -190,19 +191,22 @@
                 const stsDirectDown = state.beamType === 'container_spreader'
                     && typeof isStsDirectAttach === 'function'
                     && isStsDirectAttach();
-                const allSlingsSlack = stsDirectDown || (phy.cables || []).every(c => {
+                const beamsRested = stsDirectDown || !(phy.beams && phy.beams.length) || phy.beams.every(b => b.isRestingOnCargo);
+                const allSlingsSlack = stsDirectDown || (beamsRested && (phy.cables || []).every(c => {
                     if (cableIsBroken(c)) return true;
                     const span = attachWorld(c.a).distanceTo(attachWorld(c.b));
-                    return c.slack || span < (c.L0 || 1) - 0.02;
-                });
+                    return span < (c.L0 || 1) - 0.02;
+                }));
                 const prevHookY = phy.hookPos.y;
-                if (phy._setDownActive && phy._setDownFullSlack && !allSlingsSlack && (phy._setDownSlackSteps || 0) < 140) {
-                    phy._setDownSlackSteps = (phy._setDownSlackSteps || 0) + 1;
-                    // Keep paying out slightly on deck until every sling drapes slack (or solid clamp stops hook).
-                    if (phy._setDownSlackSteps > 6 && Math.abs(prevHookY - (phy._setDownLastHookY ?? prevHookY)) < 1e-4) {
-                        phy._setDownSlackSteps = 140;
+                if (phy._setDownActive && phy._setDownFullSlack && !allSlingsSlack && (phy._setDownSlackSteps || 0) < 200) {
+                    if (phy._setDownLastFrame !== phy.simFrame) {
+                        phy._setDownLastFrame = phy.simFrame;
+                        phy._setDownSlackSteps = (phy._setDownSlackSteps || 0) + 1;
+                        if (phy._setDownSlackSteps > 12 && Math.abs(prevHookY - (phy._setDownLastHookY ?? prevHookY)) < 1e-4) {
+                            phy._setDownSlackSteps = 200;
+                        }
+                        phy._setDownLastHookY = prevHookY;
                     }
-                    phy._setDownLastHookY = prevHookY;
                 } else {
                     if (phy._setDownActive && typeof finishSmoothSetDown === 'function') {
                         finishSmoothSetDown();
@@ -215,7 +219,7 @@
             }
             if (!dragging) {
                 maxWinch = Math.min(maxWinch, rising ? rates.up : rates.down);
-                if (phy._setDownActive && lowering && !rising && curClr < 0.45) {
+                if (phy._setDownActive && lowering && !rising && curClr < 0.45 && !(phy._setDownFullSlack && groundedNow)) {
                     maxWinch = Math.min(maxWinch, Math.max(0.14, 0.14 + curClr * 1.55));
                 }
             }
@@ -1103,7 +1107,7 @@
                 const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
                 zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
                 b.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
-                if (!legABroken && !legBBroken && cLowA?.a?.local) {
+                if (!legABroken && !legBBroken && cLowA?.a?.local && !b._basketPathReady) {
                     const locMid = new THREE.Vector3(0, cLowA.a.local.y, 0);
                     for (let it = 0; it < 3; it++) {
                         const liveLowA = cLowA.a.local.clone().applyQuaternion(b.q).add(b.x);

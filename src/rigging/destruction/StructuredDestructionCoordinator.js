@@ -40,7 +40,8 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
 
   const evaluateCargoImpact = ({
     scene = null, cargoRootGroup = null, activeCargoVisual = null,
-    state = null, phy = null, impactPos = null, impactSpeedMps = 0, dropHeightM = null, massKg = null, floorY = 0
+    state = null, phy = null, impactPos = null, impactSpeedMps = 0, dropHeightM = null, massKg = null, floorY = 0,
+    contactImpacts = [], maxCrushForceN = 0
   } = {}) => {
     const sc = scene || getScene();
     const st = state || runtime?.api?.getState?.() || runtime?.state || {};
@@ -58,7 +59,7 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
     const doorTriggered = doorFx.evaluateImpact({
       cargoRootGroup: root, state: st, cargoQuat: ph?.cargoQuat || null,
       impactSpeedMps: effSpeed, dropHeightM: effDropH, massKg: mKg, floorY,
-      groundClearance: ph?.groundClearance ?? 0, targetScene: sc, energyInfo
+      groundClearance: ph?.groundClearance ?? 0, targetScene: sc, energyInfo, contactImpacts
     });
     const openTopTriggered = openTopFx.evaluateImpact({
       cargoRootGroup: root, state: st, cargoPos: ph?.cargoPos || cPos, cargoQuat: ph?.cargoQuat || null,
@@ -71,7 +72,8 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
     const crateTriggered = crateFx.evaluateImpact({
       cargoRootGroup: root, activeCargoVisual: activeCargoVisual || root, state: st,
       cargoPos: ph?.cargoPos || cPos, cargoQuat: ph?.cargoQuat || null, cargoVel: ph?.cargoVel || null,
-      impactSpeedMps: effSpeed, dropHeightM: effDropH, massKg: mKg, floorY, targetScene: sc, energyInfo
+      impactSpeedMps: effSpeed, dropHeightM: effDropH, massKg: mKg, floorY, targetScene: sc, energyInfo,
+      maxCrushForceN, contactImpacts
     });
     ensureCargoFiniteAndVisible(root, ph, st);
     if (doorTriggered || crateTriggered || flatRackEjected || openTopTriggered || energyInfo.tier === 'light') peakAirClearanceM = 0;

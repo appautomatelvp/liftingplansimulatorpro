@@ -562,7 +562,7 @@
                 ? (computeUpperSupportedBeamY(master, mtAnchor.x, mtAnchor.q, spec, mtAnchor.x.y) - mtTopOff)
                 : -Infinity;
             phy.beams.forEach(b => {
-                if (!b) return;
+                if (!b || (state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook')) return;
                 const rawFloor = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
                 let floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloor, state.beamType) : rawFloor;
                 // STS cable preview: keep the kinematic lower-leg stand-off — do not
@@ -582,10 +582,12 @@
                     hangY = computeUpperSupportedBeamY(master, b.x, b.q, spec, b.x.y);
                 }
                 const uppersSlack = ups.length > 0 && ups.every(c => attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) * 0.995);
+                const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
                 // Newtonian Beam Law (v7.5): never leave a beam floating above the roof when upper slings are slack
-                const targetY = (uppersSlack && !stsCableGrounded) ? floorY : Math.max(floorY, hangY);
+                const snapFloor = uppersSlack && !stsCableGrounded && !phy._nhomFreezeSpreader && !hoistingUp;
+                const targetY = snapFloor ? floorY : Math.max(floorY, hangY);
                 if (b.x.y > targetY + 0.003) {
-                    b.x.y = (uppersSlack && !stsCableGrounded) ? targetY : THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
+                    b.x.y = snapFloor ? targetY : THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
                     if (b.v) { b.v.y = Math.min(b.v.y, 0); }
                 }
                 if (b.x.y < floorY) b.x.y = floorY;

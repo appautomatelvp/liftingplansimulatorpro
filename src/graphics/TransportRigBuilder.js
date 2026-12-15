@@ -5,6 +5,7 @@ import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlo
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
+import { enforceTractorRearUnderClearance } from './ConcaveGlbSubMeshSplitter.js';
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
 export { applyTipperAngleInScene };
 
@@ -96,7 +97,8 @@ export function getTransportDeckSupportY(x, z, state = {}) {
     const fp = rig.transform?.deckFootprintWorld;
     if (!fp) continue;
     if (x >= fp.minX && x <= fp.maxX && z >= fp.minZ && z <= fp.maxZ) {
-      const seatOff = (Number(rig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
+      const isTipper = rig.trailer?.id === 'CONTAINER_TIPPER_40FT';
+      const seatOff = (Number(rig.trailer?.twCount) || 0) >= 4 ? (TWISTLOCK_HOUSING_SEAT_OFFSET_M + (isTipper ? 0.048 : 0.028)) : 0.022;
       return rig.transform.deckY + seatOff;
     }
   }
@@ -201,8 +203,11 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           if (tractorObj) {
             tractorObj.position.set(...tf.tractorLocal); tractorBody.add(tractorObj);
             if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
+              rigGroup.updateMatrixWorld(true);
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
-              if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 0.75) tractorObj.position.z += audit.recommendedSlideM;
+              if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 1.05) tractorObj.position.z += audit.recommendedSlideM;
+              rigGroup.updateMatrixWorld(true);
+              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.065);
               root.userData.penetrationAudit = root.userData.penetrationAudit || {};
               root.userData.penetrationAudit[rig.rigId] = audit;
             }

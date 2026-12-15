@@ -27,6 +27,7 @@ if (-not (Test-Path $AiDir)) { New-Item -ItemType Directory -Path $AiDir | Out-N
 $ExcludeDirs = @(
     "node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", "_DRAFT",
     "_INBOX_HTML", "_canvas_modules", "_second_brain", "_EXTERNAL_REVIEW", "_KIT_UPGRADE_SYNC", "_KIT_INBOX_DIFF",
+    "CLAUDE_GEMINI",
     ".next", ".vercel", ".wrangler", "playwright-report", "test-results", "auto_kit", "auto_memory",
     ".cursor", ".agents", "coverage", "AppData", ".github", ".vscode"
 )

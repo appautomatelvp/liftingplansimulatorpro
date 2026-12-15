@@ -1,0 +1,59 @@
+{
+  "BEFORE": {
+    "timestamp": "2026-12-15T08:11:17.451Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 1,
+      "fail": 23,
+      "AAA-U1": 1874,
+      "AAA-U2": 2742,
+      "AAA-U3": 1,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 21,
+        "AAA-U2": 16,
+        "AAA-U3": 1,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "AFTER": {
+    "timestamp": "2026-12-15T09:37:28.651Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 12,
+      "fail": 12,
+      "AAA-U1": 133,
+      "AAA-U2": 0,
+      "AAA-U3": 17,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 10,
+        "AAA-U2": 0,
+        "AAA-U3": 3,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "HOLDOUT": {
+    "timestamp": "2026-12-15T09:36:49.750Z",
+    "totals": {
+      "seeds": 12,
+      "pass": 7,
+      "fail": 5,
+      "AAA-U1": 85,
+      "AAA-U2": 0,
+      "AAA-U3": 3,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 5,
+        "AAA-U2": 0,
+        "AAA-U3": 1,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  }
+}

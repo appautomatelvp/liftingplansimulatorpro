@@ -79,6 +79,7 @@
         }
 
         function stepFlatRackPayloadPhysics(dt) {
+            if (phy.physicsAuthority === 'rapier' && typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.isControlling?.()) return;
             if (state.cargoType !== 'flatrack' || state.oogHasCargo === false || !activeCargoVisual) {
                 phy.effectiveCargoWeightT = null;
                 return;

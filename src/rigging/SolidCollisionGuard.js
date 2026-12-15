@@ -66,14 +66,15 @@ export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restit
       const impact = vy < -0.6 ? Math.abs(vy) : 0;
       if (impact > maxImpactMps) maxImpactMps = impact;
       const nextPos = { x: tf.position.x, y: tf.position.y + pen + 0.002, z: tf.position.z };
-      bridge.backend.setTranslation?.(id, nextPos, true);
+      (bridge.backend.setBodyTranslation || bridge.backend.setTranslation)?.call(bridge.backend, id, nextPos, true);
       const bounceVy = impact > 1.4 ? Math.min(2.2, impact * restitution) : 0;
-      if (vy < 0 && bridge.backend.setLinvel) {
-        bridge.backend.setLinvel(id, {
+      const setVel = bridge.backend.setBodyVelocity || bridge.backend.setLinvel;
+      if (vy < 0 && setVel) {
+        setVel.call(bridge.backend, id, {
           x: (tf.linvel?.x || 0) * 0.82,
           y: bounceVy,
           z: (tf.linvel?.z || 0) * 0.82
-        }, true);
+        });
       }
     }
   }
