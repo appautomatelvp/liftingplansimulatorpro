@@ -186,9 +186,8 @@ export function enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 
     let maxCapY = Infinity;
     for (const rb of trBoxes) {
       const ox = Math.min(tb.max.x, rb.max.x) - Math.max(tb.min.x, rb.min.x);
-      const oy = Math.min(tb.max.y, rb.max.y) - Math.max(tb.min.y, rb.min.y);
       const oz = Math.min(tb.max.z, rb.max.z) - Math.max(tb.min.z, rb.min.z);
-      if (ox > 0.005 && oy > 0.005 && oz > 0.005 && rb.min.y > 0.15 && rb.min.y - clearanceM < maxCapY) {
+      if (ox > 0.005 && oz > 0.005 && tb.min.y < rb.max.y && rb.min.y - tb.max.y < clearanceM && rb.min.y > 0.15 && rb.min.y - clearanceM < maxCapY) {
         maxCapY = rb.min.y - clearanceM;
       }
     }

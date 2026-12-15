@@ -58,6 +58,7 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
       if (sp.cargo.isIso) window.__ISO_SELECTOR_API__?.applyIsoSelection?.(sp.cargo.id);
       else { st.isoCode = ''; st.cargoType = sp.cargo.id; st.weight = sp.cargo.id === 'transformer' ? 28 : (sp.cargo.id === 'car' ? 2.4 : 14); }
       st.beamType = sp.beam.id;
+      st.stsTwistlocksLocked = true;
       if (sp.beam.id === 'container_spreader') st.stsAttachMode = sp.beam.stsMode;
       st.transportMode = sp.context === 'tipper_40ft' ? 'trailer_to_ground' : sp.context;
       if (sp.context === 'tipper_40ft') st.transportTrailerAId = 'CONTAINER_TIPPER_40FT';
@@ -77,7 +78,7 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
       const trOk = sp.context === 'none' || Boolean(fleet?.userData?.transportLoaded);
       const cargo = sc?.getObjectByName?.('Cargo_Payload_Root');
       let isoOk = !sp.cargo.isIso;
-      if (sp.cargo.isIso && cargo) cargo.traverse((o) => { if (o.userData?._isoGlbLoaded === true) isoOk = true; });
+      if (sp.cargo.isIso && cargo) cargo.traverse((o) => { if (o.userData?._isoGlbLoaded === true && o.userData?._isoCode === sp.cargo.id) isoOk = true; });
       return warmOk && trOk && isoOk;
     }, spec, { timeout: 10000 }).catch(() => {});
 

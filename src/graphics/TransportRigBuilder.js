@@ -207,7 +207,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
               if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 1.05) tractorObj.position.z += audit.recommendedSlideM;
               rigGroup.updateMatrixWorld(true);
-              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.065);
+              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.115);
               root.userData.penetrationAudit = root.userData.penetrationAudit || {};
               root.userData.penetrationAudit[rig.rigId] = audit;
             }

@@ -1,22 +1,10 @@
 // @purpose: Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG)
-import {
-  resolveIsoSpecFromState,
-  resolveContainerGlbUrl,
-  isOpenTopTarpIsoSpec,
-  isHardTopIsoSpec
-} from '../../../core/IsoContainerCatalog.js';
-import {
-  getCachedIsoContainerClone,
-  loadIsoContainerGlb
-} from '../../../graphics/IsoContainerGlbLoader.js';
+import { resolveIsoSpecFromState, resolveContainerGlbUrl, isOpenTopTarpIsoSpec, isHardTopIsoSpec } from '../../../core/IsoContainerCatalog.js';
+import { getCachedIsoContainerClone, loadIsoContainerGlb } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
 import { applyContainerInteriorDarkening } from '../../../graphics/ContainerInteriorDarkener.js';
 import { detectSceneBgMode, resolveSmartColorForContext, pickAutoContrastContainerHex } from '../../../graphics/SmartContainerColorPolicy.js';
-import {
-  syncOpenTopRoofBows,
-  setFlatRackEndWallsProgress,
-  animateFlatRackEndWalls
-} from '../../../graphics/FlatRackWallAnimator.js';
+import { syncOpenTopRoofBows, setFlatRackEndWallsProgress, animateFlatRackEndWalls } from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
 import { attachMaritimeTagsToContainer } from '../../../graphics/ContainerMaritimeTagsHook.js';
 
@@ -190,9 +178,11 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
     applyContainerInteriorDarkening(cached.root, { category: spec.category });
+    mountNode.userData._isoCode = spec.isoCode;
     mountNode.userData._isoGlbLoaded = true;
     mountNode.add(cached.root);
   } else {
+    mountNode.userData._isoCode = spec.isoCode;
     mountNode.userData._isoGlbLoaded = false;
     state.measuredDeckTopY = deckTopAbs;
     mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));

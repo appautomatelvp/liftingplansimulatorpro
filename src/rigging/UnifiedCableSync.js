@@ -122,8 +122,9 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
         const pA = bridge.localToWorld(s.bodyA, s.localAnchorA);
         const pB = bridge.localToWorld(s.bodyB, s.localAnchorB);
         const liveSpan = Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z);
-        const safeMax = Math.min(Math.max(s.restLengthM, liveSpan + 0.002), s.restLengthM * 1.015);
-        coupler.registerCableLink({ ...s, jointMaxLength: safeMax });
+        const effRest = liveSpan > s.restLengthM * 1.012 ? liveSpan : s.restLengthM;
+        const safeMax = Math.max(effRest, liveSpan + 0.002);
+        coupler.registerCableLink({ ...s, restLengthM: effRest, jointMaxLength: safeMax });
       });
       return;
     }

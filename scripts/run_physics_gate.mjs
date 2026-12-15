@@ -3,17 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
-import { RiggingMultibodyBridge } from '../src/core/physics-world/RiggingMultibodyBridge.js';
-import { TwoWayCableCoupler } from '../src/rigging/TwoWayCableCoupler.js';
-import { createTransportMultibodyController } from '../src/rigging/TransportMultibodyPhysics.js';
-import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
-import { createTwistlockInterlockState } from '../src/core/TrailerTwistlockInterlock.js';
 import { L3_DOMAINS, generatePairwiseCoveringArray, verifyPairwiseCoverage } from '../test/physics_truth/helpers/covering_array_gen.js';
+import { runHeavyScenePerformanceBenchmark, HEAVY_BENCH_BUDGET_P95_MS } from './v82_heavy_scene_benchmark.mjs';
 
 const ROOT = process.cwd();
-const PERF_BUDGET_P95_MS = 4.0;
+const PERF_BUDGET_P95_MS = HEAVY_BENCH_BUDGET_P95_MS;
 const REPORT_MD = path.join(ROOT, 'auto_memory', 'physics_report.md');
 const VITEST_JSON = path.join(ROOT, 'artifacts', 'physics_gate_vitest.json');
+const HEAVY_FPS_JSON = path.join(ROOT, 'artifacts', 'v82_heavy_fps.json');
 
 function runCmd(cmd) {
   const t0 = performance.now();
@@ -43,55 +40,7 @@ function inspectCatalogCoverage() {
 }
 
 async function runPerformanceBudgetBenchmark() {
-  const bridge = await new RiggingMultibodyBridge({ fixedDt: 1 / 60, substeps: 8 }).init();
-  try {
-    const coupler = new TwoWayCableCoupler(bridge);
-    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '42G1', L: 12.192, W: 2.438, H: 2.591, seed: 101 });
-    const supportY = (layout.supportYAtOrigin || 1.45) + 0.038;
-    const cargoPos = { x: 0, y: supportY + 2.591 * 0.5 + 1.2, z: 0 };
-    const hookPos = { x: 0, y: cargoPos.y + 6.0, z: 0 };
-    bridge.buildRiggingChain({
-      hookPos,
-      cargo: { L: 12.192, W: 2.438, H: 2.591, massKg: 26000, pos: cargoPos },
-      beam: { id: 'spreader_beam', type: 'h_beam', L: 12.0, W: 2.438, H: 0.44, massKg: 1800, pos: { x: 0, y: cargoPos.y + 3.0, z: 0 } },
-      floorY: 0
-    });
-    const hx = 5.6, hz = 1.1, hy = 1.295;
-    for (let i = 0; i < 2; i++) {
-      const bx = i === 0 ? hx : -hx;
-      const wA = bridge.localToWorld('hook_block', { x: 0, y: -0.25, z: 0 });
-      const wB = bridge.localToWorld('spreader_beam', { x: bx, y: 0.22, z: 0 });
-      coupler.registerCableLink({ id: `upper_${i}`, bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: bx, y: 0.22, z: 0 }, restLengthM: Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) });
-    }
-    [[hx, hz], [hx, -hz], [-hx, hz], [-hx, -hz]].forEach(([cx, cz], i) => {
-      const wA = bridge.localToWorld('spreader_beam', { x: cx, y: -0.22, z: cz });
-      const wB = bridge.localToWorld('cargo', { x: cx, y: hy, z: cz });
-      coupler.registerCableLink({ id: `leg_${i}`, bodyA: 'spreader_beam', localAnchorA: { x: cx, y: -0.22, z: cz }, bodyB: 'cargo', localAnchorB: { x: cx, y: hy, z: cz }, restLengthM: Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) });
-    });
-    const state = { L: 12.192, W: 2.438, H: 2.591, weight: 26, cargoType: 'iso40', isoCode: '42G1', transportMode: 'trailer_to_ground' };
-    const il = createTwistlockInterlockState({ mode: 'trailer_to_ground', isIsoContainer: true, layout });
-    const transport = createTransportMultibodyController(null);
-    transport.mountIntoBridge(bridge, state, layout, il);
-
-    for (let w = 0; w < 10; w++) bridge.stepFrame(1 / 60); // warmup
-    const samples = [];
-    for (let f = 0; f < 180; f++) {
-      const t0 = performance.now();
-      bridge.stepFrame(1 / 60);
-      transport.stepAndSync({ bridge, state, phy: {}, dt: 1 / 60, interlockOverride: il });
-      samples.push(performance.now() - t0);
-    }
-    samples.sort((a, b) => a - b);
-    const p50 = +samples[Math.floor(samples.length * 0.50)].toFixed(3);
-    const p95 = +samples[Math.floor(samples.length * 0.95)].toFixed(3);
-    const maxMs = +samples[samples.length - 1].toFixed(3);
-    return {
-      pass: p95 <= PERF_BUDGET_P95_MS,
-      p50, p95, maxMs,
-      bodies: bridge.bodyIds.size,
-      joints: bridge.backend.joints.size
-    };
-  } finally { bridge.dispose(); }
+  return runHeavyScenePerformanceBenchmark({ frames: 180, substeps: 8 });
 }
 
 async function main() {
@@ -117,16 +66,21 @@ async function main() {
     file: path.basename(f.name), title: a.title, status: a.status, ms: Math.round(a.duration || 0)
   })));
   const l0Rows = allTests.filter((t) => t.file.startsWith('l0_')).map((t) => `| ${t.title} | ${t.status === 'passed' ? '✅ PASS' : '❌ FAIL'} | ${t.ms} ms |`).join('\n');
+  const fpsInfo = fs.existsSync(HEAVY_FPS_JSON) ? JSON.parse(fs.readFileSync(HEAVY_FPS_JSON, 'utf8')) : null;
+  const fpsLine = fpsInfo
+    ? `- **Chromium Intel Arc 1920×1080 (\`workers=1\`, cảnh nặng thật):** \`avg = ${fpsInfo.avgFps} FPS\` · \`p5 = ${fpsInfo.p5Fps} FPS\` · \`frame p50 = ${fpsInfo.frameP50Ms} ms\` · \`frame p95 = ${fpsInfo.frameP95Ms} ms\` (${fpsInfo.frames} frames, ${fpsInfo.sceneLabel})`
+    : `- **Chromium Intel Arc 1920×1080 (\`workers=1\`, cảnh nặng thật):** _(chưa đo — chạy \`npx playwright test e2e/v82_heavy_scene_fps.spec.js --workers=1 --project=fhd-1080p\`)_`;
   const totalSec = +((performance.now() - tStart) / 1000).toFixed(2);
   const overallPass = contractRes.ok && vitestRes.ok && perf.pass && catalogCov.coveragePct === 100;
 
-  const md = `# BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D v8.1 (\`npm run test:physics\`)
+  const md = `# BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D v8.2 (\`npm run test:physics\`)
 
 - **Ngày xuất:** ${new Date().toISOString()} · **Tổng thời gian:** \`${totalSec} s\` (< 60 s)
 - **Kết quả tổng thể:** ${overallPass ? '**✅ PASS 100%**' : '**❌ FAIL**'}
 - **Physics Contracts:** \`${catalogCov.totalContracts}/${catalogCov.totalContracts}\` hợp lệ (Auto-expanding Covering-Array: \`${catalogCov.expandedCaseCount}\` ca · \`${catalogCov.coveragePct}%\` phủ 2-wise)
 - **Headless Truth Pyramid (L0–L4):** \`${vJson.numPassedTests}/${vJson.numTotalTests}\` PASS · \`${vJson.numFailedTests}\` FAIL
-- **Ngân sách hiệu năng (180 frames @ 1/60s, substeps=8):** \`p50 = ${perf.p50} ms\` · \`p95 = ${perf.p95} ms\` · \`max = ${perf.maxMs} ms\` (ngưỡng \`<= ${PERF_BUDGET_P95_MS} ms/frame\`, \`${perf.bodies}\` bodies, \`${perf.joints}\` joints) → **${perf.pass ? 'PASS' : 'FAIL'}**
+- **Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60s, substeps=8):** \`p50 = ${perf.p50} ms\` · \`p95 = ${perf.p95} ms\` · \`max = ${perf.maxMs} ms\` (ngưỡng \`<= ${PERF_BUDGET_P95_MS} ms/frame\`, \`${perf.bodies}\` bodies, \`${perf.joints}\` joints — ${perf.description}) → **${perf.pass ? 'PASS' : 'FAIL'}**
+${fpsLine}
 
 ## 1. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
 | Bài kiểm chứng giải tích | Kết quả | Thời gian |

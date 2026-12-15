@@ -171,7 +171,10 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
     }
 
     const H = state.H || 2.6;
-    const groundBaseY = (typeof supportY === 'function') ? supportY(b.x.x, b.x.z) : 0;
+    const L0 = state.L || 6.058;
+    const groundBaseY = (typeof supportY === 'function')
+        ? Math.max(supportY(b.x.x, b.x.z), supportY(b.x.x - L0 * 0.26, b.x.z), supportY(b.x.x + L0 * 0.26, b.x.z), supportY(b.x.x - L0 * 0.39, b.x.z), supportY(b.x.x + L0 * 0.39, b.x.z))
+        : 0;
     const floorY = groundBaseY + H * 0.5;
     const datumMode = resolveLiftDatumMode(state);
     const ohfExtra = datumMode === 'sts_ohf' ? LIFT_DATUM_DEFAULTS.ohfStackHeightM : 0;

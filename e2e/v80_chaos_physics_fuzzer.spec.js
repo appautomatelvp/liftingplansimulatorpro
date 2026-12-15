@@ -80,7 +80,7 @@ async function frameCamera(page, dist = 14.5) {
       const cy = Math.max(1.2, (phy.cargoPos?.y || 1.6));
       sr.camera.position.set(d * 0.72, cy + d * 0.36, d * 0.78);
       sr.controls.target.set(phy.cargoPos?.x || 0, cy * 0.75, phy.cargoPos?.z || 0);
-      sr.controls.update(); sr.invalidateShadows?.(); sr.render?.();
+      sr.controls.update(); sr.invalidateShadows?.(); sr.render?.(0.016, { force: true });
     }
   }, dist);
 }
@@ -95,6 +95,7 @@ async function runSingleSeed(page, spec) {
     if (sp.cargo.isIso) window.__ISO_SELECTOR_API__?.applyIsoSelection?.(sp.cargo.id);
     else { st.isoCode = ''; st.cargoType = sp.cargo.id; st.weight = sp.cargo.id === 'transformer' ? 28 : (sp.cargo.id === 'car' ? 2.4 : 14); }
     st.beamType = sp.beam.id;
+    st.stsTwistlocksLocked = true;
     if (sp.beam.id === 'container_spreader') st.stsAttachMode = sp.beam.stsMode;
     st.transportMode = sp.context === 'tipper_40ft' ? 'trailer_to_ground' : sp.context;
     if (sp.context === 'tipper_40ft') st.transportTrailerAId = 'CONTAINER_TIPPER_40FT';
@@ -114,7 +115,7 @@ async function runSingleSeed(page, spec) {
     const trOk = sp.context === 'none' || Boolean(fleet?.userData?.transportLoaded);
     const cargo = sc?.getObjectByName?.('Cargo_Payload_Root');
     let isoOk = !sp.cargo.isIso;
-    if (sp.cargo.isIso && cargo) cargo.traverse((o) => { if (o.userData?._isoGlbLoaded === true) isoOk = true; });
+    if (sp.cargo.isIso && cargo) cargo.traverse((o) => { if (o.userData?._isoGlbLoaded === true && o.userData?._isoCode === sp.cargo.id) isoOk = true; });
     return warmOk && trOk && isoOk;
   }, spec, { timeout: 10000 }).catch(() => {});
   await page.evaluate((sp) => {

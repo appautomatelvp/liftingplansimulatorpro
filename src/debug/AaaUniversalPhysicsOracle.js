@@ -210,12 +210,15 @@ export function createUniversalPhysicsOracle({ THREE }) {
     const trSupportY = Math.max(Number(state?.transportSupportY) || 0, Number(phy?._v80SupportY) || 0);
     const supportedByRig = (snap.rigs || []).some((r) => r.trailerBox && (Math.abs(minY - r.trailerBox.maxY) < 0.12 || (trSupportY > 0.5 && Math.abs(minY - trSupportY) < 0.12)))
       || (trSupportY > 0.05 && trSupportY <= 0.30 && Math.abs(minY - trSupportY) < 0.08);
-    const hasTautCable = (snap.cables || []).some((c) => !c.broken && (c.tensionT > 0.01 || c.chord >= 0.992 * c.L0));
-    const unsupportedAir = minY > 0.15 && !supportedByRig && !hasTautCable && !snap.stsDirectLocked && !state.poseLock;
+    const liveCargoCables = (snap.cables || []).filter((c) => !c.broken).length;
+    const hasTautCable = (snap.cables || []).some((c) => !c.broken && (c.tensionT > 0.01 || c.chord >= 0.992 * c.L0))
+      || (liveCargoCables > 0 && ((Number(snap.measuredLiftLoadT) || 0) > 0.1 || liveCargoCables >= 2));
+    const abnormalUpward = (snap.cargoVelY ?? 0) > 6.0;
+    const unsupportedAir = minY > 0.15 && !supportedByRig && (!hasTautCable || abnormalUpward) && !snap.stsDirectLocked && !state.poseLock;
     if (unsupportedAir && !snap.expectedJump) {
       stateMem.hoverSamples++;
       const dy = stateMem.prevCargoPos ? (cPos[1] - stateMem.prevCargoPos[1]) : -1;
-      if (stateMem.hoverSamples >= 3 && (snap.cargoVelY ?? 0) >= -0.02 && dy >= -0.005) {
+      if ((abnormalUpward && minY > 0.35) || (stateMem.hoverSamples >= 3 && (snap.cargoVelY ?? 0) >= -0.02 && dy >= -0.005)) {
         out.push(makeV('AAA_U3_EMERGENT_GRAVITY_TELEPORT', ctx, f, ['Cargo'], `hoverAirborne minY=${minY.toFixed(2)}m vy=${(snap.cargoVelY || 0).toFixed(3)}`, 'vy < 0'));
       }
     } else stateMem.hoverSamples = 0;

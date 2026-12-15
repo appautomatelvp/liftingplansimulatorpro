@@ -60,7 +60,7 @@ export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restit
     if (!meta || meta.type !== 'dynamic' || !meta.dims) continue;
     const tf = bridge.getTransform(id);
     const pen = computeMaxCornerPenetration(tf.position, tf.quaternion, meta.dims.l, meta.dims.w, meta.dims.h, state, floorY);
-    if (pen > 0.004) {
+    if (pen > 0.04) {
       corrected = true;
       const vy = tf.linvel?.y || 0;
       const impact = vy < -0.6 ? Math.abs(vy) : 0;

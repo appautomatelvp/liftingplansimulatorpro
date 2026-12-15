@@ -205,6 +205,7 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
 
   // 3. Lower connection: flush Twistlock FixedJoint (2 mm solver margin, zero initial joint shock) OR 4 Cable Legs
   if (isStsDirectMode(state)) {
+    if (state.stsTwistlocksLocked === false || phy?.freeFall) return true;
     const bTf = bridge.getTransform(beamId);
     const cTf = bridge.getTransform('cargo');
     const dy = Math.max(bHy + H * 0.5 + 0.002, bTf.position.y - cTf.position.y);

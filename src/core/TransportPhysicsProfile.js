@@ -80,7 +80,7 @@ export function buildVehicleCompoundColliders(role, spec) {
     const kpRelX = kpWorldX - bodyOrigin.x;
     const gearH = Math.max(0.45, beamTopY - deckThick - 0.02);
     const cols = [
-      { name: 'trailer_deck', halfExtents: { x: +(deckLen * 0.5).toFixed(3), y: +(deckThick * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(deckMidX - bodyOrigin.x).toFixed(4), y: +(beamTopY - deckThick * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.78, restitution: 0.08 },
+      { name: 'trailer_deck', halfExtents: { x: +(deckLen * 0.5).toFixed(3), y: +(deckThick * 0.5).toFixed(3), z: +(W * 0.495).toFixed(3) }, offset: { x: +(deckMidX - bodyOrigin.x).toFixed(4), y: +(beamTopY - deckThick * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.78, restitution: 0.08 },
       { name: 'trailer_gooseneck', halfExtents: { x: 0.95, y: 0.09, z: +(W * 0.34).toFixed(3) }, offset: { x: +kpRelX.toFixed(4), y: +(Math.min(beamTopY - 0.09, Math.max(kpWorldY + 0.05, beamTopY - 0.12)) - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.72, restitution: 0.08 },
       { name: 'trailer_rear_bogie', halfExtents: { x: +(Math.min(2.2, L * 0.22)).toFixed(3), y: +(bogieH * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(bogieX - bodyOrigin.x).toFixed(4), y: +(bogieH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.88, restitution: 0.08 },
       { name: 'trailer_landing_gear', halfExtents: { x: 0.48, y: +(gearH * 0.5).toFixed(3), z: +(W * 0.44).toFixed(3) }, offset: { x: +(kpRelX - dirX * 1.95).toFixed(4), y: +(gearH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.78, restitution: 0.08 }
@@ -103,7 +103,7 @@ export function buildVehicleCompoundColliders(role, spec) {
   const chassisEnd = wx0 + dirX * minLocalX;
   const chassisMid = 0.5 * (chassisEnd + cabEnd);
   return [
-    { name: 'tractor_cab_bumper', halfExtents: { x: +(cabLen * 0.49).toFixed(3), y: +(cabH * 0.5).toFixed(3), z: +(W * 0.45).toFixed(3) }, offset: { x: +(0.5 * (cabStart + cabEnd) - bodyOrigin.x).toFixed(4), y: +(chassisTopY + 0.06 + cabH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.65, restitution: 0.12 },
+    { name: 'tractor_cab_bumper', halfExtents: { x: +(cabLen * 0.49).toFixed(3), y: +(cabH * 0.5).toFixed(3), z: +(W * 0.49).toFixed(3) }, offset: { x: +(0.5 * (cabStart + cabEnd) - bodyOrigin.x).toFixed(4), y: +(chassisTopY + 0.06 + cabH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.65, restitution: 0.12 },
     { name: 'tractor_chassis_fifthwheel', halfExtents: { x: +(Math.abs(cabEnd - chassisEnd) * 0.48).toFixed(3), y: +(chassisTopY * 0.26).toFixed(3), z: +(W * 0.40).toFixed(3) }, offset: { x: +(chassisMid - bodyOrigin.x).toFixed(4), y: +(chassisTopY * 0.74 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.80, restitution: 0.10 },
     { name: 'tractor_front_wheels', halfExtents: { x: 0.56, y: +wheelR.toFixed(4), z: +(W * 0.46).toFixed(3) }, offset: { x: +(frontAxleX - bodyOrigin.x).toFixed(4), y: +(wheelR - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.90, restitution: 0.12 },
     { name: 'tractor_rear_wheels', halfExtents: { x: 0.88, y: +wheelR.toFixed(4), z: +(W * 0.46).toFixed(3) }, offset: { x: +(rearAxleX - bodyOrigin.x).toFixed(4), y: +(wheelR - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.90, restitution: 0.12 },

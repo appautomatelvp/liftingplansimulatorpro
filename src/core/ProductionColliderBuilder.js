@@ -188,8 +188,8 @@ export function buildProductionTrailerRigColliders({
 export function configureIndustrialRigidContactSolver(bridge) {
   const ip = bridge?.backend?.world?.integrationParameters;
   if (!ip) return false;
-  ip.numSolverIterations = 16;
-  ip.numInternalPgsIterations = 4;
+  ip.numSolverIterations = 10;
+  ip.numInternalPgsIterations = 3;
   ip.contact_natural_frequency = 300;
   ip.normalizedAllowedLinearError = 0.0005;
   return true;

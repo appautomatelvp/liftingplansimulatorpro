@@ -44,7 +44,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   let oogVisualCenter = null;
   if (hasDeckOogHost && oogMeta && oogMassKg > 0) {
     const rawCL = Math.max(0.6, Number(oogMeta.cL) || L * 0.72);
-    const maxClearL = isFlatRack ? Math.max(0.8, L - wallThickness * 2 - 0.02) : rawCL;
+    const maxClearL = isFlatRack ? Math.max(0.8, L - wallThickness * 2 - 0.04) : rawCL;
     const cL = Math.min(rawCL, maxClearL);
     const cW = Math.max(0.5, Number(oogMeta.cW) || W * 0.85);
     const cH = Math.max(0.4, Number(oogMeta.cH) || 1.8);
@@ -56,7 +56,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
     const lashSecured = !(oogSt && (oogSt.strapsBroken || oogSt.status === 'sliding' || oogSt.status === 'falling' || oogSt.status === 'grounded'));
     oogPayload = {
       massKg: oogMassKg, L: cL, W: cW, H: cH,
-      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.03), z: oogVisualCenter.z },
+      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.005), z: oogVisualCenter.z },
       lashSecured,
       lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.22
     };
@@ -65,9 +65,17 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
 }
 
-/** Mounts OOG lashing fixed joint WITH contactsEnabled: true so heavy OOG crates never sink through Flat Rack decks on free-fall impact. */
+/** Mounts OOG lashing fixed joint WITH contactsEnabled: true and 0mm initial overlap (eliminates Baumgarte +8.9 m/s rebound). */
 export function mountSafeOogLashingJoint(bridge, oogPayload) {
   if (!bridge?.ready || !oogPayload?.lashSecured || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
+  const manifolds = bridge.backend.getContactManifolds?.('cargo', 'oog_payload') || [];
+  let maxDepth = 0;
+  for (const m of manifolds) if ((m.depthM || 0) > maxDepth) maxDepth = m.depthM;
+  if (maxDepth > 0.0005) {
+    const o0 = bridge.getTransform('oog_payload');
+    bridge.backend.setBodyTranslation?.('oog_payload', { x: o0.position.x, y: o0.position.y + maxDepth + 0.004, z: o0.position.z });
+    bridge.refreshMassProperties?.();
+  }
   const cTf = bridge.getTransform('cargo'), oTf = bridge.getTransform('oog_payload');
   if (!cTf || !oTf) return null;
   const qInv = new THREE.Quaternion(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w).invert();
@@ -75,7 +83,7 @@ export function mountSafeOogLashingJoint(bridge, oogPayload) {
   return bridge.createJoint({
     id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: 'oog_payload',
     anchorA: { x: +rel.x.toFixed(4), y: +rel.y.toFixed(4), z: +rel.z.toFixed(4) },
-    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: true, breakForceN: oogPayload.lashingBreakForceN || 50000
+    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: false, breakForceN: oogPayload.lashingBreakForceN || 50000
   });
 }
 

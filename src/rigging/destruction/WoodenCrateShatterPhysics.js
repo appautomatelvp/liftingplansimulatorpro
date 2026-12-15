@@ -34,7 +34,7 @@ export function createWoodenCrateShatterController({ scene } = {}) {
   let dustSys = null, flatRackShell = null, shattered = false, lastEnergyTier = 'none', lastExactDims = null;
 
   const hideIntactCrateAndReleaseShackles = (cargoRootGroup, activeCargoVisual, blastScale) => {
-    const target = activeCargoVisual || cargoRootGroup;
+    const target = cargoRootGroup || activeCargoVisual;
     if (!target) return;
     target.updateMatrixWorld(true);
     target.traverse((o) => {

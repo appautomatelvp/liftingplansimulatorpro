@@ -239,14 +239,16 @@
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
                 window.SafeLiftUnifiedPhysics.reset();
             }
-            if (hadBroken && typeof seedBeamsFromKinematic === 'function') seedBeamsFromKinematic();
-            if (hadBroken && typeof syncCableRest === 'function') syncCableRest(true);
+            const needBeamReseed = hadBroken || state.beamType === 'container_spreader' || (state.beamType !== 'none' && !(phy.beams && phy.beams.length));
+            if (needBeamReseed && typeof seedBeamsFromKinematic === 'function') seedBeamsFromKinematic();
+            if (needBeamReseed && typeof syncCableRest === 'function') syncCableRest(true);
             phy.autoHoistActive = false;
             phy.hoistSpeed = 0;
             phy._setDownActive = false;
             phy._trialLiftActive = false;
             phy._nhomFreezeSpreader = false;
             if (typeof invalidateContainerHomePad === 'function') invalidateContainerHomePad();
+            if (phy.cargoPos) { phy.cargoPos.x = 0; phy.cargoPos.z = 0; }
             if (phy.hookVel) phy.hookVel.set(0, 0, 0);
             if (phy.cargoVel) phy.cargoVel.set(0, 0, 0);
             if (phy.cargoOmega) phy.cargoOmega.set(0, 0, 0);

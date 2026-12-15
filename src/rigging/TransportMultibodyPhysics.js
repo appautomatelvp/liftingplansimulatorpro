@@ -20,10 +20,10 @@ function enforceHardFloorGuard(backend, bodyId, compoundBoxes) {
   const tf = backend.getTransform(bodyId);
   if (!tf) return { minY: 0, impactSpeedMps: 0 };
   const minY = computeLowestCompoundWorldY(compoundBoxes, tf);
-  if (minY < -0.003) {
-    backend.setBodyTranslation?.(bodyId, { x: tf.position.x, y: tf.position.y - minY + 0.0005, z: tf.position.z });
+  if (minY < -0.08) {
+    backend.setBodyTranslation?.(bodyId, { x: tf.position.x, y: tf.position.y - minY + 0.002, z: tf.position.z });
     const vy = tf.linvel?.y || 0;
-    if (vy < 0) backend.setBodyVelocity?.(bodyId, { x: tf.linvel.x * 0.85, y: Math.min(0.6, -vy * 0.12), z: tf.linvel.z * 0.85 });
+    if (vy < 0) backend.setBodyVelocity?.(bodyId, { x: tf.linvel.x * 0.85, y: 0, z: tf.linvel.z * 0.85 });
     return { minY: 0, impactSpeedMps: vy < -0.2 ? -vy : 0 };
   }
   return { minY, impactSpeedMps: 0 };
@@ -94,11 +94,11 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x + 2.2, y: tcTf.position.y, z: tcTf.position.z });
         }
         // Mechanical Fifth-Wheel Pitch Stop (prevents trailer nose from dipping into tractor rear fenders while coupled)
-        if (rawTel.kingpinPitchDeg < -3.5) {
-          const ex = (-3.5 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
-          const leverImp = Math.min(8500, ex * 45000) * dt;
+        if (rawTel.kingpinPitchDeg < -1.2) {
+          const ex = (-1.2 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
+          const leverImp = Math.min(18000, ex * 95000) * dt;
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: leverImp, z: 0 }, { x: tcTf.position.x - 1.9, y: tcTf.position.y, z: tcTf.position.z });
-          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.45, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.6, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
         }
         const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) : 0;
         const instantRatio = fKingpinN / KINGPIN_BREAK_FORCE_N;
