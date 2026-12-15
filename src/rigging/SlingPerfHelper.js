@@ -39,7 +39,7 @@ export function tryReuseSettledSlackRope(slingObj, A, B, L, cargoKey, isIdle) {
   }
   const prevA = slingObj._settledA;
   const prevB = slingObj._settledB;
-  const tolSq = 1e-8;
+  const tolSq = 1e-6;
   const sameEndpoints = prevA && prevB
     && prevA.distanceToSquared(A) <= tolSq
     && prevB.distanceToSquared(B) <= tolSq
@@ -62,7 +62,7 @@ export function recordSolvedSlackRope(slingObj, A, B, L, cargoKey, pts, isIdle) 
   if (!slingObj || !pts || !pts.length) return pts;
   const prevA = slingObj._settledA;
   const prevB = slingObj._settledB;
-  const tolSq = 1e-8;
+  const tolSq = 1e-6;
   const sameEndpoints = isIdle && prevA && prevB
     && slingObj._settledCargoKey === cargoKey
     && prevA.distanceToSquared(A) <= tolSq

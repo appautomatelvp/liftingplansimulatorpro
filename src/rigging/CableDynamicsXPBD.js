@@ -6,6 +6,8 @@ import { computeWindDragAccel, getMaterialBehavior } from './CableMaterialBehavi
 export { CABLE_MATERIAL_PROFILES };
 
 const GRAVITY = 9.81;
+const _tmpD = new THREE.Vector3();
+const _tmpS = new THREE.Vector3();
 
 function finiteVector(value) {
   return value && Number.isFinite(value.x) && Number.isFinite(value.y) && Number.isFinite(value.z);
@@ -81,7 +83,7 @@ export class CableDynamicsXPBD {
     if (index === this.brokenSegment) return;
     const a = this.positions[index];
     const b = this.positions[index + 1];
-    const delta = b.clone().sub(a);
+    const delta = _tmpD.subVectors(b, a);
     const distance = delta.length();
     if (distance < 1e-9) return;
     const constraint = distance - this.segmentLength;
@@ -92,9 +94,9 @@ export class CableDynamicsXPBD {
     const lambda = this._distanceLambda[index];
     const change = (-constraint - alpha * lambda) / (wa + wb + alpha);
     this._distanceLambda[index] += change;
-    const direction = delta.multiplyScalar(1 / distance);
-    a.addScaledVector(direction, -wa * change);
-    b.addScaledVector(direction, wb * change);
+    delta.multiplyScalar(1 / distance);
+    a.addScaledVector(delta, -wa * change);
+    b.addScaledVector(delta, wb * change);
   }
 
   _projectBending(index, dt) {
@@ -133,11 +135,12 @@ export class CableDynamicsXPBD {
   _separateNodePair(i, j, minDistance, minDistanceSq) {
     if (i - j < 3 || (this.brokenSegment != null && j <= this.brokenSegment && i === this.brokenSegment + 1)) return;
     const a = this.positions[i], b = this.positions[j];
-    const delta = a.clone().sub(b);
-    const d2 = delta.lengthSq();
+    const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
     if (d2 >= minDistanceSq) return;
     const weight = this.inverseMasses[i] + this.inverseMasses[j];
     if (weight <= 0) return;
+    const delta = _tmpS.set(dx, dy, dz);
     const distance = Math.sqrt(d2);
     if (distance < 1e-9) {
       const axis = (i + j) % 3;
@@ -149,22 +152,9 @@ export class CableDynamicsXPBD {
   }
 
   _projectSelfCollision() {
-    const minDist = this.radiusM * 2, minDistSq = minDist * minDist, cellSize = Math.max(1e-4, minDist);
-    const buckets = new Map();
-    for (let i = 0; i < this.positions.length; i++) {
-      const a = this.positions[i];
-      const cx = Math.floor(a.x / cellSize), cy = Math.floor(a.y / cellSize), cz = Math.floor(a.z / cellSize);
-      for (let ox = -1; ox <= 1; ox++) {
-        for (let oy = -1; oy <= 1; oy++) {
-          for (let oz = -1; oz <= 1; oz++) {
-            const cands = buckets.get(`${cx + ox},${cy + oy},${cz + oz}`);
-            if (cands) cands.forEach((j) => this._separateNodePair(i, j, minDist, minDistSq));
-          }
-        }
-      }
-      const key = `${cx},${cy},${cz}`;
-      if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push(i);
+    const minDist = this.radiusM * 2, minDistSq = minDist * minDist, n = this.positions.length;
+    for (let i = 3; i < n; i++) {
+      for (let j = 0; j <= i - 3; j++) this._separateNodePair(i, j, minDist, minDistSq);
     }
   }
 
@@ -214,7 +204,7 @@ export class CableDynamicsXPBD {
             this.previous[i].add(this.positions[i].clone().sub(before));
           }
         }
-        this._projectSelfCollision();
+        if (iteration >= iterations - 2) this._projectSelfCollision();
         if (this.pinnedA) this.positions[0].copy(pointA);
         if (this.pinnedB) this.positions[this.segments].copy(pointB);
       }

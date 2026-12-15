@@ -7,6 +7,7 @@ import {
 import { resolveLiftDatumMode, computeControlOffsetAboveRoof } from '../../core/UnifiedLiftDatumSolver.js';
 import { applyHookDrivenMotionStep } from './choreography/PhysicsDrivenDemoAdapter.js';
 import { createChassisLandingDemoBridge } from './choreography/ChassisLandingDemoBridge.js';
+import { applyAntiCullAndBounds } from './choreography/DemoPrewarmAndAntiCull.js';
 
 function getActiveStsSuite(win) {
   const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
@@ -39,7 +40,10 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   const applyStsRigPose = (locked, flippersDeg) => {
     const st = getState?.(), suite = getActiveStsSuite(getWin?.());
     if (st) { st.stsTwistlocksLocked = Boolean(locked); st.stsFlippersDown = flippersDeg < 90; }
-    if (suite?.setState) suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
+    if (suite?.setState) {
+      suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
+      applyAntiCullAndBounds(getWin?.()?.spreaderRootGroup, { forceAll: true });
+    }
   };
 
   const startParabolicTransferCycle = ({

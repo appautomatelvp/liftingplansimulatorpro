@@ -141,15 +141,16 @@
                 slingObj._ropeSimCargoKey = cargoKey;
                 slingObj._settledFrames = 0;
             }
-            const isIdleState = !!(state.poseLock && Math.abs(phy.cargoVel?.y || 0) < 0.01 && Math.abs(phy.cargoVel?.x || 0) < 0.01);
+            const isIdleState = !!(Math.abs(phy.cargoVel?.y || 0) < 0.015 && Math.abs(phy.cargoVel?.x || 0) < 0.015 && Math.abs(phy.cargoVel?.z || 0) < 0.015);
             const settledCached = (typeof RIG !== 'undefined' && RIG.tryReuseSettledSlackRope)
                 ? RIG.tryReuseSettledSlackRope(slingObj, A, B, L, cargoKey, isIdleState)
                 : null;
             if (settledCached) {
                 return settledCached;
             }
+            const xpbdIters = (state.demoActive && (state.renderPerf?.level ?? 2) < 1) ? 8 : 14;
             const result = slingObj.ropeSim.step(1 / 60, A, B, {
-                iterations: 14,
+                iterations: xpbdIters,
                 collide: (point, index, radius) => collide(point, slingObj.ropeSim.previous[index], radius)
             });
             result[0].copy(A);
@@ -171,6 +172,10 @@
             };
             const end = pointB;
             slingObj.group.visible = true;
+            if (state.demoActive && !meta.broken && (phy.cables?.length || 0) >= 6 && slingObj.linkInstances?.count > 0 && slingObj.pathPoints?.length >= 2) {
+                slingObj._demoTick = ((slingObj._demoTick || 0) + 1) | 0;
+                if (((slingObj._demoTick + (meta.index || 0) + (meta.role === 'upper' ? 1 : 0)) & 1) === 1) return;
+            }
             const chord = pointA.distanceTo(end);
             const ropeR = 0.024;
             const cable = (phy.cables || []).find(c => c.role === meta.role && c.index === meta.index);
@@ -307,7 +312,7 @@
             if (typeof RIG !== 'undefined' && RIG.recordStaticSlingDraw) {
                 RIG.recordStaticSlingDraw({
                     slingObj, pointA, end, renderLen, look, diaMm: diaForCache,
-                    physicallyTaut, beamResting, meta, state, actualTension
+                    physicallyTaut, beamResting, meta, state, actualTension, angleDanger: Boolean(cable?._angleDanger)
                 });
             }
 

@@ -122,7 +122,7 @@ export function createDemoCameraRig() {
     return true;
   };
 
-  const step = ({ dt = 1 / 60, paused = false, cue = {}, beat = {}, shotOverride = null, camera = null, controls = null, state = null, phy = null } = {}) => {
+  const step = ({ dt = 1 / 60, paused = false, cue = {}, beat = {}, shotOverride = null, cinemaBeat = null, camera = null, controls = null, state = null, phy = null } = {}) => {
     const bass = clamp(Number(beat?.bass) || 0, 0, 1);
     const t = Number(beat?.timeSec) || 0;
     const mode = cue?.camMode || shotOverride?.camMode || 'fly';
@@ -159,8 +159,9 @@ export function createDemoCameraRig() {
     }
     let wantDist = presetName === 'TWISTLOCK_MACRO'
       ? Math.max(presetCfg.minDist, presetCfg.macroDistM || 2.6)
-      : Math.max(presetCfg.minDist || 4.0, frustum.fitDist * wantDistMult);
-    if (presetCfg.maxDist) wantDist = Math.min(presetCfg.maxDist, wantDist);
+      : Math.max(presetCfg.minDist || 4.0, frustum.fitDist * wantDistMult, cinemaBeat?.minWideDistM || 0);
+    if (presetCfg.maxDist && !(cinemaBeat?.minWideDistM > 0)) wantDist = Math.min(presetCfg.maxDist, wantDist);
+    wantDist *= (cinemaBeat?.beatDollyScale || 1.0);
 
     const wantPitch = clamp(cue?.pitchTarget ?? 0.30, MIN_SAFE_PITCH, MAX_SAFE_PITCH);
     const focus = resolveFocusPoint(cue, state, phy, frustum);

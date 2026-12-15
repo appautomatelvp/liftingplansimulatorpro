@@ -6,6 +6,9 @@ import { createDemoSceneActions } from './DemoSceneActions.js';
 import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
 import { createTraitDrivenDemoRunner } from './choreography/TraitDrivenDemoRunner.js';
+import { prepareDemoSceneBeforeStart, restoreDemoSharpnessLocks, createThrottledAssemblyBoundsCache } from './choreography/DemoPrewarmAndAntiCull.js';
+import { createDemoSmartOverlayScheduler } from './choreography/DemoSmartOverlayScheduler.js';
+import { createDemoBeatCinemaDirector } from './choreography/DemoBeatCinemaDirector.js';
 
 export const DEMO_HUD_THROTTLE_MS = 100;
 
@@ -18,6 +21,10 @@ export function createDemoDirector({
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
   const traitRunner = createTraitDrivenDemoRunner({ getState: () => getState(), getPhy: () => getPhy(), getWin: () => (typeof window !== 'undefined' ? window : null), sceneActions, isMuted: () => audioMode === 'muted' });
+  const overlaySched = createDemoSmartOverlayScheduler({ sceneActions });
+  const beatDirector = createDemoBeatCinemaDirector();
+  const boundsCache = createThrottledAssemblyBoundsCache({ strideFrames: 10 });
+  let prewarmSnap = null;
 
   let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = DEFAULT_DEMO_DURATION_SEC;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
@@ -80,13 +87,10 @@ export function createDemoDirector({
     const nextChap = cue.chapter ?? currentChapterIdx;
     if (nextChap !== currentChapterIdx) reclaimCameraForNewChapter(nextChap);
     currentCue = cue;
-    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); }
+    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); overlaySched.scheduleForAction(cue.action, cue.params); }
     catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
-    if (cue.action === 'cutDynamicCable') {
-      camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
-    }
-    configureDemoCameraHandsOff(lastCtx);
-    emitState();
+    if (cue.action === 'cutDynamicCable') camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
+    configureDemoCameraHandsOff(lastCtx); emitState();
   };
 
   const syncTimelineToTrackDuration = (durSec) => {
@@ -102,12 +106,13 @@ export function createDemoDirector({
     active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
-    traitRunner.prepareForStart(scriptDurationSec);
-
-    sceneActions.captureWorkspaceSnapshot?.(lastCtx);
-    snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
-    const st = getState();
-    if (st) st.demoActive = true;
+    const comp = traitRunner.prepareForStart(scriptDurationSec);
+    beatDirector.reset(comp?.traits || getState() || {}); boundsCache.markDirty();
+    sceneActions.captureWorkspaceSnapshot?.(lastCtx); snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
+    overlaySched.onDemoEnter();
+    const w = typeof window !== 'undefined' ? window : null;
+    prewarmSnap = (await prepareDemoSceneBeforeStart({ win: w, camera: lastCtx.camera, maxWaitMs: 650 }))?.snap || null;
+    const st = getState(); if (st) st.demoActive = true;
     if (typeof document !== 'undefined') document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');
 
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
@@ -131,10 +136,8 @@ export function createDemoDirector({
   const jumpToChapter = (chapterIndex) => {
     if (!active || !activeChapters[chapterIndex]) return false;
     const ch = activeChapters[chapterIndex];
-    audio.seek(ch.tSec);
-    nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
-    reclaimCameraForNewChapter(chapterIndex);
-    traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
+    audio.seek(ch.tSec); nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
+    reclaimCameraForNewChapter(chapterIndex); traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
     if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});
     fireCue(activeCues[nextCueIdx]); nextCueIdx++; emitState(); return true;
   };
@@ -144,6 +147,7 @@ export function createDemoDirector({
     active = false; paused = false; userOverrideChapter = -1;
     audio.stop(220); cc0Audio.stop(); detachInteractionListeners();
     const st = getState(); if (st) st.demoActive = false;
+    restoreDemoSharpnessLocks(prewarmSnap, { win: typeof window !== 'undefined' ? window : null, camera: lastCtx.camera }); prewarmSnap = null;
     if (typeof document !== 'undefined') document.body?.classList?.remove('demo-cinema-active', 'demo-mode-active');
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') { simAudio.setMuted(prevMutedSimAudio); prevMutedSimAudio = null; }
@@ -151,7 +155,7 @@ export function createDemoDirector({
       try { traitRunner.stopAndRestore(); (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
       catch (err) { console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err); }
     }
-    emitState(); return true;
+    overlaySched.onDemoExit(); emitState(); return true;
   };
 
   audio.onEnded(() => { if (active) stop({ restore: true }); });
@@ -165,11 +169,11 @@ export function createDemoDirector({
     const baseCue = currentCue || activeCues[0] || {};
     const presetOv = sceneActions.getActiveCameraPresetOverride?.() || null;
     const effCue = presetOv ? { ...baseCue, camPreset: presetOv, focusMode: presetOv === 'TWISTLOCK_MACRO' ? 'twistlock' : (presetOv === 'TOUCHDOWN_PRECISION' ? 'touchdown' : baseCue.focusMode) } : baseCue;
-    return camRig.step({
-      dt, paused, cue: effCue, beat: lastBeat,
-      shotOverride: traitRunner.getCurrentShotOverride({ userOverriding: userOverrideChapter === currentChapterIdx }),
-      camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
-    });
+    const shotOv = traitRunner.getCurrentShotOverride({ userOverriding: userOverrideChapter === currentChapterIdx });
+    const w = typeof window !== 'undefined' ? window : null;
+    const sph = boundsCache.sample(w?.sceneRenderer?.scene || null, w);
+    const cinemaBeat = beatDirector.step({ dt, desiredShotId: shotOv?.shotId || null, beat: lastBeat, sphereRadius: sph.radius, fovDeg: camera?.fov || 45, aspect: camera?.aspect || (16 / 9), userOverriding: userOverrideChapter === currentChapterIdx });
+    return camRig.step({ dt, paused, cue: effCue, beat: lastBeat, shotOverride: shotOv, cinemaBeat, camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy() });
   };
 
   const onFrame = (dt = 1 / 60, ctx = null) => {
@@ -178,19 +182,12 @@ export function createDemoDirector({
     if (ctx?.envManager) lastCtx.envManager = ctx.envManager;
     if (!active) return false;
     if (!snapCaptured && (lastCtx.camera || lastCtx.controls)) {
-      sceneActions.captureCameraPoseIfMissing?.(lastCtx);
-      snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
-      configureDemoCameraHandsOff(lastCtx);
-      attachInteractionListeners(lastCtx);
+      sceneActions.captureCameraPoseIfMissing?.(lastCtx); snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
+      configureDemoCameraHandsOff(lastCtx); attachInteractionListeners(lastCtx);
     }
-
-    const beat = audio.sampleBeatEnergy();
-    lastBeat = beat;
+    const beat = audio.sampleBeatEnergy(); lastBeat = beat;
     const liveDur = audio.getDuration();
-    if (Math.abs(liveDur - scriptDurationSec) > 1.5 && liveDur >= 60) {
-      syncTimelineToTrackDuration(liveDur);
-      emitState();
-    }
+    if (Math.abs(liveDur - scriptDurationSec) > 1.5 && liveDur >= 60) { syncTimelineToTrackDuration(liveDur); emitState(); }
     const t = beat.timeSec, duration = scriptDurationSec;
 
     if (!paused) {
@@ -205,10 +202,11 @@ export function createDemoDirector({
       }
       sceneActions.stepTransitions?.(dt);
       traitRunner.step(dt, NaN);
+      overlaySched.step(dt);
       const act1End = activeChapters[1]?.tSec || 16.5;
       if (currentChapterIdx === 0 && t < act1End) {
         timeLapseAccum += dt;
-        if (timeLapseAccum >= 0.04) {
+        if (timeLapseAccum >= 0.15) {
           timeLapseAccum = 0;
           sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
         }
@@ -238,7 +236,7 @@ export function createDemoDirector({
     isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => activeChapters, getCues: () => activeCues,
     isTransportBranch: () => transportBranchActive,
-    getBranchId: () => activeBranchId,
-    getTraitRunner: () => traitRunner
+    getBranchId: () => activeBranchId, getTraitRunner: () => traitRunner,
+    getCinemaDirector: () => beatDirector, getOverlayScheduler: () => overlaySched
   };
 }
