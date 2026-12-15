@@ -1,4 +1,16 @@
-# SafeLift3D v8.1 — Physics Truth & Self-Verifying Pipeline (Pha 0 → Pha 4)
+# SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
+
+- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Pha 5A:** Kiểm toán chống sửa ngưỡng (`V82_INTEGRITY_AUDIT.md`) + Determinism trình duyệt **`0/24` seed lệch** (`FINAL_V82` vs `FINAL_V82_R2`).
+  - [x] **Pha 5B:** SSOT `src/core/ProductionColliderBuilder.js`, `l1_production_bridge.test.js` (`6/6 PASS`), Đo kép `V82_DUAL_PROBE_DIAGNOSTIC.md` (**`14/14` U1 = `0.0 mm`**), `0` contract 1-box thô trên `106/106` asset.
+  - [x] **Pha 5C–5D:** Sửa gốc lệch Collider↔Mesh & `#8/#19/#101/#107`, sửa Oracle U3 Loại B được duyệt (`+6/-3L`) + Mutation Test `l4_oracle_u3_mutation.test.js` (`3/3 PASS`).
+  - [x] **Pha 5F:** Benchmark cảnh nặng (`31` bodies, `p50 = 1.97 ms | p95 = 3.35 ms <= 4.0 ms`) + Chromium Intel Arc `workers=1` `1920×1080` (`52.2 FPS`).
+  - [x] **Pha 5G:** Ablation 4 lớp vá (`V82_ABLATION_REPORT.md`): xóa `-87L` lớp vá chết/xung đột (`PhysicsAuthorityGuard.js`, `clampVehicleNodeAboveFloor`, gỡ hook `SolidCollisionGuard` khỏi Rapier).
+  - [x] **Pha 5E:** Niêm phong & chạy **1 lần duy nhất** Sealed Holdout `201..224` (`sha256: ec4aa9aa...`, commit `9f34e1e`, code đóng băng `316fd53`, 0 sửa code sau khi chạy): Regression **`21/24 PASS`** · Pairwise **`55/55 PASS`** · Sealed Holdout **`18/24 PASS`** (`AAA-U2 = 0`, `AAA-U4 = 0`).
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.1 — Physics Truth & Self-Verifying Pipeline (Pha 0 → Pha 4)
 
 - **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` ĐÃ KHÓA CỨNG LẠI (`LOCK_DIFF_FILES = 0`)**:
   - **Pha 0:** Chẩn đoán gốc + tái hiện Rapier3D WASM (`auto_memory/PHYSICS_ROOT_CAUSE_V81.md`).

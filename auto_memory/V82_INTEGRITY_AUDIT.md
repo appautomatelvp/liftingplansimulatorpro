@@ -64,3 +64,14 @@ Toàn bộ thay đổi `[LOCK-01]` được Founder phê duyệt mở khóa có 
 | `#14` | `pipe` | `PASS` · 0 | `PASS` · 0 | ✅ 100% |
 | `#15` | `42U1` | `PASS` · 0 | `PASS` · 0 | ✅ 100% |
 | `#16..#24` | `22T6/42U1/42P3/22G1/42G1` | `PASS` · 0 (9/9 seeds) | `PASS` · 0 (9/9 seeds) | ✅ 100% |
+
+---
+
+## 4. Cập nhật Chặng 3 (Pha 5D.2–5D.3 + Xác minh Determinism `FINAL_V82` vs `FINAL_V82_R2`)
+- **Phê duyệt sửa Oracle AAA-U3 Loại B (`src/debug/AaaUniversalPhysicsOracle.js`, `+6 / -3` dòng):**
+  - Chỉ bổ sung kiểm tra trạng thái ràng buộc sống (read-only: `liveCargoCables > 0` và `measuredLiftLoadT > 0.1 || liveCargoCables >= 2`) kèm khóa `abnormalUpward = (snap.cargoVelY ?? 0) > 6.0` để vẫn bắt 100% vụ phóng Baumgarte.
+  - **0% thay đổi ngưỡng số học** (`12 mm`, `5% L0`, `0.45 m/frame`, `aspect >= 3.5`), **0% miễn trừ theo tên vật thể**.
+  - **Mutation Test bắt buộc (`test/physics_truth/l4_oracle_u3_mutation.test.js`, `60L`):** **3/3 PASS** (Mutant 1: 0 cáp sống treo lơ lửng `vy=0` → **BẮT ĐỎ**; Mutant 2: 2 cáp sống phóng Baumgarte `vy=+8.5 m/s` → **BẮT ĐỎ**; Treo tĩnh/con lắc hợp lệ → **PASS**).
+- **Đối chiếu Determinism cuối cùng trên code đã đóng băng (`316fd53`):**
+  - Lượt 1 `FINAL_V82` (`28.46 s`) vs Lượt 2 `FINAL_V82_R2` (`28.68 s`): **`21/24 PASS` · `TOTAL_DIFF_SEEDS = 0/24`** (trùng khớp 100% từng seed & từng mẫu đo đến `0.1 mm`).
+- **Trạng thái `[LOCK-01..06]`:** **`LOCK_DIFF_FILES = 0`** suốt toàn bộ Chặng 1, Chặng 2 và Chặng 3 v8.2.

@@ -133,7 +133,7 @@
     "pageErrorCount": 0
   },
   "FINAL_V82": {
-    "timestamp": "2026-12-15T13:17:02.340Z",
+    "timestamp": "2026-12-15T13:18:35.932Z",
     "totals": {
       "seeds": 24,
       "pass": 21,
@@ -144,6 +144,25 @@
       "AAA-U4": 0,
       "failByRule": {
         "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "SEALED_HOLDOUT_V82": {
+    "timestamp": "2026-12-15T13:18:08.264Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 18,
+      "fail": 6,
+      "AAA-U1": 249,
+      "AAA-U2": 0,
+      "AAA-U3": 34,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 5,
         "AAA-U2": 0,
         "AAA-U3": 2,
         "AAA-U4": 0
