@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 08:20 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 160339e feat(v7.2-p3b): wire ultra-thin hooks into DemoDirector, DemoCameraRig, and DemoHudOverlay (9 minutes ago)
+Cập nhật: 2026-12-15 08:24 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 8589c4d feat(v7.2-p4): add 10-combo Port SOP tests, pass AAA Watchdog 4/4 & sync v7.2 memory (4 minutes ago)
 Tổng: 735 file, 137541 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
