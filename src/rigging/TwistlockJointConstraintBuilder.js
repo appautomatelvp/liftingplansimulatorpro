@@ -1,5 +1,6 @@
 // @purpose: Bộ dựng khớp nối Twistlock đúng bậc tự do (P4: 3-4 gù = 1 fixed, 2 gù cạnh = 1 revolute, 1 gù = 1 spherical, 0mm sai số neo, cấm chốt khi hở > 25mm) & phân tách Collision Groups (BODY_SOLID vs LOCK_SOCKET)
 import { rotateVecByQuat } from '../core/TransportPhysicsProfile.js';
+import { resolveIsoCornerHoleOffsets } from '../core/TwistlockAlignmentSolver.js';
 
 export const COLLISION_BITS = Object.freeze({
   FLOOR: 1 << 0,
@@ -45,10 +46,8 @@ function localToWorld(localPt, tf) {
   return { x: tf.position.x + rot.x, y: tf.position.y + rot.y, z: tf.position.z + rot.z };
 }
 
-function cornerLocalOffsets(cargoL) {
-  const hx = cargoL >= 13.0 ? 6.7545 : (cargoL >= 9.0 ? 5.9925 : 2.9265);
-  const hz = 1.1295;
-  return { FL: [hx, hz], FR: [hx, -hz], RL: [-hx, hz], RR: [-hx, -hz] };
+function cornerLocalOffsets(cargoL, trailer = null, isoCode = '') {
+  return resolveIsoCornerHoleOffsets({ cargoL, trailer, isoCode }).corners;
 }
 
 function isSameEdgePair(cA, cB) {
@@ -57,9 +56,9 @@ function isSameEdgePair(cA, cB) {
 }
 
 /** Resolves a single non-overconstrained joint spec from LIVE transforms with 0mm initial anchor error & <= 25mm engagement gate. */
-export function resolveExactTwistlockJointSpec({ lockedCorners = [], cargoL = 6.058, cargoH = 2.591, cargoTf, trailerProfile, trailerTf }) {
+export function resolveExactTwistlockJointSpec({ lockedCorners = [], cargoL = 6.058, cargoH = 2.591, trailer = null, isoCode = '', cargoTf, trailerProfile, trailerTf }) {
   if (!lockedCorners.length || !cargoTf || !trailerTf || !trailerProfile) return null;
-  const map = cornerLocalOffsets(cargoL);
+  const map = cornerLocalOffsets(cargoL, trailer, isoCode);
   const mx = trailerProfile.meshOriginWorld.x, mz = trailerProfile.meshOriginWorld.z;
   const bo = trailerProfile.bodyOrigin, deckY = trailerProfile.deckTopY;
 
@@ -125,10 +124,10 @@ function toSolidColliders(boxes, groupMask) {
   }));
 }
 
-function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask) {
+function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = null, isoCode = '') {
   const seatOff = Number(trProf?.seatOff) || 0;
   if (seatOff <= 0.004) return [];
-  const map = cornerLocalOffsets(cargoL), bo = trProf.bodyOrigin;
+  const map = cornerLocalOffsets(cargoL, trailer, isoCode), bo = trProf.bodyOrigin;
   const mx = trProf.meshOriginWorld.x, mz = trProf.meshOriginWorld.z;
   const padHy = seatOff * 0.5, padCy = trProf.deckTopY - padHy - bo.y;
   return Object.entries(map).map(([cid, [cx, cz]]) => ({
@@ -143,7 +142,7 @@ export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, t
   const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
   const trCols = [
     ...toSolidColliders(trProf.compoundBoxes, COLLISION_GROUPS.TRAILER_SOLID),
-    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID)
+    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID, rig?.trailer || null, state?.isoCode || '')
   ];
   const tcCols = toSolidColliders(tcProf.compoundBoxes, COLLISION_GROUPS.TRACTOR_SOLID);
 
@@ -173,6 +172,8 @@ export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, t
       lockedCorners,
       cargoL: Number(state?.L) || 6.058,
       cargoH: Number(state?.H) || 2.591,
+      trailer: rig?.trailer || null,
+      isoCode: state?.isoCode || '',
       cargoTf: bridge.getTransform('cargo'),
       trailerProfile: trProf,
       trailerTf: bridge.getTransform(trailerId)
@@ -205,6 +206,8 @@ export function syncLiveTwistlockConstraint({ bridge, entry, state, lockedNow = 
       lockedCorners: lockedNow,
       cargoL: Number(state?.L) || 6.058,
       cargoH: Number(state?.H) || 2.591,
+      trailer: entry.rig?.trailer || null,
+      isoCode: state?.isoCode || '',
       cargoTf: bridge.getTransform('cargo'),
       trailerProfile: entry.trProf,
       trailerTf: bridge.getTransform(entry.trailerId)

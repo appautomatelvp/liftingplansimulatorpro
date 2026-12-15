@@ -1,38 +1,38 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 20:56
-- **Nhánh làm việc:** `feat/safelift3d-v8-3-realistic-chassis-landing` (commit gốc gần nhất: `86e7f00`)
+- **Ngày xuất:** 2026-12-15 21:29
+- **Nhánh làm việc:** `feat/safelift3d-v8-4-twistlock-zero-offset` (commit gốc gần nhất: `21060ad`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
-- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (110/110 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (111/111 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
-# SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
+# SafeLift3D v8.4 — Zero-Offset Trailer Twistlock & Corner Casting Alignment
 
-- **STATUS:** `DONE (AWAITING FOUNDER REVIEW ON /app/ & DEMO BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-3-realistic-chassis-landing` (từ `main` @ `86e7f00`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
-  - [x] **Phần 1:** Lõi SI thuần `src/core/demo/ChassisLandingProfile.js` (`208L`, 0 DOM/Three.js) phân tách hạ bãi đất (4 pha) vs hạ rơ-moóc xương (7 pha + trễ quán tính 2-DOF `0.10–0.14 s` Headblock↔Container + Over-Travel Slack-Off + Landing Pin + Backlash + Separation Rebound).
-  - [x] **Phần 2:** Nâng cấp `src/core/TrailerSuspensionPhysics.js` (`184L`) & `TrailerSuspensionVisualRig.js` (`161L`) hỗ trợ tải kép 2 giai đoạn `cargoMassKg + spreaderSeatedMassKg` (bánh khóa cứng `Y = 0`); dựng `src/rigging/StsLandingPinAndSlackController.js` (`179L`) + gắn hook `<= 4L` vào `StsSpreaderSeating.js` (`249L`) & `StsHeadblockAndTwistlock.js` (`240L`) chạy cho cả thao tác tay `/app/` lẫn Demo.
-  - [x] **Phần 3:** Thêm góc máy `CHASSIS_BOLSTER_SIGHTLINE` (`DemoShotGrammar.js` `142L`, `<= 0.22 rad/s`, tôn trọng Mouse Override), 2 âm thanh Web Audio CC0 `steel_bolster_graze` & `landing_pin_seat` (`DemoMechanicalAudioCues.js` `198L`), cầu nối `ChassisLandingDemoBridge.js` (`227L`) + hook `<= 4L` vào `DemoStsAndParabolicRunner.js` (`238L`), `DemoSmoothTransitions.js` (`249L`) & `TraitDrivenDemoRunner.js` (`240L`).
-  - [x] **Phần 4:** Kiểm chứng định lượng `test/physics_truth/l2_chassis_landing_interaction.test.js` (`178L`): `npm run test:physics` **44/44 PASS (`p95 = 3.219 ms <= 4.0 ms`)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật @ `1920×1080`)**, `./scripts/auto_verify.ps1` **6/6 PASS (110/110 Vitest + Build + Dist Hygiene)**, `LOCK_DIFF_FILES = 0`.
+- **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF ON artifacts/v84_twistlock_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-4-twistlock-zero-offset` (từ `main` @ `21060ad`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Phần 1:** Truy gốc 4 nguyên nhân (`ISO_TANK_20FT_DROPFRAME` lệch `500 mm`, Raycast chấp nhận hit tụt `-340 mm` xuống thanh đèn hậu `LONG VEHICLE`, bất đồng `cargoBottomY` 3 nơi, `evaluatePerTrailerContact` dùng tâm phủ bì thay tâm bolster làm nảy giả `+25 mm`) & dựng SSOT thuần SI `src/core/TwistlockAlignmentSolver.js` (`154L`, 0 DOM/Three.js).
+  - [x] **Phần 2:** Dựng `src/graphics/TrailerTwistlockPlacementHelper.js` (`184L`) ẩn 100% gù tĩnh trên đủ 17 `.glb` rơ-moóc (dùng `rawDeckY`, bảo toàn cọc gỗ `LOGGING_POLE_BOLSTER` & máng cuộn `STEEL_COIL_WELL`), nối mỏng vào `TractorTrailerCoupler.js` (`198L`), `TrailerTwistlockVisuals.js` (`198L`), `TransportRigBuilder.js` (`201L`), `TrailerSuspensionVisualRig.js` (`164L`), `TransportMultibodyPhysics.js` (`219L`), đồng bộ collider vật lý (`TransportPhysicsProfile.js` `242L`, `TwistlockJointConstraintBuilder.js` `223L`).
+  - [x] **Phần 3:** Viết `test/v84_twistlock_17trailers_alignment.test.js` (`140L`) & E2E `e2e/v84_twistlock_visual_audit.spec.js` (`143L`) → **6/6 tổ hợp đo trực tiếp 3D `0.00 mm` ngang / `0.00 mm` dọc / `0` gù tĩnh sót** + chụp 6 ảnh macro cận cảnh đuôi moóc tại `artifacts/v84_twistlock_audit/`; `npm run test:physics` **44/44 PASS**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**, `./scripts/auto_verify.ps1` **6/6 PASS (111/111 Vitest)**.
 
 ---
 
-## (Lưu trữ mốc trước) SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
+## (Lưu trữ mốc trước) SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
 
+- **STATUS:** `MERGED TO main (21060ad) · TAG stable-v8.3-chassis-landing · LIVE safelift3d.com` — **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
 
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-15 13:53:04
+- **Thời điểm kiểm định:** 2026-12-15 14:26:14
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 305 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 77 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 68 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 91 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 308 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 76 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 66 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 100 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

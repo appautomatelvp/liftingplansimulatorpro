@@ -129,7 +129,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
       if (suspRig && !bridge.ready && phy?.cargoPos) {
         const cH = Number(state?.H) || 2.591, fp = entry.rig.transform?.deckFootprintWorld || suspRig.deckFootprintWorld;
-        const trCx = fp ? (fp.minX + fp.maxX) * 0.5 : (entry.rig.transform?.rigPos?.[0] || 0), trCz = fp ? (fp.minZ + fp.maxZ) * 0.5 : (entry.rig.transform?.rigPos?.[2] || 0);
+        const trCx = suspRig.bolsterCenterWorld?.[0] ?? entry.rig.transform?.rigPos?.[0] ?? 0, trCz = suspRig.bolsterCenterWorld?.[1] ?? entry.rig.transform?.rigPos?.[2] ?? 0;
         const ct = evaluatePerTrailerContact({ trailer: { centerX: trCx, centerZ: trCz, deckFootprint: fp, baseSupportY: (Number(entry.rig.transform?.deckY) || 1.45) + 0.04, heaveY: suspRig.state.heaveY, lengthM: entry.rig.trailer?.dimsM?.L || 12.2, widthM: entry.rig.trailer?.dimsM?.W || 2.438 }, cargo: { cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY: Number(phy.cargoPos.y) - cH * 0.5, cargoL: Number(state?.L) || 6.058, cargoW: Number(state?.W) || 2.438, massT: Number(state?.weight) || 24, cogOffsetXM: Number(state?.cogX) || 0, cogOffsetZM: Number(state?.cogZ) || 0 } });
         if (Math.abs(ct.effectiveLoadT - suspRig.state.targetLoadT) > 0.25 || Math.abs(ct.leverX - suspRig.state.cogOffsetXM) > 0.05) suspRig.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ });
         suspRig.step(dt);
@@ -197,7 +197,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     const cH = Number(state?.H) || 2.591, cargo = { cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY: Number(phy.cargoPos.y) - cH * 0.5, cargoL: Number(state?.L) || 6.058, cargoW: Number(state?.W) || 2.438, massT: Number(state?.weight) || 24, cogOffsetXM: Number(state?.cogX) || 0, cogOffsetZM: Number(state?.cogZ) || 0 };
     for (const r of Object.values(rigs)) {
       if (!r?.step) continue;
-      const fp = r.deckFootprintWorld, cx = fp ? (fp.minX + fp.maxX) * 0.5 : 0, cz = fp ? (fp.minZ + fp.maxZ) * 0.5 : 0;
+      const fp = r.deckFootprintWorld, cx = r.bolsterCenterWorld?.[0] ?? (fp ? (fp.minX + fp.maxX) * 0.5 : 0), cz = r.bolsterCenterWorld?.[1] ?? (fp ? (fp.minZ + fp.maxZ) * 0.5 : 0);
       const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY + 0.04, heaveY: r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
       if (Math.abs(ct.effectiveLoadT - r.state.targetLoadT) > 0.25 || Math.abs(ct.leverX - r.state.cogOffsetXM) > 0.05) r.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ });
       r.step(dt);

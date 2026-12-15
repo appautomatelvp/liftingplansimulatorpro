@@ -85,10 +85,12 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   });
 
   let linkedTwistlocks = [];
+  let lockRefOffsetY = 0;
   const baseLockYs = new WeakMap();
 
-  const bindTwistlockNodes = (nodes = []) => {
+  const bindTwistlockNodes = (nodes = [], { relativeToInitial = false } = {}) => {
     linkedTwistlocks = Array.isArray(nodes) ? nodes.filter(Boolean) : [];
+    lockRefOffsetY = relativeToInitial ? suspState.offsetY : 0;
     for (let i = 0; i < linkedTwistlocks.length; i++) {
       const n = linkedTwistlocks[i];
       if (!baseLockYs.has(n)) baseLockYs.set(n, n.position?.y || 0);
@@ -110,7 +112,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     for (let i = 0; i < linkedTwistlocks.length; i++) {
       const n = linkedTwistlocks[i];
       if (!n?.position) continue;
-      n.position.y = (baseLockYs.get(n) ?? n.position.y) + clampedY;
+      n.position.y = (baseLockYs.get(n) ?? n.position.y) + (clampedY - lockRefOffsetY);
     }
   };
 
@@ -143,6 +145,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     slotId: opts.slotId || 'A',
     baseSupportY: Number(opts.baseSupportY) || 1.45,
     deckFootprintWorld: opts.deckFootprintWorld || null,
+    bolsterCenterWorld: Array.isArray(opts.bolsterCenterWorld) ? opts.bolsterCenterWorld : null,
     wheelsAxlesGroup,
     chassisSprungGroup,
     wheelMeshCount: wheelMeshes.length,

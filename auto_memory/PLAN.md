@@ -1,6 +1,15 @@
-# SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
+# SafeLift3D v8.4 — Zero-Offset Trailer Twistlock & Corner Casting Alignment
 
-- **STATUS:** `DONE (AWAITING FOUNDER REVIEW ON /app/ & DEMO BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-3-realistic-chassis-landing` (từ `main` @ `86e7f00`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+- **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF ON artifacts/v84_twistlock_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-4-twistlock-zero-offset` (từ `main` @ `21060ad`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Phần 1:** Truy gốc 4 nguyên nhân (`ISO_TANK_20FT_DROPFRAME` lệch `500 mm`, Raycast chấp nhận hit tụt `-340 mm` xuống thanh đèn hậu `LONG VEHICLE`, bất đồng `cargoBottomY` 3 nơi, `evaluatePerTrailerContact` dùng tâm phủ bì thay tâm bolster làm nảy giả `+25 mm`) & dựng SSOT thuần SI `src/core/TwistlockAlignmentSolver.js` (`154L`, 0 DOM/Three.js).
+  - [x] **Phần 2:** Dựng `src/graphics/TrailerTwistlockPlacementHelper.js` (`184L`) ẩn 100% gù tĩnh trên đủ 17 `.glb` rơ-moóc (dùng `rawDeckY`, bảo toàn cọc gỗ `LOGGING_POLE_BOLSTER` & máng cuộn `STEEL_COIL_WELL`), nối mỏng vào `TractorTrailerCoupler.js` (`198L`), `TrailerTwistlockVisuals.js` (`198L`), `TransportRigBuilder.js` (`201L`), `TrailerSuspensionVisualRig.js` (`164L`), `TransportMultibodyPhysics.js` (`219L`), đồng bộ collider vật lý (`TransportPhysicsProfile.js` `242L`, `TwistlockJointConstraintBuilder.js` `223L`).
+  - [x] **Phần 3:** Viết `test/v84_twistlock_17trailers_alignment.test.js` (`140L`) & E2E `e2e/v84_twistlock_visual_audit.spec.js` (`143L`) → **6/6 tổ hợp đo trực tiếp 3D `0.00 mm` ngang / `0.00 mm` dọc / `0` gù tĩnh sót** + chụp 6 ảnh macro cận cảnh đuôi moóc tại `artifacts/v84_twistlock_audit/`; `npm run test:physics` **44/44 PASS**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**, `./scripts/auto_verify.ps1` **6/6 PASS (111/111 Vitest)**.
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
+
+- **STATUS:** `MERGED TO main (21060ad) · TAG stable-v8.3-chassis-landing · LIVE safelift3d.com` — **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
   - [x] **Phần 1:** Lõi SI thuần `src/core/demo/ChassisLandingProfile.js` (`208L`, 0 DOM/Three.js) phân tách hạ bãi đất (4 pha) vs hạ rơ-moóc xương (7 pha + trễ quán tính 2-DOF `0.10–0.14 s` Headblock↔Container + Over-Travel Slack-Off + Landing Pin + Backlash + Separation Rebound).
   - [x] **Phần 2:** Nâng cấp `src/core/TrailerSuspensionPhysics.js` (`184L`) & `TrailerSuspensionVisualRig.js` (`161L`) hỗ trợ tải kép 2 giai đoạn `cargoMassKg + spreaderSeatedMassKg` (bánh khóa cứng `Y = 0`); dựng `src/rigging/StsLandingPinAndSlackController.js` (`179L`) + gắn hook `<= 4L` vào `StsSpreaderSeating.js` (`249L`) & `StsHeadblockAndTwistlock.js` (`240L`) chạy cho cả thao tác tay `/app/` lẫn Demo.
   - [x] **Phần 3:** Thêm góc máy `CHASSIS_BOLSTER_SIGHTLINE` (`DemoShotGrammar.js` `142L`, `<= 0.22 rad/s`, tôn trọng Mouse Override), 2 âm thanh Web Audio CC0 `steel_bolster_graze` & `landing_pin_seat` (`DemoMechanicalAudioCues.js` `198L`), cầu nối `ChassisLandingDemoBridge.js` (`227L`) + hook `<= 4L` vào `DemoStsAndParabolicRunner.js` (`238L`), `DemoSmoothTransitions.js` (`249L`) & `TraitDrivenDemoRunner.js` (`240L`).
