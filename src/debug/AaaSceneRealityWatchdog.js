@@ -223,6 +223,9 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
   };
 
   win.__SAFELIFT_AAA_WATCHDOG__ = api;
-  if (/[?&]aaa_probe=1(?:&|$)/.test(String(win.location?.search || ''))) start({ scenario: 'url_probe', actOrPhase: 'boot' });
+  if (/[?&]aaa_probe=1(?:&|$)/.test(String(win.location?.search || ''))) {
+    start({ scenario: 'url_probe', actOrPhase: 'boot' });
+    import('./AaaSubMeshAndJointAuditor.js').then((m) => m.installAaaSubMeshAndJointAuditor?.({ runtime, win, THREE })).catch(() => {});
+  }
   return api;
 }
