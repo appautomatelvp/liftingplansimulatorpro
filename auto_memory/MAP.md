@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 20:26 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 9f34e1e chore(v8.2): seal 24-seed Holdout manifest (201..224, sha256 ec4aa9aa) BEFORE running Pha 5E.3 (10 minutes ago)
+Cập nhật: 2026-12-15 20:32 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 6844480 chore(v8.2): finalize Stage 3 reports, Sealed Holdout 201..224 audit, 109/109 Vitest & GEMINI_CLAUDE pack sync (6 minutes ago)
 Tổng: 800 file, 160927 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
