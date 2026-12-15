@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 16:57 | Nhánh: feat/safelift3d-v8-0-emergent-physics-and-chaos-qa | Commit cuối: 20f94a2 feat(v7.5-v7.7): gravity beam rest, family-specific destruction, kinetic energy tiers, 11-rule Game QA watchdog & double-sided ISO shells (2 hours ago)
-Tổng: 773 file, 143982 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 17:28 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 85a118a feat(v8.0): emergent single-truth physics, gravity-plane cables, multi-part crate destruction, Chaos Fuzzer & CLAUDE_GEMINI pack (31 minutes ago)
+Tổng: 773 file, 143999 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -135,8 +135,8 @@ Tổng: 773 file, 143982 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/auto_export_context.ps1` | 170 | Gom gọn ngữ cảnh dự án + luật + [LOCKED] + file code mục tiêu thành 1 file duy nhất (_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md) để hỏi/kiểm thử độc lập trên Claude/Gemini Web (đã che email/Cloud cá nhân) |
 | `scripts/auto_export_kit_sync.ps1` | 133 | Gom toàn bộ file nâng cấp dùng chung của AI Start Kit Pro V8.2 từ dự án hiện tại vào _KIT_UPGRADE_SYNC/ (kèm SYNC_MANIFEST.md, loại sạch 100% file & chuỗi đặc thù dự án) |
 | `scripts/auto_handoff.ps1` | 67 | Ghi trạm tiếp sức phiên (auto_memory/HANDOFF.md) để đổi tài khoản Gmail Antigravity không bị đứt mạch suy nghĩ |
-| `scripts/auto_log.ps1` | 41 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên), cập nhật MAP & CANVAS_BRIDGE_BLUEPRINT (khi cần). |
-| `scripts/auto_map.ps1` | 167 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
+| `scripts/auto_log.ps1` | 44 | GHI NHẬT KÝ THAY ĐỔI vào auto_memory/HISTORY.md (mới nhất ở trên), cập nhật MAP & CANVAS_BRIDGE_BLUEPRINT (khi cần). |
+| `scripts/auto_map.ps1` | 166 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
 | `scripts/auto_sync_brain.ps1` | 282 | Tự động đồng bộ ảnh chụp dự án (AUTO_SNAPSHOT), brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai mỗi khi git commit (fail-safe tuyệt đối, không bao giờ làm lỗi commit) |
 | `scripts/auto_sync_brain.sh` | 88 | Đồng bộ auto_memory/brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux, fail-safe luôn exit 0) |
 | `scripts/auto_verify.ps1` | 145 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E 4 workers @ 1080p) kèm % + ETA & âm báo beep |
@@ -152,7 +152,7 @@ Tổng: 773 file, 143982 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/manual_sync_brain_git.ps1` | 122 | Sao lưu thủ công có kiểm duyệt (Cỗ máy thời gian Git) cho Kho Trung Tâm Bộ Não Thứ Hai (hiển thị diff -> hỏi xác nhận Y/N -> commit & push GitHub Private Repo) |
 | `scripts/merge_v73_audit.mjs` | 114 | Gom 3 shard JSON (group_A/B/C) kiểm toán v7.3 thành 1 báo cáo duy nhất auto_memory/REALITY_3D_AUDIT_V73.md (báo lỗi đỏ nếu thiếu bất kỳ nhóm nào) |
 | `scripts/playwright_progress_reporter.mjs` | 118 | Custom Playwright Progress Reporter non-TTY (in thanh % + ETA theo thời gian thực & gom shard AAA JSON thành 1 báo cáo AAA_DEFECT_REPORT.md tại main process) |
-| `scripts/sync_claude_gemini_pack.ps1` | 196 | Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch CLAUDE_GEMINI/ (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Claude & Gemini ngoài |
+| `scripts/sync_claude_gemini_pack.ps1` | 211 | Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch auto_memory/GEMINI_CLAUDE_*.md (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Gemini, Claude & Cursor ngoài |
 | `scripts/sync_v50_3d_assets.mjs` | 224 | Giải nén, nén chuẩn Meshopt+WebP (bảo toàn 100% hình học SI) 63 file GLB (STS/Trailer/Tractor) & sinh catalog SI sạch thương hiệu |
 | `scripts/v80_contact_sheet_builder.mjs` | 117 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
 | `scripts/vitest_progress_reporter.mjs` | 119 | Custom Vitest Progress Reporter tương thích non-TTY (in thanh % + ETA từng mốc 1.5s & Top 5 file test chậm nhất cuối phiên) |
