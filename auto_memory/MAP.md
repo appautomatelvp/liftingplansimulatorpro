@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 21:29 | Nhánh: feat/safelift3d-v8-4-twistlock-zero-offset | Commit cuối: 21060ad Gop feat/safelift3d-v8-3-realistic-chassis-landing : SafeLift3D v8.3: realistic 7-phase chassis landing, 2-DOF inertia lag, over-travel slack-off & landing pin interlock (23 minutes ago)
-Tổng: 808 file, 162344 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 22:01 | Nhánh: feat/safelift3d-v8-5-smart-ui-consolidation | Commit cuối: cda1ec3 Gop feat/safelift3d-v8-4-twistlock-zero-offset : SafeLift3D v8.4: SSOT TwistlockAlignmentSolver 0.00mm alignment, 100% static twistlock hide across 17 trailers & 6-combo visual audit (27 minutes ago)
+Tổng: 811 file, 163015 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -113,6 +113,7 @@ Tổng: 808 file, 162344 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v82_dual_probe_diagnostic.spec.js` | 177 | Bộ đo kép chẩn đoán Pha 5B.3 trên Chromium thật (không sửa ngưỡng Oracle): đo (i) Collider×Collider, (ii) Mesh×Mesh, (iii) Lệch Collider↔Mesh cho toàn bộ cụm U1 & dump body/joint/authority cho U3 -> auto_memory/V82_DUAL_PROBE_DIAGNOSTIC.md |
 | `e2e/v82_heavy_scene_fps.spec.js` | 90 | Đo FPS thực tế trên Chromium Intel Arc 1920x1080 (chạy đơn luồng --workers=1, Pha 5F) trên cảnh nặng (2 rơ-moóc + 2 đầu kéo + H-Beam + 42G1 + đứt cáp Rapier + XPBD) và xuất artifacts/v82_heavy_fps.json |
 | `e2e/v84_twistlock_visual_audit.spec.js` | 143 | Kiểm định trực quan 3D thực tế 1920x1080 cho v8.4 trên 6 tổ hợp Rơ-moóc × Container: đo lệch lỗ Corner Casting <=5mm, 0 gù tĩnh sót & chụp cận cảnh đuôi moóc lưu artifacts/v84_twistlock_audit/ |
+| `e2e/v85_ui_consolidation_and_contrast.spec.js` | 213 | Kiểm định E2E v8.5 @ 1920x1080 — độ tương phản WCAG AA (>=4.5:1) Dark Studio & Light CAD, đồng nhất chiều cao nút, 0px chồng lấn, giảm >=30% nút & ẩn/hiện ngữ cảnh |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -190,7 +191,7 @@ Tổng: 808 file, 162344 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 116 |  |
+| `src/app/boot.js` | 118 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -716,12 +717,14 @@ Tổng: 808 file, 162344 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/iso_anatomy_inspector.css` | 151 | Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout |
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
+| `src/styles/ui_design_tokens_v85.css` | 220 | Bộ Design Tokens v8.5 đồng nhất kích thước nút (32px Top / 28px Dock) & tương phản WCAG AA (>=4.5:1) trên cả Dark Studio và Light CAD |
 | `src/styles/unified_popup_system.css` | 227 | Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) |
 | `src/styles/workspace_16x9_dock.css` | 160 | Bố cục Workspace 16:9 rộng thoáng (>=72% viewport 3D) & Floating Dock Smart Toggle Buttons (Flipper, Twistlock, Cycle Size, Màu tương phản) |
 | `src/telemetry/sensor-engine/SensorEngine.js` | 185 |  |
 | `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
 | `src/ui/ContainerAnatomyAppBridge.js` | 159 | Cầu nối mỏng kích hoạt Interactive Anatomy Inspector (Hover giải mã + Chú thích toàn bộ ISO Callout) cho cả /academy/ và /app/ |
 | `src/ui/ContainerAnatomyInspectorUi.js` | 240 | Giao diện Interactive Anatomy Inspector (Hover 30Hz né Bounding Box >=36px + SVG Leader Line + Giải mã Mod-11 + Đổi tem/Seal động + ISO Callout) cho /academy/ & /app/ |
+| `src/ui/ContextualControlConsolidator.js` | 236 | Quy hoạch 3 vùng UI ngữ cảnh v8.5 — gom nút trùng lặp về 1 nhà duy nhất, ẩn nút sai ngữ cảnh, đồng bộ chiều cao 32/28px và gắn dấu ẩn Cinema Demo |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/choreography/ChassisLandingDemoBridge.js` | 227 | Cầu nối Demo hạ đặt Container 4 pha (bãi đất) vs 7 pha (rơ-moóc xương), điều khiển Headblock/Spreader Over-Travel, Landing Pin LED, góc máy CHASSIS_BOLSTER_SIGHTLINE & nhún 2 giai đoạn |
