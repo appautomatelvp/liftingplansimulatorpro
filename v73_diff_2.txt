@@ -1,0 +1,247 @@
+diff --git a/src/debug/AaaSubMeshAndJointAuditor.js b/src/debug/AaaSubMeshAndJointAuditor.js
+index 451e813..0bc269b 100644
+--- a/src/debug/AaaSubMeshAndJointAuditor.js
++++ b/src/debug/AaaSubMeshAndJointAuditor.js
+@@ -1,13 +1,13 @@
+ // @purpose: Đầu dò kiểm toán hình học 3D sub-mesh v7.3 (xuyên thịt moóc, pinToHole/cheekPenetration khớp ma ní, mặt ngồi STS seatingPadY & Macro Lens)
+ import {
+-  TW_SPAN_BY_L, getCleanCargoBox, getCleanCargoMeshBoxes, classifyTrailerPart,
+-  distPointToBoxMm, measureShackleJoint
++  TW_SPAN_BY_L, getCleanCargoBox, getCleanCargoMeshBoxes, classifyTrailerPart, distPointToBoxMm,
++  measureShackleJoint, auditShackleSelfCollisions, measureShackleOutOfPlanePullDeg, auditCableCargoPenetrations
+ } from './AaaAuditGeoHelpers.js';
+ 
+ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE }) {
+   if (!win || !THREE) return null;
+   let lastTrailerAudit = null, macroCam = null, macroOrigRender = null;
+-  const _v = new THREE.Vector3(), _b = new THREE.Box3(), _b2 = new THREE.Box3(), _q = new THREE.Quaternion();
++  const _v = new THREE.Vector3(), _b = new THREE.Box3(), _b2 = new THREE.Box3();
+ 
+   function auditTrailerCargoSubMeshClearance(rigId = 'A') {
+     const sr = win.sceneRenderer, scene = sr?.scene;
+@@ -123,6 +123,7 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE
+       }
+     });
+ 
++    const allShackleEntries = [];
+     if (jointShackles.length && state.beamType !== 'none') {
+       jointShackles.forEach((sh, i) => {
+         const pinW = new THREE.Vector3(0, 0, 0).applyMatrix4(sh.matrixWorld);
+@@ -136,17 +137,28 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE
+         const lugAxis = lugSize ? (lugSize.z < lugSize.x ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)) : null;
+         const m = measureShackleJoint(THREE, sh, lugCenter && nearestDist > 2 ? lugCenter : pinW, memberBoxes, lugAxis);
+         const link = sh.userData.jointLink;
++        const shLabel = `${link?.role || i}:${link?.index ?? i}`;
++        allShackleEntries.push({ label: shLabel, obj: sh });
+         const pinErr = nearestDist > 0 ? nearestDist : m.pinToHoleErrorMm;
+         pairs.push({
+-          pair: `BeamLug <-> JointShackle[${link?.role || i}:${link?.index ?? i}]`,
++          pair: `BeamLug <-> JointShackle[${shLabel}]`,
+           pinToHoleErrorMm: pinErr, cheekPenetrationMm: m.cheekPenetrationMm, gapMm: nearestDist,
+           note: `skew=${m.axisSkewDeg}deg`
+         });
+         const match = cables.find((c) => c.role === link?.role && c.index === link?.index);
+-        const endPt = match ? (link.role === 'upper' ? (match.xpbdNodes?.[match.xpbdNodes.length - 1] || match.wB) : (match.xpbdNodes?.[0] || match.wA)) : null;
+-        if (endPt) {
++        const livePt = match ? (link.role === 'upper' ? (match._liveB || match.xpbdNodes?.[match.xpbdNodes.length - 1] || match.wB) : (match._liveA || match.xpbdNodes?.[0] || match.wA)) : null;
++        const termPt = match ? (link.role === 'upper' ? (match._termSeatB || livePt) : (match._termSeatA || livePt)) : null;
++        const farPt = match ? (link.role === 'upper' ? (match._liveA || match.xpbdNodes?.[0] || match.wA) : (match._liveB || match.xpbdNodes?.[match.xpbdNodes.length - 1] || match.wB)) : null;
++        if (termPt) {
+           _b.setFromObject(sh);
+-          pairs.push({ pair: `JointShackle[${link.role}:${link.index}] <-> CableEye`, pinToHoleErrorMm: 0, cheekPenetrationMm: 0, gapMm: distPointToBoxMm(endPt, _b), note: '' });
++          const linkGap = livePt && termPt !== livePt ? +Math.max(0, (livePt.distanceTo(termPt) - 0.095) * 1000).toFixed(1) : 0;
++          const gapMm = Math.max(distPointToBoxMm(termPt, _b), linkGap);
++          const oopDeg = farPt ? measureShackleOutOfPlanePullDeg(THREE, sh, new THREE.Vector3().subVectors(farPt, pinW)) : 0;
++          pairs.push({
++            pair: `JointShackle[${shLabel}] <-> CableEye`,
++            pinToHoleErrorMm: 0, cheekPenetrationMm: oopDeg > 12.0 ? +(oopDeg * 0.5).toFixed(1) : 0,
++            gapMm, outOfPlanePullDeg: oopDeg, note: oopDeg > 12.0 ? `SHACKLE_SIDE_PULL(${oopDeg}deg)` : `oop=${oopDeg}deg`
++          });
+         }
+       });
+     }
+@@ -180,33 +192,29 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE
+         pinToHoleErrorMm: m.pinToHoleErrorMm, cheekPenetrationMm: m.cheekPenetrationMm, gapMm: 0,
+         note: `skew=${m.axisSkewDeg}deg`
+       });
++      allShackleEntries.push({ label: `LP${i + 1}`, obj: sh });
+       const leg = cables.find((c) => c.role !== 'upper' && c.index === i);
+-      const tip = leg?.xpbdNodes?.[leg.xpbdNodes.length - 1] || leg?._liveB || leg?.wB;
+-      if (tip) {
++      const tipLive = leg?._liveB || leg?.xpbdNodes?.[leg.xpbdNodes.length - 1] || leg?.wB;
++      const tipTerm = leg?._termSeatB || tipLive;
++      const top = leg?._liveA || leg?.xpbdNodes?.[0] || leg?.wA;
++      if (tipTerm) {
+         _b2.setFromObject(sh);
+-        pairs.push({ pair: `Shackle_LP${i + 1} <-> CableEye`, pinToHoleErrorMm: 0, cheekPenetrationMm: 0, gapMm: distPointToBoxMm(tip, _b2), note: '' });
++        const linkGap = tipLive && tipTerm !== tipLive ? +Math.max(0, (tipLive.distanceTo(tipTerm) - 0.095) * 1000).toFixed(1) : 0;
++        const gapMm = Math.max(distPointToBoxMm(tipTerm, _b2), linkGap);
++        const oopDeg = top ? measureShackleOutOfPlanePullDeg(THREE, sh, new THREE.Vector3().subVectors(top, holeW)) : 0;
++        pairs.push({
++          pair: `Shackle_LP${i + 1} <-> CableEye`,
++          pinToHoleErrorMm: 0, cheekPenetrationMm: oopDeg > 12.0 ? +(oopDeg * 0.5).toFixed(1) : 0,
++          gapMm, outOfPlanePullDeg: oopDeg, note: oopDeg > 12.0 ? `SHACKLE_SIDE_PULL(${oopDeg}deg)` : `oop=${oopDeg}deg`
++        });
+       }
+     }
+-
+-    const cablePenetrations = [];
+-    if (cargoBox && phy.cargoPos && phy.cargoQuat) {
+-      const invQ = _q.copy(phy.cargoQuat).invert();
+-      const hx = (Number(state.L) || (cargoBox.max.x - cargoBox.min.x)) * 0.5 - 0.015;
+-      const hy = (Number(state.H) || (cargoBox.max.y - cargoBox.min.y)) * 0.5 - 0.02;
+-      const hz = (Number(state.W) || (cargoBox.max.z - cargoBox.min.z)) * 0.5 - 0.015;
+-      cables.forEach((c, idx) => {
+-        const nodes = Array.isArray(c.xpbdNodes) ? c.xpbdNodes : [];
+-        let maxPenMm = 0;
+-        for (let k = 1; k < nodes.length - 1; k++) {
+-          _v.set(nodes[k].x - phy.cargoPos.x, nodes[k].y - phy.cargoPos.y, nodes[k].z - phy.cargoPos.z).applyQuaternion(invQ);
+-          if (Math.abs(_v.x) < hx && Math.abs(_v.z) < hz && Math.abs(_v.y) < hy) {
+-            maxPenMm = Math.max(maxPenMm, +(Math.min(hx - Math.abs(_v.x), hz - Math.abs(_v.z), hy - Math.abs(_v.y)) * 1000).toFixed(1));
+-          }
+-        }
+-        if (maxPenMm > 2.0) cablePenetrations.push({ cable: `${c.role || 'leg'}[${c.index ?? idx}]`, maxPenMm });
+-      });
++    for (const hit of auditShackleSelfCollisions(THREE, allShackleEntries)) {
++      pairs.push({ pair: hit.pair, pinToHoleErrorMm: 0, cheekPenetrationMm: hit.overlapMm, gapMm: 0, selfCollisionMm: hit.overlapMm, note: `SHACKLE_SELF_COLLISION=${hit.overlapMm}mm` });
+     }
+-    const flagged = pairs.filter((p) => p.pinToHoleErrorMm > 3.0 || p.cheekPenetrationMm > 4.0 || p.gapMm > 5.0);
++
++    const cablePenetrations = auditCableCargoPenetrations(THREE, cables, cargoBox, state, phy);
++    const flagged = pairs.filter((p) => p.pinToHoleErrorMm > 3.0 || p.cheekPenetrationMm > 4.0 || p.gapMm > 5.0 || (p.selfCollisionMm || 0) > 2.0 || (p.outOfPlanePullDeg || 0) > 12.0);
+     return { beamType: state.beamType, pairCount: pairs.length, flaggedCount: flagged.length, pairs, flagged, cablePenetrations };
+   }
+ 
+@@ -224,7 +232,7 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE
+     if (targetName === 'worst_trailer_penetration' && lastTrailerAudit?.worstPoint) { tgt.set(...lastTrailerAudit.worstPoint); offset.set(1.3, 0.75, 1.55); }
+     else if (targetName === 'trailer_front_corner') { const cb = getCleanCargoBox(THREE, scene); if (cb) tgt.set(cb.max.x, cb.min.y + 0.35, cb.max.z); offset.set(1.5, 0.85, 1.7); }
+     else if (targetName === 'hook_masterlink') { const ml = scene.getObjectByName('Master_Link') || scene.getObjectByName('Crane_Hook_Block'); if (ml) new THREE.Box3().setFromObject(ml).getCenter(tgt); offset.set(0.75, 0.12, 0.95); }
+-    else if (targetName === 'beam_shackle') { let sh = null; scene.traverse((o) => { if (!sh && o.visible && o.userData?.jointLink) sh = o; }); if (sh) new THREE.Box3().setFromObject(sh).getCenter(tgt); offset.set(0.85, 0.22, 1.05); }
++    else if (targetName === 'beam_shackle') { let sh = null; scene.traverse((o) => { if (!sh && o.visible && o.userData?.jointLink) sh = o; }); if (sh) { new THREE.Box3().setFromObject(sh).getCenter(tgt); tgt.y -= 0.22; } offset.set(1.15, -0.08, 1.35); }
+     else if (targetName === 'cargo_padeye_shackle') { const sh = scene.getObjectByName('Shackle_Hardware_LP1') || scene.getObjectByName('Pad_Eye_Lug_Plate_LP1'); if (sh?.visible) new THREE.Box3().setFromObject(sh).getCenter(tgt); offset.set(0.75, 0.30, 0.90); }
+     if (distOverride && offset.length() > 0.01) offset.setLength(distOverride);
+     macroCam = new THREE.PerspectiveCamera(36, (win.innerWidth || 1920) / Math.max(1, win.innerHeight || 1080), 0.05, 400);
+diff --git a/src/rigging/UnifiedShackleSync.js b/src/rigging/UnifiedShackleSync.js
+index 5c2468a..983491b 100644
+--- a/src/rigging/UnifiedShackleSync.js
++++ b/src/rigging/UnifiedShackleSync.js
+@@ -29,19 +29,20 @@ export function getLiveStsCornerLocal(state, index) {
+  */
+ /** Resolves the local lug-hole axis (perpendicular to steel lug plate) in spreaderRootGroup coordinates. */
+ export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null) {
+-  if (beamType === 'basket' || beamType === 'container_spreader' || beamType === 'sts_spreader') {
++  if (beamType === 'container_spreader' || beamType === 'sts_spreader') {
++    return new THREE.Vector3(1, 0, 0);
++  }
++  if ((beamType === 'spreader' || beamType === 'lifting_beam') && link?.role === 'leg') {
+     return new THREE.Vector3(1, 0, 0);
+   }
+-  if (beamType === 'lifting_beam' && link?.role === 'leg') return new THREE.Vector3(1, 0, 0);
+   return new THREE.Vector3(0, 0, 1);
+ }
+ 
+ /**
+- * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y) COPLANAR with a steel lug plate:
+- * - local +X (pin) === holeAxisWorld (0.0 deg skew — never slices through the lug plate!)
+- * - local +Y (bow) === projection of pull dirWorld onto the lug plate plane perpendicular to holeAxisWorld.
++ * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y, bow normal along local +Z)
++ * COPLANAR with a steel lug plate so the U-bow faces the pull line cleanly (0 deg lug skew).
+  */
+-export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
++export function computeCoplanarShackleBasis(THREE, dirWorld, holeAxisWorld) {
+   const xAxis = holeAxisWorld.clone();
+   if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
+   else xAxis.normalize();
+@@ -57,7 +58,12 @@ export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld)
+   }
+   yAxis.normalize();
+   const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+-  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
++  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
++  return { quat, pinAxis: xAxis, bowAxis: yAxis, planeNormal: zAxis };
++}
++
++export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
++  return computeCoplanarShackleBasis(THREE, dirWorld, holeAxisWorld).quat;
+ }
+ 
+ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLinks = [], attachWorld = null, cargoRootGroup = null } = {}) {
+diff --git a/src/sim/cargo/meshes/BeamHardwareDressing.js b/src/sim/cargo/meshes/BeamHardwareDressing.js
+index 23990ce..c54f710 100644
+--- a/src/sim/cargo/meshes/BeamHardwareDressing.js
++++ b/src/sim/cargo/meshes/BeamHardwareDressing.js
+@@ -53,16 +53,17 @@ export function addModuliftEnd(x, y, memberId, outward, twinLowerEars, deps) {
+     taper.position.set(x - outward * 0.16, y, 0);
+     tagMember(taper, memberId, deps);
+ 
+-    // End drop box head
+-    const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, twinLowerEars ? 0.22 : 0.14), MATS.yellowHazard);
++    // End drop box head (widened for twin YZ lower ears spaced >= 1.6x bowOuterWidth = 320mm)
++    const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, twinLowerEars ? 0.42 : 0.14), MATS.yellowHazard);
+     dropBox.position.set(x, y, 0);
+     tagMember(dropBox, memberId, deps);
+ 
+-    // Top compression sling lug
++    // Top compression sling lug (XY plate, pin along Z -> swings toward hook along X)
+     addLugPlate(x, y + 0.22, 0, memberId, false, deps);
+     if (twinLowerEars) {
+-        addLugPlate(x, y - 0.22, 0.065, memberId, false, deps);
+-        addLugPlate(x, y - 0.22, -0.065, memberId, false, deps);
++        // Twin lower lugs in YZ plane (boreAlongX=true, pin along X -> bows swing freely along ±Z, 0 figure-8 overlap)
++        addLugPlate(x, y - 0.22, 0.16, memberId, true, deps);
++        addLugPlate(x, y - 0.22, -0.16, memberId, true, deps);
+     } else {
+         addLugPlate(x, y - 0.22, 0, memberId, false, deps);
+     }
+diff --git a/src/sim/rigging/draw_update.js b/src/sim/rigging/draw_update.js
+index 45bc6ff..fc9bf6c 100644
+--- a/src/sim/rigging/draw_update.js
++++ b/src/sim/rigging/draw_update.js
+@@ -480,6 +480,7 @@
+                     cable._liveL0 = workLen;
+                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
+                     cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
++                    if (look !== 'chain') { cable._termSeatA = null; cable._termSeatB = null; }
+                     if (chord < workLen * 0.995) cable.tensionT = 0;
+                 }
+             }
+@@ -833,16 +834,16 @@
+                         : ((slingObj.shackleDirA && slingObj.shackleDirA.lengthSq() > 1e-8)
+                             ? slingObj.shackleDirA.clone().normalize() : dirFromA.clone());
+                     const crownA = (typeof slingObj.bearingInsetA === 'number') ? slingObj.bearingInsetA : 0;
+-                    const parentRA = (crownA < 1e-6) ? masterTubeR : shackleTubeR;
+-                    const pullA = childTubeR + parentRA;
++                    const bowDirA = (slingObj.bowAxisA && slingObj.bowAxisA.isVector3) ? slingObj.bowAxisA : leaveA;
+                     const seatA = slingObj.masterSeatDirect && slingObj.pinA?.isVector3
+                         ? slingObj.pinA.clone()
+                         : ((slingObj.pinA && slingObj.pinA.isVector3)
+-                            ? slingObj.pinA.clone().addScaledVector(leaveA, crownA - pullA)
+-                            : pts[0].clone().addScaledVector(leaveA, -(topLen - pullA)));
++                            ? slingObj.pinA.clone().addScaledVector(bowDirA, Math.max(0, crownA - childTubeR * 0.15))
++                            : pts[0].clone().addScaledVector(leaveA, -(topLen - childTubeR)));
+                     const nA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3)
+                         ? slingObj.parentNormalA : new THREE.Vector3(0, 0, 1);
+                     orientEndLink(slingObj.chainTopA, seatA, leaveA, nA, slingObj.masterSeatDirect ? slingObj.masterCouplingNormal : null);
++                    if (cable) cable._termSeatA = cable._termSeatA ? cable._termSeatA.copy(seatA) : seatA.clone();
+                 }
+                 if (showChainEndB) {
+                     const leaveB = (slingObj.hwLeaveB && slingObj.hwLeaveB.lengthSq() > 1e-8)
+@@ -850,14 +851,14 @@
+                         : ((slingObj.shackleDirB && slingObj.shackleDirB.lengthSq() > 1e-8)
+                             ? slingObj.shackleDirB.clone().normalize() : dirFromB.clone());
+                     const crownB = (typeof slingObj.bearingInsetB === 'number') ? slingObj.bearingInsetB : 0;
+-                    const parentRB = (crownB < 1e-6) ? masterTubeR : shackleTubeR;
+-                    const pullB = childTubeR + parentRB;
++                    const bowDirB = (slingObj.bowAxisB && slingObj.bowAxisB.isVector3) ? slingObj.bowAxisB : leaveB;
+                     const seatB = (slingObj.pinB && slingObj.pinB.isVector3)
+-                        ? slingObj.pinB.clone().addScaledVector(leaveB, crownB - pullB)
+-                        : pts[N].clone().addScaledVector(leaveB, -(topLen - pullB));
++                        ? slingObj.pinB.clone().addScaledVector(bowDirB, Math.max(0, crownB - childTubeR * 0.15))
++                        : pts[N].clone().addScaledVector(leaveB, -(topLen - childTubeR));
+                     const nB = (slingObj.parentNormalB && slingObj.parentNormalB.isVector3)
+                         ? slingObj.parentNormalB : new THREE.Vector3(0, 0, 1);
+                     orientEndLink(slingObj.chainBotB, seatB, leaveB, nB);
++                    if (cable) cable._termSeatB = cable._termSeatB ? cable._termSeatB.copy(seatB) : seatB.clone();
+                 }
+             }
+ 

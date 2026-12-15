@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 11:38 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 7ab746f fix(v7.3a): mechanical beam lugs/coplanar shackles, strict auditor gates, and rear-facing container doors on trailers (48 minutes ago)
+Cập nhật: 2026-12-15 11:39 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 6bac75f feat(v7.3b): structured AAA destruction (1:1 chain links, container door burst, gravity-draped broken stubs, crate shatter PBR pump) (87 seconds ago)
 Tổng: 746 file, 139259 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
