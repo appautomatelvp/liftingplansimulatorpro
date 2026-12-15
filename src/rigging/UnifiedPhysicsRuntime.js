@@ -59,9 +59,9 @@ export function installUnifiedPhysicsRuntime() {
 
   function populateBridgeFromExactPose(targetBridge, state, phy, activeCargoVisual, attachWorld, dunnageGroup = null) {
     const projC = !state.isoCode ? getProjectCargoContract(state.cargoType) : null;
-    const L = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.L : (state.L || projC?.dims.L || 6);
-    const W = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.W : (state.W || projC?.dims.W || 2.4);
-    const H = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.H : (state.H || projC?.dims.H || 2.4);
+    const L = state.L || projC?.dims.L || 6;
+    const W = state.W || projC?.dims.W || 2.4;
+    const H = state.H || projC?.dims.H || 2.4;
     const cPos = phy.cargoPos ? { x: phy.cargoPos.x, y: phy.cargoPos.y, z: phy.cargoPos.z } : { x: 0, y: H * 0.5 + 0.02, z: 0 };
     const cQuat = phy.cargoQuat ? { x: phy.cargoQuat.x, y: phy.cargoQuat.y, z: phy.cargoQuat.z, w: phy.cargoQuat.w } : { x: 0, y: 0, z: 0, w: 1 };
     const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };

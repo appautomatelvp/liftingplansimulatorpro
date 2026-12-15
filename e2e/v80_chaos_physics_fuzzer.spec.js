@@ -64,6 +64,7 @@ async function bootFuzzerPage(page) {
   await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__SAFELIFT_AAA_WATCHDOG__ && window.SafeLiftDestructionFx && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
   await page.waitForFunction(() => { const s = document.getElementById('app-loading-screen'); return !s || getComputedStyle(s).display === 'none' || parseFloat(getComputedStyle(s).opacity) < 0.05; }, null, { timeout: 15000 }).catch(() => {});
   await page.evaluate(() => {
+    window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = true;
     window.SafeLiftAudio?.setMuted?.(true); window.simAudio?.setMuted?.(true);
     const d = document.getElementById('right-side-drawer');
     if (d?.classList?.contains('drawer-open')) document.getElementById('btn-toggle-drawer')?.click?.();
@@ -136,7 +137,7 @@ async function runSingleSeed(page, spec) {
       for (let i = 0; i < n; i++) {
         rt.api.stepPhysicsEngine?.(1 / 60);
         window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
-        if (i % 5 === 4) wd.sampleNow();
+        if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(); }
       }
       rt.api.updateSceneAndTelemetry?.();
     };
@@ -164,7 +165,7 @@ async function runSingleSeed(page, spec) {
     for (let i = 0; i < 120; i++) {
       rt.api.stepPhysicsEngine?.(1 / 60);
       window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
-      if (i % 5 === 4) wd.sampleNow();
+      if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(); }
     }
     rt.api.updateSceneAndTelemetry?.();
     const rep = wd.getReport?.() || { violations: [] };
@@ -197,10 +198,14 @@ test.describe(`SafeLift3D v8.0 Chaos Physics Fuzzer [${PHASE_TAG}] (Seeds ${STAR
       fs.mkdirSync(FRAMES_DIR, { recursive: true }); fs.mkdirSync(SHARDS_DIR, { recursive: true });
       const errors = await bootFuzzerPage(page);
       const records = [];
-      for (const seed of bucket) {
-        const spec = buildSeedSpec(seed);
-        console.log(`[v8.0-CHAOS][${PHASE_TAG}] Seed ${seed}: ${spec.cargo.id} | ${spec.beam.label} | ${spec.context} | ${spec.action}`);
-        records.push(await runSingleSeed(page, spec));
+      try {
+        for (const seed of bucket) {
+          const spec = buildSeedSpec(seed);
+          console.log(`[v8.0-CHAOS][${PHASE_TAG}] Seed ${seed}: ${spec.cargo.id} | ${spec.beam.label} | ${spec.context} | ${spec.action}`);
+          records.push(await runSingleSeed(page, spec));
+        }
+      } finally {
+        await page.evaluate(() => { window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = false; }).catch(() => {});
       }
       fs.writeFileSync(path.join(SHARDS_DIR, `shard_${PHASE_TAG}_${w}.json`), JSON.stringify({ phase: PHASE_TAG, worker: w, pageErrors: errors, records }, null, 2));
       expect(errors).toEqual([]);

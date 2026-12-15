@@ -1,7 +1,7 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 18:19
-- **Nhánh làm việc:** `feat/safelift3d-v8-1-physics-truth` (commit gốc gần nhất: `15e5a21`)
+- **Ngày xuất:** 2026-12-15 18:38
+- **Nhánh làm việc:** `feat/safelift3d-v8-1-physics-truth` (commit gốc gần nhất: `fab2141`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
 - **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (107/107 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
@@ -22,17 +22,17 @@
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-15 11:14:56
+- **Thời điểm kiểm định:** 2026-12-15 11:35:41
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 355 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 113 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 97 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 133 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 356 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 128 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 114 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 153 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.
@@ -40,7 +40,7 @@ Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable 
 ## 3. Báo cáo Chaos Fuzzer 24-Seed + 12 Holdout (`CHAOS_PHYSICS_AUDIT_V80.md`)
 # SafeLift3D v8.0 — Chaos Physics Audit Report (BEFORE vs AFTER + Holdout)
 
-- **Lượt ghi gần nhất:** `FINAL_V81` (2026-12-15T11:14:06.548Z)
+- **Lượt ghi gần nhất:** `FINAL_V81` (2026-12-15T11:34:49.625Z)
 - **Contact Sheet 1920×1080:** `artifacts/v81_chaos_sheets/contact_sheet.html`
 - **PageErrors:** 0
 
@@ -53,33 +53,33 @@ Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable 
 | **HOLDOUT** | 12 | 7 | 5 | 5 (85) | 0 (0) | 1 (3) | 0 (0) |
 | **AFTER_V81** | 24 | 17 | 7 | 7 (109) | 0 (0) | 0 (0) | 0 (0) |
 | **HOLDOUT_V81** | 12 | 8 | 4 | 2 (29) | 0 (0) | 2 (16) | 0 (0) |
-| **FINAL_V81** | 24 | 16 | 8 | 7 (86) | 0 (0) | 1 (2) | 0 (0) |
-| **HOLDOUT_FINAL_V81** | 12 | 8 | 4 | 2 (6) | 0 (0) | 2 (29) | 0 (0) |
+| **FINAL_V81** | 24 | 16 | 8 | 7 (69) | 0 (0) | 1 (4) | 0 (0) |
+| **HOLDOUT_FINAL_V81** | 12 | 8 | 4 | 2 (5) | 0 (0) | 3 (29) | 0 (0) |
 
 ## 2. Chi Tiết Từng Seed — Lượt `FINAL_V81`
 
 | Seed | Hàng | Dầm | Bối cảnh | Chaos Action | Kết quả | U1 | U2 | U3 | U4 | Lỗi nổi bật | File nghi phạm |
 | :---: | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| #1 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #2 | transformer | Lifting_Beam | trailer_to_ground | `cut_2_legs` | ❌ FAIL | 1 | 0 | 0 | 0 | AAA-U1: pen=23.4mm (cargo_shell×14_flatbed_standard_40ft_3axle_23) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #1 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ❌ FAIL | 7 | 0 | 0 | 0 | AAA-U1: pen=75.3mm (Corner_Castings_Mesh_c100×03_skeleton_40ft_3axle_straight_2_deck_r) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #2 | transformer | Lifting_Beam | trailer_to_ground | `cut_2_legs` | ❌ FAIL | 32 | 0 | 0 | 0 | AAA-U1: pen=26.1mm (cargo_shell×14_flatbed_standard_40ft_3axle_23) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
 | #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #4 | 42U1 | Bridle_Sling | trailer_to_trailer | `cut_2_legs` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #5 | 42P0 | STS_Cable | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ FAIL | 0 | 0 | 2 | 0 | AAA-U3: hoverAirborne minY=2.13m vy=0.850 | `UnifiedPhysicsRuntime.js`, `PhysicsAuthorityGuard.js`, `PhysicsDrivenDemoAdapter.js` |
+| #4 | 42U1 | Bridle_Sling | trailer_to_trailer | `cut_2_legs` | ❌ FAIL | 0 | 0 | 4 | 0 | AAA-U3: hoverAirborne minY=4.36m vy=2.778 | `UnifiedPhysicsRuntime.js`, `PhysicsAuthorityGuard.js`, `PhysicsDrivenDemoAdapter.js` |
+| #5 | 42P0 | STS_Cable | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #6 | 22G1 | Modular_Spreader | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #7 | 45G1 | Modular_Spreader | tipper_40ft | `slam_beam_down` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #8 | 22T6 | H_Beam | trailer_to_trailer | `cut_1_leg` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #9 | pipe | Bridle_Sling | none | `cut_2_legs` | ❌ FAIL | 23 | 0 | 0 | 0 | AAA-U1: pen=69.8mm (cargo_shell×dunnage) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #8 | 22T6 | H_Beam | trailer_to_trailer | `cut_1_leg` | ❌ FAIL | 3 | 0 | 0 | 0 | AAA-U1: pen=133.1mm (Corner_Castings_Mesh_c100×01_skeleton_20ft_2axle_2_deck_r) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #9 | pipe | Bridle_Sling | none | `cut_2_legs` | ❌ FAIL | 2 | 0 | 0 | 0 | AAA-U1: pen=104.0mm (cargo_shell×dunnage) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
 | #10 | car | H_Beam | none | `cut_2_legs` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #11 | 42P3 | STS_Direct | none | `slam_beam_down` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #12 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ❌ FAIL | 2 | 0 | 0 | 0 | AAA-U1: pen=66.2mm (Corner_Castings_Mesh_c100×03_skeleton_40ft_3axle_straight_3_deck_r) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
-| #13 | pipe | Lifting_Beam | none | `cut_2_legs` | ❌ FAIL | 10 | 0 | 0 | 0 | AAA-U1: pen=33.5mm (cargo_shell×dunnage) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
-| #14 | pipe | Modular_Spreader | trailer_to_ground | `cut_2_legs` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #15 | 42U1 | STS_Cable | none | `wind_gust_eccentric_cog` | ❌ FAIL | 26 | 0 | 0 | 0 | AAA-U1: pen=12.3mm (Base_Frame_Mesh×dunnage) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #12 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ❌ FAIL | 7 | 0 | 0 | 0 | AAA-U1: pen=81.5mm (Corner_Castings_Mesh_c100×03_skeleton_40ft_3axle_straight_2_deck_r) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #13 | pipe | Lifting_Beam | none | `cut_2_legs` | ❌ FAIL | 10 | 0 | 0 | 0 | AAA-U1: pen=97.4mm (cargo_shell×dunnage) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #14 | pipe | Modular_Spreader | trailer_to_ground | `cut_2_legs` | ❌ FAIL | 8 | 0 | 0 | 0 | AAA-U1: pen=114.1mm (cargo_shell×14_flatbed_standard_40ft_3axle_2_deck_m) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #15 | 42U1 | STS_Cable | none | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #16 | 22T6 | Basket_Spreader | none | `cut_1_leg` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #17 | 42U1 | STS_Direct | none | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #18 | 22T6 | STS_Direct | none | `slam_beam_down` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
-| #19 | 22T6 | Modular_Spreader | trailer_to_trailer | `cut_2_legs` | ❌ FAIL | 1 | 0 | 0 | 0 | AAA-U1: pen=24.4mm (01_skeleton_20ft_2axle_2_deck_f×01_eu_cabover_4x2_standard_2_low_r) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
-| #20 | 42P3 | Lifting_Beam | trailer_to_trailer | `cut_2_legs` | ❌ FAIL | 23 | 0 | 0 | 0 | AAA-U1: pen=12.0mm (FlatRack_Deck×cargo_oog) | `UniversalSolidColliderSync.js`, `UnifiedPhysicsRuntime.js`, `BeamSolidDepenetration.js` |
+| #19 | 22T6 | Modular_Spreader | trailer_to_trailer | `cut_2_legs` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
+| #20 | 42P3 | Lifting_Beam | trailer_to_trailer | `cut_2_legs` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #21 | 22T6 | Lifting_Beam | trailer_to_ground | `jammed_twistlock_lift` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #22 | 22G1 | Bridle_Sling | trailer_to_ground | `jammed_twistlock_lift` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #23 | 42U1 | Basket_Spreader | tipper_40ft | `jammed_twistlock_lift` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |

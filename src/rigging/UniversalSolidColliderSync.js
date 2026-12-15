@@ -1,6 +1,7 @@
 // @purpose: Đồng bộ 1:1 Compound Collider đa vật thể trong CÙNG 1 thế giới Rapier3D (H-Beam 3 thanh, Flat Rack U-frame + OOG, STS/OHF/Modular/Basket, Trailer/Tractor A/B & Timber Dunnage) qua registerDynamicEntity + collectBodyContactPairs (0 chạm [LOCK-01])
 import * as THREE from 'three';
 import { getTransportDeckSupportY, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+import { getIsoContainerContract } from './PhysicsContractLoader.js';
 
 const _box = new THREE.Box3(), _mBox = new THREE.Box3(), _sz = new THREE.Vector3(), _ctr = new THREE.Vector3();
 
@@ -116,12 +117,36 @@ function ensurePipeCradleCollider(bridge, state) {
   if (ct !== 'pipe' && ct !== 'steel_pipe') return;
   const meta = bridge.bodyMeta.get('cargo');
   if (!meta || meta._v81PipeCradleAdded) return;
-  const L = Number(meta.dims?.l || state.L) || 11.8, W = Number(meta.dims?.w || state.W) || 0.90, H = Number(meta.dims?.h || state.H) || 0.90;
-  const rad = Math.max(0.28, Math.min(W, H) * 0.39), cH = Math.max(0.16, H - rad * 2);
-  const cradleCol = { name: 'pipe_cradle_base', type: 'box', hx: L * 0.48, hy: cH * 0.5, hz: W * 0.48, offset: { x: 0, y: -H * 0.5 + cH * 0.5, z: 0 }, friction: 0.55, restitution: 0.08 };
-  bridge.backend.addCollider('cargo', cradleCol);
-  meta.colliders.push(cradleCol);
+  const L = Number(state.L || meta.dims?.l) || 11.8, W = Number(state.W || meta.dims?.w) || 2.2, H = Number(state.H || meta.dims?.h) || 2.2;
+  const rad = Math.max(0.28, Math.min(W, H) * 0.39), collarR = rad * 1.07, cH = Math.max(0.16, H - rad * 2);
+  const cy = -H * 0.5 + cH + rad;
+  const cols = [
+    { name: 'pipe_cradle_base', type: 'box', hx: L * 0.5, hy: cH * 0.5, hz: W * 0.48, offset: { x: 0, y: -H * 0.5 + cH * 0.5, z: 0 }, friction: 0.55, restitution: 0.08 },
+    { name: 'pipe_flange_shell', type: 'box', hx: L * 0.5, hy: collarR, hz: collarR, offset: { x: 0, y: cy, z: 0 }, friction: 0.55, restitution: 0.08 }
+  ];
+  for (const col of cols) { bridge.backend.addCollider('cargo', col); meta.colliders.push(col); }
   meta._v81PipeCradleAdded = true;
+}
+
+function ensureIsoBakedBottomCollider(bridge, state) {
+  if (!bridge?.ready || !bridge.bodyIds.has('cargo') || !state?.isoCode) return;
+  const meta = bridge.bodyMeta.get('cargo');
+  if (!meta || meta._v81IsoBottomSynced) return;
+  const c = getIsoContainerContract(state.isoCode);
+  const H = Number(meta.dims?.h || state.H) || 2.591, L = Number(meta.dims?.l || state.L) || 6.058, W = Number(meta.dims?.w || state.W) || 2.438;
+  let minBakedY = -H * 0.5;
+  for (const p of c?.colliderParts || []) {
+    if (p.role === 'base_frame' || p.role === 'corner_castings') {
+      const bot = p.center[1] - p.halfExtents[1];
+      if (bot < minBakedY) minBakedY = bot;
+    }
+  }
+  if (minBakedY < -H * 0.5 - 0.001) {
+    const pad = { name: 'iso_baked_base_pad', type: 'box', hx: L * 0.5, hy: 0.04, hz: W * 0.5, offset: { x: 0, y: +(minBakedY + 0.04).toFixed(4), z: 0 }, friction: 0.55, restitution: 0.08 };
+    bridge.backend.addCollider('cargo', pad);
+    meta.colliders.push(pad);
+  }
+  meta._v81IsoBottomSynced = true;
 }
 
 function ensureTrailerVisualDeckCollider(bridge, state) {
@@ -155,6 +180,7 @@ export function syncUniversalSolidColliders({ bridge, state, phy, scene } = {}) 
   registerTransportIndexIntoBridge(bridge);
   ensureHBeamThreeBarColliders(bridge, state);
   ensurePipeCradleCollider(bridge, state);
+  ensureIsoBakedBottomCollider(bridge, state);
   ensureTrailerVisualDeckCollider(bridge, state);
 
   const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4;

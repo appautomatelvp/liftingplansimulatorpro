@@ -34,7 +34,11 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   const deckThickness = Math.max(L < 8 ? 0.365 : 0.654, Number(oogMeta?.deckH) || measuredDeck);
   const wallPart = bakedIso?.colliderParts?.find((p) => p.role === 'end_wall_neg_x' || p.role === 'end_wall_pos_x');
   const wallThickness = wallPart ? +(wallPart.halfExtents[0] * 2).toFixed(4) : (isoSpec?.endWallThick || 0.275);
-  const deckTopLocalY = Math.max(Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : -Infinity, bakedIso?.measuredDeckTopLocalY ?? (-H * 0.5 + deckThickness));
+  const deckTopLocalY = Math.max(
+    Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : -Infinity,
+    Number.isFinite(bakedIso?.measuredDeckTopLocalY) ? bakedIso.measuredDeckTopLocalY : -Infinity,
+    -H * 0.5 + deckThickness
+  );
 
   let oogPayload = null;
   let oogVisualCenter = null;

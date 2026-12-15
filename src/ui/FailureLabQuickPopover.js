@@ -75,6 +75,8 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
       const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
       sg?.userData?.stsSuiteHandle?.setState?.({ locked: false, landed: false }, true);
       win?.SafeLiftUnifiedPhysics?.getSocketGraph?.()?.unlockByTag?.('sts');
+      for (let i = 0; i < 4; i++) win?.SafeLiftUnifiedPhysics?.cutCable?.(i, 'leg');
+      if (phy) phy.freeFall = true;
       return { released: 'sts_twistlocks' };
     }
     const cutIndices = [];
@@ -82,7 +84,7 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
       if (g && !g.broken) { g.broken = true; cutIndices.push(i); win?.SafeLiftUnifiedPhysics?.cutCable?.(i, 'leg'); }
     });
     (phy?.cables || []).forEach((c) => { if (c && c.role === 'leg') c.broken = true; });
-    if (phy) phy.shakeAmp = Math.max(phy.shakeAmp || 0, 0.28);
+    if (phy) { phy.freeFall = true; phy.shakeAmp = Math.max(phy.shakeAmp || 0, 0.28); }
     return { released: 'all_legs', cutIndices };
   };
 

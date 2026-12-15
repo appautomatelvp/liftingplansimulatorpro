@@ -42,8 +42,9 @@ export function runAnimateFrame(deps) {
     else if (rp.emaMs > 17.8) rp.level = 1;
     else rp.level = 2;
 
+    const deterministicFrozen = typeof window !== 'undefined' && Boolean(window.__SAFELIFT_DETERMINISTIC_STEP_MODE__);
     if (replay.playing) stepReplay(dt);
-    else {
+    else if (!deterministicFrozen) {
         const maxCatchUp = rp.level < 1 ? SIM_STEP : SIM_STEP * 2;
         camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, maxCatchUp);
         while (camRt.simAccumulator >= SIM_STEP) {
@@ -51,6 +52,8 @@ export function runAnimateFrame(deps) {
             camRt.simAccumulator -= SIM_STEP;
         }
         pushReplaySample();
+    } else {
+        camRt.simAccumulator = 0;
     }
 
     // Step 2: Update Camera FIRST & lock world matrix so 2D labels/gizmos have ZERO 1-frame lag!
@@ -117,7 +120,7 @@ export function runAnimateFrame(deps) {
     });
 
     if (typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
-    if (typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
+    if (!deterministicFrozen && typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
 
     if (!phy._elevationRuler && GFX && GFX.createElevationRulerTool && scene && renderer?.domElement) {
         phy._elevationRuler = GFX.createElevationRulerTool({ THREE, scene });
