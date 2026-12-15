@@ -9,7 +9,6 @@ import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
 import { mountRigBodiesAndTwistlocks, syncLiveTwistlockConstraint } from './TwistlockJointConstraintBuilder.js';
 import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
 import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
-import { clampVehicleNodeAboveFloor } from '../graphics/MeshPenetrationGuard.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 

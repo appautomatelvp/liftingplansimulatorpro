@@ -157,34 +157,3 @@ export function auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerO
 export function computeFlushCargoSupportY({ measuredDeckTopY = 0, twistlockSeatOffsetM = 0 } = {}) {
   return +(Math.max(0, Number(measuredDeckTopY) || 0) + Math.max(0, Number(twistlockSeatOffsetM) || 0)).toFixed(4);
 }
-
-/** Clamps a Rapier-synced vehicle body node so its real transformed 3D mesh Box3 NEVER sinks below Y = 0. */
-export function clampVehicleNodeAboveFloor(THREE, node, minFloorY = 0) {
-  if (!THREE || !node) return 0;
-  const sig = `${node.children?.length || 0}:${node.children?.[0]?.uuid || ''}`;
-  let lb = node.userData._cachedVehicleLocalBoxSig === sig ? node.userData._cachedVehicleLocalBox : null;
-  if (!lb) {
-    node.updateMatrixWorld?.(true);
-    const inv = new THREE.Matrix4().copy(node.matrixWorld).invert();
-    const toNode = new THREE.Matrix4(), b = new THREE.Box3();
-    lb = new THREE.Box3();
-    node.traverse((o) => {
-      if (!o.isMesh || !o.visible || !o.geometry) return;
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      if (!o.geometry.boundingBox) return;
-      toNode.multiplyMatrices(inv, o.matrixWorld);
-      lb.union(b.copy(o.geometry.boundingBox).applyMatrix4(toNode));
-    });
-    if (lb.isEmpty()) return 0;
-    node.userData._cachedVehicleLocalBox = lb;
-    node.userData._cachedVehicleLocalBoxSig = sig;
-  }
-  node.updateMatrix();
-  const wb = new THREE.Box3().copy(lb).applyMatrix4(node.matrix);
-  if (wb.min.y < minFloorY) {
-    const lift = minFloorY - wb.min.y;
-    node.position.y += lift;
-    return lift;
-  }
-  return 0;
-}

@@ -12,7 +12,6 @@ import { isStsOhfActive } from '../core/OhfSpecs.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage, syncDynamicFrictionForRapier } from './UnifiedEnvironmentSync.js';
 import { handleCargoImpactV4 } from './DynamicMeshDentingEngine.js';
 import { computeRotatedBoxClearance, computeTiltDegFromQuat } from './RuptureTelemetryCalculator.js';
-import { enforceSolidFloorContainment, enforceBeamCargoNonPenetration } from './SolidCollisionGuard.js';
 import { projectRapierRopeOverstretch } from './InextensibleCableGuard.js';
 import { applyTrueCogGravityTorque } from './CableSurfaceWrapSolver.js';
 import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush, sampleSlopedPadSurfaceY } from './CargoShapeColliderFactory.js';
@@ -173,12 +172,10 @@ export function installUnifiedPhysicsRuntime() {
       if (state.autonomousSandboxMode) socketGraph.step({ bridge });
       transportPhy?.stepAndSync({ bridge, state, phy, scene: window.sceneRenderer?.scene, dt: frameDt });
       if (justHandedOver) bridge.clampUpwardVelocity?.('cargo', 0.02);
-      const floorRes = enforceSolidFloorContainment({ bridge, state, floorY: 0, restitution: 0.11 });
       const uSync = syncUniversalSolidColliders({ bridge, state, phy, scene: window.sceneRenderer?.scene });
-      enforceBeamCargoNonPenetration({ bridge, phy, state });
       enforceCraneCargoCollisionGuard({ bridge, craneDynamicParts: window._craneDynamicParts, state, phy, impactFx });
       const rInfo = rupture.stepFrame(frameDt);
-      const impactMps = Math.max(rInfo.speedDrop || 0, floorRes.impactSpeedMps || 0);
+      const impactMps = rInfo.speedDrop || 0;
       stepCylindricalSlopeRolling({ bridge, coupler, state, phy, dunnageGroup, dt: frameDt });
       evaluateDunnageContactAndCrush({ bridge, state, phy, dunnageGroup, impactMps });
       fracture.evaluateFrame({ cargoFloorImpactMps: impactMps, contactImpacts: uSync.contactImpacts });
@@ -193,7 +190,7 @@ export function installUnifiedPhysicsRuntime() {
       const padFloorY = sampleSlopedPadSurfaceY(cTf.position.x, cTf.position.z, dunnageGroup, state);
       phy.groundClearance = computeRotatedBoxClearance({ pos: cTf.position, quat: cTf.quaternion, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.4, floorY: padFloorY });
       phy.tiltDeg = computeTiltDegFromQuat(cTf.quaternion);
-      phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || floorRes.corrected || phy.groundClearance <= 0.03);
+      phy._unifiedCargoOnFloor = Boolean(bridge.backend.hasContactBetween('cargo', 'floor') || phy.groundClearance <= 0.03);
       evaluateOogLashingCoulombBreak({ bridge, phy, state, cargoTiltDeg: phy.tiltDeg, floorImpactMps: impactMps });
       if (phy.oogState?.strapsBroken) syncOogBrokenStrapsVisual(activeCargoVisual, true);
       if (window.SafeLiftStructuralDamage?.stepFrame) {

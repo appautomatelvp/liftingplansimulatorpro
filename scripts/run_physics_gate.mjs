@@ -58,6 +58,7 @@ async function main() {
 
   console.log('\n=== [3/3] Auto-Expanding Covering-Array & Performance Budget (p95 <= 4.0ms) ===');
   const catalogCov = inspectCatalogCoverage();
+  await new Promise((r) => setTimeout(r, 250)); // Let Vitest child workers finish teardown before timing p95
   const perf = await runPerformanceBudgetBenchmark();
   console.log(`Covering-Array auto-expanded: ${catalogCov.expandedCaseCount} cases (${catalogCov.coveragePct}% 2-wise, ${catalogCov.totalContracts} contracts)`);
   console.log(`Perf Budget (180 frames, substeps=8, ${perf.bodies} bodies, ${perf.joints} joints): p50=${perf.p50}ms | p95=${perf.p95}ms | max=${perf.maxMs}ms (limit <= ${PERF_BUDGET_P95_MS}ms) -> ${perf.pass ? 'PASS' : 'FAIL'}`);
