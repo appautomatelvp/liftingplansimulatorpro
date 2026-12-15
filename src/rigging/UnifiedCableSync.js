@@ -111,7 +111,9 @@ export function registerLinksFromSimCables({ bridge, coupler, state, phy, attach
       const span = wA.distanceTo(wB);
       const restLengthM = Math.max(0.08, Number(c.L0) > 0.05 ? Number(c.L0) : Math.max(0.15, span));
       const initialTensionN = Math.max(0, Number(c.tensionT) || 0) * 9810;
-      specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, initialTensionN, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
+      const existingTipU = c.broken && (c.break?.age || 0) > 0.1 && c.break?.tipU ? c.break.tipU.clone() : null;
+      const existingTipL = c.broken && (c.break?.age || 0) > 0.1 && c.break?.tipL ? c.break.tipL.clone() : null;
+      specs.push({ id, role, bodyA, localAnchorA, bodyB, localAnchorB, restLengthM, initialTensionN, existingTipU, existingTipL, material: state.slingType || 'wire', mblN: role === 'upper' ? mblBaseN * 2 : mblBaseN });
     });
     if (specs.length > 0) {
       normalizeSymmetricSpreaderAnchors(specs);

@@ -117,6 +117,7 @@ export function runAnimateFrame(deps) {
     });
 
     if (typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
+    if (typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
 
     if (!phy._elevationRuler && GFX && GFX.createElevationRulerTool && scene && renderer?.domElement) {
         phy._elevationRuler = GFX.createElevationRulerTool({ THREE, scene });

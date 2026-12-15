@@ -120,11 +120,7 @@ export function installUnifiedPhysicsRuntime() {
     getSocketGraph: () => socketGraph,
     applyTaglineImpulse(imp, pt) { if (bridge?.ready && imp) bridge.backend.applyImpulseAtPoint('cargo', { x: imp.fx || 0, y: imp.fy || 0, z: imp.fz || 0 }, pt); },
     syncSecondaryHook(pos) { if (bridge?.ready && pos) { bridge.createSecondaryHookBody(pos); bridge.backend.setKinematicPosition?.('hook_block_2', pos); } },
-    reset() {
-      disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null;
-      impactFx?.reset?.();
-      syncToggleLabel();
-    },
+    reset() { disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null; impactFx?.reset?.(); syncToggleLabel(); if (enabled && !warmBridge && !loading) warmUpBridge(); },
     stepFrame({ state, phy, cargoRootGroup = null, spreaderRootGroup = null, activeCargoVisual = null, dunnageGroup = null, hwMeshes = [], jointLinks = [], attachWorld = null, frameDt = 1 / 60 } = {}) {
       ensureToggleBtn();
       if (!enabled || !state || !phy) return false;
@@ -210,7 +206,9 @@ export function installUnifiedPhysicsRuntime() {
       });
       if (kinDmg > (phy.damagePct || 0)) phy.damagePct = kinDmg;
       if (impactMps >= 0.45 && window.sceneRenderer?.scene) {
-        handleCargoImpactV4({ scene: window.sceneRenderer.scene, cargoRootGroup, impactPos: cTf.position, closingSpeedMps: impactMps, massKg: bridge.bodyMeta.get('cargo')?.massKg || (state.weight || 10) * 1000 });
+        const cMass = bridge.bodyMeta.get('cargo')?.massKg || (state.weight || 10) * 1000;
+        handleCargoImpactV4({ scene: window.sceneRenderer.scene, cargoRootGroup, impactPos: cTf.position, closingSpeedMps: impactMps, massKg: cMass });
+        window.SafeLiftDestructionFx?.evaluateCargoImpact?.({ scene: window.sceneRenderer.scene, cargoRootGroup, activeCargoVisual, state, phy, impactPos: cTf.position, impactSpeedMps: impactMps, massKg: cMass, floorY: padFloorY });
         if (impactMps > 1.4) {
           if (!impactFx) impactFx = createImpactParticleBurstFX(window.sceneRenderer.scene);
           impactFx.triggerImpactBurst({ origin: { x: cTf.position.x, y: 0.15, z: cTf.position.z }, intensity: Math.min(2.2, impactMps * 0.35) });

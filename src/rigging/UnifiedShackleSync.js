@@ -105,6 +105,7 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
     }
   });
 
+  if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.()) return;
   (hwMeshes || []).forEach((sh, i) => {
     if (!sh) return;
     const lug = Array.isArray(state?.lugs) ? state.lugs[i] : null;

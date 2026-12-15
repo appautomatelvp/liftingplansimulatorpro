@@ -1,11 +1,7 @@
 // @purpose: Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js)
 import {
-  getTractorSpecById,
-  getTrailerSpecById,
-  listContainerTrailers,
-  listGeneralCargoTrailers,
-  listCompatibleTractorsForTrailer,
-  validateCouplingPair3D
+  getTractorSpecById, getTrailerSpecById, listContainerTrailers,
+  listGeneralCargoTrailers, listCompatibleTractorsForTrailer, validateCouplingPair3D
 } from './TransportFleetCatalog.js';
 import { isTrailerCompatibleWithCargo } from './TransportCompatibilityMatrix.js';
 
@@ -25,14 +21,7 @@ export function resolveIsoLengthFt(isoCode, lengthM = 12.192) {
   return 40;
 }
 
-export function selectCompatibleTrailerForCargo({
-  isIsoContainer = true,
-  isoCode = '',
-  L = 12.192,
-  W = 2.438,
-  seed = 101,
-  preferredTrailerId = null
-} = {}) {
+export function selectCompatibleTrailerForCargo({ isIsoContainer = true, isoCode = '', L = 12.192, W = 2.438, seed = 101, preferredTrailerId = null } = {}) {
   const ft = resolveIsoLengthFt(isoCode, L);
   const code = String(isoCode || '').toUpperCase();
   const isTank = /^22T|^42T/.test(code);
@@ -139,18 +128,9 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     const tractorZ = adapterZ + 1.15 - effectiveAnchorZ;
     tractorLocal = [0, 0, +tractorZ.toFixed(4)];
   } else {
-    tractorLocal = [
-      kpInRig[0] - anchor[0],
-      0,
-      +(kpInRig[2] - effectiveAnchorZ).toFixed(4)
-    ];
+    tractorLocal = [kpInRig[0] - anchor[0], 0, +(kpInRig[2] - effectiveAnchorZ).toFixed(4)];
   }
-
-  const anchorWorldInRig = [
-    tractorLocal[0] + anchor[0],
-    anchor[1],
-    tractorLocal[2] + effectiveAnchorZ
-  ];
+  const anchorWorldInRig = [tractorLocal[0] + anchor[0], anchor[1], tractorLocal[2] + effectiveAnchorZ];
   const liftExtra = BOLSTER_CLEARANCE_LIFT_M[String(trailer?.id || '').toUpperCase()] || 0;
   const deckY = +((Number(trailer?.deckY) || 1.45) + liftExtra).toFixed(4);
   const tL = Number(trailer?.dimsM?.L) || 12.2;

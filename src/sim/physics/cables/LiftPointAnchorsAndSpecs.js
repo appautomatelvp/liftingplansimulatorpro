@@ -147,6 +147,7 @@ export function placeLiftPoints(deps) {
         legRestLength, getRigSpec, tensionQuaternion, orientPadEyeToPin
     } = deps;
     if (!cargoRootGroup) return;
+    if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.()) return;
     if (typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
         for (let i = 0; i < padEyeMeshes.length; i++) {
             if (padEyeMeshes[i]) padEyeMeshes[i].visible = false;

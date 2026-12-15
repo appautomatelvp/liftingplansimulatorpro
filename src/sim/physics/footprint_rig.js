@@ -713,6 +713,7 @@
             if (typeof simAudio !== 'undefined') {
                 simAudio.playImpact(speed, energy, 'cargo');
             }
+            if (typeof window !== 'undefined') window.SafeLiftDestructionFx?.evaluateCargoImpact?.({ cargoRootGroup, activeCargoVisual, state, phy, impactPos: phy.cargoPos, impactSpeedMps: speed, massKg: mass });
             const pts = supportPointsLocal();
             let contact = null;
             let best = Infinity;
@@ -787,17 +788,7 @@
                     });
                 }
             });
-            const scar = new THREE.Mesh(
-                new THREE.SphereGeometry(0.36, 12, 8),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.96, metalness: 0.12 })
-            );
-            scar.name = 'impactScar';
-            scar.scale.set(1.35, 0.18, 1.05);
-            cargoRootGroup.updateMatrixWorld(true);
-            scar.position.copy(cCargo);
-            const upLocal = new THREE.Vector3(0, 1, 0).transformDirection(invCargoWorld);
-            if (upLocal.lengthSq() > 1e-6) scar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), upLocal.normalize());
-            cargoRootGroup.add(scar);
+            // Legacy 3D sphere impactScar removed (v7.3B): real vertex denting + flat floor decals (Y=0.004m) handle scars cleanly
             const status = document.getElementById('sim-status-text');
             if (status) status.textContent = `Kiện rơi va đập mạnh ở ${speed.toFixed(1)} m/s (${(energy / 1000).toFixed(0)} kJ) — móp biến dạng tại điểm va chạm (${phy.damagePct.toFixed(0)}%).`;
             commitCargoBaseFromCurrent();

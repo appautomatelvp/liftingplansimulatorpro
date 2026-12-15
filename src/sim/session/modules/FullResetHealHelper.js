@@ -149,6 +149,7 @@ export function healAllBrokenCablesAndResetFlags({
       restoreAllDentedMeshes(window.sceneRenderer.scene);
       clearFloorImpactDecals(window.sceneRenderer.scene);
     }
+    window.SafeLiftDestructionFx?.reset?.(window.sceneRenderer?.scene?.getObjectByName?.('Cargo_Payload_Root') || activeCargoVisual);
   }
 
   return hadBroken;

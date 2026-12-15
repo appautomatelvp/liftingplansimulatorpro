@@ -1,11 +1,8 @@
 // @purpose: Mô phỏng XPBD sóng quật, thu hồi năng lượng đàn hồi và va chạm Node+Segment CCD kèm nảy đàn hồi (e=0.28), ma sát trượt (mu=0.45) & ngủ chống rung cho cáp đứt
 import * as THREE from 'three';
 import {
-  resolveSweptCableNodeCCD,
-  applyBrokenCableBounceAndFriction,
-  resolveBranchSegmentMidpointsCCD,
-  enforcePostSolveSurfaceGuard,
-  settleBranchSleepIfCalm
+  resolveSweptCableNodeCCD, applyBrokenCableBounceAndFriction,
+  resolveBranchSegmentMidpointsCCD, enforcePostSolveSurfaceGuard, settleBranchSleepIfCalm
 } from './BrokenCableSegmentCCD.js';
 
 const GRAVITY = 9.81;
@@ -30,24 +27,16 @@ export function computeElasticSnapRecoil({ tensionN, lengthM, youngsModulusPa, a
   const storedElasticEnergyJ = 0.5 * safeT * extensionM;
   const cableMassKg = Math.max(0.05, (linearMassKgM || 1) * safeL);
   const rawSpeed = Math.sqrt((2 * storedElasticEnergyJ) / cableMassKg);
-  return {
-    extensionM,
-    storedElasticEnergyJ,
-    recoilSpeedMps: Math.min(maxRecoilSpeedMps, rawSpeed)
-  };
+  return { extensionM, storedElasticEnergyJ, recoilSpeedMps: Math.min(maxRecoilSpeedMps, rawSpeed) };
 }
 
 function buildBranchNodes(start, end, restLen, segs, pinStart, pinEnd, massPerNode) {
-  const positions = [];
-  const previous = [];
-  const invMasses = [];
+  const positions = [], previous = [], invMasses = [];
   const invM = 1 / Math.max(0.02, massPerNode);
   for (let i = 0; i <= segs; i++) {
     const p = start.clone().lerp(end, i / segs);
-    positions.push(p);
-    previous.push(p.clone());
-    const pinned = (i === 0 && pinStart) || (i === segs && pinEnd);
-    invMasses.push(pinned ? 0 : invM);
+    positions.push(p); previous.push(p.clone());
+    invMasses.push(((i === 0 && pinStart) || (i === segs && pinEnd)) ? 0 : invM);
   }
   return { positions, previous, invMasses, segLen: restLen / segs, pinStart, pinEnd, massPerNode };
 }
@@ -94,61 +83,57 @@ export class BrokenCableWhipSimulator {
     this.age = 0;
   }
 
-  triggerSnap(pointA, pointB, tensionN = 0, { detachA = false, detachB = false, lateralHint = null } = {}) {
-    const segU = this.segmentsPerHalf;
-    const segL = this.segmentsPerHalf;
+  triggerSnap(pointA, pointB, tensionN = 0, { detachA = false, detachB = false, lateralHint = null, existingTipU = null, existingTipL = null } = {}) {
+    const segU = this.segmentsPerHalf, segL = this.segmentsPerHalf;
     const upperLen = Math.max(0.15, this.totalLengthM * this.breakFraction);
     const lowerLen = Math.max(0.15, this.totalLengthM * (1 - this.breakFraction));
     const snapPt = pointA.clone().lerp(pointB, this.breakFraction);
     const axis = pointB.clone().sub(pointA);
     if (axis.lengthSq() < 1e-8) axis.set(0, -1, 0);
     axis.normalize();
-
     const perp = lateralHint ? lateralHint.clone() : new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 1, 0));
     if (perp.lengthSq() < 1e-6) perp.set(1, 0, 0);
     perp.normalize();
-
-    const recoil = computeElasticSnapRecoil({
-      tensionN,
-      lengthM: this.totalLengthM,
-      youngsModulusPa: this.profile.youngsModulusPa,
-      areaM2: this.areaM2,
-      linearMassKgM: this.linearMassKgM
-    });
-    this.recoilSpeedMps = recoil.recoilSpeedMps;
-    this.storedElasticEnergyJ = recoil.storedElasticEnergyJ;
-    this.age = 0;
-
-    const uMass = (this.linearMassKgM * upperLen) / segU;
-    const lMass = (this.linearMassKgM * lowerLen) / segL;
-    this.upper = buildBranchNodes(pointA, snapPt, upperLen, segU, !detachA, false, uMass);
-    this.lower = buildBranchNodes(pointB, snapPt, lowerLen, segL, !detachB, false, lMass);
+    const recoil = computeElasticSnapRecoil({ tensionN, lengthM: this.totalLengthM, youngsModulusPa: this.profile.youngsModulusPa, areaM2: this.areaM2, linearMassKgM: this.linearMassKgM });
+    this.recoilSpeedMps = recoil.recoilSpeedMps; this.storedElasticEnergyJ = recoil.storedElasticEnergyJ; this.age = 0;
+    const uMass = (this.linearMassKgM * upperLen) / segU, lMass = (this.linearMassKgM * lowerLen) / segL;
+    this.upper = buildBranchNodes(pointA, existingTipU || snapPt, upperLen, segU, !detachA, false, uMass);
+    this.lower = buildBranchNodes(pointB, existingTipL || snapPt, lowerLen, segL, !detachB, false, lMass);
+    if (existingTipU && existingTipL) {
+      return { recoilSpeedMps: 0, storedElasticEnergyJ: 0, upperTip: this.upper.positions[segU], lowerTip: this.lower.positions[segL] };
+    }
 
     const seedDt = 1 / 60;
     const whipAmp = Math.min(3.5, recoil.recoilSpeedMps * 0.22);
-    const injectWhip = (branch, signAlong) => {
+    const injectWhip = (branch, signAlong, isLower = false) => {
       const n = branch.positions.length - 1;
+      const outDir = new THREE.Vector3(pointB.x, 0, pointB.z);
+      if (outDir.lengthSq() < 1e-4) outDir.copy(perp); else outDir.normalize();
       for (let i = 0; i <= n; i++) {
         if (branch.invMasses[i] === 0) continue;
         const t = i / n;
         const whipVel = axis.clone().multiplyScalar(signAlong * Math.min(4.5, recoil.recoilSpeedMps * 0.35) * t)
           .addScaledVector(perp, signAlong * whipAmp * Math.sin(Math.PI * t));
-        // Real steel slings cannot curl upward against gravity after parting
-        whipVel.y = Math.min(0.6, whipVel.y) - 1.2 * t;
+        if (isLower) {
+          // Break vertical inverted-pendulum symmetry so lower severed chains ALWAYS topple & coil down under gravity
+          branch.positions[i].addScaledVector(outDir, 0.06 * t);
+          whipVel.addScaledVector(outDir, (1.8 + 1.4 * t));
+          whipVel.y = Math.min(-0.6, whipVel.y) - 2.2 * t;
+        } else {
+          whipVel.y = Math.min(0.6, whipVel.y) - 1.2 * t;
+        }
         branch.previous[i].copy(branch.positions[i]).addScaledVector(whipVel, -seedDt);
       }
     };
-    injectWhip(this.upper, -1);
-    injectWhip(this.lower, 1);
+    injectWhip(this.upper, -1, false);
+    injectWhip(this.lower, 1, true);
     return {
-      recoilSpeedMps: this.recoilSpeedMps,
-      storedElasticEnergyJ: this.storedElasticEnergyJ,
-      upperTip: this.upper.positions[segU],
-      lowerTip: this.lower.positions[segL]
+      recoilSpeedMps: this.recoilSpeedMps, storedElasticEnergyJ: this.storedElasticEnergyJ,
+      upperTip: this.upper.positions[segU], lowerTip: this.lower.positions[segL]
     };
   }
 
-  _stepBranch(branch, anchorWorld, subDt, obbBoxes, groundY) {
+  _stepBranch(branch, anchorWorld, subDt, obbBoxes, groundY, isLower = false) {
     if (!branch) return;
     if (branch.pinStart && anchorWorld) {
       branch.positions[0].copy(anchorWorld);
@@ -157,12 +142,21 @@ export class BrokenCableWhipSimulator {
     const drag = Math.exp(-this.profile.airDamping * subDt);
     const vel = new THREE.Vector3();
     let contactCount = 0;
+    const outX = anchorWorld && Math.abs(anchorWorld.x) > 0.05 ? Math.sign(anchorWorld.x) : 1;
+    const outZ = anchorWorld && Math.abs(anchorWorld.z) > 0.05 ? Math.sign(anchorWorld.z) : 0.6;
+    const outNorm = Math.hypot(outX, outZ) || 1;
     for (let i = 0; i < branch.positions.length; i++) {
       if (branch.invMasses[i] === 0) continue;
       const pos = branch.positions[i];
       const prev = branch.previous[i];
       vel.subVectors(pos, prev).multiplyScalar(drag / subDt);
       vel.y -= GRAVITY * subDt;
+      if (isLower && anchorWorld && pos.y > anchorWorld.y + 0.04) {
+        // Unstable inverted chain topples laterally outward under gravity instead of balancing upright
+        vel.x += (outX / outNorm) * 6.5 * subDt;
+        vel.z += (outZ / outNorm) * 6.5 * subDt;
+        vel.y -= 4.5 * subDt;
+      }
       const candidate = pos.clone().addScaledVector(vel, subDt);
       const hit = resolveSweptCableNodeCCD(pos, candidate, this.radiusM, obbBoxes, groundY);
       if (hit.collided) {
@@ -229,15 +223,13 @@ export class BrokenCableWhipSimulator {
     const steps = Math.max(1, Math.min(6, Math.ceil(dt / (1 / 120))));
     const subDt = Math.min(1 / 60, dt / steps);
     for (let s = 0; s < steps; s++) {
-      this._stepBranch(this.upper, anchorA, subDt, obbBoxes, groundY, pairId);
-      this._stepBranch(this.lower, anchorB, subDt, obbBoxes, groundY, pairId);
+      this._stepBranch(this.upper, anchorA, subDt, obbBoxes, groundY, false);
+      this._stepBranch(this.lower, anchorB, subDt, obbBoxes, groundY, true);
     }
     this.age += dt;
     return {
-      upperPoints: this.upper.positions.map((p) => p.clone()),
-      lowerPoints: this.lower.positions.map((p) => p.clone()),
-      upperTip: this.upper.positions[this.upper.positions.length - 1].clone(),
-      lowerTip: this.lower.positions[this.lower.positions.length - 1].clone()
+      upperPoints: this.upper.positions.map((p) => p.clone()), lowerPoints: this.lower.positions.map((p) => p.clone()),
+      upperTip: this.upper.positions[this.upper.positions.length - 1].clone(), lowerTip: this.lower.positions[this.lower.positions.length - 1].clone()
     };
   }
 }

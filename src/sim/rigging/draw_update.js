@@ -322,6 +322,10 @@
             };
 
             if (isBrokenStub) {
+                if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.() && meta.brokenHalf === 'lower') {
+                    slingObj.group.visible = false;
+                    return;
+                }
                 slingObj.ropeSim = null;
                 const unifiedStubPts = unifiedCtrl && cable
                     ? (meta.brokenHalf === 'lower' ? cable.unifiedWhipLowerPts : cable.unifiedWhipUpperPts)
