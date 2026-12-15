@@ -125,10 +125,26 @@ function toSolidColliders(boxes, groupMask) {
   }));
 }
 
+function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask) {
+  const seatOff = Number(trProf?.seatOff) || 0;
+  if (seatOff <= 0.004) return [];
+  const map = cornerLocalOffsets(cargoL), bo = trProf.bodyOrigin;
+  const mx = trProf.meshOriginWorld.x, mz = trProf.meshOriginWorld.z;
+  const padHy = seatOff * 0.5, padCy = trProf.deckTopY - padHy - bo.y;
+  return Object.entries(map).map(([cid, [cx, cz]]) => ({
+    name: `twistlock_housing_${cid}`, type: 'box', hx: 0.095, hy: padHy, hz: 0.095,
+    offset: { x: +(mx + cx - bo.x).toFixed(4), y: +padCy.toFixed(4), z: +(mz + cz - bo.z).toFixed(4) },
+    friction: 0.78, restitution: 0.06, collisionGroups: groupMask, solverGroups: groupMask
+  }));
+}
+
 /** Mounts Trailer + Tractor with P4 Collision Groups, immediate mass refresh, Kingpin spherical joint, and 1 exact-DOF Twistlock joint. */
 export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, tcProf, trQuat, lockedCorners = [] }) {
   const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
-  const trCols = toSolidColliders(trProf.compoundBoxes, COLLISION_GROUPS.TRAILER_SOLID);
+  const trCols = [
+    ...toSolidColliders(trProf.compoundBoxes, COLLISION_GROUPS.TRAILER_SOLID),
+    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID)
+  ];
   const tcCols = toSolidColliders(tcProf.compoundBoxes, COLLISION_GROUPS.TRACTOR_SOLID);
 
   bridge.registerDynamicEntity(
@@ -143,6 +159,15 @@ export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, t
 
   const twistlockJointIds = [];
   let appliedCorners = [];
+  if (bridge.bodyIds?.has('cargo') && rig.role === 'source') {
+    const cargoH = Number(state?.H) || 2.591;
+    const cTf0 = bridge.getTransform('cargo');
+    const embedM = trProf.deckTopY - (cTf0.position.y - cargoH * 0.5);
+    if (embedM > 0.001 && embedM <= 0.045) {
+      bridge.backend.setBodyTranslation('cargo', { x: cTf0.position.x, y: cTf0.position.y + embedM, z: cTf0.position.z });
+      bridge.refreshMassProperties?.();
+    }
+  }
   if (lockedCorners.length > 0 && bridge.bodyIds?.has('cargo') && rig.role === 'source') {
     const spec = resolveExactTwistlockJointSpec({
       lockedCorners,

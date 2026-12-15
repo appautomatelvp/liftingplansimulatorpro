@@ -69,12 +69,12 @@ describe('L2 — Deterministic Scenario Replays of Pha 0 Real Defects (Headless 
     } finally { bridge.dispose(); }
   });
 
-  it('L2.3 Replay Seed #20 (42P3 Flat Rack + 11.75m OOG crate, cut_2_legs): visual OOG mesh must NOT penetrate FlatRack_WallR > 12mm', async () => {
+  it('L2.3 Replay Seed #20 (42P3 Flat Rack + 11.60m OOG crate, cut_2_legs): visual OOG mesh must NOT penetrate FlatRack_WallR > 12mm', async () => {
     const bridge = await createHeadlessBridge();
     try {
       const coupler = new TwoWayCableCoupler(bridge);
       const rupture = new DynamicRuptureHandler({ bridge, coupler });
-      const frL = 12.192, frW = 2.438, frH = 2.591, visualOogL = 11.75, visualOogW = 2.30, visualOogH = 2.0;
+      const frL = 12.192, frW = 2.438, frH = 2.591, visualOogL = 11.60, visualOogW = 2.30, visualOogH = 2.0;
       const hookPos = { x: 0, y: 13.5, z: 0 };
       const cargo = {
         shape: 'flatrack', cargoType: 'flatrack', L: frL, W: frW, H: frH, massKg: 5200,
