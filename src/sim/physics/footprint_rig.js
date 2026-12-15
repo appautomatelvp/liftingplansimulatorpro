@@ -230,7 +230,7 @@
                     (state.H || 2.6) * 0.5,
                     hasOog ? (-state.H * 0.5 + 0.40 + oogH) : -1e9
                 );
-                const beamClearance = beamCargoContactPad();
+                const beamClearance = Math.max(0.84, beamCargoContactPad());
                 const beamUndersideY = cargoTopY + beamClearance;
                 maxVDrop = Math.max(0.20, beamUndersideY - minLugY);
             }
@@ -562,7 +562,7 @@
                 ? (computeUpperSupportedBeamY(master, mtAnchor.x, mtAnchor.q, spec, mtAnchor.x.y) - mtTopOff)
                 : -Infinity;
             phy.beams.forEach(b => {
-                if (!b || b.axis === 'frame') return;
+                if (!b) return;
                 const rawFloor = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
                 let floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloor, state.beamType) : rawFloor;
                 // STS cable preview: keep the kinematic lower-leg stand-off — do not
@@ -581,18 +581,18 @@
                 } else if (ups.length) {
                     hangY = computeUpperSupportedBeamY(master, b.x, b.q, spec, b.x.y);
                 }
-                // Never leave a beam floating above the roof with slack uppers
-                const targetY = Math.max(floorY, hangY);
-                if (b.x.y > targetY + 0.008) {
-                    b.x.y = THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
+                const uppersSlack = ups.length > 0 && ups.every(c => attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) * 0.995);
+                // Newtonian Beam Law (v7.5): never leave a beam floating above the roof when upper slings are slack
+                const targetY = (uppersSlack && !stsCableGrounded) ? floorY : Math.max(floorY, hangY);
+                if (b.x.y > targetY + 0.003) {
+                    b.x.y = (uppersSlack && !stsCableGrounded) ? targetY : THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
                     if (b.v) { b.v.y = Math.min(b.v.y, 0); }
                 }
-                // Hard floor: underside on cargo roof (or STS cable stand-off)
                 if (b.x.y < floorY) b.x.y = floorY;
                 depenetrateBeamFromCargo(b, 3);
                 const shell = cargoShellTopRaw(b.x.x, b.x.z, spec);
                 const underside = b.x.y - beamCargoContactPad(b);
-                b.isRestingOnCargo = underside <= shell + 0.04;
+                b.isRestingOnCargo = underside <= shell + 0.015;
             });
         }
 
@@ -629,10 +629,10 @@
                     ? 0.34
                     : 0.12;
             }
-            if (state.beamType === 'frame') return 0.84;
-            if (state.beamType === 'lifting_beam') return (state.liftingBeamBottomMode === 'direct') ? 0.34 : 0.84;
-            if (state.beamType === 'basket') return 0.36;
-            if (state.beamType === 'spreader') return 0.60;
+            if (state.beamType === 'frame') return 0.22;
+            if (state.beamType === 'lifting_beam') return (state.liftingBeamBottomMode === 'direct') ? 0.34 : 0.26;
+            if (state.beamType === 'basket') return 0.18;
+            if (state.beamType === 'spreader') return 0.258;
             if (beam && beam.radius > 0.04) return Math.max(0.045, beam.radius * 0.98);
             return 0.09;
         }

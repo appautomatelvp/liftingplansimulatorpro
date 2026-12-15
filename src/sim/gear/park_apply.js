@@ -23,18 +23,15 @@
             if (state.beamType === 'spreader') {
                 const halfSpan = Math.max(0.5, ((state.gear && state.gear.beam && state.gear.beam.lengthM) || state.L || 12.0) * 0.5);
                 const upperL = meanL0('upper', state.upperSlingLength || 8.00);
-                const lowerL = meanL0('leg', state.lowerSlingLength || 2.00);
                 const upperH = Math.sqrt(Math.max(0.25, upperL * upperL - halfSpan * halfSpan));
-                // Park above roof-seated spreader beam with gentle slack (0 overstretch on startup/Demo).
-                standbyHookY = THREE.MathUtils.clamp(maxY + upperH - 0.15, 2.4, 35.0);
+                // Park hook so upper bridle is gently slack while spreader beam rests flush on cargo roof (Newtonian Law v7.5).
+                standbyHookY = THREE.MathUtils.clamp(maxY + 0.26 + 0.22 + upperH - 0.55, 2.4, 35.0);
             } else if (state.beamType === 'basket') {
                 const upperL = meanL0('upper', state.upperSlingLength || 10.0);
                 const lowerL = meanL0('leg', state.lowerSlingLength || 2.0);
                 const halfX = Math.max(0.5, (state.L || 12.0) * 0.5 - lowerL);
                 const upperH = Math.sqrt(Math.max(1.0, upperL * upperL - halfX * halfX));
-                // Park just below touchdown so bars rest cleanly near cargo ends tethered by short lowers
-                // while upper chains drape into a natural ~1 m catenary curve.
-                standbyHookY = THREE.MathUtils.clamp(maxY + upperH + 0.15, 2.4, 35.0);
+                standbyHookY = THREE.MathUtils.clamp(maxY + 0.18 + 0.14 + upperH - 0.45, 2.4, 35.0);
             } else if (state.beamType === 'container_spreader') {
                 // Direct / cable STS: seat twistlocks or cable stand-off, then return.
                 if (typeof seatStsSpreaderToCargo === 'function') {
@@ -59,9 +56,9 @@
                 const halfZ = state.beamType === 'frame' ? Math.max(0.3, (state.W || 2.438) * 0.45) : 0;
                 const halfSpan = Math.hypot(halfX, halfZ);
                 const upperL = meanL0('upper', state.upperSlingLength || 8.0);
-                const lowerL = meanL0('leg', state.lowerSlingLength || 2.0);
                 const upperH = Math.sqrt(Math.max(0.36, upperL * upperL - halfSpan * halfSpan));
-                standbyHookY = THREE.MathUtils.clamp(maxY + Math.min(lowerL * 0.85, 1.5) + upperH - 0.15, 2.4, 35.0);
+                const pad = state.beamType === 'frame' ? 0.22 : 0.26;
+                standbyHookY = THREE.MathUtils.clamp(maxY + pad + 0.18 + upperH - 0.50, 2.4, 35.0);
             } else {
                 standbyHookY = THREE.MathUtils.clamp(maxY + (state.slingLength || 4.0) * 0.8, 2.4, 30.0);
             }

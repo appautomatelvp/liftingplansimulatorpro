@@ -2,63 +2,17 @@
 const RAD2DEG = 180 / Math.PI;
 
 export const AAA_RULE_META = {
-  AAA_01_ZERO_GAP: {
-    id: 'AAA_01_ZERO_GAP',
-    name: 'Zero-Gap Coupling',
-    suspectedFiles: [
-      'src/rigging/StsUnifiedPhysicsAdapter.js',
-      'src/graphics/TransportRigBuilder.js',
-      'src/rigging/UnifiedShackleSync.js',
-      'src/graphics/TrailerTwistlockVisuals.js'
-    ]
-  },
-  AAA_02_ZERO_CLIPPING: {
-    id: 'AAA_02_ZERO_CLIPPING',
-    name: 'Zero Mesh Clipping & Floor Guard',
-    suspectedFiles: [
-      'src/graphics/MeshPenetrationGuard.js',
-      'src/graphics/TrailerTipperRig.js',
-      'src/rigging/TransportMultibodyPhysics.js',
-      'src/sim/physics/beams/BeamSolidDepenetration.js'
-    ]
-  },
-  AAA_03_CABLE_LAW: {
-    id: 'AAA_03_CABLE_LAW',
-    name: 'Inextensible & Unilateral Cable Law',
-    suspectedFiles: [
-      'src/sim/rigging/draw_update.js',
-      'src/rigging/SlackCatenaryArc.js',
-      'src/rigging/TwoWayCableCoupler.js'
-    ]
-  },
-  AAA_04_NEWTONIAN: {
-    id: 'AAA_04_NEWTONIAN',
-    name: 'Newtonian Equilibrium & No-Pop Rupture',
-    suspectedFiles: [
-      'src/rigging/UnifiedPhysicsRuntime.js',
-      'src/sim/physics/cables/XpbdLoadPublisher.js',
-      'src/rigging/DynamicRuptureHandler.js'
-    ]
-  },
-  AAA_05_CAUSALITY: {
-    id: 'AAA_05_CAUSALITY',
-    name: 'Multi-Body Causality',
-    suspectedFiles: [
-      'src/core/TrailerTwistlockInterlock.js',
-      'src/core/PerTrailerContactForceSolver.js',
-      'src/core/UnifiedLiftDatumSolver.js',
-      'src/rigging/TransportMultibodyPhysics.js'
-    ]
-  },
-  AAA_06_CONTINUITY: {
-    id: 'AAA_06_CONTINUITY',
-    name: 'Zero-Teleport Continuity',
-    suspectedFiles: [
-      'src/rigging/UnifiedHandoverController.js',
-      'src/ui/demo/DemoSmoothTransitions.js',
-      'src/sim/physics/step_engine.js'
-    ]
-  }
+  AAA_01_ZERO_GAP: { id: 'AAA_01_ZERO_GAP', name: 'Zero-Gap Coupling', suspectedFiles: ['src/rigging/StsUnifiedPhysicsAdapter.js', 'src/graphics/TransportRigBuilder.js', 'src/rigging/UnifiedShackleSync.js', 'src/graphics/TrailerTwistlockVisuals.js'] },
+  AAA_02_ZERO_CLIPPING: { id: 'AAA_02_ZERO_CLIPPING', name: 'Zero Mesh Clipping & Floor Guard', suspectedFiles: ['src/graphics/MeshPenetrationGuard.js', 'src/graphics/TrailerTipperRig.js', 'src/rigging/TransportMultibodyPhysics.js', 'src/sim/physics/beams/BeamSolidDepenetration.js'] },
+  AAA_03_CABLE_LAW: { id: 'AAA_03_CABLE_LAW', name: 'Inextensible & Unilateral Cable Law', suspectedFiles: ['src/sim/rigging/draw_update.js', 'src/rigging/InextensibleCableGuard.js', 'src/rigging/TwoWayCableCoupler.js'] },
+  AAA_04_NEWTONIAN: { id: 'AAA_04_NEWTONIAN', name: 'Newtonian Equilibrium & No-Pop Rupture', suspectedFiles: ['src/rigging/UnifiedPhysicsRuntime.js', 'src/sim/physics/cables/XpbdLoadPublisher.js', 'src/rigging/DynamicRuptureHandler.js'] },
+  AAA_05_CAUSALITY: { id: 'AAA_05_CAUSALITY', name: 'Multi-Body Causality', suspectedFiles: ['src/core/TrailerTwistlockInterlock.js', 'src/core/PerTrailerContactForceSolver.js', 'src/core/UnifiedLiftDatumSolver.js', 'src/rigging/TransportMultibodyPhysics.js'] },
+  AAA_06_CONTINUITY: { id: 'AAA_06_CONTINUITY', name: 'Zero-Teleport Continuity', suspectedFiles: ['src/rigging/UnifiedHandoverController.js', 'src/ui/demo/DemoSmoothTransitions.js', 'src/sim/physics/step_engine.js'] },
+  NO_AIRBORNE_DOOR_BURST: { id: 'NO_AIRBORNE_DOOR_BURST', name: 'No Airborne Container Door Burst', suspectedFiles: ['src/rigging/destruction/ContainerDoorBurstPhysics.js', 'src/rigging/destruction/StructuredDestructionCoordinator.js'] },
+  NO_DOOR_FLOOR_CLIP: { id: 'NO_DOOR_FLOOR_CLIP', name: 'No Container Door Floor Penetration', suspectedFiles: ['src/rigging/destruction/ContainerDoorBurstPhysics.js'] },
+  STRICT_MATERIAL_DEBRIS: { id: 'STRICT_MATERIAL_DEBRIS', name: 'Strict Material-Matched Debris Only', suspectedFiles: ['src/rigging/destruction/WoodenCrateShatterPhysics.js', 'src/rigging/destruction/StructuredDestructionCoordinator.js'] },
+  NO_FLOATING_DEBRIS_OR_SPILL: { id: 'NO_FLOATING_DEBRIS_OR_SPILL', name: 'No Floating Debris or Out-of-OBB Bulk Spill', suspectedFiles: ['src/rigging/destruction/BulkOrganicFlowMesh.js', 'src/rigging/destruction/WoodenCrateShatterPhysics.js'] },
+  DOUBLE_SIDED_CONTAINER_SHELL: { id: 'DOUBLE_SIDED_CONTAINER_SHELL', name: 'Double-Sided Container Shell (No One-Way Wall)', suspectedFiles: ['src/graphics/IsoContainerGlbLoader.js', 'src/graphics/ContainerPaintAndContrast.js'] }
 };
 
 function makeViolation(ruleKey, ctx, frameIndex, objectsInvolved, measuredValue, threshold, extraFiles = [], severity = 'CRITICAL') {
@@ -160,9 +114,14 @@ export function evaluateSixAaaRules(snap, prev, ctx, tracker) {
     add('AAA_02_ZERO_CLIPPING', ['Cable', 'OOG_Cargo'], `cableOogPen=${(snap.cableOogPenM * 1000).toFixed(1)}mm`, '<= 5mm');
   }
 
-  // --- AAA-03: Inextensible & Unilateral Cable Law ---
+  // --- AAA-03: Inextensible & Unilateral Cable Law (includes hard CABLE_RUBBER_BAND chord/L0 > 1.02 guard) ---
   for (const c of snap.cables || []) {
     if (c.broken || c.L0 <= 0.25 || !Number.isFinite(c.arcLen)) continue;
+    const chordRatio = Number.isFinite(c.chord) ? (c.chord / c.L0) : 0;
+    if (chordRatio > 1.02) {
+      add('AAA_03_CABLE_LAW', [`Cable_${c.index}`], `CABLE_RUBBER_BAND chordRatio=${chordRatio.toFixed(4)} (chord=${c.chord.toFixed(3)}/L0=${c.L0.toFixed(3)})`, '<= 1.020');
+      continue;
+    }
     const isSlack = c.chord < 0.995 * c.L0;
     if (!isSlack) {
       const ratio = c.arcLen / c.L0;
@@ -240,6 +199,29 @@ export function evaluateSixAaaRules(snap, prev, ctx, tracker) {
     const dAng = quatAngleDeg(snap.cargo?.quat, prev.cargo?.quat);
     if (dAng > 10.0 * dFrames) {
       add('AAA_06_CONTINUITY', ['Cargo'], `angularJump=${dAng.toFixed(2)}deg`, `<= ${(10 * dFrames).toFixed(1)}deg`);
+    }
+  }
+
+  // --- v7.7 Strict Game QA Rules (Rules 7..11) ---
+  const dqa = snap.destructionQa;
+  if (dqa) {
+    if (dqa.maxDoorAngleDeg > 3.0 && Number.isFinite(dqa.cargoMinY) && dqa.cargoMinY > 0.08) {
+      add('NO_AIRBORNE_DOOR_BURST', ['Cargo_Doors', 'Floor'], `doorAngle=${dqa.maxDoorAngleDeg}deg at cargoMinY=${dqa.cargoMinY}m`, 'door<=3deg while airborne (>0.08m)');
+    }
+    if (dqa.doorWorldMinY != null && dqa.doorWorldMinY < -0.005) {
+      add('NO_DOOR_FLOOR_CLIP', ['Cargo_Doors', 'Floor'], `doorMinY=${(dqa.doorWorldMinY * 1000).toFixed(1)}mm`, '>= -5mm');
+    }
+    if (!dqa.isWoodCrateCargo && dqa.woodDebrisCount > 0) {
+      add('STRICT_MATERIAL_DEBRIS', ['Cargo', 'WoodDebris'], `woodDebrisCount=${dqa.woodDebrisCount} on non-wood cargo`, '=== 0');
+    }
+    if (dqa.maxSettledDebrisMinY != null && dqa.maxSettledDebrisMinY > 0.04) {
+      add('NO_FLOATING_DEBRIS_OR_SPILL', ['SettledDebris', 'Floor'], `floatingMinY=${(dqa.maxSettledDebrisMinY * 1000).toFixed(1)}mm`, '<= 40mm');
+    }
+    if (dqa.interiorBulkPokeOutMm > 5.0) {
+      add('NO_FLOATING_DEBRIS_OR_SPILL', ['InteriorBulkGrain', 'Cargo_OBB'], `bulkPokeOut=${dqa.interiorBulkPokeOutMm}mm`, '<= 5mm');
+    }
+    if (dqa.frontSideShellCount > 0) {
+      add('DOUBLE_SIDED_CONTAINER_SHELL', ['Container_Shell'], `frontSideMeshes=${dqa.frontSideShellCount} (${dqa.frontSideSampleName})`, '=== 0');
     }
   }
   return out;

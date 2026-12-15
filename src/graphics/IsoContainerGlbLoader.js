@@ -138,10 +138,16 @@ function normalizeParsedGlb(rawScene) {
 
   const measuredDeckTopY = measureWoodDeckTopY(root);
   root.traverse((obj) => {
-    if (obj.isMesh) {
-      obj.castShadow = true;
-      obj.receiveShadow = true;
-    }
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || m.transparent) return;
+      m.side = THREE.DoubleSide;
+      m.shadowSide = THREE.DoubleSide;
+      m.needsUpdate = true;
+    });
   });
   return { scene: root, rawSize, rawMin: new THREE.Vector3(-rawSize.x / 2, 0, -rawSize.z / 2), measuredDeckTopY };
 }
@@ -152,6 +158,13 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
     if (!obj.isMesh || !obj.material) return;
     if (Array.isArray(obj.material)) obj.material = obj.material.map((m) => m.clone());
     else obj.material = obj.material.clone();
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || m.transparent) return;
+      m.side = THREE.DoubleSide;
+      m.shadowSide = THREE.DoubleSide;
+      m.needsUpdate = true;
+    });
     obj.castShadow = true;
     obj.receiveShadow = true;
   });

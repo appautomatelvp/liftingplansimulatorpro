@@ -86,7 +86,10 @@
             const _wantLiftUp = (phy.hoistSpeed || 0) > 0 || phy.autoHoistActive || phy._trialLiftActive
                 || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.06);
             if (_twBridge && _wantLiftUp) {
-                _twBridge.checkLiftAllowed({ state, phy });
+                const twRes = _twBridge.checkLiftAllowed({ state, phy });
+                phy._twistlockPinned = Boolean(twRes && twRes.allowed === false);
+            } else if (!_wantLiftUp) {
+                phy._twistlockPinned = false;
             }
 
             if (phy.hoistSpeed !== 0) {
@@ -163,6 +166,9 @@
                         phy.hoist.kin.y = phy.hookTarget.y - phy.hoist.off.y;
                     }
                 }
+                if (typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
+                    RIG.enforceHookInextensibleCeiling({ phy, state, attachWorld });
+                }
                 stepCornerYield(frameDt);
                 // Nhớm cáp: keep light pretension + non-slack flags so ropes DRAW taut
                 // while cargo stays on the quay. Blanking tensions forced a gravity belly.
@@ -237,6 +243,7 @@
                 });
                 if (handled) {
                     if (typeof stepWindField === 'function') stepWindField(frameDt);
+                    stepFlatRackPayloadPhysics(frameDt);
                     if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
                     else publishCableLoads();
                     if (phy._structuralDmgUnifiedHandled) {
@@ -277,6 +284,9 @@
             }
 
             sanitizeSimBodies();
+            if (typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
+                RIG.enforceHookInextensibleCeiling({ phy, state, attachWorld });
+            }
             if (typeof RIG !== 'undefined' && RIG.computeLoadPathConnectivity) {
                 const lpc = RIG.computeLoadPathConnectivity(phy.cables, state.beamType);
                 phy.freeFall = lpc.cargoFreeFall && (phy.groundClearance || 0) > 0.04;

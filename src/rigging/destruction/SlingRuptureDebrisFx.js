@@ -1,6 +1,7 @@
 // @purpose: Vật lý văng 2 nửa mắt xích hàn gãy (6-DOF nảy sàn e=0.35, mu=0.50), chùm tia lửa, đầu cáp thép 6 tao tòe hoa & tưa sợi cáp vải khi đứt cáp (SafeLift3D v7.3B)
 import * as THREE from 'three';
 import { playPhysicsImpactSound } from '../../sim/PhysicsImpactAudio.js';
+import { stepRigidDebrisBody } from './RigidDebrisCollisionAndSleep.js';
 
 const GRAVITY = -9.81, STEEL_RESTITUTION = 0.35, STEEL_FRICTION = 0.50;
 const _up = new THREE.Vector3(0, 1, 0), _qTmp = new THREE.Quaternion(), _vDir = new THREE.Vector3();
@@ -104,7 +105,7 @@ export function createSlingRuptureDebrisController({ scene } = {}) {
         root.add(mesh);
         const speed = (2.6 + idx * 0.7) * tScale;
         halfLinks.push({
-          linkId, mesh, halfY: Math.max(0.025, diaM * 1.4), resting: false,
+          linkId, mesh, hx: diaM * 1.15, hy: diaM * 1.4, hz: Math.max(0.018, diaM * 0.7), halfY: Math.max(0.025, diaM * 1.4), sleeping: false, resting: false,
           vel: new THREE.Vector3(perp.x * side * speed + perp2.x * (idx === 0 ? 0.9 : -0.8), 1.45 * tScale + idx * 0.55, perp.z * side * speed + perp2.z * (idx === 0 ? 0.9 : -0.8)),
           omega: new THREE.Vector3(side * 14.5, idx === 0 ? 11.2 : -13.4, -side * 16.0)
         });
@@ -134,22 +135,7 @@ export function createSlingRuptureDebrisController({ scene } = {}) {
   const step = (dt = 1 / 60, { phy = null, floorY = 0 } = {}) => {
     const h = Math.max(0.001, Math.min(0.05, dt));
     for (let i = 0; i < halfLinks.length; i++) {
-      const b = halfLinks[i]; if (b.resting) continue;
-      b.vel.y += GRAVITY * h;
-      b.mesh.position.addScaledVector(b.vel, h);
-      b.mesh.rotation.x += b.omega.x * h; b.mesh.rotation.y += b.omega.y * h; b.mesh.rotation.z += b.omega.z * h;
-      const minY = floorY + b.halfY;
-      if (b.mesh.position.y <= minY) {
-        b.mesh.position.y = minY;
-        if (b.vel.y < -0.35) {
-          b.vel.y = -b.vel.y * STEEL_RESTITUTION;
-          b.vel.x *= (1 - STEEL_FRICTION * 0.45); b.vel.z *= (1 - STEEL_FRICTION * 0.45); b.omega.multiplyScalar(0.68);
-        } else {
-          b.vel.y = 0; b.vel.x *= Math.max(0, 1 - STEEL_FRICTION * 6.0 * h); b.vel.z *= Math.max(0, 1 - STEEL_FRICTION * 6.0 * h);
-          b.omega.multiplyScalar(Math.max(0, 1 - 7.5 * h));
-          if (b.vel.lengthSq() < 0.002 && b.omega.lengthSq() < 0.04) b.resting = true;
-        }
-      }
+      stepRigidDebrisBody(halfLinks[i], h, { floorY, restitution: STEEL_RESTITUTION, friction: STEEL_FRICTION });
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.life -= h; s.vel.y += GRAVITY * 0.7 * h; s.mesh.position.addScaledVector(s.vel, h);

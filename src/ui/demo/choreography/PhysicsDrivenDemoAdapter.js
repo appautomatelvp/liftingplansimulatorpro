@@ -122,7 +122,12 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
       const bump = (arr, minSwl) => (arr || []).forEach((r) => { if (r && (Number(r.swlT) || 0) < minSwl) { r.swlT = minSwl; r.mblT = minSwl * (Number(r.sf) || 5); } });
       bump(st.gear.uppers, minU); bump(st.gear.legs, minL);
       st.wllPerLeg = Math.max(Number(st.wllPerLeg) || 12, minL);
-      (phy?.cables || []).forEach((c) => { const m = c?.role === 'upper' ? minU : minL; if (c && (Number(c.swlT) || 0) < m) c.swlT = m; });
+      (phy?.cables || []).forEach((c) => {
+        if (!c) return;
+        const m = c.role === 'upper' ? minU : minL;
+        if ((Number(c.swlT) || 0) < m) c.swlT = m;
+        c._isFlashing = false; c._hasFlashedForAngle = false; c._angleDanger = false;
+      });
     }
 
     const hasTransport = Boolean(st.transportMode && st.transportMode !== 'none');

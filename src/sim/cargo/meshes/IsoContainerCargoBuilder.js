@@ -10,6 +10,7 @@ import {
   loadIsoContainerGlb
 } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
+import { applyContainerInteriorDarkening } from '../../../graphics/ContainerInteriorDarkener.js';
 import { detectSceneBgMode, resolveSmartColorForContext, pickAutoContrastContainerHex } from '../../../graphics/SmartContainerColorPolicy.js';
 import {
   syncOpenTopRoofBows,
@@ -70,8 +71,7 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
   holder.name = 'isoGlbPlaceholder';
   const mat = new THREE.MeshStandardMaterial({
     color: spec.category === 'reefer' ? 0xf1f5f9 : (spec.category === 'flatrack' ? 0x8b2620 : 0x1b3b5f),
-    roughness: 0.55,
-    metalness: 0.35
+    roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide
   });
   const isDeckOnly = spec.category === 'platform' || collapsed;
   if (isDeckOnly) {
@@ -185,6 +185,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     state.measuredDeckTopY = deckTopAbs;
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
+    applyContainerInteriorDarkening(cached.root, { category: spec.category });
     mountNode.add(cached.root);
   } else {
     state.measuredDeckTopY = deckTopAbs;
@@ -213,6 +214,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         state.containerColor = liveColor;
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
+        applyContainerInteriorDarkening(loaded.root, { category: spec.category });
         mountNode.add(loaded.root);
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);

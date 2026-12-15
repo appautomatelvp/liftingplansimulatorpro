@@ -93,13 +93,13 @@ export class TwoWayCableCoupler {
       link.extensionM = ext;
       const strain = ext / link.restLengthM;
       if (strain > link.maxStretchRatio) link.maxStretchRatio = strain;
-      link._overstretchSubsteps = strain > 0.07 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.03 ? 0 : (link._overstretchSubsteps || 0));
+      link._overstretchSubsteps = strain > 0.035 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.015 ? 0 : (link._overstretchSubsteps || 0));
 
       const isBeamB = link.bodyB === 'spreader_beam' || link.bodyB.startsWith('spreader_beam_');
       const lowerSeated = this.bridge.backend.hasContactBetween(link.bodyB, 'floor')
         || (isBeamB && cargoOnFloor && (this.bridge.backend.hasContactBetween(link.bodyB, 'cargo') || dist < link.restLengthM * 0.99));
       let isTaut;
-      if (strain > 0.02) {
+      if (strain > 0.006) {
         isTaut = true; link._slackSubsteps = 0;
         applyOverstretchRestoringImpulse({ bridge: this.bridge, link, dt: h });
       } else if (!link.slack) {
@@ -214,7 +214,7 @@ export class TwoWayCableCoupler {
       _vA.set(wA.x, wA.y, wA.z); _vB.set(wB.x, wB.y, wB.z);
 
       const span = _vA.distanceTo(_vB);
-      if (!link.broken && span > link.restLengthM * 1.01 && span > 1e-6) _vB.sub(_vA).multiplyScalar((link.restLengthM * 1.01) / span).add(_vA);
+      if (!link.broken && span > link.restLengthM * 1.01 && span > 1e-6) { _vB.sub(_vA).multiplyScalar((link.restLengthM * 1.01) / span).add(_vA); link.worldB = { x: _vB.x, y: _vB.y, z: _vB.z }; link.currentDistM = link.restLengthM * 1.01; }
       const segs = link.cableXpbd ? link.cableXpbd.segments : 16;
       const isTautVisual = !link.broken && !link.slack && link.tensionT > 0.05;
       if (isTautVisual) {

@@ -5,30 +5,30 @@ export const INDUSTRIAL_FINISH_PROFILES = {
     envMapIntensity: 1.48,
     clearcoat: 0.34,
     clearcoatRoughness: 0.22,
-    underside: 0.52,
+    underside: 0.42,
     distanceFade: null
   },
   painted_steel: {
     envMapIntensity: 1.28,
     clearcoat: 0.16,
     clearcoatRoughness: 0.42,
-    underside: 0.58,
+    underside: 0.46,
     distanceFade: [0.10, 0.38]
   },
   wire_rope: {
     envMapIntensity: 1.42,
-    underside: 0.50,
+    underside: 0.44,
     distanceFade: [0.07, 0.28],
     roughBoost: 0.12
   },
   forged_chain: {
     envMapIntensity: 1.45,
-    underside: 0.50,
+    underside: 0.44,
     distanceFade: null
   },
   cargo_shell: {
     envMapIntensity: 1.18,
-    underside: 0.62,
+    underside: 0.48,
     distanceFade: [0.10, 0.36],
     roughBoost: 0.08
   }

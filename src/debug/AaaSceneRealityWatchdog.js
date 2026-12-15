@@ -1,5 +1,6 @@
 // @purpose: Đầu dò 3D thời gian thực đọc trực tiếp Three.js Box3/Quaternion/WorldPos mỗi 5 frame (?aaa_probe=1, 0% overhead khi tắt)
 import { evaluateSixAaaRules } from './AaaWatchdogRules.js';
+import { captureDestructionQaSnapshot } from './AaaDestructionQaProbe.js';
 import { isStsOhfActive } from '../core/OhfSpecs.js';
 
 function boxToPlain(b) {
@@ -175,7 +176,8 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
       isStaticSuspended: stableStaticCount >= 2 && Number(phy.totalHookLoadT) > 0,
       expectedTotalLoadT: (Number(state.weight) || 0) + (Number(phy.riggingMassT) || 0),
       measuredLiftLoadT: Number(phy.totalHookLoadT) || Number(phy.hookLoadT) || totalCableT,
-      lockedTrailerLiftCheck: lockedLift, rigBSuspensionCheck: rigBSusp
+      lockedTrailerLiftCheck: lockedLift, rigBSuspensionCheck: rigBSusp,
+      destructionQa: captureDestructionQaSnapshot({ scene, state, cargoNode, cargoBox: cargo, THREE })
     };
   }
 

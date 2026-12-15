@@ -1,24 +1,9 @@
 // @purpose: Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu
 
 import { attachWorld } from './BeamSeedingAndAttach.js';
-import {
-    cargoComNow,
-    writeCargoCom,
-    cableIsBroken
-} from './HookTautSyncAndStateHelpers.js';
-import {
-    beamCollisionRadius,
-    segmentEnds,
-    beamSegments,
-    closestOnSegments,
-    craneSolids
-} from './CableEndComplianceAndBeamGeo.js';
-import {
-    boxExit,
-    stopClosing,
-    shoveBody,
-    contactLocals
-} from './CargoContactsAndBridleBalance.js';
+import { cargoComNow, writeCargoCom, cableIsBroken } from './HookTautSyncAndStateHelpers.js';
+import { beamCollisionRadius, segmentEnds, beamSegments, closestOnSegments, craneSolids } from './CableEndComplianceAndBeamGeo.js';
+import { boxExit, stopClosing, shoveBody, contactLocals } from './CargoContactsAndBridleBalance.js';
 
 export function beamContactSamples(b, nSegments, deps) {
     const { THREE, state, getLPBoundingSpan } = deps;
@@ -143,12 +128,14 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     );
     const uppersSlack = !ups.length || ups.every(c => {
         const chord = attachWorld(c.a, deps).distanceTo(attachWorld(c.b, deps));
-        return chord < (c.L0 || 1) - 0.015;
+        return chord < (c.L0 || 1) * 0.995;
     });
-    if (uppersSlack && b.x.y > seatY && b.x.y < seatY + 0.28) {
+    const isStsCable = state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') === 'cable';
+    if (uppersSlack && !isStsCable && b.x.y > seatY && (state.poseLock || (phy.groundClearance || 0) <= 0.05 || b.x.y < seatY + 0.45)) {
         b.x.y = seatY;
+        if (b.v && b.v.y > 0) b.v.y = 0;
     }
-    b.isRestingOnCargo = uppersSlack && Math.abs(b.x.y - seatY) < 0.06;
+    b.isRestingOnCargo = uppersSlack && Math.abs(b.x.y - seatY) < 0.015;
     return any || b.isRestingOnCargo;
 }
 

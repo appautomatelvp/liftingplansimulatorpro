@@ -82,8 +82,9 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
         : (W / nLegs);
 
     const minDefaultSwl = o.allowSmallSwl ? 2 : 12;
+    const upperMargin = state.beamType === 'basket' ? Math.max(margin, 1.55) : margin;
     const wllLegRaw = evenTon((Tleg * margin) / hitch, 2);
-    const wllUpperRaw = evenTon((Tupper * margin) / hitch, 2);
+    const wllUpperRaw = evenTon((Tupper * upperMargin) / hitch, 2);
     const wllLeg = Math.max(minDefaultSwl, wllLegRaw);
     const wllUpper = Math.max(minDefaultSwl, wllUpperRaw);
 

@@ -35,10 +35,7 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const scene = win.sceneRenderer?.scene;
     const holder = scene?.getObjectByName?.('isoContainerGlbHolder');
     if (holder) {
-      applyContainerPaintAndContrast(holder, st.containerColor, {
-        category: spec?.category,
-        tankFrameOnly: !!spec?.tankFrameOnly
-      });
+      applyContainerPaintAndContrast(holder, st.containerColor, { category: spec?.category, tankFrameOnly: !!spec?.tankFrameOnly });
       win.sceneRenderer?.render?.(1 / 60);
     }
   };
@@ -96,20 +93,10 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     }
 
     const bgMode = detectSceneBgMode();
-    st.containerColor = resolveSmartColorForContext({
-      category: spec.category,
-      currentColor: color !== undefined ? color : st.containerColor,
-      bgMode
-    });
-
-    win.syncIsoDimensionLockUi?.();
-    win.syncOogCargoUI?.(changedCode);
-    api.rebuildCargoAndRig?.(true);
-    win.resetToInitialPreLiftState?.();
-    win.SafeLiftUnifiedPhysics?.reset?.();
-    win.dispatchEvent(new CustomEvent('safelift:cargo-changed', {
-      detail: { cargoType: st.cargoType, isoCode: st.isoCode }
-    }));
+    st.containerColor = resolveSmartColorForContext({ category: spec.category, currentColor: color !== undefined ? color : st.containerColor, bgMode });
+    win.syncIsoDimensionLockUi?.(); win.syncOogCargoUI?.(changedCode);
+    api.rebuildCargoAndRig?.(true); win.resetToInitialPreLiftState?.(); win.SafeLiftUnifiedPhysics?.reset?.();
+    win.dispatchEvent(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: st.cargoType, isoCode: st.isoCode } }));
     setTimeout(() => applyPaintLive(st.containerColor, { enforcePolicy: true }), 60);
     renderPanel();
   };
@@ -218,20 +205,20 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     mount.querySelector('#btn-iso-tags-rand')?.addEventListener('click', () => {
       const curSt = getState(); if (!curSt) return;
       curSt.maritimeTagSeed = (((Number(curSt.maritimeTagSeed) || 101) * 1664525 + 1013904223) >>> 0) % 100000;
-      curSt.showMaritimeTags = true;
-      getApi()?.rebuildCargoAndRig?.(true); renderPanel();
+      curSt.showMaritimeTags = true; getApi()?.rebuildCargoAndRig?.(true); renderPanel();
+    });
+    mount.querySelector('#btn-iso-interior-mode')?.addEventListener('click', () => {
+      const curSt = getState(); if (!curSt) return;
+      const order = ['auto', 'cartons', 'wood_crates', 'bulk_grain', 'empty'];
+      curSt.cargoInteriorMode = order[(order.indexOf(curSt.cargoInteriorMode || 'auto') + 1) % order.length];
+      renderPanel();
     });
   };
 
   win.addEventListener('safelift:env-preset-changed', () => {
-    const st = getState();
-    const spec = resolveIsoSpecFromState(st);
+    const st = getState(), spec = resolveIsoSpecFromState(st);
     if (st && spec) {
-      const nextColor = resolveSmartColorForContext({
-        category: spec.category,
-        currentColor: st.containerColor,
-        bgMode: detectSceneBgMode()
-      });
+      const nextColor = resolveSmartColorForContext({ category: spec.category, currentColor: st.containerColor, bgMode: detectSceneBgMode() });
       if (nextColor !== st.containerColor) applyPaintLive(nextColor, { enforcePolicy: true });
     }
     renderPanel();
