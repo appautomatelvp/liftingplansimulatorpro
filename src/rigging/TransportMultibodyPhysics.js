@@ -62,8 +62,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const rid = rig.rigId, trProf = buildTrailerPhysicsProfile(rig), tcProf = buildTractorPhysicsProfile(rig, trProf);
       const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
 
+      const tipSign = trProf.dirX ?? 1;
       const tipRad = (rig.trailer?.id === 'CONTAINER_TIPPER_40FT' ? (Number(state.transportTipperAngleDeg) || 0) : 0) * (Math.PI / 180);
-      const trQuat = tipRad > 0.005 ? { x: 0, y: 0, z: Math.sin(tipRad * 0.5), w: Math.cos(tipRad * 0.5) } : { x: 0, y: 0, z: 0, w: 1 };
+      const trQuat = tipRad > 0.005 ? { x: 0, y: 0, z: Math.sin(tipSign * tipRad * 0.5), w: Math.cos(tipRad * 0.5) } : { x: 0, y: 0, z: 0, w: 1 };
       bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: trQuat, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
       addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes);
       bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
@@ -155,8 +156,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const trNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${entry.rid}`);
       const tcNode = rigGroup?.getObjectByName?.(`TransportTractorBody_${entry.rid}`);
       if (rigGroup) {
-        syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
-        syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, entry.rig.transform.rigYawRad || Math.PI * 0.5);
+        const yaw = entry.rig.transform.rigYawRad ?? -Math.PI * 0.5;
+        syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, yaw);
+        syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, yaw);
       }
       const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
       if (suspRig && phy?.cargoPos) {

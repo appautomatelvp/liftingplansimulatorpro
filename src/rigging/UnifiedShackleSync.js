@@ -29,19 +29,20 @@ export function getLiveStsCornerLocal(state, index) {
  */
 /** Resolves the local lug-hole axis (perpendicular to steel lug plate) in spreaderRootGroup coordinates. */
 export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null) {
-  if (beamType === 'basket' || beamType === 'container_spreader' || beamType === 'sts_spreader') {
+  if (beamType === 'container_spreader' || beamType === 'sts_spreader') {
     return new THREE.Vector3(1, 0, 0);
   }
-  if (beamType === 'lifting_beam' && link?.role === 'leg') return new THREE.Vector3(1, 0, 0);
+  if ((beamType === 'spreader' || beamType === 'lifting_beam') && link?.role === 'leg') {
+    return new THREE.Vector3(1, 0, 0);
+  }
   return new THREE.Vector3(0, 0, 1);
 }
 
 /**
- * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y) COPLANAR with a steel lug plate:
- * - local +X (pin) === holeAxisWorld (0.0 deg skew — never slices through the lug plate!)
- * - local +Y (bow) === projection of pull dirWorld onto the lug plate plane perpendicular to holeAxisWorld.
+ * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y, bow normal along local +Z)
+ * COPLANAR with a steel lug plate so the U-bow faces the pull line cleanly (0 deg lug skew).
  */
-export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
+export function computeCoplanarShackleBasis(THREE, dirWorld, holeAxisWorld) {
   const xAxis = holeAxisWorld.clone();
   if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
   else xAxis.normalize();
@@ -57,7 +58,12 @@ export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld)
   }
   yAxis.normalize();
   const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+  return { quat, pinAxis: xAxis, bowAxis: yAxis, planeNormal: zAxis };
+}
+
+export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
+  return computeCoplanarShackleBasis(THREE, dirWorld, holeAxisWorld).quat;
 }
 
 export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLinks = [], attachWorld = null, cargoRootGroup = null } = {}) {

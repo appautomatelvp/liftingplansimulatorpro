@@ -629,11 +629,11 @@
                     ? 0.34
                     : 0.12;
             }
+            if (state.beamType === 'frame') return 0.84;
+            if (state.beamType === 'lifting_beam') return (state.liftingBeamBottomMode === 'direct') ? 0.34 : 0.84;
+            if (state.beamType === 'basket') return 0.36;
+            if (state.beamType === 'spreader') return 0.60;
             if (beam && beam.radius > 0.04) return Math.max(0.045, beam.radius * 0.98);
-            if (state.beamType === 'frame') return 0.08;
-            if (state.beamType === 'lifting_beam') return 0.10;
-            if (state.beamType === 'basket') return 0.08;
-            if (state.beamType === 'spreader') return 0.09;
             return 0.09;
         }
 

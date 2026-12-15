@@ -615,22 +615,36 @@
                 hookAssemblyGroup.getWorldQuaternion(mq);
                 masterN.applyQuaternion(mq);
             }
-            const normalForEnd = (kind, idx, leaveDir) => {
-                const n = new THREE.Vector3(0, 0, 1);
-                if (kind === 'hook') return masterN.clone();
-                if (kind === 'cargo' && typeof hwMeshes !== 'undefined' && hwMeshes[idx]) {
-                    const q = new THREE.Quaternion();
-                    hwMeshes[idx].getWorldQuaternion(q);
-                    return n.applyQuaternion(q);
+            const shackleBasisForEnd = (kind, idx, leaveDir, linkRole) => {
+                if (kind === 'hook') return { planeNormal: masterN.clone(), bowAxis: null };
+                if (kind === 'cargo') {
+                    const pe = typeof padEyeMeshes !== 'undefined' ? padEyeMeshes[idx] : null;
+                    const hw = typeof hwMeshes !== 'undefined' ? hwMeshes[idx] : null;
+                    if (pe && typeof RIG !== 'undefined' && RIG.computeCoplanarShackleBasis) {
+                        const peQ = pe.getWorldQuaternion(new THREE.Quaternion());
+                        const peHole = new THREE.Vector3(0, 0, 1).applyQuaternion(peQ).normalize();
+                        return RIG.computeCoplanarShackleBasis(THREE, leaveDir || new THREE.Vector3(0, 1, 0), peHole);
+                    }
+                    if (hw) {
+                        const q = hw.getWorldQuaternion(new THREE.Quaternion());
+                        return { planeNormal: new THREE.Vector3(0, 0, 1).applyQuaternion(q), bowAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
+                    }
                 }
-                // Crosby bow shackle: pin = local X, bow in XY → plane normal = local Z after tension pose
+                if (kind === 'body' && typeof RIG !== 'undefined' && RIG.computeCoplanarShackleBasis && RIG.resolveBeamLugHoleAxisLocal) {
+                    const bObj = (typeof spreaderRootGroup !== 'undefined' && spreaderRootGroup) ? spreaderRootGroup : null;
+                    const bQ = bObj ? bObj.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
+                    const holeW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, { role: linkRole, index: idx }).applyQuaternion(bQ).normalize();
+                    return RIG.computeCoplanarShackleBasis(THREE, leaveDir || new THREE.Vector3(0, -1, 0), holeW);
+                }
                 const q = tensionQuaternion(new THREE.Vector3(), (leaveDir && leaveDir.clone()) || new THREE.Vector3(0, -1, 0));
-                return n.applyQuaternion(q);
+                return { planeNormal: new THREE.Vector3(0, 0, 1).applyQuaternion(q), bowAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
             };
             if (isBrokenStub && attachEnd) {
-                // Attached end only — free tip has no parent ring
-                sling.parentNormalA = normalForEnd(attachEnd.kind, attachEnd.index || 0, dirA);
-                sling.parentNormalB = sling.parentNormalA.clone();
+                const bas = shackleBasisForEnd(attachEnd.kind, attachEnd.index || 0, dirA, role);
+                sling.parentNormalA = bas.planeNormal.clone();
+                sling.parentNormalB = bas.planeNormal.clone();
+                sling.bowAxisA = bas.bowAxis ? bas.bowAxis.clone() : null;
+                sling.bowAxisB = null;
                 const hwTypeNow = state.hwType || 'bow_shackle';
                 sling.bearingInsetA = attachEnd.kind === 'hook' ? 0
                     : (attachEnd.kind === 'body' ? hardwareCrownOffset(hwTypeNow, 1.0)
@@ -639,12 +653,12 @@
                             : 0));
                 sling.bearingInsetB = 0;
             } else {
-                sling.parentNormalA = cable && cable.a
-                    ? normalForEnd(cable.a.kind, cable.a.index || 0, dirA)
-                    : masterN.clone();
-                sling.parentNormalB = cable && cable.b
-                    ? normalForEnd(cable.b.kind, cable.b.index || 0, dirB)
-                    : masterN.clone();
+                const basA = (cable && cable.a) ? shackleBasisForEnd(cable.a.kind, cable.a.index || 0, dirA, role) : { planeNormal: masterN.clone(), bowAxis: null };
+                const basB = (cable && cable.b) ? shackleBasisForEnd(cable.b.kind, cable.b.index || 0, dirB, role) : { planeNormal: masterN.clone(), bowAxis: null };
+                sling.parentNormalA = basA.planeNormal;
+                sling.parentNormalB = basB.planeNormal;
+                sling.bowAxisA = basA.bowAxis;
+                sling.bowAxisB = basB.bowAxis;
                 const hwTypeNow = state.hwType || 'bow_shackle';
                 sling.bearingInsetA = (cable && cable.a && cable.a.kind === 'hook') ? 0
                     : ((cable && cable.a && cable.a.kind === 'body') ? hardwareCrownOffset(hwTypeNow, 1.0) : 0);
@@ -680,12 +694,16 @@
                 insetA = Math.min(insetA, maxInset);
                 insetB = Math.min(insetB, maxInset);
                 if (insetA > 0 && sling.pinA) {
+                    const crownOffA = Math.min(sling.bearingInsetA || 0, insetA);
+                    const bowDirA = sling.bowAxisA || sling.hwLeaveA || sling.shackleDirA;
                     visA = (masterSeat && slingLook === 'chain')
                         ? new THREE.Vector3(masterSeat.chainStart.x, masterSeat.chainStart.y, masterSeat.chainStart.z)
-                        : sling.pinA.clone().addScaledVector(sling.hwLeaveA || sling.shackleDirA, insetA);
+                        : sling.pinA.clone().addScaledVector(bowDirA, crownOffA).addScaledVector(sling.hwLeaveA || sling.shackleDirA, Math.max(0, insetA - crownOffA));
                 }
                 if (insetB > 0 && sling.pinB) {
-                    visB = sling.pinB.clone().addScaledVector(sling.hwLeaveB || sling.shackleDirB, insetB);
+                    const crownOffB = Math.min(sling.bearingInsetB || 0, insetB);
+                    const bowDirB = sling.bowAxisB || sling.hwLeaveB || sling.shackleDirB;
+                    visB = sling.pinB.clone().addScaledVector(bowDirB, crownOffB).addScaledVector(sling.hwLeaveB || sling.shackleDirB, Math.max(0, insetB - crownOffB));
                 }
                 if ((insetA > 0 || insetB > 0) && sling.pinA && sling.pinB) {
                     visLen = Math.max(0.16, effectiveLen - insetA - insetB);
@@ -710,7 +728,7 @@
         }
 
         function alignLinkedHardware(rig, master) {
-            if (!rig) return;
+            if (rig) {
             spreaderRootGroup.updateMatrixWorld(true);
             jointLinks.forEach(g => {
                 const link = g.userData.jointLink;
@@ -792,6 +810,7 @@
                 g.position.copy(parent.worldToLocal(from.clone()));
                 g.quaternion.copy(invP).multiply(worldQ);
             });
+            }
             if (!cargoRootGroup) return;
             if (typeof RIG !== 'undefined' && RIG.syncStayOnGroundCradles && typeof activeCargoVisual !== 'undefined') {
                 RIG.syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup, phy, state, typeof supportY === 'function' ? supportY(0, 0) : 0);
@@ -821,14 +840,20 @@
                     const anchor = state.beamType === 'none' ? master.clone() : slingAnchorWorld(i, rig);
                     dir = pathLeaveArrive(anchor, lugEyeWorld(i), legRestLength(i, rig.spec), 'leg', i).arrive;
                 }
-                const rawQ = tensionQuaternion(ring, ring.clone().add(dir));
                 const pinW = ring;
-                orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(rawQ));
+                const nLoc = (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0);
+                const nWorld = nLoc.clone().applyQuaternion(phy.cargoQuat).normalize();
+                const pePinAxis = new THREE.Vector3().crossVectors(dir, nWorld);
+                if (pePinAxis.lengthSq() < 1e-6) pePinAxis.set(1, 0, 0).applyQuaternion(phy.cargoQuat);
+                else pePinAxis.normalize();
+                orientPadEyeToPin(padEyeMeshes[i], nLoc, pePinAxis);
                 padEyeMeshes[i].updateMatrixWorld(true);
-                let hwWorldQ = rawQ;
+                let hwWorldQ;
                 if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion) {
                     const peHoleAxisW = new THREE.Vector3(0, 0, 1).applyQuaternion(padEyeMeshes[i].getWorldQuaternion(new THREE.Quaternion())).normalize();
                     hwWorldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleAxisW);
+                } else {
+                    hwWorldQ = tensionQuaternion(ring, ring.clone().add(dir));
                 }
                 hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
                 hwMeshes[i].quaternion.copy(invCargo).multiply(hwWorldQ);

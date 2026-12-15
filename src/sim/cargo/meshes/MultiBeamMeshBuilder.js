@@ -40,11 +40,11 @@ export function buildMultiBeamSpreaderMeshes(beamType, spanX, spanZ, deps) {
         addPickMark(main.b, 0, 0, 'main');
 
         addJointShackle(main.a, 0.22, 0.000, 'main', { role: 'upper', index: 1 });
-        addJointShackle(main.a, -0.22, 0.065, 'main', { role: 'leg', index: 0 });
-        addJointShackle(main.a, -0.22, -0.065, 'main', { role: 'leg', index: 3 });
+        addJointShackle(main.a, -0.22, 0.16, 'main', { role: 'leg', index: 0 });
+        addJointShackle(main.a, -0.22, -0.16, 'main', { role: 'leg', index: 3 });
         addJointShackle(main.b, 0.22, 0.000, 'main', { role: 'upper', index: 0 });
-        addJointShackle(main.b, -0.22, 0.065, 'main', { role: 'leg', index: 1 });
-        addJointShackle(main.b, -0.22, -0.065, 'main', { role: 'leg', index: 2 });
+        addJointShackle(main.b, -0.22, 0.16, 'main', { role: 'leg', index: 1 });
+        addJointShackle(main.b, -0.22, -0.16, 'main', { role: 'leg', index: 2 });
 
     } else if (beamType === 'lifting_beam') {
         const main = memberSpec('main');
@@ -193,10 +193,10 @@ export function buildMultiBeamSpreaderMeshes(beamType, spanX, spanZ, deps) {
             addPickMark(x, 0, spec.b, id);
             const legA = x > 0 ? 0 : 1;
             const legB = x > 0 ? 3 : 2;
-            addLugPlate(x, 0.14, spec.a, id, true);
-            addLugPlate(x, -0.14, spec.a, id, true);
-            addLugPlate(x, 0.14, spec.b, id, true);
-            addLugPlate(x, -0.14, spec.b, id, true);
+            addLugPlate(x, 0.14, spec.a, id, false);
+            addLugPlate(x, -0.14, spec.a, id, false);
+            addLugPlate(x, 0.14, spec.b, id, false);
+            addLugPlate(x, -0.14, spec.b, id, false);
             addJointShackle(x, 0.14, spec.a, id, { role: 'upper', index: legA });
             addJointShackle(x, -0.14, spec.a, id, { role: 'leg', index: legA });
             addJointShackle(x, 0.14, spec.b, id, { role: 'upper', index: legB });

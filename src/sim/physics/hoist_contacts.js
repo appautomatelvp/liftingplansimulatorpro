@@ -690,7 +690,7 @@
                 const dual = (state.hookCount || 1) >= 2;
                 cables.push({ role: 'upper', index: 1, a: dual ? endOf('hook2') : endOf('hook'), b: endOf('body', 'main', m.a, yLug, 0) });
                 cables.push({ role: 'upper', index: 0, a: endOf('hook'), b: endOf('body', 'main', m.b, yLug, 0) });
-                [[0, m.a, 0.065], [3, m.a, -0.065], [1, m.b, 0.065], [2, m.b, -0.065]].forEach(pair => {
+                [[0, m.a, 0.16], [3, m.a, -0.16], [1, m.b, 0.16], [2, m.b, -0.16]].forEach(pair => {
                     cables.push({ role: 'leg', index: pair[0], a: endOf('body', 'main', pair[1], -yLug, pair[2]), b: endOf('cargo', null, 0, 0, 0, pair[0]) });
                 });
                 return { bodies: bodies, cables: cables, lugs: null };

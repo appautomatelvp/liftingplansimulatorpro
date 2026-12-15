@@ -27,8 +27,8 @@ function buildExactCatenaryInto(pts, pointA, pointB, targetLen, floorY = 0.02) {
   }
 
   let lo = 0;
-  let hi = Math.max(0.05, Math.sqrt(Math.max(0, targetLen * targetLen - chord * chord)) * 0.9 + Math.max(0, targetLen - chord));
-  for (let iter = 0; iter < 12; iter++) {
+  let hi = Math.max(0.08, Math.sqrt(Math.max(0, targetLen * targetLen - chord * chord)) * 1.25 + Math.max(0, targetLen - chord) * 1.5);
+  for (let iter = 0; iter < 16; iter++) {
     const mid = 0.5 * (lo + hi);
     for (let i = 0; i <= n; i++) {
       const t = i / n;
@@ -71,7 +71,7 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
     return arc;
   }
 
-  if (arc > L0 * 1.012 || arc < L0 * 0.985) {
+  if (arc > L0 * 1.010 || arc < L0 * 0.990) {
     arc = buildExactCatenaryInto(pts, pointA, pointB, L0, floorY);
   }
   return arc;

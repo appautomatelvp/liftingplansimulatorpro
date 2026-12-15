@@ -74,7 +74,7 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
 }
 
 /** Computes exact container pose and inclined deck normal when tipping subframe tilts by angleDeg (0..45°). */
-export function computeTipperDeckPose(angleDeg = 0, { deckY = 1.44, cargoH = 2.591, cargoCenterLocalZ = 0, rigPos = [0, 0, 0], rigYawRad = Math.PI * 0.5 } = {}) {
+export function computeTipperDeckPose(angleDeg = 0, { deckY = 1.44, cargoH = 2.591, cargoCenterLocalZ = 0, rigPos = [0, 0, 0], rigYawRad = -Math.PI * 0.5 } = {}) {
   const clamped = Math.max(0, Math.min(45, Number(angleDeg) || 0));
   const rad = (clamped * Math.PI) / 180;
   const dz = cargoCenterLocalZ - TIPPER_HINGE_Z;

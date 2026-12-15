@@ -34,7 +34,7 @@
                 const upperH = Math.sqrt(Math.max(1.0, upperL * upperL - halfX * halfX));
                 // Park just below touchdown so bars rest cleanly near cargo ends tethered by short lowers
                 // while upper chains drape into a natural ~1 m catenary curve.
-                standbyHookY = THREE.MathUtils.clamp(maxY + upperH - 0.35, 2.4, 35.0);
+                standbyHookY = THREE.MathUtils.clamp(maxY + upperH + 0.15, 2.4, 35.0);
             } else if (state.beamType === 'container_spreader') {
                 // Direct / cable STS: seat twistlocks or cable stand-off, then return.
                 if (typeof seatStsSpreaderToCargo === 'function') {
@@ -55,9 +55,13 @@
                     2.4, 35.0
                 );
             } else if (state.beamType === 'frame' || state.beamType === 'lifting_beam') {
-                const upperL = state.upperSlingLength || 4.5;
-                const lowerL = state.lowerSlingLength || 2.5;
-                standbyHookY = THREE.MathUtils.clamp(maxY + lowerL + upperL * 0.8, 2.4, 35.0);
+                const halfX = Math.max(0.5, ((state.gear && state.gear.beam && state.gear.beam.lengthM) || state.L || 12.0) * 0.5);
+                const halfZ = state.beamType === 'frame' ? Math.max(0.3, (state.W || 2.438) * 0.45) : 0;
+                const halfSpan = Math.hypot(halfX, halfZ);
+                const upperL = meanL0('upper', state.upperSlingLength || 8.0);
+                const lowerL = meanL0('leg', state.lowerSlingLength || 2.0);
+                const upperH = Math.sqrt(Math.max(0.36, upperL * upperL - halfSpan * halfSpan));
+                standbyHookY = THREE.MathUtils.clamp(maxY + Math.min(lowerL * 0.85, 1.5) + upperH - 0.15, 2.4, 35.0);
             } else {
                 standbyHookY = THREE.MathUtils.clamp(maxY + (state.slingLength || 4.0) * 0.8, 2.4, 30.0);
             }

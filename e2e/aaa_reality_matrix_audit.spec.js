@@ -8,6 +8,14 @@ const APP_URL = 'http://127.0.0.1:5178/app/?aaa_probe=1';
 const SHARD_DIR = path.resolve('test-results/v73_audit_shards');
 const MACRO_DIR = path.resolve('test-results/v73_macro_audit');
 
+const MANDATORY_GROUP_A_SHOTS = new Set([
+  'GOOSENECK_40FT_HC::42G1',
+  'PORT_BOMB_CART_45FT::42G1',
+  'ISO_TANK_20FT_DROPFRAME::22T6',
+  'SKELETON_40FT_STRAIGHT::42G1',
+  'PORT_ROLL_TRAILER_RORO::42G1'
+]);
+
 const ISO_SAMPLES = [
   { code: '22G1', lenM: 6.058, isTank: false },
   { code: '42G1', lenM: 12.192, isTank: false },
@@ -82,7 +90,8 @@ test.describe('v7.3 Chặng 1 — 3-Shard Reality Audit (Group A Trailers, Group
         const res = await page.evaluate(() => window.__SAFELIFT_AAA_AUDITOR__?.auditTrailerCargoSubMeshClearance?.('A'));
         if (!res || res.skipped) continue;
         let shotRel = null;
-        if (res.hasPenetration || res.maxTwErrMm > 5.0) {
+        const mustSnap = MANDATORY_GROUP_A_SHOTS.has(`${tid}::${res.isoCode || c.code}`);
+        if (res.hasPenetration || res.maxTwErrMm > 5.0 || mustSnap) {
           const fname = `A_${tid}_${res.isoCode || c.code}.png`.replace(/[^a-zA-Z0-9_.-]/g, '_');
           shotRel = `test-results/v73_macro_audit/${fname}`;
           await page.evaluate((hasW) => window.__SAFELIFT_AAA_AUDITOR__?.focusMacroCameraOn?.(hasW ? 'worst_trailer_penetration' : 'trailer_front_corner'), Boolean(res.worstPoint));
@@ -165,6 +174,7 @@ test.describe('v7.3 Chặng 1 — 3-Shard Reality Audit (Group A Trailers, Group
           frames: wd.frameIndex, violationCount: wd.violations.length,
           rules: [...new Set(wd.violations.map((v) => v.ruleId))], sampleVal: wd.violations[0]?.measuredValue || '',
           cablePens: hw.cablePenetrations || [], hwFlagged: (hw.flagged || []).length,
+          hwSample: hw.flagged?.[0] ? `${hw.flagged[0].pair}(${hw.flagged[0].note || `gap=${hw.flagged[0].gapMm}`})` : '',
           maxTiltDeg: +(Math.abs(Number(phy?.tiltDeg) || 0)).toFixed(1)
         };
       });
@@ -176,7 +186,7 @@ test.describe('v7.3 Chặng 1 — 3-Shard Reality Audit (Group A Trailers, Group
       await page.waitForTimeout(200);
       shots.push(shotRel);
       const abnormalSway = mid.maxTiltDeg > 25;
-      const notes = [mid.rules.length ? `WD:${mid.rules.join(',')}(${mid.sampleVal})` : '', mid.hwFlagged ? `HW_flag:${mid.hwFlagged}` : '', abnormalSway ? `Tilt:${mid.maxTiltDeg}°` : ''].filter(Boolean).join(' | ');
+      const notes = [mid.rules.length ? `WD:${mid.rules.join(',')}(${mid.sampleVal})` : '', mid.hwFlagged ? `HW_flag:${mid.hwFlagged} ${mid.hwSample}` : '', abnormalSway ? `Tilt:${mid.maxTiltDeg}°` : ''].filter(Boolean).join(' | ');
       demoRows.push({ beamLabel: m.label, context: m.context, ...mid, abnormalSway, notes, shot: shotRel });
       console.log(`[AAA-Step] GroupC ${m.label}x${m.context} wd=${mid.violationCount} cPen=${mid.cablePens.length} tilt=${mid.maxTiltDeg}deg`);
     }

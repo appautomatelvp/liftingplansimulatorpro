@@ -111,3 +111,63 @@ export function measureShackleJoint(THREE, shackleObj, holeWorld, solidBoxes, lu
   }
   return { pinToHoleErrorMm, cheekPenetrationMm, axisSkewDeg };
 }
+
+/** Measures real 3D Box3 overlap (shrunk by 4mm) between every distinct pair of shackles -> catches figure-8 collisions. */
+export function auditShackleSelfCollisions(THREE, entries = []) {
+  const hits = [];
+  const boxes = entries.map((e) => {
+    e.obj.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(e.obj);
+    b.expandByScalar(-0.004);
+    return { label: e.label, box: b };
+  });
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i].box, b = boxes[j].box;
+      if (a.isEmpty() || b.isEmpty() || !a.intersectsBox(b)) continue;
+      const ox = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
+      const oy = Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y);
+      const oz = Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z);
+      const ovMm = +(Math.min(ox, oy, oz) * 1000).toFixed(1);
+      if (ovMm > 2.0) {
+        hits.push({ pair: `SHACKLE_SELF_COLLISION(${boxes[i].label} <-> ${boxes[j].label})`, overlapMm: ovMm });
+      }
+    }
+  }
+  return hits;
+}
+
+/** Measures out-of-plane angle (deg) between cable pull vector and shackle U-bow plane (local XY, normal = local +Z). */
+export function measureShackleOutOfPlanePullDeg(THREE, shackleObj, pullDirWorld) {
+  if (!shackleObj || !pullDirWorld || pullDirWorld.lengthSq() < 1e-8) return 0;
+  shackleObj.updateMatrixWorld(true);
+  const q = new THREE.Quaternion();
+  shackleObj.getWorldQuaternion(q);
+  const bowPlaneNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
+  const dir = pullDirWorld.clone().normalize();
+  const sinA = Math.min(1, Math.abs(dir.dot(bowPlaneNormal)));
+  return +((Math.asin(sinA) * 180) / Math.PI).toFixed(1);
+}
+
+/** Detects cable XPBD interior nodes penetrating inside the rotated cargo OBB (> 2mm). */
+export function auditCableCargoPenetrations(THREE, cables, cargoBox, state, phy) {
+  const cablePenetrations = [];
+  if (!cargoBox || !phy?.cargoPos || !phy?.cargoQuat) return cablePenetrations;
+  const invQ = new THREE.Quaternion().copy(phy.cargoQuat).invert();
+  const v = new THREE.Vector3();
+  const hx = (Number(state.L) || (cargoBox.max.x - cargoBox.min.x)) * 0.5 - 0.015;
+  const hy = (Number(state.H) || (cargoBox.max.y - cargoBox.min.y)) * 0.5 - 0.02;
+  const hz = (Number(state.W) || (cargoBox.max.z - cargoBox.min.z)) * 0.5 - 0.015;
+  cables.forEach((c, idx) => {
+    const nodes = Array.isArray(c.xpbdNodes) ? c.xpbdNodes : [];
+    let maxPenMm = 0;
+    for (let k = 1; k < nodes.length - 1; k++) {
+      v.set(nodes[k].x - phy.cargoPos.x, nodes[k].y - phy.cargoPos.y, nodes[k].z - phy.cargoPos.z).applyQuaternion(invQ);
+      if (Math.abs(v.x) < hx && Math.abs(v.z) < hz && Math.abs(v.y) < hy) {
+        maxPenMm = Math.max(maxPenMm, +(Math.min(hx - Math.abs(v.x), hz - Math.abs(v.z), hy - Math.abs(v.y)) * 1000).toFixed(1));
+      }
+    }
+    if (maxPenMm > 2.0) cablePenetrations.push({ cable: `${c.role || 'leg'}[${c.index ?? idx}]`, maxPenMm });
+  });
+  return cablePenetrations;
+}

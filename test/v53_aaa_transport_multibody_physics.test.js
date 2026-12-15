@@ -45,7 +45,8 @@ describe('SafeLift3D v5.3 — AAA Single-World Transport Multibody Physics', () 
     const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '42G1', L: 12.192, W: 2.438, H: 2.591, seed: 101 });
     const trP = buildTrailerPhysicsProfile(layout.rigs[0]);
     const tcP = buildTractorPhysicsProfile(layout.rigs[0], trP);
-    expect(tcP.bodyOrigin.x).toBeGreaterThan(tcP.kingpinWorld.x + 1.5);
+    const fwd = tcP.dirX ?? 1;
+    expect((tcP.bodyOrigin.x - tcP.kingpinWorld.x) * fwd).toBeGreaterThan(1.5);
     expect(tcP.compoundBoxes.length).toBe(5);
     expect(trP.compoundBoxes.length).toBe(4);
   });

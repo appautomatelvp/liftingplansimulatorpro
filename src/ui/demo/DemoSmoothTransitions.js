@@ -55,7 +55,7 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
       const len = Number(legCables[i].L0) || 2.0;
       const hL = beamType === 'none'
         ? horizU
-        : (beamType === 'spreader' ? Math.min(len * 0.85, Math.max(0, spanZ * 0.5 - 0.065)) : Math.min(len * 0.65, Math.max(0, spanZ * 0.15)));
+        : (beamType === 'spreader' ? Math.min(len * 0.85, Math.max(0, spanZ * 0.5 - 0.16)) : Math.min(len * 0.65, Math.max(0, spanZ * 0.15)));
       lowerDrop = Math.max(lowerDrop, Math.sqrt(Math.max(0.04, len * len - hL * hL)));
     }
   }

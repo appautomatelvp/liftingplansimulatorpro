@@ -104,7 +104,7 @@ export function resolveTrailerBolsterCenterZ(trailer, cargoL = 12.192) {
  * Computes exact SI 3D transforms for coupled Tractor + optional Ro-Ro Gooseneck Adapter + Trailer
  * strictly using 4-gate validateCouplingPair3D and aligning active bolster center to X=0 (<= 3mm error).
  */
-export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, worldCenterX = 0, worldCenterZ = 0, rigYawRad = Math.PI * 0.5 }) {
+export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, worldCenterX = 0, worldCenterZ = 0, rigYawRad = -Math.PI * 0.5 }) {
   const kp = trailer?.kp || [0, 1.18, 5.2];
   const anchor = tractor?.anchorM || [0, 1.18, -1.63];
   const check = validateCouplingPair3D(tractor, trailer);
@@ -159,6 +159,9 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
   const minLocalZ = Number.isFinite(trailer?.minZ) ? trailer.minZ : -tL * 0.5;
   const maxLocalZ = Number.isFinite(trailer?.frontZ) ? trailer.frontZ : tL * 0.5;
 
+  const sYaw = Math.sin(rigYawRad);
+  const wxA = worldCenterX + (cargoAlignOffsetX + minLocalZ) * sYaw;
+  const wxB = worldCenterX + (cargoAlignOffsetX + maxLocalZ) * sYaw;
   return {
     rigPos: [worldCenterX, 0, worldCenterZ],
     rigYawRad,
@@ -176,8 +179,8 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     swingClearance: check,
     couplingErrorM: check.isRoro3Piece || check.isPpuCoupling ? 0 : Math.hypot(kpInRig[0] - anchorWorldInRig[0], kpInRig[2] - anchorWorldInRig[2]),
     deckFootprintWorld: {
-      minX: +(worldCenterX + cargoAlignOffsetX + minLocalZ - 0.12).toFixed(4),
-      maxX: +(worldCenterX + cargoAlignOffsetX + maxLocalZ + 0.12).toFixed(4),
+      minX: +(Math.min(wxA, wxB) - 0.12).toFixed(4),
+      maxX: +(Math.max(wxA, wxB) + 0.12).toFixed(4),
       minZ: +(worldCenterZ - tW * 0.56).toFixed(4),
       maxZ: +(worldCenterZ + tW * 0.56).toFixed(4)
     }
