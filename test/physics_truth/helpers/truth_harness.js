@@ -6,7 +6,8 @@ import { createTwistlockInterlockState, TWISTLOCK_CORNER_IDS } from '../../../sr
 import {
   buildProductionCargoColliders,
   buildProductionTrailerRigColliders,
-  buildHBeamCrossColliders
+  buildHBeamCrossColliders,
+  configureIndustrialRigidContactSolver
 } from '../../../src/core/ProductionColliderBuilder.js';
 import { getIsoContainerContract, getTransportContract, getProjectCargoContractLoaded } from '../../../src/rigging/PhysicsContractLoader.js';
 
@@ -45,6 +46,7 @@ export async function createHeadlessBackend(opts = {}) {
 export async function createHeadlessBridge(opts = {}) {
   const bridge = new RiggingMultibodyBridge({ fixedDt: FIXED_DT, substeps: 8, gravityY: -9.81, ...opts });
   await bridge.init();
+  configureIndustrialRigidContactSolver(bridge);
   return bridge;
 }
 

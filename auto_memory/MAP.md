@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 19:12 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: a455d90 feat(v8.2): Stage 1 (Pha 5A+5B) - 24/24 determinism, ProductionColliderBuilder SSOT, 6 L1 bridge tests (4 PASS/2 RED), dual probe & contract-gate (12 minutes ago)
-Tổng: 797 file, 160707 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 19:17 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 27ce6a6 fix(v8.2-5C.1): eliminate trailer visual-vs-Rapier 529mm clamp offset, bake multi-part fleet contracts (0 coarse fallbacks), align transformer/probe & pass 5B.2b (5 minutes ago)
+Tổng: 797 file, 160737 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -257,7 +257,7 @@ Tổng: 797 file, 160707 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/RiggingMultibodyBridge.js` | 246 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js 🔒 |
 | `src/core/physics-world/Units.js` | 46 |  🔒 |
 | `src/core/PortCompatibilityEngine.js` | 113 | Bộ giải Giao thức Khớp nối Lego thuần SI (0 DOM/Three.js) kiểm tra ghép cổng PORT_*, dung sai chốt-lỗ, WLL và khoảng cách tiếp xúc thép-thép rA + rB (0mm xuyên) |
-| `src/core/ProductionColliderBuilder.js` | 219 | Nguồn chân lý duy nhất (thuần SI, 0 Three.js / 0 DOM) dựng Compound Colliders dùng chung giữa Runtime Production (UniversalSolidColliderSync) và Headless Node Tests (test/physics_truth/) từ Physics Contracts đã nướng |
+| `src/core/ProductionColliderBuilder.js` | 230 | Nguồn chân lý duy nhất (thuần SI, 0 Three.js / 0 DOM) dựng Compound Colliders dùng chung giữa Runtime Production (UniversalSolidColliderSync) và Headless Node Tests (test/physics_truth/) từ Physics Contracts đã nướng |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
 | `src/core/RiggingPlanner.js` | 218 |  |
@@ -453,8 +453,8 @@ Tổng: 797 file, 160707 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/UnifiedEnvironmentSync.js` | 136 | Đồng bộ môi trường thực tế (đà gỗ kê, nền dốc, gió bão/mưa và va chạm gãy chi tiết) vào Rapier3D để hệ thống vận hành như 1 bộ máy vật lý duy nhất |
 | `src/rigging/UnifiedHandoverController.js` | 148 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
 | `src/rigging/UnifiedHoistProfile.js` | 121 | Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader |
-| `src/rigging/UnifiedOogAndBeamSync.js` | 180 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 243 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
+| `src/rigging/UnifiedOogAndBeamSync.js` | 194 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 246 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/UnifiedShackleSync.js` | 116 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay |
 | `src/rigging/UniversalSolidColliderSync.js` | 187 | Đồng bộ 1:1 Compound Collider đa vật thể trong CÙNG 1 thế giới Rapier3D (H-Beam 3 thanh, Flat Rack U-frame + OOG, STS/OHF/Modular/Basket, Trailer/Tractor A/B & Timber Dunnage) qua registerDynamicEntity + collectBodyContactPairs (0 chạm [LOCK-01]) |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
@@ -821,7 +821,7 @@ Tổng: 797 file, 160707 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_destruction.test.js` | 69 |  |
 | `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |
 | `test/physics_truth/helpers/covering_array_gen.js` | 119 | Bộ sinh Pairwise Covering-Array (2-wise IPO tham lam) tất định theo Mulberry32 và tập Holdout cố định cho tầng L3 Physics Truth |
-| `test/physics_truth/helpers/truth_harness.js` | 178 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
+| `test/physics_truth/helpers/truth_harness.js` | 180 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
 | `test/physics_truth/l0_analytical_benchmarks.test.js` | 208 | Tầng L0 Physics Truth — 9 benchmark giải tích thuần SI (rơi tự do, con lắc, mặt nghiêng khô/ướt, va chạm, bảo toàn năng lượng, cáp tĩnh/chùng/đứt/tách xích) chạy Headless Node |
 | `test/physics_truth/l1_component_contacts.test.js` | 203 | Tầng L1 Physics Truth — Ma trận tiếp xúc từng cặp tài sản thật (Container×Floor, Container×Trailer 4-gù/1-gù, FlatRack×OOG, Beam×Container, Crate×Floor, Pipe×Floor) & Stack 3 Container 10s |
 | `test/physics_truth/l1_production_bridge.test.js` | 213 | Tầng L1 Production-Path (Pha 5B.2) — 6 kịch bản 10s dùng chung ProductionColliderBuilder + RiggingMultibodyBridge phơi bày trung thực cụm lỗi AAA-U1 trên Headless Node |

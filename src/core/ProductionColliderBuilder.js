@@ -184,6 +184,17 @@ export function buildProductionTrailerRigColliders({
   };
 }
 
+/** Configures Rapier3D 0.21 soft-contact spring for industrial steel-on-steel/timber impacts (0 touches to [LOCK-01]). */
+export function configureIndustrialRigidContactSolver(bridge) {
+  const ip = bridge?.backend?.world?.integrationParameters;
+  if (!ip) return false;
+  ip.numSolverIterations = 16;
+  ip.numInternalPgsIterations = 4;
+  ip.contact_natural_frequency = 300;
+  ip.normalizedAllowedLinearError = 0.0005;
+  return true;
+}
+
 /** Measures union AABB of baked colliderParts vs declared SI dims to detect missing coverage or axis drift. */
 export function computeColliderEnvelopeStats(contract) {
   if (!contract?.colliderParts?.length || !contract?.dims) return null;

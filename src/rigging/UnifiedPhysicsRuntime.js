@@ -6,7 +6,7 @@ import { DynamicRuptureHandler } from './DynamicRuptureHandler.js';
 import { BreakableJointFracture } from './BreakableJointFracture.js';
 import { registerLinksFromSimCables, syncLinksToSimCables, syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 import { detectDynamicEvent, captureExactPoseSnapshot } from './UnifiedHandoverController.js';
-import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak } from './UnifiedOogAndBeamSync.js';
+import { extractOogAndFlatRackConfig, extractBeamSpecsFromSim, syncOogVisualFromBridge, syncBeamsVisualFromBridge, evaluateOogLashingCoulombBreak, mountSafeOogLashingJoint } from './UnifiedOogAndBeamSync.js';
 import { isStsSpreaderBeam, isStsDirectMode, adjustStsNonPenetratingPose, registerStsLinksAndTwistlocks, enforceStsRoofContainment } from './StsUnifiedPhysicsAdapter.js';
 import { isStsOhfActive } from '../core/OhfSpecs.js';
 import { extractDunnageCollidersForRapier, applyWindForceToRapierCargo, buildLiveCablesForStructuralDamage, syncDynamicFrictionForRapier } from './UnifiedEnvironmentSync.js';
@@ -21,6 +21,7 @@ import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
 import { createTransportMultibodyController } from './TransportMultibodyPhysics.js';
 import { syncUniversalSolidColliders } from './UniversalSolidColliderSync.js';
 import { getProjectCargoContract } from '../core/PhysicsContractSchema.js';
+import { configureIndustrialRigidContactSolver } from '../core/ProductionColliderBuilder.js';
 import { createUniversalSocketAndLockGraph, buildIsoContainerCornerSockets, buildTwistlockBaySockets } from '../core/UniversalSocketAndLockGraph.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
@@ -52,6 +53,7 @@ export function installUnifiedPhysicsRuntime() {
     try {
       const BridgeClass = await loadRiggingMultibodyBridge();
       const fresh = await new BridgeClass({ fixedDt: 1 / 60, substeps: 8 }).init();
+      configureIndustrialRigidContactSolver(fresh);
       if (!enabled) { fresh.dispose(); return; }
       warmBridge = fresh;
     } catch (err) { console.error('❌ [UNIFIED_PHYSICS - warmUp]: Không nạp sẵn được Rapier3D WASM', err); } finally { loading = false; }
@@ -74,8 +76,9 @@ export function installUnifiedPhysicsRuntime() {
       targetBridge.buildRiggingChain({
         hookPos: hPos,
         cargo: { shape: fr.isFlatRack ? 'flatrack' : 'box', cargoType: state.cargoType, massKg: fr.tareKg, L, W, H, pos: cPos, rotation: cQuat, deckThickness: fr.deckThickness, wallThickness: fr.wallThickness, deckTopLocalY: fr.deckTopLocalY, cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 } },
-        oogPayload: fr.oogPayload, beam: beamSpecs.length === 1 ? beamSpecs[0] : null, beams: beamSpecs.length > 1 ? beamSpecs : null, dunnage: dunnageSpecs, skipHookCollider: isStsSpreaderBeam(state), floorY: 0
+        oogPayload: fr.oogPayload ? { ...fr.oogPayload, lashSecured: false } : null, beam: beamSpecs.length === 1 ? beamSpecs[0] : null, beams: beamSpecs.length > 1 ? beamSpecs : null, dunnage: dunnageSpecs, skipHookCollider: isStsSpreaderBeam(state), floorY: 0
       });
+      mountSafeOogLashingJoint(targetBridge, fr.oogPayload);
 
     coupler = new TwoWayCableCoupler(targetBridge);
     if (isStsSpreaderBeam(state)) registerStsLinksAndTwistlocks({ bridge: targetBridge, coupler, state, phy, L, W, H });

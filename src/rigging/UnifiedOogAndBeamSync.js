@@ -65,6 +65,20 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
 }
 
+/** Mounts OOG lashing fixed joint WITH contactsEnabled: true so heavy OOG crates never sink through Flat Rack decks on free-fall impact. */
+export function mountSafeOogLashingJoint(bridge, oogPayload) {
+  if (!bridge?.ready || !oogPayload?.lashSecured || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
+  const cTf = bridge.getTransform('cargo'), oTf = bridge.getTransform('oog_payload');
+  if (!cTf || !oTf) return null;
+  const qInv = new THREE.Quaternion(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w).invert();
+  const rel = new THREE.Vector3(oTf.position.x - cTf.position.x, oTf.position.y - cTf.position.y, oTf.position.z - cTf.position.z).applyQuaternion(qInv);
+  return bridge.createJoint({
+    id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: 'oog_payload',
+    anchorA: { x: +rel.x.toFixed(4), y: +rel.y.toFixed(4), z: +rel.z.toFixed(4) },
+    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: true, breakForceN: oogPayload.lashingBreakForceN || 50000
+  });
+}
+
 /**
  * Extracts 1 or N beam rigid-body specs (supports single Spreader/H-Beam/Lifting Beam AND 2-bar Basket Spreader).
  */

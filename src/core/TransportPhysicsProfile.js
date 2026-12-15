@@ -81,14 +81,14 @@ export function buildVehicleCompoundColliders(role, spec) {
     const gearH = Math.max(0.45, beamTopY - deckThick - 0.02);
     const cols = [
       { name: 'trailer_deck', halfExtents: { x: +(deckLen * 0.5).toFixed(3), y: +(deckThick * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(deckMidX - bodyOrigin.x).toFixed(4), y: +(beamTopY - deckThick * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.78, restitution: 0.08 },
-      { name: 'trailer_gooseneck', halfExtents: { x: 0.95, y: 0.09, z: +(W * 0.34).toFixed(3) }, offset: { x: +kpRelX.toFixed(4), y: +(Math.max(kpWorldY + 0.13, beamTopY - 0.12) - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.72, restitution: 0.08 },
+      { name: 'trailer_gooseneck', halfExtents: { x: 0.95, y: 0.09, z: +(W * 0.34).toFixed(3) }, offset: { x: +kpRelX.toFixed(4), y: +(Math.min(beamTopY - 0.09, Math.max(kpWorldY + 0.05, beamTopY - 0.12)) - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.72, restitution: 0.08 },
       { name: 'trailer_rear_bogie', halfExtents: { x: +(Math.min(2.2, L * 0.22)).toFixed(3), y: +(bogieH * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(bogieX - bodyOrigin.x).toFixed(4), y: +(bogieH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.88, restitution: 0.08 },
       { name: 'trailer_landing_gear', halfExtents: { x: 0.48, y: +(gearH * 0.5).toFixed(3), z: +(W * 0.44).toFixed(3) }, offset: { x: +(kpRelX - dirX * 1.95).toFixed(4), y: +(gearH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.78, restitution: 0.08 }
     ];
-    if (Number.isFinite(H) && H > beamTopY + 0.40) {
+    if (Number.isFinite(H) && H > beamTopY + 0.40 && !(Number(spec.twCount) >= 4)) {
       const hbH = H - beamTopY;
-      const hbX = (frontEndX ?? trMaxX) - dirX * 0.14;
-      cols.push({ name: 'trailer_headboard', halfExtents: { x: 0.14, y: +(hbH * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(hbX - bodyOrigin.x).toFixed(4), y: +(beamTopY + hbH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.70, restitution: 0.08 });
+      const hbX = (frontEndX ?? trMaxX) - dirX * 0.06;
+      cols.push({ name: 'trailer_headboard', halfExtents: { x: 0.06, y: +(hbH * 0.5).toFixed(3), z: +(W * 0.48).toFixed(3) }, offset: { x: +(hbX - bodyOrigin.x).toFixed(4), y: +(beamTopY + hbH * 0.5 - bodyOrigin.y).toFixed(4), z: 0 }, friction: 0.70, restitution: 0.08 });
     }
     return cols;
   }
@@ -135,7 +135,7 @@ export function buildTrailerPhysicsProfile(rig) {
   const H = Number(tr.dimsM?.H) || frameTopY;
 
   const bodyOrigin = { x: +(frontEndX - dirX * (trMaxX - trMinX) * 0.57).toFixed(4), y: +(Math.min(0.92, Math.max(0.76, deckTopY * 0.62))).toFixed(4), z: +wz0.toFixed(4) };
-  const compoundBoxes = buildVehicleCompoundColliders('trailer', { dirX, bodyOrigin, deckTopY, frameTopY, tractorChassisTopY, kpWorldX, kpWorldY, trMinX, trMaxX, rearEndX, frontEndX, W, L, H });
+  const compoundBoxes = buildVehicleCompoundColliders('trailer', { dirX, bodyOrigin, deckTopY, frameTopY, tractorChassisTopY, kpWorldX, kpWorldY, trMinX, trMaxX, rearEndX, frontEndX, W, L, H, twCount: tr.twCount });
   return {
     rigId: rig?.rigId || 'A', dirX, massKg, dims: { l: L, w: W, h: deckTopY },
     deckTopY, frameTopY, seatOff, tractorChassisTopY, cargoAlignOffsetX: +shiftLocalZ.toFixed(4),
