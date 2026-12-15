@@ -28,6 +28,7 @@ import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
 import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController.js';
 import { initTrailerTwistlockQuickBar } from '../ui/TrailerTwistlockQuickBar.js';
 import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
+import { initContextualControlConsolidator } from '../ui/ContextualControlConsolidator.js';
 import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
 import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
@@ -109,6 +110,7 @@ export function bootApp(options = {}) {
     runtime.aaaWatchdog = installAaaSceneRealityWatchdog({ runtime, win: window, THREE });
     runtime.destructionFx = initStructuredDestructionCoordinator({ runtime, win: window });
     runtime.failureLab = initFailureLabQuickPopover(document, window);
+    runtime.uiConsolidator = initContextualControlConsolidator(document, window);
   }
 
   runtime.emit('app:booted', { runtime });

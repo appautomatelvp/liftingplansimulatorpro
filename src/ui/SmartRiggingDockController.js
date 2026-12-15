@@ -91,7 +91,7 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
     }
     dock.style.bottom = `${nextBottomPx}px`;
     const dRect = dock.getBoundingClientRect();
-    const aboveDockPx = Math.ceil(nextBottomPx + (dRect.height || 46) + 8);
+    const aboveDockPx = dRect.height > 4 ? Math.ceil(nextBottomPx + dRect.height + 8) : nextBottomPx;
     const pop = doc.getElementById('sl-visual-contrast-popover');
     if (pop) pop.style.bottom = `${aboveDockPx}px`;
     const morePop = doc.getElementById('dock-more-popover');
