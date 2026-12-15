@@ -38,7 +38,6 @@ function syncRigMeshPivotExact(node, tf, profile, rigPos, yawRad) {
   _vRig.set(tf.position.x - rigPos[0], tf.position.y - rigPos[1], tf.position.z - rigPos[2]).applyQuaternion(_qYawInv);
   _vRotCog.copy(_vCog).applyQuaternion(_qRig);
   node.position.copy(_vRig).sub(_vRotCog); node.quaternion.copy(_qRig);
-  clampVehicleNodeAboveFloor(THREE, node, 0);
 }
 
 export function createTransportMultibodyController(win = typeof window !== 'undefined' ? window : null) {
@@ -129,7 +128,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, yaw);
       }
       const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
-      if (suspRig && phy?.cargoPos) {
+      if (suspRig && !bridge.ready && phy?.cargoPos) {
         const cH = Number(state?.H) || 2.591, fp = entry.rig.transform?.deckFootprintWorld || suspRig.deckFootprintWorld;
         const trCx = fp ? (fp.minX + fp.maxX) * 0.5 : (entry.rig.transform?.rigPos?.[0] || 0), trCz = fp ? (fp.minZ + fp.maxZ) * 0.5 : (entry.rig.transform?.rigPos?.[2] || 0);
         const ct = evaluatePerTrailerContact({ trailer: { centerX: trCx, centerZ: trCz, deckFootprint: fp, baseSupportY: (Number(entry.rig.transform?.deckY) || 1.45) + 0.04, heaveY: suspRig.state.heaveY, lengthM: entry.rig.trailer?.dimsM?.L || 12.2, widthM: entry.rig.trailer?.dimsM?.W || 2.438 }, cargo: { cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY: Number(phy.cargoPos.y) - cH * 0.5, cargoL: Number(state?.L) || 6.058, cargoW: Number(state?.W) || 2.438, massT: Number(state?.weight) || 24, cogOffsetXM: Number(state?.cogX) || 0, cogOffsetZM: Number(state?.cogZ) || 0 } });

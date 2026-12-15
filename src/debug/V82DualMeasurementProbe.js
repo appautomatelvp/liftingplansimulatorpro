@@ -1,16 +1,22 @@
 // @purpose: Đầu dò đo kép Pha 5B.3 (không sửa AaaUniversalPhysicsOracle.js): đo song song (i) Collider×Collider trong Rapier3D, (ii) Mesh×Mesh của Oracle, (iii) độ lệch biên Collider↔Mesh (mm) và dump trạng thái body/joint/authority cho AAA-U3
 import * as THREE from 'three';
 
-function boxOfObject(root, excludeRx = /Center_of_Gravity|Tension_Force|Pad_Eye|Shackle_Hardware|MaritimeTag|decal_|Placard|dynamicTarpCanopy|openTopTarpaulin|TwistlockPin|Flipper/i) {
+const ORACLE_SKIP_RX = /Center_of_Gravity|Tension_Force|Pad_Eye|Shackle_Hardware|CoGAxis|CogFace|MaritimeTag|MaritimeDecal|BoltSeal|HangingTag|IsoAnatomy|decal_|Placard|DoorSeal|TwistlockPin|Flipper|dynamicTarpCanopy|openTopTarpaulin|Dust|Steam|Stream|Guide|Helper|Label|Hotspot|Marker|Badge|Shadow|Ruler|Grid|Floor/i;
+
+function boxOfObject(root, excludeSubgroup = null) {
   if (!root || !root.visible) return null;
   root.updateMatrixWorld(true);
   const box = new THREE.Box3(), mb = new THREE.Box3();
-  root.traverse((o) => {
-    if (!o.isMesh || !o.visible || !o.geometry) return;
-    if (excludeRx.test(o.name || '')) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    if (o.geometry.boundingBox) box.union(mb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
-  });
+  const visit = (o) => {
+    if (!o || !o.visible || o === excludeSubgroup) return;
+    if (ORACLE_SKIP_RX.test(o.name || '') || o.userData?.gearKind === 'shackle' || o.userData?.isMaritimeTag) return;
+    if (o.isMesh && o.geometry) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.geometry.boundingBox) box.union(mb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+    }
+    if (o.children) for (let i = 0; i < o.children.length; i++) visit(o.children[i]);
+  };
+  visit(root);
   return box.isEmpty() ? null : box;
 }
 
@@ -89,6 +95,16 @@ function mapEntityToSceneNode(entityId, scene) {
   return null;
 }
 
+function boxAxisDiffMm(colBox, meshBox) {
+  if (!colBox || !meshBox) return null;
+  const d = (a, b) => +((a - b) * 1000).toFixed(1);
+  return {
+    dMinX: d(colBox.min.x, meshBox.min.x), dMaxX: d(colBox.max.x, meshBox.max.x),
+    dMinY: d(colBox.min.y, meshBox.min.y), dMaxY: d(colBox.max.y, meshBox.max.y),
+    dMinZ: d(colBox.min.z, meshBox.min.z), dMaxZ: d(colBox.max.z, meshBox.max.z)
+  };
+}
+
 function maxBoxBoundaryDiffMm(boxA, boxB) {
   if (!boxA || !boxB) return null;
   const diffs = [
@@ -125,8 +141,9 @@ export function measureDualU1Diagnostics({ scene, bridge, entityA, entityB, mesh
     colPenMm = +(maxColM * 1000).toFixed(1);
     manifoldDepthMm = +(maxManM * 1000).toFixed(1);
   }
-  const meshBoxA = boxOfObject(mapEntityToSceneNode(entityA, scene));
-  const meshBoxB = boxOfObject(mapEntityToSceneNode(entityB, scene));
+  const oogNode = scene?.getObjectByName?.('flatRackOogCargo') || scene?.getObjectByName?.('openTopOogCargo') || null;
+  const meshBoxA = boxOfObject(mapEntityToSceneNode(entityA, scene), entityA === 'cargo_shell' ? oogNode : null);
+  const meshBoxB = boxOfObject(mapEntityToSceneNode(entityB, scene), entityB === 'cargo_shell' ? oogNode : null);
   const colBoxA = idA ? worldBoxOfRapierBody(bridge, idA) : null;
   const colBoxB = idB ? worldBoxOfRapierBody(bridge, idB) : null;
   const offsetAMm = maxBoxBoundaryDiffMm(colBoxA, meshBoxA);
@@ -139,6 +156,7 @@ export function measureDualU1Diagnostics({ scene, bridge, entityA, entityB, mesh
     entityA, entityB, rapierBodyA: idA, rapierBodyB: idB,
     colliderPenMm: colPenMm, manifoldDepthMm, meshPenMm: +(Number(meshPenMm) || 0).toFixed(1),
     colliderVsMeshOffsetMm: { a: offsetAMm, b: offsetBMm, max: maxColMeshOffsetMm },
+    axisDiffMm: { a: boxAxisDiffMm(colBoxA, meshBoxA), b: boxAxisDiffMm(colBoxB, meshBoxB) },
     classification
   };
 }

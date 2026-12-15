@@ -7,6 +7,7 @@ import { TRACTOR_SPECS_V5, TRAILER_SPECS_V5 } from '../src/core/generated_transp
 import { OHF_CATALOG } from '../src/core/OhfSpecs.js';
 import { resolveTractorRealMassKg, resolveTrailerRealMassKg } from '../src/core/TransportPhysicsProfile.js';
 import { PHYSICS_CONTRACT_VERSION, PROJECT_CARGO_CONTRACTS, validatePhysicsContract } from '../src/core/PhysicsContractSchema.js';
+import { buildMultiPartFleetFallback } from './bake_fleet_parts_helper.mjs';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'src', 'content', 'physics_contracts');
@@ -193,7 +194,7 @@ function bakeIsoContainers() {
 
 function bakeFleetAndOhf() {
   const out = { tractors: {}, trailers: {}, ohf: {} };
-  const bakeOne = (kind, id, glbUrl, massKg, targetDims = null, extraPorts = []) => {
+  const bakeOne = (kind, id, glbUrl, massKg, targetDims = null, extraPorts = [], rawSpec = null) => {
     const full = path.join(ROOT, 'public', glbUrl.replace(/^\//, ''));
     const { hash, nodeBoxes } = parseGlbNodes(full);
     const rawAll = mergeBounds(nodeBoxes);
@@ -216,7 +217,8 @@ function bakeFleetAndOhf() {
     const L = r3(rotYNeg90 ? (all.max[2] - all.min[2]) : (all.max[0] - all.min[0]));
     const H = r3(all.max[1] - all.min[1]);
     const W = r3(rotYNeg90 ? (all.max[0] - all.min[0]) : (all.max[2] - all.min[2]));
-    const parts = bakeGroupedParts(normBoxes, shift, { kind, rotYNeg90 });
+    const rawParts = bakeGroupedParts(normBoxes, shift, { kind, rotYNeg90 });
+    const parts = rawParts.length <= 1 ? buildMultiPartFleetFallback(kind, rawSpec, { L, W, H }) : rawParts;
     const contract = {
       version: PHYSICS_CONTRACT_VERSION, hash, assetId: id, glbUrl, category: kind, originMode: 'ground_zero',
       massKg, dims: { L, W, H }, centerOfMass: [0, r3(H * 0.42), 0], material: 'steel',
@@ -227,15 +229,9 @@ function bakeFleetAndOhf() {
     if (!v.valid) throw new Error(`Invalid ${kind} contract ${id}: ${v.errors.join('; ')}`);
     return contract;
   };
-  for (const t of TRACTOR_SPECS_V5) {
-    out.tractors[t.id] = bakeOne('tractor', t.id, t.url, resolveTractorRealMassKg(t), t.dimsM, [{ portId: 'FIFTH_WHEEL', type: 'FIFTH_WHEEL_SOCKET', localPos: [0, r3(t.fwY || 1.15), 0], nodeName: 'chassis' }]);
-  }
-  for (const tr of TRAILER_SPECS_V5) {
-    out.trailers[tr.id] = bakeOne('trailer', tr.id, tr.url, resolveTrailerRealMassKg(tr), tr.dimsM, [{ portId: 'KINGPIN', type: 'KINGPIN_MALE', localPos: [r3((tr.kpZ || 4.5)), r3(tr.kpY || 1.15), 0], nodeName: 'gooseneck' }]);
-  }
-  for (const [ft, ohf] of Object.entries(OHF_CATALOG)) {
-    out.ohf[`OHF_${ft}FT`] = bakeOne('ohf', `OHF_${ft}FT`, ohf.url, Math.round(ohf.tareT * 1000), { L: ohf.isoL, W: 2.438, H: ohf.topReceiverY }, [{ portId: 'OHF_TOP_RECEIVER', type: 'ISO_1161_CORNER_CASTING_FEMALE', localPos: [0, ohf.topReceiverY, 0], nodeName: 'top_receiver_frame' }]);
-  }
+  for (const t of TRACTOR_SPECS_V5) out.tractors[t.id] = bakeOne('tractor', t.id, t.url, resolveTractorRealMassKg(t), t.dimsM, [{ portId: 'FIFTH_WHEEL', type: 'FIFTH_WHEEL_SOCKET', localPos: [0, r3(t.fwY || 1.15), 0], nodeName: 'chassis' }], t);
+  for (const tr of TRAILER_SPECS_V5) out.trailers[tr.id] = bakeOne('trailer', tr.id, tr.url, resolveTrailerRealMassKg(tr), tr.dimsM, [{ portId: 'KINGPIN', type: 'KINGPIN_MALE', localPos: [r3((tr.kpZ || 4.5)), r3(tr.kpY || 1.15), 0], nodeName: 'gooseneck' }], tr);
+  for (const [ft, ohf] of Object.entries(OHF_CATALOG)) out.ohf[`OHF_${ft}FT`] = bakeOne('ohf', `OHF_${ft}FT`, ohf.url, Math.round(ohf.tareT * 1000), { L: ohf.isoL, W: 2.438, H: ohf.topReceiverY }, [{ portId: 'OHF_TOP_RECEIVER', type: 'ISO_1161_CORNER_CASTING_FEMALE', localPos: [0, ohf.topReceiverY, 0], nodeName: 'top_receiver_frame' }], ohf);
   return out;
 }
 

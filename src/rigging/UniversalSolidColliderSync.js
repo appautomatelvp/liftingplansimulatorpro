@@ -5,6 +5,7 @@ import { getIsoContainerContract } from './PhysicsContractLoader.js';
 import {
   buildHBeamCrossColliders,
   buildPipeCargoExtraColliders,
+  buildTransformerExtraColliders,
   buildIsoCargoExtraColliders,
   buildTrailerDeckGuardCollider
 } from '../core/ProductionColliderBuilder.js';
@@ -115,10 +116,12 @@ function ensureHBeamThreeBarColliders(bridge, state) {
 function ensurePipeCradleCollider(bridge, state) {
   if (!bridge?.ready || !bridge.bodyIds.has('cargo')) return;
   const ct = String(state?.cargoType || '').toLowerCase();
-  if (ct !== 'pipe' && ct !== 'steel_pipe') return;
+  const isPipe = ct === 'pipe' || ct === 'steel_pipe', isTx = ct === 'transformer';
+  if (!isPipe && !isTx) return;
   const meta = bridge.bodyMeta.get('cargo');
   if (!meta || meta._v81PipeCradleAdded) return;
-  const cols = buildPipeCargoExtraColliders({ L: state.L || meta.dims?.l, W: state.W || meta.dims?.w, H: state.H || meta.dims?.h });
+  const dims = { L: state.L || meta.dims?.l, W: state.W || meta.dims?.w, H: state.H || meta.dims?.h };
+  const cols = isPipe ? buildPipeCargoExtraColliders(dims) : buildTransformerExtraColliders(dims);
   for (const col of cols) { bridge.backend.addCollider('cargo', col); meta.colliders.push(col); }
   meta._v81PipeCradleAdded = true;
 }

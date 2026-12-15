@@ -97,8 +97,10 @@ describe('L1 Production-Path Bridge (Pha 5B.2 — 10s Headless Node via Producti
         const trMeta = bridge.bodyMeta.get('trailer_A');
         const trGuard = buildTrailerDeckGuardCollider({ deckFootprintWorld: layout.rigs[0]?.transform?.deckFootprintWorld, trailerOrigin: bridge.getTransform('trailer_A').position, deckTopY: supY });
         if (trGuard && trMeta) { bridge.backend.addCollider('trailer_A', trGuard); trMeta.colliders.push(trGuard); }
-        const trBakedRaw = buildContractCompoundBoxes(getTransportContract('trailer', c.trId));
-        const trBakedCols = trBakedRaw.map((b) => ({ ...b, hx: b.hz, hz: b.hx, offset: { x: -b.offset.z, y: b.offset.y, z: b.offset.x } }));
+        const trProf = transport.getMountedRig?.('A')?.trProf || { bodyOrigin: bridge.getTransform('trailer_A').position, meshOriginWorld: { x: 0, y: 0, z: 0 } };
+        const trBakedCols = buildContractCompoundBoxes(getTransportContract('trailer', c.trId), {
+          originOffset: { x: trProf.bodyOrigin.x - (trProf.meshOriginWorld?.x || 0), y: trProf.bodyOrigin.y, z: 0 }
+        });
         coupler.detachCableLink('leg_0');
 
         let peakColPenMm = 0, peakBakedPenMm = 0;

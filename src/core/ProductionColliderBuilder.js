@@ -62,6 +62,15 @@ export function buildPipeCargoExtraColliders({ L = 11.8, W = 2.2, H = 2.2, frict
   ];
 }
 
+export function buildTransformerExtraColliders({ L = 4.8, W = 2.6, H = 3.1, friction = 0.55, restitution = 0.08 } = {}) {
+  const sL = Math.max(1.5, Number(L) || 4.8), sW = Math.max(1.2, Number(W) || 2.6), sH = Math.max(1.2, Number(H) || 3.1);
+  const skidH = sH * 0.12, tankH = sH * 0.62, tankW = sW * 0.66, tankY = -sH * 0.5 + skidH + tankH * 0.5;
+  return [
+    { name: 'tx_cabinet', type: 'box', hx: +(sL * 0.11).toFixed(4), hy: +(tankH * 0.41).toFixed(4), hz: +(tankW * 0.39).toFixed(4), offset: { x: +(-sL * 0.34).toFixed(4), y: +(tankY - tankH * 0.08).toFixed(4), z: 0 }, friction, restitution },
+    { name: 'tx_conservator', type: 'box', hx: +(sL * 0.24).toFixed(4), hy: 0.28, hz: 0.28, offset: { x: +(sL * 0.14).toFixed(4), y: +(sH * 0.36).toFixed(4), z: +(sW * 0.26).toFixed(4) }, friction, restitution }
+  ];
+}
+
 export function buildIsoCargoExtraColliders({ contract, L = 6.058, W = 2.438, H = 2.591, friction = 0.55, restitution = 0.08 } = {}) {
   if (!contract?.colliderParts?.length) return [];
   const safeL = Number(L) || 6.058;
@@ -125,6 +134,8 @@ export function buildProductionCargoColliders({
   const extras = [];
   if (ct === 'pipe' || ct === 'steel_pipe') {
     extras.push(...buildPipeCargoExtraColliders({ L, W, H, friction, restitution }));
+  } else if (ct === 'transformer') {
+    extras.push(...buildTransformerExtraColliders({ L, W, H, friction, restitution }));
   }
   if (isoCode && isoContract) {
     extras.push(...buildIsoCargoExtraColliders({ contract: isoContract, L, W, H, friction, restitution }));

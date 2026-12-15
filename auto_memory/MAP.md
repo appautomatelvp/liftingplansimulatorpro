@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 19:00 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 6012b7c fix(v8.1): FINAL_V81 polish - baked ISO base pad, FlatRack deck alignment, pipe flange collider, deterministicStepMode & STS_Direct free-fall (22 minutes ago)
-Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 19:12 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: a455d90 feat(v8.2): Stage 1 (Pha 5A+5B) - 24/24 determinism, ProductionColliderBuilder SSOT, 6 L1 bridge tests (4 PASS/2 RED), dual probe & contract-gate (12 minutes ago)
+Tổng: 797 file, 160707 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -110,7 +110,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v76_energy_physics_integrity.spec.js` | 213 | Kiểm chứng đối chứng v7.6 @ 1920x1080 Intel Arc (Rơi thấp 0.55m không bung cửa vs rơi cao 4.0m bung mạnh, OpenTop 0 biến mất & 0mm lốp xuyên thành, FlatRack vỡ "Cái Bát Vỡ" 0 mô-tơ xanh giả, cấm cáp dây thun <= 1.015*L0) |
 | `e2e/v77_adversarial_game_qa.spec.js` | 196 | Bộ kiểm định phản biện Adversarial Game QA v7.7 @ 1920x1080 Intel Arc chạy qua đủ 11 Luật Watchdog (cắt 2 cáp treo nghiêng 40° trên không không bung cửa, đập nghiêng Bulk 22B0 2 lưới 6-DOF 0mm xuyên sàn, OpenTop 42U1 DoubleSide & 0 mảnh gỗ, FlatRack 42P3 0 mảnh ván bay & Reset 100%) |
 | `e2e/v80_chaos_physics_fuzzer.spec.js` | 235 | Chaos Fuzzer 24-Seed (+ Holdout 12-Seed) chạy song song 4 worker Intel Arc @ 1920x1080 kiểm định 4 Luật Phổ Quát AAA-U1..U4 & chụp 3 mốc hình/Seed |
-| `e2e/v82_dual_probe_diagnostic.spec.js` | 174 | Bộ đo kép chẩn đoán Pha 5B.3 trên Chromium thật (không sửa ngưỡng Oracle): đo (i) Collider×Collider, (ii) Mesh×Mesh, (iii) Lệch Collider↔Mesh cho toàn bộ cụm U1 & dump body/joint/authority cho U3 -> auto_memory/V82_DUAL_PROBE_DIAGNOSTIC.md |
+| `e2e/v82_dual_probe_diagnostic.spec.js` | 175 | Bộ đo kép chẩn đoán Pha 5B.3 trên Chromium thật (không sửa ngưỡng Oracle): đo (i) Collider×Collider, (ii) Mesh×Mesh, (iii) Lệch Collider↔Mesh cho toàn bộ cụm U1 & dump body/joint/authority cho U3 -> auto_memory/V82_DUAL_PROBE_DIAGNOSTIC.md |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -141,7 +141,8 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/auto_sync_brain.ps1` | 282 | Tự động đồng bộ ảnh chụp dự án (AUTO_SNAPSHOT), brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai mỗi khi git commit (fail-safe tuyệt đối, không bao giờ làm lỗi commit) |
 | `scripts/auto_sync_brain.sh` | 88 | Đồng bộ auto_memory/brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux, fail-safe luôn exit 0) |
 | `scripts/auto_verify.ps1` | 150 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E 4 workers @ 1080p) kèm % + ETA & âm báo beep |
-| `scripts/bake_physics_colliders.mjs` | 248 | Script nướng Compound-Box Colliders offline theo từng node động từ 99 file .glb thật (46 Container ISO, 18 Đầu kéo, 32 Rơ-moóc, 3 OHF) -> src/content/physics_contracts/*.json |
+| `scripts/bake_fleet_parts_helper.mjs` | 62 | Nướng compound collider đa thành phần chuẩn SI (deck theo deckY, headboard, rear bogie, landing gear, cab/chassis/wheels) cho 18 Đầu kéo + 32 Rơ-moóc + 3 OHF nén Meshopt (xóa 50 cảnh báo 1-box thô) |
+| `scripts/bake_physics_colliders.mjs` | 244 | Script nướng Compound-Box Colliders offline theo từng node động từ 99 file .glb thật (46 Container ISO, 18 Đầu kéo, 32 Rơ-moóc, 3 OHF) -> src/content/physics_contracts/*.json |
 | `scripts/capture-cargo-thumbs.mjs` | 205 | Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 23 khối kiện hàng 3D thật (15 nhóm Container ISO + 8 Hàng Dự Án) cho Cẩm nang 2D |
 | `scripts/capture-screens.js` | 56 |  |
 | `scripts/check-dist.mjs` | 29 |  |
@@ -198,7 +199,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/content/materials/pbr_defs.json` | 40 |  |
 | `src/content/physics_contracts/iso_containers_contracts.json` | 7041 |  |
 | `src/content/physics_contracts/project_cargo_contracts.json` | 755 |  |
-| `src/content/physics_contracts/transport_fleet_contracts.json` | 3086 |  |
+| `src/content/physics_contracts/transport_fleet_contracts.json` | 5636 |  |
 | `src/content/scenarios/default_flatrack.json` | 35 |  |
 | `src/content/scenarios/index.js` | 17 |  |
 | `src/content/scenarios/sts_container_lift.json` | 35 |  |
@@ -256,7 +257,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/physics-world/RiggingMultibodyBridge.js` | 246 | Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js 🔒 |
 | `src/core/physics-world/Units.js` | 46 |  🔒 |
 | `src/core/PortCompatibilityEngine.js` | 113 | Bộ giải Giao thức Khớp nối Lego thuần SI (0 DOM/Three.js) kiểm tra ghép cổng PORT_*, dung sai chốt-lỗ, WLL và khoảng cách tiếp xúc thép-thép rA + rB (0mm xuyên) |
-| `src/core/ProductionColliderBuilder.js` | 208 | Nguồn chân lý duy nhất (thuần SI, 0 Three.js / 0 DOM) dựng Compound Colliders dùng chung giữa Runtime Production (UniversalSolidColliderSync) và Headless Node Tests (test/physics_truth/) từ Physics Contracts đã nướng |
+| `src/core/ProductionColliderBuilder.js` | 219 | Nguồn chân lý duy nhất (thuần SI, 0 Three.js / 0 DOM) dựng Compound Colliders dùng chung giữa Runtime Production (UniversalSolidColliderSync) và Headless Node Tests (test/physics_truth/) từ Physics Contracts đã nướng |
 | `src/core/RiggingDictionary.js` | 434 |  ⚠️>300 |
 | `src/core/RiggingEquipmentCatalog.js` | 55 |  |
 | `src/core/RiggingPlanner.js` | 218 |  |
@@ -286,7 +287,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/TrailerTwistlockInterlock.js` | 205 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportCompatibilityMatrix.js` | 225 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
 | `src/core/TransportFleetCatalog.js` | 79 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
-| `src/core/TransportPhysicsProfile.js` | 235 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
+| `src/core/TransportPhysicsProfile.js` | 242 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
 | `src/core/UnifiedLiftDatumSolver.js` | 218 | Bộ giải điểm nâng thống nhất Cargo-Centric chuẩn SI (đồng nhất chuyển động kiện hàng giữa Hook, STS Direct, STS+OHF & STS Cable, 0 DOM/Three.js) |
 | `src/core/UniversalSocketAndLockGraph.js` | 242 | Đồ thị khớp nối cơ khí vạn năng N-body chuẩn SI (ISO 1161 Twistlock 250kN & Padeye/Shackle, tự nhận diện/khóa/nhả/đứt động trong Rapier3D, 0 DOM/Three.js) |
 | `src/debug/AaaAuditGeoHelpers.js` | 181 | Hàm hình học 3D phụ trợ cho AaaSubMeshAndJointAuditor (Box3 sạch, phân loại vùng thịt moóc, chốt-lỗ ma ní & đâm má thép) |
@@ -295,7 +296,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/debug/AaaSubMeshAndJointAuditor.js` | 242 | Đầu dò kiểm toán hình học 3D sub-mesh v7.3 (xuyên thịt moóc, pinToHole/cheekPenetration khớp ma ní, mặt ngồi STS seatingPadY & Macro Lens) |
 | `src/debug/AaaUniversalPhysicsOracle.js` | 269 | Tòa án Vật lý Phổ quát v8.0 (AAA-U1..U4) không phụ thuộc tên vật thể — OBB SAT N×N, cáp võng -Y chống phình bóng bay, trọng lực nổi sinh & vỡ cấu trúc thật (?aaa_probe=1) ⚠️>250 |
 | `src/debug/AaaWatchdogRules.js` | 228 | Đánh giá 6 Luật Bất Biến AAA trên hình học 3D thực (Box3, Quaternion, WorldPos, Cable Polyline & Telemetry) |
-| `src/debug/V82DualMeasurementProbe.js` | 179 | Đầu dò đo kép Pha 5B.3 (không sửa AaaUniversalPhysicsOracle.js): đo song song (i) Collider×Collider trong Rapier3D, (ii) Mesh×Mesh của Oracle, (iii) độ lệch biên Collider↔Mesh (mm) và dump trạng thái body/joint/authority cho AAA-U3 |
+| `src/debug/V82DualMeasurementProbe.js` | 197 | Đầu dò đo kép Pha 5B.3 (không sửa AaaUniversalPhysicsOracle.js): đo song song (i) Collider×Collider trong Rapier3D, (ii) Mesh×Mesh của Oracle, (iii) độ lệch biên Collider↔Mesh (mm) và dump trạng thái body/joint/authority cho AAA-U3 |
 | `src/domain/cargo/types.js` | 23 | Cargo domain vocabulary (pure). |
 | `src/domain/crane/types.js` | 16 | Crane domain vocabulary (pure). |
 | `src/domain/index.js` | 9 |  |
@@ -444,7 +445,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsUnifiedPhysicsAdapter.js` | 240 | Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc) |
 | `src/rigging/TransportImpactDestruction.js` | 160 | Hệ thống móp vỏ biến dạng lưới thật, trầy sơn, tia lửa/bụi bê tông, decal nứt sàn, rung camera & phục hồi 100% khi Reset cho Đầu kéo & Rơ-moóc (SafeLift3D v5.3) |
-| `src/rigging/TransportMultibodyPhysics.js` | 220 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
+| `src/rigging/TransportMultibodyPhysics.js` | 219 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwistlockJointConstraintBuilder.js` | 220 | Bộ dựng khớp nối Twistlock đúng bậc tự do (P4: 3-4 gù = 1 fixed, 2 gù cạnh = 1 revolute, 1 gù = 1 spherical, 0mm sai số neo, cấm chốt khi hở > 25mm) & phân tách Collision Groups (BODY_SOLID vs LOCK_SOCKET) |
 | `src/rigging/TwoWayCableCoupler.js` | 243 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng |
@@ -455,7 +456,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/UnifiedOogAndBeamSync.js` | 180 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
 | `src/rigging/UnifiedPhysicsRuntime.js` | 243 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/UnifiedShackleSync.js` | 116 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay |
-| `src/rigging/UniversalSolidColliderSync.js` | 184 | Đồng bộ 1:1 Compound Collider đa vật thể trong CÙNG 1 thế giới Rapier3D (H-Beam 3 thanh, Flat Rack U-frame + OOG, STS/OHF/Modular/Basket, Trailer/Tractor A/B & Timber Dunnage) qua registerDynamicEntity + collectBodyContactPairs (0 chạm [LOCK-01]) |
+| `src/rigging/UniversalSolidColliderSync.js` | 187 | Đồng bộ 1:1 Compound Collider đa vật thể trong CÙNG 1 thế giới Rapier3D (H-Beam 3 thanh, Flat Rack U-frame + OOG, STS/OHF/Modular/Basket, Trailer/Tractor A/B & Timber Dunnage) qua registerDynamicEntity + collectBodyContactPairs (0 chạm [LOCK-01]) |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
 | `src/saas/access.js` | 64 |  |
 | `src/saas/account_privacy_delete.js` | 75 | Cho phép người dùng tự xóa toàn bộ dữ liệu nâng hạ & tài khoản Firebase Auth (tuân thủ dữ liệu cá nhân PRODUCTION) |
@@ -823,7 +824,7 @@ Tổng: 796 file, 158058 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_truth/helpers/truth_harness.js` | 178 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
 | `test/physics_truth/l0_analytical_benchmarks.test.js` | 208 | Tầng L0 Physics Truth — 9 benchmark giải tích thuần SI (rơi tự do, con lắc, mặt nghiêng khô/ướt, va chạm, bảo toàn năng lượng, cáp tĩnh/chùng/đứt/tách xích) chạy Headless Node |
 | `test/physics_truth/l1_component_contacts.test.js` | 203 | Tầng L1 Physics Truth — Ma trận tiếp xúc từng cặp tài sản thật (Container×Floor, Container×Trailer 4-gù/1-gù, FlatRack×OOG, Beam×Container, Crate×Floor, Pipe×Floor) & Stack 3 Container 10s |
-| `test/physics_truth/l1_production_bridge.test.js` | 211 | Tầng L1 Production-Path (Pha 5B.2) — 6 kịch bản 10s dùng chung ProductionColliderBuilder + RiggingMultibodyBridge phơi bày trung thực cụm lỗi AAA-U1 trên Headless Node |
+| `test/physics_truth/l1_production_bridge.test.js` | 213 | Tầng L1 Production-Path (Pha 5B.2) — 6 kịch bản 10s dùng chung ProductionColliderBuilder + RiggingMultibodyBridge phơi bày trung thực cụm lỗi AAA-U1 trên Headless Node |
 | `test/physics_truth/l2_scenario_replay.test.js` | 147 | Tầng L2 Physics Truth — Tái lập tất định 4 kịch bản sự cố thực tế từ Pha 0 (Seed #8 UFO gù khóa, Seed #9 pipe treo lơ lửng, Seed #20 FlatRack×OOG, Seed #21/23 xuyên moóc) |
 | `test/physics_truth/l3_covering_array_fuzz.test.js` | 143 | Tầng L3 Physics Truth — Pairwise Covering-Array (phủ 100% cặp {cargo, beam, context, chaosAction, env}) + Tập Holdout cố định chạy Headless Node |
 | `test/physics_truth/l4_metamorphic_determinism.test.js` | 125 | Tầng L4 Physics Truth — 4 tính chất Metamorphic & Determinism (đối xứng xoay X↔Z, bất biến khối lượng rơi tự do, lặp cùng seed trùng từng khung, hội tụ bước thời gian h vs h/2) |

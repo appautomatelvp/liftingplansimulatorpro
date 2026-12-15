@@ -157,7 +157,8 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
     ...results.map((r) => {
       const u = r.worstU1;
       if (!u) return `| #${r.seed} | ${r.cargo} / ${r.beam} / ${r.context} / \`${r.action}\` | 0 | — | 0.0 | 0.0 | — | ✅ PASS (0 U1) |`;
-      return `| #${r.seed} | ${r.cargo} / ${r.beam} / ${r.context} / \`${r.action}\` | ${r.u1Count} | \`${u.entityA} × ${u.entityB}\` | ${u.colliderPenMm ?? 'N/A'} (man=${u.manifoldDepthMm ?? 'N/A'}) | **${u.meshPenMm}** | A:${u.colliderVsMeshOffsetMm.a ?? 'N/A'} / B:${u.colliderVsMeshOffsetMm.b ?? 'N/A'} | **\`${u.classification}\`** |`;
+      const fmtAx = (ax) => ax ? `dX(${ax.dMinX}/${ax.dMaxX}) dY(${ax.dMinY}/${ax.dMaxY}) dZ(${ax.dMinZ}/${ax.dMaxZ})` : 'N/A';
+      return `| #${r.seed} | ${r.cargo} / ${r.beam} / ${r.context} / \`${r.action}\` | ${r.u1Count} | \`${u.entityA} × ${u.entityB}\` | ${u.colliderPenMm ?? 'N/A'} (man=${u.manifoldDepthMm ?? 'N/A'}) | **${u.meshPenMm}** | A:${u.colliderVsMeshOffsetMm.a ?? 'N/A'} [${fmtAx(u.axisDiffMm?.a)}] / B:${u.colliderVsMeshOffsetMm.b ?? 'N/A'} [${fmtAx(u.axisDiffMm?.b)}] | **\`${u.classification}\`** |`;
     }),
     '', '## 2. Dump Trạng Thái Body / Joint / Authority tại Frame Cảnh Báo AAA-U3', '',
     '| Seed | Tổ hợp | Mẫu U3 | Cảnh báo Oracle | Authority / Mode / Reason | Body (type / sleep / mass) | Joints sống | Broken / Live Legs |',
