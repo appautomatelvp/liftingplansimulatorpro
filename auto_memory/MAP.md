@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 22:33 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: 9b486cf merge: SafeLift3D v8.5 Smart UI Consolidation & WCAG AA Contrast (32 minutes ago)
-Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 23:22 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: e79b170 feat(v8.6): zero-lag 60 FPS beat-synced adaptive cinema demo, anti-cull DPR>=1.0 & show-then-hide TTL (50 minutes ago)
+Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -24,14 +24,14 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/rigging/RiggingPhysicsSolver.js (700 dòng)
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1455 dòng)
-- src/sim/cargo/shell_rebuild.js (611 dòng)
+- src/sim/cargo/shell_rebuild.js (618 dòng)
 - src/sim/compliance.js (633 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (538 dòng)
 - src/sim/library/parsers.js (646 dòng)
 - src/sim/physics/flatrack_payload.js (694 dòng)
 - src/sim/physics/footprint_rig.js (862 dòng)
-- src/sim/physics/hoist_contacts.js (1148 dòng)
+- src/sim/physics/hoist_contacts.js (1156 dòng)
 - src/sim/physics/step_engine.js (999 dòng)
 - src/sim/plan_wizard.js (650 dòng)
 - src/sim/rigging/draw_update.js (946 dòng)
@@ -115,6 +115,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v84_twistlock_visual_audit.spec.js` | 143 | Kiểm định trực quan 3D thực tế 1920x1080 cho v8.4 trên 6 tổ hợp Rơ-moóc × Container: đo lệch lỗ Corner Casting <=5mm, 0 gù tĩnh sót & chụp cận cảnh đuôi moóc lưu artifacts/v84_twistlock_audit/ |
 | `e2e/v85_ui_consolidation_and_contrast.spec.js` | 213 | Kiểm định E2E v8.5 @ 1920x1080 — độ tương phản WCAG AA (>=4.5:1) Dark Studio & Light CAD, đồng nhất chiều cao nút, 0px chồng lấn, giảm >=30% nút & ẩn/hiện ngữ cảnh |
 | `e2e/v86_demo_fps_and_framing_audit.spec.js` | 161 | Kiểm định E2E v8.6 @ 1920x1080 (--workers=1) — đo FPS thật, DPR>=1.0, anti-cull 0 mất khối, Framing bao quát, Overlay TTL & chụp 6 ảnh cỡ cảnh chính |
+| `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` | 228 | Kiểm định 3D thực tế 1920x1080 cho 4 sửa lỗi v8.6B: đầu kéo nguyên khối, STS không mất nét sau rebuild, Twin-Lift & 12-lock Flatbed khớp 0mm, giảm xóc moóc 3-DOF sống |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -294,7 +295,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/TransportCompatibilityMatrix.js` | 225 | Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm) |
 | `src/core/TransportFleetCatalog.js` | 79 | Danh mục chuẩn SI cho 18 Đầu kéo (đã phân vai) & 32 Rơ-moóc sử dụng Ma trận Khớp nối Nghiêm ngặt 4 cổng (0 fallback ép ghép, 0 DOM/Three.js) |
 | `src/core/TransportPhysicsProfile.js` | 242 | Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin) |
-| `src/core/TwistlockAlignmentSolver.js` | 154 | Nguồn Chân Lý Duy Nhất (SSOT thuần SI — 0 DOM/Three.js) căn chỉnh 0mm 4 lỗ gù đáy Container ISO 1161 ↔ 4 cụm Twistlock rơ-moóc ↔ Bolster & Collider vật lý |
+| `src/core/TwistlockAlignmentSolver.js` | 177 | Nguồn Chân Lý Duy Nhất (SSOT thuần SI — 0 DOM/Three.js) căn chỉnh 0mm 4 lỗ gù đáy Container ISO 1161 ↔ 4 cụm Twistlock rơ-moóc ↔ Bolster & Collider vật lý |
 | `src/core/UnifiedLiftDatumSolver.js` | 218 | Bộ giải điểm nâng thống nhất Cargo-Centric chuẩn SI (đồng nhất chuyển động kiện hàng giữa Hook, STS Direct, STS+OHF & STS Cable, 0 DOM/Three.js) |
 | `src/core/UniversalSocketAndLockGraph.js` | 242 | Đồ thị khớp nối cơ khí vạn năng N-body chuẩn SI (ISO 1161 Twistlock 250kN & Padeye/Shackle, tự nhận diện/khóa/nhả/đứt động trong Rapier3D, 0 DOM/Three.js) |
 | `src/debug/AaaAuditGeoHelpers.js` | 181 | Hàm hình học 3D phụ trợ cho AaaSubMeshAndJointAuditor (Box3 sạch, phân loại vùng thịt moóc, chốt-lỗ ma ní & đâm má thép) |
@@ -316,7 +317,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
 | `src/graphics/CoGGizmoHelper.js` | 239 | Tay cầm kéo thả 3 trục X/Y/Z cho Gizmo Trọng Tâm (CoG), auto X-Ray và logic kéo màn hình / giữ Shift chỉnh độ sâu theo camera |
-| `src/graphics/ConcaveGlbSubMeshSplitter.js` | 206 | Tách lưới GLB lõm/chữ L theo tọa độ root-space chuẩn SI (+Y lên, +Z trước) cho Đầu kéo, Rơ-moóc, Corner Castings 8 góc & vỏ 5 mặt Open Top (0 hộp rỗng bao không khí) |
+| `src/graphics/ConcaveGlbSubMeshSplitter.js` | 214 | Tách lưới GLB lõm/chữ L theo tọa độ root-space chuẩn SI (+Y lên, +Z trước) cho Đầu kéo, Rơ-moóc, Corner Castings 8 góc & vỏ 5 mặt Open Top (0 hộp rỗng bao không khí) |
 | `src/graphics/ContainerAnatomyHotspots.js` | 186 | Sinh 16 hitbox raycast vô hình (0 shadowCaster) & khung highlight bám khít từng vùng chuẩn ISO 6346 / IMDG / Seal trên cửa sau, hông & ISO Tank |
 | `src/graphics/ContainerInteriorDarkener.js` | 37 | Làm tối tự nhiên vật liệu mặt trong lòng Container ISO trong .glb (hạ envMapIntensity=0.18 + receiveShadow=true) để tránh rọi sáng trắng xóa khi bung cửa (SafeLift3D v7.5.1) |
 | `src/graphics/ContainerMaritimeTagsHook.js` | 226 | Gắn Stencil cửa sau 4 khoang, Single-Source-of-Truth diệt trùng tem/EMPTY LIFT ONLY, dán trụ 24×8 & chỏm cầu 12×12 ISO Tank & chống race condition (/app/ & /academy/) |
@@ -378,11 +379,11 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/StudioLightingRig.js` | 248 | Tạo bản đồ phản chiếu IBL phòng đèn hộp Softbox (RoomEnvironment) và bộ điều chỉnh độ nét Dynamic DPR thích ứng giữ 60 FPS |
 | `src/graphics/SurfaceConformalDecal.js` | 227 | Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!) |
 | `src/graphics/TechGridFloor.js` | 275 | Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng ⚠️>250 |
-| `src/graphics/TrailerSuspensionVisualRig.js` | 164 | Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún theo TrailerSuspensionPhysics & đồng bộ gù Twistlock) |
+| `src/graphics/TrailerSuspensionVisualRig.js` | 185 | Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún theo TrailerSuspensionPhysics & đồng bộ gù Twistlock) |
 | `src/graphics/TrailerTipperRig.js` | 234 | Dỡ bỏ khung ben & ti ben đóng băng trên 07_container_tipper_40ft.glb, dựng Cụm Khung Ben + Ti Ben Thủy Lực 4 Đốt xoay thật 0°↔45° (0 mm xuyên container) |
-| `src/graphics/TrailerTwistlockPlacementHelper.js` | 184 | Helper 3D ẩn triệt để 100% gù tĩnh đúc sẵn trên đủ 17 GLB rơ-moóc & đặt 4 cụm gù hoạt động khóa 0mm vào lỗ Corner Casting (cấm Raycast tụt xuống cản đèn hậu) |
-| `src/graphics/TrailerTwistlockVisuals.js` | 198 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa 0mm vào 4 lỗ Corner Casting (housingTopY===cargoBottomY, đầu nấm +42mm, xoay 90° & âm thanh CC0) |
-| `src/graphics/TransportRigBuilder.js` | 201 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
+| `src/graphics/TrailerTwistlockPlacementHelper.js` | 186 | Helper 3D ẩn triệt để 100% gù tĩnh đúc sẵn trên đủ 17 GLB rơ-moóc & đặt 4 cụm gù hoạt động khóa 0mm vào lỗ Corner Casting (cấm Raycast tụt xuống cản đèn hậu) |
+| `src/graphics/TrailerTwistlockVisuals.js` | 223 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa 0mm vào 4 lỗ Corner Casting (housingTopY===cargoBottomY, đầu nấm +42mm, xoay 90° & âm thanh CC0) |
+| `src/graphics/TransportRigBuilder.js` | 221 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
 | `src/graphics/TransportRigLoader.js` | 106 | Bộ nạp Lazy-Load Meshopt & cache LRU an toàn (không dispose nhầm GPU buffer dùng chung của prototype khi đổi xe) kèm dọn sạch VRAM triệt để |
 | `src/i18n/cargo_labels.js` | 48 |  |
 | `src/i18n/cms_keys.js` | 183 | Bộ từ điển song ngữ VI/EN chuyên biệt cho hệ thống CMS Enterprise Command Center |
@@ -453,7 +454,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/StsSpreaderRealism.js` | 190 | Chuẩn hóa kích thước ISO 668/1161, hệ cáp tời 8 nhánh và cơ học nâng hạ thực tế cho Ngáng cẩu Container STS |
 | `src/rigging/StsUnifiedPhysicsAdapter.js` | 241 | Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc) |
 | `src/rigging/TransportImpactDestruction.js` | 160 | Hệ thống móp vỏ biến dạng lưới thật, trầy sơn, tia lửa/bụi bê tông, decal nứt sàn, rung camera & phục hồi 100% khi Reset cho Đầu kéo & Rơ-moóc (SafeLift3D v5.3) |
-| `src/rigging/TransportMultibodyPhysics.js` | 219 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
+| `src/rigging/TransportMultibodyPhysics.js` | 244 | Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi) |
 | `src/rigging/TrueMeshSurfaceContact.js` | 230 | Bộ giải tiếp xúc bề mặt 3D thực (0mm khe hở, không xuyên thủng) cho cáp và xích ôm sát kiện hàng 3D |
 | `src/rigging/TwistlockJointConstraintBuilder.js` | 223 | Bộ dựng khớp nối Twistlock đúng bậc tự do (P4: 3-4 gù = 1 fixed, 2 gù cạnh = 1 revolute, 1 gù = 1 spherical, 0mm sai số neo, cấm chốt khi hở > 25mm) & phân tách Collision Groups (BODY_SOLID vs LOCK_SOCKET) |
 | `src/rigging/TwoWayCableCoupler.js` | 243 | Khớp nối dây không giãn (Hard Unilateral RopeJoint Rapier3D) có vùng trễ Hysteresis chống nhấp nháy căng/chùng, lọc thông thấp EMA xóa quá tải ảo khi nâng/hạ đều và bảo toàn cung dây 100% khi chùng |
@@ -462,7 +463,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/UnifiedHandoverController.js` | 155 | Bộ điều phối Seamless Hybrid Handover phân tách trạng thái normal_hoist (Kéo/Hạ chuẩn xác, warm-sync Rapier3D) và dynamic_event (bàn giao 1:1 < 1mm sang Rapier3D 6-DOF khi đứt cáp/quá tải/gãy chi tiết/rơi tự do) |
 | `src/rigging/UnifiedHoistProfile.js` | 121 | Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader |
 | `src/rigging/UnifiedOogAndBeamSync.js` | 202 | Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D |
-| `src/rigging/UnifiedPhysicsRuntime.js` | 243 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
+| `src/rigging/UnifiedPhysicsRuntime.js` | 240 | Điều phối viên Seamless Hybrid Handover cho ⚡ Vật lý 3D: giữ Kéo/Hạ bình thường êm tuyệt đối (normal_hoist, warm-sync Rapier3D sẵn trong RAM) và bàn giao 1:1 < 1mm tức thì sang Rapier3D 6-DOF (dynamic_event) khi đứt cáp/quá tải/gãy chi tiết/rơi tự do |
 | `src/rigging/UnifiedShackleSync.js` | 116 | Khóa chặt tọa độ mọi ma ní (jointLinks & hwMeshes) vào đúng lỗ tai cẩu Lifting Points (Pad-Eyes) chuẩn ISO của Ngáng STS mới & Cargo, triệt tiêu 100% ma ní bay |
 | `src/rigging/UniversalSolidColliderSync.js` | 187 | Đồng bộ 1:1 Compound Collider đa vật thể trong CÙNG 1 thế giới Rapier3D (H-Beam 3 thanh, Flat Rack U-frame + OOG, STS/OHF/Modular/Basket, Trailer/Tractor A/B & Timber Dunnage) qua registerDynamicEntity + collectBodyContactPairs (0 chạm [LOCK-01]) |
 | `src/rigging/WebbingSlingMeshBuilder.js` | 242 | Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng |
@@ -530,10 +531,10 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/RiggingMassBreakdown.js` | 158 | Ước tính tự trọng kết cấu dầm (đọc 100% từ StsSuiteSpecs.js cho 6 dòng STS/OHF/HookBeam/Headblock) và phân rã tổng khối lượng bộ treo |
 | `src/sim/cargo/meshes/StsFeetAndHeadblock.js` | 61 | Điều phối mỏng giữa vật lý beam và Headblock 1:1 mới trong StsSuiteAssembler (đã xóa 100% Headblock/chân gù STS cũ) |
 | `src/sim/cargo/meshes/StsFitAndCadMeasure.js` | 111 | Tính toán kích thước ISO 1161/668, độ vừa khung ngáng STS với container và đo khung/chốt gù từ mô hình CAD STS |
-| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 163 | Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes) |
+| `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 173 | Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes) |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
-| `src/sim/cargo/shell_rebuild.js` | 611 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
+| `src/sim/cargo/shell_rebuild.js` | 618 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
 | `src/sim/cargo/specialty_meshes.js` | 211 |  |
 | `src/sim/compliance.js` | 633 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
@@ -612,7 +613,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/physics/cables_break.js` | 127 | Mặt tiền mỏng nối 9 module vật lý đứt cáp, xuất tải XPBD và tốc độ tời (Strangler Fig Wave 8) |
 | `src/sim/physics/flatrack_payload.js` | 694 | --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS --- ⚠️>300 |
 | `src/sim/physics/footprint_rig.js` | 862 |  ⚠️>300 |
-| `src/sim/physics/hoist_contacts.js` | 1148 |  ⚠️>300 |
+| `src/sim/physics/hoist_contacts.js` | 1156 |  ⚠️>300 |
 | `src/sim/physics/index.js` | 9 | Bounded context index — parts are assembled via src/sim/manifest.js (shared scope). |
 | `src/sim/physics/port.js` | 59 |  |
 | `src/sim/physics/step_engine.js` | 999 |  ⚠️>300 |
@@ -762,7 +763,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/RandomScenarioSandboxPanel.js` | 183 | Bảng điều khiển Sandbox Vật lý 6-DOF & Bộ sinh Tình huống Ngẫu nhiên theo Seed (gắn Menu chính & Tab 6 + Hộp đen Chấm điểm) |
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
-| `src/ui/SmartRiggingDockController.js` | 218 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
+| `src/ui/SmartRiggingDockController.js` | 219 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
@@ -891,6 +892,7 @@ Tổng: 816 file, 163836 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v77_adversarial_game_qa.test.js` | 72 | Kiểm chứng 5 luật QA Game khắt khe v7.7 trong AaaWatchdogRules (cửa mở trên không, cửa xuyên sàn, sai vật liệu gỗ, mảnh vỡ/hàng rời lơ lửng, vách FrontSide) & ngân sách < 245 dòng |
 | `test/v84_twistlock_17trailers_alignment.test.js` | 140 | Kiểm toán tự động 17 rơ-moóc cẩu hàng × cỡ Container ISO (20/40/45ft): sai số gù<=3mm X/Z/Y, 0 gù tụt cản đèn hậu, đúng 4 gù (0 gù trên BombCart/SPMT), ẩn 100% gù tĩnh & đồng bộ collider |
 | `test/v86_beat_cinema_demo_and_anticull.test.js` | 161 | Unit tests v8.6 kiểm chứng Prewarm/Anti-Cull/DPR>=1.0, Smart Overlay Show-Then-Hide TTL & Đạo diễn Cinematic khớp Beat thích ứng 5 tổ hợp |
+| `test/v86b_iso_truck_sts_suspension.test.js` | 93 | Kiểm định khóa cứng 4 sửa lỗi v8.6B: bảo vệ khung/lốp sau đầu kéo, tâm hốc gù 10 moóc ISO & 8 gù Twin-Lift 2x20ft, và nhún giảm xóc 3-DOF |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

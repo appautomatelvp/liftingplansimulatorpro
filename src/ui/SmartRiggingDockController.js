@@ -179,8 +179,9 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
       return;
     }
     if (e.target.closest('[data-smart-cycle="sts-size"]') && st) {
-      const cur = st.stsIsoMode || (st.stsTwinLift ? '2x20ft_sep' : `${st.stsSizeFt || 40}ft`);
-      const next = getNextStsSizeMode(cur);
+      const cur = st.stsIsoMode || (st.stsTwinLift ? '2x20ft_cell' : `${st.stsSizeFt || 40}ft`);
+      let next = getNextStsSizeMode(cur);
+      if (st.transportMode && st.transportMode !== 'none' && next === '2x20ft_sep') next = '2x20ft_cell';
       const sel = doc.getElementById('sts-fleet-cad-select');
       if (sel) {
         sel.value = next;

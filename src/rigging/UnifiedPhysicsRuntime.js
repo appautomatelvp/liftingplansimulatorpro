@@ -137,6 +137,7 @@ export function installUnifiedPhysicsRuntime() {
         const ev = detectDynamicEvent({ state, phy, structuralDamageSummary: dmgSum });
         if (!ev.triggered) {
           if (!warmBridge && !loading && shouldWarmUpRapierNow(state, phy)) warmUpBridge();
+          transportPhy?.stepFleetSuspensions?.({ scene: window.sceneRenderer?.scene, state, phy, dt: frameDt });
           lastSnapshot = captureExactPoseSnapshot({ state, phy, attachWorld });
           return false; // Precision crane hoist solver retains full control (0.0 deg tilt, locked cable angle!)
         }
@@ -228,11 +229,7 @@ export function installUnifiedPhysicsRuntime() {
       return true;
     },
     getDiagnostics() {
-      return {
-        enabled, mode, eventReason, warmReady: Boolean(warmBridge?.ready),
-        controlling: api.isControlling(), lastSnapshot,
-        rupture: rupture?.getSummary?.() || null, fracture: fracture?.getSummary?.() || null
-      };
+      return { enabled, mode, eventReason, warmReady: Boolean(warmBridge?.ready), controlling: api.isControlling(), lastSnapshot, rupture: rupture?.getSummary?.() || null, fracture: fracture?.getSummary?.() || null };
     }
   };
 

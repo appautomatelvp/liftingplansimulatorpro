@@ -171,7 +171,27 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
               if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 1.05) tractorObj.position.z += audit.recommendedSlideM;
               rigGroup.updateMatrixWorld(true);
-              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.115);
+              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.018);
+              const susp = root.userData.suspensionRigs?.[rig.rigId];
+              if (susp?.setFrontClearanceCap) {
+                susp.applyPose(0, 0, 0); rigGroup.updateMatrixWorld(true);
+                let minGapM = Infinity;
+                const tcRears = [];
+                tractorObj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && /low_r|fw_mid/i.test(o.name || '')) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tcRears.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+                trailerObj.traverse((o) => {
+                  if (!o.isMesh || !o.visible || !o.geometry || o.userData?.isTwistlockHardware) return;
+                  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+                  const rb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+                  if (rb.min.y < 0.85) return;
+                  for (const tb of tcRears) {
+                    if (Math.min(rb.max.x, tb.max.x) - Math.max(rb.min.x, tb.min.x) > 0.01 && Math.min(rb.max.z, tb.max.z) - Math.max(rb.min.z, tb.min.z) > 0.01) {
+                      minGapM = Math.min(minGapM, rb.min.y - tb.max.y);
+                    }
+                  }
+                });
+                if (Number.isFinite(minGapM)) susp.setFrontClearanceCap(Math.max(0, minGapM - 0.012));
+                else susp.applyPose();
+              }
               root.userData.penetrationAudit = root.userData.penetrationAudit || {};
               root.userData.penetrationAudit[rig.rigId] = audit;
             }

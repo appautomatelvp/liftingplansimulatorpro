@@ -428,10 +428,18 @@
         }
 
         function disposeBeamGroups() {
+            const cachedSts = typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup?.userData?.stsSuiteHandle : null;
+            const keepStsGroup = (state?.beamType === 'container_spreader' && cachedSts?.group && !cachedSts._disposed) ? cachedSts.group : null;
             (phy.beamGroups || []).forEach(g => {
+                if (keepStsGroup && keepStsGroup.parent === g) g.remove(keepStsGroup);
                 if (typeof scene !== 'undefined' && scene) scene.remove(g);
-                g.traverse(o => { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); });
+                g.traverse(o => { if (o !== keepStsGroup && o.geometry && o.geometry.dispose) o.geometry.dispose(); });
             });
+            if (cachedSts && !keepStsGroup && typeof spreaderRootGroup !== 'undefined' && spreaderRootGroup?.userData) {
+                cachedSts._disposed = true;
+                spreaderRootGroup.userData.stsSuiteHandle = null;
+                spreaderRootGroup.userData.isoStsHandle = null;
+            }
             phy.beamGroups = [];
             phy.beams = [];
             phy.cables = [];

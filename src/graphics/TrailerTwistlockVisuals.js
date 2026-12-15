@@ -36,7 +36,7 @@ function createIso1161ConeGeometry(THREE) {
   return geo;
 }
 
-function buildForgedTwistlockUnit(THREE, { cornerId, sideSignZ, mats, coneGeo, pedestalHeightM = 0.11 }) {
+function buildForgedTwistlockUnit(THREE, { cornerId, lockKey = cornerId, sideSignZ, mats, coneGeo, pedestalHeightM = 0.11 }) {
   const node = new THREE.Group();
   node.name = `ForgedTwistlock_${cornerId}`;
   const pedH = Math.max(0.098, Math.min(0.36, Number(pedestalHeightM) || 0.11));
@@ -67,11 +67,12 @@ function buildForgedTwistlockUnit(THREE, { cornerId, sideSignZ, mats, coneGeo, p
   rotPivot.add(stem, cone, leverArm);
   node.add(housing, collar, rotPivot);
   node.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; m.userData.noCADEdge = true; m.userData.isTwistlockHardware = true; } });
-  return { cornerId, node, rotPivot, cone, leverArm, latchMat };
+  return { cornerId, lockKey, node, rotPivot, cone, leverArm, latchMat };
 }
 
 export function createTrailerTwistlockController(win = typeof window !== 'undefined' ? window : null) {
   let interlock = createTwistlockInterlockState(), rigVisuals = new Map();
+  let lastLayoutRef = null, lastTwinKey = null;
   let rafId = null, lastTs = 0, pulseUntil = 0, lastWarnMs = 0, onPanelUpdate = null;
 
   const updateMeshes = () => {
@@ -79,7 +80,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     for (const [rigId, bundle] of rigVisuals.entries()) {
       const rState = interlock.rigs?.[rigId]; if (!rState) continue;
       bundle.items.forEach((it) => {
-        const cState = rState.locks?.[it.cornerId]; if (!cState) return;
+        const cState = rState.locks?.[it.lockKey || it.cornerId]; if (!cState) return;
         it.rotPivot.rotation.y = cState.angleRad;
         const colHex = pulseRed ? 0xff1e42 : (cState.status === 'LOCKED' ? 0xef4444 : (cState.status === 'UNLOCKED' ? 0x10b981 : 0xf59e0b));
         it.latchMat.color.setHex(colHex); it.latchMat.emissive.setHex(colHex); it.latchMat.emissiveIntensity = pulseRed ? 1.6 : 0.65;
@@ -103,14 +104,14 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     rafId = win.requestAnimationFrame(tick);
   };
 
-  const buildOneRigMarkers = ({ THREE, parentGroup, rig, cargoL, isoCode = '', mats, coneGeo, trailerObj = null }) => {
+  const buildOneRigMarkers = ({ THREE, parentGroup, rig, cargoL, isoCode = '', stsTwinLift = false, mats, coneGeo, trailerObj = null }) => {
     const rigGroup = parentGroup.getObjectByName?.(`TransportRig_${rig.rigId}`);
     const trailerNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${rig.rigId}`);
     const host = trailerNode || rigGroup || parentGroup;
     const stale = host.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
     if (stale) host.remove(stale);
 
-    const placements = computeRigTwistlockPlacements({ rig, cargoL, isoCode, isIsoContainer: true });
+    const placements = computeRigTwistlockPlacements({ rig, cargoL, isoCode, isIsoContainer: true, stsTwinLift, twinGapM: 0.076 });
     if (!placements.length) { rigVisuals.delete(rig.rigId); return; }
     const markersGroup = new THREE.Group();
     markersGroup.name = `TwistlockMarkers_${rig.rigId}`;
@@ -121,7 +122,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     const items = [];
     placements.forEach((p) => {
       const snapped = snapTwistlockToTrailerBolster(THREE, { placement: p, trailerObj, hostNode: host, deckY: rig.transform.deckY, rawDeckY: p.rawDeckY, rigYawRad });
-      const unit = buildForgedTwistlockUnit(THREE, { cornerId: p.cornerId, sideSignZ: p.sideSignZ, mats, coneGeo, pedestalHeightM: snapped.pedestalHeightM });
+      const unit = buildForgedTwistlockUnit(THREE, { cornerId: p.cornerId, lockKey: p.lockKey || p.cornerId, sideSignZ: p.sideSignZ, mats, coneGeo, pedestalHeightM: snapped.pedestalHeightM });
       unit.node.position.set(snapped.x, snapped.y, snapped.z);
       unit.node.userData.bolsterSnap = snapped;
       unit.node.userData.housingTopY = p.housingTopY;
@@ -143,9 +144,10 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
   const buildRigMarkers = ({ THREE, parentGroup, layout, state }) => {
     rigVisuals.clear();
     if (!THREE || !parentGroup || !interlock.applicable) return;
-    const cargoL = Number(state?.L) || 6.058, isoCode = state?.isoCode || '', mats = makeMats(THREE), coneGeo = createIso1161ConeGeometry(THREE);
+    const cargoL = Number(state?.L) || 6.058, isoCode = state?.isoCode || '', stsTwinLift = Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader');
+    const mats = makeMats(THREE), coneGeo = createIso1161ConeGeometry(THREE);
     for (const rig of layout.rigs || []) {
-      if (interlock.rigs?.[rig.rigId]) buildOneRigMarkers({ THREE, parentGroup, rig, cargoL, isoCode, mats, coneGeo });
+      if (interlock.rigs?.[rig.rigId]) buildOneRigMarkers({ THREE, parentGroup, rig, cargoL, isoCode, stsTwinLift, mats, coneGeo });
     }
     updateMeshes();
   };
@@ -155,14 +157,37 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
       clear: () => { rigVisuals.clear(); interlock = createTwistlockInterlockState(); },
       syncFromLayout: ({ THREE, parentGroup, layout, state }) => {
         const isIso = Boolean(state?.isoCode) || /container|iso|reefer|flatrack|opentop|hardtop|platform/i.test(String(state?.cargoType || ''));
+        lastLayoutRef = layout || null;
+        lastTwinKey = `${Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader')}|${Number(state?.L || 0).toFixed(2)}`;
         interlock = createTwistlockInterlockState({ mode: layout?.mode || 'none', isIsoContainer: isIso, layout });
         buildRigMarkers({ THREE, parentGroup, layout, state });
       },
       resnapToLoadedTrailer: ({ THREE, parentGroup, layout, state, rigId, trailerObj }) => {
         if (!THREE || !parentGroup || !interlock.applicable) return;
+        lastLayoutRef = layout || lastLayoutRef;
         const rig = (layout?.rigs || []).find((r) => r.rigId === rigId);
         if (!rig || !interlock.rigs?.[rigId]) return;
-        buildOneRigMarkers({ THREE, parentGroup, rig, cargoL: Number(state?.L) || 6.058, isoCode: state?.isoCode || '', mats: makeMats(THREE), coneGeo: createIso1161ConeGeometry(THREE), trailerObj });
+        const stsTwinLift = Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader');
+        buildOneRigMarkers({ THREE, parentGroup, rig, cargoL: Number(state?.L) || 6.058, isoCode: state?.isoCode || '', stsTwinLift, mats: makeMats(THREE), coneGeo: createIso1161ConeGeometry(THREE), trailerObj });
+        updateMeshes();
+      },
+      refreshForCargoMode: ({ THREE, scene, state }) => {
+        if (!THREE || !scene || !lastLayoutRef || !interlock.applicable) return;
+        const key = `${Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader')}|${Number(state?.L || 0).toFixed(2)}`;
+        if (key === lastTwinKey) return;
+        lastTwinKey = key;
+        const root = scene.getObjectByName?.('SafeLiftTransportFleetGroup');
+        if (!root) return;
+        const stsTwinLift = Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader');
+        const mats = makeMats(THREE), coneGeo = createIso1161ConeGeometry(THREE);
+        for (const rig of lastLayoutRef.rigs || []) {
+          if (!interlock.rigs?.[rig.rigId]) continue;
+          const trBody = root.getObjectByName?.(`TransportTrailerBody_${rig.rigId}`);
+          const trObj = trBody?.children?.find((c) => c.userData?.suspensionRig) || null;
+          buildOneRigMarkers({ THREE, parentGroup: root, rig, cargoL: Number(state?.L) || 6.058, isoCode: state?.isoCode || '', stsTwinLift, mats, coneGeo, trailerObj: trObj });
+          const markers = trBody?.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
+          if (markers) root.userData?.suspensionRigs?.[rig.rigId]?.bindTwistlockNodes?.([markers], { relativeToInitial: true });
+        }
         updateMeshes();
       }
     },

@@ -127,12 +127,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, yaw);
       }
       const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
-      if (suspRig && !bridge.ready && phy?.cargoPos) {
-        const cH = Number(state?.H) || 2.591, fp = entry.rig.transform?.deckFootprintWorld || suspRig.deckFootprintWorld;
-        const trCx = suspRig.bolsterCenterWorld?.[0] ?? entry.rig.transform?.rigPos?.[0] ?? 0, trCz = suspRig.bolsterCenterWorld?.[1] ?? entry.rig.transform?.rigPos?.[2] ?? 0;
-        const ct = evaluatePerTrailerContact({ trailer: { centerX: trCx, centerZ: trCz, deckFootprint: fp, baseSupportY: (Number(entry.rig.transform?.deckY) || 1.45) + 0.04, heaveY: suspRig.state.heaveY, lengthM: entry.rig.trailer?.dimsM?.L || 12.2, widthM: entry.rig.trailer?.dimsM?.W || 2.438 }, cargo: { cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY: Number(phy.cargoPos.y) - cH * 0.5, cargoL: Number(state?.L) || 6.058, cargoW: Number(state?.W) || 2.438, massT: Number(state?.weight) || 24, cogOffsetXM: Number(state?.cogX) || 0, cogOffsetZM: Number(state?.cogZ) || 0 } });
-        if (Math.abs(ct.effectiveLoadT - suspRig.state.targetLoadT) > 0.25 || Math.abs(ct.leverX - suspRig.state.cogOffsetXM) > 0.05) suspRig.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ });
-        suspRig.step(dt);
+      const trailerGrounded = (trTf.position.y - entry.trProf.bodyOrigin.y) < 0.08;
+      if (suspRig && trailerGrounded && phy?.cargoPos) {
+        driveSingleTrailerSuspension(suspRig, state, phy, dt);
       }
 
       const tcDropSpeed = Math.max(tcFloor.impactSpeedMps, (tcAirY <= 0.04 && entry.prevTractorVy < -MIN_VEHICLE_IMPACT_SPEED_MPS) ? -entry.prevTractorVy : 0);
@@ -191,17 +188,45 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     sc?.getObjectByName?.('SafeLiftTransportFleetGroup')?.traverse?.((o) => { if (/^Transport(Trailer|Tractor)Body_/.test(o.name || '')) { o.position.set(0, 0, 0); o.quaternion.identity(); } });
     if (typeof document !== 'undefined') renderTransportHazardBanner(document, { active: false });
   };
+  const driveSingleTrailerSuspension = (r, state, phy, dt) => {
+    if (!r?.step || !phy?.cargoPos) return;
+    const cH = Number(state?.H) || 2.591, cL = Number(state?.L) || 6.058, cW = Number(state?.W) || 2.438;
+    const massT = Math.max(0.5, Number(state?.weight) || 24);
+    const rigTareT = Math.max(0, Number(state?.stsFleetTareT || state?.gear?.beam?.weightT) || 0);
+    const hookLoadT = Math.max(0, Number(phy.hookLoadT) || 0);
+    const cargoBottomY = Number(phy.cargoPos.y) - cH * 0.5;
+    const deckGapY = cargoBottomY - (r.baseSupportY + (Number(r.state.heaveY) || 0));
+    const liftingUp = Boolean(phy.autoHoistActive || (Number(phy.hoistSpeed) || 0) > 0.02 || (Number(phy.cargoVel?.y) || 0) > 0.04);
+    const craneFrac = Math.max(0, Math.min(1, (hookLoadT - rigTareT) / massT));
+    const rawHoistFrac = deckGapY > 0.08 ? 1 : (liftingUp ? craneFrac : Math.min(craneFrac, deckGapY <= 0.02 ? 0 : 0.25));
+    const q = phy.cargoQuat;
+    const pitchBiasX = q ? Math.max(-1.8, Math.min(1.8, (2 * (q.w * q.z + q.x * q.y)) * cL * 0.45)) : 0;
+    const rollBiasZ = q ? Math.max(-0.9, Math.min(0.9, (2 * (q.w * q.x - q.y * q.z)) * cW * 0.45)) : 0;
+    const cargo = {
+      cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY,
+      cargoL: cL, cargoW: cW, massT, hoistTensionFrac: rawHoistFrac,
+      cogOffsetXM: (Number(state?.cogX) || 0) + pitchBiasX, cogOffsetZM: (Number(state?.cogZ) || 0) + rollBiasZ
+    };
+    const fp = r.deckFootprintWorld;
+    const cx = r.bolsterCenterWorld?.[0] ?? (fp ? (fp.minX + fp.maxX) * 0.5 : 0);
+    const cz = r.bolsterCenterWorld?.[1] ?? (fp ? (fp.minZ + fp.maxZ) * 0.5 : 0);
+    const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY, heaveY: r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
+    const prevT = r.state.targetLoadT || 0;
+    const vyNow = Math.min(Number(phy.cargoVel?.y) || 0, Number(phy.hoistSpeed) || 0);
+    const isFreshTouch = prevT < 1.5 && ct.effectiveLoadT > 2.0;
+    const impactVyMps = isFreshTouch ? Math.max(-0.65, Math.min(-0.22, vyNow * 1.4 - 0.18)) : (ct.effectiveLoadT > 2 && vyNow < -0.15 ? Math.max(-0.45, vyNow) : 0);
+    const stsSeatedKg = (state?.beamType === 'container_spreader' && ct.effectiveLoadT > 1.0 && rawHoistFrac < 0.25) ? Math.max(0, (Number(state?.stsFleetTareT) || 10.5) * 1000) : 0;
+    const needsUpdate = Math.abs(ct.effectiveLoadT - prevT) > 0.15 || Math.abs(ct.leverX - r.state.cogOffsetXM) > 0.04 || Math.abs(ct.leverZ - r.state.cogOffsetZM) > 0.04 || Math.abs(stsSeatedKg - (r.state.spreaderSeatedMassKg || 0)) > 400 || impactVyMps < -0.05;
+    if (needsUpdate) {
+      if (stsSeatedKg > 0 && r.setCombinedLoad) r.setCombinedLoad({ cargoMassKg: ct.effectiveLoadT * 1000, spreaderSeatedMassKg: stsSeatedKg, leverX: ct.leverX, leverZ: ct.leverZ, impactVyMps });
+      else r.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ, impactVyMps });
+    }
+    r.step(dt);
+  };
   const stepFleetSuspensions = ({ scene = null, state = null, phy = null, dt = 1 / 60 } = {}) => {
     const rigs = (scene || win?.sceneRenderer?.scene)?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs;
     if (!rigs || !phy?.cargoPos) return;
-    const cH = Number(state?.H) || 2.591, cargo = { cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY: Number(phy.cargoPos.y) - cH * 0.5, cargoL: Number(state?.L) || 6.058, cargoW: Number(state?.W) || 2.438, massT: Number(state?.weight) || 24, cogOffsetXM: Number(state?.cogX) || 0, cogOffsetZM: Number(state?.cogZ) || 0 };
-    for (const r of Object.values(rigs)) {
-      if (!r?.step) continue;
-      const fp = r.deckFootprintWorld, cx = r.bolsterCenterWorld?.[0] ?? (fp ? (fp.minX + fp.maxX) * 0.5 : 0), cz = r.bolsterCenterWorld?.[1] ?? (fp ? (fp.minZ + fp.maxZ) * 0.5 : 0);
-      const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY + 0.04, heaveY: r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
-      if (Math.abs(ct.effectiveLoadT - r.state.targetLoadT) > 0.25 || Math.abs(ct.leverX - r.state.cogOffsetXM) > 0.05) r.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ });
-      r.step(dt);
-    }
+    for (const r of Object.values(rigs)) driveSingleTrailerSuspension(r, state, phy, dt);
   };
   const api = {
     mountIntoBridge, syncTwistlockJoints, stepAndSync, stepFleetSuspensions, reset,
