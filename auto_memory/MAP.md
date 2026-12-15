@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 23:40 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: 17a54fb fix(v8.6B): restore solid tractor/STS geometry, sync ISO 1161 8-lock Twin-Lift & GLB pockets, activate live 3-DOF trailer suspension (18 minutes ago)
+Cập nhật: 2026-12-16 00:14 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: 1445d29 feat(v8.7): Beat-Grid 100BPM MP3 sync, Master Envelope NDC<=0.75 & Telephoto 26deg Single Camera Authority, Exclusive Show-One Overlay (34 minutes ago)
 Tổng: 821 file, 164950 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
