@@ -133,7 +133,7 @@ export class DynamicRuptureHandler {
     });
     _a.set(link.worldA.x, link.worldA.y, link.worldA.z);
     _b.set(link.worldB.x, link.worldB.y, link.worldB.z);
-    sim.triggerSnap(_a, _b, Math.min(snapTensionN, 12000), { existingTipU: link.existingTipU || null, existingTipL: link.existingTipL || null });
+    sim.triggerSnap(_a, _b, snapTensionN, { existingTipU: link.existingTipU || null, existingTipL: link.existingTipL || null });
     if (typeof window !== 'undefined') {
       const midPt = { x: 0.5 * (_a.x + _b.x), y: 0.5 * (_a.y + _b.y), z: 0.5 * (_a.z + _b.z) };
       window.SafeLiftDestructionFx?.onSlingRupture?.({ linkId: link.id, material: link.material, breakPos: midPt, tangentDir: { x: _b.x - _a.x, y: _b.y - _a.y, z: _b.z - _a.z }, snapTensionN, diameterMm: link.diameterMm || 20 });

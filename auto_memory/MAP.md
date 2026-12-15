@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 17:50 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: b9a27d7 test(v8.1): add headless L0-L4 physics truth pyramid and Pha 1 BEFORE baseline (15 minutes ago)
+Cập nhật: 2026-12-15 17:57 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 61e48af feat(v8.1): Pha 2 LOCK-01 manifolds/groups, 106 baked physics contracts, P4 twistlock joints (7 minutes ago)
 Tổng: 788 file, 156734 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
