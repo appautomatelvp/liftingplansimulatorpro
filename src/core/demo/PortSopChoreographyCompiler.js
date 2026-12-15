@@ -43,16 +43,16 @@ function buildStsBranchesPhases(traits) {
       { ohfClearHeightM: 2.0, oogOverHeightM: cargo.oogOverHeightM }));
   }
 
-  phases.push(ph('STS_LOCK_AND_FLIPPERS_RETRACT', 2, 1.2, 'STS_LOCK_AND_FLIPPERS_RETRACT', 'FLIPPER_TWISTLOCK_MACRO',
-    'HỒI 3 · KHÓA GÙ STS 0° → 90° (0.85 s · LED XANH) → NÂNG GỌN FLIPPERS 0° → 180° (1.2 s) THOÁT VƯỚNG',
-    'ACT 3 · LOCKING STS TWISTLOCKS 0° → 90° (0.85 s · GREEN LED) → RETRACTING FLIPPERS 0° → 180° (1.2 s)',
+  phases.push(ph('STS_LOCK_AND_FLIPPERS_RETRACT', 1, 1.2, 'STS_LOCK_AND_FLIPPERS_RETRACT', 'FLIPPER_TWISTLOCK_MACRO',
+    'HỒI 2 · KHÓA GÙ STS 0° → 90° (0.85 s · LED XANH) → NÂNG GỌN FLIPPERS 0° → 180° (1.2 s) THOÁT VƯỚNG',
+    'ACT 2 · LOCKING STS TWISTLOCKS 0° → 90° (0.85 s · GREEN LED) → RETRACTING FLIPPERS 0° → 180° (1.2 s)',
     { stsLocked: true, lockDurSec: 0.85, ledState: 'GREEN', flippersTargetDeg: 180, flippersDurSec: 1.2 }));
 
   if (source.hasTrailerTwistlocks) {
     phases.push(
-      ph('SOURCE_UNLOCK_INTERLOCK', 2, 1.0, 'SOURCE_UNLOCK_INTERLOCK', 'BOGIE_WEIGHT_LOW',
-        'HỒI 3 · CÔNG NHÂN MỞ GÙ MOÓC A LỆCH NHỊP (FL+FR → RL+RR · 90° → 0°)',
-        'ACT 3 · STAGGERED TRAILER A TWISTLOCK UNLOCK (FL+FR → RL+RR · 90° → 0°)',
+      ph('SOURCE_UNLOCK_INTERLOCK', 1, 1.0, 'SOURCE_UNLOCK_INTERLOCK', 'BOGIE_WEIGHT_LOW',
+        'HỒI 2 · CÔNG NHÂN MỞ GÙ MOÓC A LỆCH NHỊP (FL+FR → RL+RR · 90° → 0°)',
+        'ACT 2 · STAGGERED TRAILER A TWISTLOCK UNLOCK (FL+FR → RL+RR · 90° → 0°)',
         { rigId: 'A', staggerSec: 0.22, targetLocked: false, ensureTargetOpenRigId: target.hasTrailerTwistlocks ? toSlot : null }),
       ph('JAMMED_CORNER_RR_RECOVERY', 3, 1.4, 'JAMMED_CORNER_RR_RECOVERY', 'BOGIE_WEIGHT_LOW',
         '⚠️ HỒI 4 · TÌNH HUỐNG QUÊN MỞ 1/4 GÙ GÓC RR MOÓC A → BÊNH GÓC & BÁO ĐỘNG ĐỎ → DỪNG HẠ, MỞ RR & AN TOÀN!',
@@ -67,9 +67,9 @@ function buildStsBranchesPhases(traits) {
   }
 
   phases.push(
-    ph('CHECK_LIFT_WEIGHT_FEEL', 4, 1.1, 'CHECK_LIFT_WEIGHT_FEEL', 'BOGIE_WEIGHT_LOW',
-      `HỒI 5 · NHẤC THỬ CHECK-LIFT +0.40 m (${cargo.massT}t · DỪNG PHANH ${weightFeel.checkLiftHoldSec} s) & GIẢI TẢI PHUỘC MOÓC A`,
-      `ACT 5 · CHECK-LIFT +0.40 m (${cargo.massT}t · BRAKE HOLD ${weightFeel.checkLiftHoldSec} s) & RIG A SUSPENSION REBOUND`,
+    ph('CHECK_LIFT_WEIGHT_FEEL', 2, 1.1, 'CHECK_LIFT_WEIGHT_FEEL', 'BOGIE_WEIGHT_LOW',
+      `HỒI 3 · NHẤC THỬ CHECK-LIFT +0.40 m (${cargo.massT}t · DỪNG PHANH ${weightFeel.checkLiftHoldSec} s) & GIẢI TẢI PHUỘC MOÓC A`,
+      `ACT 3 · CHECK-LIFT +0.40 m (${cargo.massT}t · BRAKE HOLD ${weightFeel.checkLiftHoldSec} s) & RIG A SUSPENSION REBOUND`,
       { clearanceM: 0.40, holdSec: weightFeel.checkLiftHoldSec, accelScale: weightFeel.hoistAccelScale, fromSlot }),
     ph('PARABOLIC_TRANSFER', 5, 1.8, 'PARABOLIC_TRANSFER', 'PARABOLIC_CHASE',
       `HỒI 6 · BAY QUỸ ĐẠO PARABOL (ĐỈNH 4.0–5.0 m · GIA TỐC ${Math.round(weightFeel.trolleyAccelScale * 100)}%) SANG ${target.active ? 'MOÓC B' : 'BÃI ĐÍCH'}`,

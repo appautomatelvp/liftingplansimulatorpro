@@ -133,6 +133,15 @@ export function runXpbdFrame(frameDt, deps) {
     if (!stsBusy && !lbDirectBusy && (state.beamType !== 'basket' || (phy.groundClearance || 0) <= 0.05)) {
         (phy.beams || []).forEach(b => depenetrateBeamFromCargo(b, state.beamType === 'basket' ? 6 : 10, deps));
     }
+    if (!stsDirectNow) {
+        (phy.cables || []).forEach((c) => {
+            if (!c || cableIsBroken(c, state) || !(c.L0 > 0.25)) return;
+            const pA = attachWorld(c.a, deps), pB = attachWorld(c.b, deps);
+            c._liveA = c._liveA ? c._liveA.copy(pA) : pA.clone();
+            c._liveB = c._liveB ? c._liveB.copy(pB) : pB.clone();
+            if (pA.distanceTo(pB) < c.L0 * 0.995) { c.tensionT = 0; c.slack = true; }
+        });
+    }
     if (basketUsesKinematicPose(deps)) {
         alignBasketBars();
         if ((phy.groundClearance || 0) <= 0.05) {

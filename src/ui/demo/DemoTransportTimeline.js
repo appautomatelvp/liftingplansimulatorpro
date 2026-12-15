@@ -35,16 +35,16 @@ function buildTransportCues({ mode, unlockParams, setDownParams, relockRigId, mo
       action: 'cinemaReveal', params: { clearFirst: true, skyTime: '09:00', windMs: 3.5, gust: false, rainMmH: 0 }
     },
     {
-      tNorm: 0.10, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.24, distMult: 0.34, focusMode: 'twistlock', focusRigId: 'A',
-      vi: '🔓 HỒI 2 · CẬN CẢNH MỞ 4/4 GÙ TWISTLOCK (90° → 0°) & NHỚM CĂNG CÁP S-CURVE',
-      en: '🔓 ACT 2 · MACRO UNLOCK 4/4 TWISTLOCKS (90° → 0°) & S-CURVE PRE-TENSION',
-      action: 'transportUnlockTwistlocks', params: unlockParams
+      tNorm: 0.10, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.66, pitchTarget: 0.25, distMult: 0.56, focusMode: 'cargo',
+      vi: '⚡ HỒI 2 · CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → KHÓA LED XANH 90°) / NHỚM CÁP S-CURVE',
+      en: '⚡ ACT 2 · STS DOCKING (FLIPPERS 0° → MICRO-JOG → GREEN LOCK 90°) / S-CURVE PRE-TENSION',
+      action: 'demoStsDockContainer', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durSec: 5.4 }
     },
     {
-      tNorm: 0.155, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.66, pitchTarget: 0.25, distMult: 0.56, focusMode: 'cargo',
-      vi: '⚡ CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → NHỚM CHỈNH → KHÓA LED XANH) / NHỚM CÁP S-CURVE',
-      en: '⚡ STS DOCKING (FLIPPERS 0° → MISALIGN → RE-HOIST → GREEN LOCK) / S-CURVE PRE-TENSION',
-      action: 'demoStsDockContainer', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durSec: 5.4 }
+      tNorm: 0.165, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.24, distMult: 0.34, focusMode: 'twistlock', focusRigId: 'A',
+      vi: '🔓 MỞ 4/4 GÙ TWISTLOCK MOÓC A (90° → 0° · CONTAINER NGỒI KHÍT 0 MM)',
+      en: '🔓 UNLOCKING 4/4 TRAILER A TWISTLOCKS (90° → 0° · CONTAINER SEATED FLUSH 0 MM)',
+      action: 'transportUnlockTwistlocks', params: unlockParams
     },
     {
       tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.29, distMult: 1.04, focusMode: 'cargo',

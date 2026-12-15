@@ -1040,8 +1040,10 @@
                     // Lower sling is long enough to remain slack at plumb hang → gravity holds bar vertically under hook.
                     b.x.copy(freeHang);
                 } else if (cargoAirborne || dist >= r1 + r2 - 1e-4) {
-                    const maxReach = (legABroken || legBBroken) ? (dUpAx + 0.55) : r1;
-                    b.x.copy(master).addScaledVector(u, Math.min(maxReach, dist));
+                    const reach = (legABroken || legBBroken)
+                        ? Math.min(dUpAx + 0.55, dist)
+                        : (dist > r1 + r2 ? dist * (r1 / Math.max(1e-4, r1 + r2)) : Math.min(r1, dist));
+                    b.x.copy(master).addScaledVector(u, reach);
                 } else if (dist > Math.abs(r1 - r2) + 1e-4) {
                     // Gravity pulls steel bar to lower circle intersection so upper (r1) & lower (r2) NEVER stretch.
                     const down = new THREE.Vector3(0, -1, 0);
@@ -1101,6 +1103,17 @@
                 const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
                 zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
                 b.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+                if (!legABroken && !legBBroken && cLowA?.a?.local) {
+                    const locMid = new THREE.Vector3(0, cLowA.a.local.y, 0);
+                    for (let it = 0; it < 3; it++) {
+                        const liveLowA = cLowA.a.local.clone().applyQuaternion(b.q).add(b.x);
+                        const lowExcess = liveLowA.distanceTo(eA) - L_low;
+                        if (!(lowExcess > 0.001)) break;
+                        const liveMid = locMid.clone().applyQuaternion(b.q).add(b.x);
+                        const toMid = eMid.clone().sub(liveMid);
+                        if (toMid.lengthSq() > 1e-6) b.x.addScaledVector(toMid.normalize(), lowExcess + 0.002);
+                    }
+                }
                 b.v.copy(phy.hookVel);
                 b.w.set(0, 0, 0);
 

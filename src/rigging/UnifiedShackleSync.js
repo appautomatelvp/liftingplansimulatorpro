@@ -32,7 +32,7 @@ export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link =
   if (beamType === 'container_spreader' || beamType === 'sts_spreader') {
     return new THREE.Vector3(1, 0, 0);
   }
-  if ((beamType === 'spreader' || beamType === 'lifting_beam') && link?.role === 'leg') {
+  if ((beamType === 'spreader' || beamType === 'lifting_beam' || beamType === 'frame') && link?.role === 'leg') {
     return new THREE.Vector3(1, 0, 0);
   }
   return new THREE.Vector3(0, 0, 1);

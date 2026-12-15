@@ -62,11 +62,8 @@ export function createDemoSceneActions(runtime = null) {
   };
 
   const enforceFlatGroundZero = () => {
-    const st = getState();
-    if (st) st.groundSlopeDeg = 0;
-    const w = getWin();
-    if (w?.setGroundSlopeVisualSmooth) w.setGroundSlopeVisualSmooth(0, { syncUi: true });
-    else setInputVal('rng-ground-slope', 0, 'input');
+    const st = getState(), w = getWin(); if (st) st.groundSlopeDeg = 0;
+    if (w?.setGroundSlopeVisualSmooth) w.setGroundSlopeVisualSmooth(0, { syncUi: true }); else setInputVal('rng-ground-slope', 0, 'input');
   };
 
   const clearAllTechOverlays = () => {
@@ -141,8 +138,7 @@ export function createDemoSceneActions(runtime = null) {
     const st = getState(), phy = getPhy(), w = getWin();
     healAllBrokenCablesAndResetFlags({ state: st, phy });
     if (phy) phy.damagePct = 0;
-    w?.SafeLiftStructuralDamage?.reset?.();
-    w?.SafeLiftUnifiedPhysics?.reset?.();
+    w?.SafeLiftDestructionFx?.reset?.(); w?.SafeLiftStructuralDamage?.reset?.(); w?.SafeLiftUnifiedPhysics?.reset?.();
     if (typeof w?.resetToInitialPreLiftState === 'function') w.resetToInitialPreLiftState();
   };
 

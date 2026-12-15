@@ -5,6 +5,7 @@ import {
   sampleStsSpreaderReleaseSequence
 } from '../../core/DemoCraneMotionProfile.js';
 import { resolveLiftDatumMode, computeControlOffsetAboveRoof } from '../../core/UnifiedLiftDatumSolver.js';
+import { applyHookDrivenMotionStep } from './choreography/PhysicsDrivenDemoAdapter.js';
 
 function getActiveStsSuite(win) {
   const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
@@ -19,7 +20,7 @@ function playSubtleMetalTap(win, strong = false) {
   } catch (_) {}
 }
 
-export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {}) {
+export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, computeTautHookY = null } = {}) {
   let parabolicJob = null;
   let stsDockJob = null;
   let stsReleaseJob = null;
@@ -34,16 +35,9 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
   };
 
   const applyStsRigPose = (locked, flippersDeg) => {
-    const st = getState?.();
-    const win = getWin?.();
-    if (st) {
-      st.stsTwistlocksLocked = Boolean(locked);
-      st.stsFlippersDown = flippersDeg < 90;
-    }
-    const suite = getActiveStsSuite(win);
-    if (suite?.setState) {
-      suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
-    }
+    const st = getState?.(), suite = getActiveStsSuite(getWin?.());
+    if (st) { st.stsTwistlocksLocked = Boolean(locked); st.stsFlippersDown = flippersDeg < 90; }
+    if (suite?.setState) suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
   };
 
   const startParabolicTransferCycle = ({
@@ -55,12 +49,17 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     const H = Number(st?.H) || 2.591;
     const datumMode = resolveLiftDatumMode(st);
-    const curHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 8.0;
+    const curHookY = Number(phy.hookPos.y ?? phy.hookTarget.y) || 8.0;
     const curCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : (Number(pointA?.y) || 0);
-    // Cargo-Centric Datum Parity (v6.1): exact control offset for Hook vs STS Direct / OHF / Cable
+    const tautHookY = datumMode === 'hook' && typeof computeTautHookY === 'function'
+      ? Math.max(curHookY, computeTautHookY({ state: st, phy })) : curHookY;
     const hookAboveBottom = datumMode === 'hook'
-      ? Math.max(H + 0.55, curHookY - curCargoBottomY)
+      ? Math.max(H + 0.55, tautHookY - curCargoBottomY)
       : (H + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
+    if (datumMode === 'hook' && phy._demoSnapHookToTaut) {
+      phy._demoSnapHookToTaut = false;
+      if (phy.hookPos.y < tautHookY) { phy.hookPos.y = tautHookY; phy.hookTarget.y = tautHookY; }
+    }
 
     const pA = pointA || { x: Number(phy.hookTarget.x) || 0, y: Math.max(0, curCargoBottomY), z: Number(phy.hookTarget.z) || 0 };
     const pB = pointB || { x: 0, y: 0, z: 6.2 };
@@ -79,15 +78,17 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
 
   const startStsSpreaderDock = ({ durSec = 5.6, misalignX = 0.09, misalignZ = -0.06 } = {}) => {
     const st = getState?.(), phy = getPhy?.();
-    if (!phy?.hookTarget || !phy?.hookPos) return false;
-    if (st?.beamType !== 'container_spreader') return false;
-    const baseHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 6.0;
-    const baseX = Number(phy.hookTarget.x ?? phy.hookPos.x) || 0;
-    const baseZ = Number(phy.hookTarget.z ?? phy.hookPos.z) || 0;
+    if (!phy?.hookTarget || !phy?.hookPos || st?.beamType !== 'container_spreader') return false;
+    const H = Number(st?.H) || 2.591, hasTransport = Boolean(st?.transportMode && st.transportMode !== 'none');
+    const supportY = hasTransport && Number.isFinite(st?.transportSupportY) ? Number(st.transportSupportY) : Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5);
+    const datumMode = resolveLiftDatumMode(st);
+    const ohfExtra = datumMode === 'sts_ohf' ? 2.0 : 0;
+    const baseHookY = hasTransport ? (supportY + H + 0.34 + 0.22 + ohfExtra) : (Number(phy.hookTarget.y ?? phy.hookPos.y) || 6.0);
+    const baseX = Number(phy.cargoPos?.x ?? phy.hookTarget.x) || 0, baseZ = Number(phy.cargoPos?.z ?? phy.hookTarget.z) || 0;
+    if (hasTransport && phy.cargoPos) { phy.cargoPos.y = supportY + H * 0.5; phy.cargoVel?.set?.(0, 0, 0); phy.groundClearance = 0; }
     parabolicJob = null; stsReleaseJob = null;
-    stsDockJob = { baseX, baseY: baseHookY, baseZ, misalignX, misalignZ, elapsed: 0, duration: Math.max(1.5, Number(durSec) || 5.6), lockedPlayed: false };
-    applyStsRigPose(false, 0);
-    activePhase = 'sts_dock_approach';
+    stsDockJob = { baseX, baseY: baseHookY, baseZ, supportY, cargoH: H, ohfExtra, keepFlush: hasTransport, misalignX, misalignZ, elapsed: 0, duration: Math.max(1.5, Number(durSec) || 5.6), lockedPlayed: false };
+    applyStsRigPose(false, 0); activePhase = 'sts_dock_approach';
     return true;
   };
 
@@ -121,21 +122,10 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
       phy._demoMotionPhase = sample.phase;
       phy._demoCameraPresetOverride = sample.cameraHint;
 
-      const nextHookY = sample.y + parabolicJob.hookAboveBottom;
-      phy.hookTarget.x = sample.x; phy.hookTarget.y = nextHookY; phy.hookTarget.z = sample.z;
-      phy.hoistSpeed = 0; phy.autoHoistActive = true;
-      if (st) st.cargoYawDeg = +sample.offsetYawDeg.toFixed(3);
-      if (!phy.hoist?.kin) {
-        phy.hookPos.x = sample.x; phy.hookPos.y = nextHookY; phy.hookPos.z = sample.z;
-        if (phy.cargoPos) {
-          phy.cargoPos.x = sample.x; phy.cargoPos.y = sample.y + parabolicJob.cargoH * 0.5; phy.cargoPos.z = sample.z;
-          phy.groundClearance = Math.max(0, sample.y - (parabolicJob.pointB.y || 0));
-        }
-      }
-      if (phy.cargoQuat?.set && Math.abs(sample.swayRollDeg) > 0.001) {
-        const halfR = (sample.swayRollDeg * Math.PI) / 360;
-        phy.cargoQuat.set(Math.sin(halfR), 0, 0, Math.cos(halfR));
-      }
+      applyHookDrivenMotionStep({
+        state: st, phy, sample, hookAboveBottom: parabolicJob.hookAboveBottom,
+        cargoH: parabolicJob.cargoH, pointBY: parabolicJob.pointB.y || 0
+      });
       if (u > 0.04 && !parabolicJob.liftedNotified) {
         parabolicJob.liftedNotified = true;
         if (parabolicJob.fromSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(parabolicJob.fromSlot, 0, 0);
@@ -168,8 +158,15 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin } = {
       phy.hookTarget.x = stsDockJob.baseX + sample.offsetX;
       phy.hookTarget.y = stsDockJob.baseY + sample.heightAboveRoofM;
       phy.hookTarget.z = stsDockJob.baseZ + sample.offsetZ;
-      if (!phy.hoist?.kin) {
+      if (!phy.hoist?.kin || stsDockJob.keepFlush) {
         phy.hookPos.x = phy.hookTarget.x; phy.hookPos.y = phy.hookTarget.y; phy.hookPos.z = phy.hookTarget.z;
+      }
+      if (stsDockJob.keepFlush && phy.cargoPos) {
+        phy.cargoPos.y = stsDockJob.supportY + stsDockJob.cargoH * 0.5;
+        if (phy.cargoVel?.set) phy.cargoVel.set(0, 0, 0);
+        phy.groundClearance = 0;
+        const b0 = phy.beams?.[0];
+        if (b0?.x) { b0.x.x = phy.hookPos.x; b0.x.y = stsDockJob.supportY + stsDockJob.cargoH + 0.34 + stsDockJob.ohfExtra + sample.heightAboveRoofM; b0.x.z = phy.hookPos.z; }
       }
       applyStsRigPose(sample.locked, sample.flippersDeg);
       if (sample.locked && !stsDockJob.lockedPlayed) { stsDockJob.lockedPlayed = true; playSubtleMetalTap(win, true); }

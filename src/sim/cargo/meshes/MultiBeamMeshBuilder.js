@@ -177,7 +177,7 @@ export function buildMultiBeamSpreaderMeshes(beamType, spanX, spanZ, deps) {
             gusset.userData.gearKind = 'member';
             spreaderRootGroup.add(gusset);
             addLugPlate(x, 0.18, z, id, false);
-            addLugPlate(x, -0.18, z, id, false);
+            addLugPlate(x, -0.18, z, id, true);
             addJointShackle(x, 0.18, z, id, { role: 'upper', index: i });
             addJointShackle(x, -0.18, z, id, { role: 'leg', index: i });
         });

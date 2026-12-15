@@ -90,11 +90,12 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
       }
     }
     dock.style.bottom = `${nextBottomPx}px`;
+    const dRect = dock.getBoundingClientRect();
+    const aboveDockPx = Math.ceil(nextBottomPx + (dRect.height || 46) + 8);
     const pop = doc.getElementById('sl-visual-contrast-popover');
-    if (pop) {
-      const dRect = dock.getBoundingClientRect();
-      pop.style.bottom = `${Math.ceil(nextBottomPx + (dRect.height || 46) + 8)}px`;
-    }
+    if (pop) pop.style.bottom = `${aboveDockPx}px`;
+    const morePop = doc.getElementById('dock-more-popover');
+    if (morePop) morePop.style.bottom = `${aboveDockPx}px`;
   };
 
   const syncDock = () => {

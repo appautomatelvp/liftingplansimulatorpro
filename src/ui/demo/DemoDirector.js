@@ -92,7 +92,7 @@ export function createDemoDirector({
   const syncTimelineToTrackDuration = (durSec) => {
     const resolved = resolveDemoScriptForMode(getState() || {}, Math.max(60, Number(durSec) || DEFAULT_DEMO_DURATION_SEC));
     transportBranchActive = resolved.isTransport; activeBranchId = resolved.branchId;
-    activeCues = resolved.cues; activeChapters = resolved.chapters; scriptDurationSec = resolved.scriptDurationSec;
+    activeCues = resolved.cues; activeChapters = traitRunner.resolveHudChapters(resolved.chapters); scriptDurationSec = resolved.scriptDurationSec;
     return resolved;
   };
 
@@ -134,6 +134,7 @@ export function createDemoDirector({
     audio.seek(ch.tSec);
     nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
     reclaimCameraForNewChapter(chapterIndex);
+    traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
     if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});
     fireCue(activeCues[nextCueIdx]); nextCueIdx++; emitState(); return true;
   };

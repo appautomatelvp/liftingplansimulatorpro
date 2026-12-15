@@ -84,7 +84,7 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 
 export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
   let hoistJob = null, lateralJob = null, weatherRamp = null, atmoJob = null;
-  const parabolicRunner = createDemoStsAndParabolicRunner({ getState, getPhy, getWin });
+  const parabolicRunner = createDemoStsAndParabolicRunner({ getState, getPhy, getWin, computeTautHookY: computeAdaptiveTautHookY });
   const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; parabolicRunner.cancelAll(); };
   const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 

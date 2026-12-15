@@ -63,7 +63,7 @@ export function syncSlingSlidersFromState(deps) {
     if (vBeamL) vBeamL.textContent = beamLenM.toFixed(2);
     if (vBeamMass) {
         const massKg = Math.round(400 + beamLenM * 55);
-        vBeamMass.textContent = `Tự trọng: ~${massKg} kg`;
+        vBeamMass.textContent = `${state.lang === 'en' ? 'Tare' : 'Tự trọng'}: ~${massKg} kg`;
     }
     if (typeof updateStsBeamDimUI === 'function') updateStsBeamDimUI();
 

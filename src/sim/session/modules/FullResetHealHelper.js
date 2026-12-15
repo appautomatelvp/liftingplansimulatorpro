@@ -150,6 +150,7 @@ export function healAllBrokenCablesAndResetFlags({
       clearFloorImpactDecals(window.sceneRenderer.scene);
     }
     window.SafeLiftDestructionFx?.reset?.(window.sceneRenderer?.scene?.getObjectByName?.('Cargo_Payload_Root') || activeCargoVisual);
+    window.__SAFELIFT_FAILURE_LAB__?.cancelPending?.();
   }
 
   return hadBroken;

@@ -43,9 +43,10 @@ export function updateStsBeamDimUI(deps) {
     if (genPanel) genPanel.classList.toggle('hidden', isSts);
     if (autoFit) autoFit.classList.toggle('hidden', isSts);
     if (title) {
+        const en = state.lang === 'en';
         title.textContent = isSts
-            ? '3.2 Hệ Thiết Bị QC / STS — Chuẩn ISO 668 / 1161'
-            : '3.2 Kích Thước Dầm Ngáng (Spreader Span)';
+            ? (en ? '3.2 QC / STS Equipment Suite — ISO 668 / 1161' : '3.2 Hệ Thiết Bị QC / STS — Chuẩn ISO 668 / 1161')
+            : (en ? '3.2 Spreader Beam Span' : '3.2 Kích Thước Dầm Ngáng (Spreader Span)');
     }
     if (!isSts) return;
 
@@ -69,7 +70,8 @@ export function updateStsBeamDimUI(deps) {
     const ohfOn = isStsOhfActive(state) || fleet === 'ohf';
     if (massEl) {
         const hbTxt = massInfo.headblockTareT > 0 ? ` + HB ${massInfo.headblockTareT.toFixed(1)}t` : '';
-        massEl.textContent = `Tự trọng: ${massInfo.gearTareT.toFixed(1)}t${hbTxt} = ${massInfo.totalTareT.toFixed(1)}t · SWL ${massInfo.swlT}t`;
+        const tareLbl = state.lang === 'en' ? 'Tare' : 'Tự trọng';
+        massEl.textContent = `${tareLbl}: ${massInfo.gearTareT.toFixed(1)}t${hbTxt} = ${massInfo.totalTareT.toFixed(1)}t · SWL ${massInfo.swlT}t`;
     }
 
     syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, () => updateStsBeamDimUI(deps));

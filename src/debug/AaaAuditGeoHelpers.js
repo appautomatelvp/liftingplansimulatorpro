@@ -91,10 +91,18 @@ export function measureShackleJoint(THREE, shackleObj, holeWorld, solidBoxes, lu
     new THREE.Vector3(0, 0.155, 0)
   ];
   let cheekPenetrationMm = 0;
+  const invMat = new THREE.Matrix4(), localPt = new THREE.Vector3();
   for (const p of probes) {
     const pw = p.clone().applyMatrix4(shackleObj.matrixWorld);
     for (const sb of solidBoxes) {
-      const pen = pointPenetrationInBoxMm(pw, sb);
+      let pen = 0;
+      if (sb?._mesh?.geometry?.boundingBox) {
+        invMat.copy(sb._mesh.matrixWorld).invert();
+        localPt.copy(pw).applyMatrix4(invMat);
+        pen = pointPenetrationInBoxMm(localPt, sb._mesh.geometry.boundingBox);
+      } else {
+        pen = pointPenetrationInBoxMm(pw, sb);
+      }
       if (pen > cheekPenetrationMm) cheekPenetrationMm = pen;
     }
   }

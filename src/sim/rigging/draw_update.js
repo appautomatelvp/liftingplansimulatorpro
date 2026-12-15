@@ -479,8 +479,10 @@
             if (!isBrokenStub) {
                 pts[pts.length - 1].copy(end);
                 if (cable && !cable.broken && typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength) {
-                    const fY = (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02;
-                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY });
+                    const roofFloor = (meta.role === 'upper' && typeof cargoRoofAtXZ === 'function')
+                        ? (cargoRoofAtXZ(0.5 * (pointA.x + end.x), 0.5 * (pointA.z + end.z), simPad) || 0) : 0;
+                    const fY = Math.max(roofFloor, (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02);
+                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role });
                     cable._liveL0 = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
                     cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
@@ -491,6 +493,7 @@
             if (!physicallyTaut && typeof RIG !== 'undefined' && RIG.applySlingPoolCapsuleSeparation) {
                 RIG.applySlingPoolCapsuleSeparation(slingObj, sling3DPool, pts, simPad);
             }
+            if (cable && pts.length >= 3) cable._renderedMidY = pts[pts.length >> 1].y;
             const reached = !meta.broken;
 
             const slingMeshNameMap = {

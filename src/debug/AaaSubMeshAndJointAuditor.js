@@ -119,22 +119,20 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE 
       if (o.userData?.jointLink) { jointShackles.push(o); return; }
       if (o.isMesh && o.userData?.gearKind === 'member' && !o.parent?.userData?.jointLink && o.geometry) {
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        memberBoxes.push(new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+        const box = new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        box._mesh = o; memberBoxes.push(box);
       }
     });
-
     const allShackleEntries = [];
     if (jointShackles.length && state.beamType !== 'none') {
       jointShackles.forEach((sh, i) => {
         const pinW = new THREE.Vector3(0, 0, 0).applyMatrix4(sh.matrixWorld);
         let nearestLug = null, nearestDist = Infinity;
-        for (const mb of memberBoxes) {
-          const d = distPointToBoxMm(pinW, mb);
-          if (d < nearestDist) { nearestDist = d; nearestLug = mb; }
-        }
+        for (const mb of memberBoxes) { const d = distPointToBoxMm(pinW, mb); if (d < nearestDist) { nearestDist = d; nearestLug = mb; } }
         const lugCenter = nearestLug ? nearestLug.getCenter(new THREE.Vector3()) : null;
-        const lugSize = nearestLug ? nearestLug.getSize(new THREE.Vector3()) : null;
-        const lugAxis = lugSize ? (lugSize.z < lugSize.x ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)) : null;
+        const locSz = nearestLug?._mesh?.geometry?.boundingBox?.getSize(new THREE.Vector3()) || nearestLug?.getSize(new THREE.Vector3()) || null;
+        const lugAxis = locSz ? (locSz.z < locSz.x ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)) : null;
+        if (lugAxis && nearestLug?._mesh) lugAxis.applyQuaternion(nearestLug._mesh.getWorldQuaternion(new THREE.Quaternion())).normalize();
         const m = measureShackleJoint(THREE, sh, lugCenter && nearestDist > 2 ? lugCenter : pinW, memberBoxes, lugAxis);
         const link = sh.userData.jointLink;
         const shLabel = `${link?.role || i}:${link?.index ?? i}`;
@@ -218,11 +216,7 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE 
     return { beamType: state.beamType, pairCount: pairs.length, flaggedCount: flagged.length, pairs, flagged, cablePenetrations };
   }
 
-  function clearMacroCamera() {
-    const sr = win.sceneRenderer;
-    if (sr && macroOrigRender) { sr.render = macroOrigRender; macroOrigRender = null; }
-    macroCam = null;
-  }
+  function clearMacroCamera() { const sr = win.sceneRenderer; if (sr && macroOrigRender) { sr.render = macroOrigRender; macroOrigRender = null; } macroCam = null; }
 
   function focusMacroCameraOn(targetName = 'overview', distOverride = null) {
     const sr = win.sceneRenderer, scene = sr?.scene;

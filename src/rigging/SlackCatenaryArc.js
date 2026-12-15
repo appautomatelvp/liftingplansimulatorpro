@@ -174,7 +174,7 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
   }
 
   let lo = 0;
-  let hi = Math.max(0.25, Math.sqrt(Math.max(0.01, targetLen * targetLen - chord * chord)) * 0.65);
+  let hi = Math.max(0.35, Math.sqrt(Math.max(0.01, targetLen * targetLen - chord * chord)) * 1.20);
   let bestPts = null, bestErr = Infinity, bestSag = 0;
 
   for (let iter = 0; iter < 12; iter++) {

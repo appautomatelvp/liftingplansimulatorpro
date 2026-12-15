@@ -5,10 +5,12 @@ import { getCachedTransferLayout } from '../../../graphics/TransportRigBuilder.j
 import { createDemoActuatorInterpolator } from './DemoActuatorInterpolator.js';
 import { createDemoMechanicalAudioCues } from './DemoMechanicalAudioCues.js';
 import { resolveDemoShotCue } from './DemoShotGrammar.js';
+import { createPhysicsDrivenDemoAdapter, buildTraitAwareHudChapters } from './PhysicsDrivenDemoAdapter.js';
 
 export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneActions, isMuted = null } = {}) {
   const audioCues = createDemoMechanicalAudioCues({ isMuted, win: getWin?.() || (typeof window !== 'undefined' ? window : null) });
   const actuators = createDemoActuatorInterpolator({ getState, getPhy, getWin, audioCues });
+  const physicsAdapter = createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin });
 
   let compiled = null;
   let activePhase = null;
@@ -29,10 +31,7 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     pendingJammedReleaseSec = -1;
     pendingFlipperRetractSec = -1;
     preDemoActuatorSnap = actuators.captureSnapshot();
-    const win = getWin?.(), phy = getPhy?.(), st = getState?.();
-    if (st?.beamType !== 'container_spreader' && phy?.cables?.length) {
-      win?.relieveCableOverstretch?.({ rising: false, margin: 0.010, persistToState: true });
-    }
+    physicsAdapter.sanitizeDemoContextBeforeStart();
     const traits = resolveSimulationTraits(buildSnapshot());
     compiled = compilePortDemoChoreography(traits, totalDurationSec);
     activePhase = compiled.phases[0] || null;
@@ -121,6 +120,7 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
         break;
       case 'WIND_AND_CABLE_EVENT':
         sceneActions?.execute?.('setWeatherAndSway', { windMs: p.windMs || 19, gust: true, rainMmH: p.rainMmH || 45, rampSec: 2.0 });
+        physicsAdapter.triggerOpenYardCableEvent();
         break;
       case 'DUAL_LIFT_CLEAR':
       case 'UPEND_0_TO_90_TAIL_CLEAR':
@@ -159,6 +159,11 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
         executePhase(compiled.phases[idx]);
       }
     }
+    const phyNow = getPhy?.();
+    if (phyNow?._demoMotionPhase === 'sts_dock_lock_stow' && compiled?.phases?.length) {
+      const lockPh = compiled.phases.find((p) => p.actionType === 'STS_LOCK_AND_FLIPPERS_RETRACT');
+      if (lockPh) activePhase = lockPh;
+    }
     return { activePhase, activePhaseIdx, actState };
   };
 
@@ -191,6 +196,7 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     pendingJammedReleaseSec = -1;
     pendingFlipperRetractSec = -1;
     actuators.restoreSnapshot(preDemoActuatorSnap);
+    physicsAdapter.restoreDemoContextAfterStop();
     preDemoActuatorSnap = null;
     activePhase = null;
     activePhaseIdx = -1;
@@ -221,9 +227,11 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
   return {
     prepareForStart, executePhase, syncFromDirectorCue, step, jumpToPhaseByAct,
     getCurrentShotOverride, getThrottledCaption, stopAndRestore,
+    resolveHudChapters: (baseChapters) => buildTraitAwareHudChapters(baseChapters, getState?.()),
     getCompiled: () => compiled,
     getActivePhase: () => activePhase,
     getAudioCues: () => audioCues,
-    getActuators: () => actuators
+    getActuators: () => actuators,
+    getPhysicsAdapter: () => physicsAdapter
   };
 }
