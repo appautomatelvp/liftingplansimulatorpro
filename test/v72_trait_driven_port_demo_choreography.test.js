@@ -151,7 +151,8 @@ describe('SafeLift3D v7.2 — Trait-Driven Port SOP Choreography (10 Industrial 
       __SAFELIFT_TWISTLOCK_INTERLOCK__: { toggleRigLock: (r, l, o) => toggled.push({ r, l, c: o?.cornerId }), triggerBlockedPulse: () => {} }
     };
     const audio = createDemoMechanicalAudioCues({ isMuted: () => true, win: mockWin });
-    expect(audio.getSupportedCues()).toHaveLength(5);
+    expect(audio.getSupportedCues()).toHaveLength(7);
+    expect(audio.getSupportedCues()).toEqual(expect.arrayContaining(['hydraulic_flipper', 'twistlock_clack', 'air_suspension_hiss', 'sling_tension_creak', 'interlock_warn_beep', 'steel_bolster_graze', 'landing_pin_seat']));
     expect(audio.play('twistlock_clack')).toBe(false); // muted -> silent
 
     const interp = createDemoActuatorInterpolator({ getState: () => state, getPhy: () => ({}), getWin: () => mockWin, audioCues: audio });
@@ -167,8 +168,9 @@ describe('SafeLift3D v7.2 — Trait-Driven Port SOP Choreography (10 Industrial 
     for (let i = 0; i < 10; i++) interp.step(0.05);
     expect(toggled.map((t) => t.c)).toEqual(['FL', 'FR', 'RL', 'RR']);
 
-    // Shot Grammar (6 shots, yawRate <= 0.22, respects userOverride)
-    expect(listDemoShotGrammarIds()).toHaveLength(6);
+    // Shot Grammar (v7.2: 6 shots + v8.3 CHASSIS_BOLSTER_SIGHTLINE = 7, yawRate <= 0.22, respects userOverride)
+    expect(listDemoShotGrammarIds()).toHaveLength(7);
+    expect(listDemoShotGrammarIds()).toContain('CHASSIS_BOLSTER_SIGHTLINE');
     const shot = resolveDemoShotCue('PARABOLIC_CHASE', { state, phy: { cargoPos: { x: 0, y: 4.5, z: 2 } } });
     expect(Math.abs(shot.yawRate)).toBeLessThanOrEqual(SHOT_MAX_YAW_RATE_RAD_S);
     expect(resolveDemoShotCue('PARABOLIC_CHASE', { state, userOverriding: true }).yawRate).toBe(0);

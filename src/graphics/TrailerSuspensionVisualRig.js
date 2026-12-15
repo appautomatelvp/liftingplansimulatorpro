@@ -2,6 +2,7 @@
 import {
   createTrailerSuspensionState,
   setTrailerSuspensionLoad,
+  setTrailerCombinedLoad,
   stepTrailerSuspension
 } from '../core/TrailerSuspensionPhysics.js';
 
@@ -118,6 +119,11 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     return suspState;
   };
 
+  const setCombinedLoad = (combinedOpts = {}) => {
+    setTrailerCombinedLoad(suspState, combinedOpts);
+    return suspState;
+  };
+
   const step = (dt = 1 / 60) => {
     const out = stepTrailerSuspension(suspState, dt);
     applyPose(out.offsetY, out.pitchRad, out.rollRad);
@@ -145,6 +151,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     getSupportTopY: () => (Number(opts.baseSupportY) || 1.45) + suspState.heaveY,
     bindTwistlockNodes,
     setLoadT,
+    setCombinedLoad,
     step,
     applyPose,
     reset

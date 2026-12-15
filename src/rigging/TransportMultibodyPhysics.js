@@ -209,6 +209,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     healAll: (sc) => destruction.healAll(sc || win?.sceneRenderer?.scene || null),
     setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); }, isKingpinBreakable: () => kingpinBreakable,
     notifyCargoLoadChange: (rigId = 'A', loadT = 0, impactVyMps = 0) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(loadT, { impactVyMps }); return r?.state || null; },
+    notifyCombinedLoadChange: (rigId = 'A', opts = {}) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r?.setCombinedLoad) r.setCombinedLoad(opts); return r?.state || null; },
     notifyTwistlockGraze: (rigId = 'B', grazeLoadT = 6, leverX = 2.6, leverZ = 1.0) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(grazeLoadT, { leverX, leverZ, impactVyMps: -0.08 }); return r?.state || null; },
     getSuspensionState: (rigId = 'A') => win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]?.state || null,
     getTelemetry: () => lastTelemetry, getTrailerMinY: () => lastTelemetry?.trailerMinY ?? 0

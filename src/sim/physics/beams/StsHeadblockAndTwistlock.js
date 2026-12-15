@@ -10,6 +10,7 @@ import {
     stepUniformSCurveLiftY,
     LIFT_DATUM_DEFAULTS
 } from '../../../core/UnifiedLiftDatumSolver.js';
+import { syncManualStsLandingAndSlack } from '../../../rigging/StsLandingPinAndSlackController.js';
 
 /**
  * STS direct only: yellow spreader tracks the trolley as a headblock.
@@ -33,6 +34,7 @@ export function enforceStsSpreaderAsHeadblock(frameDt, deps) {
         }
         phy._stsPinsSnug = false;
         b.isRestingOnCargo = false;
+        syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY: gBase + H0 + LIFT_DATUM_DEFAULTS.stsHalfHeightM, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt: frameDt || 0.016 });
         return;
     }
     const dt = Math.max(1e-4, frameDt || 0.016);
@@ -87,6 +89,7 @@ export function enforceStsSpreaderAsHeadblock(frameDt, deps) {
         const want = Math.max(0.12, Math.min(0.55, c.designL0 || state.upperSlingLength || 0.28));
         if (Math.abs((c.L0 || 0) - want) > 0.08) c.L0 = want;
     });
+    syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt });
 }
 
 /**
@@ -116,6 +119,7 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
         }
         phy._stsPinsSnug = false;
         b.isRestingOnCargo = false;
+        syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY: gBase + H0 + LIFT_DATUM_DEFAULTS.stsHalfHeightM, headblockGapM: LIFT_DATUM_DEFAULTS.stsHeadblockDropGapM, dt: frameDt || 0.016 });
         return;
     }
 
