@@ -20,6 +20,7 @@ import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactP
 import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
 import { createTransportMultibodyController } from './TransportMultibodyPhysics.js';
 import { syncUniversalSolidColliders } from './UniversalSolidColliderSync.js';
+import { getProjectCargoContract } from '../core/PhysicsContractSchema.js';
 import { createUniversalSocketAndLockGraph, buildIsoContainerCornerSockets, buildTwistlockBaySockets } from '../core/UniversalSocketAndLockGraph.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
@@ -50,14 +51,17 @@ export function installUnifiedPhysicsRuntime() {
     loading = true;
     try {
       const BridgeClass = await loadRiggingMultibodyBridge();
-      const fresh = await new BridgeClass({ fixedDt: 1 / 60, substeps: 6 }).init();
+      const fresh = await new BridgeClass({ fixedDt: 1 / 60, substeps: 8 }).init();
       if (!enabled) { fresh.dispose(); return; }
       warmBridge = fresh;
     } catch (err) { console.error('❌ [UNIFIED_PHYSICS - warmUp]: Không nạp sẵn được Rapier3D WASM', err); } finally { loading = false; }
   }
 
   function populateBridgeFromExactPose(targetBridge, state, phy, activeCargoVisual, attachWorld, dunnageGroup = null) {
-    const L = state.L || 6, W = state.W || 2.4, H = state.H || 2.4;
+    const projC = !state.isoCode ? getProjectCargoContract(state.cargoType) : null;
+    const L = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.L : (state.L || projC?.dims.L || 6);
+    const W = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.W : (state.W || projC?.dims.W || 2.4);
+    const H = (projC && state.cargoType === 'pipe' && Math.abs((state.H || 0) - 2.591) < 0.05) ? projC.dims.H : (state.H || projC?.dims.H || 2.4);
     const cPos = phy.cargoPos ? { x: phy.cargoPos.x, y: phy.cargoPos.y, z: phy.cargoPos.z } : { x: 0, y: H * 0.5 + 0.02, z: 0 };
     const cQuat = phy.cargoQuat ? { x: phy.cargoQuat.x, y: phy.cargoQuat.y, z: phy.cargoQuat.z, w: phy.cargoQuat.w } : { x: 0, y: 0, z: 0, w: 1 };
     const hPos = phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : { x: 0, y: H + 5.5, z: 0 };
@@ -178,7 +182,7 @@ export function installUnifiedPhysicsRuntime() {
 
       const cTf = bridge.getTransform('cargo');
       if (cTf && Number.isFinite(cTf.position.x) && Number.isFinite(cTf.position.y) && Number.isFinite(cTf.position.z)) {
-        phy.cargoPos?.set(cTf.position.x, Math.max((state.H || 2.4) * 0.5 - 0.005, cTf.position.y), cTf.position.z);
+        phy.cargoPos?.set(cTf.position.x, cTf.position.y, cTf.position.z);
         phy.cargoQuat?.set(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w);
         phy.cargoVel?.set(cTf.linvel.x, cTf.linvel.y, cTf.linvel.z);
       }

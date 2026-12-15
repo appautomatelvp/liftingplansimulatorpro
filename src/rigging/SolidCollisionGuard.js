@@ -126,10 +126,11 @@ export function enforceBeamCargoNonPenetration({ bridge, phy, state = null } = {
       pushedAny = true;
       loc.y = minTopY;
       loc.applyQuaternion(_q).add(_cPos);
-      bridge.backend.setTranslation?.(bId, { x: loc.x, y: loc.y, z: loc.z }, true);
-      if (bTf.linvel && bTf.linvel.y < 0 && bridge.backend.setLinvel) {
+      (bridge.backend.setBodyTranslation || bridge.backend.setTranslation)?.call(bridge.backend, bId, { x: loc.x, y: loc.y, z: loc.z }, true);
+      const setVel = bridge.backend.setBodyVelocity || bridge.backend.setLinvel;
+      if (bTf.linvel && bTf.linvel.y < 0 && setVel) {
         const bounce = Math.abs(bTf.linvel.y) > 1.2 ? Math.min(1.1, Math.abs(bTf.linvel.y) * 0.1) : 0;
-        bridge.backend.setLinvel(bId, { x: bTf.linvel.x * 0.75, y: bounce, z: bTf.linvel.z * 0.75 }, true);
+        setVel.call(bridge.backend, bId, { x: bTf.linvel.x * 0.75, y: bounce, z: bTf.linvel.z * 0.75 });
       }
       if (phy?.hookTarget && phy.hoistSpeed < 0 && phy.hookPos && phy.hookTarget.y < phy.hookPos.y) {
         phy.hookTarget.y = phy.hookPos.y;

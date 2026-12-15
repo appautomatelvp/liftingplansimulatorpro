@@ -116,62 +116,20 @@ export function syncUniversalSolidColliders({ bridge, state, phy, scene } = {}) 
   registerTransportIndexIntoBridge(bridge);
   ensureHBeamThreeBarColliders(bridge, state);
 
-  const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4, H = Number(state.H) || 2.4;
+  const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4;
   const cTf = bridge.bodyIds.has('cargo') ? bridge.getTransform('cargo') : null;
   const cargoBox = cTf ? measureLiveCargoWorldBox(scene, cTf) : null;
   const { supportY, supportSource } = computeSupportEnvelopeY(scene, state, cTf?.position || phy.cargoPos, cargoBox, L, W);
-
-  const isIsoCargo = Boolean(state.isoCode || /^(iso|reefer|opentop|flatrack|platform|tank|bulk|hardtop|halfheight|openside|doubledoor)/i.test(String(state.cargoType || '')));
-  const hasLockedTw = isIsoCargo && (typeof window !== 'undefined' && (window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getLockedCount?.('A') || 0) > 0)
-    && state.transportMode && state.transportMode !== 'none';
-
-  if (cTf && (cTf.linvel?.y || 0) > 2.2) {
-    bridge.backend.setBodyVelocity?.('cargo', { x: cTf.linvel.x, y: 1.5, z: cTf.linvel.z });
-  }
-  if (cTf && cargoBox && supportY > 0.01 && !hasLockedTw && cargoBox.min.y < supportY - 0.002) {
-    const lift = Math.min(0.32, (supportY - cargoBox.min.y) + 0.006);
-    bridge.backend.setBodyTranslation?.('cargo', { x: cTf.position.x, y: cTf.position.y + lift, z: cTf.position.z });
-    if ((cTf.linvel?.y || 0) < 0) {
-      bridge.backend.setBodyVelocity?.('cargo', { x: (cTf.linvel?.x || 0) * 0.72, y: 0, z: (cTf.linvel?.z || 0) * 0.72 });
-    }
-  }
-
-  const cAfter = bridge.bodyIds.has('cargo') ? bridge.getTransform('cargo') : null;
-  if (cAfter && phy._v80PrevCargoPos && phy._v80PrevBridge === bridge) {
-    const dx = cAfter.position.x - phy._v80PrevCargoPos.x, dy = cAfter.position.y - phy._v80PrevCargoPos.y, dz = cAfter.position.z - phy._v80PrevCargoPos.z;
-    const d = Math.hypot(dx, dy, dz);
-    if (d > 0.34 && d < 4.0) {
-      const k = 0.34 / d;
-      bridge.backend.setBodyTranslation?.('cargo', { x: phy._v80PrevCargoPos.x + dx * k, y: phy._v80PrevCargoPos.y + dy * k, z: phy._v80PrevCargoPos.z + dz * k });
-    }
-  }
-  const cFinal = bridge.bodyIds.has('cargo') ? bridge.getTransform('cargo') : null;
-  if (cFinal) { phy._v80PrevCargoPos = { x: cFinal.position.x, y: cFinal.position.y, z: cFinal.position.z }; phy._v80PrevBridge = bridge; }
-
-  if (cFinal) {
-    const cargoTopY = cFinal.position.y + H * 0.5;
-    for (const bId of bridge.beamBodyIds || []) {
-      if (!bridge.bodyIds.has(bId)) continue;
-      const bTf = bridge.getTransform(bId), bMeta = bridge.bodyMeta.get(bId), bh = (bMeta?.dims?.h || 0.44) * 0.5;
-      const inFootX = Math.abs(bTf.position.x - cFinal.position.x) < (L * 0.5 + (bMeta?.dims?.l || 2) * 0.45);
-      const inFootZ = Math.abs(bTf.position.z - cFinal.position.z) < (W * 0.5 + (bMeta?.dims?.w || 0.5) * 0.45);
-      if (inFootX && inFootZ && bTf.position.y - bh < cargoTopY + 0.003 && bTf.position.y > cFinal.position.y) {
-        const push = Math.min(0.40, (cargoTopY + bh + 0.004) - bTf.position.y);
-        bridge.backend.setBodyTranslation?.(bId, { x: bTf.position.x, y: bTf.position.y + push, z: bTf.position.z });
-        if ((bTf.linvel?.y || 0) < 0) bridge.backend.setBodyVelocity?.(bId, { x: bTf.linvel.x * 0.7, y: 0, z: bTf.linvel.z * 0.7 });
-      }
-    }
-  }
 
   const rawPairs = bridge.collectBodyContactPairs?.('cargo') || [];
   const contactImpacts = [];
   let maxCrushForceN = 0;
   for (let i = 0; i < rawPairs.length; i++) {
-    const p = rawPairs[i], pt = p.worldPoint || cFinal?.position || { x: 0, y: 0, z: 0 };
-    const nx = (cFinal?.position?.x || 0) - pt.x, ny = (cFinal?.position?.y || 0) - pt.y, nz = (cFinal?.position?.z || 0) - pt.z;
-    const len = Math.hypot(nx, ny, nz) || 1, fN = Number(p.normalForceN) || 0;
+    const p = rawPairs[i], pt = p.worldPoint || cTf?.position || { x: 0, y: 0, z: 0 };
+    const n = p.normal || { x: 0, y: 1, z: 0 };
+    const fN = Number(p.normalForceN) || 0;
     if (fN > maxCrushForceN) maxCrushForceN = fN;
-    contactImpacts.push({ ...p, contactPoint: pt, contactNormal: { x: nx / len, y: ny / len, z: nz / len } });
+    contactImpacts.push({ ...p, contactPoint: pt, contactNormal: n });
   }
   phy._v80SupportY = supportY; phy._v80SupportSource = supportSource; phy._v80ContactImpacts = contactImpacts;
   return { supportY, supportSource, contactImpacts, maxCrushForceN };
