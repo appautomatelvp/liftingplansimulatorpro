@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 17:28 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 63ad7f8 docs(v8.1): add phase 0 physics root-cause diagnosis report (13 seconds ago)
-Tổng: 773 file, 143999 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 17:36 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: f7eefe6 chore(rules): enforce auto_memory/GEMINI_CLAUDE_* external AI context pack (8 minutes ago)
+Tổng: 780 file, 145107 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -805,6 +805,13 @@ Tổng: 773 file, 143999 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/phase1_core_safety.test.js` | 208 |  |
 | `test/physics_destruction.test.js` | 69 |  |
 | `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |
+| `test/physics_truth/helpers/covering_array_gen.js` | 119 | Bộ sinh Pairwise Covering-Array (2-wise IPO tham lam) tất định theo Mulberry32 và tập Holdout cố định cho tầng L3 Physics Truth |
+| `test/physics_truth/helpers/truth_harness.js` | 163 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
+| `test/physics_truth/l0_analytical_benchmarks.test.js` | 208 | Tầng L0 Physics Truth — 9 benchmark giải tích thuần SI (rơi tự do, con lắc, mặt nghiêng khô/ướt, va chạm, bảo toàn năng lượng, cáp tĩnh/chùng/đứt/tách xích) chạy Headless Node |
+| `test/physics_truth/l1_component_contacts.test.js` | 203 | Tầng L1 Physics Truth — Ma trận tiếp xúc từng cặp tài sản thật (Container×Floor, Container×Trailer 4-gù/1-gù, FlatRack×OOG, Beam×Container, Crate×Floor, Pipe×Floor) & Stack 3 Container 10s |
+| `test/physics_truth/l2_scenario_replay.test.js` | 147 | Tầng L2 Physics Truth — Tái lập tất định 4 kịch bản sự cố thực tế từ Pha 0 (Seed #8 UFO gù khóa, Seed #9 pipe treo lơ lửng, Seed #20 FlatRack×OOG, Seed #21/23 xuyên moóc) |
+| `test/physics_truth/l3_covering_array_fuzz.test.js` | 143 | Tầng L3 Physics Truth — Pairwise Covering-Array (phủ 100% cặp {cargo, beam, context, chaosAction, env}) + Tập Holdout cố định chạy Headless Node |
+| `test/physics_truth/l4_metamorphic_determinism.test.js` | 125 | Tầng L4 Physics Truth — 4 tính chất Metamorphic & Determinism (đối xứng xoay X↔Z, bất biến khối lượng rơi tự do, lặp cùng seed trùng từng khung, hội tụ bước thời gian h vs h/2) |
 | `test/pipeline.test.js` | 232 |  |
 | `test/pretension_nhom_cap.test.js` | 238 | Kiểm thử vàng nút Nhớm Cáp (pretensionRig): kiện chạm đất 0.00m và toàn bộ hệ cáp căng đúng chiều dài thực |
 | `test/rigging.test.js` | 1375 |  ⚠️>300 |

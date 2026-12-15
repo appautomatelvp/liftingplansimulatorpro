@@ -1,11 +1,11 @@
 # 03 — BẢN ĐỒ KIẾN TRÚC MÃ NGUỒN SỐNG (CODEBASE ARCHITECTURE MAP)
 
-> **Cập nhật tự động:** 2026-12-15 17:27 | **Code modules (src/, e2e/, scripts/):** 630 file | **Vitest:** 101 file | **Playwright E2E:** 17 file
+> **Cập nhật tự động:** 2026-12-15 17:35 | **Code modules (src/, e2e/, scripts/):** 630 file | **Vitest:** 106 file | **Playwright E2E:** 17 file
 > **Cảnh báo ngân sách dòng:** 30 file `[NEAR-CAP >=235L]` (chỉ gắn hook `<= 5` dòng) · 30 file `[LEGACY >300L]` (cấm nhồi `> 15` dòng, tách module mới).
 
 ## Lệnh kiểm chứng chuẩn (package.json)
 - `npm run architecture:gate` — Kiểm tra 6 shim + 28 part manifest.
-- `npm test` — Chạy trọn bộ 101 file Vitest (~84s).
+- `npm test` — Chạy trọn bộ 106 file Vitest (~84s).
 - `npm run test:aaa` — Chạy 2 Golden Mechanics + 4 kịch bản Watchdog 15 luật trên Intel Arc 1920x1080 (~31s).
 - `npx playwright test e2e/v80_chaos_physics_fuzzer.spec.js --project=fhd-1080p` — Chạy 24-Seed Chaos Fuzzer (CHAOS_SEED_START=101 CHAOS_SEED_COUNT=12 cho Holdout).
 - `./scripts/auto_verify.ps1` — Chạy đủ 5 cổng (Health + Architecture Gate + Vitest + Vite Build + Dist Hygiene).
