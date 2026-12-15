@@ -93,12 +93,12 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
           const ex = (KINGPIN_LIMITS_DEG.pitchMin - rawTel.tractorPitchDeg) * (Math.PI / 180);
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x + 2.2, y: tcTf.position.y, z: tcTf.position.z });
         }
-        // Mechanical Fifth-Wheel Pitch Stop ([-18°, +18°] relative angle -> transmits controlled bending lever without launching load)
-        if (rawTel.kingpinPitchDeg < -16.0) {
-          const ex = (-16.0 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
-          const leverImp = Math.min(4500, ex * 28000) * dt;
+        // Mechanical Fifth-Wheel Pitch Stop (prevents trailer nose from dipping into tractor rear fenders while coupled)
+        if (rawTel.kingpinPitchDeg < -3.5) {
+          const ex = (-3.5 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
+          const leverImp = Math.min(8500, ex * 45000) * dt;
           bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: leverImp, z: 0 }, { x: tcTf.position.x - 1.9, y: tcTf.position.y, z: tcTf.position.z });
-          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.35, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.45, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
         }
         const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) : 0;
         const instantRatio = fKingpinN / KINGPIN_BREAK_FORCE_N;

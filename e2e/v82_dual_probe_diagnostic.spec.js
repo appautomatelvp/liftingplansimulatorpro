@@ -89,6 +89,7 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
       if (phy) { phy.simFrame = 0; phy.windTime = 0; }
       window.resetToInitialPreLiftState?.();
       if (sp.beam.id !== 'container_spreader') window.relieveCableOverstretch?.({ rising: false, margin: 0.01, persistToState: true });
+      if (phy?.sparkGroup) { while (phy.sparkGroup.children.length) phy.sparkGroup.remove(phy.sparkGroup.children[0]); }
       wd.resetReport(); wd.start({ scenario: `probe_${sp.seed}`, actOrPhase: `${sp.cargo.id}_${sp.beam.label}_${sp.action}` });
       st.poseLock = false; phy._setDownActive = false;
       if (sp.context !== 'none' && sp.action !== 'jammed_twistlock_lift') window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.setAllRigLocks?.('A', false, { trailerMinY: 0 });
@@ -106,7 +107,7 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
           window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
           if (i % 5 === 4) {
             rt.api.updateSceneAndTelemetry?.();
-            const found = wd.sampleNow() || [];
+            const found = wd.sampleNow(5) || [];
             const bridge = window.SafeLiftUnifiedPhysics?.getBridge?.() || null;
             for (const v of found) {
               if (v.ruleId === 'AAA-U1') {

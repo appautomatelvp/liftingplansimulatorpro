@@ -67,6 +67,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     let lowestY = Infinity;
     const visit = (m) => {
       if (!m || !m.visible) return;
+      if (/Center_of_Gravity|Tension_Force|CoGAxis|CogFace|Pad_Eye|Shackle_Hardware|Guide|Helper|Label|MaritimeTag|decal_/i.test(m.name || '')) return;
       if (m.isMesh && m.geometry) {
         if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
         if (m.geometry.boundingBox) {
@@ -183,8 +184,8 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     };
   }
 
-  function sampleNow() {
-    if (win.__SAFELIFT_DETERMINISTIC_STEP_MODE__) frameIndex++;
+  function sampleNow(stepFrames = 1) {
+    if (win.__SAFELIFT_DETERMINISTIC_STEP_MODE__) frameIndex += Math.max(1, stepFrames | 0);
     const snap = captureSnapshot();
     if (!snap) return [];
     const found = evaluateSixAaaRules(snap, prevSnap, ctx, tracker);

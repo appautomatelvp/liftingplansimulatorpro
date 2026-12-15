@@ -154,7 +154,7 @@ async function runSingleSeed(page, spec) {
       for (let i = 0; i < n; i++) {
         rt.api.stepPhysicsEngine?.(1 / 60);
         window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
-        if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(); }
+        if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(5); }
       }
       rt.api.updateSceneAndTelemetry?.();
     };
@@ -182,7 +182,7 @@ async function runSingleSeed(page, spec) {
     for (let i = 0; i < 120; i++) {
       rt.api.stepPhysicsEngine?.(1 / 60);
       window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
-      if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(); }
+      if (i % 5 === 4) { rt.api.updateSceneAndTelemetry?.(); wd.sampleNow(5); }
     }
     rt.api.updateSceneAndTelemetry?.();
     const rep = wd.getReport?.() || { violations: [] };

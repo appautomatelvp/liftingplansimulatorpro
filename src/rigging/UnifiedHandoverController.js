@@ -59,6 +59,13 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     return { triggered: true, reason: 'asymmetric_cog' };
   }
 
+  // Storm wind gust (>= 14 m/s) while cleanly airborne on cables -> hand over to Rapier3D 6-DOF (never mid-lift on rigid STS_Direct)
+  const isStsDirect = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+  const stormWind = Math.max(Number(state?.windSpeed) || 0, Number(state?.wind?.speedMps) || 0, Number(phy?.liveWindMs) || 0);
+  if (!isStsDirect && stormWind >= 14.0 && (Number(phy?.groundClearance) || 0) > 1.2) {
+    return { triggered: true, reason: 'storm_wind_gust' };
+  }
+
   // Cylindrical cargo resting unrestrained on a sloped ramp (>= 1.5 deg) -> hand over to Rapier3D for real downhill roll!
   const isCylinder = /pipe|coil|cylind|tank|vessel|drum|reel|spool|tube|log/i.test(String(state?.cargoType || ''));
   const allLegsSlack = Array.isArray(phy?.legSlacks) && phy.legSlacks.length > 0 && phy.legSlacks.every(Boolean);

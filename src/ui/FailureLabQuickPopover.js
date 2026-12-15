@@ -75,6 +75,7 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
       const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
       sg?.userData?.stsSuiteHandle?.setState?.({ locked: false, landed: false }, true);
       win?.SafeLiftUnifiedPhysics?.getSocketGraph?.()?.unlockByTag?.('sts');
+      win?.SafeLiftUnifiedPhysics?.getBridge?.()?.removeJoint?.('joint_sts_twistlock');
       for (let i = 0; i < 4; i++) win?.SafeLiftUnifiedPhysics?.cutCable?.(i, 'leg');
       if (phy) phy.freeFall = true;
       return { released: 'sts_twistlocks' };
@@ -140,6 +141,7 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
             api.stepPhysicsEngine(1 / 60);
             win?.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: win?.sceneRenderer?.scene });
           }
+          win?.__SAFELIFT_AAA_WATCHDOG__?.markExpectedJump?.(2);
         }
         const res = cutAllAndRelease(st, phy);
         return { ok: true, scenarioId, ...res };

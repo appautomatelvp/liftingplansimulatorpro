@@ -1,23 +1,23 @@
 # BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D v8.1 (`npm run test:physics`)
 
-- **Ngày xuất:** 2026-12-15T12:17:21.847Z · **Tổng thời gian:** `8.4 s` (< 60 s)
+- **Ngày xuất:** 2026-12-15T12:22:12.093Z · **Tổng thời gian:** `8.21 s` (< 60 s)
 - **Kết quả tổng thể:** **✅ PASS 100%**
 - **Physics Contracts:** `106/106` hợp lệ (Auto-expanding Covering-Array: `55` ca · `100%` phủ 2-wise)
 - **Headless Truth Pyramid (L0–L4):** `36/36` PASS · `0` FAIL
-- **Ngân sách hiệu năng (180 frames @ 1/60s, substeps=8):** `p50 = 0.974 ms` · `p95 = 2.339 ms` · `max = 3.844 ms` (ngưỡng `<= 4 ms/frame`, `7` bodies, `7` joints) → **PASS**
+- **Ngân sách hiệu năng (180 frames @ 1/60s, substeps=8):** `p50 = 1.016 ms` · `p95 = 2.493 ms` · `max = 5.448 ms` (ngưỡng `<= 4 ms/frame`, `7` bodies, `7` joints) → **PASS**
 
 ## 1. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
 | Bài kiểm chứng giải tích | Kết quả | Thời gian |
 | :--- | :---: | :---: |
-| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 159 ms |
-| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 83 ms |
-| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 68 ms |
-| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 16 ms |
+| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 153 ms |
+| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 87 ms |
+| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 59 ms |
+| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 15 ms |
 | L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 64 ms |
-| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 43 ms |
-| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 35 ms |
-| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 39 ms |
-| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 43 ms |
+| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 50 ms |
+| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 36 ms |
+| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 37 ms |
+| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 40 ms |
 
 ## 2. Top 5 Tổ Hợp Sát Ngưỡng & Lệnh Tái Hiện 1 Chạm (`npm run replay <id>`)
 | Case ID | Mô tả kịch bản | Lệnh tái hiện 1 chạm |
