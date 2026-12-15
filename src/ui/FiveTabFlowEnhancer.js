@@ -60,6 +60,7 @@ export function initFiveTabFlowEnhancer(doc = document, win = window) {
   }
 
   // 2. Keep Tab 4 Container quick toggles ([Dựng/Gập vách], [Có hàng/Cont rỗng], [Phủ bạt/Kèo nóc]) tightly clustered
+  let lastIsoRoot = null;
   const syncTab4Cluster = () => {
     const isoMount = doc.getElementById('iso-container-31-mount');
     const oogPanel = doc.getElementById('oog-cargo-panel');
@@ -75,16 +76,25 @@ export function initFiveTabFlowEnhancer(doc = document, win = window) {
       isoMount.insertAdjacentElement('afterend', cluster);
     }
 
+    const isoRoot = isoMount.firstElementChild;
+    const isoRerendered = isoRoot && isoRoot !== lastIsoRoot;
+    if (isoRerendered) {
+      lastIsoRoot = isoRoot;
+      cluster.querySelectorAll('[data-iso-variant-group]').forEach((oldEl) => oldEl.remove());
+    }
     const variantGroup = isoMount.querySelector('[data-iso-variant-group]');
     if (variantGroup && variantGroup.parentElement !== cluster) {
       cluster.querySelectorAll('[data-iso-variant-group]').forEach((oldEl) => oldEl.remove());
       cluster.prepend(variantGroup);
     }
+    const activeVariant = cluster.querySelector('[data-iso-variant-group]');
     if (!oogPanel.classList.contains('hidden')) {
       cluster.classList.remove('hidden');
       if (btnCargo.parentElement !== cluster) cluster.appendChild(btnCargo);
       if (btnTarp && btnTarp.parentElement !== cluster) cluster.appendChild(btnTarp);
-    } else if (!variantGroup) {
+    } else if (activeVariant) {
+      cluster.classList.remove('hidden');
+    } else {
       cluster.classList.add('hidden');
     }
   };

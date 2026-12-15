@@ -17,9 +17,9 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 35000 });
     await page.waitForTimeout(600);
 
-    // Ensure drawer is open on Tab 1 (1. Cargo / 1. Hàng hóa)
+    // Ensure drawer is open on Tab Cargo (4. Cargo / 4. Hàng hóa in 6-Tab v4.5)
     await page.evaluate(() => document.body.classList.add('drawer-open'));
-    await page.getByRole('tab', { name: /1\./ }).click();
+    await page.locator('[data-testid="tab-cargo"]').click();
     await page.waitForTimeout(250);
 
     // 1. Verify Default Startup All-Hidden preserved (3.1C)
@@ -161,22 +161,27 @@ test.describe('SafeLift3D 3.2 — Full 10 Families · 35 ISO Codes · 46 GLB + S
     const span20 = await page.evaluate(() => window.__LIFTING_RUNTIME__?.api?.getLPBoundingSpan?.()?.spanX || 0);
     expect(span20).toBeLessThan(6.5);
 
-    // Verify STS Container Spreader + OHF (+2.0m OOG) mode mounts STS_OHF_FrameMount & updates status bar cleanly!
-    await page.getByRole('tab', { name: /3\./ }).click();
+    // Verify STS Container Spreader + OHF (+2.0m OOG) mode mounts v5.8 StsSuiteAssembler OHF & updates status bar cleanly!
+    await page.locator('[data-testid="tab-rig"]').click();
     await page.waitForTimeout(200);
     await page.evaluate(() => {
       window.applyStsSpreaderSize?.(20, { skipCargo: true });
       window.applyStsAttachMode?.('ohf');
     });
-    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('OHF_20ft_Root')), null, { timeout: 12000 });
+    await page.waitForFunction(() => {
+      const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
+      const root = window.sceneRenderer?.spreaderRootGroup || window.sceneRenderer?.scene?.getObjectByName?.('spreaderRootGroup');
+      return s?.stsAttachMode === 'ohf' && (s?.stsFleetFamily === 'ohf' || root?.userData?.stsFleetFamily === 'ohf');
+    }, null, { timeout: 12000 });
     await expect(page.locator('#sts-ohf-status-bar')).toBeVisible();
     const ohfState = await page.evaluate(() => {
       const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
-      return { attach: s?.stsAttachMode, mounted: Boolean(window.sceneRenderer?.scene?.getObjectByName?.('STS_OHF_FrameMount')) };
+      const root = window.sceneRenderer?.spreaderRootGroup || window.sceneRenderer?.scene?.getObjectByName?.('spreaderRootGroup');
+      return { attach: s?.stsAttachMode, mounted: s?.stsFleetFamily === 'ohf' || root?.userData?.stsFleetFamily === 'ohf' };
     });
     expect(ohfState.attach).toBe('ohf');
     expect(ohfState.mounted).toBe(true);
-    await page.getByRole('tab', { name: /1\./ }).click();
+    await page.locator('[data-testid="tab-cargo"]').click();
     await page.waitForTimeout(200);
 
     // 5. Switch to unlocked Project Cargo (Vehicle/Car in 1.1B) -> L/W/H MUST unlock!

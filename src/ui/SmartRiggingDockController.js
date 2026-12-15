@@ -108,6 +108,7 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
     if (colBtn) {
       const open = Boolean(doc.body.classList.contains('drawer-open'));
       colBtn.textContent = open ? (isEn ? '◫ Hide Panel' : '◫ Ẩn Bảng') : (isEn ? '◫ Panel' : '◫ Bảng');
+      colBtn.title = isEn ? 'Collapse / Expand parameter panel' : 'Thu gọn / Mở bảng thông số';
     }
     const downBtn = dock.querySelector('[data-dock-hoist="down"]');
     if (downBtn) downBtn.textContent = isEn ? '⬇ Lower' : '⬇ Hạ';

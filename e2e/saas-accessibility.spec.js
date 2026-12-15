@@ -96,6 +96,8 @@ test.describe('SafeLift3D dialog accessibility', () => {
     test.setTimeout(process.env.CI ? 300000 : 120000);
     await page.addInitScript(() => localStorage.setItem('safelift3d.lang', 'vi'));
     await page.goto('/app/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 25000 });
+    await page.locator('#app-loading-screen').waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
     await page.locator('#btn-menu-system').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#btn-menu-system').click();
     await page.locator('#btn-lang').click();

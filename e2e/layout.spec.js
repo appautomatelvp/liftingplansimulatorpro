@@ -227,18 +227,22 @@ test.describe('SafeLift3D - Layout & Collision Avoidance E2E', () => {
   test('UI-014: Keyboard hotkeys 1-6 switch drawer tabs and Esc closes layer by layer', async ({ page }) => {
     const drawer = page.locator('#right-side-drawer');
 
-    // Press '1' to open Tab 1 (Cargo)
+    // Press '1' to open Tab 1 (Crane/Hook)
     await page.keyboard.press('1');
     await expect(drawer).toHaveClass(/drawer-open/);
-    await expect(page.locator('#drawer-page-cargo')).toHaveClass(/active/);
+    await expect(page.locator('#drawer-page-crane')).toHaveClass(/active/);
 
-    // Press '3' to switch to Tab 3 (Rig)
-    await page.keyboard.press('3');
+    // Press '2' to switch to Tab 2 (Rig/Spreader)
+    await page.keyboard.press('2');
     await expect(page.locator('#drawer-page-rig')).toHaveClass(/active/);
 
-    // Press '4' to switch to Tab 4 (Gear)
-    await page.keyboard.press('4');
+    // Press '3' to switch to Tab 3 (Gear/Slings)
+    await page.keyboard.press('3');
     await expect(page.locator('#drawer-page-gear')).toHaveClass(/active/);
+
+    // Press '4' to switch to Tab 4 (Cargo)
+    await page.keyboard.press('4');
+    await expect(page.locator('#drawer-page-cargo')).toHaveClass(/active/);
 
     // Open Camera Menu
     await page.locator('#btn-menu-camera').click();

@@ -23,8 +23,9 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
       topBtn.type = 'button';
       topBtn.className = 'pendant-btn !py-1 !px-2 text-[10.5px] font-bold';
       topBtn.style.cssText = 'background:rgba(14,165,233,0.22);border:1px solid #38bdf8;color:#e0f2fe;border-radius:8px;cursor:pointer;white-space:nowrap;';
-      topBtn.textContent = '🎲 Random 6-DOF';
-      topBtn.title = 'Sinh tình huống ngẫu nhiên theo Seed (Unreal 6-DOF Sandbox)';
+      const bootEn = getState()?.lang === 'en' || win?.SafeLift?.i18n?.getLang?.() === 'en';
+      topBtn.textContent = bootEn ? '🎲 Random 6-DOF' : '🎲 Tình Huống 6-DOF';
+      topBtn.title = bootEn ? 'Generate seeded random scenario (Unreal 6-DOF Sandbox)' : 'Sinh tình huống ngẫu nhiên theo Seed (Unreal 6-DOF Sandbox)';
       demoBtn.parentElement.insertBefore(topBtn, demoBtn);
     }
   }
@@ -93,7 +94,10 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
     const st = getState();
     const phy = getPhy();
     const isEn = st?.lang === 'en';
-    if (topBtn) topBtn.textContent = isEn ? `🎲 Sandbox #${currentSeed}` : `🎲 Tình Huống #${currentSeed}`;
+    if (topBtn) {
+      topBtn.textContent = isEn ? `🎲 Sandbox #${currentSeed}` : `🎲 Tình Huống #${currentSeed}`;
+      topBtn.title = isEn ? 'Generate seeded random scenario (Unreal 6-DOF Sandbox)' : 'Sinh tình huống ngẫu nhiên theo Seed (Unreal 6-DOF Sandbox)';
+    }
     if (!host) return;
 
     if (phy) {

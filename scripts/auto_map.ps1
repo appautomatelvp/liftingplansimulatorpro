@@ -40,7 +40,15 @@ if (Test-Path $GitIgnorePath) {
     }
 }
 $CodeExt = @(".js", ".jsx", ".ts", ".tsx", ".html", ".css", ".vue", ".svelte", ".mjs", ".json", ".ps1", ".sh", ".md", ".rules")
-$Skip = @("package-lock.json", "GEMINI.md", "AGENTS.md", "STATE.md", "SPEC.md", "LENH_AT.md")
+$Skip = @("package-lock.json", "GEMINI.md", "AGENTS.md", "STATE.md", "SPEC.md", "LENH_AT.md", ".tmp_verify_timing.json")
+if (Test-Path $GitIgnorePath) {
+    foreach ($giLine in (Get-Content $GitIgnorePath -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+        $trim = $giLine.Trim()
+        if (-not $trim -or $trim.StartsWith('#') -or $trim.StartsWith('!') -or $trim.Contains('*') -or $trim.EndsWith('/')) { continue }
+        $leaf = $trim.Replace('\', '/').Split('/')[-1]
+        if ($leaf -and $leaf.Contains('.') -and ($Skip -notcontains $leaf)) { $Skip += $leaf }
+    }
+}
 
 function Get-ProjectFiles($dir) {
     foreach ($item in (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
