@@ -1,9 +1,9 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 23:22
-- **Nhánh làm việc:** `feat/safelift3d-v8-6-beat-synced-cinema-demo` (commit gốc gần nhất: `e79b170`)
+- **Ngày xuất:** 2026-12-15 23:40
+- **Nhánh làm việc:** `feat/safelift3d-v8-6-beat-synced-cinema-demo` (commit gốc gần nhất: `17a54fb`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
-- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (113/113 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (114/114 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
 # SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
@@ -22,17 +22,17 @@
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-15 16:10:37
+- **Thời điểm kiểm định:** 2026-12-15 16:35:42
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 364 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 77 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 68 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 109 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 361 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 75 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 44 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 111 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

@@ -1,4 +1,4 @@
-// @purpose: Bộ lập lịch Show-Then-Hide có TTL cứng (2.5-4.0s) cho lớp thông số 3D trong Demo, tự đóng mọi popover v8.5 lúc vào & phục hồi đúng ngữ cảnh ContextualControlConsolidator khi Esc
+// @purpose: Kỷ luật Overlay "Show-One, Clear-One" (Exclusive Channel TTL 2.2-3.5s, 0% Overlay ở Hồi 7-8, tự đóng mọi popover v8.5 & phục hồi 100% ngữ cảnh khi Esc)
 const V85_POPOVER_IDS = [
   'display-options-popover', 'dock-more-popover', 'sl-lab-popover',
   'sl-trailer-corners-popover', 'sl-visual-contrast-popover',
@@ -6,24 +6,36 @@ const V85_POPOVER_IDS = [
   'dropdown-panel-camera', 'dropdown-panel-docs', 'dropdown-panel-system'
 ];
 
-/** Maps each Demo phase/action to at most ONE brief technical overlay layer + hard TTL (0 = pure clean 3D). */
-export function resolveOverlayRuleForAction(actionName = '') {
+export const OVERLAY_TTL_BOUNDS_SEC = Object.freeze({ min: 2.2, max: 3.5 });
+
+/** Trims any technical subtitle to <= 7 words for clean non-intrusive cinema HUD display. */
+export function formatConciseCaption(text = '', maxWords = 7) {
+  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ');
+}
+
+/** Maps each Demo phase/action to at most ONE exclusive technical overlay layer + hard TTL [2.2..3.5s] (0 = pure clean 3D). */
+export function resolveOverlayRuleForAction(actionName = '', actIndex = -1) {
+  // Hard lock: 0% overlay in Act 7 (7-Phase Touchdown) & Act 8 (Outro)
+  if (Number.isFinite(actIndex) && actIndex >= 6) {
+    return { layer: 'none', ttlSec: 0, overlays: null };
+  }
   const act = String(actionName || '');
-  // Hạ đặt 7 pha, tiếp cận STS, khóa/mở gù, mở màn -> tắt sạch 100% thông số kỹ thuật
   if (/TARGET_APPROACH|PRECISION_TOUCHDOWN|transportPrecisionSetDown|TARGET_LOCK|APPROACH_WITH_FLIPPERS|MICRO_JOG|STS_LOCK|ESTABLISH|SLACK_DRAPE|outro|demoSts/i.test(act)) {
     return { layer: 'none', ttlSec: 0, overlays: null };
   }
-  // Check-Lift / Pretension -> hiện ngắn mũi tên lực & sức căng cáp (3.0s) rồi tự tắt
   if (/CHECK_LIFT|PRETENSION|DUAL_PRETENSION|trialLift|pretension/i.test(act)) {
     return { layer: 'forces', ttlSec: 3.0, overlays: { clearFirst: true, vectors: true, cog: false, angleGizmo: false, ruler: false } };
   }
-  // Gió bão / Lệch CoG -> hiện ngắn trục CoG & góc nghiêng (3.5s) rồi tự tắt
-  if (/WIND_GUST|WIND_AND_CABLE|demoEccentricCogTilt|setWeatherAndSway/i.test(act)) {
-    return { layer: 'cog', ttlSec: 3.5, overlays: { clearFirst: true, vectors: false, cog: true, angleGizmo: true, ruler: false } };
-  }
-  // Kiểm chứng tĩnh không OHF -> hiện ngắn thước đo cao độ (3.0s) rồi tự tắt
-  if (/OHF_CLEARANCE|TIPPER_LOWER/i.test(act)) {
+  if (/PARABOLIC_TRANSFER|OHF_CLEARANCE|TIPPER_LOWER/i.test(act)) {
     return { layer: 'ruler', ttlSec: 3.0, overlays: { clearFirst: true, vectors: false, cog: false, angleGizmo: false, ruler: true } };
+  }
+  if (/WIND_GUST|WIND_AND_CABLE|demoEccentricCogTilt|setWeatherAndSway|COG_SHIFT/i.test(act)) {
+    return { layer: 'cog', ttlSec: 3.4, overlays: { clearFirst: true, vectors: false, cog: true, angleGizmo: true, ruler: false } };
+  }
+  if (/JAMMED_CORNER|cutDynamicCable/i.test(act)) {
+    return { layer: 'incident', ttlSec: 3.5, overlays: { clearFirst: true, vectors: true, cog: false, angleGizmo: false, ruler: false } };
   }
   return { layer: 'none', ttlSec: 0, overlays: null };
 }
@@ -36,6 +48,7 @@ export function createDemoSmartOverlayScheduler({
   let activeLayer = 'none';
   let ttlRemainingSec = 0;
   let cinemaActive = false;
+  let activeChannelCount = 0;
 
   const closeAllV85Popovers = () => {
     win?.UI?.layout?.closeAllMenus?.();
@@ -71,6 +84,7 @@ export function createDemoSmartOverlayScheduler({
   const hideActiveLayerNow = () => {
     activeLayer = 'none';
     ttlRemainingSec = 0;
+    activeChannelCount = 0;
     sceneActions?.clearAllTechOverlays?.();
   };
 
@@ -82,16 +96,23 @@ export function createDemoSmartOverlayScheduler({
     return { closedCount, activeLayer };
   };
 
-  const scheduleForAction = (actionName, customParams = null) => {
+  /** Exclusive Show-One, Clear-One channel scheduler (0% overlay enforced in Acts 7-8). */
+  const scheduleForAction = (actionName, customParams = null, actIndex = -1) => {
     if (!cinemaActive) return { layer: 'none', ttlSec: 0 };
-    const rule = resolveOverlayRuleForAction(actionName);
+    const rule = resolveOverlayRuleForAction(actionName, actIndex);
+    // Clear previous exclusive channel before activating any new overlay
+    sceneActions?.clearAllTechOverlays?.();
     if (rule.layer === 'none' || !rule.overlays) {
-      hideActiveLayerNow();
+      activeLayer = 'none';
+      ttlRemainingSec = 0;
+      activeChannelCount = 0;
       return { layer: 'none', ttlSec: 0 };
     }
-    const clampedTtl = Math.max(2.5, Math.min(4.0, Number(customParams?.overlayTtlSec) || rule.ttlSec));
+    const rawTtl = Number(customParams?.overlayTtlSec) || rule.ttlSec;
+    const clampedTtl = Math.max(OVERLAY_TTL_BOUNDS_SEC.min, Math.min(OVERLAY_TTL_BOUNDS_SEC.max, rawTtl));
     activeLayer = rule.layer;
     ttlRemainingSec = clampedTtl;
+    activeChannelCount = 1;
     sceneActions?.execute?.('setVisualOverlays', rule.overlays);
     return { layer: activeLayer, ttlSec: ttlRemainingSec };
   };
@@ -110,8 +131,8 @@ export function createDemoSmartOverlayScheduler({
     cinemaActive = false;
     activeLayer = 'none';
     ttlRemainingSec = 0;
+    activeChannelCount = 0;
     setCinemaChromeHidden(false);
-    // Phục hồi chính xác trạng thái ẩn/hiện theo ngữ cảnh của v8.5 (không ép hiện thanh trống)
     win?.__SAFELIFT_SMART_DOCK__?.sync?.();
     win?.__SAFELIFT_UI_CONSOLIDATOR__?.sync?.();
     return true;
@@ -123,6 +144,9 @@ export function createDemoSmartOverlayScheduler({
     step,
     onDemoExit,
     closeAllV85Popovers,
-    getState: () => ({ cinemaActive, activeLayer, ttlRemainingSec: +Math.max(0, ttlRemainingSec).toFixed(3) })
+    getState: () => ({
+      cinemaActive, activeLayer, activeChannelCount,
+      ttlRemainingSec: +Math.max(0, ttlRemainingSec).toFixed(3)
+    })
   };
 }

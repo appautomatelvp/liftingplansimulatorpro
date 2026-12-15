@@ -8,6 +8,7 @@ import { createDemoCameraRig } from './DemoCameraRig.js';
 import { createTraitDrivenDemoRunner } from './choreography/TraitDrivenDemoRunner.js';
 import { prepareDemoSceneBeforeStart, restoreDemoSharpnessLocks, createThrottledAssemblyBoundsCache } from './choreography/DemoPrewarmAndAntiCull.js';
 import { createDemoSmartOverlayScheduler } from './choreography/DemoSmartOverlayScheduler.js';
+import { getCachedTransferLayout } from '../../graphics/TransportRigBuilder.js';
 import { createDemoBeatCinemaDirector } from './choreography/DemoBeatCinemaDirector.js';
 
 export const DEMO_HUD_THROTTLE_MS = 100;
@@ -80,16 +81,19 @@ export function createDemoDirector({
     const wasOverridden = userOverrideChapter !== -1;
     userOverrideChapter = -1;
     currentChapterIdx = nextChapter;
-    if (wasOverridden && lastCtx.camera && lastCtx.controls) camRig.syncFromCamera(lastCtx.camera, lastCtx.controls);
+    if (wasOverridden && lastCtx.camera && lastCtx.controls) {
+      camRig.syncFromCamera(lastCtx.camera, lastCtx.controls);
+      beatDirector.syncFromCamera?.(lastCtx.camera, lastCtx.controls);
+    }
   };
 
   const fireCue = (cue) => {
     const nextChap = cue.chapter ?? currentChapterIdx;
     if (nextChap !== currentChapterIdx) reclaimCameraForNewChapter(nextChap);
     currentCue = cue;
-    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); overlaySched.scheduleForAction(cue.action, cue.params); }
+    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); overlaySched.scheduleForAction(cue.action, cue.params, nextChap); }
     catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
-    if (cue.action === 'cutDynamicCable') camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
+    if (cue.action === 'cutDynamicCable') { camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72); beatDirector.triggerImpactShake?.(cue.params?.shake || 0.24, 0.65); }
     configureDemoCameraHandsOff(lastCtx); emitState();
   };
 
@@ -166,14 +170,10 @@ export function createDemoDirector({
     if (camera) lastCtx.camera = camera;
     if (controls) { lastCtx.controls = controls; attachInteractionListeners(lastCtx); }
     if (userOverrideChapter === currentChapterIdx) return { overridden: true, chapterIndex: currentChapterIdx };
-    const baseCue = currentCue || activeCues[0] || {};
-    const presetOv = sceneActions.getActiveCameraPresetOverride?.() || null;
-    const effCue = presetOv ? { ...baseCue, camPreset: presetOv, focusMode: presetOv === 'TWISTLOCK_MACRO' ? 'twistlock' : (presetOv === 'TOUCHDOWN_PRECISION' ? 'touchdown' : baseCue.focusMode) } : baseCue;
-    const shotOv = traitRunner.getCurrentShotOverride({ userOverriding: userOverrideChapter === currentChapterIdx });
-    const w = typeof window !== 'undefined' ? window : null;
-    const sph = boundsCache.sample(w?.sceneRenderer?.scene || null, w);
-    const cinemaBeat = beatDirector.step({ dt, desiredShotId: shotOv?.shotId || null, beat: lastBeat, sphereRadius: sph.radius, fovDeg: camera?.fov || 45, aspect: camera?.aspect || (16 / 9), userOverriding: userOverrideChapter === currentChapterIdx });
-    return camRig.step({ dt, paused, cue: effCue, beat: lastBeat, shotOverride: shotOv, cinemaBeat, camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy() });
+    const st = ctx?.state || getState(), phy = ctx?.phy || getPhy();
+    const shotOv = traitRunner.getCurrentShotOverride({ userOverriding: false });
+    if (cameraRig) return camRig.step({ dt, paused, cue: currentCue || activeCues[0] || {}, beat: lastBeat, shotOverride: shotOv, camera, controls, state: st, phy });
+    return beatDirector.applyCameraFrame({ dt, paused, camera, controls, state: st, phy, layout: getCachedTransferLayout(st), beat: lastBeat, durationSec: scriptDurationSec, desiredShotId: shotOv?.shotId || null, actIndex: currentChapterIdx, userOverriding: false });
   };
 
   const onFrame = (dt = 1 / 60, ctx = null) => {

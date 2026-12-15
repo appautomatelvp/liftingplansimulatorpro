@@ -156,7 +156,7 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
 
     if (compiled?.phases?.length && Number.isFinite(timeSec)) {
       let idx = activePhaseIdx;
-      while (idx + 1 < compiled.phases.length && timeSec >= compiled.phases[idx + 1].tStart) idx++;
+      while (idx + 1 < compiled.phases.length && timeSec >= (compiled.phases[idx + 1].preRollTriggerSec ?? compiled.phases[idx + 1].tStart)) idx++;
       if (idx !== activePhaseIdx && compiled.phases[idx]) {
         activePhaseIdx = idx;
         executePhase(compiled.phases[idx]);

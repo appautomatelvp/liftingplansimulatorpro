@@ -61,6 +61,7 @@ export function applyDemoSharpnessLocks({ renderer = null, sceneRenderer = null,
     prevCeiling: sr?.dprController?.getCeilingDpr?.() ?? 1.5,
     prevNear: cam?.near ?? 0.25,
     prevFar: cam?.far ?? 650,
+    prevFov: cam?.fov ?? 45,
     prevBloomThreshold: sr?.bloomPass?.threshold ?? null,
     prevShadowSize: sr?.envManager?.sunLight?.shadow?.mapSize?.x ?? null,
     instancedShadowRestore: []
@@ -117,6 +118,7 @@ export function restoreDemoSharpnessLocks(snap, { renderer = null, sceneRenderer
   if (cam) {
     if (Number.isFinite(snap.prevNear)) cam.near = snap.prevNear;
     if (Number.isFinite(snap.prevFar)) cam.far = snap.prevFar;
+    if (Number.isFinite(snap.prevFov)) cam.fov = snap.prevFov;
     cam.updateProjectionMatrix?.();
   }
   return true;

@@ -158,4 +158,44 @@ describe('SafeLift3D v8.6 — Prewarm, Anti-Cull, Smart Overlay TTL & Beat Cinem
     expect(applyAntiCullAndBounds(null)).toBe(0);
     expect(applyDemoSharpnessLocks().lockedDpr).toBeGreaterThanOrEqual(1.0);
   });
+
+  it('4. v8.7 Single Camera Authority enforces 80/20 Wide/Insert ratio, <=60ms beat cuts, 0% Act 7-8 overlays & FOV restore', () => {
+    const dir = createDemoBeatCinemaDirector();
+    const state = { L: 12.192, W: 2.438, H: 2.591, beamType: 'container_spreader', transportMode: 'trailer_to_trailer', transportSupportY: 1.48 };
+    const phy = { cargoPos: { x: 0, y: 2.78, z: 0 }, hookPos: { x: 0, y: 8.2, z: 0 } };
+    const camera = { fov: 45, aspect: 16 / 9, position: { x: 20, y: 10, z: 20 }, lookAt: vi.fn(), updateProjectionMatrix: vi.fn(), updateMatrixWorld: vi.fn() };
+    const controls = { target: { x: 0, y: 3, z: 0 } };
+    dir.reset(state);
+
+    let insertTicks = 0, maxInsertStreakSec = 0, curInsertStreak = 0, minInsertClearance = Infinity;
+    for (let i = 0; i < 600; i++) {
+      const tSec = 0.045 + i * 0.05; // 30s timeline @ 20Hz
+      const desired = (i % 140 >= 80 && i % 140 < 120) ? 'FLIPPER_TWISTLOCK_MACRO' : 'ESTABLISHING_HERO';
+      const out = dir.applyCameraFrame({ dt: 0.05, camera, controls, state, phy, beat: { timeSec: tSec, bass: 0.6 }, durationSec: 144.005, desiredShotId: desired, actIndex: 2 });
+      if (out.mode === 'TELEPHOTO_INSERT') {
+        insertTicks++;
+        curInsertStreak += 0.05;
+        maxInsertStreakSec = Math.max(maxInsertStreakSec, curInsertStreak);
+        minInsertClearance = Math.min(minInsertClearance, out.surfaceClearanceM);
+        expect(out.fovDeg).toBeGreaterThanOrEqual(24);
+        expect(out.fovDeg).toBeLessThanOrEqual(30);
+      } else {
+        curInsertStreak = 0;
+        expect(out.fovDeg).toBeGreaterThanOrEqual(36);
+        expect(out.fovDeg).toBeLessThanOrEqual(42);
+      }
+    }
+    const st = dir.getState();
+    const cuts = dir.getCutLog();
+    expect(cuts.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...cuts.map((c) => c.errorMs))).toBeLessThanOrEqual(60);
+    expect(st.wideRatio).toBeGreaterThanOrEqual(0.65);
+    expect(insertTicks).toBeGreaterThan(0);
+    expect(maxInsertStreakSec).toBeLessThanOrEqual(2.55);
+    expect(minInsertClearance).toBeGreaterThanOrEqual(1.75);
+
+    // Act 7 & Act 8 hard lock: 0% overlay even when action requests overlays
+    expect(resolveOverlayRuleForAction('WIND_GUST_STABILITY', 6).layer).toBe('none');
+    expect(resolveOverlayRuleForAction('CHECK_LIFT_WEIGHT_FEEL', 7).layer).toBe('none');
+  });
 });

@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 23:22 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: e79b170 feat(v8.6): zero-lag 60 FPS beat-synced adaptive cinema demo, anti-cull DPR>=1.0 & show-then-hide TTL (50 minutes ago)
-Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 23:40 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: 17a54fb fix(v8.6B): restore solid tractor/STS geometry, sync ISO 1161 8-lock Twin-Lift & GLB pockets, activate live 3-DOF trailer suspension (18 minutes ago)
+Tổng: 821 file, 164950 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -114,7 +114,7 @@ Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v82_heavy_scene_fps.spec.js` | 90 | Đo FPS thực tế trên Chromium Intel Arc 1920x1080 (chạy đơn luồng --workers=1, Pha 5F) trên cảnh nặng (2 rơ-moóc + 2 đầu kéo + H-Beam + 42G1 + đứt cáp Rapier + XPBD) và xuất artifacts/v82_heavy_fps.json |
 | `e2e/v84_twistlock_visual_audit.spec.js` | 143 | Kiểm định trực quan 3D thực tế 1920x1080 cho v8.4 trên 6 tổ hợp Rơ-moóc × Container: đo lệch lỗ Corner Casting <=5mm, 0 gù tĩnh sót & chụp cận cảnh đuôi moóc lưu artifacts/v84_twistlock_audit/ |
 | `e2e/v85_ui_consolidation_and_contrast.spec.js` | 213 | Kiểm định E2E v8.5 @ 1920x1080 — độ tương phản WCAG AA (>=4.5:1) Dark Studio & Light CAD, đồng nhất chiều cao nút, 0px chồng lấn, giảm >=30% nút & ẩn/hiện ngữ cảnh |
-| `e2e/v86_demo_fps_and_framing_audit.spec.js` | 161 | Kiểm định E2E v8.6 @ 1920x1080 (--workers=1) — đo FPS thật, DPR>=1.0, anti-cull 0 mất khối, Framing bao quát, Overlay TTL & chụp 6 ảnh cỡ cảnh chính |
+| `e2e/v86_demo_fps_and_framing_audit.spec.js` | 218 | Kiểm định E2E v8.7 @ 1920x1080 (--workers=1) trên 4 tổ hợp đa dạng: FPS>=55, DPR>=1.0, Anti-Cull=0, 8 đỉnh Envelope trong NDC [-0.92,+0.92], Telephoto FOV [24-30°] >=1.5m, Beat Cut <=60ms, Esc Hồi 4 & 6 & chụp đủ 12 ảnh nghiệm thu |
 | `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` | 228 | Kiểm định 3D thực tế 1920x1080 cho 4 sửa lỗi v8.6B: đầu kéo nguyên khối, STS không mất nét sau rebuild, Twin-Lift & 12-lock Flatbed khớp 0mm, giảm xóc moóc 3-DOF sống |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
@@ -223,8 +223,10 @@ Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/CustomCargoSchema.js` | 147 | Định nghĩa chuẩn JSON cho kiện hàng 3D ghép khối tham số (box, cylinder, ibeam, skid, frustum), bộ gắn tai cẩu padeye và hàm thuần tính tổng khối lượng, kích thước bao & Trọng tâm CoG thực (Physics Quarantine — không import DOM/Three.js) |
 | `src/core/DeformableSteelStructure.js` | 245 |  🔒 |
 | `src/core/demo/ChassisLandingProfile.js` | 208 | Hồ sơ cơ học hạ đặt Container chuẩn SI (4 pha hạ bãi đất vs 7 pha hạ rơ-moóc xương, trễ quán tính 2-DOF Headblock↔Container, Over-Travel Slack-Off & Landing Pin) — 0 DOM/Three.js |
+| `src/core/demo/DemoBeatGridSpec.js` | 156 | Nguồn chân lý Beat-Grid thuần SI đo trực tiếp từ public/audio/safelift-demo-theme.mp3 (100.0 BPM, offset 45ms, 60 khuôn 4/4, 8 Hồi & Pre-Roll đón đầu quán tính cơ học — 0 DOM/Three.js) |
+| `src/core/demo/DemoMasterEnvelopeSolver.js` | 168 | Bộ giải hình học Khung hình Master Wide (bao trọn 100% 8 đỉnh tổ hợp từ sàn tới đỉnh móc, 0 cắt cụt) & Cận cảnh Telephoto Insert (FOV 24-30°, luôn ngoài vỏ sắt >= 1.8m) thuần SI (0 DOM/Three.js) |
 | `src/core/demo/EntityTraitRegistry.js` | 207 | Sổ đăng ký tập tính 4 trục thuần SI (Cargo, Rigging, Support/Vehicle A&B, Weight Feel Profile) làm nguồn chân lý cho biên dịch Demo SOP cảng biển (0 DOM, 0 Three.js) |
-| `src/core/demo/PortSopChoreographyCompiler.js` | 203 | Trình biên dịch Quy trình Nghiệp vụ Cảng SOP thuần SI (tự động sinh các pha tNorm∈[0,1] khớp 100% tập tính Cargo/Rigging/Trailer/Weight Feel — 0 DOM, 0 Three.js) |
+| `src/core/demo/PortSopChoreographyCompiler.js` | 227 | Trình biên dịch Quy trình Nghiệp vụ Cảng SOP 8 Hồi thuần SI khớp Beat-Grid & Pre-Roll đón đầu quán tính cơ học (0 DOM, 0 Three.js) |
 | `src/core/DemoCraneMotionProfile.js` | 209 | Bộ giải quỹ đạo cẩu bờ chuẩn SI 5 pha (Check-Lift, Parabol + lắc con lắc, Hạ rùa lệch nhẹ, Nhớm lên + 2 nhịp micro-jog căn gù, Ngồi khít <=2mm) & chuỗi Chụp/Nhả Ngáng STS — 0 DOM/Three.js |
 | `src/core/DualHookTandemEngine.js` | 155 | Lõi cân bằng tĩnh học thuần SI cho Chế độ 2 Móc Cẩu (Dual-Hook Tandem Lift & Upending 0°→90°) với 2 Biên Móc Tham Khảo độc lập |
 | `src/core/ElasticSlingEngine.js` | 450 |  ⚠️>300 |
@@ -731,11 +733,11 @@ Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/choreography/ChassisLandingDemoBridge.js` | 227 | Cầu nối Demo hạ đặt Container 4 pha (bãi đất) vs 7 pha (rơ-moóc xương), điều khiển Headblock/Spreader Over-Travel, Landing Pin LED, góc máy CHASSIS_BOLSTER_SIGHTLINE & nhún 2 giai đoạn |
 | `src/ui/demo/choreography/DemoActuatorInterpolator.js` | 202 | Bộ nội suy truyền động thủy lực & cơ khí 60 FPS Zero-Alloc cho Demo AAA (Flippers 1.2s giảm chấn, Gù STS 3 màu LED 0.85s, Gù Moóc lệch nhịp FL+FR→RL+RR, kẹt góc RR & Ramshorn) |
-| `src/ui/demo/choreography/DemoBeatCinemaDirector.js` | 173 | Đạo diễn điện ảnh khớp nhịp Beat nhạc & thích ứng 100% mọi tổ hợp Random (Frustum-Fit 1.28x chống cắt cụt, giữ cảnh >=2.8s, Beat-Drop & Subtle Bass Dolly) |
+| `src/ui/demo/choreography/DemoBeatCinemaDirector.js` | 218 | Single Camera Authority khớp Beat-Grid thật (80% Master Wide 1.32x 0 cắt cụt / 20% Telephoto Insert FOV 24-30° giữ 1 bar <=2.4s, Hard Cut đúng phách <=60ms, Section-Scoped Mouse Override) |
 | `src/ui/demo/choreography/DemoMechanicalAudioCues.js` | 198 | 7 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_tension_creak, interlock_warn_beep, steel_bolster_graze, landing_pin_seat) |
-| `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` | 193 | Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60 FPS |
+| `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` | 195 | Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60 FPS |
 | `src/ui/demo/choreography/DemoShotGrammar.js` | 142 | Ngữ pháp quay phim điện ảnh 6 cỡ cảnh có mục đích cho Demo v7.2 (tự tính từ Box3 thật Container/STS/Moóc A&B, giới hạn xoay <=0.22 rad/s, Zero-Alloc & tôn trọng Mouse Override) |
-| `src/ui/demo/choreography/DemoSmartOverlayScheduler.js` | 128 | Bộ lập lịch Show-Then-Hide có TTL cứng (2.5-4.0s) cho lớp thông số 3D trong Demo, tự đóng mọi popover v8.5 lúc vào & phục hồi đúng ngữ cảnh ContextualControlConsolidator khi Esc |
+| `src/ui/demo/choreography/DemoSmartOverlayScheduler.js` | 152 | Kỷ luật Overlay "Show-One, Clear-One" (Exclusive Channel TTL 2.2-3.5s, 0% Overlay ở Hồi 7-8, tự đóng mọi popover v8.5 & phục hồi 100% ngữ cảnh khi Esc) |
 | `src/ui/demo/choreography/PhysicsDrivenDemoAdapter.js` | 233 | Cầu nối Demo thuần vật lý 1 trục (Hook-Driven) cho đủ 6 loại dầm × 4 bối cảnh: chỉ dẫn hướng hookTarget, tự khóa cặp Moóc×Hàng hợp lệ & nối phá hủy v7.3B bãi trống (SafeLift3D v7.4) |
 | `src/ui/demo/choreography/TraitDrivenDemoRunner.js` | 240 | Bộ chạy Demo tự phối hợp hướng tập tính SOP v7.2 (60 FPS Zero-Alloc, phụ đề VI/EN <=10Hz, âm thanh cơ khí CC0, phục hồi 100% khi dừng/Esc) |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
@@ -891,8 +893,9 @@ Tổng: 818 file, 164304 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v76_energy_physics_integrity.test.js` | 87 | Kiểm chứng công thức động năng Ek (v7.6), vách đặc 5 mặt 0mm xuyên, cấm cáp dây thun (<=1.012*L0 + CABLE_RUBBER_BAND Watchdog) & Physics Quarantine + giới hạn < 245 dòng |
 | `test/v77_adversarial_game_qa.test.js` | 72 | Kiểm chứng 5 luật QA Game khắt khe v7.7 trong AaaWatchdogRules (cửa mở trên không, cửa xuyên sàn, sai vật liệu gỗ, mảnh vỡ/hàng rời lơ lửng, vách FrontSide) & ngân sách < 245 dòng |
 | `test/v84_twistlock_17trailers_alignment.test.js` | 140 | Kiểm toán tự động 17 rơ-moóc cẩu hàng × cỡ Container ISO (20/40/45ft): sai số gù<=3mm X/Z/Y, 0 gù tụt cản đèn hậu, đúng 4 gù (0 gù trên BombCart/SPMT), ẩn 100% gù tĩnh & đồng bộ collider |
-| `test/v86_beat_cinema_demo_and_anticull.test.js` | 161 | Unit tests v8.6 kiểm chứng Prewarm/Anti-Cull/DPR>=1.0, Smart Overlay Show-Then-Hide TTL & Đạo diễn Cinematic khớp Beat thích ứng 5 tổ hợp |
+| `test/v86_beat_cinema_demo_and_anticull.test.js` | 201 | Unit tests v8.6 kiểm chứng Prewarm/Anti-Cull/DPR>=1.0, Smart Overlay Show-Then-Hide TTL & Đạo diễn Cinematic khớp Beat thích ứng 5 tổ hợp |
 | `test/v86b_iso_truck_sts_suspension.test.js` | 93 | Kiểm định khóa cứng 4 sửa lỗi v8.6B: bảo vệ khung/lốp sau đầu kéo, tâm hốc gù 10 moóc ISO & 8 gù Twin-Lift 2x20ft, và nhún giảm xóc 3-DOF |
+| `test/v87_beat_grid_and_master_envelope.test.js` | 130 | Golden Unit Tests kiểm chứng Beat-Grid thật (100 BPM / 144.005s), Pre-Roll cơ học & Bộ giải Master Wide / Telephoto Insert 0% cắt cụt (NDC <= 0.92) trên 4 cấu hình cực đại |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |
