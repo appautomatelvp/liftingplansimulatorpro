@@ -29,7 +29,7 @@
   - Tạo **`src/ui/demo/choreography/DemoMechanicalAudioCues.js` (`<= 200L`):**
     - Thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute) với 5 hiệu ứng: `hydraulic_flipper`, `twistlock_clack`, `air_suspension_hiss` (+ chạm gù trầm tỷ lệ `massKg`), `sling_tension_creak`, `interlock_warn_beep`.
 
-- [ ] **Bước 3 (Pha 3A) — Ngữ Pháp Quay Phim Điện Ảnh & Bộ Chạy Demo Tự Phối Hợp (`src/ui/demo/choreography/`):**
+- [x] **Bước 3 (Pha 3A) — Ngữ Pháp Quay Phim Điện Ảnh & Bộ Chạy Demo Tự Phối Hợp (`src/ui/demo/choreography/`):**
   - Tạo **`src/ui/demo/choreography/DemoShotGrammar.js` (`<= 225L`):**
     - 6 cỡ cảnh điện ảnh có mục đích (`ESTABLISHING_HERO`, `FLIPPER_TWISTLOCK_MACRO`, `BOGIE_WEIGHT_LOW`, `PARABOLIC_CHASE`, `BOLSTER_SIGHTLINE_PRECISION`, `DEPARTURE_PULLBACK`) tự tính từ `Box3` thật của Container/STS/Moóc A/B, tốc độ góc `<= 0.22 rad/s`, tôn trọng 100% Section-Scoped Mouse Override.
   - Tạo **`src/ui/demo/choreography/TraitDrivenDemoRunner.js` (`<= 235L`):**
