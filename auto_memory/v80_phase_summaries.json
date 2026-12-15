@@ -55,5 +55,43 @@
       }
     },
     "pageErrorCount": 0
+  },
+  "AFTER_V81": {
+    "timestamp": "2026-12-15T11:01:57.389Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 17,
+      "fail": 7,
+      "AAA-U1": 109,
+      "AAA-U2": 0,
+      "AAA-U3": 0,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 7,
+        "AAA-U2": 0,
+        "AAA-U3": 0,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "HOLDOUT_V81": {
+    "timestamp": "2026-12-15T11:01:44.454Z",
+    "totals": {
+      "seeds": 12,
+      "pass": 8,
+      "fail": 4,
+      "AAA-U1": 29,
+      "AAA-U2": 0,
+      "AAA-U3": 16,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
   }
 }

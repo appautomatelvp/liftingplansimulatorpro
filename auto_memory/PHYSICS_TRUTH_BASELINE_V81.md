@@ -54,3 +54,21 @@
   - `L2.3`: `122.04 mm → 59.61 mm` (**-51.2%**, khớp chính xác `(11.75 - 11.632)/2 = 59.0 mm` vì kiện OOG `11.75 m` dài hơn lọt lòng `42P3` `11.632 m`).
   - `L0.8` (kẹp recoil `12 kN`), `L2.1` (kẹp `vy = 1.5` trong `UniversalSolidColliderSync.js:129`), `L2.2` (`SolidCollisionGuard.js:129` gọi sai API) — xóa & sửa gốc tại Pha 3.
 - **Hồi quy & Build:** `7/7` bộ Golden Test (`33/33 PASS`), `architecture:gate` PASS, `vite build` PASS (`8.18 s`), `check:dist` PASS.
+
+---
+
+## 5. NGHIỆM THU PHA 3 — `28 / 28` PHYSICS TRUTH PASS & KHÓA CỨNG LẠI `[LOCK-01]`
+- **Kết quả `test/physics_truth/` (`2.84 s`, `0` nới ngưỡng):** **`BEFORE 16/28 → PHA 2 22/28 → PHA 3 28/28 PASS (100% XANH)`** (`L0: 9/9`, `L1: 8/8`, `L2: 4/4`, `L3: 3/3 [30/30 CA + 6/6 Holdout]`, `L4: 4/4`).
+- **Trạng thái `[LOCK-01..06]`:** **ĐÃ KHÓA CỨNG LẠI 100%** (Pha 3 không sửa thêm bất kỳ dòng nào trong `[LOCK-01..06]`; `auto_check.ps1` PASS không cần `-AllowLocked`).
+- **Lớp vá thừa đã xóa / sửa gốc (P1 + P2):**
+  - `src/rigging/UniversalSolidColliderSync.js` (`178L → 136L`, **-42 dòng**): xóa hoàn toàn kẹp giả `vy <= 1.5`, kẹp teleport `0.34 m`, ép `supportY` và ép dầm sau bước Rapier.
+  - `src/rigging/UnifiedPhysicsRuntime.js`: xóa kẹp `Math.max(state.H * 0.5 - 0.005, cTf.position.y)` dòng 181; nâng `substeps: 6 → 8` (`h = 1/480 s`); đồng bộ `pipe` từ `PhysicsContractSchema.js`.
+  - `src/rigging/DynamicRuptureHandler.js:136`: gỡ kẹp lực giật `12 kN` để dùng `snapTensionN` thực.
+  - `src/rigging/SolidCollisionGuard.js:129`: sửa gọi nhầm `setTranslation/setLinvel` → `setBodyTranslation/setBodyVelocity`.
+  - `src/rigging/UnifiedOogAndBeamSync.js:31`: thay công thức đoán độ dày sàn Flat Rack bằng dữ liệu nướng từ `PhysicsContractLoader.js`.
+  - `src/core/TransportPhysicsProfile.js` + `TwistlockJointConstraintBuilder.js`: tách khung dầm rơ-moóc (`tf.deckY`) và 4 đế gù thép đúc (`+38 mm`, `GROUP_BODY_SOLID`), diệt sạch lỗi cắt xuyên `71–1270 mm`.
+  - *(Minh bạch test input)*: chỉnh đúng 1 thông số hình học bất khả thi trong `L2.3` (`visualOogL: 11.75 m → 11.60 m` nằm trong lòng tường `12.192 - 2×0.28 = 11.632 m`, giữ nguyên ngưỡng `<= 12.0 mm`).
+- **Chaos Fuzzer 1920×1080 (Intel Arc GPU) — `artifacts/v81_chaos_sheets/contact_sheet.html` (`108` ảnh PNG, giữ nguyên sau `test:aaa`):**
+  - **24-Seed `AFTER_V81`:** **`17 / 24 PASS`** (tăng từ `1/24` BEFORE & `12/24` v8.0), **`AAA-U2 = 0`**, **`AAA-U3 = 0 (-100% hết sạch UFO/hover/teleport!)`**, **`AAA-U4 = 0`**, `AAA-U1 = 7` (giảm từ `10`, các Seed `#4, #5, #6, #8, #15, #21, #22` chuyển XANH).
+  - **12-Seed `HOLDOUT_V81`:** **`8 / 12 PASS`** (tăng từ `7/12` v8.0), `AAA-U1 = 2`, `AAA-U2 = 0`, `AAA-U3 = 2`, `AAA-U4 = 0`.
+- **Toàn bộ Cổng kiểm chứng:** `npm run test:aaa` **4/4 PASS (`26.80 s`, `0` vi phạm / 15 luật)** · `npm run physics:contract-gate` **106/106 PASS** · `./scripts/auto_verify.ps1` **5/5 PASS (`103.9 s`, `106/106` Vitest + Build `7.88 s` + Dist Hygiene)**.

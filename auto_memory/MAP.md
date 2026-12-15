@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 18:00 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 6dc7812 fix(v8.1): Nhom 3.2 38mm twistlock housing pads & baked FlatRack OOG span (L1 8/8, L2.3, L2.4 PASS) (67 seconds ago)
+Cập nhật: 2026-12-15 18:04 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 4676de6 fix(v8.1): Nhom 3.3 delete obsolete velocity/position clamps & fix SolidCollisionGuard API (28/28 Physics Truth PASS) (5 minutes ago)
 Tổng: 788 file, 156730 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
