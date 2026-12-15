@@ -1,5 +1,6 @@
 // @purpose: Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG thực, 5+4 Compound Colliders tới từng bánh xe, Hard Floor Guard & công thức lực bứt Kingpin)
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M, TWISTLOCK_CORNER_IDS } from './TrailerTwistlockInterlock.js';
+import { resolveIsoCornerHoleOffsets } from './TwistlockAlignmentSolver.js';
 
 export const KINGPIN_LIMITS_DEG = Object.freeze({ pitchMin: -25, pitchMax: 18, rollMax: 12, yawMax: 65 });
 export const KINGPIN_BREAK_FORCE_N = 125000; // 125 kN (~12.7 t) vertical shear/pull-out limit for 2" fifth-wheel jaw
@@ -197,9 +198,8 @@ export function computeLowestCompoundWorldY(compoundBoxes, tf) {
   return Number.isFinite(minY) ? minY : 0;
 }
 
-export function buildTwistlockCornerJointSpecs({ cargoPos, cargoL, trailerProfile, lockedCornerIds = [] }) {
-  const halfX = cargoL >= 13.0 ? 6.7545 : (cargoL >= 9.0 ? 5.9925 : 2.9265), halfZ = 1.1295;
-  const cornerMap = { FL: [halfX, halfZ], FR: [halfX, -halfZ], RL: [-halfX, halfZ], RR: [-halfX, -halfZ] };
+export function buildTwistlockCornerJointSpecs({ cargoPos, cargoL, trailer = null, isoCode = '', trailerProfile, lockedCornerIds = [] }) {
+  const cornerMap = resolveIsoCornerHoleOffsets({ cargoL, trailer, isoCode }).corners;
   const yWorld = trailerProfile.deckTopY, mx = trailerProfile.meshOriginWorld.x, mz = trailerProfile.meshOriginWorld.z;
   return TWISTLOCK_CORNER_IDS.filter((cid) => lockedCornerIds.includes(cid)).map((cid) => {
     const [cx, cz] = cornerMap[cid], wx = mx + cx, wz = mz + cz;

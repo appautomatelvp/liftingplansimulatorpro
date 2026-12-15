@@ -196,7 +196,7 @@ export function initTransportScenarioPanel(doc = typeof document !== 'undefined'
 
   win.addEventListener('safelift:cargo-changed', () => {
     const s = getState();
-    if (s) { s.transportTrailerAId = null; s.transportTractorAId = null; }
+    if (s) { s.transportTrailerAId = null; s.transportTractorAId = null; s.transportTrailerBId = null; s.transportTractorBId = null; }
     if (s?.transportMode && s.transportMode !== 'none') syncAll({ resetCargoPose: true });
     renderPanel();
   });

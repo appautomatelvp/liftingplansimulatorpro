@@ -1,13 +1,14 @@
 // @purpose: Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from '../core/TractorTrailerCoupler.js';
-import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../core/TrailerTwistlockInterlock.js';
+import { resolveTrailerCargoSeatY } from '../core/TwistlockAlignmentSolver.js';
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
+import { hideStaticTrailerTwistlockMeshes } from './TrailerTwistlockPlacementHelper.js';
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
 import { enforceTractorRearUnderClearance } from './ConcaveGlbSubMeshSplitter.js';
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
-export { applyTipperAngleInScene };
+export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
 
@@ -16,47 +17,6 @@ let _layoutCache = null;
 
 function isBrowserHttp() {
   return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
-}
-
-/** Hides ALL static baked twistlock meshes/merged bands inside trailer GLBs (including 12-16 lock unused positions) so ONLY 4 active forged locks sit per corner. */
-export function hideStaticTrailerTwistlockMeshes(THREE, trailerObj, deckY = 1.45) {
-  if (!THREE || !trailerObj) return 0;
-  trailerObj.updateMatrixWorld?.(true);
-  const invRoot = new THREE.Matrix4().copy(trailerObj.matrixWorld).invert();
-  const toRoot = new THREE.Matrix4(), box = new THREE.Box3(), sz = new THREE.Vector3();
-  let hidden = 0;
-
-  trailerObj.traverse((o) => {
-    if (!o.isMesh || o.userData?.isTwistlockHardware) return;
-    const nm = String(o.name || '').toLowerCase();
-    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
-    const matName = String(mat?.name || '').toLowerCase();
-    if (/twistlock|lock_head|corner_lock|iso_lock|tw_lug|twist_lock/.test(nm) || /twistlock|twist_lock/.test(matName)) {
-      o.visible = false; hidden++; return;
-    }
-    if (!o.geometry) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    if (!o.geometry.boundingBox) return;
-    toRoot.multiplyMatrices(invRoot, o.matrixWorld);
-    box.copy(o.geometry.boundingBox).applyMatrix4(toRoot);
-    box.getSize(sz);
-    const verts = o.geometry.attributes?.position?.count || 0;
-    const col = mat?.color;
-    const isYellowLug = Boolean(col && col.r > 0.50 && col.g > 0.20 && col.b < 0.18 && col.r > col.b * 3.0);
-    if (isYellowLug && sz.x < 0.30 && sz.y < 0.26 && sz.z < 0.30 && box.max.y >= deckY - 0.06 && box.min.y >= deckY - 0.28) {
-      o.visible = false; hidden++; return;
-    }
-    // Merged Meshopt twistlock cone/handle band (e.g. PaletteMaterial004 on skeletons, 003 on flatbed/stepdeck, 002 on lowbed/RGN)
-    const isPaletteBand = /^palettematerial00[234]$/.test(matName);
-    if (isPaletteBand && verts <= 3600 && sz.x >= 1.9 && sz.y <= 0.26 && box.min.y >= deckY - 0.25 && box.max.y <= deckY + 0.14 && box.max.y >= deckY + 0.015) {
-      if (!trailerObj.userData.measuredBolsterSpanZ) {
-        trailerObj.userData.measuredBolsterSpanZ = [+box.min.z.toFixed(4), +box.max.z.toFixed(4)];
-        trailerObj.userData.measuredBolsterCenterZ = +((box.min.z + box.max.z) * 0.5).toFixed(4);
-      }
-      o.visible = false; hidden++;
-    }
-  });
-  return hidden;
 }
 
 export function syncGroundDunnageVisibilityForTransport(scene, mode = 'none') {
@@ -77,13 +37,15 @@ export function getCachedTransferLayout(state = {}) {
   const W = Number(state?.W) || spec?.ext?.W || 2.438;
   const H = Number(state?.H) || spec?.ext?.H || 2.591;
   const seed = Number(state?.transportSeed) || 101;
-  const key = `${mode}|${isIsoContainer ? 1 : 0}|${isoCode}|${L.toFixed(2)}|${W.toFixed(2)}|${H.toFixed(2)}|${seed}|${state?.transportTrailerAId || ''}|${state?.transportTractorAId || ''}`;
+  const key = `${mode}|${isIsoContainer ? 1 : 0}|${isoCode}|${L.toFixed(2)}|${W.toFixed(2)}|${H.toFixed(2)}|${seed}|${state?.transportTrailerAId || ''}|${state?.transportTractorAId || ''}|${state?.transportTrailerBId || ''}|${state?.transportTractorBId || ''}`;
   if (key === _layoutCacheKey && _layoutCache) return _layoutCache;
 
   _layoutCache = computeTransferScenarioLayout({
     mode, isIsoContainer, isoCode, L, W, H, seed,
     preferredTrailerA: state?.transportTrailerAId || null,
-    preferredTractorA: state?.transportTractorAId || null
+    preferredTractorA: state?.transportTractorAId || null,
+    preferredTrailerB: state?.transportTrailerBId || null,
+    preferredTractorB: state?.transportTractorBId || null
   });
   _layoutCacheKey = key;
   return _layoutCache;
@@ -97,9 +59,7 @@ export function getTransportDeckSupportY(x, z, state = {}) {
     const fp = rig.transform?.deckFootprintWorld;
     if (!fp) continue;
     if (x >= fp.minX && x <= fp.maxX && z >= fp.minZ && z <= fp.maxZ) {
-      const isTipper = rig.trailer?.id === 'CONTAINER_TIPPER_40FT';
-      const seatOff = (Number(rig.trailer?.twCount) || 0) >= 4 ? (TWISTLOCK_HOUSING_SEAT_OFFSET_M + (isTipper ? 0.048 : 0.028)) : 0.022;
-      return rig.transform.deckY + seatOff;
+      return resolveTrailerCargoSeatY(rig.trailer, rig.transform.deckY);
     }
   }
   return 0;
@@ -187,7 +147,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             if (rig.trailer?.id === 'PORT_BOMB_CART_45FT') trailerObj.scale.x = 1.075;
             else if (rig.trailer?.id === 'PORT_ROLL_TRAILER_RORO') trailerObj.scale.set(1.095, 1, 1.02);
             trailerBody.add(trailerObj);
-            hideStaticTrailerTwistlockMeshes(THREE, trailerObj, tf.deckY);
+            hideStaticTrailerTwistlockMeshes(THREE, trailerObj, Number(rig.trailer?.deckY) || tf.deckY, rig.trailer);
             if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
               stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);
               root.userData.tipperRigs = root.userData.tipperRigs || {};
@@ -197,7 +157,11 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
             const initLoadT = rig.role === 'source' ? (Number(state?.weight) || 24) : 0;
             root.userData.suspensionRigs = root.userData.suspensionRigs || {};
-            root.userData.suspensionRigs[rig.rigId] = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: (Number(tf.deckY) || 1.45), deckFootprintWorld: tf.deckFootprintWorld, trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
+            const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
+            const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld, bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
+            const markersNode = trailerBody.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
+            if (markersNode) suspRig?.bindTwistlockNodes?.([markersNode], { relativeToInitial: true });
+            root.userData.suspensionRigs[rig.rigId] = suspRig;
           }
           if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); trailerBody.add(adapterObj); }
           if (tractorObj) {

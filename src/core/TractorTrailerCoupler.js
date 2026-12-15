@@ -4,8 +4,13 @@ import {
   listGeneralCargoTrailers, listCompatibleTractorsForTrailer, validateCouplingPair3D
 } from './TransportFleetCatalog.js';
 import { isTrailerCompatibleWithCargo } from './TransportCompatibilityMatrix.js';
+import {
+  resolveTrailerBolsterCenterZ,
+  resolveTrailerBolsterLiftM,
+  resolveActiveTwistlockCornersLocal
+} from './TwistlockAlignmentSolver.js';
 
-export { isTrailerCompatibleWithCargo };
+export { isTrailerCompatibleWithCargo, resolveTrailerBolsterCenterZ, resolveActiveTwistlockCornersLocal };
 
 function seededIndex(seed, len) {
   if (!len || len <= 1) return 0;
@@ -58,40 +63,9 @@ export function selectRandomCompatibleTractor(trailer, { seed = 101, preferredTr
   return pool[seededIndex(seed + 7919, pool.length)];
 }
 
-const MEASURED_GLB_BOLSTER_CENTER_Z = Object.freeze({
-  SKELETON_20FT_US_SLIDER: -1.8935,
-  RGN_LOWBOY_4AXLE: 1.15,
-  ISO_TANK_20FT_DROPFRAME: 1.65
-});
-
-const BOLSTER_CLEARANCE_LIFT_M = Object.freeze({
-  SKELETON_20FT_2AXLE: 0.068,
-  SKELETON_40FT_STRAIGHT: 0.068,
-  EXTENDABLE_COMBI_EU: 0.078,
-  GOOSENECK_40FT_HC: 0.112,
-  ISO_TANK_20FT_DROPFRAME: 0.228,
-  PORT_BOMB_CART_45FT: 0.110,
-  FLATBED_STD_40FT: 0.025, LOGGING_POLE_BOLSTER: 0.115
-});
-
-export function resolveTrailerBolsterCenterZ(trailer, cargoL = 12.192) {
-  if (!trailer) return 0;
-  const id = String(trailer.id || '').toUpperCase();
-  if (Object.prototype.hasOwnProperty.call(MEASURED_GLB_BOLSTER_CENTER_Z, id)) {
-    return MEASURED_GLB_BOLSTER_CENTER_Z[id];
-  }
-  const twZ = Array.isArray(trailer.twZ) ? trailer.twZ : [];
-  if (twZ.length >= 2 && Number.isFinite(twZ[0]) && Number.isFinite(twZ[1])) {
-    return +((twZ[0] + twZ[1]) * 0.5).toFixed(4);
-  }
-  const minZ = Number.isFinite(trailer.minZ) ? trailer.minZ : -(Number(trailer.dimsM?.L) || cargoL) * 0.5;
-  const maxZ = Number.isFinite(trailer.frontZ) ? trailer.frontZ : (Number(trailer.dimsM?.L) || cargoL) * 0.5;
-  return +((minZ + maxZ) * 0.5).toFixed(4);
-}
-
 /**
  * Computes exact SI 3D transforms for coupled Tractor + optional Ro-Ro Gooseneck Adapter + Trailer
- * strictly using 4-gate validateCouplingPair3D and aligning active bolster center to X=0 (<= 3mm error).
+ * strictly using 4-gate validateCouplingPair3D and aligning active bolster center to X=0 (<= 2mm error).
  */
 export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, worldCenterX = 0, worldCenterZ = 0, rigYawRad = -Math.PI * 0.5 }) {
   const kp = trailer?.kp || [0, 1.18, 5.2];
@@ -131,7 +105,7 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     tractorLocal = [kpInRig[0] - anchor[0], 0, +(kpInRig[2] - effectiveAnchorZ).toFixed(4)];
   }
   const anchorWorldInRig = [tractorLocal[0] + anchor[0], anchor[1], tractorLocal[2] + effectiveAnchorZ];
-  const liftExtra = BOLSTER_CLEARANCE_LIFT_M[String(trailer?.id || '').toUpperCase()] || 0;
+  const liftExtra = resolveTrailerBolsterLiftM(trailer);
   const deckY = +((Number(trailer?.deckY) || 1.45) + liftExtra).toFixed(4);
   const tL = Number(trailer?.dimsM?.L) || 12.2;
   const tW = Number(trailer?.dimsM?.W) || 2.55;
@@ -165,14 +139,6 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
       maxZ: +(worldCenterZ + tW * 0.56).toFixed(4)
     }
   };
-}
-
-export function resolveActiveTwistlockCornersLocal(trailer, { cargoL = 12.192, isIsoContainer = true } = {}) {
-  if (!isIsoContainer || !trailer || (Number(trailer.twCount) || 0) < 4) return [];
-  const halfX = cargoL >= 13.0 ? 6.7545 : (cargoL >= 9.0 ? 5.9925 : 2.9265);
-  const halfZ = 1.1295;
-  const y = Number(trailer.deckY) || 1.45;
-  return [[halfX, y, halfZ], [halfX, y, -halfZ], [-halfX, y, halfZ], [-halfX, y, -halfZ]];
 }
 
 export function computeTransferScenarioLayout({
