@@ -1,0 +1,160 @@
+/* @purpose: Bố cục Workspace 16:9 rộng thoáng (>=72% viewport 3D) & Floating Dock Smart Toggle Buttons (Flipper, Twistlock, Cycle Size, Màu tương phản) */
+
+@media (min-width: 1200px) {
+  #right-side-drawer {
+    width: clamp(300px, 24vw, 390px) !important;
+    max-width: 26vw !important;
+  }
+}
+
+#sl-smart-rigging-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(10px);
+  max-width: calc(100vw - 24px);
+  flex-wrap: nowrap;
+  pointer-events: auto;
+}
+
+body.drawer-open #sl-smart-rigging-dock {
+  left: calc((100vw - clamp(300px, 24vw, 390px)) * 0.5);
+}
+
+body.demo-cinema-active #sl-smart-rigging-dock {
+  display: none !important;
+}
+
+.sl-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s, background 0.14s, color 0.14s, transform 0.1s;
+}
+
+.sl-dock-btn:hover {
+  border-color: #f59e0b;
+  transform: translateY(-1px);
+}
+
+.sl-dock-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(148, 163, 184, 0.26);
+  flex-shrink: 0;
+}
+
+/* Smart Toggle 1: Flippers — Blue/Steel (Stowed 180°) <-> Amber/Orange (Deployed 0°) */
+[data-smart-toggle="flippers"][data-state="stowed"] {
+  background: rgba(30, 58, 138, 0.32) !important;
+  border-color: #3b82f6 !important;
+  color: #bfdbfe !important;
+}
+
+[data-smart-toggle="flippers"][data-state="deployed"] {
+  background: rgba(234, 88, 12, 0.28) !important;
+  border-color: #f59e0b !important;
+  color: #fde047 !important;
+}
+
+/* Smart Toggle 2: Twistlock — Green (Unlocked 0°) <-> Warning Red (Locked 90°) */
+[data-smart-toggle="twistlock"][data-state="unlocked"] {
+  background: rgba(22, 163, 74, 0.24) !important;
+  border-color: #16a34a !important;
+  color: #86efac !important;
+}
+
+[data-smart-toggle="twistlock"][data-state="locked"] {
+  background: rgba(220, 38, 38, 0.28) !important;
+  border-color: #dc2626 !important;
+  color: #fca5a5 !important;
+}
+
+/* Smart Cycle 3: STS Size Cycle Button */
+[data-smart-cycle="sts-size"] {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  color: #fde047 !important;
+}
+
+.sl-dock-btn.is-contrast-open {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+/* v6.2 Trailer Twistlock QuickBar (Rig A/B + 4 Corners FL/FR/RL/RR) */
+.sl-dock-trailer-slot { display: none; align-items: center; gap: 5px; }
+.sl-tw-rig-group { display: inline-flex; align-items: center; gap: 2px; }
+.sl-tw-toggle[data-state="unlocked"], .sl-top-tw-btn[data-state="unlocked"] {
+  background: rgba(22, 163, 74, 0.26) !important; border-color: #16a34a !important; color: #86efac !important;
+}
+.sl-tw-toggle[data-state="locked"], .sl-top-tw-btn[data-state="locked"] {
+  background: rgba(220, 38, 38, 0.28) !important; border-color: #dc2626 !important; color: #fca5a5 !important;
+}
+.sl-tw-toggle[data-state="partial"], .sl-top-tw-btn[data-state="partial"] {
+  background: rgba(245, 158, 11, 0.26) !important; border-color: #f59e0b !important; color: #fde047 !important;
+}
+.sl-tw-corners-btn { padding: 0 7px !important; font-family: var(--mono, monospace); font-size: 10.5px !important; }
+.sl-tw-corners-btn.is-open { border-color: #f59e0b !important; color: #fde047 !important; }
+.sl-top-tw-btn {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid #dc2626; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+body.demo-cinema-active #sl-trailer-corners-popover,
+body.demo-cinema-active #btn-top-trailer-locks { display: none !important; }
+
+#sl-trailer-corners-popover {
+  position: fixed; left: 50%; bottom: 132px; transform: translateX(-50%);
+  width: min(336px, calc(100vw - 24px)); z-index: 54; display: none;
+  background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(245, 158, 11, 0.55);
+  border-radius: 12px; padding: 10px 12px; color: #e2e8f0;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.72); backdrop-filter: blur(12px);
+}
+#sl-trailer-corners-popover.is-open { display: block; }
+.sl-tw-pop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; color: #fde047; }
+.sl-tw-close { background: transparent; border: 1px solid #334155; color: #cbd5e1; border-radius: 6px; padding: 1px 7px; cursor: pointer; }
+.sl-tw-warn { font-size: 10.5px; font-weight: 700; color: #fecdd3; background: rgba(136, 19, 55, 0.88); border: 1px solid #f43f5e; border-radius: 6px; padding: 5px 7px; margin-bottom: 7px; }
+.sl-tw-corner-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 7px; }
+.sl-corner-chip { height: 30px; border-radius: 7px; font-size: 10.5px; font-weight: 800; font-family: var(--mono, monospace); border: 1px solid #334155; cursor: pointer; }
+.sl-corner-chip.is-locked { background: rgba(185, 28, 28, 0.34); border-color: #ef4444; color: #fecaca; }
+.sl-corner-chip.is-unlocked { background: rgba(22, 163, 74, 0.28); border-color: #22c55e; color: #bbf7d0; }
+.sl-tw-pop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sl-tw-act { height: 30px; border-radius: 7px; font-size: 11px; font-weight: 800; border: 1px solid #334155; cursor: pointer; }
+.sl-tw-act.is-unlock { background: rgba(22, 163, 74, 0.26); border-color: #16a34a; color: #86efac; }
+.sl-tw-act.is-lock { background: rgba(220, 38, 38, 0.28); border-color: #dc2626; color: #fca5a5; }
+
+@media (max-width: 900px) {
+  #sl-smart-rigging-dock {
+    bottom: 8px;
+    padding: 4px 6px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .sl-dock-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}

@@ -41,8 +41,20 @@ export function initCableBreak(cable, frac, deps) {
     if (along.lengthSq() < 1e-8) along.set(0, -1, 0);
     else along.normalize();
     const massKg = Math.max(0.4, estimateCableMassKg(cable, state));
-    const upperLen = Math.max(0.16, L0 * f);
-    const lowerLen = Math.max(0.16, L0 * (1 - f));
+    const matType = String((state?.gear?.[cable.role === 'upper' ? 'uppers' : 'legs']?.[cable.index]?.type) || state?.slingType || 'chain').toLowerCase();
+    const diaMm = Number(state?.gear?.[cable.role === 'upper' ? 'uppers' : 'legs']?.[cable.index]?.diaMm) || (matType === 'chain' ? 16 : 20);
+    const pitchDeduct = matType === 'chain' ? Math.max(0.04, (diaMm / 1000) * 3.0) : 0;
+    const effBreakL0 = Math.max(0.32, L0 - pitchDeduct);
+    const upperLen = Math.max(0.16, effBreakL0 * f);
+    const lowerLen = Math.max(0.16, effBreakL0 * (1 - f));
+    if (typeof window !== 'undefined') {
+        const snapN = Math.max(8000, (cable.tensionT || 2.5) * 9810);
+        window.SafeLiftDestructionFx?.onSlingRupture?.({
+            linkId: `${cable.role || 'leg'}_${cable.index ?? 0}`, material: matType,
+            breakPos: { x: mid.x, y: mid.y, z: mid.z }, tangentDir: { x: along.x, y: along.y, z: along.z },
+            snapTensionN: snapN, diameterMm: diaMm
+        });
+    }
 
     const seenT = Math.max(
         cable.tensionT || 0,

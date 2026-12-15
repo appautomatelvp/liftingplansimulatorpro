@@ -1,167 +1,155 @@
-// @purpose: Kịch bản Showreel 7 Hồi Zero-Rebuild (Time-Lapse 19s đầu, Frustum-Fit toàn cảnh không khuất đáy, nâng hạ S-Curve mượt, cận cảnh duy nhất 3.3s lúc đứt cáp Hồi 5 & Show-Then-Hide)
+// @purpose: Kịch bản Showreel Demo Full-Track 8 Hồi v5.9 chuẩn hóa tNorm∈[0,1] (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS & 6 góc quay)
+import {
+  DEMO_TRANSPORT_CHAPTERS_T2T, DEMO_TRAILER_TO_TRAILER_CUES,
+  DEMO_TRANSPORT_CHAPTERS_T2G, DEMO_TRAILER_TO_GROUND_CUES,
+  DEMO_TRANSPORT_CHAPTERS_G2T, DEMO_GROUND_TO_TRAILER_CUES,
+  scaleTimelineToDuration
+} from './DemoTransportTimeline.js';
 
-export const DEMO_CHAPTERS = Object.freeze([
-  { id: 'reveal', tSec: 0.0, vi: 'Hồi 1 · Cinema Reveal', en: 'Act 1 · Cinema Reveal' },
-  { id: 'cad', tSec: 19.0, vi: 'Hồi 2 · CAD & Chi Tiết', en: 'Act 2 · CAD & Detail' },
-  { id: 'site', tSec: 38.0, vi: 'Hồi 3 · Hiện Trường & Nhấc Thử', en: 'Act 3 · Site & Trial Lift' },
-  { id: 'storm', tSec: 57.0, vi: 'Hồi 4 · Bão Đêm & Đong Đưa', en: 'Act 4 · Storm & Sway' },
-  { id: 'rupture', tSec: 77.2, vi: 'Hồi 5 · Cắt Cáp 6-DOF', en: 'Act 5 · 6-DOF Rupture' },
-  { id: 'climax', tSec: 98.5, vi: 'Hồi 6 · Rơi Tự Do & Hồi Phục', en: 'Act 6 · Free-Fall & Recovery' },
-  { id: 'outro', tSec: 136.0, vi: 'Hồi 7 · Kết Màn Toàn Cảnh', en: 'Act 7 · Crane-Out Outro' }
+export const DEFAULT_DEMO_DURATION_SEC = 165.0;
+
+export const CINEMATIC_CAMERA_PRESETS = Object.freeze([
+  'HERO_LOW_SWEEP',
+  'TWISTLOCK_MACRO',
+  'TECH_INSPECT_ORBIT',
+  'TRANSFER_CHASE_TRACK',
+  'TOUCHDOWN_PRECISION',
+  'STORM_IMPACT_DRAMATIC'
 ]);
 
-/**
- * Zero-Rebuild 60 FPS Showreel cues (143s):
- * - ZERO cargo/beam/sling swaps; NEVER resets user cargo to flatrack.
- * - Frustum-Fit Box3 framing keeps the entire rig centered cleanly above the 14% Demo HUD.
- * - Brief 3.3s close-up ONLY on Act 5 cable rupture/impact, then automatic smooth zoom-out.
- * - Smooth Hoist S-Curve & continuous weather/slope ramps (zero abrupt snaps).
- */
-export const DEMO_CUES = Object.freeze([
-  // ── ACT 1 (00:00 – 00:19) — Cinema Reveal + Continuous 19s Time-Lapse + Smooth Dolly Zoom-In ──
-  {
-    tSec: 0.0, chapter: 0, camMode: 'fly', orbitDir: 1, yawRate: 0.08, pitchTarget: 0.28, distMult: 1.85, dollyToMult: 1.04, dollyDurSec: 18.8, focusMode: 'rig', timeLapse: true,
-    vi: 'HỒI 1 · CINEMA REVEAL — TIME-LAPSE ÁNH SÁNG TỪ BÌNH MINH ĐẾN HOÀNG HÔN',
-    en: 'ACT 1 · CINEMA REVEAL — CONTINUOUS DAWN-TO-DUSK LIGHTING TIME-LAPSE',
-    action: 'cinemaReveal',
-    params: { clearFirst: true, preset: 'dark_studio', windMs: 3.5, gust: false, rainMmH: 0 }
-  },
+const OPEN_YARD_CHAPTER_TEMPLATES = Object.freeze([
+  { id: 'reveal', tNorm: 0.00, vi: 'Hồi 1 · Hero & STS 3D', en: 'Act 1 · Hero & ISO STS' },
+  { id: 'macro', tNorm: 0.10, vi: 'Hồi 2 · Chụp STS & Nhớm Cáp', en: 'Act 2 · STS Dock & Pretension' },
+  { id: 'transfer', tNorm: 0.22, vi: 'Hồi 3 · Parabol & Căn Gù Khít', en: 'Act 3 · Parabolic & Precision Seat' },
+  { id: 'cog', tNorm: 0.38, vi: 'Hồi 4 · Lệch Tâm CoG ≥6°', en: 'Act 4 · Eccentric CoG Tilt' },
+  { id: 'storm', tNorm: 0.52, vi: 'Hồi 5 · Bão Cấp 8–9', en: 'Act 5 · Force 8–9 Storm' },
+  { id: 'rupture', tNorm: 0.68, vi: 'Hồi 6 · Đứt 1 Cáp XPBD', en: 'Act 6 · 1-Sling XPBD Cut' },
+  { id: 'recovery', tNorm: 0.82, vi: 'Hồi 7 · Hồi Phục 100%', en: 'Act 7 · 100% Recovery' },
+  { id: 'outro', tNorm: 0.93, vi: 'Hồi 8 · Kết Màn Outro', en: 'Act 8 · Hero Outro' }
+]);
 
-  // ── ACT 2 (00:19 – 00:38) — Visual & CAD Detail (Strict Show-Then-Hide, Full Spreader+Cargo Framing) ──
+const OPEN_YARD_CUE_TEMPLATES = Object.freeze([
   {
-    tSec: 19.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.30, distMult: 1.14, focusMode: 'rig',
-    vi: 'HỒI 2 · NÉT VẼ KHUNG KỸ THUẬT CAD EDGES — ĐỘ CHÍNH XÁC HÌNH HỌC 3D',
-    en: 'ACT 2 · TECHNICAL CAD FEATURE EDGES — 3D GEOMETRIC PRECISION',
-    action: 'setVisualOverlays',
-    params: { clearFirst: true, preset: 'dark_studio', cad: true }
+    tNorm: 0.00, chapter: 0, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.08, pitchTarget: 0.24, distMult: 1.78, dollyToMult: 1.08, dollyDurSec: 16.0, focusMode: 'rig', timeLapse: true,
+    vi: 'HỒI 1 · HERO REVEAL — TIME-LAPSE BÌNH MINH → NẮNG SÁNG & NGÁNG QC/STS ISO MỚI',
+    en: 'ACT 1 · HERO REVEAL — DAWN-TO-MORNING TIME-LAPSE & NEW ISO QC/STS SPREADER',
+    action: 'cinemaReveal', params: { clearFirst: true, preset: 'dark_studio', windMs: 3.5, gust: false, rainMmH: 0 }
   },
   {
-    tSec: 23.0, chapter: 1, camMode: 'fly', orbitDir: -1, yawRate: 0.11, pitchTarget: 0.28, distMult: 1.14, focusMode: 'rig',
-    vi: 'SOI XUYÊN X-RAY & CHIẾU TRỌNG TÂM CoG TRONG KHÔNG GIAN 3D',
-    en: 'X-RAY STRUCTURAL VIEW & 3D CENTRE OF GRAVITY (CoG) PROJECTION',
-    action: 'setVisualOverlays',
-    params: { clearFirst: true, xray: true, cog: true }
+    tNorm: 0.055, chapter: 0, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'fly', orbitDir: -1, yawRate: 0.10, pitchTarget: 0.29, distMult: 1.12, focusMode: 'rig',
+    vi: 'SOI KẾT CẤU CAD EDGES & X-RAY TRỌNG TÂM CoG 3D TRÊN BÃI PHẲNG 0.0°',
+    en: 'TECHNICAL CAD EDGES & X-RAY 3D CoG INSPECTION ON FLAT 0.0° QUAY',
+    action: 'setVisualOverlays', params: { clearFirst: true, cad: true, xray: true, cog: true }
   },
   {
-    tSec: 26.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.32, distMult: 1.16, focusMode: 'rig',
-    vi: 'CUNG GÓC SLING β/α & TRƯỜNG VÉC-TƠ LỰC CĂNG CÁP THỜI GIAN THỰC',
-    en: 'LIVE SLING ANGLE GIZMO (β/α) & 3D TENSION FORCE VECTOR FIELD',
-    action: 'setVisualOverlays',
-    params: { clearFirst: true, angleGizmo: true, vectors: true }
+    tNorm: 0.10, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.65, pitchTarget: 0.25, distMult: 1.06, focusMode: 'rig',
+    vi: '⚡ HỒI 2 · CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → NHỚM CHỈNH → KHÓA LED XANH) & NHỚM CÁP',
+    en: '⚡ ACT 2 · STS ROOF DOCK (FLIPPERS 0° → MISALIGN → RE-HOIST → GREEN LOCK) & PRE-TENSION',
+    action: 'demoStsDockContainer', params: { clearFirst: true, skyTime: '09:00', angleGizmo: true, vectors: true, ruler: true, durSec: 5.4 }
   },
   {
-    tSec: 28.5, chapter: 1, camMode: 'angle', targetYaw: 0.0, pitchTarget: 0.24, distMult: 1.18, focusMode: 'rig',
-    vi: 'CHUYỂN 1 CHẠM: BẢN VẼ 2D ORTHOGRAPHIC · LIGHT CAD SHEET',
-    en: 'ONE-TAP BLUEPRINT: 2D ORTHOGRAPHIC PROJECTION · LIGHT CAD SHEET',
-    action: 'setProjectionAndTheme',
-    params: { clearFirst: true, mode2D: true, preset: 'print_plan' }
+    tNorm: 0.16, chapter: 1, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'angle', targetYaw: 0.0, pitchTarget: 0.24, distMult: 1.16, focusMode: 'rig',
+    vi: 'CHUYỂN 1 CHẠM BẢN VẼ 2D ORTHOGRAPHIC · LIGHT CAD SHEET & TRỞ VỀ 3D',
+    en: 'ONE-TAP 2D ORTHOGRAPHIC BLUEPRINT · LIGHT CAD SHEET & RETURN TO 3D',
+    action: 'setProjectionAndTheme', params: { clearFirst: true, mode2D: true, preset: 'print_plan' }
   },
   {
-    tSec: 33.0, chapter: 1, camMode: 'fly', orbitDir: 1, yawRate: 0.11, pitchTarget: 0.30, distMult: 1.16, focusMode: 'rig',
-    vi: 'TRỞ VỀ 3D PHỐI CẢNH · PHÒNG ĐÈN DARK STUDIO CAE',
-    en: 'BACK TO 3D PERSPECTIVE · DARK STUDIO CAE LIGHTING',
-    action: 'setProjectionAndTheme',
-    params: { clearFirst: true, mode2D: false, preset: 'dark_studio' }
-  },
-
-  // ── ACT 3 (00:38 – 00:57) — Site Environment & Smooth S-Curve Trial Lift ──
-  {
-    tSec: 38.0, chapter: 2, camMode: 'fly', orbitDir: 1, yawRate: 0.09, pitchTarget: 0.30, distMult: 1.16, focusMode: 'rig',
-    vi: 'HỒI 3 · BẦU TRỜI KHÍ QUYỂN 09:00 SÁNG — ÁNH SÁNG TÁN XẠ THỰC TẾ',
-    en: 'ACT 3 · 09:00 MORNING ATMOSPHERIC SKY — PHYSICALLY BASED SUNLIGHT',
-    action: 'setSkyAndSite',
-    params: { clearFirst: true, skyTime: '09:00' }
+    tNorm: 0.195, chapter: 1, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.10, pitchTarget: 0.28, distMult: 1.12, focusMode: 'rig',
+    vi: 'TRỞ VỀ 3D PHỐI CẢNH CẢNG 09:00 SÁNG — SẴN SÀNG NHẤC TẢI',
+    en: 'BACK TO 09:00 3D PORT VIEW — READY FOR FULL LIFT CYCLE',
+    action: 'setProjectionAndTheme', params: { clearFirst: true, mode2D: false, skyTime: '09:00', vectors: true, angleGizmo: true }
   },
   {
-    tSec: 42.0, chapter: 2, camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.28, distMult: 1.16, focusMode: 'rig',
-    vi: 'HOÀNG HÔN 17:00 · NỀN DỐC 3D 3.0° MƯỢT & THƯỚC CAO ĐỘ 3D',
-    en: '17:00 GOLDEN SUNSET · SMOOTH 3.0° 3D SLOPE & ELEVATION RULER',
-    action: 'setSkyAndSite',
-    params: { clearFirst: true, preset: 'sunset', slopeDeg: 3.0, rampSec: 2.0, ruler: true }
+    tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'rig',
+    vi: '▶ HỒI 3 · QUỸ ĐẠO PARABOL A → B · HẠ RÙA LỆCH NHẸ → NHỚM +0.38m → MICRO-JOG NGỒI KHÍT!',
+    en: '▶ ACT 3 · PARABOLIC ARC A → B · CREEP MISALIGN → +0.38m RE-HOIST → MICRO-JOG PRECISION SEAT!',
+    action: 'demoParabolicLiftAndSeat', params: { clearFirst: true, angleGizmo: true, vectors: true, targetX: 0, targetZ: 4.8, targetSupportY: 0, arcHeightM: 3.2, durSec: 18.0 }
   },
   {
-    tSec: 48.0, chapter: 2, camMode: 'follow', pitchTarget: 0.28, distMult: 1.06, focusMode: 'rig',
-    vi: '⚡ NHỚM CĂNG CÁP S-CURVE — TỜI CĂNG DẦN ĐỀU KHÔNG GIẬT CỤC',
-    en: '⚡ SMOOTH S-CURVE PRE-TENSION — GRADUAL SLACK TAKE-UP',
-    action: 'pretensionSmooth',
-    params: {}
+    tNorm: 0.34, chapter: 2, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.25, distMult: 1.04, focusMode: 'rig',
+    vi: '🔓 MỞ GÙ STS (90° → 0°, LED ĐỎ) & RÚT NGÁNG TRỐNG +1.2 m / XOAY YAW KIỂM TRA TĨNH KHÔNG',
+    en: '🔓 UNLOCK STS (90° → 0°, RED LED) & LIFT CLEAR +1.2 m / AIRBORNE YAW VERIFICATION',
+    action: 'demoStsReleaseSpreader', params: { durSec: 3.2 }
   },
   {
-    tSec: 51.0, chapter: 2, camMode: 'follow', pitchTarget: 0.26, distMult: 1.10, focusMode: 'rig',
-    vi: '▶ NHẤC THỬ TẢI ĐỘNG S-CURVE — NÂNG KIỆN ÊM ÁI LÊN KHÔNG TRUNG',
-    en: '▶ SMOOTH S-CURVE TRIAL LIFT — GRACEFUL SUSPENSION CLEARANCE',
-    action: 'trialLiftSmooth',
-    params: {}
-  },
-
-  // ── ACT 4 (00:57 – 01:17) — Wide Night Port & Smooth Storm Wind/Rain Ramp ──
-  {
-    tSec: 57.0, chapter: 3, camMode: 'fly', orbitDir: -1, yawRate: 0.08, pitchTarget: 0.30, distMult: 1.08, focusMode: 'rig',
-    vi: 'HỒI 4 · TOÀN CẢNH XƯỞNG ĐÊM 22:00 · ĐÈN PHA CAO ÁP KHU VỰC LÀM VIỆC',
-    en: 'ACT 4 · WIDE 22:00 NIGHT SHIFT · HIGH-MAST WORK-ZONE FLOODLIGHTS',
-    action: 'setAtmosphere',
-    params: { clearFirst: true, preset: 'night' }
+    tNorm: 0.38, chapter: 3, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'angle', targetYaw: 0.32, pitchTarget: 0.24, distMult: 1.08, focusMode: 'rig',
+    vi: '⚖️ HỒI 4 · KÉO LỆCH TÂM CoG — NGHIÊNG MỘT BÊN ≥ 6° & PHÂN BỔ LỰC CÁP BẤT ĐỐI XỨNG!',
+    en: '⚖️ ACT 4 · ECCENTRIC CoG LIFT — ≥ 6° SIDE TILT & ASYMMETRIC SLING TENSION!',
+    action: 'demoEccentricCogTilt', params: { cogXFraction: 0.16, tiltDeg: 7.5, cog: true, vectors: true, angleGizmo: true }
   },
   {
-    tSec: 66.0, chapter: 3, camMode: 'lock', pitchTarget: 0.30, distMult: 1.12, focusMode: 'rig',
-    vi: '⛈️ TĂNG DẦN BÃO GIÓ 20 m/s · MƯA LỚN 85 mm/h & ĐỘNG LỰC CON LẮC ĐONG ĐƯA',
-    en: '⛈️ BUILDING 20 m/s STORM GALE · 85 mm/h HEAVY RAIN & PENDULUM SWAY',
-    action: 'setWeatherAndSway',
-    params: { windMs: 20, gust: true, rainMmH: 85, rampSec: 3.0, sway: true }
-  },
-
-  // ── ACT 5 (01:17 – 01:38) — 6-DOF Rupture with Subtle Impact Shake & Full Spreader+Cargo Framing ──
-  {
-    tSec: 77.2, chapter: 4, camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.32, distMult: 1.14, focusMode: 'rig',
-    vi: 'HỒI 5 · CẮT CÁP DƯỚI ĐẦU TIÊN ĐÚNG NHỊP — RUNG CHẤN & MẤT CÂN BẰNG 6-DOF!',
-    en: 'ACT 5 · FIRST LOWER SLING RUPTURE ON THE DROP — 6-DOF IMPACT & IMBALANCE!',
-    action: 'cutDynamicCable',
-    params: { clearFirst: true, preferTier: 'lower', fractureOn: true, shake: 0.24 }
+    tNorm: 0.465, chapter: 3, camPreset: 'TECH_INSPECT_ORBIT', camMode: 'fly', orbitDir: -1, yawRate: 0.09, pitchTarget: 0.26, distMult: 1.10, focusMode: 'rig',
+    vi: '✅ CÂN BẰNG LẠI TRỌNG TÂM CoG = 0.00 m — KIỆN HÀNG VỀ THĂNG BẰNG < 0.5°',
+    en: '✅ RE-CENTERING CoG = 0.00 m — CARGO RE-LEVELS SMOOTHLY (< 0.5°)',
+    action: 'demoEccentricCogTilt', params: { cogXFraction: 0, tiltDeg: 0, cog: true, vectors: true }
   },
   {
-    tSec: 78.2, chapter: 4, camMode: 'angle', targetYaw: 0.85, pitchTarget: 0.28, distMult: 1.08, focusMode: 'rig',
-    vi: 'QUAN SÁT TRỌN SPREADER & KIỆN HÀNG — SÓNG QUẬT CÁP ĐỨT & LẬT NGHIÊNG',
-    en: 'FULL SPREADER & CARGO VIEW · PARTED CABLE WHIP & GRAVITY TILT',
-    action: 'setFocusInspect',
-    params: {}
+    tNorm: 0.52, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'fly', orbitDir: -1, yawRate: 0.08, pitchTarget: 0.25, distMult: 1.08, focusMode: 'rig',
+    vi: '⛈️ HỒI 5 · CA ĐÊM BÃO GIÓ CẤP 8–9 (21 m/s) · MƯA LỚN 85 mm/h · BÃI PHẲNG 0.0°',
+    en: '⛈️ ACT 5 · NIGHT FORCE 8–9 GALE (21 m/s) · 85 mm/h HEAVY RAIN · FLAT 0.0° QUAY',
+    action: 'setAtmosphere', params: { clearFirst: true, preset: 'night' }
   },
   {
-    tSec: 81.5, chapter: 4, camMode: 'fly', orbitDir: -1, yawRate: 0.12, pitchTarget: 0.34, distMult: 1.12, focusMode: 'rig',
-    vi: 'MỞ RỘNG TOÀN CẢNH — QUAN SÁT TOÀN HỆ TREO MẤT CÂN BẰNG 6-DOF',
-    en: 'WIDE FRAMING — FULL-SYSTEM 6-DOF DYNAMIC IMBALANCE',
-    action: 'setFocusInspect',
-    params: {}
+    tNorm: 0.56, chapter: 4, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'lock', pitchTarget: 0.24, distMult: 1.06, focusMode: 'rig',
+    vi: '💨 ĐỈNH BÃO 21 m/s & GIÓ GIẬT — KIỂM THỬ ĐONG ĐƯA & MA SÁT ƯỚT TRÊN SÀN PHẲNG',
+    en: '💨 21 m/s GALE GUSTS — DYNAMIC SWAY & WET FRICTION ON FLAT 0.0° QUAY',
+    action: 'setWeatherAndSway', params: { windMs: 21, gust: true, rainMmH: 85, rampSec: 3.0, sway: true }
   },
   {
-    tSec: 86.0, chapter: 4, camMode: 'follow', pitchTarget: 0.32, distMult: 1.12, focusMode: 'rig',
-    vi: 'CẮT TIẾP NHÁNH DƯỚI THỨ 2 — LẬT NGHIÊNG TRỌNG TRƯỜNG & VA CHẠM SÀN!',
-    en: 'SECOND LOWER SLING RUPTURE — GRAVITY TILT & FLOOR IMPACT!',
-    action: 'cutDynamicCable',
-    params: { preferTier: 'lower', fractureOn: true, shake: 0.40 }
-  },
-
-  // ── ACT 6 (01:38 – 02:16) — Free-Fall Climax (Steady Lock) & Safe Recovery on User's Exact Cargo ──
-  {
-    tSec: 98.5, chapter: 5, camMode: 'lock', pitchTarget: 0.32, distMult: 1.16, focusMode: 'rig',
-    vi: 'HỒI 6 · CẮT CÁP CÒN LẠI — RƠI TỰ DO 6-DOF CHÂN THỰC XUỐNG SÀN!',
-    en: 'ACT 6 · FINAL SLING RUPTURE — TRUE 6-DOF GRAVITY FREE-FALL!',
-    action: 'cutDynamicCable',
-    params: { clearFirst: true, preferTier: 'upper', cutAllTier: true, fractureOn: true, shake: 0.44 }
+    tNorm: 0.68, chapter: 5, camPreset: 'STORM_IMPACT_DRAMATIC', camMode: 'fly', orbitDir: 1, yawRate: 0.12, pitchTarget: 0.26, distMult: 1.04, focusMode: 'rig', beatSynced: true,
+    vi: '💥 HỒI 6 · ĐÚNG CÚ DROP NHẠC — CẮT 1 NHÁNH CÁP DƯỚI XPBD & MẤT CÂN BẰNG 6-DOF!',
+    en: '💥 ACT 6 · BEAT-DROP 1-SLING RUPTURE — XPBD WHIP RECOIL & 6-DOF IMPACT!',
+    action: 'cutDynamicCable', params: { clearFirst: true, preferTier: 'lower', fractureOn: true, shake: 0.30 }
   },
   {
-    tSec: 118.0, chapter: 5, camMode: 'fly', orbitDir: 1, yawRate: 0.10, pitchTarget: 0.28, distMult: 1.08, focusMode: 'rig',
-    vi: '✨ HỒI PHỤC 100% AN TOÀN — NẮNG ĐẸP RỰC RỠ & NHẤC THỬ S-CURVE 0.0°',
-    en: '✨ 100% SAFE RECOVERY — CLEAR SKIES & BALANCED 0.0° S-CURVE LIFT',
-    action: 'safeRecoveryLift',
-    params: { clearFirst: true, skyTime: '09:00', windMs: 3.5, gust: false, rainMmH: 0, slopeDeg: 0, rampSec: 2.0 }
+    tNorm: 0.72, chapter: 5, camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle', targetYaw: 0.82, pitchTarget: 0.24, distMult: 1.05, focusMode: 'rig',
+    vi: '🎥 CẬN CẢNH VA CHẠM SÀN BÊ TÔNG — TIA LỬA, BỤI, MÓP VỎ & BÁO ĐỘNG NGUY HIỂM',
+    en: '🎥 DRAMATIC IMPACT ZOOM — SPARKS, CONCRETE DUST, SHELL DENT & DANGER HUD',
+    action: 'setFocusInspect', params: {}
   },
-
-  // ── ACT 7 (02:16 – 02:23) — Outro: Slow Crane-Out Pullback & 100% Clean Restore ──
   {
-    tSec: 136.0, chapter: 6, camMode: 'fly', orbitDir: 1, yawRate: 0.06, pitchTarget: 0.48, distMult: 1.80, focusMode: 'rig',
-    vi: 'SAFELIFT3D · HEAVY RIGGING & LIFT PLANNER — CAE DIGITAL TWIN',
-    en: 'SAFELIFT3D · HEAVY RIGGING & LIFT PLANNER — CAE DIGITAL TWIN',
-    action: 'outroCraneOut',
-    params: { clearFirst: true }
+    tNorm: 0.82, chapter: 6, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.09, pitchTarget: 0.28, distMult: 1.08, focusMode: 'rig',
+    vi: '✨ HỒI 7 · HOÀNG HÔN HỒI PHỤC 100% AN TOÀN — NỐI CÁP, XÓA MÓP & HẠ ĐẶT CÂN BẰNG',
+    en: '✨ ACT 7 · GOLDEN SUNSET 100% RECOVERY — HEALED RIG & BALANCED RE-SEAT',
+    action: 'safeRecoveryLift', params: { clearFirst: true, preset: 'sunset', windMs: 3.5, gust: false, rainMmH: 0, rampSec: 2.2 }
+  },
+  {
+    tNorm: 0.93, chapter: 7, camPreset: 'HERO_LOW_SWEEP', camMode: 'fly', orbitDir: 1, yawRate: 0.06, pitchTarget: 0.44, distMult: 1.76, focusMode: 'rig',
+    vi: '🏆 HỒI 8 · SAFELIFT3D v5.9 — CAE DIGITAL TWIN TOÀN CẢNH ĐẾN NỐT NHẠC CUỐI',
+    en: '🏆 ACT 8 · SAFELIFT3D v5.9 — FULL-TRACK CAE DIGITAL TWIN HERO OUTRO',
+    action: 'outroCraneOut', params: { clearFirst: true, preset: 'sunset', windMs: 3.5, rainMmH: 0 }
   }
 ]);
+
+const DEFAULT_OPEN_YARD = scaleTimelineToDuration(OPEN_YARD_CHAPTER_TEMPLATES, OPEN_YARD_CUE_TEMPLATES, DEFAULT_DEMO_DURATION_SEC);
+export const DEMO_CHAPTERS = DEFAULT_OPEN_YARD.chapters;
+export const DEMO_CUES = DEFAULT_OPEN_YARD.cues;
+
+export const DEMO_TRANSPORT_CHAPTERS = DEMO_TRANSPORT_CHAPTERS_T2T;
+export const DEMO_TRANSPORT_CUES = DEMO_TRAILER_TO_TRAILER_CUES;
+export {
+  DEMO_TRANSPORT_CHAPTERS_T2T, DEMO_TRAILER_TO_TRAILER_CUES,
+  DEMO_TRANSPORT_CHAPTERS_T2G, DEMO_TRAILER_TO_GROUND_CUES,
+  DEMO_TRANSPORT_CHAPTERS_G2T, DEMO_GROUND_TO_TRAILER_CUES,
+  scaleTimelineToDuration
+};
+
+/** Resolves Full-Track 8-Act Demo script scaled 100% to actual audio track duration (no 38-40s truncation!). */
+export function resolveDemoScriptForMode(state = {}, totalDurationSec = DEFAULT_DEMO_DURATION_SEC) {
+  const dur = Math.max(60, Number(totalDurationSec) || DEFAULT_DEMO_DURATION_SEC);
+  const mode = state?.transportMode || 'none';
+  if (mode === 'trailer_to_trailer') {
+    const s = scaleTimelineToDuration(DEMO_TRANSPORT_CHAPTERS_T2T, DEMO_TRAILER_TO_TRAILER_CUES, dur);
+    return { branchId: 'trailer_to_trailer', isTransport: true, chapters: s.chapters, cues: s.cues, scriptDurationSec: dur };
+  }
+  if (mode === 'trailer_to_ground') {
+    const s = scaleTimelineToDuration(DEMO_TRANSPORT_CHAPTERS_T2G, DEMO_TRAILER_TO_GROUND_CUES, dur);
+    return { branchId: 'trailer_to_ground', isTransport: true, chapters: s.chapters, cues: s.cues, scriptDurationSec: dur };
+  }
+  if (mode === 'ground_to_trailer') {
+    const s = scaleTimelineToDuration(DEMO_TRANSPORT_CHAPTERS_G2T, DEMO_GROUND_TO_TRAILER_CUES, dur);
+    return { branchId: 'ground_to_trailer', isTransport: true, chapters: s.chapters, cues: s.cues, scriptDurationSec: dur };
+  }
+  const s = scaleTimelineToDuration(OPEN_YARD_CHAPTER_TEMPLATES, OPEN_YARD_CUE_TEMPLATES, dur);
+  return { branchId: 'open_yard', isTransport: false, chapters: s.chapters, cues: s.cues, scriptDurationSec: dur };
+}

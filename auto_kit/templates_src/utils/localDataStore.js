@@ -1,4 +1,5 @@
-// [LOCKED] - LƯU NHÁP OFFLINE-FIRST & GỌT ẢNH BASE64 CHỐNG TRÀN 5MB (V4.5)
+// [LOCKED] - LƯU NHÁP OFFLINE-FIRST & GỌT ẢNH BASE64 CHỐNG TRÀN 5MB (V7.6)
+// @purpose: Đọc/ghi localStorage an toàn, tự cắt chuỗi Data URL nặng tránh tràn bộ nhớ đệm
 export function withoutDataUrls(value) {
   if (typeof value === "string") {
     return /^data:(?:image|application)\//i.test(value) ? "" : value;

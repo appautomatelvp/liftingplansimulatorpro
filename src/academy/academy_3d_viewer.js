@@ -3,20 +3,13 @@ import { ISO_FAMILIES, getIsoContainerSpec, resolveContainerGlbUrl } from '../co
 import { stripContainerWeathering, withGlbCacheBust } from '../graphics/IsoContainerGlbLoader.js';
 import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
 import { resolveSmartColorForContext } from '../graphics/SmartContainerColorPolicy.js';
-import {
-  animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows
-} from '../graphics/FlatRackWallAnimator.js';
+import { animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, setFlatRackEndWallsProgress, cancelFlatRackWallAnimation, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
+import { bindAcademyMaritimeTagControls } from '../graphics/ContainerMaritimeTagsHook.js';
+import { bindAcademyAnatomyControls } from '../ui/ContainerAnatomyAppBridge.js';
 import { getIsoFamilyProfile, getProjectCargoProfile } from './academy_cargo_profiles.js';
-import {
-  defaultWeightForIso, computeDeckOogBox, isAcademyOpenTopOverHeight, bindModalParamInputs
-} from './academy_3d_param_ui.js';
-import {
-  defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls
-} from './academy_3d_scene.js';
-import {
-  buildAcademyTo3dUrl, renderSpecTableRows, renderIsoFamilyAndSiblingBar,
-  renderSmartSwatchesHtml, renderProfileDetailsHtml, renderParamControlsHtml, renderAcademy3dModalHtml
-} from './academy_3d_viewer_ui.js';
+import { defaultWeightForIso, computeDeckOogBox, isAcademyOpenTopOverHeight, bindModalParamInputs } from './academy_3d_param_ui.js';
+import { defaultVariantForSpec, disposeSceneTree, setupAcademyThreeScene, mountCenteredGlbWithCage, bindAcademyIsoModalControls } from './academy_3d_scene.js';
+import { buildAcademyTo3dUrl, renderSpecTableRows, renderIsoFamilyAndSiblingBar, renderSmartSwatchesHtml, renderProfileDetailsHtml, renderParamControlsHtml, renderAcademy3dModalHtml } from './academy_3d_viewer_ui.js';
 
 export { buildAcademyTo3dUrl };
 
@@ -29,6 +22,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   let variant = mode === 'iso' ? defaultVariantForSpec(spec) : 'default';
   let selectedColor = null, showRoofBows = true, wallBlockedMsg = '';
   let showCage = false;
+  let tagCtrl = null;
 
   let L = projectProfile ? projectProfile.defaultDims.L : spec.ext.L;
   let W = projectProfile ? projectProfile.defaultDims.W : spec.ext.W;
@@ -40,7 +34,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   let oogW = 1.65, oogH = spec ? +(spec.ext.H * 1.05).toFixed(2) : 2.7;
 
   let rafId = null, renderer = null, controls = null, scene = null, camera = null;
-  let modelRoot = null, oogMesh = null, cageObj = null, destroyed = false;
+  let modelRoot = null, oogMesh = null, cageObj = null, anatomyCtrl = null, destroyed = false;
 
   const currentCtx = () => {
     const isDeck = spec && (spec.category === 'flatrack' || spec.category === 'platform');
@@ -87,6 +81,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     if (destroyed) return;
     destroyed = true;
     cancelFlatRackWallAnimation(modelRoot);
+    anatomyCtrl?.dispose?.();
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
     controls?.dispose?.(); if (scene) disposeSceneTree(scene);
@@ -115,14 +110,15 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   const syncOogOverlayMesh = () => {
     if (oogMesh) { scene.remove(oogMesh); disposeSceneTree(oogMesh); oogMesh = null; }
     if (mode !== 'iso' || !spec || !oogEnabled) return;
+    const exactDeckTopY = project3dMod.measureWoodDeckTopY(THREE, modelRoot, spec.deckTopY || 0.368);
     if (spec.category === 'flatrack' || spec.category === 'platform') {
       const b = computeDeckOogBox(spec, { oogOh, oogOwL, oogOwR, oogOlF, oogOlR });
-      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: spec.deckTopY || 0.62 });
+      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: exactDeckTopY });
       scene.add(oogMesh);
     } else if (spec.variantType === 'tarp' || (spec.variantType === 'roof' && variant === 'openRoof')) {
       const overH = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });
       if (modelRoot && spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
-      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, { L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH, deckTopY: spec.deckTopY || 0.165, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp' });
+      oogMesh = project3dMod.buildAcademyOpenTopCargoMesh(THREE, { L: spec.ext.L, W: spec.ext.W, H: spec.ext.H, oogL, oogW, oogH, deckTopY: exactDeckTopY, withTarp: spec.variantType === 'tarp' && variant !== 'noTarp' });
       scene.add(oogMesh);
     }
   };
@@ -155,6 +151,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
       if (spec.variantType === 'tarp') syncOpenTopRoofBows(modelRoot, { showRoofBows, overHeight: overH });
       if (spec.variantType === 'wall') setFlatRackEndWallsProgress(modelRoot, variant === 'collapsed' ? 1 : 0);
       onAfterMount?.(modelRoot);
+      tagCtrl?.syncTags?.();
       syncOogOverlayMesh();
       syncContrastBadge();
       updateLaunchAndMeta();
@@ -217,7 +214,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     setVariant: (v) => { variant = v; wallBlockedMsg = ''; }, setShowRoofBows: (v) => { showRoofBows = v; },
     getModelRoot: () => modelRoot, isDestroyed: () => destroyed,
     switchIsoCode, updateLaunchAndMeta, loadIsoModel,
-    onVariantSettled: () => rerenderParamsCard(),
+    onVariantSettled: () => { rerenderParamsCard(); tagCtrl?.syncTags?.(); },
     onWallBlocked: () => {
       wallBlockedMsg = isEn ? '⚠️ Cargo on deck blocks folding! Switch to Empty Tare, fold walls first, then reload cargo.' : '⚠️ Đang có hàng trên sàn nên vách bị cấn! Chuyển sang "Cont rỗng", gập vách trước rồi mới bật lại hàng.';
       rerenderParamsCard();
@@ -226,13 +223,15 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
     onColorPick: (rawHex) => {
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: rawHex, bgMode: 'dark' });
       if (modelRoot) applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });
-      syncContrastBadge(); updateLaunchAndMeta();
+      tagCtrl?.syncTags?.(); syncContrastBadge(); updateLaunchAndMeta();
     }
   });
 
   if (mode === 'iso') bindIsoControls();
   bindParamInputs();
 
+  if (mode === 'iso') anatomyCtrl = bindAcademyAnatomyControls({ backdrop, THREE, renderer, controls, camera, getModelRoot: () => modelRoot, getSpec: () => spec, isEn });
+  tagCtrl = bindAcademyMaritimeTagControls({ backdrop, THREE, scene, camera, renderer, getSpec: () => spec, getVariant: () => variant, getPaintHex: () => selectedColor, isEn, onAfterAttach: () => anatomyCtrl?.rebuild?.() });
   const cageBtn = q('[data-ac3d-cage]');
   cageBtn?.addEventListener('click', () => {
     showCage = !showCage;

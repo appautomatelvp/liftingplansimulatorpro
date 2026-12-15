@@ -141,7 +141,7 @@ function buildTransformerMesh(THREE, MATS, group, L, W, H) {
 export function buildCargoMeshCore(type, L, W, H, ctx) {
   const {
     THREE, MATS, GFX, state, customCargoMeshes, applyCADFeatureEdges,
-    addIsoFamily, addCorrugatedShell, addRealisticCar, addRealisticShip
+    addCorrugatedShell, addRealisticCar, addRealisticShip
   } = ctx;
   const group = new THREE.Group();
   group.name = CARGO_MESH_NAMES[type] || `Cargo_${type}`;

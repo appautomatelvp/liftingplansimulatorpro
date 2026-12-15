@@ -21,6 +21,7 @@ $BlockedRoots = @(
     "C:", "D:", "E:",
     "D:\APP PROJECT",
     "D:\APP PROJECT\PHUONG PROJECT",
+    "D:\APP PROJECT\PHUONG PROJECT\APP1",
     "D:\APP PROJECT\CMIT"
 )
 if ($BlockedRoots -contains $ProjectRoot) {
@@ -37,13 +38,15 @@ $BackupDir = Join-Path $ProjectRoot "_BACKUPS_LOCAL"
 if (-not (Test-Path $BackupDir)) { New-Item -ItemType Directory -Path $BackupDir | Out-Null }
 $ZipPath = Join-Path $BackupDir "${ProjectName}-${Stamp} (${CleanMode} - ${CleanFeature}).zip"
 
-Write-Host "[1/3] Nén backup (bỏ qua node_modules/.git/_BACKUPS_LOCAL/_HANDOVER_EXPORT)..." -ForegroundColor Yellow
-$Exclude = @("node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", ".next", ".vercel", ".wrangler", "playwright-report", "test-results", "coverage")
+Write-Host "[1/3] Nén backup (bỏ qua node_modules/.git/_second_brain/_BACKUPS_LOCAL/_HANDOVER_EXPORT)..." -ForegroundColor Yellow
+$Exclude = @("node_modules", ".git", "dist", "build", "_BACKUPS_LOCAL", "_HANDOVER_EXPORT", "_EXTERNAL_REVIEW", "_KIT_UPGRADE_SYNC", "_KIT_INBOX_DIFF", "_second_brain", ".next", ".vercel", ".wrangler", "playwright-report", "test-results", "coverage")
 
 function Get-BackupFiles($dir) {
     foreach ($item in (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
         if ($item.PSIsContainer) {
-            if ($Exclude -notcontains $item.Name) { Get-BackupFiles $item.FullName }
+            if ($Exclude -contains $item.Name) { continue }
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            Get-BackupFiles $item.FullName
         } else { $item }
     }
 }
@@ -78,18 +81,21 @@ if (-not (Test-Path (Join-Path $ProjectRoot ".gitignore"))) {
     Write-Host "DỪNG phần Git: thiếu .gitignore (sợ commit nhầm file key). ZIP vẫn đã lưu xong." -ForegroundColor Red
     exit 1
 }
-if (-not (Test-Path (Join-Path $ProjectRoot ".git"))) { git init -b main | Out-Null }
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+if (-not (Test-Path (Join-Path $ProjectRoot ".git"))) { git init -b main 2>$null | Out-Null }
 
-$Current = (git branch --show-current)
+$Current = (git branch --show-current 2>$null)
 $Branch = "draft/${CleanFeature}-${Stamp}"
 if ($Current -eq "main" -or $Current -eq "master" -or [string]::IsNullOrEmpty($Current)) {
-    git checkout -b $Branch
+    git checkout -b $Branch 2>$null | Out-Null
 }
 $dirty = git status --porcelain 2>$null
 if ($dirty) {
-    git add -A
+    git add -A 2>$null
     git commit -m "Snapshot ${Stamp} (${CleanMode}): truoc khi lam ${CleanFeature}" 2>$null | Out-Null
 }
+$ErrorActionPreference = $prevEAP
 
 Write-Host "[3/3] Xong." -ForegroundColor Yellow
 Write-Host "HOÀN TẤT. Đang đứng ở nhánh: $(git branch --show-current)  (nhánh chính được giữ nguyên)" -ForegroundColor Green

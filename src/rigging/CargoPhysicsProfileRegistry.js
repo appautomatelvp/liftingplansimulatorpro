@@ -219,7 +219,12 @@ export function syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup
   const cradle = activeCargoVisual.userData?._groundCradleGroup || activeCargoVisual.getObjectByName?.('PipeGroundCradles');
   if (!cradle) return;
   activeCargoVisual.userData._groundCradleGroup = cradle;
-  const restY = groundY + (Number(state?.H) || 2.2) * 0.5;
+  const isTransport = Boolean(state?.transportMode && state.transportMode !== 'none');
+  const dunnageH = Number(state?.dunnageH || state?.jobsite?.dunnageH) || 0.15;
+  const seatY = isTransport
+    ? Math.max(groundY, Number(state?.transportSupportY) || 0, Number(phy?._v80SupportY) || 0)
+    : Math.max(groundY, Number(phy?._v80SupportY) || 0, 0.004 + dunnageH + 0.004);
+  const restY = seatY + (Number(state?.H) || 2.2) * 0.5;
   const invQ = phy.cargoQuat.clone().invert();
   const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((Number(state?.cargoYawDeg) || 0) * Math.PI) / 180);
   const targetW = new THREE.Vector3(0, restY, 0);

@@ -1,176 +1,163 @@
-// @purpose: Dựng mô hình 3D ngáng chụp container STS (CAD/Procedural, Twin-Lift, Khung quá khổ OHF 20/40/45ft, chân twistlock & ma ní)
+// @purpose: Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes)
 import { isStsOhfActive } from '../../../core/OhfSpecs.js';
-import { mountOhfFrameUnderSts } from '../../../graphics/OhfFrameLoader.js';
+import {
+  STS_SUITE_ISO, STS_SUITE_MODES,
+  computeStsTargets, normalizeStsFleet, normalizeStsSizeMode
+} from '../../../core/sts/StsSuiteSpecs.js';
+import { createIsoStsSpreader } from '../../../graphics/StsSpreaderIsoBuilder.js';
+
+const CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+
+function resolveActiveFleet(state) {
+  if (state?.stsFleetFamily) return normalizeStsFleet(state.stsFleetFamily);
+  if (isStsOhfActive(state)) return 'ohf';
+  return 'twin_sts';
+}
+
+function resolveActiveMode(state, ft) {
+  if (state?.stsIsoMode) return normalizeStsSizeMode(state.stsIsoMode);
+  if (state?.stsTwinLift) return '2x20ft_cell';
+  return normalizeStsSizeMode(ft || state?.stsSizeFt || 40);
+}
+
+function buildTandemCompanionLane(THREE, targets, cargoH) {
+  const grp = new THREE.Group();
+  grp.name = 'Tandem_Lane2_Companion_Cargo';
+  const matBody = new THREE.MeshStandardMaterial({ color: 0x135d47, metalness: 0.34, roughness: 0.56 });
+  const matCast = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.36 });
+  const H = Math.max(1.2, Number(cargoH) || 2.591);
+  const W = STS_SUITE_ISO.WIDTH_EXT;
+  const laneZ = targets.tandemZ;
+
+  const addBox = (len, cx) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(len, H, W), matBody);
+    b.position.set(cx, -H * 0.5, laneZ);
+    b.castShadow = true; b.receiveShadow = true;
+    grp.add(b);
+    const xOff = len * 0.5 - STS_SUITE_ISO.END_OFFSET_X;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const cc = new THREE.Mesh(new THREE.BoxGeometry(0.178, 0.118, 0.162), matCast);
+      cc.position.set(cx + sx * xOff, -0.059, laneZ + sz * STS_SUITE_ISO.Z_TWISTLOCK);
+      grp.add(cc);
+    }
+  };
+
+  if (targets.isTwin) {
+    const len20 = STS_SUITE_MODES['20ft'].extL;
+    const cx = targets.gap * 0.5 + len20 * 0.5;
+    addBox(len20, -cx); addBox(len20, cx);
+  } else {
+    addBox(STS_SUITE_MODES[targets.effMode]?.extL || 12.192, 0);
+  }
+  return grp;
+}
+
+function syncTandemCompanionLane(THREE, suiteGroup, fleet, targets, cargoH) {
+  const prev = suiteGroup.getObjectByName('Tandem_Lane2_Companion_Cargo');
+  if (prev) {
+    prev.traverse((o) => {
+      if (o.geometry?.dispose) o.geometry.dispose();
+      if (o.material?.dispose) o.material.dispose();
+    });
+    suiteGroup.remove(prev);
+  }
+  if (fleet === 'tandem_sts') {
+    suiteGroup.add(buildTandemCompanionLane(THREE, targets, cargoH));
+  }
+}
 
 export function buildStsSpreaderMeshes(deps) {
-    const {
-        THREE, MATS, RIG, state, spreaderRootGroup, customBeamMeshes,
-        resolveStsFitToCargo, addIsoTwistlockFeet, isStsDirectAttach,
-        addPickMark, addJointShackle
-    } = deps;
+  const {
+    THREE, state, spreaderRootGroup,
+    resolveStsFitToCargo, isStsDirectAttach,
+    addPickMark, addJointShackle
+  } = deps;
 
-    const fit = resolveStsFitToCargo();
-    const { outerL, outerW, halfX, halfZ, ft, iso } = fit;
-    const halfOuterX = outerL * 0.5;
-    const halfOuterZ = outerW * 0.5;
-    const targetOuterL = (iso && iso.outerL) || outerL;
-    const targetOuterW = (iso && iso.outerW) || outerW;
-    const targetSpanX = (iso && iso.spanX) || (halfX * 2);
-    const targetSpanZ = (iso && iso.spanZ) || (halfZ * 2);
+  const fit = resolveStsFitToCargo();
+  const { halfX, halfZ, ft } = fit;
+  const fleet = resolveActiveFleet(state);
+  const isoMode = resolveActiveMode(state, ft);
+  const twinGap = Math.max(0.076, Math.min(1.600, Number(state?.stsTwinGapM) || 0.400));
+  const tandemGap = Math.max(0.120, Math.min(1.600, Number(state?.stsTandemGapM) || 0.400));
+  const targets = computeStsTargets(fleet, isoMode, twinGap, tandemGap);
 
-    // Beam pitch = selected STS twistlock centres (not cargo footprint when independent)
-    if (state.gear && state.gear.beam) {
-        state.gear.beam.lengthM = targetSpanX;
-        state.gear.beam.widthM = targetSpanZ;
-    }
+  const cableHang = fleet === 'hook_beam' || fleet === 'headblock'
+    || (typeof isStsDirectAttach === 'function' ? !isStsDirectAttach() : (state.stsAttachMode || 'direct') === 'cable');
+  const flippersDown = state.stsFlippersDown === true;
+  const locked = state.stsTwistlocksLocked !== false;
+  const cfg = {
+    fleet,
+    mode: targets.effMode,
+    twinGap,
+    tandemGap,
+    locked,
+    landed: !cableHang,
+    showHeadblock: true,
+    showRopes: !cableHang,
+    hookSwivel: Number(state?.stsHookSwivelDeg) || 0,
+    weatheringPct: Number(state?.stsWeatheringPct ?? 65),
+    flippers: flippersDown ? 0 : 180
+  };
 
-    const stsKey = state.stsTwinLift
-        ? 'sts_spreader_twin'
-        : (ft <= 20 ? 'sts_spreader_20' : (ft >= 45 ? 'sts_spreader_45' : 'sts_spreader_40'));
-    const stsCad = customBeamMeshes && customBeamMeshes[stsKey];
+  let suite = spreaderRootGroup.userData?.stsSuiteHandle || null;
+  if (suite && suite.group) {
+    suite.setState(cfg, true);
+  } else {
+    const handle = createIsoStsSpreader({ ...cfg, seated: !cableHang, withHeadblock: true });
+    suite = handle.suite;
+  }
 
-    if (stsCad) {
-        const cad = stsCad.clone(true);
-        if (RIG && RIG.calibrateStsCadToIsoEnvelope) {
-            RIG.calibrateStsCadToIsoEnvelope(cad, {
-                outerLength: targetOuterL,
-                outerWidth: targetOuterW,
-                endBeamBottomY: -0.34
-            });
-        } else {
-            cad.updateMatrixWorld(true);
-            const box = new THREE.Box3().setFromObject(cad);
-            const sz = new THREE.Vector3();
-            const c = new THREE.Vector3();
-            box.getSize(sz);
-            box.getCenter(c);
-            cad.position.sub(c);
-            cad.scale.set(targetOuterL / Math.max(0.5, sz.x), 1, targetOuterW / Math.max(0.5, sz.z));
-        }
+  const seatOffsetY = fleet === 'ohf'
+    ? (STS_SUITE_ISO.APP_SEATING_OFFSET_Y - STS_SUITE_ISO.OHF_CLEAR_H)
+    : STS_SUITE_ISO.APP_SEATING_OFFSET_Y;
+  suite.group.position.set(0, seatOffsetY, fleet === 'tandem_sts' ? targets.tandemZ : 0);
+  syncTandemCompanionLane(THREE, suite.group, fleet, targets, state?.H);
 
-        // Hide CAD twistlocks — procedural feet sit on exact ISO hole centres
-        cad.traverse(o => {
-            const n = `${o.name || ''} ${o.material?.name || ''}`.toLowerCase();
-            if (n.includes('twistlock')) {
-                o.visible = false;
-                return;
-            }
-            if (!o.isMesh) return;
-            o.castShadow = true;
-            o.receiveShadow = true;
-            o.userData.gearKind = 'member';
-            o.userData.memberId = 'spreader_main';
-            o.userData.memberBody = true;
-        });
+  suite.group.traverse((o) => {
+    if (!o.isMesh || o.userData.memberId === 'spreader_main') return;
+    o.userData.gearKind = 'member';
+    o.userData.memberId = 'spreader_main';
+    o.userData.memberBody = true;
+  });
+  if (suite.group.parent !== spreaderRootGroup) spreaderRootGroup.add(suite.group);
 
-        // Calibration for STS Twin-Lift center mechanism: align twin center modules with X = ±0.1405m
-        if (state.stsTwinLift) {
-            cad.traverse(child => {
-                if (!child.isMesh || !child.geometry) return;
-                const n = (child.name || '').toLowerCase();
-                if (n.includes('twinlift_center_module')) {
-                    const pos = child.geometry.attributes.position;
-                    if (pos && !child.userData._twinFitted) {
-                        let needsShift = false;
-                        for (let i = 0; i < pos.count; i++) {
-                            const x = pos.getX(i);
-                            if (x < -0.28 && x > -0.6) { needsShift = true; break; }
-                        }
-                        if (needsShift) {
-                            for (let i = 0; i < pos.count; i++) {
-                                const x = pos.getX(i);
-                                if (x < -0.22 && x > -0.6) pos.setX(i, x + 0.1995);
-                                else if (x > 0.22 && x < 0.6) pos.setX(i, x - 0.1995);
-                            }
-                            pos.needsUpdate = true;
-                            child.geometry.computeBoundingBox();
-                        }
-                        child.userData._twinFitted = true;
-                    }
-                }
-            });
-        }
+  const rawLugs = suite.getActiveLiftingPointsLocal(seatOffsetY);
+  const cornerLugs = fleet === 'hook_beam'
+    ? rawLugs.filter((p) => p.role === 'aux_lug')
+    : (fleet === 'tandem_sts' ? rawLugs.filter((p) => p.lane === 0) : rawLugs);
+  const lugsLocal = cornerLugs.map((p) => (fleet === 'tandem_sts' ? { ...p, z: +(p.z + targets.tandemZ).toFixed(4) } : p));
 
-        if (!(RIG && RIG.calibrateStsCadToIsoEnvelope)) {
-            const box3 = new THREE.Box3().setFromObject(cad);
-            cad.position.y -= (box3.min.y + 0.34);
-        }
+  if (state.gear?.beam) {
+    state.gear.beam.lengthM = +(targets.xOuter * 2).toFixed(4);
+    state.gear.beam.widthM = +(STS_SUITE_ISO.Z_TWISTLOCK * 2).toFixed(4);
+    state.gear.beam.weightT = targets.tareT;
+    state.gear.beam.swlT = targets.swlT;
+  }
+  state.stsFleetFamily = fleet;
+  state.stsIsoMode = targets.effMode;
+  state.stsFleetTareT = targets.tareT;
+  state.stsFleetSwlT = targets.swlT;
+  state.stsLiftingPointsLocal = lugsLocal;
 
-        cad.userData.gearKind = 'member';
-        cad.userData.memberId = 'spreader_main';
-        cad.userData.memberBody = true;
-        spreaderRootGroup.add(cad);
-    } else {
-        const yellow = MATS.spreaderYellow || MATS.yellowHazard;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(outerL * 0.52, 0.55, 0.85), yellow);
-        bar.userData.gearKind = 'member';
-        bar.userData.memberId = 'spreader_main';
-        bar.userData.memberBody = true;
-        spreaderRootGroup.add(bar);
-        [-1, 1].forEach(sx => {
-            const end = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, Math.min(2.438, outerW)), yellow);
-            end.position.set(sx * (halfOuterX - 0.275), -0.09, 0);
-            end.userData.gearKind = 'member';
-            end.userData.memberId = sx > 0 ? 'endPlus' : 'endMinus';
-            end.userData.memberBody = true;
-            spreaderRootGroup.add(end);
-        });
-        if (state.stsTwinLift) {
-            [-1, 1].forEach(sx => {
-                const midBlock = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.45, outerW), yellow);
-                midBlock.position.set(sx * 0.1405, -0.05, 0);
-                midBlock.userData.gearKind = 'member';
-                midBlock.userData.memberId = sx > 0 ? 'twinCenterPlus' : 'twinCenterMinus';
-                midBlock.userData.memberBody = true;
-                spreaderRootGroup.add(midBlock);
-            });
-        }
-    }
+  spreaderRootGroup.userData.stsSuiteHandle = suite;
+  spreaderRootGroup.userData.isoStsHandle = suite;
+  spreaderRootGroup.userData.stsFleetFamily = fleet;
+  spreaderRootGroup.userData.stsIsoMode = targets.effMode;
+  spreaderRootGroup.userData.stsTareT = targets.tareT;
+  spreaderRootGroup.userData.stsSwlT = targets.swlT;
+  spreaderRootGroup.userData.liftingPointsLocal = lugsLocal;
 
-    // Corner locator pads: guarantee yellow reaches exactly ±outer/2 even if CAD drifts
-    {
-        const yellow = MATS.spreaderYellow || MATS.yellowHazard;
-        const pads = new THREE.Group();
-        pads.name = 'STS_OuterCornerPads';
-        [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach((s, i) => {
-            const pad = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.22), yellow);
-            pad.position.set(s[0] * (halfOuterX - 0.11), -0.18, s[1] * (halfOuterZ - 0.11));
-            pad.userData.gearKind = 'member';
-            pad.userData.memberId = 'spreader_main';
-            pad.userData.memberBody = true;
-            pad.name = `OuterCorner_${i}`;
-            pads.add(pad);
-        });
-        spreaderRootGroup.add(pads);
-    }
+  const hangX = cableHang ? (fit.cargoHalfX != null ? fit.cargoHalfX : halfX) : targets.xOuter;
+  const hangZ = cableHang ? (fit.cargoHalfZ != null ? fit.cargoHalfZ : halfZ) : STS_SUITE_ISO.Z_TWISTLOCK;
+  addPickMark(hangX, 0, hangZ, 'corner0');
+  addPickMark(-hangX, 0, hangZ, 'corner1');
+  addPickMark(-hangX, 0, -hangZ, 'corner2');
+  addPickMark(hangX, 0, -hangZ, 'corner3');
 
-    addIsoTwistlockFeet(spreaderRootGroup, halfX, halfZ, -0.32, state.stsTwinLift);
-    if (isStsOhfActive(state)) {
-        mountOhfFrameUnderSts({ THREE, spreaderRootGroup, ft, stsUndersideY: -0.34 });
-    }
-    if (RIG && RIG.applyBrommaStsChassisFinish) {
-        RIG.applyBrommaStsChassisFinish(THREE, spreaderRootGroup, {
-            outerL: targetOuterL, outerW: targetOuterW, halfX, halfZ
-        });
-    }
-
-    const cableHang = typeof isStsDirectAttach === 'function'
-        ? !isStsDirectAttach()
-        : (state.stsAttachMode || 'direct') === 'cable';
-    const hangX = cableHang ? (fit.cargoHalfX != null ? fit.cargoHalfX : halfX) : halfX;
-    const hangZ = cableHang ? (fit.cargoHalfZ != null ? fit.cargoHalfZ : halfZ) : halfZ;
-
-    addPickMark(hangX, 0, hangZ, 'corner0');
-    addPickMark(-hangX, 0, hangZ, 'corner1');
-    addPickMark(-hangX, 0, -hangZ, 'corner2');
-    addPickMark(hangX, 0, -hangZ, 'corner3');
-
-    if (cableHang) {
-        [
-            [halfX, halfZ, 0], [-halfX, halfZ, 1],
-            [-halfX, -halfZ, 2], [halfX, -halfZ, 3]
-        ].forEach(row => {
-            addJointShackle(row[0], -0.28, row[1], 'spreader_main', { role: 'leg', index: row[2] });
-        });
-    }
+  if (cableHang && lugsLocal.length >= 4) {
+    CORNER_SIGNS.forEach(([sx, sz], idx) => {
+      const pt = lugsLocal.find((p) => p.xSide === sx && p.zSide === sz) || lugsLocal[idx];
+      addJointShackle(pt.x, pt.y, pt.z, 'spreader_main', { role: 'leg', index: idx });
+    });
+  }
 }

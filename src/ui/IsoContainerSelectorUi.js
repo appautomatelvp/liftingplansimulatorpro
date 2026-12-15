@@ -1,21 +1,10 @@
 // @purpose: Điều khiển bộ chọn 10 Họ · 35 Mã Container ISO (46 mẫu .glb), 3 kiểu biến thể ngữ cảnh, khóa kích thước ISO 668 & Màu sơn thông minh WCAG 2.1 trong Tab 1
 import {
-  ISO_CONTAINER_CATALOG,
-  getIsoFamilyById,
-  getIsoContainerSpec,
-  resolveIsoSpecFromState
+  ISO_CONTAINER_CATALOG, getIsoFamilyById, getIsoContainerSpec, resolveIsoSpecFromState
 } from '../core/IsoContainerCatalog.js';
+import { resolveContrastInkHex, computeContrastRatio, applyContainerPaintAndContrast } from '../graphics/ContainerPaintAndContrast.js';
 import {
-  resolveContrastInkHex,
-  computeContrastRatio,
-  applyContainerPaintAndContrast
-} from '../graphics/ContainerPaintAndContrast.js';
-import {
-  detectSceneBgMode,
-  getSmartPaletteForContainer,
-  isColorAllowedForContext,
-  resolveSmartColorForContext,
-  getColorPolicyNotice
+  detectSceneBgMode, getSmartPaletteForContainer, isColorAllowedForContext, resolveSmartColorForContext, getColorPolicyNotice
 } from '../graphics/SmartContainerColorPolicy.js';
 import { renderIsoSelectorHtml, isOpenTopCargoOverHeightUi, resetBeamAndSlingForIsoChange, scheduleUrlIsoBoot } from './IsoFamilyTabsUi.js';
 import { animateFlatRackEndWalls, animateFlatRackWallBlockedBounce, syncOpenTopRoofBows } from '../graphics/FlatRackWallAnimator.js';
@@ -46,10 +35,7 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const scene = win.sceneRenderer?.scene;
     const holder = scene?.getObjectByName?.('isoContainerGlbHolder');
     if (holder) {
-      applyContainerPaintAndContrast(holder, st.containerColor, {
-        category: spec?.category,
-        tankFrameOnly: !!spec?.tankFrameOnly
-      });
+      applyContainerPaintAndContrast(holder, st.containerColor, { category: spec?.category, tankFrameOnly: !!spec?.tankFrameOnly });
       win.sceneRenderer?.render?.(1 / 60);
     }
   };
@@ -107,20 +93,10 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     }
 
     const bgMode = detectSceneBgMode();
-    st.containerColor = resolveSmartColorForContext({
-      category: spec.category,
-      currentColor: color !== undefined ? color : st.containerColor,
-      bgMode
-    });
-
-    win.syncIsoDimensionLockUi?.();
-    win.syncOogCargoUI?.(changedCode);
-    api.rebuildCargoAndRig?.(true);
-    win.resetToInitialPreLiftState?.();
-    win.SafeLiftUnifiedPhysics?.reset?.();
-    win.dispatchEvent(new CustomEvent('safelift:cargo-changed', {
-      detail: { cargoType: st.cargoType, isoCode: st.isoCode }
-    }));
+    st.containerColor = resolveSmartColorForContext({ category: spec.category, currentColor: color !== undefined ? color : st.containerColor, bgMode });
+    win.syncIsoDimensionLockUi?.(); win.syncOogCargoUI?.(changedCode);
+    api.rebuildCargoAndRig?.(true); win.resetToInitialPreLiftState?.(); win.SafeLiftUnifiedPhysics?.reset?.();
+    win.dispatchEvent(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: st.cargoType, isoCode: st.isoCode } }));
     setTimeout(() => applyPaintLive(st.containerColor, { enforcePolicy: true }), 60);
     renderPanel();
   };
@@ -220,21 +196,29 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
         renderPanel();
       });
     });
-    mount.querySelector('#btn-iso-paint-reset')?.addEventListener('click', () => {
-      applyPaintLive(null, { enforcePolicy: true });
+    mount.querySelector('#btn-iso-paint-reset')?.addEventListener('click', () => { applyPaintLive(null, { enforcePolicy: true }); renderPanel(); });
+    mount.querySelector('#btn-iso-tags-toggle')?.addEventListener('click', () => {
+      const curSt = getState(); if (!curSt) return;
+      curSt.showMaritimeTags = curSt.showMaritimeTags === false;
+      getApi()?.rebuildCargoAndRig?.(true); renderPanel();
+    });
+    mount.querySelector('#btn-iso-tags-rand')?.addEventListener('click', () => {
+      const curSt = getState(); if (!curSt) return;
+      curSt.maritimeTagSeed = (((Number(curSt.maritimeTagSeed) || 101) * 1664525 + 1013904223) >>> 0) % 100000;
+      curSt.showMaritimeTags = true; getApi()?.rebuildCargoAndRig?.(true); renderPanel();
+    });
+    mount.querySelector('#btn-iso-interior-mode')?.addEventListener('click', () => {
+      const curSt = getState(); if (!curSt) return;
+      const order = ['auto', 'cartons', 'wood_crates', 'bulk_grain', 'empty'];
+      curSt.cargoInteriorMode = order[(order.indexOf(curSt.cargoInteriorMode || 'auto') + 1) % order.length];
       renderPanel();
     });
   };
 
   win.addEventListener('safelift:env-preset-changed', () => {
-    const st = getState();
-    const spec = resolveIsoSpecFromState(st);
+    const st = getState(), spec = resolveIsoSpecFromState(st);
     if (st && spec) {
-      const nextColor = resolveSmartColorForContext({
-        category: spec.category,
-        currentColor: st.containerColor,
-        bgMode: detectSceneBgMode()
-      });
+      const nextColor = resolveSmartColorForContext({ category: spec.category, currentColor: st.containerColor, bgMode: detectSceneBgMode() });
       if (nextColor !== st.containerColor) applyPaintLive(nextColor, { enforcePolicy: true });
     }
     renderPanel();

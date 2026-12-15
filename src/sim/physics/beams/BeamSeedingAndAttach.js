@@ -1,5 +1,7 @@
 // @purpose: Khởi tạo vị trí dầm ngáng từ tư thế động học, tọa độ gắn thế giới và cáp bổ sung
 
+import { tierFloorY } from './MultiTierRiggingLayout.js';
+
 export function seedBeamsFromKinematic(deps) {
     const {
         THREE, state, phy, HOOK_MASTER_OFFSET_Y,
@@ -8,12 +10,13 @@ export function seedBeamsFromKinematic(deps) {
         cargoCeilingUnderBeam, depenetrateBeamFromCargo, settleBeamsToUpperBridle
     } = deps;
     if (!phy.beams || !phy.beams.length) return;
-    // Nhớm cáp freeze: keep XY pose, but NEVER allow the beam through the roof.
+    // Nhớm cáp freeze: keep XY pose, but NEVER allow the beam through the roof (STS direct stays flush 0mm).
     if (phy._nhomFreezeSpreader && state.poseLock) {
+        const stsDir = state.beamType === 'container_spreader' && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
         phy.beams.forEach(b => {
             if (b.v) b.v.set(0, 0, 0);
             if (b.w) b.w.set(0, 0, 0);
-            clampBeamAboveCargoRoof(b);
+            if (!stsDir) clampBeamAboveCargoRoof(b);
         });
         return;
     }
@@ -49,7 +52,7 @@ export function seedBeamsFromKinematic(deps) {
         b.q.copy(rig.frameQ);
         b.v.copy(rig.anchorVel);
         b.w.set(0, 0, 0);
-        const floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, rig.spec, b);
+        const floorY = tierFloorY(b, cargoCeilingUnderBeam(b.x.x, b.x.z, rig.spec, b), state.beamType);
         if (rig.clamped || b.x.y < floorY + 0.02) {
             b.x.y = floorY;
             b.isRestingOnCargo = true;

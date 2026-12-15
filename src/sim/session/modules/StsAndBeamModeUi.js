@@ -1,5 +1,9 @@
-// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H (Lifting Beam) và bảng kích thước/chế độ gắp ngáng STS ISO (Trực tiếp / OHF +2.0m / Cáp)
-import { isStsOhfActive, getOhfSpecForFt, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
+// @purpose: Cập nhật giao diện chọn chế độ dầm chữ H và bảng điều khiển Ngáng STS 6 dòng chuẩn ISO (đọc trực tiếp từ StsSuiteSpecs.js)
+import { isStsOhfActive, computeOogOverHeightAboveIsoRoofM, evaluateOhfClearance } from '../../../core/OhfSpecs.js';
+import {
+  STS_SUITE_MODES, computeStsTargets, getStsEquipmentMassSummary, normalizeStsFleet
+} from '../../../core/sts/StsSuiteSpecs.js';
+import { syncStsSuiteControlsUi } from './StsSuiteControlsUi.js';
 
 export function updateLiftingBeamModeUI(state) {
     const isLb = state.beamType === 'lifting_beam';
@@ -25,7 +29,7 @@ export function updateLiftingBeamModeUI(state) {
 }
 
 export function updateStsBeamDimUI(deps) {
-    const { state, isoTwistlockSpan } = deps;
+    const { state } = deps;
     updateLiftingBeamModeUI(state);
     const isSts = state.beamType === 'container_spreader';
     const stsPanel = document.getElementById('sts-size-panel');
@@ -39,31 +43,39 @@ export function updateStsBeamDimUI(deps) {
     if (genPanel) genPanel.classList.toggle('hidden', isSts);
     if (autoFit) autoFit.classList.toggle('hidden', isSts);
     if (title) {
+        const en = state.lang === 'en';
         title.textContent = isSts
-            ? '3.2 Cỡ Ngáng STS — Pitch Twistlock ISO'
-            : '3.2 Kích Thước Dầm Ngáng (Spreader Span)';
+            ? (en ? '3.2 QC / STS Equipment Suite — ISO 668 / 1161' : '3.2 Hệ Thiết Bị QC / STS — Chuẩn ISO 668 / 1161')
+            : (en ? '3.2 Spreader Beam Span' : '3.2 Kích Thước Dầm Ngáng (Spreader Span)');
     }
     if (!isSts) return;
 
+    const fleet = normalizeStsFleet(state.stsFleetFamily || (isStsOhfActive(state) ? 'ohf' : 'twin_sts'));
     const ft = state.stsTwinLift ? 40 : (Number(state.stsSizeFt) || 40);
-    const iso = (typeof isoTwistlockSpan === 'function')
-        ? isoTwistlockSpan(ft)
-        : { spanX: 11.985, spanZ: 2.259 };
+    const modeRaw = state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : ft);
+    const isoTargets = computeStsTargets(fleet, modeRaw, state.stsTwinGapM, state.stsTandemGapM);
+    const massInfo = getStsEquipmentMassSummary(fleet, isoTargets.effMode, state.stsIncludeHeadblock !== false);
+
+    const spanX = +(isoTargets.xOuter * 2).toFixed(3);
+    const spanZ = 2.259;
     const pitchEl = document.getElementById('v-sts-pitch');
     const ftLbl = document.getElementById('v-sts-ft-label');
     const massEl = document.getElementById('v-sts-mass');
-    if (pitchEl) pitchEl.textContent = `${iso.spanX.toFixed(3)} × ${iso.spanZ.toFixed(3)} m`;
+    if (pitchEl) pitchEl.textContent = `${spanX.toFixed(3)} × ${spanZ.toFixed(3)} m`;
+    const modeSpec = STS_SUITE_MODES[isoTargets.effMode];
     if (ftLbl) {
-        ftLbl.textContent = state.stsTwinLift ? '· Twin 2×20 ft' : `· ${ft} ft`;
+        const mLabel = modeSpec ? (state.lang === 'en' ? modeSpec.labelEn : modeSpec.labelVi) : `${ft} ft`;
+        ftLbl.textContent = `· ${isoTargets.equipmentSpec.code} · ${mLabel}`;
     }
-    const ohfOn = isStsOhfActive(state);
+    const ohfOn = isStsOhfActive(state) || fleet === 'ohf';
     if (massEl) {
-        const massT = ft <= 20 ? 8.5 : (ft >= 45 ? 11.2 : 9.5);
-        const ohfSpec = ohfOn ? getOhfSpecForFt(ft) : null;
-        massEl.textContent = ohfSpec
-            ? `Tự trọng: ~${massT.toFixed(1)}t + OHF ${ohfSpec.tareT}t = ${(massT + ohfSpec.tareT).toFixed(1)}t`
-            : `Tự trọng: ~${massT.toFixed(1)} t`;
+        const hbTxt = massInfo.headblockTareT > 0 ? ` + HB ${massInfo.headblockTareT.toFixed(1)}t` : '';
+        const tareLbl = state.lang === 'en' ? 'Tare' : 'Tự trọng';
+        massEl.textContent = `${tareLbl}: ${massInfo.gearTareT.toFixed(1)}t${hbTxt} = ${massInfo.totalTareT.toFixed(1)}t · SWL ${massInfo.swlT}t`;
     }
+
+    syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, () => updateStsBeamDimUI(deps));
+
     document.querySelectorAll('.btn-sts-size').forEach(btn => {
         const btnFt = parseInt(btn.dataset.stsFt, 10);
         const on = !state.stsTwinLift && btnFt === ft;
@@ -78,7 +90,7 @@ export function updateStsBeamDimUI(deps) {
             first.classList.toggle('text-white', !on);
         }
     });
-    const attach = state.stsAttachMode === 'cable' ? 'cable' : (state.stsAttachMode === 'ohf' ? 'ohf' : 'direct');
+    const attach = state.stsAttachMode === 'cable' ? 'cable' : (ohfOn ? 'ohf' : 'direct');
     document.querySelectorAll('.btn-sts-attach').forEach(btn => {
         const key = btn.dataset.stsAttach;
         const on = key === attach;
@@ -104,7 +116,7 @@ export function updateStsBeamDimUI(deps) {
         ohfBar.classList.toggle('hidden', !ohfOn);
         if (ohfOn) {
             const evalRes = evaluateOhfClearance({
-                ft,
+                ft: isoTargets.sizeFt,
                 cargoWeightT: Number(state.weight) || 24,
                 oogTopAboveRoofM: computeOogOverHeightAboveIsoRoofM(state)
             });
@@ -132,9 +144,6 @@ export function updateStsBeamDimUI(deps) {
         if (cableHang) state.stsSizeLinked = false;
         chkLink.checked = state.stsSizeLinked !== false;
         chkLink.disabled = cableHang;
-        chkLink.title = cableHang
-            ? 'Chế độ cáp/xích: ngáng theo lựa chọn người dùng — không đồng bộ với container'
-            : 'Bật: đổi ngáng ↔ container cùng cỡ ISO. Tắt: chỉnh riêng.';
         const linkLab = (typeof chkLink.closest === 'function') ? chkLink.closest('label') : null;
         if (linkLab && linkLab.classList) linkLab.classList.toggle('opacity-50', cableHang);
     }
@@ -144,9 +153,6 @@ export function updateStsBeamDimUI(deps) {
         cableBtn.disabled = blockCable;
         cableBtn.classList.toggle('opacity-40', blockCable);
         cableBtn.classList.toggle('pointer-events-none', blockCable);
-        cableBtn.title = blockCable
-            ? 'Twin-lift chỉ gắp twistlock (8 chốt) — không treo cáp 4 góc ngoài'
-            : 'Ma ní + cáp/xích từ ngáng xuống tai kiện';
     }
 }
 

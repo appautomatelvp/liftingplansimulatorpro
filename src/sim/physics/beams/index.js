@@ -116,3 +116,11 @@ export {
 export {
   runXpbdFrame
 } from './XpbdFrameOrchestrator.js';
+export {
+  isThreeTier,
+  isMultiTier,
+  multiTierGaps,
+  topOriginY,
+  tierFloorY,
+  multiTierStructuralSep
+} from './MultiTierRiggingLayout.js';

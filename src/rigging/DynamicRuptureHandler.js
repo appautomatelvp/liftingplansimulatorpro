@@ -122,8 +122,10 @@ export class DynamicRuptureHandler {
       }
     }
 
+    const isChainMat = String(link.material || '').toLowerCase() === 'chain';
+    const pitchDeduct = isChainMat ? Math.max(0.04, ((link.diameterMm || 20) / 1000) * 3.0) : 0;
     const sim = new BrokenCableWhipSimulator({
-      totalLengthM: link.restLengthM,
+      totalLengthM: Math.max(0.25, link.restLengthM - pitchDeduct),
       breakFraction: 0.5,
       diameterMm: link.diameterMm || 24,
       material: link.material || 'wire',
@@ -131,18 +133,16 @@ export class DynamicRuptureHandler {
     });
     _a.set(link.worldA.x, link.worldA.y, link.worldA.z);
     _b.set(link.worldB.x, link.worldB.y, link.worldB.z);
-    // Cap elastic whip recoil tension so severed stubs drop cleanly under gravity instead of tangling mid-air
-    sim.triggerSnap(_a, _b, Math.min(snapTensionN, 12000));
+    sim.triggerSnap(_a, _b, snapTensionN, { existingTipU: link.existingTipU || null, existingTipL: link.existingTipL || null });
+    if (typeof window !== 'undefined') {
+      const midPt = { x: 0.5 * (_a.x + _b.x), y: 0.5 * (_a.y + _b.y), z: 0.5 * (_a.z + _b.z) };
+      window.SafeLiftDestructionFx?.onSlingRupture?.({ linkId: link.id, material: link.material, breakPos: midPt, tangentDir: { x: _b.x - _a.x, y: _b.y - _a.y, z: _b.z - _a.z }, snapTensionN, diameterMm: link.diameterMm || 20 });
+    }
 
     this.whipSimulators.set(link.id, { link, sim, latest: null });
     const evt = {
-      id: link.id,
-      reason,
-      simTime: +simTime.toFixed(4),
-      snapTensionN: +snapTensionN.toFixed(1),
-      mblN: link.mblN,
-      recoilSpeedMps: +sim.recoilSpeedMps.toFixed(2),
-      storedElasticEnergyJ: +sim.storedElasticEnergyJ.toFixed(1)
+      id: link.id, reason, simTime: +simTime.toFixed(4), snapTensionN: +snapTensionN.toFixed(1),
+      mblN: link.mblN, recoilSpeedMps: +sim.recoilSpeedMps.toFixed(2), storedElasticEnergyJ: +sim.storedElasticEnergyJ.toFixed(1)
     };
     this.events.push(evt);
     onRupture?.(evt);
@@ -207,11 +207,12 @@ export class DynamicRuptureHandler {
       }
     }
 
-    // Track sudden downward velocity arrest on floor impact
+    // Track sudden downward velocity arrest on floor, dunnage, or trailer impact
     const cargoTf = this.bridge.getTransform('cargo');
     const curVy = cargoTf.linvel.y;
-    const onFloor = this.bridge.backend.hasContactBetween('cargo', 'floor');
-    const speedDrop = onFloor && this.prevCargoVelY < -0.5 ? Math.max(0, curVy - this.prevCargoVelY) : 0;
+    const onFloor = this.bridge.backend.hasContactBetween('cargo', 'floor')
+      || Array.from(this.bridge.bodyIds || []).some((id) => (id.startsWith('dunnage_') || id.startsWith('trailer_')) && this.bridge.backend.hasContactBetween('cargo', id));
+    const speedDrop = (onFloor || (curVy - this.prevCargoVelY) > 2.2) && this.prevCargoVelY < -0.5 ? Math.max(0, curVy - this.prevCargoVelY) : 0;
     if (speedDrop > this.peakFloorImpactMps) this.peakFloorImpactMps = speedDrop;
     this.prevCargoVelY = curVy;
 

@@ -3,6 +3,7 @@
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
         function clampHookOutOfSolids() {
+            if (phy.physicsAuthority === 'rapier') return;
             const masterBottomOffset = 0.58; // Outer bottom of red Master Link below phy.hookPos.y
             let minHookY = supportY(phy.hookPos.x, phy.hookPos.z) + masterBottomOffset + 0.02;
 
@@ -190,19 +191,22 @@
                 const stsDirectDown = state.beamType === 'container_spreader'
                     && typeof isStsDirectAttach === 'function'
                     && isStsDirectAttach();
-                const allSlingsSlack = stsDirectDown || (phy.cables || []).every(c => {
+                const beamsRested = stsDirectDown || !(phy.beams && phy.beams.length) || phy.beams.every(b => b.isRestingOnCargo);
+                const allSlingsSlack = stsDirectDown || (beamsRested && (phy.cables || []).every(c => {
                     if (cableIsBroken(c)) return true;
                     const span = attachWorld(c.a).distanceTo(attachWorld(c.b));
-                    return c.slack || span < (c.L0 || 1) - 0.02;
-                });
+                    return span < (c.L0 || 1) - 0.02;
+                }));
                 const prevHookY = phy.hookPos.y;
-                if (phy._setDownActive && phy._setDownFullSlack && !allSlingsSlack && (phy._setDownSlackSteps || 0) < 140) {
-                    phy._setDownSlackSteps = (phy._setDownSlackSteps || 0) + 1;
-                    // Keep paying out slightly on deck until every sling drapes slack (or solid clamp stops hook).
-                    if (phy._setDownSlackSteps > 6 && Math.abs(prevHookY - (phy._setDownLastHookY ?? prevHookY)) < 1e-4) {
-                        phy._setDownSlackSteps = 140;
+                if (phy._setDownActive && phy._setDownFullSlack && !allSlingsSlack && (phy._setDownSlackSteps || 0) < 200) {
+                    if (phy._setDownLastFrame !== phy.simFrame) {
+                        phy._setDownLastFrame = phy.simFrame;
+                        phy._setDownSlackSteps = (phy._setDownSlackSteps || 0) + 1;
+                        if (phy._setDownSlackSteps > 12 && Math.abs(prevHookY - (phy._setDownLastHookY ?? prevHookY)) < 1e-4) {
+                            phy._setDownSlackSteps = 200;
+                        }
+                        phy._setDownLastHookY = prevHookY;
                     }
-                    phy._setDownLastHookY = prevHookY;
                 } else {
                     if (phy._setDownActive && typeof finishSmoothSetDown === 'function') {
                         finishSmoothSetDown();
@@ -215,7 +219,7 @@
             }
             if (!dragging) {
                 maxWinch = Math.min(maxWinch, rising ? rates.up : rates.down);
-                if (phy._setDownActive && lowering && !rising && curClr < 0.45) {
+                if (phy._setDownActive && lowering && !rising && curClr < 0.45 && !(phy._setDownFullSlack && groundedNow)) {
                     maxWinch = Math.min(maxWinch, Math.max(0.14, 0.14 + curClr * 1.55));
                 }
             }
@@ -492,10 +496,15 @@
                 const midP = picksOf('s8midP', 0.70, 'z');
                 const midM = picksOf('s8midM', 0.70, 'z');
                 const bots = ['s8a', 's8b', 's8c', 's8d'].map(id => picksOf(id, 0.16, 'x'));
-                const yTop = 2.2;
-                const yMid = 1.1;
                 const mx = 0.32 * sx;
-                const mz = Math.max(0.35, midP.length * 0.5);
+                const mz = Math.min(Math.max(0.25, (state.W || 2.4) * 0.44), Math.max(0.35, midP.length * 0.5));
+                const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                const hLen = state.hangerSlingLength != null ? state.hangerSlingLength : 2.0;
+                const mtGaps = (mtMod && mtMod.multiTierGaps)
+                    ? mtMod.multiTierGaps(hLen, Math.abs(top.a - mx), Math.abs(midP.a - mz))
+                    : { yMid: Math.max(0.75, hLen * 0.96), yTop: Math.max(1.5, hLen * 1.92) };
+                const yTop = mtGaps.yTop;
+                const yMid = mtGaps.yMid;
                 addBody('s8top', 900, top, 'x', new THREE.Vector3(0, yTop, 0));
                 addBody('s8midP', 320, midP, 'z', new THREE.Vector3(mx, yMid, 0));
                 addBody('s8midM', 320, midM, 'z', new THREE.Vector3(-mx, yMid, 0));
@@ -522,10 +531,15 @@
                 const midP = picksOf('n8midP', 0.26, 'x');
                 const midM = picksOf('n8midM', 0.26, 'x');
                 const lows = ['n8a', 'n8b', 'n8c', 'n8d'].map(id => picksOf(id, 0.14, 'x'));
-                const yTop = 2.2;
-                const yMid = 1.05;
                 const mids = [0.22 * sx, -0.22 * sx];
                 const lowsX = [0.34 * sx, 0.12 * sx, -0.12 * sx, -0.34 * sx];
+                const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                const hLen = state.hangerSlingLength != null ? state.hangerSlingLength : 2.0;
+                const mtGaps = (mtMod && mtMod.multiTierGaps)
+                    ? mtMod.multiTierGaps(hLen, Math.abs(top.a - mids[0]), Math.abs(midP.a - (lowsX[0] - mids[0])))
+                    : { yMid: Math.max(0.75, hLen * 0.96), yTop: Math.max(1.5, hLen * 1.92) };
+                const yTop = mtGaps.yTop;
+                const yMid = mtGaps.yMid;
                 addBody('n8top', 800, top, 'x', new THREE.Vector3(0, yTop, 0));
                 addBody('n8midP', 300, midP, 'x', new THREE.Vector3(mids[0], yMid, 0));
                 addBody('n8midM', 300, midM, 'x', new THREE.Vector3(mids[1], yMid, 0));
@@ -655,16 +669,17 @@
                     });
                 } else {
                     const yTop = 0.22;
-                    const yLow = -0.28;
+                    const padPts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+                        ? state.stsLiftingPointsLocal : null;
+                    const yLow = padPts ? padPts[0].y : -0.1658;
+                    const padX = Math.max(0.5, hangX - 0.035), padZ = 0.875;
                     cables.push({ role: 'upper', index: 1, a: endOf('hook'), b: endOf('body', 'assembly', hangX, yTop, 0) });
                     cables.push({ role: 'upper', index: 0, a: endOf('hook'), b: endOf('body', 'assembly', -hangX, yTop, 0) });
-                    const corners = [
-                        [hangX, hangZ], [-hangX, hangZ], [-hangX, -hangZ], [hangX, -hangZ]
-                    ];
-                    corners.forEach((c, i) => {
+                    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sz], i) => {
+                        const hit = padPts ? padPts.find((p) => p.xSide === sx && p.zSide === sz) : null;
                         cables.push({
                             role: 'leg', index: i,
-                            a: endOf('body', 'assembly', c[0], yLow, c[1]),
+                            a: endOf('body', 'assembly', hit ? hit.x : sx * padX, hit ? hit.y : yLow, hit ? hit.z : sz * padZ),
                             b: endOf('cargo', null, 0, 0, 0, i)
                         });
                     });
@@ -679,7 +694,7 @@
                 const dual = (state.hookCount || 1) >= 2;
                 cables.push({ role: 'upper', index: 1, a: dual ? endOf('hook2') : endOf('hook'), b: endOf('body', 'main', m.a, yLug, 0) });
                 cables.push({ role: 'upper', index: 0, a: endOf('hook'), b: endOf('body', 'main', m.b, yLug, 0) });
-                [[0, m.a, 0.065], [3, m.a, -0.065], [1, m.b, 0.065], [2, m.b, -0.065]].forEach(pair => {
+                [[0, m.a, 0.16], [3, m.a, -0.16], [1, m.b, 0.16], [2, m.b, -0.16]].forEach(pair => {
                     cables.push({ role: 'leg', index: pair[0], a: endOf('body', 'main', pair[1], -yLug, pair[2]), b: endOf('cargo', null, 0, 0, 0, pair[0]) });
                 });
                 return { bodies: bodies, cables: cables, lugs: null };
@@ -1029,8 +1044,10 @@
                     // Lower sling is long enough to remain slack at plumb hang → gravity holds bar vertically under hook.
                     b.x.copy(freeHang);
                 } else if (cargoAirborne || dist >= r1 + r2 - 1e-4) {
-                    const maxReach = (legABroken || legBBroken) ? (dUpAx + 0.55) : r1;
-                    b.x.copy(master).addScaledVector(u, Math.min(maxReach, dist));
+                    const reach = (legABroken || legBBroken)
+                        ? Math.min(dUpAx + 0.55, dist)
+                        : (dist > r1 + r2 ? dist * (r1 / Math.max(1e-4, r1 + r2)) : Math.min(r1, dist));
+                    b.x.copy(master).addScaledVector(u, reach);
                 } else if (dist > Math.abs(r1 - r2) + 1e-4) {
                     // Gravity pulls steel bar to lower circle intersection so upper (r1) & lower (r2) NEVER stretch.
                     const down = new THREE.Vector3(0, -1, 0);
@@ -1090,6 +1107,17 @@
                 const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
                 zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
                 b.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+                if (!legABroken && !legBBroken && cLowA?.a?.local && !b._basketPathReady) {
+                    const locMid = new THREE.Vector3(0, cLowA.a.local.y, 0);
+                    for (let it = 0; it < 3; it++) {
+                        const liveLowA = cLowA.a.local.clone().applyQuaternion(b.q).add(b.x);
+                        const lowExcess = liveLowA.distanceTo(eA) - L_low;
+                        if (!(lowExcess > 0.001)) break;
+                        const liveMid = locMid.clone().applyQuaternion(b.q).add(b.x);
+                        const toMid = eMid.clone().sub(liveMid);
+                        if (toMid.lengthSq() > 1e-6) b.x.addScaledVector(toMid.normalize(), lowExcess + 0.002);
+                    }
+                }
                 b.v.copy(phy.hookVel);
                 b.w.set(0, 0, 0);
 
@@ -1103,7 +1131,9 @@
         function clampBeamAboveCargoRoof(b) {
             if (!b || state.beamType === 'none') return;
             const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
-            const floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+            const rawFloorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloorY, state.beamType) : rawFloorY;
             if (isFinite(floorY) && floorY > -1e5 && b.x.y < floorY) {
                 b.x.y = floorY;
                 if (b.v) b.v.y = Math.max(0, b.v.y);

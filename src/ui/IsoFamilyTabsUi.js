@@ -141,6 +141,14 @@ export function renderIsoSelectorHtml({
         <div class="flex items-center gap-1.5 flex-wrap">
           ${swatchesHtml}
           <button type="button" id="btn-iso-paint-reset" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">↺ ${isEn ? 'Auto' : 'Chuẩn'}</button>
+          <button type="button" id="btn-iso-tags-toggle" class="px-1.5 py-0.5 rounded text-[9px] ${st?.showMaritimeTags !== false ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-slate-800 text-slate-400 border-slate-600'} border">🏷️ ${isEn ? (st?.showMaritimeTags !== false ? 'Tags: ON' : 'Tags: OFF') : (st?.showMaritimeTags !== false ? 'Tem: BẬT' : 'Tem: TẮT')}</button>
+          <button type="button" id="btn-iso-tags-rand" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">🎲 ${isEn ? 'Random Tags' : 'Đổi tem'}</button>
+          <button type="button" id="btn-iso-interior-mode" class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600">📦 ${(() => {
+            const m = st?.cargoInteriorMode || 'auto';
+            const mapVi = { auto: 'Ruột: Tự động', cartons: 'Ruột: Các-tông', wood_crates: 'Ruột: Kiện gỗ', bulk_grain: 'Ruột: Hàng rời', empty: 'Ruột: Rỗng' };
+            const mapEn = { auto: 'Inside: Auto', cartons: 'Inside: Cartons', wood_crates: 'Inside: Crates', bulk_grain: 'Inside: Bulk', empty: 'Inside: Empty' };
+            return (isEn ? mapEn[m] : mapVi[m]) || (isEn ? mapEn.auto : mapVi.auto);
+          })()}</button>
         </div>
       </div>
     </div>

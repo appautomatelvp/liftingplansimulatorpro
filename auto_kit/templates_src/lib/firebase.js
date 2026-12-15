@@ -1,4 +1,5 @@
-// [LOCKED] - CHUẨN KHỞI TẠO FIREBASE CHỐNG RỚT 4G & ĐA TAB (V4.5)
+// [LOCKED] - CHUẨN KHỞI TẠO FIREBASE CHỐNG RỚT 4G & ĐA TAB (V7.6)
+// @purpose: Khởi tạo Firebase Auth/Firestore/Storage đa tab, Long Polling 4G và helper đường dẫn chuẩn
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import {

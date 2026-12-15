@@ -1,0 +1,166 @@
+﻿diff --git a/e2e/aaa_reality_matrix_audit.spec.js b/e2e/aaa_reality_matrix_audit.spec.js
+index c487b83..b05bcfc 100644
+--- a/e2e/aaa_reality_matrix_audit.spec.js
++++ b/e2e/aaa_reality_matrix_audit.spec.js
+@@ -63,7 +63,7 @@ test.describe('v7.3 Chặng 1 — 3-Shard Reality Audit (Group A Trailers, Group
+     const trailerRows = [], shots = [];
+ 
+     for (const [tid, meta] of trailers) {
+-      const allowed = ISO_SAMPLES.filter((s) => isTrailerCompatibleWithCargo(tid, s.lenM) && (!meta.tankSpecialist || s.isTank));
++      const allowed = ISO_SAMPLES.filter((s) => isTrailerCompatibleWithCargo(tid, s.lenM, { isIsoContainer: true, isoCode: s.code, isTank: s.isTank, isFlatRack: /^22P|^42P/.test(s.code) }));
+       const cases = allowed.length ? allowed.map((s) => ({ kind: 'iso', code: s.code })) : [{ kind: 'project', code: 'crate_4m' }];
+       for (const c of cases) {
+         await page.evaluate(({ tId, cCase }) => {
+diff --git a/scripts/merge_v73_audit.mjs b/scripts/merge_v73_audit.mjs
+index 594abc2..64e32de 100644
+--- a/scripts/merge_v73_audit.mjs
++++ b/scripts/merge_v73_audit.mjs
+@@ -40,10 +40,10 @@ export function mergeV73AuditReport() {
+   const demoDefects = demoRows.filter((d) => d.violationCount > 0 || (d.cablePens && d.cablePens.length > 0) || d.abnormalSway);
+ 
+   const lines = [
+-    '# BÁO CÁO KIỂM TOÁN HÌNH HỌC 3D THỰC TẾ — SAFELIFT3D v7.3 (CHẶNG 1: ĐỦ 3 NHÓM A + B + C)',
++    '# BÁO CÁO KIỂM TOÁN HÌNH HỌC 3D THỰC TẾ — SAFELIFT3D v7.3A (ĐỦ 3 NHÓM A + B + C)',
+     '',
+     `- **Thời điểm gom báo cáo:** ${new Date().toISOString().replace('T', ' ').slice(0, 19)}`,
+-    '- **Độ phân giải & GPU:** `1920×1080` Intel Arc 130T Direct3D11 (3 shard độc lập `group_A/B/C`, 0 chạm `[LOCK-01..06]`, 0 sửa code app)',
++    '- **Độ phân giải & GPU:** `1920×1080` Intel Arc 130T Direct3D11 (3 shard độc lập `group_A/B/C`, 0 chạm `[LOCK-01..06]`, 0 nới lỏng ngưỡng đo)',
+     `- **Nhóm A (17 Moóc × Container):** ${trailerRows.length} cặp đã soi → **${trailerDefects.length} cặp vi phạm** (xuyên > 2 mm hoặc lệch gù > 5 mm) | ${trailerRows.length - trailerDefects.length} cặp sạch`,
+     `- **Nhóm B (6 Loại Dầm × Khớp nối):** ${beamRows.length} pha đo → **${beamDefects.length} điểm lỗi thép thật** (\`pinToHole > 3mm\`, \`cheekPen > 4mm\` hoặc \`gap > 5mm\`) | ${beamCablePens.length} cáp xuyên vỏ`,
+     `- **Nhóm C (Demo 6 Dầm × 4 Bối cảnh):** ${demoRows.length} tổ hợp đã soi → **${demoDefects.length} tổ hợp có lỗi** | ${demoRows.length - demoDefects.length} tổ hợp PASS`,
+diff --git a/src/debug/AaaAuditGeoHelpers.js b/src/debug/AaaAuditGeoHelpers.js
+index 1074824..ba31691 100644
+--- a/src/debug/AaaAuditGeoHelpers.js
++++ b/src/debug/AaaAuditGeoHelpers.js
+@@ -1,5 +1,5 @@
+ // @purpose: Hàm hình học 3D phụ trợ cho AaaSubMeshAndJointAuditor (Box3 sạch, phân loại vùng thịt moóc, chốt-lỗ ma ní & đâm má thép)
+-const EXCLUDE_CARGO_RX = /Center_of_Gravity|Tension_Force_Vector|Pad_Eye_Lug_Plate|Shackle_Hardware|CoGAxis|CogFace/i;
++const EXCLUDE_CARGO_RX = /Center_of_Gravity|Tension_Force_Vector|Pad_Eye_Lug_Plate|Shackle_Hardware|CoGAxis|CogFace|MaritimeTag|MaritimeDecal|BoltSeal|HangingTag|IsoAnatomy|decal_|Placard|DoorSeal/i;
+ 
+ export const TW_SPAN_BY_L = (L) => (L >= 13.0 ? 13.509 : (L >= 9.0 ? 11.985 : 5.853));
+ 
+@@ -9,7 +9,7 @@ export function getCleanCargoBox(THREE, scene) {
+   root.updateMatrixWorld(true);
+   const box = new THREE.Box3(), mb = new THREE.Box3();
+   const visit = (o) => {
+-    if (!o || !o.visible || EXCLUDE_CARGO_RX.test(o.name || '')) return;
++    if (!o || !o.visible || o.userData?.isDoorAttachedTag || o.userData?.isMaritimeTag || EXCLUDE_CARGO_RX.test(o.name || '')) return;
+     if (o.isMesh && o.geometry && o.userData?.gearKind !== 'shackle') {
+       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+       if (o.geometry.boundingBox) {
+@@ -23,6 +23,26 @@ export function getCleanCargoBox(THREE, scene) {
+   return box.isEmpty() ? null : box;
+ }
+ 
++export function getCleanCargoMeshBoxes(THREE, scene) {
++  const root = scene?.getObjectByName?.('Cargo_Payload_Root');
++  if (!root || !root.visible) return [];
++  root.updateMatrixWorld(true);
++  const boxes = [];
++  const visit = (o) => {
++    if (!o || !o.visible || o.userData?.isDoorAttachedTag || o.userData?.isMaritimeTag || EXCLUDE_CARGO_RX.test(o.name || '')) return;
++    if (o.isMesh && o.geometry && o.userData?.gearKind !== 'shackle') {
++      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
++      if (o.geometry.boundingBox) {
++        const b = new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
++        if (!b.isEmpty() && Number.isFinite(b.min.y)) boxes.push(b);
++      }
++    }
++    if (o.children) for (let i = 0; i < o.children.length; i++) visit(o.children[i]);
++  };
++  visit(root);
++  return boxes;
++}
++
+ export function classifyTrailerPart(mesh, v, trBox, deckY, cargoBox) {
+   const nm = `${mesh.name || ''} ${mesh.parent?.name || ''}`.toLowerCase();
+   if (/tipper|piston|cylinder|hinge/.test(nm)) return 'tipper_frame';
+diff --git a/src/debug/AaaSubMeshAndJointAuditor.js b/src/debug/AaaSubMeshAndJointAuditor.js
+index 23f410d..451e813 100644
+--- a/src/debug/AaaSubMeshAndJointAuditor.js
++++ b/src/debug/AaaSubMeshAndJointAuditor.js
+@@ -1,6 +1,6 @@
+ // @purpose: Đầu dò kiểm toán hình học 3D sub-mesh v7.3 (xuyên thịt moóc, pinToHole/cheekPenetration khớp ma ní, mặt ngồi STS seatingPadY & Macro Lens)
+ import {
+-  TW_SPAN_BY_L, getCleanCargoBox, classifyTrailerPart,
++  TW_SPAN_BY_L, getCleanCargoBox, getCleanCargoMeshBoxes, classifyTrailerPart,
+   distPointToBoxMm, measureShackleJoint
+ } from './AaaAuditGeoHelpers.js';
+ 
+@@ -165,7 +165,7 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE
+       }
+     }
+ 
+-    const cargoSolids = cargoBox ? [cargoBox] : [];
++    const cargoSolids = getCleanCargoMeshBoxes(THREE, scene);
+     for (let i = 0; i < 8; i++) {
+       const pe = scene.getObjectByName(`Pad_Eye_Lug_Plate_LP${i + 1}`);
+       const sh = scene.getObjectByName(`Shackle_Hardware_LP${i + 1}`);
+diff --git a/src/graphics/TransportRigBuilder.js b/src/graphics/TransportRigBuilder.js
+index d3c6691..0555893 100644
+--- a/src/graphics/TransportRigBuilder.js
++++ b/src/graphics/TransportRigBuilder.js
+@@ -165,6 +165,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
+   for (const rig of layout.rigs) {
+     const tf = rig.transform;
+     const rigGroup = new THREE.Group(); rigGroup.name = `TransportRig_${rig.rigId}`;
++    rigGroup.userData.trailerId = rig.trailer?.id || '';
+     rigGroup.position.set(tf.rigPos[0], tf.rigPos[1], tf.rigPos[2]); rigGroup.rotation.y = tf.rigYawRad;
+     root.add(rigGroup);
+     const trailerBody = new THREE.Group(); trailerBody.name = `TransportTrailerBody_${rig.rigId}`;
+@@ -180,7 +181,10 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
+           if (!root.parent || root.userData._transportStamp !== stamp) { disposeTransportObjectTree(trailerObj); disposeTransportObjectTree(tractorObj); disposeTransportObjectTree(adapterObj); return; }
+           trailerBody.remove(ph); disposeTransportObjectTree(ph);
+           if (trailerObj) {
+-            trailerObj.position.set(...tf.trailerLocal); trailerBody.add(trailerObj);
++            trailerObj.position.set(...tf.trailerLocal);
++            if (rig.trailer?.id === 'PORT_BOMB_CART_45FT') trailerObj.scale.x = 1.075;
++            else if (rig.trailer?.id === 'PORT_ROLL_TRAILER_RORO') trailerObj.scale.set(1.095, 1, 1.02);
++            trailerBody.add(trailerObj);
+             hideStaticTrailerTwistlockMeshes(THREE, trailerObj, tf.deckY);
+             if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
+               stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);
+diff --git a/src/rigging/UnifiedShackleSync.js b/src/rigging/UnifiedShackleSync.js
+index 8479477..5c2468a 100644
+--- a/src/rigging/UnifiedShackleSync.js
++++ b/src/rigging/UnifiedShackleSync.js
+@@ -27,6 +27,39 @@ export function getLiveStsCornerLocal(state, index) {
+  * Guarantees ZERO floating shackles (jointLinks & hwMeshes) after cable cuts or Spreader resize (40ft <-> 20ft):
+  * pins every shackle directly to its live Spreader/Cargo lug anchor or drops/hides detached free shackles.
+  */
++/** Resolves the local lug-hole axis (perpendicular to steel lug plate) in spreaderRootGroup coordinates. */
++export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null) {
++  if (beamType === 'basket' || beamType === 'container_spreader' || beamType === 'sts_spreader') {
++    return new THREE.Vector3(1, 0, 0);
++  }
++  if (beamType === 'lifting_beam' && link?.role === 'leg') return new THREE.Vector3(1, 0, 0);
++  return new THREE.Vector3(0, 0, 1);
++}
++
++/**
++ * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y) COPLANAR with a steel lug plate:
++ * - local +X (pin) === holeAxisWorld (0.0 deg skew — never slices through the lug plate!)
++ * - local +Y (bow) === projection of pull dirWorld onto the lug plate plane perpendicular to holeAxisWorld.
++ */
++export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
++  const xAxis = holeAxisWorld.clone();
++  if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
++  else xAxis.normalize();
++
++  const d = dirWorld.clone();
++  if (d.lengthSq() < 1e-8) d.set(0, 1, 0);
++  else d.normalize();
++
++  const yAxis = d.sub(xAxis.clone().multiplyScalar(d.dot(xAxis)));
++  if (yAxis.lengthSq() < 1e-6) {
++    const fb = Math.abs(xAxis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
++    yAxis.crossVectors(fb, xAxis);
++  }
++  yAxis.normalize();
++  const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
++  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
++}
++
+ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLinks = [], attachWorld = null, cargoRootGroup = null } = {}) {
+   const isSts = state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
+   const beamHalfLimitX = isSts

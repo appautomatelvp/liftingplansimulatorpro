@@ -111,6 +111,11 @@
             // Visual & UI Toggles (Mặc định từ đầu: ẨN HẾT cho khung hình 3D sạch gọn tuyệt đối)
             xrayCargo: false,
             showCADEdges: false,
+            showMaritimeTags: true,
+            maritimeTagSeed: 101,
+            transportMode: 'none',
+            transportSeed: 101,
+            transportSupportY: 0,
             showVectors: false,
             showLPLabels: false,
             showCoGLabel: false,

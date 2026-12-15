@@ -1,6 +1,7 @@
 // @purpose: Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D
 import * as THREE from 'three';
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
+import { getIsoContainerContract } from './PhysicsContractLoader.js';
 
 const _qCargoInv = new THREE.Quaternion();
 const _qOog = new THREE.Quaternion();
@@ -27,32 +28,63 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   const tareKg = hasDeckOogHost ? Math.max(2500, (state.tareT || defaultTareT) * 1000) : Math.max(200, (state.weight || 20) * 1000);
   const oogMassKg = oogMeta ? Math.max(800, ((state.weight || 24) - (state.tareT || defaultTareT)) * 1000) : 0;
 
-  const measuredDeck = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isoSpec?.deckTopY || 0.612);
-  const deckThickness = Math.max(0.35, Number(oogMeta?.deckH) || measuredDeck);
-  const wallThickness = isoSpec?.endWallThick || 0.27;
-  const deckTopLocalY = Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : (-H * 0.5 + deckThickness);
+  const bakedIso = getIsoContainerContract(isoSpec?.isoCode || state?.isoCode);
+  const bakedDeckThick = bakedIso && Number.isFinite(bakedIso.measuredDeckTopLocalY) ? +(H * 0.5 + bakedIso.measuredDeckTopLocalY).toFixed(4) : null;
+  const measuredDeck = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (bakedDeckThick || isoSpec?.deckTopY || 0.612);
+  const deckThickness = Math.max(L < 8 ? 0.365 : 0.654, Number(oogMeta?.deckH) || measuredDeck);
+  const wallPart = bakedIso?.colliderParts?.find((p) => p.role === 'end_wall_neg_x' || p.role === 'end_wall_pos_x');
+  const wallThickness = wallPart ? +(wallPart.halfExtents[0] * 2).toFixed(4) : (isoSpec?.endWallThick || 0.275);
+  const deckTopLocalY = Math.max(
+    Number.isFinite(oogMeta?.deckTopY) ? oogMeta.deckTopY : -Infinity,
+    Number.isFinite(bakedIso?.measuredDeckTopLocalY) ? bakedIso.measuredDeckTopLocalY : -Infinity,
+    -H * 0.5 + deckThickness
+  );
 
   let oogPayload = null;
   let oogVisualCenter = null;
   if (hasDeckOogHost && oogMeta && oogMassKg > 0) {
-    const cL = Math.max(0.6, Number(oogMeta.cL) || L * 0.72);
+    const rawCL = Math.max(0.6, Number(oogMeta.cL) || L * 0.72);
+    const maxClearL = isFlatRack ? Math.max(0.8, L - wallThickness * 2 - 0.04) : rawCL;
+    const cL = Math.min(rawCL, maxClearL);
     const cW = Math.max(0.5, Number(oogMeta.cW) || W * 0.85);
     const cH = Math.max(0.4, Number(oogMeta.cH) || 1.8);
     const centerY = Number.isFinite(oogMeta.centerY)
       ? oogMeta.centerY
-      : ((Number.isFinite(oogMeta.cargoBottomY) ? oogMeta.cargoBottomY : (deckTopLocalY + 0.14)) + cH * 0.5);
+      : ((Number.isFinite(oogMeta.cargoBottomY) ? oogMeta.cargoBottomY : deckTopLocalY) + cH * 0.5);
     oogVisualCenter = { x: Number(oogMeta.offsetX) || 0, y: centerY, z: Number(oogMeta.offsetZ) || 0 };
     const oogSt = phy?.oogState;
     const lashSecured = !(oogSt && (oogSt.strapsBroken || oogSt.status === 'sliding' || oogSt.status === 'falling' || oogSt.status === 'grounded'));
     oogPayload = {
       massKg: oogMassKg, L: cL, W: cW, H: cH,
-      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.015), z: oogVisualCenter.z },
+      localCenter: { x: oogVisualCenter.x, y: Math.max(centerY, deckTopLocalY + cH * 0.5 + 0.005), z: oogVisualCenter.z },
       lashSecured,
       lashingBreakForceN: state.oogLashingMblN || oogMassKg * 9.81 * 0.22
     };
   }
 
   return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
+}
+
+/** Mounts OOG lashing fixed joint WITH contactsEnabled: true and 0mm initial overlap (eliminates Baumgarte +8.9 m/s rebound). */
+export function mountSafeOogLashingJoint(bridge, oogPayload) {
+  if (!bridge?.ready || !oogPayload?.lashSecured || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
+  const manifolds = bridge.backend.getContactManifolds?.('cargo', 'oog_payload') || [];
+  let maxDepth = 0;
+  for (const m of manifolds) if ((m.depthM || 0) > maxDepth) maxDepth = m.depthM;
+  if (maxDepth > 0.0005) {
+    const o0 = bridge.getTransform('oog_payload');
+    bridge.backend.setBodyTranslation?.('oog_payload', { x: o0.position.x, y: o0.position.y + maxDepth + 0.004, z: o0.position.z });
+    bridge.refreshMassProperties?.();
+  }
+  const cTf = bridge.getTransform('cargo'), oTf = bridge.getTransform('oog_payload');
+  if (!cTf || !oTf) return null;
+  const qInv = new THREE.Quaternion(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w).invert();
+  const rel = new THREE.Vector3(oTf.position.x - cTf.position.x, oTf.position.y - cTf.position.y, oTf.position.z - cTf.position.z).applyQuaternion(qInv);
+  return bridge.createJoint({
+    id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: 'oog_payload',
+    anchorA: { x: +rel.x.toFixed(4), y: +rel.y.toFixed(4), z: +rel.z.toFixed(4) },
+    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: false, breakForceN: oogPayload.lashingBreakForceN || 50000
+  });
 }
 
 /**

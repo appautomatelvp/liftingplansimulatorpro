@@ -1,4 +1,5 @@
-// [LOCKED] - ĐỒNG BỘ DELTA LÙI 5 PHÚT + DỌN RÁC 30 NGÀY CHỐNG CHÁY QUOTA (V4.5)
+// [LOCKED] - ĐỒNG BỘ DELTA LÙI 5 PHÚT + DỌN RÁC 30 NGÀY CHỐNG CHÁY QUOTA (V7.6)
+// @purpose: Đồng bộ tăng dần từ Firestore kết hợp bộ đệm offline và dọn dữ liệu quá hạn
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { safeReadLocalStore, safeWriteLocalStore } from "./localDataStore.js";
 

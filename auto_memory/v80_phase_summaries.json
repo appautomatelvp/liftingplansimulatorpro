@@ -1,0 +1,173 @@
+{
+  "BEFORE": {
+    "timestamp": "2026-12-15T08:11:17.451Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 1,
+      "fail": 23,
+      "AAA-U1": 1874,
+      "AAA-U2": 2742,
+      "AAA-U3": 1,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 21,
+        "AAA-U2": 16,
+        "AAA-U3": 1,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "AFTER": {
+    "timestamp": "2026-12-15T09:37:28.651Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 12,
+      "fail": 12,
+      "AAA-U1": 133,
+      "AAA-U2": 0,
+      "AAA-U3": 17,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 10,
+        "AAA-U2": 0,
+        "AAA-U3": 3,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "HOLDOUT": {
+    "timestamp": "2026-12-15T09:36:49.750Z",
+    "totals": {
+      "seeds": 12,
+      "pass": 7,
+      "fail": 5,
+      "AAA-U1": 85,
+      "AAA-U2": 0,
+      "AAA-U3": 3,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 5,
+        "AAA-U2": 0,
+        "AAA-U3": 1,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "AFTER_V81": {
+    "timestamp": "2026-12-15T11:01:57.389Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 17,
+      "fail": 7,
+      "AAA-U1": 109,
+      "AAA-U2": 0,
+      "AAA-U3": 0,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 7,
+        "AAA-U2": 0,
+        "AAA-U3": 0,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "HOLDOUT_V81": {
+    "timestamp": "2026-12-15T11:01:44.454Z",
+    "totals": {
+      "seeds": 12,
+      "pass": 8,
+      "fail": 4,
+      "AAA-U1": 29,
+      "AAA-U2": 0,
+      "AAA-U3": 16,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "FINAL_V81": {
+    "timestamp": "2026-12-15T11:34:49.622Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 16,
+      "fail": 8,
+      "AAA-U1": 69,
+      "AAA-U2": 0,
+      "AAA-U3": 4,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 7,
+        "AAA-U2": 0,
+        "AAA-U3": 1,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "HOLDOUT_FINAL_V81": {
+    "timestamp": "2026-12-15T11:34:49.568Z",
+    "totals": {
+      "seeds": 12,
+      "pass": 8,
+      "fail": 4,
+      "AAA-U1": 5,
+      "AAA-U2": 0,
+      "AAA-U3": 29,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 3,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "FINAL_V82": {
+    "timestamp": "2026-12-15T13:18:35.932Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 21,
+      "fail": 3,
+      "AAA-U1": 140,
+      "AAA-U2": 0,
+      "AAA-U3": 32,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  },
+  "SEALED_HOLDOUT_V82": {
+    "timestamp": "2026-12-15T13:18:08.264Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 18,
+      "fail": 6,
+      "AAA-U1": 249,
+      "AAA-U2": 0,
+      "AAA-U3": 34,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 5,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
+  }
+}

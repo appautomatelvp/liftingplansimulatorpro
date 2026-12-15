@@ -16,14 +16,24 @@ import { initCompactHudController } from '../ui/CompactHudController.js';
 import { initHookEnvelopeBridge } from '../ui/HookEnvelopeUiController.js';
 import { initHitchAndPlaybookUi } from '../ui/HitchAndPlaybookUiController.js';
 import { initLiftMissionUi } from '../ui/LiftMissionUiController.js';
+import { initTransportScenarioPanel } from '../ui/TransportScenarioPanel.js';
 import { initDualHookUi } from '../ui/DualHookUiController.js';
 import { initIsoContainerSelectorUi } from '../ui/IsoContainerSelectorUi.js';
+import { initAppAnatomyInspectorBridge } from '../ui/ContainerAnatomyAppBridge.js';
 import { initUnifiedPopupOverhaulController } from '../ui/UnifiedPopupOverhaulController.js';
 import { initFiveTabFlowEnhancer } from '../ui/FiveTabFlowEnhancer.js';
 import { initRiggingEquipmentSvgCards } from '../ui/RiggingEquipmentSvg.js';
 import { initVisualPlanStackSvgEnhancer } from '../ui/VisualPlanStackSvg.js';
 import { initAaaPostAndHdriRig } from '../graphics/AaaPostAndHdriRig.js';
+import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController.js';
+import { initTrailerTwistlockQuickBar } from '../ui/TrailerTwistlockQuickBar.js';
+import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
+import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
+import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
+import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
 import { installDemoModeController } from '../ui/demo/index.js';
+import { installAaaSceneRealityWatchdog } from '../debug/AaaSceneRealityWatchdog.js';
+import { initStructuredDestructionCoordinator } from '../rigging/destruction/index.js';
 
 /**
  * Application boot — wires dependencies, creates runtime, attaches sim bundle,
@@ -37,7 +47,7 @@ export function bootApp(options = {}) {
 
   window.CANNON = CANNON;
   window.CAE = CAE;
-  window.GFX = GFX;
+  window.GFX = Object.assign({}, GFX, { applySubtleFeatureEdges });
   window.RIG = RIG;
   initHookEnvelopeBridge();
 
@@ -82,14 +92,23 @@ export function bootApp(options = {}) {
     runtime.compactHud = initCompactHudController(document, window);
     runtime.hitchPlaybookUi = initHitchAndPlaybookUi(document, window);
     runtime.liftMissionUi = initLiftMissionUi(document, window);
+    runtime.transportPanel = initTransportScenarioPanel(document, window);
     runtime.dualHookUi = initDualHookUi(document, window);
     runtime.isoContainerUi = initIsoContainerSelectorUi(document, window);
+    runtime.anatomyInspector = initAppAnatomyInspectorBridge(document, window);
     runtime.unifiedPopups = initUnifiedPopupOverhaulController(document, window);
     runtime.fiveTabFlow = initFiveTabFlowEnhancer(document, window);
     runtime.riggingSvgCards = initRiggingEquipmentSvgCards(document, window);
     runtime.planStackSvg = initVisualPlanStackSvgEnhancer(document, window);
     runtime.aaaGraphics = initAaaPostAndHdriRig(window, document);
+    runtime.smartDock = initSmartRiggingDockController(document, window);
+    runtime.trailerQuickBar = initTrailerTwistlockQuickBar(document, window);
+    runtime.randomSandboxUi = initRandomScenarioSandboxPanel(document, window);
+    runtime.contrastUi = initVisualContrastPopover(document, window);
     runtime.demo = installDemoModeController({ runtime, doc: document, win: window });
+    runtime.aaaWatchdog = installAaaSceneRealityWatchdog({ runtime, win: window, THREE });
+    runtime.destructionFx = initStructuredDestructionCoordinator({ runtime, win: window });
+    runtime.failureLab = initFailureLabQuickPopover(document, window);
   }
 
   runtime.emit('app:booted', { runtime });

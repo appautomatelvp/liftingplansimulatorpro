@@ -29,9 +29,9 @@
 
 ---
 
-## 3. DÒNG 3: BUỒNG LÁI MÔ PHỎNG KỸ THUẬT & ĐỒ HỌA 3D (`LIFTING PLAN SIMULATOR PRO` / `SafeLift3D`)
+## 3. DÒNG 3: BUỒNG LÁI MÔ PHỎNG KỸ THUẬT & ĐỒ HỌA 3D (`LIFTING PLAN SIMULATOR PRO` / `Industrial 3D Cockpit`)
 - **Triết lý:** Buồng lái kỹ thuật chuyên nghiệp (Industrial CAD / Engineering Dark Cockpit) — khung cảnh 3D chiếm 100% màn hình, các bảng thông số nổi bán trong suốt (`backdrop-blur`), số liệu kỹ thuật thẳng hàng tuyệt đối (`tabular-nums` / `JetBrains Mono`).
-- **Thành phần UI đặc trưng (`SafeLift3D`):**
+- **Thành phần UI đặc trưng (`3D Engineering Cockpit`):**
   - **Analysis HUD (`AnalysisHUD.js`):** Hiển thị trực tiếp trên màn hình 3D các chỉ số sống còn: Tải trọng thực tế (Tấn), Bán kính làm việc (m), Góc nghiêng cáp, Hệ số tải (% Load Chart), Áp lực chân chống (`GroundPressureEngine`).
   - **Đèn báo An toàn 3 cấp:** Xanh (`< 80%` tải cho phép) -> Vàng (`80% - 95%` tiệm cận giới hạn) -> Đỏ nhấp nháy (`> 95%` hoặc vi phạm góc cáp `RiggingRuleEngine`).
   - **Tùy chỉnh Chất lượng Đồ họa (`QUALITY_TIERS`):** Cho phép chuyển đổi mượt giữa `low`, `medium`, `high` để chạy tốt trên cả laptop văn phòng lẫn máy trạm.

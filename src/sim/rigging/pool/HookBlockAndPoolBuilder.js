@@ -218,8 +218,8 @@ export function buildHookAndRiggingPool(deps) {
     spreaderRootGroup.userData.gearIndex = 0;
     scene.add(spreaderRootGroup);
 
-    for (let i = 0; i < 48; i++) {
-        const slingObj = createArticulated3DSling(48, 500);
+    for (let i = 0; i < 36; i++) {
+        const slingObj = createArticulated3DSling(32, 500);
         slingObj.group.name = `Wire_Rope_Sling_${i + 1}`;
         scene.add(slingObj.group);
         sling3DPool.push(slingObj);

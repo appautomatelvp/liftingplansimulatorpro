@@ -35,14 +35,14 @@ function createMockDom() {
 }
 
 describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-Curve & Zero Cargo Reset', () => {
-  it('1. Enforces strict ZERO-REBUILD 7-act timeline, gentle yaw speeds (<=0.15 base) & all 4 camera modes', () => {
+  it('1. Enforces strict ZERO-REBUILD 8-act Full-Track timeline, gentle yaw speeds (<=0.15 base) & all 4 camera modes', () => {
     expect(existsSync(resolve(process.cwd(), 'public/audio/safelift-demo-theme.mp3'))).toBe(true);
-    expect(DEMO_CHAPTERS).toHaveLength(7);
+    expect(DEMO_CHAPTERS).toHaveLength(8);
     let prevT = -1;
     const modes = new Set();
     for (const cue of DEMO_CUES) {
       expect(cue.tSec).toBeGreaterThanOrEqual(prevT);
-      expect(cue.tSec).toBeLessThan(143.5);
+      expect(cue.tSec).toBeLessThan(165.0);
       expect(FORBIDDEN_REBUILD.has(cue.action)).toBe(false);
       expect(cue.params?.cargo).toBeUndefined();
       expect(cue.params?.beam).toBeUndefined();
@@ -220,29 +220,23 @@ describe('Zero-Rebuild 60 FPS Cinematic 3D Demo — Time-Lapse, Frustum-Fit, S-C
     await eng.play(4.0); expect(eng.sampleBeatEnergy().timeSec).toBeGreaterThanOrEqual(4.0); eng.stop();
   });
 
-  it('7. Zero-Rebuild Smooth Ground Slope ramps smoothly at 60 FPS (|Δdeg/frame| < 0.05°) without geometry rebuilds', () => {
-    const siteContainer = { name: 'DunnageSiteAssembly', rotation: { z: 0 }, position: { y: 0 } };
-    const dunnageGroup = { children: [siteContainer], userData: { siteProfile: { padHalfL: 8.0, padHalfW: 2.5, slopeRad: 0, slopeLiftY: 0 } } };
-    const state = { groundSlopeDeg: 0, poseLock: true, L: 19.75 };
-    const poseSpy = vi.fn();
-    let maxStepDeg = 0;
-    let prevDeg = 0;
-    const transitions = createDemoSmoothTransitions({
-      getState: () => state,
-      getPhy: () => ({}),
-      applySlopeFn: (deg, opts) => {
-        const res = setGroundSlopeVisualSmooth(deg, { dunnageGroup, state, applyLockedPose: poseSpy, ...opts });
-        expect(res.rebuiltGeometry).toBe(false);
-        maxStepDeg = Math.max(maxStepDeg, Math.abs(res.angleDeg - prevDeg));
-        prevDeg = res.angleDeg;
-      }
-    });
-    transitions.startSlopeRamp(3.0, 2.2);
-    for (let i = 0; i < 140; i++) transitions.step(1 / 60);
-    expect(state.groundSlopeDeg).toBeCloseTo(3.0, 3);
-    expect(siteContainer.rotation.z).toBeCloseTo(-3.0 * Math.PI / 180, 5);
-    expect(siteContainer.position.y).toBeGreaterThan(0.4);
-    expect(maxStepDeg).toBeLessThan(0.05);
-    expect(poseSpy).toHaveBeenCalled();
+  it('7. Demo v5.5 enforces 0° flat ground throughout 100% of timeline & smooth lateral crane transfer for Transport Mode', () => {
+    for (const cue of DEMO_CUES) {
+      expect(cue.params?.slopeDeg ?? 0).toBe(0);
+    }
+    const state = { groundSlopeDeg: 3.0, transportMode: 'trailer_to_ground', L: 12.192, W: 2.438, H: 2.591, displayOptions: {} };
+    const phy = { hookPos: { x: 0, y: 11, z: 0 }, hookTarget: { x: 0, y: 11, z: 0 }, cargoPos: { x: 0, y: 2.8, z: 0 }, cables: [{ role: 'leg', index: 0, broken: false }] };
+    const actions = createDemoSceneActions({ state, phy });
+    actions.captureWorkspaceSnapshot();
+    expect(state.groundSlopeDeg).toBe(0);
+    actions.execute('setSkyAndSite', { preset: 'sunset', ruler: true });
+    expect(state.groundSlopeDeg).toBe(0);
+    // Lateral smooth transfer moves hook cleanly toward target lane Z
+    const tr = createDemoSmoothTransitions({ getState: () => state, getPhy: () => phy });
+    tr.startLateralTransfer({ targetX: 0, targetZ: 5.5, durSec: 2.0 });
+    for (let i = 0; i < 125; i++) tr.step(1 / 60);
+    expect(phy.hookTarget.z).toBeCloseTo(5.5, 3);
+    actions.restoreWorkspaceSnapshot();
+    expect(state.groundSlopeDeg).toBe(3.0);
   });
 });

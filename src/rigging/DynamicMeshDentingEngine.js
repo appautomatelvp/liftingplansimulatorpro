@@ -96,11 +96,11 @@ export function spawnFloorImpactDecal(scene, worldPos, radiusM = 0.65) {
   }
   const r = Math.max(0.25, Math.min(2.2, radiusM));
   const mesh = new THREE.Mesh(
-    new THREE.RingGeometry(r * 0.12, r, 18),
-    new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.RingGeometry(r * 0.14, r, 24),
+    new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
   );
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(worldPos.x || 0, 0.018, worldPos.z || 0);
+  mesh.position.set(worldPos.x || 0, 0.004, worldPos.z || 0);
   group.add(mesh);
   return mesh;
 }

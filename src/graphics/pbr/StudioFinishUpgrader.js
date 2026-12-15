@@ -5,7 +5,7 @@ export const INDUSTRIAL_FINISH_PROFILES = {
     envMapIntensity: 1.48,
     clearcoat: 0.34,
     clearcoatRoughness: 0.22,
-    underside: 0.52,
+    underside: 0.42,
     distanceFade: null
   },
   painted_steel: {
@@ -17,18 +17,18 @@ export const INDUSTRIAL_FINISH_PROFILES = {
   },
   wire_rope: {
     envMapIntensity: 1.42,
-    underside: 0.50,
+    underside: 0.44,
     distanceFade: [0.07, 0.28],
     roughBoost: 0.12
   },
   forged_chain: {
     envMapIntensity: 1.45,
-    underside: 0.50,
+    underside: 0.44,
     distanceFade: null
   },
   cargo_shell: {
     envMapIntensity: 1.18,
-    underside: 0.62,
+    underside: 0.48,
     distanceFade: [0.10, 0.36],
     roughBoost: 0.08
   }
@@ -62,6 +62,7 @@ function chainShaderPatch(material, keyProp, cacheTag, patcher) {
  * so heavy steel hooks, beams and cargo look physically grounded instead of floating.
  */
 export function applyUndersideShading(material, undersideFactor = 0.55) {
+  if (material?.userData?.__undersideShadeKey) return material;
   const val = Math.max(0.25, Math.min(0.95, Number(undersideFactor) || 0.55));
   const tag = `underside_${val.toFixed(2)}`;
   return chainShaderPatch(material, '__undersideShadeKey', tag, (shader) => {

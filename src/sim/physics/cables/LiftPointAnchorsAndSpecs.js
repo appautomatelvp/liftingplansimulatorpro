@@ -1,4 +1,5 @@
-// @purpose: Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng
+// @purpose: Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng (đồng bộ Pad-Eyes chuẩn ISO của STS.html)
+import { STS_ISO, computeStsLiftingPointsLocal } from '../../../core/StsSpreaderIsoSpecs.js';
 
 export function spreaderLocalAnchor(i, deps) {
     const { THREE, state, tierPlan, memberSpec, getLPBoundingSpan, STS_TWISTLOCK_FOOT_Y, spanBase } = deps;
@@ -15,7 +16,7 @@ export function spreaderLocalAnchor(i, deps) {
     const posZ = i === 0 || i === 1;
     if (type === 'spreader') {
         const m = memberSpec('main');
-        return new THREE.Vector3(posX ? m.a : m.b, -0.22, posZ ? 0.065 : -0.065);
+        return new THREE.Vector3(posX ? m.a : m.b, -0.22, posZ ? 0.16 : -0.16);
     }
     if (type === 'lifting_beam') {
         const { spanX, spanZ } = getLPBoundingSpan();
@@ -36,6 +37,24 @@ export function spreaderLocalAnchor(i, deps) {
         const bar = memberSpec(posX ? 'barPos' : 'barNeg');
         const x = posX ? spanBase().spanX / 2 : -spanBase().spanX / 2;
         return new THREE.Vector3(x, -0.14, posZ ? bar.a : bar.b);
+    }
+    if (type === 'container_spreader') {
+        const sx = posX ? 1 : -1;
+        const sz = posZ ? 1 : -1;
+        const rawPts = Array.isArray(state.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+            ? state.stsLiftingPointsLocal
+            : computeStsLiftingPointsLocal(
+                {
+                    fleet: state.stsFleetFamily || (state.stsAttachMode === 'ohf' ? 'ohf' : 'twin_sts'),
+                    mode: state.stsIsoMode || (state.stsTwinLift ? '2x20ft_cell' : (state.stsSizeFt || 40)),
+                    tandemGap: state.stsTandemGapM,
+                    hasTwinLift: true
+                },
+                STS_ISO.APP_SEATING_OFFSET_Y
+            );
+        const pts = rawPts.filter((p) => p.role !== 'ramshorn');
+        const hitPt = pts.find((p) => p.xSide === sx && p.zSide === sz) || pts[0];
+        if (hitPt) return new THREE.Vector3(hitPt.x, hitPt.y, hitPt.z);
     }
     const { spanX, spanZ } = getLPBoundingSpan();
     const yOff = type === 'container_spreader' ? -0.28 : 0;
@@ -128,6 +147,7 @@ export function placeLiftPoints(deps) {
         legRestLength, getRigSpec, tensionQuaternion, orientPadEyeToPin
     } = deps;
     if (!cargoRootGroup) return;
+    if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.()) return;
     if (typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
         for (let i = 0; i < padEyeMeshes.length; i++) {
             if (padEyeMeshes[i]) padEyeMeshes[i].visible = false;
@@ -148,12 +168,23 @@ export function placeLiftPoints(deps) {
             ? new THREE.Vector3(phy.hookPos.x, phy.hookPos.y + HOOK_MASTER_OFFSET_Y, phy.hookPos.z)
             : slingAnchorWorld(i, computeRigPose(), deps);
         const dir = pathLeaveArrive(anchor, fit.ring, legRestLength(i, getRigSpec())).arrive;
-        const worldQ = tensionQuaternion(fit.ring, fit.ring.clone().add(dir));
         const pinW = fit.ring;
+        const nLoc = (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0);
+        const nWorld = nLoc.clone().applyQuaternion(phy.cargoQuat).normalize();
+        const pinAxis = new THREE.Vector3().crossVectors(dir, nWorld);
+        if (pinAxis.lengthSq() < 1e-6) pinAxis.set(1, 0, 0).applyQuaternion(phy.cargoQuat);
+        else pinAxis.normalize();
+        orientPadEyeToPin(padEyeMeshes[i], nLoc, pinAxis);
+        padEyeMeshes[i].updateMatrixWorld(true);
+        let worldQ;
+        if (deps.RIG && deps.RIG.computeCoplanarShackleQuaternion) {
+            const peHoleW = new THREE.Vector3(0, 0, 1).applyQuaternion(padEyeMeshes[i].getWorldQuaternion(new THREE.Quaternion())).normalize();
+            worldQ = deps.RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleW);
+        } else {
+            worldQ = tensionQuaternion(fit.ring, fit.ring.clone().add(dir));
+        }
         hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
         hwMeshes[i].quaternion.copy(invQ.clone().multiply(worldQ));
-        const pinAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ);
-        orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), pinAxis);
     }
 }
 

@@ -30,7 +30,7 @@ function readDomVal(id, fallback) {
 
 export function readJobsiteVisualConfig(state = {}) {
   const qtyRaw = String(readDomVal('sel-dunnage-qty', state.dunnageQty || '2'));
-  const secStr = String(readDomVal('sel-dunnage-section', state.dunnageSection || '200x200'));
+  const secStr = String(readDomVal('sel-dunnage-section', state.dunnageSection || '120x120'));
   const secParts = secStr.split('x').map(Number);
   const secW = Math.max(0.10, Math.min(0.45, (secParts[0] || 200) / 1000));
   const secH = Math.max(0.10, Math.min(0.45, (secParts[1] || secParts[0] * 1000 || 200) / 1000));
@@ -94,7 +94,8 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   if (!THREE || !dunnageGroup) return null;
   disposeGroupChildren(THREE, dunnageGroup);
   dunnageGroup.name = 'Timber_Dunnage';
-  dunnageGroup.visible = true;
+  const transportUnderCargo = state?.transportMode === 'trailer_to_ground' || state?.transportMode === 'trailer_to_trailer';
+  dunnageGroup.visible = !transportUnderCargo;
 
   const cfg = readJobsiteVisualConfig(state);
   const L = Math.max(1.8, state?.L || 6.0);
@@ -235,12 +236,18 @@ export function evaluateDunnageSupportSurface(worldX, worldZ, dunnageGroup, fall
   const liftY = profile.slopeLiftY || 0;
   const ySlope = liftY - Math.sin(slope) * lx;
   let bestY = Math.max(fallbackBaseY, profile.baseTopY * Math.cos(slope) + ySlope);
-  let onBeam = false;
+  let onBeam = false, minBx = Infinity, maxBx = -Infinity, maxHalfL = 0, spanTopY = bestY;
   for (const b of profile.beams) {
+    minBx = Math.min(minBx, b.cx - b.halfW); maxBx = Math.max(maxBx, b.cx + b.halfW);
+    maxHalfL = Math.max(maxHalfL, b.halfL || 1.2);
+    const candidateY = b.topY * Math.cos(slope) + ySlope + 0.008;
+    if (candidateY > spanTopY) spanTopY = candidateY;
     if (Math.abs(lx - b.cx) <= b.halfW && Math.abs(lz - b.cz) <= b.halfL) {
-      const candidateY = b.topY * Math.cos(slope) + ySlope;
       if (candidateY > bestY) { bestY = candidateY; onBeam = true; }
     }
+  }
+  if (!onBeam && profile.beams.length >= 2 && lx >= minBx && lx <= maxBx && Math.abs(lz) <= maxHalfL) {
+    bestY = Math.max(bestY, spanTopY); onBeam = true;
   }
   const nlx = Math.sin(slope);
   const nly = Math.cos(slope);

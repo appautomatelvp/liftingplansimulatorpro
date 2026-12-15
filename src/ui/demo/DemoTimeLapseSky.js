@@ -142,8 +142,10 @@ export function createAtmosphereTransition({ presetKey = null, skyTime = null, d
   const sel = typeof document !== 'undefined' ? document.getElementById('sel-gfx-preset') : null;
   if (sel && sel.value !== to.presetKey) sel.value = to.presetKey;
   if (em.currentPresetId !== to.presetKey) {
-    // Fast cached envMap/softbox swap (0.05ms once cached); immediately restore `from` lights so fade starts at 0%
-    em.applyPreset(to.presetKey);
+    // Zero-stall Demo cut: NEVER rebuild synchronous PMREM cubemaps mid-Demo (saves ~11s/act on CPU/iGPU); reuse cached envMap if present.
+    em.currentPresetId = to.presetKey;
+    const cachedEnv = em._proceduralEnvCache?.get?.(`${to.presetKey}_${getVietnamTimeInfo().band}`);
+    if (cachedEnv && em.scene) em.scene.environment = cachedEnv;
     if (typeof window !== 'undefined') window._studioTheme?.syncFromPreset?.(to.presetKey);
     applyBlend(em, from, to, 0);
   }
@@ -186,10 +188,17 @@ export function stepAtmosphereTransition(job, dt = 1 / 60) {
   return u >= 1;
 }
 
-/** Staggers PMREM pre-warming across animation frames so Demo scene cuts NEVER stall GPU. */
+/** Staggers PMREM pre-warming across animation frames; skips software WebGL & duplicate passes to prevent CPU stalls. */
 export function prewarmDemoEnvironments(envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
-  if (!em || typeof requestAnimationFrame === 'undefined') return;
+  if (!em || em._demoPrewarmed || typeof requestAnimationFrame === 'undefined') return;
+  em._demoPrewarmed = true;
+  try {
+    const gl = em.renderer?.getContext?.();
+    const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
+    const ren = String((dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl?.getParameter?.(gl.RENDERER)) || '');
+    if (/swiftshader|llvmpipe|software|basic render/i.test(ren)) return;
+  } catch (_) {}
   const presets = ['dark_studio', 'print_plan', 'industrial_daylight', 'sunset', 'night'];
   let idx = 0;
   const origEnv = em.scene?.environment;

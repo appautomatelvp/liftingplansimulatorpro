@@ -53,16 +53,17 @@ export function addModuliftEnd(x, y, memberId, outward, twinLowerEars, deps) {
     taper.position.set(x - outward * 0.16, y, 0);
     tagMember(taper, memberId, deps);
 
-    // End drop box head
-    const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, twinLowerEars ? 0.22 : 0.14), MATS.yellowHazard);
+    // End drop box head (widened for twin YZ lower ears spaced >= 1.6x bowOuterWidth = 320mm)
+    const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, twinLowerEars ? 0.42 : 0.14), MATS.yellowHazard);
     dropBox.position.set(x, y, 0);
     tagMember(dropBox, memberId, deps);
 
-    // Top compression sling lug
+    // Top compression sling lug (XY plate, pin along Z -> swings toward hook along X)
     addLugPlate(x, y + 0.22, 0, memberId, false, deps);
     if (twinLowerEars) {
-        addLugPlate(x, y - 0.22, 0.065, memberId, false, deps);
-        addLugPlate(x, y - 0.22, -0.065, memberId, false, deps);
+        // Twin lower lugs in YZ plane (boreAlongX=true, pin along X -> bows swing freely along ±Z, 0 figure-8 overlap)
+        addLugPlate(x, y - 0.22, 0.16, memberId, true, deps);
+        addLugPlate(x, y - 0.22, -0.16, memberId, true, deps);
     } else {
         addLugPlate(x, y - 0.22, 0, memberId, false, deps);
     }

@@ -1,9 +1,13 @@
 // @purpose: Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%)
 import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { createCc0IndustrialAudio, shouldUseEnterpriseCc0Audio } from './Cc0IndustrialAudio.js';
-import { DEMO_CHAPTERS, DEMO_CUES } from './DemoTimelineScript.js';
+import { DEMO_CHAPTERS, DEMO_CUES, DEFAULT_DEMO_DURATION_SEC, resolveDemoScriptForMode } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
+import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
+import { createTraitDrivenDemoRunner } from './choreography/TraitDrivenDemoRunner.js';
+
+export const DEMO_HUD_THROTTLE_MS = 100;
 
 export function createDemoDirector({
   runtime = null, audioEngine = null, actions = null, cameraRig = null,
@@ -13,10 +17,12 @@ export function createDemoDirector({
   const cc0Audio = createCc0IndustrialAudio();
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
+  const traitRunner = createTraitDrivenDemoRunner({ getState: () => getState(), getPhy: () => getPhy(), getWin: () => (typeof window !== 'undefined' ? window : null), sceneActions, isMuted: () => audioMode === 'muted' });
 
+  let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = DEFAULT_DEMO_DURATION_SEC;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
   let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
-  let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05;
+  let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05, hudUpdateAccum = 0.1;
   let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
   let lastCtx = { camera: null, controls: null, envManager: null };
   let attachedControls = null, attachedCanvas = null, prevMutedSimAudio = null;
@@ -26,7 +32,8 @@ export function createDemoDirector({
 
   const emitState = () => onStateChange?.({
     active, paused, muted: audioMode === 'muted', audioMode, chapterIndex: currentChapterIdx,
-    userOverrideActive: userOverrideChapter === currentChapterIdx, chapters, cue: currentCue
+    userOverrideActive: userOverrideChapter === currentChapterIdx, chapters: activeChapters, cue: currentCue,
+    transportBranchActive, branchId: activeBranchId
   });
 
   const applyAudioMode = (mode) => {
@@ -52,27 +59,14 @@ export function createDemoDirector({
 
   const attachInteractionListeners = (ctx = lastCtx) => {
     const controls = ctx?.controls || null;
-    if (controls && controls !== attachedControls) {
-      attachedControls?.removeEventListener?.('start', markUserCameraOverride);
-      controls.addEventListener?.('start', markUserCameraOverride);
-      attachedControls = controls;
-    }
+    if (controls && controls !== attachedControls) { attachedControls?.removeEventListener?.('start', markUserCameraOverride); controls.addEventListener?.('start', markUserCameraOverride); attachedControls = controls; }
     const canvas = typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : null;
-    if (canvas && canvas !== attachedCanvas) {
-      canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true });
-      canvas.addEventListener('wheel', onCanvasInteract, { passive: true });
-      attachedCanvas = canvas;
-    }
+    if (canvas && canvas !== attachedCanvas) { canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true }); canvas.addEventListener('wheel', onCanvasInteract, { passive: true }); attachedCanvas = canvas; }
   };
-
   const detachInteractionListeners = () => {
     attachedControls?.removeEventListener?.('start', markUserCameraOverride);
-    if (attachedCanvas) {
-      attachedCanvas.removeEventListener('pointerdown', onCanvasInteract);
-      attachedCanvas.removeEventListener('wheel', onCanvasInteract);
-    }
-    attachedControls = null;
-    attachedCanvas = null;
+    if (attachedCanvas) { attachedCanvas.removeEventListener('pointerdown', onCanvasInteract); attachedCanvas.removeEventListener('wheel', onCanvasInteract); }
+    attachedControls = null; attachedCanvas = null;
   };
 
   const reclaimCameraForNewChapter = (nextChapter) => {
@@ -86,7 +80,7 @@ export function createDemoDirector({
     const nextChap = cue.chapter ?? currentChapterIdx;
     if (nextChap !== currentChapterIdx) reclaimCameraForNewChapter(nextChap);
     currentCue = cue;
-    try { sceneActions.execute(cue.action, cue.params || {}); }
+    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); }
     catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
     if (cue.action === 'cutDynamicCable') {
       camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
@@ -95,11 +89,20 @@ export function createDemoDirector({
     emitState();
   };
 
+  const syncTimelineToTrackDuration = (durSec) => {
+    const resolved = resolveDemoScriptForMode(getState() || {}, Math.max(60, Number(durSec) || DEFAULT_DEMO_DURATION_SEC));
+    transportBranchActive = resolved.isTransport; activeBranchId = resolved.branchId;
+    activeCues = resolved.cues; activeChapters = traitRunner.resolveHudChapters(resolved.chapters); scriptDurationSec = resolved.scriptDurationSec;
+    return resolved;
+  };
+
   const start = async (startSec = 0) => {
     if (active) { stop({ restore: true }); return false; }
-    active = true; paused = false; nextCueIdx = 0; currentCue = cues[0] || null;
+    syncTimelineToTrackDuration(audio.getDuration());
+    active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
+    traitRunner.prepareForStart(scriptDurationSec);
 
     sceneActions.captureWorkspaceSnapshot?.(lastCtx);
     snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
@@ -109,83 +112,46 @@ export function createDemoDirector({
 
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && typeof simAudio.setMuted === 'function') prevMutedSimAudio = Boolean(simAudio.muted);
-
-    configureDemoCameraHandsOff(lastCtx);
-    attachInteractionListeners(lastCtx);
+    configureDemoCameraHandsOff(lastCtx); attachInteractionListeners(lastCtx);
     if (shouldUseEnterpriseCc0Audio() && audioMode === 'music') audioMode = 'cc0';
-    await audio.play(startSec);
+    await Promise.race([Promise.resolve(audio.play(startSec)).catch(() => {}), new Promise((r) => setTimeout(r, 120))]);
     applyAudioMode(audioMode);
-
-    while (nextCueIdx < cues.length && cues[nextCueIdx].tSec <= startSec + 0.05) {
-      fireCue(cues[nextCueIdx]);
-      nextCueIdx++;
-    }
-    emitState();
-    return true;
+    while (nextCueIdx < activeCues.length && activeCues[nextCueIdx].tSec <= startSec + 0.05) { fireCue(activeCues[nextCueIdx]); nextCueIdx++; }
+    emitState(); return true;
   };
 
   const togglePause = async () => {
     if (!active) return false;
-    if (paused) { paused = false; await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); }
-    else { paused = true; audio.pause(); cc0Audio.pause(); }
-    emitState();
-    return paused;
+    paused = !paused;
+    if (!paused) { await audio.resume(); if (audioMode === 'cc0') cc0Audio.start(); } else { audio.pause(); cc0Audio.pause(); }
+    emitState(); return paused;
   };
-
-  const toggleMute = () => {
-    const nextMode = audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted';
-    applyAudioMode(nextMode);
-    emitState();
-    return audioMode === 'muted';
-  };
-
-  const cycleAudioMode = () => {
-    const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted'];
-    const next = order[(order.indexOf(audioMode) + 1) % order.length];
-    applyAudioMode(next);
-    emitState();
-    return audioMode;
-  };
-
+  const toggleMute = () => { applyAudioMode(audioMode === 'muted' ? (shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music') : 'muted'); emitState(); return audioMode === 'muted'; };
+  const cycleAudioMode = () => { const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted']; applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]); emitState(); return audioMode; };
   const jumpToChapter = (chapterIndex) => {
-    if (!active || !chapters[chapterIndex]) return false;
-    const ch = chapters[chapterIndex];
+    if (!active || !activeChapters[chapterIndex]) return false;
+    const ch = activeChapters[chapterIndex];
     audio.seek(ch.tSec);
-    let targetIdx = cues.findIndex((c) => c.tSec >= ch.tSec - 0.05);
-    if (targetIdx < 0) targetIdx = 0;
-    nextCueIdx = targetIdx;
+    nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
     reclaimCameraForNewChapter(chapterIndex);
-    if (chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) {
-      sceneActions.execute('trialLift', {});
-    }
-    fireCue(cues[nextCueIdx]);
-    nextCueIdx++;
-    emitState();
-    return true;
+    traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
+    if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});
+    fireCue(activeCues[nextCueIdx]); nextCueIdx++; emitState(); return true;
   };
 
   const stop = ({ restore = true } = {}) => {
     if (!active) return false;
     active = false; paused = false; userOverrideChapter = -1;
-    audio.stop(220);
-    cc0Audio.stop();
-    detachInteractionListeners();
-
-    const st = getState();
-    if (st) st.demoActive = false;
+    audio.stop(220); cc0Audio.stop(); detachInteractionListeners();
+    const st = getState(); if (st) st.demoActive = false;
     if (typeof document !== 'undefined') document.body?.classList?.remove('demo-cinema-active', 'demo-mode-active');
-
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
-    if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') {
-      simAudio.setMuted(prevMutedSimAudio);
-      prevMutedSimAudio = null;
-    }
+    if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') { simAudio.setMuted(prevMutedSimAudio); prevMutedSimAudio = null; }
     if (restore) {
-      try { (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
+      try { traitRunner.stopAndRestore(); (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
       catch (err) { console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err); }
     }
-    emitState();
-    return true;
+    emitState(); return true;
   };
 
   audio.onEnded(() => { if (active) stop({ restore: true }); });
@@ -196,8 +162,12 @@ export function createDemoDirector({
     if (camera) lastCtx.camera = camera;
     if (controls) { lastCtx.controls = controls; attachInteractionListeners(lastCtx); }
     if (userOverrideChapter === currentChapterIdx) return { overridden: true, chapterIndex: currentChapterIdx };
+    const baseCue = currentCue || activeCues[0] || {};
+    const presetOv = sceneActions.getActiveCameraPresetOverride?.() || null;
+    const effCue = presetOv ? { ...baseCue, camPreset: presetOv, focusMode: presetOv === 'TWISTLOCK_MACRO' ? 'twistlock' : (presetOv === 'TOUCHDOWN_PRECISION' ? 'touchdown' : baseCue.focusMode) } : baseCue;
     return camRig.step({
-      dt, paused, cue: currentCue || cues[0], beat: lastBeat,
+      dt, paused, cue: effCue, beat: lastBeat,
+      shotOverride: traitRunner.getCurrentShotOverride({ userOverriding: userOverrideChapter === currentChapterIdx }),
       camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
     });
   };
@@ -216,25 +186,48 @@ export function createDemoDirector({
 
     const beat = audio.sampleBeatEnergy();
     lastBeat = beat;
-    const t = beat.timeSec, duration = audio.getDuration();
+    const liveDur = audio.getDuration();
+    if (Math.abs(liveDur - scriptDurationSec) > 1.5 && liveDur >= 60) {
+      syncTimelineToTrackDuration(liveDur);
+      emitState();
+    }
+    const t = beat.timeSec, duration = scriptDurationSec;
 
     if (!paused) {
-      while (nextCueIdx < cues.length && t >= cues[nextCueIdx].tSec) { fireCue(cues[nextCueIdx]); nextCueIdx++; }
+      while (nextCueIdx < activeCues.length) {
+        const nextC = activeCues[nextCueIdx];
+        const due = nextC.beatSynced
+          ? ((t >= nextC.tSec - 0.35 && beat.isBeatHit) || t >= nextC.tSec + 0.85)
+          : (t >= nextC.tSec);
+        if (!due) break;
+        fireCue(nextC);
+        nextCueIdx++;
+      }
       sceneActions.stepTransitions?.(dt);
-      if (currentChapterIdx === 0 && t < 19.0) {
+      traitRunner.step(dt, NaN);
+      const act1End = activeChapters[1]?.tSec || 16.5;
+      if (currentChapterIdx === 0 && t < act1End) {
         timeLapseAccum += dt;
-        if (timeLapseAccum >= 0.04) { timeLapseAccum = 0; sceneActions.applyTimeLapseAt?.(t, lastCtx.envManager); }
+        if (timeLapseAccum >= 0.04) {
+          timeLapseAccum = 0;
+          sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
+        }
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
       if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);
       if (t >= duration - 0.15 && duration > 10) { stop({ restore: true }); return true; }
     }
 
-    onUpdate?.({
-      timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
-      bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
-      bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue
-    });
+    hudUpdateAccum += Math.max(0, Number(dt) || (1 / 60));
+    if (hudUpdateAccum >= DEMO_HUD_THROTTLE_MS / 1000) {
+      hudUpdateAccum = 0;
+      onUpdate?.({
+        timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
+        bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
+        bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue,
+        sopCaption: traitRunner.getThrottledCaption((getState()?.lang || 'vi') !== 'en')
+      });
+    }
     return true;
   };
 
@@ -243,6 +236,9 @@ export function createDemoDirector({
     togglePause, toggleMute, cycleAudioMode, getAudioMode: () => audioMode, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
     isUserOverriding: () => active && userOverrideChapter === currentChapterIdx,
     isActive: () => active, isPaused: () => paused,
-    getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => chapters, getCues: () => cues
+    getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => activeChapters, getCues: () => activeCues,
+    isTransportBranch: () => transportBranchActive,
+    getBranchId: () => activeBranchId,
+    getTraitRunner: () => traitRunner
   };
 }

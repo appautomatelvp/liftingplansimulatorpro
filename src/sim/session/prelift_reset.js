@@ -239,14 +239,16 @@
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
                 window.SafeLiftUnifiedPhysics.reset();
             }
-            if (hadBroken && typeof seedBeamsFromKinematic === 'function') seedBeamsFromKinematic();
-            if (hadBroken && typeof syncCableRest === 'function') syncCableRest(true);
+            const needBeamReseed = hadBroken || state.beamType === 'container_spreader' || (state.beamType !== 'none' && !(phy.beams && phy.beams.length));
+            if (needBeamReseed && typeof seedBeamsFromKinematic === 'function') seedBeamsFromKinematic();
+            if (needBeamReseed && typeof syncCableRest === 'function') syncCableRest(true);
             phy.autoHoistActive = false;
             phy.hoistSpeed = 0;
             phy._setDownActive = false;
             phy._trialLiftActive = false;
             phy._nhomFreezeSpreader = false;
             if (typeof invalidateContainerHomePad === 'function') invalidateContainerHomePad();
+            if (phy.cargoPos) { phy.cargoPos.x = 0; phy.cargoPos.z = 0; }
             if (phy.hookVel) phy.hookVel.set(0, 0, 0);
             if (phy.cargoVel) phy.cargoVel.set(0, 0, 0);
             if (phy.cargoOmega) phy.cargoOmega.set(0, 0, 0);
@@ -922,7 +924,11 @@
                     }
                     beamStructuralSep = 0.68 + 0.48 + hangerDrop;
                 } else {
-                    beamStructuralSep = 0.68 + (spec.mast || 0);
+                    const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+                    const isThree = mtMod && mtMod.isThreeTier ? mtMod.isThreeTier(beamType) : (beamType === 'spatial8' || beamType === 'inline8');
+                    const hMax = hangerCables.length ? Math.max(...hangerCables.map(c => c.L0 || 0)) : 0;
+                    const effStack = isThree ? Math.max(spec.mast || 0, hMax * 2) : (spec.mast || 0);
+                    beamStructuralSep = 0.68 + effStack;
                 }
             }
 

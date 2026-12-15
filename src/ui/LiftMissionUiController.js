@@ -34,6 +34,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
   const localizeObsStatus = (s, isEn) => (isEn ? s : (s === 'COLLISION' ? 'VA CHẠM' : (s === 'CAUTION' ? 'SÁT BIÊN' : 'AN TOÀN')));
 
   const getActiveWaypoints = () => customWaypoints.map((wp, idx) => (idx >= 2 ? { ...wp, yawDeg: wp.yawDeg ?? customTargetYawDeg } : { ...wp }));
+  const syncTaglineState = () => { const stNow = getState(); if (stNow) { stNow.taglineCount = taglineCount; stNow.taglineHandlerDistM = handlerDistM; } };
 
   const getActiveObstacles = () => PORT_OBSTACLE_PRESETS.filter((o) => activeObstacleIds.has(o.id));
 
@@ -194,11 +195,13 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
     });
     mount.querySelector('#sel-tagline-count')?.addEventListener('change', (e) => {
       taglineCount = Number(e.target.value) || 0;
+      syncTaglineState();
       sync3D(true);
       renderPanel();
     });
     mount.querySelector('#inp-tagline-dist')?.addEventListener('change', (e) => {
       handlerDistM = Math.max(1, Math.min(25, Number(e.target.value) || 8));
+      syncTaglineState();
       sync3D(true);
       renderPanel();
     });
@@ -212,6 +215,7 @@ export function initLiftMissionUi(doc = typeof document !== 'undefined' ? docume
     });
 
     mount.querySelector('#btn-mission-play')?.addEventListener('click', () => {
+      syncTaglineState();
       viz.start({
         waypoints: getActiveWaypoints(),
         tagline: { taglineCount, handlerDistM },

@@ -1,41 +1,40 @@
-# LỆNH @ — BẢNG 1 TRANG
+# LỆNH @ — BẢNG 1 TRANG (AI STARTER KIT PRO V8.2)
 
 ## Quy tắc vàng
-- **Không cần nhớ gì**: gõ tiếng Việt thường, AI tự chọn lệnh phù hợp và nói cho mày biết nó đã chọn lệnh nào (dòng "📚 Đã áp dụng").
-- **Muốn chỉ định thẳng**: gõ `@lệnh` ở đầu hoặc giữa câu. Có thể gõ nhiều lệnh một câu: *"@ui @data làm bảng chấm công"*.
-- 5 lệnh hay dùng nhất: **`@ui` `@data` `@test` `@spec` `@lego`**. Chừng nào quen thì dùng thêm.
+- **Không cần nhớ gì:** cứ gõ tiếng Việt thường, AI tự chọn đúng **Luồng Tốc Độ** (Hỏi đáp / Việc nhỏ nhanh / Việc lớn đầy đủ) và tự đọc tài liệu liên quan.
+- **Muốn chỉ định thẳng:** gõ `@lệnh` ở đầu hoặc giữa câu (VD: *"@canvas-bridge ghép file HTML trong _canvas_modules/inbox/"*).
+
+## Lệnh mới nổi bật ở V8.2
+| Gõ / Câu tiếng Việt | Dùng khi |
+|---|---|
+| `@canvas-bridge` | Ghép file `.html` từ Gemini Web Canvas (`_canvas_modules/inbox/` → `integrated/` kèm `YYYYMMDD`) & đồng bộ `CANVAS_BRIDGE_BLUEPRINT.md` |
+| `@second-brain` | Tra cứu kinh nghiệm liên dự án (`00_BRAIN_INDEX.md`) hoặc lưu bài học tinh túy vào `auto_memory/brain_outbox.md` |
+| **`Dọn dẹp Auto Memory`** (`@memory-hygiene`) | Tổng rà soát, xóa mâu thuẫn & nén gọn `auto_memory/` cho nhẹ quota |
+| `@sync-kit` / **`Ghi đề xuất về Kit`** | Vòng lặp 2 chiều: gửi đề xuất cải tiến từ dự án lẻ sang `_second_brain/03_KIT_PROPOSALS/` hoặc lọc gộp về kho Kit |
 
 ## Lệnh về nghiệp vụ
-| Gõ | Dùng khi | Ví dụ |
-|---|---|---|
-| `@spec` | Có ý tưởng mới, chưa rõ | `@spec app quản lý kho nhỏ cho tiệm xe` |
-| `@ui` | Giao diện, màu, bảng, mobile, PDF/Excel | `@ui bảng này khó nhìn quá, làm giống app chấm công` |
-| `@data` | Lưu dữ liệu, Firebase, chậm, hết quota, ảnh | `@data app đang đọc nhiều quá, sắp hết quota` |
-| `@test` | Công thức, tiền, số liệu tính ra phải đúng | `@test kiểm tra công thức tính phí` |
-| `@lego` | Làm lại tính năng đã có ở app cũ | `@lego lấy VietQR từ CARBOOK sang` |
-| `@3d` | App 3D, mô phỏng, vật lý | `@3d thêm cần cẩu quay được` |
-| `@saas` | Bán cho khách, gói cước, thanh toán | `@saas hết hạn thì chỉ cho xem` |
-| `@insight` | **Đếm lượng người dùng, phân tích thói quen khách & hộp thư Feedback/Báo lỗi** (mặc định tiết kiệm quota) | `@insight thêm nút góp ý và bảng xem lượng người dùng cho admin` |
-
-## Lệnh về quy trình
 | Gõ | Dùng khi |
 |---|---|
-| `@plan` | Chỉ dùng khi muốn **Model mạnh lập kế hoạch trước** rồi dừng để mày đổi sang Model rẻ chạy cho tiết kiệm quota |
-| `làm tiếp` hoặc `@tiep` | Gõ **ĐÚNG 1 LẦN** sau `@plan`: Model rẻ sẽ **chạy một mạch từ đầu đến cuối kế hoạch** (tự test + tự commit ngầm từng bước, không bắt gõ lặp lại!) |
-| `@upgrade` | **Nâng cấp & tái cấu trúc dự án cũ** về chuẩn mới (tự backup → tự tách tuần tự từng file >300 dòng kèm cầu chì chống lỗi) |
-| `@cloud` | Kiểm tra máy đang đăng nhập nick GitHub/Vercel/Cloudflare/Firebase nào, có đúng dự án này không; tự mở trình duyệt để đổi/liên kết nick (luôn chạy trước khi push/deploy) |
-| `@bangiao` | Đóng gói bàn giao sạch cho khách (ZIP không lẫn bộ Kit, nick, đường dẫn nội bộ; có quét rò rỉ) |
-| `@debug` | Có lỗi: treo, trắng màn hình, tính sai |
-| `@secure` | Muốn soi bảo mật, đăng nhập, phân quyền |
-| `@ship` | Chuẩn bị cho khách thật dùng (chuyển PRODUCTION) |
-| `@map` | Dự án cũ chưa có bộ nhớ: AI đọc 1 lần và viết ngữ cảnh |
-| `@backup` | Muốn backup ngay |
-| `@chot` | Hài lòng rồi, chốt bản ổn (gộp main + gắn mốc) |
-| `@help` | Quên lệnh, AI in lại bảng này |
+| `@spec` | Ý tưởng mới còn mơ hồ → chốt `SPEC.md` |
+| `@ui` | Giao diện, màu, bảng, mobile, xuất PDF/Excel |
+| `@data` | Lưu dữ liệu, Firebase, đồng bộ, quota, ảnh |
+| `@test` | Công thức tính toán, tiền, số liệu kỹ thuật (Golden Test) |
+| `@lego` | Rút tính năng hay từ app cũ sang |
+| `@3d` | App 3D, mô phỏng, vật lý Three.js |
+| `@saas` | Đa người dùng, gói cước, thanh toán, hết hạn chỉ xem |
+| `@insight` | Đếm DAU/MAU, Clarity & hộp góp ý Feedback |
 
-## Gõ `@` mà không thấy hiện gợi ý?
-- **Cursor**: gõ `@ui` sẽ ra rule tên `ui`. Không ra thì cứ gõ chữ `@ui` trong câu, AI vẫn hiểu vì luật dặn vậy.
-- **Antigravity**: lệnh là "skill" cùng tên (`ui`, `data`...). Gõ `@ui` trong câu là đủ.
-
-## Khi AI làm sai
-Gõ nguyên văn thấy gì + `@debug`. Ví dụ: *"@debug bấm lưu không thấy gì, F12 báo đỏ: ..."*
+## Lệnh về quy trình & vận hành
+| Gõ | Dùng khi |
+|---|---|
+| `@plan` | Việc lớn: lập kế hoạch vào `PLAN.md` rồi dừng |
+| `làm tiếp` / `@tiep` | Chạy một mạch từ Bước 1 đến bước cuối trong `PLAN.md` |
+| `@upgrade` | Nâng cấp/tái cấu trúc dự án cũ hoặc tách file HTML lớn |
+| `@debug` | Sửa lỗi (dừng sau **2 lần** nếu cùng 1 lỗi phức tạp, tránh vá đè) |
+| `@secure` | Kiểm tra bảo mật, phân quyền, Firestore Rules, lộ key |
+| `@cloud` | Kiểm tra / ghim mặc định / đổi nick GitHub, Vercel, Cloudflare, Firebase |
+| `@ship` | Chuẩn bị ra mắt PRODUCTION cho khách thật |
+| `@bangiao` / `chế độ clear` | Đóng gói bàn giao doanh nghiệp sạch 100% (quét rò rỉ 5 nhóm) |
+| `@handoff` / `đổi nick` | Ghi trạm tiếp sức `HANDOFF.md` trước khi đổi tài khoản Gmail |
+| `@pack` / `hỏi AI ngoài` | Xuất 1 file gọn đã che nick/email để hỏi Claude/Gemini Web |
+| `@map` · `@backup` · `@chot` · `@help` | Quét `MAP.md` · Tạo backup ZIP+nhánh · Chốt bản về `main` · In bảng này |

@@ -1,6 +1,130 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-15 20:26 [feat] Hoan tat SafeLift3D v8.2 Chang 3 (Production-Truth Bridge): diet #8/#19/#101/#107 (14/14 Dual Probe 0.0mm U1), sua Oracle U3 Loai B + Mutation Test 3/3, Benchmark canh nang Pha 5F (p95=3.29ms, 52.2 FPS Chromium), Ablation Pha 5G (-87L lop va chet), 2x24 Regression 21/24 (0/24 diff), Pairwise 55/55, Sealed Holdout 201..224 18/24 (0 sua code sau mo), test:physics 39/39, test:aaa 4/4, auto_verify 6/6 (109/109 Vitest), LOCK_DIFF=0
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 9f34e1e
+- File: ProductionColliderBuilder.js,AaaUniversalPhysicsOracle.js,l4_oracle_u3_mutation.test.js,v82_heavy_scene_benchmark.mjs,v82_heavy_scene_fps.spec.js,v82_sealed_holdout_manifest.json,V82_ABLATION_REPORT.md,CHAOS_PHYSICS_AUDIT_V80.md,V82_INTEGRITY_AUDIT.md,physics_report.md
+
+## 2026-12-15 19:24 [feat] v8.2 Stage 2 (Pha 5C+5D): 19/24 Chaos Fuzzer PASS (up from 16/24), 13/14 Dual Probe U1=0mm, 36/36 test:physics PASS (6/6 L1 bridge, 0 coarse contracts), 4/4 test:aaa PASS, 0 LOCK & 0 Oracle diff
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 872d976
+- File: TransportPhysicsProfile.js,TransportMultibodyPhysics.js,ProductionColliderBuilder.js,UnifiedOogAndBeamSync.js,UnifiedHandoverController.js,AaaSceneRealityWatchdog.js,FailureLabQuickPopover.js,bake_fleet_parts_helper.mjs,V82_DUAL_PROBE_DIAGNOSTIC.md
+
+## 2026-12-15 18:59 [feat] v8.2 Stage 1 (Pha 5A+5B): 24/24 bit-exact browser determinism, ProductionColliderBuilder SSOT, 6 L1 production-bridge tests (4 PASS/2 RED), dual Collider-Mesh probe & tightened contract-gate (0 LOCK diff)
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 6012b7c
+- File: ProductionColliderBuilder.js,V82DualMeasurementProbe.js,l1_production_bridge.test.js,v82_dual_probe_diagnostic.spec.js,V82_INTEGRITY_AUDIT.md,V82_DUAL_PROBE_DIAGNOSTIC.md
+
+## 2026-12-15 18:37 [fix] v8.1 FINAL_V81 polish: sync pipe flange+cradle & baked ISO bottom colliders, align FlatRack deckTopLocalY, add deterministicStepMode & STS_Direct free-fall release (0 LOCK diff, 6/6 auto_verify, 4/4 test:aaa)
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: fab2141
+- File: UniversalSolidColliderSync.js,UnifiedOogAndBeamSync.js,UnifiedPhysicsRuntime.js,CargoPhysicsProfileRegistry.js,MainAnimationLoop.js,FailureLabQuickPopover.js,v80_chaos_physics_fuzzer.spec.js
+
+## 2026-12-15 18:19 [feat] SafeLift3D v8.1 Physics Truth & Self-Verifying Pipeline (Pha 0-4): 30/30 L0-L4, 106/106 SI Contracts, test:physics p95=2.91ms, replay CLI, new:physics-feature scaffold, 6/6 auto_verify PASS
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 15e5a21
+- File: scripts/run_physics_gate.mjs,scripts/replay_physics_case.mjs,scripts/new_physics_feature.mjs,scripts/auto_verify.ps1,src/rigging/UniversalSolidColliderSync.js,STATE.md,package.json
+
+## 2026-12-15 16:39 [feat] SafeLift3D v8.0 emergent single-truth physics, gravity-plane cables, multi-part crate destruction & anti-cheat Chaos Fuzzer
+- Nhánh: feat/safelift3d-v8-0-emergent-physics-and-chaos-qa | Commit trước đó: 20f94a2
+- File: AaaUniversalPhysicsOracle.js,UniversalSolidColliderSync.js,ConcaveGlbSubMeshSplitter.js,PhysicsAuthorityGuard.js,DestructibleCrateAssembler.js,SlackCatenaryArc.js,CableArcLengthGuard.js,v80_chaos_physics_fuzzer.spec.js
+
+## 2026-12-15 11:38 [feat] v7.3B Structured AAA Destruction: 1:1 chain C-half-links, container door burst + gravity-draped broken stubs, wooden crate shatter revealing PBR pump/motor + floor shackles, 100% Reset
+- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 7ab746f
+- File: src/rigging/destruction/*, src/rigging/BrokenCableWhipXPBD.js, src/rigging/DynamicRuptureHandler.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/TwoWayCableCoupler.js, src/rigging/UnifiedCableSync.js, src/core/TractorTrailerCoupler.js, src/sim/physics/footprint_rig.js, e2e/v73b_structured_destruction.spec.js
+
+## 2026-12-15 09:57 [fix] v7.3A: Hoan tat kiem toan 3D sub-mesh & triet tieu 100% loi nhom A/B/C (0/0/0), xanh test:aaa 4/4 & auto_verify 5/5 (0 cham LOCK)
+- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 9ae44d0
+- File: TransportCompatibilityMatrix.js,TractorTrailerCoupler.js,TransportRigBuilder.js,BrandDecalHelper.js,UnifiedShackleSync.js,UnifiedCableSync.js,BeamSeedingAndAttach.js,StsHeadblockAndTwistlock.js,ChainLinkInterlockMath.js,park_apply.js,GearAutoSizingAndOverstretch.js,TraitDrivenDemoRunner.js,TransportImpactDestruction.js,AaaSubMeshAndJointAuditor.js,aaa_reality_matrix_audit.spec.js
+
+## 2026-12-15 08:43 [feat] v7.2.1 Intel Arc GPU + 4-worker parallel Playwright + Live Progress/ETA reporters + E2E cleanup & UI cluster fix (test:aaa 25.62s 4/4 PASS, 10 E2E 59.18s 30/30 PASS, 97 Vitest 83.32s)
+- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: aa0cf80
+- File: playwright.config.js,e2e/aaa_watchdog_helpers.js,e2e/aaa_visual_physics_watchdog.spec.js,scripts/vitest_progress_reporter.mjs,scripts/playwright_progress_reporter.mjs,scripts/auto_verify.ps1,src/ui/FiveTabFlowEnhancer.js,src/ui/SmartRiggingDockController.js,src/ui/RandomScenarioSandboxPanel.js,e2e/layout.spec.js,e2e/seo-and-platform.spec.js,e2e/saas-accessibility.spec.js,e2e/safelift3d_32_iso_library.spec.js,package.json,.gitignore
+
+## 2026-12-15 08:19 [feat] SafeLift3D v7.2: Trait-Driven Port SOP Choreography (EntityTraitRegistry, PortSopChoreographyCompiler, DemoActuatorInterpolator, 5 CC0 Mechanical Audio Cues, 6-Shot DemoShotGrammar, TraitDrivenDemoRunner, 10 SOP combos test 8/8 + npm run test:aaa 4/4 PASS 0 vi pham, 0 LOCK touch)
+- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 160339e
+- File: src/core/demo/EntityTraitRegistry.js, src/core/demo/PortSopChoreographyCompiler.js, src/ui/demo/choreography/DemoActuatorInterpolator.js, src/ui/demo/choreography/DemoMechanicalAudioCues.js, src/ui/demo/choreography/DemoShotGrammar.js, src/ui/demo/choreography/TraitDrivenDemoRunner.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoCameraRig.js, src/ui/demo/DemoHudOverlay.js, test/v72_trait_driven_port_demo_choreography.test.js
+
+## 2026-12-15 01:43 [fix] SafeLift3D v7.1.1: Triet tieu 5 loi 3D/vat ly that tu AAA Watchdog (CoG -Y, Trailer/Tipper floor clamp + pitch guard, CableArcLengthGuard 1-chieu, xoa double-render/PMREM Demo 2 xe) -> npm run test:aaa 4/4 PASS 0 vi pham, auto_verify 5/5 xanh, 0 cham LOCK
+- Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: b239cd4
+- File: src/rigging/CableArcLengthGuard.js, src/graphics/CoGGizmoHelper.js, src/graphics/TrailerSuspensionVisualRig.js, src/graphics/MeshPenetrationGuard.js, src/rigging/TransportMultibodyPhysics.js, src/sim/rigging/draw_update.js, src/graphics/TransportRigBuilder.js, src/graphics/TrailerTwistlockVisuals.js, src/graphics/SceneRenderer.js, e2e/aaa_visual_physics_watchdog.spec.js
+
+## 2026-12-15 00:30 [feat] v7.1 AAA Physics & 3D Visual Reality Watchdog (1920x1080): 6 AAA rules probe (?aaa_probe=1), analytical ground-truth + 46 GLB + 142 fleet audit, 1080p E2E watchdog + AAA_DEFECT_REPORT.md, pruned 28 redundant legacy tests (96/96 Vitest 552/552 PASS, 0 LOCK touch)
+- Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: fdc29cf
+- File: AaaSceneRealityWatchdog,AaaWatchdogRules,boot.js,aaa_mechanics_ground_truth.test.js,v70_*.test.js,aaa_defect_reporter.mjs,aaa_visual_physics_watchdog.spec.js,package.json,AAA_DEFECT_REPORT.md
+
+## 2026-12-14 23:59 [feat] v7.0 Unreal AAA Physics Sandbox: UniversalSocketAndLockGraph (ISO 1161 250kN + Padeye/Shackle), Rapier Contact-Pair trailer load solver, minimal [LOCK-01] Active Anti-Sway + finite hoist accel (re-locked), StochasticScenarioEngine (Mulberry32 50-Seed Chaos Monte-Carlo) + RandomScenarioSandboxPanel & Black-Box Scorer
+- Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit trước đó: 4068390
+- File: UniversalSocketAndLockGraph,PerTrailerContactForceSolver,RiggingMultibodyBridge,UnifiedHandoverController,UnifiedPhysicsRuntime,XpbdFrameOrchestrator,StochasticScenarioEngine,RandomScenarioSandboxPanel,boot.js,v70_*.test.js
+
+## 2026-12-14 23:45 [feat] v6.2: TrailerTwistlockQuickBar (Rig A/B + 4 corners FL/FR/RL/RR) on Floating Dock & Top Menu, strict isTrailerCompatibleWithCargo (block 20ft on 40/45ft), Demo Act 4 STS 4-leg Pad-Eye sync & Cinema Demo HUD 100% HỒI 1..8 viewport fit
+- Nhánh: draft/safelift3d-v6-2-trailer-twistlock-dock-sts-sync-demo-hud | Commit trước đó: 0977852
+- File: TrailerTwistlockQuickBar,SmartRiggingDockController,workspace_16x9_dock.css,TransportScenarioPanel,TransportCompatibilityMatrix,TractorTrailerCoupler,TrailerTwistlockInterlock,DemoStsAndParabolicRunner,DemoTransportActions,StsUnifiedPhysicsAdapter,demo_cinematic.css,v62_*.test.js,v61_*.spec.js
+
+## 2026-12-14 23:14 [feat] v6.1: Cargo-Centric UnifiedLiftDatumSolver (Hook<->STS parity + Twistlock unlock interlock), PerTrailerContactForceSolver & 3-DOF isolated Truck A/B suspension, WCAG Auto-Contrast Container Engine (Tab 3 & /app/) & Full-Width 16:9 with 0px bottom dock overlap
+- Nhánh: draft/safelift3d-v6-1-cargo-datum-parity-truck-physics-autocontrast-16x9 | Commit trước đó: ed779e6
+- File: UnifiedLiftDatumSolver,PerTrailerContactForceSolver,TrailerSuspensionPhysics,TrailerSuspensionVisualRig,TransportMultibodyPhysics,SmartContainerColorPolicy,FleetContrastThemeController,academy_sts_lab*,landing.css,academy.css,SmartRiggingDockController,v61_*.test.js,v61_*.spec.js
+
+## 2026-12-14 22:40 [feat] v6.0: Uniform 4-5m Parabolic + 10Hz Demo, 2nd-order TrailerSuspensionPhysics/VisualRig, 16:9 Workspace + Smart Toggle Dock, 4-Group 3D Contrast + Subtle Edges 28deg + Neutral Studio & GEO/SEO JSON-LD @graph + E-E-A-T + llms.txt
+- Nhánh: draft/safelift3d-v6-0-suspension-16x9-contrast-geo | Commit trước đó: 6a7d4c9
+- File: TrailerSuspension*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,DemoDirector,SmartRiggingDockController,workspace_16x9_dock.css,FleetContrastThemeController,VisualContrastPopover,CadEdgesAndStudioEnv,HorizonSkyDome,llms.txt,geo_structured_data.js,index.html,vi/index.html,v60_*.test.js
+
+## 2026-12-14 22:04 [feat] v5.9: 60 FPS STS Perf (Singleton PBR <0.01ms, Lazy Build, shadowCasters<=69, Idle Sleep, purge 3 v5.7 files), 35-code Real ISO GLB Tab 3 & 5-Phase Parabolic + STS Dock/Release Demo
+- Nhánh: draft/safelift3d-v5-9-perf-iso-glb-sts-lab-realistic-parabolic-demo | Commit trước đó: c791d2e
+- File: StsPbrTextures,StsPbrMaterials,StsGeometryPrimitives,StsSuiteLazyFactory,StsSuiteAssembler,StsSpreaderMeshBuilder,StsIsoCargoCatalogHelper,academy_sts_lab*,DemoCraneMotionProfile,DemoStsAndParabolicRunner,Demo*,v59_*.test.js
+
+## 2026-12-14 21:26 [feat] SafeLift3D v5.8: xoa sach 100% STS cu va tai cau truc tron ven 1:1 6 dong thiet bi QC/STS tu STS.html cho ca Tab 3 /academy/ va /app/
+- Nhánh: draft/safelift3d-v5-8-full-sts-suite-6families-purge-legacy | Commit trước đó: 02ca283
+- File: src/core/sts/*,src/graphics/sts/*,src/academy/academy_sts_lab*,src/sim/cargo/meshes/StsSpreaderMeshBuilder.js,src/sim/cargo/meshes/RiggingMassBreakdown.js,src/sim/session/modules/StsSuiteControlsUi.js,test/v58_sts_complete_6family_suite.test.js
+
+## 2026-12-14 20:46 [feat] SafeLift3D v5.7: Dual STS.html integration (Academy Tab 3 Lazy-Load + 100% /app/ STS & 40T Pad-Eyes), 4-stage Tipper rig 0-45deg, 17-trailer Clear Deck Envelope + real sub-mesh AABB, Full-Track 8-Act Beat Demo (165s) & archive STS.html
+- Nhánh: draft/safelift3d-v5-7-sts-dual-integration-zero-clip-full-demo | Commit trước đó: 96fdd3a
+- File: StsSpreaderIsoSpecs.js,StsSpreaderIsoBuilder.js,academy_sts_lab.js,StsSpreaderMeshBuilder.js,TrailerTipperRig.js,MeshPenetrationGuard.js,DemoTimelineScript.js,DemoTransportTimeline.js,DemoDirector.js
+
+## 2026-12-14 20:03 [feat] Hoan tat SafeLift3D v5.6: khoa khit gu <=3mm, diet trung EMPTY LIFT ONLY, dan than tru 24x8 & chom cau 12x12 ISO Tank, bat 100% Ngang STS 3D CAD moi (?v=v56), dai tu Demo dien anh 6 goc quay/4 kich ban, xoa 2 shim chet & xanh 6/6 cong (116/116 Vitest 649 tests + Playwright 1080p 3/3)
+- Nhánh: draft/safelift3d-v5-6-sts-cad-zero-offset-cinematic-demo | Commit trước đó: 544f333
+- File: TractorTrailerCoupler.js,TransportRigBuilder.js,TrailerTwistlockVisuals.js,CurvedSurfaceDecalHelper.js,SurfaceConformalDecal.js,ContainerMaritimeTagsHook.js,SafeLiftTagCatalog.js,MaritimeTagRandomizer.js,StsFleetCatalog.js,StsFleetCadLoader.js,StsSpreaderMeshBuilder.js,StsAndBeamModeUi.js,DemoTransportTimeline.js,DemoTimelineScript.js,DemoCameraRig.js,DemoSmoothTransitions.js,DemoTransportActions.js,DemoDirector.js,DemoHudOverlay.js,SYSTEM_3D_SPECS_AND_LINKING_SPEC.md,v56_twistlock_align_tank_sts_and_cinematic_demo.test.js
+
+## 2026-12-14 19:04 [feat] SafeLift3D v5.5: Va 8 anh loi (Gu Twistlock Raycast bolster + an da ke, 45G1 diet trung HC, Bay R2 >=56mm, UN 4 chu so, ISO Tank khung gia do trang, 29P0 CSC Compact + OOG khit san go) & Dai tu Demo v5.5 (bo nen doc 0 deg + nhanh Xe/Mooc, 6/6 cong PASS)
+- Nhánh: draft/safelift3d-v5-5-visual-polish-and-demo-overhaul | Commit trước đó: cb7f918
+- File: TrailerTwistlockVisuals.js, TransportRigBuilder.js, JobsiteSiteVisuals.js, IsoDoorStencilRenderer.js, DynamicDataPlateRenderer.js, SurfaceConformalDecal.js, ContainerMaritimeTagsHook.js, ContainerAnatomyInspectorUi.js, DemoTransportActions.js, DemoTimelineScript.js, DemoSmoothTransitions.js, DemoCameraRig.js, DemoSceneActions.js, DemoDirector.js, v55_visual_polish_and_demo_overhaul.test.js
+
+## 2026-12-14 18:10 [feat] SafeLift3D v5.4: Ma tran khop noi 4/4 cong (Ro-Ro 3 manh, SPMT 1-1, 0mm xuyen lop/gam), bo loc UI 2 chieu, va shared-GPU dispose, du 35/35 ma ISO, bien CSC/Tank dong & Bolt Seal tay gat Rod #3 (6/6 cong PASS)
+- Nhánh: draft/safelift3d-v5-4-strict-linking-and-iso-profiles | Commit trước đó: 78390bc
+- File: TransportCompatibilityMatrix.js, TransportRigLoader.js, TransportRigBuilder.js, TransportScenarioPanel.js, DynamicDataPlateRenderer.js, IsoDoorGeometryLayout.js, SafeLiftTagCatalog.js, MaritimeTagRandomizer.js, ContainerMaritimeTagsHook.js, v54_strict_coupling_and_35iso_tags.test.js
+
+## 2026-12-14 17:23 [feat] Hoan tat SafeLift3D v5.3: Dai tu vat ly AAA da vat the Dau keo-Ro-mooc (Single-World Rapier3D CCD substeps=8, trong luong thuc 18+32, khop Kingpin 0mm, Hard Floor Guard, but gay 125kN, mop luoi & Reset 100%, 2 xe A/B, khoa lai LOCK-01, 6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-3-aaa-transport-physics | Commit trước đó: de27a78
+- File: src/core/physics-world/RapierBackend.js, src/core/physics-world/RiggingMultibodyBridge.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/rigging/TransportImpactDestruction.js, src/ui/TransportHazardHud.js, src/ui/TransportScenarioPanel.js, src/sim/session/modules/FullResetHealHelper.js, test/v53_aaa_transport_multibody_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js
+
+## 2026-12-14 16:58 [feat] Hoan tat SafeLift3D v5.2: Giai ma ISO 6346 Mod-11 35 ma, cua sau 4 khoang Bay L1/L2/R1/R2, khoa be mat 0mm bay & ISO Tank ne thang, 2 vi tri Seal Rod #3 va Interactive Anatomy Inspector /academy/ & /app/ (6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-2-iso6346-anatomy-surface-lock | Commit trước đó: e7f2e1f
+- File: src/core/Iso6346Decoder.js, src/core/ContainerAnatomyCatalog.js, src/graphics/IsoDoorGeometryLayout.js, src/graphics/IsoDoorStencilRenderer.js, src/graphics/SurfaceConformalDecal.js, src/graphics/ContainerMaritimeTagsHook.js, src/graphics/ContainerAnatomyHotspots.js, src/ui/ContainerAnatomyInspectorUi.js, src/ui/ContainerAnatomyAppBridge.js, test/v52_iso6346_inspector_and_surface_lock.test.js, e2e/v50_fleet_decals_twistlock.spec.js
+
+## 2026-12-14 16:22 [feat] Hoan tat SafeLift3D v5.1: Gu Twistlock ISO 1161 4 goc, Tem bam mat & uon cong ISO Tank, khe ho quay cua 576 cap SAE J701, Vat ly 6-DOF Rapier3D xe-mooc & tinh gon repo (6/6 cong xanh)
+- Nhánh: draft/safelift3d-v5-1-physics-twistlock-decals | Commit trước đó: 84a0489
+- File: test/v51_twistlock_conformal_tractor_physics.test.js, e2e/v50_fleet_decals_twistlock.spec.js, src/core/TransportPhysicsProfile.js, src/rigging/TransportMultibodyPhysics.js, src/graphics/CurvedSurfaceDecalHelper.js, src/graphics/TrailerTwistlockVisuals.js
+
+## 2026-12-14 15:32 [feat] SafeLift3D v5.0: Maritime Decals, 13 STS Fleet CAD, 18x32 Coupled Tractor-Trailer Fleet & Mandatory Twistlock Interlock
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: 63660c9
+- File: public/models/*, src/core/*, src/graphics/*, src/ui/TransportScenarioPanel.js, test/v50_fleet_decals_twistlock.test.js, e2e/v50_fleet_decals_twistlock.spec.js
+
+## 2026-12-14 14:42 [feat] SafeLift3D v4.7: hoan tat dam nhieu tang 4/8 nhanh, dong bo ma sat mua/Tagline vao normal_hoist, toi uu 468 shadow casters (<1200) & Zero-Alloc contactLocals, dong bo test Kit V8.2, sach 100% VI Tab 6 & xanh 6/6 cong
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: 67b73a7
+- File: test/kit_governance_and_scripts.test.js,scripts/auto_map.ps1,scripts/auto_check.ps1,src/sim/physics/beams/MultiTierRiggingLayout.js,src/sim/physics/beams/BeamRestAndVisuals.js,src/sim/physics/beams/BeamSolidDepenetration.js,src/sim/physics/beams/HookTautSyncAndStateHelpers.js,src/sim/physics/footprint_rig.js,src/sim/physics/hoist_contacts.js,src/sim/session/prelift_reset.js,src/rigging/NormalHoistPhysicsSync.js,src/sim/physics/beams/XpbdFrameOrchestrator.js,src/sim/physics/beams/XpbdGroundAndDamping.js,src/sim/rigging/pool/ArticulatedSlingPoolFactory.js,src/sim/rigging/pool/HookBlockAndPoolBuilder.js,src/sim/physics/beams/CargoContactsAndBridleBalance.js,src/core/TaglineAndObstacleEngine.js,e2e/safelift3d_v4_aaa.spec.js,test/v47_multitier_and_perf.test.js
+
+## 2026-12-07 14:11 [feat] Kiem toan Red-Team & gia co toan dien AI Start Kit Pro V7.5: dong bo 4 file auto_kit, du 18 cap Skills/Rules, them cong anti-drift + _INBOX_HTML + Firebase tong quat trong auto_check, chong treo Playwright --reporter=list + sua nhan trung thuc PowerShell 5.1 trong auto_verify, Zero-Edit _KIT_UPGRADE_SYNC (82 file) & bo test kit_governance_and_scripts.test.js (108/108 Vitest 612 tests + Playwright xanh)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: auto_kit/debug.md,auto_kit/upgrade.md,auto_kit/ship.md,auto_kit/secure.md,.agents/skills/*,.cursor/rules/*,scripts/auto_check.ps1,scripts/auto_handoff.ps1,scripts/auto_verify.ps1,scripts/auto_export_kit_sync.ps1,test/kit_governance_and_scripts.test.js,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 14:00 [feat] Bo sung _INBOX_HTML/ cho file HTML tinh nang moi, scripts/auto_export_context.ps1 xuat goi 1 file hoi AI ngoai (che PII 1B), va scripts/auto_export_kit_sync.ps1 dong goi nguoc ve repo AI START KIT PRO (V7.5)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: _INBOX_HTML/README.md,.gitignore,scripts/auto_export_context.ps1,scripts/auto_export_kit_sync.ps1,scripts/auto_map.ps1,scripts/auto_check.ps1,scripts/auto_backup.ps1,scripts/manual_ban_giao.ps1,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,LENH_AT.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 13:53 [feat] Bo sung 4 thoi quen van hanh vao AI Start Kit Pro V7.4: tram tiep suc doi Gmail (auto_handoff.ps1 + HANDOFF.md), ghim mac dinh Cloud + xac nhan main, Che do CLEAR ban giao 5 nhom Leak Scanner, va quy trinh ghep file HTML tinh nang moi (upgrade.md Phan 0B)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: scripts/auto_handoff.ps1,auto_memory/HANDOFF.md,scripts/auto_check.ps1,scripts/manual_ban_giao.ps1,auto_kit/cloud.md,auto_kit/handover.md,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,LENH_AT.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
+## 2026-12-07 13:45 [docs] Kiem toan & nang cap he thong bo nho + tu kiem chung AI Start Kit Pro (auto_map bo tran 500 file + doc LOCKED tu STATE, auto_check them cong 24KB/CONTEXT/LOCKED, them auto_verify.ps1 6 cong, cap nhat AGENTS/upgrade.md va tai lieu doi chieu)
+- Nhánh: draft/safelift3d-v4-7-physics-perf-133007122026 | Commit trước đó: afaf7a1
+- File: scripts/auto_map.ps1,scripts/auto_check.ps1,scripts/auto_verify.ps1,auto_kit/upgrade.md,AGENTS.md,.cursor/rules/auto_kit.mdc,auto_memory/CONTEXT.md,STATE.md,docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md
+
 ## 2026-12-05 21:01 [feat] v4.6.1 PRODUCTION: Them o tick dieu khoan, tu xoa tai khoan, va 12 chuoi EN i18n, bat VITE_APP_ENV=production tren Cloudflare Pages
 - Nhánh: main | Commit trước đó: 05a78f7
 - File: STATE.md,auto_memory/CONTEXT.md,src/saas/account_privacy_delete.js,src/saas/auth_screen.js,src/saas/auth_rate_limit.js,src/saas/workspace_views.js,src/saas/workspace_dashboard.js,src/sim/session/presets/UiDictV4Release.js,src/sim/session/presets/UiI18nEngine.js,src/ui/FiveTabFlowEnhancer.js,test/auth_screen.test.js,e2e/emulator_helpers.js

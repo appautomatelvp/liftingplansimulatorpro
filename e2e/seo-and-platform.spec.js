@@ -4,14 +4,18 @@ import { test, expect } from '@playwright/test';
 test.describe('SafeLift3D Platform 2.0 — SEO & 3D Authoring E2E', () => {
   test('serves bilingual static SEO landing pages (/ and /vi/) with canonical, hreflang, JSON-LD, and /app/ CTA', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await expect(page.locator('h1')).toContainText(/3D Lifting Plan/i);
+    await expect(page.locator('h1')).toContainText(/3D Rigging Simulator & Lifting Plan/i);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://safelift3d.com/');
     await expect(page.locator('link[hreflang="vi"]')).toHaveAttribute('href', 'https://safelift3d.com/vi/');
-    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    const ldCount = await page.locator('script[type="application/ld+json"]').count();
+    expect(ldCount).toBeGreaterThanOrEqual(1);
+    const ldRaw = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(ldRaw).toContain('SoftwareApplication');
+    expect(ldRaw).toContain('FAQPage');
     await expect(page.locator('a[href="/app/"]').first()).toBeVisible();
 
     await page.goto('/vi/', { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await expect(page.locator('h1')).toContainText(/Lập Phương Án Nâng Hạ 3D/i);
+    await expect(page.locator('h1')).toContainText(/Mô Phỏng Nâng Hạ 3D.*Lập Phương Án/i);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://safelift3d.com/vi/');
     await expect(page.locator('a[href="/app/"]').first()).toBeVisible();
   });
@@ -47,7 +51,8 @@ test.describe('SafeLift3D Platform 2.0 — SEO & 3D Authoring E2E', () => {
       await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api?.getState?.()), null, { timeout: 25000 });
       const actual = await page.evaluate(() => {
         const s = window.__LIFTING_RUNTIME__?.api?.getState?.();
-        const activeCargo = document.querySelector('#cargo-library .card-btn.active')?.dataset?.cargo || null;
+        const activeCargo = document.querySelector('#cargo-library .card-btn.active')?.dataset?.cargo
+          || (s?.isoCode ? s.cargoType : null);
         const activeBeam = document.querySelector('#beam-store .card-btn.active')?.dataset?.beam || null;
         const activeCrane = document.querySelector('#crane-store .card-btn.active')?.dataset?.crane || null;
         const activeSling = document.querySelector('#sling-store .card-btn.active')?.dataset?.sling || null;

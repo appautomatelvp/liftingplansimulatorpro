@@ -95,7 +95,7 @@ export class BreakableJointFracture {
    * Evaluates both cable radial crush forces and floor-impact shock deceleration against
    * every active breakable FixedJoint.
    */
-  evaluateFrame({ cableContacts = [], cargoFloorImpactMps = 0, onFracture = null } = {}) {
+  evaluateFrame({ cableContacts = [], contactImpacts = [], cargoFloorImpactMps = 0, onFracture = null } = {}) {
     const newlyBroken = [];
     const cargoMeta = this.bridge.bodyMeta.get('cargo');
     const cargoMassKg = Math.max(50, cargoMeta?.massKg || 10000);
@@ -116,6 +116,16 @@ export class BreakableJointFracture {
           loadN = contactN;
           reason = hit.sourceType || 'cable';
           if (hit.forceDir) impulseDir = { x: hit.forceDir.x, y: hit.forceDir.y, z: hit.forceDir.z };
+        }
+      }
+
+      // 1b. Direct multibody contact impulse from collectBodyContactPairs (beams, trailers, obstacles)
+      for (let ci = 0; ci < contactImpacts.length; ci++) {
+        const cImp = contactImpacts[ci];
+        if ((cImp?.normalForceN || 0) > loadN) {
+          loadN = cImp.normalForceN;
+          reason = `contact_${cImp.otherBodyId || 'solid'}`;
+          if (cImp.contactNormal) impulseDir = { x: cImp.contactNormal.x, y: Math.max(0.25, cImp.contactNormal.y), z: cImp.contactNormal.z };
         }
       }
 

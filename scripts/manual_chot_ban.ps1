@@ -6,7 +6,7 @@
 # =============================================================================
 param ([string]$Message = "Chot tinh nang")
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 if (-not (Test-Path (Join-Path (Get-Location).Path ".git"))) {
     Write-Host "DỪNG: Thư mục hiện tại chưa có Git (.git)." -ForegroundColor Red
     exit 1
@@ -39,12 +39,12 @@ if ($Branch -eq $BaseBranch) {
 
 $dirty = git status --porcelain 2>$null
 if ($dirty) {
-    git add -A
-    git commit -m $Message | Out-Null
+    git add -A 2>$null
+    git commit -m $Message 2>$null | Out-Null
 }
 
-git checkout $BaseBranch
-git merge --no-ff $Branch -m "Gop $Branch : $Message"
+git checkout $BaseBranch 2>$null | Out-Null
+git merge --no-ff $Branch -m "Gop $Branch : $Message" 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "XUNG ĐỘT khi gộp vào '$BaseBranch'. Đừng tự sửa lung tung: chạy 'git merge --abort' rồi hỏi AI/CTO." -ForegroundColor Red
     exit 1

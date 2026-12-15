@@ -60,4 +60,26 @@ describe('SEO Technical Assets (robots.txt, sitemap.xml, 12 bilingual pages, gal
       expect(url).toContain(`/app/?sample=${s.id}`);
     }
   });
+
+  it('verifies v6.0 GEO assets: public/llms.txt & Schema.org @graph (SoftwareApplication + Person 14yr CMIT + FAQPage, 0 PII)', () => {
+    const llms = fs.readFileSync(path.resolve('public/llms.txt'), 'utf8');
+    expect(llms).toContain('https://safelift3d.com/');
+    expect(llms).toContain('Lê Việt Phương');
+    expect(llms).toContain('CMIT');
+    expect(llms).not.toMatch(/968\s*051\s*697|levietphuong\.hcmutrans|@gmail\.com/i);
+
+    for (const rel of ['index.html', 'vi/index.html']) {
+      const html = fs.readFileSync(path.resolve(rel), 'utf8');
+      const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      expect(match, `${rel} missing JSON-LD`).toBeTruthy();
+      const parsed = JSON.parse(match[1]);
+      expect(Array.isArray(parsed['@graph'])).toBe(true);
+      const types = parsed['@graph'].map((n) => n['@type']);
+      expect(types).toContain('SoftwareApplication');
+      expect(types).toContain('Person');
+      expect(types).toContain('FAQPage');
+      expect(html).toContain('CMIT');
+      expect(html).toContain('Lê Việt Phương');
+    }
+  });
 });

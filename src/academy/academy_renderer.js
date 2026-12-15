@@ -1,4 +1,4 @@
-// @purpose: Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D Công Khai (chuyển 3 tab, phân loại 10 Họ Container ISO + Hàng Dự Án đồng bộ Xưởng 3D, tìm kiếm tức thì & mở 3D)
+// @purpose: Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/)
 import { ISO_FAMILIES, ISO_CONTAINER_CATALOG } from '../core/IsoContainerCatalog.js';
 import { GEAR_ANATOMY_ITEMS } from './gear_anatomy_data.js';
 import { CARGO_STANDARDS_ITEMS } from './cargo_standards_data.js';
@@ -123,6 +123,8 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
   let activeTab = 'gear';
   let searchQuery = '';
   let activeCargoFamily = 'all';
+  let stsLabHandle = null;
+  let stsLabToken = 0;
 
   const gridEl = rootEl.querySelector('[data-academy-grid]');
   const countEl = rootEl.querySelector('[data-academy-count]');
@@ -132,7 +134,28 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
 
   if (disclaimerEl) disclaimerEl.innerHTML = renderDisclaimerHtml(lang);
 
+  const destroyStsLab = () => {
+    stsLabToken += 1;
+    if (!stsLabHandle) return;
+    try { stsLabHandle.destroy?.(); } catch (err) { console.error('❌ [ACADEMY - destroyStsLab]:', err); }
+    stsLabHandle = null;
+  };
   const render = () => {
+    if (activeTab === 'sts') {
+      if (countEl) countEl.textContent = isEn ? 'Interactive 3D QC/STS Spreader Lab (ISO 668 / 1161)' : 'Phòng thí nghiệm Ngáng QC/STS 3D (ISO 668 / 1161)';
+      if (!gridEl) return;
+      destroyStsLab();
+      const myToken = stsLabToken;
+      gridEl.innerHTML = `<div class="academy-empty">${isEn ? 'Loading 3D STS Spreader Lab...' : 'Đang nạp mô phỏng 3D Ngáng QC/STS...'}</div>`;
+      import('./academy_sts_lab.js').then(({ mountAcademyStsLab }) => {
+        if (myToken === stsLabToken && activeTab === 'sts') stsLabHandle = mountAcademyStsLab(gridEl, lang);
+      }).catch((err) => {
+        console.error('❌ [ACADEMY - mountAcademyStsLab]:', err);
+        if (myToken === stsLabToken) gridEl.innerHTML = `<div class="academy-empty">${isEn ? 'Could not initialize 3D STS Lab.' : 'Không thể khởi tạo 3D Ngáng STS.'}</div>`;
+      });
+      return;
+    }
+    destroyStsLab();
     const items = filterAcademyItems(activeTab, searchQuery, lang, activeCargoFamily);
     if (countEl) {
       countEl.textContent = isEn

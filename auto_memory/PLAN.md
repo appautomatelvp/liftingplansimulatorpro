@@ -1,60 +1,77 @@
-# KẾ HOẠCH ỔN ĐỊNH HÓA, ĐỒNG BỘ RULE (ANTIGRAVITY + CURSOR) & DỌN CODE CHẾT — SAFELIFT3D V4.6.1
+# SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
 
-- **STATUS:** `COMPLETED` (Hoàn tất v4.6.1 · Đồng bộ Rule Antigravity + Cursor `<= 15.4 KB`, khóa lại `[LOCK-01..06]`, xóa CSS/HTML/JS chết, giữ 2 JSON fixture spec cho Golden Test, xanh 6/6 Cổng: `107/107` Vitest `606` tests, Build + `check:dist`, Playwright `2/2` `0` console error)
-- **Nhánh làm việc:** `feat/safelift3d-v4-aaa-upgrade` (HEAD `bc61ca9` · `main` giữ nguyên v3.4 `2f9412f`)
-- **Kết quả kiểm toán thực tế trước kế hoạch (HEAD `bc61ca9`):**
-  - `auto_check.ps1`: ✅ `0` lỗi nghiêm trọng
-  - `npm run architecture:gate`: ✅ PASS (6 shims + 28 parts manifest nguyên vẹn)
-  - `npx vitest run` (full): ✅ **`107/107` file test (`607/607` tests PASS, `0` lỗi)**
-  - `npm run build` + `npm run check:dist`: ✅ PASS (`505` modules, `0` file `.map`)
-  - `npx playwright test e2e/safelift3d_v4_aaa.spec.js`: ✅ **`2/2` PASS (`0` console errors, `0` pageerrors)**
-- **Khóa `[LOCK-01..06]`:** **0 chạm tuyệt đối** (riêng đợt này sẽ **khóa lại `[LOCK-01]`** trong rule & `STATE.md` vì Pha 2–3 v4.0 đã hoàn tất).
+- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Pha 5A:** Kiểm toán chống sửa ngưỡng (`V82_INTEGRITY_AUDIT.md`) + Determinism trình duyệt **`0/24` seed lệch** (`FINAL_V82` vs `FINAL_V82_R2`).
+  - [x] **Pha 5B:** SSOT `src/core/ProductionColliderBuilder.js`, `l1_production_bridge.test.js` (`6/6 PASS`), Đo kép `V82_DUAL_PROBE_DIAGNOSTIC.md` (**`14/14` U1 = `0.0 mm`**), `0` contract 1-box thô trên `106/106` asset.
+  - [x] **Pha 5C–5D:** Sửa gốc lệch Collider↔Mesh & `#8/#19/#101/#107`, sửa Oracle U3 Loại B được duyệt (`+6/-3L`) + Mutation Test `l4_oracle_u3_mutation.test.js` (`3/3 PASS`).
+  - [x] **Pha 5F:** Benchmark cảnh nặng (`31` bodies, `p50 = 1.97 ms | p95 = 3.35 ms <= 4.0 ms`) + Chromium Intel Arc `workers=1` `1920×1080` (`52.2 FPS`).
+  - [x] **Pha 5G:** Ablation 4 lớp vá (`V82_ABLATION_REPORT.md`): xóa `-87L` lớp vá chết/xung đột (`PhysicsAuthorityGuard.js`, `clampVehicleNodeAboveFloor`, gỡ hook `SolidCollisionGuard` khỏi Rapier).
+  - [x] **Pha 5E:** Niêm phong & chạy **1 lần duy nhất** Sealed Holdout `201..224` (`sha256: ec4aa9aa...`, commit `9f34e1e`, code đóng băng `316fd53`, 0 sửa code sau khi chạy): Regression **`21/24 PASS`** · Pairwise **`55/55 PASS`** · Sealed Holdout **`18/24 PASS`** (`AAA-U2 = 0`, `AAA-U4 = 0`).
 
 ---
 
-## BƯỚC 1 — ĐỒNG BỘ & VÁ LỖI QUY TẮC (RULES) CHO CẢ ANTIGRAVITY LẪN CURSOR
-*(Lý do: Hiện rule cho Antigravity đang bị cắt mất 9,5 KB cuối + chưa tự nạp 2 file luật v4; rule cho Cursor bị nạp trùng 2 bản; và `[LOCK-01]` vẫn đang để mở quyền sửa từ thời Pha 2–3.)*
+## (Lưu trữ mốc trước) SafeLift3D v8.1 — Physics Truth & Self-Verifying Pipeline (Pha 0 → Pha 4)
 
-1. **Khóa lại `[LOCK-01]` ở cả 3 nơi (an toàn tuyệt đối cho lõi vật lý):**
-   - Cập nhật `.agents/rules/safelift3d_v4_autonomous_rules.md`, `.cursor/rules/safelift3d_v4_autonomous_rules.mdc` và `STATE.md` (Mục 3): đưa `RiggingMultibodyBridge.js` & `RiggingCompoundColliders.js` trở về trạng thái `[LOCKED]` chuẩn cùng toàn bộ `[LOCK-01..06]` (cấm AI tự ý mở sửa khi chưa có lệnh mới của Founder).
-2. **Bật tự động nạp luật v4 cho Antigravity:**
-   - Thêm YAML frontmatter `trigger: always_on` vào đầu 2 file `.agents/rules/safelift3d_v4_autonomous_rules.md` và `.agents/rules/safelift3d_v4_physics_invariants.md` (giữ nội dung đồng bộ 1:1 với 2 file `.cursor/rules/safelift3d_v4_*.mdc`).
-3. **Sửa lỗi cắt xén 24 KB (`AGENTS.md` / `GEMINI.md`) & bỏ nạp lặp ở Cursor (`.cursorrules`):**
-   - **Antigravity:** Mỗi file rule bị giới hạn trần **24.000 bytes**; hiện `AGENTS.md` và `GEMINI.md` giống hệt nhau và đều nặng **33.368 bytes** nên bị cắt cụt ~9,5 KB cuối (mất Mục 9.D–9.I) và tốn gấp đôi bộ nhớ ngữ cảnh.
-     - Giải pháp: Tinh gọn `AGENTS.md` xuống **`<= 22 KB`** (giữ đủ 100% ý luật V7.2 từ Mục 0 đến Mục 9.I, không cắt bỏ quy định nào — chỉ lược câu ví dụ lặp dài dòng) và rút `GEMINI.md` thành bản điều hướng ngắn (`< 1 KB`) trỏ về `AGENTS.md` + `.agents/rules/` (hoặc đồng bộ nếu Founder muốn giữ tên `GEMINI.md`).
-   - **Cursor:** Xóa file legacy `.cursorrules` (`33,4 KB`) vì đã có `.cursor/rules/auto_kit.mdc` (`alwaysApply: true`, nội dung trùng 100%) — đồng bộ nội dung tinh gọn `<= 22 KB` với `AGENTS.md` để Cursor và Antigravity đọc **cùng 1 bản luật thống nhất**.
+- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` ĐÃ KHÓA CỨNG LẠI (`LOCK_DIFF_FILES = 0`)**:
+  - **Pha 0:** Chẩn đoán gốc + tái hiện Rapier3D WASM (`auto_memory/PHYSICS_ROOT_CAUSE_V81.md`).
+  - **Pha 1:** Kim tự tháp Headless Node `test/physics_truth/` L0–L4 (`BEFORE 16/28 → AFTER 30/30 PASS`, `auto_memory/PHYSICS_TRUTH_BASELINE_V81.md`).
+  - **Pha 2:** Mở khóa có kiểm soát `[LOCK-01]` (Contact Manifolds thật, `collisionGroups/solverGroups`, `refreshMassProperties`, OOG 1:1), nướng `106/106` Physics Contracts SI (`scripts/bake_physics_colliders.mjs` + `physics:contract-gate`), khớp Twistlock P4 (`TwistlockJointConstraintBuilder.js`).
+  - **Pha 3:** Gỡ kẹp recoil `12 kN`, 4 đế gù `+38 mm`, xóa 42 dòng vá giả ở `UniversalSolidColliderSync.js`, bỏ kẹp `state.H*0.5` & sửa API `SolidCollisionGuard.js`, đạt `28/28` Physics Truth & **khóa cứng lại `[LOCK-01]`**.
+  - **Pha 4:** Cổng `npm run test:physics` (`p95 = 3.36 ms <= 4.0 ms`, `auto_memory/physics_report.md`, tích hợp vào `auto_verify.ps1`), `npm run replay <id>`, `npm run new:physics-feature <ten>`, `artifacts/v81_chaos_sheets/contact_sheet.html` (`108` PNG bền vững sau `test:aaa`), `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ---
 
-## BƯỚC 2 — XÓA SẠCH CODE CHẾT, CSS CHẾT & HTML ẨN ĐÃ BỎ TỪ V4.5
-*(An toàn 100%, không đụng dữ liệu cũ của người dùng và không làm gãy tính năng nào.)*
+## (Lưu trữ mốc trước) SafeLift3D v8.0 — Emergent Single-Truth Physics
 
-1. **Xóa CSS chết 100% (`57` dòng):**
-   - Xóa `src/styles/composer_modal.css` và gỡ dòng `<link rel="stylesheet" href="/src/styles/composer_modal.css" />` tại `app/index.html:26` (0 selector được dùng trong toàn dự án).
-2. **Dọn ~150 dòng HTML ẩn & ~95 dòng listener chết trong `#library-studio-modal`:**
-   - Xóa 2 nút tab ẩn (`#tab-mode-img3d`, `#tab-mode-assembly`) và 2 panel ẩn (`#panel-upload-img3d`, `#panel-assembly-studio`) trong `app/index.html` (các module JS của chúng đã bị xóa từ v4.5).
-   - Xóa các đoạn gắn sự kiện chết tương ứng (`sel-assembly-preset`, `btn-add-assembly-part`, `inp-file-img2d`, `btn-ai-analyze-img`, ...) trong `src/sim/library/core.js` (giúp thu gọn file monolith này thêm ~95 dòng).
-3. **Xóa module lưu trữ CAD cục bộ đã bị thay thế (`109` dòng):**
-   - Xóa `src/utils/localCadVault.js` (0 nơi gọi trong app thực tế, đã thay hoàn toàn bằng `ManifestAssetRuntimeLoader.js` dùng IndexedDB `SafeLift3D_StudioAssets`).
-   - Cập nhật `test/equipment_bridge_and_cad_vault.test.js` bỏ phần test `localCadVault` cũ, giữ nguyên 100% phần test `equipment_3d_bridge`.
-4. **GIỮ NGUYÊN (KHÔNG XÓA) để bảo vệ tương thích ngược dữ liệu Cloud:**
-   - Giữ `CadSolidSchema.js`, `CadViewportBuilder.js`, `CustomCargoMeshBuilder.js`, `custom_cargo_data.js` vì người dùng cũ có thể còn bản ghi `users/{uid}/customCargos` trên Firestore.
-   - Giữ `src/ui/FiveTabFlowEnhancer.js` (99 dòng — đang chạy ổn cho 6 Tab + Accordion Tab 6; chỉ chú thích rõ trong `@purpose:` nếu không cần đổi tên để tránh sửa nhiều import).
+- **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF BEFORE MERGING main)` — Đã triển khai trọn vẹn **Phương án 1** (không nới lỏng bất kỳ ngưỡng số học nào của Oracle/Fuzzer, `LOCK_DIFF_FILES = 0`): `./scripts/auto_verify.ps1` **5/5 PASS (101/101 Vitest + Build + Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**; 24-Seed Chaos Fuzzer giảm **-100%** `AAA-U2` (`2742 → 0`), **-92.9%** mẫu `AAA-U1` (`1874 → 133`), `AAA-U4 = 0`, `HOLDOUT 101..112`: `7/12 PASS (U2=0, U4=0)`. Dừng trước khi merge `main` chờ Founder kiểm tra mắt thường `test-results/v80_chaos_sheets/contact_sheet.html`.
+- **Nhánh thực thi:** `feat/safelift3d-v8-0-emergent-physics-and-chaos-qa` (đã chốt sạch v7.5–v7.7 tại commit `20f94a2` và sao lưu `_BACKUPS_LOCAL/LIFTING PLAN SIMULATOR PRO-145015122026 (test - v8-0-emergent-physics-and-chaos-qa).zip`).
+- **5 Luật Sắt Bất Khả Xâm Phạm:**
+  1. **Khóa cứng `[LOCK-01..06]` (0 chạm tuyệt đối):** `src/core/physics-world/*`, `src/core/standards/*`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`. Dùng lại API sẵn có `registerDynamicEntity` & `collectBodyContactPairs` của `RiggingMultibodyBridge.js` từ tầng `src/rigging/`.
+  2. **Physics Quarantine (`src/core/`):** Thuần SI (`m, kg, s, N, rad`), **0 DOM, 0 Three.js**.
+  3. **Ngân sách dòng nghiêm ngặt (`< 240` dòng/file mới):** CẤM nhồi code vào các file sát trần (`AaaWatchdogRules.js`, `AaaSubMeshAndJointAuditor.js`, `TransportMultibodyPhysics.js`, `DemoSmoothTransitions.js`, `TrailerTwistlockVisuals.js`, `StsSpreaderSeating.js`, `BeamSolidDepenetration.js`, `DemoDirector.js`, `DynamicRuptureHandler.js`, `TwoWayCableCoupler.js`, `UnifiedPhysicsRuntime.js` `243L`, `StsUnifiedPhysicsAdapter.js`) và file cũ (`hoist_contacts.js`, `step_engine.js`, `flatrack_payload.js`, `draw_update.js`). Chỉ gắn hook delegate `<= 5` dòng.
+  4. **Anti-Cheat (Đóng băng ngưỡng sau Pha 1):** Sau khi chạy xong Baseline Pha 1, `src/debug/AaaUniversalPhysicsOracle.js` và `e2e/v80_chaos_physics_fuzzer.spec.js` bị **ĐÓNG BĂNG NGƯỠNG** — CẤM nới ngưỡng, CẤM bỏ/đổi Seed FAIL.
+  5. **Bắt buộc chứng minh BEFORE → AFTER & Xuất Contact Sheet (`1920×1080`):** Ghi trung thực lỗi BEFORE ở Pha 1 vào `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`; cuối Pha 4 xuất `test-results/v80_chaos_sheets/contact_sheet.html` + 12 Holdout Seeds (`101..112`) và **DỪNG trước khi merge `main`** chờ Founder soi mắt thường.
 
 ---
 
-## BƯỚC 3 — DỌN GỌN KHO TÀI LIỆU & TÙY CHỌN BỔ SUNG (CHỜ FOUNDER CHỌN)
-1. **Ảnh chụp nghiệm thu cũ trong `docs/ui-after/` (hiện 13 file = `9,33 MB`):**
-   - Đề xuất: Xóa 9 ảnh PNG cũ từ v4.0/v4.5 (`gear-editor-inspector.png`, `v4_*`, `v45_*`), chỉ giữ 4 ảnh nghiệm thu mới nhất `v46_*.png` (tiết kiệm ~6,5 MB trong repo Git).
-2. **Thư mục `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (`61,4 KB`, 12 file prompt mẫu v4.0) & các file kế hoạch cũ (`PRODUCT_UPGRADE_PLAN.md`, `UPGRADE_PLAN_V2_FOR_FLASH.md`, `UPGRADE_PLAN_V3_SUPPLEMENT.md`):**
-   - Đề xuất: Xóa `docs/SafeLift3D_v4_Upgrade_Kit_v2/` (vì bộ kit nâng cấp đã chạy xong 100% qua v4.0–v4.6), giữ lại `SECURITY_THREAT_MODEL.md`, `SEO_SEARCH_CONSOLE_GUIDE.md`, `ui-id-registry.md`, `docs/architecture/` (còn 3 file `UPGRADE_PLAN_*.md` cũ giữ hay xóa tùy Founder chọn).
-3. **File `src/seo/sample_gallery_data.js` (`90` dòng — hiện chỉ có `test/seo_assets.test.js` import, 0 trang runtime gọi):**
-   - Tùy chọn: Xóa (và dọn test tương ứng) hoặc giữ nếu sắp mở lại trang mẫu gallery.
+## Các bước thực thi MVP (7 Bước — `<= 3` file code/bước)
+
+- [x] **Bước 1 (Pha 1A — Bộ Luật Phổ Quát Universal Physics Oracle, CHƯA sửa code app):**
+  - Tạo **`src/debug/AaaUniversalPhysicsOracle.js` (`< 230L`, chỉ chạy khi `?aaa_probe=1`, 0% overhead thường):** Quét trực tiếp mọi thực thể 3D rắn đang `visible` theo **4 Luật Phổ Quát không phụ thuộc tên vật thể**:
+    - `AAA-U1` (N×N Solid Interpenetration `> 12 mm`, loại trừ vùng khớp nối cơ khí hợp lệ: ma ní–tai cẩu, gù–lỗ ISO, Kingpin–Fifth-Wheel).
+    - `AAA-U2` (Gravity-True Cable & Anti-Balloon: dây chùng `dist < 0.995*L0` phải bảo toàn cung `[0.985..1.015]*L0`, `tensionT === 0`, `lateralBulge <= 0.05*L0`, `midY < chordMidY`).
+    - `AAA-U3` (Emergent Gravity & Anti-Teleport: vật động tự do phải rơi `vy < 0` đến khi chạm đỡ thật, không dịch chuyển `> 0.45 m/frame` hay tăng cơ năng vô cớ khi đứng yên).
+    - `AAA-U4` (True Structural Destruction: vỏ hộp nguyên khối vùng va chạm phải tách/ẩn, mảnh ván văng có tỷ lệ `maxDim/minDim >= 3.5`, sinh trong `Box3` thùng gốc, `minY >= -0.008 m`).
+  - Gắn hook delegate `<= 4` dòng vào **`src/debug/AaaSceneRealityWatchdog.js`** (`233L` → `<= 237L`).
+
+- [x] **Bước 2 (Pha 1B — 24-Seed Chaos Fuzzer, Contact Sheet & Đo BASELINE BEFORE trung thực):**
+  - Tạo **`e2e/v80_chaos_physics_fuzzer.spec.js` (`< 230L`)**: dùng `StochasticScenarioEngine` (Mulberry32 PRNG) sinh **24 tổ hợp ngẫu nhiên (`seed = 1..24`)** phủ chéo Container ISO (20/40/45ft, Tank, Flat Rack/Platform + OOG), Hàng Dự Án (`wooden_crate`, `pipe`, `transformer`, `car`), 6 bộ treo (`sts_spreader` Direct/Cable, `h_beam`, `modular_spreader`, `lifting_beam`, `basket_spreader`, `bridle_sling`), 4 bối cảnh (Bãi trống + đà kê, `trailer_to_ground`, `trailer_to_trailer`, `CONTAINER_TIPPER_40FT`) và hành động Chaos ngẫu nhiên (cắt 1–2 nhánh, thả rơi `3.5 m`, hạ nhanh dầm/STS đập nóc hàng, kéo quên mở `1/4`–`2/4` gù moóc, gió cấp 8 + CoG lệch). Hỗ trợ `CHAOS_SEED_START` & `CHAOS_SEED_COUNT` cho tập Holdout; chạy 4 worker Intel Arc `@ 1920×1080`, chụp 3 mốc (`Pre → Peak → Settled+2s`).
+  - Tạo **`scripts/v80_contact_sheet_builder.mjs` (`< 160L`)**: gom shard JSON từ 4 worker xuất **`auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`** và **`test-results/v80_chaos_sheets/contact_sheet.html`** (lưới 3 ảnh/Seed, viền Đỏ FAIL / Xanh PASS).
+  - **Chạy Baseline trên code hiện tại** và ghi nhận nguyên văn bảng lỗi **BEFORE** vào `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`. **ĐÓNG BĂNG NGƯỠNG** Oracle & Fuzzer từ mốc này.
+
+- [x] **Bước 3 (Pha 2A — Hợp Nhất 1 Thế Giới Va Chạm Rapier3D Thật, 0 chạm `[LOCK-01]`):**
+  - Tạo **`src/rigging/UniversalSolidColliderSync.js` (`< 235L`)** gọi `registerDynamicEntity` & `collectBodyContactPairs` sẵn có trên `RiggingMultibodyBridge`:
+    - Dựng Compound Collider 1:1 cho **H-Beam** (3 thanh chữ H), **Flat Rack U-frame** (sàn + 2 vách dựng) + **OOG RigidBody độc lập** (ma sát Coulomb + Breakable Joint), **STS / OHF / Modular / Lifting / Basket** (thân dầm + 4 chân gù), và **Trailer/Tractor A/B** trong cùng 1 Rapier3D World.
+  - Gắn hook delegate `<= 5` dòng vào **`src/rigging/UnifiedPhysicsRuntime.js`** (`243L` → `<= 248L`).
+
+- [x] **Bước 4 (Pha 2B — Khóa Quyền Ghi Đơn Nguồn `physicsAuthority = 'rapier'` & Demo Zero-Teleport):**
+  - Bổ sung khóa `physicsAuthority = 'rapier'` (qua module điều phối gọn `src/rigging/PhysicsAuthorityGuard.js` `< 150L` + hook `<= 4` dòng tại `hoist_contacts.js`, `step_engine.js`, `flatrack_payload.js`) để khi xảy ra `dynamic_event` / Sandbox 6-DOF, bộ giải cũ tuyệt đối không ghi đè `position/quaternion` lên Cargo, Beam hay OOG Payload.
+  - Đảm bảo Demo & Failure Lab (`PhysicsDrivenDemoAdapter.js`, `FailureLabController.js`) chỉ lái `hookTarget` + đóng/mở gù (0 dịch chuyển cưỡng bức `cargo.position` xuyên vật cản).
+
+- [x] **Bước 5 (Pha 3A — Diệt Tận Gốc Cáp Phình Ngang Quả Bóng Bay):**
+  - Nâng cấp **`src/rigging/SlackCatenaryArc.js`** (`<= 235L`) và **`src/rigging/CableArcLengthGuard.js`** (`<= 180L`): ràng buộc mọi dây chùng nằm trong mặt phẳng thẳng đứng trọng lực `(0, -1, 0)` qua `P_A, P_B` (chỉ lệch ngang khi cấn vỏ kiện hàng thật), `lateralBulge <= 0.05 * L0`, `midY < chordMidY`, cung $\in [0.985 \cdot L_0, 1.012 \cdot L_0]$, `tensionT === 0`, phần dây dư trải mượt trên bề mặt đỡ (`P_i.y >= supportY + cableRadius`).
+
+- [x] **Bước 6 (Pha 3B — Thùng Gỗ Lắp Ghép Đa Mảnh & Phá Hủy Theo Xung Lực Tiếp Xúc Thật):**
+  - Tạo **`src/rigging/destruction/DestructibleCrateAssembler.js` (`< 230L`)**: lắp ghép thùng gỗ (`wooden_crate` & thùng gỗ OOG) khít `0 mm` ngay từ Frame 0 gồm `bottom_skid_pallet`, `left_hull_half`, `right_hull_half`, `top_lid_panels`, `steel_straps`, `inner_machinery_core` (mô-tơ/bơm PBR nằm sẵn bên trong) + Reset khép khít `0 mm`.
+  - Nâng cấp **`WoodenCrateShatterPhysics.js` (`< 225L`)** + **`CrateShatterGeometryHelper.js` (`< 180L`)**: kích hoạt 100% từ xung lực thật qua `collectBodyContactPairs` (`v_impact >= 2.2 m/s` hoặc lực đè `>= 35 kN` từ sàn, STS/H-Beam rơi đè, cạnh moóc) tại đúng `(contactPoint, contactNormal)` → tách bật 2 nửa vỏ `left_hull_half`/`right_hull_half`, văng **16–24 thanh ván dài gãy nhọn** (`0.65–1.45 m × 0.14 m × 0.025 m`, `aspect >= 4.0`), đai thép bung cong + mây bụi mùn cưa tan trong `1.4 s`.
+  - Đồng bộ **`ContainerDoorBurstPhysics.js` (`< 235L`)**, **`BreakableJointFracture.js` (`< 210L`)** & **`StructuredDestructionCoordinator.js` (`< 195L`)** nhận đúng hướng/độ lớn xung lực tiếp xúc thật từ `collectBodyContactPairs`.
+
+- [x] **Bước 7 (Pha 4 — Kiểm Chứng Toàn Diện BEFORE vs AFTER + 12 Holdout Seeds + Contact Sheet):**
+  - Chạy lại **24-Seed Chaos Fuzzer (`seed = 1..24`)** (`12/24 PASS`, `AAA-U1` giảm **-92.9%** mẫu, `AAA-U2` giảm **-100%** về `0`, `AAA-U4 = 0`) & **12 Holdout Seeds (`101..112`)** (`7/12 PASS`, `AAA-U2 = 0`, `AAA-U4 = 0`).
+  - Chạy **`npm run test:aaa`** (`4/4 PASS`, `0` vi phạm `1920×1080` trên 15 luật) và **`./scripts/auto_verify.ps1`** (**5/5 PASS**, đủ `101/101` Vitest, `LOCK_DIFF_FILES = 0`).
+  - Xuất lại `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md` & `test-results/v80_chaos_sheets/contact_sheet.html`, cập nhật `CONTEXT.md`, `STATE.md`, `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, chạy `auto_log.ps1`, `auto_map.ps1`, `auto_handoff.ps1` rồi **DỪNG trước khi merge `main`** trình Founder soi mắt thường.
 
 ---
 
-## BƯỚC 4 — KIỂM CHỨNG TOÀN DIỆN 6 CỔNG, CẬP NHẬT BỘ NHỚ & COMMIT SẠCH
-1. Chạy `./scripts/auto_backup.ps1 -FeatureName "safelift3d-v4-6-1-cleanup-rules"` trước khi sửa/xóa.
-2. Thực thi Bước 1 → Bước 2 → các mục Founder chọn ở Bước 3.
-3. Chạy lại toàn bộ 6 Cổng Kiểm Chứng (`auto_check.ps1`, `architecture:gate`, `npx vitest run` full, `npm run build` + `check:dist`, Playwright `e2e/safelift3d_v4_aaa.spec.js`).
-4. Cập nhật `STATE.md`, `auto_memory/CONTEXT.md`, chạy `auto_log.ps1` (tự cập nhật `MAP.md` & `HISTORY.md`) và `git commit` sạch trên nhánh `feat/safelift3d-v4-aaa-upgrade` (KHÔNG tự `git push`).
+## Bổ sung sau (v8.1+)
+- Bộ phát lại sự cố (Chaos Seed Replay Toolbar) ngay trên `/app/` để Founder nhập số Seed bất kỳ xem lại chuyển động chậm `0.25×` từng khung hình va chạm.

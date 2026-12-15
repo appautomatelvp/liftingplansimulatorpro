@@ -1,5 +1,6 @@
 // @purpose: Bộ thích ứng vật lý STS (Gắp trực tiếp 0.000m, Khung quá khổ OHF +2.438m tĩnh không 2.00m, Đấu cáp 4 nhánh & khóa chống xuyên nóc)
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../core/OhfSpecs.js';
+import { STS_ISO, computeStsLiftingPointsLocal } from '../core/StsSpreaderIsoSpecs.js';
 
 export const STS_TWISTLOCK_OFFSET = 0.34;
 export const isStsSpreaderBeam = (state) => state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
@@ -31,11 +32,7 @@ function hasAnyBrokenStsCable(state, phy) {
     || (state?.gear?.uppers || []).some((u) => Boolean(u?.broken));
 }
 
-/**
- * Hard roof-containment & Direct-Twistlock 0.000 m flush lock in BOTH normal_hoist and dynamic_event:
- * - Direct mode (intact): locks twistlockBottomY === cargoRoofY (0.000 m gap) and moves as 1 smooth unit.
- * - Cable mode: enforces spreaderBottomY >= cargoRoofY (0.000 m roof clipping even when over-lowered).
- */
+/** Hard roof-containment & Direct-Twistlock 0.000 m flush lock (or empty hoist when unlocked). */
 export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHalfH = STS_TWISTLOCK_OFFSET } = {}) {
   if (!isStsSpreaderBeam(state) || !phy) return false;
   const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
@@ -49,17 +46,24 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   const halfH = Math.max(STS_TWISTLOCK_OFFSET, Number(stsHalfH) || STS_TWISTLOCK_OFFSET) + (ohfOn ? OHF_STACK_HEIGHT_M : 0);
   const minCenterY = roofY + halfH;
 
-  // Direct Twistlock mode: zero air gap at every hoist elevation (0 -> 5 -> 0 m) when corners are intact
+  // Direct Twistlock mode: zero air gap when locked; when unlocked (0 deg), allow empty spreader to hoist freely above roof!
+  const twistlocksLocked = state.stsTwistlocksLocked !== false;
   if (isStsDirectMode(state) && !hasAnyBrokenStsCable(state, phy)) {
-    if (phy.cargoPos) {
-      b.x.x = phy.cargoPos.x;
-      b.x.z = phy.cargoPos.z;
+    if (phy.cargoPos) { b.x.x = phy.cargoPos.x; b.x.z = phy.cargoPos.z; }
+  if (b.group?.position && b.x) b.group.position.copy(b.x);
+    if (!twistlocksLocked) {
+      if (b.x.y < minCenterY) { b.x.y = minCenterY; if (b.v && b.v.y < 0) b.v.y = 0; }
+      b.isRestingOnCargo = Math.abs(b.x.y - minCenterY) <= 0.02;
+      if (b.group?.position) b.group.position.copy(b.x);
+      return true;
     }
     b.x.y = minCenterY;
     if (b.v && phy.cargoVel) b.v.y = phy.cargoVel.y;
     else if (b.v && b.v.y < 0) b.v.y = 0;
+    if (phy.cargoQuat && b.q?.copy) b.q.copy(phy.cargoQuat);
     b.isRestingOnCargo = (phy.groundClearance || 0) <= 0.05;
     if (b.group?.position) b.group.position.copy(b.x);
+    if (phy.cargoQuat && b.group?.quaternion?.copy) b.group.quaternion.copy(phy.cargoQuat);
     return true;
   }
 
@@ -74,22 +78,10 @@ export function enforceStsRoofContainment({ state, phy, cargoRoofY = null, stsHa
   return false;
 }
 
-function extractYawRad(q) {
-  if (!q) return 0;
-  return Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z));
-}
+function extractYawRad(q) { return q ? Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) : 0; }
+function wrapAngleRad(rad) { let a = rad; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
 
-function wrapAngleRad(rad) {
-  let a = rad;
-  while (a > Math.PI) a -= Math.PI * 2;
-  while (a < -Math.PI) a += Math.PI * 2;
-  return a;
-}
-
-/**
- * Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) AND locks Y-axis yaw (Anti-Twist < 1 deg)
- * while damping sideways cable jerk in both Direct and 4-Leg Cable modes.
- */
+/** Keeps vertical STS hoisting/lowering dead-level (< 0.1 deg) & locks Y-axis yaw (< 1 deg). */
 export function stabilizeStsVerticalHoist({ state, phy } = {}) {
   if (!isStsSpreaderBeam(state) || !phy) return false;
   if (hasAnyBrokenStsCable(state, phy)) return false;
@@ -97,21 +89,17 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
 
   const targetYaw = ((Number(state.cargoYawDeg) || 0) * Math.PI) / 180;
   const qy = Math.sin(targetYaw * 0.5), qw = Math.cos(targetYaw * 0.5);
-
   if (phy.cargoQuat?.set) phy.cargoQuat.set(0, qy, 0, qw);
   if (phy.cargoOmega) { phy.cargoOmega.x = 0; phy.cargoOmega.y = 0; phy.cargoOmega.z = 0; }
   if (phy.cargoVel) {
-    phy.cargoVel.x = Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.35));
-    phy.cargoVel.z = Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.35));
+    phy.cargoVel.x = Math.abs(phy.cargoVel.x) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.x * 0.25));
+    phy.cargoVel.z = Math.abs(phy.cargoVel.z) < 0.01 ? 0 : Math.max(-0.2, Math.min(0.2, phy.cargoVel.z * 0.25));
   }
   const b = Array.isArray(phy.beams) && phy.beams[0] ? phy.beams[0] : null;
   if (b) {
     if (b.q?.set) b.q.set(0, qy, 0, qw);
     if (b.w) { b.w.x = 0; b.w.y = 0; b.w.z = 0; }
-    if (b.v) {
-      b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25));
-      b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25));
-    }
+    if (b.v) { b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25)); b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25)); }
     if (!isStsDirectMode(state) && phy.hookPos && b.x) {
       b.x.x += (phy.hookPos.x - b.x.x) * 0.18;
       b.x.z += (phy.hookPos.z - b.x.z) * 0.18;
@@ -217,6 +205,7 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
 
   // 3. Lower connection: flush Twistlock FixedJoint (2 mm solver margin, zero initial joint shock) OR 4 Cable Legs
   if (isStsDirectMode(state)) {
+    if (state.stsTwistlocksLocked === false || phy?.freeFall) return true;
     const bTf = bridge.getTransform(beamId);
     const cTf = bridge.getTransform('cargo');
     const dy = Math.max(bHy + H * 0.5 + 0.002, bTf.position.y - cTf.position.y);
@@ -228,22 +217,24 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
   }
 
   const lugs = Array.isArray(state?.lugs) && state.lugs.length >= 4 ? state.lugs : [
-    { x: bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: bHz },
-    { x: -bHx, y: H * 0.5, z: -bHz }, { x: bHx, y: H * 0.5, z: -bHz }
+    { x: bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: bHz }, { x: -bHx, y: H * 0.5, z: -bHz }, { x: bHx, y: H * 0.5, z: -bHz }
   ];
+  const padPoints = Array.isArray(state?.stsLiftingPointsLocal) && state.stsLiftingPointsLocal.length >= 4
+    ? state.stsLiftingPointsLocal
+    : computeStsLiftingPointsLocal({ mode: state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : (state?.stsSizeFt || 40)), hasTwinLift: true }, STS_ISO.APP_SEATING_OFFSET_Y);
   const fallbackL0 = Math.max(0.25, Number(state?.lowerSlingLength) || 2.0);
   lugs.slice(0, 4).forEach((lug, i) => {
-    const anchorA = { x: Math.sign(lug.x || 1) * bHx, y: -bHy, z: Math.sign(lug.z || 1) * bHz };
+    const sx = (lug.x ?? 1) >= 0 ? 1 : -1, sz = (lug.z ?? 1) >= 0 ? 1 : -1;
+    const pad = padPoints.find((p) => p.xSide === sx && p.zSide === sz);
+    const anchorA = pad ? { x: pad.x, y: pad.y, z: pad.z } : { x: sx * bHx, y: -bHy, z: sz * bHz };
     const anchorB = { x: lug.x, y: lug.y, z: lug.z };
-    const pA = bridge.localToWorld(beamId, anchorA);
-    const pB = bridge.localToWorld('cargo', anchorB);
+    const pA = bridge.localToWorld(beamId, anchorA), pB = bridge.localToWorld('cargo', anchorB);
     const span = Math.max(0.25, Math.hypot(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z));
     const simLeg = (phy?.cables || []).find((c) => c.role === 'leg' && c.index === i);
     const restLen = Math.max(0.25, Number(simLeg?.L0) > 0.2 ? Number(simLeg.L0) : (Number(state?.lowerSlingLength) > 0.2 ? fallbackL0 : span));
     coupler.registerCableLink({
       id: `leg_${i}`, bodyA: beamId, localAnchorA: anchorA, bodyB: 'cargo', localAnchorB: anchorB,
-      restLengthM: restLen, jointMaxLength: Math.max(restLen, span + 0.002),
-      material: state?.slingType || 'wire', mblN: mblBaseN
+      restLengthM: restLen, jointMaxLength: Math.max(restLen, span + 0.002), material: state?.slingType || 'wire', mblN: mblBaseN
     });
   });
   return true;

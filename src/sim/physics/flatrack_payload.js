@@ -3,6 +3,35 @@
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
         // --- FLAT RACK LASHING RUPTURE, DECK SLIDING & FALLING PAYLOAD PHYSICS ---
+        /** v7.5: Impact shock snaps Flat Rack lashing straps & ejects ONLY OOG payload off open side (steel frame stays intact). */
+        function releaseFlatRackOogOnImpact(impactSpeedMps = 4.0) {
+            if (state.cargoType !== 'flatrack' || state.oogHasCargo === false || !activeCargoVisual) return false;
+            const oogGroup = activeCargoVisual.getObjectByName('flatRackOogCargo');
+            if (!oogGroup?.userData?.oogMeta) return false;
+            if (!phy.oogState) resetFlatRackPayloadState();
+            const st = phy.oogState, meta = oogGroup.userData.oogMeta;
+            if (st.status !== 'secured') return false;
+            st.strapsBroken = true; if (st.lashing) st.lashing.isIntact = false;
+            const lg = activeCargoVisual.getObjectByName('flatRackLashingStraps'), bg = activeCargoVisual.getObjectByName('flatRackBrokenStraps');
+            if (lg) lg.visible = false; if (bg) bg.visible = true;
+            st.worldQuat.copy(phy.cargoQuat).multiply(oogGroup.quaternion);
+            const oW = oogGroup.position.clone().applyQuaternion(phy.cargoQuat).add(phy.cargoPos);
+            st.worldPos.copy(oW).add(new THREE.Vector3(0, meta.centerY, 0).applyQuaternion(st.worldQuat));
+            const sgn = st.slideSideSign || 1;
+            st.worldPos.z += sgn * Math.max(0.45, state.W * 0.25);
+            st.worldPos.y = Math.max(st.worldPos.y, supportY(st.worldPos.x, st.worldPos.z) + meta.cH * 0.5 + 0.65);
+            st.worldVel.set((phy.cargoVel?.x || 0) * 0.35 + 0.45, Math.min(1.6, 0.75 + impactSpeedMps * 0.12), Math.min(4.2, Math.max(2.6, impactSpeedMps * 0.65)) * sgn);
+            st.worldOmega.set(sgn * 1.45, 0.28, -0.35);
+            st.status = 'falling'; st.impactedGround = false;
+            const tareT = state.tareT != null ? state.tareT : (state.L > 9 ? 4.8 : 2.9);
+            phy.effectiveCargoWeightT = Math.min(state.weight, tareT);
+            st.massKg = Math.max(600, (state.weight - phy.effectiveCargoWeightT) * 1000);
+            st.half = meta.half ? { ...meta.half } : { hx: meta.cL * 0.5, hy: meta.cH * 0.5, hz: meta.cW * 0.5 };
+            if (typeof simAudio !== 'undefined') simAudio.playCableSnap({ role: 'strap', type: 'web' });
+            return true;
+        }
+        if (typeof window !== 'undefined') window.__SAFELIFT_FLATRACK_IMPACT__ = releaseFlatRackOogOnImpact;
+
         function resetFlatRackPayloadState() {
             phy.effectiveCargoWeightT = null;
             phy.oogState = {
@@ -50,6 +79,7 @@
         }
 
         function stepFlatRackPayloadPhysics(dt) {
+            if (phy.physicsAuthority === 'rapier' && typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.isControlling?.()) return;
             if (state.cargoType !== 'flatrack' || state.oogHasCargo === false || !activeCargoVisual) {
                 phy.effectiveCargoWeightT = null;
                 return;
@@ -356,10 +386,17 @@
                         st.impactedGround = true;
                         st.status = 'grounded';
                         if (hitPt) spawnImpactDust(hitPt);
+                        const vy = Math.abs(st.worldVel.y);
                         if (typeof simAudio !== 'undefined') {
                             const oogMassKg = (state.weight * 0.7) * 1000;
-                            const vy = Math.abs(st.worldVel.y);
                             simAudio.playImpact(vy, 0.5 * oogMassKg * vy * vy, 'ground');
+                        }
+                        if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.onFlatRackOogGroundImpact) {
+                            window.SafeLiftDestructionFx.onFlatRackOogGroundImpact({
+                                oogGroup, worldPos: st.worldPos.clone(), worldQuat: st.worldQuat.clone(),
+                                worldVel: st.worldVel.clone(), half: st.half, impactSpeedMps: Math.max(vy, 3.2),
+                                state, floorY: supportY(st.worldPos.x, st.worldPos.z)
+                            });
                         }
                         const statusEl = document.getElementById('sim-status-text');
                         if (statusEl) {

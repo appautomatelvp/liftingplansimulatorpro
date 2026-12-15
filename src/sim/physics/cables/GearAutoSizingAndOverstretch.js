@@ -82,8 +82,9 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
         : (W / nLegs);
 
     const minDefaultSwl = o.allowSmallSwl ? 2 : 12;
+    const upperMargin = state.beamType === 'basket' ? Math.max(margin, 1.55) : margin;
     const wllLegRaw = evenTon((Tleg * margin) / hitch, 2);
-    const wllUpperRaw = evenTon((Tupper * margin) / hitch, 2);
+    const wllUpperRaw = evenTon((Tupper * upperMargin) / hitch, 2);
     const wllLeg = Math.max(minDefaultSwl, wllLegRaw);
     const wllUpper = Math.max(minDefaultSwl, wllUpperRaw);
 
@@ -181,8 +182,12 @@ export function relieveCableOverstretch(opts, deps) {
             state.heldCableL0[c.role][c.index] = need;
         }
         const rec = (typeof gearCableRecord === 'function') ? gearCableRecord(c) : null;
-        if (rec && (rec.userSet || state.holdCableLength)) {
+        if (rec && (rec.userSet || state.holdCableLength || o.persistToState)) {
             rec.lengthM = need;
+            if (o.persistToState) rec.userSet = true;
+        }
+        if (o.persistToState && c.role === 'upper') {
+            state.upperSlingLength = Math.max(Number(state.upperSlingLength) || 0, need);
         }
     });
 }

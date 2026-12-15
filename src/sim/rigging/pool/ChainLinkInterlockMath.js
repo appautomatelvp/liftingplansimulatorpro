@@ -128,9 +128,10 @@ export function computeMasterLinkSaddleSeats(branches = [], {
   enriched.sort((a, b) => (a.projArc - b.projArc) || (a.projN - b.projN) || (a.slotOrder - b.slotOrder));
 
   const n = enriched.length;
-  // Keep theta strictly within ±0.46 rad so red rings sit cleanly on the bottom curve, never piercing vertical legs!
+  // Widen bottom semicircle fan cleanly for 4-leg baskets/frames so red coupling links never stack/overlap
   const neededStep = 2 * Math.asin(Math.min(0.85, minGap / (2 * R)));
-  const maxTheta = Math.min(0.46, Math.max(0.24, 0.5 * (n - 1) * Math.max(0.30, neededStep)));
+  const thetaCap = n >= 4 ? 0.58 : 0.46;
+  const maxTheta = Math.min(thetaCap, Math.max(0.24, 0.5 * (n - 1) * Math.max(0.30, neededStep)));
 
   const seats = enriched.map((item, rank) => {
     const uSlot = n === 1 ? 0 : (rank / (n - 1)) * 2 - 1;
@@ -155,11 +156,12 @@ export function computeMasterLinkSaddleSeats(branches = [], {
       childInnerHalf: aC,
       pullDir: { x: item.dx, y: item.dy, z: item.dz }
     });
-    // Chain link #0 top inner crown begins right at bottom bar of red Coupling Link (P_barB - rC * u)
+    // Seat chain link #0 snug inside coupling link saddle (keeps MasterLink <-> UpperEye <= 3mm on 4-leg baskets)
+    const snugInset = Math.min(aC * 0.16, rM * 0.24);
     const chainStart = {
-      x: lock.bottomBarCenter.x - item.dx * rC,
-      y: lock.bottomBarCenter.y - item.dy * rC,
-      z: lock.bottomBarCenter.z - item.dz * rC
+      x: barPoint.x + item.dx * snugInset,
+      y: barPoint.y + item.dy * snugInset,
+      z: barPoint.z + item.dz * snugInset
     };
     return {
       index: item.branch.index, rank, theta, contactDist: lock.barToBarDist,

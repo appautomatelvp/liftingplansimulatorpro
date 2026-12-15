@@ -55,14 +55,16 @@
                         && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
                     const stsRoofFloor = (phy.cargoPos ? phy.cargoPos.y : (state.H || 2.59) * 0.5) + (state.H || 2.59) * 0.5 + 0.72;
                     const stsAtRoof = stsMode && !stsDirectDown && phy.beams?.[0]?.x && phy.beams[0].x.y <= stsRoofFloor;
-                    const allSlackNow = stsDirectDown || stsAtRoof || (typeof attachWorld === 'function' && (phy.cables || []).every(c => {
+                    const beamsRested = stsDirectDown || stsAtRoof || !(phy.beams && phy.beams.length) || phy.beams.every(b => b.isRestingOnCargo);
+                    const allSlackNow = stsDirectDown || stsAtRoof || (beamsRested && typeof attachWorld === 'function' && (phy.cables || []).every(c => {
                         if (typeof cableIsBroken === 'function' && cableIsBroken(c)) return true;
-                        return c.slack || attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
+                        return attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) - 0.02;
                     }));
                     if (allSlackNow && typeof finishSmoothSetDown === 'function') {
                         finishSmoothSetDown();
                     } else {
-                        phy.hoistSpeed = (typeof hoistHoldSpeed === 'function') ? hoistHoldSpeed(-1) : -0.35;
+                        const basePay = (typeof hoistHoldSpeed === 'function') ? hoistHoldSpeed(-1) : -0.55;
+                        phy.hoistSpeed = Math.min(-1.25, basePay);
                     }
                 } else {
                     state.poseLock = false;
@@ -79,6 +81,17 @@
                     }
                     phy.hoistSpeed = vDown;
                 }
+            }
+
+            // v5.1 Real Multibody Physics: DO NOT freeze hoist buttons! Notify warning pulse & let UnifiedPhysicsRuntime 6-DOF lift trailer + jackknife kingpin.
+            const _twBridge = (typeof window !== 'undefined') ? window.__SAFELIFT_TWISTLOCK_INTERLOCK__ : null;
+            const _wantLiftUp = (phy.hoistSpeed || 0) > 0 || phy.autoHoistActive || phy._trialLiftActive
+                || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.06);
+            if (_twBridge && _wantLiftUp) {
+                const twRes = _twBridge.checkLiftAllowed({ state, phy });
+                phy._twistlockPinned = Boolean(twRes && twRes.allowed === false);
+            } else if (!_wantLiftUp) {
+                phy._twistlockPinned = false;
             }
 
             if (phy.hoistSpeed !== 0) {
@@ -193,9 +206,14 @@
                     phy.upperTensions = [0, 0, 0, 0, 0, 0, 0, 0];
                     phy.legSlacks = [true, true, true, true, true, true, true, true];
                     phy.legForceN = [0, 0, 0, 0, 0, 0, 0, 0];
+                    (phy.cables || []).forEach(c => { if (c && !(typeof cableIsBroken === 'function' && cableIsBroken(c))) c.slack = true; });
                 }
                 phy.groundClearance = 0;
-                const hookY = document.getElementById('inp-hook-y');
+                if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
+            }
+
+            const hookY = document.getElementById('inp-hook-y');
                 if (hookY) {
                     phy.suppressHookInput = true;
                     hookY.value = phy.hookPos.y.toFixed(2);
@@ -224,6 +242,7 @@
                     frameDt
                 });
                 if (handled) {
+                    phy.physicsAuthority = 'rapier';
                     if (typeof stepWindField === 'function') stepWindField(frameDt);
                     if (typeof window !== 'undefined' && window.SafeLiftPerf?.runThrottledHud) window.SafeLiftPerf.runThrottledHud(phy, publishCableLoads, 55);
                     else publishCableLoads();
@@ -248,7 +267,21 @@
                     return;
                 }
             }
+            phy.physicsAuthority = 'legacy';
+            if (typeof supportY === 'function' && phy.cargoPos) phy._v80SupportY = supportY(phy.cargoPos.x, phy.cargoPos.z);
             runXpbdFrame(frameDt);
+            if (typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength && typeof attachWorld === 'function') {
+                (phy.cables || []).forEach((c) => {
+                    if (!c || c.broken || !c.slack || (state.beamType === 'container_spreader' && c.role === 'upper')) return;
+                    const pA = attachWorld(c.a), pB = attachWorld(c.b), L0 = Number(c._liveL0) > 0.25 ? c._liveL0 : (Number(c.L0) || 0);
+                    if (!pA || !pB || L0 <= 0.25) return;
+                    if (pA.distanceTo(pB) < L0 * 0.995) {
+                        if (!Array.isArray(c.xpbdNodes) || c.xpbdNodes.length < 9) c.xpbdNodes = Array.from({ length: 13 }, (_, k) => new THREE.Vector3().lerpVectors(pA, pB, k / 12));
+                        c._morphArcM = RIG.enforceCablePolylineArcLength(c.xpbdNodes, pA, pB, L0, { isTaut: false, floorY: 0.025, role: c.role || 'leg' });
+                        c._liveA = c._liveA ? c._liveA.copy(pA) : pA.clone(); c._liveB = c._liveB ? c._liveB.copy(pB) : pB.clone();
+                    }
+                });
+            }
             if (typeof RIG !== 'undefined' && RIG.enforceStsRoofContainment) {
                 RIG.enforceStsRoofContainment({ state, phy });
                 RIG.stabilizeStsVerticalHoist?.({ state, phy });
@@ -265,6 +298,9 @@
             }
 
             sanitizeSimBodies();
+            if ((phy._twistlockPinned || state._trailerTwistlocksLockedActive) && typeof RIG !== 'undefined' && RIG.enforceHookInextensibleCeiling) {
+                RIG.enforceHookInextensibleCeiling({ phy, state, attachWorld });
+            }
             if (typeof RIG !== 'undefined' && RIG.computeLoadPathConnectivity) {
                 const lpc = RIG.computeLoadPathConnectivity(phy.cables, state.beamType);
                 phy.freeFall = lpc.cargoFreeFall && (phy.groundClearance || 0) > 0.04;
@@ -291,6 +327,10 @@
                 });
             }
 
+            if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
+            }
+
             const hookY = document.getElementById('inp-hook-y');
             if (hookY) {
                 phy.suppressHookInput = true;
@@ -314,6 +354,12 @@
         }
 
         function applyLockedPose() {
+            if (state._tipperCargoPose && (Number(state.transportTipperAngleDeg) || 0) > 0.1) {
+                const tp = state._tipperCargoPose;
+                phy.cargoPos.set(tp.x, tp.y, tp.z);
+                phy.cargoQuat.set(0, 0, Math.sin(tp.rad * 0.5), Math.cos(tp.rad * 0.5));
+                phy.cargoOmega.set(0, 0, 0); phy.cargoVel.set(0, 0, 0); phy.groundClearance = 0; return;
+            }
             const slopeDeg = Math.max(0, Math.min(5, Number(state.groundSlopeDeg) || 0));
             const eul = new THREE.Euler(
                 THREE.MathUtils.degToRad(state.cargoPitchTrimDeg),
@@ -593,22 +639,36 @@
                 hookAssemblyGroup.getWorldQuaternion(mq);
                 masterN.applyQuaternion(mq);
             }
-            const normalForEnd = (kind, idx, leaveDir) => {
-                const n = new THREE.Vector3(0, 0, 1);
-                if (kind === 'hook') return masterN.clone();
-                if (kind === 'cargo' && typeof hwMeshes !== 'undefined' && hwMeshes[idx]) {
-                    const q = new THREE.Quaternion();
-                    hwMeshes[idx].getWorldQuaternion(q);
-                    return n.applyQuaternion(q);
+            const shackleBasisForEnd = (kind, idx, leaveDir, linkRole) => {
+                if (kind === 'hook') return { planeNormal: masterN.clone(), bowAxis: null };
+                if (kind === 'cargo') {
+                    const pe = typeof padEyeMeshes !== 'undefined' ? padEyeMeshes[idx] : null;
+                    const hw = typeof hwMeshes !== 'undefined' ? hwMeshes[idx] : null;
+                    if (pe && typeof RIG !== 'undefined' && RIG.computeCoplanarShackleBasis) {
+                        const peQ = pe.getWorldQuaternion(new THREE.Quaternion());
+                        const peHole = new THREE.Vector3(0, 0, 1).applyQuaternion(peQ).normalize();
+                        return RIG.computeCoplanarShackleBasis(THREE, leaveDir || new THREE.Vector3(0, 1, 0), peHole);
+                    }
+                    if (hw) {
+                        const q = hw.getWorldQuaternion(new THREE.Quaternion());
+                        return { planeNormal: new THREE.Vector3(0, 0, 1).applyQuaternion(q), bowAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
+                    }
                 }
-                // Crosby bow shackle: pin = local X, bow in XY → plane normal = local Z after tension pose
+                if (kind === 'body' && typeof RIG !== 'undefined' && RIG.computeCoplanarShackleBasis && RIG.resolveBeamLugHoleAxisLocal) {
+                    const bObj = (typeof spreaderRootGroup !== 'undefined' && spreaderRootGroup) ? spreaderRootGroup : null;
+                    const bQ = bObj ? bObj.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
+                    const holeW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, { role: linkRole, index: idx }).applyQuaternion(bQ).normalize();
+                    return RIG.computeCoplanarShackleBasis(THREE, leaveDir || new THREE.Vector3(0, -1, 0), holeW);
+                }
                 const q = tensionQuaternion(new THREE.Vector3(), (leaveDir && leaveDir.clone()) || new THREE.Vector3(0, -1, 0));
-                return n.applyQuaternion(q);
+                return { planeNormal: new THREE.Vector3(0, 0, 1).applyQuaternion(q), bowAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
             };
             if (isBrokenStub && attachEnd) {
-                // Attached end only — free tip has no parent ring
-                sling.parentNormalA = normalForEnd(attachEnd.kind, attachEnd.index || 0, dirA);
-                sling.parentNormalB = sling.parentNormalA.clone();
+                const bas = shackleBasisForEnd(attachEnd.kind, attachEnd.index || 0, dirA, role);
+                sling.parentNormalA = bas.planeNormal.clone();
+                sling.parentNormalB = bas.planeNormal.clone();
+                sling.bowAxisA = bas.bowAxis ? bas.bowAxis.clone() : null;
+                sling.bowAxisB = null;
                 const hwTypeNow = state.hwType || 'bow_shackle';
                 sling.bearingInsetA = attachEnd.kind === 'hook' ? 0
                     : (attachEnd.kind === 'body' ? hardwareCrownOffset(hwTypeNow, 1.0)
@@ -617,12 +677,12 @@
                             : 0));
                 sling.bearingInsetB = 0;
             } else {
-                sling.parentNormalA = cable && cable.a
-                    ? normalForEnd(cable.a.kind, cable.a.index || 0, dirA)
-                    : masterN.clone();
-                sling.parentNormalB = cable && cable.b
-                    ? normalForEnd(cable.b.kind, cable.b.index || 0, dirB)
-                    : masterN.clone();
+                const basA = (cable && cable.a) ? shackleBasisForEnd(cable.a.kind, cable.a.index || 0, dirA, role) : { planeNormal: masterN.clone(), bowAxis: null };
+                const basB = (cable && cable.b) ? shackleBasisForEnd(cable.b.kind, cable.b.index || 0, dirB, role) : { planeNormal: masterN.clone(), bowAxis: null };
+                sling.parentNormalA = basA.planeNormal;
+                sling.parentNormalB = basB.planeNormal;
+                sling.bowAxisA = basA.bowAxis;
+                sling.bowAxisB = basB.bowAxis;
                 const hwTypeNow = state.hwType || 'bow_shackle';
                 sling.bearingInsetA = (cable && cable.a && cable.a.kind === 'hook') ? 0
                     : ((cable && cable.a && cable.a.kind === 'body') ? hardwareCrownOffset(hwTypeNow, 1.0) : 0);
@@ -658,10 +718,16 @@
                 insetA = Math.min(insetA, maxInset);
                 insetB = Math.min(insetB, maxInset);
                 if (insetA > 0 && sling.pinA) {
-                    visA = sling.pinA.clone().addScaledVector(sling.hwLeaveA || sling.shackleDirA, insetA);
+                    const crownOffA = Math.min(sling.bearingInsetA || 0, insetA);
+                    const bowDirA = sling.bowAxisA || sling.hwLeaveA || sling.shackleDirA;
+                    visA = (masterSeat && slingLook === 'chain')
+                        ? new THREE.Vector3(masterSeat.chainStart.x, masterSeat.chainStart.y, masterSeat.chainStart.z)
+                        : sling.pinA.clone().addScaledVector(bowDirA, crownOffA).addScaledVector(sling.hwLeaveA || sling.shackleDirA, Math.max(0, insetA - crownOffA));
                 }
                 if (insetB > 0 && sling.pinB) {
-                    visB = sling.pinB.clone().addScaledVector(sling.hwLeaveB || sling.shackleDirB, insetB);
+                    const crownOffB = Math.min(sling.bearingInsetB || 0, insetB);
+                    const bowDirB = sling.bowAxisB || sling.hwLeaveB || sling.shackleDirB;
+                    visB = sling.pinB.clone().addScaledVector(bowDirB, crownOffB).addScaledVector(sling.hwLeaveB || sling.shackleDirB, Math.max(0, insetB - crownOffB));
                 }
                 if ((insetA > 0 || insetB > 0) && sling.pinA && sling.pinB) {
                     visLen = Math.max(0.16, effectiveLen - insetA - insetB);
@@ -686,7 +752,7 @@
         }
 
         function alignLinkedHardware(rig, master) {
-            if (!rig) return;
+            if (rig) {
             spreaderRootGroup.updateMatrixWorld(true);
             jointLinks.forEach(g => {
                 const link = g.userData.jointLink;
@@ -754,14 +820,23 @@
                     if (dir.lengthSq() < 1e-8) dir.set(0, 1, 0);
                     else dir.normalize();
                 } else return;
-                const worldQ = tensionQuaternion(from, from.clone().add(dir));
                 const parent = g.parent;
                 parent.updateMatrixWorld(true);
-                const invP = parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+                const parentQ = parent.getWorldQuaternion(new THREE.Quaternion());
+                const invP = parentQ.clone().invert();
+                let worldQ;
+                if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion && RIG.resolveBeamLugHoleAxisLocal) {
+                    const holeAxisW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, link).applyQuaternion(parentQ).normalize();
+                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW);
+                } else {
+                    worldQ = tensionQuaternion(from, from.clone().add(dir));
+                }
                 g.position.copy(parent.worldToLocal(from.clone()));
                 g.quaternion.copy(invP).multiply(worldQ);
             });
+            }
             if (!cargoRootGroup) return;
+            if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.()) return;
             if (typeof RIG !== 'undefined' && RIG.syncStayOnGroundCradles && typeof activeCargoVisual !== 'undefined') {
                 RIG.syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup, phy, state, typeof supportY === 'function' ? supportY(0, 0) : 0);
             }
@@ -790,11 +865,23 @@
                     const anchor = state.beamType === 'none' ? master.clone() : slingAnchorWorld(i, rig);
                     dir = pathLeaveArrive(anchor, lugEyeWorld(i), legRestLength(i, rig.spec), 'leg', i).arrive;
                 }
-                const worldQ = tensionQuaternion(ring, ring.clone().add(dir));
                 const pinW = ring;
+                const nLoc = (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0);
+                const nWorld = nLoc.clone().applyQuaternion(phy.cargoQuat).normalize();
+                const pePinAxis = new THREE.Vector3().crossVectors(dir, nWorld);
+                if (pePinAxis.lengthSq() < 1e-6) pePinAxis.set(1, 0, 0).applyQuaternion(phy.cargoQuat);
+                else pePinAxis.normalize();
+                orientPadEyeToPin(padEyeMeshes[i], nLoc, pePinAxis);
+                padEyeMeshes[i].updateMatrixWorld(true);
+                let hwWorldQ;
+                if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion) {
+                    const peHoleAxisW = new THREE.Vector3(0, 0, 1).applyQuaternion(padEyeMeshes[i].getWorldQuaternion(new THREE.Quaternion())).normalize();
+                    hwWorldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleAxisW);
+                } else {
+                    hwWorldQ = tensionQuaternion(ring, ring.clone().add(dir));
+                }
                 hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
-                hwMeshes[i].quaternion.copy(invCargo).multiply(worldQ);
-                orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ));
+                hwMeshes[i].quaternion.copy(invCargo).multiply(hwWorldQ);
             }
             if (typeof RIG !== 'undefined' && RIG.syncShacklesToLiveAnchors) {
                 RIG.syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });

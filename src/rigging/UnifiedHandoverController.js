@@ -22,6 +22,11 @@ function computeCableAngleDeg(a, b) {
  * Normal vertical hoisting/lowering stays in `normal_hoist` (zero tilt jitter, exact 42 deg cable angle, immutable L0).
  */
 export function detectDynamicEvent({ state, phy, structuralDamageSummary = null } = {}) {
+  // v7.0 Unreal AAA Continuous 6-DOF Sandbox Mode: run full Rapier3D N-body dynamics from frame 1
+  if (state?.autonomousSandboxMode === true) {
+    return { triggered: true, reason: 'autonomous_6dof_sandbox' };
+  }
+
   const anyGearBroken = (state?.gear?.uppers || []).some((u) => Boolean(u?.broken))
     || (state?.gear?.legs || []).some((l) => Boolean(l?.broken));
   const anyCableBroken = (phy?.cables || []).some((c) => Boolean(c?.broken));
@@ -54,11 +59,29 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     return { triggered: true, reason: 'asymmetric_cog' };
   }
 
+  // Storm wind gust (>= 14 m/s) while cleanly airborne on cables -> hand over to Rapier3D 6-DOF (never mid-lift on rigid STS_Direct)
+  const isStsDirect = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+  const stormWind = Math.max(Number(state?.windSpeed) || 0, Number(state?.wind?.speedMps) || 0, Number(phy?.liveWindMs) || 0);
+  if (!isStsDirect && stormWind >= 14.0 && (Number(phy?.groundClearance) || 0) > 1.2) {
+    return { triggered: true, reason: 'storm_wind_gust' };
+  }
+
   // Cylindrical cargo resting unrestrained on a sloped ramp (>= 1.5 deg) -> hand over to Rapier3D for real downhill roll!
   const isCylinder = /pipe|coil|cylind|tank|vessel|drum|reel|spool|tube|log/i.test(String(state?.cargoType || ''));
   const allLegsSlack = Array.isArray(phy?.legSlacks) && phy.legSlacks.length > 0 && phy.legSlacks.every(Boolean);
   if (isCylinder && Math.abs(Number(state?.groundSlopeDeg) || 0) >= 1.5 && allLegsSlack && !state?.poseLock) {
     return { triggered: true, reason: 'cylindrical_slope_roll' };
+  }
+
+  // v5.1 Real Multibody Transport Physics: when trailer twistlocks are locked and crane pulls up,
+  // hand over seamlessly to 6-DOF Rapier3D (lifts trailer + bends kingpin + lifts tractor rear axles!)
+  if (state?.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+    const tw = window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.checkLiftAllowed?.({ state, phy });
+    const pullingUp = (phy?.hoistSpeed || 0) > 0 || phy?.autoHoistActive || phy?._trialLiftActive
+      || (phy?.hookTarget && phy?.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05);
+    if (tw && !tw.allowed && pullingUp) {
+      return { triggered: true, reason: 'twistlock_locked_lift' };
+    }
   }
 
   return { triggered: false, reason: null };

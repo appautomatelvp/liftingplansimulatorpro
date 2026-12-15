@@ -96,4 +96,4 @@ Mỗi khi làm dự án mới, mày chỉ cần copy câu lệnh ở cuối file
 ---
 
 ## CÂU LỆNH "BÙA BỐC LEGO" (DÁN CHO AI KHI MUỐN LẮP TÍNH NĂNG CŨ VÀO DỰ ÁN MỚI)
-> "Hãy mở file ở đường dẫn `[DÁN ĐƯỜNG DẪN TỪ DANH SÁCH TRÊN]` trong ổ cứng của tao, rút trích đúng cụm chức năng `[TÊN CHỨC NĂNG]` và đóng gói lại thành module sạch sẽ (dưới 300 dòng) để lắp vào dự án hiện tại. Đảm bảo tuân thủ `.cursorrules` và không sửa đổi dự án gốc."
+> "Hãy mở file ở đường dẫn `[DÁN ĐƯỜNG DẪN TỪ DANH SÁCH TRÊN]` trong ổ cứng của tao, rút trích đúng cụm chức năng `[TÊN CHỨC NĂNG]` và đóng gói lại thành module sạch sẽ (dưới 300 dòng) để lắp vào dự án hiện tại. Đảm bảo tuân thủ `AGENTS.md` và không sửa đổi dự án gốc."

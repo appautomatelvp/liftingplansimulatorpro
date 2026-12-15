@@ -1,4 +1,10 @@
-/* @purpose: Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D Công Khai SafeLift3D 3.0 (tab chuyên mục, ô tìm kiếm, sơ đồ SVG & nút vào 3D) */
+/* @purpose: Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D & Tab 3 3D Công Khai SafeLift3D (Full-Width 16:9 max-width 1760px / 96vw) */
+
+.wrap {
+  width: 100%;
+  max-width: min(1760px, 96vw);
+  padding-inline: clamp(16px, 2vw, 32px);
+}
 
 .academy-controls {
   display: flex;
@@ -180,6 +186,12 @@
   border: 1px dashed var(--border);
   border-radius: 12px;
   color: var(--muted);
+}
+
+@media (min-width: 1440px) {
+  .academy-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 820px) {

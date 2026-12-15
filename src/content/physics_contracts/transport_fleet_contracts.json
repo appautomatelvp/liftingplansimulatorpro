@@ -1,0 +1,5636 @@
+{
+  "version": "1.0.0",
+  "counts": {
+    "tractors": 18,
+    "trailers": 32,
+    "ohf": 3
+  },
+  "tractors": {
+    "01_EU_CABOVER_4X2_STANDARD": {
+      "version": "1.0.0",
+      "hash": "cfd37b1140703cde",
+      "assetId": "01_EU_CABOVER_4X2_STANDARD",
+      "glbUrl": "/models/tractors/01_highway_intermodal/01_eu_cabover_4x2_standard.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 7200,
+      "dims": {
+        "L": 6.305,
+        "W": 2.998,
+        "H": 4.384
+      },
+      "centerOfMass": [
+        0,
+        1.8413,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.8915,
+            2.657,
+            0
+          ],
+          "halfExtents": [
+            1.261,
+            1.727,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            3.1525,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            2.1025,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -2.0025,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "02_EU_CABOVER_4X2_LOWDECK_MEGA": {
+      "version": "1.0.0",
+      "hash": "9f7b7db18a5227c0",
+      "assetId": "02_EU_CABOVER_4X2_LOWDECK_MEGA",
+      "glbUrl": "/models/tractors/01_highway_intermodal/02_eu_cabover_4x2_lowdeck_mega.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 7050,
+      "dims": {
+        "L": 6.285,
+        "W": 2.998,
+        "H": 4.344
+      },
+      "centerOfMass": [
+        0,
+        1.8245,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.8855,
+            2.637,
+            0
+          ],
+          "halfExtents": [
+            1.257,
+            1.707,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            3.1425,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            2.0925,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -1.9925,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "03_EU_CABOVER_6X2_MIDLIFT": {
+      "version": "1.0.0",
+      "hash": "05ae37babdffbe7a",
+      "assetId": "03_EU_CABOVER_6X2_MIDLIFT",
+      "glbUrl": "/models/tractors/01_highway_intermodal/03_eu_cabover_6x2_midlift.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 6.605,
+        "W": 2.998,
+        "H": 4.384
+      },
+      "centerOfMass": [
+        0,
+        1.8413,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.9815,
+            2.657,
+            0
+          ],
+          "halfExtents": [
+            1.321,
+            1.727,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            3.3025,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            2.2525,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -2.1525,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "04_VN_ASIA_CABOVER_6X4_HEAVY": {
+      "version": "1.0.0",
+      "hash": "c809af1299009b67",
+      "assetId": "04_VN_ASIA_CABOVER_6X4_HEAVY",
+      "glbUrl": "/models/tractors/01_highway_intermodal/04_vn_asia_cabover_6x4_heavy.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 8800,
+      "dims": {
+        "L": 7.305,
+        "W": 2.998,
+        "H": 4.504
+      },
+      "centerOfMass": [
+        0,
+        1.8917,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.1915,
+            2.717,
+            0
+          ],
+          "halfExtents": [
+            1.461,
+            1.787,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            3.6525,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            2.6025,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -2.5025,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "05_US_CONVENTIONAL_6X4_DAYCAB": {
+      "version": "1.0.0",
+      "hash": "11c5f6b83aeac3a1",
+      "assetId": "05_US_CONVENTIONAL_6X4_DAYCAB",
+      "glbUrl": "/models/tractors/01_highway_intermodal/05_us_conventional_6x4_daycab.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 8500,
+      "dims": {
+        "L": 7.37,
+        "W": 2.898,
+        "H": 3.534
+      },
+      "centerOfMass": [
+        0,
+        1.4843,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.211,
+            2.232,
+            0
+          ],
+          "halfExtents": [
+            1.474,
+            1.302,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            3.685,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            2.635,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -2.535,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "06_US_CONVENTIONAL_6X4_SLEEPER": {
+      "version": "1.0.0",
+      "hash": "f8e784d975cc201e",
+      "assetId": "06_US_CONVENTIONAL_6X4_SLEEPER",
+      "glbUrl": "/models/tractors/01_highway_intermodal/06_us_conventional_6x4_sleeper.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 9100,
+      "dims": {
+        "L": 8.47,
+        "W": 2.898,
+        "H": 4.174
+      },
+      "centerOfMass": [
+        0,
+        1.7531,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.541,
+            2.552,
+            0
+          ],
+          "halfExtents": [
+            1.694,
+            1.622,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.235,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.185,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.085,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "07_PORT_TERMINAL_TRACTOR_4X2": {
+      "version": "1.0.0",
+      "hash": "5603c8e05f5069d1",
+      "assetId": "07_PORT_TERMINAL_TRACTOR_4X2",
+      "glbUrl": "/models/tractors/02_port_roro/07_port_terminal_tractor_4x2.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 6800,
+      "dims": {
+        "L": 5.4,
+        "W": 2.63,
+        "H": 3.384
+      },
+      "centerOfMass": [
+        0,
+        1.4213,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.62,
+            2.157,
+            0
+          ],
+          "halfExtents": [
+            1.08,
+            1.227,
+            1.2624
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            2.7,
+            0.2604,
+            1.1835
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            1.65,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.315
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -1.55,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.315
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "08_RORO_HEAVY_TRACTOR_4X4": {
+      "version": "1.0.0",
+      "hash": "778b1a1dc756f33a",
+      "assetId": "08_RORO_HEAVY_TRACTOR_4X4",
+      "glbUrl": "/models/tractors/02_port_roro/08_roro_heavy_tractor_4x4.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 5.65,
+        "W": 2.63,
+        "H": 3.444
+      },
+      "centerOfMass": [
+        0,
+        1.4465,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.695,
+            2.187,
+            0
+          ],
+          "halfExtents": [
+            1.13,
+            1.257,
+            1.2624
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            2.825,
+            0.2604,
+            1.1835
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            1.775,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.315
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -1.675,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.315
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "09_HEAVY_HAUL_8X4_SLT_PRIME_MOVER": {
+      "version": "1.0.0",
+      "hash": "2c7e5738ce6b47bb",
+      "assetId": "09_HEAVY_HAUL_8X4_SLT_PRIME_MOVER",
+      "glbUrl": "/models/tractors/03_heavy_haul_oog/09_heavy_haul_8x4_slt_prime_mover.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 11600,
+      "dims": {
+        "L": 8.557,
+        "W": 2.998,
+        "H": 4.224
+      },
+      "centerOfMass": [
+        0,
+        1.7741,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.5671,
+            2.577,
+            0
+          ],
+          "halfExtents": [
+            1.7114,
+            1.647,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.2785,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.2285,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.1285,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "10_HEAVY_HAUL_10X4_BALLAST_TRACTOR": {
+      "version": "1.0.0",
+      "hash": "e7c239ac63c405c4",
+      "assetId": "10_HEAVY_HAUL_10X4_BALLAST_TRACTOR",
+      "glbUrl": "/models/tractors/03_heavy_haul_oog/10_heavy_haul_10x4_ballast_tractor.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 13200,
+      "dims": {
+        "L": 9.635,
+        "W": 3.078,
+        "H": 4.244
+      },
+      "centerOfMass": [
+        0,
+        1.7825,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.8905,
+            2.587,
+            0
+          ],
+          "halfExtents": [
+            1.927,
+            1.657,
+            1.4774
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.8175,
+            0.2604,
+            1.3851
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.7675,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.539
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.6675,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.539
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "11_US_OILFIELD_6X6_WINCH_TRACTOR": {
+      "version": "1.0.0",
+      "hash": "b6851243c9daf702",
+      "assetId": "11_US_OILFIELD_6X6_WINCH_TRACTOR",
+      "glbUrl": "/models/tractors/03_heavy_haul_oog/11_us_oilfield_6x6_winch_tractor.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 9600,
+      "dims": {
+        "L": 8.83,
+        "W": 2.898,
+        "H": 3.714
+      },
+      "centerOfMass": [
+        0,
+        1.5599,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.649,
+            2.322,
+            0
+          ],
+          "halfExtents": [
+            1.766,
+            1.392,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.415,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.365,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.265,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "12_HEAVY_HAUL_8X6_TRIDRIVE_TRACTOR": {
+      "version": "1.0.0",
+      "hash": "2f6341933ba72c01",
+      "assetId": "12_HEAVY_HAUL_8X6_TRIDRIVE_TRACTOR",
+      "glbUrl": "/models/tractors/03_heavy_haul_oog/12_heavy_haul_8x6_tridrive_tractor.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 12200,
+      "dims": {
+        "L": 9.3,
+        "W": 2.898,
+        "H": 4.254
+      },
+      "centerOfMass": [
+        0,
+        1.7867,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.79,
+            2.592,
+            0
+          ],
+          "halfExtents": [
+            1.86,
+            1.662,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.65,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.6,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.5,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "13_MILITARY_HET_8X8_TRACTOR": {
+      "version": "1.0.0",
+      "hash": "104668258ae6c8d9",
+      "assetId": "13_MILITARY_HET_8X8_TRACTOR",
+      "glbUrl": "/models/tractors/03_heavy_haul_oog/13_military_het_8x8_tractor.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 12800,
+      "dims": {
+        "L": 9.206,
+        "W": 3.038,
+        "H": 3.629
+      },
+      "centerOfMass": [
+        0,
+        1.5242,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.7618,
+            2.2795,
+            0
+          ],
+          "halfExtents": [
+            1.8412,
+            1.3495,
+            1.4582
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.603,
+            0.2604,
+            1.3671
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.553,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.519
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.453,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.519
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "14_AUS_ROAD_TRAIN_6X4_PRIME_MOVER": {
+      "version": "1.0.0",
+      "hash": "9bbad5286fb2a7aa",
+      "assetId": "14_AUS_ROAD_TRAIN_6X4_PRIME_MOVER",
+      "glbUrl": "/models/tractors/04_road_train_drawbar/14_aus_road_train_6x4_prime_mover.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 9400,
+      "dims": {
+        "L": 8.991,
+        "W": 2.898,
+        "H": 4.234
+      },
+      "centerOfMass": [
+        0,
+        1.7783,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.6973,
+            2.582,
+            0
+          ],
+          "halfExtents": [
+            1.7982,
+            1.652,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.4955,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.4455,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.3455,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "15_EU_RIGID_6X2_DRAWBAR_TRUCK": {
+      "version": "1.0.0",
+      "hash": "313eb060200e43af",
+      "assetId": "15_EU_RIGID_6X2_DRAWBAR_TRUCK",
+      "glbUrl": "/models/tractors/04_road_train_drawbar/15_eu_rigid_6x2_drawbar_truck.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 10.415,
+        "W": 2.998,
+        "H": 4.384
+      },
+      "centerOfMass": [
+        0,
+        1.8413,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            3.1245,
+            2.657,
+            0
+          ],
+          "halfExtents": [
+            2.083,
+            1.727,
+            1.439
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            5.2075,
+            0.2604,
+            1.3491
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            4.1575,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.0575,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.499
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "16_US_STINGER_CAR_HAULER_TRACTOR": {
+      "version": "1.0.0",
+      "hash": "9c1bb07c38e3a41f",
+      "assetId": "16_US_STINGER_CAR_HAULER_TRACTOR",
+      "glbUrl": "/models/tractors/05_specialized_coupling/16_us_stinger_car_hauler_tractor.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 9.46,
+        "W": 2.898,
+        "H": 3.294
+      },
+      "centerOfMass": [
+        0,
+        1.3835,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            2.838,
+            2.112,
+            0
+          ],
+          "halfExtents": [
+            1.892,
+            1.182,
+            1.391
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            4.73,
+            0.2604,
+            1.3041
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            3.68,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.58,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.449
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "17_RORO_GOOSENECK_40T": {
+      "version": "1.0.0",
+      "hash": "6ede5f39472d28ae",
+      "assetId": "17_RORO_GOOSENECK_40T",
+      "glbUrl": "/models/tractors/05_specialized_coupling/17_mafi_detachable_gooseneck_40t.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 6500,
+      "dims": {
+        "L": 3.81,
+        "W": 1.32,
+        "H": 1.711
+      },
+      "centerOfMass": [
+        0,
+        0.7186,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            1.005,
+            1.1806,
+            0
+          ],
+          "halfExtents": [
+            0.9,
+            0.5304,
+            0.6336
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.4681,
+            0
+          ],
+          "halfExtents": [
+            1.905,
+            0.1821,
+            0.594
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            0.855,
+            0.3511,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.3511,
+            0.66
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -0.755,
+            0.3511,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.3511,
+            0.66
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "18_SPMT_DETACHABLE_PPU_360KW": {
+      "version": "1.0.0",
+      "hash": "3e60575acd7558de",
+      "assetId": "18_SPMT_DETACHABLE_PPU_360KW",
+      "glbUrl": "/models/tractors/05_specialized_coupling/18_spmt_detachable_ppu_360kw.glb",
+      "category": "tractor",
+      "originMode": "ground_zero",
+      "massKg": 6500,
+      "dims": {
+        "L": 2.56,
+        "W": 2.46,
+        "H": 2.7
+      },
+      "centerOfMass": [
+        0,
+        1.134,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "tractor_cab",
+          "nodeName": "cab_body",
+          "role": "cab",
+          "shape": "box",
+          "center": [
+            0.6656,
+            1.815,
+            0
+          ],
+          "halfExtents": [
+            0.6144,
+            0.885,
+            1.1808
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_chassis",
+          "nodeName": "chassis_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.6696,
+            0
+          ],
+          "halfExtents": [
+            1.28,
+            0.2604,
+            1.107
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tractor_front_wheels",
+          "nodeName": "front_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            0.23,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.56,
+            0.48,
+            1.23
+          ],
+          "movable": true
+        },
+        {
+          "partId": "tractor_rear_wheels",
+          "nodeName": "rear_axle",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -0.13,
+            0.48,
+            0
+          ],
+          "halfExtents": [
+            0.92,
+            0.48,
+            1.23
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "FIFTH_WHEEL",
+          "type": "FIFTH_WHEEL_SOCKET",
+          "localPos": [
+            0,
+            1.15,
+            0
+          ],
+          "nodeName": "chassis"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    }
+  },
+  "trailers": {
+    "SKELETON_20FT_2AXLE": {
+      "version": "1.0.0",
+      "hash": "4a52fc7a95189309",
+      "assetId": "SKELETON_20FT_2AXLE",
+      "glbUrl": "/models/trailers/01_intermodal_port/01_skeleton_20ft_2axle.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 3800,
+      "dims": {
+        "L": 7.382,
+        "W": 2.66,
+        "H": 1.536
+      },
+      "centerOfMass": [
+        0,
+        0.6451,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.334,
+            0
+          ],
+          "halfExtents": [
+            3.691,
+            0.116,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -2.1122,
+            0.599,
+            0
+          ],
+          "halfExtents": [
+            1.3288,
+            0.599,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0.8552,
+            0.599,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.599,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            3.511,
+            1.493,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.043,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "SKELETON_20FT_US_SLIDER": {
+      "version": "1.0.0",
+      "hash": "0546046916222f0a",
+      "assetId": "SKELETON_20FT_US_SLIDER",
+      "glbUrl": "/models/trailers/01_intermodal_port/02_skeleton_20ft_3axle_us_slider.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 4150,
+      "dims": {
+        "L": 10.192,
+        "W": 2.66,
+        "H": 1.305
+      },
+      "centerOfMass": [
+        0,
+        0.5481,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.1224,
+            0
+          ],
+          "halfExtents": [
+            5.096,
+            0.0976,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.0114,
+            0.5024,
+            0
+          ],
+          "halfExtents": [
+            1.8346,
+            0.5024,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            1.923,
+            0.5024,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5024,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            4.916,
+            1.2625,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.0425,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "SKELETON_40FT_STRAIGHT": {
+      "version": "1.0.0",
+      "hash": "14320f1ae7a6f410",
+      "assetId": "SKELETON_40FT_STRAIGHT",
+      "glbUrl": "/models/trailers/01_intermodal_port/03_skeleton_40ft_3axle_straight.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 5800,
+      "dims": {
+        "L": 12.583,
+        "W": 2.66,
+        "H": 1.566
+      },
+      "centerOfMass": [
+        0,
+        0.6577,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.2915,
+            0.1184,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9415,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8315,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1115,
+            1.523,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.043,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "GOOSENECK_40FT_HC": {
+      "version": "1.0.0",
+      "hash": "c41c591ba1c18244",
+      "assetId": "GOOSENECK_40FT_HC",
+      "glbUrl": "/models/trailers/01_intermodal_port/04_gooseneck_40ft_hc_3axle.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 5800,
+      "dims": {
+        "L": 12.583,
+        "W": 2.66,
+        "H": 1.411
+      },
+      "centerOfMass": [
+        0,
+        0.5926,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.1776,
+            0
+          ],
+          "halfExtents": [
+            6.2915,
+            0.1024,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9415,
+            0.5276,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.5276,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8315,
+            0.5276,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5276,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1115,
+            1.3455,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.0655,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "EXTENDABLE_COMBI_EU": {
+      "version": "1.0.0",
+      "hash": "1a0b941305627077",
+      "assetId": "EXTENDABLE_COMBI_EU",
+      "glbUrl": "/models/trailers/01_intermodal_port/05_extendable_combi_eu_3axle.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 6350,
+      "dims": {
+        "L": 13.863,
+        "W": 2.66,
+        "H": 1.272
+      },
+      "centerOfMass": [
+        0,
+        0.5342,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.058,
+            0
+          ],
+          "halfExtents": [
+            6.9315,
+            0.092,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.5815,
+            0.473,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.473,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.3179,
+            0.473,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.473,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.7515,
+            1.211,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.061,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "ISO_TANK_20FT_DROPFRAME": {
+      "version": "1.0.0",
+      "hash": "e406092c8f50703c",
+      "assetId": "ISO_TANK_20FT_DROPFRAME",
+      "glbUrl": "/models/trailers/01_intermodal_port/06_iso_tank_20ft_dropframe.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 4150,
+      "dims": {
+        "L": 12.662,
+        "W": 2.66,
+        "H": 2.752
+      },
+      "centerOfMass": [
+        0,
+        1.1558,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.9936,
+            0
+          ],
+          "halfExtents": [
+            6.331,
+            0.0864,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.981,
+            0.4436,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.4436,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8616,
+            0.4436,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.4436,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.151,
+            1.916,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.836,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "CONTAINER_TIPPER_40FT": {
+      "version": "1.0.0",
+      "hash": "e889592a7946527a",
+      "assetId": "CONTAINER_TIPPER_40FT",
+      "glbUrl": "/models/trailers/01_intermodal_port/07_container_tipper_40ft.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 5800,
+      "dims": {
+        "L": 12.733,
+        "W": 2.66,
+        "H": 4.702
+      },
+      "centerOfMass": [
+        0,
+        1.9748,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3248,
+            0
+          ],
+          "halfExtents": [
+            6.3665,
+            0.1152,
+            1.33
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.0165,
+            0.5948,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.5948,
+            1.3034
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8885,
+            0.5948,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5948,
+            1.1704
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            3.071,
+            0
+          ],
+          "halfExtents": [
+            6.1118,
+            1.631,
+            1.2768
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "PORT_BOMB_CART_45FT": {
+      "version": "1.0.0",
+      "hash": "bdc014fe04ad090d",
+      "assetId": "PORT_BOMB_CART_45FT",
+      "glbUrl": "/models/trailers/01_intermodal_port/08_port_bomb_cart_45ft.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 6350,
+      "dims": {
+        "L": 14.54,
+        "W": 3.18,
+        "H": 1.801
+      },
+      "centerOfMass": [
+        0,
+        0.7564,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.2696,
+            0
+          ],
+          "halfExtents": [
+            7.27,
+            0.1104,
+            1.59
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.92,
+            0.5696,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.5696,
+            1.5582
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.5752,
+            0.5696,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5696,
+            1.3992
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            7.09,
+            1.5905,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.2105,
+            1.5264
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "PORT_ROLL_TRAILER_RORO": {
+      "version": "1.0.0",
+      "hash": "c5e538ec6cc9faf9",
+      "assetId": "PORT_ROLL_TRAILER_RORO",
+      "glbUrl": "/models/trailers/01_intermodal_port/09_port_roll_trailer_mafi_40ft.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 5800,
+      "dims": {
+        "L": 12.532,
+        "W": 2.652,
+        "H": 1.097
+      },
+      "centerOfMass": [
+        0,
+        0.4607,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.71,
+            0
+          ],
+          "halfExtents": [
+            6.266,
+            0.07,
+            1.326
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.916,
+            0.31,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.31,
+            1.2995
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8122,
+            0.31,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.31,
+            1.1669
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.086,
+            0.9385,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.1585,
+            1.273
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "FLATBED_STD_40FT": {
+      "version": "1.0.0",
+      "hash": "75b32585790a5bc2",
+      "assetId": "FLATBED_STD_40FT",
+      "glbUrl": "/models/trailers/02_flatbed_curtainsider/10_flatbed_standard_40ft_3axle.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7600,
+      "dims": {
+        "L": 12.613,
+        "W": 2.692,
+        "H": 2.916
+      },
+      "centerOfMass": [
+        0,
+        1.2247,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.3065,
+            0.1184,
+            1.346
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9565,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.3191
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8429,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1845
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1265,
+            2.198,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.718,
+            1.2922
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "DROPSIDE_40FT": {
+      "version": "1.0.0",
+      "hash": "0ce29feb6ddb20bc",
+      "assetId": "DROPSIDE_40FT",
+      "glbUrl": "/models/trailers/02_flatbed_curtainsider/11_dropside_trailer_40ft.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7600,
+      "dims": {
+        "L": 12.613,
+        "W": 2.692,
+        "H": 2.716
+      },
+      "centerOfMass": [
+        0,
+        1.1407,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.3065,
+            0.1184,
+            1.346
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9565,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.3191
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8429,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1845
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1265,
+            2.098,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.618,
+            1.2922
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "STEEL_COIL_WELL": {
+      "version": "1.0.0",
+      "hash": "ac8aa624b7ef2375",
+      "assetId": "STEEL_COIL_WELL",
+      "glbUrl": "/models/trailers/02_flatbed_curtainsider/12_steel_coil_hauler_well.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7600,
+      "dims": {
+        "L": 12.613,
+        "W": 2.692,
+        "H": 3.066
+      },
+      "centerOfMass": [
+        0,
+        1.2877,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.3065,
+            0.1184,
+            1.346
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9565,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.3191
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8429,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1845
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1265,
+            2.273,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.793,
+            1.2922
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "CURTAINSIDER_EU": {
+      "version": "1.0.0",
+      "hash": "57d0921377fb5d95",
+      "assetId": "CURTAINSIDER_EU",
+      "glbUrl": "/models/trailers/02_flatbed_curtainsider/13_curtainsider_tautliner_eu.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7600,
+      "dims": {
+        "L": 13.762,
+        "W": 2.742,
+        "H": 4.187
+      },
+      "centerOfMass": [
+        0,
+        1.7585,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3248,
+            0
+          ],
+          "halfExtents": [
+            6.881,
+            0.1152,
+            1.371
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.531,
+            0.5948,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.5948,
+            1.3436
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.2796,
+            0.5948,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5948,
+            1.2065
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.8135,
+            0
+          ],
+          "halfExtents": [
+            6.6058,
+            1.3735,
+            1.3162
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "WING_VAN_GULLWING": {
+      "version": "1.0.0",
+      "hash": "49e591a3ee728c52",
+      "assetId": "WING_VAN_GULLWING",
+      "glbUrl": "/models/trailers/02_flatbed_curtainsider/14_wing_van_gullwing_trailer.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7600,
+      "dims": {
+        "L": 13.762,
+        "W": 3.552,
+        "H": 4.615
+      },
+      "centerOfMass": [
+        0,
+        1.9383,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.881,
+            0.1184,
+            1.776
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.531,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.7405
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.2796,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.5629
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            3.0475,
+            0
+          ],
+          "halfExtents": [
+            6.6058,
+            1.5675,
+            1.705
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "DRY_VAN_53FT": {
+      "version": "1.0.0",
+      "hash": "af53461d78cb66ed",
+      "assetId": "DRY_VAN_53FT",
+      "glbUrl": "/models/trailers/03_box_reefer/15_dry_van_53ft_box.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 16.312,
+        "W": 2.762,
+        "H": 4.121
+      },
+      "centerOfMass": [
+        0,
+        1.7308,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3432,
+            0
+          ],
+          "halfExtents": [
+            8.156,
+            0.1168,
+            1.381
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -5.806,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6032,
+            1.3534
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            4.2486,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6032,
+            1.2153
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.7905,
+            0
+          ],
+          "halfExtents": [
+            7.8298,
+            1.3305,
+            1.3258
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "REEFER_STD": {
+      "version": "1.0.0",
+      "hash": "7907c62859b442b4",
+      "assetId": "REEFER_STD",
+      "glbUrl": "/models/trailers/03_box_reefer/16_reefer_refrigerated_trailer.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 15.22,
+        "W": 2.762,
+        "H": 4.121
+      },
+      "centerOfMass": [
+        0,
+        1.7308,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3432,
+            0
+          ],
+          "halfExtents": [
+            7.61,
+            0.1168,
+            1.381
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -5.26,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6032,
+            1.3534
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.8336,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6032,
+            1.2153
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.7905,
+            0
+          ],
+          "halfExtents": [
+            7.3056,
+            1.3305,
+            1.3258
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "WALKING_FLOOR": {
+      "version": "1.0.0",
+      "hash": "2a72d0ab45fabe03",
+      "assetId": "WALKING_FLOOR",
+      "glbUrl": "/models/trailers/03_box_reefer/17_walking_floor_moving_deck.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 8400,
+      "dims": {
+        "L": 14.11,
+        "W": 2.712,
+        "H": 4.201
+      },
+      "centerOfMass": [
+        0,
+        1.7644,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3432,
+            0
+          ],
+          "halfExtents": [
+            7.055,
+            0.1168,
+            1.356
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.705,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6032,
+            1.3289
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.4118,
+            0.6032,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6032,
+            1.1933
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.8305,
+            0
+          ],
+          "halfExtents": [
+            6.7728,
+            1.3705,
+            1.3018
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "END_DUMP_FRONT_HOIST": {
+      "version": "1.0.0",
+      "hash": "1aacfb24cdc63e37",
+      "assetId": "END_DUMP_FRONT_HOIST",
+      "glbUrl": "/models/trailers/04_dump_tipper/18_end_dump_front_hoist_u_body.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 10.704,
+        "W": 2.559,
+        "H": 4.634
+      },
+      "centerOfMass": [
+        0,
+        1.9463,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            5.352,
+            0.1184,
+            1.2795
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.1753,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            1.9267,
+            0.6116,
+            1.2539
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.1175,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.126
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            3.057,
+            0
+          ],
+          "halfExtents": [
+            5.1379,
+            1.577,
+            1.2283
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "END_DUMP_BELLY_HOIST": {
+      "version": "1.0.0",
+      "hash": "173872e888d9a3dd",
+      "assetId": "END_DUMP_BELLY_HOIST",
+      "glbUrl": "/models/trailers/04_dump_tipper/19_end_dump_belly_hoist_box.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 10.903,
+        "W": 2.559,
+        "H": 3.001
+      },
+      "centerOfMass": [
+        0,
+        1.2604,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.2429,
+            0
+          ],
+          "halfExtents": [
+            5.4515,
+            0.1081,
+            1.2795
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.239,
+            0.5574,
+            0
+          ],
+          "halfExtents": [
+            1.9625,
+            0.5574,
+            1.2539
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.1931,
+            0.5574,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5574,
+            1.126
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.176,
+            0
+          ],
+          "halfExtents": [
+            5.2334,
+            0.825,
+            1.2283
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "SIDE_DUMP_TUB_JET": {
+      "version": "1.0.0",
+      "hash": "aa578f7baf7b6853",
+      "assetId": "SIDE_DUMP_TUB_JET",
+      "glbUrl": "/models/trailers/04_dump_tipper/20_side_dump_tub_trailer.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.302,
+        "W": 2.559,
+        "H": 3.441
+      },
+      "centerOfMass": [
+        0,
+        1.4452,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.151,
+            0.1184,
+            1.2795
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.801,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2539
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.7248,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.126
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.4605,
+            0
+          ],
+          "halfExtents": [
+            5.905,
+            0.9805,
+            1.2283
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "HOPPER_GRAIN": {
+      "version": "1.0.0",
+      "hash": "c3b9e96af4d15d68",
+      "assetId": "HOPPER_GRAIN",
+      "glbUrl": "/models/trailers/04_dump_tipper/21_hopper_bottom_grain_trailer.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.903,
+        "W": 2.607,
+        "H": 3.551
+      },
+      "centerOfMass": [
+        0,
+        1.4914,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.4515,
+            0.1184,
+            1.3035
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.1015,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2774
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.9531,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1471
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.5155,
+            0
+          ],
+          "halfExtents": [
+            6.1934,
+            1.0355,
+            1.2514
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "TANKER_FUEL_ALU": {
+      "version": "1.0.0",
+      "hash": "42db9e5ce2546a61",
+      "assetId": "TANKER_FUEL_ALU",
+      "glbUrl": "/models/trailers/05_tankers/22_fuel_tanker_elliptical_alu.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.702,
+        "W": 2.578,
+        "H": 3.441
+      },
+      "centerOfMass": [
+        0,
+        1.4452,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.351,
+            0.1184,
+            1.289
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.001,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2632
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8768,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1343
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.4605,
+            0
+          ],
+          "halfExtents": [
+            6.097,
+            0.9805,
+            1.2374
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "TANKER_CHEMICAL_RINGED": {
+      "version": "1.0.0",
+      "hash": "39f3142eb3b2bc24",
+      "assetId": "TANKER_CHEMICAL_RINGED",
+      "glbUrl": "/models/trailers/05_tankers/23_chemical_acid_tanker_ringed.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.702,
+        "W": 2.578,
+        "H": 3.661
+      },
+      "centerOfMass": [
+        0,
+        1.5376,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.351,
+            0.1184,
+            1.289
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.001,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2632
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8768,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1343
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.5705,
+            0
+          ],
+          "halfExtents": [
+            6.097,
+            1.0905,
+            1.2374
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "TANKER_FOOD_SANITARY": {
+      "version": "1.0.0",
+      "hash": "37241cb26b1d8655",
+      "assetId": "TANKER_FOOD_SANITARY",
+      "glbUrl": "/models/trailers/05_tankers/24_food_grade_sanitary_tanker.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.717,
+        "W": 2.578,
+        "H": 3.801
+      },
+      "centerOfMass": [
+        0,
+        1.5964,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.3585,
+            0.1184,
+            1.289
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.0085,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2632
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8825,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1343
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.6405,
+            0
+          ],
+          "halfExtents": [
+            6.1042,
+            1.1605,
+            1.2374
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "TANKER_LPG_BULLET": {
+      "version": "1.0.0",
+      "hash": "53b91790ecf535fa",
+      "assetId": "TANKER_LPG_BULLET",
+      "glbUrl": "/models/trailers/05_tankers/25_lpg_pressurized_bullet_tanker.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 13.102,
+        "W": 2.626,
+        "H": 3.931
+      },
+      "centerOfMass": [
+        0,
+        1.651,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.551,
+            0.1184,
+            1.313
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.201,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2867
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            3.0288,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1554
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.7055,
+            0
+          ],
+          "halfExtents": [
+            6.289,
+            1.2255,
+            1.2605
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "TANKER_CEMENT_3CONE": {
+      "version": "1.0.0",
+      "hash": "7f79071b7b09730c",
+      "assetId": "TANKER_CEMENT_3CONE",
+      "glbUrl": "/models/trailers/05_tankers/26_pneumatic_dry_bulk_cement.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.702,
+        "W": 2.578,
+        "H": 4.151
+      },
+      "centerOfMass": [
+        0,
+        1.7434,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3616,
+            0
+          ],
+          "halfExtents": [
+            6.351,
+            0.1184,
+            1.289
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -4.001,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.6116,
+            1.2632
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8768,
+            0.6116,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.6116,
+            1.1343
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "upper_body",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            0,
+            2.8155,
+            0
+          ],
+          "halfExtents": [
+            6.097,
+            1.3355,
+            1.2374
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "LOWBED_5AXLE_RAMPS": {
+      "version": "1.0.0",
+      "hash": "90f3d504e97adb67",
+      "assetId": "LOWBED_5AXLE_RAMPS",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/27_lowbed_fixed_neck_5axle_ramps.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 13800,
+      "dims": {
+        "L": 15.992,
+        "W": 3.172,
+        "H": 3.49
+      },
+      "centerOfMass": [
+        0,
+        1.4658,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.8464,
+            0
+          ],
+          "halfExtents": [
+            7.996,
+            0.0736,
+            1.586
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -5.646,
+            0.3764,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.3764,
+            1.5543
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            4.127,
+            0.3764,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.3764,
+            1.3957
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            7.816,
+            2.205,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            1.285,
+            1.5226
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "RGN_LOWBOY_4AXLE": {
+      "version": "1.0.0",
+      "hash": "9c631210a0c40efe",
+      "assetId": "RGN_LOWBOY_4AXLE",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/28_rgn_detachable_lowboy_4axle.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 12400,
+      "dims": {
+        "L": 16.362,
+        "W": 3.132,
+        "H": 1.961
+      },
+      "centerOfMass": [
+        0,
+        0.8236,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.58,
+            0
+          ],
+          "halfExtents": [
+            8.181,
+            0.07,
+            1.566
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -5.831,
+            0.245,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.245,
+            1.5347
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            4.2676,
+            0.245,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.245,
+            1.3781
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            8.001,
+            1.3055,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.6555,
+            1.5034
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "STEP_DECK_53FT": {
+      "version": "1.0.0",
+      "hash": "5b93ccba2ea4e709",
+      "assetId": "STEP_DECK_53FT",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/29_step_deck_single_drop_53ft.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 9200,
+      "dims": {
+        "L": 16.322,
+        "W": 2.712,
+        "H": 1.543
+      },
+      "centerOfMass": [
+        0,
+        0.6481,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.9568,
+            0
+          ],
+          "halfExtents": [
+            8.161,
+            0.0832,
+            1.356
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -5.811,
+            0.4268,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.4268,
+            1.3289
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            4.2524,
+            0.4268,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.4268,
+            1.1933
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            7.981,
+            1.2915,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.2515,
+            1.3018
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "SPMT_6AXLE_PPU": {
+      "version": "1.0.0",
+      "hash": "8f6095a943d9ee2a",
+      "assetId": "SPMT_6AXLE_PPU",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/30_spmt_self_propelled_6axle_ppu.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 15800,
+      "dims": {
+        "L": 10.65,
+        "W": 3.132,
+        "H": 2.826
+      },
+      "centerOfMass": [
+        0,
+        1.1869,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.0856,
+            0
+          ],
+          "halfExtents": [
+            5.325,
+            0.0944,
+            1.566
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.158,
+            0.4856,
+            0
+          ],
+          "halfExtents": [
+            1.917,
+            0.4856,
+            1.5347
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.097,
+            0.4856,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.4856,
+            1.3781
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            5.145,
+            2.003,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.823,
+            1.5034
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "AUTO_TRANSPORTER_OPEN": {
+      "version": "1.0.0",
+      "hash": "633deae64f21324a",
+      "assetId": "AUTO_TRANSPORTER_OPEN",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/31_car_carrier_open_stinger.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 9200,
+      "dims": {
+        "L": 17.163,
+        "W": 2.617,
+        "H": 2.661
+      },
+      "centerOfMass": [
+        0,
+        1.1176,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            0.874,
+            0
+          ],
+          "halfExtents": [
+            8.5815,
+            0.076,
+            1.3085
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -6.2315,
+            0.389,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.389,
+            1.2823
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            4.5719,
+            0.389,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.389,
+            1.1515
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            8.4015,
+            1.8055,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            0.8555,
+            1.2562
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "LOGGING_POLE_BOLSTER": {
+      "version": "1.0.0",
+      "hash": "93618c71ece07d9a",
+      "assetId": "LOGGING_POLE_BOLSTER",
+      "glbUrl": "/models/trailers/06_heavy_haul_specialized/32_logging_pole_bolster_trailer.glb",
+      "category": "trailer",
+      "originMode": "ground_zero",
+      "massKg": 7400,
+      "dims": {
+        "L": 12.583,
+        "W": 2.559,
+        "H": 3.736
+      },
+      "centerOfMass": [
+        0,
+        1.5691,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "trailer_deck",
+          "nodeName": "deck_frame",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            0,
+            1.3064,
+            0
+          ],
+          "halfExtents": [
+            6.2915,
+            0.1136,
+            1.2795
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_rear_bogie",
+          "nodeName": "rear_bogie_wheels",
+          "role": "wheels",
+          "shape": "box",
+          "center": [
+            -3.9415,
+            0.5864,
+            0
+          ],
+          "halfExtents": [
+            2.1,
+            0.5864,
+            1.2539
+          ],
+          "movable": true
+        },
+        {
+          "partId": "trailer_landing_gear",
+          "nodeName": "landing_gear",
+          "role": "chassis",
+          "shape": "box",
+          "center": [
+            2.8315,
+            0.5864,
+            0
+          ],
+          "halfExtents": [
+            0.48,
+            0.5864,
+            1.126
+          ],
+          "movable": false
+        },
+        {
+          "partId": "trailer_upper_structure",
+          "nodeName": "headboard",
+          "role": "headboard",
+          "shape": "box",
+          "center": [
+            6.1115,
+            2.578,
+            0
+          ],
+          "halfExtents": [
+            0.18,
+            1.158,
+            1.2283
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "KINGPIN",
+          "type": "KINGPIN_MALE",
+          "localPos": [
+            4.5,
+            1.15,
+            0
+          ],
+          "nodeName": "gooseneck"
+        }
+      ],
+      "breakThresholdN": 125000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    }
+  },
+  "ohf": {
+    "OHF_20FT": {
+      "version": "1.0.0",
+      "hash": "22ee416e1da53e93",
+      "assetId": "OHF_20FT",
+      "glbUrl": "/models/OHF/ohf_20ft_overheight_frame.glb",
+      "category": "ohf",
+      "originMode": "ground_zero",
+      "massKg": 2300,
+      "dims": {
+        "L": 6.062,
+        "W": 2.474,
+        "H": 2.7409
+      },
+      "centerOfMass": [
+        0,
+        1.1512,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "base_seat_legs",
+          "nodeName": "OHF_Main_Structure",
+          "role": "base_seat_legs",
+          "shape": "box",
+          "center": [
+            0,
+            1.245,
+            0
+          ],
+          "halfExtents": [
+            3.031,
+            1.245,
+            1.237
+          ],
+          "movable": false
+        },
+        {
+          "partId": "top_receiver_frame",
+          "nodeName": "Top_ISO_Receivers",
+          "role": "top_receiver_frame",
+          "shape": "box",
+          "center": [
+            0,
+            2.5629,
+            0
+          ],
+          "halfExtents": [
+            3.0155,
+            0.1779,
+            1.2105
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "OHF_TOP_RECEIVER",
+          "type": "ISO_1161_CORNER_CASTING_FEMALE",
+          "localPos": [
+            0,
+            2.503,
+            0
+          ],
+          "nodeName": "top_receiver_frame"
+        }
+      ],
+      "breakThresholdN": 500000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "OHF_40FT": {
+      "version": "1.0.0",
+      "hash": "13d809e31c75a8c5",
+      "assetId": "OHF_40FT",
+      "glbUrl": "/models/OHF/ohf_40ft_overheight_frame.glb",
+      "category": "ohf",
+      "originMode": "ground_zero",
+      "massKg": 3200,
+      "dims": {
+        "L": 12.196,
+        "W": 2.474,
+        "H": 2.7409
+      },
+      "centerOfMass": [
+        0,
+        1.1512,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "base_seat_legs",
+          "nodeName": "OHF_Main_Structure",
+          "role": "base_seat_legs",
+          "shape": "box",
+          "center": [
+            0,
+            1.245,
+            0
+          ],
+          "halfExtents": [
+            6.098,
+            1.245,
+            1.237
+          ],
+          "movable": false
+        },
+        {
+          "partId": "top_receiver_frame",
+          "nodeName": "Top_ISO_Receivers",
+          "role": "top_receiver_frame",
+          "shape": "box",
+          "center": [
+            0,
+            2.5629,
+            0
+          ],
+          "halfExtents": [
+            6.0815,
+            0.1779,
+            1.2105
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "OHF_TOP_RECEIVER",
+          "type": "ISO_1161_CORNER_CASTING_FEMALE",
+          "localPos": [
+            0,
+            2.503,
+            0
+          ],
+          "nodeName": "top_receiver_frame"
+        }
+      ],
+      "breakThresholdN": 500000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "OHF_45FT": {
+      "version": "1.0.0",
+      "hash": "54d17738ce6e9d35",
+      "assetId": "OHF_45FT",
+      "glbUrl": "/models/OHF/ohf_45ft_overheight_frame.glb",
+      "category": "ohf",
+      "originMode": "ground_zero",
+      "massKg": 3600,
+      "dims": {
+        "L": 13.72,
+        "W": 2.474,
+        "H": 2.7409
+      },
+      "centerOfMass": [
+        0,
+        1.1512,
+        0
+      ],
+      "material": "steel",
+      "colliderParts": [
+        {
+          "partId": "base_seat_legs",
+          "nodeName": "OHF_Main_Structure",
+          "role": "base_seat_legs",
+          "shape": "box",
+          "center": [
+            0,
+            1.245,
+            0
+          ],
+          "halfExtents": [
+            6.86,
+            1.245,
+            1.237
+          ],
+          "movable": false
+        },
+        {
+          "partId": "top_receiver_frame",
+          "nodeName": "Top_ISO_Receivers",
+          "role": "top_receiver_frame",
+          "shape": "box",
+          "center": [
+            0,
+            2.5629,
+            0
+          ],
+          "halfExtents": [
+            6.8435,
+            0.1779,
+            1.2105
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "OHF_TOP_RECEIVER",
+          "type": "ISO_1161_CORNER_CASTING_FEMALE",
+          "localPos": [
+            0,
+            2.503,
+            0
+          ],
+          "nodeName": "top_receiver_frame"
+        }
+      ],
+      "breakThresholdN": 500000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    }
+  }
+}

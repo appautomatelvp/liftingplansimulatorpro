@@ -230,7 +230,7 @@
                     (state.H || 2.6) * 0.5,
                     hasOog ? (-state.H * 0.5 + 0.40 + oogH) : -1e9
                 );
-                const beamClearance = beamCargoContactPad();
+                const beamClearance = Math.max(0.84, beamCargoContactPad());
                 const beamUndersideY = cargoTopY + beamClearance;
                 maxVDrop = Math.max(0.20, beamUndersideY - minLugY);
             }
@@ -275,7 +275,10 @@
             const halfSub = (typeof cascadedSubBeamHalfSpan === 'function')
                 ? cascadedSubBeamHalfSpan()
                 : Math.max(0.50, (state.W || 2.438) * 0.45);
-            const recHanger = evenIntLen(Math.max(2, Math.hypot(mastGeom, halfSub)), 2, 6);
+            const isThreeTierHanger = (beamType === 'spatial8' || beamType === 'inline8');
+            const recHanger = isThreeTierHanger
+                ? 2
+                : evenIntLen(Math.max(2, Math.hypot(mastGeom, halfSub)), 2, 6);
             const minHanger = 0.5;
             const maxHanger = Math.max(12.0, recHanger * 3);
 
@@ -340,10 +343,14 @@
             const upper = chordAt(horizU, reqUpper);
             topLeg = reqUpper;
             const topH = upper.drop;
-            // Multi-tier plans: vertical stack = upper drop + hanger length (not just mast stub)
+            // Multi-tier plans: vertical stack = upper drop + full tier stack height
             const usesHangerTier = (beamType === 'cascaded' || beamType === 'modular_truss'
                 || beamType === 'inline4' || beamType === 'inline8' || beamType === 'spatial8');
-            topDrop = usesHangerTier ? (topH + hangerLen) : topH;
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const isThree = mtMod && mtMod.isThreeTier ? mtMod.isThreeTier(beamType) : (beamType === 'spatial8' || beamType === 'inline8');
+            const stackedTop = (isThree && mtMod && mtMod.topOriginY && typeof phy !== 'undefined') ? mtMod.topOriginY(phy.beams) : 0;
+            const effMast = isThree ? (stackedTop > 0 ? stackedTop : hangerLen * 2) : hangerLen;
+            topDrop = usesHangerTier ? (topH + effMast) : topH;
             betaDeg = upper.beta * 180 / Math.PI;
 
             if (beamType === 'none') {
@@ -357,7 +364,7 @@
                 lowerDrop = Math.sqrt(Math.max(0.04, lower * lower - horizL * horizL));
             }
             return {
-                spanX, spanZ, topDrop, lower, lowerDrop, topLeg, mast: hangerLen, betaDeg,
+                spanX, spanZ, topDrop, lower, lowerDrop, topLeg, mast: effMast, betaDeg,
                 horizU, horizL, maxVDrop,
                 minUpper, maxUpper, recUpper,
                 minLower, maxLower, recLower,
@@ -472,9 +479,11 @@
 
             // Hang height from ACTUAL upper L0 + pin span — never float with slack uppers.
             // Take-up order: hook rises → uppers go taut under gear weight → then lowers → then cargo.
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const mtTopOff = (mtMod && mtMod.topOriginY) ? mtMod.topOriginY(phy.beams) : 0;
             const hangFromHook = (state.beamType === 'none')
                 ? master.y
-                : computeUpperSupportedBeamY(master, spreaderPos, frameQ, spec, naturalY);
+                : computeUpperSupportedBeamY(master, spreaderPos, frameQ, spec, naturalY) - mtTopOff;
 
             let spreaderY;
             if (state.beamType === 'none') {
@@ -544,9 +553,18 @@
                     ? !isStsDirectAttach()
                     : (state.stsAttachMode || 'direct') === 'cable')
                 && (phy.groundClearance || 0) < 0.08;
+            const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;
+            const isMt = !!(mtMod && mtMod.isMultiTier && mtMod.isMultiTier(state.beamType));
+            const mtTopOff = isMt ? mtMod.topOriginY(phy.beams) : 0;
+            const mtUps = isMt ? (phy.cables || []).filter(c => c.role === 'upper' && !cableIsBroken(c) && c.b && c.b.body) : [];
+            const mtAnchor = mtUps.length ? mtUps[0].b.body : null;
+            const mtLevelY = (isMt && mtAnchor)
+                ? (computeUpperSupportedBeamY(master, mtAnchor.x, mtAnchor.q, spec, mtAnchor.x.y) - mtTopOff)
+                : -Infinity;
             phy.beams.forEach(b => {
-                if (!b || b.axis === 'frame') return;
-                let floorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+                if (!b || (state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook')) return;
+                const rawFloor = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
+                let floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloor, state.beamType) : rawFloor;
                 // STS cable preview: keep the kinematic lower-leg stand-off — do not
                 // collapse the frame onto the roof when uppers are being equalized.
                 if (stsCableGrounded) {
@@ -558,21 +576,25 @@
                     c.role === 'upper' && !cableIsBroken(c) && c.b && c.b.body === b
                 );
                 let hangY = floorY;
-                if (ups.length) {
+                if (isMt && mtAnchor) {
+                    hangY = mtLevelY + ((b.origin && b.origin.y) || 0);
+                } else if (ups.length) {
                     hangY = computeUpperSupportedBeamY(master, b.x, b.q, spec, b.x.y);
                 }
-                // Never leave a beam floating above the roof with slack uppers
-                const targetY = Math.max(floorY, hangY);
-                if (b.x.y > targetY + 0.008) {
-                    b.x.y = THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
+                const uppersSlack = ups.length > 0 && ups.every(c => attachWorld(c.a).distanceTo(attachWorld(c.b)) < (c.L0 || 1) * 0.995);
+                const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
+                // Newtonian Beam Law (v7.5): never leave a beam floating above the roof when upper slings are slack
+                const snapFloor = uppersSlack && !stsCableGrounded && !phy._nhomFreezeSpreader && !hoistingUp;
+                const targetY = snapFloor ? floorY : Math.max(floorY, hangY);
+                if (b.x.y > targetY + 0.003) {
+                    b.x.y = snapFloor ? targetY : THREE.MathUtils.lerp(b.x.y, targetY, 0.9);
                     if (b.v) { b.v.y = Math.min(b.v.y, 0); }
                 }
-                // Hard floor: underside on cargo roof (or STS cable stand-off)
                 if (b.x.y < floorY) b.x.y = floorY;
                 depenetrateBeamFromCargo(b, 3);
                 const shell = cargoShellTopRaw(b.x.x, b.x.z, spec);
                 const underside = b.x.y - beamCargoContactPad(b);
-                b.isRestingOnCargo = underside <= shell + 0.04;
+                b.isRestingOnCargo = underside <= shell + 0.015;
             });
         }
 
@@ -609,11 +631,11 @@
                     ? 0.34
                     : 0.12;
             }
+            if (state.beamType === 'frame') return 0.22;
+            if (state.beamType === 'lifting_beam') return (state.liftingBeamBottomMode === 'direct') ? 0.34 : 0.26;
+            if (state.beamType === 'basket') return 0.18;
+            if (state.beamType === 'spreader') return 0.258;
             if (beam && beam.radius > 0.04) return Math.max(0.045, beam.radius * 0.98);
-            if (state.beamType === 'frame') return 0.08;
-            if (state.beamType === 'lifting_beam') return 0.10;
-            if (state.beamType === 'basket') return 0.08;
-            if (state.beamType === 'spreader') return 0.09;
             return 0.09;
         }
 
@@ -633,12 +655,12 @@
             }
             // Prefer wrap-solid roof (OOG lid / box top) — combined with trueBoundWorldY so protrusions are NEVER clipped
             if (typeof cargoWrapSolid === 'function' && typeof cargoLocalFromWorld === 'function') {
-                const solid = cargoWrapSolid(0.01);
+                const solid = cargoWrapSolid(0.02);
                 if (solid) {
                     const loc = cargoLocalFromWorld(new THREE.Vector3(x, phy.cargoPos.y, z));
                     if (Math.abs(loc.x - solid.ox) <= solid.hx + 0.05
                         && Math.abs(loc.z - solid.oz) <= solid.hz + 0.05) {
-                        const roofLocal = solid.roofY - 0.01;
+                        const roofLocal = solid.roofY - 0.02;
                         return Math.max(trueBoundWorldY, cargoWorldFromLocal(new THREE.Vector3(loc.x, roofLocal, loc.z)).y);
                     }
                 }
@@ -693,6 +715,7 @@
             if (typeof simAudio !== 'undefined') {
                 simAudio.playImpact(speed, energy, 'cargo');
             }
+            if (typeof window !== 'undefined') window.SafeLiftDestructionFx?.evaluateCargoImpact?.({ cargoRootGroup, activeCargoVisual, state, phy, impactPos: phy.cargoPos, impactSpeedMps: speed, massKg: mass });
             const pts = supportPointsLocal();
             let contact = null;
             let best = Infinity;
@@ -767,17 +790,7 @@
                     });
                 }
             });
-            const scar = new THREE.Mesh(
-                new THREE.SphereGeometry(0.36, 12, 8),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.96, metalness: 0.12 })
-            );
-            scar.name = 'impactScar';
-            scar.scale.set(1.35, 0.18, 1.05);
-            cargoRootGroup.updateMatrixWorld(true);
-            scar.position.copy(cCargo);
-            const upLocal = new THREE.Vector3(0, 1, 0).transformDirection(invCargoWorld);
-            if (upLocal.lengthSq() > 1e-6) scar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), upLocal.normalize());
-            cargoRootGroup.add(scar);
+            // Legacy 3D sphere impactScar removed (v7.3B): real vertex denting + flat floor decals (Y=0.004m) handle scars cleanly
             const status = document.getElementById('sim-status-text');
             if (status) status.textContent = `Kiện rơi va đập mạnh ở ${speed.toFixed(1)} m/s (${(energy / 1000).toFixed(0)} kJ) — móp biến dạng tại điểm va chạm (${phy.damagePct.toFixed(0)}%).`;
             commitCargoBaseFromCurrent();

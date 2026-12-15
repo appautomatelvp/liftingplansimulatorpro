@@ -10,7 +10,8 @@
 ## PHẦN 1: KHỞI TẠO FIREBASE CHUẨN ĐA MÔI TRƯỜNG (`src/lib/firebase.js`)
 
 ```javascript
-// [LOCKED] - CHUẨN KHỞI TẠO FIREBASE CHỐNG RỚT 4G & ĐA TAB (V7)
+// [LOCKED] - CHUẨN KHỞI TẠO FIREBASE CHỐNG RỚT 4G & ĐA TAB (V7.6)
+// @purpose: Khởi tạo Firebase Auth/Firestore/Storage đa tab, Long Polling 4G và helper đường dẫn chuẩn
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import {
@@ -110,7 +111,8 @@ export const getCompanyCollectionRef = (companyId, colName) =>
 > **BẮT BUỘC:** Mọi lệnh `setDoc`, `updateDoc`, `addDoc` đều phải bọc dữ liệu qua `prepareFirestorePayload(payload)`. Hàm này dùng `isPlainObject` để giữ nguyên vẹn `Date`, `Timestamp`, `serverTimestamp()`, `increment()` (không bị biến thành `{}`).
 
 ```javascript
-// [LOCKED] - BỘ LỌC CHỐNG LỖI UNDEFINED & RÒ RỈ BÍ MẬT FIRESTORE (V7)
+// [LOCKED] - BỘ LỌC CHỐNG LỖI UNDEFINED & RÒ RỈ BÍ MẬT FIRESTORE (V7.6)
+// @purpose: Lọc undefined, loại bỏ khóa bí mật và giữ nguyên Date/Timestamp trước khi ghi Firestore
 const SECRET_KEYS = new Set(["password", "rawPassword", "pin", "secret", "apiKey", "token"]);
 
 // Chỉ đi sâu vào object/array "thuần". Date, Timestamp, FieldValue... giữ nguyên.
@@ -154,7 +156,8 @@ export function prepareFirestorePayload(rawObj) {
 ## PHẦN 3: KHO LƯU TRỮ CỤC BỘ CHỐNG TRÀN 5MB `LOCALSTORAGE` (`src/utils/localDataStore.js`)
 
 ```javascript
-// [LOCKED] - LƯU NHÁP OFFLINE-FIRST & GỌT ẢNH BASE64 CHỐNG TRÀN 5MB (V7)
+// [LOCKED] - LƯU NHÁP OFFLINE-FIRST & GỌT ẢNH BASE64 CHỐNG TRÀN 5MB (V7.6)
+// @purpose: Đọc/ghi localStorage an toàn, tự cắt chuỗi Data URL nặng tránh tràn bộ nhớ đệm
 export function withoutDataUrls(value) {
   if (typeof value === "string") {
     return /^data:(?:image|application)\//i.test(value) ? "" : value;
@@ -203,9 +206,8 @@ export function safeWriteLocalStore(storageKey, payload) {
 
 ---
 
-## PHẦN 4: FIRESTORE RULES (V7)
+## PHẦN 4: FIRESTORE RULES (V7.6)
 
 **KHÔNG còn dán mẫu `request.auth != null` cho bản khách thật nữa** (hở: đăng nhập ẩn danh cũng lọt).
-- App ĐANG TEST / không có dữ liệu thật (`PROTOTYPE`): dùng `templates/firestore.rules.prototype`.
-- App ĐÃ CÓ KHÁCH THẬT (`PRODUCTION`): dùng `templates/firestore.rules` (bắt đăng nhập thật, admin riêng, mặc định cấm).
-`manual_khoi_tao.ps1 -Stage prototype|production` tự chọn đúng file và copy thành `firestore.rules`.
+- App ĐANG TEST / không có dữ liệu thật (`PROTOTYPE`): dùng `auto_kit/firestore.rules.prototype` (đã được `manual_khoi_tao.ps1` mặc định chép thành `firestore.rules` khi mới tạo app).
+- App ĐÃ CÓ KHÁCH THẬT (`PRODUCTION`): thay `firestore.rules` bằng `auto_kit/firestore.rules.production` (bắt đăng nhập thật, admin riêng, siết riêng `feedbacks` & `analytics_daily`, hỗ trợ cả `projects/` và `companies/`, mặc định cấm).

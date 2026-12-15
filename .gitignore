@@ -13,7 +13,9 @@ dist
 playwright-report
 test-results
 docs/ui-after/
+*.zip
 3Dmodels/
+_RAW_ASSETS/
 
 _BACKUPS_LOCAL/
 .env.local
@@ -21,3 +23,16 @@ firebase.config.local.json
 
 _HANDOVER_EXPORT/
 backsweep.com/
+_EXTERNAL_REVIEW/
+_KIT_UPGRADE_SYNC/
+_INBOX_HTML/01_NEW_FEATURES/*
+!_INBOX_HTML/01_NEW_FEATURES/.gitkeep
+_INBOX_HTML/02_DONE_ARCHIVE/*
+!_INBOX_HTML/02_DONE_ARCHIVE/.gitkeep
+_KIT_INBOX_DIFF/
+_second_brain/
+auto_memory/brain_outbox.md
+auto_memory/kit_proposals.md
+.tmp_verify_timing.json
+test-results/aaa_shards/
+artifacts/

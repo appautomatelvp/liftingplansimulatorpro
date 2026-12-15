@@ -1,22 +1,12 @@
 // @purpose: Bộ dựng 100% Container ISO bằng 46 file .glb v8.0 (Lazy-Load LRU + đo wood_deck + Bạt động Open Top/28U1 + Hard-Top OpenRoof/ClosedRoof + Sơn khung Tank/WCAG)
-import {
-  resolveIsoSpecFromState,
-  resolveContainerGlbUrl,
-  isOpenTopTarpIsoSpec,
-  isHardTopIsoSpec
-} from '../../../core/IsoContainerCatalog.js';
-import {
-  getCachedIsoContainerClone,
-  loadIsoContainerGlb
-} from '../../../graphics/IsoContainerGlbLoader.js';
+import { resolveIsoSpecFromState, resolveContainerGlbUrl, isOpenTopTarpIsoSpec, isHardTopIsoSpec } from '../../../core/IsoContainerCatalog.js';
+import { getCachedIsoContainerClone, loadIsoContainerGlb } from '../../../graphics/IsoContainerGlbLoader.js';
 import { applyContainerPaintAndContrast } from '../../../graphics/ContainerPaintAndContrast.js';
-import { detectSceneBgMode, resolveSmartColorForContext } from '../../../graphics/SmartContainerColorPolicy.js';
-import {
-  syncOpenTopRoofBows,
-  setFlatRackEndWallsProgress,
-  animateFlatRackEndWalls
-} from '../../../graphics/FlatRackWallAnimator.js';
+import { applyContainerInteriorDarkening } from '../../../graphics/ContainerInteriorDarkener.js';
+import { detectSceneBgMode, resolveSmartColorForContext, pickAutoContrastContainerHex } from '../../../graphics/SmartContainerColorPolicy.js';
+import { syncOpenTopRoofBows, setFlatRackEndWallsProgress, animateFlatRackEndWalls } from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
+import { attachMaritimeTagsToContainer } from '../../../graphics/ContainerMaritimeTagsHook.js';
 
 function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight, cargoH) {
   if (!root || !spec) return;
@@ -69,8 +59,7 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
   holder.name = 'isoGlbPlaceholder';
   const mat = new THREE.MeshStandardMaterial({
     color: spec.category === 'reefer' ? 0xf1f5f9 : (spec.category === 'flatrack' ? 0x8b2620 : 0x1b3b5f),
-    roughness: 0.55,
-    metalness: 0.35
+    roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide
   });
   const isDeckOnly = spec.category === 'platform' || collapsed;
   if (isDeckOnly) {
@@ -89,6 +78,10 @@ function buildFallbackShell(THREE, L, W, H, spec, collapsed) {
     const wR = wL.clone();
     wR.position.x = L * 0.5 - wt * 0.5;
     holder.add(deck, wL, wR);
+  } else if (isOpenTopTarpIsoSpec(spec)) {
+    const t = 0.08, wh = H - 0.14;
+    const mk = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; };
+    holder.add(mk(L, 0.14, W, 0, -H * 0.5 + 0.07, 0), mk(L, wh, t, 0, 0.07, -W * 0.5 + t * 0.5), mk(L, wh, t, 0, 0.07, W * 0.5 - t * 0.5), mk(t, wh, W - t * 2, -L * 0.5 + t * 0.5, 0.07, 0), mk(t, wh, W - t * 2, L * 0.5 - t * 0.5, 0.07, 0));
   } else {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), mat);
     holder.add(mesh);
@@ -168,11 +161,9 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   const paintOpts = { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly };
   state.isoCode = spec.isoCode;
   const bgMode = detectSceneBgMode();
-  const activeColor = resolveSmartColorForContext({
-    category: spec.category,
-    currentColor: state.containerColor,
-    bgMode
-  });
+  const activeColor = state.autoContrast !== false
+    ? pickAutoContrastContainerHex({ category: spec.category, presetId: bgMode === 'dark' ? 'dark_studio' : 'industrial_daylight', slotIndex: 0 })
+    : resolveSmartColorForContext({ category: spec.category, currentColor: state.containerColor, bgMode });
   state.containerColor = activeColor;
 
   const cached = getCachedIsoContainerClone(url, glbOpts);
@@ -186,8 +177,13 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     state.measuredDeckTopY = deckTopAbs;
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
+    applyContainerInteriorDarkening(cached.root, { category: spec.category });
+    mountNode.userData._isoCode = spec.isoCode;
+    mountNode.userData._isoGlbLoaded = true;
     mountNode.add(cached.root);
   } else {
+    mountNode.userData._isoCode = spec.isoCode;
+    mountNode.userData._isoGlbLoaded = false;
     state.measuredDeckTopY = deckTopAbs;
     mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
 
@@ -199,22 +195,31 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
         if (Number.isFinite(loaded.measuredDeckTopY)) {
           state.measuredDeckTopY = loaded.measuredDeckTopY;
+          group.userData.measuredDeckTopY = loaded.measuredDeckTopY;
+          if (spec.category === 'flatrack' || spec.category === 'platform') {
+            const oldOog = group.getObjectByName('flatRackOogCargo');
+            if (oldOog) group.remove(oldOog);
+            const exactDeckLocalY = -H * 0.5 + loaded.measuredDeckTopY;
+            if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
+          }
         }
-        const liveColor = resolveSmartColorForContext({
-          category: spec.category,
-          currentColor: state.containerColor,
-          bgMode: detectSceneBgMode()
-        });
+        const liveBg = detectSceneBgMode();
+        const liveColor = state.autoContrast !== false
+          ? pickAutoContrastContainerHex({ category: spec.category, presetId: liveBg === 'dark' ? 'dark_studio' : 'industrial_daylight', slotIndex: 0 })
+          : resolveSmartColorForContext({ category: spec.category, currentColor: state.containerColor, bgMode: liveBg });
         state.containerColor = liveColor;
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
+        applyContainerInteriorDarkening(loaded.root, { category: spec.category });
         mountNode.add(loaded.root);
+        mountNode.userData._isoGlbLoaded = true;
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);
         }
         if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') {
           ctx.applyCADFeatureEdges(loaded.root, false);
         }
+        attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
         if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
         window.sceneRenderer?.invalidateShadows?.();
         window.sceneRenderer?.render?.(1 / 60);
@@ -228,5 +233,8 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   group.userData.isoSpec = spec;
   group.userData.measuredDeckTopY = deckTopAbs;
   attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
+  if (cached) {
+    attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
+  }
   return true;
 }

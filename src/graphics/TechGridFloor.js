@@ -15,7 +15,7 @@ export const TECH_GRID_THEMES = {
     axisColor: 0x334155,
     opacity: 0.66,
     floorColor: 0xe8edf3,
-    shadowOpacity: 0.24
+    shadowOpacity: 0.38
   },
   quay: {
     cellColor: 0x334155,
@@ -23,7 +23,7 @@ export const TECH_GRID_THEMES = {
     axisColor: 0x38bdf8,
     opacity: 0.44,
     floorColor: null,
-    shadowOpacity: 0.20
+    shadowOpacity: 0.42
   }
 };
 
@@ -210,7 +210,7 @@ function buildSoftShadowTexture(THREE) {
     const w = 256 - pad * 2;
     const h = 256 - pad * 2;
     const r = 18 * (1 - t * 0.55);
-    ctx.fillStyle = `rgba(0, 0, 0, ${(0.045 + t * 0.032).toFixed(3)})`;
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.062 + t * 0.044).toFixed(3)})`;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(pad, pad, w, h, r) : ctx.rect(pad, pad, w, h);
     ctx.fill();
@@ -247,7 +247,7 @@ export function createSoftContactShadowPlane(THREE) {
   const update = ({ x = 0, z = 0, bottomY = 0, lengthM = 6, widthM = 2.5, yawRad = 0, theme = 'quay' } = {}) => {
     const h = Math.max(0, Number(bottomY) || 0);
     const spread = 1.0 + Math.min(0.22, h * 0.045);
-    const baseOp = theme === 'dark' ? 0.34 : (theme === 'light' ? 0.16 : 0.20);
+    const baseOp = theme === 'dark' ? 0.44 : (theme === 'light' ? 0.28 : 0.36);
     const opacity = baseOp * Math.exp(-h * 0.95);
 
     mesh.position.set(Number(x) || 0, 0.011, Number(z) || 0);

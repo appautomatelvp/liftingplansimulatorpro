@@ -43,6 +43,7 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
   let dirtyFrames = 4; // render first few frames after boot to bake initial shadows
   let frozen = false;
   let skippedPasses = 0;
+  let swThrottleTick = 0;
 
   const invalidate = (frames = 2) => {
     dirtyFrames = Math.max(dirtyFrames, frames);
@@ -65,11 +66,13 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
     const beamsLen = Array.isArray(phy?.beams) ? phy.beams.length : 0;
     const b0y = beamsLen > 0 ? q(phy.beams[0]?.x?.y) : 0;
     const b0qy = beamsLen > 0 ? q(phy.beams[0]?.q?.y) : 0;
+    const isSw = (sun?.shadow?.mapSize?.width || 0) > 0 && sun.shadow.mapSize.width <= 512;
+    const qs = (n) => (Number.isFinite(n) ? (isSw ? Math.round(n) : Math.round(n * 1000)) : 0);
     return [
       q(cp?.x), q(cp?.y), q(cp?.z),
       q(cq?.x), q(cq?.y), q(cq?.z), q(cq?.w),
       q(hp?.x), q(hp?.y), q(hp?.z),
-      q(sp?.x), q(sp?.y), q(sp?.z),
+      qs(sp?.x), qs(sp?.y), qs(sp?.z),
       b0y, b0qy, beamsLen, broken,
       state?.cargoType || '', state?.beamType || '', state?.craneType || '',
       state?.sceneId || '', state?.groundId || '',
@@ -94,11 +97,17 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
       dirtyFrames = Math.max(dirtyFrames, 3);
     }
 
+    const isSoftwareShadow = (sun?.shadow?.mapSize?.width || 0) > 0 && sun.shadow.mapSize.width <= 512;
     const sig = buildSignature(ctx);
     const moved = sig !== prevSig;
     if (moved) {
       prevSig = sig;
-      dirtyFrames = Math.max(dirtyFrames, 2);
+      if (isSoftwareShadow) {
+        swThrottleTick = (swThrottleTick + 1) % 12;
+        if (swThrottleTick === 1) dirtyFrames = Math.max(dirtyFrames, 1);
+      } else {
+        dirtyFrames = Math.max(dirtyFrames, 2);
+      }
     }
 
     renderer.shadowMap.autoUpdate = false;

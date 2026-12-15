@@ -289,10 +289,18 @@
             let rawPts;
             let usedDynamicXPBD = false;
             const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
-            if (typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
+            const isGeomSlack = !meta.broken && cable && workLen > 0.25 && chord < workLen * 0.995;
+            if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
+            const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < workLen * 0.985 || (cable._morphArcM || 0) > workLen * 1.012);
+            if (!staleSlackArc && typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
                 slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
                 physicallyTaut, beamResting, isOverloaded, state, phy, actualTension
             })) {
+                if (cable && !cable.broken) {
+                    cable._liveL0 = workLen;
+                    cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
+                    cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
+                }
                 slingObj.group.visible = true;
                 return;
             }
@@ -314,6 +322,10 @@
             };
 
             if (isBrokenStub) {
+                if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.() && meta.brokenHalf === 'lower') {
+                    slingObj.group.visible = false;
+                    return;
+                }
                 slingObj.ropeSim = null;
                 const unifiedStubPts = unifiedCtrl && cable
                     ? (meta.brokenHalf === 'lower' ? cable.unifiedWhipLowerPts : cable.unifiedWhipUpperPts)
@@ -466,10 +478,23 @@
             pts[0].copy(pointA);
             if (!isBrokenStub) {
                 pts[pts.length - 1].copy(end);
+                if (cable && !cable.broken && typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength) {
+                    const roofFloor = (meta.role === 'upper' && typeof cargoRoofAtXZ === 'function')
+                        ? (cargoRoofAtXZ(0.5 * (pointA.x + end.x), 0.5 * (pointA.z + end.z), simPad) || 0) : 0;
+                    const fY = Math.max(roofFloor, (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02);
+                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role });
+                    cable.xpbdNodes = pts.map((p) => p.clone());
+                    cable._liveL0 = workLen;
+                    cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
+                    cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
+                    if (look !== 'chain') { cable._termSeatA = null; cable._termSeatB = null; }
+                    if (chord < workLen * 0.995) cable.tensionT = 0;
+                }
             }
             if (!physicallyTaut && typeof RIG !== 'undefined' && RIG.applySlingPoolCapsuleSeparation) {
                 RIG.applySlingPoolCapsuleSeparation(slingObj, sling3DPool, pts, simPad);
             }
+            if (cable && pts.length >= 3) cable._renderedMidY = pts[pts.length >> 1].y;
             const reached = !meta.broken;
 
             const slingMeshNameMap = {
@@ -817,16 +842,16 @@
                         : ((slingObj.shackleDirA && slingObj.shackleDirA.lengthSq() > 1e-8)
                             ? slingObj.shackleDirA.clone().normalize() : dirFromA.clone());
                     const crownA = (typeof slingObj.bearingInsetA === 'number') ? slingObj.bearingInsetA : 0;
-                    const parentRA = (crownA < 1e-6) ? masterTubeR : shackleTubeR;
-                    const pullA = childTubeR + parentRA;
+                    const bowDirA = (slingObj.bowAxisA && slingObj.bowAxisA.isVector3) ? slingObj.bowAxisA : leaveA;
                     const seatA = slingObj.masterSeatDirect && slingObj.pinA?.isVector3
                         ? slingObj.pinA.clone()
                         : ((slingObj.pinA && slingObj.pinA.isVector3)
-                            ? slingObj.pinA.clone().addScaledVector(leaveA, crownA - pullA)
-                            : pts[0].clone().addScaledVector(leaveA, -(topLen - pullA)));
+                            ? slingObj.pinA.clone().addScaledVector(bowDirA, Math.max(0, crownA - childTubeR * 0.15))
+                            : pts[0].clone().addScaledVector(leaveA, -(topLen - childTubeR)));
                     const nA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3)
                         ? slingObj.parentNormalA : new THREE.Vector3(0, 0, 1);
                     orientEndLink(slingObj.chainTopA, seatA, leaveA, nA, slingObj.masterSeatDirect ? slingObj.masterCouplingNormal : null);
+                    if (cable) cable._termSeatA = cable._termSeatA ? cable._termSeatA.copy(seatA) : seatA.clone();
                 }
                 if (showChainEndB) {
                     const leaveB = (slingObj.hwLeaveB && slingObj.hwLeaveB.lengthSq() > 1e-8)
@@ -834,14 +859,14 @@
                         : ((slingObj.shackleDirB && slingObj.shackleDirB.lengthSq() > 1e-8)
                             ? slingObj.shackleDirB.clone().normalize() : dirFromB.clone());
                     const crownB = (typeof slingObj.bearingInsetB === 'number') ? slingObj.bearingInsetB : 0;
-                    const parentRB = (crownB < 1e-6) ? masterTubeR : shackleTubeR;
-                    const pullB = childTubeR + parentRB;
+                    const bowDirB = (slingObj.bowAxisB && slingObj.bowAxisB.isVector3) ? slingObj.bowAxisB : leaveB;
                     const seatB = (slingObj.pinB && slingObj.pinB.isVector3)
-                        ? slingObj.pinB.clone().addScaledVector(leaveB, crownB - pullB)
-                        : pts[N].clone().addScaledVector(leaveB, -(topLen - pullB));
+                        ? slingObj.pinB.clone().addScaledVector(bowDirB, Math.max(0, crownB - childTubeR * 0.15))
+                        : pts[N].clone().addScaledVector(leaveB, -(topLen - childTubeR));
                     const nB = (slingObj.parentNormalB && slingObj.parentNormalB.isVector3)
                         ? slingObj.parentNormalB : new THREE.Vector3(0, 0, 1);
                     orientEndLink(slingObj.chainBotB, seatB, leaveB, nB);
+                    if (cable) cable._termSeatB = cable._termSeatB ? cable._termSeatB.copy(seatB) : seatB.clone();
                 }
             }
 

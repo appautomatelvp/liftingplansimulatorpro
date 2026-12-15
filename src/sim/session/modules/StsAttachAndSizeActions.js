@@ -1,4 +1,6 @@
-// @purpose: Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs Đấu cáp 4 nhánh) và đổi cỡ ống lồng STS 20/40/45/Twin
+// @purpose: Thực thi đổi chế độ gắp STS (Gắp trực tiếp Twistlock vs OHF vs Đấu cáp 4 nhánh), đổi cỡ ống lồng 20/30/40/45/Twin & giữ nguyên cao độ hàng 0 mm khi đổi Hook↔STS
+import { resolveLiftDatumMode, recalibrateControlYOnModeSwitch } from '../../../core/UnifiedLiftDatumSolver.js';
+
 export function applyStsAttachMode(mode, deps) {
     const {
         THREE, state, phy, L, clearStsTwinCableFlareState, getRigSpec,
@@ -21,6 +23,8 @@ export function applyStsAttachMode(mode, deps) {
         }
     }
     state.stsAttachMode = next;
+    if (next === 'ohf') state.stsFleetFamily = 'ohf';
+    else if (state.stsFleetFamily === 'ohf') state.stsFleetFamily = 'twin_sts';
     state.beamType = 'container_spreader';
     state.hookCount = 1;
     state.hookSwivelEnabled = false;
@@ -44,7 +48,7 @@ export function applyStsAttachMode(mode, deps) {
     }
     if (next === 'direct' || next === 'ohf') {
         state.lowerSlingLength = 0.06;
-        state.upperSlingLength = 0.28;
+        state.upperSlingLength = 0.34;
         state.slingLength = state.upperSlingLength;
         state.slingUserSet = true;
         state.lugElevPreset = 'top';
@@ -86,10 +90,24 @@ export function applyStsAttachMode(mode, deps) {
             });
         }
     }
+    const prevCargoH = Number(state.H) || 2.591;
+    const prevCargoBottomY = phy?.cargoPos ? (phy.cargoPos.y - prevCargoH * 0.5) : null;
     if (typeof setSymmetricLugsFromDimensions === 'function') setSymmetricLugsFromDimensions();
     updateStsBeamDimUI();
     if (typeof rebuildCargoAndRig === 'function') rebuildCargoAndRig(false);
     else if (typeof rebuildSpreaderVisuals === 'function') rebuildSpreaderVisuals();
+    if (phy?.cargoPos && prevCargoBottomY !== null && Number.isFinite(prevCargoBottomY)) {
+        const nextH = Number(state.H) || prevCargoH;
+        const baseSupY = Math.max(0, prevCargoBottomY - Math.max(0, Number(phy.groundClearance) || 0));
+        phy.cargoPos.y = prevCargoBottomY + nextH * 0.5;
+        const datum = recalibrateControlYOnModeSwitch({
+            toMode: resolveLiftDatumMode(state), currentCargoBottomY: prevCargoBottomY,
+            baseSupportY: baseSupY, cargoH: nextH, cableDropH: Math.max(0.8, state.lowerSlingLength || 2.0),
+            stsTwistlocksLocked: state.stsTwistlocksLocked !== false
+        });
+        if (phy.hookPos) phy.hookPos.y = datum.hookY;
+        if (phy.hookTarget) phy.hookTarget.y = datum.hookY;
+    }
     if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
     else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
     syncSlingSlidersFromState();
@@ -110,9 +128,12 @@ export function applyStsSpreaderSize(size, opts, deps) {
     const syncCargo = !(opts && opts.skipCargo === true) && (linked || !!(opts && opts.forceCargo));
     let ft = 40;
     const isTwin = (size === 'twin' || size === 'Twin');
+    if (opts && opts.fleetModelId) state.stsFleetModelId = opts.fleetModelId;
+    else state.stsFleetModelId = null;
     if (isTwin) {
         state.stsTwinLift = true;
         state.stsSizeFt = 40;
+        state.stsIsoMode = '2x20ft_cell';
         ft = 40;
         if (state.stsAttachMode !== 'direct') state.stsAttachMode = 'direct';
     } else {
@@ -120,8 +141,10 @@ export function applyStsSpreaderSize(size, opts, deps) {
         ft = Number(size) || 40;
         if (ft <= 20) ft = 20;
         else if (ft >= 45) ft = 45;
+        else if (ft >= 28 && ft <= 32) ft = 30;
         else ft = 40;
         state.stsSizeFt = ft;
+        state.stsIsoMode = `${ft}ft`;
     }
 
     const iso = (typeof isoTwistlockSpan === 'function')
@@ -202,4 +225,7 @@ export function applyStsSpreaderSize(size, opts, deps) {
     }
     syncSlingSlidersFromState();
     if (typeof updateRiggingBOMUI === 'function') updateRiggingBOMUI();
+    if (syncCargo && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: state.cargoType, L: state.L } }));
+    }
 }

@@ -1,12 +1,22 @@
-// @purpose: Ước tính tự trọng kết cấu dầm (gồm cả Khung OHF khi bật) và phân rã tổng khối lượng bộ treo (cáp, ma ní, tăng đơ, móc cẩu)
+// @purpose: Ước tính tự trọng kết cấu dầm (đọc 100% từ StsSuiteSpecs.js cho 6 dòng STS/OHF/HookBeam/Headblock) và phân rã tổng khối lượng bộ treo
 import { memberCatalog, memberStore, memberSpec, memberDiameter } from './BeamCatalogAndMass.js';
-import { isStsOhfActive, getOhfSpecForFt } from '../../../core/OhfSpecs.js';
+import { isStsOhfActive } from '../../../core/OhfSpecs.js';
+import { getStsEquipmentMassSummary, normalizeStsFleet } from '../../../core/sts/StsSuiteSpecs.js';
+
+function resolveStsStateMassKg(state) {
+    const fleet = state?.stsFleetFamily
+        ? normalizeStsFleet(state.stsFleetFamily)
+        : (isStsOhfActive(state) ? 'ohf' : 'twin_sts');
+    const mode = state?.stsIsoMode || (state?.stsTwinLift ? '2x20ft_cell' : `${state?.stsSizeFt || 40}ft`);
+    const summary = getStsEquipmentMassSummary(fleet, mode, state?.stsIncludeHeadblock !== false);
+    return summary.totalTareT * 1000;
+}
 
 export function estimateMemberStructuralMassKg(id, deps) {
     const { state } = deps;
-    const rec = memberStore(id, state);
+    const rec = state?.gear ? memberStore(id, state) : null;
     if (rec && rec.massT != null && rec.massT > 0) return rec.massT * 1000;
-    const spec = memberSpec(id, deps);
+    const spec = typeof deps?.getRigSpec === 'function' ? memberSpec(id, deps) : null;
     const len = spec ? spec.length : 3.5;
     const type = state.beamType;
     if (type === 'spreader') {
@@ -17,8 +27,8 @@ export function estimateMemberStructuralMassKg(id, deps) {
     }
     if (type === 'lifting_beam') return Math.max(120, (98 + 20 * len) * len + 65);
     if (type === 'container_spreader') {
-        if (id === 'spreader_main') return Math.max(3200, 2600 + len * 380);
-        return Math.max(650, 420 + len * 180);
+        if (id === 'spreader_main') return resolveStsStateMassKg(state);
+        return 0;
     }
     if (type === 'modular_truss' && id === 'truss') return Math.max(160, 88 * len + 110);
     if (type === 'frame') return Math.max(85, 62 * len + 35);
@@ -72,14 +82,13 @@ export function computeRiggingMassBreakdown(deps) {
 
     let beamMassKg = 0;
     if (state.beamType !== 'none') {
-        if (state.gear && state.gear.beam && state.gear.beam.massT != null && state.gear.beam.massT > 0) {
+        if (state.beamType === 'container_spreader') {
+            beamMassKg = resolveStsStateMassKg(state);
+        } else if (state.gear && state.gear.beam && state.gear.beam.massT != null && state.gear.beam.massT > 0) {
             beamMassKg = state.gear.beam.massT * 1000;
         } else {
             const cat = memberCatalog(state);
             beamMassKg = cat.length ? cat.reduce((s, m) => s + estimateMemberStructuralMassKg(m.id, deps), 0) : 450;
-        }
-        if (isStsOhfActive(state)) {
-            beamMassKg += getOhfSpecForFt(state.stsSizeFt || 40).tareT * 1000;
         }
     }
 

@@ -124,6 +124,8 @@ export function applyContainerPaintAndContrast(root, paintHex, opts = {}) {
         } else if (paintHex && mat.color) {
           mat.color.set(paintHex);
         }
+        mat.side = THREE.DoubleSide;
+        mat.shadowSide = THREE.DoubleSide;
         mat.needsUpdate = true;
         paintedCount++;
       } else if (STENCIL_TEXT_MATS.has(name)) {

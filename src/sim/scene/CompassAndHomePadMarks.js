@@ -94,7 +94,8 @@ export function ensureContainerHomePadGroup(deps) {
 export function updateContainerHomePadMarks(deps) {
   const { THREE, scene, phy, state } = deps;
   if (!scene || !phy) return;
-  if (!isContainerFamilyCargo(state.cargoType, state)) {
+  const tMode = state?.transportMode || 'none';
+  if (!isContainerFamilyCargo(state.cargoType, state) || tMode === 'trailer_to_trailer') {
     if (deps.containerHomePadGroup) deps.containerHomePadGroup.visible = false;
     return;
   }
@@ -102,19 +103,31 @@ export function updateContainerHomePadMarks(deps) {
   const grounded = !!(state.poseLock || (phy.groundClearance || 0) < 0.08);
   let pad = phy.containerHomePad;
 
-  if ((!pad || !pad.frozen) && grounded && phy.cargoPos) {
-    const yaw = THREE.MathUtils.degToRad(state.cargoYawDeg || 0);
-    pad = phy.containerHomePad = {
-      frozen: false,
-      x: phy.cargoPos.x,
-      z: phy.cargoPos.z,
-      yaw,
+  if (tMode === 'trailer_to_ground') {
+    const laneZ = Math.max(5.2, (Number(state.W) || 2.438) + 2.8);
+    pad = {
+      frozen: true,
+      x: 0,
+      z: laneZ,
+      yaw: 0,
       L: Math.max(0.5, state.L || 6),
       W: Math.max(0.5, state.W || 2.4)
     };
-  }
-  if (pad && !pad.frozen && !grounded) {
-    pad.frozen = true;
+  } else {
+    if ((!pad || !pad.frozen) && grounded && phy.cargoPos) {
+      const yaw = THREE.MathUtils.degToRad(state.cargoYawDeg || 0);
+      pad = phy.containerHomePad = {
+        frozen: false,
+        x: phy.cargoPos.x,
+        z: phy.cargoPos.z,
+        yaw,
+        L: Math.max(0.5, state.L || 6),
+        W: Math.max(0.5, state.W || 2.4)
+      };
+    }
+    if (pad && !pad.frozen && !grounded) {
+      pad.frozen = true;
+    }
   }
   if (!pad) {
     g.visible = false;

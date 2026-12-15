@@ -1,24 +1,9 @@
 // @purpose: Lấy mẫu tiếp xúc dầm ngáng và tách xuyên rắn giữa dầm, kiện hàng, móc cẩu và thân cẩu
 
 import { attachWorld } from './BeamSeedingAndAttach.js';
-import {
-    cargoComNow,
-    writeCargoCom,
-    cableIsBroken
-} from './HookTautSyncAndStateHelpers.js';
-import {
-    beamCollisionRadius,
-    segmentEnds,
-    beamSegments,
-    closestOnSegments,
-    craneSolids
-} from './CableEndComplianceAndBeamGeo.js';
-import {
-    boxExit,
-    stopClosing,
-    shoveBody,
-    contactLocals
-} from './CargoContactsAndBridleBalance.js';
+import { cargoComNow, writeCargoCom, cableIsBroken } from './HookTautSyncAndStateHelpers.js';
+import { beamCollisionRadius, segmentEnds, beamSegments, closestOnSegments, craneSolids } from './CableEndComplianceAndBeamGeo.js';
+import { boxExit, stopClosing, shoveBody, contactLocals } from './CargoContactsAndBridleBalance.js';
 
 export function beamContactSamples(b, nSegments, deps) {
     const { THREE, state, getLPBoundingSpan } = deps;
@@ -67,7 +52,8 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     if (!b || !activeCargoVisual) return false;
     if (state.beamType !== 'basket' && RIG && RIG.buildCompoundBeamCollider && RIG.resolveCompoundContact && phy.cargoPos) {
         const cargoCol = RIG.buildCompoundCargoCollider({ center: phy.cargoPos, quat: phy.cargoQuat, L: state.L || 6, W: state.W || 2.4, H: state.H || 2.6 });
-        const beamCol = RIG.buildCompoundBeamCollider({ center: b.x, quat: b.q, spanX: b.len || state.beamLength || 6, beamHeight: Math.max(0.28, beamCargoContactPad(b) * 2), isHBeam: state.beamType === 'lifting_beam' || state.beamType === 'frame' });
+        const isMtBeam = state.beamType === 'spatial8' || state.beamType === 'inline8' || state.beamType === 'inline4' || state.beamType === 'cascaded' || state.beamType === 'modular_truss';
+        const beamCol = RIG.buildCompoundBeamCollider({ center: b.x, quat: b.q, spanX: (isMtBeam ? b.length : null) || b.len || state.beamLength || 6, beamHeight: Math.max(0.28, beamCargoContactPad(b) * 2), isHBeam: state.beamType === 'lifting_beam' || state.beamType === 'frame' });
         const satHit = RIG.resolveCompoundContact(beamCol, cargoCol);
         if (satHit.collided && satHit.penetrationM > 0.0005) {
             const satN = new THREE.Vector3(satHit.normal.x, satHit.normal.y, satHit.normal.z);
@@ -127,7 +113,8 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
         if (deepest < 0.002) break;
     }
     const spec = getRigSpec();
-    const halfSpan = Math.max(0.4, (b.len || state.beamLength || 4) * 0.35);
+    const isMtSpan = state.beamType === 'spatial8' || state.beamType === 'inline8' || state.beamType === 'inline4' || state.beamType === 'cascaded' || state.beamType === 'modular_truss';
+    const halfSpan = Math.max(0.4, ((isMtSpan ? b.length : null) || b.len || state.beamLength || 4) * 0.35);
     const axisDir = new THREE.Vector3(b.axis === 'z' ? 0 : 1, 0, b.axis === 'z' ? 1 : 0).applyQuaternion(b.q);
     const shell = Math.max(
         cargoShellTopRaw(b.x.x, b.x.z, spec),
@@ -137,16 +124,20 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     const seatY = shell + beamCargoContactPad(b);
     if (b.x.y < seatY) b.x.y = seatY;
     const ups = (phy.cables || []).filter(c =>
-        c.role === 'upper' && !cableIsBroken(c, state) && c.b && c.b.body === b
+        (c.role === 'upper' || c.role === 'hanger') && !cableIsBroken(c, state) && c.b && c.b.body === b
     );
-    const uppersSlack = !ups.length || ups.every(c => {
+    const uppersSlack = ups.length > 0 && ups.every(c => {
         const chord = attachWorld(c.a, deps).distanceTo(attachWorld(c.b, deps));
-        return chord < (c.L0 || 1) - 0.015;
+        return chord < (c.L0 || 1) * 0.995;
     });
-    if (uppersSlack && b.x.y > seatY && b.x.y < seatY + 0.28) {
+    const isStsCable = state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') === 'cable';
+    const isLbDirectTop = state.beamType === 'lifting_beam' && (state.liftingBeamTopMode || 'bridle2') === 'direct_hook';
+    const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
+    if (uppersSlack && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > seatY && b.x.y < seatY + 0.45) {
         b.x.y = seatY;
+        if (b.v && b.v.y > 0) b.v.y = 0;
     }
-    b.isRestingOnCargo = uppersSlack && Math.abs(b.x.y - seatY) < 0.06;
+    b.isRestingOnCargo = uppersSlack && Math.abs(b.x.y - seatY) < 0.015;
     return any || b.isRestingOnCargo;
 }
 

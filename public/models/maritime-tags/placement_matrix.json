@@ -1,0 +1,2016 @@
+{
+  "schema": "safelift3d.placement-matrix.v2",
+  "version": "2.1.0",
+  "coordinate_convention": {
+    "units": "meters",
+    "axes": "+X = Rear Doors / Front End, -X = Front Bulkhead / Reefer Machinery, +Y = Up (grounded at Y=0), +Z = Left Side",
+    "slot_eval_rule": "x = x_rel * L + (x_off_m || 0); y = y_m ?? (y_rel * H); z = z_rel * W + (z_off_m || 0)"
+  },
+  "slots": {
+    "imdg_side_left": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 1.45,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Vách hông trái (giữa vách, cao ~1.45m)",
+      "desc_en": "Left side wall (mid-length, Y ~1.45m)"
+    },
+    "imdg_side_right": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 1.45,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Vách hông phải (giữa vách, cao ~1.45m)",
+      "desc_en": "Right side wall (mid-length, Y ~1.45m)"
+    },
+    "imdg_front": {
+      "face": "-X",
+      "pos_expr": {
+        "x_rel": -0.5,
+        "y_m": 1.45,
+        "z_rel": 0
+      },
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "desc_vi": "Vách đầu trước (tâm ngang, cao ~1.45m)",
+      "desc_en": "Front bulkhead (center, Y ~1.45m)"
+    },
+    "imdg_un_panel_side_left": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "x_off_m": 0.38,
+        "y_m": 1.45,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Vách trái, sát cạnh Placard chính (+0.38m)",
+      "desc_en": "Left wall adjacent to primary placard (+0.38m)"
+    },
+    "imdg_un_panel_side_right": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "x_off_m": -0.38,
+        "y_m": 1.45,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Vách phải, sát cạnh Placard chính (-0.38m)",
+      "desc_en": "Right wall adjacent to primary placard (-0.38m)"
+    },
+    "imdg_un_panel_front": {
+      "face": "-X",
+      "pos_expr": {
+        "x_rel": -0.5,
+        "y_m": 1.15,
+        "z_rel": 0
+      },
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "desc_vi": "Đầu trước, ngay dưới Placard chính",
+      "desc_en": "Front bulkhead below primary placard"
+    },
+    "imdg_un_panel_rear": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 0.96,
+        "z_rel": 0.28
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Khoang Bay L2 cửa trái sau, ngay dưới Placard chính",
+      "desc_en": "Rear left door Bay L2 immediately below primary placard"
+    },
+    "imdg_sub_side_left": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "x_off_m": -0.4,
+        "y_m": 1.45,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Vách trái, cạnh trái Placard chính",
+      "desc_en": "Left wall beside primary placard"
+    },
+    "imdg_sub_side_right": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "x_off_m": 0.4,
+        "y_m": 1.45,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Vách phải, cạnh phải Placard chính",
+      "desc_en": "Right wall beside primary placard"
+    },
+    "imdg_sub_front": {
+      "face": "-X",
+      "pos_expr": {
+        "x_rel": -0.5,
+        "y_m": 1.45,
+        "z_rel": 0.18
+      },
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "desc_vi": "Đầu trước, cạnh Placard chính",
+      "desc_en": "Front bulkhead beside primary placard"
+    },
+    "imdg_sub_rear": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.45,
+        "z_rel": 0.24
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Cửa trái sau (đối xứng Placard chính)",
+      "desc_en": "Rear left door opposite primary placard"
+    },
+    "rear_door_left_lower": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 0.48,
+        "z_rel": 0.28
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Góc dưới Cửa trái phía sau (vị trí biển CSC chuẩn)",
+      "desc_en": "Lower rear left door (standard CSC location)"
+    },
+    "rear_door_left_lower_adj": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 0.7,
+        "z_rel": 0.28
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Ngay trên biển CSC ở Cửa trái phía sau",
+      "desc_en": "Immediately above CSC plate on rear left door"
+    },
+    "rear_door_left_mid": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.5,
+        "z_rel": 0.24
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Giữa Cửa trái phía sau (tầm mắt)",
+      "desc_en": "Mid rear left door (eye level)"
+    },
+    "rear_door_right_mid": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.5,
+        "z_rel": -0.24
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Giữa Cửa phải phía sau (tầm mắt người mở cửa)",
+      "desc_en": "Mid rear right door (eye level)"
+    },
+    "rear_door_iot_recess": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.92,
+        "z_rel": 0.26
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Hốc lõm phía trên cửa trái (tránh va chạm)",
+      "desc_en": "Upper rear door recess (protected from impact)"
+    },
+    "front_bulkhead_upper": {
+      "face": "-X",
+      "pos_expr": {
+        "x_rel": -0.5,
+        "y_m": 2.1,
+        "z_rel": 0.28
+      },
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "desc_vi": "Góc trên vách đầu trước",
+      "desc_en": "Upper front bulkhead"
+    },
+    "hc_tri_side_left": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0.34,
+        "y_rel": 0.8,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Góc trên phải vách trái High Cube",
+      "desc_en": "Upper-right of HC left wall"
+    },
+    "hc_tri_side_right": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": -0.34,
+        "y_rel": 0.8,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Góc trên phải vách phải High Cube",
+      "desc_en": "Upper-right of HC right wall"
+    },
+    "hc_tri_rear_door": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_rel": 0.82,
+        "z_rel": -0.32
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Góc trên cửa phải phía sau High Cube",
+      "desc_en": "Upper rear right door on HC"
+    },
+    "top_corner_rails": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0.44,
+        "y_rel": 0.98,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Dọc thanh xà dọc đỉnh sát 4 gù trên",
+      "desc_en": "Along top side rails near 4 top corner castings"
+    },
+    "bottom_rail_center_left": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 0.278,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Giữa 2 lỗ càng xe nâng bên dầm trái",
+      "desc_en": "Between forklift pockets on left bottom rail"
+    },
+    "bottom_rail_center_right": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 0.278,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Giữa 2 lỗ càng xe nâng bên dầm phải",
+      "desc_en": "Between forklift pockets on right bottom rail"
+    },
+    "door_lock_handle": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "x_off_m": 0.05,
+        "y_m": 0.6,
+        "z_rel": -0.22
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Tay cầm thanh khóa cửa phải (treo dây kẽm)",
+      "desc_en": "Rear right door locking handle (wire-tied)"
+    },
+    "right_door_seal_hasp": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "x_off_m": 0.041,
+        "y_m": 0.64,
+        "z_rel": -0.18
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Tai khóa niêm phong (seal hasp) trên thanh khóa trong cửa phải",
+      "desc_en": "Seal hasp on inner locking rod of rear right door"
+    },
+    "tank_placard_4_sides": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 1.3,
+        "z_rel": 0.48
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "4 khay gài Placard trên khung ISO Tank (2 hông + 2 đầu)",
+      "desc_en": "4 welded placard holder frames on ISO Tank"
+    },
+    "tank_sub_4_sides": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "x_off_m": 0.42,
+        "y_m": 1.3,
+        "z_rel": 0.48
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Cạnh khay Placard trên khung ISO Tank",
+      "desc_en": "Adjacent to ISO Tank placard frame"
+    },
+    "tank_ladder_base": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.25,
+        "z_rel": -0.34
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Chân thang leo nóc phía sau phải ISO Tank",
+      "desc_en": "Adjacent to rear roof access ladder on ISO Tank"
+    },
+    "tank_rear_data_plate": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 0.72,
+        "z_rel": 0.32
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Khung sau trái ISO Tank (cạnh hộp van xả đáy)",
+      "desc_en": "Rear left frame of ISO Tank beside discharge valve"
+    },
+    "tank_side_left_mid": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 1.55,
+        "z_rel": 0.46
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Giữa thân bồn mặt trái ISO Tank",
+      "desc_en": "Mid-shell left side of ISO Tank"
+    },
+    "tank_side_right_mid": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_m": 1.55,
+        "z_rel": -0.46
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Giữa thân bồn mặt phải ISO Tank",
+      "desc_en": "Mid-shell right side of ISO Tank"
+    },
+    "tank_valve_box": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "x_off_m": 0.04,
+        "y_m": 0.42,
+        "z_rel": 0
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Chốt khóa hộp van xả đáy ISO Tank",
+      "desc_en": "ISO Tank bottom discharge valve cabinet latch"
+    },
+    "reefer_machinery_front": {
+      "face": "-X",
+      "pos_expr": {
+        "x_rel": -0.5,
+        "y_m": 1.25,
+        "z_rel": 0.22
+      },
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "desc_vi": "Mặt trước cụm máy lạnh Reefer (gần tủ điều khiển)",
+      "desc_en": "Front Reefer machinery bulkhead near controller"
+    },
+    "cargo_cog_4_sides": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_rel": 0.5,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "4 mặt đứng kiện hàng đúng trục chiếu Trọng tâm CoG",
+      "desc_en": "All 4 vertical cargo faces aligned with true CoG"
+    },
+    "cargo_sling_points": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0.3,
+        "y_rel": 0.18,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Mép dưới 2 mặt đối diện ngay điểm luồn cáp cẩu",
+      "desc_en": "Lower edges on opposite faces at sling bearing points"
+    },
+    "cargo_upper_corners": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": -0.35,
+        "y_rel": 0.8,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Góc trên bên trái các mặt đứng kiện hàng",
+      "desc_en": "Upper-left corners of cargo vertical faces"
+    },
+    "cargo_side_front": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_rel": 0.55,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Mặt hông chính kiện hàng",
+      "desc_en": "Primary front/side face of cargo"
+    },
+    "cargo_side_back": {
+      "face": "-Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_rel": 0.55,
+        "z_rel": -0.5
+      },
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "desc_vi": "Mặt hông đối diện kiện hàng",
+      "desc_en": "Opposite side face of cargo"
+    },
+    "cargo_lower_sides": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0,
+        "y_rel": 0.2,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "Mép dưới các mặt cấm đút càng xe nâng",
+      "desc_en": "Lower edges of faces prohibiting forklift entry"
+    },
+    "cargo_oog_corners": {
+      "face": "+Z",
+      "pos_expr": {
+        "x_rel": 0.4,
+        "y_rel": 0.78,
+        "z_rel": 0.5
+      },
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "desc_vi": "4 góc nhô ra của kiện hàng quá khổ OOG",
+      "desc_en": "4 protruding corners of OOG cargo"
+    },
+    "imdg_rear_door_left_bay2": {
+      "face": "+X",
+      "pos_expr": {
+        "x_rel": 0.5,
+        "y_m": 1.25,
+        "z_rel": 0.28
+      },
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "desc_vi": "Khoang giữa cửa trái phía sau — Bay L2 (0mm đè thanh khóa & bảng tải)",
+      "desc_en": "Rear left door middle bay — Bay L2 (0mm overlap with locking rods & weight table)"
+    }
+  },
+  "targets": {
+    "Dry_10ft_Offshore": {
+      "type": "container",
+      "iso_codes": [
+        "12G1"
+      ],
+      "name_vi": "Container Khô 10ft Offshore (8'6\")",
+      "name_en": "10ft Offshore Dry Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22G1",
+        "42G1",
+        "22G0",
+        "42G0"
+      ],
+      "name_vi": "Container Khô Tiêu chuẩn (8'6\")",
+      "name_en": "Dry Standard Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_HC": {
+      "type": "container",
+      "iso_codes": [
+        "25G1",
+        "45G1",
+        "L5G1"
+      ],
+      "name_vi": "Container Khô Cao High Cube (9'6\")",
+      "name_en": "Dry High Cube Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_DoubleDoor": {
+      "type": "container",
+      "iso_codes": [
+        "22G2"
+      ],
+      "name_vi": "Container Khô Mở 2 Đầu (Double Door)",
+      "name_en": "Double Door Dry Container (Doors Both Ends)",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_OpenSide_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22G3"
+      ],
+      "name_vi": "Container Mở Hông 20ft (Open Side 8'6\")",
+      "name_en": "20ft Open Side Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_OpenSide_HC": {
+      "type": "container",
+      "iso_codes": [
+        "45G3"
+      ],
+      "name_vi": "Container Mở Hông 40ft HC (Open Side 9'6\")",
+      "name_en": "40ft High Cube Open Side Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Dry_PalletWide_HC": {
+      "type": "container",
+      "iso_codes": [
+        "4EG1",
+        "LEG1"
+      ],
+      "name_vi": "Container Pallet-Wide High Cube (2,500mm × 9'6\")",
+      "name_en": "Pallet-Wide High Cube Container (2,500mm × 9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Bulk_Vent_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22B0",
+        "22V0"
+      ],
+      "name_vi": "Container Hàng Rời / Thông Gió (Bulk & Ventilated)",
+      "name_en": "Dry Bulk & Naturally Ventilated Container",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker",
+        "decal_electrical_danger"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Reefer_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22R1",
+        "42R1"
+      ],
+      "name_vi": "Container Lạnh Tiêu chuẩn (8'6\")",
+      "name_en": "Reefer Standard Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_reefer_high_voltage",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_2_infectious",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_coolant_asphyxiation",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Reefer_HC": {
+      "type": "container",
+      "iso_codes": [
+        "45R1",
+        "L5R1"
+      ],
+      "name_vi": "Container Lạnh Cao High Cube (9'6\")",
+      "name_en": "Reefer High Cube Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_reefer_high_voltage",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_2_infectious",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_coolant_asphyxiation",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_forklift_empty_only",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "banner_oog_overwidth"
+      ]
+    },
+    "OpenTop_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22U1",
+        "42U1"
+      ],
+      "name_vi": "Container Mở Nóc Tiêu chuẩn (8'6\")",
+      "name_en": "Open Top Standard Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_7d_radioactive_placard",
+        "banner_oog_overwidth",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage"
+      ]
+    },
+    "OpenTop_HC": {
+      "type": "container",
+      "iso_codes": [
+        "45U1"
+      ],
+      "name_vi": "Container Mở Nóc High Cube (9'6\")",
+      "name_en": "Open Top High Cube Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_7d_radioactive_placard",
+        "banner_oog_overwidth",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage"
+      ]
+    },
+    "HalfHeight_OpenTop": {
+      "type": "container",
+      "iso_codes": [
+        "28U1"
+      ],
+      "name_vi": "Container Nửa Chiều Cao (Half-Height 4'3\" / 1.295m)",
+      "name_en": "Half-Height Open Top Container (4'3\" / 1.295m)",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_7d_radioactive_placard",
+        "banner_oog_overwidth",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage"
+      ],
+      "y_rel_override": 0.52
+    },
+    "HardTop_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22U6",
+        "42U6"
+      ],
+      "name_vi": "Container Nắp Thép Tháo Rời (Hard-Top 8'6\")",
+      "name_en": "Hard-Top Container with Removable Steel Roof (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "HardTop_HC": {
+      "type": "container",
+      "iso_codes": [
+        "45U6"
+      ],
+      "name_vi": "Container Nắp Thép Cao (Hard-Top 9'6\" HC)",
+      "name_en": "Hard-Top High Cube Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "seal_3d_iso17712_bolt"
+      ],
+      "conditional_tags": [
+        "imdg_1_1_explosive",
+        "imdg_1_2_explosive",
+        "imdg_1_3_explosive",
+        "imdg_1_4_explosive",
+        "imdg_1_5_explosive",
+        "imdg_1_6_explosive",
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_1_flammable_solid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_6_2_infectious",
+        "imdg_7d_radioactive_placard",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_limited_quantities",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "FlatRack_Std": {
+      "type": "container",
+      "iso_codes": [
+        "22P3",
+        "42P3",
+        "22P1",
+        "42P1"
+      ],
+      "name_vi": "Container Flat Rack Tiêu chuẩn (8'6\")",
+      "name_en": "Flat Rack Standard Container (8'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only"
+      ],
+      "conditional_tags": [
+        "imdg_7d_radioactive_placard",
+        "mark_ispm15_ippc",
+        "banner_heavy_lift",
+        "banner_oog_overwidth"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_electrical_danger",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "seal_3d_iso17712_bolt",
+        "seal_3d_cable_seal",
+        "device_3d_iot_smart_tracker"
+      ]
+    },
+    "FlatRack_HC": {
+      "type": "container",
+      "iso_codes": [
+        "45P3",
+        "L5P3"
+      ],
+      "name_vi": "Container Flat Rack High Cube (9'6\")",
+      "name_en": "Flat Rack High Cube Container (9'6\")",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only"
+      ],
+      "conditional_tags": [
+        "imdg_7d_radioactive_placard",
+        "mark_ispm15_ippc",
+        "banner_heavy_lift",
+        "banner_oog_overwidth"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_electrical_danger",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "seal_3d_iso17712_bolt",
+        "seal_3d_cable_seal",
+        "device_3d_iot_smart_tracker"
+      ]
+    },
+    "Platform_Std": {
+      "type": "container",
+      "iso_codes": [
+        "29P0",
+        "42P0",
+        "22P0"
+      ],
+      "name_vi": "Container Mặt Sàn Platform (Không Vách)",
+      "name_en": "Platform Flatbed Container (Floor Only)",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_forklift_empty_only"
+      ],
+      "conditional_tags": [
+        "mark_ispm15_ippc",
+        "banner_heavy_lift",
+        "banner_oog_overwidth"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_elevated_temperature",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_electrical_danger",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data",
+        "sign_tank_foodstuffs_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "seal_3d_iso17712_bolt",
+        "seal_3d_cable_seal",
+        "device_3d_iot_smart_tracker"
+      ]
+    },
+    "ISO_Tank_Liquid": {
+      "type": "container",
+      "iso_codes": [
+        "22T6",
+        "42T6"
+      ],
+      "name_vi": "Container Bồn Lỏng ISO Tank (T11 · 4.0 BAR)",
+      "name_en": "ISO Liquid Tank Container (T11 · 4.0 BAR)",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_electrical_danger",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data"
+      ],
+      "conditional_tags": [
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "imdg_3_flammable_liquid",
+        "imdg_4_2_spontaneously_combustible",
+        "imdg_4_3_dangerous_when_wet",
+        "imdg_5_1_oxidizing",
+        "imdg_5_2_organic_peroxide",
+        "imdg_6_1_toxic",
+        "imdg_8_corrosive",
+        "imdg_9_miscellaneous",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1203",
+        "mark_orange_panel_un1993",
+        "mark_orange_panel_un1824",
+        "mark_orange_panel_un3082",
+        "mark_marine_pollutant",
+        "mark_elevated_temperature",
+        "sign_tank_foodstuffs_only",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "ISO_Tank_Gas": {
+      "type": "container",
+      "iso_codes": [
+        "22T8"
+      ],
+      "name_vi": "Container Bồn Khí Áp Suất Cao ISO Gas Tank (T50 · 22.0 BAR)",
+      "name_en": "ISO Pressurized Gas Tank Container (T50 · 22.0 BAR)",
+      "mandatory_tags": [
+        "plate_csc_combined",
+        "decal_electrical_danger",
+        "holder_iso_tank_placard_3d",
+        "plate_iso_tank_data"
+      ],
+      "conditional_tags": [
+        "imdg_2_1_flammable_gas",
+        "imdg_2_2_non_flammable_gas",
+        "imdg_2_3_toxic_gas",
+        "mark_orange_panel_blank",
+        "mark_orange_panel_un1993",
+        "seal_3d_cable_seal"
+      ],
+      "optional_tags": [
+        "decal_acep_pes_inspection",
+        "tag_3d_damaged_bad_order",
+        "tag_3d_customs_hold",
+        "tag_3d_clean_food_grade",
+        "tag_3d_quarantine",
+        "tag_3d_empty_dispatch",
+        "device_3d_iot_smart_tracker"
+      ],
+      "forbidden_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_fumigation_un3359",
+        "mark_coolant_asphyxiation",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "decal_high_cube_29m",
+        "decal_high_cube_tape",
+        "decal_forklift_empty_only",
+        "decal_reefer_pti_passed",
+        "decal_reefer_ca_warning",
+        "decal_reefer_high_voltage",
+        "banner_oog_overwidth"
+      ]
+    },
+    "Wooden_Crate": {
+      "type": "cargo",
+      "iso_codes": [],
+      "name_vi": "Kiện Gỗ / Thùng Máy Đóng Kiện",
+      "name_en": "Wooden Crate / Boxed Machinery",
+      "mandatory_tags": [],
+      "conditional_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "imdg_9a_lithium_battery",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities",
+        "mark_ispm15_ippc",
+        "stencil_project_shipping_mark"
+      ],
+      "optional_tags": [
+        "iso780_center_of_gravity",
+        "iso780_sling_here",
+        "iso780_fragile",
+        "iso780_this_way_up",
+        "iso780_keep_dry",
+        "iso780_keep_away_heat",
+        "iso780_use_no_hooks",
+        "iso780_do_not_stack",
+        "iso780_no_forklift"
+      ],
+      "forbidden_tags": []
+    },
+    "Project_HeavyLift": {
+      "type": "cargo",
+      "iso_codes": [],
+      "name_vi": "Hàng Dự Án Siêu Trọng (Biến áp, Bồn, Tuabin)",
+      "name_en": "Heavy-Lift Project Cargo",
+      "mandatory_tags": [],
+      "conditional_tags": [
+        "imdg_7a_radioactive_i",
+        "imdg_7b_radioactive_ii",
+        "imdg_7c_radioactive_iii",
+        "imdg_7e_fissile",
+        "banner_heavy_lift",
+        "stencil_project_shipping_mark"
+      ],
+      "optional_tags": [
+        "iso780_center_of_gravity",
+        "iso780_sling_here",
+        "iso780_fragile",
+        "iso780_this_way_up",
+        "iso780_keep_dry",
+        "iso780_do_not_stack",
+        "iso780_no_forklift"
+      ],
+      "forbidden_tags": []
+    },
+    "OOG_Machinery": {
+      "type": "cargo",
+      "iso_codes": [],
+      "name_vi": "Thiết bị Cơ giới / Hàng Quá Khổ OOG",
+      "name_en": "OOG Machinery / Equipment",
+      "mandatory_tags": [],
+      "conditional_tags": [
+        "banner_heavy_lift",
+        "banner_oog_overwidth",
+        "stencil_project_shipping_mark"
+      ],
+      "optional_tags": [
+        "iso780_center_of_gravity",
+        "iso780_sling_here",
+        "iso780_keep_dry",
+        "iso780_do_not_stack",
+        "iso780_no_forklift"
+      ],
+      "forbidden_tags": []
+    },
+    "Chemical_Drum_IBC": {
+      "type": "cargo",
+      "iso_codes": [],
+      "name_vi": "Thùng Phuy Hóa Chất / Bồn IBC 1000L",
+      "name_en": "Chemical Drums / 1000L IBC Totes",
+      "mandatory_tags": [],
+      "conditional_tags": [
+        "mark_marine_pollutant"
+      ],
+      "optional_tags": [
+        "iso780_fragile",
+        "iso780_this_way_up",
+        "iso780_keep_dry",
+        "iso780_keep_away_heat",
+        "iso780_use_no_hooks",
+        "iso780_do_not_stack"
+      ],
+      "forbidden_tags": []
+    },
+    "Palletized_Carton": {
+      "type": "cargo",
+      "iso_codes": [],
+      "name_vi": "Kiện Carton / Hàng Đóng Pallet",
+      "name_en": "Palletized Cartons / General Packages",
+      "mandatory_tags": [],
+      "conditional_tags": [
+        "imdg_9a_lithium_battery",
+        "mark_limited_quantities",
+        "mark_lithium_battery_un3480",
+        "mark_excepted_quantities"
+      ],
+      "optional_tags": [
+        "iso780_center_of_gravity",
+        "iso780_fragile",
+        "iso780_this_way_up",
+        "iso780_keep_dry",
+        "iso780_keep_away_heat",
+        "iso780_use_no_hooks",
+        "iso780_do_not_stack",
+        "iso780_no_forklift"
+      ],
+      "forbidden_tags": []
+    }
+  }
+}

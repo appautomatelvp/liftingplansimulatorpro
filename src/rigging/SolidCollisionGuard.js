@@ -60,20 +60,21 @@ export function enforceSolidFloorContainment({ bridge, state, floorY = 0, restit
     if (!meta || meta.type !== 'dynamic' || !meta.dims) continue;
     const tf = bridge.getTransform(id);
     const pen = computeMaxCornerPenetration(tf.position, tf.quaternion, meta.dims.l, meta.dims.w, meta.dims.h, state, floorY);
-    if (pen > 0.004) {
+    if (pen > 0.04) {
       corrected = true;
       const vy = tf.linvel?.y || 0;
       const impact = vy < -0.6 ? Math.abs(vy) : 0;
       if (impact > maxImpactMps) maxImpactMps = impact;
       const nextPos = { x: tf.position.x, y: tf.position.y + pen + 0.002, z: tf.position.z };
-      bridge.backend.setTranslation?.(id, nextPos, true);
+      (bridge.backend.setBodyTranslation || bridge.backend.setTranslation)?.call(bridge.backend, id, nextPos, true);
       const bounceVy = impact > 1.4 ? Math.min(2.2, impact * restitution) : 0;
-      if (vy < 0 && bridge.backend.setLinvel) {
-        bridge.backend.setLinvel(id, {
+      const setVel = bridge.backend.setBodyVelocity || bridge.backend.setLinvel;
+      if (vy < 0 && setVel) {
+        setVel.call(bridge.backend, id, {
           x: (tf.linvel?.x || 0) * 0.82,
           y: bounceVy,
           z: (tf.linvel?.z || 0) * 0.82
-        }, true);
+        });
       }
     }
   }
@@ -125,10 +126,11 @@ export function enforceBeamCargoNonPenetration({ bridge, phy, state = null } = {
       pushedAny = true;
       loc.y = minTopY;
       loc.applyQuaternion(_q).add(_cPos);
-      bridge.backend.setTranslation?.(bId, { x: loc.x, y: loc.y, z: loc.z }, true);
-      if (bTf.linvel && bTf.linvel.y < 0 && bridge.backend.setLinvel) {
+      (bridge.backend.setBodyTranslation || bridge.backend.setTranslation)?.call(bridge.backend, bId, { x: loc.x, y: loc.y, z: loc.z }, true);
+      const setVel = bridge.backend.setBodyVelocity || bridge.backend.setLinvel;
+      if (bTf.linvel && bTf.linvel.y < 0 && setVel) {
         const bounce = Math.abs(bTf.linvel.y) > 1.2 ? Math.min(1.1, Math.abs(bTf.linvel.y) * 0.1) : 0;
-        bridge.backend.setLinvel(bId, { x: bTf.linvel.x * 0.75, y: bounce, z: bTf.linvel.z * 0.75 }, true);
+        setVel.call(bridge.backend, bId, { x: bTf.linvel.x * 0.75, y: bounce, z: bTf.linvel.z * 0.75 });
       }
       if (phy?.hookTarget && phy.hoistSpeed < 0 && phy.hookPos && phy.hookTarget.y < phy.hookPos.y) {
         phy.hookTarget.y = phy.hookPos.y;

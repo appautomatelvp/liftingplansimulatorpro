@@ -52,7 +52,9 @@ export function runXpbdFrame(frameDt, deps) {
     const slideCogX = cogX + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.x * 0.72 : 0);
     const slideCogZ = cogZ + ((phy.oogState && phy.oogState.status === 'sliding') ? phy.oogState.localPos.z * 0.72 : 0);
     const invI = inertiaInverseAboutCog(mass, L, W, H, slideCogX, cogY, slideCogZ);
-    const mu = state.groundId === 'soil' ? 0.62 : (state.groundId === 'rough' ? 0.48 : 0.5);
+    const mu = (RIG && RIG.resolveNormalHoistFriction)
+        ? RIG.resolveNormalHoistFriction(state, phy)
+        : (state.groundId === 'soil' ? 0.62 : (state.groundId === 'rough' ? 0.48 : 0.5));
     (phy.cables || []).forEach(c => { c._sum = 0; c._n = 0; });
 
     syncCableRest(false, deps);
@@ -75,8 +77,8 @@ export function runXpbdFrame(frameDt, deps) {
     const clearance = xpbdCtx.clearance;
 
     (phy.cables || []).forEach(c => { c.tensionT = c._n ? c._sum / c._n : 0; });
-    const stsDirectNow = (typeof isStsDirectAttach === 'function') && isStsDirectAttach();
-    if (state.beamType === 'container_spreader') enforceStsSpreaderAsHeadblock(frameDt, deps);
+    const stsDirectNow = (typeof isStsDirectAttach === 'function') && isStsDirectAttach() && !state.autonomousSandboxMode;
+    if (state.beamType === 'container_spreader' && !state.autonomousSandboxMode) enforceStsSpreaderAsHeadblock(frameDt, deps);
     if (stsDirectNow) {
         enforceStsDirectTwistlockCouple(frameDt, deps);
         if (RIG && RIG.populateStsDirectTensions) {
@@ -130,6 +132,15 @@ export function runXpbdFrame(frameDt, deps) {
     const lbDirectBusy = state.beamType === 'lifting_beam' && (state.liftingBeamBottomMode || 'cable') === 'direct' && (phy.groundClearance || 0) > 0.02;
     if (!stsBusy && !lbDirectBusy && (state.beamType !== 'basket' || (phy.groundClearance || 0) <= 0.05)) {
         (phy.beams || []).forEach(b => depenetrateBeamFromCargo(b, state.beamType === 'basket' ? 6 : 10, deps));
+    }
+    if (!stsDirectNow) {
+        (phy.cables || []).forEach((c) => {
+            if (!c || cableIsBroken(c, state) || !(c.L0 > 0.25)) return;
+            const pA = attachWorld(c.a, deps), pB = attachWorld(c.b, deps);
+            c._liveA = c._liveA ? c._liveA.copy(pA) : pA.clone();
+            c._liveB = c._liveB ? c._liveB.copy(pB) : pB.clone();
+            if (pA.distanceTo(pB) < c.L0 * 0.995) { c.tensionT = 0; c.slack = true; }
+        });
     }
     if (basketUsesKinematicPose(deps)) {
         alignBasketBars();

@@ -13,16 +13,9 @@
   <link rel="stylesheet" href="/src/seo/landing.css">
   <link rel="stylesheet" href="/src/academy/academy.css">
   <link rel="stylesheet" href="/src/academy/academy_3d_viewer.css">
+  <link rel="stylesheet" href="/src/academy/academy_sts_lab.css">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    "name": "SafeLift3D 2D Below-the-Hook Rigging Knowledge Hub",
-    "url": "https://safelift3d.com/academy/",
-    "inLanguage": "en",
-    "isAccessibleForFree": true,
-    "description": "Public 2D engineering reference library covering below-the-hook lifting gear anatomy, container & OOG cargo rules, and visual rigging glossary."
-  }
+  {"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://safelift3d.com/academy/#resource","name":"SafeLift3D 2D/3D Below-the-Hook Maritime Rigging Knowledge Hub","url":"https://safelift3d.com/academy/","inLanguage":"en","isAccessibleForFree":true,"description":"Public maritime & port engineering reference library covering below-the-hook lifting gear anatomy, 35 ISO 668/6346 container codes, 6 QC/STS spreader families, and visual rigging glossary.","author":{"@id":"https://safelift3d.com/#author-le-viet-phuong"}},{"@type":"Person","@id":"https://safelift3d.com/#author-le-viet-phuong","name":"Lê Việt Phương","alternateName":"Le Viet Phuong","jobTitle":"Maritime & Deep-Water Port Operations Specialist / Creator of SafeLift3D","description":"Maritime port operations specialist with 14 years of hands-on deep-water container terminal experience at CMIT (Cai Mep International Terminal)."}]}
   </script>
 </head>
 <body>
@@ -52,7 +45,8 @@
       <div class="academy-tabs" role="tablist" aria-label="Knowledge Hub Categories">
         <button type="button" class="academy-tab is-active" role="tab" aria-selected="true" data-academy-tab="gear">🪝 1. Gear Anatomy &amp; Inspection (10)</button>
         <button type="button" class="academy-tab" role="tab" aria-selected="false" data-academy-tab="cargo">📦 2. Container &amp; Project Cargo (23)</button>
-        <button type="button" class="academy-tab" role="tab" aria-selected="false" data-academy-tab="glossary">📐 3. Visual Rigging Glossary (12)</button>
+        <button type="button" class="academy-tab" role="tab" aria-selected="false" data-academy-tab="sts">🏗️ 3. STS / QC Spreader 3D</button>
+        <button type="button" class="academy-tab" role="tab" aria-selected="false" data-academy-tab="glossary">📐 4. Visual Rigging Glossary (12)</button>
       </div>
       <div class="academy-search-wrap">
         <input type="search" class="academy-search" data-academy-search placeholder="Search wire rope, shackle, CoG, choker, headroom..." aria-label="Search rigging handbook">
@@ -62,6 +56,13 @@
     <div class="academy-count" data-academy-count>Showing 10 reference modules</div>
     <div class="academy-grid" data-academy-grid></div>
     <div data-academy-disclaimer style="margin-top:26px;"></div>
+    <section id="academy-author-eeat" class="section" style="margin-top:18px;">
+      <article class="card">
+        <span class="tag">E-E-A-T · Maritime Domain Authority</span>
+        <h2 style="margin:6px 0 8px;font-size:18px;">Authored by Lê Việt Phương — 14 Years Deep-Water Port Operations at CMIT</h2>
+        <p>Curated from real quay-crane (QC/STS), ISO container yard, and OOG project cargo handling experience at Cai Mep International Terminal (CMIT). Provided strictly for <strong>Engineering Reference Calculation</strong> and visual maritime rigging training.</p>
+      </article>
+    </section>
   </main>
 
   <footer class="seo-footer">

@@ -25,12 +25,17 @@ export function createArticulated3DSling(numSegments, numLinks, deps) {
     const grommetEyeA = createGrommetSeizingEyeGroup(deps);
     const grommetEyeB = createGrommetSeizingEyeGroup(deps);
     const turnbuckle = createInlineTurnbuckleGroup(deps);
-    group.add(endEyeA, endEyeB, webEyeA, webEyeB, chainTopA, chainBotB, roundTag, grommetEyeA, grommetEyeB, turnbuckle);
+    const endGroups = [endEyeA, endEyeB, webEyeA, webEyeB, chainTopA, chainBotB, roundTag, grommetEyeA, grommetEyeB, turnbuckle];
+    endGroups.forEach(eg => {
+        if (!eg) return;
+        eg.traverse?.(m => { if (m.isMesh) m.castShadow = false; });
+        group.add(eg);
+    });
 
     const segGeo = WIRE_SEG_GEO;
     for (let i = 0; i < nSeg; i++) {
         const segMesh = new THREE.Mesh(segGeo, MATS.wireRope);
-        segMesh.castShadow = true;
+        segMesh.castShadow = (i % 3 === 0);
         segMesh.receiveShadow = false;
         group.add(segMesh);
         segments.push(segMesh);

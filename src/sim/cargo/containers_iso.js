@@ -261,7 +261,6 @@
             group.add(clone);
             restampSideCorrugation(group, L, W, H, bodyMat);
 
-            if (type === 'opentop') addOpenTopTopAssembly(group, L, W, H);
             if (type === 'iso40hc') {
                 const stripeGeo = new THREE.BoxGeometry(0.32, 0.12, 0.02);
                 const stripeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.2 });
@@ -922,7 +921,7 @@
             const oogGroup = new THREE.Group();
             oogGroup.name = 'flatRackOogCargo';
             oogGroup.userData.noStructuralDeform = true;
-            const geom = resolveDeckOogGeometry(L, W, H, deckTopY);
+            const geom = resolveDeckOogGeometry(L, W, H, Math.max(deckTopY, -H * 0.5 + (L < 8 ? 0.365 : 0.650)));
             const { cL, cW, cH, offsetX, offsetZ, dunnageH, cargoBottomY, cargoTopY } = geom;
             const deckH = geom.deckThick;
 
@@ -973,7 +972,7 @@
             const studCount = Math.max(4, Math.floor(cL * 0.9));
             for (let s = 0; s < studCount; s++) {
                 const sx = offsetX + (studCount <= 1 ? 0 : (-cL * 0.48 + (s / (studCount - 1)) * (cL * 0.96)));
-                const stud = new THREE.Mesh(new THREE.BoxGeometry(0.09, cH + 0.02, cW + 0.04), plankMat);
+                const stud = new THREE.Mesh(new THREE.BoxGeometry(0.09, cH, cW + 0.04), plankMat);
                 stud.position.set(sx, cargoBottomY + cH / 2, offsetZ);
                 oogGroup.add(stud);
             }
@@ -987,7 +986,7 @@
             if (typeof RIG !== 'undefined' && RIG.buildTightFlatRackLashingVisuals) {
                 RIG.buildTightFlatRackLashingVisuals({
                     THREE, oogGroup, group, MATS,
-                    dims: { cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY, W }
+                    dims: { cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY: geom.deckTopY + 0.008, W }
                 });
             }
 
@@ -1037,7 +1036,7 @@
             // Wanted over-height Ø — will be clamped so the circle still fits in length
             const wantDia = THREE.MathUtils.clamp(state.oogCargoH || H * 1.22, 0.8, 4.8);
 
-            const floorTopY = measureCadDeckTopY(group, L, W, H, -H / 2 + 0.14);
+            const floorTopY = Math.max(measureCadDeckTopY(group, L, W, H, -H / 2 + 0.14), -H * 0.5 + 0.185);
             const skidH = 0.10;
 
             // Thickness along width (Z) — must stay inside side walls

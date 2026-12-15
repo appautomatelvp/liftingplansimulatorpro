@@ -1,6 +1,7 @@
 // @purpose: Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạch VRAM
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 
 const MAX_CACHE_ENTRIES = 6;
 const GLB_ASSET_VERSION = 'v8';
@@ -112,11 +113,12 @@ export function stripContainerWeathering(root) {
   return root;
 }
 
-function normalizeParsedGlb(rawScene) {
+function normalizeParsedGlb(rawScene, url = '') {
   const root = new THREE.Group();
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
   stripContainerWeathering(root);
+  decomposeHollowContainerMeshes(THREE, rawScene, /OpenTop|22U1|42U1|45U1|28U1/i.test(String(url)));
 
   // Align long axis to X if model was exported along Z
   const initBox = new THREE.Box3().setFromObject(root);
@@ -138,10 +140,16 @@ function normalizeParsedGlb(rawScene) {
 
   const measuredDeckTopY = measureWoodDeckTopY(root);
   root.traverse((obj) => {
-    if (obj.isMesh) {
-      obj.castShadow = true;
-      obj.receiveShadow = true;
-    }
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || m.transparent) return;
+      m.side = THREE.DoubleSide;
+      m.shadowSide = THREE.DoubleSide;
+      m.needsUpdate = true;
+    });
   });
   return { scene: root, rawSize, rawMin: new THREE.Vector3(-rawSize.x / 2, 0, -rawSize.z / 2), measuredDeckTopY };
 }
@@ -152,6 +160,13 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
     if (!obj.isMesh || !obj.material) return;
     if (Array.isArray(obj.material)) obj.material = obj.material.map((m) => m.clone());
     else obj.material = obj.material.clone();
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || m.transparent) return;
+      m.side = THREE.DoubleSide;
+      m.shadowSide = THREE.DoubleSide;
+      m.needsUpdate = true;
+    });
     obj.castShadow = true;
     obj.receiveShadow = true;
   });
@@ -201,7 +216,7 @@ export async function loadIsoContainerGlb(url, opts = {}) {
         withGlbCacheBust(url),
         (gltf) => {
           try {
-            const entry = normalizeParsedGlb(gltf.scene);
+            const entry = normalizeParsedGlb(gltf.scene, url);
             touchLru(url, entry);
             resolve(entry);
           } catch (err) {

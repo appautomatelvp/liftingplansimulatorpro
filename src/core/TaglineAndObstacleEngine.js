@@ -75,7 +75,7 @@ export function evaluateTaglineSafety({
       warnings.push({
         code: 'HANDLER_IN_DROP_ZONE',
         severity: 'CRITICAL',
-        vi: `🚨 LINE OF FIRE: Người cầm dây đứng cách tâm ${dist.toFixed(1)} m (< bán kính Vùng rơi ${dropZoneRadiusM.toFixed(1)} m)! Phải lùi ra ngoài ngay.`,
+        vi: `🚨 VÙNG NGUY HIỂM: Người cầm dây đứng cách tâm ${dist.toFixed(1)} m (< bán kính Vùng rơi ${dropZoneRadiusM.toFixed(1)} m)! Phải lùi ra ngoài ngay.`,
         en: `🚨 LINE OF FIRE: Tagline handler at ${dist.toFixed(1)} m is inside the ${dropZoneRadiusM.toFixed(1)} m Drop Zone! Step back immediately.`
       });
     }

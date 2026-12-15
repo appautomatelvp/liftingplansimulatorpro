@@ -27,18 +27,17 @@ export class TwoWayCableCoupler {
   }
 
   /** Registers an inextensible unilateral Rapier3D RopeJoint (dist <= restLengthM) between two rigid bodies. */
-  registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, jointMaxLength = null, initialTensionN = 0, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
+  registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, jointMaxLength = null, initialTensionN = 0, existingTipU = null, existingTipL = null, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
     const safeLen = Math.max(0.08, Number(restLengthM) || 5.0);
     const cableXpbd = createXpbd ? new CableDynamicsXPBD({ lengthM: safeLen, diameterMm, material, segments }) : null;
     const jointId = this.bridge.createRopeJoint({ id: `rope_${id}`, bodyA, bodyB, anchorA: localAnchorA, anchorB: localAnchorB, maxLength: Math.max(safeLen, Number(jointMaxLength) || safeLen) });
     const worldA = this.bridge.localToWorld(bodyA, localAnchorA);
     const worldB = this.bridge.localToWorld(bodyB, localAnchorB);
     if (cableXpbd) cableXpbd.reset(_vA.set(worldA.x, worldA.y, worldA.z), _vB.set(worldB.x, worldB.y, worldB.z));
-
     const initN = Math.max(0, Number(initialTensionN) || 0);
     const link = {
       id, jointId, bodyA, localAnchorA: { ...localAnchorA }, bodyB, localAnchorB: { ...localAnchorB },
-      diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd,
+      diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd, existingTipU, existingTipL,
       active: true, broken: false, slack: initN <= 0, _slackSubsteps: 0,
       tensionN: initN, peakTensionN: initN, tensionT: +(initN / 9810).toFixed(4),
       extensionM: 0, currentDistM: 0, maxStretchRatio: 0, worldA, worldB, dirAB: { x: 0, y: -1, z: 0 },
@@ -94,13 +93,13 @@ export class TwoWayCableCoupler {
       link.extensionM = ext;
       const strain = ext / link.restLengthM;
       if (strain > link.maxStretchRatio) link.maxStretchRatio = strain;
-      link._overstretchSubsteps = strain > 0.07 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.03 ? 0 : (link._overstretchSubsteps || 0));
+      link._overstretchSubsteps = strain > 0.035 ? ((link._overstretchSubsteps || 0) + 1) : (strain < 0.015 ? 0 : (link._overstretchSubsteps || 0));
 
       const isBeamB = link.bodyB === 'spreader_beam' || link.bodyB.startsWith('spreader_beam_');
       const lowerSeated = this.bridge.backend.hasContactBetween(link.bodyB, 'floor')
         || (isBeamB && cargoOnFloor && (this.bridge.backend.hasContactBetween(link.bodyB, 'cargo') || dist < link.restLengthM * 0.99));
       let isTaut;
-      if (strain > 0.02) {
+      if (strain > 0.006) {
         isTaut = true; link._slackSubsteps = 0;
         applyOverstretchRestoringImpulse({ bridge: this.bridge, link, dt: h });
       } else if (!link.slack) {
@@ -215,10 +214,7 @@ export class TwoWayCableCoupler {
       _vA.set(wA.x, wA.y, wA.z); _vB.set(wB.x, wB.y, wB.z);
 
       const span = _vA.distanceTo(_vB);
-      if (!link.broken && span > link.restLengthM * 1.01 && span > 1e-6) {
-        _vB.sub(_vA).multiplyScalar((link.restLengthM * 1.01) / span).add(_vA);
-      }
-
+      if (!link.broken && span > link.restLengthM * 1.01 && span > 1e-6) { _vB.sub(_vA).multiplyScalar((link.restLengthM * 1.01) / span).add(_vA); link.worldB = { x: _vB.x, y: _vB.y, z: _vB.z }; link.currentDistM = link.restLengthM * 1.01; }
       const segs = link.cableXpbd ? link.cableXpbd.segments : 16;
       const isTautVisual = !link.broken && !link.slack && link.tensionT > 0.05;
       if (isTautVisual) {
@@ -233,15 +229,11 @@ export class TwoWayCableCoupler {
         if (!pts || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01 || (span < link.restLengthM * 0.99 && midY >= (_vA.y + _vB.y) * 0.5 - 0.015)) {
           const outRef = this.bridge.bodyIds.has('cargo') ? this.bridge.getTransform('cargo').position : null;
           pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028, outwardOrigin: outRef });
-          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) {
-            for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
-          }
+          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
         }
         link.worldPts = pts;
-      } else if (link.cableXpbd) {
-        link.worldPts = link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations });
       } else {
-        link.worldPts = [_vA.clone(), _vB.clone()];
+        link.worldPts = link.cableXpbd ? link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations }) : [_vA.clone(), _vB.clone()];
       }
     }
   }

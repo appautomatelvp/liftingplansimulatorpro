@@ -15,7 +15,6 @@ export * from './CableMaterialBehavior.js';
 export * from './RigidInertialDynamics.js';
 export * from './TrueMeshSurfaceContact.js';
 export * from './StsSpreaderRealism.js';
-export * from './StsBrommaVisualBuilder.js';
 export * from './StsUnifiedPhysicsAdapter.js';
 export * from './SlackCatenaryArc.js';
 export * from './HStyleLiftingBeam.js';
@@ -24,7 +23,9 @@ export * from './SlingPerfHelper.js';
 export * from './SlingStaticDrawCache.js';
 export * from './RuptureTelemetryCalculator.js';
 export * from './UnifiedEnvironmentSync.js';
+export * from './NormalHoistPhysicsSync.js';
 export * from './InextensibleCableGuard.js';
+export * from './CableArcLengthGuard.js';
 export * from './SolidCollisionGuard.js';
 export * from './CableSurfaceWrapSolver.js';
 export * from './CargoShapeColliderFactory.js';
@@ -41,6 +42,7 @@ export * from './TwoWayCableCoupler.js';
 export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
+export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
 export {
   getEn818ChainSpec,
   computeRingInterlockPose,

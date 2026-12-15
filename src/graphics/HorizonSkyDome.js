@@ -42,6 +42,18 @@ export const LIGHTING_PRESETS = {
     skyColor: 0x0b162c, horizonColor: 0x1b2d4d, sunColor: 0xdbe8fa, sunIntensity: 1.85, sunPosition: [-20, 38, 22],
     fillColor: 0x60a5fa, fillIntensity: 0.85, fogNear: 64, fogFar: 195, fogDensity: 0.0001,
     exposure: 1.24, envIntensity: 1.05, backgroundBlur: 0.2, solidBackground: 0x1b2d4d
+  },
+  neutral_studio: {
+    id: 'neutral_studio', name: 'Neutral High-Contrast Studio (Nền Xám Xanh Tách Khối)',
+    skyColor: 0x94a3b8, horizonColor: 0xcbd5e1, sunColor: 0xffffff, sunIntensity: 2.35, sunPosition: [24, 40, 20],
+    fillColor: 0xdbeafe, fillIntensity: 0.78, fogNear: 90, fogFar: 260, fogDensity: 0.00006,
+    exposure: 1.08, envIntensity: 0.96, backgroundBlur: 0.12, solidBackground: 0xcbd5e1
+  },
+  neutral_studio_dark: {
+    id: 'neutral_studio_dark', name: 'Neutral High-Contrast Studio Dark (Xưởng Than Chì Dịu)',
+    skyColor: 0x0f172a, horizonColor: 0x1e293b, sunColor: 0xf8fafc, sunIntensity: 2.15, sunPosition: [22, 38, 18],
+    fillColor: 0x93c5fd, fillIntensity: 0.74, fogNear: 85, fogFar: 240, fogDensity: 0.00008,
+    exposure: 1.12, envIntensity: 1.02, backgroundBlur: 0.16, solidBackground: 0x1e293b
   }
 };
 
