@@ -2,6 +2,12 @@
 import * as THREE from 'three';
 import { getTransportDeckSupportY, getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
 import { getIsoContainerContract } from './PhysicsContractLoader.js';
+import {
+  buildHBeamCrossColliders,
+  buildPipeCargoExtraColliders,
+  buildIsoCargoExtraColliders,
+  buildTrailerDeckGuardCollider
+} from '../core/ProductionColliderBuilder.js';
 
 const _box = new THREE.Box3(), _mBox = new THREE.Box3(), _sz = new THREE.Vector3(), _ctr = new THREE.Vector3();
 
@@ -101,12 +107,7 @@ function ensureHBeamThreeBarColliders(bridge, state) {
   if (!bridge?.ready || state?.beamType !== 'frame' || !bridge.bodyIds.has('spreader_beam')) return;
   const meta = bridge.bodyMeta.get('spreader_beam');
   if (!meta || meta._v80HBeamUpgraded) return;
-  const L = Math.max(2.0, meta.dims?.l || state.L || 6.0);
-  const W = Math.max(1.2, meta.dims?.w || state.W || 2.4);
-  const crossCols = [
-    { type: 'box', hx: 0.12, hy: 0.12, hz: W * 0.5, offset: { x: -L * 0.48, y: 0, z: 0 }, friction: 0.5, restitution: 0.08 },
-    { type: 'box', hx: 0.12, hy: 0.12, hz: W * 0.5, offset: { x: L * 0.48, y: 0, z: 0 }, friction: 0.5, restitution: 0.08 }
-  ];
+  const crossCols = buildHBeamCrossColliders({ L: meta.dims?.l || state.L || 6.0, W: meta.dims?.w || state.W || 2.4 });
   for (const c of crossCols) { bridge.backend.addCollider('spreader_beam', c); meta.colliders.push(c); }
   meta._v80HBeamUpgraded = true;
 }
@@ -117,13 +118,7 @@ function ensurePipeCradleCollider(bridge, state) {
   if (ct !== 'pipe' && ct !== 'steel_pipe') return;
   const meta = bridge.bodyMeta.get('cargo');
   if (!meta || meta._v81PipeCradleAdded) return;
-  const L = Number(state.L || meta.dims?.l) || 11.8, W = Number(state.W || meta.dims?.w) || 2.2, H = Number(state.H || meta.dims?.h) || 2.2;
-  const rad = Math.max(0.28, Math.min(W, H) * 0.39), collarR = rad * 1.07, cH = Math.max(0.16, H - rad * 2);
-  const cy = -H * 0.5 + cH + rad;
-  const cols = [
-    { name: 'pipe_cradle_base', type: 'box', hx: L * 0.5, hy: cH * 0.5, hz: W * 0.48, offset: { x: 0, y: -H * 0.5 + cH * 0.5, z: 0 }, friction: 0.55, restitution: 0.08 },
-    { name: 'pipe_flange_shell', type: 'box', hx: L * 0.5, hy: collarR, hz: collarR, offset: { x: 0, y: cy, z: 0 }, friction: 0.55, restitution: 0.08 }
-  ];
+  const cols = buildPipeCargoExtraColliders({ L: state.L || meta.dims?.l, W: state.W || meta.dims?.w, H: state.H || meta.dims?.h });
   for (const col of cols) { bridge.backend.addCollider('cargo', col); meta.colliders.push(col); }
   meta._v81PipeCradleAdded = true;
 }
@@ -132,20 +127,11 @@ function ensureIsoBakedBottomCollider(bridge, state) {
   if (!bridge?.ready || !bridge.bodyIds.has('cargo') || !state?.isoCode) return;
   const meta = bridge.bodyMeta.get('cargo');
   if (!meta || meta._v81IsoBottomSynced) return;
-  const c = getIsoContainerContract(state.isoCode);
-  const H = Number(meta.dims?.h || state.H) || 2.591, L = Number(meta.dims?.l || state.L) || 6.058, W = Number(meta.dims?.w || state.W) || 2.438;
-  let minBakedY = -H * 0.5;
-  for (const p of c?.colliderParts || []) {
-    if (p.role === 'base_frame' || p.role === 'corner_castings') {
-      const bot = p.center[1] - p.halfExtents[1];
-      if (bot < minBakedY) minBakedY = bot;
-    }
-  }
-  if (minBakedY < -H * 0.5 - 0.001) {
-    const pad = { name: 'iso_baked_base_pad', type: 'box', hx: L * 0.5, hy: 0.04, hz: W * 0.5, offset: { x: 0, y: +(minBakedY + 0.04).toFixed(4), z: 0 }, friction: 0.55, restitution: 0.08 };
-    bridge.backend.addCollider('cargo', pad);
-    meta.colliders.push(pad);
-  }
+  const pads = buildIsoCargoExtraColliders({
+    contract: getIsoContainerContract(state.isoCode),
+    L: meta.dims?.l || state.L, W: meta.dims?.w || state.W, H: meta.dims?.h || state.H
+  });
+  for (const pad of pads) { bridge.backend.addCollider('cargo', pad); meta.colliders.push(pad); }
   meta._v81IsoBottomSynced = true;
 }
 
@@ -161,13 +147,8 @@ function ensureTrailerVisualDeckCollider(bridge, state) {
     if (!fp) continue;
     const trTf = bridge.getTransform(tid);
     const deckTopY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state);
-    if (!(deckTopY > 0.3 && deckTopY < 2.2)) continue;
-    const deckCol = {
-      name: 'trailer_visual_deck_guard', type: 'box',
-      hx: Math.max(2.0, (fp.maxX - fp.minX) * 0.5), hy: 0.08, hz: Math.max(1.1, (fp.maxZ - fp.minZ) * 0.48),
-      offset: { x: +(0.5 * (fp.minX + fp.maxX) - trTf.position.x).toFixed(4), y: +(deckTopY - 0.08 - trTf.position.y).toFixed(4), z: +(0.5 * (fp.minZ + fp.maxZ) - trTf.position.z).toFixed(4) },
-      friction: 0.72, restitution: 0.06
-    };
+    const deckCol = buildTrailerDeckGuardCollider({ deckFootprintWorld: fp, trailerOrigin: trTf.position, deckTopY });
+    if (!deckCol) continue;
     bridge.backend.addCollider(tid, deckCol);
     meta.colliders.push(deckCol);
     meta._v81VisualDeckAdded = true;

@@ -3,6 +3,21 @@ import { RapierBackend } from '../../../src/core/physics-world/RapierBackend.js'
 import { RiggingMultibodyBridge } from '../../../src/core/physics-world/RiggingMultibodyBridge.js';
 import { rotateVecByQuatSI } from '../../../src/core/physics-world/RiggingCompoundColliders.js';
 import { createTwistlockInterlockState, TWISTLOCK_CORNER_IDS } from '../../../src/core/TrailerTwistlockInterlock.js';
+import {
+  buildProductionCargoColliders,
+  buildProductionTrailerRigColliders,
+  buildHBeamCrossColliders
+} from '../../../src/core/ProductionColliderBuilder.js';
+import { getIsoContainerContract, getTransportContract, getProjectCargoContractLoaded } from '../../../src/rigging/PhysicsContractLoader.js';
+
+export {
+  buildProductionCargoColliders,
+  buildProductionTrailerRigColliders,
+  buildHBeamCrossColliders,
+  getIsoContainerContract,
+  getTransportContract,
+  getProjectCargoContractLoaded
+};
 
 export const FIXED_DT = 1 / 60;
 

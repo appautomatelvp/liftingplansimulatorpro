@@ -117,6 +117,7 @@ export function installUnifiedPhysicsRuntime() {
     setActiveAntiSway(on) { activeAntiSway = Boolean(on); bridge?.setActiveAntiSway?.(activeAntiSway); return activeAntiSway; },
     isActiveAntiSway: () => activeAntiSway,
     getSocketGraph: () => socketGraph,
+    getBridge: () => bridge,
     applyTaglineImpulse(imp, pt) { if (bridge?.ready && imp) bridge.backend.applyImpulseAtPoint('cargo', { x: imp.fx || 0, y: imp.fy || 0, z: imp.fz || 0 }, pt); },
     syncSecondaryHook(pos) { if (bridge?.ready && pos) { bridge.createSecondaryHookBody(pos); bridge.backend.setKinematicPosition?.('hook_block_2', pos); } },
     reset() { disposeActiveBridge(); mode = 'normal_hoist'; eventReason = null; lastSnapshot = null; impactFx?.reset?.(); syncToggleLabel(); if (enabled && !warmBridge && !loading) warmUpBridge(); },

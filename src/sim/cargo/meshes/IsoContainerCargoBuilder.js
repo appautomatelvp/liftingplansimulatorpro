@@ -190,8 +190,10 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
     applyContainerInteriorDarkening(cached.root, { category: spec.category });
+    mountNode.userData._isoGlbLoaded = true;
     mountNode.add(cached.root);
   } else {
+    mountNode.userData._isoGlbLoaded = false;
     state.measuredDeckTopY = deckTopAbs;
     mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
 
@@ -220,6 +222,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
         applyContainerInteriorDarkening(loaded.root, { category: spec.category });
         mountNode.add(loaded.root);
+        mountNode.userData._isoGlbLoaded = true;
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
           ctx.applyXRayToCargo(group, true);
         }

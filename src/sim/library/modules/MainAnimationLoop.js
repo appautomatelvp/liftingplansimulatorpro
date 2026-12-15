@@ -12,6 +12,11 @@ export function runAnimateFrame(deps) {
         updateWeatherFx, updateCameraCinema, updateCameraFollowSystem, updateCableForceFlows
     } = deps;
 
+    if (typeof window !== 'undefined' && window.__SAFELIFT_DETERMINISTIC_STEP_MODE__) {
+        camRt.simAccumulator = 0;
+        simClock?.getDelta?.();
+        return;
+    }
     const modal = typeof document !== 'undefined' ? document.getElementById('library-studio-modal') : null;
     const studioModalOpen = Boolean(modal && modal.classList.contains('open') && studioRenderer);
     if (GFX && GFX.createIdleFrameGovernor && typeof window !== 'undefined') {

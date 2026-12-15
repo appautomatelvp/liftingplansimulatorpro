@@ -184,6 +184,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
   }
 
   function sampleNow() {
+    if (win.__SAFELIFT_DETERMINISTIC_STEP_MODE__) frameIndex++;
     const snap = captureSnapshot();
     if (!snap) return [];
     const found = evaluateSixAaaRules(snap, prevSnap, ctx, tracker);
@@ -203,7 +204,7 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
       hookedRenderer = sr;
       sr.render = function wrappedAaaRender(...args) {
         const res = origRender(...args);
-        if (active && (++frameIndex % 5 === 0)) sampleNow();
+        if (active && !win.__SAFELIFT_DETERMINISTIC_STEP_MODE__ && (++frameIndex % 5 === 0)) sampleNow();
         return res;
       };
     }
@@ -225,13 +226,14 @@ export function installAaaSceneRealityWatchdog({ runtime, win = window, THREE })
     setContext: (next = {}) => Object.assign(ctx, next),
     markExpectedJump: (samples = 2) => { expectedJumpSamples = Math.max(expectedJumpSamples, samples); },
     getReport: () => ({ active, frameIndex, violationCount: violations.length, violations: violations.slice(), context: { ...ctx } }),
-    resetReport: () => { violations.length = 0; prevSnap = null; tracker.rupture = null; stableStaticCount = 0; expectedJumpSamples = 2; universalOracle.reset(); }
+    resetReport: () => { violations.length = 0; frameIndex = 0; prevSnap = null; tracker.rupture = null; stableStaticCount = 0; expectedJumpSamples = 2; universalOracle.reset(); }
   };
 
   win.__SAFELIFT_AAA_WATCHDOG__ = api;
   if (/[?&]aaa_probe=1(?:&|$)/.test(String(win.location?.search || ''))) {
     start({ scenario: 'url_probe', actOrPhase: 'boot' });
     import('./AaaSubMeshAndJointAuditor.js').then((m) => m.installAaaSubMeshAndJointAuditor?.({ runtime, win, THREE })).catch(() => {});
+    import('./V82DualMeasurementProbe.js').then((m) => { win.__SAFELIFT_V82_DUAL_PROBE__ = m; }).catch(() => {});
   }
   return api;
 }

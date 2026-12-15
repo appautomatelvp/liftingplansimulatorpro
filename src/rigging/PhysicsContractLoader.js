@@ -3,6 +3,7 @@ import isoCatalog from '../content/physics_contracts/iso_containers_contracts.js
 import fleetCatalog from '../content/physics_contracts/transport_fleet_contracts.json' with { type: 'json' };
 import projectCatalog from '../content/physics_contracts/project_cargo_contracts.json' with { type: 'json' };
 import { getProjectCargoContract } from '../core/PhysicsContractSchema.js';
+import { buildContractCompoundBoxes } from '../core/ProductionColliderBuilder.js';
 
 const ISO_BY_CODE = new Map();
 for (const c of Object.values(isoCatalog.items || {})) {
@@ -39,39 +40,7 @@ export function listBakedContractSummary() {
   };
 }
 
-/** Converts baked per-node colliderParts into RapierBackend.addCollider descriptors (with optional body-origin shift & collisionGroups). */
-export function toRapierCompoundBoxes(contract, {
-  originOffset = { x: 0, y: 0, z: 0 },
-  collisionGroups = undefined,
-  solverGroups = undefined,
-  friction = 0.55,
-  restitution = 0.08,
-  excludeRoles = []
-} = {}) {
-  if (!contract?.colliderParts?.length) return [];
-  const skip = new Set(excludeRoles);
-  const out = [];
-  for (const p of contract.colliderParts) {
-    if (skip.has(p.role)) continue;
-    out.push({
-      name: p.partId,
-      nodeName: p.nodeName,
-      role: p.role,
-      movable: Boolean(p.movable),
-      type: 'box',
-      hx: p.halfExtents[0],
-      hy: p.halfExtents[1],
-      hz: p.halfExtents[2],
-      offset: {
-        x: +(p.center[0] - (originOffset.x || 0)).toFixed(4),
-        y: +(p.center[1] - (originOffset.y || 0)).toFixed(4),
-        z: +(p.center[2] - (originOffset.z || 0)).toFixed(4)
-      },
-      friction,
-      restitution,
-      collisionGroups,
-      solverGroups
-    });
-  }
-  return out;
+/** Converts baked per-node colliderParts into RapierBackend.addCollider descriptors via Single-Source ProductionColliderBuilder. */
+export function toRapierCompoundBoxes(contract, opts = {}) {
+  return buildContractCompoundBoxes(contract, opts);
 }

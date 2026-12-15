@@ -59,12 +59,12 @@ function buildSeedSpec(seed) {
 async function bootFuzzerPage(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
+  await page.addInitScript(() => { window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = true; });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/app/?aaa_probe=1&lang=vi', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__SAFELIFT_AAA_WATCHDOG__ && window.SafeLiftDestructionFx && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
-  await page.waitForFunction(() => { const s = document.getElementById('app-loading-screen'); return !s || getComputedStyle(s).display === 'none' || parseFloat(getComputedStyle(s).opacity) < 0.05; }, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => { const s = document.getElementById('app-loading-screen'); return !s || getComputedStyle(s).display === 'none' || parseFloat(getComputedStyle(s).opacity) < 0.05; }, null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(() => {
-    window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = true;
     window.SafeLiftAudio?.setMuted?.(true); window.simAudio?.setMuted?.(true);
     const d = document.getElementById('right-side-drawer');
     if (d?.classList?.contains('drawer-open')) document.getElementById('btn-toggle-drawer')?.click?.();
@@ -104,11 +104,28 @@ async function runSingleSeed(page, spec) {
     }
     rt.api.rebuildCargoAndRig?.(true);
     rt.transportPanel?.syncAll?.({ resetCargoPose: true });
+    window.SafeLiftUnifiedPhysics?.reset?.();
+  }, spec);
+  await page.waitForFunction((sp) => {
+    const sc = window.sceneRenderer?.scene;
+    const up = window.SafeLiftUnifiedPhysics?.getDiagnostics?.();
+    const warmOk = !up || up.warmReady || up.controlling;
+    const fleet = sc?.getObjectByName?.('SafeLiftTransportFleetGroup');
+    const trOk = sp.context === 'none' || Boolean(fleet?.userData?.transportLoaded);
+    const cargo = sc?.getObjectByName?.('Cargo_Payload_Root');
+    let isoOk = !sp.cargo.isIso;
+    if (sp.cargo.isIso && cargo) cargo.traverse((o) => { if (o.userData?._isoGlbLoaded === true) isoOk = true; });
+    return warmOk && trOk && isoOk;
+  }, spec, { timeout: 10000 }).catch(() => {});
+  await page.evaluate((sp) => {
+    let s = (sp.seed * 9973 + 7) >>> 0;
+    Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const rt = window.__LIFTING_RUNTIME__, phy = rt.api.getPhy();
+    if (phy) { phy.simFrame = 0; phy.windTime = 0; }
     window.resetToInitialPreLiftState?.();
     if (sp.beam.id !== 'container_spreader') window.relieveCableOverstretch?.({ rising: false, margin: 0.01, persistToState: true });
     if (phy?.sparkGroup) { while (phy.sparkGroup.children.length) phy.sparkGroup.remove(phy.sparkGroup.children[0]); }
   }, spec);
-  await page.waitForTimeout(spec.context !== 'none' ? 320 : 140);
 
   // Pre-stage hoist for elevated chaos actions + capture PRE frame
   await page.evaluate((sp) => {
