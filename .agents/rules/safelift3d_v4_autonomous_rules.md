@@ -57,3 +57,16 @@ Sau mỗi hạng mục, chạy tuần tự **6 Cổng Kiểm Chứng**:
 
 - **Trần tự sửa 3 lượt:** Tối đa 3 lượt chẩn đoán & sửa lỗi cho mỗi vấn đề; quá 3 lượt buộc **DỪNG** và trình báo cáo nguyên nhân gốc + 2 phương án cho Founder.
 - **Anti-Cheat Test Guard:** CẤM nới lỏng ngưỡng sai số trong test, CẤM `.skip`/comment test, CẤM mock giả kết quả vật lý, CẤM nuốt lỗi bằng `catch {}` rỗng.
+
+---
+
+## 6. LUẬT HỒ SƠ NGỮ CẢNH AI NGOÀI (`auto_memory/GEMINI_CLAUDE_*.md`)
+1. **Tập trung 1 thư mục duy nhất (`auto_memory/`):** Toàn bộ file ngữ cảnh phục vụ AI chat bên ngoài (Gemini, Claude, Cursor...) **BẮT BUỘC** đặt trực tiếp trong `auto_memory/` với tiền tố **`GEMINI_CLAUDE_`** để Founder dễ lọc và kéo thả một chỗ; **CẤM** tạo thư mục rời `CLAUDE_GEMINI/` ở gốc dự án.
+2. **Danh mục chuẩn `GEMINI_CLAUDE_00..05`:**
+   - `GEMINI_CLAUDE_00_README.md` — Hướng dẫn nạp ngữ cảnh & chỉ thị cho AI ngoài.
+   - `GEMINI_CLAUDE_01_PROJECT_OVERVIEW_AND_RULES.md` — Tổng quan, kiến trúc, hợp đồng Firestore, khóa `[LOCK-01..06]` & IP 3.0.
+   - `GEMINI_CLAUDE_02_PHYSICS_INVARIANTS_AND_3D_SPECS.md` — Định luật vật lý SI & hệ sinh thái 3D.
+   - `GEMINI_CLAUDE_03_CODEBASE_ARCHITECTURE_MAP.md` — Bản đồ mã nguồn sống (tự sinh).
+   - `GEMINI_CLAUDE_04_CURRENT_STATUS_AND_AUDIT_RESULTS.md` — Trạng thái mới nhất, kết quả kiểm định & báo cáo chẩn đoán mới nhất (tự sinh).
+   - `GEMINI_CLAUDE_05_FULL_3D_ASSET_CATALOG_REFERENCE.md` — Danh mục 3D chi tiết đã lọc PII (tự sinh).
+3. **Đồng bộ bắt buộc sau mỗi mốc công việc:** Sau mỗi lần hoàn tất một pha, nâng cấp tính năng hoặc viết báo cáo kiểm toán/chẩn đoán mới cho AI ngoài đọc, **BẮT BUỘC** chạy `./scripts/sync_claude_gemini_pack.ps1` (đã tích hợp sẵn trong `scripts/auto_log.ps1`) để cập nhật toàn bộ `auto_memory/GEMINI_CLAUDE_*.md` khớp mã nguồn sống và kiểm duyệt **0% rò rỉ PII / tài khoản Cloud cá nhân**. Mọi báo cáo riêng cần AI ngoài đọc trực tiếp cũng phải đặt trong `auto_memory/` với tiền tố `GEMINI_CLAUDE_` hoặc được gom tự động vào `GEMINI_CLAUDE_04_CURRENT_STATUS_AND_AUDIT_RESULTS.md`.

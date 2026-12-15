@@ -39,3 +39,6 @@ if (Test-Path $Map) { & $Map }
 $BpScript = Join-Path $PSScriptRoot "auto_canvas_blueprint.ps1"
 $ShouldBp = $UpdateBlueprint -or ($Files -match 'package\.json|tailwind|vite\.config|\.css|components/|STATE\.md')
 if ($ShouldBp -and (Test-Path $BpScript)) { & $BpScript }
+
+$SyncExtAi = Join-Path $PSScriptRoot "sync_claude_gemini_pack.ps1"
+if (Test-Path $SyncExtAi) { & $SyncExtAi -Quiet }

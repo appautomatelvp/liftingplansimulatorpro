@@ -1,11 +1,11 @@
-﻿# @purpose: Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch CLAUDE_GEMINI/ (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Claude & Gemini ngoài
+﻿# @purpose: Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch auto_memory/GEMINI_CLAUDE_*.md (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Gemini, Claude & Cursor ngoài
 param (
     [switch]$Quiet
 )
 
 $ErrorActionPreference = "Stop"
 $Root = (Get-Location).Path.TrimEnd('\')
-$OutDir = Join-Path $Root "CLAUDE_GEMINI"
+$OutDir = Join-Path $Root "auto_memory"
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir | Out-Null }
 
 # 1. Thu thập chuỗi nhạy cảm cần che (email git, email trong STATE.md §1B, tài khoản Cloud cá nhân)
@@ -118,7 +118,7 @@ foreach ($layer in $Layers) {
     $MapOut.Add("")
 }
 
-$MapPath = Join-Path $OutDir "03_CODEBASE_ARCHITECTURE_MAP.md"
+$MapPath = Join-Path $OutDir "GEMINI_CLAUDE_03_CODEBASE_ARCHITECTURE_MAP.md"
 [System.IO.File]::WriteAllText($MapPath, (Sanitize-Text ($MapOut -join "`n")), (New-Object System.Text.UTF8Encoding($false)))
 
 # 3. Sinh 04_CURRENT_STATUS_AND_AUDIT_RESULTS.md (Trạng thái hiện tại & kết quả kiểm định sống)
@@ -157,7 +157,22 @@ if (Test-Path $ChaosFile) {
     $StatusOut.Add("")
 }
 
-$StatusOut.Add('## 4. Chuỗi nâng cấp gần nhất (`v5.0 → v8.0` tóm gọn)')
+$RootCauseFile = Join-Path $Root "auto_memory\PHYSICS_ROOT_CAUSE_V81.md"
+if (Test-Path $RootCauseFile) {
+    $StatusOut.Add('## 4. Báo cáo Chẩn đoán Nguyên nhân gốc Vật lý v8.1 (`PHYSICS_ROOT_CAUSE_V81.md`)')
+    foreach ($rl in (Get-Content $RootCauseFile -Encoding UTF8)) { $StatusOut.Add($rl) }
+    $StatusOut.Add("")
+}
+
+$BaselineFile = Join-Path $Root "auto_memory\PHYSICS_TRUTH_BASELINE_V81.md"
+if (Test-Path $BaselineFile) {
+    $StatusOut.Add('## 5. Kết quả Baseline Bộ Test Vật lý Đầu-cuối v8.1 (`PHYSICS_TRUTH_BASELINE_V81.md`)')
+    foreach ($bl in (Get-Content $BaselineFile -Encoding UTF8)) { $StatusOut.Add($bl) }
+    $StatusOut.Add("")
+}
+
+$StatusOut.Add('## 6. Chuỗi nâng cấp gần nhất (`v5.0 → v8.1` tóm gọn)')
+$StatusOut.Add('- **v8.1 (Pha 0 hoàn tất):** Chẩn đoán nguyên nhân gốc bằng truy vết 12 Seed FAIL + tái hiện Rapier3D WASM thuần (nổ Baumgarte 4 khớp `generic`, collider heuristic, 5 lớp ghi đè transform, phi tất định `rAF`), đề xuất mở khóa có kiểm soát `[LOCK-01]` (~26 dòng).')
 $StatusOut.Add('- **v8.0:** Emergent Single-Truth Physics (Rapier3D 1 thế giới + `ConcaveGlbSubMeshSplitter` + `PhysicsAuthorityGuard`), cáp phẳng trọng lực (`AAA-U2: 2742 → 0` trên 36/36 Seeds), thùng gỗ đa mảnh `DestructibleCrateAssembler` phá hủy theo xung lực `collectBodyContactPairs`, Tòa án Chaos Fuzzer 24+12 Seeds + Contact Sheet `1920x1080`.')
 $StatusOut.Add('- **v7.5–v7.7:** Trọng lực dầm ngáng thật (cấm dầm bay khi cáp trên chùng), `ImpactEnergyDamageModel` 3 mức năng lượng, vách đặc 5 mặt `HollowShellCollisionGuard`, 5 luật Game QA (`DoubleSide` 100% vỏ container, cấm bung cửa trên không, cấm rác gỗ sai loại hàng).')
 $StatusOut.Add('- **v7.2–v7.4:** Demo SOP hướng tập tính 8 Hồi điện ảnh, Intel Arc GPU 4 workers (`~31s`), kiểm toán Sub-Mesh/Ma ní A/B/C (`0/0/0`), đứt xích văng 2 nửa mắt chữ C + Failure Lab 1 chạm.')
@@ -165,22 +180,22 @@ $StatusOut.Add('- **v7.0–v7.1.1:** Đồ thị khớp nối ISO 1161 vạn nă
 $StatusOut.Add('- **v5.0–v6.2:** 63 `.glb` Meshopt (18 Đầu kéo × 32 Moóc = 142 cặp), 35 mã ISO + 70 Tem hàng hải + Anatomy Inspector, 6 dòng STS từ `STS.html` (60 FPS), nhún 3-DOF Xe A/B độc lập, Workspace 16:9, Auto-Contrast WCAG & SEO/GEO `llms.txt`.')
 $StatusOut.Add("")
 
-$StatusPath = Join-Path $OutDir "04_CURRENT_STATUS_AND_AUDIT_RESULTS.md"
+$StatusPath = Join-Path $OutDir "GEMINI_CLAUDE_04_CURRENT_STATUS_AND_AUDIT_RESULTS.md"
 [System.IO.File]::WriteAllText($StatusPath, (Sanitize-Text ($StatusOut -join "`n")), (New-Object System.Text.UTF8Encoding($false)))
 
-# 4. Đồng bộ 05_FULL_3D_ASSET_CATALOG_REFERENCE.md (bản sạch PII từ SYSTEM_3D_SPECS_AND_LINKING_SPEC.md)
+# 4. Đồng bộ GEMINI_CLAUDE_05_FULL_3D_ASSET_CATALOG_REFERENCE.md (bản sạch PII từ SYSTEM_3D_SPECS_AND_LINKING_SPEC.md)
 $SpecSrc = Join-Path $Root "auto_memory\SYSTEM_3D_SPECS_AND_LINKING_SPEC.md"
-$SpecDst = Join-Path $OutDir "05_FULL_3D_ASSET_CATALOG_REFERENCE.md"
+$SpecDst = Join-Path $OutDir "GEMINI_CLAUDE_05_FULL_3D_ASSET_CATALOG_REFERENCE.md"
 if (Test-Path $SpecSrc) {
     $rawSpec = [System.IO.File]::ReadAllText($SpecSrc, [System.Text.Encoding]::UTF8)
     [System.IO.File]::WriteAllText($SpecDst, (Sanitize-Text $rawSpec), (New-Object System.Text.UTF8Encoding($false)))
 }
 
-# 5. Quét kiểm tra sạch PII toàn bộ thư mục CLAUDE_GEMINI/ & báo cáo dung lượng
+# 5. Quét kiểm tra sạch PII toàn bộ bộ file auto_memory/GEMINI_CLAUDE_*.md & báo cáo dung lượng
 $PiiHits = 0
-$Files = Get-ChildItem -LiteralPath $OutDir -Filter "*.md" | Sort-Object Name
+$Files = Get-ChildItem -LiteralPath $OutDir -Filter "GEMINI_CLAUDE_*.md" | Sort-Object Name
 $TotalKb = 0
-if (-not $Quiet) { Write-Host "`n=== CLAUDE_GEMINI PACK SYNCED ===" -ForegroundColor Cyan }
+if (-not $Quiet) { Write-Host "`n=== auto_memory/GEMINI_CLAUDE_*.md SYNCED ===" -ForegroundColor Cyan }
 foreach ($f in $Files) {
     $txt = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
     $clean = Sanitize-Text $txt
@@ -188,9 +203,9 @@ foreach ($f in $Files) {
     if ($clean -match '[a-zA-Z0-9._%+\-]+@(gmail|yahoo|outlook|hotmail)\.[a-z]{2,}') { $PiiHits++ }
     $kb = [math]::Round($f.Length / 1024, 2)
     $TotalKb += $kb
-    if (-not $Quiet) { Write-Host ("  - {0,-45} {1,6} KB" -f $f.Name, $kb) }
+    if (-not $Quiet) { Write-Host ("  - {0,-58} {1,6} KB" -f $f.Name, $kb) }
 }
 if (-not $Quiet) {
     Write-Host ("Total: {0} files | {1:N2} KB | Personal PII leaks: {2}" -f $Files.Count, $TotalKb, $PiiHits) -ForegroundColor Green
 }
-if ($PiiHits -gt 0) { throw "PII leak detected in CLAUDE_GEMINI/!" }
+if ($PiiHits -gt 0) { throw "PII leak detected in auto_memory/GEMINI_CLAUDE_*.md!" }

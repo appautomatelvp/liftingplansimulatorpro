@@ -37,7 +37,7 @@
 ---
 
 ## 3. Tổng quan hệ sinh thái vật thể 3D trong SafeLift3D
-*(Chi tiết từng mã số nằm trong `05_FULL_3D_ASSET_CATALOG_REFERENCE.md`)*
+*(Chi tiết từng mã số nằm trong `auto_memory/GEMINI_CLAUDE_05_FULL_3D_ASSET_CATALOG_REFERENCE.md`)*
 
 1. **Container ISO (10 Họ · 35 Mã ISO · 46 `.glb` v8):**
    - Đủ 10/20/40/45ft Dry, High Cube, Pallet-Wide (`4EG1/LEG1`: `ext.W = 2.500 m`, `twistlockSpan.W = 2.438 m`), Reefer (chừa khoang máy lạnh `0.80 m`), Open-Top (`U1`, 5 tấm vách đặc chống xuyên), Hard-Top (`U6`), Double-Door (`G2`), Open-Side (`G3`), Flat Rack (`22P3/42P3/45P3/L5P3` gập vách bản lề giữ nguyên thớt đáy `~0.362 m`, bật ngược `0°` khi cấn OOG), Platform (`29P0/42P0`), ISO Tank (`22T6/22T8/42T6`), Bulk (`22B0`).

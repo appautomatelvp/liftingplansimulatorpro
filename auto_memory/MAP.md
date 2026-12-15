@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 17:28 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 85a118a feat(v8.0): emergent single-truth physics, gravity-plane cables, multi-part crate destruction, Chaos Fuzzer & CLAUDE_GEMINI pack (31 minutes ago)
+Cập nhật: 2026-12-15 17:28 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 63ad7f8 docs(v8.1): add phase 0 physics root-cause diagnosis report (13 seconds ago)
 Tổng: 773 file, 143999 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
