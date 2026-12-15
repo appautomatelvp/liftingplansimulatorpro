@@ -1,11 +1,12 @@
 // @purpose: Cầu nối Vật lý Đa vật thể AAA 1 Thế giới Rapier3D CCD (Khớp Kingpin 0mm tách rời, Hard Floor Guard minY>=0, Bứt gãy Kingpin 125kN & Móp hư hỏng khi rơi)
 import * as THREE from 'three';
 import {
-  buildTrailerPhysicsProfile, buildTractorPhysicsProfile, buildTwistlockCornerJointSpecs,
+  buildTrailerPhysicsProfile, buildTractorPhysicsProfile,
   evaluateTransportArticulation, computeLowestCompoundWorldY, rotateVecByQuat,
   KINGPIN_LIMITS_DEG, KINGPIN_BREAK_FORCE_N
 } from '../core/TransportPhysicsProfile.js';
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
+import { mountRigBodiesAndTwistlocks, syncLiveTwistlockConstraint } from './TwistlockJointConstraintBuilder.js';
 import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
 import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
 import { clampVehicleNodeAboveFloor } from '../graphics/MeshPenetrationGuard.js';
@@ -14,10 +15,6 @@ import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStres
 
 const _qYawInv = new THREE.Quaternion(), _qYaw = new THREE.Quaternion(), _qLive = new THREE.Quaternion(), _qRig = new THREE.Quaternion();
 const _vRig = new THREE.Vector3(), _vCog = new THREE.Vector3(), _vRotCog = new THREE.Vector3(), _yAxis = new THREE.Vector3(0, 1, 0);
-
-function addCompoundBoxes(backend, bodyId, boxes) {
-  for (const b of boxes) backend.addCollider(bodyId, { type: 'box', hx: b.halfExtents.x, hy: b.halfExtents.y, hz: b.halfExtents.z, offset: b.offset, friction: b.friction, restitution: b.restitution });
-}
 
 function enforceHardFloorGuard(backend, bodyId, compoundBoxes) {
   const tf = backend.getTransform(bodyId);
@@ -56,54 +53,27 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     if (!layout || layout.mode === 'none' || !layout.rigs?.length) return [];
 
     const interlock = interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null;
-    const cargoTf = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : { position: { x: 0, y: (layout.supportYAtOrigin || 1.45) + (state.H || 2.59) * 0.5, z: 0 } };
 
     for (const rig of layout.rigs) {
       const rid = rig.rigId, trProf = buildTrailerPhysicsProfile(rig), tcProf = buildTractorPhysicsProfile(rig, trProf);
-      const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
-
       const tipSign = trProf.dirX ?? 1;
       const tipRad = (rig.trailer?.id === 'CONTAINER_TIPPER_40FT' ? (Number(state.transportTipperAngleDeg) || 0) : 0) * (Math.PI / 180);
       const trQuat = tipRad > 0.005 ? { x: 0, y: 0, z: Math.sin(tipSign * tipRad * 0.5), w: Math.cos(tipRad * 0.5) } : { x: 0, y: 0, z: 0, w: 1 };
-      bridge.backend.createBody({ id: trailerId, type: 'dynamic', mass: trProf.massKg, position: trProf.bodyOrigin, rotation: trQuat, linearDamping: 0.35, angularDamping: 1.6, ccdEnabled: true });
-      addCompoundBoxes(bridge.backend, trailerId, trProf.compoundBoxes); bridge.backend.setBodyMassAndCoG(trailerId, trProf.massKg, trProf.comLocal, trProf.dims);
-      bridge.backend.createBody({ id: tractorId, type: 'dynamic', mass: tcProf.massKg, position: tcProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.30, angularDamping: 1.4, ccdEnabled: true });
-      addCompoundBoxes(bridge.backend, tractorId, tcProf.compoundBoxes); bridge.backend.setBodyMassAndCoG(tractorId, tcProf.massKg, tcProf.comLocal, tcProf.dims);
-
-      bridge.backend.createImpulseJoint({ id: kingpinJointId, type: 'generic', bodyA: tractorId, bodyB: trailerId, anchorA: tcProf.kingpinLocal, anchorB: trProf.kingpinLocal, contactsEnabled: false });
-
       const lockedCorners = interlock ? getLockedCornerIds(interlock, rid) : [];
-      const twistlockJointIds = [];
-      if (lockedCorners.length > 0 && bridge.bodyIds?.has('cargo') && rig.role === 'source') {
-        const specs = buildTwistlockCornerJointSpecs({ cargoPos: cargoTf.position, cargoL: Number(state.L) || 6.058, trailerProfile: trProf, lockedCornerIds: lockedCorners });
-        for (const sp of specs) {
-          const jid = `tw_${rid}_${sp.cornerId}`;
-          bridge.backend.createImpulseJoint({ id: jid, type: 'generic', bodyA: 'cargo', bodyB: trailerId, anchorA: sp.anchorCargo, anchorB: sp.anchorTrailer, contactsEnabled: false });
-          twistlockJointIds.push(jid);
-        }
-      }
-      mountedRigs.set(rid, { rig, rid, trailerId, tractorId, kingpinJointId, twistlockJointIds, trProf, tcProf, lockedCount: twistlockJointIds.length, kingpinSheared: false, hangFatigue: 0, kingpinStressPct: 0, prevTractorVy: 0, impactProcessed: false });
+      const m = mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, tcProf, trQuat, lockedCorners });
+      mountedRigs.set(rid, { rig, rid, trailerId: m.trailerId, tractorId: m.tractorId, kingpinJointId: m.kingpinJointId, twistlockJointIds: m.twistlockJointIds, appliedCorners: m.appliedCorners, trProf, tcProf, lockedCount: m.appliedCorners.length, kingpinSheared: false, hangFatigue: 0, kingpinStressPct: 0, prevTractorVy: 0, impactProcessed: false });
     }
     return [...mountedRigs.values()];
   };
 
-  const syncTwistlockJoints = (bridge, interlock) => {
+  const syncTwistlockJoints = (bridge, interlock, state = null) => {
     if (!bridge?.backend || !interlock) return;
-    for (const entry of mountedRigs.values()) {
-      const lockedNow = getLockedCornerIds(interlock, entry.rid);
-      for (let i = entry.twistlockJointIds.length - 1; i >= 0; i--) {
-        if (!lockedNow.includes(entry.twistlockJointIds[i].split('_').pop())) {
-          bridge.backend.removeImpulseJoint(entry.twistlockJointIds[i]);
-          entry.twistlockJointIds.splice(i, 1);
-        }
-      }
-      entry.lockedCount = entry.twistlockJointIds.length;
-    }
+    for (const entry of mountedRigs.values()) syncLiveTwistlockConstraint({ bridge, entry, state, lockedNow: getLockedCornerIds(interlock, entry.rid) });
   };
 
   const stepAndSync = ({ bridge, state, phy, scene = null, dt = 1 / 60, interlockOverride = null } = {}) => {
     if (!bridge?.backend || !mountedRigs.size) return null;
-    syncTwistlockJoints(bridge, interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null);
+    syncTwistlockJoints(bridge, interlockOverride || win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.() || null, state);
     destruction.stepFx(dt);
 
     let primaryTelemetry = null;
@@ -176,7 +146,10 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       }
       entry.prevTractorVy = tcTf.linvel?.y || 0;
 
-      const liftedRatio = Math.min(1, Math.max(0, (trTf.position.y - entry.trProf.bodyOrigin.y) / 0.25));
+      const cTfLive = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : null;
+      const cargoSeatY = entry.trProf.deckTopY + (Number(state?.H) || 2.591) * 0.5;
+      const cargoLiftRatio = (entry.lockedCount > 0 && cTfLive) ? Math.min(1, Math.max(0, (cTfLive.position.y - cargoSeatY - 0.06) / 0.35)) : 0;
+      const liftedRatio = Math.max(Math.min(1, Math.max(0, (trTf.position.y - entry.trProf.bodyOrigin.y) / 0.25)), cargoLiftRatio * 0.55);
       const addedHookLoadT = entry.lockedCount > 0 && liftedRatio > 0.04
         ? ((entry.trProf.massKg + (entry.kingpinSheared ? 0 : entry.tcProf.massKg * (tcAirY > 0.2 ? 1.0 : 0.45))) / 1000) * Math.min(1, liftedRatio * 1.4) : 0;
       const tel = {

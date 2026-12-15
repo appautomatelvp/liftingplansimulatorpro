@@ -8,7 +8,7 @@ const START_SEED = Math.max(1, Number(process.env.CHAOS_SEED_START) || 1);
 const SEED_COUNT = Math.max(1, Number(process.env.CHAOS_SEED_COUNT) || 24);
 const ALLOW_FAIL = process.env.CHAOS_ALLOW_FAIL === '1';
 const PHASE_TAG = process.env.CHAOS_PHASE_TAG || (ALLOW_FAIL ? 'BEFORE' : 'AFTER');
-const OUT_ROOT = path.resolve(process.cwd(), 'test-results', 'v80_chaos_sheets');
+const OUT_ROOT = path.resolve(process.cwd(), 'artifacts', 'v81_chaos_sheets');
 const FRAMES_DIR = path.join(OUT_ROOT, 'frames');
 const SHARDS_DIR = path.join(OUT_ROOT, 'shards');
 

@@ -18,6 +18,7 @@
     "test:e2e:auth": "npx --yes firebase-tools@15.12.0 emulators:exec --only auth,firestore --project safelift3d-rules-test \"npx playwright test -c playwright.auth.config.js --reporter=list\"",
     "test:all": "vitest run && playwright test",
     "architecture:gate": "node scripts/architecture-gate.mjs",
+    "physics:contract-gate": "node scripts/physics-contract-gate.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "lint": "npm run architecture:gate",
     "ci": "npm run architecture:gate && npm test && npm run build && npm run check:dist"

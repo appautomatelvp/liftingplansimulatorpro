@@ -189,19 +189,15 @@ export function buildOogPayloadBodySpec({ cargo, oog }) {
   const wallT = Math.min(cL * 0.14, Math.max(0.25, cargo.wallThickness || 0.28));
   const innerSpanX = Math.max(0.8, cL - wallT * 2 - 0.12);
 
-  const pL = Math.min(innerSpanX, Math.max(0.6, oog.L || cL * 0.65));
+  const pL = Math.max(0.6, oog.L || Math.min(innerSpanX, cL * 0.65));
   const pW = Math.max(0.5, oog.W || (cargo.W || 2.4) * 0.85);
   const pH = Math.max(0.4, oog.H || 1.6);
 
   const deckTopLocalY = Number.isFinite(cargo.deckTopLocalY) ? cargo.deckTopLocalY : (-cH * 0.5 + deckH);
   const minCenterY = deckTopLocalY + pH * 0.5 + 0.015;
   const reqCenter = oog.localCenter || { x: 0, y: minCenterY, z: 0 };
-  const clampedX = Math.max(-(innerSpanX - pL) * 0.5, Math.min((innerSpanX - pL) * 0.5, reqCenter.x || 0));
-  const localCenter = {
-    x: clampedX,
-    y: Math.max(minCenterY, reqCenter.y ?? minCenterY),
-    z: reqCenter.z || 0
-  };
+  const maxShiftX = Math.max(0, (innerSpanX - pL) * 0.5), clampedX = Math.max(-maxShiftX, Math.min(maxShiftX, reqCenter.x || 0));
+  const localCenter = { x: clampedX, y: Math.max(minCenterY, reqCenter.y ?? minCenterY), z: reqCenter.z || 0 };
 
   const cPos = cargo.pos || { x: 0, y: cH * 0.5 + 0.01, z: 0 };
   const cQuat = cargo.rotation || { x: 0, y: 0, z: 0, w: 1 };

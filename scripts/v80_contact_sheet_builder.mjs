@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const OUT_ROOT = path.join(ROOT, 'test-results', 'v80_chaos_sheets');
+const OUT_ROOT = path.join(ROOT, 'artifacts', 'v81_chaos_sheets');
 const SHARDS_DIR = path.join(OUT_ROOT, 'shards');
 const HISTORY_JSON = path.join(ROOT, 'auto_memory', 'v80_phase_summaries.json');
 const AUDIT_MD = path.join(ROOT, 'auto_memory', 'CHAOS_PHYSICS_AUDIT_V80.md');
@@ -98,7 +98,7 @@ const seedRows = records.map((r) => {
 const md = `# SafeLift3D v8.0 — Chaos Physics Audit Report (BEFORE vs AFTER + Holdout)
 
 - **Lượt ghi gần nhất:** \`${PHASE_TAG}\` (${new Date().toISOString()})
-- **Contact Sheet 1920×1080:** \`test-results/v80_chaos_sheets/contact_sheet.html\`
+- **Contact Sheet 1920×1080:** \`artifacts/v81_chaos_sheets/contact_sheet.html\`
 - **PageErrors:** ${pageErrors.length}
 
 ## 1. Bảng Đối Chiếu Tổng Hợp (Số Seed Lỗi & Tổng Mẫu Vi Phạm)

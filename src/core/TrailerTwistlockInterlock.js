@@ -177,3 +177,29 @@ export function stepTwistlockInterlock(interlock, dtSec = 1 / 60) {
   }
   return anyAnimating;
 }
+
+/** Deterministic instant corner lock setter (0 animation delay) for scenario setup & automated tests. */
+export function setCornerLocksImmediate(interlock, rigId = 'A', lockedCornerIds = []) {
+  const rig = interlock?.rigs?.[rigId];
+  if (!rig?.locks) return interlock;
+  const want = new Set(lockedCornerIds || []);
+  for (const cid of TWISTLOCK_CORNER_IDS) {
+    const locked = want.has(cid);
+    rig.locks[cid].status = locked ? 'LOCKED' : 'UNLOCKED';
+    rig.locks[cid].progress = locked ? 0 : 1;
+    rig.locks[cid].angleRad = locked ? TWISTLOCK_LOCKED_ANGLE_RAD : TWISTLOCK_UNLOCKED_ANGLE_RAD;
+  }
+  rig.status = summarizeRigStatus(rig);
+  rig.progress = want.size === 0 ? 1 : (want.size === TWISTLOCK_CORNER_IDS.length ? 0 : 0.5);
+  rig.angleRad = want.size === 0 ? TWISTLOCK_UNLOCKED_ANGLE_RAD : TWISTLOCK_LOCKED_ANGLE_RAD;
+  if (want.size === 0) interlock.lastBlockedMsg = '';
+  return interlock;
+}
+
+/** Deterministic instant toggle for all rigs (0 animation delay, eliminates hidden lock leaks). */
+export function setAllRigLocks(interlock, locked = false) {
+  if (!interlock?.rigs) return interlock;
+  const corners = locked ? TWISTLOCK_CORNER_IDS : [];
+  for (const rigId of Object.keys(interlock.rigs)) setCornerLocksImmediate(interlock, rigId, corners);
+  return interlock;
+}

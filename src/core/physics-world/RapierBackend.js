@@ -13,13 +13,7 @@ export class RapierBackend extends IPhysicsBackend {
         this.pgsIterations = options.pgsIterations !== undefined ? options.pgsIterations : 4;
         this.maxCcdSubsteps = options.maxCcdSubsteps !== undefined ? options.maxCcdSubsteps : 4;
         this.world = null;
-
-        /** @type {Map<string, any>} */
-        this.bodies = new Map();
-        /** @type {Map<string, any[]>} */
-        this.colliders = new Map();
-        /** @type {Map<string, { handle: any, meta: any }>} */
-        this.joints = new Map();
+        this.bodies = new Map(); this.colliders = new Map(); this.joints = new Map();
         this.isInitialized = false;
     }
 
@@ -141,16 +135,31 @@ export class RapierBackend extends IPhysicsBackend {
     }
 
     hasContactBetween(bodyA, bodyB) {
-        if (!this.world) return false;
+        return this.getContactManifolds(bodyA, bodyB).length > 0;
+    }
+
+    getContactManifolds(bodyA, bodyB) {
+        const out = [];
+        if (!this.world) return out;
         const cA = this.colliders.get(bodyA) || [], cB = this.colliders.get(bodyB) || [];
-        let hit = false;
+        const dt = Math.max(1e-5, this.world.timestep || (1 / 60));
         for (const a of cA) {
             for (const b of cB) {
-                this.world.contactPair(a, b, () => { hit = true; });
-                if (hit) return true;
+                this.world.contactPair(a, b, (m, flipped) => {
+                    const nC = m.numContacts(), nS = m.numSolverContacts();
+                    if (nC <= 0 && nS <= 0) return;
+                    const n = m.normal(), sgn = flipped ? -1 : 1;
+                    let imp = 0, depthM = 0, px = 0, py = 0, pz = 0;
+                    for (let i = 0; i < nC; i++) { imp += Math.max(0, m.contactImpulse(i) || 0); depthM = Math.max(depthM, -(m.contactDist(i) || 0)); }
+                    if (nS > 0) {
+                        for (let i = 0; i < nS; i++) { const pt = m.solverContactPoint(i); px += pt.x; py += pt.y; pz += pt.z; }
+                        px /= nS; py /= nS; pz /= nS;
+                    } else { const t = a.translation(); px = t.x; py = t.y; pz = t.z; }
+                    out.push({ bodyA, bodyB, normal: { x: n.x * sgn, y: n.y * sgn, z: n.z * sgn }, worldPoint: { x: px, y: py, z: pz }, depthM, impulseNs: imp, normalForceN: imp / dt });
+                });
             }
         }
-        return false;
+        return out;
     }
 
     addCollider(bodyId, shapeDesc) {
@@ -174,6 +183,8 @@ export class RapierBackend extends IPhysicsBackend {
             else if (body.userData?.desc?.mass !== undefined && typeof colDesc.setDensity === 'function') colDesc.setDensity(0);
             if (shapeDesc.friction !== undefined) colDesc.setFriction(shapeDesc.friction);
             if (shapeDesc.restitution !== undefined) colDesc.setRestitution(shapeDesc.restitution);
+            if (shapeDesc.collisionGroups !== undefined && typeof colDesc.setCollisionGroups === 'function') colDesc.setCollisionGroups(shapeDesc.collisionGroups);
+            if (shapeDesc.solverGroups !== undefined && typeof colDesc.setSolverGroups === 'function') colDesc.setSolverGroups(shapeDesc.solverGroups);
             if (shapeDesc.offset) colDesc.setTranslation(shapeDesc.offset.x || 0, shapeDesc.offset.y || 0, shapeDesc.offset.z || 0);
             if (shapeDesc.orientation) colDesc.setRotation({ x: shapeDesc.orientation.x || 0, y: shapeDesc.orientation.y || 0, z: shapeDesc.orientation.z || 0, w: shapeDesc.orientation.w !== undefined ? shapeDesc.orientation.w : 1 });
             const collider = this.world.createCollider(colDesc, body);

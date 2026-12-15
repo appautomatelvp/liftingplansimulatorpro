@@ -1,8 +1,8 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 17:35
-- **Nhánh làm việc:** `feat/safelift3d-v8-1-physics-truth` (commit gốc gần nhất: `f7eefe6`)
-- **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
+- **Ngày xuất:** 2026-12-15 17:50
+- **Nhánh làm việc:** `feat/safelift3d-v8-1-physics-truth` (commit gốc gần nhất: `b9a27d7`)
+- **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 3` (0 chạm vùng khóa)
 - **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (106/106 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
@@ -196,6 +196,18 @@ Ngay khi Founder duyệt báo cáo Pha 0 (và quyết định có duyệt mở k
 - `git diff --name-only src/`: **trống (0 file sản phẩm bị đụng)**, `LOCK_DIFF_FILES = 0`.
 - Mọi file trong `test/physics_truth/` đều `< 210` dòng, có `// @purpose` tiếng Việt, 0 WebGL, 0 thương hiệu hãng thứ 3.
 - Bộ test **KHÔNG** nới ngưỡng và đã được ghi mốc để đo so sánh trực tiếp **BEFORE (`16/28`) → AFTER (`28/28`)** sau khi hoàn tất Pha 2–3.
+
+---
+
+## 4. TIẾN ĐỘ PHA 2 (`BEFORE 16/28 → PHA 2 22/28`, `0` nới ngưỡng)
+- **Mở khóa có kiểm soát `[LOCK-01]`:** 3 file đúng phạm vi (`RapierBackend.js` `248L`, `RiggingMultibodyBridge.js` `246L`, `RiggingCompoundColliders.js` `246L`, `+40/-28` dòng, `LOCK_02_06_DIFF = 0`).
+- **Physics Contracts & Offline Baker:** `106 / 106` tài sản đã nướng và pass `npm run physics:contract-gate` (`46` ISO + `18` Đầu kéo + `32` Rơ-moóc + `3` OHF + `7` Project Cargo, sha256 sống, COM trong hộp bao, sai lệch `<= 5%`, `0` thương hiệu).
+- **Chuyển XANH (+6 bài):** `L1.1`, `L1.2a`, `L1.3` (`138→0 mm`), `L1.5`, `L3.2` (`30/30` Covering-Array), `L3.3` (`6/6` Holdout).
+- **Giảm sâu xuyên khối & 6 bài còn lại sang Pha 3:**
+  - `L1.2b`: `1270.35 mm → 36.55 mm` (**-97.1%**); `L2.4`: `71.88 mm → 55.25 mm` (đều do lệch `38 mm` `TWISTLOCK_HOUSING_SEAT_OFFSET_M` giữa `supportYAtOrigin` vs `deckTopY`).
+  - `L2.3`: `122.04 mm → 59.61 mm` (**-51.2%**, khớp chính xác `(11.75 - 11.632)/2 = 59.0 mm` vì kiện OOG `11.75 m` dài hơn lọt lòng `42P3` `11.632 m`).
+  - `L0.8` (kẹp recoil `12 kN`), `L2.1` (kẹp `vy = 1.5` trong `UniversalSolidColliderSync.js:129`), `L2.2` (`SolidCollisionGuard.js:129` gọi sai API) — xóa & sửa gốc tại Pha 3.
+- **Hồi quy & Build:** `7/7` bộ Golden Test (`33/33 PASS`), `architecture:gate` PASS, `vite build` PASS (`8.18 s`), `check:dist` PASS.
 
 ## 6. Chuỗi nâng cấp gần nhất (`v5.0 → v8.1` tóm gọn)
 - **v8.1 (Pha 0 hoàn tất):** Chẩn đoán nguyên nhân gốc bằng truy vết 12 Seed FAIL + tái hiện Rapier3D WASM thuần (nổ Baumgarte 4 khớp `generic`, collider heuristic, 5 lớp ghi đè transform, phi tất định `rAF`), đề xuất mở khóa có kiểm soát `[LOCK-01]` (~26 dòng).

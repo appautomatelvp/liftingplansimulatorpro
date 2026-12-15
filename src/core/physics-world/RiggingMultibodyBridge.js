@@ -90,18 +90,23 @@ export class RiggingMultibodyBridge {
   setSwayDampingScale(scale = 1.0) { this._swayDampingScale = Math.max(0, Math.min(2, Number(scale) || 0)); }
   setActiveAntiSway(enabled = true) { this._activeAntiSway = Boolean(enabled); this.setSwayDampingScale(this._activeAntiSway ? 1.0 : 0.08); }
   setHoistAccelLimit(maxAccelMps2 = 0) { this._hoistMaxAccelMps2 = Math.max(0, Number(maxAccelMps2) || 0); }
-  registerDynamicEntity(desc, colliders, comLocal = null, dims = null) { return this._registerBody({ type: 'dynamic', ccdEnabled: true, ...desc }, colliders, comLocal, dims); }
+  refreshMassProperties() { if (this.ready) this.backend.step(0); }
+  registerDynamicEntity(desc, colliders, comLocal = null, dims = null) { const id = this._registerBody({ type: 'dynamic', ccdEnabled: true, ...desc }, colliders, comLocal, dims); this.refreshMassProperties(); return id; }
   collectBodyContactPairs(bodyId) {
     const out = [];
     if (!this.ready || !this.bodyIds.has(bodyId)) return out;
+    const bTf = this.backend.getTransform(bodyId);
     for (const otherId of this.bodyIds) {
-      if (otherId === bodyId || otherId === 'floor') continue;
-      if (!this.backend.hasContactBetween(bodyId, otherId)) continue;
-      const oMeta = this.bodyMeta.get(otherId), oTf = this.backend.getTransform(otherId);
-      if (!oTf) continue;
-      const massKg = oMeta?.massKg || 0;
-      const downSpd = Math.max(0, -(oTf.linvel?.y || 0));
-      out.push({ bodyA: bodyId, bodyB: otherId, otherBodyId: otherId, normalForceN: massKg * G_ACCEL * (1 + downSpd * 0.35), worldPoint: oTf.position, closingSpeedMps: downSpd });
+      if (otherId === bodyId) continue;
+      const manifolds = this.backend.getContactManifolds?.(bodyId, otherId) || [];
+      if (!manifolds.length) continue;
+      const oTf = this.backend.getTransform(otherId);
+      const rvx = (bTf?.linvel?.x || 0) - (oTf?.linvel?.x || 0), rvy = (bTf?.linvel?.y || 0) - (oTf?.linvel?.y || 0), rvz = (bTf?.linvel?.z || 0) - (oTf?.linvel?.z || 0);
+      for (let i = 0; i < manifolds.length; i++) {
+        const m = manifolds[i], n = m.normal || { x: 0, y: 1, z: 0 };
+        const closing = Math.max(0, -(rvx * n.x + rvy * n.y + rvz * n.z));
+        out.push({ bodyA: bodyId, bodyB: otherId, otherBodyId: otherId, normalForceN: m.normalForceN, impulseNs: m.impulseNs, depthM: m.depthM, normal: n, worldPoint: m.worldPoint, closingSpeedMps: closing });
+      }
     }
     return out;
   }
@@ -234,7 +239,7 @@ export class RiggingMultibodyBridge {
   }
 
   stepFrame(frameDt = this.fixedDt) { return this.loop.advance(frameDt); }
-  createSecondaryHookBody(pos = { x: 2, y: 12, z: 0 }, massKg = 600) { if (!this.ready || this.bodyIds.has('hook_block_2')) return null; this.backend.createBody('hook_block_2', { type: 'kinematic', position: pos, mass: massKg }); this.bodyIds.add('hook_block_2'); this.bodyMeta.set('hook_block_2', { type: 'kinematic', massKg }); return 'hook_block_2'; }
+  createSecondaryHookBody(pos = { x: 2, y: 12, z: 0 }, massKg = 600) { if (!this.ready || this.bodyIds.has('hook_block_2')) return null; this.backend.createBody({ id: 'hook_block_2', type: 'kinematic', position: pos, mass: massKg }); this.bodyIds.add('hook_block_2'); this.bodyMeta.set('hook_block_2', { type: 'kinematic', massKg }); return 'hook_block_2'; }
   getTransform(bodyId) { return this.backend.getTransform(bodyId); }
   getSnapshot() { const bodies = {}; for (const id of this.bodyIds) bodies[id] = this.backend.getTransform(id); return { simTime: this.simTime, bodies }; }
   dispose() { this.backend.dispose(); this.bodyIds.clear(); this.beamBodyIds = []; this.bodyMeta.clear(); this.jointMeta.clear(); this._upwardClamp.clear(); this.substepCallbacks = []; this.ready = false; }

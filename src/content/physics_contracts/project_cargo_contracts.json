@@ -1,0 +1,755 @@
+{
+  "version": "1.0.0",
+  "count": 7,
+  "items": {
+    "pipe": {
+      "version": "1.0.0",
+      "hash": "project-v1-pipe-1180x90x90",
+      "assetId": "pipe",
+      "category": "project_cargo",
+      "label": "Offshore Steel Line Pipe",
+      "originMode": "center",
+      "massKg": 18000,
+      "dims": {
+        "L": 11.8,
+        "W": 0.9,
+        "H": 0.9
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "pipe_horiz",
+          "nodeName": "pipe_body",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtents": [
+            5.9,
+            0.36,
+            0.45
+          ],
+          "movable": false
+        },
+        {
+          "partId": "pipe_vert",
+          "nodeName": "pipe_body",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtents": [
+            5.9,
+            0.45,
+            0.36
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            4.484,
+            0.45,
+            0.378
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            4.484,
+            0.45,
+            -0.378
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -4.484,
+            0.45,
+            0.378
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -4.484,
+            0.45,
+            -0.378
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 450000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "transformer": {
+      "version": "1.0.0",
+      "hash": "project-v1-transformer-540x235x275",
+      "assetId": "transformer",
+      "category": "project_cargo",
+      "label": "3-Phase OOG Transformer",
+      "originMode": "center",
+      "massKg": 32000,
+      "dims": {
+        "L": 5.4,
+        "W": 2.35,
+        "H": 2.75
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "tx_skid",
+          "nodeName": "transformer_skid",
+          "role": "base",
+          "shape": "box",
+          "center": [
+            0,
+            -1.21,
+            0
+          ],
+          "halfExtents": [
+            2.7,
+            0.165,
+            1.175
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tx_tank",
+          "nodeName": "transformer_tank",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            0,
+            -0.15,
+            0
+          ],
+          "halfExtents": [
+            2.2,
+            0.9,
+            1.05
+          ],
+          "movable": false
+        },
+        {
+          "partId": "tx_bushings",
+          "nodeName": "transformer_bushings",
+          "role": "fragile",
+          "shape": "box",
+          "center": [
+            0,
+            1.06,
+            0
+          ],
+          "halfExtents": [
+            1.6,
+            0.315,
+            0.72
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.052,
+            1.375,
+            0.987
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.052,
+            1.375,
+            -0.987
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.052,
+            1.375,
+            0.987
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.052,
+            1.375,
+            -0.987
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 320000,
+      "destructibleProfile": {
+        "mode": "fragile_bushings",
+        "yieldMpa": 180,
+        "debrisKind": "ceramic_bushing"
+      }
+    },
+    "wooden_crate": {
+      "version": "1.0.0",
+      "hash": "project-v1-wooden_crate-580x230x240",
+      "assetId": "wooden_crate",
+      "category": "project_cargo",
+      "label": "Timber-Crated Industrial Machinery",
+      "originMode": "center",
+      "massKg": 19000,
+      "dims": {
+        "L": 5.8,
+        "W": 2.3,
+        "H": 2.4
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "wood",
+      "frictionDry": 0.42,
+      "frictionWet": 0.24,
+      "restitution": 0.06,
+      "colliderParts": [
+        {
+          "partId": "crate_skid",
+          "nodeName": "bottom_skid_pallet",
+          "role": "base",
+          "shape": "box",
+          "center": [
+            0,
+            -1.08,
+            0
+          ],
+          "halfExtents": [
+            2.9,
+            0.12,
+            1.15
+          ],
+          "movable": false
+        },
+        {
+          "partId": "crate_hull",
+          "nodeName": "crate_walls_assembly",
+          "role": "breakable_shell",
+          "shape": "box",
+          "center": [
+            0,
+            0.12,
+            0
+          ],
+          "halfExtents": [
+            2.9,
+            1.08,
+            1.15
+          ],
+          "movable": true
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.2039999999999997,
+            1.2,
+            0.9659999999999999
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.2039999999999997,
+            1.2,
+            -0.9659999999999999
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.2039999999999997,
+            1.2,
+            0.9659999999999999
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.2039999999999997,
+            1.2,
+            -0.9659999999999999
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 35000,
+      "destructibleProfile": {
+        "mode": "wooden_crate_shatter",
+        "yieldMpa": 45,
+        "debrisKind": "wood_planks"
+      }
+    },
+    "car": {
+      "version": "1.0.0",
+      "hash": "project-v1-car-480x195x175",
+      "assetId": "car",
+      "category": "project_cargo",
+      "label": "Project Utility Vehicle",
+      "originMode": "center",
+      "massKg": 2600,
+      "dims": {
+        "L": 4.8,
+        "W": 1.95,
+        "H": 1.75
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "rubber",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "car_chassis",
+          "nodeName": "vehicle_chassis",
+          "role": "base",
+          "shape": "box",
+          "center": [
+            0,
+            -0.35,
+            0
+          ],
+          "halfExtents": [
+            2.4,
+            0.525,
+            0.975
+          ],
+          "movable": false
+        },
+        {
+          "partId": "car_cabin",
+          "nodeName": "vehicle_cabin",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            -0.2,
+            0.5,
+            0
+          ],
+          "halfExtents": [
+            1.35,
+            0.375,
+            0.85
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            1.8239999999999998,
+            0.875,
+            0.819
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            1.8239999999999998,
+            0.875,
+            -0.819
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -1.8239999999999998,
+            0.875,
+            0.819
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -1.8239999999999998,
+            0.875,
+            -0.819
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 65000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 180,
+        "debrisKind": "none"
+      }
+    },
+    "coil": {
+      "version": "1.0.0",
+      "hash": "project-v1-coil-240x210x210",
+      "assetId": "coil",
+      "category": "project_cargo",
+      "label": "Hot-Rolled Steel Coil",
+      "originMode": "center",
+      "massKg": 24000,
+      "dims": {
+        "L": 2.4,
+        "W": 2.1,
+        "H": 2.1
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "coil_core",
+          "nodeName": "steel_coil_mesh",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtents": [
+            1.2,
+            1.05,
+            1.05
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            0.9119999999999999,
+            1.05,
+            0.882
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            0.9119999999999999,
+            1.05,
+            -0.882
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -0.9119999999999999,
+            1.05,
+            0.882
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -0.9119999999999999,
+            1.05,
+            -0.882
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 600000,
+      "destructibleProfile": {
+        "mode": "rigid",
+        "yieldMpa": 450,
+        "debrisKind": "none"
+      }
+    },
+    "machinery": {
+      "version": "1.0.0",
+      "hash": "project-v1-machinery-620x225x255",
+      "assetId": "machinery",
+      "category": "project_cargo",
+      "label": "Industrial Skid Machinery",
+      "originMode": "center",
+      "massKg": 22000,
+      "dims": {
+        "L": 6.2,
+        "W": 2.25,
+        "H": 2.55
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "mach_skid",
+          "nodeName": "machinery_skid",
+          "role": "base",
+          "shape": "box",
+          "center": [
+            0,
+            -1.1,
+            0
+          ],
+          "halfExtents": [
+            3.1,
+            0.175,
+            1.125
+          ],
+          "movable": false
+        },
+        {
+          "partId": "mach_body",
+          "nodeName": "machinery_enclosure",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            0,
+            0.175,
+            0
+          ],
+          "halfExtents": [
+            2.95,
+            1.1,
+            1.08
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.3560000000000003,
+            1.275,
+            0.945
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            2.3560000000000003,
+            1.275,
+            -0.945
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.3560000000000003,
+            1.275,
+            0.945
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -2.3560000000000003,
+            1.275,
+            -0.945
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 280000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 235,
+        "debrisKind": "none"
+      }
+    },
+    "boat": {
+      "version": "1.0.0",
+      "hash": "project-v1-boat-920x285x260",
+      "assetId": "boat",
+      "category": "project_cargo",
+      "label": "Harbor Workboat Hull",
+      "originMode": "center",
+      "massKg": 14500,
+      "dims": {
+        "L": 9.2,
+        "W": 2.85,
+        "H": 2.6
+      },
+      "centerOfMass": [
+        0,
+        0,
+        0
+      ],
+      "material": "cargo",
+      "frictionDry": 0.4,
+      "frictionWet": 0.25,
+      "restitution": 0.15,
+      "colliderParts": [
+        {
+          "partId": "boat_hull",
+          "nodeName": "boat_hull",
+          "role": "base",
+          "shape": "box",
+          "center": [
+            0,
+            -0.52,
+            0
+          ],
+          "halfExtents": [
+            4.6,
+            0.78,
+            1.425
+          ],
+          "movable": false
+        },
+        {
+          "partId": "boat_cabin",
+          "nodeName": "boat_cabin",
+          "role": "hull",
+          "shape": "box",
+          "center": [
+            -0.5,
+            0.65,
+            0
+          ],
+          "halfExtents": [
+            2.2,
+            0.65,
+            1.05
+          ],
+          "movable": false
+        }
+      ],
+      "jointPorts": [
+        {
+          "portId": "LP1",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            3.4959999999999996,
+            1.3,
+            1.197
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP2",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            3.4959999999999996,
+            1.3,
+            -1.197
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP3",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -3.4959999999999996,
+            1.3,
+            1.197
+          ],
+          "nodeName": "cargo_root"
+        },
+        {
+          "portId": "LP4",
+          "type": "PADEYE_LIFT_POINT",
+          "localPos": [
+            -3.4959999999999996,
+            1.3,
+            -1.197
+          ],
+          "nodeName": "cargo_root"
+        }
+      ],
+      "breakThresholdN": 140000,
+      "destructibleProfile": {
+        "mode": "dent_only",
+        "yieldMpa": 120,
+        "debrisKind": "none"
+      }
+    }
+  }
+}

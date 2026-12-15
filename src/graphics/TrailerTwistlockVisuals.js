@@ -2,7 +2,7 @@
 import { resolveActiveTwistlockCornersLocal } from '../core/TractorTrailerCoupler.js';
 import {
   TWISTLOCK_CORNER_IDS, TWISTLOCK_HOUSING_SEAT_OFFSET_M,
-  createTwistlockInterlockState, canLiftCargoFromTrailer, beginTwistlockToggle, stepTwistlockInterlock
+  createTwistlockInterlockState, canLiftCargoFromTrailer, beginTwistlockToggle, stepTwistlockInterlock, setCornerLocksImmediate, setAllRigLocks
 } from '../core/TrailerTwistlockInterlock.js';
 
 function playMechanicalLockClick(unlocking) {
@@ -221,6 +221,8 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     getState: () => interlock,
     getUiStatus: () => ({ ...interlock }),
     setOnUpdate: (fn) => { onPanelUpdate = fn; },
+    setAllRigLocks: (locked = false) => { setAllRigLocks(interlock, locked); updateMeshes(); onPanelUpdate?.(); return interlock; },
+    setCornerLocksImmediate: (rigId = 'A', corners = []) => { setCornerLocksImmediate(interlock, rigId, corners); updateMeshes(); onPanelUpdate?.(); return interlock; },
     toggleRigLock: (rigId = 'A', targetLock = false, { onUpdate, cornerId = null, trailerMinY = 0 } = {}) => {
       onPanelUpdate = onUpdate || onPanelUpdate;
       const started = beginTwistlockToggle(interlock, rigId, targetLock, cornerId, { trailerMinY });
