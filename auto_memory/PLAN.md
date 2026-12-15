@@ -23,7 +23,7 @@
       - **Nhánh D (`dual_hook_upend`):** `DUAL_PRETENSION` → `DUAL_LIFT_CLEAR` → `UPEND_0_TO_90_TAIL_CLEAR` (`> 0.3 m`) → `TAIL_HOOK_SLACK_OFF`.
       - **Pha sự cố ngữ cảnh (`CONTEXTUAL_HAZARD_ACT`):** Có moóc có gù → `JAMMED_CORNER_RR_RECOVERY` (quên mở góc `RR` → bênh nhẹ + cảnh báo đỏ → dừng/hạ/mở `RR`/nhấc lại êm, 0 cắt cáp giả đè xe); bãi trống cáp mềm → `WIND_AND_CABLE_EVENT` (gió cấp 8 + lệch CoG / cắt 1 nhánh XPBD an toàn + hồi phục `100%`).
 
-- [ ] **Bước 2 (Pha 2) — Cơ Cấu Truyền Động Mượt Game AAA & Âm Thanh Cơ Khí CC0 (`src/ui/demo/choreography/`):**
+- [x] **Bước 2 (Pha 2) — Cơ Cấu Truyền Động Mượt Game AAA & Âm Thanh Cơ Khí CC0 (`src/ui/demo/choreography/`):**
   - Tạo **`src/ui/demo/choreography/DemoActuatorInterpolator.js` (`<= 225L`):**
     - Nội suy Zero-Alloc 60 FPS: Flippers STS smoothstep + giảm chấn cuối hành trình (`1.2 s`, `0°↔180°` thẳng vào `StsSuiteAssembler` 0 rebuild), Gù STS + LED 3 trạng thái (`0° RED` → `LANDED AMBER` → `90° GREEN` trong `0.85 s`), Gù Moóc Xe A/B lệch pha tự nhiên (`FL+FR` trước `RL+RR` `0.22 s`) + khóa kẹt góc `RR` trong pha sự cố, tốc độ Pretension/Slack-Off theo `WeightFeelProfile` tuân thủ 100% `CableArcLengthGuard`.
   - Tạo **`src/ui/demo/choreography/DemoMechanicalAudioCues.js` (`<= 200L`):**
