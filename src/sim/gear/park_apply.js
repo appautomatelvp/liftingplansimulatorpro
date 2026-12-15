@@ -25,8 +25,8 @@
                 const upperL = meanL0('upper', state.upperSlingLength || 8.00);
                 const lowerL = meanL0('leg', state.lowerSlingLength || 2.00);
                 const upperH = Math.sqrt(Math.max(0.25, upperL * upperL - halfSpan * halfSpan));
-                // +0.35 m so parked pose has slack, not a taut re-hoist.
-                standbyHookY = THREE.MathUtils.clamp(maxY + lowerL + upperH + 0.35, 2.4, 35.0);
+                // Park above roof-seated spreader beam with gentle slack (0 overstretch on startup/Demo).
+                standbyHookY = THREE.MathUtils.clamp(maxY + upperH - 0.15, 2.4, 35.0);
             } else if (state.beamType === 'basket') {
                 const upperL = meanL0('upper', state.upperSlingLength || 10.0);
                 const lowerL = meanL0('leg', state.lowerSlingLength || 2.0);

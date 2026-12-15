@@ -29,6 +29,10 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     pendingJammedReleaseSec = -1;
     pendingFlipperRetractSec = -1;
     preDemoActuatorSnap = actuators.captureSnapshot();
+    const win = getWin?.(), phy = getPhy?.(), st = getState?.();
+    if (st?.beamType !== 'container_spreader' && phy?.cables?.length) {
+      win?.relieveCableOverstretch?.({ rising: false, margin: 0.010, persistToState: true });
+    }
     const traits = resolveSimulationTraits(buildSnapshot());
     compiled = compilePortDemoChoreography(traits, totalDurationSec);
     activePhase = compiled.phases[0] || null;

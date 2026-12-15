@@ -13,7 +13,7 @@ export const MIN_VEHICLE_IMPACT_SPEED_MPS = 1.8;
 
 function applyDentAndScuff(vehicleNode, worldImpactPoint, depthM, radiusM) {
   if (!vehicleNode || !worldImpactPoint) return 0;
-  vehicleNode.updateMatrixWorld(true);
+  vehicleNode.updateWorldMatrix?.(true, true);
   let dentedVertices = 0;
 
   vehicleNode.traverse((obj) => {

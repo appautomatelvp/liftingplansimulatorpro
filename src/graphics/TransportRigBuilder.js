@@ -165,6 +165,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
   for (const rig of layout.rigs) {
     const tf = rig.transform;
     const rigGroup = new THREE.Group(); rigGroup.name = `TransportRig_${rig.rigId}`;
+    rigGroup.userData.trailerId = rig.trailer?.id || '';
     rigGroup.position.set(tf.rigPos[0], tf.rigPos[1], tf.rigPos[2]); rigGroup.rotation.y = tf.rigYawRad;
     root.add(rigGroup);
     const trailerBody = new THREE.Group(); trailerBody.name = `TransportTrailerBody_${rig.rigId}`;
@@ -180,7 +181,10 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           if (!root.parent || root.userData._transportStamp !== stamp) { disposeTransportObjectTree(trailerObj); disposeTransportObjectTree(tractorObj); disposeTransportObjectTree(adapterObj); return; }
           trailerBody.remove(ph); disposeTransportObjectTree(ph);
           if (trailerObj) {
-            trailerObj.position.set(...tf.trailerLocal); trailerBody.add(trailerObj);
+            trailerObj.position.set(...tf.trailerLocal);
+            if (rig.trailer?.id === 'PORT_BOMB_CART_45FT') trailerObj.scale.x = 1.075;
+            else if (rig.trailer?.id === 'PORT_ROLL_TRAILER_RORO') trailerObj.scale.set(1.095, 1, 1.02);
+            trailerBody.add(trailerObj);
             hideStaticTrailerTwistlockMeshes(THREE, trailerObj, tf.deckY);
             if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
               stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);

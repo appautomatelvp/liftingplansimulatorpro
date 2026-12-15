@@ -1,5 +1,5 @@
 // @purpose: Hàm hình học 3D phụ trợ cho AaaSubMeshAndJointAuditor (Box3 sạch, phân loại vùng thịt moóc, chốt-lỗ ma ní & đâm má thép)
-const EXCLUDE_CARGO_RX = /Center_of_Gravity|Tension_Force_Vector|Pad_Eye_Lug_Plate|Shackle_Hardware|CoGAxis|CogFace/i;
+const EXCLUDE_CARGO_RX = /Center_of_Gravity|Tension_Force_Vector|Pad_Eye_Lug_Plate|Shackle_Hardware|CoGAxis|CogFace|MaritimeTag|MaritimeDecal|BoltSeal|HangingTag|IsoAnatomy|decal_|Placard|DoorSeal/i;
 
 export const TW_SPAN_BY_L = (L) => (L >= 13.0 ? 13.509 : (L >= 9.0 ? 11.985 : 5.853));
 
@@ -9,7 +9,7 @@ export function getCleanCargoBox(THREE, scene) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3(), mb = new THREE.Box3();
   const visit = (o) => {
-    if (!o || !o.visible || EXCLUDE_CARGO_RX.test(o.name || '')) return;
+    if (!o || !o.visible || o.userData?.isDoorAttachedTag || o.userData?.isMaritimeTag || EXCLUDE_CARGO_RX.test(o.name || '')) return;
     if (o.isMesh && o.geometry && o.userData?.gearKind !== 'shackle') {
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       if (o.geometry.boundingBox) {
@@ -21,6 +21,26 @@ export function getCleanCargoBox(THREE, scene) {
   };
   visit(root);
   return box.isEmpty() ? null : box;
+}
+
+export function getCleanCargoMeshBoxes(THREE, scene) {
+  const root = scene?.getObjectByName?.('Cargo_Payload_Root');
+  if (!root || !root.visible) return [];
+  root.updateMatrixWorld(true);
+  const boxes = [];
+  const visit = (o) => {
+    if (!o || !o.visible || o.userData?.isDoorAttachedTag || o.userData?.isMaritimeTag || EXCLUDE_CARGO_RX.test(o.name || '')) return;
+    if (o.isMesh && o.geometry && o.userData?.gearKind !== 'shackle') {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.geometry.boundingBox) {
+        const b = new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        if (!b.isEmpty() && Number.isFinite(b.min.y)) boxes.push(b);
+      }
+    }
+    if (o.children) for (let i = 0; i < o.children.length; i++) visit(o.children[i]);
+  };
+  visit(root);
+  return boxes;
 }
 
 export function classifyTrailerPart(mesh, v, trBox, deckY, cargoBox) {

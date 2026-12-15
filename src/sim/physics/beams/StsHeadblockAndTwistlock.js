@@ -202,6 +202,7 @@ export function enforceStsDirectTwistlockCouple(frameDt, deps) {
         phy.cargoPos.x = b.x.x;
         phy.cargoPos.z = b.x.z;
         phy.cargoPos.y = nextY;
+        b.x.y = nextY + H * 0.5 + 0.34 + ohfExtra;
         phy.solverMaxOverrun = 0;
 
         if (phy.cargoVel) {

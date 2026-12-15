@@ -172,11 +172,6 @@ export function syncLinksToSimCables({ coupler, rupture, phy, state = null, hwMe
     if (isLeg) {
       if (Array.isArray(phy.legTensions)) phy.legTensions[idx] = l.tensionT;
       if (Array.isArray(phy.legSlacks)) phy.legSlacks[idx] = l.slack;
-      const sh = hwMeshes[idx];
-      if (sh && !l.broken && !l.slack) {
-        _dir.set(-l.dirAB.x, -l.dirAB.y, -l.dirAB.z).normalize();
-        sh.quaternion.copy(_qTmp.setFromUnitVectors(_up, _dir));
-      }
     } else if (role === 'upper' && Array.isArray(phy.upperTensions)) {
       phy.upperTensions[idx] = l.tensionT;
     }

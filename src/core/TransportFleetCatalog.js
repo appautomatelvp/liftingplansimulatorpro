@@ -44,11 +44,11 @@ export function listContainerTrailers(ft = 40, { isoCode = '', isTank = false, i
 
   return TRANSPORT_TRAILERS.filter((t) => {
     if (!t.topLiftCapable) return false;
-    if (t.liftCapability !== 'ISO_CONTAINER_FLEET' && !(isFlatRack && t.liftCapability === 'PROJECT_OOG_FLEET')) return false;
+    if (t.liftCapability !== 'ISO_CONTAINER_FLEET' && t.id !== 'FLATBED_STD_40FT') return false;
     if (!Array.isArray(t.allowedFt) || !t.allowedFt.includes(normFt)) return false;
     if (!canCargoFitClearDeck(t, { cargoL, cargoW: 2.438 })) return false;
-    if (t.id === 'GOOSENECK_40FT_HC' && !hc40 && normFt !== 40) return false;
-    if (tankMode && normFt === 20 && t.id === 'CONTAINER_TIPPER_40FT') return false;
+    if (t.id === 'GOOSENECK_40FT_HC' && (isFlatRack || (!hc40 && normFt !== 40))) return false;
+    if (tankMode && (t.id === 'CONTAINER_TIPPER_40FT' || t.id === 'FLATBED_STD_40FT')) return false;
     if (listCompatibleTractorsForTrailer(t).length === 0) return false;
     return true;
   });

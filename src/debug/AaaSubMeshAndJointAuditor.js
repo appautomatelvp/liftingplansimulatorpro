@@ -1,6 +1,6 @@
 // @purpose: Đầu dò kiểm toán hình học 3D sub-mesh v7.3 (xuyên thịt moóc, pinToHole/cheekPenetration khớp ma ní, mặt ngồi STS seatingPadY & Macro Lens)
 import {
-  TW_SPAN_BY_L, getCleanCargoBox, classifyTrailerPart,
+  TW_SPAN_BY_L, getCleanCargoBox, getCleanCargoMeshBoxes, classifyTrailerPart,
   distPointToBoxMm, measureShackleJoint
 } from './AaaAuditGeoHelpers.js';
 
@@ -165,7 +165,7 @@ export function installAaaSubMeshAndJointAuditor({ runtime, win = window, THREE 
       }
     }
 
-    const cargoSolids = cargoBox ? [cargoBox] : [];
+    const cargoSolids = getCleanCargoMeshBoxes(THREE, scene);
     for (let i = 0; i < 8; i++) {
       const pe = scene.getObjectByName(`Pad_Eye_Lug_Plate_LP${i + 1}`);
       const sh = scene.getObjectByName(`Shackle_Hardware_LP${i + 1}`);

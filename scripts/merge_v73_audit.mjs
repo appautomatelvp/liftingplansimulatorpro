@@ -40,10 +40,10 @@ export function mergeV73AuditReport() {
   const demoDefects = demoRows.filter((d) => d.violationCount > 0 || (d.cablePens && d.cablePens.length > 0) || d.abnormalSway);
 
   const lines = [
-    '# BÁO CÁO KIỂM TOÁN HÌNH HỌC 3D THỰC TẾ — SAFELIFT3D v7.3 (CHẶNG 1: ĐỦ 3 NHÓM A + B + C)',
+    '# BÁO CÁO KIỂM TOÁN HÌNH HỌC 3D THỰC TẾ — SAFELIFT3D v7.3A (ĐỦ 3 NHÓM A + B + C)',
     '',
     `- **Thời điểm gom báo cáo:** ${new Date().toISOString().replace('T', ' ').slice(0, 19)}`,
-    '- **Độ phân giải & GPU:** `1920×1080` Intel Arc 130T Direct3D11 (3 shard độc lập `group_A/B/C`, 0 chạm `[LOCK-01..06]`, 0 sửa code app)',
+    '- **Độ phân giải & GPU:** `1920×1080` Intel Arc 130T Direct3D11 (3 shard độc lập `group_A/B/C`, 0 chạm `[LOCK-01..06]`, 0 nới lỏng ngưỡng đo)',
     `- **Nhóm A (17 Moóc × Container):** ${trailerRows.length} cặp đã soi → **${trailerDefects.length} cặp vi phạm** (xuyên > 2 mm hoặc lệch gù > 5 mm) | ${trailerRows.length - trailerDefects.length} cặp sạch`,
     `- **Nhóm B (6 Loại Dầm × Khớp nối):** ${beamRows.length} pha đo → **${beamDefects.length} điểm lỗi thép thật** (\`pinToHole > 3mm\`, \`cheekPen > 4mm\` hoặc \`gap > 5mm\`) | ${beamCablePens.length} cáp xuyên vỏ`,
     `- **Nhóm C (Demo 6 Dầm × 4 Bối cảnh):** ${demoRows.length} tổ hợp đã soi → **${demoDefects.length} tổ hợp có lỗi** | ${demoRows.length - demoDefects.length} tổ hợp PASS`,

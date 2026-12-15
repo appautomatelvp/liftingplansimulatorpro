@@ -173,10 +173,11 @@ export function stampCargoBrandPlate(THREE, cargoRootGroup, dims = {}) {
   const decal = makeDecalPlate(THREE, {
     width: plateW,
     height: plateH,
-    pos: [-L * 0.24, H * 0.5 - plateH * 0.9, W * 0.5 + 0.015],
+    pos: [-L * 0.24, H * 0.5 - plateH * 0.9, W * 0.5 + 0.002],
     rotY: 0,
     name: 'cargo_brand_inspection_plate'
   });
+  decal.userData.isMaritimeTag = true; decal.userData.noCADEdge = true;
   cargoRootGroup.add(decal);
   return decal;
 }

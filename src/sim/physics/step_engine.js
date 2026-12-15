@@ -680,7 +680,9 @@
                 insetA = Math.min(insetA, maxInset);
                 insetB = Math.min(insetB, maxInset);
                 if (insetA > 0 && sling.pinA) {
-                    visA = sling.pinA.clone().addScaledVector(sling.hwLeaveA || sling.shackleDirA, insetA);
+                    visA = (masterSeat && slingLook === 'chain')
+                        ? new THREE.Vector3(masterSeat.chainStart.x, masterSeat.chainStart.y, masterSeat.chainStart.z)
+                        : sling.pinA.clone().addScaledVector(sling.hwLeaveA || sling.shackleDirA, insetA);
                 }
                 if (insetB > 0 && sling.pinB) {
                     visB = sling.pinB.clone().addScaledVector(sling.hwLeaveB || sling.shackleDirB, insetB);
@@ -776,10 +778,17 @@
                     if (dir.lengthSq() < 1e-8) dir.set(0, 1, 0);
                     else dir.normalize();
                 } else return;
-                const worldQ = tensionQuaternion(from, from.clone().add(dir));
                 const parent = g.parent;
                 parent.updateMatrixWorld(true);
-                const invP = parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+                const parentQ = parent.getWorldQuaternion(new THREE.Quaternion());
+                const invP = parentQ.clone().invert();
+                let worldQ;
+                if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion && RIG.resolveBeamLugHoleAxisLocal) {
+                    const holeAxisW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, link).applyQuaternion(parentQ).normalize();
+                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW);
+                } else {
+                    worldQ = tensionQuaternion(from, from.clone().add(dir));
+                }
                 g.position.copy(parent.worldToLocal(from.clone()));
                 g.quaternion.copy(invP).multiply(worldQ);
             });
@@ -812,11 +821,17 @@
                     const anchor = state.beamType === 'none' ? master.clone() : slingAnchorWorld(i, rig);
                     dir = pathLeaveArrive(anchor, lugEyeWorld(i), legRestLength(i, rig.spec), 'leg', i).arrive;
                 }
-                const worldQ = tensionQuaternion(ring, ring.clone().add(dir));
+                const rawQ = tensionQuaternion(ring, ring.clone().add(dir));
                 const pinW = ring;
+                orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(rawQ));
+                padEyeMeshes[i].updateMatrixWorld(true);
+                let hwWorldQ = rawQ;
+                if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion) {
+                    const peHoleAxisW = new THREE.Vector3(0, 0, 1).applyQuaternion(padEyeMeshes[i].getWorldQuaternion(new THREE.Quaternion())).normalize();
+                    hwWorldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleAxisW);
+                }
                 hwMeshes[i].position.copy(cargoRootGroup.worldToLocal(pinW));
-                hwMeshes[i].quaternion.copy(invCargo).multiply(worldQ);
-                orientPadEyeToPin(padEyeMeshes[i], (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0).applyQuaternion(worldQ));
+                hwMeshes[i].quaternion.copy(invCargo).multiply(hwWorldQ);
             }
             if (typeof RIG !== 'undefined' && RIG.syncShacklesToLiveAnchors) {
                 RIG.syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });

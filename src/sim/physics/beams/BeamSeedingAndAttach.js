@@ -10,12 +10,13 @@ export function seedBeamsFromKinematic(deps) {
         cargoCeilingUnderBeam, depenetrateBeamFromCargo, settleBeamsToUpperBridle
     } = deps;
     if (!phy.beams || !phy.beams.length) return;
-    // Nhớm cáp freeze: keep XY pose, but NEVER allow the beam through the roof.
+    // Nhớm cáp freeze: keep XY pose, but NEVER allow the beam through the roof (STS direct stays flush 0mm).
     if (phy._nhomFreezeSpreader && state.poseLock) {
+        const stsDir = state.beamType === 'container_spreader' && typeof isStsDirectAttach === 'function' && isStsDirectAttach();
         phy.beams.forEach(b => {
             if (b.v) b.v.set(0, 0, 0);
             if (b.w) b.w.set(0, 0, 0);
-            clampBeamAboveCargoRoof(b);
+            if (!stsDir) clampBeamAboveCargoRoof(b);
         });
         return;
     }

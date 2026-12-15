@@ -42,6 +42,7 @@ export * from './TwoWayCableCoupler.js';
 export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
+export { computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
 export {
   getEn818ChainSpec,
   computeRingInterlockPose,

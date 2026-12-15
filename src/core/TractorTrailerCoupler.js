@@ -40,18 +40,23 @@ export function selectCompatibleTrailerForCargo({
   const rawPool = isIsoContainer
     ? listContainerTrailers(ft, { isoCode: code, isTank, isFlatRack })
     : listGeneralCargoTrailers({ lengthM: L, widthM: W });
-  const pool = isIsoContainer ? rawPool.filter((t) => isTrailerCompatibleWithCargo(t, L)) : rawPool;
+  const compatOpts = { isIsoContainer, isoCode: code, isTank, isFlatRack };
+  const pool = isIsoContainer ? rawPool.filter((t) => isTrailerCompatibleWithCargo(t, L, compatOpts)) : rawPool;
 
   if (preferredTrailerId) {
     const exact = pool.find((t) => t.id === preferredTrailerId);
-    if (exact && (!isIsoContainer || isTrailerCompatibleWithCargo(exact, L))) return exact;
+    if (exact && (!isIsoContainer || isTrailerCompatibleWithCargo(exact, L, compatOpts))) return exact;
   }
   if (!pool.length) return getTrailerSpecById(ft >= 45 ? 'EXTENDABLE_COMBI_EU' : 'SKELETON_40FT_STRAIGHT');
   if (isTank && ft === 20 && !preferredTrailerId) {
     const tankTr = pool.find((t) => t.id === 'ISO_TANK_20FT_DROPFRAME');
     if (tankTr) return tankTr;
   }
-  return pool[seededIndex(seed, pool.length)];
+  const autoPool = (isIsoContainer && !preferredTrailerId)
+    ? pool.filter((t) => (Number(t.twCount) || 0) >= 4 && t.id !== 'PORT_ROLL_TRAILER_RORO')
+    : pool;
+  const pickPool = autoPool.length ? autoPool : pool;
+  return pickPool[seededIndex(seed, pickPool.length)];
 }
 
 export function selectRandomCompatibleTractor(trailer, { seed = 101, preferredTractorId = null } = {}) {
@@ -66,7 +71,18 @@ export function selectRandomCompatibleTractor(trailer, { seed = 101, preferredTr
 
 const MEASURED_GLB_BOLSTER_CENTER_Z = Object.freeze({
   SKELETON_20FT_US_SLIDER: -1.8935,
-  RGN_LOWBOY_4AXLE: 1.15
+  RGN_LOWBOY_4AXLE: 1.15,
+  ISO_TANK_20FT_DROPFRAME: 1.65
+});
+
+const BOLSTER_CLEARANCE_LIFT_M = Object.freeze({
+  SKELETON_20FT_2AXLE: 0.068,
+  SKELETON_40FT_STRAIGHT: 0.068,
+  EXTENDABLE_COMBI_EU: 0.078,
+  GOOSENECK_40FT_HC: 0.112,
+  ISO_TANK_20FT_DROPFRAME: 0.228,
+  PORT_BOMB_CART_45FT: 0.110,
+  FLATBED_STD_40FT: 0.025, LOGGING_POLE_BOLSTER: 0.115
 });
 
 export function resolveTrailerBolsterCenterZ(trailer, cargoL = 12.192) {
@@ -117,8 +133,8 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     const ppuZ = kpInRig[2] + 1.55;
     tractorLocal = [0, 0, +ppuZ.toFixed(4)];
   } else if (check.isRoro3Piece && adapter) {
-    // 3-piece Ro-Ro chain: Tractor(08) <-> Gooseneck Adapter(17) <-> Roll Trailer (0mm rear-wheel clip!)
-    const adapterZ = kpInRig[2] + 1.18;
+    // 3-piece Ro-Ro chain: Tractor(08) <-> Gooseneck Adapter(17) <-> Roll Trailer (0mm container rear-door & rear-wheel clip!)
+    const adapterZ = kpInRig[2] + 1.66;
     adapterLocal = [0, 0, +adapterZ.toFixed(4)];
     const tractorZ = adapterZ + 1.15 - effectiveAnchorZ;
     tractorLocal = [0, 0, +tractorZ.toFixed(4)];
@@ -135,7 +151,8 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     anchor[1],
     tractorLocal[2] + effectiveAnchorZ
   ];
-  const deckY = Number(trailer?.deckY) || 1.45;
+  const liftExtra = BOLSTER_CLEARANCE_LIFT_M[String(trailer?.id || '').toUpperCase()] || 0;
+  const deckY = +((Number(trailer?.deckY) || 1.45) + liftExtra).toFixed(4);
   const tL = Number(trailer?.dimsM?.L) || 12.2;
   const tW = Number(trailer?.dimsM?.W) || 2.55;
 
@@ -185,7 +202,7 @@ export function computeTransferScenarioLayout({
 
   const trailerA = selectCompatibleTrailerForCargo({ isIsoContainer, isoCode, L, W, seed, preferredTrailerId: preferredTrailerA });
   const tractorA = selectRandomCompatibleTractor(trailerA, { seed, preferredTractorId: preferredTractorA });
-  const laneOffsetZ = Math.max(5.2, (Number(W) || 2.438) + 2.8);
+  const laneOffsetZ = Math.max(5.8, (Number(W) || 2.438) + 3.4);
 
   const mkRig = (rigId, role, trailer, tractor, wz) => {
     const transform = computeCoupledRigTransform({ trailer, tractor, cargoL: L, worldCenterX: 0, worldCenterZ: wz });

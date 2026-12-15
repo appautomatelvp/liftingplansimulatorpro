@@ -181,8 +181,12 @@ export function relieveCableOverstretch(opts, deps) {
             state.heldCableL0[c.role][c.index] = need;
         }
         const rec = (typeof gearCableRecord === 'function') ? gearCableRecord(c) : null;
-        if (rec && (rec.userSet || state.holdCableLength)) {
+        if (rec && (rec.userSet || state.holdCableLength || o.persistToState)) {
             rec.lengthM = need;
+            if (o.persistToState) rec.userSet = true;
+        }
+        if (o.persistToState && c.role === 'upper') {
+            state.upperSlingLength = Math.max(Number(state.upperSlingLength) || 0, need);
         }
     });
 }

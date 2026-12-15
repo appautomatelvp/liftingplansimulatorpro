@@ -653,12 +653,12 @@
             }
             // Prefer wrap-solid roof (OOG lid / box top) — combined with trueBoundWorldY so protrusions are NEVER clipped
             if (typeof cargoWrapSolid === 'function' && typeof cargoLocalFromWorld === 'function') {
-                const solid = cargoWrapSolid(0.01);
+                const solid = cargoWrapSolid(0.02);
                 if (solid) {
                     const loc = cargoLocalFromWorld(new THREE.Vector3(x, phy.cargoPos.y, z));
                     if (Math.abs(loc.x - solid.ox) <= solid.hx + 0.05
                         && Math.abs(loc.z - solid.oz) <= solid.hz + 0.05) {
-                        const roofLocal = solid.roofY - 0.01;
+                        const roofLocal = solid.roofY - 0.02;
                         return Math.max(trueBoundWorldY, cargoWorldFromLocal(new THREE.Vector3(loc.x, roofLocal, loc.z)).y);
                     }
                 }

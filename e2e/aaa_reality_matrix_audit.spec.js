@@ -63,7 +63,7 @@ test.describe('v7.3 Chặng 1 — 3-Shard Reality Audit (Group A Trailers, Group
     const trailerRows = [], shots = [];
 
     for (const [tid, meta] of trailers) {
-      const allowed = ISO_SAMPLES.filter((s) => isTrailerCompatibleWithCargo(tid, s.lenM) && (!meta.tankSpecialist || s.isTank));
+      const allowed = ISO_SAMPLES.filter((s) => isTrailerCompatibleWithCargo(tid, s.lenM, { isIsoContainer: true, isoCode: s.code, isTank: s.isTank, isFlatRack: /^22P|^42P/.test(s.code) }));
       const cases = allowed.length ? allowed.map((s) => ({ kind: 'iso', code: s.code })) : [{ kind: 'project', code: 'crate_4m' }];
       for (const c of cases) {
         await page.evaluate(({ tId, cCase }) => {

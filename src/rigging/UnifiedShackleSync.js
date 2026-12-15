@@ -27,6 +27,39 @@ export function getLiveStsCornerLocal(state, index) {
  * Guarantees ZERO floating shackles (jointLinks & hwMeshes) after cable cuts or Spreader resize (40ft <-> 20ft):
  * pins every shackle directly to its live Spreader/Cargo lug anchor or drops/hides detached free shackles.
  */
+/** Resolves the local lug-hole axis (perpendicular to steel lug plate) in spreaderRootGroup coordinates. */
+export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null) {
+  if (beamType === 'basket' || beamType === 'container_spreader' || beamType === 'sts_spreader') {
+    return new THREE.Vector3(1, 0, 0);
+  }
+  if (beamType === 'lifting_beam' && link?.role === 'leg') return new THREE.Vector3(1, 0, 0);
+  return new THREE.Vector3(0, 0, 1);
+}
+
+/**
+ * Aligns a Bow/Dee shackle (pin along local +X, bow crown along local +Y) COPLANAR with a steel lug plate:
+ * - local +X (pin) === holeAxisWorld (0.0 deg skew — never slices through the lug plate!)
+ * - local +Y (bow) === projection of pull dirWorld onto the lug plate plane perpendicular to holeAxisWorld.
+ */
+export function computeCoplanarShackleQuaternion(THREE, dirWorld, holeAxisWorld) {
+  const xAxis = holeAxisWorld.clone();
+  if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
+  else xAxis.normalize();
+
+  const d = dirWorld.clone();
+  if (d.lengthSq() < 1e-8) d.set(0, 1, 0);
+  else d.normalize();
+
+  const yAxis = d.sub(xAxis.clone().multiplyScalar(d.dot(xAxis)));
+  if (yAxis.lengthSq() < 1e-6) {
+    const fb = Math.abs(xAxis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    yAxis.crossVectors(fb, xAxis);
+  }
+  yAxis.normalize();
+  const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+}
+
 export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLinks = [], attachWorld = null, cargoRootGroup = null } = {}) {
   const isSts = state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
   const beamHalfLimitX = isSts

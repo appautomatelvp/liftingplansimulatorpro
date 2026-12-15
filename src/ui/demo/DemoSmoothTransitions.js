@@ -53,7 +53,9 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
     lowerDrop = 0;
     for (let i = 0; i < legCables.length; i++) {
       const len = Number(legCables[i].L0) || 2.0;
-      const hL = beamType === 'none' ? horizU : Math.min(len * 0.65, Math.max(0, spanZ * 0.15));
+      const hL = beamType === 'none'
+        ? horizU
+        : (beamType === 'spreader' ? Math.min(len * 0.85, Math.max(0, spanZ * 0.5 - 0.065)) : Math.min(len * 0.65, Math.max(0, spanZ * 0.15)));
       lowerDrop = Math.max(lowerDrop, Math.sqrt(Math.max(0.04, len * len - hL * hL)));
     }
   }
@@ -95,7 +97,12 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
 
     let targetY, duration;
     if (mode === 'pretension') {
-      targetY = Math.max(startY + 0.25, tautHookY - 0.12);
+      const safeCapY = tautHookY - 0.08;
+      if (startY > safeCapY + 0.04) {
+        if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') window.relieveCableOverstretch({ rising: false, margin: 0.015 });
+        phy.hookPos.y = safeCapY; phy.hookTarget.y = safeCapY;
+      }
+      targetY = Math.min(safeCapY, Math.max(Math.min(startY, safeCapY) + 0.12, tautHookY - 0.14));
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 3.0;
       phy._setDownActive = false; phy._trialLiftActive = false;
       phy._autoTargetClearanceM = 0; phy.autoHoistActive = true; phy.hoistSpeed = 0;
