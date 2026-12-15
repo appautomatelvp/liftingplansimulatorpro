@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 20:15 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: c6a1f1d feat(v8.2): Stage 3 fixes (#8/#19/#101/#107), approved Oracle U3 Type B + mutation test & Pha 5F heavy-scene benchmark (3 minutes ago)
-Tổng: 799 file, 160892 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 20:17 | Nhánh: feat/safelift3d-v8-1-physics-truth | Commit cuối: 316fd53 refactor(v8.2): Pha 5G ablation - remove dead PhysicsAuthorityGuard, clampVehicleNodeAboveFloor & unhook SolidCollisionGuard from Rapier runtime (2 minutes ago)
+Tổng: 800 file, 160928 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -162,7 +162,7 @@ Tổng: 799 file, 160892 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/run_physics_gate.mjs` | 105 | Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Auto-Expanding Covering-Array + Performance Budget p95 <= 4.0ms/frame + xuất auto_memory/physics_report.md |
 | `scripts/sync_claude_gemini_pack.ps1` | 211 | Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch auto_memory/GEMINI_CLAUDE_*.md (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Gemini, Claude & Cursor ngoài |
 | `scripts/sync_v50_3d_assets.mjs` | 224 | Giải nén, nén chuẩn Meshopt+WebP (bảo toàn 100% hình học SI) 63 file GLB (STS/Trailer/Tractor) & sinh catalog SI sạch thương hiệu |
-| `scripts/v80_contact_sheet_builder.mjs` | 117 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
+| `scripts/v80_contact_sheet_builder.mjs` | 118 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
 | `scripts/v82_heavy_scene_benchmark.mjs` | 111 | Benchmark hiệu năng cảnh nặng nhất Pha 5F (2 rơ-moóc + 2 đầu kéo + dầm H-Beam + cáp XPBD + 20 mảnh ván gỗ vỡ + 2 container chồng tầng, 180 frames @ 1/60s, substeps=8, ngân sách p95 <= 4.0ms/frame) |
 | `scripts/vitest_progress_reporter.mjs` | 119 | Custom Vitest Progress Reporter tương thích non-TTY (in thanh % + ETA từng mốc 1.5s & Top 5 file test chậm nhất cuối phiên) |
 | `src/academy/academy.css` | 201 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D & Tab 3 3D Công Khai SafeLift3D (Full-Width 16:9 max-width 1760px / 96vw) |
@@ -831,6 +831,7 @@ Tổng: 799 file, 160892 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_truth/l4_metamorphic_determinism.test.js` | 125 | Tầng L4 Physics Truth — 4 tính chất Metamorphic & Determinism (đối xứng xoay X↔Z, bất biến khối lượng rơi tự do, lặp cùng seed trùng từng khung, hội tụ bước thời gian h vs h/2) |
 | `test/physics_truth/l4_oracle_u3_mutation.test.js` | 61 | Mutation Test Pha 5D.3 xác minh sửa Oracle AAA-U3 Loại B (<= 8 dòng) KHÔNG làm lọt lỗi UFO đứng im hay nổ Baumgarte vy > 6 m/s |
 | `test/physics_truth/l4_pipeline_gate.test.js` | 30 | Kiểm định tự động bộ công cụ Pha 4 (npm run new:physics-feature --dry-run & replay_physics_case.mjs) đảm bảo pipeline vật lý luôn sạch và không tạo file rác |
+| `test/physics_truth/v82_sealed_holdout_manifest.json` | 35 |  |
 | `test/pipeline.test.js` | 232 |  |
 | `test/pretension_nhom_cap.test.js` | 238 | Kiểm thử vàng nút Nhớm Cáp (pretensionRig): kiện chạm đất 0.00m và toàn bộ hệ cáp căng đúng chiều dài thực |
 | `test/rigging.test.js` | 1375 |  ⚠️>300 |

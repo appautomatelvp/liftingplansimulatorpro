@@ -131,5 +131,24 @@
       }
     },
     "pageErrorCount": 0
+  },
+  "FINAL_V82": {
+    "timestamp": "2026-12-15T13:17:02.340Z",
+    "totals": {
+      "seeds": 24,
+      "pass": 21,
+      "fail": 3,
+      "AAA-U1": 140,
+      "AAA-U2": 0,
+      "AAA-U3": 32,
+      "AAA-U4": 0,
+      "failByRule": {
+        "AAA-U1": 2,
+        "AAA-U2": 0,
+        "AAA-U3": 2,
+        "AAA-U4": 0
+      }
+    },
+    "pageErrorCount": 0
   }
 }

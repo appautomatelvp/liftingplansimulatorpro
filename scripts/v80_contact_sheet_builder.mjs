@@ -12,8 +12,9 @@ const PHASE_TAG = process.env.CHAOS_PHASE_TAG || process.argv[2] || 'BEFORE';
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
+const shardRx = new RegExp(`^shard_${PHASE_TAG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}_\\d+\\.json$`);
 const shardFiles = fs.existsSync(SHARDS_DIR)
-  ? fs.readdirSync(SHARDS_DIR).filter((f) => f.startsWith(`shard_${PHASE_TAG}_`) && f.endsWith('.json')).sort()
+  ? fs.readdirSync(SHARDS_DIR).filter((f) => shardRx.test(f)).sort()
   : [];
 
 if (!shardFiles.length) {
@@ -84,7 +85,7 @@ ${cardsHtml}</body></html>`;
 fs.writeFileSync(SHEET_HTML, html, 'utf8');
 
 // 2. Write Markdown Audit Report with BEFORE vs AFTER vs HOLDOUT comparison
-const phaseRows = ['BEFORE', 'AFTER', 'HOLDOUT', 'AFTER_V81', 'HOLDOUT_V81', 'FINAL_V81', 'HOLDOUT_FINAL_V81'].filter((k) => history[k]).map((k) => {
+const phaseRows = ['BEFORE', 'AFTER', 'HOLDOUT', 'AFTER_V81', 'HOLDOUT_V81', 'FINAL_V81', 'HOLDOUT_FINAL_V81', 'FINAL_V82', 'SEALED_HOLDOUT_V82'].filter((k) => history[k]).map((k) => {
   const h = history[k].totals;
   return `| **${k}** | ${h.seeds} | ${h.pass} | ${h.fail} | ${h.failByRule['AAA-U1']} (${h['AAA-U1']}) | ${h.failByRule['AAA-U2']} (${h['AAA-U2']}) | ${h.failByRule['AAA-U3']} (${h['AAA-U3']}) | ${h.failByRule['AAA-U4']} (${h['AAA-U4']}) |`;
 }).join('\n');
