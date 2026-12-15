@@ -23,6 +23,10 @@ export const DEMO_SHOT_PRESETS = Object.freeze({
     id: 'BOLSTER_SIGHTLINE_PRECISION', camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle',
     targetYaw: 0.42, yawRate: 0.04, pitchTarget: 0.22, distMult: 0.68, focusMode: 'bolster_sightline'
   }),
+  CHASSIS_BOLSTER_SIGHTLINE: Object.freeze({
+    id: 'CHASSIS_BOLSTER_SIGHTLINE', camPreset: 'TOUCHDOWN_PRECISION', camMode: 'angle',
+    targetYaw: 0.16, yawRate: 0.03, pitchTarget: 0.15, distMult: 0.64, focusMode: 'chassis_bolster_sightline'
+  }),
   DEPARTURE_PULLBACK: Object.freeze({
     id: 'DEPARTURE_PULLBACK', camPreset: 'HERO_LOW_SWEEP', camMode: 'fly',
     orbitDir: -1, yawRate: 0.07, pitchTarget: 0.36, distMult: 1.52, focusMode: 'rig'
@@ -87,6 +91,17 @@ export function resolveDemoShotCue(shotId, { state = null, phy = null, layout = 
     fy = Math.max(1.8, cY + 0.45);
     fz = cZ;
     distM = clamp(diag * 1.38, 12.0, 24.0);
+  } else if (preset.id === 'CHASSIS_BOLSTER_SIGHTLINE') {
+    // Low sightline from tractor fifth-wheel rear looking straight down chassis bolster spine:
+    // frames all 4 bolster locks + container bottom + STS Headblock/hoist cables simultaneously.
+    const dt = layout?.dropTarget;
+    const baseX = targetSlot?.transform?.rigPos?.[0] ?? dt?.x ?? cX;
+    const baseY = targetSlot?.transform?.deckY ?? dt?.y ?? supportY;
+    const baseZ = targetSlot?.transform?.rigPos?.[2] ?? dt?.z ?? cZ;
+    fx = baseX - L * 0.10;
+    fy = baseY + H * 0.36;
+    fz = baseZ;
+    distM = clamp(diag * 0.66, 6.0, 12.8);
   } else if (preset.id === 'BOLSTER_SIGHTLINE_PRECISION') {
     const dt = layout?.dropTarget;
     fx = targetSlot?.transform?.rigPos?.[0] ?? dt?.x ?? cX;

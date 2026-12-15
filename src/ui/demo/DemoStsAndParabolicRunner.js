@@ -6,6 +6,7 @@ import {
 } from '../../core/DemoCraneMotionProfile.js';
 import { resolveLiftDatumMode, computeControlOffsetAboveRoof } from '../../core/UnifiedLiftDatumSolver.js';
 import { applyHookDrivenMotionStep } from './choreography/PhysicsDrivenDemoAdapter.js';
+import { createChassisLandingDemoBridge } from './choreography/ChassisLandingDemoBridge.js';
 
 function getActiveStsSuite(win) {
   const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
@@ -21,6 +22,7 @@ function playSubtleMetalTap(win, strong = false) {
 }
 
 export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, computeTautHookY = null } = {}) {
+  const chassisLanding = createChassisLandingDemoBridge({ getState, getPhy, getWin });
   let parabolicJob = null;
   let stsDockJob = null;
   let stsReleaseJob = null;
@@ -28,7 +30,7 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   let activePhase = 'idle';
 
   const cancelAll = () => {
-    parabolicJob = null; stsDockJob = null; stsReleaseJob = null;
+    parabolicJob = null; stsDockJob = null; stsReleaseJob = null; chassisLanding.cancel();
     camPresetOverride = null; activePhase = 'idle';
     const phy = getPhy?.();
     if (phy) { phy._demoCameraPresetOverride = null; phy._demoMotionPhase = 'idle'; }
@@ -106,6 +108,7 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
 
   const step = (dt = 1 / 60) => {
     const safeDt = Math.max(0.001, Math.min(0.05, dt));
+    if (chassisLanding.isActive()) { const res = chassisLanding.step(safeDt); activePhase = res.phase; camPresetOverride = res.camPresetOverride; return res; }
     const st = getState?.(), phy = getPhy?.(), win = getWin?.();
 
     if (parabolicJob && phy?.hookTarget && phy?.hookPos) {
@@ -225,9 +228,10 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
 
   return {
     startParabolicTransferCycle, startStsSpreaderDock, startStsSpreaderRelease,
+    startChassisLanding: (opts) => { cancelAll(); return chassisLanding.startLanding(opts); },
     syncStsForEccentricCogTilt,
     step, cancelAll,
-    isActive: () => Boolean(parabolicJob || stsDockJob || stsReleaseJob),
+    isActive: () => Boolean(parabolicJob || stsDockJob || stsReleaseJob || chassisLanding.isActive()),
     getActivePhase: () => activePhase,
     getCameraPresetOverride: () => camPresetOverride
   };

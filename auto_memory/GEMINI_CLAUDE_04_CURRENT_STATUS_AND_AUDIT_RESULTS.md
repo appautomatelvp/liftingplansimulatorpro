@@ -1,38 +1,38 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 20:26
-- **Nhánh làm việc:** `feat/safelift3d-v8-1-physics-truth` (commit gốc gần nhất: `9f34e1e`)
+- **Ngày xuất:** 2026-12-15 20:56
+- **Nhánh làm việc:** `feat/safelift3d-v8-3-realistic-chassis-landing` (commit gốc gần nhất: `86e7f00`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
-- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (109/109 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (110/110 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
-# SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
+# SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
 
-- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
-  - [x] **Pha 5A:** Kiểm toán chống sửa ngưỡng (`V82_INTEGRITY_AUDIT.md`) + Determinism trình duyệt **`0/24` seed lệch** (`FINAL_V82` vs `FINAL_V82_R2`).
-  - [x] **Pha 5B:** SSOT `src/core/ProductionColliderBuilder.js`, `l1_production_bridge.test.js` (`6/6 PASS`), Đo kép `V82_DUAL_PROBE_DIAGNOSTIC.md` (**`14/14` U1 = `0.0 mm`**), `0` contract 1-box thô trên `106/106` asset.
-  - [x] **Pha 5C–5D:** Sửa gốc lệch Collider↔Mesh & `#8/#19/#101/#107`, sửa Oracle U3 Loại B được duyệt (`+6/-3L`) + Mutation Test `l4_oracle_u3_mutation.test.js` (`3/3 PASS`).
-  - [x] **Pha 5F:** Benchmark cảnh nặng (`31` bodies, `p50 = 1.97 ms | p95 = 3.35 ms <= 4.0 ms`) + Chromium Intel Arc `workers=1` `1920×1080` (`52.2 FPS`).
-  - [x] **Pha 5G:** Ablation 4 lớp vá (`V82_ABLATION_REPORT.md`): xóa `-87L` lớp vá chết/xung đột (`PhysicsAuthorityGuard.js`, `clampVehicleNodeAboveFloor`, gỡ hook `SolidCollisionGuard` khỏi Rapier).
-  - [x] **Pha 5E:** Niêm phong & chạy **1 lần duy nhất** Sealed Holdout `201..224` (`sha256: ec4aa9aa...`, commit `9f34e1e`, code đóng băng `316fd53`, 0 sửa code sau khi chạy): Regression **`21/24 PASS`** · Pairwise **`55/55 PASS`** · Sealed Holdout **`18/24 PASS`** (`AAA-U2 = 0`, `AAA-U4 = 0`).
+- **STATUS:** `DONE (AWAITING FOUNDER REVIEW ON /app/ & DEMO BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-3-realistic-chassis-landing` (từ `main` @ `86e7f00`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Phần 1:** Lõi SI thuần `src/core/demo/ChassisLandingProfile.js` (`208L`, 0 DOM/Three.js) phân tách hạ bãi đất (4 pha) vs hạ rơ-moóc xương (7 pha + trễ quán tính 2-DOF `0.10–0.14 s` Headblock↔Container + Over-Travel Slack-Off + Landing Pin + Backlash + Separation Rebound).
+  - [x] **Phần 2:** Nâng cấp `src/core/TrailerSuspensionPhysics.js` (`184L`) & `TrailerSuspensionVisualRig.js` (`161L`) hỗ trợ tải kép 2 giai đoạn `cargoMassKg + spreaderSeatedMassKg` (bánh khóa cứng `Y = 0`); dựng `src/rigging/StsLandingPinAndSlackController.js` (`179L`) + gắn hook `<= 4L` vào `StsSpreaderSeating.js` (`249L`) & `StsHeadblockAndTwistlock.js` (`240L`) chạy cho cả thao tác tay `/app/` lẫn Demo.
+  - [x] **Phần 3:** Thêm góc máy `CHASSIS_BOLSTER_SIGHTLINE` (`DemoShotGrammar.js` `142L`, `<= 0.22 rad/s`, tôn trọng Mouse Override), 2 âm thanh Web Audio CC0 `steel_bolster_graze` & `landing_pin_seat` (`DemoMechanicalAudioCues.js` `198L`), cầu nối `ChassisLandingDemoBridge.js` (`227L`) + hook `<= 4L` vào `DemoStsAndParabolicRunner.js` (`238L`), `DemoSmoothTransitions.js` (`249L`) & `TraitDrivenDemoRunner.js` (`240L`).
+  - [x] **Phần 4:** Kiểm chứng định lượng `test/physics_truth/l2_chassis_landing_interaction.test.js` (`178L`): `npm run test:physics` **44/44 PASS (`p95 = 3.219 ms <= 4.0 ms`)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật @ `1920×1080`)**, `./scripts/auto_verify.ps1` **6/6 PASS (110/110 Vitest + Build + Dist Hygiene)**, `LOCK_DIFF_FILES = 0`.
 
 ---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
 
 
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-15 13:21:15
+- **Thời điểm kiểm định:** 2026-12-15 13:53:04
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 319 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 305 | 0 | ✅ PASS |
 | 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 77 | 0 | ✅ PASS |
 | 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 68 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 89 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 91 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

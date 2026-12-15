@@ -75,7 +75,7 @@ function buildStsBranchesPhases(traits) {
       `HỒI 6 · BAY QUỸ ĐẠO PARABOL (ĐỈNH 4.0–5.0 m · GIA TỐC ${Math.round(weightFeel.trolleyAccelScale * 100)}%) SANG ${target.active ? 'MOÓC B' : 'BÃI ĐÍCH'}`,
       `ACT 6 · PARABOLIC ARC (4.0–5.0 m PEAK · ${Math.round(weightFeel.trolleyAccelScale * 100)}% ACCEL) TO ${target.active ? 'RIG B' : 'TARGET PAD'}`,
       { peakMinM: 4.0, peakMaxM: 5.0, arcHeightM: 4.3, accelScale: weightFeel.trolleyAccelScale, fromSlot, toSlot }),
-    ph('TARGET_APPROACH_MICRO_SEAT', 6, 1.5, 'TARGET_APPROACH_MICRO_SEAT', 'BOLSTER_SIGHTLINE_PRECISION',
+    ph('TARGET_APPROACH_MICRO_SEAT', 6, 1.5, 'TARGET_APPROACH_MICRO_SEAT', target.active ? 'CHASSIS_BOLSTER_SIGHTLINE' : 'BOLSTER_SIGHTLINE_PRECISION',
       `HỒI 7 · HẠ FLIPPERS 0° CĂN HƯỚNG — HẠ RÙA, CẠ NHẸ GÓC (${target.has3DofSuspension ? 'PHUỘC NHÚN 3-DOF' : 'BÃI PHẲNG'}) → NHỚM +0.30 m → NGỒI KHÍT <= 2 mm`,
       `ACT 7 · FLIPPERS 0° ALIGN — CREEP LOWER, CORNER GRAZE (${target.has3DofSuspension ? '3-DOF SUSPENSION' : 'FLAT PAD'}) → +0.30 m RE-HOIST → FLUSH <= 2 mm`,
       { flippersTargetDeg: 0, rehoistM: 0.30, seatTolM: 0.002, toSlot, expectedSagM: weightFeel.expectedSuspensionSagM }),

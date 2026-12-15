@@ -2,6 +2,7 @@
 import { attachWorld } from './BeamSeedingAndAttach.js';
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../../../core/OhfSpecs.js';
 import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../../core/UnifiedLiftDatumSolver.js';
+import { syncManualStsLandingAndSlack } from '../../../rigging/StsLandingPinAndSlackController.js';
 
 /**
  * Seat STS spreader onto the cargo footprint:
@@ -240,6 +241,7 @@ export function seatStsSpreaderToCargo(deps) {
         if (numHookY) numHookY.value = phy.hookPos.y.toFixed(2);
         const lblHookY = document.getElementById('val-hook-y');
         if (lblHookY) lblHookY.textContent = phy.hookPos.y.toFixed(1) + 'm';
+        if (stsDirect && b) syncManualStsLandingAndSlack({ state, phy, beam: b, roofContactY: beamY, dt: 1 / 60 });
         return true;
     } finally {
         phy._stsSeating = false;

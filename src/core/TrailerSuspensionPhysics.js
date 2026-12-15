@@ -6,8 +6,10 @@ export const TRAILER_SUSPENSION_DEFAULTS = Object.freeze({
   naturalFreqHz: 1.45,
   dampingRatio: 0.28,
   mmPerTonne: 1.88,
-  maxStaticStrokeM: 0.075,
-  maxDynamicStrokeM: 0.105,
+  spreaderStiffnessFactor: 0.60,
+  maxLoadT: 58,
+  maxStaticStrokeM: 0.095,
+  maxDynamicStrokeM: 0.115,
   maxPitchRad: 0.028,
   maxRollRad: 0.032
 });
@@ -15,7 +17,8 @@ export const TRAILER_SUSPENSION_DEFAULTS = Object.freeze({
 export function computeStaticSuspensionEqM(loadT, referenceLoadT = 0, opts = {}) {
   const mmPerT = Number(opts.mmPerTonne) || TRAILER_SUSPENSION_DEFAULTS.mmPerTonne;
   const maxSt = Number(opts.maxStaticStrokeM) || TRAILER_SUSPENSION_DEFAULTS.maxStaticStrokeM;
-  const deltaT = clamp(Number(loadT) || 0, 0, 45) - clamp(Number(referenceLoadT) || 0, 0, 45);
+  const cap = TRAILER_SUSPENSION_DEFAULTS.maxLoadT;
+  const deltaT = clamp(Number(loadT) || 0, 0, cap) - clamp(Number(referenceLoadT) || 0, 0, cap);
   const raw = (-deltaT * mmPerT) / 1000;
   return raw === 0 ? 0 : clamp(raw, -maxSt, maxSt);
 }
@@ -41,6 +44,8 @@ export function createTrailerSuspensionState({
     datum,
     referenceLoadT: refT,
     targetLoadT: initT,
+    cargoMassKg: initT * 1000,
+    spreaderSeatedMassKg: 0,
     cogOffsetXM: 0,
     cogOffsetZM: 0,
     trailerLengthM: Math.max(4.0, Number(trailerLengthM) || 12.2),
@@ -67,7 +72,7 @@ export function createTrailerSuspensionState({
 
 export function setTrailerSuspensionLoad(state, loadT, { cogOffsetXM = 0, cogOffsetZM = 0, leverX = null, leverZ = null, impactVyMps = 0 } = {}) {
   if (!state) return null;
-  const nextT = clamp(Number(loadT) || 0, 0, 45);
+  const nextT = clamp(Number(loadT) || 0, 0, TRAILER_SUSPENSION_DEFAULTS.maxLoadT);
   const prevT = state.targetLoadT;
   state.targetLoadT = nextT;
   const lx = leverX !== null && leverX !== undefined ? Number(leverX) || 0 : (Number(cogOffsetXM) || 0);
@@ -88,6 +93,34 @@ export function setTrailerSuspensionLoad(state, loadT, { cogOffsetXM = 0, cogOff
   }
   if (nextT < prevT - 0.5) state.lastEvent = 'unload_rebound';
   else if (nextT > prevT + 0.5) state.lastEvent = 'load_compression';
+  return state;
+}
+
+/**
+ * Sets 2-stage combined load (cargoMassKg + spreaderSeatedMassKg) using progressive air-spring stiffness:
+ * - Stage 1 (Cargo drop): -6..8 cm compression
+ * - Stage 2 (Spreader seated 9.5..12.2t): extra -1.2..1.8 cm compression
+ * - Stage 3 (Spreader lift-off): +1.0..1.5 cm positive chassis rebound while wheels stay locked at Y = 0
+ */
+export function setTrailerCombinedLoad(state, {
+  cargoMassKg = 0,
+  spreaderSeatedMassKg = 0,
+  cogOffsetXM = 0,
+  cogOffsetZM = 0,
+  leverX = null,
+  leverZ = null,
+  impactVyMps = 0
+} = {}) {
+  if (!state) return null;
+  const cargoKg = Math.max(0, Number(cargoMassKg) || 0);
+  const spreaderKg = Math.max(0, Number(spreaderSeatedMassKg) || 0);
+  const prevSpreaderKg = Number(state.spreaderSeatedMassKg) || 0;
+  state.cargoMassKg = cargoKg;
+  state.spreaderSeatedMassKg = spreaderKg;
+  const effLoadT = (cargoKg / 1000) + (spreaderKg / 1000) * TRAILER_SUSPENSION_DEFAULTS.spreaderStiffnessFactor;
+  setTrailerSuspensionLoad(state, effLoadT, { cogOffsetXM, cogOffsetZM, leverX, leverZ, impactVyMps });
+  if (spreaderKg > prevSpreaderKg + 500) state.lastEvent = 'spreader_seated_compression';
+  else if (spreaderKg < prevSpreaderKg - 500 && cargoKg > 1000) state.lastEvent = 'spreader_separation_rebound';
   return state;
 }
 

@@ -6,6 +6,7 @@ import { createDemoActuatorInterpolator } from './DemoActuatorInterpolator.js';
 import { createDemoMechanicalAudioCues } from './DemoMechanicalAudioCues.js';
 import { resolveDemoShotCue } from './DemoShotGrammar.js';
 import { createPhysicsDrivenDemoAdapter, buildTraitAwareHudChapters } from './PhysicsDrivenDemoAdapter.js';
+import { resolveLandingTargetType } from './ChassisLandingDemoBridge.js';
 
 export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneActions, isMuted = null } = {}) {
   const audioCues = createDemoMechanicalAudioCues({ isMuted, win: getWin?.() || (typeof window !== 'undefined' ? window : null) });
@@ -99,11 +100,13 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
         }
         break;
       case 'TARGET_APPROACH_MICRO_SEAT':
-      case 'PRECISION_TOUCHDOWN':
+      case 'PRECISION_TOUCHDOWN': {
+        const landingType = resolveLandingTargetType(st, p.toSlot);
         if (compiled?.traits?.rigging?.hasFlippers) actuators.startFlippers(0, 1.0);
-        audioCues.play('air_suspension_hiss', { massKg });
-        sceneActions?.execute?.('transportPrecisionSetDown', { rigId: p.toSlot || null, durSec: 4.5 });
+        audioCues.play(landingType === 'trailer' ? 'steel_bolster_graze' : 'air_suspension_hiss', { massKg });
+        sceneActions?.execute?.('transportPrecisionSetDown', { rigId: p.toSlot || null, targetType: landingType, durSec: landingType === 'trailer' ? 10.5 : 5.2 });
         break;
+      }
       case 'TARGET_LOCK_AND_STS_RELEASE':
         if (p.lockTargetRigId) actuators.scheduleStaggeredTrailerLocks({ rigId: p.lockTargetRigId, targetLocked: true, staggerSec: 0.22 });
         actuators.startStsLock(false, 0.75);

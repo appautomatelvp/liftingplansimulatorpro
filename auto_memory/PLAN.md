@@ -1,6 +1,16 @@
-# SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
+# SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
 
-- **STATUS:** `DONE (AWAITING FOUNDER FINAL SIGN-OFF BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-1-physics-truth`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+- **STATUS:** `DONE (AWAITING FOUNDER REVIEW ON /app/ & DEMO BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-3-realistic-chassis-landing` (từ `main` @ `86e7f00`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+  - [x] **Phần 1:** Lõi SI thuần `src/core/demo/ChassisLandingProfile.js` (`208L`, 0 DOM/Three.js) phân tách hạ bãi đất (4 pha) vs hạ rơ-moóc xương (7 pha + trễ quán tính 2-DOF `0.10–0.14 s` Headblock↔Container + Over-Travel Slack-Off + Landing Pin + Backlash + Separation Rebound).
+  - [x] **Phần 2:** Nâng cấp `src/core/TrailerSuspensionPhysics.js` (`184L`) & `TrailerSuspensionVisualRig.js` (`161L`) hỗ trợ tải kép 2 giai đoạn `cargoMassKg + spreaderSeatedMassKg` (bánh khóa cứng `Y = 0`); dựng `src/rigging/StsLandingPinAndSlackController.js` (`179L`) + gắn hook `<= 4L` vào `StsSpreaderSeating.js` (`249L`) & `StsHeadblockAndTwistlock.js` (`240L`) chạy cho cả thao tác tay `/app/` lẫn Demo.
+  - [x] **Phần 3:** Thêm góc máy `CHASSIS_BOLSTER_SIGHTLINE` (`DemoShotGrammar.js` `142L`, `<= 0.22 rad/s`, tôn trọng Mouse Override), 2 âm thanh Web Audio CC0 `steel_bolster_graze` & `landing_pin_seat` (`DemoMechanicalAudioCues.js` `198L`), cầu nối `ChassisLandingDemoBridge.js` (`227L`) + hook `<= 4L` vào `DemoStsAndParabolicRunner.js` (`238L`), `DemoSmoothTransitions.js` (`249L`) & `TraitDrivenDemoRunner.js` (`240L`).
+  - [x] **Phần 4:** Kiểm chứng định lượng `test/physics_truth/l2_chassis_landing_interaction.test.js` (`178L`): `npm run test:physics` **44/44 PASS (`p95 = 3.219 ms <= 4.0 ms`)**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật @ `1920×1080`)**, `./scripts/auto_verify.ps1` **6/6 PASS (110/110 Vitest + Build + Dist Hygiene)**, `LOCK_DIFF_FILES = 0`.
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.2 — Production-Truth Bridge (Chặng 1–3: Pha 5A → 5G)
+
+- **STATUS:** `MERGED TO main (86e7f00) · TAG stable-v8.2-production-truth · LIVE safelift3d.com` — **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
   - [x] **Pha 5A:** Kiểm toán chống sửa ngưỡng (`V82_INTEGRITY_AUDIT.md`) + Determinism trình duyệt **`0/24` seed lệch** (`FINAL_V82` vs `FINAL_V82_R2`).
   - [x] **Pha 5B:** SSOT `src/core/ProductionColliderBuilder.js`, `l1_production_bridge.test.js` (`6/6 PASS`), Đo kép `V82_DUAL_PROBE_DIAGNOSTIC.md` (**`14/14` U1 = `0.0 mm`**), `0` contract 1-box thô trên `106/106` asset.
   - [x] **Pha 5C–5D:** Sửa gốc lệch Collider↔Mesh & `#8/#19/#101/#107`, sửa Oracle U3 Loại B được duyệt (`+6/-3L`) + Mutation Test `l4_oracle_u3_mutation.test.js` (`3/3 PASS`).

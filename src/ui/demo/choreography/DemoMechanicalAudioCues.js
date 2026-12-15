@@ -1,11 +1,13 @@
-// @purpose: 5 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_tension_creak, interlock_warn_beep)
+// @purpose: 7 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_tension_creak, interlock_warn_beep, steel_bolster_graze, landing_pin_seat)
 
 const VALID_CUES = Object.freeze([
   'hydraulic_flipper',
   'twistlock_clack',
   'air_suspension_hiss',
   'sling_tension_creak',
-  'interlock_warn_beep'
+  'interlock_warn_beep',
+  'steel_bolster_graze',
+  'landing_pin_seat'
 ]);
 
 function makeNoiseBuffer(ctx, durSec = 0.6) {
@@ -125,6 +127,44 @@ export function createDemoMechanicalAudioCues({ isMuted = null, win = typeof win
     });
   };
 
+  const synthSteelBolsterGraze = (c, now) => {
+    if (noiseBuf) {
+      const src = c.createBufferSource();
+      const bp = c.createBiquadFilter();
+      const gain = c.createGain();
+      src.buffer = noiseBuf;
+      bp.type = 'bandpass'; bp.frequency.setValueAtTime(1450, now); bp.Q.setValueAtTime(5.2, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+      src.connect(bp); bp.connect(gain); gain.connect(c.destination);
+      src.start(now); src.stop(now + 0.26);
+    }
+    const ring = c.createOscillator();
+    const rGain = c.createGain();
+    ring.type = 'triangle';
+    ring.frequency.setValueAtTime(310, now);
+    ring.frequency.exponentialRampToValueAtTime(185, now + 0.18);
+    rGain.gain.setValueAtTime(0.045, now);
+    rGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.20);
+    ring.connect(rGain); rGain.connect(c.destination);
+    ring.start(now); ring.stop(now + 0.21);
+  };
+
+  const synthLandingPinSeat = (c, now) => {
+    [0, 0.026, 0.054, 0.082].forEach((off, idx) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520 + idx * 35, now + off);
+      osc.frequency.exponentialRampToValueAtTime(165, now + off + 0.045);
+      gain.gain.setValueAtTime(0.055, now + off);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + off + 0.055);
+      osc.connect(gain); gain.connect(c.destination);
+      osc.start(now + off); osc.stop(now + off + 0.06);
+    });
+  };
+
   const play = (cueId, opts = {}) => {
     if (!VALID_CUES.includes(cueId)) return false;
     playHistory.push({ cueId, muted: checkMuted(), t: Date.now() });
@@ -139,6 +179,8 @@ export function createDemoMechanicalAudioCues({ isMuted = null, win = typeof win
       else if (cueId === 'air_suspension_hiss') synthAirSuspensionHiss(c, now, opts.massKg || 24000);
       else if (cueId === 'sling_tension_creak') synthSlingTensionCreak(c, now);
       else if (cueId === 'interlock_warn_beep') synthInterlockWarnBeep(c, now);
+      else if (cueId === 'steel_bolster_graze') synthSteelBolsterGraze(c, now);
+      else if (cueId === 'landing_pin_seat') synthLandingPinSeat(c, now);
       return true;
     } catch {
       return false;

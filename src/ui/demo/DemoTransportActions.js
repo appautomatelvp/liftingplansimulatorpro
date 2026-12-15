@@ -193,14 +193,20 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
 
   if (action === 'transportPrecisionSetDown' || action === 'transportSmoothSetDown') {
     let targetSupportY = Number.isFinite(params.targetSupportY) ? params.targetSupportY : (layout?.dropTarget?.y ?? 0);
+    let targetX = layout?.dropTarget?.x ?? Number(phy?.hookTarget?.x) ?? 0;
+    let targetZ = layout?.dropTarget?.z ?? Number(phy?.hookTarget?.z) ?? 0;
     if (params.rigId) {
       const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
       if (targetRig) {
         const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
         targetSupportY = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+        if (Array.isArray(targetRig.transform?.rigPos)) { targetX = targetRig.transform.rigPos[0]; targetZ = targetRig.transform.rigPos[2]; }
       }
     }
-    const started = transitions?.startPrecisionSetDown?.({ targetSupportY, durSec: params.durSec || 5.8 });
+    const useChassis = action === 'transportPrecisionSetDown' && transitions?.startChassisLanding && params.useChassisLanding !== false;
+    const started = useChassis
+      ? transitions.startChassisLanding({ targetType: params.targetType || (params.rigId ? 'trailer' : null), pointB: { x: targetX, y: targetSupportY, z: targetZ }, toSlot: params.rigId || null, durSec: params.durSec || 10.5 })
+      : transitions?.startPrecisionSetDown?.({ targetSupportY, durSec: params.durSec || 5.8 });
     if (!started && typeof win?.beginSmoothSetDown === 'function') win.beginSmoothSetDown();
     return { settingDown: Boolean(started || typeof win?.beginSmoothSetDown === 'function'), targetSupportY };
   }
