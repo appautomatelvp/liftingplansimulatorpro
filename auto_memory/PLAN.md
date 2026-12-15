@@ -35,7 +35,7 @@
   - Tạo **`src/ui/demo/choreography/TraitDrivenDemoRunner.js` (`<= 235L`):**
     - Đọc cấu hình hiện tại qua `resolveSimulationTraits` → biên dịch qua `compilePortDemoChoreography` → thực thi từng pha 60 FPS qua `DemoActuatorInterpolator`, `DemoShotGrammar`, `DemoMechanicalAudioCues`, `DemoTransportActions`; tiết lưu phụ đề song ngữ VI/EN `<= 10 Hz` trên `#demo-cinema-hud`; **Snapshot & Restore 100%** mọi trạng thái (Flippers, Twistlocks STS/Moóc, `stsAttachMode`, CoG, Ti Ben, thời tiết) khi kết thúc hoặc bấm `Esc` đột ngột.
 
-- [ ] **Bước 4 (Pha 3B) — Nối Hook Mỏng (`<= 6` dòng/file) vào Hệ Demo Hiện Có:**
+- [x] **Bước 4 (Pha 3B) — Nối Hook Mỏng (`<= 6` dòng/file) vào Hệ Demo Hiện Có:**
   - Gắn hook delegate siêu mỏng vào **`src/ui/demo/DemoDirector.js`** (≤ 6 dòng — ủy quyền `TraitDrivenDemoRunner` biên dịch & chạy pha + restore sạch khi `stop()`), **`src/ui/demo/DemoCameraRig.js`** (≤ 5 dòng — nhận shot grammar override từ `DemoShotGrammar`), **`src/ui/demo/DemoHudOverlay.js`** (≤ 4 dòng — đồng bộ tên chương & phụ đề SOP song ngữ). Giữ mọi file chỉnh sửa `< 245` dòng!
 
 - [ ] **Bước 5 (Pha 4) — Kiểm Chứng 10 Tổ Hợp Nghiệp Vụ, `npm run test:aaa` (`1920×1080`) & Đồng Bộ Bộ Nhớ v7.2:**

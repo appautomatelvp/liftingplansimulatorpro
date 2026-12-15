@@ -5,6 +5,7 @@ import { DEMO_CHAPTERS, DEMO_CUES, DEFAULT_DEMO_DURATION_SEC, resolveDemoScriptF
 import { createDemoSceneActions } from './DemoSceneActions.js';
 import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
+import { createTraitDrivenDemoRunner } from './choreography/TraitDrivenDemoRunner.js';
 
 export const DEMO_HUD_THROTTLE_MS = 100;
 
@@ -16,6 +17,7 @@ export function createDemoDirector({
   const cc0Audio = createCc0IndustrialAudio();
   const sceneActions = actions || createDemoSceneActions(runtime);
   const camRig = cameraRig || createDemoCameraRig();
+  const traitRunner = createTraitDrivenDemoRunner({ getState: () => getState(), getPhy: () => getPhy(), getWin: () => (typeof window !== 'undefined' ? window : null), sceneActions, isMuted: () => audioMode === 'muted' });
 
   let activeCues = cues, activeChapters = chapters, transportBranchActive = false, activeBranchId = 'open_yard', scriptDurationSec = DEFAULT_DEMO_DURATION_SEC;
   let active = false, paused = false, nextCueIdx = 0, currentCue = null, currentChapterIdx = 0;
@@ -78,7 +80,7 @@ export function createDemoDirector({
     const nextChap = cue.chapter ?? currentChapterIdx;
     if (nextChap !== currentChapterIdx) reclaimCameraForNewChapter(nextChap);
     currentCue = cue;
-    try { sceneActions.execute(cue.action, cue.params || {}); }
+    try { sceneActions.execute(cue.action, cue.params || {}); traitRunner.syncFromDirectorCue(cue); }
     catch (err) { console.error('❌ [DEMO - fireCue]: Lỗi thực thi hành động Showreel Demo', err); }
     if (cue.action === 'cutDynamicCable') {
       camRig.triggerImpactShake?.(cue.params?.shake || 0.24, 0.72);
@@ -100,6 +102,7 @@ export function createDemoDirector({
     active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
+    traitRunner.prepareForStart(scriptDurationSec);
 
     sceneActions.captureWorkspaceSnapshot?.(lastCtx);
     snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
@@ -144,7 +147,7 @@ export function createDemoDirector({
     const simAudio = typeof window !== 'undefined' ? window.simAudio : null;
     if (simAudio && prevMutedSimAudio !== null && typeof simAudio.setMuted === 'function') { simAudio.setMuted(prevMutedSimAudio); prevMutedSimAudio = null; }
     if (restore) {
-      try { (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
+      try { traitRunner.stopAndRestore(); (sceneActions.restoreWorkspaceSnapshot || sceneActions.restoreCleanWorkspace)?.(lastCtx); }
       catch (err) { console.error('❌ [DEMO - stop]: Lỗi khôi phục trạng thái gốc sau Demo', err); }
     }
     emitState(); return true;
@@ -163,6 +166,7 @@ export function createDemoDirector({
     const effCue = presetOv ? { ...baseCue, camPreset: presetOv, focusMode: presetOv === 'TWISTLOCK_MACRO' ? 'twistlock' : (presetOv === 'TOUCHDOWN_PRECISION' ? 'touchdown' : baseCue.focusMode) } : baseCue;
     return camRig.step({
       dt, paused, cue: effCue, beat: lastBeat,
+      shotOverride: traitRunner.getCurrentShotOverride({ userOverriding: userOverrideChapter === currentChapterIdx }),
       camera, controls, state: ctx?.state || getState(), phy: ctx?.phy || getPhy()
     });
   };
@@ -199,6 +203,7 @@ export function createDemoDirector({
         nextCueIdx++;
       }
       sceneActions.stepTransitions?.(dt);
+      traitRunner.step(dt, NaN);
       const act1End = activeChapters[1]?.tSec || 16.5;
       if (currentChapterIdx === 0 && t < act1End) {
         timeLapseAccum += dt;
@@ -218,7 +223,8 @@ export function createDemoDirector({
       onUpdate?.({
         timeSec: t, durationSec: duration, progress: duration > 0 ? Math.min(1, t / duration) : 0,
         bass: beat.bass, energy: beat.energy, isBeatHit: beat.isBeatHit, beatPulse: beatPulseDecay,
-        bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue
+        bars: beat.bars, chapterIndex: currentChapterIdx, cue: currentCue,
+        sopCaption: traitRunner.getThrottledCaption((getState()?.lang || 'vi') !== 'en')
       });
     }
     return true;
@@ -231,6 +237,7 @@ export function createDemoDirector({
     isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => activeChapters, getCues: () => activeCues,
     isTransportBranch: () => transportBranchActive,
-    getBranchId: () => activeBranchId
+    getBranchId: () => activeBranchId,
+    getTraitRunner: () => traitRunner
   };
 }

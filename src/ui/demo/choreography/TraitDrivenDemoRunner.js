@@ -192,8 +192,27 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     activePhaseIdx = -1;
   };
 
+  const syncFromDirectorCue = (cue) => {
+    if (!cue || !compiled?.traits) return false;
+    const { cargo, rigging, source, target } = compiled.traits;
+    const act = String(cue.action || '');
+    const massKg = cargo.massKg || 24000;
+    const matched = compiled.phases.find((p) => p.actIndex === (cue.chapter ?? 0)) || activePhase;
+    if (matched) activePhase = matched;
+    if (act === 'demoStsDockContainer' && rigging.hasFlippers) { actuators.setStsLandedAmber(false); actuators.startFlippers(0, 1.2); }
+    else if (act === 'demoStsReleaseSpreader' && rigging.hasFlippers) { actuators.startStsLock(false, 0.75); actuators.startFlippers(180, 1.2); }
+    else if (act === 'transportUnlockTwistlocks' && source.hasTrailerTwistlocks) actuators.scheduleStaggeredTrailerLocks({ rigId: cue.params?.rigId || 'A', targetLocked: false, staggerSec: 0.22 });
+    else if (act === 'transportParabolicTransferCycle' || act === 'demoParabolicLiftAndSeat') {
+      if (rigging.hasFlippers) { actuators.startStsLock(true, 0.85); pendingFlipperRetractSec = 0.72; }
+      if (rigging.hasRamshornSwivel) actuators.startRamshornSwivel(90, 2.4);
+      audioCues.play('air_suspension_hiss', { massKg });
+    } else if (act === 'pretension' || act === 'pretensionSmooth') audioCues.play('sling_tension_creak');
+    else if (act === 'transportPrecisionSetDown' && target.has3DofSuspension) audioCues.play('air_suspension_hiss', { massKg });
+    return true;
+  };
+
   return {
-    prepareForStart, executePhase, step, jumpToPhaseByAct,
+    prepareForStart, executePhase, syncFromDirectorCue, step, jumpToPhaseByAct,
     getCurrentShotOverride, getThrottledCaption, stopAndRestore,
     getCompiled: () => compiled,
     getActivePhase: () => activePhase,

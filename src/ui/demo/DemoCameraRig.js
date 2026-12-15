@@ -122,13 +122,13 @@ export function createDemoCameraRig() {
     return true;
   };
 
-  const step = ({ dt = 1 / 60, paused = false, cue = {}, beat = {}, camera = null, controls = null, state = null, phy = null } = {}) => {
+  const step = ({ dt = 1 / 60, paused = false, cue = {}, beat = {}, shotOverride = null, camera = null, controls = null, state = null, phy = null } = {}) => {
     const bass = clamp(Number(beat?.bass) || 0, 0, 1);
     const t = Number(beat?.timeSec) || 0;
-    const mode = cue?.camMode || 'fly';
-    const presetName = cue?.camPreset || 'HERO_LOW_SWEEP';
+    const mode = cue?.camMode || shotOverride?.camMode || 'fly';
+    const presetName = cue?.camPreset || shotOverride?.camPreset || 'HERO_LOW_SWEEP';
     const presetCfg = CAMERA_PRESET_TUNING[presetName] || CAMERA_PRESET_TUNING.HERO_LOW_SWEEP;
-    const baseRate = clamp(Math.abs(cue?.yawRate ?? 0.09), 0, 0.15);
+    const baseRate = clamp(Math.abs(cue?.yawRate ?? shotOverride?.yawRate ?? 0.09), 0, 0.15);
     const orbitDir = (cue?.orbitDir ?? (cue?.yawRate < 0 ? -1 : 1)) >= 0 ? 1 : -1;
 
     if (!paused) {
