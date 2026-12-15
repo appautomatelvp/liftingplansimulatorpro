@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-15 08:11 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 43ed28a feat(v7.2-p3a): add DemoShotGrammar (6 shots) and TraitDrivenDemoRunner (75 seconds ago)
-Tổng: 734 file, 137348 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-15 08:20 | Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit cuối: 160339e feat(v7.2-p3b): wire ultra-thin hooks into DemoDirector, DemoCameraRig, and DemoHudOverlay (9 minutes ago)
+Tổng: 735 file, 137541 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -658,7 +658,7 @@ Tổng: 734 file, 137348 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/app.css` | 1023 |  ⚠️>300 |
 | `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
 | `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
-| `src/styles/demo_cinematic.css` | 198 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
+| `src/styles/demo_cinematic.css` | 200 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100% vị trí bố cục cũ ⚠️>250 |
 | `src/styles/iso_anatomy_inspector.css` | 151 | Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout |
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
@@ -671,10 +671,10 @@ Tổng: 734 file, 137348 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/ContainerAnatomyInspectorUi.js` | 240 | Giao diện Interactive Anatomy Inspector (Hover 30Hz né Bounding Box >=36px + SVG Leader Line + Giải mã Mod-11 + Đổi tem/Seal động + ISO Callout) cho /academy/ & /app/ |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
-| `src/ui/demo/choreography/DemoActuatorInterpolator.js` | 200 | Bộ nội suy truyền động thủy lực & cơ khí 60 FPS Zero-Alloc cho Demo AAA (Flippers 1.2s giảm chấn, Gù STS 3 màu LED 0.85s, Gù Moóc lệch nhịp FL+FR→RL+RR, kẹt góc RR & Ramshorn) |
+| `src/ui/demo/choreography/DemoActuatorInterpolator.js` | 202 | Bộ nội suy truyền động thủy lực & cơ khí 60 FPS Zero-Alloc cho Demo AAA (Flippers 1.2s giảm chấn, Gù STS 3 màu LED 0.85s, Gù Moóc lệch nhịp FL+FR→RL+RR, kẹt góc RR & Ramshorn) |
 | `src/ui/demo/choreography/DemoMechanicalAudioCues.js` | 156 | 5 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_tension_creak, interlock_warn_beep) |
 | `src/ui/demo/choreography/DemoShotGrammar.js` | 127 | Ngữ pháp quay phim điện ảnh 6 cỡ cảnh có mục đích cho Demo v7.2 (tự tính từ Box3 thật Container/STS/Moóc A&B, giới hạn xoay <=0.22 rad/s, Zero-Alloc & tôn trọng Mouse Override) |
-| `src/ui/demo/choreography/TraitDrivenDemoRunner.js` | 222 | Bộ chạy Demo tự phối hợp hướng tập tính SOP v7.2 (60 FPS Zero-Alloc, phụ đề VI/EN <=10Hz, âm thanh cơ khí CC0, phục hồi 100% khi dừng/Esc) |
+| `src/ui/demo/choreography/TraitDrivenDemoRunner.js` | 225 | Bộ chạy Demo tự phối hợp hướng tập tính SOP v7.2 (60 FPS Zero-Alloc, phụ đề VI/EN <=10Hz, âm thanh cơ khí CC0, phục hồi 100% khi dừng/Esc) |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback headless) |
 | `src/ui/demo/DemoCameraRig.js` | 235 | Bộ điều khiển Camera Điện ảnh v5.6 (6 Góc Quay Điện Ảnh: HERO_LOW_SWEEP, TWISTLOCK_MACRO, TECH_INSPECT_ORBIT, TRANSFER_CHASE_TRACK, TOUCHDOWN_PRECISION, STORM_IMPACT_DRAMATIC + Frustum-Fit Box3) |
 | `src/ui/demo/DemoDirector.js` | 243 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
@@ -809,6 +809,7 @@ Tổng: 734 file, 137348 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v61_cargo_datum_truck_physics_autocontrast_16x9.test.js` | 193 | Golden Tests v6.1 kiểm chứng Điểm nâng Cargo-Centric (STS ↔ Hook + Unlock Interlock), Nhún 3-DOF độc lập Xe A/B, Auto-Contrast WCAG & Bố cục Full-Width 16:9 |
 | `test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` | 146 | Golden Tests v6.2 kiểm chứng Mở/Khóa Gù Moóc Xe A/B + 4 góc + chặn mở khi treo, Khóa tương thích moóc 40/45ft, Demo Hồi 4 STS 4 cáp & Cinema Demo HUD |
 | `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` | 197 | Chaos Monte-Carlo Golden Tests v7.0 (50 hạt giống ngẫu nhiên seed=1..50 trong Rapier3D WASM, UniversalSocketAndLockGraph ISO 1161 250kN, N-body Contact Pairs & Black-Box Scorer) |
+| `test/v72_trait_driven_port_demo_choreography.test.js` | 186 | Kiểm chứng định lượng 10 tổ hợp nghiệp vụ cảng SOP v7.2, bộ nội suy AAA, âm thanh CC0, ngữ pháp 6 cỡ cảnh & phục hồi 100% khi Esc |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 37 |  |
 | `tools/ground-bearing-pressure/index.html` | 36 |  |

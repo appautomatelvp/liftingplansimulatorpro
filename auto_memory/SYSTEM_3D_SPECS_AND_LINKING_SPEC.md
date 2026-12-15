@@ -1,7 +1,20 @@
-# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v7.1.1 (AAA WATCHDOG 1920×1080 & 0 VI PHẠM 6 LUẬT VẬT LÝ)
+# BẢNG TỔNG HỢP THÔNG SỐ TOÀN BỘ VẬT THỂ 3D, QUY TẮC TỶ LỆ & LIÊN KẾT HỆ THỐNG — SAFELIFT3D v7.2 (TRAIT-DRIVEN PORT SOP DEMO CHOREOGRAPHY)
 
-> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-15`, nhánh `feat/safelift3d-v7-1-aaa-watchdog-test-audit`).
+> **Tài liệu kiểm toán chuẩn chân lý** (đồng bộ trực tiếp từ mã nguồn & JSON runtime ngày `2026-12-15`, nhánh `feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography`).
 > Mọi kích thước đều tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**.
+
+---
+
+## 0I. TÓM TẮT CẬP NHẬT CHUẨN HÓA v7.2 (HỆ THỐNG DEMO HƯỚNG TẬP TÍNH CHUẨN NGHIỆP VỤ CẢNG SOP, VẬT LÝ GAME AAA & ĐẠO DIỄN ĐIỆN ẢNH)
+- **Sổ Đăng Ký Tập Tính 4 Trục & Trình Biên Dịch Quy Trình Cảng SOP (`src/core/demo/EntityTraitRegistry.js`, `src/core/demo/PortSopChoreographyCompiler.js` — thuần SI `0 DOM / 0 Three.js`):**
+  - Trích xuất đủ 4 trục (`Cargo`, `Rigging`, `Support/Vehicle A&B`, `WeightFeelProfile` giảm `40%` gia tốc/jerk chống sóng sánh cho ISO Tank/bồn lỏng, Check-Lift `0.50–0.90 s` tỷ lệ theo khối lượng thực).
+  - Tự động biên dịch trình tự SOP chuẩn hóa `tNorm ∈ [0, 1]` cho **4 nhánh nghiệp vụ** (`A_STS_DIRECT`, `B_STS_OHF` kiểm chứng tĩnh không `+2.0 m`, `C_FLEXIBLE_RIGGING` gồm `sts_cable`/`SL-CHB65` xoay Ramshorn/Spreader/Basket/Slings cấm tuyệt đối gọi Flipper, `D_DUAL_HOOK_UPEND` dựng đứng `0°→90°` giữ đuôi `> 0.35 m`), tự bỏ qua mở/khóa gù moóc với `PORT_BOMB_CART_45FT`/`SPMT`, tự chèn `TIPPER_LOWER_VERIFY` cho `CONTAINER_TIPPER_40FT`, và sinh pha sự cố ngữ cảnh (`JAMMED_CORNER_RR_RECOVERY` khi có moóc gù vs `WIND_AND_CABLE_EVENT` trên bãi trống).
+- **Cơ Cấu Truyền Động Mượt Game AAA & 5 Âm Thanh Cơ Khí CC0 (`src/ui/demo/choreography/DemoActuatorInterpolator.js`, `DemoMechanicalAudioCues.js`):**
+  - Nội suy thủy lực mượt `hydraulicEase` Zero-Alloc 60 FPS: Flippers `1.2 s` giảm chấn cuối hành trình (`0°↔180°`), Gù STS + LED 3 trạng thái (`RED 0° → AMBER LANDED <= 3 mm → GREEN 90°` trong `0.85 s`), Gù Moóc A/B mở lệch nhịp công nhân (`FL+FR → RL+RR`, `0.22 s`) + khoan kẹt 1 góc `RR`, xoay móc Ramshorn `SL-CHB65`.
+  - 5 hiệu ứng âm thanh thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute): `hydraulic_flipper`, `twistlock_clack`, `air_suspension_hiss` (tỷ lệ `massKg`), `sling_tension_creak`, `interlock_warn_beep`.
+- **Ngữ Pháp Quay Phim 6 Cỡ Cảnh & Bộ Chạy Tự Phối Hợp (`src/ui/demo/choreography/DemoShotGrammar.js`, `TraitDrivenDemoRunner.js` + hook mỏng `DemoDirector.js`, `DemoCameraRig.js`, `DemoHudOverlay.js`):**
+  - 6 cỡ cảnh đo từ `Box3` thật (`ESTABLISHING_HERO`, `FLIPPER_TWISTLOCK_MACRO`, `BOGIE_WEIGHT_LOW`, `PARABOLIC_CHASE`, `BOLSTER_SIGHTLINE_PRECISION`, `DEPARTURE_PULLBACK`), giới hạn xoay `<= 0.22 rad/s`, giữ nguyên Section-Scoped Mouse Override, phụ đề nghiệp vụ song ngữ VI/EN tiết lưu `<= 10 Hz` & Snapshot/Restore 100% khi thoát `Esc`.
+  - Xanh **10 tổ hợp nghiệp vụ SOP** (`test/v72_trait_driven_port_demo_choreography.test.js`: `8/8` PASS) + **`npm run test:aaa` 4/4 PASS (`0` vi phạm 6 Luật AAA ở `1920×1080`)** + **`0` chạm `[LOCK-01..06]`**.
 
 ---
 

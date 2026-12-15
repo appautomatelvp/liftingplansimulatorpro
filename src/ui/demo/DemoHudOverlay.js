@@ -147,7 +147,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
     if (!lastState.active || !info) return;
     if (progressFill) progressFill.style.width = `${(info.progress * 100).toFixed(2)}%`;
     if (timeEl) timeEl.textContent = `${formatClock(info.timeSec)} / ${formatClock(info.durationSec)}`;
-    if (captionEl && info.sopCaption) captionEl.textContent = info.sopCaption;
+    if (captionEl && info.sopCaption && captionEl.textContent !== info.sopCaption) captionEl.textContent = info.sopCaption;
     hudEl.classList.toggle('beat-hit', Boolean(info.beatPulse > 0.45));
     if (info.bars && eqBars.length) {
       for (let i = 0; i < eqBars.length; i++) {

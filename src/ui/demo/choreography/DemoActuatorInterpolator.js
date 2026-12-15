@@ -114,7 +114,9 @@ export function createDemoActuatorInterpolator({ getState, getPhy, getWin, audio
       flipperJob.elapsed = Math.min(flipperJob.duration, flipperJob.elapsed + safeDt);
       const u = hydraulicEase(flipperJob.elapsed / flipperJob.duration);
       const deg = flipperJob.startDeg + (flipperJob.targetDeg - flipperJob.startDeg) * u;
-      applyStsLive({ flippersDeg: deg });
+      if (Math.abs(deg - currentFlipperDeg) >= 0.5 || flipperJob.elapsed >= flipperJob.duration) {
+        applyStsLive({ flippersDeg: deg });
+      }
       if (flipperJob.elapsed >= flipperJob.duration) flipperJob = null;
     }
 

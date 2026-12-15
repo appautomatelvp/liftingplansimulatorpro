@@ -201,7 +201,10 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     if (matched) activePhase = matched;
     if (act === 'demoStsDockContainer' && rigging.hasFlippers) { actuators.setStsLandedAmber(false); actuators.startFlippers(0, 1.2); }
     else if (act === 'demoStsReleaseSpreader' && rigging.hasFlippers) { actuators.startStsLock(false, 0.75); actuators.startFlippers(180, 1.2); }
-    else if (act === 'transportUnlockTwistlocks' && source.hasTrailerTwistlocks) actuators.scheduleStaggeredTrailerLocks({ rigId: cue.params?.rigId || 'A', targetLocked: false, staggerSec: 0.22 });
+    else if (act === 'transportUnlockTwistlocks' && source.hasTrailerTwistlocks) {
+      const rigSt = getWin?.()?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.()?.rigs?.[cue.params?.rigId || 'A'];
+      if (rigSt && rigSt.status === 'LOCKED') actuators.scheduleStaggeredTrailerLocks({ rigId: cue.params?.rigId || 'A', targetLocked: false, staggerSec: 0.22 });
+    }
     else if (act === 'transportParabolicTransferCycle' || act === 'demoParabolicLiftAndSeat') {
       if (rigging.hasFlippers) { actuators.startStsLock(true, 0.85); pendingFlipperRetractSec = 0.72; }
       if (rigging.hasRamshornSwivel) actuators.startRamshornSwivel(90, 2.4);

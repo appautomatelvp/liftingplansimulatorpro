@@ -195,4 +195,6 @@ body.software-webgl #demo-cinema-hud,
 body.software-webgl #sl-smart-rigging-dock {
   backdrop-filter: none !important;
   background: rgba(10, 13, 19, 0.92);
+  transition: none !important;
 }
+body.software-webgl #demo-cinema-hud * { transition: none !important; }

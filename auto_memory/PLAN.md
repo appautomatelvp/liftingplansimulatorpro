@@ -1,6 +1,6 @@
 # SafeLift3D v7.2 — Hệ Thống Demo Hướng Tập Tính Chuẩn Nghiệp Vụ Cảng Biển, Vật Lý Game AAA & Đạo Diễn Điện Ảnh (Trait-Driven Port SOP Choreography)
 
-- **STATUS:** `ACTIVE` (Chờ Founder gõ `làm tiếp` để thực thi liên hoàn Bước 1 → Bước cuối).
+- **STATUS:** `DONE` (Hoàn tất 5/5 Bước v7.2 — `test/v72_trait_driven_port_demo_choreography.test.js` `8/8` PASS cho 10 tổ hợp SOP, `npm run test:aaa` `4/4 PASS (0 vi phạm)` ở `1920×1080`, `auto_verify.ps1` xanh toàn bộ cổng, `LOCK_DIFF_FILES=0`).
 - **Nhánh thực thi:** `feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography` (tách sạch từ v7.1.1 `5714ebb`, đã chạy `./scripts/auto_backup.ps1`).
 - **Quyền `[LOCK]`:** **0 chạm tuyệt đối `[LOCK-01..06]`** (`src/core/physics-world/*`, `src/core/standards/*`, `src/core/CraneLoadChartEngine.js`, `firestore.rules`, `src/sim/manifest.js`, `src/utils/*`, `src/seo/mini_tools_engine.js`, `test/seo_mini_tools.test.js`).
 - **Ràng buộc bất biến:**
@@ -38,7 +38,7 @@
 - [x] **Bước 4 (Pha 3B) — Nối Hook Mỏng (`<= 6` dòng/file) vào Hệ Demo Hiện Có:**
   - Gắn hook delegate siêu mỏng vào **`src/ui/demo/DemoDirector.js`** (≤ 6 dòng — ủy quyền `TraitDrivenDemoRunner` biên dịch & chạy pha + restore sạch khi `stop()`), **`src/ui/demo/DemoCameraRig.js`** (≤ 5 dòng — nhận shot grammar override từ `DemoShotGrammar`), **`src/ui/demo/DemoHudOverlay.js`** (≤ 4 dòng — đồng bộ tên chương & phụ đề SOP song ngữ). Giữ mọi file chỉnh sửa `< 245` dòng!
 
-- [ ] **Bước 5 (Pha 4) — Kiểm Chứng 10 Tổ Hợp Nghiệp Vụ, `npm run test:aaa` (`1920×1080`) & Đồng Bộ Bộ Nhớ v7.2:**
+- [x] **Bước 5 (Pha 4) — Kiểm Chứng 10 Tổ Hợp Nghiệp Vụ, `npm run test:aaa` (`1920×1080`) & Đồng Bộ Bộ Nhớ v7.2:**
   - Tạo **`test/v72_trait_driven_port_demo_choreography.test.js` (`<= 230L`)** kiểm chứng đủ **10 tổ hợp nghiệp vụ** (STS Direct 45G1 + Skeleton A↔B; STS + Bomb Cart bỏ gù moóc; STS + OHF + 42P3 OOG; STS Cable + ISO Tank 22T6 giảm 40% slosh & 0 Flipper; SL-CHB65 Ramshorn Swivel; Spreader + 4 cáp + Flatbed; Basket + Ống OOG trên đà gỗ; Dual-Hook Upending 0°→90°; Tipper 40ft kiểm tra hạ phẳng 0°; Pha sự cố thông minh `JAMMED_CORNER_RR_RECOVERY` vs `WIND_AND_CABLE_EVENT`).
   - Chạy **`npm run test:aaa`** (Playwright Chromium `1920×1080`) đạt **4/4 PASS (`0` vi phạm 6 Luật AAA)**.
   - Chạy **`./scripts/auto_verify.ps1`** xanh toàn bộ cổng, xác minh `LOCK_DIFF_LINES=0`, cập nhật `SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_log.ps1`, `auto_map.ps1`, `auto_handoff.ps1` rồi chốt commit sạch trên nhánh `feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography`.
