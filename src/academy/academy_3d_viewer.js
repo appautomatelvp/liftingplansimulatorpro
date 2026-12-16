@@ -144,7 +144,7 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
       if (modelRoot) { scene.remove(modelRoot); disposeSceneTree(modelRoot); }
       if (cageObj) { scene.remove(cageObj); disposeSceneTree(cageObj); }
       modelRoot = gltf.scene;
-      stripContainerWeathering(modelRoot);
+      stripContainerWeathering(modelRoot, spec);
       cageObj = mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRoot, showCage, { keepCamera });
       selectedColor = resolveSmartColorForContext({ category: spec.category, currentColor: selectedColor, bgMode: 'dark' });
       applyContainerPaintAndContrast(modelRoot, selectedColor, { category: spec.category, tankFrameOnly: !!spec.tankFrameOnly });

@@ -1,5 +1,6 @@
 // @purpose: Bộ giải mã thuần SI chuẩn ISO 6346 (11 ký tự + bảng Mod-11 từng bước, 4 ký tự Size/Type cho đủ 35 mã ISO & đối chiếu tải trọng kg/lb, 0 DOM/Three.js)
 import { getIsoContainerSpec } from './IsoContainerCatalog.js';
+import { resolveCanonicalIsoSpec, hasEnclosedCubicCapacity } from './IsoMarkingEligibilityPolicy.js';
 
 const KG_TO_LB = 2.2046226218;
 const M3_TO_FT3 = 35.3146667215;
@@ -142,14 +143,17 @@ export function decodeIsoSizeTypeCode(isoCode) {
 }
 
 export function computeOperationalRatings(specOrCode) {
-  const spec = typeof specOrCode === 'string' ? getIsoContainerSpec(specOrCode) : specOrCode;
+  const spec = resolveCanonicalIsoSpec(specOrCode);
   const maxGrossKg = Math.round((Number(spec?.maxGrossT) || 30.48) * 1000);
   const tareKg = Math.round((Number(spec?.tareT) || 2.25) * 1000);
   const payloadKg = Math.max(0, maxGrossKg - tareKg);
+  const enclosedCube = hasEnclosedCubicCapacity(spec);
   const intDims = spec?.int || { L: 5.898, W: 2.352, H: 2.393 };
-  const rawCube = spec?.category === 'tank'
-    ? Math.PI * Math.pow((Number(spec?.tankDiameterM) || 2.15) * 0.45, 2) * (Number(intDims.L) || 5.5)
-    : (Number(intDims.L) || 0) * (Number(intDims.W) || 0) * (Number(intDims.H) || 0);
+  const rawCube = !enclosedCube
+    ? 0
+    : (spec?.category === 'tank'
+      ? Math.PI * Math.pow((Number(spec?.tankDiameterM) || 2.15) * 0.45, 2) * (Number(intDims.L) || 5.5)
+      : (Number(intDims.L) || 0) * (Number(intDims.W) || 0) * (Number(intDims.H) || 0));
   const cubeM3 = +Math.max(0, rawCube).toFixed(1);
 
   return {
@@ -161,12 +165,13 @@ export function computeOperationalRatings(specOrCode) {
     payloadLb: Math.round(payloadKg * KG_TO_LB),
     cubeM3,
     cubeFt3: Math.round(cubeM3 * M3_TO_FT3),
+    hasEnclosedCube: enclosedCube,
     consistentMass: maxGrossKg === tareKg + payloadKg
   };
 }
 
 export function buildFullIso6346Profile({ isoCode = '22G1', containerId = null, spec = null } = {}) {
-  const resolvedSpec = spec || getIsoContainerSpec(isoCode);
+  const resolvedSpec = resolveCanonicalIsoSpec(spec || isoCode);
   const code = resolvedSpec?.isoCode || String(isoCode || '22G1').toUpperCase();
   const idStr = containerId || buildDefaultContainerId(code);
   return {

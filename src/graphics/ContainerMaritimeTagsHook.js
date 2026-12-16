@@ -1,6 +1,8 @@
 // @purpose: Gắn Stencil cửa sau 4 khoang, Single-Source-of-Truth diệt trùng tem/EMPTY LIFT ONLY, dán trụ 24×8 & chỏm cầu 12×12 ISO Tank & chống race condition (/app/ & /academy/)
 import { TAG_LIBRARY_BASE_URL, resolveMaritimeTagTarget, computeAutoPlacementSlots, isIsoTankTarget } from '../core/SafeLiftTagCatalog.js';
 import { generateCompliantContainerTags, resolveUnNumberForImdg } from '../core/MaritimeTagRandomizer.js';
+import { isTagEligibleForIsoContainer, sanitizeOpenDeckPlacementSlot } from '../core/IsoMarkingEligibilityPolicy.js';
+import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
 import { collectContainerSurfaceMeshes } from './CurvedSurfaceDecalHelper.js';
 import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
@@ -120,6 +122,7 @@ export function attachMaritimeTagsToContainer({
   clearMaritimeTagsFromParent(parentGroup);
 
   const doorInfo = applyIsoDoorStencils({ THREE, surfaceRoot: hostSurfaceRoot, spec, paintHex, maxAnisotropy });
+  const markAudit = sanitizeBakedIsoContainerMarkings(hostSurfaceRoot, spec, { collapsed });
   const bakedInfo = inspectBakedContainerMarkings(hostSurfaceRoot);
   const tankGeo = spec.category === 'tank' ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin }) : null;
   if (tankGeo) hostSurfaceRoot.userData.isoTankGeo = tankGeo;
@@ -144,20 +147,31 @@ export function attachMaritimeTagsToContainer({
     const sizedSpec = { ...spec, ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: effH } };
     const plan = generateCompliantContainerTags({
       isoSpec: sizedSpec, catalog: data.catalog, placementMatrix: data.matrix,
-      seed, isDangerousGoods: customImdgId === null ? false : (customImdgId ? true : isDangerousGoods), collapsed, verticalOrigin
+      seed, isDangerousGoods: customImdgId === null ? false : (customImdgId ? true : isDangerousGoods), collapsed, verticalOrigin,
+      hasPhysicalForkliftPockets: markAudit.hasPhysicalForkliftPockets
     });
     let placements = [...plan.placements];
-    const activeImdgId = customImdgId !== undefined ? customImdgId : plan.primaryImdgId;
+    const activeImdgId = (customImdgId !== undefined && (!customImdgId || isTagEligibleForIsoContainer({ tagId: customImdgId, spec: sizedSpec, hasPhysicalForkliftPockets: markAudit.hasPhysicalForkliftPockets, collapsed })))
+      ? customImdgId
+      : plan.primaryImdgId;
     const activeUn = activeImdgId ? resolveUnNumberForImdg(activeImdgId, '', seed) : plan.resolvedUnNumber;
 
     if (customImdgId !== undefined) {
       placements = placements.filter((p) => p.item.category !== '01_imdg_placards');
-      if (customImdgId) {
-        const swapItem = data.catalog.items.find((i) => i.id === customImdgId);
+      if (activeImdgId) {
+        const swapItem = data.catalog.items.find((i) => i.id === activeImdgId);
         const tk = resolveMaritimeTagTarget(sizedSpec, data.matrix);
-        if (swapItem) computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin }).forEach((slot) => placements.push({ item: swapItem, slot, resolvedUnNumber: activeUn }));
+        if (swapItem) {
+          computeAutoPlacementSlots(sizedSpec.ext, tk, swapItem, data.matrix, { verticalOrigin }).forEach((rawSlot) => {
+            const slot = sanitizeOpenDeckPlacementSlot(rawSlot, sizedSpec, { verticalOrigin, collapsed });
+            if (slot) placements.push({ item: swapItem, slot, resolvedUnNumber: activeUn });
+          });
+        }
       }
     }
+    placements = placements.filter((p) => isTagEligibleForIsoContainer({
+      tagId: p.item.id, spec: sizedSpec, activeImdgId, hasPhysicalForkliftPockets: markAudit.hasPhysicalForkliftPockets, collapsed
+    }));
     placements = filterDeduplicatedPlacements(placements, bakedInfo);
 
     const placer = getSharedPlacer();

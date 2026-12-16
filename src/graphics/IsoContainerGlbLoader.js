@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
+import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
 
 const MAX_CACHE_ENTRIES = 6;
 const GLB_ASSET_VERSION = 'v8';
@@ -62,8 +63,9 @@ const WEATHERING_TEXTURES = ['map', 'roughnessMap', 'metalnessMap', 'normalMap',
  * Strips baked rust, grime, and dust weathering maps from ISO container GLBs
  * for a crisp factory-new studio finish and smoother 60 FPS GPU rendering.
  */
-export function stripContainerWeathering(root) {
+export function stripContainerWeathering(root, specOrUrl = null) {
   if (!root) return root;
+  sanitizeBakedIsoContainerMarkings(root, specOrUrl);
   let cleanBodyColor = null;
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
@@ -117,7 +119,7 @@ function normalizeParsedGlb(rawScene, url = '') {
   const root = new THREE.Group();
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
-  stripContainerWeathering(root);
+  stripContainerWeathering(root, url);
   decomposeHollowContainerMeshes(THREE, rawScene, /OpenTop|22U1|42U1|45U1|28U1/i.test(String(url)));
 
   // Align long axis to X if model was exported along Z
@@ -189,8 +191,11 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
   clone.updateMatrixWorld(true);
 
   const scaledDeckTopY = Number.isFinite(entry.measuredDeckTopY) ? (entry.measuredDeckTopY * sy) : null;
+  clone.userData.hasPhysicalForkliftPockets = Boolean(entry.scene?.userData?.hasPhysicalForkliftPockets);
+  clone.userData.isoMarkingAudit = entry.scene?.userData?.isoMarkingAudit || null;
   clone.userData.isoGlbMeta = {
     measuredDeckTopY: scaledDeckTopY,
+    hasPhysicalForkliftPockets: clone.userData.hasPhysicalForkliftPockets,
     scale: { x: sx, y: sy, z: sz },
     rawSize: { x: entry.rawSize.x, y: entry.rawSize.y, z: entry.rawSize.z }
   };

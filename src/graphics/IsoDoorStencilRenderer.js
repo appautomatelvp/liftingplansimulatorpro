@@ -1,5 +1,6 @@
 // @purpose: Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (lề phải >=55mm chống cắt Check Digit, WCAG 2.1)
 import { buildFullIso6346Profile } from '../core/Iso6346Decoder.js';
+import { hasRearDoorsForStencils, isHighCubeEligibleIsoSpec, hasEnclosedCubicCapacity } from '../core/IsoMarkingEligibilityPolicy.js';
 import { measureDoorPivotHardware, computeIsoDoorBayLayout } from './IsoDoorGeometryLayout.js';
 
 export { measureDoorPivotHardware, computeIsoDoorBayLayout };
@@ -114,11 +115,12 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
     ctx.font = `900 ${Math.round(h100 * 0.94)}px "Consolas", "Arial Narrow", monospace`;
     ctx.fillText(profile.sizeType.isoCode, sU, yToV(sizeY));
 
+    const showCube = hasEnclosedCubicCapacity(profile.spec);
     const rows = [
       ['MAX. GROSS', `${fmtNum(profile.ratings.maxGrossKg)} KG`, `${fmtNum(profile.ratings.maxGrossLb)} LB`],
       ['TARE', `${fmtNum(profile.ratings.tareKg)} KG`, `${fmtNum(profile.ratings.tareLb)} LB`],
       ['PAYLOAD', `${fmtNum(profile.ratings.payloadKg)} KG`, `${fmtNum(profile.ratings.payloadLb)} LB`],
-      ['CU. CAP.', `${profile.ratings.cubeM3.toFixed(1)} CU.M`, `${fmtNum(profile.ratings.cubeFt3)} CU.FT`]
+      ['CU. CAP.', showCube ? `${profile.ratings.cubeM3.toFixed(1)} CU.M` : '—', showCube ? `${fmtNum(profile.ratings.cubeFt3)} CU.FT` : '']
     ];
     rows.forEach(([lbl, v1, v2], idx) => {
       const yRow = hw.maxY - 0.72 - idx * 0.165;
@@ -156,7 +158,7 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
 }
 
 export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e40af', containerId = null, maxAnisotropy = 4 } = {}) {
-  if (!THREE || !surfaceRoot || !spec) return null;
+  if (!THREE || !surfaceRoot || !spec || !hasRearDoorsForStencils(spec)) return null;
   let doorLeft = null, doorRight = null;
   surfaceRoot.traverse((o) => {
     if (!doorLeft && /door_left_pivot/i.test(o.name || '')) doorLeft = o;
@@ -172,7 +174,7 @@ export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e
   const leftHw = measureDoorPivotHardware(THREE, doorLeft, true);
   const rightHw = measureDoorPivotHardware(THREE, doorRight, false);
   const profile = buildFullIso6346Profile({ isoCode: spec.isoCode, containerId, spec });
-  const layout = computeIsoDoorBayLayout({ leftHw, rightHw, isHighCube: profile.sizeType.isHighCube });
+  const layout = computeIsoDoorBayLayout({ leftHw, rightHw, isHighCube: isHighCubeEligibleIsoSpec(spec) });
   layout.checkDigitRightMarginM = computeBayR2SerialBoxMetrics({ bayR2: layout.bayR2 }).rightMarginM;
   const ink = pickContrastInk(paintHex);
 

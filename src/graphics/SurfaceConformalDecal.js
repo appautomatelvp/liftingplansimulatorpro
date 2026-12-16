@@ -190,8 +190,9 @@ export function inspectBakedContainerMarkings(surfaceRoot) {
   const res = { hasBakedHcTri: false, hasBakedHcTape: false, hasBakedEmptyLift: false, hiddenLegacyCsc: 0, liftedValleyMeshes: 0 };
   if (!surfaceRoot) return res;
   surfaceRoot.traverse((o) => {
-    if (!o.isMesh) return;
-    const matList = Array.isArray(o.material) ? o.material : [o.material];
+    if (!o.isMesh || !o.visible) return;
+    const matList = (Array.isArray(o.material) ? o.material : [o.material]).filter((m) => m && m.visible !== false);
+    if (!matList.length) return;
     const sig = `${o.name || ''} ${matList.map((m) => m?.name || '').join(' ')}`;
     if (/hc_tri|hc_triangle|hc_albedo/i.test(sig)) res.hasBakedHcTri = true;
     if (/retro_hc_tape|hc_tape/i.test(sig)) res.hasBakedHcTape = true;

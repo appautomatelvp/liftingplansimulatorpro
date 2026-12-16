@@ -4,7 +4,7 @@
 
 ## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
 
-- [ ] **Chặng 1 — Chuẩn hóa Tuyệt đối Tem Mác, Ký hiệu & Chữ trên 35 Mã Container ISO (46 `.glb`) theo Hình học Thật:**
+- [x] **Chặng 1 — Chuẩn hóa Tuyệt đối Tem Mác, Ký hiệu & Chữ trên 35 Mã Container ISO (46 `.glb`) theo Hình học Thật:**
   - `src/core/IsoMarkingEligibilityPolicy.js` (`< 210L`, thuần SI): Cổng lỗ càng xe nâng (`Forklift Pocket Gate`: cấm tuyệt đối trên `40/45ft`, Tank, Platform & mọi `.glb` không có hốc lỗ càng vật lý), cổng High-Cube (`ext.H >= 2.89 m`), luật IMDG × Tank (`22T8` chỉ Class 2, cấm `FOODSTUFFS × IMDG`), luật Reefer, Flat Rack/Platform (0 cửa sau lơ lửng, `CU. CAP. = —`), đọc thông số cửa sau & CSC 1:1 từ `IsoContainerCatalog`.
   - `src/graphics/IsoBakedMarkingSanitizer.js` (`< 190L`): Quét hình học dầm đáy `.glb` xác định `hasPhysicalForkliftPockets`, ẩn sạch mesh/decal nướng sẵn sai thực tế (`FORKLIFT` trên `40/45ft` hoặc HC sai chiều cao) ở cả `/app/` & `/academy/`.
   - Kiểm chứng & Commit Chặng 1: `test/v92_iso_markings_and_forklift_gate.test.js` + `auto_check.ps1`.
