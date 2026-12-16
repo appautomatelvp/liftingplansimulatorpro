@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 22:56 | Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit cuối: e1c3243 fix(v9.2): weld twistlocks 0mm to sprung chassis, sync whole-trailer squat & dual-valve damping (stage 2/3) (35 minutes ago)
+Cập nhật: 2026-12-16 23:04 | Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit cuối: 3aeb151 feat(v9.2): smooth trilinear FBM clouds, GTAO clutter/phase sync + SMAA, and spawn/swap prewarm (45.9 FPS) (9 minutes ago)
 Tổng: 893 file, 194086 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
