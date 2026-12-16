@@ -29,6 +29,7 @@ import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController
 import { initTrailerTwistlockQuickBar } from '../ui/TrailerTwistlockQuickBar.js';
 import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
 import { initContextualControlConsolidator } from '../ui/ContextualControlConsolidator.js';
+import '../styles/tactical_ui_v9.css';
 import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
 import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
