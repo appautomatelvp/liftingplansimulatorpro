@@ -2,6 +2,7 @@
 import { memberCatalog, memberStore, memberSpec, memberDiameter } from './BeamCatalogAndMass.js';
 import { isStsOhfActive } from '../../../core/OhfSpecs.js';
 import { getStsEquipmentMassSummary, normalizeStsFleet } from '../../../core/sts/StsSuiteSpecs.js';
+import { computeTrueSuspendedMassChain } from '../../../core/RealisticMassAndLoadChainPolicy.js';
 
 function resolveStsStateMassKg(state) {
     const fleet = state?.stsFleetFamily
@@ -138,18 +139,23 @@ export function computeRiggingMassBreakdown(deps) {
 
     const hookBlockSelfKg = (state.gear && state.gear.hook && state.gear.hook.massKg != null) ? state.gear.hook.massKg : 380;
     const hoistLineKg = 4 * 1.65 * Math.max(2.0, 22.0 - (phy.hookPos ? phy.hookPos.y : 8.5));
+    const chainSync = computeTrueSuspendedMassChain({
+        ...state, cargoMassKg: (Number(state.weight) || 22) * 1000,
+        slingsMassKg: slingsKg, shacklesMassKg: shacklesKg, gear: state.gear
+    });
     const beamMassT = beamMassKg / 1000;
     const slingsMassT = slingsKg / 1000;
     const shacklesMassT = shacklesKg / 1000;
     const turnbucklesMassT = turnbucklesKg / 1000;
+    const oogSkidLashingT = chainSync.oogSkidLashingKg / 1000;
     const hookBlockT = (hookBlockSelfKg + hoistLineKg) / 1000;
-    const belowHookRiggingT = beamMassT + slingsMassT + shacklesMassT + turnbucklesMassT;
+    const belowHookRiggingT = beamMassT + slingsMassT + shacklesMassT + turnbucklesMassT + oogSkidLashingT;
     const grossHookLoadT = state.weight + belowHookRiggingT;
     const grossCraneLoadT = grossHookLoadT + hookBlockT;
 
     phy.massBreakdown = {
         cargoNetT: state.weight, beamMassT, slingsMassT, shacklesMassT, turnbucklesMassT,
-        hookBlockT, belowHookRiggingT, grossHookLoadT, grossCraneLoadT
+        oogSkidLashingT, hookBlockT, belowHookRiggingT, grossHookLoadT, grossCraneLoadT
     };
     phy.gearWeight = belowHookRiggingT;
     phy._massBreakdownCache = phy.massBreakdown;
