@@ -1,4 +1,5 @@
-// @purpose: Gắn sự kiện tay bấm nhấn giữ Kéo/Hạ (Pendant), double-click nâng 10m/hạ chùng và thanh tốc độ tời
+// @purpose: Gắn sự kiện tay bấm nhấn giữ Kéo/Hạ (Pendant), double-click nâng 10m/hạ chùng, phanh rùng quán tính & thanh tốc độ tời
+import { computePendantBrakeArrestShock } from '../../../core/AerodynamicDragAndHoistInertiaSolver.js';
 export function bindHoistPendantHold(deps) {
     const {
         THREE, state, phy, L, sling3DPool,
@@ -15,6 +16,7 @@ export function bindHoistPendantHold(deps) {
     const stopHoistHold = (e) => {
         if (!hoistHoldArmed) return;
         hoistHoldArmed = false;
+        const downSpd = Math.max(0, -(Number(phy.hoistSpeed) || 0), -(Number(phy._rampedHoistSpeed) || 0));
         if (e && e.pointerId != null) {
             try {
                 if (btnUp && btnUp.hasPointerCapture?.(e.pointerId)) btnUp.releasePointerCapture(e.pointerId);
@@ -24,6 +26,18 @@ export function bindHoistPendantHold(deps) {
         if (phy._setDownActive) {
             phy.hoistSpeed = (typeof hoistHoldSpeed === 'function') ? hoistHoldSpeed(-1) : phy.hoistSpeed;
             return;
+        }
+        if (!state.demoActive && downSpd > 0.08 && (phy.groundClearance || 0) > 0.15) {
+            const totalKg = ((Number(state.weight) || 22) + (Number(phy.gearWeight) || 0)) * 1000;
+            const shock = computePendantBrakeArrestShock({
+                suspendedMassKg: totalKg, downwardSpeedMps: downSpd,
+                activeLegCount: Math.max(1, (state.gear?.legs || []).filter((l) => l && !l.broken).length || 4),
+                legMblT: (Number(state.wllPerLeg) || 15) * 5
+            });
+            phy._brakeDynamicFactor = shock.dynamicFactor;
+            phy._brakeArrestPeakT = shock.peakTotalForceT;
+            phy._brakeArrestOvershootM = shock.overshootM;
+            phy._brakeArrestTicks = 18;
         }
         if (phy._trialLiftActive || phy._autoTargetClearanceM > 0) {
             phy.hoistSpeed = 0;

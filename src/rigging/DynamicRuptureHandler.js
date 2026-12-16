@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
 import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
 import { shouldForceOverstretchSnap } from './InextensibleCableGuard.js';
+import { evaluateAsymmetricSnapAndCascade } from './CascadeSnapAndSwingDynamics.js';
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -53,73 +54,58 @@ export class DynamicRuptureHandler {
   }
 
   _triggerLinkBreak(link, reason, simTime, onRupture) {
-    // Capture surviving leg baselines right before rupture for accurate DAF tracking
     this.preRuptureBaselineN.clear();
     for (const other of this.coupler.getActiveLinks()) {
-      if (other.id !== link.id && other.tensionN > 50) {
-        this.preRuptureBaselineN.set(other.id, other.tensionN);
-      }
+      if (other.id !== link.id && other.tensionN > 50) this.preRuptureBaselineN.set(other.id, other.tensionN);
     }
-
     const detached = this.coupler.detachCableLink(link.id);
     if (!detached) return null;
     const snapTensionN = Math.max(detached.snapTensionN, reason === 'overload' ? link.mblN : 5000);
-
-    // Wake up connected & stacked bodies and drop damping immediately on ANY cut (all beams including 2-bar Basket)
     const isUpperCut = link.id.startsWith('upper_');
-    this.bridge.backend.wakeUp(link.bodyA);
-    this.bridge.backend.wakeUp(link.bodyB);
-    this.bridge.setBodyDamping?.('cargo', 0.04, 0.08);
-    this.bridge.setSwayDampingScale?.(0.15);
+    this.bridge.backend.wakeUp(link.bodyA); this.bridge.backend.wakeUp(link.bodyB);
+    this.bridge.setBodyDamping?.('cargo', 0.04, 0.08); this.bridge.setSwayDampingScale?.(0.15);
     const beamIds = Array.isArray(this.bridge.beamBodyIds) && this.bridge.beamBodyIds.length
-      ? this.bridge.beamBodyIds
-      : (this.bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
-    const isMultiFallSts = !isUpperCut
-      && this.coupler.getAllLinks().filter((l) => l.id.startsWith('upper_') && !l.broken).length >= 4;
+      ? this.bridge.beamBodyIds : (this.bridge.bodyIds.has('spreader_beam') ? ['spreader_beam'] : []);
+    const isMultiFallSts = !isUpperCut && this.coupler.getAllLinks().filter((l) => l.id.startsWith('upper_') && !l.broken).length >= 4;
     beamIds.forEach((bId) => {
       if (!this.bridge.bodyIds.has(bId)) return;
       this.bridge.backend.wakeUp(bId);
-      // Free pendulum drop on upper cut (0.05); 8-fall STS stays damped (1.6); H-Beam controlled anti-spin (0.45)
       this.bridge.setBodyDamping?.(bId, 0.04, isUpperCut ? 0.05 : (isMultiFallSts ? 1.6 : 0.45));
     });
     if (this.bridge.bodyIds.has('oog_payload')) this.bridge.backend.wakeUp('oog_payload');
     this.bridge.armUpwardClamp?.('cargo', 180, 0.0);
-
-    // On upper-sling cut: immediate downward release at the severed beam end so H-Beam dips within < 0.5s
     if (isUpperCut && link.bodyB.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyB)) {
       const beamMass = this.bridge.bodyMeta.get(link.bodyB)?.massKg || 1400;
-      const effUpN = Math.max(snapTensionN, beamMass * 9.81 * 0.5);
-      const beamDropImp = Math.min(beamMass * 1.6, effUpN * 0.04);
+      const beamDropImp = Math.min(beamMass * 1.6, Math.max(snapTensionN, beamMass * 9.81 * 0.5) * 0.04);
       this.bridge.backend.applyImpulseAtPoint(link.bodyB, { x: 0, y: -beamDropImp, z: 0 }, link.worldB);
     }
-
-    // On lower-leg cut: strictly DOWNWARD (+ outward on direct 4-Leg Bridle) tension-release at the severed corner
     if (!isUpperCut && link.bodyB === 'cargo') {
       const cargoMass = this.bridge.bodyMeta.get('cargo')?.massKg || 20000;
       const effTensionN = Math.max(snapTensionN, cargoMass * 9.81 * 0.25);
       const isDirectBridle = link.bodyA === 'hook_block';
-      const dropImpulse = isDirectBridle
-        ? Math.min(cargoMass * 1.15, effTensionN * 0.14)
-        : (isMultiFallSts
-          ? Math.min(cargoMass * 1.35, effTensionN * 0.18)
-          : Math.min(cargoMass * 1.15, effTensionN * 0.09));
+      const dropImpulse = isDirectBridle ? Math.min(cargoMass * 1.15, effTensionN * 0.14)
+        : (isMultiFallSts ? Math.min(cargoMass * 1.35, effTensionN * 0.18) : Math.min(cargoMass * 1.15, effTensionN * 0.09));
       this.bridge.backend.applyImpulseAtPoint('cargo', { x: 0, y: -dropImpulse, z: 0 }, link.worldB);
       if (link.bodyA.startsWith('spreader_beam') && this.bridge.bodyIds.has(link.bodyA)) {
-        const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400;
-        const beamTf = this.bridge.getTransform(link.bodyA);
-        const stsScale = isMultiFallSts ? 0.22 : 1.0;
-        const beamCouple = Math.min(beamMass * 0.28, effTensionN * 0.007) * stsScale;
+        const beamMass = this.bridge.bodyMeta.get(link.bodyA)?.massKg || 1400, beamTf = this.bridge.getTransform(link.bodyA);
+        const stsScale = isMultiFallSts ? 0.22 : 1.0, beamCouple = Math.min(beamMass * 0.28, effTensionN * 0.007) * stsScale;
         const beamShift = Math.min(beamMass * 1.05, effTensionN * 0.022) * stsScale;
         const dx = link.worldA.x - beamTf.position.x, dz = link.worldA.z - beamTf.position.z;
         const oppPt = { x: beamTf.position.x - dx, y: beamTf.position.y, z: beamTf.position.z - dz };
-        // Pure X pendulum shift (shiftDirZ = 0 avoids yaw helicopter spin) + pure tilt couple
-        const shiftDirX = Math.abs(dx) > 0.05 ? Math.sign(dx) : 0;
-        if (shiftDirX !== 0) {
-          this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: shiftDirX * beamShift, y: 0, z: 0 }, beamTf.position);
-        }
+        if (Math.abs(dx) > 0.05) this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: Math.sign(dx) * beamShift, y: 0, z: 0 }, beamTf.position);
         this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: 0, y: -beamCouple, z: 0 }, oppPt);
         this.bridge.backend.applyImpulseAtPoint(link.bodyA, { x: 0, y: beamCouple * 0.65, z: 0 }, link.worldA);
       }
+    }
+    const cargoMeta = this.bridge.bodyMeta.get('cargo');
+    const cascade = evaluateAsymmetricSnapAndCascade({
+      bridge: this.bridge, coupler: this.coupler, snappedLink: link,
+      massKg: cargoMeta?.massKg || 20000, cogLocalM: cargoMeta?.cogLocal || { x: 0, y: 0, z: 0 }, snapTensionN
+    });
+    if (reason !== 'cascade_overload' && cascade.cascadeCandidates?.length) {
+      cascade.cascadeCandidates.slice(0, 2).forEach((c) => {
+        if (!c.link.broken && c.link.id !== link.id) this.manualCutQueue.add(c.link.id);
+      });
     }
 
     const isChainMat = String(link.material || '').toLowerCase() === 'chain';

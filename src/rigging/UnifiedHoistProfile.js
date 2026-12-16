@@ -1,4 +1,5 @@
-// @purpose: Quy chuẩn tốc độ nâng/hạ (0.85 m/s * scale), khóa trần hành trình tời thực tế (maxCargoClearance = 18 m, hãm êm không vút 60 m) và chống giật bắn cho mọi phương án cáp & STS Spreader
+// @purpose: Quy chuẩn tốc độ nâng/hạ theo tải trọng, khóa trần hành trình tời thực tế (maxCargoClearance = 18 m) và chống giật bắn cho mọi phương án cáp & STS Spreader
+import { computeLoadCoupledHoistKinematics } from '../core/AerodynamicDragAndHoistInertiaSolver.js';
 
 export const UNIFIED_BASE_HOIST_SPEED_MPS = 0.85;
 export const STS_HEADBLOCK_GAP_M = 0.22;
@@ -14,9 +15,19 @@ function clampScale(scale) {
 /**
  * Returns symmetrical up/down hoisting rate in m/s independent of cargo weight or spreader type.
  */
-export function computeUnifiedHoistRates(speedScale = 1.0) {
-  const v = UNIFIED_BASE_HOIST_SPEED_MPS * clampScale(speedScale);
-  return { up: v, down: v };
+export function computeUnifiedHoistRates(speedScale = 1.0, opts = null) {
+  const baseV = UNIFIED_BASE_HOIST_SPEED_MPS * clampScale(speedScale);
+  if (opts?.suspendedMassKg > 0 && !opts.demoActive) {
+    const k = computeLoadCoupledHoistKinematics({
+      suspendedMassKg: opts.suspendedMassKg,
+      ratedCapacityKg: opts.ratedCapacityKg || 45000,
+      targetSpeedMps: baseV,
+      currentSpeedMps: baseV,
+      dt: 1 / 60
+    });
+    return { up: k.maxSpeedMps, down: k.maxSpeedMps, loadRatio: k.loadRatio, hoistAccelMps2: k.hoistAccelMps2 };
+  }
+  return { up: baseV, down: baseV };
 }
 
 /**
@@ -50,10 +61,21 @@ export function stepClampedHoistTarget({
   maxCargoClearance = DEFAULT_MAX_CARGO_CLEARANCE_M,
   maxHookY = 24.0,
   minHookY = 0.8,
-  dt = 1 / 60
+  dt = 1 / 60,
+  suspendedMassKg = 0,
+  ratedCapacityKg = 45000,
+  currentWinchSpeedMps = null,
+  demoActive = false
 } = {}) {
   const dtSec = Math.max(1e-4, Number(dt) || 1 / 60);
-  const v = Number(hoistSpeed) || 0;
+  let v = Number(hoistSpeed) || 0;
+  if (suspendedMassKg > 0 && !demoActive && Math.abs(v) > 1e-4) {
+    const kin = computeLoadCoupledHoistKinematics({
+      suspendedMassKg, ratedCapacityKg, targetSpeedMps: v,
+      currentSpeedMps: Number.isFinite(currentWinchSpeedMps) ? currentWinchSpeedMps : v, dt: dtSec
+    });
+    v = kin.rampedSpeedMps;
+  }
   if (v > 0) {
     const remClear = maxCargoClearance - (Number(groundClearance) || 0);
     const remHook = maxHookY - currentY;

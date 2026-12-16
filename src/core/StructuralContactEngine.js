@@ -1,4 +1,5 @@
 // @purpose: Lõi vật lý thuần SI tính lực ép tiếp xúc cáp/dầm/sàn lên từng chi tiết nhô ra (F = 2·T·sin(θ/2), F_impact = m·g + m·Δv/Δt), đánh giá 3 ngưỡng an toàn/cong-móp/gãy-rời và sinh gợi ý khắc phục kỹ thuật (Vùng cách ly vật lý — không DOM/Three.js)
+import { computeAerodynamicDragAndFlutter } from './AerodynamicDragAndHoistInertiaSolver.js';
 export const GRAVITY_MPS2 = 9.81;
 
 export const STRUCTURAL_GRADES = Object.freeze({
@@ -156,6 +157,20 @@ export function stepFracturedDebrisBody(body, dt = 1 / 60, floorY = 0) {
   if (next.resting) return next;
 
   next.vel.y -= g * dt;
+  const aero = computeAerodynamicDragAndFlutter({
+    massKg: Number(body.massKg) || 12,
+    L: Number(body.dimsM?.L) || 1.2,
+    W: Number(body.dimsM?.W) || 0.3,
+    H: Number(body.dimsM?.H) || Math.max(0.04, r * 2),
+    linvel: next.vel,
+    angvel: next.omega
+  });
+  const mInv = 1 / Math.max(0.5, Number(body.massKg) || 12);
+  next.vel.x += aero.force.x * mInv * dt;
+  next.vel.y += aero.force.y * mInv * dt;
+  next.vel.z += aero.force.z * mInv * dt;
+  next.omega.x += aero.torque.x * mInv * dt;
+  next.omega.z += aero.torque.z * mInv * dt;
   next.pos.x += next.vel.x * dt;
   next.pos.y += next.vel.y * dt;
   next.pos.z += next.vel.z * dt;

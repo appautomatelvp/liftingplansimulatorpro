@@ -103,12 +103,18 @@
                     ? RIG.stepClampedHoistTarget({
                         currentY: phy.hookTarget.y, hoistSpeed: phy.hoistSpeed,
                         groundClearance: phy.groundClearance || 0,
-                        maxCargoClearance: limits.maxCargoClearance, maxHookY: limits.maxHookY, dt: frameDt
+                        maxCargoClearance: limits.maxCargoClearance, maxHookY: limits.maxHookY, dt: frameDt,
+                        suspendedMassKg: ((Number(state.weight) || 22) + (Number(phy.gearWeight) || 0)) * 1000,
+                        currentWinchSpeedMps: phy._rampedHoistSpeed ?? 0, demoActive: Boolean(state.demoActive)
                     })
                     : { nextY: THREE.MathUtils.clamp(phy.hookTarget.y + phy.hoistSpeed * frameDt, 0.8, limits.maxHookY), nextSpeed: phy.hoistSpeed, hitCeiling: false };
                 phy.hookTarget.y = stepRes.nextY;
+                phy._rampedHoistSpeed = stepRes.nextSpeed;
                 if (stepRes.hitCeiling) phy.hoistSpeed = 0;
+            } else {
+                phy._rampedHoistSpeed = 0;
             }
+            if (phy._brakeArrestTicks > 0 && --phy._brakeArrestTicks <= 0) phy._brakeDynamicFactor = 1.0;
 
             if (phy.slewRate !== 0) {
                 let ang = Math.atan2(phy.hookTarget.z, phy.hookTarget.x);
