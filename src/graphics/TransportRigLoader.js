@@ -6,6 +6,7 @@ import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubM
 import { extractIntactWheelAssemblies, copyWheelMetadataToClone } from './WheelAssemblyIslandExtractor.js';
 import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
 import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
+import { optimizeAssetPolygonsAndCulling } from './InteriorPolygonPrunerAndCuller.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -64,13 +65,14 @@ export function normalizeTransportVehicleScene(rawScene, roleTag, deckY = 1.48) 
   if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
   else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene, deckY);
   sealVehicleSheetMetalAndGlass(THREE, root);
+  optimizeAssetPolygonsAndCulling(THREE, root, { roleTag });
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     const bb = obj.geometry?.boundingBox;
     if (bb) bb.getSize(sz);
     const maxDim = bb ? Math.max(sz.x, sz.y, sz.z) : 1.0;
-    obj.castShadow = maxDim >= 1.2;
+    obj.castShadow = maxDim >= 1.2 && obj.castShadow !== false;
     obj.receiveShadow = true;
     obj.userData.isTransportVehicle = true;
     obj.userData.isSharedTransportCache = true;

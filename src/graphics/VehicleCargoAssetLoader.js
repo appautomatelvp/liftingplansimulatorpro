@@ -1,4 +1,5 @@
 // @purpose: Nạp bất đồng bộ mô hình xe khách trung tính (/assets/models/bus.obj) và khớp khít 100% hộp bao SI (L×H×W, tâm [0,0,0]) khớp tuyệt đối Rapier Collider
+import { optimizeAssetPolygonsAndCulling } from './InteriorPolygonPrunerAndCuller.js';
 let _sharedVehicleLoader = null;
 
 /**
@@ -50,6 +51,7 @@ export function loadNeutralCoachCargoAsset({
         res.root.position.sub(ctr);
         res.root.updateMatrixWorld(true);
       }
+      optimizeAssetPolygonsAndCulling(THREE, res.root, { roleTag: 'vehicle_cargo' });
       customCargoMeshes.car = res.root;
       if (typeof onReady === 'function') onReady(res.root);
       return res.root;

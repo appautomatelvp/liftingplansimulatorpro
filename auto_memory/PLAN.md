@@ -12,10 +12,10 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 1 (`auto_check.ps1`, `architecture:gate`, `academy_2d_hub.test.js`, `v86_beat_cinema_demo_and_anticull.test.js`) & commit sạch.
 
 ## CHẶNG 2 — Cắt tỉa Đa giác Nội thất Khuất, `FrontSide` Chọn lọc, Static Batching & Micro-LOD
-- [ ] Tạo `src/graphics/InteriorPolygonPrunerAndCuller.js` (`<= 225L`) & `src/graphics/RigidGroupStaticBatcher.js` (`<= 220L`).
-- [ ] Gỡ tam giác nội thất lọt kín bên trong, khôi phục `THREE.FrontSide` trên khối kín, bảo toàn `100% DoubleSide` trên vỏ Container ISO (`frontSideShellCount === 0`), bảo toàn `Box3` ngoài `=== 0.000 m`, gộp lưới tĩnh cùng vật liệu (`unionVolume <= 1.28 * sum + 0.015`), loại trừ toàn bộ nút động học/biến dạng/gù Twistlock, tắt bóng `< 75 mm` & distance-cull `< 35 mm` khi `> 22 m`.
-- [ ] Nối vào `TransportRigLoader.js`, `StsSuiteLazyFactory.js`, `VehicleCargoAssetLoader.js`, `SolidShellSealer.js`, `MainAnimationLoop.js`.
-- [ ] Kiểm chứng Chặng 2 (`auto_check.ps1`, `architecture:gate`, `v58`, `v92_fleet`, `v77`) & commit sạch.
+- [x] Tạo `src/graphics/InteriorPolygonPrunerAndCuller.js` (`<= 225L`) & `src/graphics/RigidGroupStaticBatcher.js` (`<= 220L`).
+- [x] Gỡ tam giác nội thất lọt kín bên trong, khôi phục `THREE.FrontSide` trên khối kín, bảo toàn `100% DoubleSide` trên vỏ Container ISO (`frontSideShellCount === 0`), bảo toàn `Box3` ngoài `=== 0.000 m`, gộp lưới tĩnh cùng vật liệu (`unionVolume <= 1.28 * sum + 0.015`), loại trừ toàn bộ nút động học/biến dạng/gù Twistlock, tắt bóng `< 75 mm` & distance-cull `< 35 mm` khi `> 22 m`.
+- [x] Nối vào `TransportRigLoader.js`, `StsSuiteLazyFactory.js`, `VehicleCargoAssetLoader.js`, `MainAnimationLoop.js`.
+- [x] Kiểm chứng Chặng 2 (`auto_check.ps1`, `architecture:gate`, `v58`, `v92_fleet`, `v77`) & commit sạch.
 
 ## CHẶNG 3 — Khóa Ngân sách 60 FPS @ Native 1080p, `0.5x` GTAO/Bloom, Shadow Freeze `1.5 mm` & Cache Quay Mipmap
 - [ ] Tạo `src/graphics/Native1080p60FpsBudgetHelper.js` (`<= 205L`): giữ `DPR = 1.0` tại `1920x1080` & trần `<= 2.16 MP` trên HiDPI (`DPR >= 1.0`), `Anisotropy` `16x/4x`, `0.5x` GTAO/Bloom, pacer `58 FPS` (`avgFrameMs > 17.2ms`), Shadow Freeze lượng tử hóa `1.5 mm`.

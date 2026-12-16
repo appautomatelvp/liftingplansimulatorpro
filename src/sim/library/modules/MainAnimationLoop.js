@@ -187,6 +187,7 @@ export function runAnimateFrame(deps) {
     }
 
     camRt.shadowTick++;
+    if (camRt.shadowTick % 8 === 0 && GFX?.applyDistanceMicroLodCulling) GFX.applyDistanceMicroLodCulling(scene, camera, 22);
     if (envManager && (camRt.shadowTick % 4 === 0)) {
         if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state, aoPass: sceneRenderer?.aoPass });
         else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);

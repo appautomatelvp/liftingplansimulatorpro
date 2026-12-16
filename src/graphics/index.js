@@ -142,4 +142,14 @@ export {
   compileSceneShadersAsync,
   emitLoadingSignal
 } from './AsyncTimeSlicedPrewarmer.js';
+export {
+  pruneEnclosedInteriorSubMeshes,
+  applySelectiveBackfaceAndMicroShadow,
+  optimizeAssetPolygonsAndCulling,
+  applyDistanceMicroLodCulling
+} from './InteriorPolygonPrunerAndCuller.js';
+export {
+  collectDynamicExcludeSet,
+  batchStaticSiblingMeshes
+} from './RigidGroupStaticBatcher.js';
 export * as SceneModules from '../sim/scene/index.js';

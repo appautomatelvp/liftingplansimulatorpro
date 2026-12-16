@@ -212,25 +212,15 @@ export async function loadIsoContainerGlb(url, opts = {}) {
   if (!promise) {
     emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'decode' });
     promise = new Promise((resolve, reject) => {
-      _loader.load(
-        withGlbCacheBust(url),
-        (gltf) => {
-          try {
-            emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 65 });
-            const entry = normalizeParsedGlb(gltf.scene, url);
-            touchLru(url, entry);
-            resolve(entry);
-          } catch (err) {
-            reject(err);
-          }
-        },
-        undefined,
-        (err) => reject(err)
-      );
-    }).finally(() => {
-      _inflight.delete(url);
-      emitLoadingSignal('finish');
-    });
+      _loader.load(withGlbCacheBust(url), (gltf) => {
+        try {
+          emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 65 });
+          const entry = normalizeParsedGlb(gltf.scene, url);
+          touchLru(url, entry);
+          resolve(entry);
+        } catch (err) { reject(err); }
+      }, undefined, reject);
+    }).finally(() => { _inflight.delete(url); emitLoadingSignal('finish'); });
     _inflight.set(url, promise);
   }
 
