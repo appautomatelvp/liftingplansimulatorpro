@@ -94,8 +94,10 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
   let tractorLocal;
   let adapterLocal = null;
   if (check.isPpuCoupling) {
-    // 1-1 SPMT PPU bolted directly onto front flange of SPMT_6AXLE_PPU
-    const ppuZ = kpInRig[2] + 1.55;
+    // 1-1 SPMT PPU bolted flush onto front flange of SPMT_6AXLE_PPU (0mm hull overlap!)
+    const frontLeadM = Math.max(1.4, (Number(trailer?.frontZ) || 6.10) - kp[2]);
+    const ppuTailLenM = Math.abs(Number(tractor?.chassisMinZ) || -1.40);
+    const ppuZ = kpInRig[2] + frontLeadM + ppuTailLenM + 0.08;
     tractorLocal = [0, 0, +ppuZ.toFixed(4)];
   } else if (check.isRoro3Piece && adapter) {
     // 3-piece Ro-Ro chain: Tractor(08) <-> Gooseneck Adapter(17) <-> Roll Trailer (0mm container rear-door & rear-wheel clip!)

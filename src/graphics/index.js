@@ -1,10 +1,4 @@
-/**
- * ============================================================================
- * GRAPHICS & RENDERING MODULE INDEX (src/graphics/index.js)
- * Architecture: Photorealistic AAA CAE Digital Twin Rendering Pipeline
- * ============================================================================
- */
-
+// @purpose: Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D
 export { SceneRenderer, QUALITY_TIERS, disposeObject3D } from './SceneRenderer.js';
 export { EnvironmentManager, LIGHTING_PRESETS } from './EnvironmentManager.js';
 export {
@@ -31,6 +25,7 @@ export {
   createQuickStudioThemeController
 } from './OrthoCameraBridge.js';
 export { buildSteelPipeCargoMesh, buildProceduralCoachBusMesh } from './SpecialtyCargoMeshes.js';
+export { loadNeutralCoachCargoAsset, mountFittedVehicleCargoClone } from './VehicleCargoAssetLoader.js';
 export { buildCustomCargoGroup } from './CustomCargoMeshBuilder.js';
 export { tagCargoStructuralParts, collectBreakableParts } from './CargoPartStrengthRegistry.js';
 export { sealSolidCargoShell } from './SolidShellSealer.js';

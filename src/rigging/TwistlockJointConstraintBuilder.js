@@ -124,9 +124,10 @@ function toSolidColliders(boxes, groupMask) {
   }));
 }
 
-function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = null, isoCode = '') {
+function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = null, isoCode = '', cargoType = '') {
   const seatOff = Number(trProf?.seatOff) || 0;
-  if (seatOff <= 0.004) return [];
+  const isIsoCargo = Boolean(isoCode) || /iso|container|flatrack|opentop|hardtop|reefer|tank|platform|halfheight|drybulk/i.test(String(cargoType || ''));
+  if (seatOff <= 0.004 || !isIsoCargo) return [];
   const map = cornerLocalOffsets(cargoL, trailer, isoCode), bo = trProf.bodyOrigin;
   const mx = trProf.meshOriginWorld.x, mz = trProf.meshOriginWorld.z;
   const padHy = seatOff * 0.5, padCy = trProf.deckTopY - padHy - bo.y;
@@ -139,10 +140,17 @@ function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = 
 
 /** Mounts Trailer + Tractor with P4 Collision Groups, immediate mass refresh, Kingpin spherical joint, and 1 exact-DOF Twistlock joint. */
 export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, tcProf, trQuat, lockedCorners = [] }) {
+  if (bridge?.bodyIds && !bridge.bodyIds.has('floor')) {
+    const fY = Number(bridge.floorY) || 0;
+    bridge.registerDynamicEntity(
+      { id: 'floor', type: 'fixed', position: { x: 0, y: fY - 0.5, z: 0 } },
+      [{ name: 'ground_floor', type: 'box', hx: 45, hy: 0.5, hz: 45, friction: 0.72, restitution: 0.04 }]
+    );
+  }
   const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
   const trCols = [
     ...toSolidColliders(trProf.compoundBoxes, COLLISION_GROUPS.TRAILER_SOLID),
-    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID, rig?.trailer || null, state?.isoCode || '')
+    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID, rig?.trailer || null, state?.isoCode || '', state?.cargoType || '')
   ];
   const tcCols = toSolidColliders(tcProf.compoundBoxes, COLLISION_GROUPS.TRACTOR_SOLID);
 

@@ -6,9 +6,7 @@ import { loadTransportVehicleGlb, disposeTransportObjectTree } from './Transport
 import { hideStaticTrailerTwistlockMeshes } from './TrailerTwistlockPlacementHelper.js';
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
-import { enforceTractorRearUnderClearance } from './ConcaveGlbSubMeshSplitter.js';
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
-import { normalizeTrailerWheelsUniform } from './VehicleWheelNormalizer.js';
 import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
@@ -160,7 +158,6 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             root.userData.suspensionRigs = root.userData.suspensionRigs || {};
             const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
             const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld, bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
-            normalizeTrailerWheelsUniform(THREE, trailerObj, rig.trailer);
             const markersNode = trailerBody.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
             if (markersNode) suspRig?.bindTwistlockNodes?.([markersNode], { relativeToInitial: true });
             root.userData.suspensionRigs[rig.rigId] = suspRig;
@@ -173,28 +170,13 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
               rigGroup.updateMatrixWorld(true);
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
-              if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 1.05) tractorObj.position.z += audit.recommendedSlideM;
-              rigGroup.updateMatrixWorld(true);
-              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.018);
+              // Strictly 0 post-bake mesh-only slide or vertex crushing: Three.js Mesh === Rapier RigidBody 1:1!
               const susp = root.userData.suspensionRigs?.[rig.rigId];
               if (susp?.setFrontClearanceCap) {
-                susp.applyPose(0, 0, 0); rigGroup.updateMatrixWorld(true);
-                let minGapM = Infinity;
-                const tcRears = [];
-                tractorObj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && /low_r|fw_mid/i.test(o.name || '')) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tcRears.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
-                trailerObj.traverse((o) => {
-                  if (!o.isMesh || !o.visible || !o.geometry || o.userData?.isTwistlockHardware) return;
-                  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-                  const rb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
-                  if (rb.min.y < 0.85) return;
-                  for (const tb of tcRears) {
-                    if (Math.min(rb.max.x, tb.max.x) - Math.max(rb.min.x, tb.min.x) > 0.01 && Math.min(rb.max.z, tb.max.z) - Math.max(rb.min.z, tb.min.z) > 0.01) {
-                      minGapM = Math.min(minGapM, rb.min.y - tb.max.y);
-                    }
-                  }
-                });
-                if (Number.isFinite(minGapM)) susp.setFrontClearanceCap(Math.max(0, minGapM - 0.012));
-                else susp.applyPose();
+                const kpZ = Number(rig.trailer?.kp?.[2]) || 5.0;
+                const lgZ = Number.isFinite(rig.trailer?.landingGearFrontZ) ? rig.trailer.landingGearFrontZ : (kpZ - 1.8);
+                const rubGapM = Number.isFinite(tf.couplingCheck?.deckRubClearanceM) ? tf.couplingCheck.deckRubClearanceM : 0.015;
+                susp.setFrontClearanceCap(Math.min(0.012, Math.max(0, rubGapM - 0.002)), Math.max(1.2, lgZ + 0.05));
               }
               root.userData.penetrationAudit = root.userData.penetrationAudit || {};
               root.userData.penetrationAudit[rig.rigId] = audit;

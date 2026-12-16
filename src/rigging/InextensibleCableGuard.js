@@ -118,9 +118,9 @@ export function applyOverstretchRestoringImpulse({ bridge, link, dt = 1 / 360 } 
   const vA = dynA ? (bridge.getTransform(link.bodyA)?.linvel || { x: 0, y: 0, z: 0 }) : { x: 0, y: 0, z: 0 };
   const vB = dynB ? (bridge.getTransform(link.bodyB)?.linvel || { x: 0, y: 0, z: 0 }) : { x: 0, y: 0, z: 0 };
   const relSepSpeed = (vB.x - vA.x) * dx + (vB.y - vA.y) * dy + (vB.z - vA.z) * dz;
-  if (relSepSpeed < -1.2) return false; // Already rebounding inward; do not inject extra energy
+  if (relSepSpeed <= 0) return false; // Already rebounding inward; passive rope never injects inward energy
   const effMass = dynA && dynB ? (metaA.massKg * metaB.massKg) / (metaA.massKg + metaB.massKg) : (dynA ? metaA.massKg : metaB.massKg);
-  const corrDv = Math.min(2.2, Math.max(0, relSepSpeed * 0.65) + Math.min(1.4, (ext / Math.max(1 / 120, dt)) * 0.22));
+  const corrDv = Math.min(1.6, relSepSpeed * 0.85 + Math.min(0.45, ext * 18));
   const impMag = effMass * corrDv;
   if (impMag < 1) return false;
   if (dynA && link.worldA) bridge.backend.applyImpulseAtPoint(link.bodyA, { x: dx * impMag, y: dy * impMag, z: dz * impMag }, link.worldA);

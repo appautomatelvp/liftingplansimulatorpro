@@ -83,8 +83,8 @@ export function computeCargoTrueBounds(cargoType, state = {}) {
     }
     shapeKind = 'compound';
   } else if (t === 'car') {
-    topY = halfH + 0.05; // Roof HVAC pods
-    maxHalfZ = Math.max(halfW, W * 0.53);
+    topY = halfH; // Strictly bounded within [±L/2, ±H/2, ±W/2] matching bus.obj & solid box collider
+    maxHalfZ = halfW;
   } else if (TANK_CARGOS.has(t)) {
     shapeKind = 'box'; // Rectangular ISO tank frame — NEVER rolls as cylinder
   }
@@ -210,7 +210,7 @@ export function buildCargoCompoundSubParts(cargoType, state = {}) {
     return parts;
   }
 
-  return [{ kind: 'box', cx: 0, cy: 0, cz: 0, hx: halfL, hy: b.topY, hz: halfW }];
+  return [{ kind: 'box', cx: 0, cy: (b.topY - halfH) * 0.5, cz: 0, hx: halfL, hy: (b.topY + halfH) * 0.5, hz: halfW }];
 }
 
 /** Keeps ground-seated pipe cradles anchored on the quay when the pipe lifts off. */

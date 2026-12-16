@@ -19,3 +19,4 @@ export { bindSlingTierLengthControls } from './SlingTierLengthBinder.js';
 export { bindSlingSelectionAndHangerControls } from './SlingSelectionAndHangerBinder.js';
 export { bindSlingWllUnitSafetyControls } from './SlingWllUnitSafetyBinder.js';
 export { healAllBrokenCablesAndResetFlags } from './FullResetHealHelper.js';
+export { sanitizeStateOnCargoRebuild, healCachedCargoVisual } from './CargoSwitchStateGuard.js';

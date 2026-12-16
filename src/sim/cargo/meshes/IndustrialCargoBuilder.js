@@ -166,8 +166,13 @@ export function buildCargoMeshCore(type, L, W, H, ctx) {
   } else if (type === 'transformer') {
     buildTransformerMesh(THREE, MATS, group, L, W, H);
   } else if (type === 'car') {
-    if (GFX?.buildProceduralCoachBusMesh) GFX.buildProceduralCoachBusMesh(THREE, L, W, H, MATS, group);
-    else addRealisticCar(group, L, W, H);
+    if (customCargoMeshes?.car && GFX?.mountFittedVehicleCargoClone && GFX.mountFittedVehicleCargoClone(THREE, customCargoMeshes.car, L, W, H, group)) {
+      // Loaded neutral bus.obj fitted 1:1 to [±L/2, ±H/2, ±W/2]
+    } else if (GFX?.buildProceduralCoachBusMesh) {
+      GFX.buildProceduralCoachBusMesh(THREE, L, W, H, MATS, group);
+    } else {
+      addRealisticCar(group, L, W, H);
+    }
   } else if (type === 'pipe') {
     if (GFX?.buildSteelPipeCargoMesh) group.add(GFX.buildSteelPipeCargoMesh(THREE, L, W, H, MATS));
   } else if (type === 'boat') {

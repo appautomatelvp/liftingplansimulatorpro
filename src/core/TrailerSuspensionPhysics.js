@@ -182,3 +182,36 @@ export function detectCargoOnTrailerLoad({
   if (!inX || !inZ) return 0;
   return cargoBottomY <= supportTopY + toleranceM ? Math.max(0, Number(cargoMassT) || 0) : 0;
 }
+
+/**
+ * Pure-SI coupled semi-trailer suspension kinematics:
+ * Rear bogie compresses by `offsetY` while front Kingpin at `frontLeverZM` is vertically supported by the tractor Fifth-Wheel
+ * (`frontDeltaY >= -maxFrontDropM`), preventing front apron penetration into the tractor fifth-wheel / tires.
+ */
+export function resolveCoupledSuspensionPose({ offsetY = 0, pitchRad = 0, rollRad = 0 } = {}, {
+  maxFrontDropM = Infinity,
+  frontLeverZM = 5.0,
+  safeMinSprungY = 0.35,
+  maxSprungExtentZ = 6.1,
+  maxSprungExtentX = 1.25
+} = {}) {
+  let effPitch = clamp(Number(pitchRad) || 0, -0.035, 0.035);
+  const effRoll = clamp(Number(rollRad) || 0, -0.04, 0.04);
+  const tiltDropY = Math.abs(Math.sin(effPitch)) * maxSprungExtentZ + Math.abs(Math.sin(effRoll)) * maxSprungExtentX;
+  const minAllowedOffset = tiltDropY - safeMinSprungY + 0.004;
+  let clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
+  if (Number.isFinite(maxFrontDropM)) {
+    const cap = Math.max(0, maxFrontDropM);
+    const zRef = Math.max(1.2, Number(frontLeverZM) || maxSprungExtentZ);
+    const frontDeltaY = clampedY - zRef * Math.sin(effPitch);
+    if (frontDeltaY < -cap) {
+      const liftNeeded = (-cap) - frontDeltaY;
+      const maxPitchBack = clampedY < 0 ? Math.min(0.035, (-clampedY + cap) / zRef) : 0;
+      const pitchCorr = Math.min(0.035, maxPitchBack, liftNeeded / zRef);
+      effPitch = clamp(effPitch - pitchCorr, -0.035, 0.035);
+      const remDeltaY = clampedY - zRef * Math.sin(effPitch);
+      if (remDeltaY < -cap) clampedY = Math.min(0, clampedY + (-cap - remDeltaY));
+    }
+  }
+  return { clampedY, effPitch, effRoll };
+}

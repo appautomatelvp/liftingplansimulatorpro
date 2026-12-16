@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createMulberry32 } from '../src/core/StochasticScenarioEngine.js';
 
-const TARGET_SEEDS = [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 101, 102, 107];
+const TARGET_SEEDS = [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 19, 21, 101, 102, 107];
 const CARGO_POOL = [
   { kind: 'iso', id: '22G1', isIso: true, lenFt: 20 }, { kind: 'iso', id: '42G1', isIso: true, lenFt: 40 },
   { kind: 'iso', id: '45G1', isIso: true, lenFt: 40 }, { kind: 'iso', id: '22T6', isIso: true, lenFt: 20 },
@@ -172,6 +172,8 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
       return `| #${r.seed} | ${r.cargo} / ${r.beam} / \`${r.action}\` | ${r.u3Count} | \`${d.measured}\` | \`${d.authority}\` / \`${d.unifiedMode}\` / \`${d.eventReason}\` (poseLock=${d.poseLock}, ff=${d.freeFall}, stsLock=${d.stsTwistlocksLocked}) | ${bStr} | ${d.liveJoints.length} (${d.liveJoints.slice(0, 4).join(',')}) | brk=${d.brokenLegs.length} / live=${d.liveLegsCount} |`;
     })
   ].join('\n') + '\n';
-  fs.writeFileSync(path.resolve(process.cwd(), 'auto_memory', 'V82_DUAL_PROBE_DIAGNOSTIC.md'), md, 'utf8');
+  const outPath = path.resolve(process.cwd(), 'auto_memory', 'archive', 'V82_DUAL_PROBE_DIAGNOSTIC.md');
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, md, 'utf8');
   console.log(md);
 });

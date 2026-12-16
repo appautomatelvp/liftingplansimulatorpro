@@ -1,31 +1,33 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-16 14:27 | **Nhánh:** `feat/safelift3d-v9-0-tactical-ui` | **HEAD:** `7ad81d8`
+> **Xuất tự động:** 2026-12-16 16:18 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `8d56a09`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# SafeLift3D v9.0 — Tactical Industrial UI, Physics/Perf Gate & Memory Hygiene
+# SafeLift3D v9.1 — ISO-Datum SSOT (Baker ↔ Contract ↔ Runtime), Restore `car` & 100% Fleet-Pair Audit
 
-- **STATUS:** `DONE (AWAITING FOUNDER APPROVAL)` — Nhánh `feat/safelift3d-v9-0-tactical-ui` (trên nền `v8.8 / v8.9`), **`[LOCK-01..06]` KHÓA CỨNG (`V90_VS_V89_LOCK_DIFF = 0`)**:
+- **STATUS:** `DONE (AWAITING FOUNDER APPROVAL)` — Nhánh `feat/safelift3d-v9-1-iso-datum-physics` (tách sạch từ `v9.0`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
 
-## 1. Hạng mục Đã Hoàn Tất trên Nhánh `v9.0`
-- [x] **UI/UX Pha 1 — Design System "Maritime Command & Steel" (`src/styles/tactical_ui_v9.css` `226L`):** Bảng màu Dark Command (`#0B111A`, `rgba(15,23,36,0.82)`, `blur(12px)`, Safety Amber `#F59E0B`, Radar Cyan `#38BDF8`) & Light Blueprint (`#EEF2F6`, `#D97706`, `#0284C7`), typography `tabular-nums`, WCAG AA `>= 4.5:1`.
-- [x] **UI/UX Pha 2 — Tinh gọn 6 Tab, Popover & Dock (`src/styles/tactical_panels_v9.css` `148L`, `src/ui/TabVisualPolishV9.js` `151L`):** Sub-Card có khoảng thở, gom tinh chỉnh sâu (Tab 1/4/6) vào `<details>`, Popover kính mờ `max-width: 340px`, Top Bar/Dock LED `6px`, Telemetry HUD 3×2.
-- [x] **UI/UX Pha 3 — Đồng bộ Trang Công Khai & Ánh sáng Giờ VN 1 chạm:** Đồng bộ token sang `landing.css`, `academy.css`, `academy_sts_lab.css`; hiện rõ nút `🌤️ Giờ VN & Đồ Họa` trên Top Bar / `VisualContrastPopover.js`; PASS `116/116` Vitest, `16/16` E2E, `test:aaa` (`0` vi phạm), 5 ảnh `artifacts/v90_ui_polish_audit/`.
-- [x] **Physics/Perf Pha 0.1b — Cổng đo Hiệu năng & Guard báo cáo (`scripts/perf/*`, `scripts/run_physics_gate.mjs`, `scripts/run_perf_browser.mjs`):** Warm-up + trung vị `N=5` + `calib <= 1.3`, phân định `PASS / FAIL / INCONCLUSIVE`, giữ cứng ngưỡng `p95 <= 4.0 ms/frame` (đo thực `2.58 ms`), tách `npm run test:perf:browser`, chặn commit báo cáo `physics_report.md` cũ/FAIL.
-- [x] **Physics/Perf Pha 0.2 — Đối chiếu Chaos Fuzzer HEAD, Bisect & Fleet-Pair Audit (`CHAOS_PHYSICS_AUDIT_V80.md` Mục 5–6, `0` chạm `src/`):** Đối chiếu HEAD `13/24` vs `FINAL_V82` `21/24` (`0/24` lệch tất định); bisect xác định 3 commit gây hồi quy (`17a54fb` v8.6B, `d4ab01f` v8.7.2, `5cb0a15` v8.9 xóa nhầm `bus.obj`); dựng Fleet-Pair Static Audit `142` cặp (`117/142` ĐỎ làm baseline trước khi sửa `src/`).
-- [x] **Quy hoạch Dung lượng & Bộ nhớ `auto_memory/_SEND_TO_GEMINI/`:** Dọn `>14.7 GB` backup/artifact cũ (chỉ giữ 2 `.zip` mới nhất & artifact `v9.0` + JSON), gom báo cáo 1 lần vào `auto_memory/archive/`, nâng cấp `npm run sync:gemini` xuất đúng **5 file chuẩn không trùng lặp** cho Gemini Web (`0` chạm `src/`).
+## 1. Hạng mục Đã Hoàn Tất ở Bước 2 (`v9.1`)
+- [x] **Pha 2.1 — Khôi phục `car` (`bus.obj`) & Diệt rò rỉ trạng thái nối tiếp:** Khôi phục `public/assets/models/bus.obj` + `bus.mtl` từ `88932a6` (quét sạch 0% thương hiệu hãng thứ 3), căn khít hộp bao 1:1 `Collider === Mesh` qua `VehicleCargoAssetLoader.js` & `CargoPhysicsProfileRegistry.js`, thêm `CargoSwitchStateGuard.js` dọn sạch rò rỉ `measuredDeckTopY`, `transportSupportY`, `lowerSlingLength = 0.22 m` và hồi phục mesh trong `cargoMeshCache`.
+- [x] **Pha 2.2 — Đồng bộ SSOT Tỷ lệ ISO-Datum từ Offline Baker → Physics Contract → Three.js Mesh:** Chuẩn hóa `IsoFleetScaleNormalizer.js` + `TransportColliderDimensionsHelper.js` lấy Container ISO 668/1161 (`W = 2.438 m`, lỗ gù `Z = ±1.1295 m`, `X = ±2.9265 / ±5.9925 / ±6.7545 m`) làm thước gốc `1.000`; kiểm chứng định lượng 6 dòng STS, 3 khung OHF & `AutoBeamLengthPolicy` khớp `<= 2 mm` (`test/v91_iso_datum_ssot_and_sts_ohf_alignment.test.js`); giải mã đỉnh tam giác Meshopt `.glb` thật (`scripts/decode_glb_vertices_helper.mjs`), gỡ bỏ 100% phép trượt/cắt đỉnh lén lút trên Mesh sau khi nướng (`TransportRigBuilder.js`, `ConcaveGlbSubMeshSplitter.js`), khóa cứng `calibrationHash` trong `scripts/physics-contract-gate.mjs` (`106/106` PASS, `0` coarse 1-box fallback).
+- [x] **Pha 2.3 — Xử lý dứt điểm Fleet-Pair Static Audit (0 Chồng lấn, 0 Tự trôi, Giảm xóc 3-DOF chuẩn):** Nâng cấp 4 cổng `TransportCompatibilityMatrix.js` theo thông số 3D thật từ `.glb` (`97` cặp hợp lệ phủ đủ `32/32` rơ-moóc, loại bỏ trung thực các cặp đầu kéo dài đụng chân chống), tự đăng ký sàn `floor` khi moóc không tải/hàng rời (`maxDrift`: `27.2 mm → 0.7 mm`), đồng bộ hành trình đệm mâm kéo Fifth-Wheel `<= 12 mm` (`TrailerSuspensionPhysics.js`); đạt **100% PASS (`97/97` cặp, `135/135` kịch bản, `0` lỗi, `0.0 mm` xuyên)**.
+- [x] **Pha 2.4 — Kiểm chứng Đỏ → Xanh toàn diện & Xuất gói 5 File:** `physics:contract-gate` `106/106` PASS, `l2_fleet_pair_static_audit_quick` & `test:chaos` `100%` PASS, `v82_dual_probe_diagnostic` `16/16` seed `0` mẫu AAA-U1 (`0.0 mm`), Chaos Fuzzer 2 lượt liên tiếp đạt **`21/24` PASS** (từ `13/24`, `0/24` lệch tất định, toàn bộ `#1, #8, #9, #10, #12, #17, #19, #21` xanh), `test:physics` (`45/45` L0–L4, `p95 <= 4.0 ms`), `test:aaa` (`0` vi phạm), `v84` & `v86b` E2E PASS, cập nhật `auto_memory/_SEND_TO_GEMINI/01..05_*.md`.
 
 ---
 
-## 2. Tóm tắt 2 Mốc Liền Trước (`v8.9` & `v8.8`)
+## 2. Tóm tắt 2 Mốc Liền Trước (`v9.0` & `v8.9`)
+- **SafeLift3D v9.0 — Tactical Industrial UI, Physics/Perf Gate & Memory Hygiene (`feat/safelift3d-v9-0-tactical-ui`):**
+  - Design System *Maritime Command & Steel* (`tactical_ui_v9.css`, `tactical_panels_v9.css`, `TabVisualPolishV9.js`), đồng bộ trang công khai & nút `🌤️ Giờ VN & Đồ Họa`; cổng `test:physics` warm-up + trung vị `N=5` (`p95 <= 4.0 ms`) + commit guard; bisect & baseline Fleet-Pair Audit; dọn `>14.7 GB` ổ cứng và quy hoạch gói 5 file chuẩn `auto_memory/_SEND_TO_GEMINI/`.
 - **SafeLift3D v8.9 — Gỡ Tiêu chuẩn Trả phí & Chuẩn hóa Miễn trừ Giáo dục (`d42287b..3503d21`):**
-  - Tạo từ điển nhãn tham khảo trung tính `src/core/NeutralStandardsLabels.js`, đổi tên `DnvFourPointLift.js → FourPointLiftReference.js`, gỡ 100% tham chiếu tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`, `FEM`, `BS`, `CIRIA`...) khỏi UI/code/PDF/SEO (khóa tự động bằng `test/ip_and_trademark_guard.test.js`), giữ nguyên tiêu chuẩn container hàng hải (`ISO 668 / 6346 / 1161 / 1496 / CSC / IMDG`) và thống nhất `EngineeringDisclaimer.js`.
-- **SafeLift3D v8.8 — Full-Viewport Industrial UX, 6-Family STS Showcase & Painted-On 3D Stencil (`MERGED main`, tag `stable-v8.8-fullwidth-ux-stencil-story`, LIVE `safelift3d.com`):**
-  - Giao diện tràn màn hình `max-width: none`, Phòng Lab 3D STS `calc(100vh - 110px)` (`>= 78%`), 6 ảnh `public/images/sts-thumbs/` mở nhanh ngay màn đầu `/academy/`, câu chuyện 14 năm khu vực cảng nước sâu Cái Mép (0% `CMIT`/`E-E-A-T`/PII), chữ sơn phun 3D trong suốt `BrandDecalHelper.js`.
+  - Trung tính hóa 100% tiêu chuẩn trả phí qua `NeutralStandardsLabels.js` & `EngineeringDisclaimer.js` (khóa bởi `test/ip_and_trademark_guard.test.js`), giữ nguyên tiêu chuẩn container hàng hải (`ISO 668 / 6346 / 1161 / 1496 / CSC / IMDG`).
 
 *(Lịch sử kế hoạch chi tiết các mốc `v8.0 → v8.6` được lưu trữ tại `auto_memory/archive/PLAN_ARCHIVE_V8.md`).*
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-16 16:16 [feat] v9.1 ISO-Datum SSOT xuyen suot Baker-Contract-Runtime (calibrationHash 106/106), khoi phuc car (bus.obj), 100% PASS Fleet-Pair Static Audit (97/97 cap, 135/135 kich ban, 0mm xuyen, 0.7mm troi) & Chaos Fuzzer 21/24 (0/24 lech tat dinh)
+- Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 8d56a09
+- File: src/core/IsoFleetScaleNormalizer.js, src/core/TransportCompatibilityMatrix.js, src/core/TransportPhysicsProfile.js, src/core/TransportColliderDimensionsHelper.js, src/graphics/TransportRigBuilder.js, src/graphics/ConcaveGlbSubMeshSplitter.js, src/graphics/VehicleCargoAssetLoader.js, src/sim/session/modules/CargoSwitchStateGuard.js, scripts/decode_glb_vertices_helper.mjs, scripts/bake_physics_colliders.mjs, scripts/physics-contract-gate.mjs
+
 ## 2026-12-16 14:25 [chore] Buoc 1: don 14.7GB backup/artifact cu, quy hoach auto_memory/archive & nang cap sync:gemini xuat goi 5 file _SEND_TO_GEMINI (0 cham src/)
 - Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit trước đó: 7ad81d8
 - File: scripts/sync_claude_gemini_pack.ps1,package.json,STATE.md,auto_memory/CONTEXT.md,auto_memory/PLAN.md,auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md
@@ -101,7 +103,3 @@
 ## 2026-12-15 09:57 [fix] v7.3A: Hoan tat kiem toan 3D sub-mesh & triet tieu 100% loi nhom A/B/C (0/0/0), xanh test:aaa 4/4 & auto_verify 5/5 (0 cham LOCK)
 - Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 9ae44d0
 - File: TransportCompatibilityMatrix.js,TractorTrailerCoupler.js,TransportRigBuilder.js,BrandDecalHelper.js,UnifiedShackleSync.js,UnifiedCableSync.js,BeamSeedingAndAttach.js,StsHeadblockAndTwistlock.js,ChainLinkInterlockMath.js,park_apply.js,GearAutoSizingAndOverstretch.js,TraitDrivenDemoRunner.js,TransportImpactDestruction.js,AaaSubMeshAndJointAuditor.js,aaa_reality_matrix_audit.spec.js
-
-## 2026-12-15 08:43 [feat] v7.2.1 Intel Arc GPU + 4-worker parallel Playwright + Live Progress/ETA reporters + E2E cleanup & UI cluster fix (test:aaa 25.62s 4/4 PASS, 10 E2E 59.18s 30/30 PASS, 97 Vitest 83.32s)
-- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: aa0cf80
-- File: playwright.config.js,e2e/aaa_watchdog_helpers.js,e2e/aaa_visual_physics_watchdog.spec.js,scripts/vitest_progress_reporter.mjs,scripts/playwright_progress_reporter.mjs,scripts/auto_verify.ps1,src/ui/FiveTabFlowEnhancer.js,src/ui/SmartRiggingDockController.js,src/ui/RandomScenarioSandboxPanel.js,e2e/layout.spec.js,e2e/seo-and-platform.spec.js,e2e/saas-accessibility.spec.js,e2e/safelift3d_32_iso_library.spec.js,package.json,.gitignore

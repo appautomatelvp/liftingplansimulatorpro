@@ -1,4 +1,6 @@
-// @purpose: Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D lốp-gầm >= 40mm)
+// @purpose: Ma trận khớp nối cơ khí nghiêm ngặt 4 cổng theo chuẩn tỷ lệ ISO-Datum (Phân vai 18 Đầu kéo/Adapter/PPU & 32 Rơ-moóc, Cổng chiều cao mâm kéo, SAE J701 & Chống xuyên 3D gầm cổ ngỗng/chân chống 0mm)
+import { resolveScaledTractorEnvelope } from './IsoFleetScaleNormalizer.js';
+
 export const MIN_STRAIGHT_CAB_GAP_M = 0.65;
 export const MIN_TURN45_CLEARANCE_M = 0.15;
 export const MAX_FIFTH_WHEEL_HEIGHT_DIFF_M = 0.14;
@@ -33,14 +35,14 @@ export const TRACTOR_ROLE_META = Object.freeze({
 /** Explicit liftCapability, allowedCouplingClasses & cargo constraints for all 32 trailers */
 export const TRAILER_ROLE_META = Object.freeze({
   // 9 ISO_CONTAINER_FLEET (with measured SI Clear Deck Envelopes [clearDeckMinZ..clearDeckMaxZ] & clearDeckWidthM)
-  SKELETON_20FT_2AXLE: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.35, clearDeckMinZ: -3.65, clearDeckMaxZ: 3.73, clearDeckLenM: 7.38, clearDeckWidthM: 2.66 },
+  SKELETON_20FT_2AXLE: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.35, clearDeckMinZ: -3.65, clearDeckMaxZ: 3.73, clearDeckLenM: 7.38, clearDeckWidthM: 2.66 },
   SKELETON_20FT_US_SLIDER: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20], landingGearOffsetM: 2.55, clearDeckMinZ: -4.98, clearDeckMaxZ: 5.10, clearDeckLenM: 10.08, clearDeckWidthM: 2.66 },
-  ISO_TANK_20FT_DROPFRAME: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20], tankSpecialist: true, landingGearOffsetM: 2.65, clearDeckMinZ: -1.40, clearDeckMaxZ: 4.80, clearDeckLenM: 6.20, clearDeckWidthM: 2.62, deckObstacle: 'gooseneck_and_rear_walkway' },
+  ISO_TANK_20FT_DROPFRAME: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20], tankSpecialist: true, landingGearOffsetM: 2.65, clearDeckMinZ: -1.40, clearDeckMaxZ: 4.80, clearDeckLenM: 6.20, clearDeckWidthM: 2.62, deckObstacle: 'gooseneck_and_rear_walkway' },
   SKELETON_40FT_STRAIGHT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.28, clearDeckLenM: 12.50, clearDeckWidthM: 2.66 },
   GOOSENECK_40FT_HC: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [40], forbiddenCategories: ['flatrack', 'platform'], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.26, clearDeckLenM: 12.48, clearDeckWidthM: 2.66, deckObstacle: 'gooseneck_tunnel' },
   EXTENDABLE_COMBI_EU: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_LOWDECK_MEGA', 'FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.75, clearDeckMinZ: -6.86, clearDeckMaxZ: 6.94, clearDeckLenM: 13.80, clearDeckWidthM: 2.66 },
   CONTAINER_TIPPER_40FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_STD_HIGHWAY', 'FW_PORT_TERMINAL'], allowedFt: [20, 40], forbiddenCategories: ['tank'], landingGearOffsetM: 2.65, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.26, clearDeckLenM: 12.48, clearDeckWidthM: 2.66, hasTipperRig: true },
-  PORT_BOMB_CART_45FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_PORT_TERMINAL'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.85, clearDeckMinZ: -6.92, clearDeckMaxZ: 6.92, clearDeckLenM: 13.84, clearDeckWidthM: 2.54, deckObstacle: 'guide_funnels' },
+  PORT_BOMB_CART_45FT: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['FW_PORT_TERMINAL', 'FW_LOWDECK_MEGA'], allowedFt: [20, 40, 45], landingGearOffsetM: 2.85, clearDeckMinZ: -6.92, clearDeckMaxZ: 6.92, clearDeckLenM: 13.84, clearDeckWidthM: 2.54, deckObstacle: 'guide_funnels' },
   PORT_ROLL_TRAILER_RORO: { liftCapability: 'ISO_CONTAINER_FLEET', topLiftCapable: true, allowedClasses: ['RORO_GOOSENECK_CHAIN'], allowedFt: [20, 40], requiresAdapterId: '17_RORO_GOOSENECK_40T', landingGearOffsetM: 3.10, clearDeckMinZ: -6.22, clearDeckMaxZ: 6.20, clearDeckLenM: 12.42, clearDeckWidthM: 2.65 },
 
   // 8 PROJECT_OOG_FLEET (FLATBED_STD_40FT allows ISO containers; 7 specialized project/OOG trailers strictly block ISO containers!)
@@ -55,7 +57,7 @@ export const TRAILER_ROLE_META = Object.freeze({
 
   // 15 NON_LIFT_REFERENCE (closed box/reefer/dump/tanker/auto-transporter -> excluded from container/top-lift selector!)
   CURTAINSIDER_EU: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
-  WING_VAN_GULLWING: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
+  WING_VAN_GULLWING: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY', 'FW_LOWDECK_MEGA'], allowedFt: [] },
   DRY_VAN_53FT: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
   REEFER_STD: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
   WALKING_FLOOR: { liftCapability: 'NON_LIFT_REFERENCE', topLiftCapable: false, allowedClasses: ['FW_STD_HIGHWAY'], allowedFt: [] },
@@ -168,7 +170,7 @@ export function validateCouplingPair3D(tractor, trailer) {
     return {
       valid: true, compatible: true, reason: 'OK_STINGER_1_TO_1',
       straightGapM: 0.78, turn45ClearanceM: 0.24, wheelUndersideGapM: 0.08, landingGearTailGapM: 0.90,
-      heightDiffM: 0.08, slideOffsetZ: 0, effectiveAnchorZ: Number(tractor.anchorM?.[2]) || -4.45,
+      heightDiffM: 0.08, slideOffsetZ: 0, effectiveAnchorZ: -6.32,
       adapterId: null, isStingerCoupling: true
     };
   }
@@ -179,47 +181,61 @@ export function validateCouplingPair3D(tractor, trailer) {
   // Gate 1: Coupling class match
   if (!trMeta.allowedClasses.includes(tcMeta.couplingClass)) return fail('COUPLING_CLASS_MISMATCH');
 
-  // Gate 2: Fifth-wheel vs Kingpin height alignment (<= 0.14m, or hydraulic port range [0.94..1.40m])
-  const aY = Number(tractor.anchorM?.[1]) || 1.20;
+  // Gate 2: Scaled Fifth-wheel vs Apron/Kingpin seating height alignment (<= 0.14m, or hydraulic port range [0.94..1.40m])
+  const env = resolveScaledTractorEnvelope(tractor);
+  const sc = env.uniformScale;
+  const aY = Math.max(env.anchor[1], env.rearDeckTopY);
   const kpY = Number(trailer.kp?.[1]) || 1.18;
-  const heightDiffM = +Math.abs(aY - kpY).toFixed(4);
+  const apronY = Number.isFinite(trailer.apronUndersideY) ? trailer.apronUndersideY : kpY;
+  const heightDiffM = +Math.abs(aY - apronY).toFixed(4);
   const heightOk = tcMeta.hydraulicLift
-    ? (kpY >= PORT_HYDRAULIC_RANGE_M.min - 1e-4 && kpY <= PORT_HYDRAULIC_RANGE_M.max + 1e-4)
+    ? (apronY >= PORT_HYDRAULIC_RANGE_M.min - 0.03 && apronY <= PORT_HYDRAULIC_RANGE_M.max + 1e-4)
     : (heightDiffM <= MAX_FIFTH_WHEEL_HEIGHT_DIFF_M + 1e-4);
   if (!heightOk) return fail('HEIGHT_MISMATCH');
 
-  // Gate 3: SAE J701 / ISO 1726 Swing Clearance with realistic Sliding Fifth-Wheel
+  // Gate 3: Scaled SAE J701 / ISO 1726 Swing Clearance + Sliding Fifth-Wheel in Core SSOT
   const kpZ = Number(trailer.kp?.[2]) || 0;
   const frontZ = Number(trailer.frontZ ?? (trailer.dimsM?.L || 12.2) * 0.5);
   const kFrontM = Math.max(0.15, frontZ - kpZ);
   const wHalfM = Math.min(1.26, Number(trailer.halfW ?? (trailer.dimsM?.W || 2.5) * 0.5));
   const rSwingM = Math.hypot(kFrontM, wHalfM);
-  const sweep45M = kFrontM * Math.SQRT1_2 + wHalfM * Math.SQRT1_2;
-  const anchorZ = Number(tractor.anchorM?.[2]) || -1.6;
-  const cabRearZ = Number(tractor.cabRearZ ?? 0);
-  const chassisMinZ = Number(tractor.chassisMinZ ?? (anchorZ - 1.4));
-  const reqDistM = Math.max(kFrontM + MIN_STRAIGHT_CAB_GAP_M, rSwingM + MIN_TURN45_CLEARANCE_M);
-  const rawSlideM = Math.max(0, reqDistM - (cabRearZ - anchorZ));
-  const effectiveAnchorZ = +(anchorZ - rawSlideM).toFixed(4);
-  const fitsChassis = rawSlideM <= 1.45 && effectiveAnchorZ >= (chassisMinZ - 0.12);
-  const actualDistM = cabRearZ - effectiveAnchorZ;
+  const sweep45M = (kFrontM + wHalfM) * Math.SQRT1_2;
+  const anchorScaledZ = env.anchor[2];
+  const cabRearScaledZ = env.cabRearZ;
+  const tailScaledZ = env.minZ;
+  const lgOffsetM = Number.isFinite(trailer.landingGearFrontZ)
+    ? Math.max(0.5, kpZ - trailer.landingGearFrontZ)
+    : (trMeta.landingGearOffsetM || 2.6);
+
+  const reqCabDistM = Math.max(kFrontM + MIN_STRAIGHT_CAB_GAP_M, Math.max(sweep45M, rSwingM) + MIN_TURN45_CLEARANCE_M);
+  const slideForCabM = Math.max(0, reqCabDistM - (cabRearScaledZ - anchorScaledZ));
+  const slideForLgM = Math.max(0, (anchorScaledZ - tailScaledZ) - (lgOffsetM - MIN_LANDING_GEAR_TAIL_GAP_M));
+  const slideScaledM = Math.max(slideForCabM, slideForLgM);
+  const effAnchorScaledZ = +(anchorScaledZ - slideScaledM).toFixed(4);
+  const fitsChassis = slideScaledM <= (1.35 * sc) && effAnchorScaledZ >= (tailScaledZ + 0.48 * sc);
+  const actualDistM = cabRearScaledZ - effAnchorScaledZ;
   const straightGapM = +(actualDistM - kFrontM).toFixed(4);
   const turn45ClearanceM = +(actualDistM - Math.max(sweep45M, rSwingM)).toFixed(4);
   if (!fitsChassis || straightGapM < MIN_STRAIGHT_CAB_GAP_M - 1e-4 || turn45ClearanceM < MIN_TURN45_CLEARANCE_M - 1e-4) {
     return fail('SWING_CLEARANCE_FAIL');
   }
 
-  // Gate 4: Zero 3D Wheel/Chassis Penetration (underside >= rearWheelTopY + 0.04m & landing gear behind tractor tail >= 0.25m)
-  const wheelUndersideGapM = +(kpY - tcMeta.rearWheelTopY).toFixed(4);
-  const tailBehindKpM = Math.max(0.4, effectiveAnchorZ - chassisMinZ);
-  const landingGearTailGapM = +((trMeta.landingGearOffsetM || 2.6) - tailBehindKpM).toFixed(4);
-  if (wheelUndersideGapM < MIN_WHEEL_TO_UNDERSIDE_GAP_M - 1e-4) return fail('WHEEL_UNDERSIDE_PENETRATION');
+  // Gate 4: True 3D Apron-vs-RearDeck & Wheel Underside Clearance (<= 2mm fifth-wheel rubbing tolerance, >= 40mm tire clearance, >= 250mm landing gear gap)
+  const scaledTireTopY = +(tcMeta.rearWheelTopY * sc).toFixed(4);
+  const deckRubClearanceM = +(apronY - env.rearDeckTopY).toFixed(4);
+  const wheelUndersideGapM = +(apronY - scaledTireTopY).toFixed(4);
+  const tailBehindKpM = Math.max(0.35, effAnchorScaledZ - tailScaledZ);
+  const landingGearTailGapM = +(lgOffsetM - tailBehindKpM).toFixed(4);
+  if (deckRubClearanceM < -0.002 || wheelUndersideGapM < MIN_WHEEL_TO_UNDERSIDE_GAP_M - 1e-4) {
+    return fail('WHEEL_UNDERSIDE_PENETRATION');
+  }
   if (landingGearTailGapM < MIN_LANDING_GEAR_TAIL_GAP_M - 1e-4) return fail('LANDING_GEAR_CHASSIS_CLIP');
 
+  const effectiveAnchorZ = +(effAnchorScaledZ / sc).toFixed(4);
   return {
     valid: true, compatible: true, reason: 'OK_4_OF_4',
     straightGapM, turn45ClearanceM, wheelUndersideGapM, landingGearTailGapM,
-    heightDiffM, slideOffsetZ: +rawSlideM.toFixed(4), effectiveAnchorZ,
+    deckRubClearanceM, heightDiffM, slideOffsetZ: +slideScaledM.toFixed(4), effectiveAnchorZ,
     kFrontM: +kFrontM.toFixed(4), rSwingM: +rSwingM.toFixed(4), adapterId: null
   };
 }

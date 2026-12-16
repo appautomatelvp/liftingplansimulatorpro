@@ -3,7 +3,8 @@ import {
   createTrailerSuspensionState,
   setTrailerSuspensionLoad,
   setTrailerCombinedLoad,
-  stepTrailerSuspension
+  stepTrailerSuspension,
+  resolveCoupledSuspensionPose
 } from '../core/TrailerSuspensionPhysics.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
@@ -100,24 +101,10 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   };
 
   const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad, rollRad = suspState.rollRad) => {
-    // Hard physical concrete floor stop + tractor fifth-wheel front-drop clearance guard
-    let effPitch = Math.max(-0.035, Math.min(0.035, Number(pitchRad) || 0));
-    const effRoll = Math.max(-0.04, Math.min(0.04, Number(rollRad) || 0));
-    const tiltDropY = Math.abs(Math.sin(effPitch)) * maxSprungExtentZ + Math.abs(Math.sin(effRoll)) * maxSprungExtentX;
-    const minAllowedOffset = tiltDropY - safeMinSprungY + 0.004;
-    let clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
-    if (Number.isFinite(maxFrontDropM)) {
-      const zRef = Math.max(2.5, maxSprungExtentZ);
-      const frontDeltaY = clampedY - zRef * Math.sin(effPitch);
-      if (frontDeltaY < -maxFrontDropM) {
-        const liftNeeded = (-maxFrontDropM) - frontDeltaY;
-        const maxNoRisePitch = clampedY < 0 ? Math.max(0, (-clampedY) / zRef) : 0;
-        const pitchCorr = Math.min(0.018, maxNoRisePitch, liftNeeded / zRef);
-        effPitch = Math.max(-0.035, effPitch - pitchCorr);
-        const remDeltaY = clampedY - zRef * Math.sin(effPitch);
-        if (remDeltaY < -maxFrontDropM) clampedY = Math.min(0, clampedY + (-maxFrontDropM - remDeltaY));
-      }
-    }
+    const { clampedY, effPitch, effRoll } = resolveCoupledSuspensionPose(
+      { offsetY, pitchRad, rollRad },
+      { maxFrontDropM, frontLeverZM, safeMinSprungY, maxSprungExtentZ, maxSprungExtentX }
+    );
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
     chassisSprungGroup.position.y = clampedY;

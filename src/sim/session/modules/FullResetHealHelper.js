@@ -96,6 +96,7 @@ export function healAllBrokenCablesAndResetFlags({
     phy._autoTargetClearanceM = 0;
     phy._nhomFreezeSpreader = false;
     phy._unifiedCargoOnFloor = false;
+    phy._v80SupportY = undefined;
     phy.rigLive = false;
     phy.damagePct = 0;
     phy.shock = 1;

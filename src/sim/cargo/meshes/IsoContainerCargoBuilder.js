@@ -173,7 +173,9 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
 
   let deckTopAbs = spec.deckTopY || 0.165;
   if (cached) {
-    if (Number.isFinite(cached.measuredDeckTopY)) deckTopAbs = cached.measuredDeckTopY;
+    if (Number.isFinite(cached.measuredDeckTopY)) {
+      deckTopAbs = spec.category === 'platform' ? Math.max(deckTopAbs, cached.measuredDeckTopY) : cached.measuredDeckTopY;
+    }
     state.measuredDeckTopY = deckTopAbs;
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
@@ -194,12 +196,13 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (!loaded || !mountNode.parent || mountNode.userData._reqStamp !== requestStamp) return;
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
         if (Number.isFinite(loaded.measuredDeckTopY)) {
-          state.measuredDeckTopY = loaded.measuredDeckTopY;
-          group.userData.measuredDeckTopY = loaded.measuredDeckTopY;
+          const effDeck = spec.category === 'platform' ? Math.max(spec.deckTopY || 0.165, loaded.measuredDeckTopY) : loaded.measuredDeckTopY;
+          state.measuredDeckTopY = effDeck;
+          group.userData.measuredDeckTopY = effDeck;
           if (spec.category === 'flatrack' || spec.category === 'platform') {
             const oldOog = group.getObjectByName('flatRackOogCargo');
             if (oldOog) group.remove(oldOog);
-            const exactDeckLocalY = -H * 0.5 + loaded.measuredDeckTopY;
+            const exactDeckLocalY = -H * 0.5 + effDeck;
             if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
           }
         }

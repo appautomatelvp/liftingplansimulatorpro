@@ -526,8 +526,11 @@
         }
 
         function ensureCargoPortAsset(cargoType) {
-            // Vehicle cargo uses procedural buildProceduralCoachBusMesh() and all 35 ISO containers load .glb via IsoContainerGlbLoader.
-            if (!cargoType) return;
+            if (cargoType !== 'car' || typeof GFX === 'undefined' || !GFX.loadNeutralCoachCargoAsset) return;
+            GFX.loadNeutralCoachCargoAsset({
+                THREE, LoaderCtor: window.CAE?.AssetLoaders || AssetLoaders, loadPortAssetOnce, customCargoMeshes,
+                onReady: () => { if (state.cargoType === 'car' && typeof rebuildCargoAndRig === 'function') { if (activeCargoVisual) activeCargoVisual.userData.meshKey = ''; rebuildCargoAndRig(false); } }
+            });
         }
 
         function ensureBeamPortAsset(beamType, stsSizeFt = 40, stsTwinLift = false) {

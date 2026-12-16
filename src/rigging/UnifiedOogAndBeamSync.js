@@ -65,7 +65,7 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
 }
 
-/** Mounts OOG lashing fixed joint WITH contactsEnabled: true and 0mm initial overlap (eliminates Baumgarte +8.9 m/s rebound). */
+/** Mounts OOG lashing fixed joint with 0mm initial overlap (eliminates Baumgarte +8.9 m/s rebound). */
 export function mountSafeOogLashingJoint(bridge, oogPayload) {
   if (!bridge?.ready || !oogPayload?.lashSecured || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
   const manifolds = bridge.backend.getContactManifolds?.('cargo', 'oog_payload') || [];
@@ -132,6 +132,10 @@ export function syncOogVisualFromBridge({ bridge, cTf, cargoQuat, oogVisualCente
   if (!bridge.bodyIds.has('oog_payload') || !oogVisualCenter || !activeCargoVisual) return;
   const oogGroup = activeCargoVisual.getObjectByName('flatRackOogCargo');
   if (!oogGroup) return;
+  if (bridge.jointMeta?.get('joint_oog_lashing')?.broken) {
+    const lg = activeCargoVisual.getObjectByName('flatRackLashingStraps');
+    if (lg?.visible) lg.visible = false;
+  }
   const oTf = bridge.getTransform('oog_payload');
   _qCargoInv.copy(cargoQuat).invert();
   _qOog.set(oTf.quaternion.x, oTf.quaternion.y, oTf.quaternion.z, oTf.quaternion.w);

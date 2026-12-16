@@ -412,6 +412,9 @@
         const MAX_CARGO_CACHE_SIZE = 6;
 
         function rebuildCargoAndRig(resetSymmetricLugs = false) {
+            if (typeof GFX !== 'undefined' && GFX.SessionModules?.sanitizeStateOnCargoRebuild) {
+                GFX.SessionModules.sanitizeStateOnCargoRebuild({ state, resetSymmetricLugs, activeCargoVisual });
+            }
             const { cargoType, L, W, H, hwType, cogX, cogY, cogZ } = state;
             if (typeof ensureCargoPortAsset === 'function') ensureCargoPortAsset(cargoType);
             const twinLift = !!(state.stsTwinLift && state.beamType === 'container_spreader');
@@ -448,6 +451,7 @@
                 if (cargoMeshCache.has(meshKey)) {
                     // Instantaneous switch from memory cache (0ms lag, no geometry churn)
                     activeCargoVisual = cargoMeshCache.get(meshKey);
+                    if (typeof GFX !== 'undefined' && GFX.SessionModules?.healCachedCargoVisual) GFX.SessionModules.healCachedCargoVisual(activeCargoVisual);
                     cargoRootGroup.add(activeCargoVisual);
                     cargoMeshCache.delete(meshKey);
                     cargoMeshCache.set(meshKey, activeCargoVisual);

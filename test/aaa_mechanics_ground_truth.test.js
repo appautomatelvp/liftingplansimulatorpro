@@ -1,4 +1,4 @@
-// @purpose: Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 142 cặp Xe–Moóc)
+// @purpose: Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 97 cặp Xe–Moóc chuẩn ISO-Datum)
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -186,7 +186,7 @@ describe('SafeLift3D v7.1 — AAA Mechanics Ground-Truth & Real GLB/Fleet Audit'
     } finally { bSlope.dispose(); }
   }, 25000);
 
-  it('4. Audits all 46 ISO Container .glb headers on disk, 142 valid Tractor×Trailer pairs & Tipper 0°↔45°', () => {
+  it('4. Audits all 46 ISO Container .glb headers on disk, 97 ISO-Datum valid Tractor×Trailer pairs (32/32 trailers covered) & Tipper 0°↔45°', () => {
     const glbDir = path.join(ROOT, 'public/models/containers');
     const glbs = fs.readdirSync(glbDir).filter((f) => f.endsWith('.glb'));
     expect(glbs.length).toBe(46);
@@ -198,12 +198,14 @@ describe('SafeLift3D v7.1 — AAA Mechanics Ground-Truth & Real GLB/Fleet Audit'
     expect(Object.keys(ISO_CONTAINER_CATALOG).length).toBe(35);
 
     let validPairs = 0;
-    for (const tc of TRACTOR_SPECS_V5) {
-      for (const tr of TRAILER_SPECS_V5) {
-        if (validateCouplingPair3D(tc, tr).valid) validPairs++;
+    for (const tr of TRAILER_SPECS_V5) {
+      let trMatches = 0;
+      for (const tc of TRACTOR_SPECS_V5) {
+        if (validateCouplingPair3D(tc, tr).valid) { validPairs++; trMatches++; }
       }
+      expect(trMatches, `Trailer ${tr.id} must have >=1 valid tractor`).toBeGreaterThanOrEqual(1);
     }
-    expect(validPairs).toBeGreaterThanOrEqual(140);
+    expect(validPairs).toBe(97);
 
     // Preserved v5.7 Tipper 0 -> 45 deg articulation invariant
     const trBody = new THREE.Group(); trBody.name = 'TransportTrailerBody_rigA';

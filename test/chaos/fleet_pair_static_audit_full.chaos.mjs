@@ -1,13 +1,13 @@
-// @purpose: Fleet-Pair Static Audit BẢN ĐẦY ĐỦ (npm run test:chaos): 142 cặp × MỌI hàng đại diện hợp lệ (20ft, 40ft, 45ft, tank, flat rack), đặt yên 10 s + giảm xóc 3-DOF, xuyên <= 12 mm, không NaN, không trôi
+// @purpose: Fleet-Pair Static Audit BẢN ĐẦY ĐỦ (npm run test:chaos): 97 cặp chuẩn ISO-Datum × MỌI hàng đại diện hợp lệ (20ft, 40ft, 45ft, tank, flat rack), đặt yên 10 s + giảm xóc 3-DOF, xuyên <= 12 mm, không NaN, không trôi
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { enumerateFleetPairs, representativeCargoCodes, runFleetPairScenario, FLEET_PEN_LIMIT_MM } from '../physics_truth/helpers/fleet_pair_audit.js';
 
-describe('CHAOS — Fleet-Pair Static Audit đầy đủ (142 cặp × mọi hàng đại diện, 10 s)', () => {
+describe('CHAOS — Fleet-Pair Static Audit đầy đủ (97 cặp hợp lệ chuẩn ISO-Datum × mọi hàng đại diện, 10 s)', () => {
   it(`mọi kịch bản xuyên <= ${FLEET_PEN_LIMIT_MM} mm, không trôi, 0 NaN`, async () => {
     const pairs = enumerateFleetPairs();
-    expect(pairs.length).toBe(142);
+    expect(pairs.length).toBe(97);
     const results = [];
     for (const { trailer, tractor } of pairs) {
       for (const code of representativeCargoCodes(trailer)) {

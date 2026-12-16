@@ -92,7 +92,14 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     // Main animation loop renders every frame; avoid duplicate synchronous full-scene render!
   };
 
+  const stopAnimLoop = () => {
+    if (rafId && typeof win?.cancelAnimationFrame === 'function') win.cancelAnimationFrame(rafId);
+    rafId = null;
+    pulseUntil = 0;
+  };
+
   const ensureAnimLoop = () => {
+    if (win?.__SAFELIFT_DETERMINISTIC_STEP_MODE__) return;
     if (rafId || typeof win?.requestAnimationFrame !== 'function') return;
     lastTs = performance.now();
     const tick = (now) => {
@@ -157,8 +164,9 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
 
   const api = {
     visuals: {
-      clear: () => { rigVisuals.clear(); interlock = createTwistlockInterlockState(); },
+      clear: () => { stopAnimLoop(); rigVisuals.clear(); interlock = createTwistlockInterlockState(); },
       syncFromLayout: ({ THREE, parentGroup, layout, state }) => {
+        stopAnimLoop();
         const isIso = Boolean(state?.isoCode) || /container|iso|reefer|flatrack|opentop|hardtop|platform/i.test(String(state?.cargoType || ''));
         lastLayoutRef = layout || null;
         lastTwinKey = `${Boolean(state?.stsTwinLift && state?.beamType === 'container_spreader')}|${Number(state?.L || 0).toFixed(2)}`;
@@ -203,10 +211,18 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
       return moving;
     },
     setOnUpdate: (fn) => { onPanelUpdate = fn; },
-    setAllRigLocks: (lockedOrRig = false, maybeLocked = undefined) => { const f = typeof lockedOrRig === 'string' ? Boolean(maybeLocked) : Boolean(lockedOrRig); setAllRigLocks(interlock, f); updateMeshes(); onPanelUpdate?.(); return interlock; },
-    setCornerLocksImmediate: (rigId = 'A', corners = []) => { setCornerLocksImmediate(interlock, rigId, corners); updateMeshes(); onPanelUpdate?.(); return interlock; },
+    setAllRigLocks: (lockedOrRig = false, maybeLocked = undefined) => { stopAnimLoop(); const f = typeof lockedOrRig === 'string' ? Boolean(maybeLocked) : Boolean(lockedOrRig); setAllRigLocks(interlock, f); updateMeshes(); onPanelUpdate?.(); return interlock; },
+    setCornerLocksImmediate: (rigId = 'A', corners = []) => { stopAnimLoop(); setCornerLocksImmediate(interlock, rigId, corners); updateMeshes(); onPanelUpdate?.(); return interlock; },
     toggleRigLock: (rigId = 'A', targetLock = false, { onUpdate, cornerId = null, trailerMinY = 0 } = {}) => {
       onPanelUpdate = onUpdate || onPanelUpdate;
+      if (win?.__SAFELIFT_DETERMINISTIC_STEP_MODE__) {
+        const cur = new Set(Object.values(interlock.rigs?.[rigId]?.locks || {}).filter((c) => c.status === 'LOCKED').map((c) => c.id));
+        const targets = cornerId ? [cornerId] : ['FL', 'FR', 'RL', 'RR'];
+        targets.forEach((cid) => { if (targetLock) cur.add(cid); else cur.delete(cid); });
+        setCornerLocksImmediate(interlock, rigId, [...cur]);
+        updateMeshes();
+        return true;
+      }
       const started = beginTwistlockToggle(interlock, rigId, targetLock, cornerId, { trailerMinY });
       if (started) { pulseUntil = 0; playMechanicalLockClick(!targetLock); ensureAnimLoop(); }
       return started;
