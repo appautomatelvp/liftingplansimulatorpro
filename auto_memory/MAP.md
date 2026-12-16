@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 00:01 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: f98d927 docs(v9.3): update project memory and history via auto_done (58 seconds ago)
-Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 00:09 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 19b2736 docs(v9.3): stamp clean physics_report.md and sync 5-file Gemini pack (8 minutes ago)
+Tổng: 906 file, 196093 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -17,7 +17,7 @@ Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy` | 25 | 3953 |  |
 | `src/app` | 5 | 302 |  |
 | `src/content` | 11 | 33471 |  |
-| `src/core` | 103 | 19393 | 24 🔒, 10 ⚠️>300 |
+| `src/core` | 104 | 19594 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1644 |  |
 | `src/domain` | 6 | 108 |  |
 | `src/graphics` | 90 | 16696 | 3 ⚠️>300 |
@@ -31,7 +31,7 @@ Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 13 | 3185 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 52 | 9484 |  |
+| `src/ui` | 53 | 9675 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
 | `test/` | 138 | 20413 | 1 🔒, 7 ⚠️>300 |
@@ -286,6 +286,7 @@ Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/demo/ChassisLandingProfile.js` | 208 | Hồ sơ cơ học hạ đặt Container chuẩn SI (4 pha hạ bãi đất vs 7 pha hạ rơ-moóc xương, trễ quán tính 2-DOF Headblock↔Container, Over-Travel Slack-Off & Landing... |
 | `src/core/demo/DemoBeatGridSpec.js` | 156 | Nguồn chân lý Beat-Grid thuần SI đo trực tiếp từ public/audio/safelift-demo-theme.mp3 (100.0 BPM, offset 45ms, 60 khuôn 4/4, 8 Hồi & Pre-Roll đón đầu quán tí... |
 | `src/core/demo/DemoMasterEnvelopeSolver.js` | 168 | Bộ giải hình học Khung hình Master Wide (bao trọn 100% 8 đỉnh tổ hợp từ sàn tới đỉnh móc, 0 cắt cụt) & Cận cảnh Telephoto Insert (FOV 24-30°, luôn ngoài vỏ s... |
+| `src/core/demo/DemoSceneDnaScanner.js` | 201 | Bộ quét DNA hiện trường 4 trục thuần SI (Cargo, Rigging, Support/Vehicle, PhysicsDrama) và bộ lọc Motivated Shot Opportunities không sinh shot giả (0 DOM/Thr... |
 | `src/core/demo/EntityTraitRegistry.js` | 207 | Sổ đăng ký tập tính 4 trục thuần SI (Cargo, Rigging, Support/Vehicle A&B, Weight Feel Profile) làm nguồn chân lý cho biên dịch Demo SOP cảng biển (0 DOM, 0 T... |
 | `src/core/demo/FlexibleDemoMotionGuard.js` | 196 | Bộ bảo vệ cơ học thuần SI cho Cinema Demo nhánh Cáp mềm + Dầm ngáng + Flat Rack OOG: khóa trần cao độ móc <=21.2m, giới hạn v/a/jerk hookTarget, nội suy mượt... |
 | `src/core/demo/LoadCentricDatumDriver.js` | 173 | Bộ điều khiển quỹ đạo lấy kiện hàng làm chuẩn (Load-Centric Datum Driver) thuần SI cho mọi bộ treo Hook/STS/OHF, giới hạn v/a/jerk chống teleport (0 DOM, 0 T... |
@@ -851,6 +852,7 @@ Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/DemoTransportActions.js` | 233 | Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoTransportTimeline.js` | 133 | 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
+| `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` | 191 | Định vị tọa độ thế giới 3D thời gian thực cho từng chi tiết cơ khí (gù Twistlock, bầu hơi, ma ní 1-DOF, Flipper, mặt bích Modular, đai tàu, đà kê gỗ) không t... |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |
 | `src/ui/FailureLabContrastPresets.js` | 125 | Cụm 3 Preset Đối Chứng Trọng Lượng & Va Đập 1 chạm trong Failure Lab (2.25t Rỗng vs 30.48t Đầy, Đứt lệch tâm dây chuyền 32t, Sập hàng 28t xuống Rơ-moóc) |

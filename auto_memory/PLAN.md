@@ -1,29 +1,26 @@
-# SafeLift3D v9.3 — Đại Tu Chuỗi Khối Lượng Thực Tế, Quán Tính Trọng Trường, Va Chạm Biến Dạng Dẻo & Phản Ứng Đa Vật Thể
+# SafeLift3D v9.3 Studio Cinema Demo Overhaul — Đạo Diễn Đa Góc Quay Có Động Cơ, 100% DNA Hiện Trường, Chống Che Khuất 360° & 6 Phong Cách Random Khớp Beat
 
-- **STATUS:** `COMPLETED` — Đã hoàn tất 4 Chặng `v9.3` trên nhánh `feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics` (`LOCK_DIFF_FILES = 0`, `src/core/` thuần SI `0 DOM/Three.js`, `128/128` Vitest `688/688` PASS, `architecture:gate` PASS, giữ nguyên `g = 9.81 m/s²` `L0.1`, `106/106` Contracts, `55/55` Pairwise, `97/97` Fleet-Pair).
+- **STATUS:** `ACTIVE` — Nhánh `feat/safelift3d-v9-3-studio-cinema-demo-overhaul` (tách từ `19b2736`).
+- **RÀNG BUỘC CỨNG:** `LOCK_DIFF_FILES = 0` (35 file `[LOCK-01..06]`), `src/core/` thuần SI (`0 DOM, 0 Three.js`), mọi file mới/sửa `<= 245L` có `// @purpose:`, 0 tên hãng thứ 3 / chuẩn trả phí, giữ nguyên 100% vật lý `1/60s` (`DEMO-P1..P6`, `AAA-U1..U4`, `FPS >= 50`, `DPR >= 1.0`). Bãi bỏ khóa `80% Master Wide / 26° Telephoto`.
 
 ## Lộ Trình Cuốn Chiếu 4 Chặng (Checkpointed Execution)
 
-- [x] **Chặng 1 — Chuẩn Hóa Chuỗi Khối Lượng, Ten-xơ Quán Tính Rỗng/Đặc & Random Hợp Lý Toàn Hệ Thống:**
-  - `src/core/RealisticMassAndLoadChainPolicy.js` (`<= 220L`, thuần SI): đọc đúng `tareT`/`maxGrossT` 35 mã ISO (sửa lỗi `maxGrossKg = undefined`), 4 dải tải (`empty`, `light`, `heavy`, `overload_test`), khóa `CoG` trong `spec.int`, Ten-xơ quán tính vỏ rỗng vs khối hàng đặc, khối lượng hàng dự án theo thể tích × tỷ trọng thực, chuỗi tải `Cargo + OOG Skid + Spreader/Beam/OHF + Slings + Shackles (+ HookBlock)`, và ghép nối thiết bị `Realistic Ops` vs `Stress Test`.
-  - Nối `StochasticScenarioEngine.js`, `RandomScenarioSandboxPanel.js`, `RiggingMassBreakdown.js`, `RigidInertialDynamics.js` (`<= 238L`).
-  - Kiểm chứng & Commit Chặng 1: `test/v93_realistic_mass_chain_and_random_bounds.test.js` (100 seed `1..100`) + `auto_check.ps1`.
+- [x] **Chặng 1 — Bộ Quét "DNA Hiện Trường" & Định Vị Điểm Neo Cơ Khí Thật (`WHAT & WHY`):**
+  - Tạo `src/core/demo/DemoSceneDnaScanner.js` (`<= 215L`, thuần SI): quét 4 trục (`cargoDna`, `riggingDna`, `supportDna`, `physicsDramaDna`) và sinh `MotivatedShotOpportunities` lọc chặt (0 shot xe khi `yard_ground_only`, 0 shot Flipper khi không dùng STS).
+  - Tạo `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` (`<= 215L`, Three.js Zero-Alloc): lập chỉ mục scene 1 lần khi start/dirty, đọc tọa độ thế giới `getWorldPosition()` của gù Twistlock gần nhất, bầu hơi/mâm kéo, ma ní 1-DOF + bẹn cáp, Flipper, HookBlock, mặt bích Modular, đai chữ V tàu, cửa ISO/CSC/Reefer & khe đà kê gỗ.
 
-- [x] **Chặng 2 — Trọng Trường `9.81 m/s²`, Lực Cản Khí Động Học, Quán Tính Tời Có Tải / Phanh Rùng & Đứt Cáp Dây Chuyền:**
-  - `src/core/AerodynamicDragAndHoistInertiaSolver.js` (`<= 215L`, thuần SI): lực cản khí động học $F_d = \frac{1}{2}\rho C_d A_{\text{proj}}(\mathbf{q},\hat{\mathbf{v}})v^2$ + moment chao liệng mảnh nhẹ (giữ nguyên `L0.1` `-9.81 m/s²`), gia tốc/tốc độ tời theo `loadRatio`, xung rùng phanh `T_peak` khi nhả tay bấm hạ hàng nặng (chỉ áp dụng khi `!state.demoActive`).
-  - `src/rigging/CascadeSnapAndSwingDynamics.js` (`<= 205L`): nối mỏng vào `DynamicRuptureHandler.js` (`<= 238L`), giải mô-men chúi $\boldsymbol{\tau} = \mathbf{r}\times m\mathbf{g}$ quanh `CoG` & đứt cáp dây chuyền theo năng lượng đàn hồi $U = \frac{T^2 L_0}{2 EA}$.
-  - Nối `UnifiedHoistProfile.js`, `CableLoadAndInertiaHoist.js`, `HoistPendantHoldBinder.js`, `StructuralContactEngine.js`, `UnifiedEnvironmentSync.js`.
-  - Kiểm chứng & Commit Chặng 2: `test/v93_aero_drag_hoist_inertia_and_cascade_snap.test.js` (`2.25t` vs `30.48t`) + `l0_analytical_benchmarks.test.js` + `auto_check.ps1`.
+- [ ] **Chặng 2 — Bộ Giải Góc Máy Studio 360°, Chống Che Khuất Raycast & 7 Chuyển Động Máy (`HOW & DISTANCE`):**
+  - Tạo `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` (`<= 225L`): tính cự ly theo kích thước chi tiết ($R_{\text{anchor}}, \text{FOV}$), quét 12 cung phương vị × 2 cao độ với chùm 5 tia `Raycaster` lọc tự che khuất (`Zero Self-Occlusion`), ưu tiên góc lệch `>= 40°` & ánh sáng ven.
+  - Tạo `src/ui/demo/studio/StudioCameraRigMovements.js` (`<= 225L`, Zero-Alloc): 7 chuyển động máy Studio (`LOW_SLIDER_PARALLAX`, `ORBITAL_ARC_SWEEP`, `PEDESTAL_CRANE_UP`, `MECHANICAL_PUSH_IN`, `OVERHEAD_TROLLEY_POV`, `BOLSTER_GUTTER_TRACK`, `HERO_WIDE_ESTABLISHING` `15–25%`).
 
-- [x] **Chặng 3 — Va Chạm Biến Dạng Dẻo (Triệt Tiêu "Nảy Đồ Chơi"), Móp Lưới 3D Có Hướng, Nghiền Đà Gỗ & Reset Khôi Phục `< 0.0001 m`:**
-  - `src/core/PlasticImpactRestitutionModel.js` (`<= 190L`, thuần SI): hệ số nảy Thornton/Johnson $e_{\text{eff}} \le 0.035$ khi vượt $\sigma_y$, hấp thụ `> 99.8%` động năng va chạm nặng, bán kính & độ sâu móp theo $(\Delta E_{\text{plastic}}/\sigma_y)^{1/3}$.
-  - `src/graphics/DirectionalImpactDentHelper.js` (`<= 220L`): nối vào `CollisionMaterialSolver.js` (`<= 238L`), `UnifiedEnvironmentSync.js`, `DynamicMeshDentingEngine.js`, `TransportImpactDestruction.js`, `StructuredDestructionCoordinator.js`, `FullResetHealHelper.js`: móp cục bộ đúng hướng pháp tuyến va chạm, vết cày trầy sơn, bụi/tia lửa/decal nứt sàn, nghiền dẹp đà gỗ kê & phục hồi 100% `< 0.0001 m` khi Reset.
-  - Kiểm chứng & Commit Chặng 3: `golden_physics_invariants.test.js` + `v77_adversarial_game_qa.test.js` + `auto_check.ps1`.
+- [ ] **Chặng 3 — 6 Phong Cách Đạo Diễn Random (`6 Studio Archetypes`) & Biên Tập Khớp Nhạc Beat-Sync:**
+  - Tạo `src/core/demo/StudioDirectorArchetypes.js` (`<= 230L`, thuần SI): 6 phong cách (`MACRO_ENGINEERING_REVIEW`, `MONUMENTAL_HEAVY_CINEMA`, `TACTICAL_OPERATIONS_CUT`, `CONTINUOUS_DRONE_ONESHOT`, `FORCE_CHAIN_ANATOMY`, `DRAMATIC_WEATHER_CHALLENGE`) chống lặp liên tiếp, phủ `>= 4` góc phần tư, cắt đầu phách `<= 25 ms`.
+  - Tạo `src/ui/demo/studio/BeatSyncedShotSequencer.js` (`<= 230L`) và nối gọn vào `DemoBeatCinemaDirector.js` (`<= 185L`), `DemoDirector.js` (`<= 242L`), `DemoHudOverlay.js` (`<= 235L`) + `demo_cinematic.css` (thêm nhãn phong cách & nút `🎲 Đổi Góc Đạo Diễn`).
 
-- [x] **Chặng 4 — Phản Ứng Dây Chuyền Đầu Kéo – Rơ-Moóc – Hệ Treo, Bảng Test Đối Chứng 1 Chạm & Tổng Nghiệm Thu `v9.3`:**
-  - `src/rigging/HeavyDropChassisShockSolver.js` (`<= 215L`): nối `TrailerSuspensionPhysics.js` (nén `6–10 mm` @ `2.25t` vs `45–70 mm` @ `30.48t` + `15–30 mm` cầu sau đầu kéo, `0.0 mm` lún gù), chạm gối cao su bump-stop chống xuyên bánh `Y < 0`, móp sàn moóc & cắt Kingpin `125 kN` khi sập nặng, giật bênh moóc khi kẹt gù.
-  - `src/ui/FailureLabContrastPresets.js` (`< 180L`) nối `FailureLabQuickPopover.js`: 3 preset đối chứng 1 chạm (`2.25t vs 30.48t`, `32t Đứt lệch tâm dây chuyền`, `28t Sập sàn moóc`).
-  - Kiểm chứng chốt sổ: `test/v93_plastic_impact_denting_and_chassis_shock.test.js`, `e2e/v93_heavy_vs_light_impact_realism.spec.js`, `architecture:gate`, `npm test`, `npm run test:physics`, `24/24` Chaos Fuzzer, `npm run test:aaa`, `npm run test:perf:browser` (`avg >= 40 FPS`), `build + check:dist`, `auto_done.ps1` & `npm run sync:gemini`.
+- [ ] **Chặng 4 — Kiểm Định Đa Tổ Hợp (8 Cấu Hình Unit + 4 Tổ Hợp E2E `1920x1080`) & Chốt Cổng:**
+  - Cập nhật `test/v87_beat_grid_and_master_envelope.test.js`, `test/v86_beat_cinema_demo_and_anticull.test.js`, `e2e/v86_demo_fps_and_framing_audit.spec.js` sang Chuẩn Điện Ảnh Studio Mới.
+  - Tạo `test/v93_studio_demo_dna_and_6archetypes.test.js` (`<= 220L`) và `e2e/v93_studio_demo_cinematography_audit.spec.js` (`<= 235L`).
+  - Chạy tuần tự: `auto_check.ps1`, `architecture:gate`, `npm test`, `v93_studio_demo_cinematography_audit.spec.js`, `v86_demo_fps_and_framing_audit.spec.js`, `v91_flexible_oog_demo_stability.spec.js`, `npm run test:aaa`, `npm run build + check:dist`, `auto_done.ps1`, `npm run test:physics`, `npm run sync:gemini`.
 
-## Tóm Tắt Mốc Liền Trước (`v9.2` — `checkpoint-v9.2-aaa-realism-locked`)
-- **SafeLift3D v9.2 (`3aeb151`):** Đại tu tem nhãn ISO 35 mã (Forklift Gate + IMDG), chuẩn hóa bánh đơn/đôi toàn đội xe + hàn cứng gù Twistlock + bầu hơi/nhíp thật, cơ khí thép rèn Ma ní 1-DOF/Thimble/Modular/Móc, đồ họa AAA mượt (`avg 45.9 FPS`, `125/125` Vitest PASS, `npm run test:aaa` 4/4 `0 violations`).
+## Tóm Tắt Mốc Liền Trước (`v9.3` Vật Lý `19b2736`)
+- **SafeLift3D v9.3 Vật Lý (`19b2736`):** Hoàn tất 4 Chặng chuỗi khối lượng SI, khí động học/quán tính tời, va chạm dẻo/móp lưới có hướng & xung chấn khung gầm (`128/128` Vitest, `46/46` L0–L4 `p95=3.188ms`, `4/4` AAA Watchdog `0` vi phạm, `avg 46.5 FPS`, `LOCK_DIFF_FILES = 0`).
