@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:54 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: ccec0b4 refactor(v8.9): step 3 - neutralize copyrighted standard comments and messages in unlocked logic (5 minutes ago)
+Cập nhật: 2026-12-16 09:55 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 46c46dd refactor(v8.9): step 4 - rename branded modules and neutralize exported symbols (47 seconds ago)
 Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
