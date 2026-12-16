@@ -183,7 +183,8 @@ export function updateTightFocusSunShadows(THREE, { envManager, scene, phy, stat
 export function configureIndustrialGtaoPass(aoPass, {
   width = 1920,
   height = 1080,
-  aoScale = 0.65
+  aoScale = 0.65,
+  temporalHalfRate = false
 } = {}) {
   if (!aoPass) return null;
   const scale = clampNum(Number(aoScale) || 0.65, 0.45, 1.0);
@@ -191,36 +192,34 @@ export function configureIndustrialGtaoPass(aoPass, {
   const aoH = Math.max(64, Math.round((Number(height) || 1080) * scale));
   const fastSamples = scale <= 0.52 ? 7 : 10;
 
-  if ('blendIntensity' in aoPass) {
-    aoPass.blendIntensity = 0.58;
-  }
+  if ('blendIntensity' in aoPass) aoPass.blendIntensity = 0.58;
   if (typeof aoPass.updateGtaoMaterial === 'function') {
-    aoPass.updateGtaoMaterial({
-      radius: 1.35,
-      distanceExponent: 1.45,
-      thickness: 0.92,
-      scale: 1.12,
-      samples: fastSamples,
-      distanceFallOff: 0.88
-    });
+    aoPass.updateGtaoMaterial({ radius: 1.35, distanceExponent: 1.45, thickness: 0.92, scale: 1.12, samples: fastSamples, distanceFallOff: 0.88 });
   }
   if (typeof aoPass.updatePdMaterial === 'function') {
-    aoPass.updatePdMaterial({
-      lumaPhi: 10,
-      depthPhi: 2.0,
-      normalPhi: 3.0,
-      radius: 5,
-      rings: scale <= 0.52 ? 1 : 2,
-      samples: scale <= 0.52 ? 6 : 8
-    });
+    aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2.0, normalPhi: 3.0, radius: 5, rings: scale <= 0.52 ? 1 : 2, samples: scale <= 0.52 ? 6 : 8 });
   }
-  if ('kernelRadius' in aoPass) {
-    aoPass.kernelRadius = 1.25;
-    aoPass.minDistance = 0.004;
-    aoPass.maxDistance = 0.16;
-  }
-  if (typeof aoPass.setSize === 'function') {
-    aoPass.setSize(aoW, aoH);
+  if ('kernelRadius' in aoPass) { aoPass.kernelRadius = 1.25; aoPass.minDistance = 0.004; aoPass.maxDistance = 0.16; }
+  if (typeof aoPass.setSize === 'function') aoPass.setSize(aoW, aoH);
+
+  // Console-grade 30Hz G-Buffer/AO refresh + 60Hz full-rate blend on iGPU: cuts 250k-tri 2nd geometry pass in half!
+  if (temporalHalfRate && !aoPass._temporalWrapped && typeof aoPass.render === 'function' && aoPass.copyMaterial && aoPass.blendMaterial && aoPass.pdRenderTarget) {
+    const origRender = aoPass.render.bind(aoPass);
+    let aoTick = 0;
+    aoPass._temporalWrapped = true;
+    aoPass.render = function temporalGtaoRender(renderer, writeBuffer, readBuffer, deltaTime, maskActive) {
+      aoTick += 1;
+      if (aoTick <= 3 || (aoTick & 1) === 0 || aoPass._forceFullBake) {
+        aoPass._forceFullBake = false;
+        return origRender(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
+      }
+      this.copyMaterial.uniforms.tDiffuse.value = readBuffer.texture;
+      this.copyMaterial.blending = 0; // THREE.NoBlending
+      this.renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+      this.blendMaterial.uniforms.intensity.value = this.blendIntensity;
+      this.blendMaterial.uniforms.tDiffuse.value = this.pdRenderTarget.texture;
+      this.renderPass(renderer, this.blendMaterial, this.renderToScreen ? null : writeBuffer);
+    };
   }
   return { aoWidth: aoW, aoHeight: aoH, aoScale: scale, blendIntensity: aoPass.blendIntensity ?? 0.58 };
 }

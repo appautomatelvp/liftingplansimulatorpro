@@ -181,7 +181,7 @@ export class SceneRenderer {
                 console.warn('[SceneRenderer] GTAOPass fallback to SSAOPass:', err);
                 this.aoPass = new SSAOPass(this.scene, this.camera, width, height);
             }
-            configureIndustrialGtaoPass(this.aoPass, { width, height, aoScale });
+            configureIndustrialGtaoPass(this.aoPass, { width, height, aoScale, temporalHalfRate: Boolean(bootAaa.isIntegrated) });
             this.composer.addPass(this.aoPass);
         }
 
@@ -228,7 +228,7 @@ export class SceneRenderer {
             }
         }
         if (this.shadowFreeze) {
-            if (force) this.shadowFreeze.invalidate(1);
+            if (force) { this.shadowFreeze.invalidate(1); if (this.aoPass) this.aoPass._forceFullBake = true; }
             this.shadowFreeze.onBeforeRender(state && phy ? { state, phy } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
