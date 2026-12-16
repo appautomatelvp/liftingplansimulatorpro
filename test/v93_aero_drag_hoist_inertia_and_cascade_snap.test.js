@@ -71,20 +71,25 @@ describe('v9.3 Stage 2 — Gravity 9.81, Aero Drag, Load-Coupled Hoist & Cascade
       const rupture = new DynamicRuptureHandler({ bridge, coupler });
       // Marginal MBL (18t per leg on 32t load): intact all 4 hold statically (~9.2t/leg), snapping 1 leg overloads surviving legs -> cascade snap!
       buildStandard4LegRig({
-        bridge, coupler, hookPos: { x: 0, y: 12.0, z: 0 }, mblN: 18 * 9810,
-        cargo: { L: 6.058, W: 2.438, H: 2.591, massKg: 32000, pos: { x: 0, y: 6.0, z: 0 }, cogOffset: { x: 0.65, y: 0, z: 0.25 } }
+        bridge, coupler, hookPos: { x: 0, y: 12.0, z: 0 }, mblN: 12.5 * 9810,
+        cargo: { L: 6.058, W: 2.438, H: 2.591, massKg: 32000, pos: { x: 0, y: 6.0, z: 0 }, cogOffset: { x: 0.85, y: 0, z: 0.35 } }
       });
       stepFrames(bridge, 45);
       expect(rupture.getSummary().ruptureCount).toBe(0);
 
       rupture.queueManualCut('leg_0');
       rupture.flushQueuedCuts();
-      stepFrames(bridge, 45, 1 / 60, () => rupture.stepFrame(1 / 60));
+      let peakMotion = 0;
+      stepFrames(bridge, 60, 1 / 60, () => {
+        rupture.stepFrame(1 / 60);
+        const curTf = bridge.getTransform('cargo');
+        const m = Math.hypot(curTf.angvel.x, curTf.angvel.z) + Math.hypot(curTf.linvel.x, curTf.linvel.y, curTf.linvel.z);
+        if (m > peakMotion) peakMotion = m;
+      });
       const summary = rupture.getSummary();
-      expect(summary.ruptureCount).toBeGreaterThanOrEqual(2); // Cascade snap fired!
+      expect(summary.ruptureCount).toBeGreaterThanOrEqual(2); // Real Rapier3D cascade snap fired!
       expect(summary.events[0].storedElasticEnergyJ).toBeGreaterThan(200);
-      const tf = bridge.getTransform('cargo');
-      expect(Math.hypot(tf.angvel.x, tf.angvel.z) + Math.hypot(tf.linvel.x, tf.linvel.y, tf.linvel.z)).toBeGreaterThan(0.5);
+      expect(peakMotion).toBeGreaterThan(1.5);
 
       const probeSnap = evaluateAsymmetricSnapAndCascade({
         bridge, coupler,

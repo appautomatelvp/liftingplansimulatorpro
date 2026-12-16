@@ -1,5 +1,6 @@
 // @purpose: Đồng bộ 1-lần/frame lực tựa & độ nhún sống giữa Container ↔ Mặt tựa rơ-moóc (chốt chống pogo, không trễ frame)
 import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
+import { HEAVY_DECK_DROP_MIN_SPEED_MPS } from './HeavyDropChassisShockSolver.js';
 
 export function driveSingleTrailerSuspension(r, state, phy, dt = 1 / 60) {
   if (!r?.step) return;
@@ -49,7 +50,14 @@ export function driveSingleTrailerSuspension(r, state, phy, dt = 1 / 60) {
 
   const prevT = r.state.targetLoadT || 0;
   const vyNow = Math.min(Number(phy.cargoVel?.y) || 0, Number(phy.hoistSpeed) || 0);
-  const impactVyMps = (!wasLatched && r._contactLatched && effLoadT > 1.5) ? Math.max(-0.28, Math.min(0, vyNow * 0.85)) : 0;
+  const rawFreeFallVy = Number(phy.cargoVel?.y) || 0;
+  const hardDropVy = (rawFreeFallVy <= -HEAVY_DECK_DROP_MIN_SPEED_MPS && (phy.freeFall || (phy.cables || []).some((c) => c?.broken)))
+    ? Math.max(-10.5, rawFreeFallVy)
+    : 0;
+  const impactVyMps = (!wasLatched && r._contactLatched && effLoadT > 1.5)
+    ? (hardDropVy < 0 ? hardDropVy : Math.max(-0.28, Math.min(0, vyNow * 0.85)))
+    : 0;
+  r._lastHeavyDropVyMps = hardDropVy < 0 && !wasLatched && r._contactLatched ? -hardDropVy : 0;
 
   const stsSeatedKg = (state?.beamType === 'container_spreader' && effLoadT > 1.0 && rawHoistFrac < 0.25)
     ? Math.max(0, (Number(state?.stsFleetTareT) || 10.5) * 1000)

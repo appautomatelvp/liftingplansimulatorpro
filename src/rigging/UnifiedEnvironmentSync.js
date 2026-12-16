@@ -136,7 +136,7 @@ export function syncDynamicFrictionForRapier({ bridge, phy, state } = {}) {
     const body = bridge.backend.bodies.get('cargo');
     const colCount = typeof body?.numColliders === 'function' ? body.numColliders() : 0;
     for (let i = 0; i < colCount; i++) {
-      body.collider(i)?.setFriction?.(res.mu * ep.slideFrictionBoost);
+      body.collider(i)?.setFriction?.(res.mu);
       body.collider(i)?.setRestitution?.(effRestitution);
     }
   }

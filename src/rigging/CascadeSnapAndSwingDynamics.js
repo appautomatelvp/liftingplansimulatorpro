@@ -41,7 +41,8 @@ export function evaluateAsymmetricSnapAndCascade({
   snappedLink,
   massKg = 20000,
   cogLocalM = { x: 0, y: 0, z: 0 },
-  snapTensionN = 50000
+  snapTensionN = 50000,
+  applyImpulses = false
 } = {}) {
   if (!bridge || !coupler || !snappedLink) {
     return { elasticEnergyJ: 0, whipRecoilMps: 0, asymmetricTorqueNm: 0, cascadeCandidates: [] };
@@ -70,16 +71,15 @@ export function evaluateAsymmetricSnapAndCascade({
     const tx = -rz * (-effLostN), tz = rx * (-effLostN);
     asymmetricTorqueNm = Math.hypot(tx, tz);
 
-    // Apply eccentric pitch/roll corner plunge impulse proportionate to real cargo mass
-    const plungeImp = getClamp((effLostN * 0.085) * Math.min(1.6, Math.max(0.45, cargoMassKg / 18000)), 80, cargoMassKg * 1.45);
-    bridge.backend?.applyImpulseAtPoint?.('cargo', { x: 0, y: -plungeImp, z: 0 }, snappedLink.worldB || cogW);
-
-    // Tilt spreader/beam opposite to snapped lower leg
-    if (snappedLink.bodyA?.startsWith('spreader_beam') && bridge.bodyIds.has(snappedLink.bodyA)) {
-      const bTf = bridge.getTransform(snappedLink.bodyA);
-      const bMass = bridge.bodyMeta?.get(snappedLink.bodyA)?.massKg || 1400;
-      const bKick = getClamp(effLostN * 0.015, 25, bMass * 0.55);
-      bridge.backend?.applyImpulseAtPoint?.(snappedLink.bodyA, { x: 0, y: bKick, z: 0 }, snappedLink.worldA || bTf.position);
+    if (applyImpulses) {
+      const plungeImp = getClamp((effLostN * 0.085) * Math.min(1.6, Math.max(0.45, cargoMassKg / 18000)), 80, cargoMassKg * 1.45);
+      bridge.backend?.applyImpulseAtPoint?.('cargo', { x: 0, y: -plungeImp, z: 0 }, snappedLink.worldB || cogW);
+      if (snappedLink.bodyA?.startsWith('spreader_beam') && bridge.bodyIds.has(snappedLink.bodyA)) {
+        const bTf = bridge.getTransform(snappedLink.bodyA);
+        const bMass = bridge.bodyMeta?.get(snappedLink.bodyA)?.massKg || 1400;
+        const bKick = getClamp(effLostN * 0.015, 25, bMass * 0.55);
+        bridge.backend?.applyImpulseAtPoint?.(snappedLink.bodyA, { x: 0, y: bKick, z: 0 }, snappedLink.worldA || bTf.position);
+      }
     }
   }
 

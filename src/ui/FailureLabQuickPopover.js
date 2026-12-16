@@ -2,6 +2,13 @@
 import { pickMaxLoadLiveLeg, isDirectRigidStsMode } from './demo/choreography/PhysicsDrivenDemoAdapter.js';
 import { computeAdaptiveTautHookY } from './demo/DemoSmoothTransitions.js';
 import { getCachedTransferLayout } from '../graphics/TransportRigBuilder.js';
+import {
+  CONTRAST_PRESET_IDS,
+  cancelContrastPresetTimer,
+  getContrastPresetLabels,
+  buildContrastPresetsMarkup,
+  runFailureLabContrastPreset
+} from './FailureLabContrastPresets.js';
 
 function hasActiveTwistlockTrailer(state, win) {
   if (!state?.transportMode || state.transportMode === 'none') return false;
@@ -45,16 +52,18 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
         <button id="btn-flab-free-fall" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold text-amber-200 whitespace-nowrap" data-flab-act="free_fall_drop"></button>
         <button id="btn-flab-jammed-rr" type="button" class="pendant-btn !py-0.5 !px-1.5 text-[10px] font-bold text-orange-200 whitespace-nowrap" data-flab-act="jammed_corner_rr"></button>
       </div>
+      ${buildContrastPresetsMarkup()}
     `;
     popover.insertBefore(section, popover.firstChild);
   }
 
   let pendingTimer = null;
   let lastScenario = null;
+  let nextContrastRegime = 'heavy';
   const getState = () => win?.__LIFTING_RUNTIME__?.state || win?.__LIFTING_RUNTIME__?.api?.getState?.() || null;
   const getPhy = () => win?.__LIFTING_RUNTIME__?.phy || win?.__LIFTING_RUNTIME__?.api?.getPhy?.() || null;
 
-  const cancelPending = () => { if (pendingTimer !== null) { clearInterval(pendingTimer); pendingTimer = null; } };
+  const cancelPending = () => { if (pendingTimer !== null) { clearInterval(pendingTimer); pendingTimer = null; } cancelContrastPresetTimer(); };
   const syncUi = () => {
     const st = getState(), L = getFailureLabLabels(st?.lang === 'en');
     const titleEl = section.querySelector('[data-flab-title]'); if (titleEl) titleEl.textContent = L.title;
@@ -67,6 +76,11 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
       bJam.style.opacity = canJam ? '1' : '0.42'; bJam.style.cursor = canJam ? 'pointer' : 'not-allowed';
       bJam.title = canJam ? L.jammedRRTip : L.jammedRRDisabled;
     }
+    const cL = getContrastPresetLabels(st?.lang === 'en', nextContrastRegime);
+    const cTitle = section.querySelector('[data-flab-contrast-title]'); if (cTitle) cTitle.textContent = cL.header;
+    const bCd = doc.getElementById('btn-flab-contrast-drop'); if (bCd) { bCd.textContent = cL.contrastDrop; bCd.title = cL.contrastDropTip; }
+    const bEc = doc.getElementById('btn-flab-eccentric-32t'); if (bEc) { bEc.textContent = cL.eccentric32; bEc.title = cL.eccentric32Tip; }
+    const bCh = doc.getElementById('btn-flab-chassis-28t'); if (bCh) { bCh.textContent = cL.chassisDrop28; bCh.title = cL.chassisDrop28Tip; }
   };
 
   const cutAllAndRelease = (st, phy) => {
@@ -89,11 +103,19 @@ export function initFailureLabQuickPopover(doc = typeof document !== 'undefined'
     return { released: 'all_legs', cutIndices };
   };
 
-  const runScenario = (scenarioId, { immediate = false } = {}) => {
+  const runScenario = (scenarioId, opts = {}) => {
+    const immediate = Boolean(opts?.immediate);
     cancelPending();
     const st = getState(), phy = getPhy();
     if (!st || !phy) return { ok: false, reason: 'no_runtime' };
     lastScenario = scenarioId;
+    if (CONTRAST_PRESET_IDS.includes(scenarioId)) {
+      const cRes = runFailureLabContrastPreset({
+        scenarioId, st, phy, win, opts, cutAllAndRelease, nextContrastMode: nextContrastRegime
+      });
+      if (scenarioId === 'contrast_empty_2t_vs_heavy_30t') nextContrastRegime = (cRes?.regime === 'empty' ? 'heavy' : 'empty');
+      return cRes;
+    }
 
     if (scenarioId === 'snap_max_load') {
       if (isDirectRigidStsMode(st)) {

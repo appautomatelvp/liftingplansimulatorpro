@@ -7,21 +7,30 @@ export const TRAILER_SUSPENSION_DEFAULTS = Object.freeze({
   dampingRatio: 0.36,
   reboundDampingRatio: 1.00,
   mmPerTonne: 1.88,
+  preloadSoftZoneT: 3.0,
+  preloadSoftFactor: 1.65,
   spreaderStiffnessFactor: 0.60,
   maxLoadT: 58,
   maxStaticStrokeM: 0.095,
   maxDynamicStrokeM: 0.115,
+  bumpStopStartM: 0.078,
   maxPitchRad: 0.028,
   maxRollRad: 0.032
 });
 
+function evalAirBellowsCurveM(loadT, mmPerT, maxSt) {
+  const x = clamp(Number(loadT) || 0, 0, TRAILER_SUSPENSION_DEFAULTS.maxLoadT);
+  const softT = TRAILER_SUSPENSION_DEFAULTS.preloadSoftZoneT;
+  const softK = TRAILER_SUSPENSION_DEFAULTS.preloadSoftFactor;
+  const mm = x <= softT ? x * mmPerT * softK : softT * mmPerT * softK + (x - softT) * mmPerT;
+  return clamp(-mm / 1000, -maxSt, maxSt);
+}
+
 export function computeStaticSuspensionEqM(loadT, referenceLoadT = 0, opts = {}) {
   const mmPerT = Number(opts.mmPerTonne) || TRAILER_SUSPENSION_DEFAULTS.mmPerTonne;
   const maxSt = Number(opts.maxStaticStrokeM) || TRAILER_SUSPENSION_DEFAULTS.maxStaticStrokeM;
-  const cap = TRAILER_SUSPENSION_DEFAULTS.maxLoadT;
-  const deltaT = clamp(Number(loadT) || 0, 0, cap) - clamp(Number(referenceLoadT) || 0, 0, cap);
-  const raw = (-deltaT * mmPerT) / 1000;
-  return raw === 0 ? 0 : clamp(raw, -maxSt, maxSt);
+  const eq = evalAirBellowsCurveM(loadT, mmPerT, maxSt) - evalAirBellowsCurveM(referenceLoadT, mmPerT, maxSt);
+  return eq === 0 ? 0 : clamp(eq, -maxSt, maxSt);
 }
 
 export function createTrailerSuspensionState({
@@ -97,7 +106,8 @@ export function setTrailerSuspensionLoad(state, loadT, { cogOffsetXM = 0, cogOff
   state.eqRollRad = clamp(rollFrac * loadScale * 0.024, -TRAILER_SUSPENSION_DEFAULTS.maxRollRad, TRAILER_SUSPENSION_DEFAULTS.maxRollRad);
 
   if (Math.abs(impactVyMps) > 0.05) {
-    state.velY = clamp(state.velY + impactVyMps * 0.36, -0.35, 0.25);
+    const minVy = impactVyMps < -1.0 ? -1.45 : -0.35;
+    state.velY = clamp(state.velY + impactVyMps * 0.36, minVy, 0.35);
   }
   if (nextT < prevT - 0.5) state.lastEvent = 'unload_rebound';
   else if (nextT > prevT + 0.5) state.lastEvent = 'load_compression';
@@ -147,7 +157,15 @@ export function stepTrailerSuspension(state, dt = 1 / 60) {
   for (let i = 0; i < substeps; i++) {
     const effZeta = state.velY > 0 ? (state.reboundDampingRatio || 1.0) : state.dampingRatio;
     const c = 2 * effZeta * omega;
-    const accY = -k * (state.offsetY - state.eqY) - c * state.velY;
+    let accY = -k * (state.offsetY - state.eqY) - c * state.velY;
+    const bsStart = -TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM;
+    if (state.offsetY < bsStart) {
+      const bsPen = (bsStart - state.offsetY) / Math.max(0.01, maxDyn - TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM);
+      accY += k * 4.5 * bsPen * bsPen * (maxDyn - TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM) - state.velY * omega * 1.4 * bsPen;
+      state.bumpStopActive = true;
+    } else if (i === 0) {
+      state.bumpStopActive = false;
+    }
     state.velY += accY * h;
     state.offsetY = clamp(state.offsetY + state.velY * h, -maxDyn, maxDyn);
 

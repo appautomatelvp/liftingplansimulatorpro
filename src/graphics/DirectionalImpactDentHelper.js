@@ -119,7 +119,7 @@ export function applyDirectionalPlasticImpact({
   const depthM = Math.min(0.16, Math.max(0.025, ep.dentDepthAM));
   const radiusM = Math.max(0.28, ep.dentRadiusM);
 
-  const wInward = new THREE.Vector3(-(impulseNormal?.x || 0), -(impulseNormal?.y ?? 1), -(impulseNormal?.z || 0));
+  const wInward = new THREE.Vector3(impulseNormal?.x || 0, impulseNormal?.y ?? 1, impulseNormal?.z || 0);
   if (wInward.lengthSq() < 1e-6) wInward.set(0, 1, 0);
   wInward.normalize();
   _wPt.set(contactWorldPt?.x || 0, contactWorldPt?.y || 0, contactWorldPt?.z || 0);
@@ -135,7 +135,14 @@ export function applyDirectionalPlasticImpact({
       const nearDist = _box.distanceToPoint(_wPt);
       if (nearDist > radiusM * 1.45) return;
       _invMat.copy(obj.matrixWorld).invert();
-      _box.clampPoint(_wPt, _localPt).applyMatrix4(_invMat);
+      _box.clampPoint(_wPt, _localPt);
+      if (_box.containsPoint(_wPt)) {
+        const ax = Math.abs(wInward.x), ay = Math.abs(wInward.y), az = Math.abs(wInward.z);
+        if (ay >= ax && ay >= az) _localPt.y = wInward.y >= 0 ? _box.min.y : _box.max.y;
+        else if (ax >= az) _localPt.x = wInward.x >= 0 ? _box.min.x : _box.max.x;
+        else _localPt.z = wInward.z >= 0 ? _box.min.z : _box.max.z;
+      }
+      _localPt.applyMatrix4(_invMat);
       _localDir.copy(wInward).transformDirection(_invMat).normalize();
       const moved = applyDirectionalDentToMesh(obj, _localPt, _localDir, depthM, radiusM, scrape);
       if (moved > 0) { movedVertices += moved; dentedMeshes++; }
@@ -145,15 +152,16 @@ export function applyDirectionalPlasticImpact({
   const dunnageGrp = dunnageGroup || scene?.getObjectByName?.('Timber_Dunnage') || scene?.getObjectByName?.('JobsiteDunnageAndSlopeGroup') || null;
   const crushedDunnageCount = dunnageGrp ? applyTimberDunnageCrushVisual(dunnageGrp, contactWorldPt, massAKg, spd) : 0;
 
+  let decal = null;
   if (scene) {
     getSceneFx(scene)?.triggerImpactBurst({
       origin: { x: _wPt.x, y: Math.max(0.05, _wPt.y), z: _wPt.z },
       intensity: Math.min(2.4, 0.65 + (ep.plasticEnergyJ / 180000))
     });
-    spawnFloorImpactDecal(scene, { x: _wPt.x, y: 0.008, z: _wPt.z }, Math.min(2.0, 0.45 + radiusM * 0.6));
+    decal = spawnFloorImpactDecal(scene, { x: _wPt.x, y: 0.008, z: _wPt.z }, Math.min(2.0, 0.45 + radiusM * 0.6));
   }
 
-  return { triggered: true, movedVertices, dentedMeshes, crushedDunnageCount, elastoplastic: ep };
+  return { triggered: true, movedVertices, dentedMeshes, crushedDunnageCount, decal, elastoplastic: ep };
 }
 
 export function healDirectionalImpactAndDunnage({ scene = null, cargoRootGroup = null, dunnageGroup = null } = {}) {

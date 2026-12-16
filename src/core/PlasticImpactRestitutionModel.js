@@ -73,7 +73,7 @@ export function computeElastoplasticRestitution({
   const shareB = 1 - shareA;
   const targetSigmaPa = sigmaY * 1e6;
   const dentRadiusM = plasticEnergyJ > 100
-    ? clamp(0.62 * Math.cbrt(plasticEnergyJ / Math.max(1e6, targetSigmaPa)), 0.16, 1.75)
+    ? clamp(3.2 * Math.cbrt(plasticEnergyJ / Math.max(1e6, targetSigmaPa)), 0.18, 1.75)
     : 0;
   const baseDepthM = plasticEnergyJ > 100
     ? clamp(Math.sqrt(plasticEnergyJ / 1e6) * 0.145, 0.015, 0.28)

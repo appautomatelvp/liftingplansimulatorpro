@@ -136,6 +136,6 @@ export function handleCargoImpactV4({ scene, cargoRootGroup, impactPos, closingS
     massAKg: massKg, normalSpeedMps: closingSpeedMps, materialA: materialClass, materialB: 'concrete_quay'
   });
   playPhysicsImpactSound({ materialClass, velocityMps: closingSpeedMps, kineticEnergyJ: ep.plasticEnergyJ });
-  return { triggered: true, dentedCount: impactRes.dentedMeshes, decal: null, split, elastoplastic: ep };
+  return { triggered: true, dentedCount: impactRes.dentedMeshes, decal: impactRes.decal, split, elastoplastic: ep };
 }
 export { healDirectionalImpactAndDunnage };

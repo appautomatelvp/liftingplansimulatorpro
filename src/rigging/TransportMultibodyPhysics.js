@@ -10,6 +10,7 @@ import { mountRigBodiesAndTwistlocks, syncLiveTwistlockConstraint } from './Twis
 import { driveSingleTrailerSuspension } from './TrailerLiveSupportSync.js';
 import { getCachedTransferLayout, applyTipperAngleInScene, getActiveTransportFleetRoot } from '../graphics/TransportRigBuilder.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
+import { evaluateHeavyDropOnTrailerChassis, applyJammedTwistlockSnagDynamics } from './HeavyDropChassisShockSolver.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 
 const _qYawInv = new THREE.Quaternion(), _qYaw = new THREE.Quaternion(), _qLive = new THREE.Quaternion(), _qRig = new THREE.Quaternion();
@@ -130,6 +131,15 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       const trailerGrounded = (trTf.position.y - entry.trProf.bodyOrigin.y) < 0.08;
       if (suspRig && trailerGrounded && phy?.cargoPos) {
         driveSingleTrailerSuspension(suspRig, state, phy, dt);
+        if (suspRig._lastHeavyDropVyMps > 1.15) {
+          evaluateHeavyDropOnTrailerChassis({
+            bridge, entry, suspRig, trNode, tcNode, scene, state,
+            closingVyMps: suspRig._lastHeavyDropVyMps,
+            cargoMassKg: (Number(state?.weight) || 24) * 1000,
+            cargoPos: phy.cargoPos, kingpinBreakable, destruction
+          });
+          suspRig._lastHeavyDropVyMps = 0;
+        }
       }
 
       const tcDropSpeed = Math.max(tcFloor.impactSpeedMps, (tcAirY <= 0.04 && entry.prevTractorVy < -MIN_VEHICLE_IMPACT_SPEED_MPS) ? -entry.prevTractorVy : 0);
@@ -143,6 +153,9 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
 
       const cTfLive = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : null;
       const cargoSeatY = entry.trProf.deckTopY + (Number(state?.H) || 2.591) * 0.5;
+      if (entry.lockedCount > 0 && entry.lockedCount < 4 && cTfLive) {
+        applyJammedTwistlockSnagDynamics({ bridge, entry, cTfLive, cargoSeatY, dt });
+      }
       const cargoLiftRatio = (entry.lockedCount > 0 && cTfLive) ? Math.min(1, Math.max(0, (cTfLive.position.y - cargoSeatY - 0.06) / 0.35)) : 0;
       const liftedRatio = Math.max(Math.min(1, Math.max(0, (trTf.position.y - entry.trProf.bodyOrigin.y) / 0.25)), cargoLiftRatio * 0.55);
       const addedHookLoadT = entry.lockedCount > 0 && liftedRatio > 0.04

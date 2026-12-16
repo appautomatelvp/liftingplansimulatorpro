@@ -100,13 +100,9 @@ export class DynamicRuptureHandler {
     const cargoMeta = this.bridge.bodyMeta.get('cargo');
     const cascade = evaluateAsymmetricSnapAndCascade({
       bridge: this.bridge, coupler: this.coupler, snappedLink: link,
-      massKg: cargoMeta?.massKg || 20000, cogLocalM: cargoMeta?.cogLocal || { x: 0, y: 0, z: 0 }, snapTensionN
+      massKg: cargoMeta?.massKg || 20000, cogLocalM: cargoMeta?.cogLocal || { x: 0, y: 0, z: 0 },
+      snapTensionN, applyImpulses: false
     });
-    if (reason !== 'cascade_overload' && cascade.cascadeCandidates?.length) {
-      cascade.cascadeCandidates.slice(0, 2).forEach((c) => {
-        if (!c.link.broken && c.link.id !== link.id) this.manualCutQueue.add(c.link.id);
-      });
-    }
 
     const isChainMat = String(link.material || '').toLowerCase() === 'chain';
     const pitchDeduct = isChainMat ? Math.max(0.04, ((link.diameterMm || 20) / 1000) * 3.0) : 0;
@@ -128,7 +124,9 @@ export class DynamicRuptureHandler {
     this.whipSimulators.set(link.id, { link, sim, latest: null });
     const evt = {
       id: link.id, reason, simTime: +simTime.toFixed(4), snapTensionN: +snapTensionN.toFixed(1),
-      mblN: link.mblN, recoilSpeedMps: +sim.recoilSpeedMps.toFixed(2), storedElasticEnergyJ: +sim.storedElasticEnergyJ.toFixed(1)
+      mblN: link.mblN, recoilSpeedMps: +sim.recoilSpeedMps.toFixed(2),
+      storedElasticEnergyJ: +sim.storedElasticEnergyJ.toFixed(1),
+      asymmetricTorqueNm: cascade.asymmetricTorqueNm
     };
     this.events.push(evt);
     onRupture?.(evt);
