@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 03:52 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 7a1fa70 feat(demo): complete v9.3 studio cinema demo stage 4 audits & 60fps igpu pipeline (8 minutes ago)
+Cập nhật: 2026-12-17 03:58 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 93dea8d chore(memory): update v9.3 history, map and blueprint after auto_done (6 minutes ago)
 Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
