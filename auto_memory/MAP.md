@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 20:55 | Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit cuối: 4258cdf feat(v9.2-stage5): add 6-shot 1080p AAA realism audit, pixel horizon fade & close all physics/FPS gates (6 minutes ago)
+Cập nhật: 2026-12-16 20:58 | Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit cuối: aaf32cc perf(v9.2-stage5): enable temporal 30Hz/60Hz GTAO G-buffer cadence on iGPU for rock-solid >=40 FPS (3 minutes ago)
 Tổng: 888 file, 193038 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
