@@ -152,4 +152,10 @@ export {
   collectDynamicExcludeSet,
   batchStaticSiblingMeshes
 } from './RigidGroupStaticBatcher.js';
+export {
+  NATIVE_1080P_MAX_MEGAPIXELS,
+  resolveNative1080pPixelBudgetDpr,
+  resolveSmartMaterialAnisotropy,
+  createNative1080p58FpsPacer
+} from './Native1080p60FpsBudgetHelper.js';
 export * as SceneModules from '../sim/scene/index.js';

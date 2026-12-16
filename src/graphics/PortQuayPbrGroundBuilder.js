@@ -149,9 +149,11 @@ export function buildPortQuayConcreteMaps(size = 1024) {
 /**
  * Creates the multi-layer PBR Concrete Port Quay material with 16x Anisotropy & rain-puddle support.
  */
+let _cachedQuayCanvases = null;
+
 export function createPortQuayPbrMaterial(THREE, { maxAnisotropy = 16, repeat = 7.5, rainMmH = 0 } = {}) {
   const aniso = Math.max(1, Math.min(16, Number(maxAnisotropy) || 16));
-  const { cvsBase, cvsNorm, cvsRough, cvsAO } = buildPortQuayConcreteMaps(1024);
+  const { cvsBase, cvsNorm, cvsRough, cvsAO } = _cachedQuayCanvases || (_cachedQuayCanvases = buildPortQuayConcreteMaps(1024));
 
   const mkTex = (cvs, srgb) => {
     const t = new THREE.CanvasTexture(cvs);
@@ -159,6 +161,9 @@ export function createPortQuayPbrMaterial(THREE, { maxAnisotropy = 16, repeat = 
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
     t.anisotropy = aniso;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
     return t;
   };
 

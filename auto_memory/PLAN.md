@@ -18,9 +18,9 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 2 (`auto_check.ps1`, `architecture:gate`, `v58`, `v92_fleet`, `v77`) & commit sạch.
 
 ## CHẶNG 3 — Khóa Ngân sách 60 FPS @ Native 1080p, `0.5x` GTAO/Bloom, Shadow Freeze `1.5 mm` & Cache Quay Mipmap
-- [ ] Tạo `src/graphics/Native1080p60FpsBudgetHelper.js` (`<= 205L`): giữ `DPR = 1.0` tại `1920x1080` & trần `<= 2.16 MP` trên HiDPI (`DPR >= 1.0`), `Anisotropy` `16x/4x`, `0.5x` GTAO/Bloom, pacer `58 FPS` (`avgFrameMs > 17.2ms`), Shadow Freeze lượng tử hóa `1.5 mm`.
-- [ ] Nối hook mỏng vào `SceneRenderer.js` (`<= 6` dòng thêm), `ShadowFreezeAndGpuProfile.js`, và cache `CanvasTexture` mipmapped trong `PortQuayPbrGroundBuilder.js` (bảo toàn 100% contract test `v92_aaa_graphics_governor_shadows_and_quay.test.js`).
-- [ ] Kiểm chứng Chặng 3 (`auto_check.ps1`, `architecture:gate`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `performance_idle_and_ram.test.js`) & commit sạch.
+- [x] Tạo `src/graphics/Native1080p60FpsBudgetHelper.js` (`<= 205L`): giữ `DPR = 1.0` tại `1920x1080` & trần `<= 2.16 MP` trên HiDPI (`DPR >= 1.0`), `Anisotropy` `16x/4x`, `0.5x` GTAO/Bloom, pacer `58 FPS` (`avgFrameMs > 17.2ms`), Shadow Freeze lượng tử hóa `1.5 mm`.
+- [x] Nối hook mỏng vào `SceneRenderer.js` (`<= 6` dòng thêm), `ShadowFreezeAndGpuProfile.js`, và cache `CanvasTexture` mipmapped trong `PortQuayPbrGroundBuilder.js` (bảo toàn 100% contract test `v92_aaa_graphics_governor_shadows_and_quay.test.js`).
+- [x] Kiểm chứng Chặng 3 (`auto_check.ps1`, `architecture:gate`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `performance_idle_and_ram.test.js`) & commit sạch.
 
 ## CHẶNG 4 — VFX Khói bụi & Tia lửa HDR Zero-GC (Tối đa 2 Draw Call Instanced)
 - [ ] Tạo `src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js` (`<= 235L`): `ImpactDustPlumePool` (256 hạt sprite-sheet 2x2 FBM) & `ImpactSparkStreamPool` (384 tia HDR Selective Bloom, `g = -9.81`, nảy `e = 0.45`), tự gắn `excludeFromGtao` & `noOcclusion`, tên khớp `SKIP_RX` (`Dust`/`Stream`).

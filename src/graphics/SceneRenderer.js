@@ -21,6 +21,7 @@ import {
     resolveSharpnessLockedDpr
 } from './AaaFrameBudgetAndSharpnessGovernor.js';
 import { configureIndustrialGtaoPass } from './TightFocusShadowAndGtaoRig.js';
+import { resolveNative1080pPixelBudgetDpr, createNative1080p58FpsPacer } from './Native1080p60FpsBudgetHelper.js';
 
 export { disposeObject3D };
 
@@ -91,7 +92,7 @@ export class SceneRenderer {
         this.bloomPass = null;
         this.outputPass = null;
         this.smaaPass = null;
-
+        this.fps58Pacer = createNative1080p58FpsPacer();
         this.initComposer();
     }
 
@@ -120,7 +121,7 @@ export class SceneRenderer {
         this.gpuProfile = detectGpuHardwareProfile(this.renderer);
         if (this.gpuProfile.isSoftware && typeof document !== 'undefined') document.body?.classList?.add('software-webgl');
         const isSw = Boolean(this.gpuProfile.isSoftware);
-        const lockedDpr = resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: Math.min(1.5, quality.maxDPR || 1.5) });
+        const lockedDpr = resolveNative1080pPixelBudgetDpr({ width, height, requestedDpr: resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: Math.min(1.5, quality.maxDPR || 1.5) }), isSoftware: isSw });
         this.dprController = createAdaptiveDprController({
             minDpr: isSw ? 0.5 : 1.0, maxDpr: isSw ? 0.5 : Math.min(1.5, quality.maxDPR || 1.5),
             devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch, targetFps: 38, recoverFps: 46, windowFrames: 90
@@ -179,7 +180,7 @@ export class SceneRenderer {
         this.composer.addPass(this.renderPass);
 
         if (quality.aoEnabled) {
-            const aoScale = this.aaaGovernor?.getState?.().aoScale || bootAaa.aoBaseScale;
+            const aoScale = bootAaa.isIntegrated ? Math.min(0.50, this.aaaGovernor?.getState?.().aoScale || bootAaa.aoBaseScale) : (this.aaaGovernor?.getState?.().aoScale || bootAaa.aoBaseScale);
             try {
                 this.aoPass = new GTAOPass(this.scene, this.camera, width, height);
             } catch (err) {
@@ -233,7 +234,8 @@ export class SceneRenderer {
         }
         if (this.shadowFreeze) {
             if (force) { this.shadowFreeze.invalidate(1); if (this.aoPass) this.aoPass._forceFullBake = true; }
-            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy } : null);
+            const pace = this.fps58Pacer ? this.fps58Pacer.sampleFrame(dt) : null;
+            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy, shadowStride: pace?.shadowStride } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
         const useComposer = Boolean(this.composer && !quality.bypassComposer);
@@ -309,7 +311,7 @@ export class SceneRenderer {
 
         const isSw = Boolean(this.gpuProfile?.isSoftware);
         const capDpr = isSw ? 0.5 : Math.min(1.5, q.maxDPR || 1.5);
-        const nextDpr = resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: capDpr });
+        const nextDpr = resolveNative1080pPixelBudgetDpr({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight, requestedDpr: resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: capDpr }), isSoftware: isSw });
         this.dprController?.setBounds({ minDpr: isSw ? 0.5 : 1.0, maxDpr: capDpr, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch });
         this.renderer.setPixelRatio(nextDpr);
         this.applyShadowType(q.shadowType || 'pcf');
