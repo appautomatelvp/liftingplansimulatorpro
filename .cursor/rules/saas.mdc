@@ -1,5 +1,5 @@
 ---
-description: App bán cho khách: đa người dùng, gói cước, thanh toán, hết hạn gói
+description: App đa người dùng nội bộ / nhóm nhỏ phi thương mại (phân quyền quản lý - nhân viên, 0 giỏ hàng, 0 thu phí)
 alwaysApply: false
 ---
 Founder gọi lệnh @saas. Đọc file auto_kit/3d_saas.md rồi làm theo, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).

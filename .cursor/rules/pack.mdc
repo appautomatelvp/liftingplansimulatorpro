@@ -1,5 +1,8 @@
 ---
-description: Xuất gói 1 file (_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md) đã che email/Cloud 1B để hỏi Claude/Gemini bên ngoài (@pack / hỏi AI ngoài)
+description: Xuất gói 3 file (_GUI_AI_WEB/) khi hết quota, áp dụng TRA_VE.md hoặc xuất 1 file phản biện độc lập (@pack / hết quota / áp dụng TRA_VE / hỏi AI ngoài)
 alwaysApply: false
 ---
-Founder gọi lệnh @pack / hỏi AI ngoài. Chạy ./scripts/auto_export_context.ps1 (truyền -Topic và -Files nếu cần soi code file cụ thể) để xuất _EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md sạch email/Cloud Mục 1B, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).
+Founder gọi luồng `@pack` / AI Web:
+1. **Hết quota / làm tiếp trên Web (`@pack`):** chạy `./scripts/auto_pack_web.ps1` (truyền `-Task`, `-Files` nếu có) -> báo kéo 3 file trong `_GUI_AI_WEB/` lên Gemini/Claude Web, xong dán câu trả lời vào `_GUI_AI_WEB/TRA_VE.md`.
+2. **`"áp dụng TRA_VE"`:** đọc `_GUI_AI_WEB/TRA_VE.md`, đối chiếu code hiện tại trên máy & kiểm tra `[LOCKED]`, áp dụng an toàn, chạy `./scripts/auto_done.ps1` rồi dọn sạch phần dán trong `TRA_VE.md`.
+3. **Phản biện độc lập 1 file (`"hỏi AI ngoài"`):** chạy `./scripts/auto_export_context.ps1` xuất `_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md`.

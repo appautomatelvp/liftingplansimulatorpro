@@ -1,7 +1,5 @@
 ---
-description: Quy trình 2 chiều gửi đề xuất cải tiến ngược về AI Starter Kit Pro hoặc duyệt gộp từ dự án lẻ về Kit
+description: Vòng lặp tiến hóa 2 chiều dự án lẻ ⇄ AI Starter Kit Pro: ghi phiếu kit_proposals.md hoặc chạy @thu-hoach & manual_phat_hanh tại kho Kit (@sync-kit / @thu-hoach)
 alwaysApply: false
 ---
-Founder gọi vòng lặp tiến hóa 2 chiều của AI Starter Kit Pro. Đọc `auto_kit/KIT_EVOLUTION_LOOP.md`:
-- Nếu đang ở **dự án lẻ**: phân tách cải tiến riêng (`.agents/rules/`) vs cải tiến dùng chung → ghi đề xuất sạch vào `auto_memory/kit_proposals.md` (commit tự đẩy sang `_second_brain/03_KIT_PROPOSALS/`), hoặc chạy `./scripts/auto_export_kit_sync.ps1`.
-- Nếu đang ở **kho AI START KIT PRO**: đọc `_second_brain/03_KIT_PROPOSALS/` và `_KIT_INBOX_DIFF/` → báo Founder lọc gộp cái hay vào Kit rồi chạy `./scripts/manual_test_kit.ps1`.
+Đọc `auto_kit/KIT_EVOLUTION_LOOP.md`: ở dự án lẻ ghi cải tiến dùng chung (0 tên riêng/email) vào `auto_memory/kit_proposals.md`; ở kho Kit chạy `./scripts/manual_thu_hoach.ps1`, trình bảng chờ Founder `ĐỒNG Ý`, gộp vào Kit rồi chạy `./scripts/manual_phat_hanh.ps1`.
