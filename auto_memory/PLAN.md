@@ -1,4 +1,13 @@
-# SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
+# SafeLift3D v9.0 — Pure UI/UX & Visual Design Overhaul (Tactical Industrial Sim)
+
+- **STATUS:** `ACTIVE (PHA 1 IN PROGRESS)` — Nhánh `feat/safelift3d-v9-0-tactical-ui` (từ `v8.9`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**, **0 thêm tính năng mới, 0 chạm `src/core/` & `src/rigging/`**:
+  - [ ] **Pha 1 — Design System "Maritime Command & Steel" (`src/styles/tactical_ui_v9.css` < 230L + hook 1 dòng `boot.js`):** Áp bảng màu Dark Command (`#0B111A`, `rgba(15,23,36,0.82)`, `blur(12px)`, Safety Amber `#F59E0B`, Radar Cyan `#38BDF8`, Safe `#10B981`, Danger `#EF4444`) & Light Blueprint (`#EEF2F6`, `rgba(255,255,255,0.92)`, `#D97706`, `#0284C7`), chuẩn hóa typography (`11px` uppercase `#94A3B8`, `12.5px` label, `tabular-nums` monospace), chuẩn bo góc (`12/10/7/999px`), giữ 60 FPS & WCAG AA `>= 4.5:1`. **DỪNG nghiệm thu sau Pha 1.**
+  - [ ] **Pha 2 — Tinh gọn 6 Tab, Pop-up & Thanh Điều Khiển (`src/styles/tactical_panels_v9.css` < 220L + `src/ui/TabVisualPolishV9.js` < 180L):** Sub-Card có khoảng thở trong 6 Tab, gom nhóm tinh chỉnh sâu (Tab 1/4/6) vào `<details>` đóng gọn mặc định, slider mượt, Popover kính mờ đồng nhất (`max-width: 340px`, `140ms`), Top Bar/Dock tactile LED 6px, Telemetry Card vạch trạng thái trên HUD 3×2. **DỪNG nghiệm thu sau Pha 2.**
+  - [ ] **Pha 3 — Đồng bộ Trang Công Khai & Nghiệm Thu 1920×1080:** Đồng bộ token `#0B111A / #F59E0B / #38BDF8` sang `src/seo/landing.css` & `src/academy/academy.css`; chạy `auto_verify.ps1`, `v85_ui_consolidation_and_contrast.spec.js`, `test:aaa`; xuất ảnh 1920×1080 vào `artifacts/v90_ui_polish_audit/` chờ Founder duyệt trước khi merge `main`.
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
 
 - **STATUS:** `MERGED TO main · TAG stable-v8.8-fullwidth-ux-stencil-story · LIVE safelift3d.com` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
   - [x] **Pha 1 — Full-Viewport Industrial UX & Tinh gọn nội dung:** Fluid edge-to-edge `.wrap` (`max-width: none; padding-inline: clamp(16px, 2.2vw, 36px)`), Full-Bleed Command Hero trên `index.html` & `vi/index.html`, lưới thích ứng tràn màn hình, tinh gọn toàn bộ trang công khai, mở rộng Phòng Lab 3D STS (`calc(100vh - 110px)`, `min-height: 680px`, viewport `>= 78%`).

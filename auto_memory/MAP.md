@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 10:09 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: c8a8f3f test(v8.9): step 6 - enforce copyrighted standard guard on unlocked files (13 minutes ago)
+Cập nhật: 2026-12-16 10:33 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 3503d21 refactor(v8.9): step 5 - neutralize descriptions and labels in locked modules (re-locked) (24 minutes ago)
 Tổng: 835 file, 167109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
