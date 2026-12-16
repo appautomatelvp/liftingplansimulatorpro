@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 03:58 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 93dea8d chore(memory): update v9.3 history, map and blueprint after auto_done (6 minutes ago)
-Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 04:10 | Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit cuối: 5a03b1c chore(memory): sync v9.3 5-file gemini context pack (12 minutes ago)
+Tổng: 915 file, 197760 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -14,13 +14,13 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `public/` | 4 | 5565 |  |
 | `scripts/` | 35 | 4140 | 1 ⚠️>300 |
 | `src/` | 1 | 84 |  |
-| `src/academy` | 25 | 3953 |  |
-| `src/app` | 5 | 302 |  |
+| `src/academy` | 25 | 3970 |  |
+| `src/app` | 5 | 308 |  |
 | `src/content` | 11 | 33471 |  |
 | `src/core` | 105 | 19792 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1644 |  |
 | `src/domain` | 6 | 108 |  |
-| `src/graphics` | 90 | 16717 | 3 ⚠️>300 |
+| `src/graphics` | 91 | 16821 | 3 ⚠️>300 |
 | `src/i18n` | 7 | 1283 | 1 ⚠️>300 |
 | `src/rigging` | 79 | 14137 | 2 ⚠️>300 |
 | `src/saas` | 43 | 6144 |  |
@@ -29,9 +29,9 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim` | 185 | 40632 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
-| `src/styles` | 13 | 3207 | 1 ⚠️>300 |
+| `src/styles` | 14 | 3436 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 56 | 10235 |  |
+| `src/ui` | 57 | 10420 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
 | `test/` | 139 | 20448 | 1 🔒, 7 ⚠️>300 |
@@ -241,7 +241,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
 | `src/academy/academy_renderer.js` | 242 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức... |
 | `src/academy/academy_sts_lab.css` | 189 | Kiểu dáng tràn màn hình Edge-to-Edge (.sts-lab-* & .sts-overview-*) cho 6 Dòng Ngáng QC/STS 3D trên /academy/ và /vi/cam-nang/ |
-| `src/academy/academy_sts_lab.js` | 232 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
+| `src/academy/academy_sts_lab.js` | 249 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
 | `src/academy/academy_sts_lab_cargo.js` | 231 | Nạp 100% Container ISO .glb v8.0 thật (35 mã), tem ISO 6346/CSC/IMDG, sơn WCAG 2.1 đa màu, chia sẻ GPU BufferGeometry & cáp 4 nhánh cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_render.js` | 54 | Helper tạo URL mở Xưởng 3D (/app/) kèm mã ISO & màu sơn và render HTML Chuỗi Truyền Lực sống (Force Chain) cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_ui.js` | 227 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
@@ -254,7 +254,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 121 |  |
+| `src/app/boot.js` | 127 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -392,6 +392,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/AaaFrameBudgetAndSharpnessGovernor.js` | 223 | Bộ điều phối ngân sách >= 40 FPS (25ms/frame) & khóa độ nét Zero-Blur (DPR = clamp(devicePixelRatio, 1.0, 1.5), anisotropy = min(16, maxAnisotropy), mở AAA G... |
 | `src/graphics/AaaPostAndHdriRig.js` | 126 | Điều phối Đồ họa Siêu thực Thích ứng GPU nối thật với SceneRenderer EffectComposer (hỗ trợ chuẩn AAA >= 40 FPS v9.2 mở GTAO/Shadow 2048/Bloom trên cả iGPU &... |
 | `src/graphics/AssetSpawnPrewarmAndSpikeGuard.js` | 87 | Tiền biên dịch shader ngầm (compileAsync), khóa anisotropy riêng từng cây con vừa spawn & kẹp bước simAccumulator sau khi đổi khối 3D để triệt tiêu khựng frame |
+| `src/graphics/AsyncTimeSlicedPrewarmer.js` | 86 | Time-sliced async prewarmer and shader compiler yielding safely across rAF frames to prevent UI freezes |
 | `src/graphics/BrandDecalHelper.js` | 218 | Tạo chữ sơn phun công nghiệp nền trong suốt (Painted-on Industrial Stencil, 0% PII) bám sát bề mặt thép 3D không cấn khối & không va chạm AAA-U1 |
 | `src/graphics/CadViewportBuilder.js` | 247 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/... |
 | `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
@@ -418,9 +419,9 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GtaAtmosphericSky.js` | 235 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (0..80m trong vắt, sương chân trời >= 86m, hết mù cam đục) kèm cụm Đèn Pha C... |
 | `src/graphics/HorizonSkyDome.js` | 152 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
-| `src/graphics/index.js` | 139 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
+| `src/graphics/index.js` | 145 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
 | `src/graphics/IsoBakedMarkingSanitizer.js` | 165 | Quét hình học dầm đáy .glb phát hiện lỗ càng xe nâng thật (hasPhysicalForkliftPockets) & ẩn sạch decal nướng sai thực tế (FORKLIFT trên 40ft/45ft/Platform/kh... |
-| `src/graphics/IsoContainerGlbLoader.js` | 238 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạc... |
+| `src/graphics/IsoContainerGlbLoader.js` | 244 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạc... |
 | `src/graphics/IsoDoorGeometryLayout.js` | 135 | Đo thực tế 4 thanh khóa (Rod #1..#4), cụm tay gạt ngang + tai khóa Rod #3 & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) 0mm chồng đè |
 | `src/graphics/IsoDoorStencilRenderer.js` | 236 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (lề phải >=55mm chống cắt Check Digit, WCAG 2.1) |
 | `src/graphics/JobsiteSiteVisuals.js` | 320 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
@@ -475,7 +476,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/TrailerTwistlockPlacementHelper.js` | 186 | Helper 3D ẩn triệt để 100% gù tĩnh đúc sẵn trên đủ 17 GLB rơ-moóc & đặt 4 cụm gù hoạt động khóa 0mm vào lỗ Corner Casting (cấm Raycast tụt xuống cản đèn hậu) |
 | `src/graphics/TrailerTwistlockVisuals.js` | 243 | Cụm 3D Forged Retractable Twistlock ISO 1161 khóa 0mm vào 4 lỗ Corner Casting (housingTopY===cargoBottomY, đầu nấm +42mm, xoay 90° & âm thanh CC0) |
 | `src/graphics/TransportRigBuilder.js` | 242 | Dựng tổ hợp Đầu kéo + Rơ-moóc 3D chuẩn SI (+Z→+X), ẩn gù tĩnh trùng lặp & Raycast khóa gù lên bolster, tự ẩn đà kê gỗ khi bật moóc |
-| `src/graphics/TransportRigLoader.js` | 111 | Bộ nạp Lazy-Load Meshopt & cache LRU an toàn (không dispose nhầm GPU buffer dùng chung của prototype khi đổi xe) kèm dọn sạch VRAM triệt để |
+| `src/graphics/TransportRigLoader.js` | 117 | Bộ nạp Lazy-Load Meshopt & cache LRU an toàn (không dispose nhầm GPU buffer dùng chung của prototype khi đổi xe) kèm dọn sạch VRAM triệt để |
 | `src/graphics/VehicleCargoAssetLoader.js` | 86 | Nạp bất đồng bộ mô hình xe khách trung tính (/assets/models/bus.obj) và khớp khít 100% hộp bao SI (L×H×W, tâm [0,0,0]) khớp tuyệt đối Rapier Collider |
 | `src/graphics/VehicleWheelNormalizer.js` | 136 | Chuẩn hóa đồng đều đường kính & độ tròn 1:1 (không bóp méo ô-van) cho toàn bộ cụm bánh xe rơ-moóc quanh tâm trục, luôn bám mặt sàn Y=0.000m |
 | `src/graphics/WheelAssemblyIslandExtractor.js` | 235 | Extract intact coaxial wheel assemblies (tire+rim+hub+lugs) from dequantized GLBs before mesh slicing |
@@ -819,6 +820,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/iso_anatomy_inspector.css` | 151 | Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout |
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
+| `src/styles/tactical_loading_overlay.css` | 229 | Maritime Command & Steel GPU-composited loading overlays (Full-Stage & Compact Bar) |
 | `src/styles/tactical_panels_v9.css` | 154 | Tinh gọn 6 Tab (Sub-Card, Accordion, Slider), Popover đồng nhất & Tactile Dock/HUD v9.0 (< 220 dòng) |
 | `src/styles/tactical_ui_v9.css` | 232 | Hệ thống Design System "Maritime Command & Steel" v9.0 cho /app/ (Dark Command & Light Blueprint, WCAG AA >= 4.5:1, 60 FPS) |
 | `src/styles/ui_design_tokens_v85.css` | 220 | Bộ Design Tokens v8.5 đồng nhất kích thước nút (32px Top / 28px Dock) & tương phản WCAG AA (>=4.5:1) trên cả Dark Studio và Light CAD |
@@ -835,7 +837,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/choreography/DemoActuatorInterpolator.js` | 205 | Bộ nội suy truyền động thủy lực & cơ khí 60 FPS Zero-Alloc cho Demo AAA (Flippers 1.2s giảm chấn, Gù STS 3 màu LED 0.85s, Gù Moóc lệch nhịp FL+FR→RL+RR, kẹt... |
 | `src/ui/demo/choreography/DemoBeatCinemaDirector.js` | 118 | Đạo diễn Studio Cinema khớp Beat nhạc thực (gỡ khóa cứng 80% Master Wide / 26° Telephoto, ủy quyền cho BeatSyncedShotSequencer 6 phong cách × 360° Raycast ch... |
 | `src/ui/demo/choreography/DemoMechanicalAudioCues.js` | 198 | 7 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_t... |
-| `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` | 240 | Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60... |
+| `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` | 244 | Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60... |
 | `src/ui/demo/choreography/DemoShotGrammar.js` | 142 | Ngữ pháp quay phim điện ảnh 6 cỡ cảnh có mục đích cho Demo v7.2 (tự tính từ Box3 thật Container/STS/Moóc A&B, giới hạn xoay <=0.22 rad/s, Zero-Alloc & tôn tr... |
 | `src/ui/demo/choreography/DemoSmartOverlayScheduler.js` | 152 | Kỷ luật Overlay "Show-One, Clear-One" (Exclusive Channel TTL 2.2-3.5s, 0% Overlay ở Hồi 7-8, tự đóng mọi popover v8.5 & phục hồi 100% ngữ cảnh khi Esc) |
 | `src/ui/demo/choreography/FlexibleRigDemoStabilizer.js` | 219 | Bộ ổn định cơ học & tái định vị đa vật thể sạch 100% cho Cinema Demo nhánh Cáp mềm + Dầm ngáng + Flat Rack OOG (định cỡ WLL/MBL đủ tải động, mở 4/4 gù trước... |
@@ -875,6 +877,7 @@ Tổng: 912 file, 197219 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/SmartRiggingDockController.js` | 219 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TabVisualPolishV9.js` | 167 | Điều phối phân cấp Sub-Card 6 Tab, Accordion đóng gọn Tab 1/4/6, chấm LED 6px & vạch Telemetry HUD v9.0 (< 180 dòng) |
+| `src/ui/TacticalLoadingController.js` | 181 | Industrial Maritime Command & Steel loading overlay controller (Full-Stage & Compact Bar, 0-freeze GPU compositor) |
 | `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |

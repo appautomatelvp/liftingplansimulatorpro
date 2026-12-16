@@ -31,6 +31,8 @@ import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
 import { initContextualControlConsolidator } from '../ui/ContextualControlConsolidator.js';
 import { initTabVisualPolishV9 } from '../ui/TabVisualPolishV9.js';
 import '../styles/tactical_ui_v9.css';
+import '../styles/tactical_loading_overlay.css';
+import { getGlobalCompactLoader } from '../ui/TacticalLoadingController.js';
 import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
 import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
@@ -65,6 +67,8 @@ export function bootApp(options = {}) {
 
   window.__LIFTING_RUNTIME__ = runtime;
 
+  const bootLoader = typeof document !== 'undefined' ? getGlobalCompactLoader(document) : null;
+  bootLoader?.begin({ delayMs: 120, phaseKey: 'decode' });
   const api = attachSimBundle({
     THREE,
     CANNON,
@@ -114,8 +118,10 @@ export function bootApp(options = {}) {
     runtime.failureLab = initFailureLabQuickPopover(document, window);
     runtime.uiConsolidator = initContextualControlConsolidator(document, window);
     runtime.tabPolishV9 = initTabVisualPolishV9(document, window);
+    bootLoader?.setPhase('pbr', 86);
   }
 
+  bootLoader?.finish();
   runtime.emit('app:booted', { runtime });
   return runtime;
 }

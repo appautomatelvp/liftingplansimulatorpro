@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 import { extractIntactWheelAssemblies, copyWheelMetadataToClone } from './WheelAssemblyIslandExtractor.js';
 import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
+import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -91,11 +92,16 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer', deckY = 1.4
 
   let pending = _inflight.get(url);
   if (!pending) {
+    emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'decode' });
     pending = _loader.loadAsync(url).then((gltf) => {
+      emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 62 });
       const normalized = normalizeTransportVehicleScene(gltf.scene, kind, deckY);
       touchCache(cacheMap, maxEntries, url, normalized);
       return normalized;
-    }).finally(() => _inflight.delete(url));
+    }).finally(() => {
+      _inflight.delete(url);
+      emitLoadingSignal('finish');
+    });
     _inflight.set(url, pending);
   }
 

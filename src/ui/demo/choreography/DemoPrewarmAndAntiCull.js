@@ -1,5 +1,6 @@
 // @purpose: Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60 FPS
 import * as THREE from 'three';
+import { compileSceneShadersAsync, emitLoadingSignal } from '../../../graphics/AsyncTimeSlicedPrewarmer.js';
 
 const DYNAMIC_ROOT_PATTERN = /spreader|sts|headblock|ohf|trailer|tractor|rig_|cargo|container|sling|cable|shackle|beam|transport/i;
 const DEMO_DPR_MIN = 1.0;
@@ -195,12 +196,15 @@ export async function prepareDemoSceneBeforeStart({
     }
     sc.add(warmGrp);
   }
+  emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'pbr' });
   try {
-    if (ren?.compile && sc && cam) { try { ren.compile(sc, cam); compiled = true; } catch (_) { compiled = false; } }
+    const res = await compileSceneShadersAsync(ren, sc, cam);
+    compiled = res.compiled;
     if (sr?.aoPass && sr.aoPass.enabled !== false) { sr.aoPass._clutterNodes = null; sr.aoPass._forceFullBake = true; }
     if (ren?.shadowMap) ren.shadowMap.needsUpdate = true;
     if (typeof sr?.render === 'function') { try { sr.render(); } catch (_) { /* optional warmup render */ } }
   } finally {
+    emitLoadingSignal('finish');
     if (warmGrp && sc) sc.remove(warmGrp);
     warmGeo?.dispose?.(); warmBasic?.dispose?.();
   }

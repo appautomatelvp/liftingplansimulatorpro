@@ -1,26 +1,33 @@
-# SafeLift3D v9.3 Studio Cinema Demo Overhaul — Đạo Diễn Đa Góc Quay Có Động Cơ, 100% DNA Hiện Trường, Chống Che Khuất 360° & 6 Phong Cách Random Khớp Beat
+# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.4 — 60 FPS @ 1080P, ZERO-FREEZE LOADING & ZERO-GC IMPACT VFX
+STATUS: ACTIVE
+BRANCH: `feat/safelift3d-60fps-1080p-loading-and-impact-vfx` (tách từ `5a03b1c`)
+QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, mọi file code mới `<= 246` dòng có `// @purpose:`, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
 
-- **STATUS:** `COMPLETED` — Nhánh `feat/safelift3d-v9-3-studio-cinema-demo-overhaul` (tách từ `19b2736`).
-- **RÀNG BUỘC CỨNG:** `LOCK_DIFF_FILES = 0` (35 file `[LOCK-01..06]`), `src/core/` thuần SI (`0 DOM, 0 Three.js`), mọi file mới/sửa `<= 245L` có `// @purpose:`, 0 tên hãng thứ 3 / chuẩn trả phí, giữ nguyên 100% vật lý `1/60s` (`DEMO-P1..P6`, `AAA-U1..U4`, `FPS >= 50`, `DPR >= 1.0`). Bãi bỏ khóa `80% Master Wide / 26° Telephoto`.
+---
 
-## Lộ Trình Cuốn Chiếu 4 Chặng (Checkpointed Execution)
+## CHẶNG 1 — Màn hình Loading Công nghiệp & Tiền nạp Bất đồng bộ (`ZERO-FREEZE UX`)
+- [x] Tạo `src/styles/tactical_loading_overlay.css` (`<= 170L`) & `src/ui/TacticalLoadingController.js` (`<= 205L`): Full-Stage Loader cho `/academy/` & `/app/` boot (animation GPU `transform`/`opacity`, 4 pha VI/EN, vòng tiến độ + thanh tuyến tính `%`) và Compact Transition Bar (`> 120ms` debounce, `180ms` fade-out, `pointer-events: none !important`).
+- [x] Tạo `src/graphics/AsyncTimeSlicedPrewarmer.js` (`<= 190L`) nhường luồng theo rAF (có fallback 16ms cho mocked-rAF) + `compileAsync`/`compile`, xuất qua `src/graphics/index.js`.
+- [x] Gắn hook mỏng vào `src/academy/academy_sts_lab.js`, `src/app/boot.js`, `src/graphics/TransportRigLoader.js`, `src/graphics/IsoContainerGlbLoader.js`, `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js`.
+- [x] Kiểm chứng Chặng 1 (`auto_check.ps1`, `architecture:gate`, `academy_2d_hub.test.js`, `v86_beat_cinema_demo_and_anticull.test.js`) & commit sạch.
 
-- [x] **Chặng 1 — Bộ Quét "DNA Hiện Trường" & Định Vị Điểm Neo Cơ Khí Thật (`WHAT & WHY`):**
-  - Tạo `src/core/demo/DemoSceneDnaScanner.js` (`<= 215L`, thuần SI): quét 4 trục (`cargoDna`, `riggingDna`, `supportDna`, `physicsDramaDna`) và sinh `MotivatedShotOpportunities` lọc chặt (0 shot xe khi `yard_ground_only`, 0 shot Flipper khi không dùng STS).
-  - Tạo `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` (`<= 215L`, Three.js Zero-Alloc): lập chỉ mục scene 1 lần khi start/dirty, đọc tọa độ thế giới `getWorldPosition()` của gù Twistlock gần nhất, bầu hơi/mâm kéo, ma ní 1-DOF + bẹn cáp, Flipper, HookBlock, mặt bích Modular, đai chữ V tàu, cửa ISO/CSC/Reefer & khe đà kê gỗ.
+## CHẶNG 2 — Cắt tỉa Đa giác Nội thất Khuất, `FrontSide` Chọn lọc, Static Batching & Micro-LOD
+- [ ] Tạo `src/graphics/InteriorPolygonPrunerAndCuller.js` (`<= 225L`) & `src/graphics/RigidGroupStaticBatcher.js` (`<= 220L`).
+- [ ] Gỡ tam giác nội thất lọt kín bên trong, khôi phục `THREE.FrontSide` trên khối kín, bảo toàn `100% DoubleSide` trên vỏ Container ISO (`frontSideShellCount === 0`), bảo toàn `Box3` ngoài `=== 0.000 m`, gộp lưới tĩnh cùng vật liệu (`unionVolume <= 1.28 * sum + 0.015`), loại trừ toàn bộ nút động học/biến dạng/gù Twistlock, tắt bóng `< 75 mm` & distance-cull `< 35 mm` khi `> 22 m`.
+- [ ] Nối vào `TransportRigLoader.js`, `StsSuiteLazyFactory.js`, `VehicleCargoAssetLoader.js`, `SolidShellSealer.js`, `MainAnimationLoop.js`.
+- [ ] Kiểm chứng Chặng 2 (`auto_check.ps1`, `architecture:gate`, `v58`, `v92_fleet`, `v77`) & commit sạch.
 
-- [x] **Chặng 2 — Bộ Giải Góc Máy Studio 360°, Chống Che Khuất Raycast & 7 Chuyển Động Máy (`HOW & DISTANCE`):**
-  - Tạo `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` (`<= 225L`): tính cự ly theo kích thước chi tiết ($R_{\text{anchor}}, \text{FOV}$), quét 12 cung phương vị × 2 cao độ với chùm 5 tia `Raycaster` lọc tự che khuất (`Zero Self-Occlusion`), ưu tiên góc lệch `>= 40°` & ánh sáng ven.
-  - Tạo `src/ui/demo/studio/StudioCameraRigMovements.js` (`<= 225L`, Zero-Alloc): 7 chuyển động máy Studio (`LOW_SLIDER_PARALLAX`, `ORBITAL_ARC_SWEEP`, `PEDESTAL_CRANE_UP`, `MECHANICAL_PUSH_IN`, `OVERHEAD_TROLLEY_POV`, `BOLSTER_GUTTER_TRACK`, `HERO_WIDE_ESTABLISHING` `15–25%`).
+## CHẶNG 3 — Khóa Ngân sách 60 FPS @ Native 1080p, `0.5x` GTAO/Bloom, Shadow Freeze `1.5 mm` & Cache Quay Mipmap
+- [ ] Tạo `src/graphics/Native1080p60FpsBudgetHelper.js` (`<= 205L`): giữ `DPR = 1.0` tại `1920x1080` & trần `<= 2.16 MP` trên HiDPI (`DPR >= 1.0`), `Anisotropy` `16x/4x`, `0.5x` GTAO/Bloom, pacer `58 FPS` (`avgFrameMs > 17.2ms`), Shadow Freeze lượng tử hóa `1.5 mm`.
+- [ ] Nối hook mỏng vào `SceneRenderer.js` (`<= 6` dòng thêm), `ShadowFreezeAndGpuProfile.js`, và cache `CanvasTexture` mipmapped trong `PortQuayPbrGroundBuilder.js` (bảo toàn 100% contract test `v92_aaa_graphics_governor_shadows_and_quay.test.js`).
+- [ ] Kiểm chứng Chặng 3 (`auto_check.ps1`, `architecture:gate`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `performance_idle_and_ram.test.js`) & commit sạch.
 
-- [x] **Chặng 3 — 6 Phong Cách Đạo Diễn Random (`6 Studio Archetypes`) & Biên Tập Khớp Nhạc Beat-Sync:**
-  - Tạo `src/core/demo/StudioDirectorArchetypes.js` (`<= 230L`, thuần SI): 6 phong cách (`MACRO_ENGINEERING_REVIEW`, `MONUMENTAL_HEAVY_CINEMA`, `TACTICAL_OPERATIONS_CUT`, `CONTINUOUS_DRONE_ONESHOT`, `FORCE_CHAIN_ANATOMY`, `DRAMATIC_WEATHER_CHALLENGE`) chống lặp liên tiếp, phủ `>= 4` góc phần tư, cắt đầu phách `<= 25 ms`.
-  - Tạo `src/ui/demo/studio/BeatSyncedShotSequencer.js` (`<= 230L`) và nối gọn vào `DemoBeatCinemaDirector.js` (`<= 185L`), `DemoDirector.js` (`<= 242L`), `DemoHudOverlay.js` (`<= 235L`) + `demo_cinematic.css` (thêm nhãn phong cách & nút `🎲 Đổi Góc Đạo Diễn`).
+## CHẶNG 4 — VFX Khói bụi & Tia lửa HDR Zero-GC (Tối đa 2 Draw Call Instanced)
+- [ ] Tạo `src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js` (`<= 235L`): `ImpactDustPlumePool` (256 hạt sprite-sheet 2x2 FBM) & `ImpactSparkStreamPool` (384 tia HDR Selective Bloom, `g = -9.81`, nảy `e = 0.45`), tự gắn `excludeFromGtao` & `noOcclusion`, tên khớp `SKIP_RX` (`Dust`/`Stream`).
+- [ ] Nối vào `ImpactDestructionFX.js`, `StructuredDestructionCoordinator.js`, `SlingRuptureDebrisFx.js`, `SnapSparksAndForceFlow.js`, và loại bỏ cấp phát vòng lặp trong `BrokenCableWhipXPBD.js`.
+- [ ] Kiểm chứng Chặng 4 (`auto_check.ps1`, `architecture:gate`, `v93_plastic_impact_denting_and_chassis_shock.test.js`, `structural_contact_fracture.test.js`) & commit sạch.
 
-- [x] **Chặng 4 — Kiểm Định Đa Tổ Hợp (8 Cấu Hình Unit + 4 Tổ Hợp E2E `1920x1080`) & Chốt Cổng:**
-  - Cập nhật `test/v87_beat_grid_and_master_envelope.test.js`, `test/v86_beat_cinema_demo_and_anticull.test.js`, `e2e/v86_demo_fps_and_framing_audit.spec.js` sang Chuẩn Điện Ảnh Studio Mới.
-  - Tạo `test/v93_studio_demo_dna_and_6archetypes.test.js` (`101L`) và `e2e/v93_studio_demo_cinematography_audit.spec.js` (`189L`).
-  - Đã kiểm chứng PASS 100%: `v93_studio_demo_cinematography_audit` (`c1Mid: 60 FPS`, `c2Yard: 52.7 FPS`, `c3Boat: 59.3 FPS`, `c4Mod: 60 FPS`, `6/6` Archetypes, Beat `<= 8ms`), `v86_demo_fps_and_framing_audit` (`4/4`), `v91_flexible_oog_demo_stability` (`3/3`), `npm run test:aaa` (`8/8` + `4/4`), `auto_check.ps1`, `architecture:gate`, `129/129` Vitest (`691/691`), `npm run build` + `check:dist`.
-
-## Tóm Tắt Mốc Liền Trước (`v9.3` Vật Lý `19b2736`)
-- **SafeLift3D v9.3 Vật Lý (`19b2736`):** Hoàn tất 4 Chặng chuỗi khối lượng SI, khí động học/quán tính tời, va chạm dẻo/móp lưới có hướng & xung chấn khung gầm (`128/128` Vitest, `46/46` L0–L4 `p95=3.188ms`, `4/4` AAA Watchdog `0` vi phạm, `avg 46.5 FPS`, `LOCK_DIFF_FILES = 0`).
+## CHẶNG 5 — Kiểm định 1080p FPS, VFX Proof & Khóa sổ v9.4
+- [ ] Viết `test/v94_loading_pruner_batcher_and_vfx_pool.test.js` (`<= 215L`) & `scripts/capture-v94-60fps-vfx-audit.mjs` (`<= 165L`), chụp 3 ảnh `artifacts/v94_60fps_vfx_audit/`.
+- [ ] Chạy tuần tự `npm run test:perf:browser` (`e2e/v82_heavy_scene_fps.spec.js`), `e2e/v93_studio_demo_cinematography_audit.spec.js`, `npm run test:aaa`.
+- [ ] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_check.ps1`, `architecture:gate`, `npx vitest run`, `npm run build && npm run check:dist`, `auto_done.ps1`, `npm run test:physics`, `npm run sync:gemini`.

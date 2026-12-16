@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
+import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
 import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
 
 const MAX_CACHE_ENTRIES = 6;
@@ -209,11 +210,13 @@ export async function loadIsoContainerGlb(url, opts = {}) {
 
   let promise = _inflight.get(url);
   if (!promise) {
+    emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'decode' });
     promise = new Promise((resolve, reject) => {
       _loader.load(
         withGlbCacheBust(url),
         (gltf) => {
           try {
+            emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 65 });
             const entry = normalizeParsedGlb(gltf.scene, url);
             touchLru(url, entry);
             resolve(entry);
@@ -224,7 +227,10 @@ export async function loadIsoContainerGlb(url, opts = {}) {
         undefined,
         (err) => reject(err)
       );
-    }).finally(() => _inflight.delete(url));
+    }).finally(() => {
+      _inflight.delete(url);
+      emitLoadingSignal('finish');
+    });
     _inflight.set(url, promise);
   }
 
