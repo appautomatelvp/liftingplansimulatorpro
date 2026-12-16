@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:12 | Nhánh: feat/safelift3d-v8-8-fullwidth-ux-stencil-story | Commit cuối: d4ab01f fix(v8.7.2): ISO 1:1 scale & uniform 1.05m circular wheels, live STS Flippers SOP, visible Trailer A unlock & zero mid-air drop (23 minutes ago)
+Cập nhật: 2026-12-16 09:14 | Nhánh: feat/safelift3d-v8-8-fullwidth-ux-stencil-story | Commit cuối: 0b7506b feat(v8.8): Full-Viewport Industrial UX, 6-Family Instant STS Showcase, Human-First Cai Mep Story & Painted-On 3D Stencil (2 minutes ago)
 Tổng: 834 file, 167062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
