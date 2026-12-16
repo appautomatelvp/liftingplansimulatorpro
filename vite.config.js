@@ -60,6 +60,7 @@ function liftingSim() {
         '    bootSimulator: typeof bootSimulator === "function" ? bootSimulator : null,',
         '    pretensionRig: typeof pretensionRig === "function" ? pretensionRig : null,',
         '    stepPhysicsEngine: typeof stepPhysicsEngine === "function" ? stepPhysicsEngine : null,',
+        '    updateSceneAndTelemetry: typeof updateSceneAndTelemetry === "function" ? updateSceneAndTelemetry : null,',
         '    rebuildCargoAndRig: typeof rebuildCargoAndRig === "function" ? rebuildCargoAndRig : null,',
         '    beginSmoothSetDown: typeof beginSmoothSetDown === "function" ? beginSmoothSetDown : null,',
         '    finishSmoothSetDown: typeof finishSmoothSetDown === "function" ? finishSmoothSetDown : null,',

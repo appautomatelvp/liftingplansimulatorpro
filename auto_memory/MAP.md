@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 17:28 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: 697bc3d chore(v9.1): record clean-HEAD physics_report.md (90d4f73) & sync 5-file Gemini pack (69 minutes ago)
-Tổng: 867 file, 189228 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 17:37 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: a0ff517 chore: AI Starter Kit Pro V9.9.0 (9 minutes ago)
+Tổng: 867 file, 189217 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -26,7 +26,7 @@ Tổng: 867 file, 189228 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas` | 43 | 6144 |  |
 | `src/seo` | 6 | 954 | 1 🔒 |
 | `src/shared` | 2 | 32 |  |
-| `src/sim` | 185 | 40764 | 7 🔒, 17 ⚠️>300 |
+| `src/sim` | 185 | 40759 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 13 | 3185 | 1 ⚠️>300 |
@@ -34,7 +34,7 @@ Tổng: 867 file, 189228 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui` | 50 | 9109 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
-| `test/` | 129 | 18909 | 1 🔒, 7 ⚠️>300 |
+| `test/` | 129 | 18903 | 1 🔒, 7 ⚠️>300 |
 | `tools/` | 4 | 158 |  |
 | `vi/` | 7 | 471 |  |
 
@@ -727,7 +727,7 @@ Tổng: 867 file, 189228 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/scene/WorldEnvironmentBuilder.js` | 174 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
 | `src/sim/session.js` | 6 |  🔒 |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
-| `src/sim/session/modules/CargoSwitchStateGuard.js` | 98 | Khử 100% rò rỉ trạng thái giữa các kịch bản/Seed nối tiếp khi đổi kiện hàng hoặc dầm (dọn measuredDeckTopY, transportSupportY, lowerSlingLength 0.22m & chữa... |
+| `src/sim/session/modules/CargoSwitchStateGuard.js` | 93 | Khử 100% rò rỉ trạng thái giữa các kịch bản/Seed nối tiếp khi đổi kiện hàng hoặc dầm (dọn measuredDeckTopY, transportSupportY, lowerSlingLength 0.22m & chữa... |
 | `src/sim/session/modules/FullResetHealHelper.js` | 159 | Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset |
 | `src/sim/session/modules/index.js` | 22 | Điểm gom xuất các module tách từ ui_units_bom.js (Strangler Fig Wave 3) nối qua GFX.SessionModules |
 | `src/sim/session/modules/LpCogAndOogDefaults.js` | 139 | Đồng bộ thanh kéo LP/CoG, khởi tạo thông số mặc định hàng quá khổ OOG và cập nhật nhãn trạng thái OOG |
@@ -902,7 +902,7 @@ Tổng: 867 file, 189228 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/ip_and_trademark_guard.test.js` | 100 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
 | `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ t... |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
-| `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V8.2 (ngân sách Rule 24KB, pointer AGENTS/Cursor, đủ 21 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED... |
+| `test/kit_governance_and_scripts.test.js` | 124 | Kiểm thử tự động toàn diện hệ thống quản trị AI Starter Kit Pro V9.9 Thuần-Plugin (ngân sách Rule 24KB, pointer AGENTS/GEMINI/Cursor, đủ 21 Skills/Rules, bộ... |
 | `test/liftplan.test.js` | 153 |  |
 | `test/load_path_gravity.test.js` | 62 |  |
 | `test/localized_hardware_stress.test.js` | 88 |  |

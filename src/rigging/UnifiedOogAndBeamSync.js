@@ -1,6 +1,7 @@
 // @purpose: Trích xuất cấu hình Flat Rack + OOG và đa dầm ngáng (kể cả Basket Spreader 2 thanh) từ Three.js, đồng bộ ngược chính xác world -> local cho flatRackOogCargo và mọi phy.beams[k] từ Rapier3D
 import * as THREE from 'three';
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
+import { buildOogBaseSkidCollider, enforceIntactOogDeckConstraint } from '../core/PlatformOogSkidColliderHelper.js';
 import { getIsoContainerContract } from './PhysicsContractLoader.js';
 
 const _qCargoInv = new THREE.Quaternion();
@@ -65,26 +66,44 @@ export function extractOogAndFlatRackConfig({ state, phy, activeCargoVisual, L, 
   return { isFlatRack, tareKg, deckThickness, wallThickness, deckTopLocalY, oogPayload, oogVisualCenter };
 }
 
-/** Mounts OOG lashing fixed joint with 0mm initial overlap (eliminates Baumgarte +8.9 m/s rebound). */
-export function mountSafeOogLashingJoint(bridge, oogPayload) {
-  if (!bridge?.ready || !oogPayload?.lashSecured || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
+/** Mounts OOG base-skid collider + lashing fixed joint with 0mm initial overlap & solid deck contact guard. */
+export function mountSafeOogLashingJoint(bridge, oogPayload, { deckTopLocalY } = {}) {
+  if (!bridge?.ready || !oogPayload || !bridge.bodyIds?.has('cargo') || !bridge.bodyIds?.has('oog_payload')) return null;
+  const oogMeta = bridge.bodyMeta?.get?.('oog_payload');
+  if (Number.isFinite(deckTopLocalY) && oogMeta && !oogMeta._v91SkidAdded) {
+    const skidCol = buildOogBaseSkidCollider({ oogPayload, deckTopLocalY });
+    if (skidCol) {
+      bridge.backend.addCollider?.('oog_payload', skidCol);
+      oogMeta.colliders = oogMeta.colliders || [];
+      oogMeta.colliders.push(skidCol);
+      bridge.refreshMassProperties?.();
+    }
+    oogMeta._v91SkidAdded = true;
+  }
+  if (!oogPayload.lashSecured) return null;
   const manifolds = bridge.backend.getContactManifolds?.('cargo', 'oog_payload') || [];
   let maxDepth = 0;
   for (const m of manifolds) if ((m.depthM || 0) > maxDepth) maxDepth = m.depthM;
   if (maxDepth > 0.0005) {
     const o0 = bridge.getTransform('oog_payload');
-    bridge.backend.setBodyTranslation?.('oog_payload', { x: o0.position.x, y: o0.position.y + maxDepth + 0.004, z: o0.position.z });
+    bridge.backend.setBodyTranslation?.('oog_payload', { x: o0.position.x, y: o0.position.y + maxDepth + 0.002, z: o0.position.z });
     bridge.refreshMassProperties?.();
   }
   const cTf = bridge.getTransform('cargo'), oTf = bridge.getTransform('oog_payload');
   if (!cTf || !oTf) return null;
   const qInv = new THREE.Quaternion(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w).invert();
   const rel = new THREE.Vector3(oTf.position.x - cTf.position.x, oTf.position.y - cTf.position.y, oTf.position.z - cTf.position.z).applyQuaternion(qInv);
-  return bridge.createJoint({
+  const jointId = bridge.createJoint({
     id: 'joint_oog_lashing', type: 'fixed', bodyA: 'cargo', bodyB: 'oog_payload',
     anchorA: { x: +rel.x.toFixed(4), y: +rel.y.toFixed(4), z: +rel.z.toFixed(4) },
-    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: false, breakForceN: oogPayload.lashingBreakForceN || 50000
+    anchorB: { x: 0, y: 0, z: 0 }, contactsEnabled: true, breakForceN: oogPayload.lashingBreakForceN || 50000
   });
+  bridge.backend?.joints?.get?.('joint_oog_lashing')?.handle?.setContactsEnabled?.(true);
+  if (Array.isArray(bridge.substepCallbacks) && !bridge._v91OogSubstepGuard) {
+    bridge._v91OogSubstepGuard = true;
+    bridge.substepCallbacks.push((_h, _subIdx, b) => enforceIntactOogDeckConstraint(b));
+  }
+  return jointId;
 }
 
 /**
@@ -130,6 +149,15 @@ export function extractBeamSpecsFromSim({ state, phy, L, W }) {
  */
 export function syncOogVisualFromBridge({ bridge, cTf, cargoQuat, oogVisualCenter, activeCargoVisual }) {
   if (!bridge.bodyIds.has('oog_payload') || !oogVisualCenter || !activeCargoVisual) return;
+  if (enforceIntactOogDeckConstraint(bridge)) {
+    const liveC = bridge.getTransform('cargo');
+    cTf = liveC;
+    cargoQuat.set(liveC.quaternion.x, liveC.quaternion.y, liveC.quaternion.z, liveC.quaternion.w);
+    if (activeCargoVisual.parent?.isObject3D) {
+      activeCargoVisual.parent.position.set(liveC.position.x, liveC.position.y, liveC.position.z);
+      activeCargoVisual.parent.quaternion.copy(cargoQuat);
+    }
+  }
   const oogGroup = activeCargoVisual.getObjectByName('flatRackOogCargo');
   if (!oogGroup) return;
   if (bridge.jointMeta?.get('joint_oog_lashing')?.broken) {

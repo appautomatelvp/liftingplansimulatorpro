@@ -2,6 +2,10 @@
 import { buildCargoColliders } from './physics-world/RiggingCompoundColliders.js';
 import { buildTrailerPhysicsProfile, buildTractorPhysicsProfile } from './TransportPhysicsProfile.js';
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from './TrailerTwistlockInterlock.js';
+import { buildProjectContractRigSpec, applyProjectContractToBridgeCargo } from './ProjectCargoContractRigBuilder.js';
+import { buildOogBaseSkidCollider } from './PlatformOogSkidColliderHelper.js';
+
+export { buildProjectContractRigSpec, applyProjectContractToBridgeCargo, buildOogBaseSkidCollider };
 
 export function buildContractCompoundBoxes(contract, {
   originOffset = { x: 0, y: 0, z: 0 },
@@ -118,6 +122,7 @@ export function buildProductionCargoColliders({
   shape = undefined,
   isoCode = '',
   isoContract = null,
+  projectContract = null,
   L = 6.058,
   W = 2.438,
   H = 2.591,
@@ -127,6 +132,10 @@ export function buildProductionCargoColliders({
   friction = 0.55,
   restitution = 0.08
 } = {}) {
+  if (!isoCode && projectContract?.colliderParts?.length) {
+    const spec = buildProjectContractRigSpec(projectContract, { L, W, H });
+    if (spec?.colliders?.length) return spec.colliders;
+  }
   const base = buildCargoColliders({
     cargoType, shape, L, W, H, deckThickness, deckTopLocalY, wallThickness, friction, restitution
   });

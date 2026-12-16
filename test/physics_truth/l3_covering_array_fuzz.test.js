@@ -1,4 +1,4 @@
-// @purpose: Tầng L3 Physics Truth — Pairwise Covering-Array (phủ 100% cặp {cargo, beam, context, chaosAction, env}) + Tập Holdout cố định chạy Headless Node
+// @purpose: Tầng L3 Physics Truth — Pairwise Covering-Array 55/55 ca chạy vật lý Rapier3D thật (phủ 100% cặp {11 cargo ISO+Project, beam, context, chaosAction, env}) + Tập Holdout cố định Headless Node
 import { describe, it, expect } from 'vitest';
 import { TwoWayCableCoupler } from '../../src/rigging/TwoWayCableCoupler.js';
 import { DynamicRuptureHandler } from '../../src/rigging/DynamicRuptureHandler.js';
@@ -9,20 +9,40 @@ import {
 } from './helpers/covering_array_gen.js';
 import {
   FIXED_DT, createHeadlessBridge, stepFrames, makeInterlock,
-  computeCompoundWorldAabb, computeCompoundPairMaxPenMm
+  computeCompoundWorldAabb, computeCompoundPairMaxPenMm,
+  getProjectCargoContractLoaded, buildProjectContractRigSpec, applyProjectContractToBridgeCargo
 } from './helpers/truth_harness.js';
 
-const CARGO_SPECS = Object.freeze({
+const ISO_CARGO_SPECS = Object.freeze({
   '22G1': { isIso: true, isoCode: '22G1', cargoType: 'iso20', L: 6.058, W: 2.438, H: 2.591, massKg: 20000 },
   '42G1': { isIso: true, isoCode: '42G1', cargoType: 'iso40', L: 12.192, W: 2.438, H: 2.591, massKg: 26000 },
   '42P3': { isIso: true, isoCode: '42P3', cargoType: 'flatrack', shape: 'flatrack', L: 12.192, W: 2.438, H: 2.591, massKg: 5200, oog: { L: 10.6, W: 2.3, H: 1.9, massKg: 14000, lashSecured: false } },
-  '22T6': { isIso: true, isoCode: '22T6', cargoType: 'tank20', L: 6.058, W: 2.438, H: 2.591, massKg: 24000 },
-  pipe: { isIso: false, isoCode: null, cargoType: 'pipe', L: 11.8, W: 0.90, H: 0.90, massKg: 18000 },
-  wooden_crate: { isIso: false, isoCode: null, cargoType: 'crate', L: 5.8, W: 2.30, H: 2.40, massKg: 19000 }
+  '22T6': { isIso: true, isoCode: '22T6', cargoType: 'tank20', L: 6.058, W: 2.438, H: 2.591, massKg: 24000 }
 });
 
+function resolveL3CargoSpec(cargoId, isWet) {
+  if (ISO_CARGO_SPECS[cargoId]) return { ...ISO_CARGO_SPECS[cargoId], projectRig: null };
+  const loadedContract = getProjectCargoContractLoaded(cargoId);
+  const rig = buildProjectContractRigSpec(loadedContract || cargoId, { isWet });
+  if (!rig) throw new Error(`Missing physics contract for L3 cargo "${cargoId}"`);
+  return {
+    isIso: false,
+    isoCode: null,
+    cargoType: rig.assetId === 'wooden_crate' ? 'crate' : rig.assetId,
+    L: rig.L,
+    W: rig.W,
+    H: rig.H,
+    massKg: rig.massKg,
+    cogLocal: rig.centerOfMass,
+    friction: rig.friction,
+    restitution: rig.restitution,
+    projectRig: rig
+  };
+}
+
 async function runHeadlessCase(tc) {
-  const spec = CARGO_SPECS[tc.cargo];
+  const isWet = tc.env === 'high_wind_wet';
+  const spec = resolveL3CargoSpec(tc.cargo, isWet);
   const bridge = await createHeadlessBridge();
   const defects = [];
   try {
@@ -41,16 +61,24 @@ async function runHeadlessCase(tc) {
     const beamSpec = hasBeam ? {
       id: 'spreader_beam',
       type: tc.beam === 'h_beam' ? 'h_beam' : (tc.beam === 'basket_spreader' ? 'basket' : 'spreader'),
-      L: Math.min(spec.L, 12.0), W: tc.beam === 'h_beam' ? spec.W : 0.45, H: 0.44, massKg: 1400, pos: { x: 0, y: beamY, z: 0 }
+      L: Math.max(1.8, Math.min(spec.L, 12.0)),
+      W: tc.beam === 'h_beam' ? spec.W : 0.45,
+      H: 0.44,
+      massKg: 1400,
+      pos: { x: 0, y: beamY, z: 0 }
     } : null;
 
     bridge.buildRiggingChain({
       hookPos,
-      cargo: { ...spec, pos: cargoPos, friction: tc.env === 'high_wind_wet' ? 0.25 : 0.45 },
+      cargo: { ...spec, pos: cargoPos, friction: spec.friction ?? (isWet ? 0.25 : 0.45) },
       oogPayload: spec.oog || null,
       beam: beamSpec,
       floorY: 0
     });
+
+    if (!spec.isIso && spec.projectRig) {
+      applyProjectContractToBridgeCargo(bridge, getProjectCargoContractLoaded(tc.cargo) || tc.cargo, { isWet });
+    }
 
     const hx = spec.L * 0.46, hz = spec.W * 0.44, hy = spec.H * 0.5;
     const upperBody = hasBeam ? 'spreader_beam' : 'hook_block';
@@ -62,12 +90,15 @@ async function runHeadlessCase(tc) {
         coupler.registerCableLink({ id: `upper_${i}`, bodyA: 'hook_block', localAnchorA: { x: 0, y: -0.25, z: 0 }, bodyB: 'spreader_beam', localAnchorB: { x: bx, y: 0.22, z: 0 }, restLengthM: Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) });
       }
     }
-    const corners = [{ x: hx, z: hz }, { x: hx, z: -hz }, { x: -hx, z: hz }, { x: -hx, z: -hz }];
-    corners.forEach((c, i) => {
+    const anchors = spec.projectRig?.liftAnchors?.length === 4
+      ? spec.projectRig.liftAnchors
+      : [{ x: hx, y: hy, z: hz }, { x: hx, y: hy, z: -hz }, { x: -hx, y: hy, z: hz }, { x: -hx, y: hy, z: -hz }];
+    anchors.forEach((c, i) => {
       const aLocal = hasBeam ? { x: c.x * 0.85, y: -0.22, z: tc.beam === 'h_beam' ? c.z : 0 } : { x: 0, y: -0.25, z: 0 };
+      const bLocal = { x: c.x, y: c.y, z: c.z };
       const wA = bridge.localToWorld(upperBody, aLocal);
-      const wB = bridge.localToWorld('cargo', { x: c.x, y: hy, z: c.z });
-      coupler.registerCableLink({ id: `leg_${i}`, bodyA: upperBody, localAnchorA: aLocal, bodyB: 'cargo', localAnchorB: { x: c.x, y: hy, z: c.z }, restLengthM: Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) });
+      const wB = bridge.localToWorld('cargo', bLocal);
+      coupler.registerCableLink({ id: `leg_${i}`, bodyA: upperBody, localAnchorA: aLocal, bodyB: 'cargo', localAnchorB: bLocal, restLengthM: Math.hypot(wB.x - wA.x, wB.y - wA.y, wB.z - wA.z) });
     });
 
     let transport = null, interlock = null, trBoxes = null;
@@ -78,7 +109,7 @@ async function runHeadlessCase(tc) {
       const mounted = transport.mountIntoBridge(bridge, state, layout, interlock);
       trBoxes = mounted[0]?.trProf?.compoundBoxes || null;
       const trMass0 = bridge.backend.bodies.get('trailer_A')?.mass?.() ?? 0;
-      if (trMass0 <= 0) defects.push(`trailer_mass_zero_init`);
+      if (trMass0 <= 0) defects.push('trailer_mass_zero_init');
     }
 
     if (tc.chaosAction === 'cut_1_leg') rupture.queueManualCut('leg_0');
@@ -89,9 +120,10 @@ async function runHeadlessCase(tc) {
 
     let prev = bridge.getTransform('cargo').position;
     const cargoCols = bridge.bodyMeta.get('cargo').colliders;
+    if (!cargoCols?.length) defects.push('empty_cargo_colliders');
     stepFrames(bridge, 45, FIXED_DT, (f) => {
       if (f === 5) rupture.flushQueuedCuts();
-      if (tc.env === 'high_wind_wet') bridge.backend.addForceAtPoint('cargo', { x: 0, y: 0, z: 2200 }, bridge.getTransform('cargo').position);
+      if (isWet) bridge.backend.addForceAtPoint('cargo', { x: 0, y: 0, z: 2200 }, bridge.getTransform('cargo').position);
       if (transport) transport.stepAndSync({ bridge, state: { L: spec.L, W: spec.W, H: spec.H, weight: spec.massKg / 1000 }, phy: {}, dt: FIXED_DT, interlockOverride: interlock });
       rupture.stepFrame(FIXED_DT);
       const cTf = bridge.getTransform('cargo');
@@ -113,24 +145,23 @@ async function runHeadlessCase(tc) {
   return defects;
 }
 
-describe('L3 — Pairwise Covering-Array Fuzz (100% 2-wise) + Fixed Holdout (Headless Node)', () => {
+describe('L3 — Pairwise Covering-Array Fuzz (55/55 real Rapier3D cases, 100% 2-wise) + Fixed Holdout', () => {
   const cases = generatePairwiseCoveringArray(L3_DOMAINS, 8101);
 
-  it('L3.1 Covering-Array guarantees 100% pairwise coverage across all 5 dimensions', () => {
+  it('L3.1 Covering-Array guarantees 100% pairwise coverage across all 11 cargos & 5 dimensions (55 cases)', () => {
     const cov = verifyPairwiseCoverage(cases, L3_DOMAINS);
     expect(cov.coveragePct).toBe(100);
-    expect(cases.length).toBeGreaterThanOrEqual(24);
-    expect(cases.length).toBeLessThanOrEqual(45);
+    expect(cases.length).toBe(55);
   });
 
-  it('L3.2 Pairwise Covering-Array cases pass all strict headless physics invariants', async () => {
+  it('L3.2 All 55/55 Pairwise Covering-Array cases pass strict headless Rapier3D physics invariants', async () => {
     const failures = [];
     for (const tc of cases) {
       const defects = await runHeadlessCase(tc);
       if (defects.length > 0) failures.push(`${tc.id}(${tc.cargo}/${tc.beam}/${tc.context}/${tc.chaosAction}): ${defects[0]}`);
     }
     expect(failures, `Covering-Array failed ${failures.length}/${cases.length} cases:\n${failures.join('\n')}`).toEqual([]);
-  }, 45000);
+  }, 60000);
 
   it('L3.3 Fixed Holdout set (6 unseen combinations) passes all strict headless physics invariants', async () => {
     const failures = [];

@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createMulberry32 } from '../src/core/StochasticScenarioEngine.js';
 
-const TARGET_SEEDS = [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 19, 21, 101, 102, 107];
+const DEFAULT_TARGET_SEEDS = [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 14, 19, 21, 101, 102, 107];
+const TARGET_SEEDS = process.env.PROBE_SEEDS
+  ? process.env.PROBE_SEEDS.split(',').map((n) => Number(n.trim())).filter(Number.isFinite)
+  : DEFAULT_TARGET_SEEDS;
 const CARGO_POOL = [
   { kind: 'iso', id: '22G1', isIso: true, lenFt: 20 }, { kind: 'iso', id: '42G1', isIso: true, lenFt: 40 },
   { kind: 'iso', id: '45G1', isIso: true, lenFt: 40 }, { kind: 'iso', id: '22T6', isIso: true, lenFt: 20 },
@@ -45,7 +48,8 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
   await page.addInitScript(() => { window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = true; });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/app/?aaa_probe=1&lang=vi', { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__SAFELIFT_AAA_WATCHDOG__ && window.__SAFELIFT_V82_DUAL_PROBE__ && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
+  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__LIFTING_RUNTIME__?.transportPanel && window.__SAFELIFT_AAA_WATCHDOG__ && window.__SAFELIFT_V82_DUAL_PROBE__ && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
+  await page.waitForFunction(() => { const s = document.getElementById('app-loading-screen'); return !s || getComputedStyle(s).display === 'none' || parseFloat(getComputedStyle(s).opacity) < 0.05; }, null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(() => { window.SafeLiftAudio?.setMuted?.(true); window.simAudio?.setMuted?.(true); });
 
   const results = [];
@@ -82,15 +86,23 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
       return warmOk && trOk && isoOk;
     }, spec, { timeout: 10000 }).catch(() => {});
 
+    await page.evaluate((sp) => {
+      const rt = window.__LIFTING_RUNTIME__, phy = rt.api.getPhy();
+      if (phy) { phy.simFrame = 0; phy.windTime = 0; }
+      window.resetToInitialPreLiftState?.();
+      if (sp.beam.id !== 'container_spreader') window.relieveCableOverstretch?.({ rising: false, margin: 0.01, persistToState: true });
+      if (phy?.sparkGroup) { while (phy.sparkGroup.children.length) phy.sparkGroup.remove(phy.sparkGroup.children[0]); }
+    }, spec);
+    await page.waitForFunction(() => {
+      const up = window.SafeLiftUnifiedPhysics?.getDiagnostics?.();
+      return !up || up.warmReady || up.controlling;
+    }, null, { timeout: 5000 }).catch(() => {});
+
     const diag = await page.evaluate((sp) => {
       let s = (sp.seed * 9973 + 7) >>> 0;
       Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const rt = window.__LIFTING_RUNTIME__, st = rt.api.getState(), phy = rt.api.getPhy();
       const wd = window.__SAFELIFT_AAA_WATCHDOG__, probe = window.__SAFELIFT_V82_DUAL_PROBE__, flab = window.__SAFELIFT_FAILURE_LAB__;
-      if (phy) { phy.simFrame = 0; phy.windTime = 0; }
-      window.resetToInitialPreLiftState?.();
-      if (sp.beam.id !== 'container_spreader') window.relieveCableOverstretch?.({ rising: false, margin: 0.01, persistToState: true });
-      if (phy?.sparkGroup) { while (phy.sparkGroup.children.length) phy.sparkGroup.remove(phy.sparkGroup.children[0]); }
       wd.resetReport(); wd.start({ scenario: `probe_${sp.seed}`, actOrPhase: `${sp.cargo.id}_${sp.beam.label}_${sp.action}` });
       st.poseLock = false; phy._setDownActive = false;
       if (sp.context !== 'none' && sp.action !== 'jammed_twistlock_lift') window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.setAllRigLocks?.('A', false, { trailerMinY: 0 });
@@ -108,6 +120,7 @@ test('Pha 5B.3 — Dual Collider-vs-Mesh U1 Probe & U3 Authority Dump (14 target
           window.SafeLiftDestructionFx?.step?.(1 / 60, { state: st, phy, scene: window.sceneRenderer?.scene });
           if (i % 5 === 4) {
             rt.api.updateSceneAndTelemetry?.();
+            window.sceneRenderer?.scene?.updateMatrixWorld?.(true);
             const found = wd.sampleNow(5) || [];
             const bridge = window.SafeLiftUnifiedPhysics?.getBridge?.() || null;
             for (const v of found) {

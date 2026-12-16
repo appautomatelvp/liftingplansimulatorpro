@@ -56,14 +56,14 @@ async function main() {
   const l3BaseCaseCount = generatePairwiseCoveringArray(L3_DOMAINS, 8101).length;
   await new Promise((r) => setTimeout(r, 250)); // Let Vitest child workers finish teardown before timing p95
   const perf = await runHeavyPerfGate({ root: ROOT, overrideReason: process.env.PERF_GATE_OVERRIDE_REASON || '' });
-  console.log(`Covering-Array: ${l3BaseCaseCount} ca chạy vật lý (L3.2) · ${catalogCov.expandedCaseCount} ca mở rộng (chỉ độ phủ ${catalogCov.coveragePct}% 2-wise, ${catalogCov.totalContracts} contracts)`);
+  console.log(`Covering-Array: ${l3BaseCaseCount}/${catalogCov.expandedCaseCount} ca chạy vật lý Rapier3D thật (L3.2, độ phủ ${catalogCov.coveragePct}% 2-wise, ${catalogCov.totalContracts} contracts)`);
   console.log(formatPerfGateConsole(perf));
 
   const allTests = (vJson.testResults || []).flatMap((f) => (f.assertionResults || []).map((a) => ({
     file: path.basename(f.name), title: a.title, status: a.status, ms: Math.round(a.duration || 0)
   })));
   const l0Rows = allTests.filter((t) => t.file.startsWith('l0_')).map((t) => `| ${t.title} | ${t.status === 'passed' ? '✅ PASS' : '❌ FAIL'} | ${t.ms} ms |`).join('\n');
-  const status = resolveGateStatus({ contractOk: contractRes.ok, vitestOk: vitestRes.ok, coverageOk: catalogCov.coveragePct === 100, perf });
+  const status = resolveGateStatus({ contractOk: contractRes.ok, vitestOk: vitestRes.ok, coverageOk: catalogCov.coveragePct === 100 && catalogCov.extraProjectCargosDetected.length === 0, perf });
   const totalSec = +((performance.now() - tStart) / 1000).toFixed(2);
   const md = buildPhysicsReportMarkdown({ status, totalSec, contractOk: contractRes.ok, vJson, catalogCov, l3BaseCaseCount, perf, l0Rows });
   fs.writeFileSync(REPORT_MD, md, 'utf8');

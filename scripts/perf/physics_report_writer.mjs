@@ -42,7 +42,7 @@ ${envAlarm}
 ## 1. Cổng chức năng
 - **Physics Contracts:** ${contractOk ? `\`${catalogCov.totalContracts}/${catalogCov.totalContracts}\` hợp lệ` : '**❌ FAIL**'}
 - **Headless Truth Pyramid (L0–L4):** \`${vJson.numPassedTests}/${vJson.numTotalTests}\` PASS · \`${vJson.numFailedTests}\` FAIL
-- **Pairwise L3.2 chạy vật lý thật:** \`${l3BaseCaseCount}\` ca (nằm trong L0–L4 ở trên). Covering-array mở rộng theo catalog: \`${catalogCov.expandedCaseCount}\` ca · \`${catalogCov.coveragePct}%\` phủ 2-wise — **chỉ tính độ phủ tổ hợp, chưa chạy vật lý** (${catalogCov.expandedCaseCount - l3BaseCaseCount} ca chứa hàng dự án mở rộng chưa có mô hình headless).
+- **Pairwise L3.2 chạy vật lý thật:** \`${l3BaseCaseCount}/${catalogCov.expandedCaseCount}\` ca Rapier3D thật (nằm trong L0–L4 ở trên, phủ \`${catalogCov.coveragePct}%\` 2-wise trên toàn bộ 11 nhóm hàng ISO + Project Cargo từ \`${catalogCov.totalContracts}\` contracts; số ca chưa mô phỏng: \`${Math.max(0, catalogCov.expandedCaseCount - l3BaseCaseCount)}\`).
 
 ## 2. Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60 s, substeps = 8, ngưỡng \`<= ${p.budgetMs} ms/frame\` — KHÔNG ĐỔI)
 - **Cảnh:** \`${p.meta?.bodies}\` bodies, \`${p.meta?.joints}\` joints — ${p.meta?.description}

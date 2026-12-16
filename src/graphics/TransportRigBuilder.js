@@ -146,6 +146,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             trailerObj.position.set(...tf.trailerLocal);
             // Strictly 1:1 ISO bolster scale (0 non-uniform distortion of wheels or ISO 1161 twistlocks!)
             trailerBody.add(trailerObj);
+            rigGroup.updateMatrixWorld(true);
             hideStaticTrailerTwistlockMeshes(THREE, trailerObj, Number(rig.trailer?.deckY) || tf.deckY, rig.trailer);
             if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
               stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);

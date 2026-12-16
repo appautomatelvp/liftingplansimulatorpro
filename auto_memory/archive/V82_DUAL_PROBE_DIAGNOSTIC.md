@@ -1,6 +1,6 @@
 # SAFELIFT3D v8.2 — BẢNG ĐO KÉP COLLIDER↔MESH (AAA-U1) & DUMP TRẠNG THÁI (AAA-U3) — PHA 5B.3
 
-- **Thời điểm đo:** 2026-12-16T09:05:10.497Z · **Chế độ:** `deterministicStepMode = true` (Intel Arc 1920×1080)
+- **Thời điểm đo:** 2026-12-16T10:27:40.688Z · **Chế độ:** `deterministicStepMode = true` (Intel Arc 1920×1080)
 
 ## 1. Bảng Đo Kép AAA-U1: (i) Collider×Collider vs (ii) Mesh×Mesh vs (iii) Lệch Collider↔Mesh
 
@@ -28,7 +28,7 @@
 | Seed | Tổ hợp | Mẫu U3 | Cảnh báo Oracle | Authority / Mode / Reason | Body (type / sleep / mass) | Joints sống | Broken / Live Legs |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | #4 | 42U1 / Bridle_Sling / `cut_2_legs` | 0 | — | — | — | — | ✅ PASS (0 U3) |
-| #13 | pipe / Lifting_Beam / `cut_2_legs` | 3 | `hoverAirborne minY=2.33m vy=6.012` | `rapier` / `dynamic_event` / `cable_rupture` (poseLock=false, ff=false, stsLock=true) | t=0, sleep=false, m=14000kg, vy=6.01 | 4 (rope_upper_1,rope_upper_0,rope_leg_0,rope_leg_1) | brk=2 / live=4 |
+| #13 | pipe / Lifting_Beam / `cut_2_legs` | 3 | `hoverAirborne minY=2.33m vy=6.008` | `rapier` / `dynamic_event` / `cable_rupture` (poseLock=false, ff=false, stsLock=true) | t=0, sleep=false, m=14000kg, vy=6.01 | 4 (rope_upper_1,rope_upper_0,rope_leg_0,rope_leg_1) | brk=2 / live=4 |
 | #101 | crate / H_Beam / `free_drop_35m` | 0 | — | — | — | — | ✅ PASS (0 U3) |
 | #102 | transformer / Lifting_Beam / `free_drop_35m` | 0 | — | — | — | — | ✅ PASS (0 U3) |
-| #107 | 22P3 / STS_Direct / `free_drop_35m` | 0 | — | — | — | — | ✅ PASS (0 U3) |
+| #107 | 22P3 / STS_Direct / `free_drop_35m` | 1 | `hoverAirborne minY=1.45m vy=-0.017` | `rapier` / `dynamic_event` / `free_fall` (poseLock=false, ff=true, stsLock=false) | t=0, sleep=false, m=2950kg, vy=-0.02 | 5 (rope_upper_0,rope_upper_1,rope_upper_2,rope_upper_3) | brk=0 / live=8 |

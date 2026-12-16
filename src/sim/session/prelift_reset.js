@@ -350,6 +350,7 @@
             state.pullRadius = 0;
             syncOrientationAndPullUI();
             if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
+            if (typeof camera !== 'undefined' && camera && typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
             const gapNote = (phy.twinCableFlare && (phy.twinCableFlare.sepExtra || 0) > 0.08)
                 ? L(' Residual twin gap kept after pry-open.', ' Giữ khe twin sau khi ngoác.')
                 : '';
@@ -398,7 +399,7 @@
             if (typeof syncPoseLockUI === 'function') syncPoseLockUI();
             if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
             if (typeof syncOrientationAndPullUI === 'function') syncOrientationAndPullUI();
-            if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
+            if (typeof camera !== 'undefined' && camera && typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
             if (typeof updateCraneKinematics === 'function') updateCraneKinematics();
 
             if (phy.hookPos) {

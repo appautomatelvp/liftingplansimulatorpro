@@ -2,7 +2,10 @@
 import { createMulberry32 } from '../../../src/core/StochasticScenarioEngine.js';
 
 export const L3_DOMAINS = Object.freeze({
-  cargo: Object.freeze(['22G1', '42G1', '42P3', '22T6', 'pipe', 'wooden_crate']),
+  cargo: Object.freeze([
+    '22G1', '42G1', '42P3', '22T6',
+    'pipe', 'wooden_crate', 'transformer', 'car', 'coil', 'machinery', 'boat'
+  ]),
   beam: Object.freeze(['bridle_sling', 'modular_spreader', 'h_beam', 'sts_spreader', 'basket_spreader']),
   context: Object.freeze(['none', 'trailer_to_ground', 'ground_to_trailer']),
   chaosAction: Object.freeze(['cut_1_leg', 'cut_all_legs', 'cut_1_upper', 'locked_twistlock_lift']),

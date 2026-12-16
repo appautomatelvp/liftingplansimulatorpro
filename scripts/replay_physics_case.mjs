@@ -9,8 +9,9 @@ import { createTransportMultibodyController } from '../src/rigging/TransportMult
 import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
 import { createTwistlockInterlockState, setCornerLocksImmediate } from '../src/core/TrailerTwistlockInterlock.js';
 import { generateStochasticScenario } from '../src/core/StochasticScenarioEngine.js';
+import { getProjectCargoContract } from '../src/core/PhysicsContractSchema.js';
 import { L3_DOMAINS, L3_HOLDOUT_CASES, generatePairwiseCoveringArray } from '../test/physics_truth/helpers/covering_array_gen.js';
-import { computeCompoundWorldAabb, computeCompoundPairMaxPenMm } from '../test/physics_truth/helpers/truth_harness.js';
+import { computeCompoundWorldAabb, computeCompoundPairMaxPenMm, applyProjectContractToBridgeCargo } from '../test/physics_truth/helpers/truth_harness.js';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'artifacts', 'physics_replays');
@@ -30,7 +31,9 @@ function resolveReplaySpec(caseId) {
     const cases = generatePairwiseCoveringArray(L3_DOMAINS, 8101);
     const idx = Math.max(0, (parseInt(id.split('-')[1], 10) || 1) - 1);
     const tc = cases[idx % cases.length];
-    return { id, label: `Covering-Array ${tc.id} (${tc.cargo}/${tc.beam}/${tc.chaosAction})`, L: tc.cargo.startsWith('42') ? 12.192 : 6.058, W: 2.438, H: tc.cargo === 'pipe' ? 0.90 : 2.591, massKg: 20000, isoCode: tc.cargo.startsWith('2') || tc.cargo.startsWith('4') ? tc.cargo : null, context: tc.context, lockedCorners: tc.chaosAction === 'locked_twistlock_lift' ? ['FL', 'FR', 'RL', 'RR'] : [], action: tc.chaosAction };
+    const pc = getProjectCargoContract(tc.cargo);
+    const isIso = tc.cargo.startsWith('2') || tc.cargo.startsWith('4');
+    return { id, label: `Covering-Array ${tc.id} (${tc.cargo}/${tc.beam}/${tc.chaosAction})`, cargoId: tc.cargo, L: pc ? pc.dims.L : (tc.cargo.startsWith('42') ? 12.192 : 6.058), W: pc ? pc.dims.W : 2.438, H: pc ? pc.dims.H : 2.591, massKg: pc ? pc.massKg : 20000, isoCode: isIso ? tc.cargo : null, context: tc.context, lockedCorners: tc.chaosAction === 'locked_twistlock_lift' && isIso ? ['FL', 'FR', 'RL', 'RR'] : [], action: tc.chaosAction };
   }
   const num = parseInt(id.replace(/^seed-/, ''), 10) || 42;
   const sc = generateStochasticScenario(num);
@@ -57,6 +60,7 @@ export async function replayPhysicsCase(caseId, { quiet = false } = {}) {
       oogPayload: sp.oog || null,
       floorY: 0
     });
+    if (!sp.isoCode && sp.cargoId) applyProjectContractToBridgeCargo(bridge, sp.cargoId);
     const hx = sp.L * 0.47, hz = sp.W * 0.45, hy = sp.H * 0.5;
     [[hx, hz], [hx, -hz], [-hx, hz], [-hx, -hz]].forEach(([cx, cz], i) => {
       const wA = bridge.localToWorld('hook_block', { x: 0, y: -0.25, z: 0 });

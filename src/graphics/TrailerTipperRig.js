@@ -24,7 +24,7 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
     box.copy(o.geometry.boundingBox).applyMatrix4(toRoot);
     if (box.max.y <= cutoffY) return;
 
-    if (/Paint_HeavyYellow|PaletteMaterial00[34]/i.test(matName) && box.min.y >= 0.35) {
+    if (/Paint_HeavyYellow|ISO_TwistLock_Yel|PaletteMaterial00[34]/i.test(matName) && box.min.y >= 0.35) {
       o.visible = false;
       hiddenMeshes += 1;
       return;
@@ -66,6 +66,9 @@ export function stripFrozenTipperGeometry(THREE, trailerObj, deckY = 1.44) {
     if (keepNorm) cleanGeo.setAttribute('normal', new THREE.Float32BufferAttribute(keepNorm, 3));
     if (keepUv) cleanGeo.setAttribute('uv', new THREE.Float32BufferAttribute(keepUv, 2));
     if (!keepNorm) cleanGeo.computeVertexNormals();
+    cleanGeo.computeBoundingBox();
+    cleanGeo.computeBoundingSphere();
+    if (o.userData) o.userData.isSharedTransportCache = false;
     o.geometry = cleanGeo;
     geo.dispose?.();
   });

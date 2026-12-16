@@ -89,22 +89,22 @@
 | #224 | 22G1 | Bridle_Sling | none | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 
 <!-- V90_HEAD_COMPARE:START -->
-## 5. Đối chiếu Chaos Fuzzer trên HEAD `90d4f73` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
+## 5. Đối chiếu Chaos Fuzzer trên HEAD `v9.1-step3` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
 
-- **Commit đo:** `90d4f73` (src/ sạch) · **Ngày:** 2026-12-16T09:19:23.428Z · **Lượt HEAD:** `V91_PASS1` + chạy lại `V91_PASS2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
-- **Tổng hợp:** FINAL_V82 `21/24` PASS (U1: 2 seed/140 mẫu · U3: 2 seed/32 mẫu) → HEAD `21/24` PASS (U1: 3 seed/81 mẫu · U3: 0 seed/0 mẫu)
-- **Đổi trạng thái:** #5 🔴 xanh→đỏ, #17 🟢 đỏ→xanh
+- **Commit đo:** `v9.1-step3` (src/ sạch) · **Ngày:** 2026-12-16T10:26:59.212Z · **Lượt HEAD:** `V91_STEP3_P1` + chạy lại `V91_STEP3_P2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
+- **Tổng hợp:** FINAL_V82 `21/24` PASS (U1: 2 seed/140 mẫu · U3: 2 seed/32 mẫu) → HEAD `24/24` PASS (U1: 0 seed/0 mẫu · U3: 0 seed/0 mẫu)
+- **Đổi trạng thái:** #3 🟢 đỏ→xanh, #17 🟢 đỏ→xanh, #22 🟢 đỏ→xanh
 - **Tất định HEAD (chạy 2 lần):** 0/24 seed lệch
-- **Pairwise L3.2 (headless):** 97/97 cap hop le (135/135 kich ban) PASS 100%, 0mm xuyen, 0.7mm troi
+- **Pairwise L3.2 (headless):** 55/55 ca chạy vật lý Rapier3D thật PASS (100% 2-wise)
 - **Ghi chú:** "Xuyên max" lấy từ các mẫu AAA-U1 shard lưu (tối đa 8 mẫu khác nhau/seed), có thể thấp hơn đỉnh tuyệt đối.
 
 | Seed | Hàng | Dầm | Bối cảnh | Action | FINAL_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
 | #1 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #2 | transformer | Lifting_Beam | trailer_to_ground | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
-| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 108.3 → 26.9 | 70 → 35 | 31 → 0 | AAA-U1: pen=26.9mm (Base_Frame_Mesh×01_skeleton_20ft_2axle_8) |
+| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ✅ | 🟢 đỏ→xanh | 108.3 → 0 | 70 → 0 | 31 → 0 | — |
 | #4 | 42U1 | Bridle_Sling | trailer_to_trailer | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
-| #5 | 42P0 | STS_Cable | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 49.8 | 0 → 11 | 0 → 0 | AAA-U1: pen=48.6mm (Base_Frame_Mesh×cargo_oog) |
+| #5 | 42P0 | STS_Cable | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #6 | 22G1 | Modular_Spreader | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #7 | 45G1 | Modular_Spreader | tipper_40ft | `slam_beam_down` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #8 | 22T6 | H_Beam | trailer_to_trailer | `cut_1_leg` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
@@ -121,14 +121,14 @@
 | #19 | 22T6 | Modular_Spreader | trailer_to_trailer | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #20 | 42P3 | Lifting_Beam | trailer_to_trailer | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #21 | 22T6 | Lifting_Beam | trailer_to_ground | `jammed_twistlock_lift` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
-| #22 | 22G1 | Bridle_Sling | trailer_to_ground | `jammed_twistlock_lift` | ❌ → ❌ | giữ đỏ | 0 → 26.9 | 0 → 35 | 1 → 0 | AAA-U1: pen=26.9mm (Base_Frame_Mesh×01_skeleton_20ft_2axle_8) |
+| #22 | 22G1 | Bridle_Sling | trailer_to_ground | `jammed_twistlock_lift` | ❌ → ✅ | 🟢 đỏ→xanh | 0 → 0 | 0 → 0 | 1 → 0 | — |
 | #23 | 42U1 | Basket_Spreader | tipper_40ft | `jammed_twistlock_lift` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 | #24 | 42G1 | STS_Direct | trailer_to_trailer | `jammed_twistlock_lift` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
 
 ### 5.1 STS_Direct × wind_gust_eccentric_cog
 | Seed | Hàng | Dầm | Bối cảnh | Action | FINAL_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
-| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 108.3 → 26.9 | 70 → 35 | 31 → 0 | AAA-U1: pen=26.9mm (Base_Frame_Mesh×01_skeleton_20ft_2axle_8) |
+| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ✅ | 🟢 đỏ→xanh | 108.3 → 0 | 70 → 0 | 31 → 0 | — |
 | #17 | 42U1 | STS_Direct | none | `wind_gust_eccentric_cog` | ❌ → ✅ | 🟢 đỏ→xanh | 1000.5 → 0 | 70 → 0 | 0 → 0 | — |
 
 ### 5.2 Cặp `Corner_Castings_Mesh_c000 × 01_eu_cabover_4x2_standard_2_low_r` (mọi lượt có xuất hiện cặp này trong mẫu)
@@ -140,7 +140,7 @@
 ### 5.3 Sealed holdout #204, #219 (chạy lại RIÊNG 2 seed đã công khai tên; 22 seed niêm phong còn lại KHÔNG chạy)
 | Seed | Hàng | Dầm | Bối cảnh | Action | SEALED_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
-| #204 | 42P3 | H_Beam | tipper_40ft | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 412.1 → 721.6 | 140 → 140 | 0 → 0 | AAA-U1: pen=721.6mm (FlatRack_Deck×08_container_tipper_40ft_2_low_0) |
+| #204 | 42P3 | H_Beam | tipper_40ft | `wind_gust_eccentric_cog` | ❌ → ✅ | 🟢 đỏ→xanh | 412.1 → 0 | 140 → 0 | 0 → 0 | — |
 | #219 | 42U1 | Lifting_Beam | tipper_40ft | `cut_2_legs` | ❌ → ✅ | 🟢 đỏ→xanh | 0 → 0 | 0 → 0 | 3 → 0 | — |
 <!-- V90_HEAD_COMPARE:END -->
 

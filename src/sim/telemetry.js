@@ -945,6 +945,7 @@
                 });
             }
         }
+        if (typeof window !== 'undefined') window.updateSceneAndTelemetry = updateSceneAndTelemetry;
 
         const _projTmpVec = new THREE.Vector3();
         function _setElemPosCached(domElem, xPx, yPx, opacityStr) {

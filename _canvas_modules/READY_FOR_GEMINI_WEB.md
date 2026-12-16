@@ -1,5 +1,5 @@
 # GÓI 1-FILE KÉO THẢ CHO GEMINI WEB CANVAS — LIFTING PLAN SIMULATOR PRO
-> Tự sinh lúc 2026-12-16 16:16 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
+> Tự sinh lúc 2026-12-16 17:37 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
 
 # CANVAS BRIDGE BLUEPRINT — HỒ SƠ KỸ THUẬT CHO GEMINI WEB CANVAS
 > Tự đồng bộ khi dự án đổi cấu trúc, giao diện, thư viện hoặc dữ liệu. Upload thư mục `auto_memory/` lên Gemini Web Chat/Canvas để tạo module `.html` khớp 100% với app mà không cần giải thích lại.
@@ -9,7 +9,7 @@ Hãy đóng vai Senior Frontend / 3D Engineer. Tạo giúp tôi **ĐÚNG 1 FILE 
 
 ## 2. Ảnh chụp công nghệ & Thư viện (Tech & Libs Snapshot)
 <!-- AUTO_TECH_START -->
-- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-16 16:16)
+- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-16 17:37)
 - **Ngăn xếp chính:** Three.js 3D + Tailwind CSS + Vite + Firebase
 - **Thư viện runtime:** @dimforge/rapier3d-compat@^0.21.0, cannon-es@^0.20.0, firebase@^13.3.0, three@^0.170.0
 - **Công cụ build/style:** postcss@^8.4.49, tailwindcss@^3.4.17, vite@^6.4.6, vitest@^4.1.12
@@ -70,7 +70,7 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 - **LocalStorage:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
 ## 5. Quyết định quan trọng (mới nhất ở trên — lịch sử cũ ở `auto_memory/HISTORY.md`)
-- [2026-12-16] **V9.1 ISO-DATUM SSOT XUYÊN SUỐT BAKER ↔ CONTRACT ↔ RUNTIME, KHÔI PHỤC `car` (`bus.obj`) & 100% FLEET-PAIR STATIC AUDIT (`feat/[REDACTED_ACCOUNT]-v9-1-iso-datum-physics`, `LOCK_DIFF = 0`):** (1) Khôi phục `public/assets/models/bus.obj` + `bus.mtl` (đã quét sạch 100% metadata hãng thứ 3), khớp 1:1 `Collider === Mesh` qua `VehicleCargoAssetLoader.js` & `CargoSwitchStateGuard.js` (diệt rò rỉ trạng thái nối tiếp `measuredDeckTopY`, `transportSupportY`, `lowerSlingLength = 0.22m`); (2) Cây thước gốc Container ISO 668/1161 (`scale = 1.000`, sai số tâm gù 6 dòng STS / 3 khung OHF / dầm `<= 2 mm`) làm SSOT thuần SI (`IsoFleetScaleNormalizer.js`, `TransportColliderDimensionsHelper.js`), giải mã tam giác Meshopt `.glb` thật (`decode_glb_vertices_helper.mjs`), gỡ bỏ 100% biến hình/trượt/cắt đỉnh lén lút sau khi nướng trên Mesh (`TransportRigBuilder.js`, `ConcaveGlbSubMeshSplitter.js`), khóa `calibrationHash` ở `physics-contract-gate.mjs` (`106/106` PASS, `0` fallback 1-box); (3) Fleet-Pair Static Audit chuyển từ `117/142` cặp ĐỎ sang **`97/97` cặp hợp lệ (`135/135` kịch bản, đủ `32/32` rơ-moóc) PASS 100%** (`maxCol = 0 mm`, `maxMesh = 0 mm`, `maxSusp = 0 mm`, `maxDrift = 0.7 mm`); (4) Chaos Fuzzer 2 lượt liên tiếp tăng từ `13/24` lên **`21/24` PASS** (`0/24` lệch tất định, toàn bộ `#1, #8, #9, #10, #12, #17, #19, #21` xanh `0` lỗi).
+- [2026-12-16] **V9.1 BƯỚC 2–3 KHÓA SỔ NỀN VẬT LÝ: ISO-DATUM SSOT, `55/55` PAIRWISE RAPIER3D THẬT, `97/97` FLEET-PAIR & `24/24` CHAOS FUZZER PASS (`feat/[REDACTED_ACCOUNT]-v9-1-iso-datum-physics`, `LOCK_DIFF = 0`):** (1) Khôi phục `public/assets/models/bus.obj` + `bus.mtl` (`car` sạch 0% thương hiệu), căn 1:1 `Collider === Mesh` qua `VehicleCargoAssetLoader.js` & `CargoSwitchStateGuard.js`; (2) Chuẩn hóa Container ISO 668/1161 (`scale = 1.000`, sai số 6 STS / 3 OHF / dầm `<= 2 mm`) làm SSOT thuần SI (`IsoFleetScaleNormalizer.js`, `TransportColliderDimensionsHelper.js`), nướng tam giác Meshopt `.glb` thật (`decode_glb_vertices_helper.mjs`), gỡ bỏ 100% trượt/cắt đỉnh lén lút trên Mesh, khóa `calibrationHash` `106/106` Contracts; (3) Nâng Pairwise L3.2 từ `30/55` lên **`55/55` ca mô phỏng Rapier3D thật** cho đủ 11 kiện hàng (`ProjectCargoContractRigBuilder.js`); (4) Triệt tiêu 3 ca xuyên khối cuối (`PlatformOogSkidColliderHelper.js` khóa bảo toàn khối tâm & động lượng cho `42P0 × cargo_oog` `#5`, đồng bộ `updateSceneAndTelemetry` cho `#3/#22` & `CONTAINER_TIPPER_40FT` `#204`, khóa 1:1 `PipeGroundCradles`); đạt **`97/97` Fleet-Pair PASS**, **`46/46` L0–L4 PASS** (`p95 <= 4.0 ms`), và **Chaos Fuzzer 2 lượt liên tiếp `24/24` PASS (`100%`, `0/24` lệch tất định, `AAA-U1..U4 = 0`, `#204/#219` xanh)**.
 - [2026-12-16] **V9.0 TACTICAL INDUSTRIAL UI & PHA 0.1B/0.2 PHYSICS/PERF GATE (`feat/[REDACTED_ACCOUNT]-v9-0-tactical-ui`, `LOCK_DIFF = 0`):** (1) Design System *Maritime Command & Steel* (`tactical_ui_v9.css`, `tactical_panels_v9.css`, `TabVisualPolishV9.js`), gom `<details>` tinh chỉnh sâu, đồng bộ trang công khai, hiện rõ Ánh sáng Giờ VN 1 chạm (`116/116` Vitest, `16/16` E2E, `test:aaa` 4/4 `0` lỗi); (2) Pha 0.1b nâng cấp `npm run test:physics` (warm-up + trung vị `N=5` + calib `<=1.3`, `p95=2.58ms <= 4.0ms`, tách `test:perf:browser`, guard chặn commit báo cáo FAIL/cũ); (3) Pha 0.2 đối chiếu Chaos Fuzzer HEAD (`13/24` vs `FINAL_V82` `21/24`, tất định `0/24` lệch), bisect xác định 3 mốc gây hồi quy (`17a54fb` v8.6B, `d4ab01f` v8.7.2, `5cb0a15` v8.9 xóa `bus.obj`), đo kép collider↔mesh & dựng Fleet-Pair Static Audit `142` cặp (`117/142` ĐỎ trước khi sửa `src/`); (4) Quy hoạch `auto_memory/_SEND_TO_GEMINI/` xuất gói 5 file chuẩn (`npm run sync:gemini`).
 - [2026-12-16] **V8.9 IP & COPYRIGHTED STANDARDS CLEANUP:** Trung tính hóa 100% tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`, `FEM`, `BS`, `CIRIA`...) qua `NeutralStandardsLabels.js` & `EngineeringDisclaimer.js` (mô phỏng giáo dục & tham khảo cơ học phổ quát, khóa cứng bằng `test/ip_and_trademark_guard.test.js`); giữ nguyên các chuẩn kích thước/ký hiệu container hàng hải (`ISO 668 / 6346 / 1161 / 1496 / CSC / IMDG`).
 - [2026-12-16] **V8.8 FULL-VIEWPORT UX, 6-FAMILY STS SHOWCASE, CAI MEP STORY & PAINTED-ON STENCIL (MERGED `main`, TAG `stable-v8.8-fullwidth-ux-stencil-story`, LIVE):** Edge-to-Edge `max-width: none`, Phòng Lab 3D STS `calc(100vh - 110px)` (`>=78%`), 6 ảnh `public/images/sts-thumbs/` mở nhanh ngay màn đầu `/academy/`, câu chuyện 14 năm khu vực cảng nước sâu Cái Mép (0% `CMIT`/`E-E-A-T`/PII), chữ sơn phun 3D trong suốt `BrandDecalHelper.js`.
@@ -88,9 +88,6 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 ---
 ## PHỤ LỤC B — GU GIAO TIẾP & THIẾT KẾ CỦA FOUNDER
 ## 1. Vai trò & Cách giao tiếp
-- Founder không chuyên lập trình; trả lời tiếng Việt ngắn gọn, trực diện.
-- Khi gặp thuật ngữ kỹ thuật, kèm 1 câu ví von đời thường dễ hiểu.
+- Founde
 
-## 2. Gu thiết kế UI/UX mặc định
-- Giao diện gọn, hiện đại, mobile-first (nút bấm >= 44px), số liệu thẳng hàng `tabular-nums`.
-- Ưa thích 3 phong cách chính: (a) Dashboard thẻ sạch rõ số liệu, (b) Bảng quản lý dễ lọc/tìm nhanh, (c) Không gian 3D/mô phỏng trực quan ít rối chữ.
+_(Đã tự rút gọn để giữ < 15 KB)_

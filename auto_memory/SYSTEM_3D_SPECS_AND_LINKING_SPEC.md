@@ -1,6 +1,6 @@
-# 05 — THÔNG SỐ CHUẨN SI TOÀN BỘ TÀI SẢN 3D, LUẬT KHỚP NỐI & BẤT BIẾN VẬT LÝ (SAFELIFT3D v9.0)
+# 05 — THÔNG SỐ CHUẨN SI TOÀN BỘ TÀI SẢN 3D, LUẬT KHỚP NỐI & BẤT BIẾN VẬT LÝ (SAFELIFT3D v9.1)
 
-> **Nguồn chân lý kỹ thuật sống** (đồng bộ trực tiếp từ mã nguồn & `106/106` Physics Contracts SI, nhánh `feat/safelift3d-v9-0-tactical-ui`).
+> **Nguồn chân lý kỹ thuật sống** (đồng bộ trực tiếp từ mã nguồn & `106/106` Physics Contracts SI khóa `calibrationHash`, nhánh `feat/safelift3d-v9-1-iso-datum-physics`).
 > Mọi kích thước tuân thủ **Hệ mét chuẩn SI (`1 Three.js unit = 1.000 m`, `kg`, `s`, `N`, `rad`)**, **0% thương hiệu hãng thứ 3**, **0% tuyên bố tuân thủ tiêu chuẩn trả phí**.
 
 ---
@@ -93,8 +93,8 @@
 
 ## 4. QUY TẮC LIÊN KẾT ĐẦU KÉO ↔ RƠ-MOÓC ↔ GÙ TWISTLOCK ↔ CONTAINER (LINKING & PHYSICS RULES)
 
-### 4.1 Ma trận Khớp nối Nghiêm ngặt 4/4 Cổng (`142` cặp `VALID` — `TransportCompatibilityMatrix.js`)
-- **4 Cổng kiểm toán bắt buộc:** (1) Cùng `couplingClass` (tách riêng 3 mảnh Ro-Ro `08+17+PORT_ROLL_TRAILER_RORO` & 1-1 SPMT `18+SPMT_6AXLE_PPU`); (2) Chênh cao mâm kéo `|anchorY - kpY| <= 0.14 m` (hoặc mâm nâng thủy lực cảng `[0.94, 1.40] m`); (3) Khe hở quay cua SAE J701 (`gapStraight >= 0.65 m` & bẻ lái `±45° >= 0.15 m`); (4) Chống xuyên 3D lốp-gầm (`>= 40 mm`) & chân chống sau đuôi chassis (`>= 250 mm`).
+### 4.1 Ma trận Khớp nối Nghiêm ngặt 4/4 Cổng chuẩn ISO-Datum (`97` cặp `VALID` phủ đủ `32/32` rơ-moóc — `TransportCompatibilityMatrix.js`)
+- **4 Cổng kiểm toán bắt buộc theo cây thước gốc Container ISO 1:1:** (1) Cùng `couplingClass` (tách riêng 3 mảnh Ro-Ro `08+17+PORT_ROLL_TRAILER_RORO`, 1-1 SPMT `18+SPMT_6AXLE_PPU` & 1-1 Stinger `16+AUTO_TRANSPORTER_OPEN`); (2) Chênh cao mâm kéo đã nhân `uniformScale` `|anchorY - apronY| <= 0.14 m` (hoặc mâm nâng thủy lực cảng `[0.94, 1.40] m`); (3) Khe hở quay cua SAE J701 & giải mâm trượt Fifth-Wheel tự động tại Core SSOT (`gapStraight >= 0.65 m` & bẻ lái `±45° >= 0.15 m`); (4) Chống xuyên 3D thật từ đỉnh Meshopt `.glb`: mặt gầm `apronUndersideY` không tỳ lốp sau (`>= 40 mm`), không cấn mặt sàn đầu kéo (`> -2 mm`) & chân chống `landingGearFrontZ` lùi sau đuôi chassis (`>= 250 mm`) — đạt **`97/97` cặp hợp lệ (`135/135` kịch bản) `0.0 mm` xuyên & `0.7 mm` trôi** trong Fleet-Pair Static Audit.
 - **Khóa khít tâm Bolster (`cargoAlignOffsetX = -bolsterCenterLocalX`):** Toàn bộ tổ hợp Đầu kéo + Adapter + Rơ-moóc tự dịch để tâm 4 gù hoạt động trên moóc trùng khít tâm Container (`X = 0, Z = laneZ`) sai số `<= 0.003 m` (`3 mm`).
 - **3 Kịch bản vận tải & Khoảng cách 2 làn:** `trailer_to_ground` (Moóc A tại `Z = 0`, bãi hạ tại `Z = max(5.2, W + 2.8)`), `ground_to_trailer` (Hàng tại `Z = 0`, Moóc A tại `Z = laneOffsetZ`), `trailer_to_trailer` (Moóc A tại `Z = 0`, Moóc B tại `Z = laneOffsetZ >= 5.2 m` → khe hở ngang mặt ngoài 2 xe `> 2.2 m`, 0 mm xuyên nhau).
 
@@ -166,7 +166,7 @@
 | 3 | `tandem_sts` | **`SL-TD100`** | Ngáng QC Đôi Tandem (`2×40ft` / `4×20ft` Quad, Gap `120–1600mm`) | **26.0** | **100.0** (`2×50t / 4×25t`) | **80.0** (8×10t) | 125.00 | 8× OOG Pad-Eyes trên 2 làn `Z = ±(1.219 + gap/2) ± 0.875`; Inner Flipper `endface` |
 | 4 | `ohf` | **`SL-OHF50`** | Khung Nâng Quá Khổ OHF (`20/40/45ft`, `#E66E00`, Clear H `2.00m`) | **2.3 / 3.2 / 3.6** | **50.0** | **40.0** | 62.50 | Gắn khít dưới `SL-TL65` tại `Y = 2.438 m`, 4 gù đáy tại `Y = 0.000 m`, phủ bì `<= 2.431 m` |
 | 5 | `hook_beam` | **`SL-CHB65`** | Dầm Móc Cẩu Hạng Nặng Ramshorn (`DIN 15402B`, xoay `360°`, 2 lỗ càng `360×115mm`) | **4.5** | **65.0** | **50.0** (4×12.5t) | 81.25 | 2× Ramshorn Saddle: `X = ±0.314, Y = 0.844, Z = 0`; 4× Outer Pad-Eyes: `X = ±2.400, Y = 1.564, Z = ±0.800` |
-| 6 | `headblock` | **`SL-HB65`** | Cụm Puly Đầu Ngáng Headblock (`Ø0.71m` Lathe V-groove, 8 cáp U-reeved, thang OSHA) | **5.5** | **65.0** | **50.0** (4×12.5t) | 81.25 | 4× Outboard Console Pad-Eyes: `X = ±2.320, Y = 1.584, Z = ±1.018` |
+| 6 | `headblock` | **`SL-HB65`** | Cụm Puly Đầu Ngáng Headblock (`Ø0.71m` Lathe V-groove, 8 cáp U-reeved, thang bảo dưỡng) | **5.5** | **65.0** | **50.0** (4×12.5t) | 81.25 | 4× Outboard Console Pad-Eyes: `X = ±2.320, Y = 1.584, Z = ±1.018` |
 | + | `tandem_headblock` | **`SL-THB100`** | Đầu Ngáng Đôi Tandem Headblock + Cầu Thủy Lực Tách Ngang | **12.5** | **100.0** (`2×50t`) | **50.0** | 125.00 | Đồng bộ theo `tandemZ = 1.219 + tandemGap/2`, xoay puly `θ = hoistY / 0.324` |
 
 ### 6.2 3 Mẫu Khung Nâng Quá Khổ OHF (`public/models/OHF/`, gắn khít `0.000 m` dưới Ngáng STS)
