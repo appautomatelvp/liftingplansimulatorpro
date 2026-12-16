@@ -1,5 +1,5 @@
 # GÓI 1-FILE KÉO THẢ CHO GEMINI WEB CANVAS — LIFTING PLAN SIMULATOR PRO
-> Tự sinh lúc 2026-12-16 22:55 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
+> Tự sinh lúc 2026-12-17 00:00 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
 
 # CANVAS BRIDGE BLUEPRINT — HỒ SƠ KỸ THUẬT CHO GEMINI WEB CANVAS
 > Tự đồng bộ khi dự án đổi cấu trúc, giao diện, thư viện hoặc dữ liệu. Upload thư mục `auto_memory/` lên Gemini Web Chat/Canvas để tạo module `.html` khớp 100% với app mà không cần giải thích lại.
@@ -9,7 +9,7 @@ Hãy đóng vai Senior Frontend / 3D Engineer. Tạo giúp tôi **ĐÚNG 1 FILE 
 
 ## 2. Ảnh chụp công nghệ & Thư viện (Tech & Libs Snapshot)
 <!-- AUTO_TECH_START -->
-- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-16 22:55)
+- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-17 00:00)
 - **Ngăn xếp chính:** Three.js 3D + Tailwind CSS + Vite + Firebase
 - **Thư viện runtime:** @dimforge/rapier3d-compat@^0.21.0, cannon-es@^0.20.0, firebase@^13.3.0, three@^0.170.0
 - **Công cụ build/style:** postcss@^8.4.49, tailwindcss@^3.4.17, vite@^6.4.6, vitest@^4.1.12
@@ -50,7 +50,7 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 # Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng & ≤ 12 KB, cập nhật khi có quyết định mới)
 
 ## 1. App này là gì
-- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v9.2` — AAA Mechanical, Fleet Suspension, ISO Geometry Markings & Port Quay Realism trên nền `v9.1`)**
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v9.3` — Chuỗi Khối Lượng Thực Tế, Quán Tính Tời & Khí Động Học, Va Chạm Biến Dạng Dẻo & Phản Ứng Khung Gầm Đa Vật Thể trên nền `v9.2`)**
 - Định vị 3.0: Nền tảng mô phỏng vật lý 3D giáo dục & tham khảo kỹ thuật **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật `/academy/` miễn phí 100% cho cộng đồng; thương mại hóa ở tầng **B2B Enterprise Custom** (quản lý kho/kiểm định, Custom 3D Asset `/studio/`, PDF Method Statement thương hiệu doanh nghiệp).
 - Người dùng: Kỹ sư lập phương án nâng hạ (Appointed Person / Rigging Engineer), cảng biển, vận tải siêu trường siêu trọng & nhà thầu EPC.
 
@@ -70,10 +70,48 @@ Mọi file `.html` sinh ra trên Gemini Canvas **BẮT BUỘC** tuân thủ đú
 - **LocalStorage:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
 
 ## 5. Quyết định quan trọng (mới nhất ở trên — lịch sử cũ ở `auto_memory/HISTORY.md`)
-- [2026-12-16] **V9.2 MASTER OVERHAUL 5 CHẶNG — ĐẠI TU CƠ KHÍ DƯỚI MÓC, BÁNH XE/HỆ TREO BẦU HƠI, TEM ISO HÌNH HỌC THẬT & ĐỒ HỌA BÃI CẢNG AAA `>= 40 FPS` (`feat/[REDACTED_ACCOUNT]-v9-2-aaa-mechanical-visual-realism`, `LOCK_DIFF = 0`):** (1) **Chặng 1:** `IsoMarkingEligibilityPolicy.js` (thuần SI) + `IsoBakedMarkingSanitizer.js` dò hốc lỗ càng vật lý trên 46 `.glb`, cấm tuyệt đối chữ `FORKLIFT` trên `40/45ft`/Tank/Platform/công không lỗ càng, khóa luật High-Cube `>= 2.89m` & `IMDG × Tank` (`22T8` chỉ Class 2, cấm `FOODSTUFFS × IMDG`); (2) **Chặng 2:** `FleetWheelAndAxleStandardizer.js` + `SuspensionBellowsAndLeafRig.js` đồng bộ lốp đơn/đôi `~1.050m` (`0.76–0.85m` nhóm sàn thấp/SPMT) trên `Y=0.000m`, hàn cứng gù Twistlock vào `chassisSprungGroup` (`0.0mm` lún gù), dựng bầu hơi cao su nén/phồng theo tải + nhíp lá `SKELETON_20FT` & nhún phối hợp cầu sau đầu kéo; (3) **Chặng 3:** Ma ní thép rèn tiết diện biến thiên + chốt bu-lông 4 phần + khớp bản lề 1-DOF (`<=2mm`), bẹn cáp `Teardrop Thimble` rãnh chữ U + ống bấm chì đuôi `2d`, dầm `Modular Spreader` mặt bích 10 bu-lông + `Drop-Link` lắc tự do, móc cẩu lẫy khóa lò xo + puly quay theo `ΔhookY` & khung 2 đai bẹ đỡ bụng chữ V cho `boat`; (4) **Chặng 4–5:** Mở GTAO + Bóng Mặt trời `2048` Texel-Snapped + Selective Bloom `>=0.92` + `2x MSAA` trên cả iGPU & dGPU, khóa `DPR >= 1.0` + `Anisotropy 16x`, mặt bãi bê tông cảng PBR đúc tấm `6m` + mưa ướt + sương pixel-fade `>86m` (`GroundHorizonFade.js`); xuất đủ 6 ảnh `1920×1080`, đạt **`avg 47.4 FPS`** cảnh nặng, `125/125` Vitest, `106/106` Contracts, `55/55` Pairwise, `97/97` Fleet-Pair, `24/24` Chaos Fuzzer & `4/4` AAA Watchdog PASS.
-- [2026-12-16] **V9.1 BƯỚC 4 KHÓA BẢN: DIỆT TẬN GỐC NỔ XUNG LỰC / ĐỨT CÁP SỚM CINEMA DEMO CÁP MỀM + DẦM + FLAT RACK OOG + 2 XE (`feat/[REDACTED_ACCOUNT]-v9-1-iso-datum-physics`, `LOCK_DIFF = 0`):** (1) Xây dựng `FlexibleDemoMotionGuard.js` (thuần SI, `<200L`: khóa trần móc `<=21.2m`, nội suy mượt `CoG <=0.28 m/s`, giới hạn lệch tâm 40ft OOG `<18°` chống đứt đai chằng sớm, định cỡ `WLL/MBL` đủ tổng tải động `Tare + OOG + Beam` theo đúng số nhánh cáp trên thực tế 2 vs 4) & `FlexibleRigDemoStabilizer.js` (`<220L`: xóa 100% ghi đè `cargoQuat`, mở tức thời 4/4 gù rơ-moóc trước khi nâng, settle tại chỗ `0.000m` không nhảy khung khi tua nhanh HUD `Act 1..8`); (2) Sửa bán kính đường chéo 4 cáp trên `container_spreader` trong `computeAdaptiveTautHookY` & lọc mượt gia tốc đứng `STS_Cable`; (3) Khóa cứng 5 bất biến bằng `e2e/v91_flexible_oog_demo_stability.spec.js` (`<220L`), đạt `6/6` E2E Cinema Demo 1080p PASS (`57.8–60.5 FPS`), `4/4` AAA Watchdog `0` lỗi, bảo toàn `24/24` Chaos Fuzzer & `55/55` Pairwise L3.2.
-- [2026-12-16] **V9.1 BƯỚC 2–3 KHÓA SỔ NỀN VẬT LÝ: ISO-DATUM SSOT, `55/55` PAIRWISE RAPIER3D THẬT, `97/97` FLEET-PAIR & `24/24` CHAOS FUZZER PASS (`feat/[REDACTED_ACCOUNT]-v9-1-iso-datum-physics`, `LOCK_DIFF = 0`):** (1) Khôi phục `public/assets/models/bus.obj` + `bus.mtl` (`car` sạch 0% thương hiệu), căn 1:1 `Collider === Mesh` qua `VehicleCargoAssetLoader.js` & `CargoSwitchStateGuard.js`; (2) Chuẩn hóa Container ISO 668/1161 (`scale = 1.000`, sai số 6 STS / 3 OHF / dầm `<= 2 mm`) làm SSOT thuần SI (`IsoFleetScaleNormalizer.js`, `TransportColliderDimensionsHelper.js`), nướng tam giác Meshopt `.glb` thật (`decode_glb_vertices_helper.mjs`), gỡ bỏ 100% trượt/cắt đỉnh lén lút trên Mesh, khóa `calibrationHash` `106/106` Contracts; (3) Nâng Pairwise L3.2 từ `30/55` lên **`55/55` ca mô phỏng Rapier3D thật** cho đủ 11 kiện hàng (`ProjectCargoContractRigBuilder.js`); (4) Triệt tiêu 3 ca xuyên khối cuối (`PlatformOogSkidColliderHelper.js` khóa bảo toàn khối tâm & động lượng cho `42P0 × cargo_oog` `#5`, đồng bộ `updateSceneAndTelemetry` cho `#3/#22` & `CONTAINER_TIPPER_40FT` `#204`, khóa 1:1 `PipeGroundCradles`); đạt **`97/97` Fleet-Pair PASS**, **`46/46` L0–L4 PASS** (`p95 <= 4.0 ms`), và **Chaos Fuzzer 2 lượt liên tiếp `24/24` PASS (`100%`, `0/24` lệch tất định, `AAA-U1..U4 = 0`, `#204/#219` xanh)**.
-- [2026-12-16] **V9.0 TACTICAL INDUSTRIAL UI & PHA 0.1B/0.2 PHYSICS/PERF GATE (`feat/[REDACTED_ACCOUNT]-v9-0-tactical-ui`, `LOCK_DIFF = 0`):** (1) Design System *Maritime Command & Steel* (`tactical_ui_v9.css`, `tactical_panels_v9.css`, `TabVisualPolishV9.js`), gom `<details>` tinh chỉnh sâu, đồng bộ trang công khai, hiện rõ Ánh sáng Giờ VN 1 chạm (`116/116` Vitest, `16/16` E2E, `test:aaa` 4/4 `0` lỗi); (2) Pha 0.1b nâng cấp `npm run test:physics` (warm-up + trung vị `N=5` + calib `<=1.3`, `p95=2.58ms <= 4.0ms`, tách `test:perf:browser`, guard chặn commit báo cáo FAIL/cũ); (3) Pha 0.2 đối chiếu Chaos Fuzzer HEAD (`13/24` vs `FINAL_V82` `21/24`, tất định `0/24` lệch), bisect xác định 3 mốc gây hồi quy (`17a54fb` v8.6B, `d4ab01f` v8.7.2, `5cb0a15` v8.9 xóa `bus.obj`), đo kép collider↔mesh & dựng Fleet-Pair Static Audit `142` cặp (`117/142` ĐỎ trước khi sửa `src/`); (4) Quy hoạch `auto_memory/_SEND_TO_GEMINI/` xuất gói 5 file chuẩn (`npm run sync:gemini`).
-- [2026-12-16] **V8.9 IP & COPYRIGHTED STANDARDS CLEANUP:** Trung tính hóa 100% tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`, `FEM`, `BS`, `CIRIA`...) qua `NeutralStandardsLabels.js` & `EngineeringDisclaimer.js` (mô phỏng giáo dục & tham khảo cơ học phổ quát, khóa cứng bằng `test/ip_and_trademark_guard.test.js`); giữ nguyên các chuẩn kích thước/ký hiệu container hàng hải (`ISO 668 / 6346 / 1161 / 1496
+- [2026-12-16] **V9.3 ĐẠI TU CHUỖI KHỐI LƯỢNG THỰC TẾ, QUÁN TÍNH TRỌNG TRƯỜNG, VA CHẠM BIẾN DẠNG DẺO & PHẢN ỨNG KHUNG GẦM (`feat/[REDACTED_ACCOUNT]-v9-3-hyper-realistic-mass-impact-physics`, `LOCK_DIFF = 0`):** (1) `RealisticMassAndLoadChainPolicy.js` (thuần SI) sửa lỗi đọc `maxGrossKg = undefined`, chuẩn hóa `tareT/maxGrossT` 35 mã ISO (4 dải tải), khóa `CoG` trong `spec.int`, Ten-xơ rỗng vs đặc, khối lượng hàng dự án theo thể tích×tỷ trọng, chuỗi tải dưới móc & ghép cặp `Realistic Ops` vs `Stress Test`; (2) `AerodynamicDragAndHoistInertiaSolver.js` + `CascadeSnapAndSwingDynamics.js` giữ `L0.1` `-9.81 m/s²`, lực cản khí động học theo tiết diện chiếu 3D lên mảnh nhẹ/vật rơi, quán tính đề-pa tời & xung phanh rùng khi nhả tay bấm (`!state.demoActive`), đứt cáp dây chuyền theo $U = T^2 L_0 / (2 EA)$; (3) `PlasticImpactRestitutionModel.js` + `DirectionalImpactDentHelper.js` nảy đàn-dẻo Thornton (`e <= 0.04` @ `30.48t`, hấp thụ `>99.8%`), móp hướng 3D + trầy sơn + nghiền đà gỗ & phục hồi `<0.0001m` khi Reset; (4) `HeavyDropChassisShockSolver.js` + `FailureLabContrastPresets.js`: nhún bầu hơi 2 vùng (`6–10 mm` @ `2.25t` vs `45–70 mm` @ `30.48t`, cầu sau đầu kéo `15–30 mm`, `0.0 mm` lún gù), gối cao su bump-stop, móp sàn & cắt Kingpin `125 kN` + 3 preset đối chứng 1 chạm.
+- [2026-12-16] **V9.2 MASTER OVERHAUL (`feat/[REDACTED_ACCOUNT]-v9-2-aaa-mechanical-visual-realism`, `LOCK_DIFF = 0`):** (1) `IsoMarkingEligibilityPolicy.js` + `IsoBakedMarkingSanitizer.js`: 0 chữ Forklift trên `40/45ft`/Tank/Platform/công không lỗ càng, chuẩn High-Cube & `IMDG×Tank`; (2) `FleetWheelAndAxleStandardizer.js` + `SuspensionBellowsAndLeafRig.js`: lốp `~1.050m` (`0.76–0.85m` sàn thấp/SPMT) `Y=0`, hàn cứng gù Twistlock vào `chassisSprungGroup` (`0.0mm`), bầu hơi nén/phồng + nhíp lá & nhún cầu sau đầu kéo; (3) Ma ní 1-DOF (`<=2mm`), `Teardrop Thimble`, ống bấm chì, dầm mặt bích + `Drop-Link`, móc khóa lò xo & đai đỡ bụng `boat`; (4) GTAO + Bóng `2048` Texel-Snapped + Bloom + MSAA, `DPR >= 1.0`, `Anisotropy 16x`, bãi cảng PBR + mưa + sương `>86m` (`avg 45.9–47.4 FPS`, `125/125` Vitest, `24/24` Chaos Fuzzer).
+- [2026-12-16] **V9.1 BƯỚC 2–4 KHÓA SỔ NỀN VẬT LÝ & DEMO (`feat/[REDACTED_ACCOUNT]-v9-1-iso-datum-physics`):** (1) Khôi phục `bus.obj` (`car`), ISO 668/1161 SSOT `scale=1.000` (`IsoFleetScaleNormalizer.js`), `106/106` Contracts (`calibrationHash`), `55/55` Pairwise L3.2 Rapier3D thật, `97/97` Fleet-Pair PASS, Chaos Fuzzer **`24/24` PASS** (`0/24` lệch); (2) `FlexibleDemoMotionGuard.js` + `FlexibleRigDemoStabilizer.js`: khóa trần móc `<=21.2m`, nội suy `CoG`, mở 4/4 gù trước nâng, tua `Act 1..8` mượt (`6/6` Demo E2E 1080p PASS, `60 FPS`).
+- [2026-12-16] **V9.0 TACTICAL UI, PHA 0.1B/0.2 GATE & V8.9 IP CLEANUP:** Design System *Maritime Command & Steel*, `test:physics` (`p95 <= 4.0ms`, guard commit), gói 5 file `auto_memory/_SEND_TO_GEMINI/` (`npm run sync:gemini`), trung tính hóa 100% chuẩn trả phí (`NeutralStandardsLabels.js`, `ip_and_trademark_guard.test.js`).
+- [2026-12-15..16] **V3.0 → V8.8 NỀN TẢNG VẬT LÝ, FLEET/ISO/STS 6 DÒNG & KIT V8.2 (`main`):** Rapier3D+XPBD (`1/60s`), `test/physics_truth/` (`L0–L4`), `AaaUniversalPhysicsOracle.js`, `AaaSceneRealityWatchdog.js`, 35 mã ISO (46 `.glb` v8), 63 `.glb` Meshopt (18 Đầu kéo × 32 Moóc), 6 dòng STS/OHF, `ChassisLandingProfile.js`, `UniversalSocketAndLockGraph.js` (`250 kN`), `/academy/` & `/studio/` chunk riêng.
+
+## 6. Quy ước riêng & Điều CẤM
+- Đơn vị trong `/src/core/`: chuẩn SI (`m, kg, s, N, rad`); chỉ đổi đơn vị ở UI.
+- Three.js: `SRGBColorSpace`, `ACESFilmicToneMapping`, hỗ trợ `QUALITY_TIERS` (`ultra`, `high`, `studio`, `performance`).
+- **Pháp lý/IP 3.0 & v8.9:** 0% tên hãng thứ 3 (`Liebherr`, `Bromma`, `Stinis`, `ZPMC`, `Modulift`, `Crosby`, `Carrier`, `Thermo King`, `Kato`...); 0% trích dẫn/tuyên bố tuân thủ tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`...); giữ disclaimer mô phỏng giáo dục & credit nhạc Aylex miễn phí 100%.
+- CẤM gọi thẳng vật lý ngoài `/src/core/physics-world/`; CẤM sửa `[LOCK-01..06]`; CẤM tạo script vá tạm `patch*.js`, `fix*.js`.
+
+---
+## PHỤ LỤC B — GU GIAO TIẾP & THIẾT KẾ CỦA FOUNDER
+## 1. Vai trò & Cách giao tiếp
+- Founder không chuyên lập trình; trả lời tiếng Việt ngắn gọn, trực diện.
+- Khi gặp thuật ngữ kỹ thuật, kèm 1 câu ví von đời thường dễ hiểu.
+
+## 2. Gu thiết kế UI/UX mặc định
+- Giao diện gọn, hiện đại, mobile-first (nút bấm >= 44px), số liệu thẳng hàng `tabular-nums`.
+- Ưa thích 3 phong cách chính: (a) Dashboard thẻ sạch rõ số liệu, (b) Bảng quản lý dễ lọc/tìm nhanh, (c) Không gian 3D/mô phỏng trực quan ít rối chữ.
+
+
+---
+## PHỤ LỤC C — MẪU BẮT CHƯỚC CHUẨN 100% HỢP ĐỒNG (`MAU_MODULE.html`)
+```html
+<!-- @purpose: File mẫu HTML chuẩn 100% hợp đồng Gemini Web Canvas (MODULE_META + CORE/PREVIEW + Scoped CSS + destroy) -->
+<!-- MODULE_META
+name: mau-tinh-nhanh
+targetSlot: tab-cong-cu
+externalLibs: []
+inputs: { items: "Array<{id, name, amountVnd}>", readOnly: "boolean" }
+outputs: ["onSave(payload)", "onClose()"]
+-->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mẫu Module Chuẩn Hợp Đồng Canvas</title>
+  <style>
+    .cm-mau, .cm-mau * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    .cm-mau { background: #F8FAFC; border: 1px solid #
 
 _(Đã tự rút gọn để giữ < 15 KB)_

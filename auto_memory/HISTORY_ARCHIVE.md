@@ -1,6 +1,10 @@
 # KHO LƯU TRỮ LỊCH SỬ ĐẦY ĐỦ (CUỐN CHIẾU TỰ ĐỘNG TỪ HISTORY.MD — 0 MẤT DỮ LIỆU)
 <!-- ARCHIVE_START -->
 
+## 2026-12-15 00:30 [feat] v7.1 AAA Physics & 3D Visual Reality Watchdog (1920x1080): 6 AAA rules probe (?aaa_probe=1), analytical ground-truth + 46 GLB + 142 fleet audit, 1080p E2E watchdog + AAA_DEFECT_REPORT.md, pruned 28 redundant legacy tests (96/96 Vitest 552/552 PASS, 0 LOCK touch)
+- Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: fdc29cf
+- File: AaaSceneRealityWatchdog,AaaWatchdogRules,boot.js,aaa_mechanics_ground_truth.test.js,v70_*.test.js,aaa_defect_reporter.mjs,aaa_visual_physics_watchdog.spec.js,package.json,AAA_DEFECT_REPORT.md
+
 ## 2026-12-14 23:59 [feat] v7.0 Unreal AAA Physics Sandbox: UniversalSocketAndLockGraph (ISO 1161 250kN + Padeye/Shackle), Rapier Contact-Pair trailer load solver, minimal [LOCK-01] Active Anti-Sway + finite hoist accel (re-locked), StochasticScenarioEngine (Mulberry32 50-Seed Chaos Monte-Carlo) + RandomScenarioSandboxPanel & Black-Box Scorer
 - Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit trước đó: 4068390
 - File: UniversalSocketAndLockGraph,PerTrailerContactForceSolver,RiggingMultibodyBridge,UnifiedHandoverController,UnifiedPhysicsRuntime,XpbdFrameOrchestrator,StochasticScenarioEngine,RandomScenarioSandboxPanel,boot.js,v70_*.test.js

@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 23:57 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: 02c558d test(v9.3): sync broken leg state in contrast preset & finalize v9.3 E2E audit (25 minutes ago)
+Cập nhật: 2026-12-17 00:00 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: 4dcacb8 fix(v9.3): prevent toast overlap on drawer close button and pass AAA & browser perf gates (3 minutes ago)
 Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
