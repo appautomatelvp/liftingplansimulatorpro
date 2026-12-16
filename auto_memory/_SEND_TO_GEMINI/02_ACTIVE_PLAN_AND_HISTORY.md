@@ -1,31 +1,35 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-16 17:38 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `c4daa64`
+> **Xuất tự động:** 2026-12-16 18:46 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `34cd078`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# SafeLift3D v9.1 — Khóa Sổ Nền Vật Lý ISO-Datum SSOT (`55/55` Pairwise L3.2, `97/97` Fleet-Pair, `24/24` Chaos Fuzzer PASS)
+# SafeLift3D v9.1 — Khóa Sổ Toàn Diện Nền Vật Lý ISO-Datum SSOT & Cinema Demo 8 Hồi Ổn Định Tuyệt Đối
 
 - **STATUS:** `DONE (AWAITING FOUNDER APPROVAL)` — Nhánh `feat/safelift3d-v9-1-iso-datum-physics` (tách sạch từ `v9.0`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
 
-## 1. Hạng mục Đã Hoàn Tất ở Bước 3 (`v9.1` — Khóa Sổ Nền Vật Lý)
-- [x] **Pha 3.1 — Nâng Pairwise Covering-Array L3.2 từ `30/55` lên `55/55` ca chạy Rapier3D thật:** Xây dựng `src/core/ProjectCargoContractRigBuilder.js` (thuần SI) nối compound colliders + 4 điểm neo `LP1..LP4` của toàn bộ 7 kiện hàng dự án (`crate`, `pipe`, `transformer`, `car`, `coil`, `machinery`, `boat`) từ `project_cargo_contracts.json` vào `ProductionColliderBuilder.js` & `truth_harness.js`; đạt **`55/55` ca Pairwise L3.2 mô phỏng Rapier3D thật PASS** (`0` NaN/Infinity, xuyên khối `<= 12.0 mm`).
-- [x] **Pha 3.2 — Triệt tiêu dứt điểm 3 ca xuyên khối `AAA-U1` còn lại (`#5`, `#3/#22`, `#204`):**
-  1. `42P0 × cargo_oog` (`Seed #5`): Xây dựng `src/core/PlatformOogSkidColliderHelper.js` (`buildOogBaseSkidCollider` + `enforceIntactOogDeckConstraint` bảo toàn khối tâm & động lượng tuyệt đối khi đai chằng `joint_oog_lashing` nguyên vẹn, nhả tự do ngay khi đứt đai) + bài test L1 `test/physics_truth/l1_platform_42p0_oog_tilt.test.js` → độ xuyên từ `49.8 mm` về **`0.0 mm`**.
-  2. `SKELETON_20FT_2AXLE` (`Seed #3` & `#22`) & `CONTAINER_TIPPER_40FT` (`Seed #204`): Phơi bày `runtime.api.updateSceneAndTelemetry` (`vite.config.js`, `telemetry.js`, `prelift_reset.js`, `UnifiedPhysicsRuntime.js`), tính lại `boundingBox`/`boundingSphere` cho lưới ben đã cắt trong `TrailerTipperRig.js` & khóa 1:1 `PipeGroundCradles` với `pipe_cradle_base` → toàn bộ `#3, #5, #22, #204, #219` về **`0.0 mm` (`0` vi phạm)**.
-- [x] **Pha 3.3 — Đồng bộ tài liệu sống:** Cập nhật `STATE.md` Mục 4, `auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md`, `auto_memory/CONTEXT.md` khớp chuẩn `SafeLift3D v9.1` (`97` cặp Đầu kéo × Rơ-moóc hợp lệ phủ đủ `32/32` rơ-moóc) & tương thích `AI Starter Kit Pro V9.9.0` Thuần-Plugin (`test/kit_governance_and_scripts.test.js`).
-- [x] **Pha 3.4 — Tổng kiểm chứng Đỏ → Xanh 100% & Xuất gói 5 File:** `npm run test:physics` (`106/106` Contracts, `46/46` L0–L4, `55/55` Pairwise L3.2 Rapier3D thật, `97/97` Fleet-Pair, `p95 <= 4.0 ms`), Chaos Fuzzer 2 lượt liên tiếp **`24/24` PASS (`100%`, `0/24` lệch tất định, `AAA-U1..U4 = 0`, `#204/#219` xanh)**, `16/16` Dual-Probe `0.0 mm`, `test:aaa` (`0` vi phạm), `v84` & `v86b` E2E PASS, `auto_verify.ps1` (`120/120` file / `659/659` test + Build + `check:dist`) PASS, xuất gói 5 file `auto_memory/_SEND_TO_GEMINI/01..05_*.md`.
+## 1. Hạng mục Đã Hoàn Tất ở Bước 4 (`v9.1` — Ổn Định Cinema Demo Cáp Mềm + Dầm Ngáng + Flat Rack OOG + 2 Xe & Chốt Báo Cáo FPS Trình Duyệt)
+- [x] **Pha 4.1 — Test E2E Tái Hiện Đỏ → Xanh (`e2e/v91_flexible_oog_demo_stability.spec.js`, `< 220L`):** Tái hiện chính xác hiện tượng nổ xung lực ở Hồi 4 (`f = 3283, 3303, 4017`) trên tổ hợp `42P3` + `OOG Payload` + `Modular_Spreader` & `H_Beam` + `trailer_to_trailer`, khóa cứng 5 bất biến mọi khung hình Hồi 1..5 (`0` đứt cáp sớm, `0` bắn văng `|v| <= 6.5 m/s` & lệch ngang `<= 2.5 m`, trần móc `hookY <= 22.0 m`, mở `4/4` gù Moóc A trước khi nâng, thoát `Esc` sạch 100%) + kịch bản bấm tua nhanh HUD `Act 1 -> Act 4 -> Act 5 -> Act 2 -> Act 6 -> Esc`.
+- [x] **Pha 4.2 — Sửa gốc cơ học điều khiển Demo nhánh Cáp mềm / Dầm / OOG (`<= 250L` toàn bộ file):**
+  1. Xây dựng `src/core/demo/FlexibleDemoMotionGuard.js` (`197L`, thuần SI: khóa trần móc `<= 21.2 m`, nội suy mượt `CoG <= 0.28 m/s`, kẹp biên lệch tâm 40ft OOG `< 18°` chống đứt đai chằng sớm, định cỡ `WLL/MBL` đủ tổng tải động `Tare + OOG + Beam + DAF` theo đúng số nhánh cáp trên 2 vs 4) + bài test đơn vị `test/v91_flexible_demo_motion_guard.test.js`.
+  2. Xây dựng `src/ui/demo/choreography/FlexibleRigDemoStabilizer.js` (`219L`): xóa bỏ ghi đè trực tiếp `phy.cargoQuat.set(...)` trong `DemoTransportActions.js`, mở khóa tức thời `4/4` gù rơ-moóc trước khi nâng, giữ liên tục Rapier3D không reset giữa không trung khi trượt `CoG` mượt, và settle tại chỗ `0.000 m` khi tua nhanh nút HUD `Act 1..8` (bảo toàn góc nghiêng liên kết `cargo ↔ dầm` và đạt `AAA-U3 = 0`).
+  3. Sửa bán kính đường chéo 4 cáp trên `container_spreader` trong `computeAdaptiveTautHookY` & lọc mượt gia tốc đứng `STS_Cable` (`DEMO-P1..P6 = 0`).
+- [x] **Pha 4.3 — Đo mới FPS trình duyệt & Tổng kiểm chứng khóa bản `v9.1`:** `6/6` E2E Cinema Demo 1080p PASS (`v91_flexible_oog_demo_stability` + `v871_sts_demo_physics_matrix` + `v86_demo_fps_and_framing_audit`), `npm run test:perf:browser` cập nhật `auto_memory/perf_browser_report.md` trên `HEAD` mới nhất, `npm run test:physics` (`106/106` Contracts, `46/46` L0–L4, `55/55` Pairwise L3.2, `97/97` Fleet-Pair, `p95 <= 4.0 ms`), `npm run test:aaa` (`4/4` PASS, `0` vi phạm), `24/24` Chaos Fuzzer PASS, `auto_verify.ps1` (`121/121` file Vitest + Build + `check:dist`) PASS, xuất gói 5 file cuối cùng `auto_memory/_SEND_TO_GEMINI/01..05_*.md`.
 
 ---
 
-## 2. Tóm tắt 2 Mốc Liền Trước (`v9.1 Bước 2` & `v9.0`)
+## 2. Tóm tắt 2 Mốc Liền Trước (`v9.1 Bước 3` & `v9.1 Bước 2`)
+- **SafeLift3D v9.1 Bước 3 — `55/55` Pairwise L3.2 Rapier3D Thật & `24/24` Chaos Fuzzer PASS (`c4daa64`):**
+  - `ProjectCargoContractRigBuilder.js` nâng Pairwise L3.2 từ `30/55` lên `55/55` ca Rapier3D thật cho đủ 11 nhóm hàng; `PlatformOogSkidColliderHelper.js` + `updateSceneAndTelemetry` diệt sạch 3 ca xuyên khối cuối (`#5`, `#3/#22`, `#204`), đưa Chaos Fuzzer đạt tuyệt đối `24/24` PASS (`0/24` lệch tất định).
 - **SafeLift3D v9.1 Bước 2 — ISO-Datum SSOT, Khôi phục `car` (`bus.obj`) & `97/97` Fleet-Pair Static Audit (`90d4f73`):**
-  - Đồng bộ 1:1 tỷ lệ Container ISO 668/1161 từ Offline Baker (`decode_glb_vertices_helper.mjs`, `calibrationHash`) → Physics Contract (`106/106`) → Three.js/Rapier Runtime; khôi phục `bus.obj` sạch thương hiệu; Fleet-Pair Audit từ `117/142` ĐỎ → `97/97` hợp lệ PASS 100% (`0.0 mm` xuyên, `0.7 mm` trôi).
-- **SafeLift3D v9.0 — Tactical Industrial UI, Physics/Perf Gate & Memory Hygiene (`7ad81d8`):**
-  - Design System *Maritime Command & Steel*, cổng `test:physics` warm-up + trung vị `N=5` (`p95 <= 4.0 ms`), bisect & baseline Fleet-Pair Audit, quy hoạch gói 5 file chuẩn `auto_memory/_SEND_TO_GEMINI/`.
+  - Chuẩn hóa Container ISO 668/1161 làm SSOT 1:1 kèm `calibrationHash` `106/106` Contracts; khôi phục `bus.obj` sạch thương hiệu; Fleet-Pair Audit đạt `97/97` cặp hợp lệ PASS (`0.0 mm` xuyên, `0.7 mm` trôi).
 
 *(Lịch sử kế hoạch chi tiết các mốc `v8.0 → v8.6` được lưu trữ tại `auto_memory/archive/PLAN_ARCHIVE_V8.md`).*
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-16 18:46 [fix] SafeLift3D v9.1 Bước 4: Diệt nổ xung lực/đứt cáp sớm Cinema Demo cáp mềm + dầm ngáng + Flat Rack OOG + 2 xe, khóa 5 bất biến E2E & chốt báo cáo FPS trình duyệt
+- Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 771a343
+- File: src/core/demo/FlexibleDemoMotionGuard.js, src/ui/demo/choreography/FlexibleRigDemoStabilizer.js, src/ui/demo/choreography/PhysicsDrivenDemoAdapter.js, src/ui/demo/DemoSmoothTransitions.js, src/ui/demo/DemoStsAndParabolicRunner.js, src/ui/demo/DemoTransportActions.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoSceneActions.js, src/rigging/StsUnifiedPhysicsAdapter.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/UnifiedCableSync.js, e2e/v91_flexible_oog_demo_stability.spec.js, test/v91_flexible_demo_motion_guard.test.js
+
 ## 2026-12-16 17:37 [feat] Khóa sổ nền vật lý SafeLift3D v9.1: nâng Pairwise L3.2 lên 55/55 ca Rapier3D thật, diệt dứt điểm 3 ca xuyên khối cuối (#3/#22, #5 42P0xOOG, #204 CONTAINER_TIPPER_40FT), đạt 24/24 Chaos Fuzzer PASS (0/24 lệch tất định) & 97/97 Fleet-Pair PASS
 - Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: a0ff517
 - File: src/core/ProjectCargoContractRigBuilder.js, src/core/PlatformOogSkidColliderHelper.js, src/core/ProductionColliderBuilder.js, src/rigging/UnifiedOogAndBeamSync.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/CargoPhysicsProfileRegistry.js, src/graphics/TrailerTipperRig.js, src/graphics/TransportRigBuilder.js, src/sim/session/prelift_reset.js, src/sim/telemetry.js, vite.config.js, STATE.md, auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md, test/physics_truth/l1_platform_42p0_oog_tilt.test.js, test/physics_truth/l3_covering_array_fuzz.test.js
@@ -101,7 +105,3 @@
 ## 2026-12-15 16:39 [feat] SafeLift3D v8.0 emergent single-truth physics, gravity-plane cables, multi-part crate destruction & anti-cheat Chaos Fuzzer
 - Nhánh: feat/safelift3d-v8-0-emergent-physics-and-chaos-qa | Commit trước đó: 20f94a2
 - File: AaaUniversalPhysicsOracle.js,UniversalSolidColliderSync.js,ConcaveGlbSubMeshSplitter.js,PhysicsAuthorityGuard.js,DestructibleCrateAssembler.js,SlackCatenaryArc.js,CableArcLengthGuard.js,v80_chaos_physics_fuzzer.spec.js
-
-## 2026-12-15 11:38 [feat] v7.3B Structured AAA Destruction: 1:1 chain C-half-links, container door burst + gravity-draped broken stubs, wooden crate shatter revealing PBR pump/motor + floor shackles, 100% Reset
-- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 7ab746f
-- File: src/rigging/destruction/*, src/rigging/BrokenCableWhipXPBD.js, src/rigging/DynamicRuptureHandler.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/TwoWayCableCoupler.js, src/rigging/UnifiedCableSync.js, src/core/TractorTrailerCoupler.js, src/sim/physics/footprint_rig.js, e2e/v73b_structured_destruction.spec.js
