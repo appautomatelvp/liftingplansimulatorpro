@@ -19,6 +19,31 @@ export {
 export { applyGroundHorizonFade } from './GroundHorizonFade.js';
 export { TECH_GRID_THEMES, createTechGridFloor, createSoftContactShadowPlane } from './TechGridFloor.js';
 export {
+  AAA_FLOOR_FPS,
+  AAA_INTERVENTION_FPS,
+  AAA_HYSTERESIS_SEC,
+  resolveSharpnessLockedDpr,
+  resolveAaa40FpsBootProfile,
+  enforceSceneTextureAnisotropy,
+  createAaaFrameBudgetAndSharpnessGovernor
+} from './AaaFrameBudgetAndSharpnessGovernor.js';
+export {
+  computeTightFocusActiveBounds,
+  snapSunShadowFrustumToTexels,
+  updateTightFocusSunShadows,
+  configureIndustrialGtaoPass
+} from './TightFocusShadowAndGtaoRig.js';
+export {
+  PORT_FOG_MIN_NEAR_M,
+  TECH_GRID_3D_REALISTIC_OPACITY,
+  SELECTIVE_BLOOM_MIN_THRESHOLD,
+  buildPortQuayConcreteMaps,
+  createPortQuayPbrMaterial,
+  syncPortQuayRainWetness,
+  resolveTechGrid3DOpacity,
+  sanitizeCrystalClearPortAtmosphere
+} from './PortQuayPbrGroundBuilder.js';
+export {
   syncCameraProjectionSize,
   createDualProjectionController,
   createSmoothCameraAnimator,

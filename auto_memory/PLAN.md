@@ -20,7 +20,7 @@
   - `src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js` (`< 235L`) & `src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js` (`< 210L`): Dầm Modular Spreader mặt bích bu-lông + gân gusset + End-Unit côn + Drop-Link lắc tự do; khung ngáng + 2 dải đai bẹ bản rộng đỡ bụng chữ V cho `boat`; Móc cẩu có lẫy khóa lò xo + puly quay theo `ΔhookY` + Master Link ngồi yên móc.
   - Kiểm chứng & Commit Chặng 3: `test/v92_mechanical_rigging_hardware_kinematics.test.js` + `auto_check.ps1`.
 
-- [ ] **Chặng 4 — Đại Tu Đồ Họa Game Giả Lập AAA (Chống Mất Nét 100%, Đổ Bóng 2 Tầng + GTAO, Mặt Bãi Cảng Bê Tông PBR & Bộ Điều Nhịp `>= 40 FPS`):**
+- [x] **Chặng 4 — Đại Tu Đồ Họa Game Giả Lập AAA (Chống Mất Nét 100%, Đổ Bóng 2 Tầng + GTAO, Mặt Bãi Cảng Bê Tông PBR & Bộ Điều Nhịp `>= 40 FPS`):**
   - `src/graphics/AaaFrameBudgetAndSharpnessGovernor.js` (`< 215L`): Mở hiệu ứng AAA mặc định trên cả iGPU & dGPU, khóa `DPR = clamp(devicePixelRatio, 1.0, 1.5)` (`0` tụt `< 1.0` trên trình duyệt thật), ép `anisotropy = min(16, maxAnisotropy)` toàn cảnh, hạ ngưỡng can thiệp sang `38 FPS` (trễ `2.5 s`, chỉ hạ buffer AO ngầm `0.5x`), giữ `IdleFrameGovernor` nghỉ khi tĩnh.
   - `src/graphics/TightFocusShadowAndGtaoRig.js` (`< 225L`): Hộp bóng Mặt trời `2048×2048` bám sát cụm thực thể hoạt động (`26–32 m`) kèm `texel snapping` chống rung răng cưa + tinh chỉnh GTAO/SSAO gầm xe/lốp đôi/ma ní/đà gỗ.
   - `src/graphics/PortQuayPbrGroundBuilder.js` (`< 235L`): Mặt bãi bê tông cảng PBR đúc tấm lớn (khe co giãn nhựa đường, vệt lốp, dầu loang nhẹ, vạch sơn vàng cẩu, vũng nước mưa phản chiếu khi `rain > 0`, lưới `fwidth <= 0.10` ở 3D), đẩy sương mù ra `> 80 m` xóa mù cam đục & Selective Bloom `threshold >= 0.92`.

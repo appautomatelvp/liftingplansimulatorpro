@@ -63,7 +63,9 @@ export function initMaterials(deps) {
 
   if (pbrFactory) {
     MATS.wireRope = pbrFactory.createWireRopeMaterial();
-    MATS.quayConcrete = pbrFactory.createQuayConcreteMaterial();
+    MATS.quayConcrete = GFX?.createPortQuayPbrMaterial
+      ? GFX.createPortQuayPbrMaterial(THREE, { maxAnisotropy: pbrFactory.maxAnisotropy || 16 })
+      : pbrFactory.createQuayConcreteMaterial();
     MATS.hookChevrons = new THREE.MeshPhysicalMaterial({
       map: pbrFactory.createHazardChevronTexture(6),
       metalness: 0.42, roughness: 0.24, clearcoat: 0.5

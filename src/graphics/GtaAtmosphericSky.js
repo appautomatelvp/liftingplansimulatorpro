@@ -1,4 +1,5 @@
-// @purpose: Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (hết hoàng hôn cam bệt) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm giữ khu vực làm việc luôn sáng rõ ở chế độ Đêm & Dark Studio
+// @purpose: Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (0..80m trong vắt, sương chân trời >= 86m, hết mù cam đục) kèm cụm Đèn Pha Cao Áp Bãi Cảng + Rim Light 3 điểm
+import { sanitizeCrystalClearPortAtmosphere } from './PortQuayPbrGroundBuilder.js';
 
 export const GTA_ATMOSPHERE_BANDS = Object.freeze({
   dawn: Object.freeze({
@@ -59,12 +60,12 @@ export function classifyVietnamGtaBand(t = 12) {
 export function resolveGtaVietnamAtmosphere(preset, { band, t = 12 } = {}) {
   const id = preset?.id || 'liebherr_studio';
   if (id === 'dark_studio') {
-    return {
-      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, glow: 0.0, haze: 0.22, near: 78, far: 225,
+    return sanitizeCrystalClearPortAtmosphere({
+      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, glow: 0.0, haze: 0.22, near: 86, far: 255,
       cloudLight: 0x2a3140, cloudShade: 0x171c24, cloudOpacity: 0.0,
       sun: [0xfff8eb, 2.45, [22, 34, -18]], fill: [0xa6cdf5, 0.72], amb: [0xdbe4f0, 0.42],
       exposure: 1.14, workZoneLightIntensity: 1.65
-    };
+    }, id);
   }
   if (id === 'print_plan') {
     return {
@@ -78,7 +79,7 @@ export function resolveGtaVietnamAtmosphere(preset, { band, t = 12 } = {}) {
   const key = (id === 'night' || id === 'sunset' || id === 'overcast')
     ? id
     : (effectiveBand === 'golden' ? 'sunset' : (GTA_ATMOSPHERE_BANDS[effectiveBand] ? effectiveBand : 'day'));
-  const cfg = GTA_ATMOSPHERE_BANDS[key];
+  const cfg = sanitizeCrystalClearPortAtmosphere(GTA_ATMOSPHERE_BANDS[key], id);
   if (key !== 'day' && key !== 'morning') return cfg;
   const sunPos = t < 10.0 ? [28, 30, -18] : (t <= 14.0 ? [18, 42, -14] : [26, 32, -20]);
   return { ...cfg, sun: [cfg.sun[0], cfg.sun[1], sunPos] };

@@ -1,30 +1,10 @@
-// @purpose: Vẽ mặt sàn lưới kỹ thuật siêu sắc nét bằng shader fwidth (mờ dần về chân trời, tự đổi màu theo Dark Studio / Light CAD) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng
+// @purpose: Vẽ mặt sàn lưới kỹ thuật fwidth (hạ <= 0.10 ở 3D thực tế tôn vinh bê tông cảng PBR, hiện rõ 0.64 ở Light Blueprint / 2D CAD / Thước đo) kèm lớp bóng tiếp xúc mềm dưới đáy kiện hàng
+import { resolveTechGrid3DOpacity, TECH_GRID_3D_REALISTIC_OPACITY } from './PortQuayPbrGroundBuilder.js';
 
 export const TECH_GRID_THEMES = {
-  dark: {
-    cellColor: 0x353b45,
-    sectionColor: 0x626b7a,
-    axisColor: 0xe5b822,
-    opacity: 0.72,
-    floorColor: 0x1a1e25,
-    shadowOpacity: 0.58
-  },
-  light: {
-    cellColor: 0xcbd5e1,
-    sectionColor: 0x64748b,
-    axisColor: 0x334155,
-    opacity: 0.66,
-    floorColor: 0xe8edf3,
-    shadowOpacity: 0.38
-  },
-  quay: {
-    cellColor: 0x334155,
-    sectionColor: 0x64748b,
-    axisColor: 0x38bdf8,
-    opacity: 0.44,
-    floorColor: null,
-    shadowOpacity: 0.42
-  }
+  dark: { cellColor: 0x353b45, sectionColor: 0x626b7a, axisColor: 0xe5b822, opacity: 0.10, floorColor: 0x1a1e25, shadowOpacity: 0.58 },
+  light: { cellColor: 0xcbd5e1, sectionColor: 0x64748b, axisColor: 0x334155, opacity: 0.64, floorColor: 0xe8edf3, shadowOpacity: 0.38 },
+  quay: { cellColor: 0x334155, sectionColor: 0x64748b, axisColor: 0x38bdf8, opacity: TECH_GRID_3D_REALISTIC_OPACITY, floorColor: null, shadowOpacity: 0.42 }
 };
 
 const GRID_VERTEX_SHADER = `
@@ -51,8 +31,7 @@ const GRID_FRAGMENT_SHADER = `
     vec2 r = coord / stepSize;
     vec2 fw = max(fwidth(r), vec2(0.0001));
     vec2 g = abs(fract(r - 0.5) - 0.5) / fw;
-    float d = min(g.x, g.y) + 1.0 - thickness;
-    return 1.0 - clamp(d, 0.0, 1.0);
+    return 1.0 - clamp(min(g.x, g.y) + 1.0 - thickness, 0.0, 1.0);
   }
 
   float axisLine(vec2 coord, float thickness) {
@@ -65,23 +44,15 @@ const GRID_FRAGMENT_SHADER = `
     float gMinor = gridLine(vWorldXZ, uCellSize, 0.75);
     float gMajor = gridLine(vWorldXZ, uSectionSize, 1.15);
     float gAxis  = axisLine(vWorldXZ, 1.35);
-
-    float dist = length(vWorldXZ);
-    float fade = 1.0 - smoothstep(uFadeStart, uFadeEnd, dist);
+    float fade = 1.0 - smoothstep(uFadeStart, uFadeEnd, length(vWorldXZ));
     if (fade <= 0.001) discard;
-
-    vec3 col = mix(uCellColor, uSectionColor, gMajor);
-    col = mix(col, uAxisColor, gAxis * 0.85);
-    float lineAlpha = max(max(gMinor * 0.45, gMajor * 0.88), gAxis * 0.95);
-    float finalAlpha = lineAlpha * fade * uOpacity;
-    if (finalAlpha <= 0.004) discard;
+    vec3 col = mix(mix(uCellColor, uSectionColor, gMajor), uAxisColor, gAxis * 0.85);
+    float finalAlpha = max(max(gMinor * 0.45, gMajor * 0.88), gAxis * 0.95) * fade * uOpacity;
+    if (finalAlpha <= 0.003) discard;
     gl_FragColor = vec4(col, finalAlpha);
   }
 `;
 
-/**
- * Creates a crisp fwidth anti-aliased engineering grid plane with circular radial fade.
- */
 export function createTechGridFloor(THREE, options = {}) {
   const size = Number(options.size) || 180;
   const geo = new THREE.PlaneGeometry(size, size);
@@ -101,11 +72,8 @@ export function createTechGridFloor(THREE, options = {}) {
       uSectionColor: { value: new THREE.Color(initTheme.sectionColor) },
       uAxisColor: { value: new THREE.Color(initTheme.axisColor) }
     },
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1
+    transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
   });
 
   const mesh = new THREE.Mesh(geo, mat);
@@ -113,12 +81,7 @@ export function createTechGridFloor(THREE, options = {}) {
   mesh.renderOrder = 2;
   mesh.userData.noShadow = true;
 
-  // Real GPU directional shadow catcher plane so every 3D object casts geometrically exact shadows on all themes
-  const shadowCatcherMat = new THREE.ShadowMaterial({
-    color: 0x000000,
-    opacity: initTheme.shadowOpacity ?? 0.22,
-    depthWrite: false
-  });
+  const shadowCatcherMat = new THREE.ShadowMaterial({ color: 0x000000, opacity: initTheme.shadowOpacity ?? 0.22, depthWrite: false });
   const shadowCatcher = new THREE.Mesh(geo, shadowCatcherMat);
   shadowCatcher.name = 'TechGridShadowCatcher';
   shadowCatcher.position.y = -0.003;
@@ -131,9 +94,16 @@ export function createTechGridFloor(THREE, options = {}) {
   group.position.y = 0.008;
   group.add(shadowCatcher, mesh);
 
-  let studioDarkMat = null;
-  let studioLightMat = null;
+  let studioDarkMat = null, studioLightMat = null;
   let currentTheme = options.theme || 'quay';
+  let overlayState = { is2dCad: false, showRuler: false };
+
+  const applyOverlayOpacity = () => {
+    mat.uniforms.uOpacity.value = resolveTechGrid3DOpacity({
+      themeKey: currentTheme, is2dCad: overlayState.is2dCad, showRuler: overlayState.showRuler
+    });
+    return mat.uniforms.uOpacity.value;
+  };
 
   const setTheme = (themeKey) => {
     const key = TECH_GRID_THEMES[themeKey] ? themeKey : 'quay';
@@ -142,9 +112,16 @@ export function createTechGridFloor(THREE, options = {}) {
     mat.uniforms.uCellColor.value.setHex(t.cellColor);
     mat.uniforms.uSectionColor.value.setHex(t.sectionColor);
     mat.uniforms.uAxisColor.value.setHex(t.axisColor);
-    mat.uniforms.uOpacity.value = t.opacity;
+    applyOverlayOpacity();
     shadowCatcherMat.opacity = t.shadowOpacity ?? 0.22;
     return key;
+  };
+
+  const syncOverlayVisibility = ({ is2dCad = false, showRuler = false } = {}) => {
+    const bCad = Boolean(is2dCad), bRuler = Boolean(showRuler);
+    if (overlayState.is2dCad === bCad && overlayState.showRuler === bRuler) return mat.uniforms.uOpacity.value;
+    overlayState = { is2dCad: bCad, showRuler: bRuler };
+    return applyOverlayOpacity();
   };
 
   const syncWithPreset = (presetId, floorMesh, quayMaterial, applyFadeFn) => {
@@ -152,42 +129,28 @@ export function createTechGridFloor(THREE, options = {}) {
     setTheme(themeKey);
     if (!floorMesh) return themeKey;
     if (themeKey === 'dark') {
-      if (!studioDarkMat) {
-        studioDarkMat = new THREE.MeshStandardMaterial({
-          color: TECH_GRID_THEMES.dark.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.22
-        });
-      }
+      if (!studioDarkMat) studioDarkMat = new THREE.MeshStandardMaterial({ color: TECH_GRID_THEMES.dark.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.22 });
       floorMesh.material = studioDarkMat;
+      shadowCatcher.visible = true;
     } else if (themeKey === 'light') {
-      if (!studioLightMat) {
-        studioLightMat = new THREE.MeshStandardMaterial({
-          color: TECH_GRID_THEMES.light.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.28
-        });
-      }
+      if (!studioLightMat) studioLightMat = new THREE.MeshStandardMaterial({ color: TECH_GRID_THEMES.light.floorColor, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.28 });
       floorMesh.material = studioLightMat;
+      shadowCatcher.visible = true;
     } else if (quayMaterial) {
       floorMesh.material = quayMaterial;
+      // On PBR Concrete Port Quay, let floorMesh receive real directional + wet specular shadows directly
+      shadowCatcher.visible = false;
     }
-    if (typeof applyFadeFn === 'function' && floorMesh.material) {
-      applyFadeFn(floorMesh.material, 130, 490);
-    }
-    // Single shadow receiver on flat tech grid prevents double-darkened shadow frustum square
+    if (typeof applyFadeFn === 'function' && floorMesh.material) applyFadeFn(floorMesh.material, 130, 490);
     floorMesh.receiveShadow = !shadowCatcher.visible;
     return themeKey;
   };
 
   return {
-    group,
-    mesh,
-    shadowCatcher,
-    material: mat,
-    getTheme: () => currentTheme,
-    setTheme,
-    syncWithPreset,
+    group, mesh, shadowCatcher, material: mat,
+    getTheme: () => currentTheme, setTheme, syncOverlayVisibility, syncWithPreset,
     dispose() {
-      geo.dispose();
-      mat.dispose();
-      shadowCatcherMat.dispose();
+      geo.dispose(); mat.dispose(); shadowCatcherMat.dispose();
       if (studioDarkMat) studioDarkMat.dispose();
       if (studioLightMat) studioLightMat.dispose();
     }
@@ -197,22 +160,16 @@ export function createTechGridFloor(THREE, options = {}) {
 function buildSoftShadowTexture(THREE) {
   if (typeof document === 'undefined' || !document.createElement) return null;
   const cvs = document.createElement('canvas');
-  cvs.width = 256;
-  cvs.height = 256;
+  cvs.width = 256; cvs.height = 256;
   const ctx = cvs.getContext('2d');
   if (!ctx) return null;
-  // Soft rectangular contact AO footprint (matches cargo base without oval bulge on sides)
   ctx.clearRect(0, 0, 256, 256);
   const steps = 18;
   for (let i = 0; i < steps; i++) {
-    const t = i / (steps - 1);
-    const pad = 8 + t * 28;
-    const w = 256 - pad * 2;
-    const h = 256 - pad * 2;
-    const r = 18 * (1 - t * 0.55);
+    const t = i / (steps - 1), pad = 8 + t * 28, w = 256 - pad * 2, r = 18 * (1 - t * 0.55);
     ctx.fillStyle = `rgba(0, 0, 0, ${(0.062 + t * 0.044).toFixed(3)})`;
     ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(pad, pad, w, h, r) : ctx.rect(pad, pad, w, h);
+    ctx.roundRect ? ctx.roundRect(pad, pad, w, w, r) : ctx.rect(pad, pad, w, w);
     ctx.fill();
   }
   const tex = new THREE.CanvasTexture(cvs);
@@ -220,23 +177,13 @@ function buildSoftShadowTexture(THREE) {
   return tex;
 }
 
-/**
- * Subtle ground-contact ambient occlusion directly beneath cargo base; fades rapidly on lift
- * so the real directional GPU shadow carries full geometric fidelity in the air.
- */
 export function createSoftContactShadowPlane(THREE) {
   const geo = new THREE.PlaneGeometry(1, 1);
   geo.rotateX(-Math.PI / 2);
   const tex = buildSoftShadowTexture(THREE);
   const mat = new THREE.MeshBasicMaterial({
-    color: 0x000000,
-    map: tex,
-    transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2
+    color: 0x000000, map: tex, transparent: true, opacity: 0.24, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'CargoSoftContactShadow';
@@ -249,27 +196,16 @@ export function createSoftContactShadowPlane(THREE) {
     const spread = 1.0 + Math.min(0.22, h * 0.045);
     const baseOp = theme === 'dark' ? 0.44 : (theme === 'light' ? 0.28 : 0.36);
     const opacity = baseOp * Math.exp(-h * 0.95);
-
     mesh.position.set(Number(x) || 0, 0.011, Number(z) || 0);
     mesh.rotation.y = Number(yawRad) || 0;
-    mesh.scale.set(
-      Math.max(1.0, (Number(lengthM) || 4) * 1.06 * spread),
-      1,
-      Math.max(1.0, (Number(widthM) || 2.4) * 1.08 * spread)
-    );
+    mesh.scale.set(Math.max(1.0, (Number(lengthM) || 4) * 1.06 * spread), 1, Math.max(1.0, (Number(widthM) || 2.4) * 1.08 * spread));
     mat.opacity = opacity;
     mesh.visible = opacity > 0.015;
     return opacity;
   };
 
   return {
-    mesh,
-    material: mat,
-    update,
-    dispose() {
-      geo.dispose();
-      if (tex) tex.dispose();
-      mat.dispose();
-    }
+    mesh, material: mat, update,
+    dispose() { geo.dispose(); if (tex) tex.dispose(); mat.dispose(); }
   };
 }

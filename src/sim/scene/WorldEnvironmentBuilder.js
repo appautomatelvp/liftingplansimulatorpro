@@ -123,14 +123,15 @@ export function buildWorld(deps) {
     const axisColor = isPrintSheet ? 0x94a3b8 : 0x475569;
 
     // Concentric Working-Radius Gauge Circles on Testbed Floor (R = 6m, 10m, 14m, 18m)
+    const ringAlphaMajor = isPrintSheet ? 0.30 : 0.08;
+    const ringAlphaMinor = isPrintSheet ? 0.18 : 0.045;
+    const axisAlpha = isPrintSheet ? 0.38 : 0.09;
     [6.0, 10.0, 14.0, 18.0].forEach((r, idx) => {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(r - 0.025, r + 0.025, 96),
         new THREE.MeshBasicMaterial({
-          color: ringColor,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: idx === 1 ? 0.30 : 0.16
+          color: ringColor, side: THREE.DoubleSide, transparent: true,
+          opacity: idx === 1 ? ringAlphaMajor : ringAlphaMinor
         })
       );
       ring.rotation.x = -Math.PI / 2;
@@ -142,7 +143,7 @@ export function buildWorld(deps) {
     // Clean X & Z Engineering Centerlines through Load Datum (0, 0, 0)
     const xAxisLine = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 0.03),
-      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: axisAlpha, side: THREE.DoubleSide })
     );
     xAxisLine.rotation.x = -Math.PI / 2;
     xAxisLine.position.set(0, 0.009, 0);
@@ -150,7 +151,7 @@ export function buildWorld(deps) {
 
     const zAxisLine = new THREE.Mesh(
       new THREE.PlaneGeometry(0.03, 40),
-      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: axisAlpha, side: THREE.DoubleSide })
     );
     zAxisLine.rotation.x = -Math.PI / 2;
     zAxisLine.position.set(0, 0.009, 0);

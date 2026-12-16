@@ -182,8 +182,17 @@ export function runAnimateFrame(deps) {
     }
 
     camRt.shadowTick++;
-    if (envManager && phy.cargoPos && (camRt.shadowTick % 4 === 0)) {
-        envManager.updateShadowFrustum(phy.cargoPos);
+    if (envManager && (camRt.shadowTick % 4 === 0)) {
+        if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state });
+        else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);
+        if (GFX?.syncPortQuayRainWetness) {
+            const floorMat = scene?.children?.find?.((n) => n?.isMesh && n.material?.userData?.isPortQuayPbr)?.material;
+            if (floorMat) GFX.syncPortQuayRainWetness(floorMat, state.weather?.rainMmH ?? phy.liveRainMmH ?? 0);
+        }
+        window._techGridFloor?.syncOverlayVisibility?.({
+            is2dCad: Boolean(camera?.isOrthographicCamera),
+            showRuler: Boolean(state.displayOptions?.showRuler)
+        });
     }
 
     if (sceneRenderer) {
