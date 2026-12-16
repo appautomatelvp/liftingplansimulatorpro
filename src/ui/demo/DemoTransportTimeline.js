@@ -35,22 +35,22 @@ function buildTransportCues({ mode, unlockParams, setDownParams, relockRigId, mo
       action: 'cinemaReveal', params: { clearFirst: true, skyTime: '09:00', windMs: 3.5, gust: false, rainMmH: 0 }
     },
     {
-      tNorm: 0.10, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.66, pitchTarget: 0.25, distMult: 0.56, focusMode: 'cargo',
-      vi: '⚡ HỒI 2 · CHỤP NÓC STS (FLIPPERS 0° → LỆCH NHẸ → KHÓA LED XANH 90°) / NHỚM CÁP S-CURVE',
-      en: '⚡ ACT 2 · STS DOCKING (FLIPPERS 0° → MICRO-JOG → GREEN LOCK 90°) / S-CURVE PRE-TENSION',
-      action: 'demoStsDockContainer', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durSec: 5.4 }
+      tNorm: 0.09, chapter: 1, camPreset: 'FLIPPER_TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.66, pitchTarget: 0.25, distMult: 0.56, focusMode: 'cargo',
+      vi: '⚡ HỒI 2 · HẠ FLIPPERS 180°→0° DẪN HƯỚNG → CHỤP NÓC KHÓA LED XANH → NHẤC FLIPPERS 0°→180°',
+      en: '⚡ ACT 2 · FLIPPERS DOWN 180°→0° → SEAT & LOCK GREEN LED → RETRACT FLIPPERS 0°→180°',
+      action: 'demoStsDockContainer', params: { clearFirst: true, angleGizmo: true, vectors: true, ruler: true, cog: true, durSec: 6.2 }
     },
     {
-      tNorm: 0.165, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.24, distMult: 0.34, focusMode: 'twistlock', focusRigId: 'A',
-      vi: '🔓 MỞ 4/4 GÙ TWISTLOCK MOÓC A (90° → 0° · CONTAINER NGỒI KHÍT 0 MM)',
-      en: '🔓 UNLOCKING 4/4 TRAILER A TWISTLOCKS (90° → 0° · CONTAINER SEATED FLUSH 0 MM)',
+      tNorm: 0.145, chapter: 1, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.72, pitchTarget: 0.24, distMult: 0.34, focusMode: 'twistlock', focusRigId: 'A',
+      vi: '🔓 MỞ 4/4 GÙ TWISTLOCK MOÓC A (90° → 0° · LED ĐỎ→XANH TRƯỚC KHI NHẤC)',
+      en: '🔓 UNLOCKING 4/4 TRAILER A TWISTLOCKS (90° → 0° · RED→GREEN BEFORE LIFT)',
       action: 'transportUnlockTwistlocks', params: unlockParams
     },
     {
-      tNorm: 0.22, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.29, distMult: 1.04, focusMode: 'cargo',
-      vi: '▶ HỒI 3 · QUỸ ĐẠO PARABOL A → B · HẠ RÙA LỆCH NHẸ → NHỚM +0.38m → MICRO-JOG CĂN TÂM 4 GÙ!',
-      en: '▶ ACT 3 · PARABOLIC ARC A → B · CREEP MISALIGN → +0.38m RE-HOIST → MICRO-JOG PRECISION SEAT!',
-      action: 'transportParabolicTransferCycle', params: { ...setDownParams, relockRigId, clearFirst: true, arcHeightM: 3.2, durSec: 21.0 }
+      tNorm: 0.195, chapter: 2, camPreset: 'TRANSFER_CHASE_TRACK', camMode: 'follow', pitchTarget: 0.29, distMult: 1.04, focusMode: 'cargo',
+      vi: '▶ HỒI 3 · NÂNG THẲNG ĐỨNG → DỊCH NGANG SANG MOÓC B → HẠ RÙA MICRO-JOG NGỒI KHÍT 0 MM!',
+      en: '▶ ACT 3 · VERTICAL LIFT → TRAVERSE TO RIG B → CREEP MICRO-JOG FLUSH SEAT 0 MM!',
+      action: 'transportParabolicTransferCycle', params: { ...setDownParams, relockRigId, clearFirst: true, arcHeightM: 3.2, durSec: 17.0 }
     },
     {
       tNorm: 0.355, chapter: 2, camPreset: 'TWISTLOCK_MACRO', camMode: 'angle', targetYaw: 0.76, pitchTarget: 0.24, distMult: 0.36, focusMode: 'twistlock', focusRigId: relockRigId || 'A',

@@ -210,6 +210,7 @@
                 }
                 phy.groundClearance = 0;
                 if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
                 window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 
@@ -328,6 +329,7 @@
             }
 
             if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
                 window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 
@@ -400,8 +402,8 @@
                 if (typeof applyStsTwinCableFlareVisual === 'function') applyStsTwinCableFlareVisual();
                 if (typeof syncTwinCableLugsFromFlare === 'function') syncTwinCableLugsFromFlare();
             }
-            // After set-down, STS must re-seat on the roof — but never clobber an active Nhớm Cáp pose.
-            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader' && typeof seatStsSpreaderToCargo === 'function') {
+            // After set-down, direct/OHF STS must re-seat on the roof — never loop seatStsSpreaderToCargo on cable mode!
+            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable' && typeof seatStsSpreaderToCargo === 'function') {
                 seatStsSpreaderToCargo();
             }
         }

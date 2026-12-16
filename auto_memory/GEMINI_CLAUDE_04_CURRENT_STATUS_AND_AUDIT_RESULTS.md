@@ -1,38 +1,38 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-15 21:29
-- **Nhánh làm việc:** `feat/safelift3d-v8-4-twistlock-zero-offset` (commit gốc gần nhất: `21060ad`)
+- **Ngày xuất:** 2026-12-16 09:12
+- **Nhánh làm việc:** `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (commit gốc gần nhất: `d4ab01f`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
-- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (111/111 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (116/116 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
-# SafeLift3D v8.4 — Zero-Offset Trailer Twistlock & Corner Casting Alignment
+# SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
 
-- **STATUS:** `DONE (AWAITING FOUNDER VISUAL SIGN-OFF ON artifacts/v84_twistlock_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-4-twistlock-zero-offset` (từ `main` @ `21060ad`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
-  - [x] **Phần 1:** Truy gốc 4 nguyên nhân (`ISO_TANK_20FT_DROPFRAME` lệch `500 mm`, Raycast chấp nhận hit tụt `-340 mm` xuống thanh đèn hậu `LONG VEHICLE`, bất đồng `cargoBottomY` 3 nơi, `evaluatePerTrailerContact` dùng tâm phủ bì thay tâm bolster làm nảy giả `+25 mm`) & dựng SSOT thuần SI `src/core/TwistlockAlignmentSolver.js` (`154L`, 0 DOM/Three.js).
-  - [x] **Phần 2:** Dựng `src/graphics/TrailerTwistlockPlacementHelper.js` (`184L`) ẩn 100% gù tĩnh trên đủ 17 `.glb` rơ-moóc (dùng `rawDeckY`, bảo toàn cọc gỗ `LOGGING_POLE_BOLSTER` & máng cuộn `STEEL_COIL_WELL`), nối mỏng vào `TractorTrailerCoupler.js` (`198L`), `TrailerTwistlockVisuals.js` (`198L`), `TransportRigBuilder.js` (`201L`), `TrailerSuspensionVisualRig.js` (`164L`), `TransportMultibodyPhysics.js` (`219L`), đồng bộ collider vật lý (`TransportPhysicsProfile.js` `242L`, `TwistlockJointConstraintBuilder.js` `223L`).
-  - [x] **Phần 3:** Viết `test/v84_twistlock_17trailers_alignment.test.js` (`140L`) & E2E `e2e/v84_twistlock_visual_audit.spec.js` (`143L`) → **6/6 tổ hợp đo trực tiếp 3D `0.00 mm` ngang / `0.00 mm` dọc / `0` gù tĩnh sót** + chụp 6 ảnh macro cận cảnh đuôi moóc tại `artifacts/v84_twistlock_audit/`; `npm run test:physics` **44/44 PASS**, `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**, `./scripts/auto_verify.ps1` **6/6 PASS (111/111 Vitest)**.
+- **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v88_brand_ux_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (từ `feat/safelift3d-v8-6-beat-synced-cinema-demo`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
+  - [x] **Pha 1 — Full-Viewport Industrial UX & Tinh gọn nội dung:** Fluid edge-to-edge `.wrap` (`max-width: none; padding-inline: clamp(16px, 2.2vw, 36px)`), Full-Bleed Command Hero trên `index.html` & `vi/index.html`, lưới thích ứng tràn màn hình, tinh gọn toàn bộ trang công khai, mở rộng Phòng Lab 3D STS (`calc(100vh - 110px)`, `min-height: 680px`, viewport `>= 78%`).
+  - [x] **Pha 2 — Hiển thị trực quan 6 dòng Ngáng STS 3D ngay từ đầu:** Chụp 6 ảnh studio 3/4 `public/images/sts-thumbs/*.png` qua `scripts/capture-sts-thumbs.mjs` (`70L`); tách `src/academy/academy_sts_overview_cards.js` (`81L`) hiển thị ngay lưới 6 ngáng STS 3D trên màn hình đầu `/academy/` & `/vi/cam-nang/` (bấm thẻ mở thẳng Lab 3D đúng dòng STS + visual strip 6 ảnh chuyển tức thì, dọn sạch VRAM).
+  - [x] **Pha 3 — Giới thiệu tác giả tự nhiên, khiêm tốn & đồng bộ SEO/GEO:** Gỡ sạch `E-E-A-T` khỏi UI và gỡ sạch `CMIT` khỏi mọi file (chỉ dùng khu vực cảng nước sâu Cái Mép, Việt Nam); đặt section tràn ngang ngay trên Footer ở Trang chủ, thẻ gọn ở Cẩm nang, credit 1 dòng ở Công cụ & Thư viện mẫu; đồng bộ `src/seo/geo_structured_data.js` và `public/llms.txt` (0% PII).
+  - [x] **Pha 4 — Painted-On 3D Stencil & Corner Signature:** Nâng cấp `src/graphics/BrandDecalHelper.js` (`218L`) sang chữ sơn phun nền trong suốt 100% (`SAFELIFT3D.COM · LE VIET PHUONG` / mini `SAFELIFT3D.COM`), `transparent: true`, `depthWrite: false`, `polygonOffset: true`, `userData.isDecal = true; userData.ignorePhysicsCollision = true`, 0% PII; bổ sung dòng ký tên góc dưới-phải tinh tế (`SafeLift3D.com · Le Viet Phuong`) trên `/app/` & Tab 3 `/academy/`.
+  - [x] **Pha 5 — Cập nhật Test, Kiểm chứng toàn diện & Ảnh nghiệm thu `1920×1080`:** `./scripts/auto_verify.ps1` **6/6 PASS (`116/116` Vitest, `44/44` L0–L4, `p95=2.899ms`, Build & Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (`0` vi phạm / 15 luật)**, `e2e` v61 + SEO **8/8 PASS**, `LOCK_DIFF = 0`, xuất 5 ảnh `1920×1080` vào `artifacts/v88_brand_ux_audit/`.
 
 ---
 
-## (Lưu trữ mốc trước) SafeLift3D v8.3 — Realistic Chassis Landing & Spreader Interaction
-
-- **STATUS:** `MERGED TO main (21060ad) · TAG stable-v8.3-chassis-landing · LIVE safelift3d.com` — **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
+## (Lưu trữ mốc trước) SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
 
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-15 14:26:14
+- **Thời điểm kiểm định:** 2026-12-16 02:10:41
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 308 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 76 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 66 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 100 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 370 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 75 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 44 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 116 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

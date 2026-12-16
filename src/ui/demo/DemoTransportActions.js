@@ -95,7 +95,8 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'demoStsDockContainer') {
-    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderDock) {
+    const isStsDir = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+    if (isStsDir && transitions?.startStsSpreaderDock) {
       const ok = transitions.startStsSpreaderDock({ durSec: params.durSec || 5.4, misalignX: params.misalignX ?? 0.09, misalignZ: params.misalignZ ?? -0.06 });
       return { stsDockStarted: ok };
     }
@@ -104,8 +105,9 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'demoStsReleaseSpreader') {
-    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderRelease) {
-      return { stsReleaseStarted: transitions.startStsSpreaderRelease({ durSec: params.durSec || 3.2 }) };
+    const isStsDir = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+    if (isStsDir && transitions?.startStsSpreaderRelease) {
+      return { stsReleaseStarted: transitions.startStsSpreaderRelease({ durSec: params.durSec || 3.2, relockRigId: params.relockRigId || null }) };
     }
     return { stsReleaseStarted: false };
   }
@@ -117,15 +119,18 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
     let pointB = { x: Number(params.targetX ?? 0), y: Number(params.targetSupportY ?? 0), z: Number(params.targetZ ?? 4.8) };
     if (action === 'transportParabolicTransferCycle') {
       const dt = layout?.dropTarget;
+      let xB = dt?.x ?? 0;
       let yB = Number.isFinite(params.targetSupportY) ? params.targetSupportY : (dt?.y ?? 0);
+      let zB = dt?.z ?? 6.2;
       if (params.rigId) {
         const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
         if (targetRig) {
           const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
           yB = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+          if (Array.isArray(targetRig.transform?.rigPos)) { xB = targetRig.transform.rigPos[0]; zB = targetRig.transform.rigPos[2]; }
         }
       }
-      pointB = { x: dt?.x ?? 0, y: yB, z: dt?.z ?? 6.2 };
+      pointB = { x: xB, y: yB, z: zB };
     }
     const relockRigId = params.relockRigId || null;
     const modeNow = state?.transportMode || 'none';
@@ -150,6 +155,12 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'transportMoveToSafeOpenPad') {
+    // v8.7.1: STS Direct stays over container/rig for STS-family fault drill (never abandon spreader or fly hook away!)
+    const isStsDir = state?.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable';
+    if (isStsDir) {
+      if (phy) phy._demoOnSafeOpenPad = false;
+      return { movedToSafePad: false, stsDirectInPlaceFault: true };
+    }
     const safeZ = -Math.max(7.2, (Number(state?.W) || 2.438) + 4.8);
     if (phy?.hookTarget) {
       transitions?.startLateralTransfer?.({ targetX: 0, targetZ: safeZ, durSec: params.durSec || 4.5 });
@@ -160,20 +171,21 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'demoEccentricCogTilt') {
-    if (params.unlockBeforeLiftRigId) executeTransportDemoAction('transportUnlockTwistlocks', { rigId: params.unlockBeforeLiftRigId }, { state, phy, transitions, win });
+    const isStsDir = state?.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable';
     const frac = Number(params.cogXFraction) || 0;
     const tiltDeg = Number(params.tiltDeg) || 0;
     const stsSync = transitions?.syncStsForEccentricCogTilt?.({ cogXFraction: frac, tiltDeg }) || null;
+    if (isStsDir) {
+      // v8.7.1: Keep STS Direct in direct mode, zero forced >=6 deg snap & zero mode swap!
+      if (state) { state.cogX = +((Number(state.L) || 6.058) * frac * 0.5).toFixed(3); state.poseLock = false; }
+      return { cogX: state?.cogX || 0, tiltDeg: 0, stsSync };
+    }
+    if (params.unlockBeforeLiftRigId) executeTransportDemoAction('transportUnlockTwistlocks', { rigId: params.unlockBeforeLiftRigId }, { state, phy, transitions, win });
     if (state) { state.cogX = +((Number(state.L) || 6.058) * frac).toFixed(3); state.poseLock = false; }
     if (Math.abs(frac) > 0.01 && (phy?.groundClearance || 0) < 0.8) transitions?.startHoistSCurve?.('trialLift', { durationSec: 2.2 });
     if (phy?.cargoQuat?.set) {
       const rad = (tiltDeg * Math.PI) / 180;
       phy.cargoQuat.set(0, 0, Math.sin(rad * 0.5), Math.cos(rad * 0.5));
-      const b0 = phy.beams?.[0];
-      if (b0 && state?.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable') {
-        if (b0.q?.copy) b0.q.copy(phy.cargoQuat);
-        if (b0.group?.quaternion?.copy) b0.group.quaternion.copy(phy.cargoQuat);
-      }
     }
     return { cogX: state?.cogX || 0, tiltDeg, stsSync };
   }

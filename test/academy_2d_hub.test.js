@@ -12,6 +12,10 @@ import {
   renderGlossaryCardHtml,
   filterAcademyItems
 } from '../src/academy/academy_renderer.js';
+import {
+  STS_OVERVIEW_CARDS,
+  renderStsOverviewSectionHtml
+} from '../src/academy/academy_sts_overview_cards.js';
 
 const FORBIDDEN_RE = /\b(Liebherr|Bromma|Stinis|ZPMC|Modulift|Crosby|Thermo King|Carrier Transicold|Kato KR-500|ASME\s+[PB]\d+|DNV-ST-N001|EN\s+1492-\d|EN\s+13155)\b/i;
 
@@ -56,5 +60,19 @@ describe('SafeLift3D 3.0 Public 2D Knowledge Hub (/academy/ & /vi/cam-nang/)', (
     expect(filterAcademyItems('cargo', 'flat rack', 'en').length).toBeGreaterThanOrEqual(1);
     expect(filterAcademyItems('glossary', 'tagline', 'en').length).toBeGreaterThanOrEqual(1);
     expect(filterAcademyItems('glossary', 'nonexistent_xyz_999', 'en')).toHaveLength(0);
+  });
+
+  it('displays all 6 QC/STS spreader families visually upfront with crisp studio thumbnails', () => {
+    expect(STS_OVERVIEW_CARDS).toHaveLength(6);
+    for (const card of STS_OVERVIEW_CARDS) {
+      const thumbPath = path.resolve('public', card.thumb.replace(/^\//, ''));
+      expect(fs.existsSync(thumbPath), `Missing STS thumbnail: ${card.thumb}`).toBe(true);
+    }
+    const htmlVi = renderStsOverviewSectionHtml('vi');
+    const htmlEn = renderStsOverviewSectionHtml('en');
+    for (const id of ['twin_sts', 'single_sts', 'tandem_sts', 'ohf', 'hook_beam', 'headblock']) {
+      expect(htmlVi).toContain(`data-open-sts-fleet="${id}"`);
+      expect(htmlEn).toContain(`data-open-sts-fleet="${id}"`);
+    }
   });
 });

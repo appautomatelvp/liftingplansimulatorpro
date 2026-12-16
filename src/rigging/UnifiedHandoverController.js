@@ -75,10 +75,21 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
 
   // v5.1 Real Multibody Transport Physics: when trailer twistlocks are locked and crane pulls up,
   // hand over seamlessly to 6-DOF Rapier3D (lifts trailer + bends kingpin + lifts tractor rear axles!)
+  // v8.7.1: an UNLOCKED empty STS Direct spreader rising off a container cannot pull the container or trailer.
   if (state?.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
-    const tw = window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.checkLiftAllowed?.({ state, phy });
-    const pullingUp = (phy?.hoistSpeed || 0) > 0 || phy?.autoHoistActive || phy?._trialLiftActive
-      || (phy?.hookTarget && phy?.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05);
+    const emptyUnlockedSts = isStsDirect && state?.stsTwistlocksLocked === false;
+    const tw = emptyUnlockedSts ? null : window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.checkLiftAllowed?.({ state, phy });
+    const H = Number(state?.H) || 2.591;
+    const ohfExtra = (state?.stsAttachMode === 'ohf' || state?.stsOhfEnabled || state?.ohfEnabled) ? 2.438 : 0;
+    const seatedHookY = ((Number(phy?.cargoPos?.y) || (H * 0.5)) + H * 0.5) + 0.56 + ohfExtra;
+    const risingUp = (phy?.hoistSpeed || 0) > 0.02 || (phy?.hookVel && phy.hookVel.y > 0.04)
+      || (phy?.hookTarget && phy?.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.06);
+    const stsCommandingLift = !isStsDirect || ((Number(phy?.hookTarget?.y) || 0) > seatedHookY + 0.12);
+    const legs = (phy?.cables || []).filter((c) => c && !c.broken && c.role === 'leg');
+    const hasTautLeg = legs.length === 0 || legs.some((c) => !c.slack || (Number(c.tensionT) || 0) > 0.25);
+    const pullingUp = isStsDirect
+      ? (stsCommandingLift && (risingUp || Boolean(phy?._trialLiftActive)))
+      : ((risingUp || Boolean(phy?.autoHoistActive) || Boolean(phy?._trialLiftActive)) && (hasTautLeg || (Number(phy?.groundClearance) || 0) > 0.02 || Boolean(phy?._trialLiftActive)));
     if (tw && !tw.allowed && pullingUp) {
       return { triggered: true, reason: 'twistlock_locked_lift' };
     }

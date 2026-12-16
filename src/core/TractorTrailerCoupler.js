@@ -9,6 +9,7 @@ import {
   resolveTrailerBolsterLiftM,
   resolveActiveTwistlockCornersLocal
 } from './TwistlockAlignmentSolver.js';
+import { resolveTractorUniformScale, resolveScaledTractorAnchor } from './IsoFleetScaleNormalizer.js';
 
 export { isTrailerCompatibleWithCargo, resolveTrailerBolsterCenterZ, resolveActiveTwistlockCornersLocal };
 
@@ -69,10 +70,11 @@ export function selectRandomCompatibleTractor(trailer, { seed = 101, preferredTr
  */
 export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, worldCenterX = 0, worldCenterZ = 0, rigYawRad = -Math.PI * 0.5 }) {
   const kp = trailer?.kp || [0, 1.18, 5.2];
-  const anchor = tractor?.anchorM || [0, 1.18, -1.63];
+  const tractorUniformScale = resolveTractorUniformScale(tractor);
+  const anchor = resolveScaledTractorAnchor(tractor);
   const check = validateCouplingPair3D(tractor, trailer);
   const adapter = check.adapterId ? getTractorSpecById(check.adapterId) : null;
-  const effectiveAnchorZ = check.valid ? check.effectiveAnchorZ : anchor[2];
+  const effectiveAnchorZ = check.valid ? +(check.effectiveAnchorZ * tractorUniformScale).toFixed(4) : anchor[2];
 
   const bolsterCenterLocalX = resolveTrailerBolsterCenterZ(trailer, cargoL);
   let cargoAlignOffsetX = +(-bolsterCenterLocalX).toFixed(4);
@@ -121,6 +123,7 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
     rigYawRad,
     trailerLocal,
     tractorLocal,
+    tractorUniformScale,
     adapterLocal,
     adapter,
     deckCenterZ,

@@ -565,9 +565,8 @@
                 if (!b || (state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook')) return;
                 const rawFloor = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
                 let floorY = (mtMod && mtMod.tierFloorY) ? mtMod.tierFloorY(b, rawFloor, state.beamType) : rawFloor;
-                // STS cable preview: keep the kinematic lower-leg stand-off — do not
-                // collapse the frame onto the roof when uppers are being equalized.
-                if (stsCableGrounded) {
+                // STS cable kinematic preview only (!phy.rigLive): never teleport beam +1.74m in live XPBD!
+                if (stsCableGrounded && !phy.rigLive) {
                     const L0 = Math.max(0.8, state.lowerSlingLength || 2.0);
                     const roof = cargoShellTopRaw(b.x.x, b.x.z, spec);
                     floorY = Math.max(floorY, roof + 0.28 + L0 * 0.85);

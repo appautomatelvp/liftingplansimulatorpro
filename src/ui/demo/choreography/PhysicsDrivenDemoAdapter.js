@@ -115,7 +115,7 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
       changedTrailer: false, gearBackup: null
     };
     if (!isDirectRigidStsMode(st) && st.gear) {
-      const snapArr = (arr) => (arr || []).map((r) => (r ? { swlT: r.swlT, mblT: r.mblT } : null));
+      const snapArr = (arr) => (arr || []).map((r) => (r ? { swlT: r.swlT, mblT: r.mblT, lengthM: r.lengthM, userSet: r.userSet } : null));
       sanitizeSnap.gearBackup = { uppers: snapArr(st.gear.uppers), legs: snapArr(st.gear.legs), wllPerLeg: st.wllPerLeg, cables: (phy?.cables || []).map((c) => c?.swlT) };
       const W = Math.max(4, Number(st.weight) || 24), nU = Math.max(1, (st.gear.uppers || []).length), nL = Math.max(1, (st.gear.legs || []).length);
       const minU = Math.ceil(((W * 1.35) / nU / 0.38) * 1.75 / 2) * 2, minL = Math.ceil(((W * 1.25) / nL / 0.50) * 1.65 / 2) * 2;
@@ -148,7 +148,23 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
       }
     }
 
-  if (!isDirectRigidStsMode(st) && phy?.cables?.length) win?.relieveCableOverstretch?.({ rising: false, margin: 0.010, persistToState: true });
+    if (!isDirectRigidStsMode(st) && phy?.cables?.length) {
+      phy.autoHoistActive = false; phy.hoistSpeed = 0; phy._trialLiftActive = false; phy._setDownActive = false;
+      if (phy.hookPos && phy.hookTarget) {
+        phy.hookTarget.x = phy.hookPos.x; phy.hookTarget.y = phy.hookPos.y; phy.hookTarget.z = phy.hookPos.z;
+        if (phy.hoist?.kin) { phy.hoist.kin.x = phy.hookPos.x; phy.hoist.kin.y = phy.hookPos.y; phy.hoist.kin.z = phy.hookPos.z; phy.hoist.vel?.set?.(0, 0, 0); phy.hoist.off?.set?.(0, 0, 0); }
+      }
+      phy.hookVel?.set?.(0, 0, 0); (phy.beams || []).forEach((b) => { b?.v?.set?.(0, 0, 0); b?.w?.set?.(0, 0, 0); });
+      win?.relieveCableOverstretch?.({ rising: false, margin: 0.010, persistToState: true });
+      if (phy.beams?.length && phy.hookPos) {
+        const mx = phy.hookPos.x, my = phy.hookPos.y - 0.56, mz = phy.hookPos.z;
+        phy.cables.forEach((c) => {
+          if (!c || c.broken || c.role !== 'upper' || c.b?.kind !== 'body' || !c.b.body?.x) return;
+          const bx = c.b.body.x, loc = c.b.local || { x: 0, y: 0, z: 0 }, span = Math.hypot((bx.x + loc.x) - mx, (bx.y + loc.y) - my, (bx.z + loc.z) - mz);
+          if (span > 0.25 && Math.abs((c.L0 || 0) - span) > 0.001) { c.L0 = Math.max(0.25, span - 0.0005); c.designL0 = c.L0; const rec = st.gear?.uppers?.[c.index]; if (rec) { rec.lengthM = c.L0; rec.userSet = true; } }
+        });
+      }
+    }
     return { sanitized: sanitizeSnap.changedTrailer, mode: isDirectRigidStsMode(st) ? 'sts_direct_sop' : 'hook_driven_physics' };
   };
 
@@ -182,7 +198,7 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
     const st = getState?.(), win = getWin?.();
     win?.SafeLiftDestructionFx?.reset?.();
     if (sanitizeSnap?.gearBackup && st?.gear) {
-      const rest = (arr, bk) => (bk || []).forEach((v, i) => { if (v && arr?.[i]) { arr[i].swlT = v.swlT; arr[i].mblT = v.mblT; } });
+      const rest = (arr, bk) => (bk || []).forEach((v, i) => { if (v && arr?.[i]) { arr[i].swlT = v.swlT; arr[i].mblT = v.mblT; arr[i].lengthM = v.lengthM; arr[i].userSet = v.userSet; } });
       rest(st.gear.uppers, sanitizeSnap.gearBackup.uppers); rest(st.gear.legs, sanitizeSnap.gearBackup.legs);
       if (sanitizeSnap.gearBackup.wllPerLeg !== undefined) st.wllPerLeg = sanitizeSnap.gearBackup.wllPerLeg;
       (getPhy?.()?.cables || []).forEach((c, i) => { if (c && sanitizeSnap.gearBackup.cables?.[i] !== undefined) c.swlT = sanitizeSnap.gearBackup.cables[i]; });

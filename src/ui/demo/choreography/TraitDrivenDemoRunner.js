@@ -156,7 +156,7 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
 
     if (compiled?.phases?.length && Number.isFinite(timeSec)) {
       let idx = activePhaseIdx;
-      while (idx + 1 < compiled.phases.length && timeSec >= compiled.phases[idx + 1].tStart) idx++;
+      while (idx + 1 < compiled.phases.length && timeSec >= (compiled.phases[idx + 1].preRollTriggerSec ?? compiled.phases[idx + 1].tStart)) idx++;
       if (idx !== activePhaseIdx && compiled.phases[idx]) {
         activePhaseIdx = idx;
         executePhase(compiled.phases[idx]);
@@ -212,14 +212,15 @@ export function createTraitDrivenDemoRunner({ getState, getPhy, getWin, sceneAct
     const massKg = cargo.massKg || 24000;
     const matched = compiled.phases.find((p) => p.actIndex === (cue.chapter ?? 0)) || activePhase;
     if (matched) activePhase = matched;
-    if (act === 'demoStsDockContainer' && rigging.hasFlippers) { actuators.setStsLandedAmber(false); actuators.startFlippers(0, 1.2); }
-    else if (act === 'demoStsReleaseSpreader' && rigging.hasFlippers) { actuators.startStsLock(false, 0.75); actuators.startFlippers(180, 1.2); }
+    if (act === 'demoStsDockContainer' && rigging.hasFlippers) { actuators.setStsLandedAmber(false); }
+    else if (act === 'demoStsReleaseSpreader' && rigging.hasFlippers) {
+      if ((getPhy?.()?.groundClearance || 0) <= 0.06) { actuators.startStsLock(false, 0.75); actuators.startFlippers(180, 1.2); }
+    }
     else if (act === 'transportUnlockTwistlocks' && source.hasTrailerTwistlocks) {
       const rigSt = getWin?.()?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.()?.rigs?.[cue.params?.rigId || 'A'];
       if (rigSt && rigSt.status === 'LOCKED') actuators.scheduleStaggeredTrailerLocks({ rigId: cue.params?.rigId || 'A', targetLocked: false, staggerSec: 0.22 });
     }
     else if (act === 'transportParabolicTransferCycle' || act === 'demoParabolicLiftAndSeat') {
-      if (rigging.hasFlippers) { actuators.startStsLock(true, 0.85); pendingFlipperRetractSec = 0.72; }
       if (rigging.hasRamshornSwivel) actuators.startRamshornSwivel(90, 2.4);
       audioCues.play('air_suspension_hiss', { massKg });
     } else if (act === 'pretension' || act === 'pretensionSmooth') audioCues.play('sling_tension_creak');

@@ -123,6 +123,8 @@ export function calibrateBeamCollisionProxy(b, deps) {
         b.visualRadius = Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x), Math.abs(bounds.min.y), Math.abs(bounds.max.y)) + 0.008;
     } else {
         b.visualRadius = Math.max(Math.abs(bounds.min.y), Math.abs(bounds.max.y)) + 0.008;
+        // v8.7.1: ngáng STS — bán kính va chạm chỉ là bề dày kết cấu, không tính headblock/vật cao (từng đo 8.93 m)
+        if (state.beamType === 'container_spreader') b.visualRadius = Math.min(b.visualRadius, 0.6);
     }
 }
 

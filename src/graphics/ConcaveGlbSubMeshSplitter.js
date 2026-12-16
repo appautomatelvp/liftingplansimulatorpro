@@ -102,7 +102,7 @@ export function decomposeTractorMeshes(THREE, tractorRoot) {
   return splitCount;
 }
 
-/** Splits trailer meshes in root-space into headboard_upper (> deckY+0.06), deck_mid [0.72..deckY+0.06], and bogie_low (< 0.72). */
+/** Splits trailer meshes in root-space into headboard_upper (> deckY+0.06), deck_mid, and intact bogie wheels (low_*) WITHOUT slicing tires in half! */
 export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
   if (!THREE || !trailerRoot) return 0;
   trailerRoot.updateMatrixWorld(true);
@@ -115,15 +115,17 @@ export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
     if (sz.y > 0.70 || Math.max(sz.x, sz.z) > 2.8) targets.push({ mesh: o, rb });
   });
   let splitCount = 0;
+  const wheelCutY = Math.max(0.96, Math.min(1.24, (Number(deckY) || 1.48) - 0.16));
   for (const { mesh, rb } of targets) {
     const z1 = rb.min.z + (rb.max.z - rb.min.z) * 0.33;
     const z2 = rb.min.z + (rb.max.z - rb.min.z) * 0.67;
     const headY = Math.max(1.52, deckY + 0.06);
-    const ok = splitMeshByRootBuckets(THREE, trailerRoot, mesh, (_x, y, z) => {
+    const ok = splitMeshByRootBuckets(THREE, trailerRoot, mesh, (x, y, z) => {
       const zBand = z < z1 ? 'r' : (z > z2 ? 'f' : 'm');
       if (y > headY) return `head_${zBand}`;
-      if (y >= 0.56) return `deck_${zBand}`;
-      return `low_${zBand}`;
+      // Keep full circular tires & rear bogie axles (y < wheelCutY) intact in low_r/low_m so suspension NEVER slices a tire in half!
+      if (y < wheelCutY && (z < z2 && Math.abs(x) > 0.45 || y < 0.42)) return `low_${zBand}`;
+      return `deck_${zBand}`;
     });
     if (ok) splitCount++;
   }
@@ -166,39 +168,47 @@ export function decomposeHollowContainerMeshes(THREE, containerRoot, isOpenTop =
   return splitCount;
 }
 
-/** Ensures tractor rear mudguard/fifth-wheel sub-meshes clear the trailer underside by >= 15mm (0mm real overlap). */
-export function enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, clearanceM = 0.016) {
+/** Ensures tractor upper fifth-wheel lip clears trailer overhead deck by >= 18mm without ever crushing tires/axles/chassis. */
+export function enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, clearanceM = 0.018) {
   if (!THREE || !tractorObj || !trailerObj) return 0;
   tractorObj.updateMatrixWorld(true); trailerObj.updateMatrixWorld(true);
   const trBoxes = [];
   trailerObj.traverse((o) => {
     if (!o.isMesh || !o.visible || !o.geometry || o.userData?.isTwistlockHardware) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    trBoxes.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    const wb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    // Only consider overhead gooseneck/deck underside (>= 0.98m); ignore landing gear legs, axles & bumpers!
+    if (wb.min.y >= 0.98 && wb.max.y >= 1.10) trBoxes.push(wb);
   });
+  if (!trBoxes.length) return 0;
   let trimmed = 0;
   const invM = new THREE.Matrix4(), v = new THREE.Vector3();
+  const safeFloorY = 1.02;
   tractorObj.traverse((o) => {
     if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
-    if (!/low_r|fw_mid/i.test(o.name || '')) return;
+    // Never deform rear drive tires, axles or main chassis rails (low_r)
+    if (!/fw_mid/i.test(o.name || '')) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const tb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
     let maxCapY = Infinity;
     for (const rb of trBoxes) {
       const ox = Math.min(tb.max.x, rb.max.x) - Math.max(tb.min.x, rb.min.x);
       const oz = Math.min(tb.max.z, rb.max.z) - Math.max(tb.min.z, rb.min.z);
-      if (ox > 0.005 && oz > 0.005 && tb.min.y < rb.max.y && rb.min.y - tb.max.y < clearanceM && rb.min.y > 0.15 && rb.min.y - clearanceM < maxCapY) {
-        maxCapY = rb.min.y - clearanceM;
+      if (ox > 0.01 && oz > 0.01 && tb.max.y > rb.min.y - clearanceM && tb.min.y < rb.max.y) {
+        const cap = Math.max(safeFloorY, rb.min.y - clearanceM);
+        if (cap < maxCapY) maxCapY = cap;
       }
     }
     if (!Number.isFinite(maxCapY) || maxCapY >= tb.max.y) return;
+    const clampedCapY = Math.max(safeFloorY, tb.max.y - 0.04, maxCapY);
+    if (clampedCapY >= tb.max.y - 0.002) return;
     if (o.userData?.isSharedTransportCache) { o.geometry = o.geometry.clone(); o.userData.isSharedTransportCache = false; }
     const pos = o.geometry.attributes.position;
     invM.copy(o.matrixWorld).invert();
     let changed = false;
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      if (v.y > maxCapY && v.y > 0.25) { v.y = maxCapY; v.applyMatrix4(invM); pos.setXYZ(i, v.x, v.y, v.z); changed = true; }
+      if (v.y > clampedCapY && v.y > safeFloorY) { v.y = clampedCapY; v.applyMatrix4(invM); pos.setXYZ(i, v.x, v.y, v.z); changed = true; }
     }
     if (changed) { pos.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); trimmed++; }
   });

@@ -73,9 +73,9 @@ export function seatStsSpreaderToCargo(deps) {
         });
         let beamY;
         if (stsDirect) {
-            const tipLocalY = STS_TWISTLOCK_FOOT_Y - STS_TWISTLOCK_TIP_BELOW;
             const ohfLift = ohfOn ? OHF_STACK_HEIGHT_M : 0;
-            beamY = Math.min((roof - 0.05) - tipLocalY + ohfLift, datum.spreaderCenterY ?? (roof + 0.34 + ohfLift));
+            // v8.7.1: unify seated Y with datum.spreaderCenterY (roof + 0.34 + ohfLift) — 0mm conflict with roof authority
+            beamY = datum.spreaderCenterY ?? (isoRoofY + 0.34 + ohfLift);
         } else {
             beamY = datum.spreaderCenterY ?? (roof + 0.28 + Math.max(0.8, state.lowerSlingLength || 2.0));
         }
@@ -108,15 +108,9 @@ export function seatStsSpreaderToCargo(deps) {
             );
         }
         phy.hookTarget.copy(phy.hookPos);
+        if (phy.hoist?.kin) { phy.hoist.kin.copy(phy.hookPos); phy.hoist.vel?.set?.(0, 0, 0); phy.hoist.off?.set?.(0, 0, 0); phy.hoist.offLP?.set?.(0, 0, 0); }
         if (phy.hookVel) phy.hookVel.set(0, 0, 0);
-
-        if (b && b.x) {
-            b.x.set(phy.cargoPos.x, beamY, phy.cargoPos.z);
-            if (b.q) b.q.copy(q);
-            if (b.v) b.v.set(0, 0, 0);
-            if (b.w) b.w.set(0, 0, 0);
-            b.isRestingOnCargo = !!stsDirect;
-        }
+        if (b && b.x) { b.x.set(phy.cargoPos.x, beamY, phy.cargoPos.z); if (b.q) b.q.copy(q); if (b.v) b.v.set(0, 0, 0); if (b.w) b.w.set(0, 0, 0); b.isRestingOnCargo = !!stsDirect; }
 
         // Snap pin attach XY onto cargo hole XY (kill residual plan offset).
         if (stsDirect && b && b.x) {
@@ -229,8 +223,8 @@ export function seatStsSpreaderToCargo(deps) {
             phy._stsCableTakeUp = true;
         }
 
-        // Update mesh pose directly — do NOT call applyBeamVisuals (re-enters seed→seat).
-        if (b && b.group) {
+        // v8.7.1: single visual sync authority lives in BeamRestAndVisuals.applyBeamVisuals (avoid duplicate writer)
+        if (b && b.group && !stsDirect) {
             b.group.position.copy(b.x);
             b.group.quaternion.copy(b.q);
         }

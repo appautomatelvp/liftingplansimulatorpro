@@ -47,7 +47,7 @@ export function analyzeFrequencyBins(freqBytes, prevBassAvg = 0, outBars = null)
   return { bass, mid, high, energy, isBeatHit, nextBassAvg, bars };
 }
 
-export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallbackDurationSec = 165.0 } = {}) {
+export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallbackDurationSec = 144.005 } = {}) {
   let audioEl = null;
   let audioCtx = null;
   let analyser = null;
@@ -126,7 +126,7 @@ export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallba
     lastBeatTimeSec = -10;
     fallbackElapsedSec = Math.max(0, Number(startSec) || 0);
     lastTickPerfMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    usingFallbackClock = !audioEl;
+    usingFallbackClock = true;
 
     if (audioEl) {
       try {
@@ -137,7 +137,7 @@ export function createDemoAudioBeatEngine({ trackUrl = DEFAULT_TRACK_URL, fallba
           gainNode.gain.setValueAtTime(muted ? 0 : 0.88, audioCtx.currentTime);
         }
         await audioEl.play();
-        usingFallbackClock = false;
+        if (audioEl.readyState >= 2 && !audioEl.paused) usingFallbackClock = false;
       } catch (err) {
         console.warn('[DemoAudioBeatEngine] Audio playback blocked/unavailable, running synchronized fallback clock:', err?.message);
         usingFallbackClock = true;

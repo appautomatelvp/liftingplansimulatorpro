@@ -8,6 +8,8 @@ import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleI
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
 import { enforceTractorRearUnderClearance } from './ConcaveGlbSubMeshSplitter.js';
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
+import { normalizeTrailerWheelsUniform } from './VehicleWheelNormalizer.js';
+import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -137,15 +139,14 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     trailerBody.add(ph);
 
     if (isBrowserHttp()) {
-      const safeLoad = (url, kind) => loadTransportVehicleGlb(url, kind).catch((err) => { console.error(`❌ [TRANSPORT_RIG - LOAD_${kind.toUpperCase()}]: Không nạp được ${url}`, err); return null; });
-      Promise.all([safeLoad(rig.trailer?.url, 'trailer'), safeLoad(rig.tractor?.url, 'tractor'), rig.adapter?.url ? safeLoad(rig.adapter.url, 'tractor') : Promise.resolve(null)])
+      const safeLoad = (url, kind, deckY) => loadTransportVehicleGlb(url, kind, deckY).catch((err) => { console.error(`❌ [TRANSPORT_RIG - LOAD_${kind.toUpperCase()}]: Không nạp được ${url}`, err); return null; });
+      Promise.all([safeLoad(rig.trailer?.url, 'trailer', Number(rig.trailer?.deckY) || tf.deckY), safeLoad(rig.tractor?.url, 'tractor'), rig.adapter?.url ? safeLoad(rig.adapter.url, 'tractor') : Promise.resolve(null)])
         .then(([trailerObj, tractorObj, adapterObj]) => {
           if (!root.parent || root.userData._transportStamp !== stamp) { disposeTransportObjectTree(trailerObj); disposeTransportObjectTree(tractorObj); disposeTransportObjectTree(adapterObj); return; }
           trailerBody.remove(ph); disposeTransportObjectTree(ph);
           if (trailerObj) {
             trailerObj.position.set(...tf.trailerLocal);
-            if (rig.trailer?.id === 'PORT_BOMB_CART_45FT') trailerObj.scale.x = 1.075;
-            else if (rig.trailer?.id === 'PORT_ROLL_TRAILER_RORO') trailerObj.scale.set(1.095, 1, 1.02);
+            // Strictly 1:1 ISO bolster scale (0 non-uniform distortion of wheels or ISO 1161 twistlocks!)
             trailerBody.add(trailerObj);
             hideStaticTrailerTwistlockMeshes(THREE, trailerObj, Number(rig.trailer?.deckY) || tf.deckY, rig.trailer);
             if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
@@ -159,19 +160,42 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             root.userData.suspensionRigs = root.userData.suspensionRigs || {};
             const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
             const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld, bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
+            normalizeTrailerWheelsUniform(THREE, trailerObj, rig.trailer);
             const markersNode = trailerBody.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
             if (markersNode) suspRig?.bindTwistlockNodes?.([markersNode], { relativeToInitial: true });
             root.userData.suspensionRigs[rig.rigId] = suspRig;
           }
           if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); trailerBody.add(adapterObj); }
           if (tractorObj) {
+            const tScale = tf.tractorUniformScale ?? resolveTractorUniformScale(rig.tractor);
+            tractorObj.scale.setScalar(tScale);
             tractorObj.position.set(...tf.tractorLocal); tractorBody.add(tractorObj);
             if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
               rigGroup.updateMatrixWorld(true);
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
               if (audit.hasCollision && audit.recommendedSlideM > 0 && audit.recommendedSlideM <= 1.05) tractorObj.position.z += audit.recommendedSlideM;
               rigGroup.updateMatrixWorld(true);
-              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.115);
+              enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, 0.018);
+              const susp = root.userData.suspensionRigs?.[rig.rigId];
+              if (susp?.setFrontClearanceCap) {
+                susp.applyPose(0, 0, 0); rigGroup.updateMatrixWorld(true);
+                let minGapM = Infinity;
+                const tcRears = [];
+                tractorObj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && /low_r|fw_mid/i.test(o.name || '')) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tcRears.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+                trailerObj.traverse((o) => {
+                  if (!o.isMesh || !o.visible || !o.geometry || o.userData?.isTwistlockHardware) return;
+                  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+                  const rb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+                  if (rb.min.y < 0.85) return;
+                  for (const tb of tcRears) {
+                    if (Math.min(rb.max.x, tb.max.x) - Math.max(rb.min.x, tb.min.x) > 0.01 && Math.min(rb.max.z, tb.max.z) - Math.max(rb.min.z, tb.min.z) > 0.01) {
+                      minGapM = Math.min(minGapM, rb.min.y - tb.max.y);
+                    }
+                  }
+                });
+                if (Number.isFinite(minGapM)) susp.setFrontClearanceCap(Math.max(0, minGapM - 0.012));
+                else susp.applyPose();
+              }
               root.userData.penetrationAudit = root.userData.penetrationAudit || {};
               root.userData.penetrationAudit[rig.rigId] = audit;
             }

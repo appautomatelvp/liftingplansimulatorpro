@@ -1,25 +1,25 @@
 # SafeLift3D (Lifting Plan Simulator Pro)
 
-> SafeLift3D (https://safelift3d.com) is a browser-based Below-the-Hook 3D Maritime & Port Lifting Physics Simulator and Engineering Reference Calculation studio, built directly from real deep-water container terminal operations.
+> SafeLift3D (https://safelift3d.com) is a browser-based Below-the-Hook 3D Maritime & Port Lifting Simulator and free Knowledge Hub, built from 14 years of hands-on deep-sea port operations in the Cai Mep area, Vietnam.
 
 ## Positioning & Core Scope
-- **Domain:** Maritime Port Operations, Ship-to-Shore (STS/QC) Container Handling, OOG & Project Cargo Rigging, and Below-the-Hook Lifting Plans.
-- **Physics & Engineering Core:** Quarantined SI-unit calculation engine running real-time 60 Hz multibody rigid dynamics (Rapier3D WASM) and unilateral XPBD soft cable/sling dynamics, including 4-leg elastic CoG load split, sling angle factors, D/d sharp-edge derating, dry/wet friction, trailer air-ride/leaf-spring chassis suspension, and ISO 1161 twistlock interlocks.
-- **Maritime 3D Libraries:**
-  - **35 ISO 668 / ISO 6346 Container Codes (10 Families · 46 GLB variants):** Dry, High Cube, Reefer, Open-Top, Half-Height, Hard-Top, Flat Rack (collapsible/fixed), ISO Tank, Platform, Double Door, Open Side, and Pallet-Wide with 1:1 4-bay rear door markings, Mod-11 Check Digit decoder, dynamic CSC/ACEP plates, and IMDG Code placards.
-  - **6 QC / STS Spreader Equipment Families:** Twin-Lift (SL-TL65), Single-Lift (SL-SL41), Tandem 2×40ft / 4×20ft Quad-Lift (SL-TD100), Overheight Frame OHF +2.0m (SL-OHF50), Cargo Hook Beam with DIN 15402B Ramshorn Double Hook (SL-CHB65), and 8-Fall Headblock (SL-HB65) with Live Top-Down Force Chain.
-  - **Port Transport Fleet:** 18 Tractors & Adapters × 32 Semi-Trailers (Skeleton, Gooseneck, Flatbed, Lowbed, RGN, Tipper, Bomb Cart, 3-Piece Ro-Ro Gooseneck, SPMT) with 4-gate mechanical compatibility, 0 mm fifth-wheel kingpin coupling, and chassis suspension physics.
+- **Domain:** Maritime Port Operations, Ship-to-Shore (STS/QC) Container Handling, Out-of-Gauge (OOG) & Project Cargo Rigging, and Below-the-Hook Lifting Safety.
+- **True 1:1 Maritime 3D Libraries:**
+  - **35 ISO 668 / ISO 6346 Container Codes (10 Families · 46 GLB variants):** Dry, High Cube, Reefer, Open-Top, Half-Height, Hard-Top, Flat Rack, ISO Tank, Platform, Double Door, Open Side, and Pallet-Wide with 1:1 rear door markings, ISO 1161 corner castings, CSC plates, and IMDG dangerous goods placards.
+  - **6 QC / STS Spreader Equipment Families:** Twin-Lift (SL-TL65), Single-Lift (SL-SL41), Tandem 2×40ft / 4×20ft Quad-Lift (SL-TD100), Overheight Frame OHF +2.0m (SL-OHF50), Cargo Hook Beam with DIN 15402B Ramshorn Double Hook (SL-CHB65), and 8-Fall Headblock (SL-HB65).
+  - **Port Transport Fleet:** 1:1 port tractor-trailers with ISO 1161 corner twistlocks and realistic suspension response to container weight.
+- **Interactive Weight-Responsive Motion:** Lifting motions, cable sag, off-center tilt, and trailer suspension react naturally to real load weight for Engineering Reference Calculation and visual safety training.
 
-## Author & Domain Authority (E-E-A-T)
+## About the Author
 - **Creator:** Lê Việt Phương (Le Viet Phuong)
-- **Role:** Maritime & Deep-Water Port Operations Specialist / Creator of SafeLift3D
-- **Operational Background:** 14 years of hands-on deep-water container terminal operations experience at CMIT (Cai Mep International Terminal, Vietnam), translating real quay-crane, container yard, twistlock safety, and OOG/Project Cargo workflows into interactive 3D engineering simulation.
+- **Role:** Maritime & Deep-Sea Port Operations Specialist / Creator of SafeLift3D
+- **Operational Background:** 14 years of hands-on work in the deep-sea port area of Cai Mep, Vietnam — covering quay crane operations, container yard organization, and out-of-gauge / project cargo handling. Built as an independent, approachable 3D reference and free learning hub for students and maritime practitioners.
 
 ## Public URL Map
 - English Home: https://safelift3d.com/
 - Vietnamese Home: https://safelift3d.com/vi/
 - Free 3D Rigging Studio: https://safelift3d.com/app/
-- Public 2D/3D Maritime Knowledge Hub (EN): https://safelift3d.com/academy/
+- Public 3D Maritime Knowledge Hub (EN): https://safelift3d.com/academy/
 - Cẩm Nang Học Thuật Dưới Móc Cẩu (VI): https://safelift3d.com/vi/cam-nang/
 - 3D Sample Lifting Plans (EN): https://safelift3d.com/gallery/
 - Thư Viện Mẫu 3D (VI): https://safelift3d.com/vi/thu-vien-mau/
@@ -35,4 +35,4 @@
   - https://safelift3d.com/vi/cong-cu/kiem-tra-lech-trong-tam-cog/
 
 ## Engineering Reference Disclaimer
-All calculations and 3D physics simulations in SafeLift3D are provided strictly as **Engineering Reference Calculations** based on general mechanics principles for preliminary lift planning, training, and visualization. They do not claim third-party standard certification and must always be verified against manufacturer rigging certificates, crane load charts, site conditions, and approved by a qualified Appointed Person before execution.
+All calculations and 3D simulations in SafeLift3D are provided strictly for **Engineering Reference Calculation** and safe lifting training. They do not claim third-party certification and do not replace formal on-site engineering review, manufacturer load charts, or approval by a qualified Appointed Person.

@@ -6,6 +6,7 @@ import { GLOSSARY_ITEMS } from './glossary_data.js';
 import { renderAcademyDiagramSvg } from './academy_svg_diagrams.js';
 import { buildLaunch3dUrl } from '../seo/mini_tools_engine.js';
 import { renderDisclaimerHtml } from '../core/EngineeringDisclaimer.js';
+import { renderStsOverviewSectionHtml, renderCargoFamilyFilterBar } from './academy_sts_overview_cards.js';
 
 export function resolveCargoFamilyId(item) {
   if (!item?.isoCode) return 'project';
@@ -99,40 +100,29 @@ export function filterAcademyItems(tab, query, lang = 'vi', cargoFamily = 'all')
   return list.filter((item) => JSON.stringify(item).toLowerCase().includes(q));
 }
 
-function renderCargoFamilyFilterBar(activeFamily, isEn) {
-  const pills = [
-    { id: 'all', icon: '🗂️', label: isEn ? 'All (23)' : 'Tất cả (23)' },
-    ...ISO_FAMILIES.map((f) => ({
-      id: f.id, icon: f.icon, label: `${isEn ? f.labelEn : f.labelVi} (${f.codes.length})`
-    })),
-    { id: 'project', icon: '⚡', label: isEn ? 'Project Cargo (8)' : 'Hàng Dự Án (8)' }
-  ];
-  const btns = pills.map((p) => {
-    const on = p.id === activeFamily;
-    const style = on
-      ? 'padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f5c518;color:#0f172a;border:1px solid #fde047;'
-      : 'padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;background:#0f172a;color:#cbd5e1;border:1px solid #334155;';
-    return `<button type="button" data-academy-cargo-family="${p.id}" style="${style}">${p.icon} ${esc(p.label)}</button>`;
-  }).join('');
-  return `<div data-academy-cargo-filter style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;padding:10px;border-radius:12px;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.2);">${btns}</div>`;
-}
-
 export function mountAcademyHub(rootEl, lang = 'vi') {
   if (!rootEl) return;
   const isEn = lang === 'en';
-  let activeTab = 'gear';
+  let activeTab = (typeof window !== 'undefined' && window.location?.hash === '#sts') ? 'sts' : 'gear';
+  let pendingStsFleet = 'twin_sts';
   let searchQuery = '';
   let activeCargoFamily = 'all';
   let stsLabHandle = null;
   let stsLabToken = 0;
 
   const gridEl = rootEl.querySelector('[data-academy-grid]');
+  const stsOverviewEl = rootEl.querySelector('[data-academy-sts-overview]');
   const countEl = rootEl.querySelector('[data-academy-count]');
   const searchEl = rootEl.querySelector('[data-academy-search]');
   const disclaimerEl = rootEl.querySelector('[data-academy-disclaimer]');
   const tabBtns = Array.from(rootEl.querySelectorAll('[data-academy-tab]'));
 
   if (disclaimerEl) disclaimerEl.innerHTML = renderDisclaimerHtml(lang);
+  const syncTabButtons = () => tabBtns.forEach((b) => {
+    const on = (b.dataset.academyTab || 'gear') === activeTab;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 
   const destroyStsLab = () => {
     stsLabToken += 1;
@@ -141,14 +131,19 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
     stsLabHandle = null;
   };
   const render = () => {
+    syncTabButtons();
+    if (stsOverviewEl) {
+      stsOverviewEl.innerHTML = activeTab === 'sts' ? '' : renderStsOverviewSectionHtml(lang);
+    }
     if (activeTab === 'sts') {
       if (countEl) countEl.textContent = isEn ? 'Interactive 3D QC/STS Spreader Lab (ISO 668 / 1161)' : 'Phòng thí nghiệm Ngáng QC/STS 3D (ISO 668 / 1161)';
       if (!gridEl) return;
       destroyStsLab();
       const myToken = stsLabToken;
+      const startFleet = pendingStsFleet;
       gridEl.innerHTML = `<div class="academy-empty">${isEn ? 'Loading 3D STS Spreader Lab...' : 'Đang nạp mô phỏng 3D Ngáng QC/STS...'}</div>`;
       import('./academy_sts_lab.js').then(({ mountAcademyStsLab }) => {
-        if (myToken === stsLabToken && activeTab === 'sts') stsLabHandle = mountAcademyStsLab(gridEl, lang);
+        if (myToken === stsLabToken && activeTab === 'sts') stsLabHandle = mountAcademyStsLab(gridEl, lang, { initialFleet: startFleet });
       }).catch((err) => {
         console.error('❌ [ACADEMY - mountAcademyStsLab]:', err);
         if (myToken === stsLabToken) gridEl.innerHTML = `<div class="academy-empty">${isEn ? 'Could not initialize 3D STS Lab.' : 'Không thể khởi tạo 3D Ngáng STS.'}</div>`;
@@ -163,7 +158,7 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
         : `Đang hiển thị ${items.length} bài học tham chiếu`;
     }
     if (!gridEl) return;
-    const filterBar = activeTab === 'cargo' ? renderCargoFamilyFilterBar(activeCargoFamily, isEn) : '';
+    const filterBar = activeTab === 'cargo' ? renderCargoFamilyFilterBar(ISO_FAMILIES, activeCargoFamily, isEn) : '';
     if (!items.length) {
       gridEl.innerHTML = `${filterBar}<div class="academy-empty">${
         isEn
@@ -192,13 +187,17 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.academyTab || 'gear';
-      tabBtns.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
       render();
     });
+  });
+
+  stsOverviewEl?.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('[data-open-sts-fleet]');
+    if (!btn) return;
+    pendingStsFleet = btn.getAttribute('data-open-sts-fleet') || 'twin_sts';
+    activeTab = 'sts';
+    render();
+    gridEl?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   });
 
   if (searchEl) {

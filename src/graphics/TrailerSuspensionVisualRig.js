@@ -86,6 +86,8 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
 
   let linkedTwistlocks = [];
   let lockRefOffsetY = 0;
+  let maxFrontDropM = Infinity;
+  let frontLeverZM = Math.max(2.5, Math.min(5.6, maxSprungExtentZ * 0.78));
   const baseLockYs = new WeakMap();
 
   const bindTwistlockNodes = (nodes = [], { relativeToInitial = false } = {}) => {
@@ -98,12 +100,24 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   };
 
   const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad, rollRad = suspState.rollRad) => {
-    // Hard physical concrete floor stop: heave + pitch + roll NEVER push low bumper/chassis below Y = 0
-    const effPitch = Math.max(-0.035, Math.min(0.035, Number(pitchRad) || 0));
+    // Hard physical concrete floor stop + tractor fifth-wheel front-drop clearance guard
+    let effPitch = Math.max(-0.035, Math.min(0.035, Number(pitchRad) || 0));
     const effRoll = Math.max(-0.04, Math.min(0.04, Number(rollRad) || 0));
     const tiltDropY = Math.abs(Math.sin(effPitch)) * maxSprungExtentZ + Math.abs(Math.sin(effRoll)) * maxSprungExtentX;
     const minAllowedOffset = tiltDropY - safeMinSprungY + 0.004;
-    const clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
+    let clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
+    if (Number.isFinite(maxFrontDropM)) {
+      const zRef = Math.max(2.5, maxSprungExtentZ);
+      const frontDeltaY = clampedY - zRef * Math.sin(effPitch);
+      if (frontDeltaY < -maxFrontDropM) {
+        const liftNeeded = (-maxFrontDropM) - frontDeltaY;
+        const maxNoRisePitch = clampedY < 0 ? Math.max(0, (-clampedY) / zRef) : 0;
+        const pitchCorr = Math.min(0.018, maxNoRisePitch, liftNeeded / zRef);
+        effPitch = Math.max(-0.035, effPitch - pitchCorr);
+        const remDeltaY = clampedY - zRef * Math.sin(effPitch);
+        if (remDeltaY < -maxFrontDropM) clampedY = Math.min(0, clampedY + (-maxFrontDropM - remDeltaY));
+      }
+    }
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
     chassisSprungGroup.position.y = clampedY;
@@ -114,6 +128,12 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
       if (!n?.position) continue;
       n.position.y = (baseLockYs.get(n) ?? n.position.y) + (clampedY - lockRefOffsetY);
     }
+  };
+
+  const setFrontClearanceCap = (dropLimitM = Infinity, leverZ = null) => {
+    maxFrontDropM = Number.isFinite(dropLimitM) ? Math.max(0, dropLimitM) : Infinity;
+    if (Number.isFinite(leverZ) && leverZ > 1.0) frontLeverZM = leverZ;
+    applyPose(suspState.offsetY, suspState.pitchRad, suspState.rollRad);
   };
 
   const setLoadT = (loadT, loadOpts = {}) => {
@@ -153,6 +173,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     state: suspState,
     getSupportTopY: () => (Number(opts.baseSupportY) || 1.45) + suspState.heaveY,
     bindTwistlockNodes,
+    setFrontClearanceCap,
     setLoadT,
     setCombinedLoad,
     step,

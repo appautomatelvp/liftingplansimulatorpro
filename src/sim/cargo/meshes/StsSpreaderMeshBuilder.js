@@ -15,9 +15,13 @@ function resolveActiveFleet(state) {
 }
 
 function resolveActiveMode(state, ft) {
-  if (state?.stsIsoMode) return normalizeStsSizeMode(state.stsIsoMode);
-  if (state?.stsTwinLift) return '2x20ft_cell';
-  return normalizeStsSizeMode(ft || state?.stsSizeFt || 40);
+  const onTrailer = Boolean(state?.transportMode && state.transportMode !== 'none');
+  const raw = state?.stsIsoMode
+    ? normalizeStsSizeMode(state.stsIsoMode)
+    : (state?.stsTwinLift ? '2x20ft_cell' : normalizeStsSizeMode(ft || state?.stsSizeFt || 40));
+  // ISO 668 / ISO 1161: Twin-Lift 2x20ft seated on a 40ft/45ft chassis MUST lock 76mm cell gap (12.192m outer envelope)
+  if (onTrailer && (raw === '2x20ft_sep' || state?.stsTwinLift)) return '2x20ft_cell';
+  return raw;
 }
 
 function buildTandemCompanionLane(THREE, targets, cargoH) {
@@ -77,7 +81,8 @@ export function buildStsSpreaderMeshes(deps) {
   const { halfX, halfZ, ft } = fit;
   const fleet = resolveActiveFleet(state);
   const isoMode = resolveActiveMode(state, ft);
-  const twinGap = Math.max(0.076, Math.min(1.600, Number(state?.stsTwinGapM) || 0.400));
+  const onTrailer = Boolean(state?.transportMode && state.transportMode !== 'none');
+  const twinGap = onTrailer ? 0.076 : Math.max(0.076, Math.min(1.600, Number(state?.stsTwinGapM) || 0.400));
   const tandemGap = Math.max(0.120, Math.min(1.600, Number(state?.stsTandemGapM) || 0.400));
   const targets = computeStsTargets(fleet, isoMode, twinGap, tandemGap);
 
@@ -100,7 +105,7 @@ export function buildStsSpreaderMeshes(deps) {
   };
 
   let suite = spreaderRootGroup.userData?.stsSuiteHandle || null;
-  if (suite && suite.group) {
+  if (suite && suite.group && !suite._disposed) {
     suite.setState(cfg, true);
   } else {
     const handle = createIsoStsSpreader({ ...cfg, seated: !cableHang, withHeadblock: true });
@@ -114,7 +119,9 @@ export function buildStsSpreaderMeshes(deps) {
   syncTandemCompanionLane(THREE, suite.group, fleet, targets, state?.H);
 
   suite.group.traverse((o) => {
-    if (!o.isMesh || o.userData.memberId === 'spreader_main') return;
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    if (o.userData.memberId === 'spreader_main') return;
     o.userData.gearKind = 'member';
     o.userData.memberId = 'spreader_main';
     o.userData.memberBody = true;
@@ -159,5 +166,8 @@ export function buildStsSpreaderMeshes(deps) {
       const pt = lugsLocal.find((p) => p.xSide === sx && p.zSide === sz) || lugsLocal[idx];
       addJointShackle(pt.x, pt.y, pt.z, 'spreader_main', { role: 'leg', index: idx });
     });
+  }
+  if (typeof window !== 'undefined' && state?.transportMode && state.transportMode !== 'none') {
+    window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.visuals?.refreshForCargoMode?.({ THREE, scene: window.sceneRenderer?.scene, state });
   }
 }

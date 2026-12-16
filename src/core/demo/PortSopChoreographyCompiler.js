@@ -1,6 +1,22 @@
-// @purpose: Trình biên dịch Quy trình Nghiệp vụ Cảng SOP thuần SI (tự động sinh các pha tNorm∈[0,1] khớp 100% tập tính Cargo/Rigging/Trailer/Weight Feel — 0 DOM, 0 Three.js)
+// @purpose: Trình biên dịch Quy trình Nghiệp vụ Cảng SOP 8 Hồi thuần SI khớp Beat-Grid & Pre-Roll đón đầu quán tính cơ học (0 DOM, 0 Three.js)
+import {
+  MEASURED_TRACK_SPEC,
+  MECHANICAL_PRE_ROLL_SEC,
+  getScaledMusicalActs,
+  computePreRollTriggerSec,
+  snapToNearestStrongBeat
+} from './DemoBeatGridSpec.js';
 
-const DEFAULT_DURATION_SEC = 165.0;
+const DEFAULT_DURATION_SEC = MEASURED_TRACK_SPEC.durationSec;
+
+function resolveMechanicalLeadSec(actionType) {
+  if (/APPROACH_WITH_FLIPPERS|FLIPPER/i.test(actionType)) return MECHANICAL_PRE_ROLL_SEC.flippers;
+  if (/STS_LOCK|SOURCE_UNLOCK|TARGET_LOCK/i.test(actionType)) return MECHANICAL_PRE_ROLL_SEC.twistlock;
+  if (/CHECK_LIFT/i.test(actionType)) return MECHANICAL_PRE_ROLL_SEC.checkLiftBrake;
+  if (/JAMMED_CORNER/i.test(actionType)) return MECHANICAL_PRE_ROLL_SEC.jammedCornerClimax;
+  if (/WIND_AND_CABLE/i.test(actionType)) return MECHANICAL_PRE_ROLL_SEC.cableDropClimax;
+  return 0;
+}
 
 const ph = (id, actIndex, weight, actionType, cameraShot, captionVi, captionEn, params = {}) => (
   { id, actIndex, weight: Math.max(0.4, weight), actionType, cameraShot, captionVi, captionEn, params }
@@ -179,17 +195,25 @@ export function compilePortDemoChoreography(traits, totalDurationSec = DEFAULT_D
       ? buildStsBranchesPhases(traits)
       : buildFlexibleRiggingPhases(traits));
 
+  const scaledActs = getScaledMusicalActs(dur);
   const totalW = rawPhases.reduce((s, p) => s + p.weight, 0) || 1;
   let acc = 0;
   const phases = rawPhases.map((p) => {
     const tNormStart = acc / totalW;
     acc += p.weight;
     const tNormEnd = Math.min(1, acc / totalW);
+    const tStartRaw = +(tNormStart * dur).toFixed(2);
+    const targetBeatSec = snapToNearestStrongBeat(tStartRaw, dur);
+    const preRollLeadSec = resolveMechanicalLeadSec(p.actionType);
+    const preRollTriggerSec = computePreRollTriggerSec(targetBeatSec, preRollLeadSec);
+    const musicalAct = scaledActs[Math.max(0, Math.min(scaledActs.length - 1, p.actIndex))] || scaledActs[0];
     return Object.freeze({
-      id: p.id, actIndex: p.actIndex, actionType: p.actionType, cameraShot: p.cameraShot,
+      id: p.id, actIndex: p.actIndex, musicalActId: musicalAct.actId,
+      actionType: p.actionType, cameraShot: p.cameraShot,
       captionVi: p.captionVi, captionEn: p.captionEn, params: Object.freeze({ ...p.params }),
       tNormStart: +tNormStart.toFixed(4), tNormEnd: +tNormEnd.toFixed(4),
-      tStart: +(tNormStart * dur).toFixed(2), tEnd: +(tNormEnd * dur).toFixed(2)
+      tStart: tStartRaw, tEnd: +(tNormEnd * dur).toFixed(2),
+      targetBeatSec, preRollLeadSec, preRollTriggerSec
     });
   });
 

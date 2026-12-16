@@ -172,13 +172,15 @@ export function snapTwistlockToTrailerBolster(THREE, {
   };
 }
 
-/** Convenience wrapper returning all 4 SSOT placements for a trailer rig. */
-export function computeRigTwistlockPlacements({ rig, cargoL, isoCode = '', isIsoContainer = true } = {}) {
+/** Convenience wrapper returning all active SSOT placements (4 standard or 8 Twin-Lift ISO 1161) for a trailer rig. */
+export function computeRigTwistlockPlacements({ rig, cargoL, isoCode = '', isIsoContainer = true, stsTwinLift = false, twinGapM = 0.076 } = {}) {
   return resolveActiveTwistlockPlacements({
     trailer: rig?.trailer || null,
     rigTransform: rig?.transform || null,
     cargoL,
     isoCode,
-    isIsoContainer
+    isIsoContainer,
+    stsTwinLift,
+    twinGapM
   });
 }

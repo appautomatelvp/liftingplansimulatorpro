@@ -180,23 +180,49 @@ export function sampleStsSpreaderDockSequence(uRaw, opts = {}) {
   const u = clamp(Number(uRaw) || 0, 0, 1);
   const misX = Number.isFinite(opts.misalignX) ? Number(opts.misalignX) : 0.09;
   const misZ = Number.isFinite(opts.misalignZ) ? Number(opts.misalignZ) : -0.06;
+  const startH = Number.isFinite(opts.startHeightAboveRoofM) ? Math.max(0, Number(opts.startHeightAboveRoofM)) : 1.65;
+
+  // v8.7.2: Real Quay Crane SOP: raise clear & fold flippers DOWN (180°->0°) -> guide & seat flush -> LOCK -> ONLY THEN retract flippers UP (0°->180°)!
+  if (startH < 0.12) {
+    const hoverH = 1.35;
+    if (u <= 0.28) {
+      const s = quinticS5(u / 0.28);
+      return { u, phase: 'sts_dock_approach', heightAboveRoofM: startH + (hoverH - startH) * s, offsetX: (misX * s) || 0, offsetZ: (misZ * s) || 0, flippersDeg: 180 * (1 - s), locked: false, landed: false, cameraHint: 'TWISTLOCK_MACRO' };
+    }
+    if (u <= 0.56) {
+      const s = quinticS5((u - 0.28) / 0.28);
+      return { u, phase: 'sts_dock_rehoist_align', heightAboveRoofM: hoverH + (0.25 - hoverH) * s, offsetX: misX * (1 - s), offsetZ: misZ * (1 - s), flippersDeg: 0, locked: false, landed: false, cameraHint: 'TWISTLOCK_MACRO' };
+    }
+    if (u <= 0.76) {
+      const s = creepEaseOut((u - 0.56) / 0.20);
+      return { u, phase: 'sts_dock_seat', heightAboveRoofM: 0.25 * (1 - s), offsetX: 0, offsetZ: 0, flippersDeg: 0, locked: false, landed: u >= 0.72, cameraHint: 'TOUCHDOWN_PRECISION' };
+    }
+    if (u <= 0.86) {
+      return { u, phase: 'sts_dock_lock', heightAboveRoofM: 0, offsetX: 0, offsetZ: 0, flippersDeg: 0, locked: true, landed: true, cameraHint: 'TWISTLOCK_MACRO' };
+    }
+    const p = (u - 0.86) / 0.14;
+    return { u, phase: 'sts_dock_lock_stow', heightAboveRoofM: 0, offsetX: 0, offsetZ: 0, flippersDeg: 180 * quinticS5(p), locked: true, landed: true, cameraHint: 'TWISTLOCK_MACRO' };
+  }
 
   if (u <= 0.32) {
     const s = creepEaseOut(u / 0.32);
-    return { u, phase: 'sts_dock_approach', heightAboveRoofM: 1.60 + (0.15 - 1.60) * s, offsetX: misX, offsetZ: misZ, flippersDeg: 0, locked: false, cameraHint: 'TWISTLOCK_MACRO' };
+    return { u, phase: 'sts_dock_approach', heightAboveRoofM: startH + (0.15 - startH) * s, offsetX: misX * (1 - s * 0.2), offsetZ: misZ * (1 - s * 0.2), flippersDeg: 0, locked: false, landed: false, cameraHint: 'TWISTLOCK_MACRO' };
   }
   if (u <= 0.58) {
     const p = (u - 0.32) / 0.26;
     const h = p < 0.45 ? (0.15 + 0.32 * quinticS5(p / 0.45)) : 0.47;
     const alignS = p < 0.35 ? 0 : quinticS5((p - 0.35) / 0.65);
-    return { u, phase: 'sts_dock_rehoist_align', heightAboveRoofM: h, offsetX: misX * (1 - alignS), offsetZ: misZ * (1 - alignS), flippersDeg: 0, locked: false, cameraHint: 'TWISTLOCK_MACRO' };
+    return { u, phase: 'sts_dock_rehoist_align', heightAboveRoofM: h, offsetX: misX * 0.8 * (1 - alignS), offsetZ: misZ * 0.8 * (1 - alignS), flippersDeg: 0, locked: false, landed: false, cameraHint: 'TWISTLOCK_MACRO' };
   }
-  if (u <= 0.82) {
-    const s = creepEaseOut((u - 0.58) / 0.24);
-    return { u, phase: 'sts_dock_seat', heightAboveRoofM: 0.47 * (1 - s), offsetX: 0, offsetZ: 0, flippersDeg: 0, locked: false, cameraHint: 'TOUCHDOWN_PRECISION' };
+  if (u <= 0.78) {
+    const s = creepEaseOut((u - 0.58) / 0.20);
+    return { u, phase: 'sts_dock_seat', heightAboveRoofM: 0.47 * (1 - s), offsetX: 0, offsetZ: 0, flippersDeg: 0, locked: false, landed: u >= 0.74, cameraHint: 'TOUCHDOWN_PRECISION' };
   }
-  const p = (u - 0.82) / 0.18;
-  return { u, phase: 'sts_dock_lock_stow', heightAboveRoofM: 0, offsetX: 0, offsetZ: 0, flippersDeg: 180 * quinticS5(p), locked: true, cameraHint: 'TWISTLOCK_MACRO' };
+  if (u <= 0.88) {
+    return { u, phase: 'sts_dock_lock', heightAboveRoofM: 0, offsetX: 0, offsetZ: 0, flippersDeg: 0, locked: true, landed: true, cameraHint: 'TWISTLOCK_MACRO' };
+  }
+  const p = (u - 0.88) / 0.12;
+  return { u, phase: 'sts_dock_lock_stow', heightAboveRoofM: 0, offsetX: 0, offsetZ: 0, flippersDeg: 180 * quinticS5(p), locked: true, landed: true, cameraHint: 'TWISTLOCK_MACRO' };
 }
 
 export function sampleStsSpreaderReleaseSequence(uRaw) {

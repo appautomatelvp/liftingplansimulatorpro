@@ -8,11 +8,11 @@ import { buildStsLabToAppUrl, renderStsLabHtml, syncStsLabUi } from './academy_s
 
 export { buildStsLabToAppUrl };
 
-export function mountAcademyStsLab(hostEl, lang = 'vi') {
+export function mountAcademyStsLab(hostEl, lang = 'vi', opts = {}) {
   if (!hostEl || typeof document === 'undefined') return { destroy: () => {} };
   const isEn = lang === 'en';
   const state = {
-    fleet: 'twin_sts', mode: '40ft', isoCode: '42G1', paintHex: 'auto', autoContrast: true, multiColor: true,
+    fleet: opts?.initialFleet || 'twin_sts', mode: '40ft', isoCode: '42G1', paintHex: 'auto', autoContrast: true, multiColor: true,
     twinGap: 0.400, tandemGap: 0.400,
     locked: true, landed: true, showHeadblock: true, showRopes: true,
     showCargo: true, showGhostISO: false, showCellGuide: false,

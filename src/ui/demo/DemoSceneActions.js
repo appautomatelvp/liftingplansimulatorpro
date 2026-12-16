@@ -18,18 +18,8 @@ function setInputVal(id, value, ev = 'input') {
   if (ev !== 'change') el.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 }
-function setCheckbox(id, checked) {
-  const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-  if (!el) return false;
-  if (Boolean(el.checked) !== Boolean(checked)) { el.checked = Boolean(checked); el.dispatchEvent(new Event('change', { bubbles: true })); }
-  return true;
-}
-function setToggleButton(id, wantActive) {
-  const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-  if (!el) return false;
-  if (el.classList.contains('active') !== Boolean(wantActive)) el.click();
-  return true;
-}
+function setCheckbox(id, checked) { const el = typeof document !== 'undefined' ? document.getElementById(id) : null; if (!el) return false; if (Boolean(el.checked) !== Boolean(checked)) { el.checked = Boolean(checked); el.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
+function setToggleButton(id, wantActive) { const el = typeof document !== 'undefined' ? document.getElementById(id) : null; if (!el) return false; if (el.classList.contains('active') !== Boolean(wantActive)) el.click(); return true; }
 
 export function selectLiveCablesForCut({ phy, state, preferTier = 'lower', cutAllTier = false } = {}) {
   const live = [];
@@ -115,6 +105,11 @@ export function createDemoSceneActions(runtime = null) {
 
   const cutNextLiveCable = (preferTier = 'lower', { cutAllTier = false, shake = 0.32, fractureOn, clearFirst, allowCutOnOpenPad = false } = {}) => {
     const st = getState(), phy = getPhy();
+    if (st?.beamType === 'container_spreader' && (st.stsAttachMode || 'direct') !== 'cable') {
+      getWin()?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.triggerBlockedPulse?.('B', st?.lang === 'en');
+      if (phy) phy._stsFaultDrillActive = true;
+      return { cut: false, stsFamilyFault: 'jammed_twistlock_imbalance', cutList: [] };
+    }
     if (isTransportScenarioActive(st) && !(allowCutOnOpenPad && phy?._demoOnSafeOpenPad)) return { cut: false, skippedTransportSafety: true, cutList: [] };
     if (clearFirst) clearAllTechOverlays();
     if (!st && !phy) return { cut: false, cutList: [] };
@@ -133,13 +128,13 @@ export function createDemoSceneActions(runtime = null) {
     return { cut: true, cutList };
   };
 
-  const healAndResetRigPreservingCargo = () => {
+  const healAndResetRigPreservingCargo = ({ preservePositions = false } = {}) => {
     transitions.cancelAll();
     const st = getState(), phy = getPhy(), w = getWin();
-    healAllBrokenCablesAndResetFlags({ state: st, phy });
-    if (phy) phy.damagePct = 0;
+    healAllBrokenCablesAndResetFlags({ state: st, phy, preservePositions });
+    if (phy) { phy.damagePct = 0; phy._stsFaultDrillActive = false; }
     w?.SafeLiftDestructionFx?.reset?.(); w?.SafeLiftStructuralDamage?.reset?.(); w?.SafeLiftUnifiedPhysics?.reset?.();
-    if (typeof w?.resetToInitialPreLiftState === 'function') w.resetToInitialPreLiftState();
+    if (!preservePositions && typeof w?.resetToInitialPreLiftState === 'function') w.resetToInitialPreLiftState();
   };
 
   const captureWorkspaceSnapshot = ({ camera = null, controls = null } = {}) => {
@@ -217,14 +212,19 @@ export function createDemoSceneActions(runtime = null) {
       case 'trialLift': case 'trialLiftSmooth': setOverlays(params); transitions.startHoistSCurve('trialLift', params); break;
       case 'setWeatherAndSway': setWeather(params); if (params.sway && !isTransportScenarioActive(getState())) clickEl('#btn-swing-test'); break;
       case 'cutDynamicCable': cutNextLiveCable(params.preferTier || 'lower', params); break;
-      case 'safeRecoveryLift':
-        setProjection(false); healAndResetRigPreservingCargo();
-        if (getState()) { getState().cogX = 0; getState().cargoYawDeg = 0; }
+      case 'safeRecoveryLift': {
+        const stRec = getState(), isStsDirRec = stRec?.beamType === 'container_spreader' && (stRec.stsAttachMode || 'direct') !== 'cable';
+        setProjection(false); healAndResetRigPreservingCargo({ preservePositions: isStsDirRec });
+        if (stRec) { stRec.cogX = 0; stRec.cargoYawDeg = 0; stRec.poseLock = false; }
         if (getPhy()) getPhy()._demoOnSafeOpenPad = false;
         setWeather(params); setOverlays(params);
-        if (params.relockRigId && isTransportScenarioActive(getState())) executeTransportDemoAction('transportRelockTwistlocks', { rigId: params.relockRigId }, { state: getState(), phy: getPhy(), transitions, win: getWin() });
+        if (isStsDirRec) {
+          if (params.relockRigId && isTransportScenarioActive(stRec)) executeTransportDemoAction('transportRelockTwistlocks', { rigId: params.relockRigId }, { state: stRec, phy: getPhy(), transitions, win: getWin() });
+          transitions.startStsSmoothRecovery?.({ durSec: 2.8 });
+        } else if (params.relockRigId && isTransportScenarioActive(stRec)) executeTransportDemoAction('transportRelockTwistlocks', { rigId: params.relockRigId }, { state: stRec, phy: getPhy(), transitions, win: getWin() });
         else transitions.startHoistSCurve('trialLift');
         break;
+      }
       case 'outroCraneOut': setOverlays(params); setWeather(params); break;
       default: break;
     }
@@ -233,7 +233,7 @@ export function createDemoSceneActions(runtime = null) {
 
   return {
     execute, clearAllTechOverlays, applyTimeLapseAt: applyTimeLapseAtmosphere, cutNextLiveCable,
-    stepTransitions: (dt) => transitions.step(dt),
+    stepTransitions: (dt) => transitions.step(dt), cancelTransitions: () => transitions.cancelAll(),
     getActiveCameraPresetOverride: () => transitions.getCameraPresetOverride?.() || null,
     getActiveMotionPhase: () => transitions.getMotionPhase?.() || 'idle',
     captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot,

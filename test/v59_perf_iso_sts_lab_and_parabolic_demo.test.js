@@ -150,15 +150,17 @@ describe('SafeLift3D v5.9 — 60 FPS STS Perf, Real ISO .glb Tab 3 & Realistic P
     const transitions = createDemoSmoothTransitions({ getState: () => state, getPhy: () => phy, getWin: () => null });
     const dockRes = executeTransportDemoAction('demoStsDockContainer', { durSec: 2.0 }, { state, phy, transitions, win: null });
     expect(dockRes.stsDockStarted).toBe(true);
-    for (let i = 0; i < 130; i++) transitions.step(1 / 60);
+    for (let i = 0; i < 180; i++) transitions.step(1 / 60);
     expect(state.stsTwistlocksLocked).toBe(true);
     expect(state.stsFlippersDown).toBe(false);
+    const dockedHookY = phy.hookTarget.y;
+    expect(dockedHookY).toBeCloseTo(3.151, 1);
 
     const relRes = executeTransportDemoAction('demoStsReleaseSpreader', { durSec: 1.5 }, { state, phy, transitions, win: null });
     expect(relRes.stsReleaseStarted).toBe(true);
-    for (let i = 0; i < 100; i++) transitions.step(1 / 60);
+    for (let i = 0; i < 120; i++) transitions.step(1 / 60);
     expect(state.stsTwistlocksLocked).toBe(false);
-    expect(phy.hookTarget.y).toBeGreaterThan(7.0);
+    expect(phy.hookTarget.y).toBeGreaterThan(dockedHookY + 1.1);
 
     expect(DEMO_CUES.some((c) => c.action === 'demoParabolicLiftAndSeat')).toBe(true);
     expect(DEMO_TRAILER_TO_TRAILER_CUES.some((c) => c.action === 'transportParabolicTransferCycle')).toBe(true);

@@ -10,8 +10,11 @@ export function hydraulicEase(u) {
   return t > 0.82 ? (s + (1 - s) * 0.12 * ((t - 0.82) / 0.18)) : s;
 }
 
-function getStsSuite(win) {
-  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
+function getStsSuite(win, phy = null) {
+  const b0Grp = phy?.beams?.[0]?.group || null;
+  if (b0Grp?.userData?.stsSuiteHandle) return b0Grp.userData.stsSuiteHandle;
+  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup
+    || win?.sceneRenderer?.scene?.children?.find?.((o) => o?.userData?.stsSuiteHandle || o?.userData?.isoStsHandle) || null;
   return sg?.userData?.stsSuiteHandle || sg?.userData?.isoStsHandle || null;
 }
 
@@ -34,7 +37,7 @@ export function createDemoActuatorInterpolator({ getState, getPhy, getWin, audio
   const applyStsLive = ({ flippersDeg = null, locked = null, landed = null, swivelDeg = null } = {}) => {
     const st = getState?.();
     const win = getWin?.();
-    const suite = getStsSuite(win);
+    const suite = getStsSuite(win, getPhy?.());
     const patch = {};
     if (flippersDeg !== null) {
       currentFlipperDeg = flippersDeg;

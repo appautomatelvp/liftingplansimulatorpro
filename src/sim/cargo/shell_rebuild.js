@@ -363,13 +363,19 @@
         /** Twin-lift: two ISO 20ft dry vans end-to-end under a 40ft twin STS spreader.
          *  Separate meshes (not one fused hull) so cable-mode can pry the junction open —
          *  STS mid-beam centres are twistlock seats only, not cable eyes. */
-        function buildStsTwinTwentyVisual(H) {
+        function resolveTwinLiftGapM() {
+            const onTrailer = Boolean(state.transportMode && state.transportMode !== 'none');
+            if (onTrailer || state.stsIsoMode !== '2x20ft_sep') return 0.076;
+            return Math.max(0.076, Math.min(1.600, Number(state.stsTwinGapM) || 0.400));
+        }
+
+        function buildStsTwinTwentyVisual(H, gapM = 0.076) {
             const group = new THREE.Group();
             group.name = 'ISO_Twin_20ft_Pair';
             const cL = 6.058;
             const cW = 2.438;
             const cH = H || 2.591;
-            const gap = 0.076; // quay cell gap between ends
+            const gap = Math.max(0.076, Number(gapM) || 0.076);
             const halfSep = (cL + gap) * 0.5;
             [-1, 1].forEach((sx, idx) => {
                 const box = buildCargoMesh('container', cL, cW, cH);
@@ -430,9 +436,10 @@
                     : (lengthensFrom20 && has22g1 ? '|cad20L' : '|proc'));
             const ccKey = cargoType === 'custom_composed' ? `|cc:${state.customCargoRev || 0}` : '';
             const isoKey = `|${state.isoCode || ''}|${state.isoVariant || ''}`;
+            const twinGapM = twinLift ? resolveTwinLiftGapM() : 0.076;
             const meshKey = cargoType + '|' + L.toFixed(3) + '|' + W.toFixed(3) + '|' + H.toFixed(3)
                 + oogKey + isoKey + protoKey + ccKey
-                + (twinLift ? '|twin20' : '');
+                + (twinLift ? `|twin20:${twinGapM.toFixed(3)}` : '');
             if (!activeCargoVisual || activeCargoVisual.userData.meshKey !== meshKey) {
                 if (activeCargoVisual) cargoRootGroup.remove(activeCargoVisual);
                 const scars = cargoRootGroup.children.filter(ch => ch.name === 'impactScar');
@@ -451,7 +458,7 @@
                         activeCargoVisual.userData.customLugLocals = built.lugLocals;
                     } else {
                         activeCargoVisual = twinLift
-                            ? buildStsTwinTwentyVisual(H || 2.591)
+                            ? buildStsTwinTwentyVisual(H || 2.591, twinGapM)
                             : buildCargoMesh(cargoType, L, W, H);
                     }
                     activeCargoVisual.userData.meshKey = meshKey;
@@ -486,7 +493,8 @@
             if (cargoRootGroup) {
                 cargoRootGroup.userData.gearKind = 'cargo';
                 if (typeof GFX !== 'undefined' && GFX.stampCargoBrandPlate) {
-                    GFX.stampCargoBrandPlate(THREE, cargoRootGroup, { L, W, H });
+                    const isIso = Boolean(state?.isoCode || /^(iso|container|flatrack)/i.test(String(state?.cargoType || '')));
+                    GFX.stampCargoBrandPlate(THREE, cargoRootGroup, { L, W, H, isIsoContainer: isIso });
                 }
             }
             if (activeCargoVisual) {

@@ -428,10 +428,18 @@
         }
 
         function disposeBeamGroups() {
+            const cachedSts = typeof spreaderRootGroup !== 'undefined' ? spreaderRootGroup?.userData?.stsSuiteHandle : null;
+            const keepStsGroup = (state?.beamType === 'container_spreader' && cachedSts?.group && !cachedSts._disposed) ? cachedSts.group : null;
             (phy.beamGroups || []).forEach(g => {
+                if (keepStsGroup && keepStsGroup.parent === g) g.remove(keepStsGroup);
                 if (typeof scene !== 'undefined' && scene) scene.remove(g);
-                g.traverse(o => { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); });
+                g.traverse(o => { if (o !== keepStsGroup && o.geometry && o.geometry.dispose) o.geometry.dispose(); });
             });
+            if (cachedSts && !keepStsGroup && typeof spreaderRootGroup !== 'undefined' && spreaderRootGroup?.userData) {
+                cachedSts._disposed = true;
+                spreaderRootGroup.userData.stsSuiteHandle = null;
+                spreaderRootGroup.userData.isoStsHandle = null;
+            }
             phy.beamGroups = [];
             phy.beams = [];
             phy.cables = [];
@@ -859,6 +867,7 @@
             dyn.forEach(b => {
                 const g = new THREE.Group();
                 g.userData.beamId = b.id;
+                if (spreaderRootGroup?.userData?.stsSuiteHandle) { g.userData.stsSuiteHandle = spreaderRootGroup.userData.stsSuiteHandle; g.userData.isoStsHandle = spreaderRootGroup.userData.isoStsHandle; }
                 scene.add(g);
                 b.group = g;
                 phy.beamGroups.push(g);
@@ -1130,6 +1139,10 @@
 
         function clampBeamAboveCargoRoof(b) {
             if (!b || state.beamType === 'none') return;
+            // v8.7.1: STS Direct single transform authority — skip redundant depenetrate/visual-copy fighting
+            const isStsDirectNow = state.beamType === 'container_spreader'
+                && (typeof isStsDirectAttach === 'function' ? isStsDirectAttach() : (state.stsAttachMode || 'direct') !== 'cable');
+            if (isStsDirectNow) return;
             const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
             const rawFloorY = cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b);
             const mtMod = (typeof GFX !== 'undefined' && GFX.BeamPhysicsModules) ? GFX.BeamPhysicsModules : null;

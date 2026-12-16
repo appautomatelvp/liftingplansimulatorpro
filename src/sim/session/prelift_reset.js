@@ -874,7 +874,8 @@
             } else if (beamType === 'basket') {
                 horizU = Math.max(0.35, spanZ / 2);
             } else if (beamType === 'container_spreader') {
-                horizU = Math.max(0.35, Math.hypot(0.55, 0.35));
+                const stsCable = (state.stsAttachMode || 'direct') === 'cable';
+                horizU = stsCable ? Math.max(0.35, Math.hypot(spanX / 2, spanZ / 2)) : Math.max(0.35, Math.hypot(0.55, 0.35));
             } else if (beamType === 'frame' || customBeamMeshes[beamType]) {
                 horizU = Math.max(0.35, Math.hypot(spanX / 2, spanZ / 2));
             }
