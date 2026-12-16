@@ -1,14 +1,14 @@
 # 04 — KẾT QUẢ KIỂM ĐỊNH VẬT LÝ, HIỆU NĂNG & QA ĐANG CÒN HIỆU LỰC TRÊN HEAD
-> **Xuất tự động:** 2026-12-16 22:55 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `e1c3243` | **`[LOCK-01..06]` diff:** `0 file`
+> **Xuất tự động:** 2026-12-17 00:01 | **Nhánh:** `feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics` | **HEAD:** `f98d927` | **`[LOCK-01..06]` diff:** `0 file`
 
 ## 1. Báo cáo Cổng Vật Lý & Hiệu Năng Headless (`auto_memory/physics_report.md`)
-<!-- physics-gate: status=PASS commit=aaf32cc generated=2026-12-16T13:57:55.599Z -->
+<!-- physics-gate: status=PASS commit=f98d927 generated=2026-12-16T17:01:19.003Z -->
 # BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D (`npm run test:physics`)
 
-- **Commit:** `aaf32cc` · **Trạng thái cổng:** **✅ PASS**
-- **Ngày xuất:** 2026-12-16T13:57:55.599Z · **Tổng thời gian:** `33.88 s`
+- **Commit:** `f98d927` · **Trạng thái cổng:** **✅ PASS**
+- **Ngày xuất:** 2026-12-16T17:01:19.003Z · **Tổng thời gian:** `33.61 s`
 - **Máy đo:** `Intel(R) Core(TM) Ultra 5 225H` (14 luồng) · **Power plan:** `Balanced` · **Nguồn điện:** `AC (cắm sạc)` · Node `v24.14.0`
-- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.139` (giới hạn `<= 1.3`) · **CV p95:** `25.7%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 4.607 ms)
+- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.17` (giới hạn `<= 1.3`) · **CV p95:** `8.7%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 2.893 ms)
 - **Bộ đếm:** `0` lần INCONCLUSIVE liên tiếp trên commit này (giới hạn 3)
 
 ## 1. Cổng chức năng
@@ -18,30 +18,30 @@
 
 ## 2. Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60 s, substeps = 8, ngưỡng `<= 4 ms/frame` — KHÔNG ĐỔI)
 - **Cảnh:** `31` bodies, `8` joints — 2 trailers + 2 tractors + H-Beam + 6 XPBD cables + 20 shattered crate planks + 2 stacked containers
-- **Kết luận:** **PASS** · trung vị p95 = `3.005 ms` — trung vị p95 3.005 ms <= 4 ms; môi trường ồn nhưng vẫn đạt → PASS (đạt dù bị bất lợi)
+- **Kết luận:** **PASS** · trung vị p95 = `3.188 ms` — trung vị p95 3.188 ms <= 4 ms
 
 | Lượt | p50 (ms) | p95 (ms) | max (ms) | calib | CPU app khác (%) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 1.966 | 4.906 | 5.565 | 1.332 | 16.8 |
-| 2 | 1.554 | 2.85 | 3.819 | 1.139 | 17.5 |
-| 3 | 1.564 | 2.929 | 3.957 | 1.143 | 17.5 |
-| 4 | 1.526 | 3.005 | 3.911 | 1.138 | 21.2 |
-| 5 | 1.541 | 3.162 | 4.698 | 1.094 | 14.8 |
+| 1 | 1.59 | 3.055 | 4.321 | 1.218 | 14.6 |
+| 2 | 1.582 | 2.834 | 4.264 | 1.17 | 8.8 |
+| 3 | 1.56 | 3.481 | 4.689 | 1.227 | 3.7 |
+| 4 | 1.548 | 3.188 | 3.93 | 1.137 | 2.6 |
+| 5 | 1.574 | 3.48 | 6.573 | 1.126 | 6.1 |
 
 - **Chromium 1920×1080:** không thuộc `test:physics`. Đo riêng bằng `npm run test:perf:browser` trước khi merge (chế độ theo dõi, không chặn; baseline hiện tại `avg 52.2 FPS / p5 29.9 FPS`) → kết quả tại `auto_memory/perf_browser_report.md`.
 
 ## 3. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
 | Bài kiểm chứng giải tích | Kết quả | Thời gian |
 | :--- | :---: | :---: |
-| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 138 ms |
-| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 84 ms |
-| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 55 ms |
-| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 15 ms |
-| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 62 ms |
-| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 36 ms |
-| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 27 ms |
-| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 33 ms |
-| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 37 ms |
+| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 145 ms |
+| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 92 ms |
+| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 58 ms |
+| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 14 ms |
+| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 58 ms |
+| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 38 ms |
+| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 33 ms |
+| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 37 ms |
+| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 42 ms |
 
 ## 4. Lệnh tái hiện 1 chạm (`npm run replay <id>`)
 | Case ID | Mô tả kịch bản |
@@ -53,30 +53,30 @@
 | `holdout-1` | Holdout ẩn: 22G1 + Modular Spreader + gió bão mưa ướt |
 
 ### Phụ lục 1B — Theo dõi FPS Chromium `1920x1080` (`auto_memory/perf_browser_report.md`)
-<!-- perf-browser: status=XẤU HƠN BASELINE commit=e1c3243 generated=2026-12-16T15:49:15.308Z -->
+<!-- perf-browser: status=XẤU HƠN BASELINE commit=02c558d generated=2026-12-16T16:50:44.554Z -->
 # Đo hiệu năng Chromium 1920×1080 (`npm run test:perf:browser`) — CHẾ ĐỘ THEO DÕI (không chặn)
 
-- **Commit:** `e1c3243` · **Bắt đầu:** 2026-12-16T15:48:51.942Z · **Playwright:** PASS
+- **Commit:** `02c558d` · **Bắt đầu:** 2026-12-16T16:50:20.638Z · **Playwright:** PASS
 - **Máy:** `Intel(R) Core(TM) Ultra 5 225H` · power plan `Balanced` · nguồn `AC (cắm sạc)`
 - **Baseline hiện tại:** `avg 52.2 FPS / p5 29.9 FPS` (Pha 5F v8.2 — Chromium Intel Arc 1920×1080, workers=1 (2026-12-15)) · quy tắc: **không được xấu hơn baseline**
-- **Kết quả:** **XẤU HƠN BASELINE** — avg 45.9 < 52.2 FPS
-- **Số đo lần này:** `avg = 45.9 FPS` · `p5 = 29.9 FPS` · `frame p50 = 16.7 ms` · `frame p95 = 33.4 ms` (120 frames, 42G1 + H_Beam + trailer_to_trailer (2 trailers + 2 tractors) + live cut_1_leg Rapier+XPBD)
+- **Kết quả:** **XẤU HƠN BASELINE** — avg 46.5 < 52.2 FPS
+- **Số đo lần này:** `avg = 46.5 FPS` · `p5 = 29.9 FPS` · `frame p50 = 16.7 ms` · `frame p95 = 33.4 ms` (120 frames, 42G1 + H_Beam + trailer_to_trailer (2 trailers + 2 tractors) + live cut_1_leg Rapier+XPBD)
 
 ---
 ## 2. Báo cáo Giám Định 3D & Vật Lý AAA `1920x1080` (`auto_memory/AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-16 15:49:59
+- **Thời điểm kiểm định:** 2026-12-16 16:50:07
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 378 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 71 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 64 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 81 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 369 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 61 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 65 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 80 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

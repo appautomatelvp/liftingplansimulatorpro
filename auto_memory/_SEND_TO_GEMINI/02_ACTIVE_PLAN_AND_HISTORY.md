@@ -1,51 +1,43 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-16 22:55 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `e1c3243`
+> **Xuất tự động:** 2026-12-17 00:01 | **Nhánh:** `feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics` | **HEAD:** `f98d927`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# SafeLift3D v9.2 — CHẶNG 3/3 `[LENH_DONG_DOI_AI_WEB]`: Mây Mượt FBM, Khử Rỗ Hạt/Bóng Ma GTAO & Khử Giật Spawn/Đổi Khối 3D
+# SafeLift3D v9.3 — Đại Tu Chuỗi Khối Lượng Thực Tế, Quán Tính Trọng Trường, Va Chạm Biến Dạng Dẻo & Phản Ứng Đa Vật Thể
 
-- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 3/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, `106/106` `calibrationHash` bất biến, `125/125` Vitest `679/679` PASS, `npm run test:aaa` 4/4 `0 violations`, `npm run test:perf:browser` `avg 45.9 FPS / p5 29.9 FPS`, `build + check:dist` PASS, 6 ảnh `1080p` verified).
-- [x] **Chặng 1/3:** Gom cụm bánh xe bất khả tách rời trước khi cắt lưới, khử lỗi `Int16Array` quantized, giữ DoubleSide vỏ xe, bịt kín `0.0 mm` khớp cơ khí rigging, viết test hình học trên GLB thật.
-- [x] **Chặng 2/3:** Hàn chết Twistlock vào `Trailer_Chassis_Sprung` (`<= 0.0005m` drift), đồng bộ nhún nguyên khối Container+Gù+Moóc, giảm chấn van kép (`zetaJ=0.36 / zetaR=1.00`), khử pogo, trễ 1 frame & tra cứu O(1).
-- [x] **Chặng 3/3:** Mây `uCloudNoiseMap` trilinear mượt + IGN dither (`0` banding/vỡ hạt), sửa `initComposer` full physical pixel + `setSceneClipBox` + lọc clutter riêng trong `GTAOPass` + đồng bộ pha `ShadowMap ↔ GTAO` & ngưỡng rung 18cm + SMAA iGPU/dGPU + cache/prewarm chống giật khi spawn/đổi khối 3D.
+- **STATUS:** `COMPLETED` — Đã hoàn tất 4 Chặng `v9.3` trên nhánh `feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics` (`LOCK_DIFF_FILES = 0`, `src/core/` thuần SI `0 DOM/Three.js`, `128/128` Vitest `688/688` PASS, `architecture:gate` PASS, giữ nguyên `g = 9.81 m/s²` `L0.1`, `106/106` Contracts, `55/55` Pairwise, `97/97` Fleet-Pair).
 
-## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
+## Lộ Trình Cuốn Chiếu 4 Chặng (Checkpointed Execution)
 
-- [x] **Chặng 1 — Chuẩn hóa Tuyệt đối Tem Mác, Ký hiệu & Chữ trên 35 Mã Container ISO (46 `.glb`) theo Hình học Thật:**
-  - `src/core/IsoMarkingEligibilityPolicy.js` (`< 210L`, thuần SI): Cổng lỗ càng xe nâng (`Forklift Pocket Gate`: cấm tuyệt đối trên `40/45ft`, Tank, Platform & mọi `.glb` không có hốc lỗ càng vật lý), cổng High-Cube (`ext.H >= 2.89 m`), luật IMDG × Tank (`22T8` chỉ Class 2, cấm `FOODSTUFFS × IMDG`), luật Reefer, Flat Rack/Platform (0 cửa sau lơ lửng, `CU. CAP. = —`), đọc thông số cửa sau & CSC 1:1 từ `IsoContainerCatalog`.
-  - `src/graphics/IsoBakedMarkingSanitizer.js` (`< 190L`): Quét hình học dầm đáy `.glb` xác định `hasPhysicalForkliftPockets`, ẩn sạch mesh/decal nướng sẵn sai thực tế (`FORKLIFT` trên `40/45ft` hoặc HC sai chiều cao) ở cả `/app/` & `/academy/`.
-  - Kiểm chứng & Commit Chặng 1: `test/v92_iso_markings_and_forklift_gate.test.js` + `auto_check.ps1`.
+- [x] **Chặng 1 — Chuẩn Hóa Chuỗi Khối Lượng, Ten-xơ Quán Tính Rỗng/Đặc & Random Hợp Lý Toàn Hệ Thống:**
+  - `src/core/RealisticMassAndLoadChainPolicy.js` (`<= 220L`, thuần SI): đọc đúng `tareT`/`maxGrossT` 35 mã ISO (sửa lỗi `maxGrossKg = undefined`), 4 dải tải (`empty`, `light`, `heavy`, `overload_test`), khóa `CoG` trong `spec.int`, Ten-xơ quán tính vỏ rỗng vs khối hàng đặc, khối lượng hàng dự án theo thể tích × tỷ trọng thực, chuỗi tải `Cargo + OOG Skid + Spreader/Beam/OHF + Slings + Shackles (+ HookBlock)`, và ghép nối thiết bị `Realistic Ops` vs `Stress Test`.
+  - Nối `StochasticScenarioEngine.js`, `RandomScenarioSandboxPanel.js`, `RiggingMassBreakdown.js`, `RigidInertialDynamics.js` (`<= 238L`).
+  - Kiểm chứng & Commit Chặng 1: `test/v93_realistic_mass_chain_and_random_bounds.test.js` (100 seed `1..100`) + `auto_check.ps1`.
 
-- [x] **Chặng 2 — Chuẩn hóa Bánh xe Đơn/Đôi Toàn Đội Xe & Hệ thống Treo Bầu hơi / Nhíp Thật (`0.0 mm` Lún Gù):**
-  - `src/graphics/FleetWheelAndAxleStandardizer.js` (`< 230L`): Chuẩn hóa 18 Đầu kéo + 32 Rơ-moóc (bù ngược `uniformScale` trên cụm bánh xe đầu kéo giữ lốp tròn `1.000`, tiếp đất `Y = 0.000 m`, đường kính `~1.050 m` cho nhóm tiêu chuẩn và `0.76–0.85 m` đồng nhất cho nhóm sàn thấp/SPMT; lốp đơn cầu lái trước + lốp đôi có khe kép cầu sau/moóc).
-  - `src/graphics/SuspensionBellowsAndLeafRig.js` (`< 235L`): Hàn cứng `TrailerTwistlockVisuals` vào `chassisSprungGroup` (`0.000 m` lún gù tương đối với bolster), tách sạch `chassisSprungGroup` vs `wheelsAxlesGroup`, dựng Bầu hơi cao su nén/phồng theo `Δy` + ống giảm chấn + nhíp lá (`SKELETON_20FT_2AXLE`), truyền phản lực Fifth-Wheel làm nhún cầu sau Đầu kéo (`-1.5..-3.0 cm`).
-  - Kiểm chứng & Commit Chặng 2: `test/v92_fleet_wheels_and_true_suspension.test.js` + `e2e/v84_twistlock_visual_audit.spec.js` + `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` + `auto_check.ps1`.
+- [x] **Chặng 2 — Trọng Trường `9.81 m/s²`, Lực Cản Khí Động Học, Quán Tính Tời Có Tải / Phanh Rùng & Đứt Cáp Dây Chuyền:**
+  - `src/core/AerodynamicDragAndHoistInertiaSolver.js` (`<= 215L`, thuần SI): lực cản khí động học $F_d = \frac{1}{2}\rho C_d A_{\text{proj}}(\mathbf{q},\hat{\mathbf{v}})v^2$ + moment chao liệng mảnh nhẹ (giữ nguyên `L0.1` `-9.81 m/s²`), gia tốc/tốc độ tời theo `loadRatio`, xung rùng phanh `T_peak` khi nhả tay bấm hạ hàng nặng (chỉ áp dụng khi `!state.demoActive`).
+  - `src/rigging/CascadeSnapAndSwingDynamics.js` (`<= 205L`): nối mỏng vào `DynamicRuptureHandler.js` (`<= 238L`), giải mô-men chúi $\boldsymbol{\tau} = \mathbf{r}\times m\mathbf{g}$ quanh `CoG` & đứt cáp dây chuyền theo năng lượng đàn hồi $U = \frac{T^2 L_0}{2 EA}$.
+  - Nối `UnifiedHoistProfile.js`, `CableLoadAndInertiaHoist.js`, `HoistPendantHoldBinder.js`, `StructuralContactEngine.js`, `UnifiedEnvironmentSync.js`.
+  - Kiểm chứng & Commit Chặng 2: `test/v93_aero_drag_hoist_inertia_and_cascade_snap.test.js` (`2.25t` vs `30.48t`) + `l0_analytical_benchmarks.test.js` + `auto_check.ps1`.
 
-- [x] **Chặng 3 — Cơ Khí Thép Rèn Dưới Móc Cẩu (Ma Ní 1-DOF, Bẹn Cáp/Ống Bấm Chì, Dầm Mặt Bích Bu-lông & Khung Cẩu Tàu/Xuồng):**
-  - `src/graphics/rigging/ForgedShackleAndPadeyeBuilder.js` (`< 230L`) & `src/rigging/ShackleHingeKinematicsSolver.js` (`< 190L`): Ma ní Bow/Dee tiết diện rèn + chốt bu-lông lục giác/đai ốc/chốt chẻ, tai cẩu có má gia cường + vảy hàn, khớp bản lề 1-DOF (`Pin-in-Padeye <= 2 mm`: rũ trọng lực khi `T = 0`, bật thẳng theo phương cáp khi `T > 0`).
-  - `src/graphics/rigging/SlingTerminationAndRopeDetailBuilder.js` (`< 230L`): Bẹn cáp giọt nước `Teardrop Thimble` + ống bấm chì vát côn + đuôi cáp `2d` + vân xoắn 6 tao; Hammerlock + cóc rút xích; đai vải bọc da + chỉ may zig-zag; phân hóa hình thái chùng theo độ cứng uốn $EI$.
-  - `src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js` (`< 235L`) & `src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js` (`< 210L`): Dầm Modular Spreader mặt bích bu-lông + gân gusset + End-Unit côn + Drop-Link lắc tự do; khung ngáng + 2 dải đai bẹ bản rộng đỡ bụng chữ V cho `boat`; Móc cẩu có lẫy khóa lò xo + puly quay theo `ΔhookY` + Master Link ngồi yên móc.
-  - Kiểm chứng & Commit Chặng 3: `test/v92_mechanical_rigging_hardware_kinematics.test.js` + `auto_check.ps1`.
+- [x] **Chặng 3 — Va Chạm Biến Dạng Dẻo (Triệt Tiêu "Nảy Đồ Chơi"), Móp Lưới 3D Có Hướng, Nghiền Đà Gỗ & Reset Khôi Phục `< 0.0001 m`:**
+  - `src/core/PlasticImpactRestitutionModel.js` (`<= 190L`, thuần SI): hệ số nảy Thornton/Johnson $e_{\text{eff}} \le 0.035$ khi vượt $\sigma_y$, hấp thụ `> 99.8%` động năng va chạm nặng, bán kính & độ sâu móp theo $(\Delta E_{\text{plastic}}/\sigma_y)^{1/3}$.
+  - `src/graphics/DirectionalImpactDentHelper.js` (`<= 220L`): nối vào `CollisionMaterialSolver.js` (`<= 238L`), `UnifiedEnvironmentSync.js`, `DynamicMeshDentingEngine.js`, `TransportImpactDestruction.js`, `StructuredDestructionCoordinator.js`, `FullResetHealHelper.js`: móp cục bộ đúng hướng pháp tuyến va chạm, vết cày trầy sơn, bụi/tia lửa/decal nứt sàn, nghiền dẹp đà gỗ kê & phục hồi 100% `< 0.0001 m` khi Reset.
+  - Kiểm chứng & Commit Chặng 3: `golden_physics_invariants.test.js` + `v77_adversarial_game_qa.test.js` + `auto_check.ps1`.
 
-- [x] **Chặng 4 — Đại Tu Đồ Họa Game Giả Lập AAA (Chống Mất Nét 100%, Đổ Bóng 2 Tầng + GTAO, Mặt Bãi Cảng Bê Tông PBR & Bộ Điều Nhịp `>= 40 FPS`):**
-  - `src/graphics/AaaFrameBudgetAndSharpnessGovernor.js` (`< 215L`): Mở hiệu ứng AAA mặc định trên cả iGPU & dGPU, khóa `DPR = clamp(devicePixelRatio, 1.0, 1.5)` (`0` tụt `< 1.0` trên trình duyệt thật), ép `anisotropy = min(16, maxAnisotropy)` toàn cảnh, hạ ngưỡng can thiệp sang `38 FPS` (trễ `2.5 s`, chỉ hạ buffer AO ngầm `0.5x`), giữ `IdleFrameGovernor` nghỉ khi tĩnh.
-  - `src/graphics/TightFocusShadowAndGtaoRig.js` (`< 225L`): Hộp bóng Mặt trời `2048×2048` bám sát cụm thực thể hoạt động (`26–32 m`) kèm `texel snapping` chống rung răng cưa + tinh chỉnh GTAO/SSAO gầm xe/lốp đôi/ma ní/đà gỗ.
-  - `src/graphics/PortQuayPbrGroundBuilder.js` (`< 235L`): Mặt bãi bê tông cảng PBR đúc tấm lớn (khe co giãn nhựa đường, vệt lốp, dầu loang nhẹ, vạch sơn vàng cẩu, vũng nước mưa phản chiếu khi `rain > 0`, lưới `fwidth <= 0.10` ở 3D), đẩy sương mù ra `> 80 m` xóa mù cam đục & Selective Bloom `threshold >= 0.92`.
-  - Kiểm chứng & Commit Chặng 4: Unit/E2E kiểm tra DPR/Anisotropy/Shadow Texel-Snap/PBR Ground + `auto_check.ps1`.
+- [x] **Chặng 4 — Phản Ứng Dây Chuyền Đầu Kéo – Rơ-Moóc – Hệ Treo, Bảng Test Đối Chứng 1 Chạm & Tổng Nghiệm Thu `v9.3`:**
+  - `src/rigging/HeavyDropChassisShockSolver.js` (`<= 215L`): nối `TrailerSuspensionPhysics.js` (nén `6–10 mm` @ `2.25t` vs `45–70 mm` @ `30.48t` + `15–30 mm` cầu sau đầu kéo, `0.0 mm` lún gù), chạm gối cao su bump-stop chống xuyên bánh `Y < 0`, móp sàn moóc & cắt Kingpin `125 kN` khi sập nặng, giật bênh moóc khi kẹt gù.
+  - `src/ui/FailureLabContrastPresets.js` (`< 180L`) nối `FailureLabQuickPopover.js`: 3 preset đối chứng 1 chạm (`2.25t vs 30.48t`, `32t Đứt lệch tâm dây chuyền`, `28t Sập sàn moóc`).
+  - Kiểm chứng chốt sổ: `test/v93_plastic_impact_denting_and_chassis_shock.test.js`, `e2e/v93_heavy_vs_light_impact_realism.spec.js`, `architecture:gate`, `npm test`, `npm run test:physics`, `24/24` Chaos Fuzzer, `npm run test:aaa`, `npm run test:perf:browser` (`avg >= 40 FPS`), `build + check:dist`, `auto_done.ps1` & `npm run sync:gemini`.
 
-- [x] **Chặng 5 — Nghiệm Thu Tổng Thể Vật Lý + Đồ Họa + Hiệu Năng `>= 40 FPS` & Xuất Bộ 6 Ảnh Audit `1920×1080`:**
-  - `scripts/capture-v92-aaa-realism-audit.mjs` (`< 150L`) xuất đủ 6 ảnh `artifacts/v92_aaa_realism_audit/01..06_*.png`.
-  - Chạy đủ các cổng chốt sổ: `npm run test:perf:browser` (`avg >= 40 FPS`, `DPR >= 1.0`), `npm run test:physics` (`106/106`, `46/46`, `55/55`, `97/97`, `p95 <= 4.0 ms`), `24/24` Chaos Fuzzer, bộ E2E (`v91`, `v871`, `v84`, `v86b`), `npm run test:aaa` (`0` vi phạm), `auto_verify.ps1`, `auto_log.ps1` & `npm run sync:gemini`.
-
----
-
-## Tóm Tắt Mốc Liền Trước (`v9.1` — `checkpoint-v9.1-physics-truth-locked`)
-- **SafeLift3D v9.1 (`34cd078` / `b29194d`):** Chuẩn hóa SSOT tỷ lệ ISO-Datum `106/106` Contracts (`calibrationHash`), `55/55` Pairwise L3.2 Rapier3D thật, `97/97` Fleet-Pair Static Audit, `24/24` Chaos Fuzzer PASS (`0/24` lệch tất định), triệt tiêu nổ xung lực Cinema Demo cáp mềm + dầm + Flat Rack OOG + 2 xe (`6/6` Demo E2E PASS, `avg 60.0 FPS / p5 59.5 FPS`).
-
-*(Lịch sử kế hoạch các mốc `v8.0 → v8.6` lưu tại `auto_memory/archive/PLAN_ARCHIVE_V8.md`).*
+## Tóm Tắt Mốc Liền Trước (`v9.2` — `checkpoint-v9.2-aaa-realism-locked`)
+- **SafeLift3D v9.2 (`3aeb151`):** Đại tu tem nhãn ISO 35 mã (Forklift Gate + IMDG), chuẩn hóa bánh đơn/đôi toàn đội xe + hàn cứng gù Twistlock + bầu hơi/nhíp thật, cơ khí thép rèn Ma ní 1-DOF/Thimble/Modular/Móc, đồ họa AAA mượt (`avg 45.9 FPS`, `125/125` Vitest PASS, `npm run test:aaa` 4/4 `0 violations`).
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 00:00 [feat] v9.3: Chuoi khoi luong thuc te, quan tinh toi/khi dong hoc, va cham bien dang deo & phan ung khung gam da vat the
+- Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit trước đó: 4dcacb8
+- File: src/core/RealisticMassAndLoadChainPolicy.js,src/core/AerodynamicDragAndHoistInertiaSolver.js,src/core/PlasticImpactRestitutionModel.js,src/graphics/DirectionalImpactDentHelper.js,src/rigging/CascadeSnapAndSwingDynamics.js,src/rigging/HeavyDropChassisShockSolver.js,src/ui/FailureLabContrastPresets.js
+
 ## 2026-12-16 22:55 [feat] v9.2 Chang 3/3: May FBM trilinear muot 0 banding, loc clutter GTAO + dong bo pha Shadow<->GTAO + SMAA full physical DPR & cache/prewarm chong giat khi spawn/doi khoi 3D (45.9 FPS)
 - Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: e1c3243
 - File: src/graphics/SmoothSkyCloudGenerator.js,src/graphics/AssetSpawnPrewarmAndSpikeGuard.js,src/graphics/GtaAtmosphericSky.js,src/graphics/HorizonSkyDome.js,src/graphics/AaaFrameBudgetAndSharpnessGovernor.js,src/graphics/TightFocusShadowAndGtaoRig.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/SceneRenderer.js
@@ -121,7 +113,3 @@
 ## 2026-12-15 20:26 [feat] Hoan tat SafeLift3D v8.2 Chang 3 (Production-Truth Bridge): diet #8/#19/#101/#107 (14/14 Dual Probe 0.0mm U1), sua Oracle U3 Loai B + Mutation Test 3/3, Benchmark canh nang Pha 5F (p95=3.29ms, 52.2 FPS Chromium), Ablation Pha 5G (-87L lop va chet), 2x24 Regression 21/24 (0/24 diff), Pairwise 30/55 ca chạy vật lý thật (25 ca hàng dự án mở rộng chưa có mô hình headless), Sealed Holdout 201..224 18/24 (0 sua code sau mo), test:physics 39/39, test:aaa 4/4, auto_verify 6/6 (109/109 Vitest), LOCK_DIFF=0
 - Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 9f34e1e
 - File: ProductionColliderBuilder.js,AaaUniversalPhysicsOracle.js,l4_oracle_u3_mutation.test.js,v82_heavy_scene_benchmark.mjs,v82_heavy_scene_fps.spec.js,v82_sealed_holdout_manifest.json,V82_ABLATION_REPORT.md,CHAOS_PHYSICS_AUDIT_V80.md,V82_INTEGRITY_AUDIT.md,physics_report.md
-
-## 2026-12-15 19:24 [feat] v8.2 Stage 2 (Pha 5C+5D): 19/24 Chaos Fuzzer PASS (up from 16/24), 13/14 Dual Probe U1=0mm, 36/36 test:physics PASS (6/6 L1 bridge, 0 coarse contracts), 4/4 test:aaa PASS, 0 LOCK & 0 Oracle diff
-- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 872d976
-- File: TransportPhysicsProfile.js,TransportMultibodyPhysics.js,ProductionColliderBuilder.js,UnifiedOogAndBeamSync.js,UnifiedHandoverController.js,AaaSceneRealityWatchdog.js,FailureLabQuickPopover.js,bake_fleet_parts_helper.mjs,V82_DUAL_PROBE_DIAGNOSTIC.md
