@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 18:47 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: 34cd078 fix(v9.1): eliminate Cinema Demo flexible-beam OOG catapult & lock 5-invariant stability (60 seconds ago)
+Cập nhật: 2026-12-16 18:57 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: b29194d chore(v9.1): record clean-HEAD perf_browser_report.md & physics_report.md (34cd078) & sync final 5-file Gemini pack (11 minutes ago)
 Tổng: 871 file, 189951 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
