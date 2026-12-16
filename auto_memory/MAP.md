@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 00:09 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 19b2736 docs(v9.3): stamp clean physics_report.md and sync 5-file Gemini pack (8 minutes ago)
-Tổng: 906 file, 196093 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 00:10 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: c5ec89d feat(v9.3-demo): stage 1 scene DNA scanner and live mechanical anchor resolver (58 seconds ago)
+Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -31,7 +31,7 @@ Tổng: 906 file, 196093 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 13 | 3185 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 53 | 9675 |  |
+| `src/ui` | 55 | 10003 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
 | `test/` | 138 | 20413 | 1 🔒, 7 ⚠️>300 |
@@ -853,6 +853,8 @@ Tổng: 906 file, 196093 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/DemoTransportTimeline.js` | 133 | 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
 | `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` | 191 | Định vị tọa độ thế giới 3D thời gian thực cho từng chi tiết cơ khí (gù Twistlock, bầu hơi, ma ní 1-DOF, Flipper, mặt bích Modular, đai tàu, đà kê gỗ) không t... |
+| `src/ui/demo/studio/StudioCameraRigMovements.js` | 164 | 7 chuyển động máy chuẩn Studio Zero-Alloc 60 FPS (Slider tầm thấp, Orbital Sweep, Pedestal lên móc, Push-In cơ khí, Overhead Trolley, Bolster Track & Hero Do... |
+| `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` | 164 | Bộ giải cự ly lấy nét theo kích thước chi tiết & quét 360° Raycast (12 cung phương vị × 2 cao độ × chùm 5 tia) chống che khuất 100% và ép lệch >=40° (30-degr... |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |
 | `src/ui/FailureLabContrastPresets.js` | 125 | Cụm 3 Preset Đối Chứng Trọng Lượng & Va Đập 1 chạm trong Failure Lab (2.25t Rỗng vs 30.48t Đầy, Đứt lệch tâm dây chuyền 32t, Sập hàng 28t xuống Rơ-moóc) |

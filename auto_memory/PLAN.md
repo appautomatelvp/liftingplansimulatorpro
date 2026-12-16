@@ -9,7 +9,7 @@
   - Tạo `src/core/demo/DemoSceneDnaScanner.js` (`<= 215L`, thuần SI): quét 4 trục (`cargoDna`, `riggingDna`, `supportDna`, `physicsDramaDna`) và sinh `MotivatedShotOpportunities` lọc chặt (0 shot xe khi `yard_ground_only`, 0 shot Flipper khi không dùng STS).
   - Tạo `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` (`<= 215L`, Three.js Zero-Alloc): lập chỉ mục scene 1 lần khi start/dirty, đọc tọa độ thế giới `getWorldPosition()` của gù Twistlock gần nhất, bầu hơi/mâm kéo, ma ní 1-DOF + bẹn cáp, Flipper, HookBlock, mặt bích Modular, đai chữ V tàu, cửa ISO/CSC/Reefer & khe đà kê gỗ.
 
-- [ ] **Chặng 2 — Bộ Giải Góc Máy Studio 360°, Chống Che Khuất Raycast & 7 Chuyển Động Máy (`HOW & DISTANCE`):**
+- [x] **Chặng 2 — Bộ Giải Góc Máy Studio 360°, Chống Che Khuất Raycast & 7 Chuyển Động Máy (`HOW & DISTANCE`):**
   - Tạo `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` (`<= 225L`): tính cự ly theo kích thước chi tiết ($R_{\text{anchor}}, \text{FOV}$), quét 12 cung phương vị × 2 cao độ với chùm 5 tia `Raycaster` lọc tự che khuất (`Zero Self-Occlusion`), ưu tiên góc lệch `>= 40°` & ánh sáng ven.
   - Tạo `src/ui/demo/studio/StudioCameraRigMovements.js` (`<= 225L`, Zero-Alloc): 7 chuyển động máy Studio (`LOW_SLIDER_PARALLAX`, `ORBITAL_ARC_SWEEP`, `PEDESTAL_CRANE_UP`, `MECHANICAL_PUSH_IN`, `OVERHEAD_TROLLEY_POV`, `BOLSTER_GUTTER_TRACK`, `HERO_WIDE_ESTABLISHING` `15–25%`).
 
