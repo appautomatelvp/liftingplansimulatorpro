@@ -1,8 +1,20 @@
 ---
-description: Xuất gói 3 file (_GUI_AI_WEB/) khi hết quota, áp dụng TRA_VE.md hoặc xuất 1 file phản biện độc lập (@pack / hết quota / áp dụng TRA_VE / hỏi AI ngoài)
+description: Vòng phối hợp đồng đội khép kín Antigravity ⇄ Claude/Gemini Web (0_HO_SO_DONG_DOI_AI_WEB.md + [LENH_DONG_DOI_AI_WEB]), gói 3 file hết quota & nhận lại qua TRA_VE.md. Dùng khi founder gõ @pack, [LENH_DONG_DOI_AI_WEB], 'hết quota', 'áp dụng TRA_VE' hoặc 'hỏi AI ngoài'.
 alwaysApply: false
 ---
-Founder gọi luồng `@pack` / AI Web:
-1. **Hết quota / làm tiếp trên Web (`@pack`):** chạy `./scripts/auto_pack_web.ps1` (truyền `-Task`, `-Files` nếu có) -> báo kéo 3 file trong `_GUI_AI_WEB/` lên Gemini/Claude Web, xong dán câu trả lời vào `_GUI_AI_WEB/TRA_VE.md`.
-2. **`"áp dụng TRA_VE"`:** đọc `_GUI_AI_WEB/TRA_VE.md`, đối chiếu code hiện tại trên máy & kiểm tra `[LOCKED]`, áp dụng an toàn, chạy `./scripts/auto_done.ps1` rồi dọn sạch phần dán trong `TRA_VE.md`.
-3. **Phản biện độc lập 1 file (`"hỏi AI ngoài"`):** chạy `./scripts/auto_export_context.ps1` xuất `_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md`.
+Founder gọi luồng `@pack` / phối hợp với Đồng đội AI Web (Claude / Gemini Neon 2 / Gemini Carbon):
+
+1. **Thường ngày — Mang dự án sang AI Web phân tích lộ trình, chia số lượng Prompt & viết Prompt chuẩn cho Antigravity:**
+   - File **`_GUI_AI_WEB/0_HO_SO_DONG_DOI_AI_WEB.md`** luôn được tự động làm mới sau mỗi lần `auto_done.ps1` hoặc `git commit`. Nếu Founder yêu cầu xuất mới hoặc muốn đính kèm thêm ruột các file cũ cụ thể, chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pack_web.ps1" -Task "..." -Files "file1,file2" -DossierOnly`.
+   - Báo Founder: Mở thư mục `_GUI_AI_WEB/` kéo thả **ĐÚNG 1 FILE ĐẦU BẢNG `0_HO_SO_DONG_DOI_AI_WEB.md`** (có tem `[✅ HỒ SƠ ĐỒNG ĐỘI ĐẦY ĐỦ 100%]`) lên Claude / Gemini Web rồi gõ yêu cầu. AI Web sẽ đánh giá độ phức tạp, giải thích sửa gì trước/sau, chốt cần bao nhiêu Prompt và xuất từng khung `[LENH_DONG_DOI_AI_WEB] CHẶNG k/N`.
+
+2. **Khi Founder dán khối `[LENH_DONG_DOI_AI_WEB]` thẳng vào khung chat (hoặc gõ `"áp dụng TRA_VE"` chứa `[LENH_DONG_DOI_AI_WEB]`):**
+   - Hiểu đây là chỉ thị kiến trúc từ Đồng đội AI Web: đọc ngay các file thực tế trên đĩa được nêu trong Prompt, kiểm tra **0% chạm `[LOCKED]`** và kiểm tra code trên máy có thay đổi gì mới hơn không.
+   - Thực thi đúng quy trình Kit (Chặng `[NHỎ]` chạy Luồng 1; Chặng `[VỪA/LỚN]` chạy Luồng 2 lập/thực thi `PLAN.md`), kết thúc bằng `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_done.ps1"` để **tự động xuất mới lại `0_HO_SO_DONG_DOI_AI_WEB.md`** cho Founder dùng tiếp ở Chặng `k+1/N` (nếu có). Nếu đọc từ `TRA_VE.md` thì chạy thêm `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pack_web.ps1" -ResetTraVe -DossierOnly -Quiet` sau khi xong.
+
+3. **Khi Antigravity hết sạch quota cần AI Web viết code trực tiếp (`@pack` đầy đủ 3 file):**
+   - Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pack_web.ps1"` (sinh cả `0_...` lẫn 3 file `1_DOC_TRUOC_LUAT_VA_BOI_CANH.md`, `2_KE_HOACH_LICH_SU_BAN_DO.md`, `3_CODE_CAN_SUA.md`).
+   - Khi Founder dán code `=== FILE: <đường dẫn> ===` vào `_GUI_AI_WEB/TRA_VE.md` và gõ `"áp dụng TRA_VE"`: đọc file hiện tại trên đĩa, kiểm tra **0% chạm `[LOCKED]`**, ghép an toàn, chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_done.ps1"` kiểm chứng xanh rồi chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pack_web.ps1" -ResetTraVe -DossierOnly -Quiet`.
+
+4. **Khi muốn xuất 1 file phản biện QA độc lập (`"hỏi AI ngoài"` / `"phản biện"`):**
+   - Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_export_context.ps1"` (truyền `-Topic` và `-Files`) để xuất `_EXTERNAL_REVIEW/PROJECT_BRIEF_FOR_AI.md`.

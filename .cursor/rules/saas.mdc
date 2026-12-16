@@ -1,6 +1,54 @@
 ---
-description: App đa người dùng nội bộ / nhóm nhỏ phi thương mại (phân quyền quản lý - nhân viên, 0 giỏ hàng, 0 thu phí)
+description: App đa người dùng nội bộ / nhóm nhỏ phi thương mại (phân quyền quản lý - nhân viên, chia dữ liệu tuần, 0 giỏ hàng, 0 thu phí). Dùng khi founder gõ @saas hoặc nói việc tương tự.
 alwaysApply: false
 ---
-Founder gọi lệnh @saas. Đọc file auto_kit/3d_saas.md rồi làm theo, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).
+Founder gọi lệnh @saas. Đọc file chuyên đề `3d_saas.md` (đã gộp sẵn ngay bên dưới) rồi làm theo, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).
 
+---
+<!-- Chuyên đề gộp sẵn: 3d_saas.md -->
+# @3d / @saas — MODULE CHUYÊN SÂU: MÔ PHỎNG 3D KỸ THUẬT & APP ĐA NGƯỜI DÙNG NỘI BỘ PHI THƯƠNG MẠI (V9.7)
+**Đúc kết từ 2 dòng dự án tiêu biểu trong `PHUONG PROJECT`:**
+1. **`LIFTING PLAN SIMULATOR PRO`** — Kiến trúc mô phỏng 3D & vật lý công nghiệp (kèm miễn trừ kỹ thuật QCVN/TCVN).
+2. **`ROSTER2` & `SMARTROUTE`** — Kiến trúc đa người dùng nội bộ / nhóm nhỏ phi thương mại (0 giỏ hàng, 0 thu phí) & xử lý dữ liệu lớn.
+
+---
+
+## MODULE A: LUẬT KIẾN TRÚC CHO APP MÔ PHỎNG 3D & VẬT LÝ (`3D Physics Quarantine Standard`)
+
+1. **Luật Cách Ly Vật Lý (`Physics Quarantine` - `ADR-003`):**
+   - Toàn bộ thư viện vật lý (`@dimforge/rapier3d-compat`, `cannon-es`) chỉ được phép gọi bên trong `/src/core/physics-world/` thông qua lớp trung gian `IPhysicsBackend.js` và `PhysicsWorldManager.js`.
+   - Giao diện UI và Three.js `SceneRenderer.js` chỉ được phép đọc tọa độ `(position, quaternion)` đã nội suy (`alpha`) để cập nhật khung hình.
+2. **Luật Vòng Lặp Bước Cố Định (`FixedStepLoop.js`):**
+   - Tuyệt đối không truyền trực tiếp `deltaTime` biến thiên của màn hình vào bộ giải vật lý. Phải dùng bộ tích lũy thời gian cố định (`fixedDt = 1/60`), chặn trần `clampedDt` và `maxSteps = 10` để khi chuyển tab trình duyệt quay lại, vật thể 3D không bị văng nổ tung khỏi màn hình!
+3. **Luật Chuẩn Màu & Ánh Sáng Three.js r170+ (`SceneRenderer.js` & `PBRMaterialFactory.js`):**
+   - Luôn thiết lập:
+     - `renderer.outputColorSpace = THREE.SRGBColorSpace`
+     - `renderer.toneMapping = THREE.ACESFilmicToneMapping`
+     - Texture màu (`map`, `emissiveMap`) dùng `THREE.SRGBColorSpace`; texture vật lý (`normalMap`, `roughnessMap`, `metalnessMap`) dùng `THREE.NoColorSpace`.
+   - Luôn hỗ trợ 3 mức chất lượng (`QUALITY_TIERS`: `low`, `medium`, `high`) và giải phóng bộ nhớ (`geometry.dispose()`, `material.dispose()`) khi đổi cảnh.
+4. **Luật Tách Môi Trường Staging vs Production (`deployment_environment.js`):**
+   - Mọi dự án 3D/SaaS lớn phải tách riêng biến môi trường Preview/Staging (VD: `myapp-staging`) và Production (`myapp`) trên Cloudflare Pages / Vercel kèm App Check (`ReCaptchaEnterpriseProvider`).
+
+---
+
+## MODULE B: LUẬT KIẾN TRÚC CHO APP ĐA NGƯỜI DÙNG NỘI BỘ PHI THƯƠNG MẠI (`ROSTER2` & Internal Team Standard)
+
+1. **Luật Chia Nhỏ Document Firestore (`weekDoc.js` Pattern):**
+   - Firestore giới hạn tối đa **1MB / document** và giới hạn lượt đọc/ghi gói Spark miễn phí.
+   - Với dữ liệu dạng lịch trình, chấm công, nhật ký dài ngày: KHÔNG lưu cả năm vào 1 document khổng lồ. Hãy chia nhỏ theo từng tuần (`weekIdOf(dateISO)` lấy ngày Thứ Hai đầu tuần làm ID document) và chỉ tải cửa sổ các tuần lân cận (`nearbyRosterWindow.js`).
+2. **Luật Phi Thương Mại 100% & Phân Quyền Nhóm Nội Bộ Khép Kín (Nghị định 85/2021 & 147/2024):**
+   - **TUYỆT ĐỐI CẤM** tạo giỏ hàng (`addToCart`), nút đặt mua trực tuyến, bảng gói cước trả phí hoặc mã QR thu tiền (`VietQR`, `VNPay`, `MoMo`, `PayOS`).
+   - Phân quyền Quản lý – Nhân viên bằng sổ thành viên nội bộ khép kín (`companies/{companyId}/members/{uid}`) dựa trên mã ẩn danh `uid` đã qua cổng Gmail thật (`GoogleZeroPiiGate.jsx`). Khi kỳ dữ liệu đã chốt sổ: bật cờ `isReadOnly = true` để thành viên vẫn tra cứu/xuất Excel/PDF được mà không làm hỏng số liệu cũ.
+   - Nếu có tính năng trao đổi/ghi chú công việc: bắt buộc khóa trong nhóm thành viên nội bộ (`members/{uid}`), **CẤM** mở bảng tin/bình luận tự do công khai ra Internet để không biến thành Mạng xã hội không phép.
+3. **Luật Serverless Proxy & Miễn Trừ Pháp Lý (`functions/api/` + `LegalSafetyFooter.jsx`):**
+   - Mọi khóa bí mật (`GOOGLE_ROUTES_API_KEY`, `GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`) chỉ được đặt trong `context.env` của Cloudflare Pages Functions (`/functions/api/*.js`) hoặc Vercel (`/api/*.js`), tuyệt đối không để lộ trong code Front-end.
+   - Cuối mọi giao diện và chân bản in PDF bắt buộc gắn `LegalSafetyFooter.jsx` (`engineering={true}` với app tính toán/3D kỹ thuật).
+
+4. **Luồng phụ thuộc 1 chiều & Chuẩn chạm Mobile:**
+   - Luồng import 1 chiều: `components → hooks → utils/lib` (cấm import ngược); nút bấm tối thiểu `>= 44px` thân thiện cảm ứng.
+
+---
+
+## MODULE C: LUẬT KIẾN TRÚC CHO APP VANILLA JS NHẸ
+1. Luồng 1 chiều `ui → services → core`; quản lý trạng thái qua `state.js` duy nhất, `/src/core/` thuần tính toán (0 DOM).
+2. Cấm gán `innerHTML` bằng dữ liệu người dùng nhập (dùng `textContent` / `createElement`); bảng danh sách `> 500` dòng bắt buộc phân trang hoặc render ảo.

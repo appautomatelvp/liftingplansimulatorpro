@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 17:38 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: c4daa64 feat(v9.1): upgrade Pairwise L3.2 to 55/55 real Rapier3D cases & achieve 24/24 Chaos Fuzzer PASS (47 seconds ago)
-Tổng: 867 file, 189217 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 17:58 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: 4e694ef chore(v9.1): record clean-HEAD physics_report.md (c4daa64) & sync 5-file Gemini pack (20 minutes ago)
+Tổng: 868 file, 189449 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -9,7 +9,7 @@ Tổng: 867 file, 189217 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `academy/` | 1 | 83 |  |
 | `app/` | 1 | 2885 | 1 ⚠️>300 |
 | `docs/` | 22 | 2424 |  |
-| `e2e/` | 26 | 4878 | 1 ⚠️>300 |
+| `e2e/` | 27 | 5110 | 1 ⚠️>300 |
 | `gallery/` | 1 | 37 |  |
 | `public/` | 4 | 5565 |  |
 | `scripts/` | 34 | 3982 | 1 ⚠️>300 |
@@ -176,6 +176,7 @@ Tổng: 867 file, 189217 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v86_demo_fps_and_framing_audit.spec.js` | 218 | Kiểm định E2E v8.7 @ 1920x1080 (--workers=1) trên 4 tổ hợp đa dạng: FPS>=55, DPR>=1.0, Anti-Cull=0, 8 đỉnh Envelope trong NDC [-0.92,+0.92], Telephoto FOV [2... |
 | `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` | 228 | Kiểm định 3D thực tế 1920x1080 cho 4 sửa lỗi v8.6B: đầu kéo nguyên khối, STS không mất nét sau rebuild, Twin-Lift & 12-lock Flatbed khớp 0mm, giảm xóc moóc 3... |
 | `e2e/v871_sts_demo_physics_matrix.spec.js` | 265 | Kiểm định E2E ma trận pairwise v8.7.1 trên bước cố định 1/60s (mọi khung hình, 0 lấy mẫu thưa) cho 6 luật DEMO-P1..P6 trên 6 loại dầm × họ container × bối cả... ⚠️>250 |
+| `e2e/v91_flexible_oog_demo_stability.spec.js` | 232 | Kiểm định E2E cố định 1/60s (1920x1080) khóa cứng 5 bất biến Cinema Demo 8 Hồi & tua nhanh HUD (Act 1->4->5->2->6->Esc) cho tổ hợp Cáp mềm + Dầm ngáng (Modul... |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
