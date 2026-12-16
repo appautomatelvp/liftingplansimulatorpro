@@ -26,6 +26,7 @@
     "architecture:gate": "node scripts/architecture-gate.mjs",
     "physics:contract-gate": "node scripts/physics-contract-gate.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+    "sync:gemini": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync_claude_gemini_pack.ps1",
     "lint": "npm run architecture:gate",
     "ci": "npm run architecture:gate && npm test && npm run build && npm run check:dist"
   },

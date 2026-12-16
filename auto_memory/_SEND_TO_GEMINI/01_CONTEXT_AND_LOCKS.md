@@ -1,0 +1,151 @@
+# 01 — NGỮ CẢNH DỰ ÁN, HỢP ĐỒNG KIẾN TRÚC & MA TRẬN KHÓA [LOCK-01..06]
+> **Xuất tự động:** 2026-12-16 14:27 | **Nhánh:** `feat/safelift3d-v9-0-tactical-ui` | **HEAD:** `7ad81d8` | **Gói chuẩn 5 file (`auto_memory/_SEND_TO_GEMINI/`)**
+
+## CHỈ THỊ CỐT LÕI CHO AI ĐỌC BỘ 5 FILE NÀY
+1. **Không bịa đường dẫn / tên hàm / API:** Đối chiếu chính xác trong `03_CODEBASE_MAP.md`. Thiếu nội dung file cụ thể thì yêu cầu dán đúng file đó.
+2. **Bất khả xâm phạm `[LOCK-01..06]`:** Tuyệt đối không sửa file có nhãn `[LOCKED]` khi chưa được Founder cho phép mở khóa có kiểm soát.
+3. **Physics Quarantine & Ngân sách dòng:** `src/core/` thuần SI (`m, kg, s, N, rad`), **0 DOM, 0 Three.js** (`ui/graphics -> rigging/sim -> core`). File mới/sửa `<= 250` dòng (`// @purpose:` dòng 1); file `[NEAR-CAP]`/`[>300L]` phải tách module mới + hook mỏng.
+4. **Anti-Cheat & IP 3.0 / v8.9:** Cấm nới ngưỡng Watchdog/Oracle/Perf (`12 mm`, `5% L0`, `0.45 m/frame`, `aspect >= 3.5`, `p95 <= 4.0 ms`), cấm dùng `lerp` giả vật lý; 0% thương hiệu hãng thứ 3, 0% tuyên bố tuân thủ tiêu chuẩn trả phí (`ASME/BTH-1/ISO 3874/DNV/EN/OSHA...`), 0% PII.
+
+---
+## PHẦN A — NGỮ CẢNH CỐT LÕI (`auto_memory/CONTEXT.md`)
+# Ngữ cảnh dự án (AI đọc ĐẦU TIÊN, giữ ≤ 80 dòng & ≤ 12 KB, cập nhật khi có quyết định mới)
+
+## 1. App này là gì
+- Tên: **LIFTING PLAN SIMULATOR PRO (`SafeLift3D v9.0` — trên nền `v8.8/v8.9`)**
+- Định vị 3.0: Nền tảng mô phỏng vật lý 3D giáo dục & tham khảo kỹ thuật **chuyên sâu từ Móc Cẩu trở xuống (Below-the-Hook Mastery)** kèm Cẩm nang học thuật `/academy/` miễn phí 100% cho cộng đồng; thương mại hóa ở tầng **B2B Enterprise Custom** (quản lý kho/kiểm định, Custom 3D Asset `/studio/`, PDF Method Statement thương hiệu doanh nghiệp).
+- Người dùng: Kỹ sư lập phương án nâng hạ (Appointed Person / Rigging Engineer), cảng biển, vận tải siêu trường siêu trọng & nhà thầu EPC.
+
+## 2. Công nghệ
+- Khung: `3d` + `saas` (Three.js r170 + Rapier3D WASM / XPBD + Vite + Firebase Auth/Firestore/AppCheck)
+- Hosting: Cloudflare Pages / Vercel | Firebase (`safelift3d`, Staging: `safelift3d-staging`) + App Check (`ReCaptchaEnterpriseProvider`)
+- Giai đoạn: `PRODUCTION` (chi tiết ở `STATE.md`)
+
+## 3. Cấu trúc tóm tắt (chi tiết ở `auto_memory/MAP.md` & `_SEND_TO_GEMINI/03_CODEBASE_MAP.md`)
+- `src/core/` : **VÙNG CÁCH LY KỸ THUẬT (`Physics Quarantine`)** — `physics-world/` (Rapier, Cannon, FixedStepLoop), `standards/`, `EngineeringEngine.js`, `CraneLoadChartEngine.js`. **CẤM import DOM, React hoặc Three.js.**
+- `src/graphics/` : Chỉ VẼ 3D (`SceneRenderer.js`, `PBRMaterialFactory.js`, `TransportRigBuilder.js`, `ConcaveGlbSubMeshSplitter.js`).
+- `src/rigging/`, `src/sim/`, `src/simulation/` : Vật lý đa vật thể Rapier3D, cáp XPBD, phá hủy xung lực & vòng lặp mô phỏng.
+- `src/saas/`, `src/ui/`, `src/app/`, `src/studio/`, `test/`, `e2e/` : Auth/Firestore, UI `/app/`, Xưởng `/studio/` (chunk riêng), kiểm thử Vitest & Playwright.
+
+## 4. Hợp đồng dữ liệu Firestore & LocalStorage (Bất khả xâm phạm)
+- **Firestore (`firestore.rules`):** `users/{uid}` (`role`, `tier`, `trialStartedAt`, `trialEndsAt`, `deviceFingerprint`, `status`), `trial_devices/{fpHash}`, `system_config/feature_locks`, `users/{uid}/equipment/{itemId}`, `users/{uid}/liftPlans/{itemId}` (`snapshot` ≤ 48 KB), `users/{uid}/customCargos/{itemId}` (`≤ 48 KB`), `sharedPlans/{shareId}` (`≤ 48 KB`), `users/{uid}/meta/usage` (`DAILY_WRITE_LIMIT = 200`), `system_config/tier_entitlements`, `config/featureFlags`, `adminAuditLogs/{logId}`, `catalog/{itemId}`.
+- **LocalStorage:** `safelift_lang`, `safelift_auth_attempts_v1`, `safelift_device_fp_v1`, `safelift_trial_claimed_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
+
+## 5. Quyết định quan trọng (mới nhất ở trên — lịch sử cũ ở `auto_memory/HISTORY.md`)
+- [2026-12-16] **V9.0 TACTICAL INDUSTRIAL UI & PHA 0.1B/0.2 PHYSICS/PERF GATE (`feat/safelift3d-v9-0-tactical-ui`, `LOCK_DIFF = 0`):** (1) Design System *Maritime Command & Steel* (`tactical_ui_v9.css`, `tactical_panels_v9.css`, `TabVisualPolishV9.js`), gom `<details>` tinh chỉnh sâu, đồng bộ trang công khai, hiện rõ Ánh sáng Giờ VN 1 chạm (`116/116` Vitest, `16/16` E2E, `test:aaa` 4/4 `0` lỗi); (2) Pha 0.1b nâng cấp `npm run test:physics` (warm-up + trung vị `N=5` + calib `<=1.3`, `p95=2.58ms <= 4.0ms`, tách `test:perf:browser`, guard chặn commit báo cáo FAIL/cũ); (3) Pha 0.2 đối chiếu Chaos Fuzzer HEAD (`13/24` vs `FINAL_V82` `21/24`, tất định `0/24` lệch), bisect xác định 3 mốc gây hồi quy (`17a54fb` v8.6B, `d4ab01f` v8.7.2, `5cb0a15` v8.9 xóa `bus.obj`), đo kép collider↔mesh & dựng Fleet-Pair Static Audit `142` cặp (`117/142` ĐỎ trước khi sửa `src/`); (4) Quy hoạch `auto_memory/_SEND_TO_GEMINI/` xuất gói 5 file chuẩn (`npm run sync:gemini`).
+- [2026-12-16] **V8.9 IP & COPYRIGHTED STANDARDS CLEANUP:** Trung tính hóa 100% tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`, `FEM`, `BS`, `CIRIA`...) qua `NeutralStandardsLabels.js` & `EngineeringDisclaimer.js` (mô phỏng giáo dục & tham khảo cơ học phổ quát, khóa cứng bằng `test/ip_and_trademark_guard.test.js`); giữ nguyên các chuẩn kích thước/ký hiệu container hàng hải (`ISO 668 / 6346 / 1161 / 1496 / CSC / IMDG`).
+- [2026-12-16] **V8.8 FULL-VIEWPORT UX, 6-FAMILY STS SHOWCASE, CAI MEP STORY & PAINTED-ON STENCIL (MERGED `main`, TAG `stable-v8.8-fullwidth-ux-stencil-story`, LIVE):** Edge-to-Edge `max-width: none`, Phòng Lab 3D STS `calc(100vh - 110px)` (`>=78%`), 6 ảnh `public/images/sts-thumbs/` mở nhanh ngay màn đầu `/academy/`, câu chuyện 14 năm khu vực cảng nước sâu Cái Mép (0% `CMIT`/`E-E-A-T`/PII), chữ sơn phun 3D trong suốt `BrandDecalHelper.js`.
+- [2026-12-15..16] **V8.6 → V8.7.2 BEAT-SYNCED CINEMA DEMO 60 FPS, ISO 1:1 SCALE & GUARD-DRIVEN STS FSM:** Prewarm & Anti-Cull (`60.3–61.4 FPS`), Beat-Grid `100 BPM` (`144s`), Single Transform Authority `StsTransformAuthority.js` + `StsDemoStateMachine.js` (`DEMO-P1..P6=0`), chuẩn hóa bánh tròn `1.05m` (`VehicleWheelNormalizer.js`), trình tự Flippers SOP & khóa liên động chống nhả ngáng trên không.
+- [2026-12-15] **V8.3 → V8.5 CHASSIS LANDING 7 PHA, ZERO-OFFSET TWISTLOCK & SMART UI WCAG AA (MERGED `main`):** `ChassisLandingProfile.js` + `StsLandingPinAndSlackController.js`, SSOT `TwistlockAlignmentSolver.js` (`0.00 mm` trên 17 moóc), `ContextualControlConsolidator.js` giảm `39–48%` nút & đạt WCAG AA `>=4.5:1`.
+- [2026-12-15] **V8.0 → V8.2 SINGLE-TRUTH RAPIER3D, PHYSICS CONTRACTS SI & CHAOS FUZZER (MERGED `main`, TAG `stable-v8.2-production-truth`):** Kim tự tháp `test/physics_truth/` (`L0–L4` `44/44`), `106/106` Physics Contracts SI, `ProductionColliderBuilder.js`, `AaaUniversalPhysicsOracle.js` (`AAA-U1..U4`), `ConcaveGlbSubMeshSplitter.js`, `DestructibleCrateAssembler.js`, khóa cứng lại `[LOCK-01..06]`.
+- [2026-12-03..15] **V3.0 → V7.7 NỀN TẢNG VẬT LÝ, FLEET/ISO/STS 6 DÒNG, SANDBOX 6-DOF & KIT V8.2:** Rapier3D+XPBD (`1/60s`), 35 mã ISO (46 `.glb` v8), 63 `.glb` Meshopt (18 Đầu kéo × 32 Moóc = 142 cặp), 6 dòng STS, 70 Tem hàng hải, `UniversalSocketAndLockGraph.js` (`250 kN`), `AaaSceneRealityWatchdog.js` (`1920×1080`), `/studio/` chunk riêng.
+
+## 6. Quy ước riêng & Điều CẤM
+- Đơn vị trong `/src/core/`: chuẩn SI (`m, kg, s, N, rad`); chỉ đổi đơn vị ở UI.
+- Three.js: `SRGBColorSpace`, `ACESFilmicToneMapping`, hỗ trợ `QUALITY_TIERS` (`ultra`, `high`, `studio`, `performance`).
+- **Pháp lý/IP 3.0 & v8.9:** 0% tên hãng thứ 3 (`Liebherr`, `Bromma`, `Stinis`, `ZPMC`, `Modulift`, `Crosby`, `Carrier`, `Thermo King`, `Kato`...); 0% trích dẫn/tuyên bố tuân thủ tiêu chuẩn trả phí (`ASME`, `BTH-1`, `ISO 3874`, `DNV`, `EN`, `OSHA`, `LEEA`...); giữ disclaimer mô phỏng giáo dục & credit nhạc Aylex miễn phí 100%.
+- CẤM gọi thẳng vật lý ngoài `/src/core/physics-world/`; CẤM sửa `[LOCK-01..06]`; CẤM tạo script vá tạm `patch*.js`, `fix*.js`.
+
+---
+## PHẦN B — TRẠNG THÁI, HỢP ĐỒNG DỮ LIỆU & CỤM KHÓA (`STATE.md`)
+# BẢNG TRẠNG THÁI & BỘ NHỚ DỰ ÁN — LIFTING PLAN SIMULATOR PRO (V7)
+> **CHỈ THỊ CHO AI:** Đọc kỹ file này cùng `auto_memory/CONTEXT.md` đầu tiên ở mọi phiên làm việc. Tuyệt đối cấm sửa các file `[LOCKED]` và phải giữ nguyên kiến trúc Physics Quarantine bên dưới.
+
+---
+
+## 1. HỒ SƠ DỰ ÁN
+- **Tên dự án:** `LIFTING PLAN SIMULATOR PRO` (`SafeLift3D`)
+- **Khung Kiến trúc áp dụng:** Khung 8B + 8A — 3D Engineering & Physics Quarantine + SaaS Multi-Tenant (`MODULE_3D`)
+- **Định danh Firebase (`appId` / `tenantId`):** `safelift3d` (Staging: `safelift3d-staging`, Test Emulator: `safelift3d-rules-test`)
+- **Chế độ Multi-Tenant:** Chia theo `users/{uid}` và phân quyền RBAC (`admin`, `support`, `catalog-editor`, `user`) trong `src/saas/`
+- **Giai đoạn:** `PRODUCTION`
+- **Trạng thái bản dựng:** `LIVE` (Cloudflare Pages `safelift3d` / `safelift3d.com`, nhánh `main` · local dev `http://localhost:5173`)
+
+---
+
+## 1B. HỒ SƠ TÀI KHOẢN TRIỂN KHAI (CLOUD TARGETS)
+_Mục 1B (email & tài khoản Cloud cá nhân) đã được ẩn tự động khi xuất gói AI ngoài._
+
+## 2. HỢP ĐỒNG KIẾN TRÚC & DỮ LIỆU (BACKWARD-COMPATIBLE 100%)
+- **Vùng cách ly vật lý (`Physics Quarantine`):**
+  - Toàn bộ tính toán vật lý & tiêu chuẩn kỹ thuật nằm trong `/src/core/`. Không chứa DOM hay Three.js.
+  - Lớp `/src/graphics/` chỉ nhận tọa độ `(position, quaternion)` đã nội suy để vẽ.
+- **Đường dẫn Firestore (`firestore.rules`):**
+  - `users/{uid}`: Hồ sơ & quyền truy cập (`role`, `tier`, `status`, `entitlementOverrides`, `createdAt`, `lastLogin`).
+  - `users/{uid}/equipment/{itemId}`: Thiết bị nâng hạ cá nhân (`schemaVersion: 1`, hạn mức động từ `system_config/tier_entitlements`).
+  - `users/{uid}/liftPlans/{itemId}`: Phương án nâng hạ (`schemaVersion: 1`, `revision`, `snapshot` JSON ≤ 48 KB).
+  - `users/{uid}/customCargos/{itemId}`: Kiện hàng 3D tự lắp ghép từ `3D Cargo Composer` (`schemaVersion: 1`, JSON ≤ 48 KB).
+  - `sharedPlans/{shareId}`: Link xem trước 3D chỉ đọc (`/share/:id`, ẩn PII, payload ≤ 48 KB).
+  - `system_config/tier_entitlements`: Ma trận gói 4 tầng (`free/trial/pro/enterprise`) đồng bộ realtime từ `/admin`.
+  - `users/{uid}/meta/usage`: Quota ghi hàng ngày (`dayKey`, `writesToday <= 200`, `plansCount`, `equipmentCount`).
+  - `config/featureFlags`, `system_config/feature_locks`, `adminAuditLogs/{logId}`, `catalog/{itemId}`.
+- **Khóa `localStorage` đang dùng:**
+  - `safelift_lang`, `safelift_auth_attempts_v1`, `lp-user-rigs`, `lp-user-rigs-migrated:{uid}`, `lifting_sim_audio_muted`, `lifting_sim_audio_vol`.
+- **Bản đồ cấu trúc:** Xem `auto_memory/MAP.md` (670+ file đã được đánh chỉ mục tự động).
+
+---
+
+## 3. DANH SÁCH FILE & MODULE ĐÃ KHÓA (`[LOCKED]` - BẤT KHẢ XÂM PHẠM)
+
+| Mã Khóa | Đường dẫn File / Cụm | Chức năng cốt lõi | Quy tắc bảo vệ |
+| :--- | :--- | :--- | :--- |
+| **LOCK-01** | `/src/core/physics-world/*` (`PhysicsWorldManager.js`, `RapierBackend.js`, `CannonBackend.js`, `FixedStepLoop.js`, `ConstraintGraph.js`, `IPhysicsBackend.js`, `Units.js`, `RiggingMultibodyBridge.js`, `RiggingCompoundColliders.js`) | Lõi vật lý & vòng lặp bước cố định `1/60s` (`substeps=8`, Contact Manifolds thật, Collision Groups P4, `refreshMassProperties`, OOG 1:1, Hard Floor Guard) | `[LOCKED]` - Đã khóa cứng lại toàn bộ `[LOCK-01]` sau nâng cấp có kiểm soát v8.1 Pha 2 và pass 100% `test:physics` (`30/30` L0–L4 + `106/106` Contracts) & Golden Tests |
+| **LOCK-02** | `/src/core/standards/*` (`RiggingRuleEngine.js`, `wireRope.js`, `chain.js`, `slingAngle.js`, `belowTheHook.js`, `hardware.js`, `steelGrades.js`, `syntheticSling.js`) | Công thức tham khảo cơ học cáp, xích, góc sling & phụ kiện dưới móc | `[LOCKED]` - Cấm đổi công thức khi chưa có lệnh |
+| **LOCK-03** | `/src/core/CraneLoadChartEngine.js`, `GroundPressureEngine.js`, `PhysicalCableSolver.js`, `DeformableSteelStructure.js` | Tính toán bảng tải cẩu, áp lực nền & giải cáp vật lý | `[LOCKED]` - Đã qua kiểm chứng 308 test |
+| **LOCK-04** | `/firestore.rules` | Luật bảo mật Firestore nghiêm ngặt hiện có của dự án | `[LOCKED]` - Không tự ý nới lỏng rule |
+| **LOCK-05** | `/src/sim/manifest.js` & các shim `/src/sim/{physics,session,cargo,library,gear,rigging}.js` | Hợp đồng lắp ghép runtime mô phỏng (`architecture:gate`) | `[LOCKED]` - Giữ nguyên thứ tự nạp |
+| **LOCK-06** | `/src/utils/firestoreSanitize.js`, `/src/utils/localDataStore.js` | Bộ giáp lọc `undefined`/bí mật trước khi ghi Firestore & chống tràn 5MB `localStorage` | `[LOCKED]` - Bắt buộc đi qua khi lưu dữ liệu |
+
+---
+
+## 4. CÔNG VIỆC ĐANG LÀM DỞ & TRẠNG THÁI HIỆN TẠI (ONGOING WORK)
+- **Nhánh hiện tại:** `feat/safelift3d-v9-0-tactical-ui` (trên nền `v8.8` LIVE `main` + `v8.9` sạch bản quyền tiêu chuẩn trả phí; **`[LOCK-01..06]` KHÓA CỨNG `LOCK_DIFF = 0`**).
+- **✅ V9.0 Tactical Industrial UI (Pha 1–3):** Hoàn tất Design System *Maritime Command & Steel* (`tactical_ui_v9.css`, `tactical_panels_v9.css`, `TabVisualPolishV9.js`), đồng bộ trang công khai, hiện rõ Ánh sáng Giờ VN 1 chạm (`116/116` Vitest, `16/16` E2E, `test:aaa` 4/4 `0` lỗi, ảnh tại `artifacts/v90_ui_polish_audit/`).
+- **✅ Pha 0.1b & Pha 0.2 (Đo chuẩn Vật lý & Bisect trước khi sửa `src/`):** Cổng `npm run test:physics` nâng cấp warm-up + trung vị `N=5` + `calib <= 1.3` (`44/44` L0–L4 PASS, `p95 = 2.58 ms <= 4.0 ms`) + guard `physics_report_commit_guard.ps1`; đối chiếu Chaos Fuzzer HEAD `13/24` vs `FINAL_V82` `21/24` (bisect xác định `17a54fb` v8.6B, `d4ab01f` v8.7.2, `5cb0a15` v8.9) & Fleet-Pair Static Audit `142` cặp trong `auto_memory/CHAOS_PHYSICS_AUDIT_V80.md`.
+- **✅ Quy hoạch Bộ nhớ & Gói 5 File Gemini Web:** Xuất tự động ra `auto_memory/_SEND_TO_GEMINI/01..05_*.md` qua `npm run sync:gemini` (`scripts/sync_claude_gemini_pack.ps1`). Chi tiết kế hoạch xem `auto_memory/PLAN.md`, lịch sử xem `auto_memory/HISTORY.md`.
+
+---
+
+## 5. CHECKLIST NGHIỆM THU TRƯỚC KHI CHỐT `STABLE VERSION`
+- [x] Mọi file code mới `<= 250` dòng, mở đầu `@purpose`, không sinh `patch*.js` (xác minh bởi `./scripts/auto_check.ps1`).
+- [x] Giữ nguyên Physics Quarantine (`/src/core/` thuần SI; `[LOCK-01..06]` khóa cứng) và qua `npm run architecture:gate`.
+- [x] Qua trọn bộ `./scripts/auto_verify.ps1` (Vitest + `test:physics` L0–L4 `p95 <= 4.0 ms` + Build + `check:dist`) và `npm run test:aaa` (`0` vi phạm / 15 luật @ `1920x1080`).
+- [x] Sạch 100% thương hiệu hãng thứ 3, tiêu chuẩn trả phí (`ip_and_trademark_guard.test.js`) và 0% rò rỉ PII / tài khoản Cloud cá nhân.
+
+---
+## PHẦN C — DANH SÁCH ĐẦY ĐỦ TỪNG FILE `[LOCKED]` TRÊN MÃ NGUỒN SỐNG (35 file)
+- `firestore.rules` (307L) **[LOCKED]** — Luật bảo mật Firestore Production
+- `src/core/CraneLoadChartEngine.js` (281L) **[LOCKED]**
+- `src/core/DeformableSteelStructure.js` (245L) **[LOCKED]**
+- `src/core/GroundPressureEngine.js` (237L) **[LOCKED]**
+- `src/core/PhysicalCableSolver.js` (199L) **[LOCKED]**
+- `src/core/physics-world/CannonBackend.js` (185L) **[LOCKED]**
+- `src/core/physics-world/ConstraintGraph.js` (158L) **[LOCKED]**
+- `src/core/physics-world/FixedStepLoop.js` (73L) **[LOCKED]**
+- `src/core/physics-world/index.js` (24L) **[LOCKED]**
+- `src/core/physics-world/IPhysicsBackend.js` (106L) **[LOCKED]**
+- `src/core/physics-world/PhysicsWorldManager.js` (210L) **[LOCKED]**
+- `src/core/physics-world/RapierBackend.js` (248L) **[LOCKED]** — Cầu nối Rapier3D WASM (CCD, 16 solver iterations, Compound Colliders, Generic/Spherical/Fixed/Rope Joints & Hard Floor Clamp)
+- `src/core/physics-world/RiggingCompoundColliders.js` (246L) **[LOCKED]** — Xây dựng Compound Colliders chuẩn hình học trong Rapier3D (thuần SI, không DOM/Three.js) cho Flat Rack chữ U (sàn + 2 vách đầu), kiện gỗ OOG độc lập và dầm Spreader/H-Beam để va chạm rắn & chồng đè thật
+- `src/core/physics-world/RiggingMultibodyBridge.js` (246L) **[LOCKED]** — Cầu nối đa vật thể Rapier3D WASM (CCD + FixedStepLoop substeps=6 + Compound Colliders + Hard RopeJoint) xây dựng chuỗi Dynamic Rigid Body (Hook, Shackles, Spreader, Flat Rack U-frame, OOG Payload, Cargo, Sàn/Đà kê) — thuần SI, không DOM/Three.js
+- `src/core/physics-world/Units.js` (46L) **[LOCKED]**
+- `src/core/standards/belowTheHook.js` (141L) **[LOCKED]**
+- `src/core/standards/chain.js` (160L) **[LOCKED]**
+- `src/core/standards/hardware.js` (133L) **[LOCKED]**
+- `src/core/standards/index.js` (15L) **[LOCKED]**
+- `src/core/standards/RiggingRuleEngine.js` (250L) **[LOCKED]**
+- `src/core/standards/slingAngle.js` (81L) **[LOCKED]**
+- `src/core/standards/steelGrades.js` (99L) **[LOCKED]**
+- `src/core/standards/syntheticSling.js` (112L) **[LOCKED]**
+- `src/core/standards/wireRope.js` (101L) **[LOCKED]**
+- `src/seo/mini_tools_engine.js` (228L) **[LOCKED]** — Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/
+- `src/sim/cargo.js` (6L) **[LOCKED]**
+- `src/sim/gear.js` (6L) **[LOCKED]**
+- `src/sim/library.js` (6L) **[LOCKED]**
+- `src/sim/manifest.js` (39L) **[LOCKED]**
+- `src/sim/physics.js` (6L) **[LOCKED]**
+- `src/sim/rigging.js` (6L) **[LOCKED]**
+- `src/sim/session.js` (6L) **[LOCKED]**
+- `src/utils/firestoreSanitize.js` (39L) **[LOCKED]** — Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date
+- `src/utils/localDataStore.js` (46L) **[LOCKED]** — Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL
+- `test/seo_mini_tools.test.js` (69L) **[LOCKED]** — Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D

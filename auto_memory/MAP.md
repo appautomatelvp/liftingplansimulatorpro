@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 13:34 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: d9207ea docs(pha0.2): sua 55/55 -> 30/55 ca chay vat ly that; CHAOS audit muc 6 (bisect 17a54fb/d4ab01f/5cb0a15, do kep, fleet-pair, FPS A/B) (29 seconds ago)
-Tổng: 853 file, 168656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 14:27 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 7ad81d8 docs: auto_log pha 0.2 (54 minutes ago)
+Tổng: 853 file, 168688 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -123,7 +123,7 @@ Tổng: 853 file, 168656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `gallery/index.html` | 37 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
-| `package.json` | 50 |  |
+| `package.json` | 51 |  |
 | `playwright.auth.config.js` | 28 |  |
 | `playwright.config.js` | 49 | Cấu hình Playwright tối ưu Intel Arc GPU (Local 4 workers song song @ 1920x1080) & fallback SwiftShader an toàn cho CI |
 | `postcss.config.js` | 6 |  |
@@ -176,7 +176,7 @@ Tổng: 853 file, 168656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/replay_physics_case.mjs` | 123 | Công cụ tái hiện tất định 1 chạm (npm run replay <id>) chạy lại đúng kịch bản/seed trên Headless Rapier3D (1/60s, substeps=8), in mốc khung hình & lưu trace artifacts/physics_replays/<id>.json |
 | `scripts/run_perf_browser.mjs` | 62 | npm run test:perf:browser — đo LẠI FPS Chromium 1920×1080 (workers=1) mỗi lần chạy, so với baseline 52.2 FPS avg / p5 29.9 FPS ở chế độ THEO DÕI (không chặn); JSON cũ hơn lúc bắt đầu → "CHƯA ĐO", không bao giờ chép số cũ |
 | `scripts/run_physics_gate.mjs` | 74 | Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Covering-Array + Cổng hiệu năng p95 <= 4.0ms/frame (warm-up + trung vị N=5 + calib, PASS/FAIL/INCONCLUSIVE, exit 0/1/2) + xuất auto_memory/physics_report.md |
-| `scripts/sync_claude_gemini_pack.ps1` | 211 | Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch auto_memory/GEMINI_CLAUDE_*.md (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Gemini, Claude & Cursor ngoài |
+| `scripts/sync_claude_gemini_pack.ps1` | 242 | Xuất tự động gói "5 File Duy Nhất" sạch PII/Cloud cá nhân vào auto_memory/_SEND_TO_GEMINI/ (01..05) phục vụ kéo thả Gemini Web, Claude & Cursor ngoài |
 | `scripts/sync_v50_3d_assets.mjs` | 224 | Giải nén, nén chuẩn Meshopt+WebP (bảo toàn 100% hình học SI) 63 file GLB (STS/Trailer/Tractor) & sinh catalog SI sạch thương hiệu |
 | `scripts/v80_contact_sheet_builder.mjs` | 118 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
 | `scripts/v82_heavy_scene_benchmark.mjs` | 111 | Benchmark hiệu năng cảnh nặng nhất Pha 5F (2 rơ-moóc + 2 đầu kéo + dầm H-Beam + cáp XPBD + 20 mảnh ván gỗ vỡ + 2 container chồng tầng, 180 frames @ 1/60s, substeps=8, ngân sách p95 <= 4.0ms/frame) |
