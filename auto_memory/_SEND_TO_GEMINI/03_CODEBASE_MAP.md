@@ -1,5 +1,5 @@
 # 03 — BẢN ĐỒ MÃ NGUỒN SỐNG TOÀN DỰ ÁN (CODEBASE ARCHITECTURE MAP)
-> **Cập nhật tự động:** 2026-12-16 16:18 | **Tổng file theo dõi:** 817 | **Vitest:** 119 | **Playwright E2E:** 24 | **Khóa `[LOCKED]`:** 35
+> **Cập nhật tự động:** 2026-12-16 16:19 | **Tổng file theo dõi:** 817 | **Vitest:** 119 | **Playwright E2E:** 24 | **Khóa `[LOCKED]`:** 35
 > **Ngân sách dòng:** 90 file `[NEAR-CAP >=235L]` · 45 file `[>300L]` (cấm nhồi thêm code trực tiếp; bắt buộc tách module mới `< 240L`).
 
 ## Lệnh kiểm định chuẩn (`package.json`)

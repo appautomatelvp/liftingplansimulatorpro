@@ -1,5 +1,5 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-16 16:18 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `8d56a09`
+> **Xuất tự động:** 2026-12-16 16:19 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `90d4f73`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
 # SafeLift3D v9.1 — ISO-Datum SSOT (Baker ↔ Contract ↔ Runtime), Restore `car` & 100% Fleet-Pair Audit
