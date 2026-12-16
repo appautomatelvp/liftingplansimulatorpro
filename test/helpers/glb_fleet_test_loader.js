@@ -44,7 +44,7 @@ export function captureWheelRimOffsets(vehicleObj) {
     if (!b) { b = { tires: [], rims: [] }; buckets.set(key, b); }
     const box = new THREE.Box3(), pos = m.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(toRoot));
-    (m.userData.wheelPartRole === 'tire' ? b.tires : b.rims).push({ name: m.name, box });
+    (m.userData.wheelPartRole === 'tire' ? b.tires : b.rims).push({ name: m.name, box, isCoaxialRim: m.userData.isCoaxialRim });
   });
   return buckets;
 }
@@ -77,6 +77,7 @@ export function auditRealVehicleWheelIntegrity(vehicleObj, kind = 'trailer', bef
     const tCy = (tBox.min.y + tBox.max.y) * 0.5, tCz = (tBox.min.z + tBox.max.z) * 0.5;
     const tRad = Math.max(tBox.max.y - tBox.min.y, tBox.max.z - tBox.min.z) * 0.5;
     const mainRims = b.rims.filter((r) => {
+      if (r.isCoaxialRim === false) return false;
       const dy = r.box.max.y - r.box.min.y, dz = r.box.max.z - r.box.min.z;
       const rCy = (r.box.min.y + r.box.max.y) * 0.5, rCz = (r.box.min.z + r.box.max.z) * 0.5;
       return dy >= 0.14 && dz >= 0.14 && Math.abs(dy - dz) / Math.max(dy, dz) <= 0.18 && Math.hypot(rCy - tCy, rCz - tCz) <= 0.04;

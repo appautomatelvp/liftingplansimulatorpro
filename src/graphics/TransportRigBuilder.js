@@ -16,6 +16,15 @@ const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
 
 let _layoutCacheKey = '';
 let _layoutCache = null;
+let _activeFleetRoot = null;
+
+export function getActiveTransportFleetRoot(scene = null) {
+  if (_activeFleetRoot?.parent) return _activeFleetRoot;
+  const sc = scene || (typeof window !== 'undefined' ? window.sceneRenderer?.scene : null);
+  const found = sc?.children?.find?.((c) => c.name === FLEET_GROUP_NAME) || null;
+  if (found) _activeFleetRoot = found;
+  return found;
+}
 
 function isBrowserHttp() {
   return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
@@ -53,7 +62,7 @@ export function getCachedTransferLayout(state = {}) {
   return _layoutCache;
 }
 
-export function getTransportDeckSupportY(x, z, state = {}) {
+export function getTransportDeckSupportY(x, z, state = {}, opts = {}) {
   if (!state?.transportMode || state.transportMode === 'none') return 0;
   const layout = getCachedTransferLayout(state);
   if (!layout?.rigs?.length) return 0;
@@ -61,7 +70,13 @@ export function getTransportDeckSupportY(x, z, state = {}) {
     const fp = rig.transform?.deckFootprintWorld;
     if (!fp) continue;
     if (x >= fp.minX && x <= fp.maxX && z >= fp.minZ && z <= fp.maxZ) {
-      return resolveTrailerCargoSeatY(rig.trailer, rig.transform.deckY);
+      const baseSeatY = resolveTrailerCargoSeatY(rig.trailer, rig.transform.deckY);
+      if (opts?.includeLiveSuspension === false || (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics?.isControlling?.())) {
+        return baseSeatY;
+      }
+      const sc = opts?.scene || (typeof window !== 'undefined' ? window.sceneRenderer?.scene : null);
+      const susp = getActiveTransportFleetRoot(sc)?.userData?.suspensionRigs?.[rig.rigId];
+      return susp?.getLiveSeatY ? susp.getLiveSeatY(baseSeatY) : baseSeatY;
     }
   }
   return 0;
@@ -88,8 +103,9 @@ function buildRigPlaceholder(THREE, rig) {
 }
 
 export function clearTransportFleetGroup(scene) {
+  _activeFleetRoot = null;
   if (!scene) return;
-  const prev = scene.getObjectByName?.(FLEET_GROUP_NAME);
+  const prev = scene.children?.find?.((c) => c.name === FLEET_GROUP_NAME) || scene.getObjectByName?.(FLEET_GROUP_NAME);
   if (!prev) return;
   scene.remove(prev);
   disposeTransportObjectTree(prev);
@@ -109,8 +125,9 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
   }
 
   const stamp = `${_layoutCacheKey}`;
-  const existing = scene.getObjectByName?.(FLEET_GROUP_NAME);
+  const existing = getActiveTransportFleetRoot(scene);
   if (existing && existing.userData?._transportStamp === stamp && existing.userData?.transportLoaded) {
+    _activeFleetRoot = existing;
     onLoaded?.(layout);
     return layout;
   }
@@ -120,6 +137,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
   root.userData._transportStamp = stamp;
   root.userData._loadedRigCount = 0;
   scene.add(root);
+  _activeFleetRoot = root;
 
   if (layout.dropTarget && layout.mode === 'trailer_to_ground') {
     const dt = layout.dropTarget;
@@ -158,13 +176,13 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             trailerObj.userData.clearDeckEnvelope = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
             const nominalWeightT = Math.max(1.0, Number(state?.weight) || 24);
             const initLoadT = rig.role === 'source' ? nominalWeightT : 0;
-            const refLoadT = (Number(rig.trailer?.twCount) || 0) >= 4 ? nominalWeightT : initLoadT;
+            const refLoadT = nominalWeightT;
             root.userData.suspensionRigs = root.userData.suspensionRigs || {};
             const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
             const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
               slotId: rig.rigId, initialLoadT: initLoadT, referenceLoadT: refLoadT, datum: 'relative',
               trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
-              baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld,
+              baseSupportY: cargoSeatY, deckFootprintWorld: tf.deckFootprintWorld,
               bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438
             });
             twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });

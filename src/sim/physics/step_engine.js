@@ -138,6 +138,10 @@
                     publishSeatedWeatherTelemetry();
                 }
                 resetFlatRackPayloadState();
+                if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                    window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
+                    window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: frameDt });
+                }
                 applyLockedPose();
                 if (typeof syncCableRest === 'function') syncCableRest(false);
                 // Paying out onto the cargo roof: drop Nhớm freeze so the beam can
@@ -209,10 +213,6 @@
                     (phy.cables || []).forEach(c => { if (c && !(typeof cableIsBroken === 'function' && cableIsBroken(c))) c.slack = true; });
                 }
                 phy.groundClearance = 0;
-                if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
-                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
-                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
-            }
 
             const hookY = document.getElementById('inp-hook-y');
                 if (hookY) {
@@ -269,6 +269,10 @@
                 }
             }
             phy.physicsAuthority = 'legacy';
+            if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
+                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
+                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: frameDt });
+            }
             if (typeof supportY === 'function' && phy.cargoPos) phy._v80SupportY = supportY(phy.cargoPos.x, phy.cargoPos.z);
             runXpbdFrame(frameDt);
             if (typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength && typeof attachWorld === 'function') {
@@ -326,11 +330,6 @@
                         phy.shock = Math.max(phy.shock || 1, 1.25);
                     }
                 });
-            }
-
-            if (state.transportMode && state.transportMode !== 'none' && typeof window !== 'undefined') {
-                window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.step?.(frameDt);
-                window.__SAFELIFT_TRANSPORT_PHYSICS__?.stepFleetSuspensions?.({ scene, state, phy, dt: 1 / 60 });
             }
 
             const hookY = document.getElementById('inp-hook-y');

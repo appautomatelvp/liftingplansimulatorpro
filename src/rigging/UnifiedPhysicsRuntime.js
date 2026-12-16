@@ -139,7 +139,6 @@ export function installUnifiedPhysicsRuntime() {
         if (!ev.triggered) {
           if (!warmBridge && !loading && shouldWarmUpRapierNow(state, phy)) warmUpBridge();
           if (cargoRootGroup && phy.cargoPos) { cargoRootGroup.position.copy(phy.cargoPos); if (phy.cargoQuat) cargoRootGroup.quaternion.copy(phy.cargoQuat); }
-          transportPhy?.stepFleetSuspensions?.({ scene: window.sceneRenderer?.scene, state, phy, dt: frameDt });
           lastSnapshot = captureExactPoseSnapshot({ state, phy, attachWorld });
           return false; // Precision crane hoist solver retains full control (0.0 deg tilt, locked cable angle!)
         }

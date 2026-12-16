@@ -91,11 +91,9 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   });
 
   let coupledTractorRig = null;
-  let linkedExternalTwistlocks = [];
-  let lockRefOffsetY = 0;
+  let liveClampedY = 0;
   let maxFrontDropM = Infinity;
   let frontLeverZM = Math.max(2.5, Math.min(5.6, maxSprungExtentZ * 0.78));
-  const baseLockYs = new WeakMap();
 
   const isDescendantOfSprung = (node) => {
     for (let cur = node?.parent; cur; cur = cur.parent) {
@@ -104,12 +102,12 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     return false;
   };
 
-  const bindTwistlockNodes = (nodes = [], { relativeToInitial = false } = {}) => {
-    // Nodes parented directly inside chassisSprungGroup already move 1:1 rigidly (0.000m relative drift)
-    linkedExternalTwistlocks = (Array.isArray(nodes) ? nodes.filter(Boolean) : []).filter((n) => !isDescendantOfSprung(n));
-    lockRefOffsetY = relativeToInitial ? suspState.offsetY : 0;
-    for (const n of linkedExternalTwistlocks) {
-      if (!baseLockYs.has(n)) baseLockYs.set(n, n.position?.y || 0);
+  const bindTwistlockNodes = (nodes = []) => {
+    // Weld any external twistlock groups rigidly onto chassisSprungGroup (0.000mm relative drift under heave/pitch/roll)
+    for (const n of (Array.isArray(nodes) ? nodes : [])) {
+      if (!n || isDescendantOfSprung(n)) continue;
+      if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(n);
+      else chassisSprungGroup.add(n);
     }
   };
 
@@ -121,16 +119,13 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
       { offsetY, pitchRad, rollRad },
       { maxFrontDropM: effFrontCap, frontLeverZM, safeMinSprungY, maxSprungExtentZ, maxSprungExtentX }
     );
+    liveClampedY = clampedY;
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
     chassisSprungGroup.position.y = clampedY;
     chassisSprungGroup.rotation.x = effPitch;
     chassisSprungGroup.rotation.z = effRoll;
     suspensionHardware?.updateDeformation?.(suspState.heaveY, effPitch, effRoll);
-    for (const n of linkedExternalTwistlocks) {
-      if (!n?.position || isDescendantOfSprung(n)) continue;
-      n.position.y = (baseLockYs.get(n) ?? n.position.y) + (clampedY - lockRefOffsetY);
-    }
   };
 
   const bindCoupledTractorRig = (tractorRig) => {
@@ -183,9 +178,10 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   };
   applyPose(suspState.offsetY, 0, 0);
 
+  const baseSeatY = Number(opts.baseSupportY) || 1.45;
   const rig = {
     slotId: opts.slotId || 'A',
-    baseSupportY: Number(opts.baseSupportY) || 1.45,
+    baseSupportY: baseSeatY,
     deckFootprintWorld: opts.deckFootprintWorld || null,
     bolsterCenterWorld: Array.isArray(opts.bolsterCenterWorld) ? opts.bolsterCenterWorld : null,
     wheelsAxlesGroup,
@@ -195,7 +191,9 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     wheelMeshCount: wheelMeshes.length,
     chassisMeshCount: chassisMeshes.length,
     state: suspState,
-    getSupportTopY: () => (Number(opts.baseSupportY) || 1.45) + suspState.heaveY,
+    getSupportTopY: () => baseSeatY + liveClampedY,
+    getLiveSeatY: (datumSeatY = baseSeatY) => datumSeatY + liveClampedY,
+    getLiveSprungOffsetY: () => liveClampedY,
     getCoupledTractorRig: () => coupledTractorRig,
     bindCoupledTractorRig,
     bindTwistlockNodes,

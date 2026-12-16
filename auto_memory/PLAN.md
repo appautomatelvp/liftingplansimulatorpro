@@ -1,7 +1,8 @@
-# SafeLift3D v9.2 — CHẶNG 1/3 `[LENH_DONG_DOI_AI_WEB]`: Sửa Tách Rời Vành–Lốp & Khít Khớp Cơ Khí
+# SafeLift3D v9.2 — CHẶNG 2/3 `[LENH_DONG_DOI_AI_WEB]`: Hàn Cứng Khóa Gù 0.000mm & Nhún Đồng Bộ Nguyên Khung Moóc
 
-- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 1/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, 7 GLB thực tế đồng tâm vành–lốp `<= 1.0 mm`, khớp rigging `0.0 mm`).
+- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 2/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, `|twistlockWorldY - bolsterWorldY| <= 0.0005m` trên mọi frame & trình duyệt thật, giảm xóc van kép 0.000mm nảy phụ, v91/v84/v86b PASS 4/4).
 - [x] **Chặng 1/3:** Gom cụm bánh xe bất khả tách rời trước khi cắt lưới, khử lỗi `Int16Array` quantized, giữ DoubleSide vỏ xe, bịt kín `0.0 mm` khớp cơ khí rigging, viết test hình học trên GLB thật.
+- [x] **Chặng 2/3:** Hàn chết Twistlock vào `Trailer_Chassis_Sprung` (`<= 0.0005m` drift), đồng bộ nhún nguyên khối Container+Gù+Moóc, giảm chấn van kép (`zetaJ=0.36 / zetaR=1.00`), khử pogo, trễ 1 frame & tra cứu O(1).
 
 ## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
 

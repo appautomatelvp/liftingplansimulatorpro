@@ -135,7 +135,7 @@ export function createDualTrailerSuspensionBank(trailerSpecs = []) {
       trailerWidthM: Number(spec.widthM) || 2.438,
       datum: 'unloaded'
     });
-    slots.set(spec.slotId, { spec: { ...spec }, state, lastContact: null });
+    slots.set(spec.slotId, { spec: { ...spec }, state, lastContact: null, contactLatched: false });
   }
 
   const stepAll = ({ cargo = null, dt = 1 / 60 } = {}) => {
@@ -147,9 +147,11 @@ export function createDualTrailerSuspensionBank(trailerSpecs = []) {
           cargo
         });
         entry.lastContact = contact;
-        const impactVy = (contact.contactMode === 'full_seat' && entry.state.targetLoadT < 1 && contact.effectiveLoadT > 2)
-          ? Math.min(-0.15, Number(cargo.velY) || -0.22)
+        const touching = contact.contactMode === 'full_seat' || contact.contactMode === 'graze';
+        const impactVy = (!entry.contactLatched && contact.contactMode === 'full_seat' && contact.effectiveLoadT > 2)
+          ? clamp(Number(cargo.velY) || -0.18, -0.28, -0.06)
           : 0;
+        entry.contactLatched = touching ? true : ((contact.contactMode === 'airborne' || contact.contactMode === 'none') ? false : entry.contactLatched);
         setTrailerSuspensionLoad(entry.state, contact.effectiveLoadT, {
           leverX: contact.leverX,
           leverZ: contact.leverZ,

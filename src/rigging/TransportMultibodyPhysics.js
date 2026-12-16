@@ -7,8 +7,8 @@ import {
 } from '../core/TransportPhysicsProfile.js';
 import { getLockedCornerIds } from '../core/TrailerTwistlockInterlock.js';
 import { mountRigBodiesAndTwistlocks, syncLiveTwistlockConstraint } from './TwistlockJointConstraintBuilder.js';
-import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
-import { getCachedTransferLayout, applyTipperAngleInScene } from '../graphics/TransportRigBuilder.js';
+import { driveSingleTrailerSuspension } from './TrailerLiveSupportSync.js';
+import { getCachedTransferLayout, applyTipperAngleInScene, getActiveTransportFleetRoot } from '../graphics/TransportRigBuilder.js';
 import { createTransportImpactDestructionController, MIN_VEHICLE_IMPACT_SPEED_MPS } from './TransportImpactDestruction.js';
 import { playTransportHazardAlarm, renderTransportHazardBanner, syncKingpinStressUi } from '../ui/TransportHazardHud.js';
 
@@ -126,7 +126,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, yaw);
         syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, yaw);
       }
-      const suspRig = scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[entry.rid];
+      const suspRig = getActiveTransportFleetRoot(scene)?.userData?.suspensionRigs?.[entry.rid];
       const trailerGrounded = (trTf.position.y - entry.trProf.bodyOrigin.y) < 0.08;
       if (suspRig && trailerGrounded && phy?.cargoPos) {
         driveSingleTrailerSuspension(suspRig, state, phy, dt);
@@ -185,48 +185,12 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     mountedRigs.clear(); lastTelemetry = null;
     const sc = scene || win?.sceneRenderer?.scene || null;
     destruction.healAll(sc);
-    sc?.getObjectByName?.('SafeLiftTransportFleetGroup')?.traverse?.((o) => { if (/^Transport(Trailer|Tractor)Body_/.test(o.name || '')) { o.position.set(0, 0, 0); o.quaternion.identity(); } });
+    getActiveTransportFleetRoot(sc)?.traverse?.((o) => { if (/^Transport(Trailer|Tractor)Body_/.test(o.name || '')) { o.position.set(0, 0, 0); o.quaternion.identity(); } });
     if (typeof document !== 'undefined') renderTransportHazardBanner(document, { active: false });
   };
-  const driveSingleTrailerSuspension = (r, state, phy, dt) => {
-    if (!r?.step || !phy?.cargoPos) return;
-    const cH = Number(state?.H) || 2.591, cL = Number(state?.L) || 6.058, cW = Number(state?.W) || 2.438;
-    const massT = Math.max(0.5, Number(state?.weight) || 24);
-    const rigTareT = Math.max(0, Number(state?.stsFleetTareT || state?.gear?.beam?.weightT) || 0);
-    const hookLoadT = Math.max(0, Number(phy.hookLoadT) || 0);
-    const cargoBottomY = Number(phy.cargoPos.y) - cH * 0.5;
-    const rawGapY = cargoBottomY - r.baseSupportY;
-    const deckGapY = ((Number(phy.groundClearance) || 0) <= 0.02 && Math.abs(rawGapY) <= 0.08) ? 0 : (rawGapY - (Number(r.state.heaveY) || 0));
-    const liftingUp = Boolean(phy.autoHoistActive || (Number(phy.hoistSpeed) || 0) > 0.02 || (Number(phy.cargoVel?.y) || 0) > 0.04);
-    const craneFrac = Math.max(0, Math.min(1, (hookLoadT - rigTareT) / massT));
-    const rawHoistFrac = deckGapY > 0.08 ? 1 : (liftingUp ? craneFrac : Math.min(craneFrac, deckGapY <= 0.02 ? 0 : 0.25));
-    const q = phy.cargoQuat;
-    const pitchBiasX = q ? Math.max(-1.8, Math.min(1.8, (2 * (q.w * q.z + q.x * q.y)) * cL * 0.45)) : 0;
-    const rollBiasZ = q ? Math.max(-0.9, Math.min(0.9, (2 * (q.w * q.x - q.y * q.z)) * cW * 0.45)) : 0;
-    const cargo = {
-      cargoX: phy.cargoPos.x, cargoZ: phy.cargoPos.z, cargoBottomY,
-      cargoL: cL, cargoW: cW, massT, hoistTensionFrac: rawHoistFrac,
-      cogOffsetXM: (Number(state?.cogX) || 0) + pitchBiasX, cogOffsetZM: (Number(state?.cogZ) || 0) + rollBiasZ
-    };
-    const fp = r.deckFootprintWorld;
-    const cx = r.bolsterCenterWorld?.[0] ?? (fp ? (fp.minX + fp.maxX) * 0.5 : 0);
-    const cz = r.bolsterCenterWorld?.[1] ?? (fp ? (fp.minZ + fp.maxZ) * 0.5 : 0);
-    const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY, heaveY: deckGapY === 0 ? 0 : r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
-    const prevT = r.state.targetLoadT || 0;
-    const vyNow = Math.min(Number(phy.cargoVel?.y) || 0, Number(phy.hoistSpeed) || 0);
-    const isFreshTouch = prevT < 1.5 && ct.effectiveLoadT > 2.0;
-    const impactVyMps = isFreshTouch ? Math.max(-0.65, Math.min(-0.22, vyNow * 1.4 - 0.18)) : (ct.effectiveLoadT > 2 && vyNow < -0.15 ? Math.max(-0.45, vyNow) : 0);
-    const stsSeatedKg = (state?.beamType === 'container_spreader' && ct.effectiveLoadT > 1.0 && rawHoistFrac < 0.25) ? Math.max(0, (Number(state?.stsFleetTareT) || 10.5) * 1000) : 0;
-    const needsUpdate = Math.abs(ct.effectiveLoadT - prevT) > 0.15 || Math.abs(ct.leverX - r.state.cogOffsetXM) > 0.04 || Math.abs(ct.leverZ - r.state.cogOffsetZM) > 0.04 || Math.abs(stsSeatedKg - (r.state.spreaderSeatedMassKg || 0)) > 400 || impactVyMps < -0.05;
-    if (needsUpdate) {
-      if (stsSeatedKg > 0 && r.setCombinedLoad) r.setCombinedLoad({ cargoMassKg: ct.effectiveLoadT * 1000, spreaderSeatedMassKg: stsSeatedKg, leverX: ct.leverX, leverZ: ct.leverZ, impactVyMps });
-      else r.setLoadT(ct.effectiveLoadT, { leverX: ct.leverX, leverZ: ct.leverZ, impactVyMps });
-    }
-    r.step(dt);
-  };
   const stepFleetSuspensions = ({ scene = null, state = null, phy = null, dt = 1 / 60 } = {}) => {
-    const rigs = (scene || win?.sceneRenderer?.scene)?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs;
-    if (!rigs || !phy?.cargoPos) return;
+    const rigs = getActiveTransportFleetRoot(scene)?.userData?.suspensionRigs;
+    if (!rigs) return;
     for (const r of Object.values(rigs)) driveSingleTrailerSuspension(r, state, phy, dt);
   };
   const api = {
@@ -234,10 +198,10 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     setTipperAngle: (deg, rigId = 'A', stateOverride = null, phyOverride = null) => applyTipperAngleInScene({ scene: win?.sceneRenderer?.scene || null, state: stateOverride || win?.__LIFTING_RUNTIME__?.state, phy: phyOverride || win?.__LIFTING_RUNTIME__?.phy, layout: getCachedTransferLayout(stateOverride || win?.__LIFTING_RUNTIME__?.state), angleDeg: deg, rigId }),
     healAll: (sc) => destruction.healAll(sc || win?.sceneRenderer?.scene || null),
     setKingpinBreakable: (on) => { kingpinBreakable = Boolean(on); }, isKingpinBreakable: () => kingpinBreakable,
-    notifyCargoLoadChange: (rigId = 'A', loadT = 0, impactVyMps = 0) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(loadT, { impactVyMps }); return r?.state || null; },
-    notifyCombinedLoadChange: (rigId = 'A', opts = {}) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r?.setCombinedLoad) r.setCombinedLoad(opts); return r?.state || null; },
-    notifyTwistlockGraze: (rigId = 'B', grazeLoadT = 6, leverX = 2.6, leverZ = 1.0) => { const r = win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(grazeLoadT, { leverX, leverZ, impactVyMps: -0.08 }); return r?.state || null; },
-    getSuspensionState: (rigId = 'A') => win?.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.suspensionRigs?.[rigId]?.state || null,
+    notifyCargoLoadChange: (rigId = 'A', loadT = 0, impactVyMps = 0) => { const r = getActiveTransportFleetRoot()?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(loadT, { impactVyMps }); return r?.state || null; },
+    notifyCombinedLoadChange: (rigId = 'A', opts = {}) => { const r = getActiveTransportFleetRoot()?.userData?.suspensionRigs?.[rigId]; if (r?.setCombinedLoad) r.setCombinedLoad(opts); return r?.state || null; },
+    notifyTwistlockGraze: (rigId = 'B', grazeLoadT = 6, leverX = 2.6, leverZ = 1.0) => { const r = getActiveTransportFleetRoot()?.userData?.suspensionRigs?.[rigId]; if (r) r.setLoadT(grazeLoadT, { leverX, leverZ, impactVyMps: -0.08 }); return r?.state || null; },
+    getSuspensionState: (rigId = 'A') => getActiveTransportFleetRoot()?.userData?.suspensionRigs?.[rigId]?.state || null,
     getTelemetry: () => lastTelemetry, getTrailerMinY: () => lastTelemetry?.trailerMinY ?? 0
   };
   if (win) win.__SAFELIFT_TRANSPORT_PHYSICS__ = api;

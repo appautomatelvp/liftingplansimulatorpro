@@ -13,6 +13,7 @@ import {
 } from '../../../rigging/StsLandingPinAndSlackController.js';
 import { isDirectRigidStsMode } from './PhysicsDrivenDemoAdapter.js';
 import { createDemoMechanicalAudioCues } from './DemoMechanicalAudioCues.js';
+import { getTransportDeckSupportY } from '../../../graphics/TransportRigBuilder.js';
 
 /** Resolves whether target landing surface is a skeleton/flatbed trailer ('trailer') or flat quay yard ('ground'). */
 export function resolveLandingTargetType(state = {}, toSlot = null) {
@@ -128,7 +129,10 @@ export function createChassisLandingDemoBridge({ getState, getPhy, getWin, audio
     phy._demoCameraPresetOverride = sample.cameraShot;
 
     const directSts = isDirectRigidStsMode(st);
-    const cargoBottomY = job.pointB.y + sample.cargoClearanceM;
+    const liveSeatY = job.targetType === 'trailer'
+      ? (getTransportDeckSupportY(job.pointB.x, job.pointB.z, st) || job.pointB.y)
+      : job.pointB.y;
+    const cargoBottomY = liveSeatY + sample.cargoClearanceM;
     const hookY = cargoBottomY + job.hookAboveBottom + sample.spreaderClearanceAboveRoofM - sample.headblockOverTravelM;
 
     phy.hookTarget.x = job.pointB.x + sample.headblockOffsetX;

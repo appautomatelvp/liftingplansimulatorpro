@@ -1,5 +1,5 @@
 # 01 — NGỮ CẢNH DỰ ÁN, HỢP ĐỒNG KIẾN TRÚC & MA TRẬN KHÓA [LOCK-01..06]
-> **Xuất tự động:** 2026-12-16 21:45 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `54c80ea` | **Gói chuẩn 5 file (`auto_memory/_SEND_TO_GEMINI/`)**
+> **Xuất tự động:** 2026-12-16 22:20 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `03c5f24` | **Gói chuẩn 5 file (`auto_memory/_SEND_TO_GEMINI/`)**
 
 ## CHỈ THỊ CỐT LÕI CHO AI ĐỌC BỘ 5 FILE NÀY
 1. **Không bịa đường dẫn / tên hàm / API:** Đối chiếu chính xác trong `03_CODEBASE_MAP.md`. Thiếu nội dung file cụ thể thì yêu cầu dán đúng file đó.

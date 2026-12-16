@@ -45,7 +45,7 @@ function computeSupportEnvelopeY(scene, state, cargoPos, cargoBox, L, W) {
       if (!fp) continue;
       if (Math.min(maxX, fp.maxX + 0.25) > Math.max(minX, fp.minX - 0.25)
         && Math.min(maxZ, fp.maxZ + 0.25) > Math.max(minZ, fp.minZ - 0.25)) {
-        const trY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state);
+        const trY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state, { includeLiveSuspension: false });
         if (trY > maxSupportY && trY <= 1.68) { maxSupportY = trY; supportSource = 'trailer_deck'; }
       }
     }
@@ -149,7 +149,7 @@ function ensureTrailerVisualDeckCollider(bridge, state) {
     const fp = rig?.transform?.deckFootprintWorld;
     if (!fp) continue;
     const trTf = bridge.getTransform(tid);
-    const deckTopY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state);
+    const deckTopY = getTransportDeckSupportY(0.5 * (fp.minX + fp.maxX), 0.5 * (fp.minZ + fp.maxZ), state, { includeLiveSuspension: false });
     const deckCol = buildTrailerDeckGuardCollider({ deckFootprintWorld: fp, trailerOrigin: trTf.position, deckTopY });
     if (!deckCol) continue;
     bridge.backend.addCollider(tid, deckCol);

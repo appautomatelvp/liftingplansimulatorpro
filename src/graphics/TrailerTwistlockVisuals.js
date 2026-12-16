@@ -108,7 +108,8 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
   const buildOneRigMarkers = ({ THREE, parentGroup, rig, cargoL, isoCode = '', stsTwinLift = false, mats, coneGeo, trailerObj = null }) => {
     const rigGroup = parentGroup.getObjectByName?.(`TransportRig_${rig.rigId}`);
     const trailerNode = rigGroup?.getObjectByName?.(`TransportTrailerBody_${rig.rigId}`);
-    const sprungHost = trailerObj?.getObjectByName?.('Trailer_Chassis_Sprung') || null;
+    const resolvedTrailer = trailerObj || trailerNode?.children?.find((c) => c.userData?.suspensionRig || c.getObjectByName?.('Trailer_Chassis_Sprung')) || null;
+    const sprungHost = resolvedTrailer?.getObjectByName?.('Trailer_Chassis_Sprung') || trailerNode?.getObjectByName?.('Trailer_Chassis_Sprung') || null;
     const coordHost = trailerNode || rigGroup || parentGroup;
     for (const h of [sprungHost, trailerNode, rigGroup, parentGroup]) {
       const stale = h?.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
@@ -124,17 +125,18 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
     else markersGroup.position.set(...rig.transform.rigPos);
 
     const savedPose = sprungHost ? [sprungHost.position.y, sprungHost.rotation.x, sprungHost.rotation.z] : null;
-    if (sprungHost) { sprungHost.position.y = 0; sprungHost.rotation.set(0, 0, 0); trailerObj.updateMatrixWorld?.(true); }
+    if (sprungHost) { sprungHost.position.y = 0; sprungHost.rotation.set(0, 0, 0); resolvedTrailer?.updateMatrixWorld?.(true); }
     const items = [];
     placements.forEach((p) => {
-      const snapped = snapTwistlockToTrailerBolster(THREE, { placement: p, trailerObj, hostNode: coordHost, deckY: rig.transform.deckY, rawDeckY: p.rawDeckY, rigYawRad });
+      const snapped = snapTwistlockToTrailerBolster(THREE, { placement: p, trailerObj: resolvedTrailer, hostNode: coordHost, deckY: rig.transform.deckY, rawDeckY: p.rawDeckY, rigYawRad });
       const unit = buildForgedTwistlockUnit(THREE, { cornerId: p.cornerId, lockKey: p.lockKey || p.cornerId, sideSignZ: p.sideSignZ, mats, coneGeo, pedestalHeightM: snapped.pedestalHeightM });
       unit.node.position.set(snapped.x, snapped.y, snapped.z);
       unit.node.userData.bolsterSnap = snapped; unit.node.userData.housingTopY = p.housingTopY;
+      unit.node.userData.bolsterSeatLocalY = +(snapped.y + TWISTLOCK_HOUSING_SEAT_OFFSET_M).toFixed(4);
       markersGroup.add(unit.node); items.push(unit);
     });
     (sprungHost || coordHost).add(markersGroup);
-    if (sprungHost && savedPose) { [sprungHost.position.y, sprungHost.rotation.x, sprungHost.rotation.z] = savedPose; trailerObj.updateMatrixWorld?.(true); }
+    if (sprungHost && savedPose) { [sprungHost.position.y, sprungHost.rotation.x, sprungHost.rotation.z] = savedPose; resolvedTrailer?.updateMatrixWorld?.(true); }
     rigVisuals.set(rig.rigId, { items, group: markersGroup });
   };
 
@@ -189,7 +191,7 @@ export function createTrailerTwistlockController(win = typeof window !== 'undefi
         for (const rig of lastLayoutRef.rigs || []) {
           if (!interlock.rigs?.[rig.rigId]) continue;
           const trBody = root.getObjectByName?.(`TransportTrailerBody_${rig.rigId}`);
-          const trObj = trBody?.children?.find((c) => c.userData?.suspensionRig) || null;
+          const trObj = trBody?.children?.find((c) => c.userData?.suspensionRig || c.getObjectByName?.('Trailer_Chassis_Sprung')) || null;
           buildOneRigMarkers({ THREE, parentGroup: root, rig, cargoL: Number(state?.L) || 6.058, isoCode: state?.isoCode || '', stsTwinLift, mats, coneGeo, trailerObj: trObj });
         }
         updateMeshes();

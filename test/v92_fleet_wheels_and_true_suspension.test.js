@@ -5,6 +5,9 @@ import { TRANSPORT_TRACTORS, TRANSPORT_TRAILERS } from '../src/core/TransportFle
 import { loadRealFleetGlbForTest, auditRealVehicleWheelIntegrity } from './helpers/glb_fleet_test_loader.js';
 import { resolveTractorUniformScale } from '../src/core/IsoFleetScaleNormalizer.js';
 import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
+import { resolveTrailerCargoSeatY } from '../src/core/TwistlockAlignmentSolver.js';
+import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../src/core/TrailerTwistlockInterlock.js';
+import { driveSingleTrailerSuspension } from '../src/rigging/TrailerLiveSupportSync.js';
 import {
   STANDARD_FLEET_TIRE_DIA_M,
   resolveTargetFleetTireDiameterM,
@@ -185,45 +188,71 @@ describe('SafeLift3D v9.2 Stage 2 — Fleet Single/Dual Wheels, Rigid Twistlocks
   });
 
   it('3. Real GLB Fleet Assets: exact axle counts, 0 quantized/collapsed verts, concentric rim-to-tire (<=1.0mm) & 0 fake rim overlay', async () => {
-    const tractorCases = [
-      ['01_EU_CABOVER_4X2_STANDARD', 2],
-      ['02_EU_CABOVER_4X2_LOWDECK_MEGA', 2],
-      ['04_VN_ASIA_CABOVER_6X4_HEAVY', 3],
-      ['13_MILITARY_HET_8X8_TRACTOR', 4]
-    ];
-    for (const [id, expectedAxles] of tractorCases) {
+    for (const [id, expectedAxles] of [['01_EU_CABOVER_4X2_STANDARD', 2], ['02_EU_CABOVER_4X2_LOWDECK_MEGA', 2], ['04_VN_ASIA_CABOVER_6X4_HEAVY', 3], ['13_MILITARY_HET_8X8_TRACTOR', 4]]) {
       const spec = TRANSPORT_TRACTORS.find((t) => t.id === id);
       const obj = await loadRealFleetGlbForTest(spec.url, 'tractor', 1.18);
-      const tScale = resolveTractorUniformScale(spec);
-      obj.scale.setScalar(tScale);
+      const tScale = resolveTractorUniformScale(spec); obj.scale.setScalar(tScale);
       buildCoupledTractorSuspensionRig(THREE, obj, { tractorSpec: spec, uniformScale: tScale });
       const audit = auditRealVehicleWheelIntegrity(obj, 'tractor');
-      expect(audit.axleCount, `${id} axle count`).toBe(expectedAxles);
-      expect(audit.quantizedAttrCount, `${id} quantized attrs`).toBe(0);
-      expect(audit.nonFiniteVerts, `${id} non-finite verts`).toBe(0);
-      expect(audit.collapsedTris, `${id} collapsed tris`).toBe(0);
-      expect(audit.fakeDuplicateRims, `${id} fake rims`).toBe(0);
+      expect(audit, `${id}`).toMatchObject({ axleCount: expectedAxles, quantizedAttrCount: 0, nonFiniteVerts: 0, collapsedTris: 0, fakeDuplicateRims: 0, maxRimOutsideTireMm: 0 });
       expect(audit.maxConcentricityErrorMm, `${id} concentricity`).toBeLessThanOrEqual(1.0);
-      expect(audit.maxRimOutsideTireMm, `${id} rim outside tire`).toBe(0);
     }
-
-    const trailerCases = [
-      ['SKELETON_20FT_2AXLE', 2],
-      ['SKELETON_40FT_STRAIGHT', 3],
-      ['LOWBED_5AXLE_RAMPS', 5]
-    ];
-    for (const [id, expectedAxles] of trailerCases) {
+    for (const [id, expectedAxles] of [['SKELETON_20FT_2AXLE', 2], ['SKELETON_40FT_STRAIGHT', 3], ['LOWBED_5AXLE_RAMPS', 5]]) {
       const spec = TRANSPORT_TRAILERS.find((t) => t.id === id);
       const obj = await loadRealFleetGlbForTest(spec.url, 'trailer', spec.deckY || 1.45);
       const rig = buildTrailerSuspensionVisualRig(THREE, obj, { trailerSpec: spec, initialLoadT: 30, datum: 'relative', deckY: spec.deckY || 1.45 });
       for (let s = 0; s < 120; s++) rig.step(1 / 60);
       const audit = auditRealVehicleWheelIntegrity(obj, 'trailer');
-      expect(audit.axleCount, `${id} axle count`).toBe(expectedAxles);
-      expect(audit.quantizedAttrCount, `${id} quantized attrs`).toBe(0);
-      expect(audit.collapsedTris, `${id} collapsed tris`).toBe(0);
-      expect(audit.fakeDuplicateRims, `${id} fake rims`).toBe(0);
-      expect(audit.maxConcentricityErrorMm, `${id} concentricity under 30t squat`).toBeLessThanOrEqual(1.0);
-      expect(audit.maxRimOutsideTireMm, `${id} rim outside tire`).toBe(0);
+      expect(audit, `${id}`).toMatchObject({ axleCount: expectedAxles, quantizedAttrCount: 0, collapsedTris: 0, fakeDuplicateRims: 0, maxRimOutsideTireMm: 0 });
+      expect(audit.maxConcentricityErrorMm, `${id} under 30t squat`).toBeLessThanOrEqual(1.0);
     }
+  }, 30000);
+
+  it('4. Frame-by-frame 28t Drop onto Real Trailer: |twistlockHousingWorldY - bolsterWorldY| <= 0.0005m, synced whole-assembly squat & dead-beat settle', async () => {
+    const layout = computeTransferScenarioLayout({ mode: 'ground_to_trailer', isIsoContainer: true, isoCode: '42G1', L: 12.192, W: 2.438, H: 2.591, preferredTrailerA: 'SKELETON_40FT_STRAIGHT' });
+    const rig = layout.rigs[0], state = { isoCode: '42G1', cargoType: 'iso40', L: 12.192, W: 2.438, H: 2.591, weight: 28, cogX: 0, cogZ: 0 };
+    const fleetRoot = new THREE.Group(); fleetRoot.name = 'SafeLiftTransportFleetGroup';
+    const rigGroup = new THREE.Group(); rigGroup.name = 'TransportRig_A'; rigGroup.position.set(...rig.transform.rigPos); rigGroup.rotation.y = rig.transform.rigYawRad;
+    const trBody = new THREE.Group(); trBody.name = 'TransportTrailerBody_A'; rigGroup.add(trBody); fleetRoot.add(rigGroup);
+    const trObj = await loadRealFleetGlbForTest(rig.trailer.url, 'trailer', rig.transform.deckY);
+    trObj.position.set(...rig.transform.trailerLocal); trBody.add(trObj);
+    const baseSeatY = resolveTrailerCargoSeatY(rig.trailer, rig.transform.deckY);
+    const suspRig = buildTrailerSuspensionVisualRig(THREE, trObj, { slotId: 'A', initialLoadT: 0, referenceLoadT: 28, datum: 'relative', trailerSpec: rig.trailer, deckY: rig.transform.deckY, rigYawRad: rig.transform.rigYawRad, baseSupportY: baseSeatY, deckFootprintWorld: rig.transform.deckFootprintWorld, bolsterCenterWorld: [rig.transform.rigPos[0], rig.transform.rigPos[2]], trailerLengthM: 12.2, trailerWidthM: 2.438 });
+    const twCtrl = createTrailerTwistlockController(null);
+    twCtrl.visuals.syncFromLayout({ THREE, parentGroup: fleetRoot, layout, state });
+    twCtrl.visuals.resnapToLoadedTrailer({ THREE, parentGroup: fleetRoot, layout, state, rigId: 'A', trailerObj: trObj });
+    twCtrl.visuals.syncFromLayout({ THREE, parentGroup: fleetRoot, layout, state });
+    const markers = trObj.getObjectByName('TwistlockMarkers_A');
+    expect(markers?.parent).toBe(suspRig.chassisSprungGroup);
+    fleetRoot.updateMatrixWorld(true);
+    const anchors = markers.children.map((u) => {
+      const a = new THREE.Object3D();
+      a.position.copy(suspRig.chassisSprungGroup.worldToLocal(u.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, TWISTLOCK_HOUSING_SEAT_OFFSET_M, 0))));
+      suspRig.chassisSprungGroup.add(a); return a;
+    });
+    const startY = suspRig.chassisSprungGroup.position.y;
+    let freeY = suspRig.getSupportTopY() + 0.36, minY = startY, hitMin = false, signFlips = 0, prevV = 0, maxDrift = 0, maxSeatErr = 0;
+    for (let f = 0; f < 240; f++) {
+      freeY -= 0.32 / 60;
+      const preSeat = suspRig.getSupportTopY(), seated = freeY <= preSeat, cBotPre = Math.max(freeY, preSeat);
+      if (seated && twCtrl.getState().rigs.A.status !== 'LOCKED') twCtrl.setAllRigLocks('A', true);
+      driveSingleTrailerSuspension(suspRig, state, { cargoPos: new THREE.Vector3(rig.transform.rigPos[0], cBotPre + 1.2955, rig.transform.rigPos[2]), cargoVel: new THREE.Vector3(0, seated ? 0 : -0.32, 0), hookLoadT: seated ? 0 : 28, hoistSpeed: seated ? 0 : -0.32, groundClearance: Math.max(0, cBotPre - preSeat) }, 1 / 60);
+      twCtrl.step(1 / 60); fleetRoot.updateMatrixWorld(true);
+      const liveSeat = suspRig.getSupportTopY(), cBot = seated ? liveSeat : Math.max(freeY, liveSeat), yNow = suspRig.chassisSprungGroup.position.y;
+      if (yNow < minY) minY = yNow; else if (seated) hitMin = true;
+      if (hitMin && Math.abs(suspRig.state.velY) > 1e-4) { if (prevV * suspRig.state.velY < 0) signFlips++; prevV = suspRig.state.velY; }
+      expect(suspRig.wheelsAxlesGroup.position.y).toBe(0);
+      markers.children.forEach((u, idx) => {
+        const lTop = u.getWorldPosition(new THREE.Vector3()).y + TWISTLOCK_HOUSING_SEAT_OFFSET_M;
+        const bTop = anchors[idx].getWorldPosition(new THREE.Vector3()).y;
+        maxDrift = Math.max(maxDrift, Math.abs(lTop - bTop));
+        if (seated) maxSeatErr = Math.max(maxSeatErr, Math.abs(cBot - lTop));
+      });
+    }
+    expect(maxDrift).toBeLessThanOrEqual(0.0005);
+    expect(maxSeatErr).toBeLessThanOrEqual(0.0005);
+    expect(startY - minY).toBeGreaterThanOrEqual(0.045);
+    expect(signFlips).toBeLessThanOrEqual(1);
+    expect(Math.abs(suspRig.state.velY)).toBe(0);
   }, 30000);
 });

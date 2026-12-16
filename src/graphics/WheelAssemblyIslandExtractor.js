@@ -90,27 +90,34 @@ function buildMeshRootIslands(THREE, rootInvMat, mesh) {
   return islands;
 }
 
-function buildIslandMesh(THREE, srcMesh, tris, idx, transformMat, name, isTire, extraMeta = null) {
-  const srcGeo = srcMesh.geometry, subGeo = new THREE.BufferGeometry(), vCount = tris.length * 3;
-  const posAttr = srcGeo.attributes.position, tmpV = new THREE.Vector3(), normalMat = new THREE.Matrix3().getNormalMatrix(transformMat);
+function buildIslandBatchesMesh(THREE, batches, name, isTire, extraMeta = null) {
+  const srcMesh = batches[0].mesh, srcGeo = srcMesh.geometry, subGeo = new THREE.BufferGeometry();
+  const totalTris = batches.reduce((s, b) => s + b.tris.length, 0);
+  const vCount = totalTris * 3, tmpV = new THREE.Vector3();
   for (const aName of Object.keys(srcGeo.attributes)) {
-    const src = srcGeo.attributes[aName], isz = src.itemSize, out = new Float32Array(vCount * isz);
-    for (let ti = 0; ti < tris.length; ti++) {
-      const t = tris[ti];
-      for (let c = 0; c < 3; c++) {
-        const vi = idx ? idx.getX(t * 3 + c) : t * 3 + c, dst = (ti * 3 + c) * isz;
-        if (aName === 'position' && isz === 3) {
-          tmpV.fromBufferAttribute(posAttr, vi).applyMatrix4(transformMat);
-          out[dst] = tmpV.x; out[dst + 1] = tmpV.y; out[dst + 2] = tmpV.z;
-        } else if (aName === 'normal' && isz === 3) {
-          tmpV.fromBufferAttribute(src, vi).applyMatrix3(normalMat).normalize();
-          out[dst] = tmpV.x; out[dst + 1] = tmpV.y; out[dst + 2] = tmpV.z;
-        } else {
-          out[dst] = src.getX(vi);
-          if (isz >= 2) out[dst + 1] = src.getY(vi);
-          if (isz >= 3) out[dst + 2] = src.getZ(vi);
-          if (isz >= 4) out[dst + 3] = src.getW(vi);
+    const isz = srcGeo.attributes[aName].itemSize, out = new Float32Array(vCount * isz);
+    let cursor = 0;
+    for (const b of batches) {
+      const bGeo = b.mesh.geometry, src = bGeo.attributes[aName], posAttr = bGeo.attributes.position, idx = b.idx;
+      const mat4 = b.toRoot, normalMat = aName === 'normal' ? new THREE.Matrix3().getNormalMatrix(mat4) : null;
+      for (let ti = 0; ti < b.tris.length; ti++) {
+        const t = b.tris[ti];
+        for (let c = 0; c < 3; c++) {
+          const vi = idx ? idx.getX(t * 3 + c) : t * 3 + c, dst = (cursor * 3 + c) * isz;
+          if (aName === 'position' && isz === 3) {
+            tmpV.fromBufferAttribute(posAttr, vi).applyMatrix4(mat4);
+            out[dst] = tmpV.x; out[dst + 1] = tmpV.y; out[dst + 2] = tmpV.z;
+          } else if (aName === 'normal' && isz === 3 && src) {
+            tmpV.fromBufferAttribute(src, vi).applyMatrix3(normalMat).normalize();
+            out[dst] = tmpV.x; out[dst + 1] = tmpV.y; out[dst + 2] = tmpV.z;
+          } else if (src) {
+            out[dst] = src.getX(vi);
+            if (isz >= 2) out[dst + 1] = src.getY(vi);
+            if (isz >= 3) out[dst + 2] = src.getZ(vi);
+            if (isz >= 4) out[dst + 3] = src.getW(vi);
+          }
         }
+        cursor++;
       }
     }
     subGeo.setAttribute(aName, new THREE.BufferAttribute(out, isz));
@@ -179,10 +186,21 @@ export function extractIntactWheelAssemblies(THREE, root) {
       if (!bySide[side].length) continue;
       const wg = new THREE.Group(); wg.name = `WheelAssembly_Axle${axIdx}_${side}`;
       wg.userData = { isIntactWheelAssembly: true, axleIndex: axIdx, wheelSide: side };
-      bySide[side].forEach((it, pIdx) => {
+      const merged = new Map(), mIdxMap = new Map();
+      for (const it of bySide[side]) {
         if (!it.isTire) hasAuthoredRimHub = true;
-        wg.add(buildIslandMesh(THREE, it.island.mesh, it.island.tris, it.island.idx, it.island.toRoot, `${wg.name}_${it.isTire ? 'Tire' : 'RimHub'}_${pIdx}`, it.isTire, { axleIndex: axIdx, wheelSide: side }));
-      });
+        const isl = it.island, coaxial = !it.isTire && Math.hypot(isl.cy - ax.centerY, isl.cz - ax.centerZ) <= 0.025;
+        const roleTag = it.isTire ? 'Tire' : (coaxial ? 'RimCoax' : 'RimSub');
+        if (!mIdxMap.has(isl.mesh)) mIdxMap.set(isl.mesh, mIdxMap.size);
+        const bKey = `${roleTag}_${mIdxMap.get(isl.mesh)}`;
+        let bList = merged.get(bKey);
+        if (!bList) { bList = { roleTag, isTire: it.isTire, items: [] }; merged.set(bKey, bList); }
+        bList.items.push({ mesh: isl.mesh, tris: isl.tris, idx: isl.idx, toRoot: isl.toRoot });
+      }
+      let pIdx = 0;
+      for (const grp of merged.values()) {
+        wg.add(buildIslandBatchesMesh(THREE, grp.items, `${wg.name}_${grp.roleTag}_${pIdx++}`, grp.isTire, { axleIndex: axIdx, wheelSide: side, isCoaxialRim: grp.roleTag === 'RimCoax' }));
+      }
       root.add(wg);
     }
     return {
@@ -198,7 +216,7 @@ export function extractIntactWheelAssemblies(THREE, root) {
     const total = mesh.geometry.index ? Math.floor(mesh.geometry.index.count / 3) : Math.floor(mesh.geometry.attributes.position.count / 3);
     const keep = []; for (let t = 0; t < total; t++) if (!takenSet.has(t)) keep.push(t);
     if (!keep.length) { mesh.visible = false; mesh.parent?.remove(mesh); }
-    else mesh.geometry = buildIslandMesh(THREE, mesh, keep, mesh.geometry.index, new THREE.Matrix4(), mesh.name, false).geometry;
+    else mesh.geometry = buildIslandBatchesMesh(THREE, [{ mesh, tris: keep, idx: mesh.geometry.index, toRoot: new THREE.Matrix4() }], mesh.name, false).geometry;
   }
   root.userData._extractedWheelAxles = axleSummaries;
   return axleSummaries;
