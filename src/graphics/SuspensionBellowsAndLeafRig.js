@@ -1,5 +1,6 @@
 // @purpose: Tách sạch hình học Khung nhún (chassisSprungGroup) vs Trục bánh (wheelsAxlesGroup Y=0), dựng Bầu hơi cao su nén/phồng thực tế + Giảm chấn + Nhíp lá (SKELETON_20FT) & nhún phối hợp cầu sau Đầu kéo (-1.5..-3.0 cm)
 import { detectVehicleWheelAxles, standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
+import { batchStaticSiblingMeshes, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
 
 const EXPLICIT_WHEEL_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
@@ -126,6 +127,10 @@ export function buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpe
   const wheelMeta = standardizeVehicleWheelsAndAxles(THREE, tractorObj, { kind: 'tractor', spec: tractorSpec, uniformScale: uScale, rearMaxWorldDiaCapM, wheelsHostGroup: wheelsGroup });
   const enrichedAxles = axles.map((a, i) => ({ ...a, worldDiameterM: wheelMeta.axles?.[i]?.worldDiameterM || STANDARD_FLEET_TIRE_DIA_M }));
   const hw = mountVisibleSuspensionHardware(THREE, { wheelsAxlesGroup: wheelsGroup, chassisSprungGroup: sprungGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
+  const dynExclude = collectDynamicExcludeSet(hw?.items?.map((x) => x.node));
+  batchStaticSiblingMeshes(sprungGroup, { THREE, excludeSet: dynExclude, maxVolumeRatio: 1.24, additiveSlack: 0.012, allowStaticVehicleParts: true });
+  const tcWheelDet = wheelsGroup.getObjectByName?.('FleetWheelHardware_tractor');
+  if (tcWheelDet) batchStaticSiblingMeshes(tcWheelDet, { THREE, allowWheelTrim: true, maxVolumeRatio: 4.5, additiveSlack: 0.25 });
 
   const frontZ = axles.length >= 2 ? axles[axles.length - 1].centerZ : (1.8 / uScale);
   const rearZ = axles.length >= 1 ? axles[0].centerZ : (-1.6 / uScale);

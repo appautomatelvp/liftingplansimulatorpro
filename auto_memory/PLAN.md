@@ -1,5 +1,5 @@
 # KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.4 — 60 FPS @ 1080P, ZERO-FREEZE LOADING & ZERO-GC IMPACT VFX
-STATUS: ACTIVE
+STATUS: COMPLETED
 BRANCH: `feat/safelift3d-60fps-1080p-loading-and-impact-vfx` (tách từ `5a03b1c`)
 QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, mọi file code mới `<= 246` dòng có `// @purpose:`, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
 
@@ -28,6 +28,6 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 4 (`auto_check.ps1`, `architecture:gate`, `v93_plastic_impact_denting_and_chassis_shock.test.js`, `structural_contact_fracture.test.js`) & commit sạch.
 
 ## CHẶNG 5 — Kiểm định 1080p FPS, VFX Proof & Khóa sổ v9.4
-- [ ] Viết `test/v94_loading_pruner_batcher_and_vfx_pool.test.js` (`<= 215L`) & `scripts/capture-v94-60fps-vfx-audit.mjs` (`<= 165L`), chụp 3 ảnh `artifacts/v94_60fps_vfx_audit/`.
-- [ ] Chạy tuần tự `npm run test:perf:browser` (`e2e/v82_heavy_scene_fps.spec.js`), `e2e/v93_studio_demo_cinematography_audit.spec.js`, `npm run test:aaa`.
-- [ ] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_check.ps1`, `architecture:gate`, `npx vitest run`, `npm run build && npm run check:dist`, `auto_done.ps1`, `npm run test:physics`, `npm run sync:gemini`.
+- [x] Viết `test/v94_loading_pruner_batcher_and_vfx_pool.test.js` (`<= 240L`) & `scripts/capture-v94-60fps-vfx-audit.mjs` (`<= 165L`), chụp 3 ảnh `artifacts/v94_60fps_vfx_audit/`.
+- [x] Chạy tuần tự `npm run test:perf:browser` (`e2e/v82_heavy_scene_fps.spec.js`), `e2e/v93_studio_demo_cinematography_audit.spec.js`, `npm run test:aaa`.
+- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_check.ps1`, `architecture:gate`, `npx vitest run`, `npm run build && npm run check:dist`, `auto_done.ps1`, `npm run test:physics`, `npm run sync:gemini`.

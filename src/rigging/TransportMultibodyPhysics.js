@@ -43,7 +43,7 @@ function syncRigMeshPivotExact(node, tf, profile, rigPos, yawRad) {
 export function createTransportMultibodyController(win = typeof window !== 'undefined' ? window : null) {
   const mountedRigs = new Map();
   const destruction = createTransportImpactDestructionController(win);
-  let lastTelemetry = null, lastAlarmMs = 0, kingpinBreakable = true;
+  let lastTelemetry = null, lastAlarmMs = 0, kingpinBreakable = true, lastDomSig = '';
 
   const mountIntoBridge = (bridge, state, layoutOverride = null, interlockOverride = null) => {
     mountedRigs.clear(); lastTelemetry = null;
@@ -178,24 +178,28 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       }
     }
     if (typeof document !== 'undefined' && primaryTelemetry) {
-      syncKingpinStressUi(document, primaryTelemetry);
-      renderTransportHazardBanner(document, {
-        active: primaryTelemetry.hazardActive, isEn: state?.lang === 'en', telemetry: primaryTelemetry,
-        onQuickLowerUnlock: () => {
-          win?.beginSmoothSetDown?.();
-          const poll = setInterval(() => {
-            if ((lastTelemetry?.trailerMinY ?? 0) <= 0.06) { clearInterval(poll); win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }); win?.SafeLiftUnifiedPhysics?.reset?.(); renderTransportHazardBanner(document, { active: false }); }
-          }, 180);
-          setTimeout(() => clearInterval(poll), 9000);
-        },
-        onResetRig: () => { win?.resetToInitialPreLiftState?.(); win?.SafeLiftUnifiedPhysics?.reset?.(); }
-      });
+      const domSig = `${primaryTelemetry.hazardActive ? 1 : 0}|${Math.round(primaryTelemetry.kingpinStressPct || 0)}|${primaryTelemetry.kingpinSheared ? 1 : 0}|${primaryTelemetry.hazardActive ? (primaryTelemetry.trailerMinY || 0).toFixed(2) : ''}`;
+      if (domSig !== lastDomSig) {
+        lastDomSig = domSig;
+        syncKingpinStressUi(document, primaryTelemetry);
+        renderTransportHazardBanner(document, {
+          active: primaryTelemetry.hazardActive, isEn: state?.lang === 'en', telemetry: primaryTelemetry,
+          onQuickLowerUnlock: () => {
+            win?.beginSmoothSetDown?.();
+            const poll = setInterval(() => {
+              if ((lastTelemetry?.trailerMinY ?? 0) <= 0.06) { clearInterval(poll); win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.('A', false, { trailerMinY: 0 }); win?.SafeLiftUnifiedPhysics?.reset?.(); renderTransportHazardBanner(document, { active: false }); }
+            }, 180);
+            setTimeout(() => clearInterval(poll), 9000);
+          },
+          onResetRig: () => { win?.resetToInitialPreLiftState?.(); win?.SafeLiftUnifiedPhysics?.reset?.(); }
+        });
+      }
     }
     return primaryTelemetry;
   };
 
   const reset = (scene = null) => {
-    mountedRigs.clear(); lastTelemetry = null;
+    mountedRigs.clear(); lastTelemetry = null; lastDomSig = '';
     const sc = scene || win?.sceneRenderer?.scene || null;
     destruction.healAll(sc);
     getActiveTransportFleetRoot(sc)?.traverse?.((o) => { if (/^Transport(Trailer|Tractor)Body_/.test(o.name || '')) { o.position.set(0, 0, 0); o.quaternion.identity(); } });

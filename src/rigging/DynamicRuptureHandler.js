@@ -5,11 +5,21 @@ import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
 import { shouldForceOverstretchSnap } from './InextensibleCableGuard.js';
 import { evaluateAsymmetricSnapAndCascade } from './CascadeSnapAndSwingDynamics.js';
 
-const _a = new THREE.Vector3();
-const _b = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _obbPos = new THREE.Vector3();
+const _obbPool = [];
+
+function allocPooledObb(idx) {
+  let slot = _obbPool[idx];
+  if (!slot) {
+    slot = { shapeType: 'box', center: new THREE.Vector3(), half: new THREE.Vector3(), halfExtents: null, quat: new THREE.Quaternion(), radius: 0, halfLen: 0 };
+    slot.halfExtents = slot.half;
+    _obbPool[idx] = slot;
+  }
+  return slot;
+}
 
 function buildSolidObbs(bridge) {
-  const out = [];
+  let used = 0;
   const st = typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null;
   const bodyList = ['cargo', 'oog_payload', ...(bridge.beamBodyIds || [])];
   for (const id of bridge.bodyIds || []) if (String(id).startsWith('dunnage_')) bodyList.push(id);
@@ -17,24 +27,30 @@ function buildSolidObbs(bridge) {
     const meta = bridge.bodyMeta.get(bodyId);
     if (!meta) continue;
     const tf = bridge.getTransform(bodyId);
-    const q = new THREE.Quaternion(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
     if (bodyId === 'cargo' && meta.dims) {
       const parts = buildCargoCompoundSubParts(st?.cargoType || meta.cargoType || 'box', { ...(st || {}), L: meta.dims.l, W: meta.dims.w, H: meta.dims.h });
       for (let i = 0; i < parts.length; i++) {
-        const p = parts[i], half = new THREE.Vector3(p.hx, p.hy, p.hz);
-        const ctr = new THREE.Vector3(p.cx, p.cy, p.cz).applyQuaternion(q).add(new THREE.Vector3(tf.position.x, tf.position.y, tf.position.z));
-        out.push({ shapeType: p.kind, center: ctr, half, halfExtents: half, quat: q, radius: p.radius, halfLen: p.halfLen });
+        const p = parts[i], slot = allocPooledObb(used++);
+        slot.shapeType = p.kind || 'box';
+        slot.quat.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
+        slot.half.set(p.hx, p.hy, p.hz);
+        slot.center.set(p.cx, p.cy, p.cz).applyQuaternion(slot.quat).add(_obbPos.set(tf.position.x, tf.position.y, tf.position.z));
+        slot.radius = p.radius; slot.halfLen = p.halfLen;
       }
       continue;
     }
     const cols = meta.colliders?.length ? meta.colliders : (meta.dims ? [{ hx: meta.dims.l * 0.5, hy: meta.dims.h * 0.5, hz: meta.dims.w * 0.5 }] : []);
     for (let c = 0; c < cols.length; c++) {
-      const col = cols[c], off = col.offset ? new THREE.Vector3(col.offset.x || 0, col.offset.y || 0, col.offset.z || 0).applyQuaternion(q) : new THREE.Vector3();
-      const half = new THREE.Vector3(col.hx || 0.25, col.hy || 0.2, col.hz || 0.25);
-      out.push({ shapeType: 'box', center: new THREE.Vector3(tf.position.x + off.x, tf.position.y + off.y, tf.position.z + off.z), half, halfExtents: half, quat: q });
+      const col = cols[c], slot = allocPooledObb(used++);
+      slot.shapeType = 'box';
+      slot.quat.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w);
+      slot.half.set(col.hx || 0.25, col.hy || 0.2, col.hz || 0.25);
+      slot.center.set(col.offset?.x || 0, col.offset?.y || 0, col.offset?.z || 0).applyQuaternion(slot.quat).add(_obbPos.set(tf.position.x, tf.position.y, tf.position.z));
+      slot.radius = 0; slot.halfLen = 0;
     }
   }
-  return out;
+  _obbPool.length = used;
+  return _obbPool;
 }
 
 export class DynamicRuptureHandler {
@@ -181,13 +197,18 @@ export class DynamicRuptureHandler {
 
     // Step broken cable halves with swept-sphere CCD against cargo, OOG crate & floor
     if (this.whipSimulators.size > 0) {
-      const obbBoxes = buildSolidObbs(this.bridge);
+      let obbBoxes = null;
       for (const entry of this.whipSimulators.values()) {
         const wA = this.bridge.localToWorld(entry.link.bodyA, entry.link.localAnchorA);
         const wB = this.bridge.localToWorld(entry.link.bodyB, entry.link.localAnchorB);
         _a.set(wA.x, wA.y, wA.z);
         _b.set(wB.x, wB.y, wB.z);
-        entry.latest = entry.sim.step(frameDt, _a, _b, { obbBoxes, groundY: this.bridge.floorY });
+        const s = entry.sim;
+        const canSkip = entry.latest && s.upper?._calmFrames >= 10 && s.lower?._calmFrames >= 10
+          && _a.distanceToSquared(s.upper.positions[0]) < 1e-6 && _b.distanceToSquared(s.lower.positions[0]) < 1e-6;
+        if (canSkip) continue;
+        if (!obbBoxes) obbBoxes = buildSolidObbs(this.bridge);
+        entry.latest = s.step(frameDt, _a, _b, { obbBoxes, groundY: this.bridge.floorY });
       }
     }
 

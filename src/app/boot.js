@@ -119,6 +119,7 @@ export function bootApp(options = {}) {
     runtime.uiConsolidator = initContextualControlConsolidator(document, window);
     runtime.tabPolishV9 = initTabVisualPolishV9(document, window);
     bootLoader?.setPhase('pbr', 86);
+    try { window.sceneRenderer?.render?.(1 / 60, { force: true }); } catch (_) {}
   }
 
   bootLoader?.finish();

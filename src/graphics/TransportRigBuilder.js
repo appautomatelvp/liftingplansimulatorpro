@@ -145,6 +145,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
     root.add(buildLaneOutline(THREE, dt.x, dt.z, Math.max(6.2, Number(state?.L) || 6.058), Math.max(2.6, (Number(state?.W) || 2.438) + 0.3), 0x22c55e));
   }
 
+  const rigJobs = [];
   for (const rig of layout.rigs) {
     const tf = rig.transform;
     const rigGroup = new THREE.Group(); rigGroup.name = `TransportRig_${rig.rigId}`;
@@ -159,81 +160,86 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
 
     if (isBrowserHttp()) {
       const safeLoad = (url, kind, deckY) => loadTransportVehicleGlb(url, kind, deckY).catch((err) => { console.error(`❌ [TRANSPORT_RIG - LOAD_${kind.toUpperCase()}]: Không nạp được ${url}`, err); return null; });
-      Promise.all([safeLoad(rig.trailer?.url, 'trailer', Number(rig.trailer?.deckY) || tf.deckY), safeLoad(rig.tractor?.url, 'tractor'), rig.adapter?.url ? safeLoad(rig.adapter.url, 'tractor') : Promise.resolve(null)])
-        .then(([trailerObj, tractorObj, adapterObj]) => {
-          if (!root.parent || root.userData._transportStamp !== stamp) { disposeTransportObjectTree(trailerObj); disposeTransportObjectTree(tractorObj); disposeTransportObjectTree(adapterObj); return; }
-          trailerBody.remove(ph); disposeTransportObjectTree(ph);
-          if (trailerObj) {
-            trailerObj.position.set(...tf.trailerLocal);
-            // Strictly 1:1 ISO bolster scale (0 non-uniform distortion of wheels or ISO 1161 twistlocks!)
-            trailerBody.add(trailerObj);
-            rigGroup.updateMatrixWorld(true);
-            hideStaticTrailerTwistlockMeshes(THREE, trailerObj, Number(rig.trailer?.deckY) || tf.deckY, rig.trailer);
-            if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
-              stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);
-              root.userData.tipperRigs = root.userData.tipperRigs || {};
-              root.userData.tipperRigs[rig.rigId] = mountArticulatedTipperRig(THREE, trailerObj, { deckY: tf.deckY, angleDeg: Number(state?.transportTipperAngleDeg) || 0 });
-            }
-            trailerObj.userData.clearDeckEnvelope = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
-            const nominalWeightT = Math.max(1.0, Number(state?.weight) || 24);
-            const initLoadT = rig.role === 'source' ? nominalWeightT : 0;
-            const refLoadT = nominalWeightT;
-            root.userData.suspensionRigs = root.userData.suspensionRigs || {};
-            const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
-            const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
-              slotId: rig.rigId, initialLoadT: initLoadT, referenceLoadT: refLoadT, datum: 'relative',
-              trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
-              baseSupportY: cargoSeatY, deckFootprintWorld: tf.deckFootprintWorld,
-              bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438
-            });
-            twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
-            root.userData.suspensionRigs[rig.rigId] = suspRig;
-          }
-          if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); sealVehicleSheetMetalAndGlass(THREE, adapterObj); trailerBody.add(adapterObj); }
-          if (tractorObj) {
-            const tScale = tf.tractorUniformScale ?? resolveTractorUniformScale(rig.tractor);
-            tractorObj.scale.setScalar(tScale);
-            tractorObj.position.set(...tf.tractorLocal); tractorBody.add(tractorObj);
-            const fwWorldY = Number(tf.anchorWorldInRig?.[1]) || 1.18;
-            const rearDiaCap = (!tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece && fwWorldY < 1.10) ? Math.max(0.88, fwWorldY - 0.025) : Infinity;
-            const tractorSusp = buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpec: rig.tractor, uniformScale: tScale, rearMaxWorldDiaCapM: rearDiaCap });
-            root.userData.tractorSuspensionRigs = root.userData.tractorSuspensionRigs || {};
-            root.userData.tractorSuspensionRigs[rig.rigId] = tractorSusp;
-            root.userData.suspensionRigs?.[rig.rigId]?.bindCoupledTractorRig?.(tractorSusp);
-            if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
-              rigGroup.updateMatrixWorld(true);
-              const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
-              // Strictly 0 post-bake mesh-only slide or vertex crushing: Three.js Mesh === Rapier RigidBody 1:1!
-              const susp = root.userData.suspensionRigs?.[rig.rigId];
-              if (susp?.setFrontClearanceCap) {
-                const kpZ = Number(rig.trailer?.kp?.[2]) || 5.0;
-                const lgZ = Number.isFinite(rig.trailer?.landingGearFrontZ) ? rig.trailer.landingGearFrontZ : (kpZ - 1.8);
-                const rubGapM = Number.isFinite(tf.couplingCheck?.deckRubClearanceM) ? tf.couplingCheck.deckRubClearanceM : 0.015;
-                susp.setFrontClearanceCap(Math.min(0.012, Math.max(0, rubGapM - 0.002)), Math.max(1.2, lgZ + 0.05));
-              }
-              root.userData.penetrationAudit = root.userData.penetrationAudit || {};
-              root.userData.penetrationAudit[rig.rigId] = audit;
-            }
-          }
-          const cc = tf.couplingCheck || {};
-          if (!cc.isPpuCoupling && !cc.isRoro3Piece) {
-            const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
-            if (yDiff > 0.004 || (tf.swingClearance?.slideOffsetZ || 0) > 0.01) {
-              const bridgeH = Math.max(0.055, yDiff + 0.045);
-              const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.80 }));
-              saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`; saddle.userData.noCADEdge = true;
-              saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
-              tractorBody.add(saddle);
-            }
-          }
-          if (trailerObj && tractorObj) root.userData._loadedRigCount += 1;
-          root.userData.transportLoaded = root.userData._loadedRigCount >= layout.rigs.length;
-          syncGroundDunnageVisibilityForTransport(scene, layout.mode);
-          const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
-          prewarmSpawnedSubtree(rigGroup, { renderer: sr?.renderer, camera: sr?.camera, scene });
-          notifyAssetSwapTransition(2); sr?.requestWakeRender?.(2);
-        });
+      const loadPromise = Promise.all([safeLoad(rig.trailer?.url, 'trailer', Number(rig.trailer?.deckY) || tf.deckY), safeLoad(rig.tractor?.url, 'tractor'), rig.adapter?.url ? safeLoad(rig.adapter.url, 'tractor') : Promise.resolve(null)]);
+      rigJobs.push({ rig, tf, rigGroup, trailerBody, tractorBody, ph, loadPromise });
     }
+  }
+
+  if (rigJobs.length) {
+    Promise.all(rigJobs.map((j) => j.loadPromise)).then((allLoaded) => {
+      if (!root.parent || root.userData._transportStamp !== stamp) {
+        allLoaded.forEach(([tr, tc, ad]) => { disposeTransportObjectTree(tr); disposeTransportObjectTree(tc); disposeTransportObjectTree(ad); });
+        return;
+      }
+      const mountSingleRig = ({ rig, tf, rigGroup, trailerBody, tractorBody, ph }, [trailerObj, tractorObj, adapterObj]) => {
+        trailerBody.remove(ph); disposeTransportObjectTree(ph);
+        if (trailerObj) {
+          trailerObj.position.set(...tf.trailerLocal);
+          trailerBody.add(trailerObj);
+          rigGroup.updateMatrixWorld(true);
+          hideStaticTrailerTwistlockMeshes(THREE, trailerObj, Number(rig.trailer?.deckY) || tf.deckY, rig.trailer);
+          if (rig.trailer?.id === 'CONTAINER_TIPPER_40FT') {
+            stripFrozenTipperGeometry(THREE, trailerObj, tf.deckY);
+            root.userData.tipperRigs = root.userData.tipperRigs || {};
+            root.userData.tipperRigs[rig.rigId] = mountArticulatedTipperRig(THREE, trailerObj, { deckY: tf.deckY, angleDeg: Number(state?.transportTipperAngleDeg) || 0 });
+          }
+          trailerObj.userData.clearDeckEnvelope = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
+          const nominalWeightT = Math.max(1.0, Number(state?.weight) || 24);
+          root.userData.suspensionRigs = root.userData.suspensionRigs || {};
+          const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
+            slotId: rig.rigId, initialLoadT: rig.role === 'source' ? nominalWeightT : 0, referenceLoadT: nominalWeightT, datum: 'relative',
+            trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
+            baseSupportY: resolveTrailerCargoSeatY(rig.trailer, tf.deckY), deckFootprintWorld: tf.deckFootprintWorld,
+            bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438
+          });
+          twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
+          root.userData.suspensionRigs[rig.rigId] = suspRig;
+        }
+        if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); sealVehicleSheetMetalAndGlass(THREE, adapterObj); trailerBody.add(adapterObj); }
+        if (tractorObj) {
+          const tScale = tf.tractorUniformScale ?? resolveTractorUniformScale(rig.tractor);
+          tractorObj.scale.setScalar(tScale);
+          tractorObj.position.set(...tf.tractorLocal); tractorBody.add(tractorObj);
+          const fwWorldY = Number(tf.anchorWorldInRig?.[1]) || 1.18;
+          const rearDiaCap = (!tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece && fwWorldY < 1.10) ? Math.max(0.88, fwWorldY - 0.025) : Infinity;
+          const tractorSusp = buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpec: rig.tractor, uniformScale: tScale, rearMaxWorldDiaCapM: rearDiaCap });
+          root.userData.tractorSuspensionRigs = root.userData.tractorSuspensionRigs || {};
+          root.userData.tractorSuspensionRigs[rig.rigId] = tractorSusp;
+          root.userData.suspensionRigs?.[rig.rigId]?.bindCoupledTractorRig?.(tractorSusp);
+          if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
+            rigGroup.updateMatrixWorld(true);
+            const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
+            const susp = root.userData.suspensionRigs?.[rig.rigId];
+            if (susp?.setFrontClearanceCap) {
+              const kpZ = Number(rig.trailer?.kp?.[2]) || 5.0;
+              const lgZ = Number.isFinite(rig.trailer?.landingGearFrontZ) ? rig.trailer.landingGearFrontZ : (kpZ - 1.8);
+              const rubGapM = Number.isFinite(tf.couplingCheck?.deckRubClearanceM) ? tf.couplingCheck.deckRubClearanceM : 0.015;
+              susp.setFrontClearanceCap(Math.min(0.012, Math.max(0, rubGapM - 0.002)), Math.max(1.2, lgZ + 0.05));
+            }
+            root.userData.penetrationAudit = root.userData.penetrationAudit || {};
+            root.userData.penetrationAudit[rig.rigId] = audit;
+          }
+        }
+        const cc = tf.couplingCheck || {};
+        if (!cc.isPpuCoupling && !cc.isRoro3Piece) {
+          const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
+          if (yDiff > 0.004 || (tf.swingClearance?.slideOffsetZ || 0) > 0.01) {
+            const bridgeH = Math.max(0.055, yDiff + 0.045);
+            const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.80 }));
+            saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`; saddle.userData.noCADEdge = true;
+            saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
+            tractorBody.add(saddle);
+          }
+        }
+        if (trailerObj && tractorObj) root.userData._loadedRigCount += 1;
+      };
+      for (let i = 0; i < rigJobs.length; i++) mountSingleRig(rigJobs[i], allLoaded[i]);
+      root.userData.transportLoaded = root.userData._loadedRigCount >= layout.rigs.length;
+      syncGroundDunnageVisibilityForTransport(scene, layout.mode);
+      const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
+      prewarmSpawnedSubtree(root, { renderer: sr?.renderer, camera: sr?.camera, scene, skipCompile: true });
+      notifyAssetSwapTransition(2); sr?.requestWakeRender?.(2);
+    });
   }
 
   twistlockVisuals?.syncFromLayout?.({ THREE, parentGroup: root, layout, state });

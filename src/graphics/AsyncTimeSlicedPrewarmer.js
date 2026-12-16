@@ -42,6 +42,13 @@ export async function runTimeSlicedPipeline(tasks = [], { onProgress = null, yie
   return results;
 }
 
+export function supportsParallelShaderCompile(renderer) {
+  const gl = renderer?.getContext?.();
+  if (!gl || typeof gl.getSupportedExtensions !== 'function') return true;
+  const exts = gl.getSupportedExtensions();
+  return Array.isArray(exts) && exts.includes('KHR_parallel_shader_compile');
+}
+
 export async function compileSceneShadersAsync(renderer, scene, camera, onProgress = null) {
   if (!renderer || !scene || !camera) return { compiled: false, usedAsync: false };
   if (typeof onProgress === 'function') {
@@ -50,7 +57,7 @@ export async function compileSceneShadersAsync(renderer, scene, camera, onProgre
   let usedAsync = false;
   let compiled = false;
   try {
-    if (typeof renderer.compileAsync === 'function') {
+    if (typeof renderer.compileAsync === 'function' && supportsParallelShaderCompile(renderer)) {
       await renderer.compileAsync(scene, camera);
       usedAsync = true;
       compiled = true;

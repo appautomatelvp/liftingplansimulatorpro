@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
 import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
+import { unifyGlbShaderSignatures } from './GlbShaderSignatureUnifier.js';
 
 const MAX_CACHE_ENTRIES = 6;
 const GLB_ASSET_VERSION = 'v8';
@@ -20,7 +21,7 @@ function disposeObjectTree(root) {
     obj.geometry?.dispose?.();
     (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m) => {
       if (!m) return;
-      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) m[k]?.dispose?.();
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[k] && !m[k].userData?.isSharedNeutralTex) m[k].dispose();
       m.dispose?.();
     });
   });
@@ -112,6 +113,7 @@ function normalizeParsedGlb(rawScene, url = '') {
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
   stripContainerWeathering(root, url);
+  unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials: false });
   decomposeHollowContainerMeshes(THREE, rawScene, /OpenTop|22U1|42U1|45U1|28U1/i.test(String(url)));
 
   // Align long axis to X if model was exported along Z

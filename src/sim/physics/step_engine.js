@@ -700,10 +700,8 @@
                         : 0);
             }
 
-            // Pass 1: solve path so pinA/pinB + hwLeave* are set (needed for so-le nesting)
+            // Pass 1: let 3D sling solver align hardware along actual path and record real hwLeave
             update3DSlingGeometry(sling, visA, visB, visLen, itemSlingType, !sling.drawMeta.broken && tautOverload);
-            // Align shackles to HARDWARE leave (through the bow), not the draped belly tangent —
-            // otherwise red end-links sit beside the ma ní instead of nesting so le through it.
             if (sling.hwLeaveA && sling.hwLeaveA.lengthSq() > 1e-8) sling.shackleDirA.copy(sling.hwLeaveA).normalize();
             if (sling.hwLeaveB && sling.hwLeaveB.lengthSq() > 1e-8) sling.shackleDirB.copy(sling.hwLeaveB).normalize();
             // Pass 2: seat path ends inside shackle crowns using real hwLeave from pass 1

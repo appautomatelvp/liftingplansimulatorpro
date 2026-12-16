@@ -32,7 +32,7 @@ export function resolveSmartMaterialAnisotropy(matOrTexName = '', maxAniso = 16)
 
 export function createNative1080p58FpsPacer({
   targetFrameMs = 17.2,
-  interveneSec = 0.8,
+  interveneSec = 0.28,
   recoverFrameMs = 16.95,
   recoverSec = 1.6
 } = {}) {
@@ -70,9 +70,11 @@ export function createNative1080p58FpsPacer({
   const getState = () => ({
     pacingActive,
     avgFrameMs: Number(avgFrameMs.toFixed(2)),
-    shadowStride: pacingActive ? 2 : 1,
+    shadowStride: pacingActive ? (avgFrameMs > 25.0 ? 3 : 2) : 1,
     aoScaleCap: 0.50,
-    aoSamples: pacingActive ? 8 : 12
+    aoSamples: pacingActive ? 8 : 12,
+    ecoBypassAo: Boolean(pacingActive && avgFrameMs > 20.5),
+    ecoBypassComposer: Boolean(pacingActive && avgFrameMs > 23.5)
   });
 
   const reset = () => {

@@ -40,7 +40,8 @@ function buildMeshRootIslands(THREE, rootInvMat, mesh) {
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i).applyMatrix4(toRoot);
     pArr[i * 3] = v.x; pArr[i * 3 + 1] = v.y; pArr[i * 3 + 2] = v.z;
-    const k = `${Math.round(v.x * 500)},${Math.round(v.y * 500)},${Math.round(v.z * 500)}`;
+    const ix = Math.round(v.x * 500) + 32768, iy = Math.round(v.y * 500) + 32768, iz = Math.round(v.z * 500) + 32768;
+    const k = ix + iy * 65536 + iz * 4294967296;
     let rep = keyToRep.get(k);
     if (rep === undefined) { rep = i; keyToRep.set(k, i); }
     vertRep[i] = rep;
@@ -99,12 +100,18 @@ function buildIslandBatchesMesh(THREE, batches, name, isTire, extraMeta = null) 
     let cursor = 0;
     for (const b of batches) {
       const bGeo = b.mesh.geometry, src = bGeo.attributes[aName], posAttr = bGeo.attributes.position, idx = b.idx;
-      const mat4 = b.toRoot, normalMat = aName === 'normal' ? new THREE.Matrix3().getNormalMatrix(mat4) : null;
+      const mat4 = b.toRoot, e = mat4.elements;
+      const isId = e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0 && e[1] === 0 && e[2] === 0 && e[4] === 0 && e[6] === 0 && e[8] === 0 && e[9] === 0;
+      const sArr = src?.array instanceof Float32Array ? src.array : null;
+      const normalMat = !isId && aName === 'normal' ? new THREE.Matrix3().getNormalMatrix(mat4) : null;
       for (let ti = 0; ti < b.tris.length; ti++) {
         const t = b.tris[ti];
         for (let c = 0; c < 3; c++) {
           const vi = idx ? idx.getX(t * 3 + c) : t * 3 + c, dst = (cursor * 3 + c) * isz;
-          if (aName === 'position' && isz === 3) {
+          if (isId && sArr) {
+            const sb = vi * isz;
+            for (let k = 0; k < isz; k++) out[dst + k] = sArr[sb + k];
+          } else if (aName === 'position' && isz === 3) {
             tmpV.fromBufferAttribute(posAttr, vi).applyMatrix4(mat4);
             out[dst] = tmpV.x; out[dst + 1] = tmpV.y; out[dst + 2] = tmpV.z;
           } else if (aName === 'normal' && isz === 3 && src) {

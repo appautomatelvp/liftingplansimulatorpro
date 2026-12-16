@@ -3,13 +3,46 @@ const DOUBLE_SIDE_EXCEPTION_RX = /tarpaulin|tarp|canvas|curtain|mudguard|fender|
 const EXTERIOR_KEEP_RX = /wheel|tire|rim|hub|bolster|twistlock|kingpin|fifth_wheel|bumper|mudguard|fender|mirror|glass|window|cab|chassis|frame|deck|axle|bellow|leaf|suspension|beacon|headlight|taillight|grille|windshield|ramp|gooseneck|landing_gear|hopper|body|car|bus|spreader|headblock|flipper|padeye|ohf/i;
 const INTERIOR_HIDDEN_RX = /interior|seat|steering|dash|console|cockpit|cabin_inner|engine_block|transmission|gearbox|inner_cavity|hidden_baffle/i;
 
+function computeFastMeshWorldBox(obj, outBox, tmpBox) {
+  const geo = obj?.geometry;
+  if (!geo) return false;
+  if (!geo.boundingBox) geo.computeBoundingBox?.();
+  if (!geo.boundingBox) return false;
+  tmpBox.copy(geo.boundingBox).applyMatrix4(obj.matrixWorld);
+  outBox.union(tmpBox);
+  return true;
+}
+
+function computeFastWorldBounds(THREE, root) {
+  const outBox = new THREE.Box3();
+  const tmpBox = new THREE.Box3();
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.visible) return;
+    computeFastMeshWorldBox(obj, outBox, tmpBox);
+  });
+  return outBox;
+}
+
 function computeSignedMeshVolume(geo) {
   const pos = geo?.attributes?.position;
   if (!pos || pos.count < 3) return 0;
   const idx = geo.index;
   const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
-  if (triCount <= 0 || triCount > 120000) return 0;
+  if (triCount <= 0 || triCount > 12000) return 0;
   let vol6 = 0;
+  const arr = !pos.isInterleavedBufferAttribute && pos.itemSize === 3 ? pos.array : null;
+  if (arr) {
+    for (let t = 0; t < triCount; t++) {
+      const i0 = (idx ? idx.getX(t * 3) : t * 3) * 3;
+      const i1 = (idx ? idx.getX(t * 3 + 1) : t * 3 + 1) * 3;
+      const i2 = (idx ? idx.getX(t * 3 + 2) : t * 3 + 2) * 3;
+      const ax = arr[i0], ay = arr[i0 + 1], az = arr[i0 + 2];
+      const bx = arr[i1], by = arr[i1 + 1], bz = arr[i1 + 2];
+      const cx = arr[i2], cy = arr[i2 + 1], cz = arr[i2 + 2];
+      vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    }
+    return vol6 / 6;
+  }
   for (let t = 0; t < triCount; t++) {
     const i0 = idx ? idx.getX(t * 3) : t * 3;
     const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
@@ -29,8 +62,7 @@ function isIsoContainerTree(root) {
 function isDoubleSideProtected(mesh, mat) {
   if (!mesh || !mat) return true;
   if (mesh.userData?.keepDoubleSide || mat.transparent || (Number(mat.alphaTest) || 0) > 0) return true;
-  const name = `${mesh.name || ''} ${mat.name || ''}`;
-  return DOUBLE_SIDE_EXCEPTION_RX.test(name);
+  return DOUBLE_SIDE_EXCEPTION_RX.test(`${mesh.name || ''} ${mat.name || ''}`);
 }
 
 function boxDeltaMax(a, b) {
@@ -46,27 +78,24 @@ export function pruneEnclosedInteriorSubMeshes(THREE, root, { roleTag = '' } = {
     return { prunedMeshes: 0, prunedTriangles: 0, outerBoxDeltaM: 0 };
   }
   root.updateMatrixWorld(true);
-  const beforeBox = new THREE.Box3().setFromObject(root);
+  const beforeBox = computeFastWorldBounds(THREE, root);
   if (beforeBox.isEmpty()) return { prunedMeshes: 0, prunedTriangles: 0, outerBoxDeltaM: 0 };
   const outerSize = beforeBox.getSize(new THREE.Vector3());
   const outerVol = Math.max(1e-6, outerSize.x * outerSize.y * outerSize.z);
-  const mBox = new THREE.Box3();
-  const mSize = new THREE.Vector3();
+  const mBox = new THREE.Box3(), tmpBox = new THREE.Box3(), mSize = new THREE.Vector3();
   const pruned = [];
   let prunedTriangles = 0;
 
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.visible || !obj.geometry?.attributes?.position) return;
     if (obj.userData?.isWheelAssemblyMesh || obj.userData?.wheelAssemblyId != null || obj.userData?.isSolidSealCore) return;
-    const triCount = obj.geometry.index
-      ? Math.floor(obj.geometry.index.count / 3)
-      : Math.floor(obj.geometry.attributes.position.count / 3);
+    const triCount = obj.geometry.index ? Math.floor(obj.geometry.index.count / 3) : Math.floor(obj.geometry.attributes.position.count / 3);
     if (triCount < 48) return;
     const explicitInterior = INTERIOR_HIDDEN_RX.test(String(obj.name || ''));
     if (!explicitInterior && EXTERIOR_KEEP_RX.test(String(obj.name || ''))) return;
 
-    mBox.setFromObject(obj);
-    if (mBox.isEmpty()) return;
+    mBox.makeEmpty();
+    if (!computeFastMeshWorldBox(obj, mBox, tmpBox) || mBox.isEmpty()) return;
     mBox.getSize(mSize);
     const vol = mSize.x * mSize.y * mSize.z;
     const maxDim = Math.max(mSize.x, mSize.y, mSize.z);
@@ -85,7 +114,7 @@ export function pruneEnclosedInteriorSubMeshes(THREE, root, { roleTag = '' } = {
   });
 
   if (pruned.length === 0) return { prunedMeshes: 0, prunedTriangles: 0, outerBoxDeltaM: 0 };
-  const afterBox = new THREE.Box3().setFromObject(root);
+  const afterBox = computeFastWorldBounds(THREE, root);
   const outerBoxDeltaM = boxDeltaMax(beforeBox, afterBox);
   if (outerBoxDeltaM > 0.0005) {
     pruned.forEach(({ obj, prevCastShadow }) => {
@@ -128,14 +157,12 @@ export function applySelectiveBackfaceAndMicroShadow(THREE, root, { forceClosedP
     }
 
     if (isoTree) return;
-    const isSolidClosed = forceClosedPrimitives || obj.userData?.isClosedSolidPrimitive === true || computeSignedMeshVolume(geo) > 1e-6;
+    const isKnownClosed = forceClosedPrimitives || obj.userData?.isClosedSolidPrimitive === true || obj.userData?.isWheelAssemblyMesh === true || obj.userData?.isSolidSealCore === true;
+    const isSolidClosed = isKnownClosed || computeSignedMeshVolume(geo) > 1e-6;
     mats.forEach((m) => {
       if (!m) return;
-      if (isDoubleSideProtected(obj, m) || !isSolidClosed) {
-        protectedMats.add(m);
-      } else {
-        candidateMats.add(m);
-      }
+      if (isDoubleSideProtected(obj, m) || !isSolidClosed) protectedMats.add(m);
+      else candidateMats.add(m);
     });
   });
 
@@ -143,6 +170,7 @@ export function applySelectiveBackfaceAndMicroShadow(THREE, root, { forceClosedP
   if (!isoTree) {
     candidateMats.forEach((m) => {
       if (protectedMats.has(m)) return;
+      if (!forceClosedPrimitives && (m.map || m.normalMap || m.roughnessMap || m.metalnessMap)) return;
       const dirty = m.side !== THREE.FrontSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.FrontSide;
       m.shadowSide = THREE.FrontSide;
@@ -167,26 +195,23 @@ const _objPos = { x: 0, y: 0, z: 0 };
 export function applyDistanceMicroLodCulling(scene, camera, maxDistanceM = 22) {
   if (!scene || !camera?.position) return 0;
   const maxD2 = maxDistanceM * maxDistanceM;
-  _camPos.x = camera.position.x;
-  _camPos.y = camera.position.y;
-  _camPos.z = camera.position.z;
+  _camPos.x = camera.position.x; _camPos.y = camera.position.y; _camPos.z = camera.position.z;
   let updated = 0;
-
-  scene.traverse((obj) => {
-    if (!obj.isMesh || !obj.userData?.isMicroLodDetail) return;
-    const e = obj.matrixWorld?.elements;
-    if (!e) return;
-    _objPos.x = e[12];
-    _objPos.y = e[13];
-    _objPos.z = e[14];
-    const dx = _objPos.x - _camPos.x;
-    const dy = _objPos.y - _camPos.y;
-    const dz = _objPos.z - _camPos.z;
-    const shouldShow = (dx * dx + dy * dy + dz * dz) <= maxD2;
-    if (obj.visible !== shouldShow) {
-      obj.visible = shouldShow;
-      updated += 1;
+  const visit = (obj) => {
+    if (!obj || (!obj.visible && !obj.userData?.isMicroLodDetail)) return;
+    if (obj.isMesh && obj.userData?.isMicroLodDetail) {
+      const e = obj.matrixWorld?.elements;
+      if (e) {
+        _objPos.x = e[12]; _objPos.y = e[13]; _objPos.z = e[14];
+        const dx = _objPos.x - _camPos.x, dy = _objPos.y - _camPos.y, dz = _objPos.z - _camPos.z;
+        const shouldShow = (dx * dx + dy * dy + dz * dz) <= maxD2;
+        if (obj.visible !== shouldShow) { obj.visible = shouldShow; updated += 1; }
+      }
+      return;
     }
-  });
+    const ch = obj.children;
+    if (ch) for (let i = 0; i < ch.length; i++) visit(ch[i]);
+  };
+  visit(scene);
   return updated;
 }

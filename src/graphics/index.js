@@ -139,6 +139,7 @@ export * as CableBreakModules from '../sim/physics/cables/index.js';
 export {
   nextAnimationFrame,
   runTimeSlicedPipeline,
+  supportsParallelShaderCompile,
   compileSceneShadersAsync,
   emitLoadingSignal
 } from './AsyncTimeSlicedPrewarmer.js';

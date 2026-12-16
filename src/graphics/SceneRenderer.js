@@ -80,7 +80,8 @@ export class SceneRenderer {
         this.aaaGovernor = createAaaFrameBudgetAndSharpnessGovernor({
             renderer: this.renderer, scene: this.scene, gpuProfile: this.gpuProfile,
             getAoPass: () => this.aoPass,
-            getViewportSize: () => ({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight })
+            getViewportSize: () => ({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight }),
+            getDevicePixelRatio: () => resolveNative1080pPixelBudgetDpr({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight, requestedDpr: window.devicePixelRatio || 1, isSoftware: Boolean(this.gpuProfile?.isSoftware) })
         });
         this._gizmoSig = '';
         this._gizmoNodes = [];
@@ -233,12 +234,20 @@ export class SceneRenderer {
             }
         }
         if (this.shadowFreeze) {
-            if (force) { this.shadowFreeze.invalidate(1); if (this.aoPass) this.aoPass._forceFullBake = true; }
+            if (force) {
+                this.shadowFreeze.invalidate(1);
+                if (this.aoPass) { this.aoPass._forceFullBake = true; if (QUALITY_TIERS[this.currentQuality]?.aoEnabled) this.aoPass.enabled = true; }
+            }
             const pace = this.fps58Pacer ? this.fps58Pacer.sampleFrame(dt) : null;
+            if (!force && this.aoPass && !state?.demoActive) {
+                if (pace?.ecoBypassAo) this.aoPass.enabled = false;
+                else if (pace && !pace.pacingActive && QUALITY_TIERS[this.currentQuality]?.aoEnabled) this.aoPass.enabled = true;
+            }
+            this._ecoBypassComposer = Boolean(!force && !state?.demoActive && pace?.ecoBypassComposer);
             this.shadowFreeze.onBeforeRender(state && phy ? { state, phy, shadowStride: pace?.shadowStride } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-        const useComposer = Boolean(this.composer && !quality.bypassComposer);
+        const useComposer = Boolean(this.composer && !quality.bypassComposer && !this._ecoBypassComposer);
         const needGizmoMask = Boolean(useComposer && quality.aoEnabled);
 
         if (needGizmoMask) this.isolateNonPhysicalGizmos(true);

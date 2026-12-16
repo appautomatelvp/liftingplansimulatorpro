@@ -189,7 +189,10 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (isBrowserHttp()) {
       const requestStamp = `${spec.isoCode}:${url}:${L.toFixed(2)}:${W.toFixed(2)}:${H.toFixed(2)}:${collapsed ? 1 : 0}`;
       mountNode.userData._reqStamp = requestStamp;
-      loadIsoContainerGlb(url, glbOpts).then((loaded) => {
+      Promise.resolve()
+        .then(() => new Promise((r) => setTimeout(r, 24)))
+        .then(() => ((!mountNode.parent || mountNode.userData._reqStamp !== requestStamp) ? null : loadIsoContainerGlb(url, glbOpts)))
+        .then((loaded) => {
         if (!loaded || !mountNode.parent || mountNode.userData._reqStamp !== requestStamp) return;
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
         if (Number.isFinite(loaded.measuredDeckTopY)) {
@@ -215,7 +218,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
         if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
         const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
-        prewarmSpawnedSubtree(mountNode, { renderer: sr?.renderer, camera: sr?.camera, scene: sr?.scene });
+        prewarmSpawnedSubtree(mountNode, { renderer: sr?.renderer, camera: sr?.camera, scene: sr?.scene, skipCompile: true });
         notifyAssetSwapTransition(2);
         sr?.requestWakeRender?.(2);
       }).catch((err) => { console.error('❌ [ISO_GLB - LOAD]: Không thể nạp model container .glb', url, err); });

@@ -218,11 +218,14 @@ export class TwoWayCableCoupler {
       const segs = link.cableXpbd ? link.cableXpbd.segments : 16;
       const isTautVisual = !link.broken && !link.slack && link.tensionT > 0.05;
       if (isTautVisual) {
-        if (link.cableXpbd) link.cableXpbd.reset(_vA, _vB);
-        const pts = new Array(segs + 1);
-        for (let i = 0; i <= segs; i++) pts[i] = new THREE.Vector3().lerpVectors(_vA, _vB, i / segs);
+        if (link.cableXpbd && link._wasTautVisual !== true) link.cableXpbd.reset(_vA, _vB);
+        link._wasTautVisual = true;
+        const pts = link._tautPts || (link._tautPts = Array.from({ length: segs + 1 }, () => new THREE.Vector3()));
+        if (pts.length !== segs + 1) { while (pts.length < segs + 1) pts.push(new THREE.Vector3()); pts.length = segs + 1; }
+        for (let i = 0; i <= segs; i++) pts[i].lerpVectors(_vA, _vB, i / segs);
         link.worldPts = pts;
       } else if (!link.broken) {
+        link._wasTautVisual = false;
         let pts = link.cableXpbd ? link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations }) : null;
         const arcLen = pts ? computePolylineLength(pts) : 0;
         const midY = pts ? pts[Math.floor(pts.length / 2)].y : Infinity;

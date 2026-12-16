@@ -12,6 +12,7 @@ const _whipCand = new THREE.Vector3();
 const _whipRel = new THREE.Vector3();
 const _whipDir = new THREE.Vector3();
 const _whipBias = new THREE.Vector3();
+const _distDelta = new THREE.Vector3();
 
 export const CABLE_MATERIAL_PROFILES = Object.freeze({
   wire: Object.freeze({ youngsModulusPa: 100e9, densityFactor: 0.62, bendRadiusDiameters: 30, bendCompliance: 0.001, airDamping: 0.45 }),
@@ -43,23 +44,22 @@ function buildBranchNodes(start, end, restLen, segs, pinStart, pinEnd, massPerNo
     positions.push(p); previous.push(p.clone());
     invMasses.push(((i === 0 && pinStart) || (i === segs && pinEnd)) ? 0 : invM);
   }
-  return { positions, previous, invMasses, segLen: restLen / segs, pinStart, pinEnd, massPerNode };
+  return { positions, previous, invMasses, segLen: restLen / segs, pinStart, pinEnd, massPerNode, _calmFrames: 0 };
 }
 
 function solveDistancePass(branch) {
   const { positions, invMasses, segLen } = branch;
-  const delta = new THREE.Vector3();
   for (let i = 0; i < positions.length - 1; i++) {
     const a = positions[i], b = positions[i + 1];
     const wa = invMasses[i], wb = invMasses[i + 1];
     const wSum = wa + wb;
     if (wSum <= 0) continue;
-    delta.subVectors(b, a);
-    const d = delta.length();
+    _distDelta.subVectors(b, a);
+    const d = _distDelta.length();
     if (d < 1e-9) continue;
     const corr = (d - segLen) / d;
-    a.addScaledVector(delta, (wa / wSum) * corr);
-    b.addScaledVector(delta, -(wb / wSum) * corr);
+    a.addScaledVector(_distDelta, (wa / wSum) * corr);
+    b.addScaledVector(_distDelta, -(wb / wSum) * corr);
   }
 }
 
@@ -132,18 +132,17 @@ export class BrokenCableWhipSimulator {
     };
     injectWhip(this.upper, -1, false);
     injectWhip(this.lower, 1, true);
-    return {
-      recoilSpeedMps: this.recoilSpeedMps, storedElasticEnergyJ: this.storedElasticEnergyJ,
-      upperTip: this.upper.positions[segU], lowerTip: this.lower.positions[segL]
-    };
+    return { recoilSpeedMps: this.recoilSpeedMps, storedElasticEnergyJ: this.storedElasticEnergyJ, upperTip: this.upper.positions[segU], lowerTip: this.lower.positions[segL] };
   }
 
   _stepBranch(branch, anchorWorld, subDt, obbBoxes, groundY, isLower = false) {
     if (!branch) return;
     if (branch.pinStart && anchorWorld) {
+      if (anchorWorld.distanceToSquared(branch.positions[0]) >= 1e-6) branch._calmFrames = 0;
+      else if ((branch._calmFrames || 0) >= 10) return;
       branch.positions[0].copy(anchorWorld);
       branch.previous[0].copy(anchorWorld);
-    }
+    } else if ((branch._calmFrames || 0) >= 10) return;
     const drag = Math.exp(-this.profile.airDamping * subDt);
     let contactCount = 0;
     const outX = anchorWorld && Math.abs(anchorWorld.x) > 0.05 ? Math.sign(anchorWorld.x) : 1;
@@ -180,7 +179,8 @@ export class BrokenCableWhipSimulator {
     // Post-constraint Segment-Midpoint CCD + Post-Solve Hard Surface Guard
     contactCount += resolveBranchSegmentMidpointsCCD(branch, this.radiusM, obbBoxes, groundY);
     contactCount += enforcePostSolveSurfaceGuard(branch.positions, this.radiusM, obbBoxes, groundY, branch.pinStart);
-    settleBranchSleepIfCalm(branch, subDt, contactCount);
+    const calm = settleBranchSleepIfCalm(branch, subDt, contactCount);
+    branch._calmFrames = calm ? ((branch._calmFrames || 0) + 1) : 0;
   }
 
   stepSingleStub(anchorPos, tipHint, stubLen, dt, { obbBoxes = [], groundY = 0, pairId = 'steel_on_steel', tensionN = 0 } = {}) {
@@ -225,16 +225,21 @@ export class BrokenCableWhipSimulator {
 
   step(dt, anchorA, anchorB, { obbBoxes = [], groundY = 0, pairId = 'steel_on_steel' } = {}) {
     if (!this.upper || !this.lower || !(dt > 0)) return null;
-    const steps = Math.max(1, Math.min(6, Math.ceil(dt / (1 / 120))));
-    const subDt = Math.min(1 / 60, dt / steps);
-    for (let s = 0; s < steps; s++) {
-      this._stepBranch(this.upper, anchorA, subDt, obbBoxes, groundY, false);
-      this._stepBranch(this.lower, anchorB, subDt, obbBoxes, groundY, true);
+    if (this.upper._calmFrames >= 10 && anchorA && anchorA.distanceToSquared(this.upper.positions[0]) >= 1e-6) this.upper._calmFrames = 0;
+    if (this.lower._calmFrames >= 10 && anchorB && anchorB.distanceToSquared(this.lower.positions[0]) >= 1e-6) this.lower._calmFrames = 0;
+    if (!(this.upper._calmFrames >= 10 && this.lower._calmFrames >= 10)) {
+      const steps = Math.max(1, Math.min(6, Math.ceil(dt / (1 / 120))));
+      const subDt = Math.min(1 / 60, dt / steps);
+      for (let s = 0; s < steps; s++) {
+        this._stepBranch(this.upper, anchorA, subDt, obbBoxes, groundY, false);
+        this._stepBranch(this.lower, anchorB, subDt, obbBoxes, groundY, true);
+      }
     }
     this.age += dt;
-    return {
-      upperPoints: this.upper.positions.map((p) => p.clone()), lowerPoints: this.lower.positions.map((p) => p.clone()),
-      upperTip: this.upper.positions[this.upper.positions.length - 1].clone(), lowerTip: this.lower.positions[this.lower.positions.length - 1].clone()
-    };
+    const syncOut = (src, arr) => { for (let i = 0; i < src.length; i++) (arr[i] || (arr[i] = new THREE.Vector3())).copy(src[i]); arr.length = src.length; return arr; };
+    const uOut = syncOut(this.upper.positions, this._outU || (this._outU = [])), lOut = syncOut(this.lower.positions, this._outL || (this._outL = []));
+    const tU = (this._outTipU || (this._outTipU = new THREE.Vector3())).copy(uOut[uOut.length - 1]);
+    const tL = (this._outTipL || (this._outTipL = new THREE.Vector3())).copy(lOut[lOut.length - 1]);
+    return { upperPoints: uOut, lowerPoints: lOut, upperTip: tU, lowerTip: tL };
   }
 }

@@ -5,8 +5,10 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubMeshSplitter.js';
 import { extractIntactWheelAssemblies, copyWheelMetadataToClone } from './WheelAssemblyIslandExtractor.js';
 import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
+import { unifyGlbShaderSignatures } from './GlbShaderSignatureUnifier.js';
 import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
 import { optimizeAssetPolygonsAndCulling } from './InteriorPolygonPrunerAndCuller.js';
+import { batchStaticSiblingMeshes } from './RigidGroupStaticBatcher.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -28,7 +30,7 @@ export function disposeTransportObjectTree(root, { forceDisposeShared = false } 
     mats.forEach((m) => {
       if (!m) return;
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-        m[k]?.dispose?.();
+        if (m[k] && !m[k].userData?.isSharedNeutralTex) m[k].dispose?.();
       }
       m.dispose?.();
     });
@@ -65,7 +67,12 @@ export function normalizeTransportVehicleScene(rawScene, roleTag, deckY = 1.48) 
   if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
   else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene, deckY);
   sealVehicleSheetMetalAndGlass(THREE, root);
+  unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials: true });
   optimizeAssetPolygonsAndCulling(THREE, root, { roleTag });
+  rawScene.traverse((g) => {
+    if (!g || g.isMesh || g.userData?.isIntactWheelAssembly || /_Parts$/i.test(g.name || '')) return;
+    batchStaticSiblingMeshes(g, { THREE, maxVolumeRatio: 1.18, additiveSlack: 0.006 });
+  });
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;

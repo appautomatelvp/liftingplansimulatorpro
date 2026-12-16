@@ -10,24 +10,23 @@ import {
   buildTrailerDeckGuardCollider
 } from '../core/ProductionColliderBuilder.js';
 
-const _box = new THREE.Box3(), _mBox = new THREE.Box3(), _sz = new THREE.Vector3(), _ctr = new THREE.Vector3();
+const _box = new THREE.Box3(), _sz = new THREE.Vector3(), _ctr = new THREE.Vector3();
+const _qCargo = new THREE.Quaternion(), _mCargo = new THREE.Matrix4();
+const _cargoEnvBox = { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } };
 
-function measureLiveCargoWorldBox(scene, cTf) {
-  const root = scene?.getObjectByName?.('Cargo_Payload_Root');
-  if (!root || !root.visible) return null;
-  if (cTf) {
-    root.position.set(cTf.position.x, cTf.position.y, cTf.position.z);
-    root.quaternion.set(cTf.quaternion.x, cTf.quaternion.y, cTf.quaternion.z, cTf.quaternion.w);
-  }
-  root.updateMatrixWorld(true);
-  _box.makeEmpty();
-  root.traverse((o) => {
-    if (!o.isMesh || !o.visible || !o.geometry) return;
-    if (/Center_of_Gravity|Tension_Force|Pad_Eye|Shackle_Hardware|MaritimeTag|decal_|Placard|dynamicTarpCanopy/i.test(o.name || '')) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    if (o.geometry.boundingBox) _box.union(_mBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
-  });
-  return _box.isEmpty() ? null : _box.clone();
+function measureLiveCargoWorldBox(cTf, L, W, H) {
+  if (!cTf?.position) return null;
+  const q = cTf.quaternion || { x: 0, y: 0, z: 0, w: 1 };
+  _qCargo.set(q.x, q.y, q.z, q.w);
+  _mCargo.makeRotationFromQuaternion(_qCargo);
+  const e = _mCargo.elements, hx = L * 0.5, hy = H * 0.5, hz = W * 0.5;
+  const ex = Math.abs(e[0]) * hx + Math.abs(e[4]) * hy + Math.abs(e[8]) * hz;
+  const ey = Math.abs(e[1]) * hx + Math.abs(e[5]) * hy + Math.abs(e[9]) * hz;
+  const ez = Math.abs(e[2]) * hx + Math.abs(e[6]) * hy + Math.abs(e[10]) * hz;
+  _cargoEnvBox.min.x = cTf.position.x - ex; _cargoEnvBox.max.x = cTf.position.x + ex;
+  _cargoEnvBox.min.y = cTf.position.y - ey; _cargoEnvBox.max.y = cTf.position.y + ey;
+  _cargoEnvBox.min.z = cTf.position.z - ez; _cargoEnvBox.max.z = cTf.position.z + ez;
+  return _cargoEnvBox;
 }
 
 function computeSupportEnvelopeY(scene, state, cargoPos, cargoBox, L, W) {
@@ -71,6 +70,8 @@ function registerLiveDunnageIntoBridge(bridge, scene) {
   if (!bridge?.ready || !scene) return 0;
   const dunnage = scene.getObjectByName('Timber_Dunnage');
   if (!dunnage?.visible) return 0;
+  const dSig = `${dunnage.children.length}|${dunnage.position.x.toFixed(2)}|${dunnage.position.z.toFixed(2)}`;
+  if (bridge._dunnageSyncSig === dSig) return 0;
   dunnage.updateMatrixWorld(true);
   let idx = 0, added = 0;
   dunnage.traverse((o) => {
@@ -88,6 +89,7 @@ function registerLiveDunnageIntoBridge(bridge, scene) {
     );
     added++;
   });
+  bridge._dunnageSyncSig = dSig;
   return added;
 }
 
@@ -167,9 +169,9 @@ export function syncUniversalSolidColliders({ bridge, state, phy, scene } = {}) 
   ensureIsoBakedBottomCollider(bridge, state);
   ensureTrailerVisualDeckCollider(bridge, state);
 
-  const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4;
+  const L = Number(state.L) || 6.0, W = Number(state.W) || 2.4, H = Number(state.H) || 2.591;
   const cTf = bridge.bodyIds.has('cargo') ? bridge.getTransform('cargo') : null;
-  const cargoBox = cTf ? measureLiveCargoWorldBox(scene, cTf) : null;
+  const cargoBox = cTf ? measureLiveCargoWorldBox(cTf, L, W, H) : null;
   const { supportY, supportSource } = computeSupportEnvelopeY(scene, state, cTf?.position || phy.cargoPos, cargoBox, L, W);
 
   const rawPairs = bridge.collectBodyContactPairs?.('cargo') || [];

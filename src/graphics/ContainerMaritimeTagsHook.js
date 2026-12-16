@@ -142,6 +142,7 @@ export function attachMaritimeTagsToContainer({
   for (let cur = doorInfo?.doorLeft?.parent; cur && cur !== hostSurfaceRoot; cur = cur.parent) cur.userData.maritimeSwapApi = swapApi;
 
   loadSharedMaritimeTagData().then(async (data) => {
+    await new Promise((r) => setTimeout(r, 150));
     if (!data || !tagsGroup.parent || parentGroup.userData._maritimeAttachToken !== requestToken) return;
     const effH = Number(H) || spec.ext?.H || 2.591;
     const sizedSpec = { ...spec, ext: { L: Number(L) || spec.ext?.L || 6.058, W: Number(W) || spec.ext?.W || 2.438, H: effH } };
@@ -187,6 +188,7 @@ export function attachMaritimeTagsToContainer({
 
     placements.forEach((p, idx) => {
       const obj = models[idx]; if (!obj) return;
+      obj.traverse((o) => { if (o.isMesh) o.castShadow = false; });
       if (p.item.id === 'plate_csc_combined') mountedPlates.csc = applyDynamicCscPlateTexture(THREE, obj, { spec: sizedSpec, beamHeightM: narrowBeamH, maxAnisotropy });
       else if (p.item.id === 'plate_iso_tank_data') mountedPlates.isoTank = applyDynamicIsoTankPlateTexture(THREE, obj, { spec: sizedSpec, maxAnisotropy });
       else if (p.item.id.includes('orange_panel')) mountedPlates.unNumber = applyDynamicUnOrangePanelTexture(THREE, obj, { unNumber: p.resolvedUnNumber || activeUn, imdgId: activeImdgId, panelId: p.item.id, maxAnisotropy });

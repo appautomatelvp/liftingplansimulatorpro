@@ -13,14 +13,19 @@ function splitMeshByRootTriBuckets(THREE, rootObj, mesh, classifyRootTri) {
   const toRoot = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
   const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
   const buckets = new Map();
+  const rootPos = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    v0.fromBufferAttribute(pos, i).applyMatrix4(toRoot);
+    rootPos[i * 3] = v0.x; rootPos[i * 3 + 1] = v0.y; rootPos[i * 3 + 2] = v0.z;
+  }
 
   for (let t = 0; t < triCount; t++) {
     const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
     const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
     const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
-    v0.fromBufferAttribute(pos, i0).applyMatrix4(toRoot);
-    v1.fromBufferAttribute(pos, i1).applyMatrix4(toRoot);
-    v2.fromBufferAttribute(pos, i2).applyMatrix4(toRoot);
+    v0.set(rootPos[i0 * 3], rootPos[i0 * 3 + 1], rootPos[i0 * 3 + 2]);
+    v1.set(rootPos[i1 * 3], rootPos[i1 * 3 + 1], rootPos[i1 * 3 + 2]);
+    v2.set(rootPos[i2 * 3], rootPos[i2 * 3 + 1], rootPos[i2 * 3 + 2]);
     const key = classifyRootTri(v0, v1, v2);
     let arr = buckets.get(key);
     if (!arr) { arr = []; buckets.set(key, arr); }
@@ -43,22 +48,24 @@ function splitMeshByRootTriBuckets(THREE, rootObj, mesh, classifyRootTri) {
     const vCount = tris.length;
     for (const aName of attrNames) {
       const src = geo.attributes[aName];
-      const itemSize = src.itemSize;
-      const outArr = new Float32Array(vCount * itemSize);
-      for (let k = 0; k < vCount; k++) {
-        const vi = tris[k];
-        const base = k * itemSize;
-        if (itemSize === 2) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); }
-        else if (itemSize === 3) {
-          let x = src.getX(vi), y = src.getY(vi), z = src.getZ(vi);
-          if (aName === 'normal') {
-            const len = Math.hypot(x, y, z);
-            if (len > 1e-6) { x /= len; y /= len; z /= len; }
-          }
-          outArr[base] = x; outArr[base + 1] = y; outArr[base + 2] = z;
+      const itemSize = src.itemSize, outArr = new Float32Array(vCount * itemSize), sArr = src.array instanceof Float32Array ? src.array : null;
+      if (sArr) {
+        for (let k = 0; k < vCount; k++) {
+          const sb = tris[k] * itemSize, db = k * itemSize;
+          for (let d = 0; d < itemSize; d++) outArr[db + d] = sArr[sb + d];
         }
-        else if (itemSize === 4) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); outArr[base + 3] = src.getW(vi); }
-        else { outArr[base] = src.getX(vi); }
+      } else {
+        for (let k = 0; k < vCount; k++) {
+          const vi = tris[k], base = k * itemSize;
+          if (itemSize === 2) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); }
+          else if (itemSize === 3) {
+            let x = src.getX(vi), y = src.getY(vi), z = src.getZ(vi);
+            if (aName === 'normal') { const len = Math.hypot(x, y, z); if (len > 1e-6) { x /= len; y /= len; z /= len; } }
+            outArr[base] = x; outArr[base + 1] = y; outArr[base + 2] = z;
+          }
+          else if (itemSize === 4) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); outArr[base + 3] = src.getW(vi); }
+          else { outArr[base] = src.getX(vi); }
+        }
       }
       subGeo.setAttribute(aName, new THREE.BufferAttribute(outArr, itemSize));
     }

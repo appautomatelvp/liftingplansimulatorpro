@@ -134,7 +134,7 @@ function buildAxleWheelDetailNode(THREE, { axles, baseTargetWorldDia, rearMaxWor
   const pool = getWheelPool(THREE), grp = new THREE.Group();
   grp.name = `FleetWheelHardware_${kind}`; grp.userData = { noCADEdge: true, isFleetWheelDetail: true };
   const uScale = Math.max(0.25, uniformScale), invS = 1 / uScale;
-  const mk = (geo, mat, sx, sy, sz, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); return m; };
+  const mk = (geo, mat, sx, sy, sz, px, py, pz, batchZone = 'wheel_trim') => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.userData = { batchZone }; return m; };
 
   axles.forEach((ax, idx) => {
     if (ax.hasAuthoredRimHub) return;
@@ -142,27 +142,28 @@ function buildAxleWheelDetailNode(THREE, { axles, baseTargetWorldDia, rearMaxWor
     const effWorldDia = (!isFrontSteer && Number.isFinite(rearMaxWorldDiaCapM)) ? Math.min(baseTargetWorldDia, rearMaxWorldDiaCapM) : baseTargetWorldDia;
     const targetLocalDia = effWorldDia / uScale, radius = targetLocalDia * 0.5, rScale = targetLocalDia / STANDARD_FLEET_TIRE_DIA_M;
     const outerX = ax.outerAbsX, midTrackX = isFrontSteer ? (outerX - 0.08 * invS) : (outerX - 0.27 * invS);
-    grp.add(mk(pool.axleTubeGeo, pool.brakeMat, Math.max(0.8, midTrackX * 1.85), rScale, rScale, 0, radius, ax.centerZ));
+    grp.add(mk(pool.axleTubeGeo, pool.brakeMat, Math.max(0.8, midTrackX * 1.85), rScale, rScale, 0, radius, ax.centerZ, 'axle_tube'));
     for (const signX of [-1, 1]) {
+      const bz = signX < 0 ? 'wheel_trim_L' : 'wheel_trim_R';
       if (isFrontSteer) {
         grp.add(
-          mk(pool.steerDishGeo, pool.rimMat, invS, rScale, rScale, signX * (outerX - 0.055 * invS), radius, ax.centerZ),
-          mk(pool.hubCapGeo, pool.hubMat, invS, rScale, rScale, signX * (outerX - 0.025 * invS), radius, ax.centerZ),
-          mk(pool.lugRingGeo, pool.lugMat, rScale, rScale, rScale, signX * (outerX + 0.004 * invS), radius, ax.centerZ)
+          mk(pool.steerDishGeo, pool.rimMat, invS, rScale, rScale, signX * (outerX - 0.055 * invS), radius, ax.centerZ, bz),
+          mk(pool.hubCapGeo, pool.hubMat, invS, rScale, rScale, signX * (outerX - 0.025 * invS), radius, ax.centerZ, bz),
+          mk(pool.lugRingGeo, pool.lugMat, rScale, rScale, rScale, signX * (outerX + 0.004 * invS), radius, ax.centerZ, bz)
         );
       } else {
         const dualMidX = outerX - 0.165 * invS;
         grp.add(
-          mk(pool.tireGapGeo, pool.gapMat, invS, rScale, rScale, signX * dualMidX, radius, ax.centerZ),
-          mk(pool.deepRimGeo, pool.rimMat, invS, rScale, rScale, signX * (outerX - 0.095 * invS), radius, ax.centerZ),
-          mk(pool.hubCapGeo, pool.hubMat, invS * 1.15, rScale * 1.08, rScale * 1.08, signX * (outerX - 0.045 * invS), radius, ax.centerZ),
-          mk(pool.lugRingGeo, pool.lugMat, rScale, rScale, rScale, signX * (outerX - 0.012 * invS), radius, ax.centerZ),
-          mk(pool.brakeCanGeo, pool.brakeMat, rScale, rScale, rScale, signX * Math.max(0.38 * invS, dualMidX - 0.28 * invS), radius + 0.08 * rScale, ax.centerZ + 0.14 * rScale)
+          mk(pool.tireGapGeo, pool.gapMat, invS, rScale, rScale, signX * dualMidX, radius, ax.centerZ, bz),
+          mk(pool.deepRimGeo, pool.rimMat, invS, rScale, rScale, signX * (outerX - 0.095 * invS), radius, ax.centerZ, bz),
+          mk(pool.hubCapGeo, pool.hubMat, invS * 1.15, rScale * 1.08, rScale * 1.08, signX * (outerX - 0.045 * invS), radius, ax.centerZ, bz),
+          mk(pool.lugRingGeo, pool.lugMat, rScale, rScale, rScale, signX * (outerX - 0.012 * invS), radius, ax.centerZ, bz),
+          mk(pool.brakeCanGeo, pool.brakeMat, rScale, rScale, rScale, signX * Math.max(0.38 * invS, dualMidX - 0.28 * invS), radius + 0.08 * rScale, ax.centerZ + 0.14 * rScale, bz)
         );
       }
     }
   });
-  grp.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData = { noCADEdge: true, isFleetWheelDetail: true, isSharedTransportCache: true }; } });
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData = { ...o.userData, noCADEdge: true, isFleetWheelDetail: true, isSharedTransportCache: true }; } });
   return grp;
 }
 
@@ -177,14 +178,18 @@ export function standardizeVehicleWheelsAndAxles(THREE, vehicleObj, {
 
   const targetRoot = wheelsHostGroup || vehicleObj;
   vehicleObj.updateMatrixWorld(true);
-  const invVeh = new THREE.Matrix4().copy(vehicleObj.matrixWorld).invert(), toVeh = new THREE.Matrix4(), invMesh = new THREE.Matrix4(), v = new THREE.Vector3();
+  const invVeh = new THREE.Matrix4().copy(vehicleObj.matrixWorld).invert(), toVeh = new THREE.Matrix4(), invMesh = new THREE.Matrix4(), v = new THREE.Vector3(), tmpB = new THREE.Box3();
+  const maxAxleTopY = axles.reduce((m, a) => Math.max(m, a.rawYDia * 1.12), 1.5);
 
   let adjustedVerts = 0;
   targetRoot.traverse((mesh) => {
     if (!mesh.isMesh || !mesh.geometry?.attributes?.position || mesh.userData?.isFleetWheelDetail || mesh.userData?.isSuspensionDetail) return;
-    toVeh.multiplyMatrices(invVeh, mesh.matrixWorld); invMesh.copy(toVeh).invert();
+    toVeh.multiplyMatrices(invVeh, mesh.matrixWorld);
     const isIntact = Boolean(mesh.userData?.isIntactWheelAssembly && Number.isInteger(mesh.userData.axleIndex));
-    const fixedAxIdx = isIntact ? mesh.userData.axleIndex : -1;
+    if (!isIntact && mesh.geometry.boundingBox && tmpB.copy(mesh.geometry.boundingBox).applyMatrix4(toVeh).min.y > maxAxleTopY) return;
+    invMesh.copy(toVeh).invert();
+    const fixedAxIdx = isIntact ? mesh.userData.axleIndex : -1, e = toVeh.elements;
+    const isId = e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0 && e[1] === 0 && e[2] === 0 && e[4] === 0 && e[6] === 0 && e[8] === 0 && e[9] === 0;
     let touched = false;
     const ensureEditablePos = () => {
       if (touched) return mesh.geometry.attributes.position;
@@ -193,11 +198,10 @@ export function standardizeVehicleWheelsAndAxles(THREE, vehicleObj, {
       touched = true;
       return mesh.geometry.attributes.position;
     };
-    const pos = mesh.geometry.attributes.position;
+    const pos = mesh.geometry.attributes.position, rawF = isId && pos.array instanceof Float32Array ? pos.array : null;
     for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(toVeh);
-      const startK = fixedAxIdx >= 0 ? fixedAxIdx : 0;
-      const endK = fixedAxIdx >= 0 ? Math.min(axles.length, fixedAxIdx + 1) : axles.length;
+      if (rawF) v.set(rawF[i * 3], rawF[i * 3 + 1], rawF[i * 3 + 2]); else v.fromBufferAttribute(pos, i).applyMatrix4(toVeh);
+      const startK = fixedAxIdx >= 0 ? fixedAxIdx : 0, endK = fixedAxIdx >= 0 ? Math.min(axles.length, fixedAxIdx + 1) : axles.length;
       for (let k = startK; k < endK; k++) {
         const ax = axles[k], isFrontSteer = kind === 'tractor' && k === axles.length - 1 && axles.length >= 2;
         const effWorldDia = (!isFrontSteer && Number.isFinite(rearMaxWorldDiaCapM)) ? Math.min(baseTargetWorldDia, rearMaxWorldDiaCapM) : baseTargetWorldDia;
@@ -207,8 +211,8 @@ export function standardizeVehicleWheelsAndAxles(THREE, vehicleObj, {
           const outPos = ensureEditablePos();
           const sY = Math.max(0.78, Math.min(1.36, tgtLocal / ax.rawYDia)), sZ = Math.max(0.78, Math.min(1.36, tgtLocal / ax.rawZDia));
           const scaledHalfY = ax.rawYDia * 0.5 * sY;
-          v.set(v.x, Math.max(0, scaledHalfY + (v.y - cY) * sY), ax.centerZ + (v.z - ax.centerZ) * sZ).applyMatrix4(invMesh);
-          outPos.setXYZ(i, v.x, v.y, v.z);
+          if (isId) outPos.setXYZ(i, v.x, Math.max(0, scaledHalfY + (v.y - cY) * sY), ax.centerZ + (v.z - ax.centerZ) * sZ);
+          else { v.set(v.x, Math.max(0, scaledHalfY + (v.y - cY) * sY), ax.centerZ + (v.z - ax.centerZ) * sZ).applyMatrix4(invMesh); outPos.setXYZ(i, v.x, v.y, v.z); }
           adjustedVerts++; break;
         }
       }

@@ -11,7 +11,8 @@ export function prewarmSpawnedSubtree(root, {
   renderer = null,
   camera = null,
   scene = null,
-  maxAnisotropy = 16
+  maxAnisotropy = 16,
+  skipCompile = false
 } = {}) {
   if (!root) return { warmedMeshes: 0, updatedTextures: 0, asyncCompileTriggered: false };
 
@@ -35,7 +36,7 @@ export function prewarmSpawnedSubtree(root, {
   }
 
   let asyncCompileTriggered = false;
-  if (renderer && typeof renderer.compileAsync === 'function' && camera && scene) {
+  if (!skipCompile && renderer && typeof renderer.compileAsync === 'function' && camera && scene) {
     asyncCompileTriggered = true;
     try {
       Promise.resolve(renderer.compileAsync(root, camera, scene)).catch(() => {});
@@ -43,7 +44,6 @@ export function prewarmSpawnedSubtree(root, {
       asyncCompileTriggered = false;
     }
   }
-
   if (root.userData) root.userData._subtreePrewarmed = true;
   return { warmedMeshes, updatedTextures, asyncCompileTriggered };
 }
@@ -77,7 +77,7 @@ export function consumeAssetSwapFrameBudget(dtSec, simStep = 1 / 60, perfLevel =
   }
   return {
     dt: Math.min(0.05, rawDt),
-    maxCatchUp: perfLevel < 1 ? simStep : simStep * 2,
+    maxCatchUp: perfLevel < 2 ? simStep : simStep * 1.25,
     isSwapTransition: false
   };
 }

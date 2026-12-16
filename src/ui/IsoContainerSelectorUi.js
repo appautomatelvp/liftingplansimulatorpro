@@ -36,7 +36,7 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const holder = scene?.getObjectByName?.('isoContainerGlbHolder');
     if (holder) {
       applyContainerPaintAndContrast(holder, st.containerColor, { category: spec?.category, tankFrameOnly: !!spec?.tankFrameOnly });
-      win.sceneRenderer?.render?.(1 / 60);
+      win.sceneRenderer?.requestWakeRender?.(2);
     }
   };
 
