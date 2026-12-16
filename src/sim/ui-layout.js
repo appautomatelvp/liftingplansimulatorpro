@@ -1,17 +1,4 @@
-/**
- * ui-layout.js - Centralized Layout & Panel Exclusion Controller
- * 
- * Enforces panel exclusion rules:
- * - At most ONE modal open at any time
- * - At most ONE drawer open at any time
- * - At most ONE dropdown menu open at any time
- * - Esc key dismisses the topmost transient layer in order:
- *     1. Open modal (modal-library / modal-liftplan)
- *     2. Open dropdown menu
- *     3. Open compliance hud or gear editor
- *     4. Open drawer
- * - Automatic blur on modal open to suspend 3D key listeners
- */
+// @purpose: Điều phối đóng/mở Modal, Drawer, Menu độc quyền, phím Esc phân tầng và thông báo Toast không chặn thao tác
 
 window.UI = window.UI || {};
 
@@ -195,9 +182,11 @@ window.UI = window.UI || {};
             container = document.createElement('div');
             container.id = 'toast-container';
             container.className = 'toast-container pointer-events-none fixed top-16 right-4 z-[var(--z-toast)] flex flex-col gap-2';
+            container.style.right = 'calc(var(--safe-right, 0px) + 16px)';
             container.setAttribute('data-testid', 'toast');
             document.body.appendChild(container);
         }
+        container.style.right = 'calc(var(--safe-right, 0px) + 16px)';
 
         const toast = document.createElement('div');
         const colorClasses = {
@@ -207,7 +196,7 @@ window.UI = window.UI || {};
             error: 'bg-rose-950/90 border-rose-500/60 text-rose-200'
         }[type] || 'bg-slate-900/90 border-slate-700 text-slate-200';
 
-        toast.className = `pendant-btn pointer-events-auto flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border shadow-xl backdrop-blur-md transition-all duration-300 transform translate-x-0 ${colorClasses}`;
+        toast.className = `pendant-btn pointer-events-none flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border shadow-xl backdrop-blur-md transition-all duration-300 transform translate-x-0 ${colorClasses}`;
         toast.innerHTML = `<span>${message}</span>`;
         container.appendChild(toast);
 

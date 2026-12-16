@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 23:32 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: 24602b6 docs(v9.3): compact auto_memory/CONTEXT.md under 12KB limit (6 minutes ago)
-Tổng: 904 file, 195711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 23:57 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: 02c558d test(v9.3): sync broken leg state in contrast preset & finalize v9.3 E2E audit (25 minutes ago)
+Tổng: 904 file, 195701 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -9,7 +9,7 @@ Tổng: 904 file, 195711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `academy/` | 1 | 83 |  |
 | `app/` | 1 | 2885 | 1 ⚠️>300 |
 | `docs/` | 22 | 2424 |  |
-| `e2e/` | 28 | 5223 | 1 ⚠️>300 |
+| `e2e/` | 28 | 5224 | 1 ⚠️>300 |
 | `gallery/` | 1 | 37 |  |
 | `public/` | 4 | 5565 |  |
 | `scripts/` | 35 | 4140 | 1 ⚠️>300 |
@@ -26,7 +26,7 @@ Tổng: 904 file, 195711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas` | 43 | 6144 |  |
 | `src/seo` | 6 | 954 | 1 🔒 |
 | `src/shared` | 2 | 32 |  |
-| `src/sim` | 185 | 40588 | 7 🔒, 17 ⚠️>300 |
+| `src/sim` | 185 | 40577 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 13 | 3185 | 1 ⚠️>300 |
@@ -151,7 +151,7 @@ Tổng: 904 file, 195711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `docs/UPGRADE_PLAN_V2_FOR_FLASH.md` | 269 |  |
 | `docs/UPGRADE_PLAN_V3_SUPPLEMENT.md` | 181 |  |
 | `e2e/aaa_reality_matrix_audit.spec.js` | 196 | Kiểm toán 3D Thực Tế v7.3 Chặng 1 — Tách 3 bài độc lập (Nhóm A: 17 Moóc, Nhóm B: 6 Dầm, Nhóm C: Demo 6×4) ghi shard riêng chống ghi đè |
-| `e2e/aaa_visual_physics_watchdog.spec.js` | 186 | E2E Watchdog Chromium 1920x1080 song song 4 workers giám sát 6 Luật AAA (cô lập 100%, mỗi worker ghi shard JSON riêng, gom báo cáo ở main process) |
+| `e2e/aaa_visual_physics_watchdog.spec.js` | 187 | E2E Watchdog Chromium 1920x1080 song song 4 workers giám sát 6 Luật AAA (cô lập 100%, mỗi worker ghi shard JSON riêng, gom báo cáo ở main process) |
 | `e2e/aaa_watchdog_helpers.js` | 118 | Helper cô lập từng worker cho AAA Watchdog 1920x1080 (đọc GPU UNMASKED_RENDERER_WEBGL, log mốc con & ghi shard JSON chống xung đột song song) |
 | `e2e/auth.spec.js` | 227 |  |
 | `e2e/cms-roles.spec.js` | 106 |  |
@@ -797,7 +797,7 @@ Tổng: 904 file, 195711 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
 | `src/sim/state.js` | 620 | Floor cribbing removed: static cargo rests flush on the quay / ground plane. ⚠️>300 |
 | `src/sim/telemetry.js` | 1055 | --- 9. UPDATE 3D SCENE, CRANES, CABLES & TELEMETRY --- ⚠️>300 |
-| `src/sim/ui-layout.js` | 241 |  |
+| `src/sim/ui-layout.js` | 230 | Điều phối đóng/mở Modal, Drawer, Menu độc quyền, phím Esc phân tầng và thông báo Toast không chặn thao tác |
 | `src/sim/weather_fx.js` | 603 |  ⚠️>300 |
 | `src/simulation/destruction-manager/DestructionSolver.js` | 147 |  |
 | `src/studio/studio.css` | 147 | Giao diện SafeLift3D Studio v4.5 kiểu Meshy AI + Nền Xám sáng AutoCAD (#E5E9EF), viewport >=70%, thanh trái <=280px, thanh phải <=260px có thể thu gọn |

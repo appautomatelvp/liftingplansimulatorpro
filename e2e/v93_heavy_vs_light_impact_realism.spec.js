@@ -26,7 +26,7 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/app/?aaa_probe=1&cargo=container&iso=22G1', { waitUntil: 'domcontentloaded', timeout: 30_000 });
   await page.waitForFunction(() => document.body.classList.contains('app-ready') && Boolean(window.__LIFTING_RUNTIME__?.api && window.__SAFELIFT_FAILURE_LAB__?.runScenario), null, { timeout: 35_000 });
-  await page.locator('#btn-close-drawer').click().catch(() => {});
+  await page.locator('#btn-close-drawer').click({ timeout: 1_500 }).catch(() => {});
   await page.waitForTimeout(350);
 
   // 1) Contrast Drop A: 2.25t Empty 22G1 drop from 3.2m
