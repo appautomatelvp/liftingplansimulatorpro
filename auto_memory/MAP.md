@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:55 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 46c46dd refactor(v8.9): step 4 - rename branded modules and neutralize exported symbols (47 seconds ago)
-Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 09:56 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 88932a6 refactor(v8.9): step 8 - unify educational simulation disclaimer (2 minutes ago)
+Tổng: 835 file, 167115 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -28,7 +28,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/sim/compliance.js (633 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (538 dòng)
-- src/sim/library/parsers.js (646 dòng)
+- src/sim/library/parsers.js (602 dòng)
 - src/sim/physics/flatrack_payload.js (694 dòng)
 - src/sim/physics/footprint_rig.js (861 dòng)
 - src/sim/physics/hoist_contacts.js (1161 dòng)
@@ -589,7 +589,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/library/modules/index.js` | 64 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2 + v4.5 cleanup) nối qua GFX.LibraryModules |
 | `src/sim/library/modules/MainAnimationLoop.js` | 204 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
-| `src/sim/library/parsers.js` | 646 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
+| `src/sim/library/parsers.js` | 602 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
 | `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
 | `src/sim/manifest.js` | 39 |  🔒 |
 | `src/sim/physics.js` | 6 |  🔒 |
@@ -640,7 +640,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/pool/CargoShellPushAndTopY.js` | 133 | Đẩy điểm cáp khỏi vỏ 3D kiện hàng (cả hệ tọa độ cục bộ & thế giới) và tìm cao độ đỉnh vỏ kiện tại (X, Z) |
 | `src/sim/rigging/pool/CargoWrapSolidAndRoof.js` | 243 | Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp |
 | `src/sim/rigging/pool/CatenaryAndPolylineUtils.js` | 220 | Đường cong võng catenary, đoạn dây đứt rũ xuống, quaternion lực căng và làm mượt polyline |
-| `src/sim/rigging/pool/ChainLinkInterlockMath.js` | 244 | Toán học lồng móc vòng-qua-lỗ 0mm xuyên thép (P_B = P_barA + (a_B - r_A)*u), xòe cung đáy Master Link, chuẩn EN 818-2, làm mượt đường xích chùng 2 lượt & Parallel Transport 0°/90° |
+| `src/sim/rigging/pool/ChainLinkInterlockMath.js` | 244 | Toán học lồng móc vòng-qua-lỗ 0mm xuyên thép (P_B = P_barA + (a_B - r_A)*u), xòe cung đáy Master Link, xích mắt ngắn 3d/1.35d, làm mượt đường xích chùng 2 lượt & Parallel Transport 0°/90° |
 | `src/sim/rigging/pool/DrapedRopePathSolver.js` | 197 | Bộ giải quỹ đạo dây cáp mềm không giãn rủ quanh kiện hàng và điểm dây sling |
 | `src/sim/rigging/pool/ForgedHookAndCheeks.js` | 237 | Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu có lỗ chốt |
 | `src/sim/rigging/pool/HardwareHooksAndClamps.js` | 168 | Dựng mô hình 3D các loại phụ kiện nâng hạ (móc mắt, móc xoay, master link, tăng đơ, cóc kẹp, bu-lông mắt, khuyên cáp, load cell, kẹp tôn, móc clevis) |
@@ -650,7 +650,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/pool/RopeCargoAndBeamRouting.js` | 167 | Điều hướng đoạn dây cáp vòng qua thân hàng, dầm ngáng và cắt giới hạn chiều dài |
 | `src/sim/rigging/pool/RopeClearanceAndWrap.js` | 245 | Giải đẩy điểm dây cáp khỏi hộp, ống, cầu, móc, nóc hàng và tạo góc ôm căng |
 | `src/sim/rigging/pool/RopeLengthAndBendSolver.js` | 211 | Bộ giải chiều dài cố định, bán kính uốn tối thiểu, độ căng và đẩy điểm khỏi khối hàng |
-| `src/sim/rigging/pool/SharedSlingGeometries.js` | 121 | Tạo và chia sẻ bộ geometry tái sử dụng 60 FPS cho 5 loại dây cẩu (xích EN 818-2 chuẩn innerLen=3d/innerWidth=1.35d/outerLen=5d, cáp thép, cáp vải tròn, cáp bẹ, grommet) |
+| `src/sim/rigging/pool/SharedSlingGeometries.js` | 121 | Tạo và chia sẻ bộ geometry tái sử dụng 60 FPS cho 5 loại dây cẩu (xích mắt ngắn innerLen=3d/innerWidth=1.35d/outerLen=5d, cáp thép, cáp vải tròn, cáp bẹ, grommet) |
 | `src/sim/rigging/pool/SlingLibraryPreviewBuilder.js` | 137 | Dựng mô hình xem trước 3D độc lập cho thư viện dây cẩu (cáp thép, xích, cáp bẹ, cáp tròn, grommet, tagline, bridle) |
 | `src/sim/rigging/pool/SlingStrandAndEndHardware.js` | 221 | Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp, đốt cuối xích đỏ, thẻ an toàn và tăng đơ trên dây |
 | `src/sim/rigging/pool/SoftRopeSurfaceDrape.js` | 193 | Tạo đường dây rủ trên bề mặt nóc/cạnh hàng và lắng mềm theo trọng lực + bán kính uốn |
@@ -836,7 +836,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/i18n_keys.test.js` | 56 |  |
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
-| `test/ip_and_trademark_guard.test.js` | 74 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
+| `test/ip_and_trademark_guard.test.js` | 105 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
 | `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D) |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
 | `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V8.2 (ngân sách Rule 24KB, pointer AGENTS/Cursor, đủ 21 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED, _canvas_modules/_INBOX_HTML & khử rò rỉ gói xuất) |

@@ -86,7 +86,7 @@ export function buildSteelPipeCargoMesh(THREE, L = 12.0, W = 2.2, H = 2.2, mats 
 }
 
 /**
- * Builds a coach bus proxy matching `bus.obj` scale and teal-green palette so
+ * Builds a coach bus proxy with full 9.0m scale and teal-green palette so
  * selecting Vehicle never flips from a small red sedan to a large teal coach bus.
  */
 export function buildProceduralCoachBusMesh(THREE, L = 9.0, W = 2.38, H = 2.80, mats = {}, targetGroup = null) {

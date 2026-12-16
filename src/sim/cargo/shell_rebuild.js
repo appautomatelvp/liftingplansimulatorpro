@@ -425,7 +425,7 @@
                 || cargoType === 'platform' || cargoType === 'platform20')
                 ? `|${state.oogHasCargo ? 1 : 0}|${state.oogTarp ? 1 : 0}|${(state.oogOh || 0).toFixed(2)}|${(state.oogOwL || 0).toFixed(2)}|${(state.oogOwR || 0).toFixed(2)}|${(state.oogOlF || 0).toFixed(2)}|${(state.oogOlR || 0).toFixed(2)}|${(state.oogCargoL || 0).toFixed(2)}|${(state.oogCargoW || 0).toFixed(2)}|${(state.oogCargoH || 0).toFixed(2)}`
                 : '';
-            // Include custom OBJ readiness so late-loaded prototypes (e.g. bus.obj / Realistic V2) force a visual rebuild
+            // Include custom OBJ readiness so late-loaded prototypes force a visual rebuild
             const hasOwnCad = !!(customCargoMeshes && customCargoMeshes[cargoType]);
             const has40Cad = !!(customCargoMeshes && (customCargoMeshes['iso40'] || customCargoMeshes['container_40ft_glb']));
             const has22g1 = !!(customCargoMeshes && customCargoMeshes['container_22g1']);
