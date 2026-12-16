@@ -108,6 +108,7 @@ export function createDemoDirector({
     if (active) { stop({ restore: true }); return false; }
     syncTimelineToTrackDuration(audio.getDuration());
     active = true; paused = false; nextCueIdx = 0; currentCue = activeCues[0] || null;
+    sceneActions.cancelTransitions?.();
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
     const comp = traitRunner.prepareForStart(scriptDurationSec);
@@ -149,6 +150,7 @@ export function createDemoDirector({
   const stop = ({ restore = true } = {}) => {
     if (!active) return false;
     active = false; paused = false; userOverrideChapter = -1;
+    sceneActions.cancelTransitions?.();
     audio.stop(220); cc0Audio.stop(); detachInteractionListeners();
     const st = getState(); if (st) st.demoActive = false;
     restoreDemoSharpnessLocks(prewarmSnap, { win: typeof window !== 'undefined' ? window : null, camera: lastCtx.camera }); prewarmSnap = null;
@@ -173,7 +175,8 @@ export function createDemoDirector({
     const st = ctx?.state || getState(), phy = ctx?.phy || getPhy();
     const shotOv = traitRunner.getCurrentShotOverride({ userOverriding: false });
     if (cameraRig) return camRig.step({ dt, paused, cue: currentCue || activeCues[0] || {}, beat: lastBeat, shotOverride: shotOv, camera, controls, state: st, phy });
-    return beatDirector.applyCameraFrame({ dt, paused, camera, controls, state: st, phy, layout: getCachedTransferLayout(st), beat: lastBeat, durationSec: scriptDurationSec, desiredShotId: shotOv?.shotId || null, actIndex: currentChapterIdx, userOverriding: false });
+    const cueShotId = (currentCue?.action === 'transportUnlockTwistlocks' || currentCue?.action === 'demoStsDockContainer') ? currentCue.camPreset : null;
+    return beatDirector.applyCameraFrame({ dt, paused, camera, controls, state: st, phy, layout: getCachedTransferLayout(st), beat: lastBeat, durationSec: scriptDurationSec, desiredShotId: cueShotId || shotOv?.shotId || null, actIndex: currentChapterIdx, userOverriding: false });
   };
 
   const onFrame = (dt = 1 / 60, ctx = null) => {

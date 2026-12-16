@@ -108,15 +108,9 @@ export function seatStsSpreaderToCargo(deps) {
             );
         }
         phy.hookTarget.copy(phy.hookPos);
+        if (phy.hoist?.kin) { phy.hoist.kin.copy(phy.hookPos); phy.hoist.vel?.set?.(0, 0, 0); phy.hoist.off?.set?.(0, 0, 0); phy.hoist.offLP?.set?.(0, 0, 0); }
         if (phy.hookVel) phy.hookVel.set(0, 0, 0);
-
-        if (b && b.x) {
-            b.x.set(phy.cargoPos.x, beamY, phy.cargoPos.z);
-            if (b.q) b.q.copy(q);
-            if (b.v) b.v.set(0, 0, 0);
-            if (b.w) b.w.set(0, 0, 0);
-            b.isRestingOnCargo = !!stsDirect;
-        }
+        if (b && b.x) { b.x.set(phy.cargoPos.x, beamY, phy.cargoPos.z); if (b.q) b.q.copy(q); if (b.v) b.v.set(0, 0, 0); if (b.w) b.w.set(0, 0, 0); b.isRestingOnCargo = !!stsDirect; }
 
         // Snap pin attach XY onto cargo hole XY (kill residual plan offset).
         if (stsDirect && b && b.x) {

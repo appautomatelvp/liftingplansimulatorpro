@@ -102,7 +102,7 @@ export function decomposeTractorMeshes(THREE, tractorRoot) {
   return splitCount;
 }
 
-/** Splits trailer meshes in root-space into headboard_upper (> deckY+0.06), deck_mid [0.72..deckY+0.06], and bogie_low (< 0.72). */
+/** Splits trailer meshes in root-space into headboard_upper (> deckY+0.06), deck_mid, and intact bogie wheels (low_*) WITHOUT slicing tires in half! */
 export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
   if (!THREE || !trailerRoot) return 0;
   trailerRoot.updateMatrixWorld(true);
@@ -115,15 +115,17 @@ export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
     if (sz.y > 0.70 || Math.max(sz.x, sz.z) > 2.8) targets.push({ mesh: o, rb });
   });
   let splitCount = 0;
+  const wheelCutY = Math.max(0.96, Math.min(1.24, (Number(deckY) || 1.48) - 0.16));
   for (const { mesh, rb } of targets) {
     const z1 = rb.min.z + (rb.max.z - rb.min.z) * 0.33;
     const z2 = rb.min.z + (rb.max.z - rb.min.z) * 0.67;
     const headY = Math.max(1.52, deckY + 0.06);
-    const ok = splitMeshByRootBuckets(THREE, trailerRoot, mesh, (_x, y, z) => {
+    const ok = splitMeshByRootBuckets(THREE, trailerRoot, mesh, (x, y, z) => {
       const zBand = z < z1 ? 'r' : (z > z2 ? 'f' : 'm');
       if (y > headY) return `head_${zBand}`;
-      if (y >= 0.56) return `deck_${zBand}`;
-      return `low_${zBand}`;
+      // Keep full circular tires & rear bogie axles (y < wheelCutY) intact in low_r/low_m so suspension NEVER slices a tire in half!
+      if (y < wheelCutY && (z < z2 && Math.abs(x) > 0.45 || y < 0.42)) return `low_${zBand}`;
+      return `deck_${zBand}`;
     });
     if (ok) splitCount++;
   }

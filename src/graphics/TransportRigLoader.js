@@ -41,7 +41,7 @@ function touchCache(map, maxEntries, url, scene) {
   }
 }
 
-function normalizeGroundedScene(rawScene, roleTag) {
+function normalizeGroundedScene(rawScene, roleTag, deckY = 1.48) {
   const root = new THREE.Group();
   root.name = `Transport_${roleTag}_Root`;
   root.add(rawScene);
@@ -57,7 +57,7 @@ function normalizeGroundedScene(rawScene, roleTag) {
   });
   if (Number.isFinite(minY)) rawScene.position.y -= minY;
   if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
-  else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene);
+  else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene, deckY);
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
@@ -73,7 +73,7 @@ function normalizeGroundedScene(rawScene, roleTag) {
   return root;
 }
 
-export async function loadTransportVehicleGlb(url, kind = 'trailer') {
+export async function loadTransportVehicleGlb(url, kind = 'trailer', deckY = 1.48) {
   if (!url) return null;
   const cacheMap = kind === 'tractor' ? _tractorCache : _trailerCache;
   const maxEntries = kind === 'tractor' ? MAX_TRACTOR_CACHE : MAX_TRAILER_CACHE;
@@ -87,7 +87,7 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer') {
   let pending = _inflight.get(url);
   if (!pending) {
     pending = _loader.loadAsync(url).then((gltf) => {
-      const normalized = normalizeGroundedScene(gltf.scene, kind);
+      const normalized = normalizeGroundedScene(gltf.scene, kind, deckY);
       touchCache(cacheMap, maxEntries, url, normalized);
       return normalized;
     }).finally(() => _inflight.delete(url));

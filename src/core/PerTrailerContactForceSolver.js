@@ -81,9 +81,10 @@ export function evaluatePerTrailerContact({
     };
   }
 
-  // Localized Twistlock Graze (1-2 corners brushing twistlock cones during slightly misaligned homing)
+  // Localized Twistlock Graze only while descending/crane-supported or partially overhanging;
+  // once dead-weight seated flush (gapY <= 15mm, hoistFrac <= 8%, all 4 corners on deck), Newton's 3rd law transfers 100% weight.
   const isMisaligned = Math.abs(dx) > 0.04 || Math.abs(dz) > 0.04 || horizErr > 0.045;
-  if (isMisaligned && gapY <= 0.12) {
+  if (isMisaligned && gapY <= 0.12 && (gapY > 0.015 || hoistFrac > 0.08 || inside.length < 4)) {
     const grazePen = clamp((0.12 - Math.max(-0.02, gapY)) / 0.12, 0.15, 1.0);
     const grazeFrac = clamp(0.15 + 0.20 * grazePen, 0.15, 0.35) * (1 - hoistFrac * 0.5);
     const effectiveLoadT = massT * grazeFrac;

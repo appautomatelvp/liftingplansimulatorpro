@@ -11,7 +11,7 @@ export const WIDE_FRUSTUM_MARGIN = 1.32;
 export const MAX_BEAT_WAIT_SEC = 1.6;
 export const MAX_CINEMA_YAW_RATE = 0.18;
 
-const INSERT_SHOT_IDS = new Set(['FLIPPER_TWISTLOCK_MACRO', 'BOGIE_WEIGHT_LOW', 'BOLSTER_SIGHTLINE_PRECISION', 'CHASSIS_BOLSTER_SIGHTLINE', 'IMPACT_INSERT']);
+const INSERT_SHOT_IDS = new Set(['FLIPPER_TWISTLOCK_MACRO', 'TWISTLOCK_MACRO', 'BOGIE_WEIGHT_LOW', 'BOLSTER_SIGHTLINE_PRECISION', 'CHASSIS_BOLSTER_SIGHTLINE', 'IMPACT_INSERT']);
 const WIDE_ANGLES = Object.freeze([
   Object.freeze({ yaw: 0.62, pitch: 0.24, fov: 40, yawRate: 0.08, dir: 1 }),
   Object.freeze({ yaw: 1.48, pitch: 0.34, fov: 41, yawRate: 0.07, dir: -1 }),
@@ -65,6 +65,7 @@ function resolveInsertFocus(shotId, state, phy, layout, envelope) {
   const rigA = layout?.rigs?.find((r) => r.rigId === 'A') || layout?.rigs?.[0] || null;
   const rigB = layout?.rigs?.find((r) => r.rigId === 'B') || null;
   if (shotId === 'FLIPPER_TWISTLOCK_MACRO') return { point: { x: cX + L * 0.42, y: cY + H * 0.5, z: cZ + 1.1 }, yaw: 0.78, span: 2.8, fov: 26 };
+  if (shotId === 'TWISTLOCK_MACRO') return { point: { x: (rigA?.transform?.rigPos?.[0] ?? cX) + L * 0.44, y: (rigA?.transform?.deckY ?? 1.45) + 0.06, z: (rigA?.transform?.rigPos?.[2] ?? cZ) + 1.15 }, yaw: 0.74, span: 2.6, fov: 26 };
   if (shotId === 'BOGIE_WEIGHT_LOW') return { point: { x: (rigA?.transform?.rigPos?.[0] ?? cX) - 2.4, y: 1.05, z: rigA?.transform?.rigPos?.[2] ?? cZ }, yaw: 0.92, span: 3.0, fov: 28 };
   if (shotId === 'IMPACT_INSERT') return { point: { x: cX + L * 0.35, y: Math.max(1.2, cY + H * 0.25), z: cZ + 1.0 }, yaw: 0.64, span: 3.2, fov: 26 };
   if (shotId === 'CHASSIS_BOLSTER_SIGHTLINE' || shotId === 'BOLSTER_SIGHTLINE_PRECISION') {

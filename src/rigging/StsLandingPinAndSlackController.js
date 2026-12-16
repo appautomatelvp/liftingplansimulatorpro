@@ -109,8 +109,11 @@ export function stepStsLandingPinAndSlack(ctrl, {
   return ctrl;
 }
 
-function getStsSuiteHandle(win) {
-  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
+function getStsSuiteHandle(win, phy = null) {
+  const b0Grp = phy?.beams?.[0]?.group || null;
+  if (b0Grp?.userData?.stsSuiteHandle) return b0Grp.userData.stsSuiteHandle;
+  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup
+    || win?.sceneRenderer?.scene?.children?.find?.((o) => o?.userData?.stsSuiteHandle || o?.userData?.isoStsHandle) || null;
   return sg?.userData?.stsSuiteHandle || sg?.userData?.isoStsHandle || null;
 }
 
@@ -124,7 +127,7 @@ export function applyStsLandingSlackVisuals({ state, phy, win = typeof window !=
   }
   if (phy) phy._stsLandingState = ctrl;
 
-  const suite = getStsSuiteHandle(win);
+  const suite = getStsSuiteHandle(win, phy);
   if (suite) {
     if (ctrl.lastLandedVisual !== ctrl.landingPinsPressed && typeof suite.setState === 'function') {
       ctrl.lastLandedVisual = ctrl.landingPinsPressed;

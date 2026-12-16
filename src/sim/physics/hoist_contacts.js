@@ -867,6 +867,7 @@
             dyn.forEach(b => {
                 const g = new THREE.Group();
                 g.userData.beamId = b.id;
+                if (spreaderRootGroup?.userData?.stsSuiteHandle) { g.userData.stsSuiteHandle = spreaderRootGroup.userData.stsSuiteHandle; g.userData.isoStsHandle = spreaderRootGroup.userData.isoStsHandle; }
                 scene.add(g);
                 b.group = g;
                 phy.beamGroups.push(g);

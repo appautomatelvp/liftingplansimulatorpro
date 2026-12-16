@@ -5,7 +5,9 @@ import { createDemoPhysicsRuleEvaluator } from '../src/debug/AaaDemoPhysicsRules
 async function bootstrapDemoPage(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/safelift-demo-theme\.mp3|Failed to load resource/i.test(m.text())) errors.push(m.text()); });
+  // Force deterministic virtual clock (performance.now) in fixed-step 1/60s test by blocking real-time wall-clock MP3 playback
+  await page.route('**/*.mp3', (route) => route.abort());
   await page.route('**/src/sim/library/modules/MainAnimationLoop.js*', async (route) => {
     const resp = await route.fetch();
     const body = (await resp.text()).replace(
@@ -15,7 +17,7 @@ async function bootstrapDemoPage(page) {
     await route.fulfill({ response: resp, body });
   });
   await page.goto('/app/?aaa_probe=1&lang=vi', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.SafeLiftDemo?.start && window.__V871_ANIMATE_DEPS__?.stepPhysicsEngine), { timeout: 30000 });
+  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.SafeLiftDemo?.start && window.__V871_ANIMATE_DEPS__?.stepPhysicsEngine), null, { timeout: 30000 });
   await page.waitForTimeout(300);
   return errors;
 }
@@ -145,10 +147,16 @@ async function runFixedStepDemoFrames(page, { maxFrames = 1800, trackWriters = f
         });
         const actId = (window.SafeLiftDemo.getCurrentChapterIndex?.() ?? 0) + 1;
         const anyBroken = cables.some((c) => c.broken);
-        const rigALocked = window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.()?.rigs?.A?.status === 'LOCKED';
+        const twState = window.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.();
+        const rigALocked = twState?.rigs?.A?.status === 'LOCKED';
+        const rigAUnlocked = twState?.rigs?.A?.status === 'UNLOCKED';
+        const suite = beam?.group?.userData?.stsSuiteHandle || window.spreaderRootGroup?.userData?.stsSuiteHandle
+          || sr?.scene?.children?.find?.((o) => o?.userData?.stsSuiteHandle)?.userData?.stsSuiteHandle || null;
+        const flpDeg = suite?.live?.flippers?.FL ?? suite?.state?.flippers?.FL ?? (st.stsFlippersDown ? 0 : 180);
         frames.push({
-          frame: f, tSec: +(f * dt).toFixed(4),
+          frame: f, tSec: +(f * dt).toFixed(4), motionPhase: phy._demoMotionPhase || 'idle', hasSuite: Boolean(suite), stFlipDown: Boolean(st.stsFlippersDown),
           beamType: st.beamType, stsAttachMode: curMode, stsLocked: st.stsTwistlocksLocked !== false,
+          flippersDeg: Number(flpDeg), rigAUnlocked, groundClearance: Number(phy.groundClearance) || 0,
           cargoH: H, ohfStackM: ohfM,
           hookPos: phy.hookPos ? { x: phy.hookPos.x, y: phy.hookPos.y, z: phy.hookPos.z } : null,
           spreaderPos: beam?.x ? { x: beam.x.x, y: beam.x.y, z: beam.x.z } : null,
@@ -193,6 +201,23 @@ test.describe('SafeLift3D v8.7.1 — Fixed-Step 1/60s Pairwise Demo Physics Matr
     expect(summary.counts, `Violations: ${JSON.stringify(summary.sample)}`).toEqual({
       'DEMO-P1': 0, 'DEMO-P2': 0, 'DEMO-P3': 0, 'DEMO-P4': 0, 'DEMO-P5': 0, 'DEMO-P6': 0
     });
+    // v8.7.2 SOP Proofs: (1) Flippers visibly folded DOWN (<=5°) before lock & UP (>=175°) after lock;
+    // (2) Trailer A unlocked BEFORE first lift; (3) Container landed flush on Trailer B (|zB| > 5.0m, clearance <= 0.03m) before STS unlocked!
+    const firstFlipDown = res.frames.find((x) => x.flippersDeg <= 5);
+    const firstFlipUpAfterDown = firstFlipDown ? res.frames.find((x) => x.frame > firstFlipDown.frame && x.stsLocked && x.flippersDeg >= 175) : null;
+    const firstRigAUnlock = res.frames.find((x) => x.rigAUnlocked);
+    const firstLiftOff = res.frames.find((x) => x.groundClearance > 0.10);
+    const landedOnB = res.frames.find((x) => x.frame > (firstLiftOff?.frame || 0) && Math.abs(x.cargoPos?.z || 0) > 5.0 && x.groundClearance <= 0.03);
+    const releaseAfterB = landedOnB ? res.frames.find((x) => x.frame >= landedOnB.frame && !x.stsLocked) : null;
+    const minFlp = Math.min(...res.frames.map((x) => x.flippersDeg));
+    const maxFlp = Math.max(...res.frames.map((x) => x.flippersDeg));
+    const phases = [...new Set(res.frames.map((x) => x.motionPhase))];
+    const anyStDown = res.frames.some((x) => x.stFlipDown);
+    const anySuite = res.frames.some((x) => x.hasSuite);
+    expect(Boolean(firstFlipDown), `Flippers must fold DOWN (0°) (min=${minFlp}, max=${maxFlp}, anyStDown=${anyStDown}, anySuite=${anySuite}, phases=${JSON.stringify(phases)})`).toBe(true);
+    expect(Boolean(firstFlipUpAfterDown), 'Flippers must fold UP (180°) after locking onto container').toBe(true);
+    expect(Boolean(firstRigAUnlock && firstLiftOff && firstRigAUnlock.frame < firstLiftOff.frame), 'Trailer A twistlocks must UNLOCK before lifting container').toBe(true);
+    expect(Boolean(landedOnB && releaseAfterB), 'Container must land flush on Trailer B before STS unlocks (0 mid-air drop)').toBe(true);
   });
 
   test('2. Pairwise STS OHF (42P3+OOG), STS Cable (22G1), & STS Tipper (45G1) pass DEMO-P1..P6 fixed-step', async ({ page }) => {

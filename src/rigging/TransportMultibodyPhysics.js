@@ -195,7 +195,8 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     const rigTareT = Math.max(0, Number(state?.stsFleetTareT || state?.gear?.beam?.weightT) || 0);
     const hookLoadT = Math.max(0, Number(phy.hookLoadT) || 0);
     const cargoBottomY = Number(phy.cargoPos.y) - cH * 0.5;
-    const deckGapY = cargoBottomY - (r.baseSupportY + (Number(r.state.heaveY) || 0));
+    const rawGapY = cargoBottomY - r.baseSupportY;
+    const deckGapY = ((Number(phy.groundClearance) || 0) <= 0.02 && Math.abs(rawGapY) <= 0.08) ? 0 : (rawGapY - (Number(r.state.heaveY) || 0));
     const liftingUp = Boolean(phy.autoHoistActive || (Number(phy.hoistSpeed) || 0) > 0.02 || (Number(phy.cargoVel?.y) || 0) > 0.04);
     const craneFrac = Math.max(0, Math.min(1, (hookLoadT - rigTareT) / massT));
     const rawHoistFrac = deckGapY > 0.08 ? 1 : (liftingUp ? craneFrac : Math.min(craneFrac, deckGapY <= 0.02 ? 0 : 0.25));
@@ -210,7 +211,7 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
     const fp = r.deckFootprintWorld;
     const cx = r.bolsterCenterWorld?.[0] ?? (fp ? (fp.minX + fp.maxX) * 0.5 : 0);
     const cz = r.bolsterCenterWorld?.[1] ?? (fp ? (fp.minZ + fp.maxZ) * 0.5 : 0);
-    const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY, heaveY: r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
+    const ct = evaluatePerTrailerContact({ trailer: { centerX: cx, centerZ: cz, deckFootprint: fp, baseSupportY: r.baseSupportY, heaveY: deckGapY === 0 ? 0 : r.state.heaveY, lengthM: r.state.trailerLengthM, widthM: r.state.trailerWidthM }, cargo });
     const prevT = r.state.targetLoadT || 0;
     const vyNow = Math.min(Number(phy.cargoVel?.y) || 0, Number(phy.hoistSpeed) || 0);
     const isFreshTouch = prevT < 1.5 && ct.effectiveLoadT > 2.0;

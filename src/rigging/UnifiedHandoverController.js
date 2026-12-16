@@ -85,9 +85,11 @@ export function detectDynamicEvent({ state, phy, structuralDamageSummary = null 
     const risingUp = (phy?.hoistSpeed || 0) > 0.02 || (phy?.hookVel && phy.hookVel.y > 0.04)
       || (phy?.hookTarget && phy?.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.06);
     const stsCommandingLift = !isStsDirect || ((Number(phy?.hookTarget?.y) || 0) > seatedHookY + 0.12);
+    const legs = (phy?.cables || []).filter((c) => c && !c.broken && c.role === 'leg');
+    const hasTautLeg = legs.length === 0 || legs.some((c) => !c.slack || (Number(c.tensionT) || 0) > 0.25);
     const pullingUp = isStsDirect
       ? (stsCommandingLift && (risingUp || Boolean(phy?._trialLiftActive)))
-      : (risingUp || Boolean(phy?.autoHoistActive) || Boolean(phy?._trialLiftActive));
+      : ((risingUp || Boolean(phy?.autoHoistActive) || Boolean(phy?._trialLiftActive)) && (hasTautLeg || (Number(phy?.groundClearance) || 0) > 0.02 || Boolean(phy?._trialLiftActive)));
     if (tw && !tw.allowed && pullingUp) {
       return { triggered: true, reason: 'twistlock_locked_lift' };
     }

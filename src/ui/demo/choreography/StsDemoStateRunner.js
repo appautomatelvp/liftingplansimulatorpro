@@ -1,10 +1,5 @@
 // @purpose: Bộ chạy Máy trạng thái STS Direct/OHF có Guard + Load-Centric Datum Driver chống teleport (chỉ điều khiển hookTarget, 0 ghi b0.x, 0 đổi mode cable)
-import {
-  resolveLoadCentricDatumOffsetM,
-  computeHookTargetFromLoadRef,
-  createKinematicRateLimiter,
-  sampleStsPortalTransferProfile
-} from '../../../core/demo/LoadCentricDatumDriver.js';
+import { resolveLoadCentricDatumOffsetM, computeHookTargetFromLoadRef, createKinematicRateLimiter, sampleStsPortalTransferProfile } from '../../../core/demo/LoadCentricDatumDriver.js';
 import { createStsDemoStateMachine, evaluateStsTransitionGuard } from '../../../core/demo/StsDemoStateMachine.js';
 import { sampleStsSpreaderDockSequence, sampleStsSpreaderReleaseSequence } from '../../../core/DemoCraneMotionProfile.js';
 import { resolveLiftDatumMode } from '../../../core/UnifiedLiftDatumSolver.js';
@@ -13,8 +8,7 @@ import { isStsDirectRig } from '../../../rigging/StsTransformAuthority.js';
 export function isRigTwistlockStatus(win, rigId, wantStatus) {
   if (!rigId) return true;
   const rig = win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.getState?.()?.rigs?.[rigId];
-  if (!rig) return true;
-  return rig.status === wantStatus;
+  return !rig || rig.status === wantStatus;
 }
 
 export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRigPose, playMetalTap } = {}) {
@@ -39,17 +33,11 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
   const applyHookTargetSmooth = (phy, targetHook, dt) => {
     const stepped = limiter.stepToward(targetHook, dt);
     const prevY = Number(phy.hookPos.y) || stepped.pos.y;
-    phy.hookTarget.x = stepped.pos.x;
-    phy.hookTarget.y = stepped.pos.y;
-    phy.hookTarget.z = stepped.pos.z;
+    phy.hookTarget.x = stepped.pos.x; phy.hookTarget.y = stepped.pos.y; phy.hookTarget.z = stepped.pos.z;
     if (phy.hookVel?.set) phy.hookVel.set(stepped.vel.x, stepped.vel.y, stepped.vel.z);
     phy.hoistSpeed = 0;
     phy.autoHoistActive = (stepped.vel.y > 0.03) || (targetHook.y > prevY + 0.06);
-    if (!phy.hoist?.kin) {
-      phy.hookPos.x = stepped.pos.x;
-      phy.hookPos.y = stepped.pos.y;
-      phy.hookPos.z = stepped.pos.z;
-    }
+    if (!phy.hoist?.kin) { phy.hookPos.x = stepped.pos.x; phy.hookPos.y = stepped.pos.y; phy.hookPos.z = stepped.pos.z; }
     return stepped;
   };
 
@@ -95,6 +83,11 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
     };
     activePhase = 'check_lift';
     return true;
+  };
+
+  const queueOrStartRelease = ({ durSec = 3.2, relockRigId = null } = {}) => {
+    if (job?.kind === 'transfer') { job.pendingRelease = { durSec, relockRigId }; return true; }
+    return startRelease({ durSec, relockRigId });
   };
 
   const startRelease = ({ durSec = 3.2, relockRigId = null } = {}) => {
@@ -147,12 +140,12 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
       const hErr = b0?.x ? Math.abs(b0.x.y - roofY) : Math.abs(stepped.pos.y - wantHook.y);
       const lockGuard = sample.locked ? evaluateStsTransitionGuard(fsm.getState(), 'LOCK', { pinErrorM: pinErr, heightAboveRoofM: hErr }) : { allowed: false };
       const allowLock = Boolean(sample.locked && lockGuard.allowed);
-      applyStsRigPose?.(allowLock, sample.flippersDeg);
+      applyStsRigPose?.(allowLock, sample.flippersDeg, sample.landed ?? (hErr <= 0.02));
       if (allowLock && !job.lockedPlayed) { job.lockedPlayed = true; fsm.requestTransition('LOCK', { pinErrorM: pinErr, heightAboveRoofM: hErr }); playMetalTap?.(win, true); }
       activePhase = sample.phase; camPresetOverride = sample.cameraHint;
       phy._demoMotionPhase = activePhase; phy._demoCameraPresetOverride = camPresetOverride;
       if (u >= 1 && (job.lockedPlayed || hErr <= 0.015)) {
-        if (!job.lockedPlayed) applyStsRigPose?.(true, 180);
+        if (!job.lockedPlayed) applyStsRigPose?.(true, 180, true);
         job = null; camPresetOverride = null; phy._demoCameraPresetOverride = null;
       }
       return { active: Boolean(job), phase: activePhase, camPresetOverride, fsmState: fsm.getState() };
@@ -174,21 +167,31 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
       const u = job.elapsed / job.duration;
       const sample = sampleStsPortalTransferProfile(u, { pointA: job.pointA, pointB: job.pointB, clearHeightM: job.clearHeightM, misalignX: job.misalignX, misalignZ: job.misalignZ });
       const wantHook = computeHookTargetFromLoadRef({ loadRef: { x: sample.x, y: sample.y, z: sample.z }, datumOffsetM: job.datumM });
-      applyHookTargetSmooth(phy, wantHook, dt);
+      const stepped = applyHookTargetSmooth(phy, wantHook, dt);
       if (u > 0.05 && !job.liftedNotified) { job.liftedNotified = true; if (job.fromSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(job.fromSlot, 0, 0); }
       if (sample.contactTap && !job.tapPlayed) { job.tapPlayed = true; playMetalTap?.(win, false); }
-      if (sample.seated && !job.seatPlayed) {
+      if (sample.seated && !job.seatPlayed && stepped.distRemaining <= 0.05) {
         job.seatPlayed = true; playMetalTap?.(win, true);
         if (job.toSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(job.toSlot, Number(st?.weight) || 24, -0.35);
         job.onSeatLock?.();
       }
       activePhase = sample.phase; camPresetOverride = sample.cameraHint;
       phy._demoMotionPhase = activePhase; phy._demoCameraPresetOverride = camPresetOverride;
-      if (u >= 1) { job = null; phy.autoHoistActive = false; camPresetOverride = null; phy._demoCameraPresetOverride = null; }
+      if (u >= 1 && stepped.distRemaining <= 0.025) {
+        if (!job.seatPlayed) { job.seatPlayed = true; if (job.toSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(job.toSlot, Number(st?.weight) || 24, -0.35); job.onSeatLock?.(); }
+        const pendingRel = job.pendingRelease || null;
+        job = null; phy.autoHoistActive = false; camPresetOverride = null; phy._demoCameraPresetOverride = null;
+        if (pendingRel) startRelease(pendingRel);
+      }
       return { active: Boolean(job), phase: activePhase, camPresetOverride, fsmState: fsm.getState() };
     }
 
     if (job.kind === 'release') {
+      // HARD INTERLOCK: NEVER unlock STS twistlocks while container is airborne (prevents floating mid-air container!)
+      if ((phy.groundClearance || 0) > 0.06) {
+        applyStsRigPose?.(true, 180, false);
+        return { active: true, phase: 'guard_hold_wait_seated', camPresetOverride: 'TOUCHDOWN_PRECISION', fsmState: fsm.getState() };
+      }
       const tgtLocked = isRigTwistlockStatus(win, job.relockRigId, 'LOCKED');
       if (job.relockRigId && !tgtLocked && job.elapsed === 0) {
         win?.__SAFELIFT_TWISTLOCK_INTERLOCK__?.toggleRigLock?.(job.relockRigId, true, { trailerMinY: 0 });
@@ -197,8 +200,7 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
       job.elapsed = Math.min(job.duration, job.elapsed + dt);
       const u = job.elapsed / job.duration;
       const sample = sampleStsSpreaderReleaseSequence(u);
-      // Guard: MUST UNLOCK spreader before raising!
-      applyStsRigPose?.(false, sample.flippersDeg);
+      applyStsRigPose?.(false, sample.flippersDeg, u <= 0.30);
       if (!job.unlockedPlayed) { job.unlockedPlayed = true; playMetalTap?.(win, false); }
       const liftGuard = evaluateStsTransitionGuard(fsm.getState(), 'RAISE_EMPTY', { stsLocked: st?.stsTwistlocksLocked !== false, targetHasTwistlocks: Boolean(job.relockRigId), targetTrailerLocked: tgtLocked });
       const liftH = liftGuard.allowed ? sample.heightAboveRoofM : 0;
@@ -228,8 +230,9 @@ export function createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRig
   };
 
   return {
-    startDock, startTransfer, startRelease, startSmoothRecovery, step, cancel,
+    startDock, startTransfer, startRelease, queueOrStartRelease, startSmoothRecovery, step, cancel,
     isActive: () => Boolean(job),
+    isTransferActive: () => job?.kind === 'transfer',
     getActivePhase: () => activePhase,
     getCameraPresetOverride: () => camPresetOverride,
     getFsmState: () => fsm.getState(),

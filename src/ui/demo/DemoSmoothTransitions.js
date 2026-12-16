@@ -90,12 +90,11 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
 
     let targetY, duration;
     if (mode === 'pretension') {
-      const safeCapY = tautHookY - 0.08;
-      if (startY > safeCapY + 0.04) {
-        if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') window.relieveCableOverstretch({ rising: false, margin: 0.015 });
-        phy.hookPos.y = safeCapY; phy.hookTarget.y = safeCapY;
+      const safeCapY = tautHookY - 0.04;
+      if (startY > safeCapY + 0.04 && typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') {
+        window.relieveCableOverstretch({ rising: false, margin: 0.015 });
       }
-      targetY = Math.min(safeCapY, Math.max(Math.min(startY, safeCapY) + 0.12, tautHookY - 0.14));
+      targetY = Math.max(startY, Math.min(safeCapY, Math.max(startY + 0.12, tautHookY - 0.14)));
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 3.0;
       phy._setDownActive = false; phy._trialLiftActive = false;
       phy._autoTargetClearanceM = 0; phy.autoHoistActive = true; phy.hoistSpeed = 0;

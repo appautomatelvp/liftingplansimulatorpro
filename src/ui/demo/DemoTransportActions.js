@@ -95,7 +95,8 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'demoStsDockContainer') {
-    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderDock) {
+    const isStsDir = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+    if (isStsDir && transitions?.startStsSpreaderDock) {
       const ok = transitions.startStsSpreaderDock({ durSec: params.durSec || 5.4, misalignX: params.misalignX ?? 0.09, misalignZ: params.misalignZ ?? -0.06 });
       return { stsDockStarted: ok };
     }
@@ -104,7 +105,8 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
   }
 
   if (action === 'demoStsReleaseSpreader') {
-    if (state?.beamType === 'container_spreader' && transitions?.startStsSpreaderRelease) {
+    const isStsDir = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
+    if (isStsDir && transitions?.startStsSpreaderRelease) {
       return { stsReleaseStarted: transitions.startStsSpreaderRelease({ durSec: params.durSec || 3.2, relockRigId: params.relockRigId || null }) };
     }
     return { stsReleaseStarted: false };
@@ -117,15 +119,18 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
     let pointB = { x: Number(params.targetX ?? 0), y: Number(params.targetSupportY ?? 0), z: Number(params.targetZ ?? 4.8) };
     if (action === 'transportParabolicTransferCycle') {
       const dt = layout?.dropTarget;
+      let xB = dt?.x ?? 0;
       let yB = Number.isFinite(params.targetSupportY) ? params.targetSupportY : (dt?.y ?? 0);
+      let zB = dt?.z ?? 6.2;
       if (params.rigId) {
         const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
         if (targetRig) {
           const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
           yB = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+          if (Array.isArray(targetRig.transform?.rigPos)) { xB = targetRig.transform.rigPos[0]; zB = targetRig.transform.rigPos[2]; }
         }
       }
-      pointB = { x: dt?.x ?? 0, y: yB, z: dt?.z ?? 6.2 };
+      pointB = { x: xB, y: yB, z: zB };
     }
     const relockRigId = params.relockRigId || null;
     const modeNow = state?.transportMode || 'none';

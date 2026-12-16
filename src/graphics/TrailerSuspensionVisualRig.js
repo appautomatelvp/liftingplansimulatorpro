@@ -112,7 +112,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
       if (frontDeltaY < -maxFrontDropM) {
         const liftNeeded = (-maxFrontDropM) - frontDeltaY;
         const maxNoRisePitch = clampedY < 0 ? Math.max(0, (-clampedY) / zRef) : 0;
-        const pitchCorr = Math.min(0.012, maxNoRisePitch, liftNeeded / zRef);
+        const pitchCorr = Math.min(0.018, maxNoRisePitch, liftNeeded / zRef);
         effPitch = Math.max(-0.035, effPitch - pitchCorr);
         const remDeltaY = clampedY - zRef * Math.sin(effPitch);
         if (remDeltaY < -maxFrontDropM) clampedY = Math.min(0, clampedY + (-maxFrontDropM - remDeltaY));

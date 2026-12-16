@@ -11,8 +11,11 @@ import { applyAntiCullAndBounds } from './choreography/DemoPrewarmAndAntiCull.js
 import { createStsDemoStateRunner } from './choreography/StsDemoStateRunner.js';
 import { isStsDirectRig } from '../../rigging/StsTransformAuthority.js';
 
-function getActiveStsSuite(win) {
-  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup || null;
+function getActiveStsSuite(win, phy = null) {
+  const b0Grp = phy?.beams?.[0]?.group || null;
+  if (b0Grp?.userData?.stsSuiteHandle) return b0Grp.userData.stsSuiteHandle;
+  const sg = win?.spreaderRootGroup || win?.__LIFTING_RUNTIME__?.spreaderRootGroup
+    || win?.sceneRenderer?.scene?.children?.find?.((o) => o?.userData?.stsSuiteHandle || o?.userData?.isoStsHandle) || null;
   return sg?.userData?.stsSuiteHandle || sg?.userData?.isoStsHandle || null;
 }
 
@@ -32,12 +35,15 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
   let camPresetOverride = null;
   let activePhase = 'idle';
 
-  const applyStsRigPose = (locked, flippersDeg) => {
-    const st = getState?.(), suite = getActiveStsSuite(getWin?.());
+  const applyStsRigPose = (locked, flippersDeg, landed = null) => {
+    const st = getState?.(), phy = getPhy?.(), win = getWin?.();
+    const suite = getActiveStsSuite(win, phy);
     if (st) { st.stsTwistlocksLocked = Boolean(locked); st.stsFlippersDown = flippersDeg < 90; }
     if (suite?.setState) {
-      suite.setState({ locked: Boolean(locked), flippers: flippersDeg }, true);
-      applyAntiCullAndBounds(getWin?.()?.spreaderRootGroup, { forceAll: true });
+      const patch = { locked: Boolean(locked), flippers: flippersDeg };
+      if (landed !== null) patch.landed = Boolean(landed);
+      suite.setState(patch, true);
+      applyAntiCullAndBounds(phy?.beams?.[0]?.group || win?.spreaderRootGroup, { forceAll: true });
     }
   };
   const stsRunner = createStsDemoStateRunner({ getState, getPhy, getWin, applyStsRigPose, playMetalTap: playSubtleMetalTap });
@@ -91,14 +97,16 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
 
   const startStsSpreaderDock = ({ durSec = 5.6, misalignX = 0.09, misalignZ = -0.06 } = {}) => {
     const st = getState?.(), phy = getPhy?.();
-    if (!phy?.hookTarget || !phy?.hookPos || st?.beamType !== 'container_spreader') return false;
+    if (!phy?.hookTarget || !phy?.hookPos || !isStsDirectRig(st)) return false;
     cancelAll();
     return stsRunner.startDock({ durSec, misalignX, misalignZ });
   };
 
   const startStsSpreaderRelease = ({ durSec = 3.2, relockRigId = null } = {}) => {
     const st = getState?.(), phy = getPhy?.();
-    if (!phy?.hookTarget || !phy?.hookPos || st?.beamType !== 'container_spreader') return false;
+    if (!phy?.hookTarget || !phy?.hookPos || !isStsDirectRig(st)) return false;
+    // v8.7.2: NEVER cancel an in-flight STS transfer mid-air! Queue release until container seats flush on target!
+    if (stsRunner.isTransferActive?.()) return stsRunner.queueOrStartRelease({ durSec, relockRigId });
     cancelAll();
     return stsRunner.startRelease({ durSec, relockRigId });
   };

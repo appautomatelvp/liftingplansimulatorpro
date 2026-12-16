@@ -402,8 +402,8 @@
                 if (typeof applyStsTwinCableFlareVisual === 'function') applyStsTwinCableFlareVisual();
                 if (typeof syncTwinCableLugsFromFlare === 'function') syncTwinCableLugsFromFlare();
             }
-            // After set-down, STS must re-seat on the roof — but never clobber an active Nhớm Cáp pose.
-            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader' && typeof seatStsSpreaderToCargo === 'function') {
+            // After set-down, direct/OHF STS must re-seat on the roof — never loop seatStsSpreaderToCargo on cable mode!
+            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable' && typeof seatStsSpreaderToCargo === 'function') {
                 seatStsSpreaderToCargo();
             }
         }

@@ -233,7 +233,7 @@ export function createDemoSceneActions(runtime = null) {
 
   return {
     execute, clearAllTechOverlays, applyTimeLapseAt: applyTimeLapseAtmosphere, cutNextLiveCable,
-    stepTransitions: (dt) => transitions.step(dt),
+    stepTransitions: (dt) => transitions.step(dt), cancelTransitions: () => transitions.cancelAll(),
     getActiveCameraPresetOverride: () => transitions.getCameraPresetOverride?.() || null,
     getActiveMotionPhase: () => transitions.getMotionPhase?.() || 'idle',
     captureWorkspaceSnapshot, captureCameraPoseIfMissing, restoreWorkspaceSnapshot,

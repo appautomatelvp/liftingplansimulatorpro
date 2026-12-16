@@ -60,12 +60,15 @@ function buildForgedTwistlockUnit(THREE, { cornerId, lockKey = cornerId, sideSig
   const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.055, 10), mats.housingMat);
   grip.position.set(0, -0.016, sideSignZ * 0.215);
   const latchMat = mats.latchBaseMat.clone();
-  const latchPin = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.026, 10), latchMat);
-  latchPin.position.set(0, 0.014, sideSignZ * 0.185);
+  const latchPin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.036, 10), latchMat);
+  latchPin.position.set(0, 0.016, sideSignZ * 0.195);
+  const statusRing = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.018, 8, 20), latchMat);
+  statusRing.rotation.x = Math.PI * 0.5;
+  statusRing.position.set(0, TWISTLOCK_HOUSING_SEAT_OFFSET_M - 0.022, 0);
   leverArm.add(shank, grip, latchPin);
 
   rotPivot.add(stem, cone, leverArm);
-  node.add(housing, collar, rotPivot);
+  node.add(housing, collar, statusRing, rotPivot);
   node.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; m.userData.noCADEdge = true; m.userData.isTwistlockHardware = true; } });
   return { cornerId, lockKey, node, rotPivot, cone, leverArm, latchMat };
 }

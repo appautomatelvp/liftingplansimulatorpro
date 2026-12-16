@@ -100,7 +100,7 @@ export function applyStsAttachMode(mode, deps) {
         // v8.7.1: always cancel stale hoist motion & poseLock on mode switch so hook stays consistent with spreader
         phy.autoHoistActive = false; phy.hoistSpeed = 0; phy._setDownActive = false;
     }
-    if (typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
+    if ((next === 'direct' || next === 'ohf') && typeof seatStsSpreaderToCargo === 'function') seatStsSpreaderToCargo();
     else if (typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
     if (phy?.cargoPos && prevCargoBottomY !== null && Number.isFinite(prevCargoBottomY)) {
         const nextH = Number(state.H) || prevCargoH;

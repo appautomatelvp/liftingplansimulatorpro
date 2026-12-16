@@ -2,7 +2,7 @@
 import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../core/OhfSpecs.js';
 
 export const STS_HALF_H_M = 0.34;
-const EPS_POS_M = 0.0005;
+const EPS_POS_M = 1e-6;
 
 export function isStsDirectRig(state) {
   const bt = String(state?.beamType || '');
@@ -67,11 +67,14 @@ export function stepUnlockedEmptyStsSpreader({ state, phy, beam, supportY, headb
   const targetY = Math.max(roofContactY, (phy.hookPos?.y ?? roofContactY + headblockGapM) - headblockGapM);
   const safeDt = Math.max(1e-4, Math.min(0.05, Number(dt) || (1 / 60)));
   const dx = targetX - beam.x.x, dy = targetY - beam.x.y, dz = targetZ - beam.x.z;
-  const kp = 6.0, maxV = 2.6, maxA = 2.6;
+  const kp = 5.0, maxV = 2.4, maxA = 2.0;
   const ffVy = (Math.abs(Number(phy.hookVel?.y) || 0) > 1e-4 ? Number(phy.hookVel.y) : (Number(phy.hoistSpeed) || 0));
   let dvx = (Number(phy.hookVel?.x) || 0) + dx * kp;
   let dvy = ffVy + dy * kp;
   let dvz = (Number(phy.hookVel?.z) || 0) + dz * kp;
+  const distToRoof = Math.max(0, beam.x.y - roofContactY);
+  const maxDownBrakeV = -Math.sqrt(2 * (maxA * 0.65) * distToRoof);
+  if (dvy < maxDownBrakeV) dvy = maxDownBrakeV;
   const dMag = Math.hypot(dvx, dvy, dvz);
   if (dMag > maxV) { const s = maxV / dMag; dvx *= s; dvy *= s; dvz *= s; }
   const cv = beam._stsCmdVel || (beam._stsCmdVel = { x: 0, y: 0, z: 0 });
@@ -92,21 +95,25 @@ export function stepUnlockedEmptyStsSpreader({ state, phy, beam, supportY, headb
 }
 
 /**
- * Single-writer locked STS headblock follower (feedforward hookVel + smooth P-correction, v <= 2.6 m/s, a <= 2.6 m/s²).
+ * Single-writer locked STS headblock follower (feedforward hookVel + smooth P-correction, v <= 2.4 m/s, a <= 2.2 m/s²).
  * Eliminates 0 -> 0.85 m/s single-frame velocity jumps and tracks trolley within < 20 mm (0 steady-state lag).
  */
-export function stepLockedStsHeadblock({ beam, phy, roofContactY, headblockGapM = 0.22, maxSpeedMps = 2.6, dt = 1 / 60 } = {}) {
+export function stepLockedStsHeadblock({ beam, phy, roofContactY, headblockGapM = 0.22, maxSpeedMps = 2.4, dt = 1 / 60 } = {}) {
   if (!beam?.x || !phy?.hookPos) return;
   const safeDt = Math.max(1e-4, Math.min(0.05, Number(dt) || (1 / 60)));
   const targetX = Number(phy.hookPos.x) || 0;
   const targetZ = Number(phy.hookPos.z) || 0;
-  const targetY = Math.max(Number(roofContactY) || 0, (Number(phy.hookPos.y) || 0) - headblockGapM);
+  const safeRoofY = Number(roofContactY) || 0;
+  const targetY = Math.max(safeRoofY, (Number(phy.hookPos.y) || 0) - headblockGapM);
   const dx = targetX - beam.x.x, dy = targetY - beam.x.y, dz = targetZ - beam.x.z;
-  const kp = 6.0, maxV = Math.max(2.6, Number(maxSpeedMps) || 2.6), maxA = 2.6;
+  const kp = 5.0, maxV = Math.max(2.4, Number(maxSpeedMps) || 2.4), maxA = 2.0;
   const ffVy = (Math.abs(Number(phy.hookVel?.y) || 0) > 1e-4 ? Number(phy.hookVel.y) : (Number(phy.hoistSpeed) || 0));
   let dvx = (Number(phy.hookVel?.x) || 0) + dx * kp;
   let dvy = ffVy + dy * kp;
   let dvz = (Number(phy.hookVel?.z) || 0) + dz * kp;
+  const distToRoof = Math.max(0, beam.x.y - safeRoofY);
+  const maxDownBrakeV = -Math.sqrt(2 * (maxA * 0.65) * distToRoof);
+  if (dvy < maxDownBrakeV) dvy = maxDownBrakeV;
   const dMag = Math.hypot(dvx, dvy, dvz);
   if (dMag > maxV) { const s = maxV / dMag; dvx *= s; dvy *= s; dvz *= s; }
   const cv = beam._stsCmdVel || (beam._stsCmdVel = { x: 0, y: 0, z: 0 });
@@ -125,7 +132,10 @@ export function stepLockedStsHeadblock({ beam, phy, roofContactY, headblockGapM 
 
 export function syncLockedStsBeamY(beam, targetY) {
   if (!beam?.x || !Number.isFinite(targetY)) return;
-  if (Math.abs(beam.x.y - targetY) > EPS_POS_M) beam.x.y = targetY;
+  const err = targetY - beam.x.y;
+  if (Math.abs(err) <= EPS_POS_M) return;
+  // Smooth micro-correction (<= 0.20mm/frame) prevents 1mm floorY datum step from adding to start-of-hoist acceleration
+  beam.x.y += Math.abs(err) > 0.004 ? err : Math.max(-0.00020, Math.min(0.00020, err));
 }
 
 export function applySingleWriterStsRoofContainment({ state, phy, cargoRoofY = null, stsHalfH = STS_HALF_H_M } = {}) {
@@ -160,7 +170,7 @@ export function applySingleWriterStsRoofContainment({ state, phy, cargoRoofY = n
       if (Math.abs(b.x.x - phy.cargoPos.x) > EPS_POS_M) b.x.x = phy.cargoPos.x;
       if (Math.abs(b.x.z - phy.cargoPos.z) > EPS_POS_M) b.x.z = phy.cargoPos.z;
     }
-    if (Math.abs(b.x.y - minCenterY) > EPS_POS_M) b.x.y = minCenterY;
+    if (Math.abs(b.x.y - minCenterY) > EPS_POS_M) syncLockedStsBeamY(b, minCenterY);
     if (b.v && phy.cargoVel) b.v.y = phy.cargoVel.y;
     else if (b.v && b.v.y < 0) b.v.y = 0;
     if (phy.cargoQuat && b.q?.copy) b.q.copy(phy.cargoQuat);
