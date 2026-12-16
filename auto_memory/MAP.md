@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 12:41 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 6c93ad8 chore(v9.0): checkpoint truoc pha 0.1b (bao cao PASS 4fc2fa2, AAA 0 vi pham) (14 minutes ago)
+Cập nhật: 2026-12-16 12:41 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: fae0c33 feat(perf-gate): pha 0.1b - warm-up + trung vi N=5 + calib, PASS/FAIL/INCONCLUSIVE (exit 2), baseline theo CPU+power plan, tach test:perf:browser, guard chan commit bao cao FAIL/cu (nguong 4.0ms giu nguyen) (11 seconds ago)
 Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
