@@ -186,9 +186,10 @@ export function configureIndustrialGtaoPass(aoPass, {
   aoScale = 0.65
 } = {}) {
   if (!aoPass) return null;
-  const scale = clampNum(Number(aoScale) || 0.65, 0.5, 1.0);
+  const scale = clampNum(Number(aoScale) || 0.65, 0.45, 1.0);
   const aoW = Math.max(64, Math.round((Number(width) || 1920) * scale));
   const aoH = Math.max(64, Math.round((Number(height) || 1080) * scale));
+  const fastSamples = scale <= 0.52 ? 7 : 10;
 
   if ('blendIntensity' in aoPass) {
     aoPass.blendIntensity = 0.58;
@@ -199,7 +200,7 @@ export function configureIndustrialGtaoPass(aoPass, {
       distanceExponent: 1.45,
       thickness: 0.92,
       scale: 1.12,
-      samples: 10,
+      samples: fastSamples,
       distanceFallOff: 0.88
     });
   }
@@ -208,9 +209,9 @@ export function configureIndustrialGtaoPass(aoPass, {
       lumaPhi: 10,
       depthPhi: 2.0,
       normalPhi: 3.0,
-      radius: 6,
-      rings: 2,
-      samples: 8
+      radius: 5,
+      rings: scale <= 0.52 ? 1 : 2,
+      samples: scale <= 0.52 ? 6 : 8
     });
   }
   if ('kernelRadius' in aoPass) {

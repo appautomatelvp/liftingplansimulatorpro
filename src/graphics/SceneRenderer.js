@@ -167,7 +167,7 @@ export class SceneRenderer {
 
         const renderTarget = new THREE.WebGLRenderTarget(width, height, {
             type: THREE.HalfFloatType, format: THREE.RGBAFormat, colorSpace: THREE.LinearSRGBColorSpace,
-            samples: quality.msaaSamples || 0, depthBuffer: true
+            samples: quality.msaaSamples || bootAaa.msaaSamples || 0, depthBuffer: true
         });
         this.composer = new EffectComposer(this.renderer, renderTarget);
         this.renderPass = new RenderPass(this.scene, this.camera);
@@ -187,7 +187,7 @@ export class SceneRenderer {
 
         if (quality.bloomEnabled) {
             this.bloomPass = new UnrealBloomPass(
-                new THREE.Vector2(width, height),
+                new THREE.Vector2(Math.max(128, Math.round(width * 0.5)), Math.max(128, Math.round(height * 0.5))),
                 bootAaa.bloomStrength,
                 bootAaa.bloomRadius,
                 bootAaa.bloomThreshold
@@ -199,11 +199,13 @@ export class SceneRenderer {
         this.outputPass = new OutputPass();
         this.composer.addPass(this.outputPass);
 
-        // Pass 5: SMAAPass (Subpixel Morphological Anti-Aliasing for thin cables)
-        if (quality.smaaEnabled) {
+        // Pass 5: SMAAPass on dGPU (iGPU uses native WebGL2 2x MSAA on renderTarget to save 3 full-res post passes)
+        if (quality.smaaEnabled && bootAaa.smaaEnabled) {
             const pixelRatio = this.renderer.getPixelRatio();
             this.smaaPass = new SMAAPass(width * pixelRatio, height * pixelRatio);
             this.composer.addPass(this.smaaPass);
+        } else {
+            this.smaaPass = null;
         }
     }
 

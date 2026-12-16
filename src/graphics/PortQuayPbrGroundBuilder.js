@@ -29,25 +29,25 @@ export function buildPortQuayConcreteMaps(size = 1024) {
   const cvsRough = makeCanvas(s, s), ctxRough = cvsRough.getContext('2d');
   const cvsAO = makeCanvas(s, s), ctxAO = cvsAO.getContext('2d');
 
-  // 1. Neutral cured marine cement base (#727a84)
-  ctxBase.fillStyle = '#727a84';
+  // 1. Neutral cured marine cement base (#444c56 physical reflectance -> rich mid-grey concrete under HDR sun + ACES)
+  ctxBase.fillStyle = '#444c56';
   ctxBase.fillRect(0, 0, s, s);
-  ctxRough.fillStyle = 'rgb(226, 226, 226)';
+  ctxRough.fillStyle = 'rgb(232, 232, 232)';
   ctxRough.fillRect(0, 0, s, s);
   ctxAO.fillStyle = 'rgb(250, 250, 250)';
   ctxAO.fillRect(0, 0, s, s);
   ctxNorm.fillStyle = 'rgb(128, 128, 255)';
   ctxNorm.fillRect(0, 0, s, s);
 
-  // 2. 4x4 Cast Concrete Slabs (~6.5m x 6.5m each at repeat=42) with subtle slab curing tones
+  // 2. 4x4 Cast Concrete Slabs (~6.0m x 6.0m each at repeat=7.5 over 180m UV span) with cured slab tonal variation
   const gridN = 4;
   const slab = s / gridN;
   for (let gx = 0; gx < gridN; gx++) {
     for (let gy = 0; gy < gridN; gy++) {
       const tone = ((gx * 3 + gy * 5) % 4) - 1.5;
       ctxBase.fillStyle = tone > 0
-        ? `rgba(248, 250, 252, ${(tone * 0.018).toFixed(3)})`
-        : `rgba(15, 23, 42, ${(-tone * 0.022).toFixed(3)})`;
+        ? `rgba(241, 245, 249, ${(tone * 0.032).toFixed(3)})`
+        : `rgba(15, 23, 42, ${(-tone * 0.042).toFixed(3)})`;
       ctxBase.fillRect(gx * slab, gy * slab, slab, slab);
     }
   }
@@ -74,27 +74,27 @@ export function buildPortQuayConcreteMaps(size = 1024) {
 
   // 4. Dual-tire heavy trailer rubber tracks & subtle hydraulic oil drips along haulage lane
   for (const laneY of [s * 0.27, s * 0.31, s * 0.69, s * 0.73]) {
-    ctxBase.fillStyle = 'rgba(28, 33, 41, 0.085)';
-    ctxBase.fillRect(0, laneY - s * 0.011, s, s * 0.022);
-    ctxRough.fillStyle = 'rgba(155, 155, 155, 0.35)';
-    ctxRough.fillRect(0, laneY - s * 0.011, s, s * 0.022);
+    ctxBase.fillStyle = 'rgba(16, 20, 26, 0.19)';
+    ctxBase.fillRect(0, laneY - s * 0.012, s, s * 0.024);
+    ctxRough.fillStyle = 'rgba(145, 145, 145, 0.42)';
+    ctxRough.fillRect(0, laneY - s * 0.012, s, s * 0.024);
   }
   for (let o = 0; o < 7; o++) {
     const ox = (0.1 + rng() * 0.8) * s, oy = (o % 2 === 0 ? 0.29 : 0.71) * s + (rng() - 0.5) * s * 0.05;
-    const orad = s * (0.012 + rng() * 0.020);
+    const orad = s * (0.014 + rng() * 0.022);
     const og = ctxBase.createRadialGradient(ox, oy, 1, ox, oy, orad);
-    og.addColorStop(0, 'rgba(20, 24, 31, 0.16)');
-    og.addColorStop(1, 'rgba(20, 24, 31, 0)');
+    og.addColorStop(0, 'rgba(12, 16, 22, 0.28)');
+    og.addColorStop(1, 'rgba(12, 16, 22, 0)');
     ctxBase.fillStyle = og;
     ctxBase.beginPath(); ctxBase.arc(ox, oy, orad, 0, Math.PI * 2); ctxBase.fill();
   }
 
   // 5. Weathered Industrial Yellow Crane-Zone Safety Border Line (naturally chipped)
-  const stripeY = Math.round(s * 0.505);
-  const stripeH = Math.max(4, Math.round(s * 0.011));
-  ctxBase.fillStyle = 'rgba(217, 158, 26, 0.74)';
+  const stripeY = Math.round(s * 0.506);
+  const stripeH = Math.max(5, Math.round(s * 0.012));
+  ctxBase.fillStyle = 'rgba(228, 164, 20, 0.84)';
   ctxBase.fillRect(0, stripeY, s, stripeH);
-  ctxBase.fillStyle = '#727a84';
+  ctxBase.fillStyle = '#444c56';
   for (let c = 0; c < 64; c++) {
     ctxBase.globalAlpha = 0.22 + rng() * 0.45;
     ctxBase.fillRect(rng() * s, stripeY + (rng() - 0.2) * stripeH, s * (0.004 + rng() * 0.014), stripeH * 0.7);
@@ -127,10 +127,10 @@ export function buildPortQuayConcreteMaps(size = 1024) {
   }
 
   // 7. Dark Asphalt/Bitumen Expansion Joints with recessed normal bevel & AO groove
-  const jointW = Math.max(2, Math.round(s * 0.0045));
+  const jointW = Math.max(4, Math.round(s * 0.0065));
   for (let g = 0; g < gridN; g++) {
     const pos = Math.round(g * slab);
-    ctxBase.fillStyle = '#20252c';
+    ctxBase.fillStyle = '#151920';
     ctxBase.fillRect(pos, 0, jointW, s);
     ctxBase.fillRect(0, pos, s, jointW);
 
@@ -158,7 +158,7 @@ export function buildPortQuayConcreteMaps(size = 1024) {
 /**
  * Creates the multi-layer PBR Concrete Port Quay material with 16x Anisotropy & rain-puddle support.
  */
-export function createPortQuayPbrMaterial(THREE, { maxAnisotropy = 16, repeat = 42, rainMmH = 0 } = {}) {
+export function createPortQuayPbrMaterial(THREE, { maxAnisotropy = 16, repeat = 7.5, rainMmH = 0 } = {}) {
   const aniso = Math.max(1, Math.min(16, Number(maxAnisotropy) || 16));
   const { cvsBase, cvsNorm, cvsRough, cvsAO } = buildPortQuayConcreteMaps(1024);
 

@@ -24,9 +24,9 @@ export function resolveAaa40FpsBootProfile(gpuProfile = {}, devicePixelRatio = 1
     floorFps: AAA_FLOOR_FPS, interventionFps: AAA_INTERVENTION_FPS, hysteresisSec: AAA_HYSTERESIS_SEC,
     isSoftware, isIntegrated, dpr, minDpr: isSoftware ? 0.5 : 1.0, maxDpr: isSoftware ? 0.5 : 1.5,
     shadowMapSize: isSoftware ? 512 : 2048, aoEnabled: !isSoftware,
-    aoBaseScale: isSoftware ? 0.5 : (isIntegrated ? 0.55 : 0.75), aoMinScale: 0.5,
+    aoBaseScale: isSoftware ? 0.5 : (isIntegrated ? 0.50 : 0.75), aoMinScale: 0.45,
     bloomEnabled: !isSoftware, bloomThreshold: 0.95, bloomStrength: 0.18, bloomRadius: 0.32,
-    smaaEnabled: !isSoftware, targetAnisotropy: 16
+    smaaEnabled: !isSoftware && !isIntegrated, msaaSamples: isSoftware ? 0 : 2, targetAnisotropy: 16
   };
 }
 

@@ -24,6 +24,7 @@ export function createCircularGroundGeometry(radius = 460, groundId = 'flat', de
         uv.setXY(i, pos.getX(i) / 180 + 0.5, pos.getZ(i) / 180 + 0.5);
       }
       uv.needsUpdate = true;
+      geo.setAttribute('uv2', uv);
     }
     return geo;
   }

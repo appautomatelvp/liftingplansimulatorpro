@@ -68,12 +68,12 @@ describe('SafeLift3D v9.2 Stage 4 — AAA >= 40 FPS Sharpness Governor, Texel-Sn
     expect(gov.getState().aoScale).toBe(0.75);
     expect(liveDpr).toBe(1.25);
 
-    // Sustained 32 FPS (< 38 FPS): no flicker at 1.5s, triggers internal AO 0.5x scale only after >= 2.5s while DPR stays 1.25!
+    // Sustained 32 FPS (< 38 FPS): no flicker at 1.5s, triggers internal AO 0.45x scale only after >= 2.5s while DPR stays 1.25!
     for (let i = 0; i < 48; i++) gov.sampleFrame(1 / 32); // 1.5s
     expect(aoResizeSpy).not.toHaveBeenCalled();
     for (let i = 0; i < 40; i++) gov.sampleFrame(1 / 32); // > 2.6s total
-    expect(aoResizeSpy).toHaveBeenCalledWith(960, 540);
-    expect(gov.getState().aoScale).toBe(0.5);
+    expect(aoResizeSpy).toHaveBeenCalledWith(864, 486);
+    expect(gov.getState().aoScale).toBe(0.45);
     expect(liveDpr).toBe(1.25);
 
     // Recover >= 46 FPS for >= 2.6s restores AO buffer cleanly

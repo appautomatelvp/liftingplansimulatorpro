@@ -135,8 +135,11 @@ export function buildWireThimbleAndFerruleTermination({ THREE, MATS }) {
     wireMat.metalness = 0.82;
   }
 
+  const thimbleGroup = new THREE.Group();
+  thimbleGroup.name = 'Thimble';
   const thimble = new THREE.Mesh(pool.thimbleGroovedGeo, alloyMat);
   thimble.name = 'Grooved_Teardrop_Thimble';
+  thimbleGroup.add(thimble);
   const wireEye = new THREE.Mesh(pool.wireEyeGeo, wireMat);
   wireEye.name = 'Wire_Rope_Eye_Loop';
 
@@ -157,7 +160,7 @@ export function buildWireThimbleAndFerruleTermination({ THREE, MATS }) {
   liveStub.name = 'Ferrule_Rope_Stub';
   liveStub.position.set(0, 0.214, 0);
 
-  g.add(thimble, wireEye, ferruleBase, ferruleBody, ferruleCone, deadEndTail, liveStub);
+  g.add(thimbleGroup, wireEye, ferruleBase, ferruleBody, ferruleCone, deadEndTail, liveStub);
   g.userData = { hasGroovedThimble: true, hasSwagedFerrule: true, deadEndTailLengthD: 2.1 };
   return g;
 }

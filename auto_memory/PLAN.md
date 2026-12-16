@@ -1,6 +1,6 @@
 # SafeLift3D v9.2 — Đại Tu Cơ Khí Nâng Hạ, Hệ Treo/Bánh Xe Đội Vận Tải, Tem Nhãn Container ISO Hình Học Thật & Đồ Họa AAA (`>= 40 FPS`)
 
-- **STATUS:** `ACTIVE` — Nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (tách từ mốc vàng `checkpoint-v9.1-physics-truth-locked` / `34cd078`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, mọi file mới `< 230L` / file sửa `<= 250L`)**.
+- **STATUS:** `COMPLETED` — Đã hoàn tất trọn bộ 5/5 Chặng trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (tách từ mốc vàng `checkpoint-v9.1-physics-truth-locked` / `34cd078`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, 125/125 Vitest + 24/24 Chaos Fuzzer + 4/4 AAA Watchdog PASS, FPS 1080p `avg 47.4 FPS >= 40 FPS`)**.
 
 ## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
 
@@ -26,7 +26,7 @@
   - `src/graphics/PortQuayPbrGroundBuilder.js` (`< 235L`): Mặt bãi bê tông cảng PBR đúc tấm lớn (khe co giãn nhựa đường, vệt lốp, dầu loang nhẹ, vạch sơn vàng cẩu, vũng nước mưa phản chiếu khi `rain > 0`, lưới `fwidth <= 0.10` ở 3D), đẩy sương mù ra `> 80 m` xóa mù cam đục & Selective Bloom `threshold >= 0.92`.
   - Kiểm chứng & Commit Chặng 4: Unit/E2E kiểm tra DPR/Anisotropy/Shadow Texel-Snap/PBR Ground + `auto_check.ps1`.
 
-- [ ] **Chặng 5 — Nghiệm Thu Tổng Thể Vật Lý + Đồ Họa + Hiệu Năng `>= 40 FPS` & Xuất Bộ 6 Ảnh Audit `1920×1080`:**
+- [x] **Chặng 5 — Nghiệm Thu Tổng Thể Vật Lý + Đồ Họa + Hiệu Năng `>= 40 FPS` & Xuất Bộ 6 Ảnh Audit `1920×1080`:**
   - `scripts/capture-v92-aaa-realism-audit.mjs` (`< 150L`) xuất đủ 6 ảnh `artifacts/v92_aaa_realism_audit/01..06_*.png`.
   - Chạy đủ các cổng chốt sổ: `npm run test:perf:browser` (`avg >= 40 FPS`, `DPR >= 1.0`), `npm run test:physics` (`106/106`, `46/46`, `55/55`, `97/97`, `p95 <= 4.0 ms`), `24/24` Chaos Fuzzer, bộ E2E (`v91`, `v871`, `v84`, `v86b`), `npm run test:aaa` (`0` vi phạm), `auto_verify.ps1`, `auto_log.ps1` & `npm run sync:gemini`.
 

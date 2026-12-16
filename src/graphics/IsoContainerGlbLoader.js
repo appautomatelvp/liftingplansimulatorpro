@@ -10,35 +10,26 @@ const _loader = new GLTFLoader();
 const _cache = new Map(); // url -> { scene, rawSize, rawMin, measuredDeckTopY }
 const _inflight = new Map(); // url -> Promise
 
-export function withGlbCacheBust(url) {
-  if (!url) return url;
-  return url.includes('?') ? url : `${url}?v=${GLB_ASSET_VERSION}`;
-}
+export function withGlbCacheBust(url) { return !url ? url : (url.includes('?') ? url : `${url}?v=${GLB_ASSET_VERSION}`); }
 
 function disposeObjectTree(root) {
   if (!root) return;
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.geometry?.dispose?.();
-    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    mats.forEach((m) => {
+    (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m) => {
       if (!m) return;
-      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-        m[k]?.dispose?.();
-      }
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) m[k]?.dispose?.();
       m.dispose?.();
     });
   });
 }
 
 function touchLru(url, entry) {
-  _cache.delete(url);
-  _cache.set(url, entry);
+  _cache.delete(url); _cache.set(url, entry);
   while (_cache.size > MAX_CACHE_ENTRIES) {
-    const oldestKey = _cache.keys().next().value;
-    const oldest = _cache.get(oldestKey);
-    _cache.delete(oldestKey);
-    disposeObjectTree(oldest?.scene);
+    const oldestKey = _cache.keys().next().value, oldest = _cache.get(oldestKey);
+    _cache.delete(oldestKey); disposeObjectTree(oldest?.scene);
   }
 }
 
