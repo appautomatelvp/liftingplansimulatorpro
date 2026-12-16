@@ -1,38 +1,38 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-16 08:48
-- **Nhánh làm việc:** `feat/safelift3d-v8-6-beat-synced-cinema-demo` (commit gốc gần nhất: `2fa587c`)
+- **Ngày xuất:** 2026-12-16 09:12
+- **Nhánh làm việc:** `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (commit gốc gần nhất: `d4ab01f`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
 - **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (116/116 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
-# SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
+# SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
 
-- **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v86_demo_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-6-beat-synced-cinema-demo` (từ `main` / tag `stable-v8.5-smart-ui`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
-  - [x] **Bước 0:** Gộp `v8.5` (Smart UI & WCAG AA) về `main` + tag `stable-v8.5-smart-ui`, nén backup `564 MB` & mở nhánh `feat/safelift3d-v8-6-beat-synced-cinema-demo`.
-  - [x] **Phần 1:** `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` (`193L`) — pre-compile shader 1 lần, `frustumCulled=false` + `computeBoundingSphere()` toàn bộ cụm động STS/Xe/Cáp, khóa nét `DPR ∈ [1.0..1.25]`, `bloom >= 0.92`, `near = 0.25 / far >= 650`, shadow cap `<= 2048` trong Demo, O(1) BoundingSphere `0` `Box3.setFromObject` 60 Hz; kết hợp tối ưu zero-alloc `CableDynamicsXPBD._projectSelfCollision` & cập nhật xen kẽ `>=6` sợi xích trong Demo → đạt **`60.3 FPS` (Truck+STS)** & **`60.4 FPS` (Yard+H-Beam+Pipe)** (`maxFrameMs = 16.8 ms`).
-  - [x] **Phần 2:** `src/ui/demo/choreography/DemoSmartOverlayScheduler.js` (`128L`) — tự đóng mọi popover v8.5, Show-Then-Hide 1 lớp TTL cứng `2.5–4.0 s`, sạch 100% lúc hạ 7 pha, phục hồi đúng ngữ cảnh `v8.5` khi `Esc`.
-  - [x] **Phần 3:** `src/ui/demo/choreography/DemoBeatCinemaDirector.js` (`173L`) — thích ứng mọi tổ hợp random, cắt cảnh khớp phách Bass Beat (`minHoldSec >= 2.8 s`), Frustum-Fit `1.28×` toàn bộ tổ hợp (0 cắt cụt).
-  - [x] **Phần 4:** `test/v86_beat_cinema_demo_and_anticull.test.js` (`3/3 PASS`), `e2e/v86_demo_fps_and_framing_audit.spec.js` (**PASS `60.3 / 60.4 FPS`**, 6 ảnh tại `artifacts/v86_demo_audit/`), `npm run test:physics` (`44/44`, `p95=2.956ms`), `npm run test:aaa` (`4/4`, `0` vi phạm), `v84`+`v85` E2E (`2/2 PASS`), `./scripts/auto_verify.ps1` (`6/6 PASS`, `112/112` Vitest).
+- **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v88_brand_ux_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (từ `feat/safelift3d-v8-6-beat-synced-cinema-demo`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
+  - [x] **Pha 1 — Full-Viewport Industrial UX & Tinh gọn nội dung:** Fluid edge-to-edge `.wrap` (`max-width: none; padding-inline: clamp(16px, 2.2vw, 36px)`), Full-Bleed Command Hero trên `index.html` & `vi/index.html`, lưới thích ứng tràn màn hình, tinh gọn toàn bộ trang công khai, mở rộng Phòng Lab 3D STS (`calc(100vh - 110px)`, `min-height: 680px`, viewport `>= 78%`).
+  - [x] **Pha 2 — Hiển thị trực quan 6 dòng Ngáng STS 3D ngay từ đầu:** Chụp 6 ảnh studio 3/4 `public/images/sts-thumbs/*.png` qua `scripts/capture-sts-thumbs.mjs` (`70L`); tách `src/academy/academy_sts_overview_cards.js` (`81L`) hiển thị ngay lưới 6 ngáng STS 3D trên màn hình đầu `/academy/` & `/vi/cam-nang/` (bấm thẻ mở thẳng Lab 3D đúng dòng STS + visual strip 6 ảnh chuyển tức thì, dọn sạch VRAM).
+  - [x] **Pha 3 — Giới thiệu tác giả tự nhiên, khiêm tốn & đồng bộ SEO/GEO:** Gỡ sạch `E-E-A-T` khỏi UI và gỡ sạch `CMIT` khỏi mọi file (chỉ dùng khu vực cảng nước sâu Cái Mép, Việt Nam); đặt section tràn ngang ngay trên Footer ở Trang chủ, thẻ gọn ở Cẩm nang, credit 1 dòng ở Công cụ & Thư viện mẫu; đồng bộ `src/seo/geo_structured_data.js` và `public/llms.txt` (0% PII).
+  - [x] **Pha 4 — Painted-On 3D Stencil & Corner Signature:** Nâng cấp `src/graphics/BrandDecalHelper.js` (`218L`) sang chữ sơn phun nền trong suốt 100% (`SAFELIFT3D.COM · LE VIET PHUONG` / mini `SAFELIFT3D.COM`), `transparent: true`, `depthWrite: false`, `polygonOffset: true`, `userData.isDecal = true; userData.ignorePhysicsCollision = true`, 0% PII; bổ sung dòng ký tên góc dưới-phải tinh tế (`SafeLift3D.com · Le Viet Phuong`) trên `/app/` & Tab 3 `/academy/`.
+  - [x] **Pha 5 — Cập nhật Test, Kiểm chứng toàn diện & Ảnh nghiệm thu `1920×1080`:** `./scripts/auto_verify.ps1` **6/6 PASS (`116/116` Vitest, `44/44` L0–L4, `p95=2.899ms`, Build & Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (`0` vi phạm / 15 luật)**, `e2e` v61 + SEO **8/8 PASS**, `LOCK_DIFF = 0`, xuất 5 ảnh `1920×1080` vào `artifacts/v88_brand_ux_audit/`.
 
 ---
 
-## (Lưu trữ mốc trước) SafeLift3D v8.5 & v8.4
+## (Lưu trữ mốc trước) SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
 
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-16 01:41:48
+- **Thời điểm kiểm định:** 2026-12-16 02:10:41
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 366 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 71 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 42 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 107 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 370 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 75 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 44 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 116 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.

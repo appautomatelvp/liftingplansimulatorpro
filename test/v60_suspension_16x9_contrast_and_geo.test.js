@@ -125,7 +125,7 @@ describe('SafeLift3D v6.0 — 4-5m Parabolic + 10Hz Demo, Trailer Suspension, 16
     expect(LIGHTING_PRESETS.neutral_studio_dark).toBeDefined();
   });
 
-  it('4. Validates GEO JSON-LD @graph (SoftwareApplication + Person Le Viet Phuong 14yr CMIT + FAQPage) & public/llms.txt with 0 PII', () => {
+  it('4. Validates GEO JSON-LD @graph (SoftwareApplication + Person Le Viet Phuong 14yr Cai Mep + FAQPage) & public/llms.txt with 0 PII & 0 CMIT', () => {
     expect(validateGeoJsonLdGraph(buildSafeLiftGeoJsonLd('en')).valid).toBe(true);
     expect(validateGeoJsonLdGraph(buildSafeLiftGeoJsonLd('vi')).valid).toBe(true);
 
@@ -133,7 +133,8 @@ describe('SafeLift3D v6.0 — 4-5m Parabolic + 10Hz Demo, Trailer Suspension, 16
     expect(llms).toContain('SafeLift3D');
     expect(llms).toContain('Lê Việt Phương');
     expect(llms).toContain('14 years');
-    expect(llms).toContain('CMIT');
+    expect(llms).toMatch(/Cai Mep/i);
+    expect(llms).not.toMatch(/\bCMIT\b/i);
     expect(llms).not.toMatch(/968\s*051\s*697|levietphuong\.hcmutrans|@gmail\.com/i);
 
     for (const rel of ['index.html', 'vi/index.html']) {
@@ -143,7 +144,8 @@ describe('SafeLift3D v6.0 — 4-5m Parabolic + 10Hz Demo, Trailer Suspension, 16
       const parsed = JSON.parse(m[1]);
       const check = validateGeoJsonLdGraph(parsed);
       expect(check.valid, `${rel} invalid @graph`).toBe(true);
-      expect(check.hasAuthorCmit, `${rel} missing 14yr CMIT author`).toBe(true);
+      expect(check.hasAuthorCaiMep, `${rel} missing 14yr Cai Mep author`).toBe(true);
+      expect(check.hasForbiddenPortName, `${rel} leaked CMIT`).toBe(false);
       expect(check.faqCount).toBeGreaterThanOrEqual(4);
       expect(check.hasPii).toBe(false);
     }

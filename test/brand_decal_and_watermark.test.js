@@ -21,29 +21,44 @@ describe('3D Brand Decal Helper & Anti-Theft Viewport Watermark', () => {
     __resetBrandDecalCacheForTests();
   });
 
-  it('caches single shared material & geometry across Crane, Hook, Spreader, and Cargo stamps', () => {
-    const matA = getOrCreateBrandDecalMaterial(THREE);
-    const matB = getOrCreateBrandDecalMaterial(THREE);
+  it('renders transparent painted-on 3D stencil with polygonOffset, 0 shadow casting, 0 PII, and caches shared materials', () => {
+    const matA = getOrCreateBrandDecalMaterial(THREE, { tone: 'dark' });
+    const matB = getOrCreateBrandDecalMaterial(THREE, { tone: 'dark' });
     expect(matA).toBe(matB);
-    expect(resolveBrandStencilText()).toContain('SAFELIFT3D.COM');
-    expect(resolveBrandStencilText()).toContain('LÊ VIỆT PHƯƠNG');
+    expect(matA.transparent).toBe(true);
+    expect(matA.depthWrite).toBe(false);
+    expect(matA.polygonOffset).toBe(true);
+    expect(matA.opacity).toBeLessThanOrEqual(0.75);
+    expect(matA.map?.userData?.transparentBg).toBe(true);
+
+    const fullTxt = resolveBrandStencilText();
+    const miniTxt = resolveBrandStencilText({ mini: true });
+    expect(fullTxt).toBe('SAFELIFT3D.COM · LE VIET PHUONG');
+    expect(miniTxt).toBe('SAFELIFT3D.COM');
+    expect(fullTxt).not.toMatch(/968|051|697|@gmail|levietphuong\.hcmutrans/i);
 
     const hookGroup = new THREE.Group();
     const boomPivot = new THREE.Group();
     const craneGroup = new THREE.Group();
     const spreaderGroup = new THREE.Group();
     const cargoGroup = new THREE.Group();
+    const isoCargoGroup = new THREE.Group();
 
     const hookDecals = stampHookBrandDecals(THREE, hookGroup);
     const craneDecals = stampCraneBrandDecals(THREE, craneGroup, { boomPivot }, 'mobile_telescopic');
     const spreaderDecals = stampSpreaderBrandDecals(THREE, spreaderGroup, 'spreader', 12);
     const cargoDecal = stampCargoBrandPlate(THREE, cargoGroup, { L: 12, W: 2.4, H: 2.6 });
+    const isoSkipped = stampCargoBrandPlate(THREE, isoCargoGroup, { L: 12, W: 2.4, H: 2.6, isIsoContainer: true });
 
     expect(hookDecals.length).toBe(2);
     expect(craneDecals.length).toBe(2);
     expect(spreaderDecals.length).toBe(2);
+    expect(isoSkipped).toBeNull();
     expect(cargoDecal?.userData?.isBrandDecal).toBe(true);
-    expect(hookDecals[0].material).toBe(craneDecals[0].material);
+    expect(cargoDecal?.userData?.isDecal).toBe(true);
+    expect(cargoDecal?.userData?.ignorePhysicsCollision).toBe(true);
+    expect(spreaderDecals[0].castShadow).toBe(false);
+    expect(spreaderDecals[0].material).toBe(craneDecals[0].material);
     expect(spreaderDecals[0].geometry).toBe(cargoDecal.geometry);
   });
 

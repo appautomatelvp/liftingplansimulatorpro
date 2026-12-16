@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 08:48 | Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit cuối: 2fa587c feat(v8.7.1): STS-Correct Demo Physics (Single Transform Authority <=2 writers, Load-Centric Datum Driver, 17-state Guard FSM & DEMO-P1..P6 pairwise matrix) (8 hours ago)
-Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 09:12 | Nhánh: feat/safelift3d-v8-8-fullwidth-ux-stencil-story | Commit cuối: d4ab01f fix(v8.7.2): ISO 1:1 scale & uniform 1.05m circular wheels, live STS Flippers SOP, visible Trailer A unlock & zero mid-air drop (23 minutes ago)
+Tổng: 834 file, 167062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -24,7 +24,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/rigging/RiggingPhysicsSolver.js (700 dòng)
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1455 dòng)
-- src/sim/cargo/shell_rebuild.js (618 dòng)
+- src/sim/cargo/shell_rebuild.js (619 dòng)
 - src/sim/compliance.js (633 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (538 dòng)
@@ -89,7 +89,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 ## Danh sách file
 | File | Dòng | Mục đích |
 |---|---|---|
-| `academy/index.html` | 80 |  |
+| `academy/index.html` | 83 |  |
 | `app/index.html` | 2885 |  ⚠️>300 |
 | `e2e/aaa_reality_matrix_audit.spec.js` | 196 | Kiểm toán 3D Thực Tế v7.3 Chặng 1 — Tách 3 bài độc lập (Nhóm A: 17 Moóc, Nhóm B: 6 Dầm, Nhóm C: Demo 6×4) ghi shard riêng chống ghi đè |
 | `e2e/aaa_visual_physics_watchdog.spec.js` | 186 | E2E Watchdog Chromium 1920x1080 song song 4 workers giám sát 6 Luật AAA (cô lập 100%, mỗi worker ghi shard JSON riêng, gom báo cáo ở main process) |
@@ -151,6 +151,8 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/bake_physics_colliders.mjs` | 244 | Script nướng Compound-Box Colliders offline theo từng node động từ 99 file .glb thật (46 Container ISO, 18 Đầu kéo, 32 Rơ-moóc, 3 OHF) -> src/content/physics_contracts/*.json |
 | `scripts/capture-cargo-thumbs.mjs` | 205 | Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 23 khối kiện hàng 3D thật (15 nhóm Container ISO + 8 Hàng Dự Án) cho Cẩm nang 2D |
 | `scripts/capture-screens.js` | 56 |  |
+| `scripts/capture-sts-thumbs.mjs` | 70 | Chụp 6 ảnh studio 3/4 sắc nét (640x400 PNG) cho 6 dòng Ngáng Cẩu Bờ QC/STS dùng đúng StsSuiteAssembler.js qua Playwright |
+| `scripts/capture-v88-audit.mjs` | 109 | Chụp bộ 5 ảnh nghiệm thu 1920x1080 cho SafeLift3D v8.8 vào artifacts/v88_brand_ux_audit/ |
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
 | `scripts/generate-sitemap.mjs` | 55 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
@@ -170,7 +172,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/v80_contact_sheet_builder.mjs` | 118 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
 | `scripts/v82_heavy_scene_benchmark.mjs` | 111 | Benchmark hiệu năng cảnh nặng nhất Pha 5F (2 rơ-moóc + 2 đầu kéo + dầm H-Beam + cáp XPBD + 20 mảnh ván gỗ vỡ + 2 container chồng tầng, 180 frames @ 1/60s, substeps=8, ngân sách p95 <= 4.0ms/frame) |
 | `scripts/vitest_progress_reporter.mjs` | 119 | Custom Vitest Progress Reporter tương thích non-TTY (in thanh % + ETA từng mốc 1.5s & Top 5 file test chậm nhất cuối phiên) |
-| `src/academy/academy.css` | 201 | Giao diện chuyên biệt cho Cẩm Nang Học Thuật 2D & Tab 3 3D Công Khai SafeLift3D (Full-Width 16:9 max-width 1760px / 96vw) |
+| `src/academy/academy.css` | 197 | Giao diện tràn màn hình Edge-to-Edge cho Cẩm Nang Học Thuật 2D & 3D Công Khai SafeLift3D |
 | `src/academy/academy_3d_param_ui.js` | 170 | Dựng và gắn sự kiện hộp điều khiển thống nhất trong Modal 3D Cẩm nang: Trọng lượng, Có hàng/Rỗng, Vách/Bạt/Thanh ngang, OOG 5 chiều độc lập (Flat Rack/Platform) & Open Top OOG |
 | `src/academy/academy_3d_scene.js` | 148 | Hàm phụ trợ quản lý cảnh Three.js, giải phóng VRAM triệt để & dựng khung đo L×W×H cho Trình xem 3D Cẩm nang |
 | `src/academy/academy_3d_viewer.css` | 106 | Giao diện Modal Trình xem 3D On-Demand cho đủ 23 kiện Cẩm nang 2D (/academy/ & /vi/cam-nang/) |
@@ -180,12 +182,13 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/academy_iso_profiles.js` | 173 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & tải sàn ISO 1496) cho 10 họ Container ISO |
 | `src/academy/academy_project_3d.js` | 228 | Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang |
 | `src/academy/academy_project_profiles.js` | 171 | Hồ sơ mô tả kỹ thuật song ngữ VI/EN (thiết kế, mục đích chuẩn, đặc điểm đặc biệt & dải chỉnh L×W×H/Weight) cho 8 khối Hàng Dự Án 3D |
-| `src/academy/academy_renderer.js` | 243 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
-| `src/academy/academy_sts_lab.css` | 172 | Kiểu dáng gọn-sắc-đồng bộ (.sts-lab-*) cho Tab 3 6-Dòng Ngáng QC/STS 3D + Force Chain trên /academy/ và /vi/cam-nang/ |
+| `src/academy/academy_renderer.js` | 242 | Bộ dựng giao diện tương tác cho Cẩm Nang Học Thuật 2D/3D Công Khai (4 tab gồm Tab 3 Ngáng QC/STS 3D Lazy-Load, 10 Họ Container ISO + Hàng Dự Án, tìm kiếm tức thì & mở /app/) |
+| `src/academy/academy_sts_lab.css` | 188 | Kiểu dáng tràn màn hình Edge-to-Edge (.sts-lab-* & .sts-overview-*) cho 6 Dòng Ngáng QC/STS 3D trên /academy/ và /vi/cam-nang/ |
 | `src/academy/academy_sts_lab.js` | 232 | Phòng thí nghiệm 3D Tab 3 Ngáng QC/STS trên /academy/ & /vi/cam-nang/ đạt 100% tính năng STS.html (6 dòng, Force Chain sống, Lazy-Load 0 KB, dọn sạch VRAM) |
 | `src/academy/academy_sts_lab_cargo.js` | 231 | Nạp 100% Container ISO .glb v8.0 thật (35 mã), tem ISO 6346/CSC/IMDG, sơn WCAG 2.1 đa màu, chia sẻ GPU BufferGeometry & cáp 4 nhánh cho Tab 3 /academy/ |
 | `src/academy/academy_sts_lab_render.js` | 54 | Helper tạo URL mở Xưởng 3D (/app/) kèm mã ISO & màu sơn và render HTML Chuỗi Truyền Lực sống (Force Chain) cho Tab 3 /academy/ |
-| `src/academy/academy_sts_lab_ui.js` | 224 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
+| `src/academy/academy_sts_lab_ui.js` | 227 | Giao diện HTML song ngữ VI/EN Tab 3 STS 3D (6 dòng thiết bị, bộ chọn 35 mã Container ISO .glb v8.0 & màu sơn WCAG 2.1, Force Chain sống) |
+| `src/academy/academy_sts_overview_cards.js` | 81 | Hiển thị trực quan 6 dòng Ngáng Cẩu Bờ QC/STS 3D ngay màn hình đầu Cẩm nang + thanh chọn nhanh 6 ảnh trong Tab 3 STS Lab |
 | `src/academy/academy_svg_diagrams.js` | 183 | Bộ sơ đồ kỹ thuật vector SVG 2D tự vẽ 100% của SafeLift3D (sạch bản quyền) minh họa dụng cụ, góc cáp, dầm, container, CoG và dây mồi |
 | `src/academy/cargo_standards_data.js` | 9 | Tổng hợp đủ 17 nhóm Quy chuẩn Container ISO (đủ 17 mã / 23 .glb) & Hàng Dự Án 3D song ngữ VI/EN cho Cẩm nang 2D |
 | `src/academy/cargo_standards_iso.js` | 8 | Facade gộp đủ 15 nhóm Container ISO chuẩn (10 Họ · 35 Mã ISO · 46 mẫu .glb) cho Cẩm nang 2D |
@@ -319,7 +322,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/domain/site/types.js` | 9 | Site / quay domain vocabulary (pure). |
 | `src/domain/standards/index.js` | 26 |  |
 | `src/graphics/AaaPostAndHdriRig.js` | 112 | Điều phối Đồ họa Siêu thực Thích ứng GPU nối thật với SceneRenderer EffectComposer (Chính sách 3A: iGPU mặc định High 60 FPS tắt SSAO/Bloom; bật EffectComposer GTAO/SSAO + Bloom ở Ultra & Demo; tự hạ bậc nếu FPS < 45 quá 2s) |
-| `src/graphics/BrandDecalHelper.js` | 189 | Tạo CanvasTexture tem bản quyền công nghiệp cache 1 lần và gắn decal 3D lên Cần cẩu, Móc cẩu, Dầm/Spreader & Kiện hàng |
+| `src/graphics/BrandDecalHelper.js` | 218 | Tạo chữ sơn phun công nghiệp nền trong suốt (Painted-on Industrial Stencil, 0% PII) bám sát bề mặt thép 3D không cấn khối & không va chạm AAA-U1 |
 | `src/graphics/CadViewportBuilder.js` | 247 | Dựng lưới Three.js PBR cho 10+ loại khối CAD & khối đùn 2D Extrude, viền chọn CAD sắc nét, quả cầu CoG, tai cẩu định hướng theo pháp tuyến và xuất file .GLB/.OBJ/.STL |
 | `src/graphics/CargoPartStrengthRegistry.js` | 229 | Tự động nhận diện & gắn thẻ độ bền kết cấu (gương ô tô, sứ máy biến áp, cổ ống bồn áp lực, lan can tàu, khối CAD tự vẽ) cho từng mesh con trên kiện hàng 3D |
 | `src/graphics/CoGFaceProjection.js` | 126 | Tạo và cập nhật 6 dấu cắt chữ thập của Trọng Tâm (CoG) chiếu lên 6 mặt ngoài kiện hàng theo thời gian thực |
@@ -514,13 +517,13 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/tier_entitlements.js` | 212 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Free / Trial 24h / Pro / Enterprise) kèm ngoại lệ riêng từng user |
 | `src/saas/trial_access.js` | 139 | Quản lý dùng thử Pro 24h, dấu vân tay thiết bị chống lạm dụng nhiều Gmail và hàm hasProAccess(user) |
 | `src/saas/trial_banner.js` | 160 | Hiển thị thanh đếm ngược 24h Pro Trial (HH:MM:SS + progress bar) và modal thông báo khi hết hạn về Free |
-| `src/saas/viewport_watermark.js` | 42 | Lớp phủ SVG pattern chéo bán trong suốt (pointer-events: none) bảo vệ viewport 3D cho tài khoản Free & 24h Trial |
+| `src/saas/viewport_watermark.js` | 63 | Lớp phủ SVG pattern chéo bán trong suốt + dòng ký tên góc dưới-phải tinh tế (pointer-events: none) bảo vệ viewport 3D |
 | `src/saas/workspace_dashboard.js` | 293 |  ⚠️>250 |
 | `src/saas/workspace_data.js` | 228 |  |
 | `src/saas/workspace_platform_ext.js` | 71 | Mở rộng Workspace SaaS cho Tab Kiện Hàng 3D Tự Tạo (3D Cargo Composer), Lắp Dụng Cụ 1 Chạm, Kho CAD IndexedDB và Chia Sẻ Link 3D |
 | `src/saas/workspace_views.js` | 196 | Các hàm dựng HTML, hộp thoại chọn phụ trợ và di trú dữ liệu rig cũ cho Workspace SaaS |
-| `src/seo/geo_structured_data.js` | 91 | Nguồn chân lý Schema.org JSON-LD @graph (SoftwareApplication + Person Lê Việt Phương 14 năm CMIT + FAQPage) & bộ kiểm định GEO/Zero-PII |
-| `src/seo/landing.css` | 150 | Giao diện chuẩn công nghiệp tối giản, tải siêu nhanh (<0.5s) cho Trang chủ SEO, 4 Công cụ miễn phí và Thư viện Mẫu |
+| `src/seo/geo_structured_data.js` | 97 | Nguồn chân lý Schema.org JSON-LD @graph (SoftwareApplication + Person Lê Việt Phương 14 năm Cái Mép + FAQPage) & bộ kiểm định GEO/Zero-PII |
+| `src/seo/landing.css` | 193 | Giao diện công nghiệp tràn màn hình Edge-to-Edge (<0.5s) cho Trang chủ, Công cụ miễn phí và Thư viện Mẫu |
 | `src/seo/mini_tools_engine.js` | 228 | Cầu nối hàm thuần giữa 4 công cụ tính nhanh công khai và lõi tiêu chuẩn [LOCKED] (slingAngle, wireRope, chain, syntheticSling, GroundPressureEngine) + sinh đường dẫn mở thẳng vào Xưởng 3D /app/ 🔒 |
 | `src/seo/mini_tools_ui.js` | 134 | Gắn tương tác thời gian thực không cần đăng nhập cho 4 trang công cụ SEO song ngữ EN/VI và nút mở thẳng sang Xưởng 3D |
 | `src/seo/sample_gallery_data.js` | 90 | Danh mục 8 phương án nâng hạ 3D Dưới Móc Cẩu (Below-the-Hook) công khai song ngữ EN/VI + đường dẫn mở trực tiếp /app/ |
@@ -543,7 +546,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/StsSpreaderMeshBuilder.js` | 173 | Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes) |
 | `src/sim/cargo/meshes/VehicleCarMesh.js` | 154 | Dựng mô hình 3D xe SUV/Pickup công nghiệp trên khung giá đỡ bánh xe (Wheel-Grid Lifting Cradle) |
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 133 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle) |
-| `src/sim/cargo/shell_rebuild.js` | 618 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
+| `src/sim/cargo/shell_rebuild.js` | 619 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
 | `src/sim/cargo/specialty_meshes.js` | 211 |  |
 | `src/sim/compliance.js` | 633 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
@@ -786,7 +789,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `studio/index.html` | 77 |  |
 | `tailwind.config.js` | 12 |  |
 | `test/aaa_mechanics_ground_truth.test.js` | 218 | Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 142 cặp Xe–Moóc) |
-| `test/academy_2d_hub.test.js` | 60 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
+| `test/academy_2d_hub.test.js` | 78 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
 | `test/admin_users.test.js` | 56 |  |
 | `test/app_check_config.test.js` | 29 |  |
 | `test/architecture/characterization_baseline.test.js` | 62 |  |
@@ -797,7 +800,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/assembly.test.js` | 172 |  |
 | `test/audio.test.js` | 265 |  ⚠️>250 |
 | `test/auth_screen.test.js` | 68 |  |
-| `test/brand_decal_and_watermark.test.js` | 86 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
+| `test/brand_decal_and_watermark.test.js` | 101 | Tests cho BrandDecalHelper (shared cached CanvasTexture + decal 3D) và Viewport Watermark cho Free/Trial vs Pro |
 | `test/cable_dynamics_xpbd.test.js` | 107 |  |
 | `test/cable_whip_recoil.test.js` | 92 |  |
 | `test/cad_solid_studio.test.js` | 104 | Golden Test kiểm chứng lõi Visual 3D CAD Studio (10+ khối, khối đùn 2D Extrude, tính CoG theo thể tích với 1 tổng tải trọng chung 3B, Undo/Redo, Mirror, Snap-to-floor) |
@@ -868,7 +871,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/saas_access.test.js` | 59 |  |
 | `test/safelift3d_33_ux_beam_ohf.test.js` | 147 | Bộ kiểm thử Golden Test cho SafeLift3D 3.3 (AutoBeamLengthPolicy, Khung OHF 20/40/45ft & audit 3 .glb 0% thương hiệu, Flat Rack giữ kích thước ISO phủ bì & OOG 5 chiều độc lập, Open Top OOG Cẩm nang) |
 | `test/security_headers.test.js` | 48 |  |
-| `test/seo_assets.test.js` | 85 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
+| `test/seo_assets.test.js` | 89 | Kiểm thử kỹ thuật toàn bộ 12 trang SEO tĩnh, robots.txt, sitemap.xml, hreflang, JSON-LD và đảm bảo 0 rò rỉ SĐT/email cá nhân |
 | `test/seo_mini_tools.test.js` | 69 | Golden Test kiểm chứng 4 công cụ tính nhanh SEO miễn phí khớp chuẩn lõi [LOCKED] và hàm tạo/đọc tham số mở Xưởng 3D 🔒 |
 | `test/shared_plan_preview.test.js` | 40 | Kiểm thử tính năng Chia sẻ Link Xem Trước 3D Chỉ Đọc (lọc sạch PII, parse /share/:id, giới hạn 48KB) |
 | `test/sim_test_harness.js` | 210 |  |
@@ -891,7 +894,7 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v54_strict_coupling_and_35iso_tags.test.js` | 198 | Golden Tests định lượng SafeLift3D v5.4 — Kiểm toán 100% Ma trận Khớp Nối 4/4 Cổng (0mm xuyên lốp/gầm, Ro-Ro 3 mảnh, SPMT 1-1), Đủ 35/35 Mã ISO, Biển CSC/Tank động & Bolt Seal Rod #3 |
 | `test/v58_sts_complete_6family_suite.test.js` | 184 | Golden Tests SafeLift3D v5.8 — Xóa sạch 100% STS cũ, kiểm chứng đủ 6 dòng QC/STS từ STS.html, Force Chain sống, Pad-Eyes <=4mm, 0% thương hiệu & <250L |
 | `test/v59_perf_iso_sts_lab_and_parabolic_demo.test.js` | 205 | Golden Tests v5.9 kiểm chứng 60 FPS STS (Singleton PBR <2ms, Lazy Build, shadowCasters<=85, Idle Sleep, xóa 3 file v5.7), ISO .glb thật Tab 3 & Demo Parabol 5 pha + STS Dock/Release |
-| `test/v60_suspension_16x9_contrast_and_geo.test.js` | 181 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
+| `test/v60_suspension_16x9_contrast_and_geo.test.js` | 183 | Golden Tests v6.0 kiểm chứng Quỹ đạo Parabol 4-5m & Demo 10 Hz, Hệ thống treo rơ-moóc (+5..10cm / -5..10cm, bánh Y=0), Smart Toggle, Tương phản 4 nhóm & SEO/GEO JSON-LD @graph + llms.txt |
 | `test/v61_cargo_datum_truck_physics_autocontrast_16x9.test.js` | 193 | Golden Tests v6.1 kiểm chứng Điểm nâng Cargo-Centric (STS ↔ Hook + Unlock Interlock), Nhún 3-DOF độc lập Xe A/B, Auto-Contrast WCAG & Bố cục Full-Width 16:9 |
 | `test/v62_trailer_twistlock_dock_sts_demo_sync.test.js` | 145 | Golden Tests v6.2 kiểm chứng Mở/Khóa Gù Moóc Xe A/B + 4 góc + chặn mở khi treo, Khóa tương thích moóc 40/45ft, Demo Hồi 4 STS 4 cáp & Cinema Demo HUD |
 | `test/v70_aaa_autonomous_multibody_and_random_seeds.test.js` | 197 | Chaos Monte-Carlo Golden Tests v7.0 (50 hạt giống ngẫu nhiên seed=1..50 trong Rapier3D WASM, UniversalSocketAndLockGraph ISO 1161 250kN, N-body Contact Pairs & Black-Box Scorer) |
@@ -907,16 +910,16 @@ Tổng: 831 file, 166623 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v871_demo_physics_rules_and_fsm.test.js` | 145 | Kiểm định đơn vị & Mutation Test đỏ->xanh cho DEMO-P1..P6, LoadCentricDatumDriver và StsDemoStateMachine (v8.7.1 Pha B/C) |
 | `test/v872_iso_scale_wheels_flippers_and_seat.test.js` | 92 | Kiểm chứng unit v8.7.2: hệ quy chiếu tỷ lệ ISO cố định, đồng đều bánh xe 1.05m (không cắt đôi lốp), thứ tự cụp/nhấc Flippers STS & khóa chống thả container lơ lửng |
 | `test/workspace_data.test.js` | 155 |  |
-| `tools/cog-asymmetric-lift/index.html` | 37 |  |
-| `tools/ground-bearing-pressure/index.html` | 36 |  |
-| `tools/rigging-wll-lookup/index.html` | 37 |  |
-| `tools/sling-tension-calculator/index.html` | 40 |  |
+| `tools/cog-asymmetric-lift/index.html` | 39 |  |
+| `tools/ground-bearing-pressure/index.html` | 38 |  |
+| `tools/rigging-wll-lookup/index.html` | 39 |  |
+| `tools/sling-tension-calculator/index.html` | 42 |  |
 | `vercel.json` | 10 |  |
-| `vi/cam-nang/index.html` | 80 |  |
-| `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 37 |  |
-| `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 36 |  |
-| `vi/cong-cu/tinh-luc-cang-cap/index.html` | 37 |  |
-| `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 37 |  |
-| `vi/index.html` | 192 |  |
+| `vi/cam-nang/index.html` | 83 |  |
+| `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 39 |  |
+| `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 38 |  |
+| `vi/cong-cu/tinh-luc-cang-cap/index.html` | 39 |  |
+| `vi/cong-cu/tra-tai-trong-cap-xich-ma-ni/index.html` | 39 |  |
+| `vi/index.html` | 196 |  |
 | `vi/thu-vien-mau/index.html` | 37 |  |
 | `vite.config.js` | 175 |  |

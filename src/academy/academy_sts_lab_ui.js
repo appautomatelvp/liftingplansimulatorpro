@@ -3,6 +3,7 @@ import { STS_FLIPPER_KEYS, computeStsTargets } from '../core/sts/StsSuiteSpecs.j
 import { getCompatibleIsoOptionsForSts } from '../core/sts/StsIsoCargoCatalogHelper.js';
 import { CONTAINER_PAINT_SWATCHES } from '../graphics/ContainerPaintAndContrast.js';
 import { buildStsLabToAppUrl, renderForceChainHtml } from './academy_sts_lab_render.js';
+import { renderStsVisualStripHtml } from './academy_sts_overview_cards.js';
 
 export { buildStsLabToAppUrl, renderForceChainHtml };
 
@@ -33,9 +34,11 @@ export function renderStsLabHtml(isEn) {
         <span class="sts-lab-badge" data-sts-status-pill></span>
         <button type="button" class="sts-lab-panel-toggle" data-sts-panel-collapse>${isEn ? '◫ Collapse Panel' : '◫ Thu Gọn Bảng'}</button>
       </div>
+      ${renderStsVisualStripHtml(isEn)}
       <div class="sts-lab-cams">
         ${cams.map(([id, lbl]) => `<button type="button" class="sts-lab-cam-btn" data-sts-cam="${id}">${lbl}</button>`).join('')}
       </div>
+      <div class="sts-corner-sig" aria-hidden="true">SafeLift3D.com · Le Viet Phuong</div>
     </div>
     <aside class="sts-lab-panel">
       <div>

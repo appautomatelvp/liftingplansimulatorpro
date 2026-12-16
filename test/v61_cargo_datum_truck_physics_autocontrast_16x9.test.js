@@ -144,8 +144,8 @@ describe('SafeLift3D v6.1 — Cargo-Centric Datum Parity, Independent 3-DOF Truc
     const labCss = fs.readFileSync(path.join(ROOT, 'src/academy/academy_sts_lab.css'), 'utf8');
     const dockSrc = fs.readFileSync(path.join(ROOT, 'src/ui/SmartRiggingDockController.js'), 'utf8');
 
-    expect(landingCss).toMatch(/max-width:\s*min\(1760px,\s*95vw\)/);
-    expect(academyCss).toMatch(/max-width:\s*min\(1760px,\s*96vw\)/);
+    expect(landingCss).toMatch(/max-width:\s*(none|min\(1760px,\s*95vw\))/);
+    expect(academyCss).toMatch(/max-width:\s*(none|min\(1760px,\s*96vw\))/);
     expect(labCss).toContain('.sts-lab-shell.is-panel-collapsed');
     expect(dockSrc).toContain('positionDockAboveBottomBar');
     expect(dockSrc).toContain('bottom-dock-bar');

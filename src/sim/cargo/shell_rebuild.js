@@ -493,7 +493,8 @@
             if (cargoRootGroup) {
                 cargoRootGroup.userData.gearKind = 'cargo';
                 if (typeof GFX !== 'undefined' && GFX.stampCargoBrandPlate) {
-                    GFX.stampCargoBrandPlate(THREE, cargoRootGroup, { L, W, H });
+                    const isIso = Boolean(state?.isoCode || /^(iso|container|flatrack)/i.test(String(state?.cargoType || '')));
+                    GFX.stampCargoBrandPlate(THREE, cargoRootGroup, { L, W, H, isIsoContainer: isIso });
                 }
             }
             if (activeCargoVisual) {

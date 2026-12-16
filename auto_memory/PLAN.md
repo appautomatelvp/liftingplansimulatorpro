@@ -1,4 +1,15 @@
-# SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
+# SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
+
+- **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v88_brand_ux_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (từ `feat/safelift3d-v8-6-beat-synced-cinema-demo`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
+  - [x] **Pha 1 — Full-Viewport Industrial UX & Tinh gọn nội dung:** Fluid edge-to-edge `.wrap` (`max-width: none; padding-inline: clamp(16px, 2.2vw, 36px)`), Full-Bleed Command Hero trên `index.html` & `vi/index.html`, lưới thích ứng tràn màn hình, tinh gọn toàn bộ trang công khai, mở rộng Phòng Lab 3D STS (`calc(100vh - 110px)`, `min-height: 680px`, viewport `>= 78%`).
+  - [x] **Pha 2 — Hiển thị trực quan 6 dòng Ngáng STS 3D ngay từ đầu:** Chụp 6 ảnh studio 3/4 `public/images/sts-thumbs/*.png` qua `scripts/capture-sts-thumbs.mjs` (`70L`); tách `src/academy/academy_sts_overview_cards.js` (`81L`) hiển thị ngay lưới 6 ngáng STS 3D trên màn hình đầu `/academy/` & `/vi/cam-nang/` (bấm thẻ mở thẳng Lab 3D đúng dòng STS + visual strip 6 ảnh chuyển tức thì, dọn sạch VRAM).
+  - [x] **Pha 3 — Giới thiệu tác giả tự nhiên, khiêm tốn & đồng bộ SEO/GEO:** Gỡ sạch `E-E-A-T` khỏi UI và gỡ sạch `CMIT` khỏi mọi file (chỉ dùng khu vực cảng nước sâu Cái Mép, Việt Nam); đặt section tràn ngang ngay trên Footer ở Trang chủ, thẻ gọn ở Cẩm nang, credit 1 dòng ở Công cụ & Thư viện mẫu; đồng bộ `src/seo/geo_structured_data.js` và `public/llms.txt` (0% PII).
+  - [x] **Pha 4 — Painted-On 3D Stencil & Corner Signature:** Nâng cấp `src/graphics/BrandDecalHelper.js` (`218L`) sang chữ sơn phun nền trong suốt 100% (`SAFELIFT3D.COM · LE VIET PHUONG` / mini `SAFELIFT3D.COM`), `transparent: true`, `depthWrite: false`, `polygonOffset: true`, `userData.isDecal = true; userData.ignorePhysicsCollision = true`, 0% PII; bổ sung dòng ký tên góc dưới-phải tinh tế (`SafeLift3D.com · Le Viet Phuong`) trên `/app/` & Tab 3 `/academy/`.
+  - [x] **Pha 5 — Cập nhật Test, Kiểm chứng toàn diện & Ảnh nghiệm thu `1920×1080`:** `./scripts/auto_verify.ps1` **6/6 PASS (`116/116` Vitest, `44/44` L0–L4, `p95=2.899ms`, Build & Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (`0` vi phạm / 15 luật)**, `e2e` v61 + SEO **8/8 PASS**, `LOCK_DIFF = 0`, xuất 5 ảnh `1920×1080` vào `artifacts/v88_brand_ux_audit/`.
+
+---
+
+## (Lưu trữ mốc trước) SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
 
 - **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v86_demo_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-6-beat-synced-cinema-demo` (từ `main` / tag `stable-v8.5-smart-ui`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`)**:
   - [x] **Bước 0:** Gộp `v8.5` (Smart UI & WCAG AA) về `main` + tag `stable-v8.5-smart-ui`, nén backup `564 MB` & mở nhánh `feat/safelift3d-v8-6-beat-synced-cinema-demo`.
