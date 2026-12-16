@@ -7,6 +7,7 @@ import {
   isTransportScenarioActive, captureTransportDemoSnapshot,
   restoreTransportDemoSnapshot, executeTransportDemoAction
 } from './DemoTransportActions.js';
+import { snapshotAndSizeDemoGear } from './choreography/FlexibleRigDemoStabilizer.js';
 
 export { sampleTimeLapseAtmosphere };
 
@@ -215,6 +216,7 @@ export function createDemoSceneActions(runtime = null) {
       case 'safeRecoveryLift': {
         const stRec = getState(), isStsDirRec = stRec?.beamType === 'container_spreader' && (stRec.stsAttachMode || 'direct') !== 'cable';
         setProjection(false); healAndResetRigPreservingCargo({ preservePositions: isStsDirRec });
+        if (!isStsDirRec && stRec?.demoActive) snapshotAndSizeDemoGear({ state: stRec, phy: getPhy(), captureBackup: false });
         if (stRec) { stRec.cogX = 0; stRec.cargoYawDeg = 0; stRec.poseLock = false; }
         if (getPhy()) getPhy()._demoOnSafeOpenPad = false;
         setWeather(params); setOverlays(params);

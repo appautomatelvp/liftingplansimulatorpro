@@ -2,6 +2,8 @@
 import { createAtmosphereTransition, stepAtmosphereTransition } from './DemoTimeLapseSky.js';
 import { createDemoStsAndParabolicRunner } from './DemoStsAndParabolicRunner.js';
 import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../core/UnifiedLiftDatumSolver.js';
+import { clampDemoHookCeilingY, computeSafeDemoLiftEnvelope } from '../../core/demo/FlexibleDemoMotionGuard.js';
+import { createSmoothDemoCogRamp } from './choreography/FlexibleRigDemoStabilizer.js';
 
 const smoothstep = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -41,7 +43,9 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
   }
 
   let horizU = Math.max(0.35, spanX * 0.5);
-  if (beamType === 'none' || beamType === 'basket' || beamType === 'frame') horizU = Math.max(0.35, Math.hypot(spanX * 0.5, spanZ * 0.5));
+  if (beamType === 'none' || beamType === 'basket' || beamType === 'frame' || beamType === 'container_spreader') {
+    horizU = Math.max(0.35, Math.hypot(spanX * 0.5, spanZ * 0.5));
+  }
   const cables = Array.isArray(phy?.cables) ? phy.cables : [];
   const legCables = cables.filter((c) => c && !c.broken && c.role === 'leg');
   const upperCables = cables.filter((c) => c && !c.broken && c.role === 'upper');
@@ -77,8 +81,9 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
 
 export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
   let hoistJob = null, lateralJob = null, weatherRamp = null, atmoJob = null;
+  const cogRamp = createSmoothDemoCogRamp({ getState });
   const parabolicRunner = createDemoStsAndParabolicRunner({ getState, getPhy, getWin, computeTautHookY: computeAdaptiveTautHookY });
-  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; parabolicRunner.cancelAll(); const p = getPhy?.(); if (p) { p.autoHoistActive = false; p.hoistSpeed = 0; } };
+  const cancelAll = () => { hoistJob = null; lateralJob = null; weatherRamp = null; atmoJob = null; cogRamp.cancel(); parabolicRunner.cancelAll(); const p = getPhy?.(); if (p) { p.autoHoistActive = false; p.hoistSpeed = 0; } };
   const startAtmosphereTransition = (opts) => { atmoJob = createAtmosphereTransition(opts); return Boolean(atmoJob); };
 
   const startHoistSCurve = (mode = 'trialLift', { durationSec } = {}) => {
@@ -90,29 +95,23 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
 
     let targetY, duration;
     if (mode === 'pretension') {
-      const safeCapY = tautHookY - 0.04;
+      const safeCapY = clampDemoHookCeilingY(tautHookY - 0.04);
       if (startY > safeCapY + 0.04 && typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') {
         window.relieveCableOverstretch({ rising: false, margin: 0.015 });
       }
-      targetY = Math.max(startY, Math.min(safeCapY, Math.max(startY + 0.12, tautHookY - 0.14)));
+      targetY = clampDemoHookCeilingY(Math.max(startY, Math.min(safeCapY, Math.max(startY + 0.12, tautHookY - 0.14))));
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 3.0;
       phy._setDownActive = false; phy._trialLiftActive = false;
       phy._autoTargetClearanceM = 0; phy.autoHoistActive = true; phy.hoistSpeed = 0;
     } else {
       const curClr = Math.max(0, Number(phy.groundClearance) || 0);
-      let computedTarget = Math.max(startY, tautHookY) + Math.max(0.6, liftOffset - curClr);
-      if (typeof window !== 'undefined' && typeof window.autoPositionHookForLift === 'function' && phy.hoist?.kin) {
-        const prevT = phy.hookTarget.y;
-        window.autoPositionHookForLift(liftOffset);
-        if (Number.isFinite(phy.hookTarget.y) && phy.hookTarget.y > startY + 0.2) computedTarget = Math.max(computedTarget, phy.hookTarget.y);
-        phy.hookTarget.y = prevT;
-      }
-      targetY = computedTarget;
+      const env = computeSafeDemoLiftEnvelope({ tautHookY: Math.max(startY, tautHookY), desiredLiftClearM: Math.max(0.6, liftOffset - curClr) });
+      targetY = env.targetHookY;
       duration = Number(durationSec) > 0.2 ? Number(durationSec) : 5.5;
       if (st) { st.poseLock = false; st.holdCableLength = false; st.heldCableL0 = null; }
       if (typeof window !== 'undefined' && typeof window.relieveCableOverstretch === 'function') window.relieveCableOverstretch({ rising: true, margin: 0.025 });
       phy._setDownActive = false; phy._nhomFreezeSpreader = false;
-      phy._trialLiftActive = false; phy._autoTargetClearanceM = liftOffset;
+      phy._trialLiftActive = false; phy._autoTargetClearanceM = env.effectiveLiftClearM;
       phy.autoHoistActive = true; phy.hoistSpeed = 0; phy._stsPinsSnug = true;
     }
     hoistJob = { mode, startY, targetY, tautHookY, elapsed: 0, duration };
@@ -170,14 +169,18 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     const phy = getPhy?.(), st = getState?.();
     let hoistDelta = 0;
 
+    const livePhysicsActive = Boolean(phy?.hoist?.kin || getWin?.()?.SafeLiftUnifiedPhysics?.isControlling?.());
+    if (phy?._demoPendingSmoothCogZero) { phy._demoPendingSmoothCogZero = false; cogRamp.start(0); }
+    cogRamp.step(safeDt);
+
     if (hoistJob && phy?.hookPos && phy?.hookTarget) {
       hoistJob.elapsed = Math.min(hoistJob.duration, hoistJob.elapsed + safeDt);
       const u = hoistJob.elapsed / Math.max(0.1, hoistJob.duration);
       const prevY = Number(phy.hookTarget.y ?? phy.hookPos.y) || hoistJob.startY;
-      const nextY = hoistJob.startY + (hoistJob.targetY - hoistJob.startY) * smoothstep(u);
+      const nextY = clampDemoHookCeilingY(hoistJob.startY + (hoistJob.targetY - hoistJob.startY) * smoothstep(u));
       hoistDelta = nextY - prevY;
       phy.hookTarget.y = nextY; phy.hoistSpeed = 0; phy.autoHoistActive = true;
-      if (!phy.hoist?.kin) {
+      if (!livePhysicsActive) {
         phy.hookPos.y = nextY;
         if (hoistJob.mode === 'setDown' && phy.cargoPos) {
           phy.cargoPos.y = hoistJob.startCargoY + (hoistJob.targetCargoY - hoistJob.startCargoY) * smoothstep(u);
@@ -197,7 +200,7 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
       const nx = lateralJob.startX + (lateralJob.targetX - lateralJob.startX) * s;
       const nz = lateralJob.startZ + (lateralJob.targetZ - lateralJob.startZ) * s;
       phy.hookTarget.x = nx; phy.hookTarget.z = nz;
-      if (!phy.hoist?.kin) {
+      if (!livePhysicsActive) {
         phy.hookPos.x = nx; phy.hookPos.z = nz;
         if (phy.cargoPos) { phy.cargoPos.x = nx; phy.cargoPos.z = nz; }
       }
@@ -227,7 +230,7 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
   };
 
   return {
-    startHoistSCurve, startLateralTransfer, startPrecisionSetDown,
+    startHoistSCurve, startLateralTransfer, startPrecisionSetDown, startSmoothCogRamp: (cogX) => cogRamp.start(cogX),
     startParabolicTransferCycle: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startParabolicTransferCycle(opts); },
     startStsSpreaderDock: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderDock(opts); },
     startStsSpreaderRelease: (opts) => { hoistJob = null; lateralJob = null; return parabolicRunner.startStsSpreaderRelease(opts); },

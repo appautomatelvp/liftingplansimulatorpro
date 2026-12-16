@@ -40,7 +40,8 @@ export function installUnifiedPhysicsRuntime() {
 
   const getScenarioKey = (s, p) => {
     const q = (v) => Math.round((Number(v) || 0) * 100);
-    return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
+    const cogPart = s?.demoActive ? 'demoCog' : `${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}`;
+    return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${cogPart}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
   };
   const disposeActiveBridge = () => { socketGraph.reset(bridge); transportPhy?.reset?.(); bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
   const ensureToggleBtn = () => { const s = typeof document !== 'undefined' ? document.getElementById('btn-toggle-unified-physics') : null; if (s?.parentElement) s.parentElement.removeChild(s); };
@@ -169,6 +170,7 @@ export function installUnifiedPhysicsRuntime() {
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       syncDynamicFrictionForRapier({ bridge, phy, state });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });
+      if (state.demoActive) applyTrueCogGravityTorque({ bridge, state, phy, dt: frameDt });
       bridge.stepFrame(frameDt);
       projectRapierRopeOverstretch({ bridge, coupler });
       if (state.autonomousSandboxMode) socketGraph.step({ bridge });

@@ -140,7 +140,7 @@ export function createDemoDirector({
   const cycleAudioMode = () => { const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted']; applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]); emitState(); return audioMode; };
   const jumpToChapter = (chapterIndex) => {
     if (!active || !activeChapters[chapterIndex]) return false;
-    const ch = activeChapters[chapterIndex];
+    const ch = activeChapters[chapterIndex]; sceneActions.cancelTransitions?.();
     audio.seek(ch.tSec); nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
     reclaimCameraForNewChapter(chapterIndex); traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
     if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});

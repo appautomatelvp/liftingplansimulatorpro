@@ -10,6 +10,8 @@ import { createChassisLandingDemoBridge } from './choreography/ChassisLandingDem
 import { applyAntiCullAndBounds } from './choreography/DemoPrewarmAndAntiCull.js';
 import { createStsDemoStateRunner } from './choreography/StsDemoStateRunner.js';
 import { isStsDirectRig } from '../../rigging/StsTransformAuthority.js';
+import { clampDemoHookCeilingY, clampParabolicCargoBottomForCeiling } from '../../core/demo/FlexibleDemoMotionGuard.js';
+import { snapshotAndSizeDemoGear, unlockTrailerRigsImmediate } from './choreography/FlexibleRigDemoStabilizer.js';
 
 function getActiveStsSuite(win, phy = null) {
   const b0Grp = phy?.beams?.[0]?.group || null;
@@ -60,18 +62,20 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
     misalignX = 0.11, misalignZ = -0.08, misalignYawDeg = 1.4,
     fromSlot = 'A', toSlot = 'B', onSeatLock = null
   } = {}) => {
-    const st = getState?.(), phy = getPhy?.();
+    const st = getState?.(), phy = getPhy?.(), win = getWin?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     if (isStsDirectRig(st)) {
       cancelAll();
       return stsRunner.startTransfer({ pointA, pointB, arcHeightM, durSec, misalignX, misalignZ, fromSlot, toSlot, onSeatLock });
     }
+    unlockTrailerRigsImmediate({ state: st, phy, win, rigIds: ['A', 'B'] });
+    snapshotAndSizeDemoGear({ state: st, phy, captureBackup: false });
     const H = Number(st?.H) || 2.591;
     const datumMode = resolveLiftDatumMode(st);
     const curHookY = Number(phy.hookPos.y ?? phy.hookTarget.y) || 8.0;
     const curCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : (Number(pointA?.y) || 0);
     const tautHookY = datumMode === 'hook' && typeof computeTautHookY === 'function'
-      ? Math.max(curHookY, computeTautHookY({ state: st, phy })) : curHookY;
+      ? clampDemoHookCeilingY(Math.max(curHookY, computeTautHookY({ state: st, phy }))) : curHookY;
     const hookAboveBottom = datumMode === 'hook'
       ? Math.max(H + 0.55, tautHookY - curCargoBottomY)
       : (H + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
@@ -133,9 +137,13 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
       phy._demoMotionPhase = sample.phase;
       phy._demoCameraPresetOverride = sample.cameraHint;
 
+      const clampedY = clampParabolicCargoBottomForCeiling({
+        sampleY: sample.y, hookAboveBottom: parabolicJob.hookAboveBottom,
+        pointAY: parabolicJob.pointA.y || 0, pointBY: parabolicJob.pointB.y || 0
+      });
       applyHookDrivenMotionStep({
-        state: st, phy, sample, hookAboveBottom: parabolicJob.hookAboveBottom,
-        cargoH: parabolicJob.cargoH, pointBY: parabolicJob.pointB.y || 0
+        state: st, phy, sample: clampedY === sample.y ? sample : { ...sample, y: clampedY },
+        hookAboveBottom: parabolicJob.hookAboveBottom, cargoH: parabolicJob.cargoH, pointBY: parabolicJob.pointB.y || 0
       });
       if (u > 0.04 && !parabolicJob.liftedNotified) {
         parabolicJob.liftedNotified = true;
@@ -151,7 +159,8 @@ export function createDemoStsAndParabolicRunner({ getState, getPhy, getWin, comp
       if (sample.seated && !parabolicJob.seatPlayed) {
         parabolicJob.seatPlayed = true; playSubtleMetalTap(win, true);
         if (parabolicJob.toSlot) win?.__SAFELIFT_TRANSPORT_PHYSICS__?.notifyCargoLoadChange?.(parabolicJob.toSlot, Number(st?.weight) || 24, -0.35);
-        if (typeof parabolicJob.onSeatLock === 'function') parabolicJob.onSeatLock();
+        const seatedLow = (Number(phy.groundClearance) || 0) <= 0.10;
+        if (typeof parabolicJob.onSeatLock === 'function' && seatedLow) parabolicJob.onSeatLock();
       }
       if (u >= 1) {
         phy.autoHoistActive = false; phy._demoCameraPresetOverride = null;
