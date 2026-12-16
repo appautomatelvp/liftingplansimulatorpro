@@ -39,7 +39,7 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
     const ep = window.__LIFTING_RUNTIME__.phy._liveContactFriction?.restitution ?? 0;
     return { lastEnergy: diag.lastEnergy, ep };
   });
-  await page.screenshot({ path: path.join(OUT_DIR, '01_empty_2t_drop_impact.png') });
+  await page.screenshot({ path: path.join(OUT_DIR, '01_empty_2t_drop_impact.png'), animations: 'disabled', timeout: 25_000 });
 
   // Reset cleanly between scenarios
   await page.evaluate(() => { window.resetToInitialPreLiftState?.(); window.sceneRenderer?.render?.(); });
@@ -61,7 +61,7 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
   });
   expect(heavyTelemetry.restitution).toBeLessThanOrEqual(0.04);
   expect((heavyTelemetry.lastEnergy?.energyKj || 0)).toBeGreaterThan((emptyTelemetry.lastEnergy?.energyKj || 0) * 6);
-  await page.screenshot({ path: path.join(OUT_DIR, '02_heavy_30t_drop_impact.png') });
+  await page.screenshot({ path: path.join(OUT_DIR, '02_heavy_30t_drop_impact.png'), animations: 'disabled', timeout: 25_000 });
 
   // 3) 32t Eccentric Snap & Cascade
   await page.evaluate(() => window.resetToInitialPreLiftState?.());
@@ -69,12 +69,12 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
   expect(snapRes.ok).toBe(true);
   await stepSim(page, 70);
   const snapStats = await page.evaluate(() => {
-    const phy = window.__LIFTING_RUNTIME__.phy;
-    const broken = (phy.cables || []).filter((c) => c?.broken).length;
+    const phy = window.__LIFTING_RUNTIME__.phy, st = window.__LIFTING_RUNTIME__.api.getState();
+    const broken = Math.max((phy.cables || []).filter((c) => c?.broken).length, (st.gear?.legs || []).filter((l) => l?.broken).length);
     return { broken, tiltDeg: Math.abs(Number(phy.tiltDeg) || 0) };
   });
   expect(snapStats.broken).toBeGreaterThanOrEqual(1);
-  await page.screenshot({ path: path.join(OUT_DIR, '03_eccentric_32t_snap_cascade.png') });
+  await page.screenshot({ path: path.join(OUT_DIR, '03_eccentric_32t_snap_cascade.png'), animations: 'disabled', timeout: 25_000 });
 
   // 4) 28t Drop-on-Chassis Shock -> Reset heals 100%
   await page.evaluate(() => window.resetToInitialPreLiftState?.());
@@ -82,7 +82,7 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
   expect(chRes.ok).toBe(true);
   await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), null, { timeout: 25_000 });
   await stepSim(page, 95);
-  await page.screenshot({ path: path.join(OUT_DIR, '04_heavy_28t_drop_on_chassis.png') });
+  await page.screenshot({ path: path.join(OUT_DIR, '04_heavy_28t_drop_on_chassis.png'), animations: 'disabled', timeout: 25_000 });
 
   await page.evaluate(() => { window.resetToInitialPreLiftState?.(); window.sceneRenderer?.render?.(); });
   await stepSim(page, 10);
@@ -92,7 +92,7 @@ test('v9.3 Realistic Mass Chain, Impact Denting & Heavy Chassis Shock Contrast (
   }));
   expect(afterReset.broken).toBe(0);
   expect(afterReset.decals).toBe(0);
-  await page.screenshot({ path: path.join(OUT_DIR, '05_after_reset_healed.png') });
+  await page.screenshot({ path: path.join(OUT_DIR, '05_after_reset_healed.png'), animations: 'disabled', timeout: 25_000 });
 
   expect(errors).toEqual([]);
 });

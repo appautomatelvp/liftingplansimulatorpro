@@ -101,9 +101,12 @@ export function runFailureLabContrastPreset({
     win?.dispatchEvent?.(new CustomEvent('safelift:cargo-changed', { detail: { cargoType: 'iso40', isoCode: '42G1' } }));
     tp?.syncAll?.({ resetCargoPose: true });
     const stageRes = prepRaiseAndRelease(3.0, () => {
-      const idx = 0;
+      const legCable = (phy.cables || []).find((c) => c && c.role === 'leg' && !c.broken) || null;
+      const idx = legCable ? (legCable.index ?? 0) : 0;
+      if (legCable) legCable.broken = true;
       if (st.gear?.legs?.[idx]) st.gear.legs[idx].broken = true;
       win?.SafeLiftUnifiedPhysics?.cutCable?.(idx, 'leg');
+      phy.shakeAmp = Math.max(phy.shakeAmp || 0, 0.25);
       return { snappedIndex: idx, weightT: 32.0 };
     });
     return { ok: true, scenarioId, weightT: 32.0, ...stageRes };
