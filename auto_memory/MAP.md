@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 10:35 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 2fdae50 Snapshot 103316122026 (test): truoc khi lam v90-tactical-ui (2 minutes ago)
-Tổng: 836 file, 167342 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 10:51 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 72e5dee feat(v9.0): pha 1 - Maritime Command & Steel design system (15 minutes ago)
+Tổng: 838 file, 167645 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -197,7 +197,7 @@ Tổng: 836 file, 167342 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 119 |  |
+| `src/app/boot.js` | 121 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -732,6 +732,7 @@ Tổng: 836 file, 167342 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/iso_anatomy_inspector.css` | 151 | Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout |
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
 | `src/styles/tablet.css` | 90 | Tối ưu giao diện cảm ứng, chống mất nút/bảng điều khiển trên iPad & Tablet Android (>= 4GB RAM) |
+| `src/styles/tactical_panels_v9.css` | 134 | Tinh gọn 6 Tab (Sub-Card, Accordion, Slider), Popover đồng nhất & Tactile Dock/HUD v9.0 (< 220 dòng) |
 | `src/styles/tactical_ui_v9.css` | 232 | Hệ thống Design System "Maritime Command & Steel" v9.0 cho /app/ (Dark Command & Light Blueprint, WCAG AA >= 4.5:1, 60 FPS) |
 | `src/styles/ui_design_tokens_v85.css` | 220 | Bộ Design Tokens v8.5 đồng nhất kích thước nút (32px Top / 28px Dock) & tương phản WCAG AA (>=4.5:1) trên cả Dark Studio và Light CAD |
 | `src/styles/unified_popup_system.css` | 227 | Hệ thống token và chuẩn kích thước thống nhất cho toàn bộ Popup, Modal, Popover, Inspector và Drawer 3D (Dark Studio + Light CAD, SafeLift3D v4.0 Pha 1) |
@@ -780,6 +781,7 @@ Tổng: 836 file, 167342 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/services/index.js` | 48 |  |
 | `src/ui/SmartRiggingDockController.js` | 219 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
+| `src/ui/TabVisualPolishV9.js` | 167 | Điều phối phân cấp Sub-Card 6 Tab, Accordion đóng gọn Tab 1/4/6, chấm LED 6px & vạch Telemetry HUD v9.0 (< 180 dòng) |
 | `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |

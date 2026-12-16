@@ -29,6 +29,7 @@ import { initSmartRiggingDockController } from '../ui/SmartRiggingDockController
 import { initTrailerTwistlockQuickBar } from '../ui/TrailerTwistlockQuickBar.js';
 import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
 import { initContextualControlConsolidator } from '../ui/ContextualControlConsolidator.js';
+import { initTabVisualPolishV9 } from '../ui/TabVisualPolishV9.js';
 import '../styles/tactical_ui_v9.css';
 import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
@@ -112,6 +113,7 @@ export function bootApp(options = {}) {
     runtime.destructionFx = initStructuredDestructionCoordinator({ runtime, win: window });
     runtime.failureLab = initFailureLabQuickPopover(document, window);
     runtime.uiConsolidator = initContextualControlConsolidator(document, window);
+    runtime.tabPolishV9 = initTabVisualPolishV9(document, window);
   }
 
   runtime.emit('app:booted', { runtime });
