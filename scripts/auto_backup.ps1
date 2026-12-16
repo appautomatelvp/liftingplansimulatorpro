@@ -93,6 +93,7 @@ if ($Current -eq "main" -or $Current -eq "master" -or [string]::IsNullOrEmpty($C
 $dirty = git status --porcelain 2>$null
 if ($dirty) {
     git add -A 2>$null
+    . (Join-Path $PSScriptRoot "lib\physics_report_commit_guard.ps1"); [void](Invoke-PhysicsReportCommitGuard)
     git commit -m "Snapshot ${Stamp} (${CleanMode}): truoc khi lam ${CleanFeature}" 2>$null | Out-Null
 }
 $ErrorActionPreference = $prevEAP

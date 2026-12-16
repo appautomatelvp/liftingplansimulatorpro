@@ -57,8 +57,10 @@ function Invoke-Gate([string]$GateName, [bool]$Condition, [string]$SkipReason, [
     $code = $LASTEXITCODE
     if ($null -eq $code) { $code = 0 }
     if ($code -ne 0) {
-        Write-Host "FAIL [$GateName] (${sec}s, exit $code)" -ForegroundColor Red
-        $Results.Add([pscustomobject]@{ Gate = $GateName; Status = "FAIL"; Time = "${sec}s"; Note = "Exit code $code" })
+        # exit 2 = INCONCLUSIVE (cổng hiệu năng không kết luận được do môi trường) — vẫn tính là KHÔNG ĐẠT, nhưng ghi rõ nhãn
+        $st = if ($code -eq 2) { "INCONCLUSIVE" } else { "FAIL" }
+        Write-Host "$st [$GateName] (${sec}s, exit $code)" -ForegroundColor Red
+        $Results.Add([pscustomobject]@{ Gate = $GateName; Status = $st; Time = "${sec}s"; Note = "Exit code $code" })
         $script:FailCount++
         return $false
     }

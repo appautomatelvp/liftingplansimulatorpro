@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 12:28 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 4fc2fa2 feat(v9.0): pha 3 - sync public theme, surface VN-time lighting & fix input contrast (84 minutes ago)
-Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 12:41 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 6c93ad8 chore(v9.0): checkpoint truoc pha 0.1b (bao cao PASS 4fc2fa2, AAA 0 vi pham) (14 minutes ago)
+Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -123,7 +123,7 @@ Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `gallery/index.html` | 37 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
-| `package.json` | 47 |  |
+| `package.json` | 49 |  |
 | `playwright.auth.config.js` | 28 |  |
 | `playwright.config.js` | 49 | Cấu hình Playwright tối ưu Intel Arc GPU (Local 4 workers song song @ 1920x1080) & fallback SwiftShader an toàn cho CI |
 | `postcss.config.js` | 6 |  |
@@ -135,7 +135,7 @@ Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/aaa_defect_reporter.mjs` | 95 | Tự sinh báo cáo lỗi 3D & vật lý AAA (auto_memory/AAA_DEFECT_REPORT.md) kèm ảnh 1920x1080, file nghi phạm & kế hoạch sửa lỗi từng bước |
 | `scripts/architecture-gate.mjs` | 45 |  |
 | `scripts/audit-container-glbs.mjs` | 138 | Script kiểm toán nhị phân trực tiếp 46 file .glb Container ISO v8.0 (Box3 thực tế, trục dài, minY, deckTopY, vật liệu & quét thương hiệu thứ 3) |
-| `scripts/auto_backup.ps1` | 103 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
+| `scripts/auto_backup.ps1` | 104 | BACKUP KÉP: ZIP (HHmmddMMyyyy) + NHÁNH GIT NHÁP — chạy TRƯỚC khi nhờ AI làm việc lớn |
 | `scripts/auto_canvas_blueprint.ps1` | 238 | Tự động tạo/cập nhật auto_memory/CANVAS_BRIDGE_BLUEPRINT.md và xuất 1 file kéo thả duy nhất _canvas_modules/READY_FOR_GEMINI_WEB.md (< 15 KB, đã che sạch email/tài khoản cá nhân) cho Gemini Web Canvas |
 | `scripts/auto_check.ps1` | 310 | KIỂM TRA SỨC KHỎE DỰ ÁN V8.2 (AI chạy cuối mỗi việc). Chỉ ĐỌC, không sửa gì. |
 | `scripts/auto_cloud.ps1` | 305 | KIỂM TRA & LIÊN KẾT TÀI KHOẢN CLOUD CỦA THƯ MỤC DỰ ÁN (CHỐNG PUSH / DEPLOY NHẦM NICK) |
@@ -146,7 +146,7 @@ Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/auto_map.ps1` | 166 | SINH BẢN ĐỒ DỰ ÁN: auto_memory/MAP.md  (cây file + số dòng + mục đích + file LOCKED) |
 | `scripts/auto_sync_brain.ps1` | 282 | Tự động đồng bộ ảnh chụp dự án (AUTO_SNAPSHOT), brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai mỗi khi git commit (fail-safe tuyệt đối, không bao giờ làm lỗi commit) |
 | `scripts/auto_sync_brain.sh` | 88 | Đồng bộ auto_memory/brain_outbox.md & kit_proposals.md sang Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux, fail-safe luôn exit 0) |
-| `scripts/auto_verify.ps1` | 150 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E 4 workers @ 1080p) kèm % + ETA & âm báo beep |
+| `scripts/auto_verify.ps1` | 152 | Chạy chuỗi cổng kiểm chứng tự động (Health -> Architecture -> Unit/Golden Test -> Build -> Dist -> E2E 4 workers @ 1080p) kèm % + ETA & âm báo beep |
 | `scripts/bake_fleet_parts_helper.mjs` | 62 | Nướng compound collider đa thành phần chuẩn SI (deck theo deckY, headboard, rear bogie, landing gear, cab/chassis/wheels) cho 18 Đầu kéo + 32 Rơ-moóc + 3 OHF nén Meshopt (xóa 50 cảnh báo 1-box thô) |
 | `scripts/bake_physics_colliders.mjs` | 244 | Script nướng Compound-Box Colliders offline theo từng node động từ 99 file .glb thật (46 Container ISO, 18 Đầu kéo, 32 Rơ-moóc, 3 OHF) -> src/content/physics_contracts/*.json |
 | `scripts/capture-cargo-thumbs.mjs` | 205 | Chụp ảnh tĩnh 2D góc chéo 3/4 (640x400 PNG) chuẩn studio trực tiếp từ 23 khối kiện hàng 3D thật (15 nhóm Container ISO + 8 Hàng Dự Án) cho Cẩm nang 2D |
@@ -156,21 +156,31 @@ Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `scripts/check-dist.mjs` | 29 |  |
 | `scripts/generate_port_assets.js` | 477 |  ⚠️>300 |
 | `scripts/generate-sitemap.mjs` | 55 | Tự sinh file public/sitemap.xml chuẩn Google/Bing kèm cặp đa ngôn ngữ hreflang (en/vi) cho toàn bộ trang SEO của safelift3d.com |
+| `scripts/lib/physics_report_commit_guard.ps1` | 27 | Chặn commit auto_memory/physics_report.md khi báo cáo KHÔNG PASS hoặc không sinh trên đúng commit HEAD (chống commit báo cáo FAIL/cũ vào snapshot) — chỉ bỏ khỏi vùng stage, KHÔNG xóa file |
 | `scripts/link-second-brain.ps1` | 271 | Khởi tạo & nối Kho Trung Tâm Bộ Não Thứ Hai (Obsidian-ready) vào dự án hiện tại bằng Directory Junction (không cần Admin), cập nhật .gitignore và cài Git post-commit hook |
 | `scripts/link-second-brain.sh` | 156 | Khởi tạo & nối Kho Trung Tâm Bộ Não Thứ Hai (macOS/Linux symlink), cập nhật .gitignore và cài Git post-commit hook |
 | `scripts/manual_ban_giao.ps1` | 234 | ĐÓNG GÓI BÀN GIAO SẠCH CHO KHÁCH HÀNG (CHỐNG LỘ BỘ KIT, NICK CLOUD, ĐƯỜNG DẪN NỘI BỘ) |
-| `scripts/manual_chot_ban.ps1` | 57 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
+| `scripts/manual_chot_ban.ps1` | 59 | CHỐT TÍNH NĂNG: commit nhánh nháp -> gộp về nhánh chính (main/master) -> gắn tag "stable-..." |
 | `scripts/manual_sync_brain_git.ps1` | 122 | Sao lưu thủ công có kiểm duyệt (Cỗ máy thời gian Git) cho Kho Trung Tâm Bộ Não Thứ Hai (hiển thị diff -> hỏi xác nhận Y/N -> commit & push GitHub Private Repo) |
 | `scripts/merge_v73_audit.mjs` | 114 | Gom 3 shard JSON (group_A/B/C) kiểm toán v7.3 thành 1 báo cáo duy nhất auto_memory/REALITY_3D_AUDIT_V73.md (báo lỗi đỏ nếu thiếu bất kỳ nhóm nào) |
 | `scripts/new_physics_feature.mjs` | 128 | Generator khung chuẩn cho tính năng vật lý mới (npm run new:physics-feature <ten> [--dry-run]) tự sinh Physics Contract JSON + L1 Contact Test + L2 Replay Test < 120L/file |
+| `scripts/perf/heavy_perf_gate.mjs` | 74 | Điều phối cổng hiệu năng cảnh nặng: định danh máy + baseline calib + warm-up + trung vị N=5 lượt + phán quyết PASS/FAIL/INCONCLUSIVE + đếm INCONCLUSIVE liên tiếp + ghi đè thủ công có log (ngưỡng giữ nguyên 4.0 ms) |
+| `scripts/perf/perf_baseline.json` | 16 |  |
+| `scripts/perf/perf_env_probe.mjs` | 134 | Thăm dò môi trường đo hiệu năng: định danh máy (CPU, power plan, sạc/pin), vòng tính chuẩn (calib) phát hiện máy chậm/bận, % CPU tiến trình khác, và baseline calib theo khóa {CPU, power plan} |
+| `scripts/perf/perf_gate_state.mjs` | 44 | Lưu trạng thái cổng hiệu năng giữa các lần chạy (đếm INCONCLUSIVE liên tiếp theo commit) và ghi nhật ký MỌI lần ghi đè thủ công vào auto_memory/PERF_GATE_OVERRIDES.md |
+| `scripts/perf/perf_measure_harness.mjs` | 57 | Khung đo lặp chuẩn cho cổng hiệu năng: warm-up cấp tiến trình (bỏ kết quả) + N lượt độc lập, đo calib trước/sau mỗi lượt, trả p95/calib từng lượt để phán quyết |
+| `scripts/perf/perf_verdict.mjs` | 86 | Logic thuần (0 IO) phán quyết cổng hiệu năng PASS / FAIL / INCONCLUSIVE từ N lượt đo p95 + tỉ số calib môi trường; KHÔNG đổi ngưỡng 4.0 ms |
+| `scripts/perf/physics_report_writer.mjs` | 71 | Dựng nội dung auto_memory/physics_report.md: đầu báo cáo ghi commit + trạng thái cổng (dòng máy đọc được cho guard chống commit báo cáo FAIL/cũ) + máy/power plan/sạc/calib/N + bảng N lượt; Chromium KHÔNG thuộc báo cáo này |
 | `scripts/physics-contract-gate.mjs` | 82 | Cổng kiểm định CI Physics Contract (P6): kiểm tra đủ 100% 46 ISO + 18 Đầu kéo + 32 Rơ-moóc + 3 OHF + 7 Project Cargo, khớp sha256 .glb sống, COM trong hộp bao, sai lệch collider <= 5% & 0 thương hiệu thứ 3 |
 | `scripts/playwright_progress_reporter.mjs` | 118 | Custom Playwright Progress Reporter non-TTY (in thanh % + ETA theo thời gian thực & gom shard AAA JSON thành 1 báo cáo AAA_DEFECT_REPORT.md tại main process) |
 | `scripts/replay_physics_case.mjs` | 123 | Công cụ tái hiện tất định 1 chạm (npm run replay <id>) chạy lại đúng kịch bản/seed trên Headless Rapier3D (1/60s, substeps=8), in mốc khung hình & lưu trace artifacts/physics_replays/<id>.json |
-| `scripts/run_physics_gate.mjs` | 105 | Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Auto-Expanding Covering-Array + Performance Budget p95 <= 4.0ms/frame + xuất auto_memory/physics_report.md |
+| `scripts/run_perf_browser.mjs` | 62 | npm run test:perf:browser — đo LẠI FPS Chromium 1920×1080 (workers=1) mỗi lần chạy, so với baseline 52.2 FPS avg / p5 29.9 FPS ở chế độ THEO DÕI (không chặn); JSON cũ hơn lúc bắt đầu → "CHƯA ĐO", không bao giờ chép số cũ |
+| `scripts/run_physics_gate.mjs` | 74 | Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Covering-Array + Cổng hiệu năng p95 <= 4.0ms/frame (warm-up + trung vị N=5 + calib, PASS/FAIL/INCONCLUSIVE, exit 0/1/2) + xuất auto_memory/physics_report.md |
 | `scripts/sync_claude_gemini_pack.ps1` | 211 | Đồng bộ tự động bộ hồ sơ ngữ cảnh sạch auto_memory/GEMINI_CLAUDE_*.md (03_CODEBASE_ARCHITECTURE_MAP, 04_CURRENT_STATUS_AND_AUDIT_RESULTS, 05_FULL_3D_ASSET_CATALOG_REFERENCE) kèm bộ lọc che PII/Cloud cá nhân cho Gemini, Claude & Cursor ngoài |
 | `scripts/sync_v50_3d_assets.mjs` | 224 | Giải nén, nén chuẩn Meshopt+WebP (bảo toàn 100% hình học SI) 63 file GLB (STS/Trailer/Tractor) & sinh catalog SI sạch thương hiệu |
 | `scripts/v80_contact_sheet_builder.mjs` | 118 | Gom shard JSON từ 4 worker Chaos Fuzzer v8.0 -> xuất báo cáo auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (BEFORE vs AFTER + Holdout) & lưới ảnh 1920x1080 contact_sheet.html |
 | `scripts/v82_heavy_scene_benchmark.mjs` | 111 | Benchmark hiệu năng cảnh nặng nhất Pha 5F (2 rơ-moóc + 2 đầu kéo + dầm H-Beam + cáp XPBD + 20 mảnh ván gỗ vỡ + 2 container chồng tầng, 180 frames @ 1/60s, substeps=8, ngân sách p95 <= 4.0ms/frame) |
+| `scripts/v90_fuzzer_compare.mjs` | 100 | Đối chiếu Chaos Fuzzer trên HEAD với mốc FINAL_V82 (từng seed: đổi trạng thái, độ xuyên max, số mẫu U1/U3) + bảng riêng các ca theo dõi; ghi mục có commit hash vào auto_memory/CHAOS_PHYSICS_AUDIT_V80.md (không đụng các mục cũ) |
 | `scripts/vitest_progress_reporter.mjs` | 119 | Custom Vitest Progress Reporter tương thích non-TTY (in thanh % + ETA từng mốc 1.5s & Top 5 file test chậm nhất cuối phiên) |
 | `src/academy/academy.css` | 199 | Giao diện tràn màn hình Edge-to-Edge cho Cẩm Nang Học Thuật 2D & 3D Công Khai SafeLift3D |
 | `src/academy/academy_3d_param_ui.js` | 170 | Dựng và gắn sự kiện hộp điều khiển thống nhất trong Modal 3D Cẩm nang: Trọng lượng, Có hàng/Rỗng, Vách/Bạt/Thanh ngang, OOG 5 chiều độc lập (Flat Rack/Platform) & Open Top OOG |
@@ -848,6 +858,7 @@ Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/localized_hardware_stress.test.js` | 88 |  |
 | `test/mission_tagline_obstacles.test.js` | 82 | Golden Test kiểm chứng Lộ trình A→B (S-Curve + Target Yaw), An toàn Dây mồi Tagline (Line of Fire) & Khoảng hở Vật cản Hàng hải |
 | `test/ortho_camera_and_theme_toggle.test.js` | 98 | Kiểm thử chuyển đổi 3D Perspective <-> 2D Orthographic, resize chuẩn và đổi nhanh 1 chạm Dark Studio <-> Light CAD Sheet |
+| `test/perf_verdict.test.js` | 146 | Kiểm chứng cổng hiệu năng PASS/FAIL/INCONCLUSIVE: bảng luật thuần + 2 bài ĐỘT BIẾN bắt buộc — (i) chèn chi phí giả ~3 ms/khung phải ra FAIL, (ii) ép CPU bận thật phải ra INCONCLUSIVE (không PASS, không FAIL) |
 | `test/performance_idle_and_ram.test.js` | 173 | Bộ test hồi quy chống nặng máy/hú quạt: 60 FPS cap + Smart Idle Sleep, Shadow Freeze + nhận diện iGPU Intel Arc, cache góc mặt đất, cache cáp chùng, Lazy PBR & hoãn Rapier3D WASM khi rảnh |
 | `test/phase1_core_safety.test.js` | 208 |  |
 | `test/physics_destruction.test.js` | 69 |  |

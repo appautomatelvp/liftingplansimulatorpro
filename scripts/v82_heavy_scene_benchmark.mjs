@@ -6,10 +6,12 @@ import { createTransportMultibodyController } from '../src/rigging/TransportMult
 import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
 import { createTwistlockInterlockState } from '../src/core/TrailerTwistlockInterlock.js';
 import { configureIndustrialRigidContactSolver, buildHBeamCrossColliders } from '../src/core/ProductionColliderBuilder.js';
+import { summarizeFrameSamples, spinWallClockMs } from './perf/perf_measure_harness.mjs';
 
 export const HEAVY_BENCH_BUDGET_P95_MS = 4.0;
 
-export async function runHeavyScenePerformanceBenchmark({ frames = 180, substeps = 8 } = {}) {
+// injectFrameCostMs: CHỈ dùng cho bài đột biến (chèn chi phí giả mỗi khung để chứng minh cổng bắt được hồi quy); mặc định 0.
+export async function runHeavyScenePerformanceBenchmark({ frames = 180, substeps = 8, injectFrameCostMs = 0 } = {}) {
   const bridge = await new RiggingMultibodyBridge({ fixedDt: 1 / 60, substeps }).init();
   try {
     configureIndustrialRigidContactSolver(bridge);
@@ -93,16 +95,14 @@ export async function runHeavyScenePerformanceBenchmark({ frames = 180, substeps
       bridge.stepFrame(1 / 60);
       transport.stepAndSync({ bridge, state, phy: {}, dt: 1 / 60, interlockOverride: il });
       coupler.syncXpbdVisuals(1 / 60, { collide: drapeCollider, iterations: 6 });
+      if (injectFrameCostMs > 0) spinWallClockMs(injectFrameCostMs);
       samples.push(performance.now() - t0);
     }
-    samples.sort((a, b) => a - b);
-    const p50 = +samples[Math.floor(samples.length * 0.50)].toFixed(3);
-    const p95 = +samples[Math.floor(samples.length * 0.95)].toFixed(3);
-    const maxMs = +samples[samples.length - 1].toFixed(3);
+    const { p50, p95, maxMs } = summarizeFrameSamples(samples);
     return {
       pass: p95 <= HEAVY_BENCH_BUDGET_P95_MS,
       p50, p95, maxMs,
-      frames, substeps,
+      frames, substeps, injectFrameCostMs,
       bodies: bridge.bodyIds.size,
       joints: bridge.backend.joints.size,
       description: '2 trailers + 2 tractors + H-Beam + 6 XPBD cables + 20 shattered crate planks + 2 stacked containers'

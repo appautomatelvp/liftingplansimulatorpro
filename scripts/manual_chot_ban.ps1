@@ -7,6 +7,7 @@
 param ([string]$Message = "Chot tinh nang")
 
 $ErrorActionPreference = "Continue"
+. (Join-Path $PSScriptRoot "lib\physics_report_commit_guard.ps1")
 if (-not (Test-Path (Join-Path (Get-Location).Path ".git"))) {
     Write-Host "DỪNG: Thư mục hiện tại chưa có Git (.git)." -ForegroundColor Red
     exit 1
@@ -20,7 +21,7 @@ $Branch = (git branch --show-current)
 if (-not $BaseBranch) {
     Write-Host "Dự án chưa có nhánh 'main' hay 'master' (đang ở '$Branch')." -ForegroundColor Yellow
     $dirty = git status --porcelain 2>$null
-    if ($dirty) { git add -A; git commit -m $Message | Out-Null }
+    if ($dirty) { git add -A; [void](Invoke-PhysicsReportCommitGuard); git commit -m $Message | Out-Null }
     $Tag = "stable-$(Get-Date -Format 'yyyyMMdd-HHmm')"
     git tag $Tag
     Write-Host "Đã commit & gắn tag '$Tag' ngay trên nhánh hiện tại '$Branch'." -ForegroundColor Green
@@ -29,7 +30,7 @@ if (-not $BaseBranch) {
 
 if ($Branch -eq $BaseBranch) {
     $dirty = git status --porcelain 2>$null
-    if ($dirty) { git add -A; git commit -m $Message | Out-Null }
+    if ($dirty) { git add -A; [void](Invoke-PhysicsReportCommitGuard); git commit -m $Message | Out-Null }
     $Tag = "stable-$(Get-Date -Format 'yyyyMMdd-HHmm')"
     git tag $Tag
     Write-Host "Đang ở nhánh chính '$BaseBranch'. Đã gắn tag: $Tag" -ForegroundColor Green
@@ -40,6 +41,7 @@ if ($Branch -eq $BaseBranch) {
 $dirty = git status --porcelain 2>$null
 if ($dirty) {
     git add -A 2>$null
+    [void](Invoke-PhysicsReportCommitGuard)
     git commit -m $Message 2>$null | Out-Null
 }
 
