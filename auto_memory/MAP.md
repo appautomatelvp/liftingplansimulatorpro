@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:39 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 411cf79 Merge feat/safelift3d-v8-8-fullwidth-ux-stencil-story into main (SafeLift3D v8.8) (25 minutes ago)
-Tổng: 834 file, 167062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 09:44 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 90ca336 Snapshot 093916122026 (test): truoc khi lam v89-ip-clean (5 minutes ago)
+Tổng: 835 file, 167131 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -257,6 +257,7 @@ Tổng: 834 file, 167062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/MaritimeTagRandomizer.js` | 179 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho đủ 35/35 Container ISO + ánh xạ bắt buộc mã 4 số UN theo nhóm IMDG (0 bảng UN cam trống, 0 DOM/Three.js) |
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
 | `src/core/NeutralBrandAliases.js` | 77 | Bảng ánh xạ tương thích ngược từ ID cũ có tên thương hiệu sang mã kỹ thuật trung tính SafeLift3D 3.0 (không làm hỏng phương án lưu cũ) |
+| `src/core/NeutralStandardsLabels.js` | 69 | Bảng ánh xạ nhãn quy tắc tham khảo trung tính (0% tên tiêu chuẩn thương mại có bản quyền, giữ chuẩn container ISO 668/6346/1161/IMDG) |
 | `src/core/OhfSpecs.js` | 91 | Nguồn chân lý thuần SI (0 DOM/Three.js) cho 3 mẫu Khung Nâng Quá Khổ OHF (Over-Height Frame 20ft/40ft/45ft) gắn dưới Ngáng cẩu STS Spreader |
 | `src/core/PerTrailerContactForceSolver.js` | 233 | Bộ giải lực tiếp xúc 4 góc gù & quản lý hệ treo 3-DOF độc lập tuyệt đối cho từng rơ-moóc Xe A / Xe B chuẩn SI (0 DOM/Three.js) |
 | `src/core/PhysicalCableSolver.js` | 199 |  🔒 |
