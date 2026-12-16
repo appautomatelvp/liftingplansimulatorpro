@@ -1,38 +1,38 @@
 # 04 — TRẠNG THÁI HIỆN TẠI, KẾT QUẢ KIỂM ĐỊNH THỰC TẾ & TỒN ĐỌNG
 
-- **Ngày xuất:** 2026-12-16 09:12
-- **Nhánh làm việc:** `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (commit gốc gần nhất: `d4ab01f`)
+- **Ngày xuất:** 2026-12-16 12:47
+- **Nhánh làm việc:** `feat/safelift3d-v9-0-tactical-ui` (commit gốc gần nhất: `cf62db8`)
 - **Trạng thái `[LOCK-01..06]`:** `LOCK_DIFF_FILES = 0` (0 chạm vùng khóa)
-- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (116/116 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
+- **Trạng thái Cổng kiểm chứng:** `./scripts/auto_verify.ps1` **5/5 PASS** (117/117 Vitest + `architecture:gate` + `vite build` + `check:dist`) | `npm run test:aaa` **4/4 PASS (0 vi phạm / 15 luật)**.
 
 ## 1. Tóm tắt Mốc Kế hoạch Hiện tại (`PLAN.md`)
-# SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
+# SafeLift3D v9.0 — Pure UI/UX & Visual Design Overhaul (Tactical Industrial Sim)
 
-- **STATUS:** `DONE (AWAITING FOUNDER REVIEW OF artifacts/v88_brand_ux_audit/ BEFORE MERGING main)` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story` (từ `feat/safelift3d-v8-6-beat-synced-cinema-demo`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
-  - [x] **Pha 1 — Full-Viewport Industrial UX & Tinh gọn nội dung:** Fluid edge-to-edge `.wrap` (`max-width: none; padding-inline: clamp(16px, 2.2vw, 36px)`), Full-Bleed Command Hero trên `index.html` & `vi/index.html`, lưới thích ứng tràn màn hình, tinh gọn toàn bộ trang công khai, mở rộng Phòng Lab 3D STS (`calc(100vh - 110px)`, `min-height: 680px`, viewport `>= 78%`).
-  - [x] **Pha 2 — Hiển thị trực quan 6 dòng Ngáng STS 3D ngay từ đầu:** Chụp 6 ảnh studio 3/4 `public/images/sts-thumbs/*.png` qua `scripts/capture-sts-thumbs.mjs` (`70L`); tách `src/academy/academy_sts_overview_cards.js` (`81L`) hiển thị ngay lưới 6 ngáng STS 3D trên màn hình đầu `/academy/` & `/vi/cam-nang/` (bấm thẻ mở thẳng Lab 3D đúng dòng STS + visual strip 6 ảnh chuyển tức thì, dọn sạch VRAM).
-  - [x] **Pha 3 — Giới thiệu tác giả tự nhiên, khiêm tốn & đồng bộ SEO/GEO:** Gỡ sạch `E-E-A-T` khỏi UI và gỡ sạch `CMIT` khỏi mọi file (chỉ dùng khu vực cảng nước sâu Cái Mép, Việt Nam); đặt section tràn ngang ngay trên Footer ở Trang chủ, thẻ gọn ở Cẩm nang, credit 1 dòng ở Công cụ & Thư viện mẫu; đồng bộ `src/seo/geo_structured_data.js` và `public/llms.txt` (0% PII).
-  - [x] **Pha 4 — Painted-On 3D Stencil & Corner Signature:** Nâng cấp `src/graphics/BrandDecalHelper.js` (`218L`) sang chữ sơn phun nền trong suốt 100% (`SAFELIFT3D.COM · LE VIET PHUONG` / mini `SAFELIFT3D.COM`), `transparent: true`, `depthWrite: false`, `polygonOffset: true`, `userData.isDecal = true; userData.ignorePhysicsCollision = true`, 0% PII; bổ sung dòng ký tên góc dưới-phải tinh tế (`SafeLift3D.com · Le Viet Phuong`) trên `/app/` & Tab 3 `/academy/`.
-  - [x] **Pha 5 — Cập nhật Test, Kiểm chứng toàn diện & Ảnh nghiệm thu `1920×1080`:** `./scripts/auto_verify.ps1` **6/6 PASS (`116/116` Vitest, `44/44` L0–L4, `p95=2.899ms`, Build & Dist Hygiene)**, `npm run test:aaa` **4/4 PASS (`0` vi phạm / 15 luật)**, `e2e` v61 + SEO **8/8 PASS**, `LOCK_DIFF = 0`, xuất 5 ảnh `1920×1080` vào `artifacts/v88_brand_ux_audit/`.
+- **STATUS:** `DONE (AWAITING FOUNDER APPROVAL BEFORE MERGING main)` — Nhánh `feat/safelift3d-v9-0-tactical-ui` (từ `v8.9`), **`[LOCK-01..06]` KHÓA CỨNG (`V90_VS_V89_LOCK_DIFF = 0`)**, **0 thêm tính năng mới, 0 chạm `src/core/` & `src/rigging/`**:
+  - [x] **Pha 1 — Design System "Maritime Command & Steel" (`src/styles/tactical_ui_v9.css` `226L < 230L` + hook 1 dòng `boot.js`):** Áp bảng màu Dark Command (`#0B111A`, `rgba(15,23,36,0.82)`, `blur(12px)`, Safety Amber `#F59E0B`, Radar Cyan `#38BDF8`, Safe `#10B981`, Danger `#EF4444`) & Light Blueprint (`#EEF2F6`, `rgba(255,255,255,0.92)`, `#D97706`, `#0284C7`), chuẩn hóa typography (`11px` uppercase `#94A3B8`, `12.5px` label, `tabular-nums` monospace), chuẩn bo góc (`12/10/7/999px`), giữ 60 FPS & WCAG AA `>= 4.5:1`. **Đã kiểm chứng thực tế `v85` E2E PASS + 2 ảnh `pha1_*.png`.**
+  - [x] **Pha 2 — Tinh gọn 6 Tab, Pop-up & Thanh Điều Khiển (`src/styles/tactical_panels_v9.css` `148L < 220L` + `src/ui/TabVisualPolishV9.js` `151L < 180L`):** Sub-Card có khoảng thở trong 6 Tab, gom nhóm tinh chỉnh sâu (Tab 1/4/6) vào `<details>` đóng gọn mặc định, slider mượt, vá nền input số Tab 1, Popover kính mờ đồng nhất (`max-width: 340px`, `140ms`), Top Bar/Dock tactile LED 6px, Telemetry Card vạch trạng thái trên HUD 3×2. **Đã kiểm chứng thực tế `v85` + `safelift3d_v4_aaa` + `safelift3d_32_iso_library` E2E PASS.**
+  - [x] **Pha 3 — Đồng bộ Trang Công Khai, Hiện rõ Ánh sáng Giờ VN & Nghiệm Thu `1920×1080`:** Đồng bộ token `#0B111A / #F59E0B / #38BDF8` sang `src/seo/landing.css`, `src/academy/academy.css`, `src/academy/academy_sts_lab.css`; hiện rõ nút `🌤️ Giờ VN & Đồ Họa` trong `ContextualControlConsolidator.js` và nút 1 chạm `🌤️ Màu & Ánh Sáng Giờ Việt Nam (Thực tế)` trong `VisualContrastPopover.js`; PASS toàn bộ `116/116` Vitest (`645/645`), `16/16` Playwright E2E, `test:aaa` (`0 violations`), Build + Dist Hygiene + bộ ảnh `artifacts/v90_ui_polish_audit/01..05`. **DỪNG chờ Founder duyệt trước khi merge `main`.**
 
 ---
 
-## (Lưu trữ mốc trước) SafeLift3D v8.6 — Zero-Lag Beat-Synced Adaptive Cinema Demo
+## (Lưu trữ mốc trước) SafeLift3D v8.8 — Full-Viewport Industrial UX, Painted-On 3D Stencil, Instant STS Showcase & Human-First Story
+
+- **STATUS:** `MERGED TO main · TAG stable-v8.8-fullwidth-ux-stencil-story · LIVE safelift3d.com` — Nhánh `feat/safelift3d-v8-8-fullwidth-ux-stencil-story`, **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF = 0`)**:
 
 ## 2. Báo cáo Watchdog 15 Luật (`AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-16 02:10:41
+- **Thời điểm kiểm định:** 2026-12-16 05:46:11
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
 ## 1. Tổng hợp Kịch bản Thực chiến
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
-| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 370 | 0 | ✅ PASS |
+| 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 352 | 0 | ✅ PASS |
 | 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 75 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 44 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 116 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 46 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 115 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.
@@ -127,6 +127,64 @@ Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable 
 | #222 | 45G1 | STS_Direct | tipper_40ft | `free_drop_35m` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 | #223 | crate | Bridle_Sling | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ FAIL | 2 | 0 | 0 | 0 | AAA-U1: pen=32.7mm (cargo_shell×14_flatbed_standard_40ft_3axle_2_deck_f) | `npm run replay seed-223` |
 | #224 | 22G1 | Bridle_Sling | none | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
+
+<!-- V90_HEAD_COMPARE:START -->
+## 5. Đối chiếu Chaos Fuzzer trên HEAD `6c93ad8` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
+
+- **Commit đo:** `6c93ad8` (src/ sạch) · **Ngày:** 2026-12-16T05:41:26.420Z · **Lượt HEAD:** `V90_HEAD_6c93ad8` + chạy lại `V90_HEAD_6c93ad8_R2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
+- **Tổng hợp:** FINAL_V82 `21/24` PASS (U1: 2 seed/140 mẫu · U3: 2 seed/32 mẫu) → HEAD `13/24` PASS (U1: 10 seed/363 mẫu · U3: 1 seed/3 mẫu)
+- **Đổi trạng thái:** #1 🔴 xanh→đỏ, #5 🔴 xanh→đỏ, #8 🔴 xanh→đỏ, #9 🔴 xanh→đỏ, #10 🔴 xanh→đỏ, #12 🔴 xanh→đỏ, #19 🔴 xanh→đỏ, #21 🔴 xanh→đỏ
+- **Tất định HEAD (chạy 2 lần):** 0/24 seed lệch
+- **Pairwise L3.2 (headless):** L3.2: 30/30 ca chạy thật PASS (L3.1 phủ 100% 2-wise, L3.3 holdout 6/6 PASS). 25/55 ca mở rộng (transformer, car, coil, machinery, boat) KHÔNG có mô hình headless nên chưa từng được chạy — con số 55/55 PASS trong báo cáo cũ là số ca được sinh ra, không phải số ca đã chạy.
+- **Ghi chú:** "Xuyên max" lấy từ các mẫu AAA-U1 shard lưu (tối đa 8 mẫu khác nhau/seed), có thể thấp hơn đỉnh tuyệt đối.
+
+| Seed | Hàng | Dầm | Bối cảnh | Action | FINAL_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
+| :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| #1 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 23.4 | 0 → 2 | 0 → 0 | AAA-U1: pen=19.5mm (03_skeleton_40ft_3axle_straight_2_deck_f×06_us_conventional_6x4_sleeper_2_low_ |
+| #2 | transformer | Lifting_Beam | trailer_to_ground | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 108.3 → 189.9 | 70 → 70 | 31 → 0 | AAA-U1: pen=40.9mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| #4 | 42U1 | Bridle_Sling | trailer_to_trailer | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #5 | 42P0 | STS_Cable | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 47.6 | 0 → 2 | 0 → 0 | AAA-U1: pen=47.6mm (Base_Frame_Mesh×cargo_oog) |
+| #6 | 22G1 | Modular_Spreader | trailer_to_ground | `wind_gust_eccentric_cog` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #7 | 45G1 | Modular_Spreader | tipper_40ft | `slam_beam_down` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #8 | 22T6 | H_Beam | trailer_to_trailer | `cut_1_leg` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 48.5 | 0 → 38 | 0 → 0 | AAA-U1: pen=21.5mm (01_skeleton_20ft_2axle_2_deck_f×07_port_terminal_tractor_4x2_3_low_r) |
+| #9 | pipe | Bridle_Sling | none | `cut_2_legs` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 0 | 0 → 0 | 0 → 3 | AAA-U3: hoverAirborne minY=0.53m vy=1.248 |
+| #10 | car | H_Beam | none | `cut_2_legs` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 30.3 | 0 → 6 | 0 → 0 | AAA-U1: pen=12.8mm (cargo_shell×dunnage) |
+| #11 | 42P3 | STS_Direct | none | `slam_beam_down` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #12 | 42G1 | H_Beam | trailer_to_ground | `cut_1_leg` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 23.6 | 0 → 3 | 0 → 0 | AAA-U1: pen=12.5mm (03_skeleton_40ft_3axle_straight_2_deck_f×06_us_conventional_6x4_sleeper_2_low_ |
+| #13 | pipe | Lifting_Beam | none | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #14 | pipe | Modular_Spreader | trailer_to_ground | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #15 | 42U1 | STS_Cable | none | `wind_gust_eccentric_cog` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #16 | 22T6 | Basket_Spreader | none | `cut_1_leg` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #17 | 42U1 | STS_Direct | none | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 1000.5 → 751.7 | 70 → 70 | 0 → 0 | AAA-U1: pen=86.6mm (Corner_Castings_Mesh_c110×dunnage) |
+| #18 | 22T6 | STS_Direct | none | `slam_beam_down` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #19 | 22T6 | Modular_Spreader | trailer_to_trailer | `cut_2_legs` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 29.5 | 0 → 32 | 0 → 0 | AAA-U1: pen=21.5mm (01_skeleton_20ft_2axle_2_deck_f×07_port_terminal_tractor_4x2_3_low_r) |
+| #20 | 42P3 | Lifting_Beam | trailer_to_trailer | `cut_2_legs` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #21 | 22T6 | Lifting_Beam | trailer_to_ground | `jammed_twistlock_lift` | ✅ → ❌ | 🔴 xanh→đỏ | 0 → 173.1 | 0 → 70 | 0 → 0 | AAA-U1: pen=67.0mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_3_fw_mid_r) |
+| #22 | 22G1 | Bridle_Sling | trailer_to_ground | `jammed_twistlock_lift` | ❌ → ❌ | giữ đỏ | 0 → 189.9 | 0 → 70 | 1 → 0 | AAA-U1: pen=40.9mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| #23 | 42U1 | Basket_Spreader | tipper_40ft | `jammed_twistlock_lift` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+| #24 | 42G1 | STS_Direct | trailer_to_trailer | `jammed_twistlock_lift` | ✅ → ✅ | giữ xanh | 0 → 0 | 0 → 0 | 0 → 0 | — |
+
+### 5.1 STS_Direct × wind_gust_eccentric_cog
+| Seed | Hàng | Dầm | Bối cảnh | Action | FINAL_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
+| :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| #3 | 22G1 | STS_Direct | trailer_to_ground | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 108.3 → 189.9 | 70 → 70 | 31 → 0 | AAA-U1: pen=40.9mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| #17 | 42U1 | STS_Direct | none | `wind_gust_eccentric_cog` | ❌ → ❌ | giữ đỏ | 1000.5 → 751.7 | 70 → 70 | 0 → 0 | AAA-U1: pen=86.6mm (Corner_Castings_Mesh_c110×dunnage) |
+
+### 5.2 Cặp `Corner_Castings_Mesh_c000 × 01_eu_cabover_4x2_standard_2_low_r` (mọi lượt có xuất hiện cặp này trong mẫu)
+| Lượt | Seed | Kịch bản | Kết quả | Mẫu đo của cặp |
+| :--- | :---: | :--- | :---: | :--- |
+| FINAL_V82 | #3 | 22G1 / STS_Direct / trailer_to_ground / `wind_gust_eccentric_cog` | ❌ | pen=108.3mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| HEAD | #3 | 22G1 / STS_Direct / trailer_to_ground / `wind_gust_eccentric_cog` | ❌ | pen=40.9mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| HEAD | #22 | 22G1 / Bridle_Sling / trailer_to_ground / `jammed_twistlock_lift` | ❌ | pen=40.9mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+| SEALED_HOLDOUT_V82 | #202 | 22P3 / STS_Direct / trailer_to_trailer / `wind_gust_eccentric_cog` | ❌ | pen=108.3mm (Corner_Castings_Mesh_c000×01_eu_cabover_4x2_standard_2_low_r) |
+
+### 5.3 Sealed holdout #204, #219 (chạy lại RIÊNG 2 seed đã công khai tên; 22 seed niêm phong còn lại KHÔNG chạy)
+| Seed | Hàng | Dầm | Bối cảnh | Action | SEALED_V82 → HEAD | Đổi trạng thái | Xuyên max (mm) | Mẫu U1 | Mẫu U3 | Lỗi nổi bật HEAD |
+| :---: | :--- | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| #204 | 42P3 | H_Beam | tipper_40ft | `wind_gust_eccentric_cog` | ❌ → ✅ | 🟢 đỏ→xanh | 412.1 → 0 | 140 → 0 | 0 → 0 | — |
+| #219 | 42U1 | Lifting_Beam | tipper_40ft | `cut_2_legs` | ❌ → ✅ | 🟢 đỏ→xanh | 0 → 0 | 0 → 0 | 3 → 0 | — |
+<!-- V90_HEAD_COMPARE:END -->
 
 ## 4. Báo cáo Chẩn đoán Nguyên nhân gốc Vật lý v8.1 (`PHYSICS_ROOT_CAUSE_V81.md`)
 # CHẨN ĐOÁN NGUYÊN NHÂN GỐC VẬT LÝ — SAFELIFT3D v8.1 (PHA 0)

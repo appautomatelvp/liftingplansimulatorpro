@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 12:47 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: c5c5693 docs(chaos): pha 0.2 buoc 1 - fuzzer 24 seed + L3 tren 6c93ad8 vs FINAL_V82 (13/24 vs 21/24, 0/24 lech tat dinh), chua sua src (5 minutes ago)
+Cập nhật: 2026-12-16 12:47 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: cf62db8 docs(perf-gate): bao cao test:physics PASS tren c5c5693 (cong moi), AAA 0 vi pham, Chromium theo doi 44.7 FPS (xau hon baseline 52.2) (22 seconds ago)
 Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
