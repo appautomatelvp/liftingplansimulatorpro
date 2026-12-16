@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 11:04 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 7e768bb feat(v9.0): pha 2 - 6-tab subcards, accordions, unified popovers & tactile dock/HUD (14 minutes ago)
+Cập nhật: 2026-12-16 12:28 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 4fc2fa2 feat(v9.0): pha 3 - sync public theme, surface VN-time lighting & fix input contrast (84 minutes ago)
 Tổng: 838 file, 167678 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
