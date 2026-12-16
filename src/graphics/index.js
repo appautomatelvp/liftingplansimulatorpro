@@ -158,4 +158,10 @@ export {
   resolveSmartMaterialAnisotropy,
   createNative1080p58FpsPacer
 } from './Native1080p60FpsBudgetHelper.js';
+export {
+  DUST_POOL_CAPACITY,
+  SPARK_POOL_CAPACITY,
+  getOrCreateImpactVfxPool,
+  stepImpactVfxPool
+} from './vfx/InstancedImpactSmokeAndSparksPool.js';
 export * as SceneModules from '../sim/scene/index.js';

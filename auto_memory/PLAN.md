@@ -23,9 +23,9 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 3 (`auto_check.ps1`, `architecture:gate`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `performance_idle_and_ram.test.js`) & commit sạch.
 
 ## CHẶNG 4 — VFX Khói bụi & Tia lửa HDR Zero-GC (Tối đa 2 Draw Call Instanced)
-- [ ] Tạo `src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js` (`<= 235L`): `ImpactDustPlumePool` (256 hạt sprite-sheet 2x2 FBM) & `ImpactSparkStreamPool` (384 tia HDR Selective Bloom, `g = -9.81`, nảy `e = 0.45`), tự gắn `excludeFromGtao` & `noOcclusion`, tên khớp `SKIP_RX` (`Dust`/`Stream`).
-- [ ] Nối vào `ImpactDestructionFX.js`, `StructuredDestructionCoordinator.js`, `SlingRuptureDebrisFx.js`, `SnapSparksAndForceFlow.js`, và loại bỏ cấp phát vòng lặp trong `BrokenCableWhipXPBD.js`.
-- [ ] Kiểm chứng Chặng 4 (`auto_check.ps1`, `architecture:gate`, `v93_plastic_impact_denting_and_chassis_shock.test.js`, `structural_contact_fracture.test.js`) & commit sạch.
+- [x] Tạo `src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js` (`<= 235L`): `ImpactDustPlumePool` (256 hạt sprite-sheet 2x2 FBM) & `ImpactSparkStreamPool` (384 tia HDR Selective Bloom, `g = -9.81`, nảy `e = 0.45`), tự gắn `excludeFromGtao` & `noOcclusion`, tên khớp `SKIP_RX` (`Dust`/`Stream`).
+- [x] Nối vào `ImpactDestructionFX.js`, `StructuredDestructionCoordinator.js`, `SlingRuptureDebrisFx.js`, `SnapSparksAndForceFlow.js`, và loại bỏ cấp phát vòng lặp trong `BrokenCableWhipXPBD.js`.
+- [x] Kiểm chứng Chặng 4 (`auto_check.ps1`, `architecture:gate`, `v93_plastic_impact_denting_and_chassis_shock.test.js`, `structural_contact_fracture.test.js`) & commit sạch.
 
 ## CHẶNG 5 — Kiểm định 1080p FPS, VFX Proof & Khóa sổ v9.4
 - [ ] Viết `test/v94_loading_pruner_batcher_and_vfx_pool.test.js` (`<= 215L`) & `scripts/capture-v94-60fps-vfx-audit.mjs` (`<= 165L`), chụp 3 ảnh `artifacts/v94_60fps_vfx_audit/`.

@@ -6,6 +6,7 @@ import { createContainerInteriorCargoSpillController } from './ContainerInterior
 import { createOpenTopRoofBreachController } from './OpenTopRoofBreachPhysics.js';
 import { evaluateImpactEnergyTier } from '../../core/ImpactEnergyDamageModel.js';
 import { applyDirectionalPlasticImpact } from '../../graphics/DirectionalImpactDentHelper.js';
+import { getOrCreateImpactVfxPool } from '../../graphics/vfx/InstancedImpactSmokeAndSparksPool.js';
 
 function ensureCargoFiniteAndVisible(cargoRootGroup, phy, state) {
   if (phy?.cargoPos && (!Number.isFinite(phy.cargoPos.x) || !Number.isFinite(phy.cargoPos.y) || !Number.isFinite(phy.cargoPos.z))) {
@@ -87,6 +88,12 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
         materialB: dunnageGrp?.visible ? 'timber_dunnage' : 'concrete_quay',
         dunnageGroup: dunnageGrp
       });
+      const vfx = getOrCreateImpactVfxPool(sc);
+      if (vfx) {
+        const radM = Math.max(0.8, Math.min(3.0, Math.hypot(Number(st?.L) || 6, Number(st?.W) || 2.4) * 0.25));
+        vfx.emitDustPlume({ origin: contactPt, radiusM: radM, massKg: mKg, impactSpeedMps: effSpeed, count: mKg >= 10000 ? 44 : 24 });
+        if (st?.cargoType !== 'wooden_crate') vfx.emitSparkBurst({ origin: contactPt, count: mKg >= 10000 ? 36 : 18, speedScale: Math.min(2.2, 0.7 + effSpeed * 0.22) });
+      }
     }
     ensureCargoFiniteAndVisible(root, ph, st);
     if (doorTriggered || crateTriggered || flatRackEjected || openTopTriggered || energyInfo.tier === 'light') peakAirClearanceM = 0;
@@ -129,12 +136,14 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
       maxDoorAngleDeg: doorFx.getDiagnostics().maxDoorAngleDeg,
       groundClearance: Number(ph?.groundClearance) || 0, floorY: 0, targetScene: sc, energyInfo: lastEnergyInfo
     });
+    getOrCreateImpactVfxPool(sc)?.step(dt, null, 0);
   };
 
   const reset = (cargoRootGroup = null) => {
     const root = cargoRootGroup || getScene()?.getObjectByName?.('Cargo_Payload_Root') || null;
     firedRuptureLinks.clear(); peakAirClearanceM = 0; lastImpactSpeedMps = 0; lastEnergyInfo = null;
     slingFx.reset(); doorFx.reset(root); crateFx.reset(); interiorFx.reset(root); openTopFx.reset();
+    getOrCreateImpactVfxPool(getScene())?.reset();
     if (root) { root.visible = true; const glb = root.getObjectByName?.('isoContainerGlbHolder'); if (glb) glb.visible = true; }
   };
 

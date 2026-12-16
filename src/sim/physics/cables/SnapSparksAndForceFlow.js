@@ -1,20 +1,10 @@
 // @purpose: Hiệu ứng tia lửa khi đứt cáp và luồng lực màu đỏ chạy dọc dây cáp khi căng tách từ cables_break.js
+import { getOrCreateImpactVfxPool } from '../../../graphics/vfx/InstancedImpactSmokeAndSparksPool.js';
 
 export function spawnSnapSparks(origin, deps) {
   if (!origin) return;
-  const { THREE, phy, scene, simRandom } = deps;
-  if (!phy.sparkGroup) {
-    phy.sparkGroup = new THREE.Group();
-    scene.add(phy.sparkGroup);
-  }
-  const geo = new THREE.SphereGeometry(0.035, 6, 6);
-  for (let i = 0; i < 14; i++) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xf97316 : 0xfacc15, transparent: true, opacity: 1 }));
-    m.position.copy(origin);
-    m.userData.vel = new THREE.Vector3((simRandom() - 0.5) * 6, simRandom() * 5, (simRandom() - 0.5) * 6);
-    m.userData.life = 28;
-    phy.sparkGroup.add(m);
-  }
+  const { scene } = deps || {};
+  getOrCreateImpactVfxPool(scene)?.emitSparkBurst({ origin, count: 24, speedScale: 1.25 });
 }
 
 /**

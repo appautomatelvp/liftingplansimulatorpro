@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { playPhysicsImpactSound } from '../../sim/PhysicsImpactAudio.js';
 import { stepRigidDebrisBody } from './RigidDebrisCollisionAndSleep.js';
+import { getOrCreateImpactVfxPool } from '../../graphics/vfx/InstancedImpactSmokeAndSparksPool.js';
 
 const GRAVITY = -9.81, STEEL_RESTITUTION = 0.35, STEEL_FRICTION = 0.50;
 const _up = new THREE.Vector3(0, 1, 0), _qTmp = new THREE.Quaternion(), _vDir = new THREE.Vector3();
@@ -69,15 +70,8 @@ export function createSlingRuptureDebrisController({ scene } = {}) {
   const halfLinks = [], sparks = [], frayedTips = new Map();
   let eventsCount = 0;
 
-  const spawnSparkBurst = (origin, count = 18) => {
-    const geo = new THREE.BoxGeometry(0.022, 0.022, 0.085);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    for (let i = 0; i < count; i++) {
-      const m = new THREE.Mesh(geo, mat); m.position.set(origin.x, origin.y, origin.z);
-      const az = (i / count) * Math.PI * 2 + (i % 3) * 0.27, spd = 2.2 + (i % 5) * 0.95;
-      root.add(m);
-      sparks.push({ mesh: m, vel: new THREE.Vector3(Math.cos(az) * spd, 1.2 + (i % 4) * 0.85, Math.sin(az) * spd), life: 0.58 + (i % 3) * 0.16 });
-    }
+  const spawnSparkBurst = (origin, count = 18, activeScene = scene) => {
+    getOrCreateImpactVfxPool(activeScene || root.parent || scene)?.emitSparkBurst({ origin, count, speedScale: 1.15 });
   };
 
   const onRupture = ({
@@ -89,7 +83,7 @@ export function createSlingRuptureDebrisController({ scene } = {}) {
     const matKey = String(material || 'wire').toLowerCase();
     const diaM = Math.max(0.012, (Number(diameterMm) || 20) / 1000);
     const tScale = Math.min(2.2, Math.max(0.75, Math.sqrt(Math.max(4000, snapTensionN) / 35000)));
-    spawnSparkBurst(breakPos, matKey === 'chain' ? 22 : 14);
+    spawnSparkBurst(breakPos, matKey === 'chain' ? 22 : 14, targetScene || scene);
     playPhysicsImpactSound({ materialClass: 'cable_snap', velocityMps: 4.0 * tScale, kineticEnergyJ: Math.max(1200, snapTensionN * 0.15) });
 
     if (matKey === 'chain') {
@@ -160,7 +154,8 @@ export function createSlingRuptureDebrisController({ scene } = {}) {
 
   const getDiagnostics = () => {
     const ys = halfLinks.map((b) => +b.mesh.position.y.toFixed(4));
-    return { chainHalfLinksCount: halfLinks.length, frayedTipsCount: frayedTips.size * 2, activeSparksCount: sparks.length, eventsCount, minDebrisY: ys.length ? Math.min(...ys) : null };
+    const vfxSparks = getOrCreateImpactVfxPool(root.parent || scene)?.getStats?.().aliveSparks ?? 0;
+    return { chainHalfLinksCount: halfLinks.length, frayedTipsCount: frayedTips.size * 2, activeSparksCount: Math.max(sparks.length, vfxSparks), eventsCount, minDebrisY: ys.length ? Math.min(...ys) : null };
   };
 
   return { root, onRupture, step, reset, getDiagnostics };
