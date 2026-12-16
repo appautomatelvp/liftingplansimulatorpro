@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 00:10 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: c5ec89d feat(v9.3-demo): stage 1 scene DNA scanner and live mechanical anchor resolver (58 seconds ago)
-Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 00:13 | Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit cuối: 826b9ee feat(v9.3-demo): stage 2 360 raycast sightline solver and 7 studio camera movements (3 minutes ago)
+Tổng: 910 file, 196771 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -17,7 +17,7 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy` | 25 | 3953 |  |
 | `src/app` | 5 | 302 |  |
 | `src/content` | 11 | 33471 |  |
-| `src/core` | 104 | 19594 | 24 🔒, 10 ⚠️>300 |
+| `src/core` | 105 | 19792 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1644 |  |
 | `src/domain` | 6 | 108 |  |
 | `src/graphics` | 90 | 16696 | 3 ⚠️>300 |
@@ -29,9 +29,9 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim` | 185 | 40577 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
-| `src/styles` | 13 | 3185 | 1 ⚠️>300 |
+| `src/styles` | 13 | 3198 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 55 | 10003 |  |
+| `src/ui` | 56 | 10142 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
 | `test/` | 138 | 20413 | 1 🔒, 7 ⚠️>300 |
@@ -292,6 +292,7 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/demo/LoadCentricDatumDriver.js` | 173 | Bộ điều khiển quỹ đạo lấy kiện hàng làm chuẩn (Load-Centric Datum Driver) thuần SI cho mọi bộ treo Hook/STS/OHF, giới hạn v/a/jerk chống teleport (0 DOM, 0 T... |
 | `src/core/demo/PortSopChoreographyCompiler.js` | 227 | Trình biên dịch Quy trình Nghiệp vụ Cảng SOP 8 Hồi thuần SI khớp Beat-Grid & Pre-Roll đón đầu quán tính cơ học (0 DOM, 0 Three.js) |
 | `src/core/demo/StsDemoStateMachine.js` | 163 | Máy trạng thái có điều kiện (Guard-Driven FSM) thuần SI cho quy trình cẩu bờ STS Direct / OHF — không đạt guard thì giữ pha chờ nhịp kế, cấm nhảy cóc/telepor... |
+| `src/core/demo/StudioDirectorArchetypes.js` | 198 | 6 Kịch bản Đạo diễn Studio (Macro, Monumental, Tactical Cut, Continuous Drone 360°, Force-Chain & Storm Challenge) thuần SI khớp Beat-Grid <=25ms & phủ 4 góc... |
 | `src/core/DemoCraneMotionProfile.js` | 235 | Bộ giải quỹ đạo cẩu bờ chuẩn SI 5 pha (Check-Lift, Parabol + lắc con lắc, Hạ rùa lệch nhẹ, Nhớm lên + 2 nhịp micro-jog căn gù, Ngồi khít <=2mm) & chuỗi Chụp/... |
 | `src/core/DualHookTandemEngine.js` | 155 | Lõi cân bằng tĩnh học thuần SI cho Chế độ 2 Móc Cẩu (Dual-Hook Tandem Lift & Upending 0°→90°) với 2 Biên Móc Tham Khảo độc lập |
 | `src/core/ElasticSlingEngine.js` | 449 |  ⚠️>300 |
@@ -812,7 +813,7 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/styles/app.css` | 1023 |  ⚠️>300 |
 | `src/styles/brand_splash.css` | 81 | Hiệu ứng nền công nghiệp 2K Cinematic Zoom-In & màn trập Fade-in Đen mở dần hệ thống 3D |
 | `src/styles/compact_hud_dock.css` | 217 | Giao diện gọn gàng chuẩn công nghiệp cho HUD 3x2 thu gọn, popover Thêm ở thanh dock đáy và biến thể Light CAD |
-| `src/styles/demo_cinematic.css` | 200 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
+| `src/styles/demo_cinematic.css` | 213 | Giao diện nút Demo, chế độ Pure Cinema Mode ẩn toàn bộ UI khi trình diễn, viền letterbox điện ảnh và thanh Cinema Demo HUD tối giản với 8 cột sóng EQ |
 | `src/styles/industrial_theme.css` | 259 | Lớp mỹ thuật chuẩn công nghiệp (Than chì lì, điểm nhấn vàng công nghiệp, nút bấm tactile có độ sâu, số đo tabular-nums & biến thể Light CAD) giữ nguyên 100%... ⚠️>250 |
 | `src/styles/iso_anatomy_inspector.css` | 151 | Kiểu dáng gọn sắc đồng bộ Dark Studio / Light CAD cho Thẻ Giải mã Hover, Leader Line SVG & Chế độ Chú thích toàn bộ ISO Callout |
 | `src/styles/rigging_cards_6tab.css` | 171 | Hệ thống Design System đồng bộ 6 Tab (3×2), thẻ lưới 2 cột bo tròn 10px có hình SVG Tab 3, Accordion Tab 6 (Dark Studio + Light CAD, v4.6) |
@@ -831,7 +832,7 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/choreography/ChassisLandingDemoBridge.js` | 231 | Cầu nối Demo hạ đặt Container 4 pha (bãi đất) vs 7 pha (rơ-moóc xương), điều khiển Headblock/Spreader Over-Travel, Landing Pin LED, góc máy CHASSIS_BOLSTER_S... |
 | `src/ui/demo/choreography/DemoActuatorInterpolator.js` | 205 | Bộ nội suy truyền động thủy lực & cơ khí 60 FPS Zero-Alloc cho Demo AAA (Flippers 1.2s giảm chấn, Gù STS 3 màu LED 0.85s, Gù Moóc lệch nhịp FL+FR→RL+RR, kẹt... |
-| `src/ui/demo/choreography/DemoBeatCinemaDirector.js` | 219 | Single Camera Authority khớp Beat-Grid thật (80% Master Wide 1.32x 0 cắt cụt / 20% Telephoto Insert FOV 24-30° giữ 1 bar <=2.4s, Hard Cut đúng phách <=60ms,... |
+| `src/ui/demo/choreography/DemoBeatCinemaDirector.js` | 118 | Đạo diễn Studio Cinema khớp Beat nhạc thực (gỡ khóa cứng 80% Master Wide / 26° Telephoto, ủy quyền cho BeatSyncedShotSequencer 6 phong cách × 360° Raycast ch... |
 | `src/ui/demo/choreography/DemoMechanicalAudioCues.js` | 198 | 7 hiệu ứng âm thanh cơ khí cảng biển thuần Web Audio API CC0 (0 file ngoài, tự tắt khi mute: hydraulic_flipper, twistlock_clack, air_suspension_hiss, sling_t... |
 | `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js` | 195 | Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60... |
 | `src/ui/demo/choreography/DemoShotGrammar.js` | 142 | Ngữ pháp quay phim điện ảnh 6 cỡ cảnh có mục đích cho Demo v7.2 (tự tính từ Box3 thật Container/STS/Moóc A&B, giới hạn xoay <=0.22 rad/s, Zero-Alloc & tôn tr... |
@@ -842,8 +843,8 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/choreography/TraitDrivenDemoRunner.js` | 241 | Bộ chạy Demo tự phối hợp hướng tập tính SOP v7.2 (60 FPS Zero-Alloc, phụ đề VI/EN <=10Hz, âm thanh cơ khí CC0, phục hồi 100% khi dừng/Esc) |
 | `src/ui/demo/DemoAudioBeatEngine.js` | 243 | Bộ phát nhạc Demo & phân tích nhịp beat thời gian thực bằng Web Audio API (đồng hồ gốc audio.currentTime, đo trống Bass 20-150Hz, 8 cột EQ zero-GC & fallback... |
 | `src/ui/demo/DemoCameraRig.js` | 236 | Bộ điều khiển Camera Điện ảnh v5.6 (6 Góc Quay Điện Ảnh: HERO_LOW_SWEEP, TWISTLOCK_MACRO, TECH_INSPECT_ORBIT, TRANSFER_CHASE_TRACK, TOUCHDOWN_PRECISION, STOR... |
-| `src/ui/demo/DemoDirector.js` | 245 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
-| `src/ui/demo/DemoHudOverlay.js` | 198 | Giao diện thanh Cinema Demo HUD Full-Track 8 Hồi (sóng EQ 8 cột, đồng hồ MM:SS / MM:SS, 8 nút nhảy nhanh Hồi 1..8, ghi công "Freaky" — Aylex & Esc) |
+| `src/ui/demo/DemoDirector.js` | 239 | Đạo diễn Showreel 3D Zero-Rebuild 60 FPS (Time-Lapse 19s đầu, 4 chế độ camera mượt, Section-Scoped Mouse Override theo Hồi & Snapshot/Restore 100%) |
+| `src/ui/demo/DemoHudOverlay.js` | 213 | Giao diện thanh Cinema Demo HUD Full-Track 8 Hồi (sóng EQ 8 cột, đồng hồ MM:SS / MM:SS, 8 nút nhảy nhanh Hồi 1..8, ghi công "Freaky" — Aylex & Esc) |
 | `src/ui/demo/DemoSceneActions.js` | 244 | Thực thi lệnh Zero-Rebuild 60 FPS cho Demo v5.5 (nền phẳng 0°, tách nhánh Xe/Moóc không cắt cáp đè xe, S-Curve nâng/chuyển làn & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoSmoothTransitions.js` | 245 | Bộ điều khiển nâng hạ S-Curve, quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít), Chụp/Nhả STS & nội suy mượt gió/mưa/ánh sáng 60 FPS |
 | `src/ui/demo/DemoStsAndParabolicRunner.js` | 241 | Điều phối quỹ đạo Parabol 5 pha (lệch → nhớm → micro-jog → ngồi khít) & chu trình Chụp/Nhả Ngáng STS Spreader trong Demo 3D 60 FPS |
@@ -852,8 +853,9 @@ Tổng: 908 file, 196421 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/demo/DemoTransportActions.js` | 233 | Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%) |
 | `src/ui/demo/DemoTransportTimeline.js` | 133 | 3 Kịch bản Demo Full-Track 8 Hồi v5.9 nhánh Xe–Moóc (Parabol A→B + Hạ rùa/Lệch/Nhớm/Micro-Jog căn gù + Chụp/Nhả STS + Bão + Cắt cáp bãi trống) |
 | `src/ui/demo/index.js` | 30 | Điểm khởi tạo chế độ trình diễn 3D Demo khớp nhịp nhạc và gắn API window.SafeLiftDemo |
+| `src/ui/demo/studio/BeatSyncedShotSequencer.js` | 228 | Bộ điều phối cảnh quay Studio khớp Beat nhạc thời gian thực (tự đổi DNA, giải 360° Raycast chống khuất, tránh rung/che mid-shot & cho phép bấm đổi 6 phong cá... |
 | `src/ui/demo/studio/LiveMechanicalAnchorResolver.js` | 191 | Định vị tọa độ thế giới 3D thời gian thực cho từng chi tiết cơ khí (gù Twistlock, bầu hơi, ma ní 1-DOF, Flipper, mặt bích Modular, đai tàu, đà kê gỗ) không t... |
-| `src/ui/demo/studio/StudioCameraRigMovements.js` | 164 | 7 chuyển động máy chuẩn Studio Zero-Alloc 60 FPS (Slider tầm thấp, Orbital Sweep, Pedestal lên móc, Push-In cơ khí, Overhead Trolley, Bolster Track & Hero Do... |
+| `src/ui/demo/studio/StudioCameraRigMovements.js` | 167 | 7 chuyển động máy chuẩn Studio Zero-Alloc 60 FPS (Slider tầm thấp, Orbital Sweep, Pedestal lên móc, Push-In cơ khí, Overhead Trolley, Bolster Track & Hero Do... |
 | `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` | 164 | Bộ giải cự ly lấy nét theo kích thước chi tiết & quét 360° Raycast (12 cung phương vị × 2 cao độ × chùm 5 tia) chống che khuất 100% và ép lệch >=40° (30-degr... |
 | `src/ui/DualHook3DVisualizer.js` | 144 | Lớp vẽ 3D Chế độ 2 Móc Cẩu (Main Hook #1 Vàng + Tail Hook #2 Xanh ngọc), dây cáp phối hợp và hoạt ảnh Dựng đứng Upending 0°→90° mượt 60 FPS |
 | `src/ui/DualHookUiController.js` | 186 | Bảng điều khiển Chế độ 2 Móc Cẩu (Dual-Hook / Tandem & Upending 0°→90°) với 2 Biên Móc độc lập trong Tab 5 |

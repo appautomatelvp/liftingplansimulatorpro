@@ -13,7 +13,7 @@
   - Tạo `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` (`<= 225L`): tính cự ly theo kích thước chi tiết ($R_{\text{anchor}}, \text{FOV}$), quét 12 cung phương vị × 2 cao độ với chùm 5 tia `Raycaster` lọc tự che khuất (`Zero Self-Occlusion`), ưu tiên góc lệch `>= 40°` & ánh sáng ven.
   - Tạo `src/ui/demo/studio/StudioCameraRigMovements.js` (`<= 225L`, Zero-Alloc): 7 chuyển động máy Studio (`LOW_SLIDER_PARALLAX`, `ORBITAL_ARC_SWEEP`, `PEDESTAL_CRANE_UP`, `MECHANICAL_PUSH_IN`, `OVERHEAD_TROLLEY_POV`, `BOLSTER_GUTTER_TRACK`, `HERO_WIDE_ESTABLISHING` `15–25%`).
 
-- [ ] **Chặng 3 — 6 Phong Cách Đạo Diễn Random (`6 Studio Archetypes`) & Biên Tập Khớp Nhạc Beat-Sync:**
+- [x] **Chặng 3 — 6 Phong Cách Đạo Diễn Random (`6 Studio Archetypes`) & Biên Tập Khớp Nhạc Beat-Sync:**
   - Tạo `src/core/demo/StudioDirectorArchetypes.js` (`<= 230L`, thuần SI): 6 phong cách (`MACRO_ENGINEERING_REVIEW`, `MONUMENTAL_HEAVY_CINEMA`, `TACTICAL_OPERATIONS_CUT`, `CONTINUOUS_DRONE_ONESHOT`, `FORCE_CHAIN_ANATOMY`, `DRAMATIC_WEATHER_CHALLENGE`) chống lặp liên tiếp, phủ `>= 4` góc phần tư, cắt đầu phách `<= 25 ms`.
   - Tạo `src/ui/demo/studio/BeatSyncedShotSequencer.js` (`<= 230L`) và nối gọn vào `DemoBeatCinemaDirector.js` (`<= 185L`), `DemoDirector.js` (`<= 242L`), `DemoHudOverlay.js` (`<= 235L`) + `demo_cinematic.css` (thêm nhãn phong cách & nút `🎲 Đổi Góc Đạo Diễn`).
 

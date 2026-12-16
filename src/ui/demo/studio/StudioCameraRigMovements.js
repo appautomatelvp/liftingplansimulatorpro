@@ -43,7 +43,7 @@ export function evaluateStudioMovementPose({
     effAz = Math.atan2(dx, dz) + dir * (s - 0.5) * 0.46;
     effEl = clamp(Math.asin(clamp(dy / baseDist, 0.10, 0.72)), 0.16, 0.52);
     effDist = baseDist * (1.03 - 0.07 * s);
-    effFov = clamp(widePose.fovDeg || fovDeg, 42, 50);
+    effFov = clamp(fovDeg || widePose.fovDeg, 42, 50);
     floorMinY = 1.35;
   } else if (movement === 'LOW_SLIDER_PARALLAX') {
     const sweep = (s - 0.5) * 0.58 * dir;
@@ -94,15 +94,17 @@ export function createStudioCameraRigMover() {
   const _desTgt = { x: 0, y: 1.5, z: 0 };
   let curFov = 42;
   let initialized = false;
+  let reclaimBlendSec = 0;
   let shakeAmp = 0, shakeTime = 0, shakeDur = 0.65;
 
   const reset = (fov = 42) => {
-    curFov = fov; initialized = false; shakeAmp = 0; shakeTime = 0;
+    curFov = fov; initialized = false; reclaimBlendSec = 0; shakeAmp = 0; shakeTime = 0;
   };
 
   const syncFromCamera = (camera) => {
     if (!camera) return false;
     curFov = Number(camera.fov) || 42;
+    reclaimBlendSec = 0.90;
     initialized = true;
     return true;
   };
@@ -126,13 +128,14 @@ export function createStudioCameraRigMover() {
     if (!camera?.position || !controls?.target) return pose;
 
     const safeDt = clamp(Number(dt) || (1 / 60), 0.001, 0.05);
-    if (!initialized || (hardCut && !continuousOneShot)) {
+    if (!paused && reclaimBlendSec > 0) reclaimBlendSec = Math.max(0, reclaimBlendSec - safeDt);
+    if (!initialized || (hardCut && !continuousOneShot && reclaimBlendSec <= 0)) {
       controls.target.x = pose.target.x; controls.target.y = pose.target.y; controls.target.z = pose.target.z;
       camera.position.x = pose.position.x; camera.position.y = pose.position.y; camera.position.z = pose.position.z;
       curFov = pose.fovDeg;
       initialized = true;
     } else if (!paused) {
-      const lam = continuousOneShot ? 4.4 : 7.2;
+      const lam = reclaimBlendSec > 0 ? 3.5 : (continuousOneShot ? 4.4 : 7.2);
       controls.target.x = damp(controls.target.x, pose.target.x, lam, safeDt);
       controls.target.y = damp(controls.target.y, pose.target.y, lam, safeDt);
       controls.target.z = damp(controls.target.z, pose.target.z, lam, safeDt);
