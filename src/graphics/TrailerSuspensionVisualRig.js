@@ -1,4 +1,4 @@
-// @purpose: Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún theo TrailerSuspensionPhysics & đồng bộ gù Twistlock)
+// @purpose: Tách Hierarchy 3D rơ-moóc (wheelsAxlesGroup bám cứng Y=0 vs chassisSprungGroup nhún 3-DOF), chuẩn hóa lốp đôi, bầu hơi/nhíp thật, khóa gù 0.0mm & truyền tải cầu sau đầu kéo
 import {
   createTrailerSuspensionState,
   setTrailerSuspensionLoad,
@@ -6,6 +6,8 @@ import {
   stepTrailerSuspension,
   resolveCoupledSuspensionPose
 } from '../core/TrailerSuspensionPhysics.js';
+import { standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
+import { partitionVehicleWheelsAndChassis, mountVisibleSuspensionHardware } from './SuspensionBellowsAndLeafRig.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
@@ -15,7 +17,6 @@ export function isWheelOrAxleMesh(mesh, localBox, localSize) {
   const matNm = String(mat?.name || '');
   if (WHEEL_NAME_RE.test(nm) || WHEEL_NAME_RE.test(matNm)) return true;
   if (!localBox || !localSize) return false;
-  // Low-ground rubber/tire/bogie geometry touching road Y=0 (including Meshopt-merged multi-axle groups)
   const isLowGround = localBox.min.y <= 0.18 && localBox.max.y <= 1.28 && localSize.y <= 1.24;
   const touchesRoad = localBox.min.y <= 0.08 && localBox.max.y <= 1.32;
   const isCompactAxleOrTire = localSize.z <= 1.35 || (localSize.x <= 2.65 && localSize.y <= 0.42);
@@ -31,46 +32,29 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   const chassisSprungGroup = new THREE.Group();
   chassisSprungGroup.name = 'Trailer_Chassis_Sprung';
 
-  const invRoot = new THREE.Matrix4().copy(trailerObj.matrixWorld).invert();
-  const box = new THREE.Box3();
-  const size = new THREE.Vector3();
-  const allMeshes = [];
   const tipperRigGroup = trailerObj.getObjectByName?.('ArticulatedTipperRig') || null;
-  trailerObj.traverse((o) => { if (o.isMesh && !o.userData?.isTipperRig) allMeshes.push(o); });
-
-  const toRoot = new THREE.Matrix4();
-  const measureLocalMeshBox = (m) => {
-    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-    toRoot.multiplyMatrices(invRoot, m.matrixWorld);
-    return box.copy(m.geometry.boundingBox).applyMatrix4(toRoot);
-  };
-  const wheelMeshes = [];
-  const chassisMeshes = [];
-  for (let i = 0; i < allMeshes.length; i++) {
-    const m = allMeshes[i];
-    if (!m.geometry) continue;
-    measureLocalMeshBox(m);
-    box.getSize(size);
-    if (isWheelOrAxleMesh(m, box, size)) wheelMeshes.push(m);
-    else chassisMeshes.push(m);
-  }
+  const { axles, wheelMeshes, chassisMeshes } = partitionVehicleWheelsAndChassis(THREE, trailerObj, { uniformScale: 1.0 });
 
   trailerObj.add(wheelsAxlesGroup, chassisSprungGroup);
   trailerObj.updateMatrixWorld(true);
 
-  // Use Three.js attach() to preserve exact world transform at 0.000m offset
+  const invRoot = new THREE.Matrix4().copy(trailerObj.matrixWorld).invert();
+  const toRoot = new THREE.Matrix4(), box = new THREE.Box3();
   for (let i = 0; i < wheelMeshes.length; i++) {
     if (typeof wheelsAxlesGroup.attach === 'function') wheelsAxlesGroup.attach(wheelMeshes[i]);
     else wheelsAxlesGroup.add(wheelMeshes[i]);
   }
   let minSprungLocalY = Infinity, maxSprungExtentZ = 4.0, maxSprungExtentX = 1.25;
   for (let i = 0; i < chassisMeshes.length; i++) {
-    measureLocalMeshBox(chassisMeshes[i]);
+    const m = chassisMeshes[i];
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    toRoot.multiplyMatrices(invRoot, m.matrixWorld);
+    box.copy(m.geometry.boundingBox).applyMatrix4(toRoot);
     if (Number.isFinite(box.min.y)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
     if (Number.isFinite(box.min.z)) maxSprungExtentZ = Math.max(maxSprungExtentZ, Math.abs(box.min.z), Math.abs(box.max.z));
     if (Number.isFinite(box.min.x)) maxSprungExtentX = Math.max(maxSprungExtentX, Math.abs(box.min.x), Math.abs(box.max.x));
-    if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(chassisMeshes[i]);
-    else chassisSprungGroup.add(chassisMeshes[i]);
+    if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(m);
+    else chassisSprungGroup.add(m);
   }
   if (tipperRigGroup) {
     if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(tipperRigGroup);
@@ -78,43 +62,80 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   }
   const safeMinSprungY = Number.isFinite(minSprungLocalY) ? minSprungLocalY : 0.35;
 
+  const wheelMeta = standardizeVehicleWheelsAndAxles(THREE, trailerObj, {
+    kind: 'trailer',
+    spec: opts.trailerSpec || null,
+    uniformScale: 1.0,
+    wheelsHostGroup: wheelsAxlesGroup
+  });
+  const enrichedAxles = axles.map((a, i) => ({
+    ...a,
+    worldDiameterM: wheelMeta.axles?.[i]?.worldDiameterM || STANDARD_FLEET_TIRE_DIA_M
+  }));
+  const suspensionHardware = mountVisibleSuspensionHardware(THREE, {
+    wheelsAxlesGroup,
+    chassisSprungGroup,
+    axles: enrichedAxles,
+    trailerId: opts.trailerSpec?.id || opts.trailerId || '',
+    deckY: Number(opts.deckY) || Number(opts.trailerSpec?.deckY) || 1.45,
+    uniformScale: 1.0,
+    kind: 'trailer'
+  });
+
   const suspState = createTrailerSuspensionState({
     initialLoadT: Number(opts.initialLoadT) || 0,
+    referenceLoadT: opts.referenceLoadT ?? null,
     trailerLengthM: Number(opts.trailerLengthM) || 12.2,
     trailerWidthM: Number(opts.trailerWidthM) || 2.438,
     datum: opts.datum || 'relative'
   });
 
-  let linkedTwistlocks = [];
+  let coupledTractorRig = null;
+  let linkedExternalTwistlocks = [];
   let lockRefOffsetY = 0;
   let maxFrontDropM = Infinity;
   let frontLeverZM = Math.max(2.5, Math.min(5.6, maxSprungExtentZ * 0.78));
   const baseLockYs = new WeakMap();
 
+  const isDescendantOfSprung = (node) => {
+    for (let cur = node?.parent; cur; cur = cur.parent) {
+      if (cur === chassisSprungGroup) return true;
+    }
+    return false;
+  };
+
   const bindTwistlockNodes = (nodes = [], { relativeToInitial = false } = {}) => {
-    linkedTwistlocks = Array.isArray(nodes) ? nodes.filter(Boolean) : [];
+    // Nodes parented directly inside chassisSprungGroup already move 1:1 rigidly (0.000m relative drift)
+    linkedExternalTwistlocks = (Array.isArray(nodes) ? nodes.filter(Boolean) : []).filter((n) => !isDescendantOfSprung(n));
     lockRefOffsetY = relativeToInitial ? suspState.offsetY : 0;
-    for (let i = 0; i < linkedTwistlocks.length; i++) {
-      const n = linkedTwistlocks[i];
+    for (const n of linkedExternalTwistlocks) {
       if (!baseLockYs.has(n)) baseLockYs.set(n, n.position?.y || 0);
     }
   };
 
   const applyPose = (offsetY = suspState.offsetY, pitchRad = suspState.pitchRad, rollRad = suspState.rollRad) => {
+    coupledTractorRig?.syncFromTrailerState?.(suspState);
+    const tcSquatAllowance = Math.abs(coupledTractorRig?.getRearSquatWorldM?.() || 0);
+    const effFrontCap = Number.isFinite(maxFrontDropM) ? (maxFrontDropM + tcSquatAllowance) : Infinity;
     const { clampedY, effPitch, effRoll } = resolveCoupledSuspensionPose(
       { offsetY, pitchRad, rollRad },
-      { maxFrontDropM, frontLeverZM, safeMinSprungY, maxSprungExtentZ, maxSprungExtentX }
+      { maxFrontDropM: effFrontCap, frontLeverZM, safeMinSprungY, maxSprungExtentZ, maxSprungExtentX }
     );
     wheelsAxlesGroup.position.y = 0;
     wheelsAxlesGroup.rotation.set(0, 0, 0);
     chassisSprungGroup.position.y = clampedY;
     chassisSprungGroup.rotation.x = effPitch;
     chassisSprungGroup.rotation.z = effRoll;
-    for (let i = 0; i < linkedTwistlocks.length; i++) {
-      const n = linkedTwistlocks[i];
-      if (!n?.position) continue;
+    suspensionHardware?.updateDeformation?.(suspState.heaveY, effPitch, effRoll);
+    for (const n of linkedExternalTwistlocks) {
+      if (!n?.position || isDescendantOfSprung(n)) continue;
       n.position.y = (baseLockYs.get(n) ?? n.position.y) + (clampedY - lockRefOffsetY);
     }
+  };
+
+  const bindCoupledTractorRig = (tractorRig) => {
+    coupledTractorRig = tractorRig || null;
+    coupledTractorRig?.syncFromTrailerState?.(suspState);
   };
 
   const setFrontClearanceCap = (dropLimitM = Infinity, leverZ = null) => {
@@ -123,13 +144,23 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     applyPose(suspState.offsetY, suspState.pitchRad, suspState.rollRad);
   };
 
+  const hasExplicitYaw = Number.isFinite(opts.rigYawRad);
+  const sinYaw = hasExplicitYaw ? Math.sin(Number(opts.rigYawRad)) : 1;
+  const cosYaw = hasExplicitYaw ? Math.cos(Number(opts.rigYawRad)) : 0;
+  const toLocalLevers = (o = {}) => {
+    if (!hasExplicitYaw || (o.leverX === undefined && o.cogOffsetXM === undefined)) return o;
+    const wx = Number(o.leverX ?? o.cogOffsetXM) || 0;
+    const wz = Number(o.leverZ ?? o.cogOffsetZM) || 0;
+    return { ...o, leverX: wx * sinYaw + wz * cosYaw, leverZ: wx * cosYaw - wz * sinYaw };
+  };
+
   const setLoadT = (loadT, loadOpts = {}) => {
-    setTrailerSuspensionLoad(suspState, loadT, loadOpts);
+    setTrailerSuspensionLoad(suspState, loadT, toLocalLevers(loadOpts));
     return suspState;
   };
 
   const setCombinedLoad = (combinedOpts = {}) => {
-    setTrailerCombinedLoad(suspState, combinedOpts);
+    setTrailerCombinedLoad(suspState, toLocalLevers(combinedOpts));
     return suspState;
   };
 
@@ -141,7 +172,11 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
 
   const reset = (initialLoadT = suspState.referenceLoadT) => {
     const fresh = createTrailerSuspensionState({
-      initialLoadT, trailerLengthM: suspState.trailerLengthM, trailerWidthM: suspState.trailerWidthM, datum: suspState.datum
+      initialLoadT,
+      referenceLoadT: opts.referenceLoadT ?? null,
+      trailerLengthM: suspState.trailerLengthM,
+      trailerWidthM: suspState.trailerWidthM,
+      datum: suspState.datum
     });
     Object.assign(suspState, fresh);
     applyPose(suspState.offsetY, 0, 0);
@@ -155,10 +190,14 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     bolsterCenterWorld: Array.isArray(opts.bolsterCenterWorld) ? opts.bolsterCenterWorld : null,
     wheelsAxlesGroup,
     chassisSprungGroup,
+    wheelMeta,
+    suspensionHardware,
     wheelMeshCount: wheelMeshes.length,
     chassisMeshCount: chassisMeshes.length,
     state: suspState,
     getSupportTopY: () => (Number(opts.baseSupportY) || 1.45) + suspState.heaveY,
+    getCoupledTractorRig: () => coupledTractorRig,
+    bindCoupledTractorRig,
     bindTwistlockNodes,
     setFrontClearanceCap,
     setLoadT,

@@ -7,6 +7,7 @@ import { hideStaticTrailerTwistlockMeshes } from './TrailerTwistlockPlacementHel
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
 import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './MeshPenetrationGuard.js';
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
+import { buildCoupledTractorSuspensionRig } from './SuspensionBellowsAndLeafRig.js';
 import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
@@ -154,13 +155,18 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
               root.userData.tipperRigs[rig.rigId] = mountArticulatedTipperRig(THREE, trailerObj, { deckY: tf.deckY, angleDeg: Number(state?.transportTipperAngleDeg) || 0 });
             }
             trailerObj.userData.clearDeckEnvelope = measureClearDeckEnvelope(THREE, trailerObj, { deckY: tf.deckY, trailerSpec: rig.trailer });
-            twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
-            const initLoadT = rig.role === 'source' ? (Number(state?.weight) || 24) : 0;
+            const nominalWeightT = Math.max(1.0, Number(state?.weight) || 24);
+            const initLoadT = rig.role === 'source' ? nominalWeightT : 0;
+            const refLoadT = (Number(rig.trailer?.twCount) || 0) >= 4 ? nominalWeightT : initLoadT;
             root.userData.suspensionRigs = root.userData.suspensionRigs || {};
             const cargoSeatY = resolveTrailerCargoSeatY(rig.trailer, tf.deckY);
-            const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: rig.rigId, initialLoadT: initLoadT, datum: 'unloaded', baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld, bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438 });
-            const markersNode = trailerBody.getObjectByName?.(`TwistlockMarkers_${rig.rigId}`);
-            if (markersNode) suspRig?.bindTwistlockNodes?.([markersNode], { relativeToInitial: true });
+            const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
+              slotId: rig.rigId, initialLoadT: initLoadT, referenceLoadT: refLoadT, datum: 'relative',
+              trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
+              baseSupportY: +(cargoSeatY + 0.055).toFixed(4), deckFootprintWorld: tf.deckFootprintWorld,
+              bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438
+            });
+            twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
             root.userData.suspensionRigs[rig.rigId] = suspRig;
           }
           if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); trailerBody.add(adapterObj); }
@@ -168,6 +174,12 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             const tScale = tf.tractorUniformScale ?? resolveTractorUniformScale(rig.tractor);
             tractorObj.scale.setScalar(tScale);
             tractorObj.position.set(...tf.tractorLocal); tractorBody.add(tractorObj);
+            const fwWorldY = Number(tf.anchorWorldInRig?.[1]) || 1.18;
+            const rearDiaCap = (!tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece && fwWorldY < 1.10) ? Math.max(0.88, fwWorldY - 0.025) : Infinity;
+            const tractorSusp = buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpec: rig.tractor, uniformScale: tScale, rearMaxWorldDiaCapM: rearDiaCap });
+            root.userData.tractorSuspensionRigs = root.userData.tractorSuspensionRigs || {};
+            root.userData.tractorSuspensionRigs[rig.rigId] = tractorSusp;
+            root.userData.suspensionRigs?.[rig.rigId]?.bindCoupledTractorRig?.(tractorSusp);
             if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
               rigGroup.updateMatrixWorld(true);
               const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });

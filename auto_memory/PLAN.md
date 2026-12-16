@@ -9,7 +9,7 @@
   - `src/graphics/IsoBakedMarkingSanitizer.js` (`< 190L`): Quét hình học dầm đáy `.glb` xác định `hasPhysicalForkliftPockets`, ẩn sạch mesh/decal nướng sẵn sai thực tế (`FORKLIFT` trên `40/45ft` hoặc HC sai chiều cao) ở cả `/app/` & `/academy/`.
   - Kiểm chứng & Commit Chặng 1: `test/v92_iso_markings_and_forklift_gate.test.js` + `auto_check.ps1`.
 
-- [ ] **Chặng 2 — Chuẩn hóa Bánh xe Đơn/Đôi Toàn Đội Xe & Hệ thống Treo Bầu hơi / Nhíp Thật (`0.0 mm` Lún Gù):**
+- [x] **Chặng 2 — Chuẩn hóa Bánh xe Đơn/Đôi Toàn Đội Xe & Hệ thống Treo Bầu hơi / Nhíp Thật (`0.0 mm` Lún Gù):**
   - `src/graphics/FleetWheelAndAxleStandardizer.js` (`< 230L`): Chuẩn hóa 18 Đầu kéo + 32 Rơ-moóc (bù ngược `uniformScale` trên cụm bánh xe đầu kéo giữ lốp tròn `1.000`, tiếp đất `Y = 0.000 m`, đường kính `~1.050 m` cho nhóm tiêu chuẩn và `0.76–0.85 m` đồng nhất cho nhóm sàn thấp/SPMT; lốp đơn cầu lái trước + lốp đôi có khe kép cầu sau/moóc).
   - `src/graphics/SuspensionBellowsAndLeafRig.js` (`< 235L`): Hàn cứng `TrailerTwistlockVisuals` vào `chassisSprungGroup` (`0.000 m` lún gù tương đối với bolster), tách sạch `chassisSprungGroup` vs `wheelsAxlesGroup`, dựng Bầu hơi cao su nén/phồng theo `Δy` + ống giảm chấn + nhíp lá (`SKELETON_20FT_2AXLE`), truyền phản lực Fifth-Wheel làm nhún cầu sau Đầu kéo (`-1.5..-3.0 cm`).
   - Kiểm chứng & Commit Chặng 2: `test/v92_fleet_wheels_and_true_suspension.test.js` + `e2e/v84_twistlock_visual_audit.spec.js` + `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` + `auto_check.ps1`.

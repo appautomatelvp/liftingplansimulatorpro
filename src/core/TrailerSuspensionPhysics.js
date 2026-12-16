@@ -25,6 +25,7 @@ export function computeStaticSuspensionEqM(loadT, referenceLoadT = 0, opts = {})
 
 export function createTrailerSuspensionState({
   initialLoadT = 0,
+  referenceLoadT = null,
   naturalFreqHz = TRAILER_SUSPENSION_DEFAULTS.naturalFreqHz,
   dampingRatio = TRAILER_SUSPENSION_DEFAULTS.dampingRatio,
   mmPerTonne = TRAILER_SUSPENSION_DEFAULTS.mmPerTonne,
@@ -36,9 +37,11 @@ export function createTrailerSuspensionState({
   const fn = clamp(Number(naturalFreqHz) || 1.45, 0.8, 3.0);
   const zeta = clamp(Number(dampingRatio) || 0.28, 0.12, 0.75);
   const mmPerT = clamp(Number(mmPerTonne) || 1.88, 1.0, 3.2);
-  const refT = datum === 'unloaded' ? 0 : initT;
+  const refT = (referenceLoadT !== null && Number.isFinite(Number(referenceLoadT)))
+    ? clamp(Number(referenceLoadT), 0, 45)
+    : (datum === 'unloaded' ? 0 : initT);
   const absEqY = computeStaticSuspensionEqM(initT, 0, { mmPerTonne: mmPerT });
-  const startOffsetY = datum === 'unloaded' ? absEqY : 0;
+  const startOffsetY = computeStaticSuspensionEqM(initT, refT, { mmPerTonne: mmPerT });
 
   return {
     datum,
@@ -82,10 +85,11 @@ export function setTrailerSuspensionLoad(state, loadT, { cogOffsetXM = 0, cogOff
   state.eqY = computeStaticSuspensionEqM(nextT, state.referenceLoadT, state);
   state.absEqY = computeStaticSuspensionEqM(nextT, 0, state);
 
-  const pitchFrac = clamp(lx / Math.max(2.0, state.trailerLengthM * 0.5), -1.0, 1.0);
+  const pitchHalfBaseM = Math.max(1.8, state.trailerLengthM * 0.26);
+  const pitchFrac = clamp(lx / pitchHalfBaseM, -1.0, 1.0);
   const rollFrac = clamp(lz / Math.max(0.8, state.trailerWidthM * 0.5), -1.0, 1.0);
   const loadScale = clamp(nextT / 24, 0, 1.4);
-  state.eqPitchRad = clamp(pitchFrac * loadScale * 0.022, -TRAILER_SUSPENSION_DEFAULTS.maxPitchRad, TRAILER_SUSPENSION_DEFAULTS.maxPitchRad);
+  state.eqPitchRad = clamp(pitchFrac * loadScale * 0.026, -TRAILER_SUSPENSION_DEFAULTS.maxPitchRad, TRAILER_SUSPENSION_DEFAULTS.maxPitchRad);
   state.eqRollRad = clamp(rollFrac * loadScale * 0.024, -TRAILER_SUSPENSION_DEFAULTS.maxRollRad, TRAILER_SUSPENSION_DEFAULTS.maxRollRad);
 
   if (Math.abs(impactVyMps) > 0.05) {
