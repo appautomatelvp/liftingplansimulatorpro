@@ -55,7 +55,7 @@
   - [x] **Pha 5C–5D:** Sửa gốc lệch Collider↔Mesh & `#8/#19/#101/#107`, sửa Oracle U3 Loại B được duyệt (`+6/-3L`) + Mutation Test `l4_oracle_u3_mutation.test.js` (`3/3 PASS`).
   - [x] **Pha 5F:** Benchmark cảnh nặng (`31` bodies, `p50 = 1.97 ms | p95 = 3.35 ms <= 4.0 ms`) + Chromium Intel Arc `workers=1` `1920×1080` (`52.2 FPS`).
   - [x] **Pha 5G:** Ablation 4 lớp vá (`V82_ABLATION_REPORT.md`): xóa `-87L` lớp vá chết/xung đột (`PhysicsAuthorityGuard.js`, `clampVehicleNodeAboveFloor`, gỡ hook `SolidCollisionGuard` khỏi Rapier).
-  - [x] **Pha 5E:** Niêm phong & chạy **1 lần duy nhất** Sealed Holdout `201..224` (`sha256: ec4aa9aa...`, commit `9f34e1e`, code đóng băng `316fd53`, 0 sửa code sau khi chạy): Regression **`21/24 PASS`** · Pairwise **`55/55 PASS`** · Sealed Holdout **`18/24 PASS`** (`AAA-U2 = 0`, `AAA-U4 = 0`).
+  - [x] **Pha 5E:** Niêm phong & chạy **1 lần duy nhất** Sealed Holdout `201..224` (`sha256: ec4aa9aa...`, commit `9f34e1e`, code đóng băng `316fd53`, 0 sửa code sau khi chạy): Regression **`21/24 PASS`** · Pairwise **`30/55 ca chạy vật lý thật (25 ca hàng dự án mở rộng chưa có mô hình headless)`**, 30/30 ca đã chạy PASS · Sealed Holdout **`18/24 PASS`** (`AAA-U2 = 0`, `AAA-U4 = 0`).
 
 ---
 

@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 13:33 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 65ec52b docs: auto_log pha 0.1b + 0.2 buoc 1 (46 minutes ago)
+Cập nhật: 2026-12-16 13:33 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: c1ae468 test(pha0.2): Fleet-Pair Static Audit 142 cap (ban rut gon trong test:physics, ban day du test:chaos) - DO tren HEAD 117/142, chua sua src (5 seconds ago)
 Tổng: 853 file, 168656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
