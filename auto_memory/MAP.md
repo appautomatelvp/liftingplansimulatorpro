@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 23:25 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: a6c50a2 feat(v9.3): stage 3 elastoplastic restitution, directional denting, dunnage crush and full reset heal (11 minutes ago)
+Cập nhật: 2026-12-16 23:25 | Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit cuối: 30dcd14 feat(v9.3): stage 4 heavy chassis shock, failure lab contrast presets and final regression fixes (32 seconds ago)
 Tổng: 904 file, 195708 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
