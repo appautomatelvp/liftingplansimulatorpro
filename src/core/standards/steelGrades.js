@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * STEEL GRADES & MATERIAL MATRICES (ASME BTH-1 / AISC / EN 10025)
+ * STEEL GRADES & MATERIAL MATRICES (Engineering Reference)
  * ============================================================================
  */
 
@@ -57,13 +57,13 @@ export const DESIGN_CATEGORIES = Object.freeze({
         id: 'A',
         name: 'Category A (Controlled Environment)',
         description: 'Môi trường cẩu tiêu chuẩn, tải trọng xác định chính xác, tải động thấp.',
-        Nd: 2.0 // Design Factor per ASME BTH-1
+        Nd: 2.0 // Reference Design Factor (Controlled)
     },
     B: {
         id: 'B',
         name: 'Category B (Severe / Offshore / Marine)',
         description: 'Môi trường khắc nghiệt ngoài khơi, cảng biển, công trường nặng, có rung lắc và giật động.',
-        Nd: 3.0 // Design Factor per ASME BTH-1
+        Nd: 3.0 // Reference Design Factor (Severe)
     }
 });
 

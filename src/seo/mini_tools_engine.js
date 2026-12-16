@@ -179,7 +179,7 @@ export function calcCogAsymmetricTool({
 
   const maxCornerT = Math.max(...shares);
   const minCornerT = Math.min(...shares);
-  const dnvDiagonalT = Math.round(maxCornerT * 1.35 * 100) / 100;
+  const diagonalSkewT = Math.round(maxCornerT * 1.35 * 100) / 100;
   const skewPct = Math.round(((Math.abs(x) / halfL) + (Math.abs(z) / halfW)) * 50 * 10) / 10;
   const status = skewPct > 25 ? 'FAIL' : (skewPct > 10 ? 'WARN' : 'SAFE');
 
@@ -192,7 +192,7 @@ export function calcCogAsymmetricTool({
     cornersT: shares,
     maxCornerT,
     minCornerT,
-    dnvDiagonalT,
+    diagonalSkewT,
     skewPct,
     status
   };

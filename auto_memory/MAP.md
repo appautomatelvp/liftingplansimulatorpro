@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:56 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 5cb0a15 chore(v8.9): remove unused third-party bus.obj and mtl (11 seconds ago)
-Tổng: 835 file, 167115 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 10:09 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: c8a8f3f test(v8.9): step 6 - enforce copyrighted standard guard on unlocked files (13 minutes ago)
+Tổng: 835 file, 167109 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -240,7 +240,7 @@ Tổng: 835 file, 167115 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/EngineeringEngine.js` | 659 |  ⚠️>300 |
 | `src/core/EnterpriseInspectionPlanner.js` | 182 | Lõi quản trị Kho Dụng cụ Doanh nghiệp B2B (đánh giá hạn kiểm định, tự khóa thiết bị quá hạn, xuất Báo cáo Kế hoạch Kiểm định PDF/CSV & Header Method Statement) |
 | `src/core/generated_transport_specs.js` | 3 | Danh mục SI thuần (tự sinh & đo thực đỉnh vertex 50 GLB, 0 thương hiệu thứ 3) cho 18 Đầu kéo và 32 Rơ-moóc (0 DOM, 0 Three.js) |
-| `src/core/GroundPressureEngine.js` | 238 |  🔒 |
+| `src/core/GroundPressureEngine.js` | 237 |  🔒 |
 | `src/core/HitchAndPlaybookEngine.js` | 185 | Lõi cơ học thuần SI cho 3 kiểu buộc dây (Direct/Choker/Basket), tính rút chỉnh Pa-lăng xích cân bằng CoG và 6 Bài mẫu Chuyên gia (Expert Playbooks) |
 | `src/core/HookEnvelopeEngine.js` | 106 | Lõi tính toán thuần SI cho Biên Móc Cẩu Tham Khảo (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — không phụ thuộc bảng tải hãng cẩu) |
 | `src/core/HullOptimizer.js` | 322 |  ⚠️>300 |
@@ -836,7 +836,7 @@ Tổng: 835 file, 167115 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/i18n_keys.test.js` | 56 |  |
 | `test/inclined_lashing_slide.test.js` | 67 |  |
 | `test/industrial_pbr_materials.test.js` | 96 |  |
-| `test/ip_and_trademark_guard.test.js` | 105 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
+| `test/ip_and_trademark_guard.test.js` | 100 | Chốt chặn kiểm thử tự động bản quyền thương hiệu, tuyên bố miễn trừ kỹ thuật và ghi nguồn nhạc Demo cho SafeLift3D 3.0 |
 | `test/iso_containers_glb_upgrade.test.js` | 249 | Bộ kiểm thử tự động toàn diện SafeLift3D 3.2 (10 Họ · 35 mã ISO · 46 .glb v8.0, khóa cứng ISO 668, Pallet-Wide 2.5m/2.438m, bạt động 28U1, Hard-Top, bảo vệ thân bồn Tank 22T8/42T6, Knowledge Hub 3D) |
 | `test/jobsite_lashing_follow_regression.test.js` | 164 | Kiểm thử hồi quy 3D đà gỗ/độ dốc/tấm lót Tab 6, dây chằng Flat Rack ôm sát & đứt tự nhiên, và Camera Follow. |
 | `test/kit_governance_and_scripts.test.js` | 130 | Kiểm thử tự động toàn diện hệ thống quản trị AI Start Kit Pro V8.2 (ngân sách Rule 24KB, pointer AGENTS/Cursor, đủ 21 Skills/Rules, bộ nhớ CONTEXT/MAP/LOCKED, _canvas_modules/_INBOX_HTML & khử rò rỉ gói xuất) |

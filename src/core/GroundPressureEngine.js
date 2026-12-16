@@ -1,8 +1,7 @@
 /**
  * ============================================================================
  * GROUND BEARING PRESSURE & CRANE MAT SIZING ENGINE (GroundPressureEngine.js)
- * Standards: CIRIA C703 (Crane Stability on Site), FEM 1.001, EN 13000,
- *            ASME P30.1 Section 4 (Ground Conditions & Supporting Surfaces)
+ * Reference: General outrigger ground stability & bearing pressure mechanics
  * ============================================================================
  * Purpose:
  *   1. Calculate exact 3D outrigger reaction forces (P1..P4) as crane slews 360°
@@ -58,7 +57,7 @@ export class GroundPressureEngine {
     constructor(options = {}) {
         this.selectedSoil = SOIL_BEARING_LIBRARY.COMPACTED_GRAVEL;
         this.matPreset = COMMERCIAL_MAT_PRESETS.find(p => p.id === 'steel_mat_2x2') || COMMERCIAL_MAT_PRESETS[3];
-        this.safetyFactor = 1.25; // CIRIA C703 Ground Safety Factor
+        this.safetyFactor = 1.25; // Ground Bearing Reference Safety Factor
 
         if (options.soilType) this.setSoil(options.soilType);
         if (options.matPresetId) this.setMatPreset(options.matPresetId);

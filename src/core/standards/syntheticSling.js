@@ -1,16 +1,16 @@
 /**
  * ============================================================================
- * SYNTHETIC WEBBING & ROUND SLING SPECIFICATIONS (BS EN 1492-1 / EN 1492-2 / ASME B30.9)
+ * SYNTHETIC WEBBING & ROUND SLING SPECIFICATIONS (Color-Coded Reference)
  * ============================================================================
  */
 
-export const SYNTHETIC_SAFETY_FACTOR_MIN = 7.0; // EN 1492-1 / EN 1492-2
+export const SYNTHETIC_SAFETY_FACTOR_MIN = 7.0; // Synthetic 7:1 reference factor
 
 export const WEBBING_WIDTHS_MM = Object.freeze([
     30, 60, 90, 120, 150, 180, 240, 300
 ]);
 
-export const EN1492_COLOR_MATRIX = Object.freeze([
+export const SLING_COLOR_MATRIX = Object.freeze([
     { maxWllT: 1.0, colorNameVi: 'Tím (1T)', colorHex: '#9333ea', stripeCount: 1, webWidthMm: 30, webThickMm: 5.0, roundDiaMm: 24, linearMassWeb: 0.24, linearMassRound: 0.32 },
     { maxWllT: 2.0, colorNameVi: 'Xanh lá (2T)', colorHex: '#16a34a', stripeCount: 2, webWidthMm: 60, webThickMm: 6.0, roundDiaMm: 32, linearMassWeb: 0.48, linearMassRound: 0.58 },
     { maxWllT: 3.0, colorNameVi: 'Vàng (3T)', colorHex: '#eab308', stripeCount: 3, webWidthMm: 90, webThickMm: 7.0, roundDiaMm: 40, linearMassWeb: 0.74, linearMassRound: 0.85 },
@@ -21,12 +21,12 @@ export const EN1492_COLOR_MATRIX = Object.freeze([
     { maxWllT: Infinity, colorNameVi: 'Cam (Heavy 10T+)', colorHex: '#ea580c', stripeCount: 0, webWidthMm: 300, webThickMm: 10.0, roundDiaMm: 85, linearMassWeb: 2.80, linearMassRound: 3.10 }
 ]);
 
-export function getEN1492SpecByWLL(wllT = 2.0) {
+export function getSlingColorSpecByWLL(wllT = 2.0) {
     const targetWll = Math.max(0.1, Number(wllT) || 2.0);
-    for (const item of EN1492_COLOR_MATRIX) {
+    for (const item of SLING_COLOR_MATRIX) {
         if (targetWll <= item.maxWllT) return item;
     }
-    return EN1492_COLOR_MATRIX[EN1492_COLOR_MATRIX.length - 1];
+    return SLING_COLOR_MATRIX[SLING_COLOR_MATRIX.length - 1];
 }
 
 export function computeSyntheticSlingSpec({
@@ -50,14 +50,14 @@ export function computeSyntheticSlingSpec({
     const size = Math.max(isRound ? 20 : 25, Number(widthOrDiaMm) || (isRound ? 40 : 60));
 
     if (isRound) {
-        // Round Sling EN 1492-2
+        // Round Polyester Sling
         if (isHmpe) {
             singleWllT = (size * size) / 120.0;
         } else {
             // Find closest round sling matching table diameter
-            let best = EN1492_COLOR_MATRIX[0];
+            let best = SLING_COLOR_MATRIX[0];
             let bestDiff = Math.abs(best.roundDiaMm - size);
-            for (const item of EN1492_COLOR_MATRIX) {
+            for (const item of SLING_COLOR_MATRIX) {
                 const diff = Math.abs(item.roundDiaMm - size);
                 if (diff < bestDiff) {
                     bestDiff = diff;
@@ -67,13 +67,13 @@ export function computeSyntheticSlingSpec({
             colorSpec = best;
             singleWllT = (best.maxWllT === Infinity) ? (size / 8.5) : best.maxWllT;
         }
-        colorSpec = colorSpec || getEN1492SpecByWLL(singleWllT);
+        colorSpec = colorSpec || getSlingColorSpecByWLL(singleWllT);
         linearKgPerM = 0.00054 * size * size;
         endHardwareMassKg = 0.18;
     } else {
-        // Flat Webbing Sling EN 1492-1
+        // Flat Webbing Sling
         singleWllT = isHmpe ? (size / 20.0) : Math.max(0.5, size / 30.0);
-        colorSpec = getEN1492SpecByWLL(singleWllT);
+        colorSpec = getSlingColorSpecByWLL(singleWllT);
         linearKgPerM = 1.38e-3 * size * colorSpec.webThickMm;
         endHardwareMassKg = 0.15 + (size / 300.0) * 0.45;
     }
@@ -100,7 +100,7 @@ export function computeSyntheticSlingSpec({
         sf: safetyFactor,
         colorHex: colorSpec.colorHex,
         colorNameVi: colorSpec.colorNameVi,
-        stripeCount: isRound ? 0 : colorSpec.stripeCount, // Round sling has NO black stripes per EN 1492-2
+        stripeCount: isRound ? 0 : colorSpec.stripeCount, // Round sling has zero woven stripes
         linearKgPerM: Number(linearKgPerM.toFixed(3)),
         endHardwareMassKg: Number(endHardwareMassKg.toFixed(2)),
         massKg: Number(totalMassKg.toFixed(1)),

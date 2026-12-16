@@ -58,14 +58,9 @@ describe('SafeLift3D 3.0 IP, Trademark, Legal Disclaimer & Community Free Guard'
     expect(riskSrc).toContain('renderDisclaimerHtml');
   });
 
-  it('contains zero copyrighted standard references across unlocked src, public SEO, and HTML entrypoints', () => {
+  it('contains zero copyrighted standard references across ALL src, public SEO, and HTML entrypoints', () => {
     const COPYRIGHTED_STD_RE = /\b(ASME|BTH-?1|ISO\s*3874|DNV|EN\s*(13155|1492|12195|818)|OSHA|LEEA|FEM\s*1\.001|CMAA|BS\s*7121|WSTDA|IMCA|CIRIA)\b/i;
     const ALLOWED_PREFIXES = [
-      'src/core/standards/',
-      'src/core/CraneLoadChartEngine.js',
-      'src/core/GroundPressureEngine.js',
-      'src/core/physics-world/Units.js',
-      'src/seo/mini_tools_engine.js',
       'src/core/NeutralStandardsLabels.js'
     ];
     const scanRoots = ['src', 'app', 'academy', 'vi', 'tools', 'gallery'];

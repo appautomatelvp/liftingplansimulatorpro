@@ -164,7 +164,7 @@ describe('SAFELIFT3D — Engineering Reference Mechanics Suite', () => {
             ];
 
             ratings.forEach(r => {
-                const spec = CAE.Standards.getEN1492SpecByWLL(r.wll);
+                const spec = CAE.Standards.getSlingColorSpecByWLL(r.wll);
                 expect(spec.colorHex).toBe(r.color);
                 expect(spec.stripeCount).toBe(r.stripes);
             });

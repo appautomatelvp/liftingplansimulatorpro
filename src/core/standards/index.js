@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * INTERNATIONAL RIGGING & LIFTING STANDARDS ENGINE
- * Central export facade for Standards Compliance
+ * RIGGING & LIFTING ENGINEERING REFERENCE ENGINE
+ * Central export facade for Reference Mechanics Rules
  * ============================================================================
  */
 

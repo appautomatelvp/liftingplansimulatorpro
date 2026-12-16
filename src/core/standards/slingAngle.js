@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SLING ANGLE KINEMATICS & LOAD ANGLE FACTOR (ASME B30.9 / DNV-ST-N001)
+ * SLING ANGLE KINEMATICS & LOAD ANGLE FACTOR (Engineering Reference)
  * ============================================================================
  */
 
@@ -9,7 +9,7 @@ export const RECOMMENDED_ANGLE_DEG = 60.0;
 export const CAUTION_ANGLE_DEG = 45.0;
 
 /**
- * Calculates Load Angle Factor (LAF) per ASME B30.9: LAF = 1 / sin(alpha)
+ * Calculates Load Angle Factor (LAF): LAF = 1 / sin(alpha)
  * where alpha is the horizontal angle of the sling leg (0° < alpha <= 90°).
  */
 export function lafOf(alphaDeg = 60.0) {

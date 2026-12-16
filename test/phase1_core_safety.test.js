@@ -13,7 +13,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
 
     describe('1. Crane Load Chart & LMI Engine (Generic Reference Envelope)', () => {
         it('1.1 Accurately evaluates Generic 200T All-Terrain capacity at exact tabular points', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // At R = 8.0m, Boom = 35.8m, table capacity is exactly 59.0T
             const cap = engine.getRatedCapacityT(8.0, 35.8);
@@ -25,7 +25,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
 
         it('1.2 Bilinearly interpolates capacity between both radius and boom lengths', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // Radius 7.0m is halfway between 6.0m and 8.0m
             // Boom 17.7m: Cap at 6m is 115T, at 8m is 89T -> Midpoint should be ~102T
@@ -40,7 +40,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
 
         it('1.3 Classifies Critical Lift (>= 85%) and Overload (> 100%)', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // R = 10m, Boom = 35.8m -> Rated capacity is 53.0T
             // Case A: 30T load -> 30 / 53 = 56.6% -> SAFE
@@ -62,7 +62,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
 
         it('1.4 Detects failure mode: Structural Buckling at high angle vs Tipping at low angle', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // High boom angle: R = 6m on 35.8m boom -> angle ~80° -> Structural Buckling zone
             const evalHigh = engine.evaluateLift({ grossLoadT: 40.0, radiusM: 6.0, boomLengthM: 35.8 });
