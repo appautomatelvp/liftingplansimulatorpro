@@ -42,7 +42,7 @@ function addFlangeBoltsAndGussets(THREE, pool, parent, boltCircleR, od, boltMat,
       const rib = new THREE.Mesh(pool.gussetGeo, yellowMat);
       rib.rotation.x = ang;
       if (side < 0) rib.rotation.y = Math.PI;
-      rib.position.set(side * 0.030, Math.cos(ang) * (od * 0.48), Math.sin(ang) * (od * 0.48));
+      rib.position.set(side * 0.025, Math.cos(ang) * (od * 0.475), Math.sin(ang) * (od * 0.475));
       parent.add(rib);
     }
   }
@@ -61,7 +61,7 @@ export function dressBoltedFlangedModularStrut(length, y, axis, memberId, origin
     joint.name = `Modular_Bolted_Flange_Joint_${i}`;
     if (axis === 'x') joint.position.set(originX + along, y, originZ);
     else { joint.position.set(originX, y, originZ + along); joint.rotation.y = Math.PI * 0.5; }
-    for (const dx of [-0.017, 0.017]) {
+    for (const dx of [-0.013, 0.013]) {
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(flangeR, flangeR, 0.026, 24), darkMat);
       plate.rotation.z = Math.PI * 0.5; plate.position.x = dx; joint.add(plate);
     }

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubMeshSplitter.js';
+import { extractIntactWheelAssemblies, copyWheelMetadataToClone } from './WheelAssemblyIslandExtractor.js';
+import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -41,7 +43,7 @@ function touchCache(map, maxEntries, url, scene) {
   }
 }
 
-function normalizeGroundedScene(rawScene, roleTag, deckY = 1.48) {
+export function normalizeTransportVehicleScene(rawScene, roleTag, deckY = 1.48) {
   const root = new THREE.Group();
   root.name = `Transport_${roleTag}_Root`;
   root.add(rawScene);
@@ -56,8 +58,11 @@ function normalizeGroundedScene(rawScene, roleTag, deckY = 1.48) {
     if (tmpBox.min.y < minY) minY = tmpBox.min.y;
   });
   if (Number.isFinite(minY)) rawScene.position.y -= minY;
+  root.updateMatrixWorld(true);
+  extractIntactWheelAssemblies(THREE, root);
   if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
   else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene, deckY);
+  sealVehicleSheetMetalAndGlass(THREE, root);
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
@@ -81,13 +86,13 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer', deckY = 1.4
   if (cacheMap.has(url)) {
     const cached = cacheMap.get(url);
     touchCache(cacheMap, maxEntries, url, cached);
-    return cached.clone(true);
+    return copyWheelMetadataToClone(cached, cached.clone(true));
   }
 
   let pending = _inflight.get(url);
   if (!pending) {
     pending = _loader.loadAsync(url).then((gltf) => {
-      const normalized = normalizeGroundedScene(gltf.scene, kind, deckY);
+      const normalized = normalizeTransportVehicleScene(gltf.scene, kind, deckY);
       touchCache(cacheMap, maxEntries, url, normalized);
       return normalized;
     }).finally(() => _inflight.delete(url));
@@ -95,7 +100,7 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer', deckY = 1.4
   }
 
   const proto = await pending;
-  return proto.clone(true);
+  return copyWheelMetadataToClone(proto, proto.clone(true));
 }
 
 export function clearTransportRigCaches() {

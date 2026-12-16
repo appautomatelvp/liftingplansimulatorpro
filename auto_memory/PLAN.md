@@ -1,6 +1,7 @@
-# SafeLift3D v9.2 — Đại Tu Cơ Khí Nâng Hạ, Hệ Treo/Bánh Xe Đội Vận Tải, Tem Nhãn Container ISO Hình Học Thật & Đồ Họa AAA (`>= 40 FPS`)
+# SafeLift3D v9.2 — CHẶNG 1/3 `[LENH_DONG_DOI_AI_WEB]`: Sửa Tách Rời Vành–Lốp & Khít Khớp Cơ Khí
 
-- **STATUS:** `COMPLETED` — Đã hoàn tất trọn bộ 5/5 Chặng trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (tách từ mốc vàng `checkpoint-v9.1-physics-truth-locked` / `34cd078`), **`[LOCK-01..06]` KHÓA CỨNG (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, 125/125 Vitest + 24/24 Chaos Fuzzer + 4/4 AAA Watchdog PASS, FPS 1080p `avg 47.4 FPS >= 40 FPS`)**.
+- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 1/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, 7 GLB thực tế đồng tâm vành–lốp `<= 1.0 mm`, khớp rigging `0.0 mm`).
+- [x] **Chặng 1/3:** Gom cụm bánh xe bất khả tách rời trước khi cắt lưới, khử lỗi `Int16Array` quantized, giữ DoubleSide vỏ xe, bịt kín `0.0 mm` khớp cơ khí rigging, viết test hình học trên GLB thật.
 
 ## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
 

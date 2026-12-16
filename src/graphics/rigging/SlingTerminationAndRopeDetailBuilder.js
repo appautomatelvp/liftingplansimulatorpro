@@ -196,11 +196,14 @@ export function buildChainHammerlockAndClutchGroup(isTop = true, deps) {
   if (isTop) {
     const clutch = new THREE.Group();
     clutch.name = 'Chain_Shortening_Clutch';
-    clutch.position.set(0.032, innerHalf + 0.072, 0);
+    clutch.position.set(0, innerHalf + 0.044, 0);
     const cBody = new THREE.Mesh(pool.clutchBodyGeo, yellowMat);
     const cJaw = new THREE.Mesh(pool.clutchSlotJawGeo, darkMat);
-    cJaw.position.set(0.010, -0.016, 0);
-    clutch.add(cBody, cJaw);
+    cJaw.position.set(0, -0.018, 0);
+    const cPin = new THREE.Mesh(pool.hammerPinGeo, darkMat);
+    cPin.scale.set(0.75, 0.85, 0.85);
+    cPin.position.set(0, -0.018, 0);
+    clutch.add(cBody, cJaw, cPin);
     g.add(clutch);
   }
   g.userData = { bearingLength: 2 * innerHalf, tubeR: subR, innerHalf, hasHammerlock: true, hasShorteningClutch: Boolean(isTop) };

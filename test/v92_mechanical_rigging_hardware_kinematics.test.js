@@ -181,5 +181,31 @@ describe('SafeLift3D v9.2 Stage 3 — Forged Below-the-Hook Mechanics, 1-DOF Sha
       kSlack = updateHookBlockMechanicalKinematics(hookBlock, { hookY: 9.2, upperTensionT: 0, hasSubLinks: true });
     }
     expect(kSlack.masterLinkSettledOffsetM).toBeLessThan(-0.008); // Master link settled gently in hook saddle when slack!
+
+    // 4. 0.0mm Mechanical Fit Audit: single safety latch, threaded swivel stem, seated sub-links, zero flange/clutch gaps
+    const swivelHook = hookBlock.getObjectByName('Swivel_Hook');
+    const visibleLatches = swivelHook.children.filter((c) => c.visible !== false && c.isMesh && c.geometry?.type === 'BoxGeometry' && c.position.y < -0.11);
+    expect(visibleLatches.length).toBe(0);
+    expect(hookBlock.getObjectByName('Hook_Swivel_Threaded_Stem')).toBeTruthy();
+
+    updateHookBlockMechanicalKinematics(hookBlock, { hookY: 9.2, upperTensionT: 24, hasSubLinks: true });
+    hookBlock.updateMatrixWorld(true);
+    const ml = hookBlock.getObjectByName('Master_Link');
+    const mlBarTopWorldY = ml.userData.bearing.bottomY + ml.userData.bearing.tubeR;
+    const subLBox = new THREE.Box3().setFromObject(hookBlock.getObjectByName('Master_Sub_Link_L'));
+    const subBarDia = 0.030;
+    expect(subLBox.max.y).toBeGreaterThanOrEqual(mlBarTopWorldY + subBarDia - 0.008);
+    expect(subLBox.max.y).toBeLessThanOrEqual(mlBarTopWorldY + subBarDia + 0.004);
+
+    const flange1 = spreaderRootGroup.getObjectByName('Modular_Bolted_Flange_Joint_1');
+    const plateBoxes = flange1.children.filter((c) => c.geometry?.type === 'CylinderGeometry' && c.geometry.parameters?.height === 0.026)
+      .map((p) => new THREE.Box3().setFromObject(p));
+    expect(plateBoxes.length).toBe(2);
+    expect(Math.abs(plateBoxes[0].max.x - plateBoxes[1].min.x)).toBeLessThanOrEqual(0.0005);
+
+    const chainTop = buildChainHammerlockAndClutchGroup(true, { THREE, MATS });
+    const clutchBox = new THREE.Box3().setFromObject(chainTop.getObjectByName('Chain_Shortening_Clutch'));
+    const hammerBox = new THREE.Box3().setFromObject(chainTop.getObjectByName('Chain_Hammerlock_Coupler'));
+    expect(clutchBox.min.y - hammerBox.max.y).toBeLessThanOrEqual(0.0005);
   });
 });

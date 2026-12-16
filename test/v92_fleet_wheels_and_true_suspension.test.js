@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { describe, it, expect } from 'vitest';
 import { TRANSPORT_TRACTORS, TRANSPORT_TRAILERS } from '../src/core/TransportFleetCatalog.js';
+import { loadRealFleetGlbForTest, auditRealVehicleWheelIntegrity } from './helpers/glb_fleet_test_loader.js';
 import { resolveTractorUniformScale } from '../src/core/IsoFleetScaleNormalizer.js';
 import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
 import {
@@ -182,4 +183,47 @@ describe('SafeLift3D v9.2 Stage 2 — Fleet Single/Dual Wheels, Rigid Twistlocks
     expect(sk20Rig.suspensionHardware.isLeafSpring).toBe(true);
     expect(sk20Rig.suspensionHardware.items[0].type).toBe('leaf');
   });
+
+  it('3. Real GLB Fleet Assets: exact axle counts, 0 quantized/collapsed verts, concentric rim-to-tire (<=1.0mm) & 0 fake rim overlay', async () => {
+    const tractorCases = [
+      ['01_EU_CABOVER_4X2_STANDARD', 2],
+      ['02_EU_CABOVER_4X2_LOWDECK_MEGA', 2],
+      ['04_VN_ASIA_CABOVER_6X4_HEAVY', 3],
+      ['13_MILITARY_HET_8X8_TRACTOR', 4]
+    ];
+    for (const [id, expectedAxles] of tractorCases) {
+      const spec = TRANSPORT_TRACTORS.find((t) => t.id === id);
+      const obj = await loadRealFleetGlbForTest(spec.url, 'tractor', 1.18);
+      const tScale = resolveTractorUniformScale(spec);
+      obj.scale.setScalar(tScale);
+      buildCoupledTractorSuspensionRig(THREE, obj, { tractorSpec: spec, uniformScale: tScale });
+      const audit = auditRealVehicleWheelIntegrity(obj, 'tractor');
+      expect(audit.axleCount, `${id} axle count`).toBe(expectedAxles);
+      expect(audit.quantizedAttrCount, `${id} quantized attrs`).toBe(0);
+      expect(audit.nonFiniteVerts, `${id} non-finite verts`).toBe(0);
+      expect(audit.collapsedTris, `${id} collapsed tris`).toBe(0);
+      expect(audit.fakeDuplicateRims, `${id} fake rims`).toBe(0);
+      expect(audit.maxConcentricityErrorMm, `${id} concentricity`).toBeLessThanOrEqual(1.0);
+      expect(audit.maxRimOutsideTireMm, `${id} rim outside tire`).toBe(0);
+    }
+
+    const trailerCases = [
+      ['SKELETON_20FT_2AXLE', 2],
+      ['SKELETON_40FT_STRAIGHT', 3],
+      ['LOWBED_5AXLE_RAMPS', 5]
+    ];
+    for (const [id, expectedAxles] of trailerCases) {
+      const spec = TRANSPORT_TRAILERS.find((t) => t.id === id);
+      const obj = await loadRealFleetGlbForTest(spec.url, 'trailer', spec.deckY || 1.45);
+      const rig = buildTrailerSuspensionVisualRig(THREE, obj, { trailerSpec: spec, initialLoadT: 30, datum: 'relative', deckY: spec.deckY || 1.45 });
+      for (let s = 0; s < 120; s++) rig.step(1 / 60);
+      const audit = auditRealVehicleWheelIntegrity(obj, 'trailer');
+      expect(audit.axleCount, `${id} axle count`).toBe(expectedAxles);
+      expect(audit.quantizedAttrCount, `${id} quantized attrs`).toBe(0);
+      expect(audit.collapsedTris, `${id} collapsed tris`).toBe(0);
+      expect(audit.fakeDuplicateRims, `${id} fake rims`).toBe(0);
+      expect(audit.maxConcentricityErrorMm, `${id} concentricity under 30t squat`).toBeLessThanOrEqual(1.0);
+      expect(audit.maxRimOutsideTireMm, `${id} rim outside tire`).toBe(0);
+    }
+  }, 30000);
 });

@@ -9,6 +9,7 @@ import { measureClearDeckEnvelope, auditTractorTrailerMeshPenetration } from './
 import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js';
 import { buildCoupledTractorSuspensionRig } from './SuspensionBellowsAndLeafRig.js';
 import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
+import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -169,7 +170,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             twistlockVisuals?.resnapToLoadedTrailer?.({ THREE, parentGroup: root, layout, state, rigId: rig.rigId, trailerObj });
             root.userData.suspensionRigs[rig.rigId] = suspRig;
           }
-          if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); trailerBody.add(adapterObj); }
+          if (adapterObj && tf.adapterLocal) { adapterObj.name = `TransportAdapter_${rig.rigId}`; adapterObj.position.set(...tf.adapterLocal); sealVehicleSheetMetalAndGlass(THREE, adapterObj); trailerBody.add(adapterObj); }
           if (tractorObj) {
             const tScale = tf.tractorUniformScale ?? resolveTractorUniformScale(rig.tractor);
             tractorObj.scale.setScalar(tScale);

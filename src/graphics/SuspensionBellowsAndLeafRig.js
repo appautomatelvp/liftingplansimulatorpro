@@ -32,58 +32,6 @@ function getSuspPool(THREE) {
   return _suspPool;
 }
 
-function splitSingleMeshByWheelCylinders(THREE, rootObj, mesh, axles, invScale) {
-  const geo = mesh?.geometry, pos = geo?.attributes?.position;
-  if (!pos || !axles.length) return null;
-  const idx = geo.index, triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
-  if (triCount < 2 || triCount > 150000) return null;
-
-  const invRoot = new THREE.Matrix4().copy(rootObj.matrixWorld).invert();
-  const toRoot = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
-  const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
-  const wheelTris = [], chassisTris = [];
-
-  for (let t = 0; t < triCount; t++) {
-    const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
-    v0.fromBufferAttribute(pos, i0).applyMatrix4(toRoot);
-    v1.fromBufferAttribute(pos, i1).applyMatrix4(toRoot);
-    v2.fromBufferAttribute(pos, i2).applyMatrix4(toRoot);
-    const cx = (v0.x + v1.x + v2.x) / 3, cy = (v0.y + v1.y + v2.y) / 3, cz = (v0.z + v1.z + v2.z) / 3;
-    let inWheel = false;
-    for (let k = 0; k < axles.length; k++) {
-      const ax = axles[k], rad = Math.hypot(cy - ax.rawRadius, cz - ax.centerZ);
-      const outerTire = Math.abs(cx) >= 0.46 * invScale && rad <= ax.rawRadius * 1.11 && cy <= ax.rawYDia * 1.07;
-      const innerAxle = Math.abs(cx) < 0.46 * invScale && rad <= ax.rawRadius * 0.44;
-      if (outerTire || innerAxle) { inWheel = true; break; }
-    }
-    (inWheel ? wheelTris : chassisTris).push(i0, i1, i2);
-  }
-  if (!wheelTris.length || !chassisTris.length) return wheelTris.length ? 'all_wheel' : 'all_chassis';
-
-  const buildSub = (tris, suffix) => {
-    const subGeo = new THREE.BufferGeometry();
-    for (const aName of Object.keys(geo.attributes)) {
-      const src = geo.attributes[aName], isz = src.itemSize, arr = new Float32Array(tris.length * isz);
-      for (let k = 0; k < tris.length; k++) {
-        const vi = tris[k], b = k * isz;
-        arr[b] = src.getX(vi);
-        if (isz > 1) arr[b + 1] = src.getY(vi);
-        if (isz > 2) arr[b + 2] = src.getZ(vi);
-        if (isz > 3) arr[b + 3] = src.getW(vi);
-      }
-      subGeo.setAttribute(aName, new THREE.BufferAttribute(arr, isz));
-    }
-    subGeo.computeBoundingBox(); subGeo.computeBoundingSphere();
-    const m = new THREE.Mesh(subGeo, mesh.material);
-    m.name = `${mesh.name || 'part'}_${suffix}`;
-    m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale);
-    m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow;
-    m.userData = { ...mesh.userData, isSharedTransportCache: false };
-    return m;
-  };
-  return { wheelMesh: buildSub(wheelTris, 'wheel_cyl'), chassisMesh: buildSub(chassisTris, 'chassis_body') };
-}
-
 export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformScale = 1.0, axles = null } = {}) {
   const uScale = Math.max(0.25, Number(uniformScale) || 1.0), invS = 1 / uScale;
   const detectedAxles = axles || detectVehicleWheelAxles(THREE, vehicleObj, uScale);
@@ -96,7 +44,10 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
   for (const m of rawMeshes) {
     if (!m.geometry) continue;
     const nm = `${m.name || ''} ${(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name) || ''}`;
-    if (EXPLICIT_WHEEL_RE.test(nm)) { wheelMeshes.push(m); continue; }
+    if (m.userData?.isIntactWheelAssembly || m.parent?.userData?.isIntactWheelAssembly || EXPLICIT_WHEEL_RE.test(nm)) {
+      wheelMeshes.push(m);
+      continue;
+    }
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     toRoot.multiplyMatrices(invRoot, m.matrixWorld); box.copy(m.geometry.boundingBox).applyMatrix4(toRoot); box.getSize(sz);
     if (!detectedAxles.length) {
@@ -104,14 +55,9 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
       continue;
     }
     if (box.min.y > 1.12 * invS) { chassisMeshes.push(m); continue; }
-    const split = splitSingleMeshByWheelCylinders(THREE, vehicleObj, m, detectedAxles, invS);
-    if (split === 'all_wheel') wheelMeshes.push(m);
-    else if (!split || split === 'all_chassis') chassisMeshes.push(m);
-    else {
-      (m.parent || vehicleObj).add(split.wheelMesh, split.chassisMesh); (m.parent || vehicleObj).remove(m);
-      if (!m.userData?.isSharedTransportCache) m.geometry?.dispose?.();
-      wheelMeshes.push(split.wheelMesh); chassisMeshes.push(split.chassisMesh);
-    }
+    const mCy = (box.min.y + box.max.y) * 0.5, mCz = (box.min.z + box.max.z) * 0.5;
+    const isAxlePart = sz.y <= 1.45 * invS && sz.z <= 1.45 * invS && detectedAxles.some((ax) => Math.hypot(mCy - ax.centerY, mCz - ax.centerZ) <= ax.rawRadius * 0.65);
+    (isAxlePart ? wheelMeshes : chassisMeshes).push(m);
   }
   return { axles: detectedAxles, wheelMeshes, chassisMeshes };
 }

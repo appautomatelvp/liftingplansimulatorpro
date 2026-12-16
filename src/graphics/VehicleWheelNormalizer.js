@@ -1,5 +1,6 @@
 // @purpose: Chuẩn hóa đồng đều đường kính & độ tròn 1:1 (không bóp méo ô-van) cho toàn bộ cụm bánh xe rơ-moóc quanh tâm trục, luôn bám mặt sàn Y=0.000m
 import { resolveTrailerWheelTargetDiameterM } from '../core/IsoFleetScaleNormalizer.js';
+import { dequantizeGeometryToFloat32 } from './WheelAssemblyIslandExtractor.js';
 
 /**
  * Uniformly scales each wheel/axle cluster inside `wheelsAxlesGroup` around its axle center
@@ -84,11 +85,14 @@ export function normalizeTrailerWheelsUniform(THREE, trailerObj, trailerSpec = n
     if (foundTop > 0.44) tireMaxY = foundTop - Math.max(0, c.minY);
     const sY = Math.max(0.84, Math.min(1.22, targetDiaM / Math.max(0.44, tireMaxY)));
     if (Math.abs(sZ - 1) > 0.02 || Math.abs(sY - 1) > 0.02) {
+      const minY = Math.max(0, c.minY);
       axles.push({
         centerZ,
         halfZ: curZ * 0.53,
         maxYCut: Math.max(curZ, tireMaxY) * 1.04,
-        minY: Math.max(0, c.minY),
+        minY,
+        rawCenterY: minY + tireMaxY * 0.5,
+        scaledHalfY: tireMaxY * 0.5 * sY,
         sY,
         sZ
       });
@@ -102,6 +106,7 @@ export function normalizeTrailerWheelsUniform(THREE, trailerObj, trailerSpec = n
       mesh.geometry = mesh.geometry.clone();
       mesh.userData.isSharedTransportCache = false;
     }
+    dequantizeGeometryToFloat32(THREE, mesh.geometry);
     toTrailer.multiplyMatrices(invTrailer, mesh.matrixWorld);
     invMesh.copy(toTrailer).invert();
     const pos = mesh.geometry.attributes.position;
@@ -111,7 +116,7 @@ export function normalizeTrailerWheelsUniform(THREE, trailerObj, trailerSpec = n
       for (let k = 0; k < axles.length; k++) {
         const ax = axles[k];
         if (Math.abs(v.z - ax.centerZ) <= ax.halfZ && v.y <= ax.maxYCut) {
-          v.y = Math.max(0, (v.y - ax.minY) * ax.sY);
+          v.y = Math.max(0, ax.scaledHalfY + (v.y - ax.rawCenterY) * ax.sY);
           v.z = ax.centerZ + (v.z - ax.centerZ) * ax.sZ;
           v.applyMatrix4(invMesh);
           pos.setXYZ(i, v.x, v.y, v.z);

@@ -68,7 +68,7 @@ function getForgedPool(THREE) {
 
   const eyeBossGeo = new THREE.CylinderGeometry(0.033, 0.035, 0.030, 20); eyeBossGeo.rotateZ(Math.PI * 0.5);
   const eyeCollarGeo = new THREE.TorusGeometry(0.023, 0.0045, 8, 18); eyeCollarGeo.rotateY(Math.PI * 0.5);
-  const pinShankGeo = new THREE.CylinderGeometry(0.0198, 0.0198, 0.148, 18); pinShankGeo.rotateZ(Math.PI * 0.5);
+  const pinShankGeo = new THREE.CylinderGeometry(0.0198, 0.0198, 0.162, 18); pinShankGeo.rotateZ(Math.PI * 0.5);
   const hexHeadGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.022, 6); hexHeadGeo.rotateZ(Math.PI * 0.5);
   const washerGeo = new THREE.CylinderGeometry(0.029, 0.029, 0.004, 18); washerGeo.rotateZ(Math.PI * 0.5);
   const hexNutGeo = new THREE.CylinderGeometry(0.031, 0.031, 0.019, 6); hexNutGeo.rotateZ(Math.PI * 0.5);
@@ -78,8 +78,8 @@ function getForgedPool(THREE) {
 
   // Padeye geometry: base plate, beveled fillet weld bead ring, bored main lug, twin cheek boss rings (holeDia = 41.2mm for 39.6mm pin -> 1.6mm clearance <= 2mm!)
   const padBaseGeo = new THREE.BoxGeometry(0.250, 0.020, 0.164);
-  const weldSideXGeo = new THREE.CylinderGeometry(0.009, 0.013, 0.196, 6); weldSideXGeo.rotateZ(Math.PI * 0.5);
-  const weldSideZGeo = new THREE.CylinderGeometry(0.009, 0.013, 0.056, 6); weldSideZGeo.rotateX(Math.PI * 0.5);
+  const weldSideXGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.184, 6); weldSideXGeo.rotateZ(Math.PI * 0.5);
+  const weldSideZGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.044, 6); weldSideZGeo.rotateX(Math.PI * 0.5);
 
   const lugShape = new THREE.Shape();
   lugShape.moveTo(-0.086, 0.018); lugShape.lineTo(-0.068, 0.102);
@@ -142,15 +142,15 @@ export function buildForgedShackleGroup(type, group, { THREE, MATS }) {
   const pinShank = new THREE.Mesh(pool.pinShankGeo, platedPinMat);
   pinShank.name = 'Safety_Bolt_Pin';
   const hexHead = new THREE.Mesh(pool.hexHeadGeo, pinMat);
-  hexHead.name = 'Safety_Hex_Bolt_Head'; hexHead.position.set(0.068, 0, 0);
+  hexHead.name = 'Safety_Hex_Bolt_Head'; hexHead.position.set(0.065, 0, 0);
   const washer = new THREE.Mesh(pool.washerGeo, badgeMat);
-  washer.position.set(-0.056, 0, 0);
+  washer.position.set(-0.057, 0, 0);
   const hexNut = new THREE.Mesh(pool.hexNutGeo, pinMat);
   hexNut.name = 'Safety_Hex_Nut'; hexNut.position.set(-0.066, 0, 0);
 
   const cotterGroup = new THREE.Group();
   cotterGroup.name = 'Safety_Cotter_Pin';
-  cotterGroup.position.set(-0.080, 0, 0);
+  cotterGroup.position.set(-0.078, 0, 0);
   const cEye = new THREE.Mesh(pool.cotterLoopGeo, cotterMat);
   cEye.position.set(0, 0.025, 0);
   const cLegA = new THREE.Mesh(pool.cotterLegGeo, cotterMat);
@@ -182,13 +182,13 @@ export function buildForgedPadeyeGroup(lpIndex, { THREE, MATS }) {
 
   const weldGroup = new THREE.Group();
   weldGroup.name = 'Padeye_Fillet_Weld_Bead';
-  for (const sz of [-0.018, 0.018]) {
+  for (const sz of [-0.0165, 0.0165]) {
     const wx = new THREE.Mesh(pool.weldSideXGeo, weldMat);
-    wx.position.set(0, 0.022, sz); weldGroup.add(wx);
+    wx.position.set(0, 0.020, sz); weldGroup.add(wx);
   }
-  for (const sx of [-0.090, 0.090]) {
+  for (const sx of [-0.089, 0.089]) {
     const wz = new THREE.Mesh(pool.weldSideZGeo, weldMat);
-    wz.position.set(sx, 0.022, 0); weldGroup.add(wz);
+    wz.position.set(sx, 0.020, 0); weldGroup.add(wz);
   }
 
   const cheekPlate = new THREE.Mesh(pool.padLugGeo, MATS.yellowHazard || alloyMat);

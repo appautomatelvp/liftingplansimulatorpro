@@ -1,7 +1,8 @@
 // @purpose: Chia nhóm mặt tam giác thuần túy (0 dịch đỉnh, 0 xóa/bóp méo biên bao) theo vùng kết cấu root-space chuẩn SI (+Y lên, +Z trước) cho Đầu kéo, Rơ-moóc & Container ISO
+import { dequantizeGeometryToFloat32 } from './WheelAssemblyIslandExtractor.js';
 
 function splitMeshByRootTriBuckets(THREE, rootObj, mesh, classifyRootTri) {
-  const geo = mesh?.geometry;
+  const geo = dequantizeGeometryToFloat32(THREE, mesh?.geometry);
   if (!geo?.attributes?.position) return false;
   const pos = geo.attributes.position;
   const idxAttr = geo.index;
@@ -48,7 +49,14 @@ function splitMeshByRootTriBuckets(THREE, rootObj, mesh, classifyRootTri) {
         const vi = tris[k];
         const base = k * itemSize;
         if (itemSize === 2) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); }
-        else if (itemSize === 3) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); }
+        else if (itemSize === 3) {
+          let x = src.getX(vi), y = src.getY(vi), z = src.getZ(vi);
+          if (aName === 'normal') {
+            const len = Math.hypot(x, y, z);
+            if (len > 1e-6) { x /= len; y /= len; z /= len; }
+          }
+          outArr[base] = x; outArr[base + 1] = y; outArr[base + 2] = z;
+        }
         else if (itemSize === 4) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); outArr[base + 3] = src.getW(vi); }
         else { outArr[base] = src.getX(vi); }
       }
@@ -89,7 +97,7 @@ export function decomposeTractorMeshes(THREE, tractorRoot) {
     rb.getSize(sz);
     if (rb.min.z < gMinZ) gMinZ = rb.min.z;
     if (rb.max.z > gMaxZ) gMaxZ = rb.max.z;
-    if (sz.y > 0.60 || Math.max(sz.x, sz.z) > 1.4) targets.push({ mesh: o });
+    if (!o.userData?.isIntactWheelAssembly && (sz.y > 0.60 || Math.max(sz.x, sz.z) > 1.4)) targets.push({ mesh: o });
   });
   const spanZ = Math.max(0.5, gMaxZ - gMinZ), nZ = 4;
   let splitCount = 0;
@@ -119,7 +127,7 @@ export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
     rb.getSize(sz);
     if (rb.min.z < gMinZ) gMinZ = rb.min.z;
     if (rb.max.z > gMaxZ) gMaxZ = rb.max.z;
-    if (sz.y > 0.60 || Math.max(sz.x, sz.z) > 2.4) targets.push({ mesh: o });
+    if (!o.userData?.isIntactWheelAssembly && (sz.y > 0.60 || Math.max(sz.x, sz.z) > 2.4)) targets.push({ mesh: o });
   });
   const spanZ = Math.max(0.5, gMaxZ - gMinZ), nZ = 6;
   const headY = Math.max(1.52, (Number(deckY) || 1.48) + 0.06);

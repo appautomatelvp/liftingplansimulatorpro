@@ -19,6 +19,9 @@ export function enhanceHookBlockLatchAndMasterLink({ THREE, MATS, hookAssemblyGr
 
   // 1) Upgrade Swivel Hook with visible Return Coil Spring & Hook-Tip Keeper Seat (Spring Safety Latch)
   const swivelHook = hookAssemblyGroup.getObjectByName?.('Swivel_Hook') || hookAssemblyGroup;
+  swivelHook.children?.forEach((ch) => {
+    if (ch.isMesh && ch.geometry?.type === 'BoxGeometry' && ch.position.y < -0.11 && ch.position.x < -0.04) ch.visible = false;
+  });
   if (!swivelHook.getObjectByName?.('Hook_Spring_Safety_Latch')) {
     const latchRig = new THREE.Group();
     latchRig.name = 'Hook_Spring_Safety_Latch';
@@ -74,13 +77,15 @@ export function enhanceHookBlockLatchAndMasterLink({ THREE, MATS, hookAssemblyGr
     const trunnionNut = new THREE.Group();
     trunnionNut.name = 'Hook_Swivel_Trunnion_Nut';
     trunnionNut.position.set(0, 0.125, 0);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.112, 16), alloyMat);
+    stem.name = 'Hook_Swivel_Threaded_Stem'; stem.position.y = 0.008;
     const race = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.022, 20), alloyMat);
     race.position.y = -0.042;
     const castleNut = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.032, 6), darkMat);
     castleNut.position.y = 0.052;
     const lockPin = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.112, 8), yellowMat);
     lockPin.rotation.z = Math.PI * 0.5; lockPin.position.y = 0.058;
-    trunnionNut.add(race, castleNut, lockPin);
+    trunnionNut.add(stem, race, castleNut, lockPin);
     hookAssemblyGroup.add(trunnionNut);
   }
 
@@ -98,7 +103,7 @@ export function enhanceHookBlockLatchAndMasterLink({ THREE, MATS, hookAssemblyGr
         sub.name = idx === 0 ? 'Master_Sub_Link_L' : 'Master_Sub_Link_R';
         sub.rotation.y = Math.PI * 0.5;
         sub.rotation.x = idx === 0 ? 0.16 : -0.16;
-        sub.position.set(0, mlInnerBottomY - (subH * 0.5 - subR) + 0.015, oz);
+        sub.position.set(0, mlInnerBottomY + 0.022 - (subH * 0.5 - subR), oz);
         sub.traverse((m) => { if (m.isMesh) m.material = redMat; });
         subPair.add(sub);
       });
