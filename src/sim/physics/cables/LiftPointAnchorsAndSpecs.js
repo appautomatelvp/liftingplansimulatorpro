@@ -1,17 +1,30 @@
 // @purpose: Đặt điểm nâng Lift Point, tính neo 3D trên dầm/ma ní/khuyên cáp và hình học dầm tầng (đồng bộ Pad-Eyes chuẩn ISO của STS.html)
 import { STS_ISO, computeStsLiftingPointsLocal } from '../../../core/StsSpreaderIsoSpecs.js';
 
+const _anchorTierWeak = new WeakMap();
+
 export function spreaderLocalAnchor(i, deps) {
     const { THREE, state, tierPlan, memberSpec, getLPBoundingSpan, STS_TWISTLOCK_FOOT_Y, spanBase } = deps;
-    const plan = tierPlan(state.beamType);
-    if (plan) {
-        const hit = plan.cables.find(c => c.role === 'leg' && c.index === i);
-        if (hit && hit.a && hit.a.kind === 'body') {
-            const host = plan.bodies.find(b => b.id === hit.a.id);
-            if (host) return host.origin.clone().add(new THREE.Vector3(hit.a.local[0], hit.a.local[1], hit.a.local[2]));
+    const type = state.beamType;
+    if (type === 'inline4' || type === 'inline8' || type === 'spatial8') {
+        const memKey = state.gear?.members
+            ? Object.entries(state.gear.members).map(([k, v]) => `${k}:${v?.lengthM ?? ''},${v?.aM ?? ''},${v?.bM ?? ''}`).join(';')
+            : '';
+        const stamp = `${type}|${state.L}|${state.W}|${state.H}|${state.hangerSlingLength ?? ''}|${memKey}`;
+        let cached = _anchorTierWeak.get(state);
+        if (!cached || cached.stamp !== stamp) {
+            cached = { stamp, plan: tierPlan(type) };
+            _anchorTierWeak.set(state, cached);
+        }
+        const plan = cached.plan;
+        if (plan) {
+            const hit = plan.cables.find(c => c.role === 'leg' && c.index === i);
+            if (hit && hit.a && hit.a.kind === 'body') {
+                const host = plan.bodies.find(b => b.id === hit.a.id);
+                if (host) return host.origin.clone().add(new THREE.Vector3(hit.a.local[0], hit.a.local[1], hit.a.local[2]));
+            }
         }
     }
-    const type = state.beamType;
     const posX = i === 0 || i === 3;
     const posZ = i === 0 || i === 1;
     if (type === 'spreader') {

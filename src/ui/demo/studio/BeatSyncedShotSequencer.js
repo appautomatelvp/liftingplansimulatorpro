@@ -34,6 +34,7 @@ export function createBeatSyncedShotSequencer() {
   let lastVis = { visible: true, centerRayClear: true, visibilityRatio: 1.0 };
   let lastEnvelope = null;
   let pendingImpactAtSec = -1;
+  let lastTimeSec = -1;
   const cutLog = [];
 
   const recordHistory = (id) => {
@@ -50,7 +51,7 @@ export function createBeatSyncedShotSequencer() {
     anchorResolver.indexScene({ scene, win });
     sightlineSolver.indexOccluders(scene);
     rigMover.reset(44);
-    currentShotIdx = -1; prevAzimuthRad = null; midProbeCounter = 0; pendingImpactAtSec = -1;
+    currentShotIdx = -1; prevAzimuthRad = null; midProbeCounter = 0; pendingImpactAtSec = -1; lastTimeSec = -1;
     quadrantCounts = [0, 0, 0, 0]; cutLog.length = 0;
     lastVis = { visible: true, centerRayClear: true, visibilityRatio: 1.0 };
     return { dna, archetype, shotPlan };
@@ -62,7 +63,7 @@ export function createBeatSyncedShotSequencer() {
     recordHistory(archetype.id);
     shotPlan = compileStudioShotPlan({ archetypeId: archetype.id, dna, durationSec });
     if (scene) { anchorResolver.indexScene({ scene, win }); sightlineSolver.indexOccluders(scene); }
-    currentShotIdx = -1; // force clean beat cut on next frame
+    currentShotIdx = -1; lastTimeSec = -1;
     return { archetype, shotPlan };
   };
 
@@ -114,13 +115,15 @@ export function createBeatSyncedShotSequencer() {
       sightlineSolver.indexOccluders(sc);
     }
 
-    const nextIdx = findShotAtTime(tSec);
+    const isTimelineSeek = lastTimeSec >= 0 && Math.abs(tSec - lastTimeSec) > 0.25;
+    lastTimeSec = tSec;
+    const nextIdx = findShotAtTime(Math.min(dur, tSec + 0.022));
     const shot = shotPlan.shots[nextIdx] || shotPlan.shots[0];
     const isInitial = currentShotIdx === -1;
     const onBeatWindow = clk.strongBeatErrorSec <= 0.025;
-    const beatTimeoutFallback = (nextIdx > currentShotIdx) && (tSec - shot.tStartSec >= 0.65);
-    const wantCut = !isInitial && (nextIdx !== currentShotIdx) && (onBeatWindow || beatTimeoutFallback || paused);
-    const isNewShot = isInitial || wantCut || (pendingImpactAtSec > 0 && onBeatWindow);
+    const stallFallback = (nextIdx > currentShotIdx) && (tSec - shot.tStartSec >= 2.60);
+    const wantCut = !isInitial && !isTimelineSeek && (nextIdx !== currentShotIdx) && (onBeatWindow || stallFallback);
+    const isNewShot = isInitial || isTimelineSeek || wantCut || (pendingImpactAtSec > 0 && onBeatWindow);
     if (pendingImpactAtSec > 0 && (isNewShot || isInitial)) pendingImpactAtSec = -1;
     const activeShot = isNewShot ? shot : (shotPlan.shots[Math.max(0, currentShotIdx)] || shot);
 
@@ -142,12 +145,17 @@ export function createBeatSyncedShotSequencer() {
       const desiredDist = widePose
         ? widePose.dist
         : computeMotivatedShotDistance({ targetRadiusM: anchor.radiusM, fovDeg: activeShot.fovDeg, aspect, fillFactor: 1.48 });
+      const moveElev = activeShot.movement === 'OVERHEAD_TROLLEY_POV'
+        ? 0.85
+        : (activeShot.movement === 'LOW_SLIDER_PARALLAX' ? 0.14 : activeShot.preferredElevRad);
 
       const solved = sightlineSolver.solveBestSightline({
         targetPoint: widePose ? widePose.target : anchor.point,
         targetRadiusM: anchor.radiusM,
         targetObject: activeShot.movement === 'HERO_WIDE_ESTABLISHING' ? null : anchor.targetObject,
-        preferredElevRad: activeShot.preferredElevRad,
+        attachedObject: activeShot.movement === 'HERO_WIDE_ESTABLISHING' ? null : anchor.attachedObject,
+        allowSelfTarget: activeShot.movement === 'HERO_WIDE_ESTABLISHING' ? true : anchor.allowSelfTarget,
+        preferredElevRad: moveElev,
         distanceM: desiredDist,
         prevAzimuthRad,
         quadrantCounts,
@@ -156,14 +164,14 @@ export function createBeatSyncedShotSequencer() {
       });
 
       activeAzimuthRad = solved?.azimuthRad ?? activeShot.azimuthSeedRad;
-      activeElevRad = solved?.elevationRad ?? activeShot.preferredElevRad;
+      activeElevRad = solved?.elevationRad ?? moveElev;
       activeDistM = desiredDist;
       const q = solved?.quadrant ?? 0;
       quadrantCounts[q] = (quadrantCounts[q] || 0) + 1;
       prevAzimuthRad = activeAzimuthRad;
       lastVis = { visible: solved?.visible ?? true, centerRayClear: solved?.centerRayClear ?? true, visibilityRatio: solved?.visibilityRatio ?? 1.0 };
 
-      if (cutLog.length < 120 && !isInitial) {
+      if (cutLog.length < 120 && wantCut) {
         cutLog.push({
           timeSec: clk.timeSec, nearestBeatSec: clk.nearestStrongBeatSec,
           errorMs: Math.round(clk.strongBeatErrorSec * 1000),
@@ -174,24 +182,40 @@ export function createBeatSyncedShotSequencer() {
 
     const span = Math.max(0.5, activeShot.tEndSec - activeShot.tStartSec);
     const progress01 = clamp((tSec - activeShot.tStartSec) / span, 0, 1);
-    const pose = rigMover.applyPoseToCamera({
+    const hardCutNow = isInitial || isTimelineSeek || (isNewShot && archetype.cutMode !== 'CONTINUOUS');
+    let pose = rigMover.applyPoseToCamera({
       dt, paused, camera, controls,
       movement: activeShot.movement, progress01,
       azimuthRad: activeAzimuthRad, elevationRad: activeElevRad, distanceM: activeDistM,
       fovDeg: activeShot.fovDeg, orbitDir: activeShot.orbitDir, focusPoint: anchor.point, widePose,
-      hardCut: isNewShot && archetype.cutMode !== 'CONTINUOUS',
-      continuousOneShot: archetype.cutMode === 'CONTINUOUS'
+      hardCut: hardCutNow, continuousOneShot: archetype.cutMode === 'CONTINUOUS'
     });
 
     midProbeCounter += 1;
-    if (!isNewShot && midProbeCounter >= 18 && activeShot.movement !== 'HERO_WIDE_ESTABLISHING') {
+    if ((isNewShot || midProbeCounter >= 12) && activeShot.movement !== 'HERO_WIDE_ESTABLISHING') {
       midProbeCounter = 0;
       lastVis = sightlineSolver.probeSightlineVisibility({
-        cameraPos: pose.position, targetPoint: anchor.point,
-        targetRadiusM: anchor.radiusM, targetObject: anchor.targetObject, scene: sc
+        cameraPos: camera?.position || pose.position, targetPoint: anchor.point,
+        targetRadiusM: anchor.radiusM, targetObject: anchor.targetObject, attachedObject: anchor.attachedObject, allowSelfTarget: anchor.allowSelfTarget, scene: sc
       });
-      if (!lastVis.centerRayClear) {
-        activeAzimuthRad = wrapAngle(activeAzimuthRad + 0.52 * activeShot.orbitDir);
+      if (!lastVis.centerRayClear || lastVis.visibilityRatio < 0.8) {
+        const rec = sightlineSolver.solveBestSightline({
+          targetPoint: anchor.point, targetRadiusM: anchor.radiusM, targetObject: anchor.targetObject,
+          attachedObject: anchor.attachedObject, allowSelfTarget: anchor.allowSelfTarget,
+          preferredElevRad: activeElevRad, distanceM: activeDistM, prevAzimuthRad: activeAzimuthRad,
+          quadrantCounts, azimuthSeedRad: wrapAngle(activeAzimuthRad + 0.65 * activeShot.orbitDir), scene: sc
+        });
+        if (rec && (rec.centerRayClear || rec.visibilityRatio > lastVis.visibilityRatio)) {
+          const azOff = wrapAngle(pose.azimuthRad - activeAzimuthRad);
+          activeAzimuthRad = wrapAngle(rec.azimuthRad - azOff); activeElevRad = rec.elevationRad;
+          lastVis = { visible: rec.visible, centerRayClear: rec.centerRayClear, visibilityRatio: rec.visibilityRatio };
+          pose = rigMover.applyPoseToCamera({
+            dt, paused, camera, controls, movement: activeShot.movement, progress01,
+            azimuthRad: activeAzimuthRad, elevationRad: activeElevRad, distanceM: activeDistM,
+            fovDeg: activeShot.fovDeg, orbitDir: activeShot.orbitDir, focusPoint: anchor.point, widePose,
+            hardCut: true, continuousOneShot: false
+          });
+        }
       }
     }
 
@@ -200,29 +224,20 @@ export function createBeatSyncedShotSequencer() {
       archetypeId: archetype.id, archetypeLabelVi: archetype.labelVi, archetypeLabelEn: archetype.labelEn,
       didCut: isNewShot && !isInitial, fovDeg: pose.fovDeg, dist: pose.distanceM, azimuthRad: pose.azimuthRad,
       surfaceClearanceM: +(pose.distanceM - anchor.radiusM).toFixed(3),
-      visibilityRatio: lastVis.visibilityRatio, centerRayClear: lastVis.centerRayClear,
-      envelope: env, clock: clk
+      visibilityRatio: lastVis.visibilityRatio, centerRayClear: lastVis.centerRayClear, envelope: env, clock: clk
     };
   };
 
   return {
     reset, setArchetype, cycleArchetype, syncFromCamera, triggerImpactShake, applyCameraFrame,
-    getSceneDna: () => dna,
-    getActiveArchetype: () => archetype,
-    getShotPlan: () => shotPlan,
-    getCutLog: () => cutLog.slice(),
-    getLastEnvelope: () => lastEnvelope,
-    getQuadrantCounts: () => quadrantCounts.slice(),
+    getSceneDna: () => dna, getActiveArchetype: () => archetype, getShotPlan: () => shotPlan,
+    getCutLog: () => cutLog.slice(), getLastEnvelope: () => lastEnvelope, getQuadrantCounts: () => quadrantCounts.slice(),
     getState: () => ({
       activeShotId: shotPlan.shots[Math.max(0, currentShotIdx)]?.anchorId || 'FULL_RIG_HERO_CONTEXT',
       activeMode: shotPlan.shots[Math.max(0, currentShotIdx)]?.movement || 'HERO_WIDE_ESTABLISHING',
-      archetypeId: archetype.id,
-      archetypeLabelVi: archetype.labelVi,
-      archetypeLabelEn: archetype.labelEn,
-      totalCuts: cutLog.length,
-      wideRatio: shotPlan.wideRatio,
-      quadrantsCovered: quadrantCounts.filter((c) => c > 0).length,
-      visibilityRatio: lastVis.visibilityRatio
+      archetypeId: archetype.id, archetypeLabelVi: archetype.labelVi, archetypeLabelEn: archetype.labelEn,
+      totalCuts: cutLog.length, wideRatio: shotPlan.wideRatio,
+      quadrantsCovered: quadrantCounts.filter((c) => c > 0).length, visibilityRatio: lastVis.visibilityRatio
     })
   };
 }

@@ -1,7 +1,7 @@
 // @purpose: Bộ giải cự ly lấy nét theo kích thước chi tiết & quét 360° Raycast (12 cung phương vị × 2 cao độ × chùm 5 tia) chống che khuất 100% và ép lệch >=40° (30-degree rule)
 import * as THREE from 'three';
 
-const IGNORE_NAME_RE = /TechGrid|PortQuay|HorizonSkyDome|SoftContactShadow|Gizmo|Ruler|Force_Vector|CoG_|Elevation_Ruler|Sling_Angle/i;
+const IGNORE_NAME_RE = /TechGrid|PortQuay|HorizonSkyDome|SoftContactShadow|Gizmo|Ruler|Force_Vector|CoG_|Elevation_Ruler|Sling_Angle|Wire_Rope|Hoist_Wire|Umbilical|Sling|Cable|Chain_|Tagline|Stencil|Decal|Nameplate|Watermark|LandingZone|DropZone/i;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -43,6 +43,7 @@ export function createStudioSightlineSolver() {
     scene.traverse((obj) => {
       if (!obj || !obj.isMesh || obj.visible === false) return;
       if (obj.userData?.noOcclusion || obj.userData?.isAnatomyHotspot) return;
+      if (obj.material?.transparent && (obj.material.opacity ?? 1) < 0.85) return;
       let cur = obj;
       while (cur) {
         if (cur.visible === false || IGNORE_NAME_RE.test(String(cur.name || ''))) return;
@@ -53,6 +54,9 @@ export function createStudioSightlineSolver() {
       if (!geo.boundingSphere && typeof geo.computeBoundingSphere === 'function') {
         try { geo.computeBoundingSphere(); } catch (_) { return; }
       }
+      if (!geo.boundingBox && typeof geo.computeBoundingBox === 'function') {
+        try { geo.computeBoundingBox(); } catch (_) {}
+      }
       const r = geo.boundingSphere?.radius ?? 0;
       if (r >= 0.20) occluders.push(obj);
     });
@@ -60,7 +64,7 @@ export function createStudioSightlineSolver() {
     return occluders.length;
   };
 
-  const castSingleRayClear = (camVec, ptVec, farLimit, ignoreRoot) => {
+  const castSingleRayClear = (camVec, ptVec, farLimit, ignoreRoot, attachedObject = null, rAnchor = 1.0) => {
     _dir.subVectors(ptVec, camVec);
     const len = _dir.length();
     if (len < 0.35) return true;
@@ -71,16 +75,18 @@ export function createStudioSightlineSolver() {
     if (raycaster.far <= raycaster.near) return true;
     _hits.length = 0;
     raycaster.intersectObjects(occluders, false, _hits);
+    const adjThreshold = len - Math.max(0.65, rAnchor * 0.80);
     for (let i = 0; i < _hits.length; i++) {
       const h = _hits[i];
       if (!h?.object) continue;
       if (ignoreRoot && isSameOrDescendant(h.object, ignoreRoot)) continue;
+      if (attachedObject && isSameOrDescendant(h.object, attachedObject) && h.distance >= adjThreshold) continue;
       return false;
     }
     return true;
   };
 
-  const probeSightlineVisibility = ({ cameraPos, targetPoint, targetRadiusM = 1.0, targetObject = null, scene = null } = {}) => {
+  const probeSightlineVisibility = ({ cameraPos, targetPoint, targetRadiusM = 1.0, targetObject = null, attachedObject = null, allowSelfTarget = true, fastRejectCenter = false, scene = null } = {}) => {
     if (!indexed && scene) indexOccluders(scene);
     if (!occluders.length || !cameraPos || !targetPoint) {
       return { visible: true, centerRayClear: true, visibilityRatio: 1.0, occludedCount: 0, totalRays: 5 };
@@ -97,10 +103,13 @@ export function createStudioSightlineSolver() {
     _up.crossVectors(_right, _dir).normalize();
 
     const r = Math.max(0.25, Number(targetRadiusM) || 1.0);
-    const ignoreRoot = (targetObject && (targetObject.geometry?.boundingSphere?.radius ?? 99) < 1.35) ? targetObject : null;
+    const ignoreRoot = (allowSelfTarget && targetObject) ? targetObject : null;
     const farLimit = Math.max(0.36, dist - Math.max(0.32, r * 0.65));
 
-    const centerClear = castSingleRayClear(_cam, _tgt, farLimit, ignoreRoot);
+    const centerClear = castSingleRayClear(_cam, _tgt, farLimit, ignoreRoot, attachedObject, r);
+    if (fastRejectCenter && !centerClear) {
+      return { visible: false, centerRayClear: false, visibilityRatio: 0, occludedCount: 5, totalRays: 5 };
+    }
     let clearCount = centerClear ? 1 : 0;
     const spread = Math.min(0.95, r * 0.45);
     const offsets = [
@@ -108,14 +117,14 @@ export function createStudioSightlineSolver() {
     ];
     for (let i = 0; i < offsets.length; i++) {
       _probePt.copy(_tgt).addScaledVector(_right, offsets[i][0]).addScaledVector(_up, offsets[i][1]);
-      if (castSingleRayClear(_cam, _probePt, farLimit, ignoreRoot)) clearCount += 1;
+      if (castSingleRayClear(_cam, _probePt, farLimit, ignoreRoot, attachedObject, r)) clearCount += 1;
     }
     const vis = +(clearCount / 5).toFixed(2);
     return { visible: centerClear && clearCount >= 4, centerRayClear: centerClear, visibilityRatio: vis, occludedCount: 5 - clearCount, totalRays: 5 };
   };
 
   const solveBestSightline = ({
-    targetPoint = { x: 0, y: 1.5, z: 0 }, targetRadiusM = 1.4, targetObject = null,
+    targetPoint = { x: 0, y: 1.5, z: 0 }, targetRadiusM = 1.4, targetObject = null, attachedObject = null, allowSelfTarget = true,
     preferredElevRad = 0.24, distanceM = 5.0, prevAzimuthRad = null,
     quadrantCounts = [0, 0, 0, 0], sunDir = { x: 0.6, y: 0.7, z: 0.4 }, azimuthSeedRad = 0.55,
     scene = null
@@ -126,8 +135,8 @@ export function createStudioSightlineSolver() {
     const sunLen = Math.hypot(sunDir?.x || 0, sunDir?.z || 1) || 1;
     const sx = (sunDir?.x || 0.6) / sunLen, sz = (sunDir?.z || 0.4) / sunLen;
 
-    let best = null;
     const elevs = [clamp(preferredElevRad, 0.08, 0.88), clamp(preferredElevRad + 0.18, 0.14, 0.96)];
+    const cands = [];
     for (let s = 0; s < 12; s++) {
       const az = wrapAngle(azimuthSeedRad + (s * Math.PI * 2) / 12);
       const quadrant = az >= 0 ? (az < Math.PI * 0.5 ? 0 : 1) : (az > -Math.PI * 0.5 ? 3 : 2);
@@ -144,11 +153,23 @@ export function createStudioSightlineSolver() {
           y: +Math.max(0.42, targetPoint.y + Math.sin(el) * distanceM).toFixed(3),
           z: +(targetPoint.z + Math.cos(az) * cosE * distanceM).toFixed(3)
         };
-        const vis = probeSightlineVisibility({ cameraPos: camPos, targetPoint, targetRadiusM, targetObject });
-        const score = vis.visibilityRatio * 1000 + (vis.centerRayClear ? 180 : -350) + angleRuleScore + qBalanceScore + rimScore + (eIdx === 0 ? 12 : 0);
-        if (!best || score > best.score) {
-          best = { score, azimuthRad: az, elevationRad: el, quadrant, distanceM, position: camPos, ...vis };
-        }
+        const heuristicScore = angleRuleScore + qBalanceScore + rimScore + (eIdx === 0 ? 12 : 0);
+        cands.push({ az, el, quadrant, camPos, heuristicScore });
+      }
+    }
+    cands.sort((a, b) => b.heuristicScore - a.heuristicScore);
+
+    let best = null;
+    for (let i = 0; i < cands.length; i++) {
+      const cand = cands[i];
+      if (best && (1180 + cand.heuristicScore <= best.score)) break;
+      const vis = probeSightlineVisibility({
+        cameraPos: cand.camPos, targetPoint, targetRadiusM, targetObject, attachedObject,
+        allowSelfTarget, fastRejectCenter: Boolean(best && best.centerRayClear)
+      });
+      const score = vis.visibilityRatio * 1000 + (vis.centerRayClear ? 180 : -350) + cand.heuristicScore;
+      if (!best || score > best.score) {
+        best = { score, azimuthRad: cand.az, elevationRad: cand.el, quadrant: cand.quadrant, distanceM, position: cand.camPos, ...vis };
       }
     }
     return best;

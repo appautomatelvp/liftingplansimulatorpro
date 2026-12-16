@@ -39,8 +39,12 @@ body.demo-cinema-active #dropdown-panel-camera,
 body.demo-cinema-active #display-options-popover,
 body.demo-cinema-active #gfx-menu-popover,
 body.demo-cinema-active #dropdown-panel-docs,
-body.demo-cinema-active #dropdown-panel-system {
+body.demo-cinema-active #dropdown-panel-system,
+body.demo-cinema-active #labels-container,
+body.demo-cinema-active #compliance-hud-panel,
+body.demo-cinema-active #rigging-alarm-hud {
   opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
 }
 body.demo-cinema-active #top-bar { transform: translateY(-14px) !important; }
@@ -76,8 +80,9 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
   gap: 5px;
   padding: 7px 12px 6px;
   border-radius: 12px;
-  background: rgba(10, 13, 19, 0.78);
-  backdrop-filter: blur(18px);
+  background: rgba(10, 13, 19, 0.90);
+  backdrop-filter: none;
+  contain: layout paint;
   border: 1px solid rgba(245, 197, 24, 0.42);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
   color: #f1f5f9;
@@ -132,10 +137,12 @@ body.theme-light-cad .demo-archetype-badge { color: #0369a1; background: rgba(14
 .demo-eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 18px; padding: 0 4px; flex: none; }
 .demo-eq-bar {
   width: 3.5px;
-  height: 20%;
+  height: 100%;
   border-radius: 2px;
   background: linear-gradient(180deg, #f5c518 0%, #38bdf8 100%);
-  transition: height 0.05s linear;
+  transform: scaleY(0.2);
+  transform-origin: bottom;
+  will-change: transform;
 }
 .demo-hud-controls { display: flex; align-items: center; gap: 5px; flex: none; }
 .demo-time-label {
@@ -151,10 +158,12 @@ body.theme-light-cad .demo-archetype-badge { color: #0369a1; background: rgba(14
 .demo-progress-track { width: 100%; height: 3.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .demo-progress-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #38bdf8 0%, #f5c518 65%, #ef4444 100%);
-  transition: width 0.1s linear;
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
 }
 
 .demo-chapters-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -189,7 +198,7 @@ body.theme-light-cad .demo-music-credit { color: #334155; }
 .demo-chapter-pill.active { background: rgba(245, 197, 24, 0.20); border-color: #f5c518; color: #fde047; }
 
 body.theme-light-cad #demo-cinema-hud {
-  background: rgba(244, 246, 249, 0.84) !important;
+  background: rgba(244, 246, 249, 0.94) !important;
   border-color: rgba(180, 83, 9, 0.45) !important;
   color: #0f172a !important;
 }

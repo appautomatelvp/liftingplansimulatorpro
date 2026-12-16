@@ -32,6 +32,7 @@ export function initMaterials(deps) {
     deps.pbrFactory = new PbrClass();
     if (win) win.pbrFactory = deps.pbrFactory;
   }
+  if (win && MATS) win.MATS = MATS;
   const pbrFactory = deps.pbrFactory;
 
   const mkInd = (hex, rx = 2, ry = 1) => (pbrFactory && pbrFactory.createIndustrialCargoMaterial)
@@ -42,9 +43,9 @@ export function initMaterials(deps) {
     : new THREE.MeshStandardMaterial({ color: hex, metalness: 0.25, roughness: 0.62 });
 
   // Core always-needed UI / Rigging / Floor materials (eager)
-  MATS.flashRed = new THREE.MeshPhysicalMaterial({
+  MATS.flashRed = new THREE.MeshStandardMaterial({
     color: 0xff0022, emissive: 0xff0022, emissiveIntensity: 1.4,
-    metalness: 0.35, roughness: 0.15, clearcoat: 0.6
+    metalness: 0.35, roughness: 0.18
   });
   MATS.ferruleSilver = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.92, roughness: 0.24 });
   MATS.lpHighlight = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, metalness: 0.55, roughness: 0.25 });

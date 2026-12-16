@@ -86,7 +86,7 @@ export function createSharedSlingGeometries(THREE) {
     const CHAIN_LINK_TUBE = chainSpec.tubeRadius;
     const CHAIN_LINK_STRAIGHT = chainSpec.straightHalf;
     const CHAIN_LINK_GEO = new THREE.TubeGeometry(
-        new StadiumCurve(CHAIN_LINK_STRAIGHT, CHAIN_LINK_MAJOR), 30, CHAIN_LINK_TUBE, 12, true
+        new StadiumCurve(CHAIN_LINK_STRAIGHT, CHAIN_LINK_MAJOR), 18, CHAIN_LINK_TUBE, 8, true
     );
     const CHAIN_NOMINAL_PITCH = chainSpec.pitch;
     const CHAIN_NEST_PITCH = chainSpec.pitch;

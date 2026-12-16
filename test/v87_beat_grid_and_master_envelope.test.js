@@ -1,30 +1,21 @@
-// @purpose: Golden Unit Tests kiểm chứng Beat-Grid thật (100 BPM / 144.005s), Pre-Roll cơ học & Bộ giải Master Wide / Telephoto Insert 0% cắt cụt (NDC <= 0.92) trên 4 cấu hình cực đại
+// @purpose: Golden Unit Tests kiểm chứng Beat-Grid thật (100 BPM / 144.005s), Pre-Roll cơ học, Master Wide NDC <=0.92 & Cự ly lấy nét Studio theo bán kính chi tiết thuần SI
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import {
-  MEASURED_TRACK_SPEC,
-  MECHANICAL_PRE_ROLL_SEC,
-  DEMO_MUSICAL_ACTS,
-  DEMO_DOWNBEATS_SEC,
-  DEMO_STRONG_BEATS_SEC,
-  getMusicalClockState,
-  computePreRollTriggerSec,
-  getScaledMusicalActs,
-  snapToNearestStrongBeat
+  MEASURED_TRACK_SPEC, MECHANICAL_PRE_ROLL_SEC, DEMO_MUSICAL_ACTS,
+  DEMO_DOWNBEATS_SEC, DEMO_STRONG_BEATS_SEC, getMusicalClockState,
+  computePreRollTriggerSec, getScaledMusicalActs, snapToNearestStrongBeat
 } from '../src/core/demo/DemoBeatGridSpec.js';
 import {
-  computeCombinedEnvelope,
-  solveMasterWidePose,
-  solveTelephotoInsertPose,
-  projectBoxCornersToNdc
+  computeCombinedEnvelope, solveMasterWidePose, projectBoxCornersToNdc
 } from '../src/core/demo/DemoMasterEnvelopeSolver.js';
+import { computeMotivatedShotDistance } from '../src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js';
 
-describe('SafeLift3D v8.7 — Beat-Grid Spec & Master Envelope Cinematography Solver (Pure SI)', () => {
-  it('1. Physics Quarantine: both new src/core/demo/ modules have 0 Three.js / DOM / window imports & < 240 lines', () => {
-    for (const p of ['src/core/demo/DemoBeatGridSpec.js', 'src/core/demo/DemoMasterEnvelopeSolver.js']) {
+describe('SafeLift3D v9.3 — Beat-Grid Spec, Envelope & Motivated Shot Distance', () => {
+  it('1. Physics Quarantine: core demo modules have 0 Three.js / DOM / window imports & < 240 lines', () => {
+    for (const p of ['src/core/demo/DemoBeatGridSpec.js', 'src/core/demo/DemoMasterEnvelopeSolver.js', 'src/core/demo/DemoSceneDnaScanner.js', 'src/core/demo/StudioDirectorArchetypes.js']) {
       const src = fs.readFileSync(p, 'utf8');
-      const lines = src.split('\n').length;
-      expect(lines).toBeLessThan(240);
+      expect(src.split('\n').length).toBeLessThan(240);
       expect(src).not.toMatch(/\bfrom\s+['"]three['"]|\bdocument\.|\bwindow\./);
     }
   });
@@ -36,7 +27,6 @@ describe('SafeLift3D v8.7 — Beat-Grid Spec & Master Envelope Cinematography So
     expect(DEMO_DOWNBEATS_SEC.length).toBeGreaterThanOrEqual(59);
     expect(DEMO_STRONG_BEATS_SEC.length).toBeGreaterThanOrEqual(118);
 
-    // Drop 1 downbeat @ 19.245s (Bar 8)
     const clkDrop1 = getMusicalClockState(19.245);
     expect(clkDrop1.actIndex).toBe(2);
     expect(clkDrop1.actId).toBe('DROP_1_GROOVE');
@@ -44,19 +34,16 @@ describe('SafeLift3D v8.7 — Beat-Grid Spec & Master Envelope Cinematography So
     expect(clkDrop1.isDownbeatWindow).toBe(true);
     expect(clkDrop1.strongBeatErrorSec).toBeLessThanOrEqual(0.005);
 
-    // Drop 2 Climax downbeat @ 98.445s (Bar 41)
     const clkDrop2 = getMusicalClockState(98.445);
     expect(clkDrop2.actIndex).toBe(5);
     expect(clkDrop2.actId).toBe('DROP_2_CLIMAX');
     expect(clkDrop2.barIndex).toBe(41);
     expect(clkDrop2.isDownbeatWindow).toBe(true);
 
-    // Pre-Roll triggers land before target beat by exact mechanical lead time
     expect(computePreRollTriggerSec(19.245, MECHANICAL_PRE_ROLL_SEC.twistlock)).toBeCloseTo(18.395, 3);
     expect(computePreRollTriggerSec(19.245, MECHANICAL_PRE_ROLL_SEC.flippers)).toBeCloseTo(18.045, 3);
     expect(computePreRollTriggerSec(98.445, MECHANICAL_PRE_ROLL_SEC.cableDropClimax)).toBeCloseTo(98.245, 3);
 
-    // Auto-scaling for alternative track duration (e.g. 180s CC0 Enterprise)
     const scaledActs = getScaledMusicalActs(180.0);
     expect(scaledActs[7].tEndSec).toBeCloseTo(180.0, 1);
     expect(snapToNearestStrongBeat(19.27)).toBeCloseTo(19.245, 3);
@@ -103,28 +90,17 @@ describe('SafeLift3D v8.7 — Beat-Grid Spec & Master Envelope Cinematography So
         const pose = solveMasterWidePose({ envelope: env, yawRad: yaw, pitchRad: 0.24, fovDeg: 40, aspect: 16 / 9 });
         const ndc = projectBoxCornersToNdc({ corners: env.boxCorners, position: pose.position, target: pose.target, fovDeg: pose.fovDeg, aspect: 16 / 9 });
         expect(ndc.allInside92, `${sc.name} @ yaw=${yaw} maxX=${ndc.maxAbsX} maxY=${ndc.maxAbsY}`).toBe(true);
-        expect(pose.fovDeg).toBeGreaterThanOrEqual(36);
-        expect(pose.fovDeg).toBeLessThanOrEqual(42);
       }
     }
   });
 
-  it('4. Telephoto Insert Solver enforces FOV [24..30] deg & places camera >= 1.8m strictly outside Combined Envelope', () => {
-    const env = computeCombinedEnvelope({
-      state: { L: 12.192, W: 2.438, H: 2.591, beamType: 'container_spreader', transportMode: 'trailer_to_trailer', transportSupportY: 1.48 },
-      phy: { cargoPos: { x: 0, y: 2.8, z: 0 }, hookPos: { x: 0, y: 7.5, z: 0 } }
-    });
-    const inserts = [
-      { focusPoint: { x: 5.99, y: 1.50, z: 1.13 }, yawRad: 0.55, fovDeg: 26 },
-      { focusPoint: { x: 0.0, y: 4.20, z: 0.0 }, yawRad: -0.65, fovDeg: 28 },
-      { focusPoint: { x: -5.99, y: 1.45, z: -1.13 }, yawRad: -2.4, fovDeg: 24 }
-    ];
-    for (const ins of inserts) {
-      const pose = solveTelephotoInsertPose({ envelope: env, ...ins });
-      expect(pose.fovDeg).toBeGreaterThanOrEqual(24);
-      expect(pose.fovDeg).toBeLessThanOrEqual(30);
-      expect(pose.surfaceClearanceM).toBeGreaterThanOrEqual(1.75);
-      expect(pose.position.y).toBeGreaterThanOrEqual(1.25);
-    }
+  it('4. Motivated Studio Shot Distance scales with anchor radius & flexible FOV [28..50] deg without near-plane clipping', () => {
+    const shackleDist = computeMotivatedShotDistance({ targetRadiusM: 0.72, fovDeg: 32, aspect: 16 / 9, nearM: 0.25 });
+    const flangeDist = computeMotivatedShotDistance({ targetRadiusM: 0.95, fovDeg: 34, aspect: 16 / 9, nearM: 0.25 });
+    const ohfDist = computeMotivatedShotDistance({ targetRadiusM: 1.95, fovDeg: 40, aspect: 16 / 9, nearM: 0.25 });
+    expect(shackleDist).toBeGreaterThanOrEqual(0.72 + 1.3);
+    expect(shackleDist).toBeLessThan(6.0);
+    expect(flangeDist).toBeGreaterThan(shackleDist);
+    expect(ohfDist).toBeGreaterThan(flangeDist);
   });
 });

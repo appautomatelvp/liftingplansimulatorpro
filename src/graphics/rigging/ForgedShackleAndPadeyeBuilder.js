@@ -30,6 +30,27 @@ function buildVariableTubeGeo(THREE, curve, tubSegs, radSegs, radiusFn) {
   return g;
 }
 
+function mergeStaticGeos(THREE, geos) {
+  const pos = [], norm = [], idx = [];
+  let vOff = 0;
+  for (const g of geos) {
+    const p = g.attributes?.position, n = g.attributes?.normal;
+    if (!p || !n) continue;
+    for (let i = 0; i < p.array.length; i++) { pos.push(p.array[i]); norm.push(n.array[i]); }
+    if (g.index) {
+      for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + vOff);
+    } else {
+      for (let i = 0; i < p.count; i++) idx.push(vOff + i);
+    }
+    vOff += p.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setIndex(idx);
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+  return out;
+}
+
 function getForgedPool(THREE) {
   let pool = _geoCache.get(THREE);
   if (pool) return pool;
@@ -96,12 +117,25 @@ function getForgedPool(THREE) {
   const cheekBossGeo = new THREE.ExtrudeGeometry(bossShape, { depth: 0.011, bevelEnabled: true, bevelThickness: 0.0018, bevelSize: 0.0018, bevelSegments: 1, curveSegments: 22 });
   cheekBossGeo.translate(0, 0, -0.0055);
 
+  const cotterMergedGeo = mergeStaticGeos(THREE, [
+    cotterLoopGeo.clone().translate(0, 0.025, 0),
+    cotterLegGeo.clone().rotateX(0.08).translate(0, 0.002, 0.0022),
+    cotterLegGeo.clone().rotateX(-0.11).translate(0, 0.000, -0.0022)
+  ]);
+  const eyeBossLGeo = mergeStaticGeos(THREE, [eyeBossGeo, eyeCollarGeo.clone().translate(-0.015, 0, 0)]);
+  const eyeBossRGeo = mergeStaticGeos(THREE, [eyeBossGeo, eyeCollarGeo.clone().translate(0.015, 0, 0)]);
+  const weldMergedGeo = mergeStaticGeos(THREE, [
+    weldSideXGeo.clone().translate(0, 0.020, -0.0165), weldSideXGeo.clone().translate(0, 0.020, 0.0165),
+    weldSideZGeo.clone().translate(-0.089, 0.020, 0), weldSideZGeo.clone().translate(0.089, 0.020, 0)
+  ]);
+
   pool = {
     bowStdGeo: makeBowGeo(1.0, 0.160, 0.0185),
     bowWideGeo: makeBowGeo(1.32, 0.194, 0.0200),
     deeGeo: makeDeeGeo(),
-    eyeBossGeo, eyeCollarGeo, pinShankGeo, hexHeadGeo, washerGeo, hexNutGeo, cotterLoopGeo, cotterLegGeo, wllBadgeGeo,
-    padBaseGeo, weldSideXGeo, weldSideZGeo, padLugGeo, cheekBossGeo
+    eyeBossLGeo, eyeBossRGeo, cotterMergedGeo, weldMergedGeo,
+    pinShankGeo, hexHeadGeo, washerGeo, hexNutGeo, wllBadgeGeo,
+    padBaseGeo, padLugGeo, cheekBossGeo
   };
   _geoCache.set(THREE, pool);
   return pool;
@@ -126,21 +160,21 @@ export function buildForgedShackleGroup(type, group, { THREE, MATS }) {
   const hCrown = wide ? 0.194 : (isDee ? 0.155 : 0.160);
 
   for (const ex of [-jawX, jawX]) {
-    const boss = new THREE.Mesh(pool.eyeBossGeo, alloyMat);
+    const boss = new THREE.Mesh(ex > 0 ? pool.eyeBossRGeo : pool.eyeBossLGeo, alloyMat);
     boss.name = ex > 0 ? 'Shackle_Eye_Boss_R' : 'Shackle_Eye_Boss_L';
     boss.position.set(ex, 0, 0);
-    const collar = new THREE.Mesh(pool.eyeCollarGeo, alloyMat);
-    collar.position.set(ex + Math.sign(ex) * 0.015, 0, 0);
-    group.add(boss, collar);
+    group.add(boss);
   }
 
   const bodyGeo = wide ? pool.bowWideGeo : (isDee ? pool.deeGeo : pool.bowStdGeo);
   const bodyMesh = new THREE.Mesh(bodyGeo, alloyMat);
   bodyMesh.name = isDee ? 'Dee_Shackle_Body' : 'Shackle_Bow';
+  bodyMesh.castShadow = true;
 
   // 4-part safety bolt pin: 1) Hex Bolt Head, 2) Plated Shaft, 3) Hex Nut (+ Washer), 4) Split Cotter Pin
   const pinShank = new THREE.Mesh(pool.pinShankGeo, platedPinMat);
   pinShank.name = 'Safety_Bolt_Pin';
+  pinShank.castShadow = true;
   const hexHead = new THREE.Mesh(pool.hexHeadGeo, pinMat);
   hexHead.name = 'Safety_Hex_Bolt_Head'; hexHead.position.set(0.065, 0, 0);
   const washer = new THREE.Mesh(pool.washerGeo, badgeMat);
@@ -148,22 +182,15 @@ export function buildForgedShackleGroup(type, group, { THREE, MATS }) {
   const hexNut = new THREE.Mesh(pool.hexNutGeo, pinMat);
   hexNut.name = 'Safety_Hex_Nut'; hexNut.position.set(-0.066, 0, 0);
 
-  const cotterGroup = new THREE.Group();
-  cotterGroup.name = 'Safety_Cotter_Pin';
-  cotterGroup.position.set(-0.078, 0, 0);
-  const cEye = new THREE.Mesh(pool.cotterLoopGeo, cotterMat);
-  cEye.position.set(0, 0.025, 0);
-  const cLegA = new THREE.Mesh(pool.cotterLegGeo, cotterMat);
-  cLegA.position.set(0, 0.002, 0.0022); cLegA.rotation.x = 0.08;
-  const cLegB = new THREE.Mesh(pool.cotterLegGeo, cotterMat);
-  cLegB.position.set(0, 0.000, -0.0022); cLegB.rotation.x = -0.11;
-  cotterGroup.add(cEye, cLegA, cLegB);
+  const cotterPin = new THREE.Mesh(pool.cotterMergedGeo, cotterMat);
+  cotterPin.name = 'Safety_Cotter_Pin';
+  cotterPin.position.set(-0.078, 0, 0);
 
   const wllMark = new THREE.Mesh(pool.wllBadgeGeo, badgeMat);
   wllMark.name = 'Shackle_WLL_Forged_Mark';
   wllMark.position.set(0, hCrown * 0.96, 0.018);
 
-  group.add(bodyMesh, pinShank, hexHead, washer, hexNut, cotterGroup, wllMark);
+  group.add(bodyMesh, pinShank, hexHead, washer, hexNut, cotterPin, wllMark);
   group.userData.pinDiaMm = 39.6;
   group.userData.jawClearanceMm = +(jawX * 2000 - 30).toFixed(1);
   group.userData.crownOffsetM = hCrown;
@@ -180,16 +207,8 @@ export function buildForgedPadeyeGroup(lpIndex, { THREE, MATS }) {
   const basePlate = new THREE.Mesh(pool.padBaseGeo, MATS.lpHighlight || alloyMat);
   basePlate.position.y = 0.010; basePlate.name = 'lpBase';
 
-  const weldGroup = new THREE.Group();
+  const weldGroup = new THREE.Mesh(pool.weldMergedGeo, weldMat);
   weldGroup.name = 'Padeye_Fillet_Weld_Bead';
-  for (const sz of [-0.0165, 0.0165]) {
-    const wx = new THREE.Mesh(pool.weldSideXGeo, weldMat);
-    wx.position.set(0, 0.020, sz); weldGroup.add(wx);
-  }
-  for (const sx of [-0.089, 0.089]) {
-    const wz = new THREE.Mesh(pool.weldSideZGeo, weldMat);
-    wz.position.set(sx, 0.020, 0); weldGroup.add(wz);
-  }
 
   const cheekPlate = new THREE.Mesh(pool.padLugGeo, MATS.yellowHazard || alloyMat);
   cheekPlate.name = 'Padeye_Main_Lug_Plate';
@@ -206,6 +225,7 @@ export function buildForgedPadeyeGroup(lpIndex, { THREE, MATS }) {
   group.add(basePlate, weldGroup, cheekPlate, bossL, bossR, hitSphere);
   group.userData.holeDiaMm = 41.2; // 41.2 - 39.6 = 1.6 mm pin-in-padeye clearance (<= 2.0 mm!)
   group.userData.pinCenterLocalY = 0.120;
-  group.traverse((m) => { if (m.isMesh && m.visible) m.castShadow = true; });
+  basePlate.castShadow = true;
+  cheekPlate.castShadow = true;
   return group;
 }

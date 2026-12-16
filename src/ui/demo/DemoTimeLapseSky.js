@@ -63,6 +63,8 @@ export function applyTimeLapseAtmosphere(tSec, envMgr = null) {
   const s = sampleTimeLapseAtmosphere(tSec);
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
   if (!em) return s;
+  if (s.phase === 'studio_night' && em._demoNightLocked === true) return s;
+  em._demoNightLocked = (s.phase === 'studio_night');
   em.sunLight?.color?.setHex(s.sunColor);
   if (em.sunLight) { em.sunLight.intensity = s.sunIntensity; em.sunLight.position?.set(...s.sunPos); }
   em.fillLight?.color?.setHex(s.fillColor);
@@ -137,6 +139,7 @@ function resolveTargetAtmosphere(presetKey, skyTime) {
 export function createAtmosphereTransition({ presetKey = null, skyTime = null, durSec = 0.75 } = {}, envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
   if (!em) return null;
+  em._demoNightLocked = false;
   const from = captureCurrentAtmosphere(em);
   const to = resolveTargetAtmosphere(presetKey, skyTime);
   const sel = typeof document !== 'undefined' ? document.getElementById('sel-gfx-preset') : null;
@@ -188,39 +191,13 @@ export function stepAtmosphereTransition(job, dt = 1 / 60) {
   return u >= 1;
 }
 
-/** Staggers PMREM pre-warming across animation frames; skips software WebGL & duplicate passes to prevent CPU stalls. */
+/** Ensures single active environment map is ready synchronously before frame 1 (0 mid-Act-1 PMREM rAF stalls). */
 export function prewarmDemoEnvironments(envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
-  if (!em || em._demoPrewarmed || typeof requestAnimationFrame === 'undefined') return;
+  if (!em || em._demoPrewarmed) return;
   em._demoPrewarmed = true;
-  try {
-    const gl = em.renderer?.getContext?.();
-    const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
-    const ren = String((dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl?.getParameter?.(gl.RENDERER)) || '');
-    if (/swiftshader|llvmpipe|software|basic render/i.test(ren)) return;
-  } catch (_) {}
-  const presets = ['dark_studio', 'print_plan', 'industrial_daylight', 'sunset', 'night'];
-  let idx = 0;
-  const origEnv = em.scene?.environment;
-  const warmNext = () => {
-    if (idx >= presets.length) {
-      if (origEnv && em.scene) em.scene.environment = origEnv;
-      return;
-    }
-    const p = LIGHTING_PRESETS[presets[idx++]];
-    if (p && !em.currentHDREnvMap) {
-      const { band } = getVietnamTimeInfo();
-      const key = `${p.id}_${band}`;
-      if (!em._proceduralEnvCache?.has(key)) {
-        const prevBg = em.scene?.background;
-        const prevFog = em._baseFogColor?.clone?.();
-        em.generateProceduralSkyHDR(p);
-        if (origEnv && em.scene) em.scene.environment = origEnv;
-        if (prevBg && em.scene) em.scene.background = prevBg;
-        if (prevFog) em._baseFogColor.copy(prevFog);
-      }
-    }
-    requestAnimationFrame(warmNext);
-  };
-  requestAnimationFrame(warmNext);
+  if (em.scene && !em.scene.environment && !em.currentHDREnvMap) {
+    const p = LIGHTING_PRESETS[em.currentPresetId || 'industrial_daylight'] || LIGHTING_PRESETS.industrial_daylight;
+    if (p && typeof em.generateProceduralSkyHDR === 'function') em.generateProceduralSkyHDR(p);
+  }
 }

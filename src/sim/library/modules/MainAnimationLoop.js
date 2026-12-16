@@ -55,7 +55,8 @@ export function runAnimateFrame(deps) {
     const deterministicFrozen = typeof window !== 'undefined' && Boolean(window.__SAFELIFT_DETERMINISTIC_STEP_MODE__);
     if (replay.playing) stepReplay(dt);
     else if (!deterministicFrozen) {
-        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, budget.maxCatchUp);
+        const effMaxCatchUp = state.demoActive ? SIM_STEP * 1.25 : budget.maxCatchUp;
+        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, effMaxCatchUp);
         while (camRt.simAccumulator >= SIM_STEP) {
             stepPhysicsEngine();
             camRt.simAccumulator -= SIM_STEP;
@@ -128,7 +129,7 @@ export function runAnimateFrame(deps) {
         }
     });
 
-    if (typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
+    if (!state.demoActive && typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
     if (!deterministicFrozen && typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
 
     if (!phy._elevationRuler && GFX && GFX.createElevationRulerTool && scene && renderer?.domElement) {
@@ -172,7 +173,7 @@ export function runAnimateFrame(deps) {
     }
     if (phy._slingAngleGizmo) {
         const dOpt = state.displayOptions || {};
-        const mode = dOpt.showSlingAngleGizmo || 'always';
+        const mode = state.demoActive ? 'off' : (dOpt.showSlingAngleGizmo || 'always');
         const gizmoOn = mode !== 'off';
         let idx = phy._hoverSlingCableIdx >= 0 ? phy._hoverSlingCableIdx : (phy._selectedSlingCableIdx ?? -1);
         if (idx < 0 && mode === 'always' && Array.isArray(phy.cables)) {
@@ -199,6 +200,8 @@ export function runAnimateFrame(deps) {
         });
     }
 
+    const fleetGrp = scene?.children?.find?.((c) => c.name === 'SafeLiftTransportFleetGroup') || null;
+    if (fleetGrp) fleetGrp.matrixWorldAutoUpdate = Boolean(fleetGrp.visible);
     if (sceneRenderer) {
         sceneRenderer.render(dt, { state, phy });
     } else {

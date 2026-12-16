@@ -61,7 +61,7 @@ async function stepAndAuditFrames(page, { maxFrames = 9000, startDemo = true, st
     const violations = [];
     let maxHookY = 0, maxSpeedAct1To5 = 0, maxHorizOffsetAct1To5 = 0;
     let maxActReached = 0, act6CutObserved = false, liftBeforeUnlockViolation = false;
-    let prevCargo = null, prevOog = null, prevBeams = [];
+    let prevCargo = null, prevOog = null, prevBeams = [], cachedOogGrp = null;
 
     const getOogWorldPos = () => {
       const bridge = window.SafeLiftUnifiedPhysics?.getBridge?.();
@@ -72,7 +72,7 @@ async function stepAndAuditFrames(page, { maxFrames = 9000, startDemo = true, st
       if (phy.oogState && (phy.oogState.status === 'falling' || phy.oogState.status === 'grounded') && phy.oogState.worldPos) {
         return { x: phy.oogState.worldPos.x, y: phy.oogState.worldPos.y, z: phy.oogState.worldPos.z };
       }
-      const oogGrp = sr?.scene?.getObjectByName?.('flatRackOogCargo');
+      const oogGrp = (cachedOogGrp && cachedOogGrp.parent) ? cachedOogGrp : (cachedOogGrp = sr?.scene?.getObjectByName?.('flatRackOogCargo'));
       if (oogGrp) {
         oogGrp.updateWorldMatrix(true, false);
         const meta = oogGrp.userData?.oogMeta;
@@ -163,9 +163,9 @@ async function stepAndAuditFrames(page, { maxFrames = 9000, startDemo = true, st
 test.describe('SafeLift3D v9.1 — Cinema Demo Stability: Flexible Beams + Flat Rack 42P3 OOG + 2 Trailers', () => {
   test.setTimeout(180000);
 
-  test('1. Full 8-Act Cinema Demo (Modular_Spreader & H_Beam + 42P3 OOG + trailer_to_trailer) holds all 5 invariants', async ({ page }) => {
-    const errors = await bootstrapV91DemoPage(page);
-    for (const beamType of ['spreader', 'frame']) {
+  for (const beamType of ['spreader', 'frame']) {
+    test(`1. Full 8-Act Cinema Demo (${beamType === 'spreader' ? 'Modular_Spreader' : 'H_Beam'} + 42P3 OOG + trailer_to_trailer) holds all 5 invariants`, async ({ page }) => {
+      const errors = await bootstrapV91DemoPage(page);
       await setupKillerCombo(page, beamType, { underSizeTrap: beamType === 'spreader' });
       const res = await stepAndAuditFrames(page, { maxFrames: 9000, startDemo: true, stopAtEnd: true });
       expect(res.framesRun, `${beamType} full run`).toBeGreaterThanOrEqual(8400);
@@ -176,9 +176,9 @@ test.describe('SafeLift3D v9.1 — Cinema Demo Stability: Flexible Beams + Flat 
       expect(res.maxSpeedAct1To5, `${beamType} v <= 6.5 m/s`).toBeLessThanOrEqual(6.5);
       expect(res.maxHorizOffsetAct1To5, `${beamType} offset <= 2.5m`).toBeLessThanOrEqual(2.5);
       expect(res.act6CutObserved, `${beamType} intentional 1-sling cut in Act 6`).toBe(true);
-    }
-    expect(errors).toEqual([]);
-  });
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('2. HUD Scrubbing (Act 1 -> Act 4 -> Act 5 -> Act 2 -> Act 6 -> Esc) stays 100% stable & restores cleanly', async ({ page }) => {
     const errors = await bootstrapV91DemoPage(page);

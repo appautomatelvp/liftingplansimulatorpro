@@ -46,10 +46,17 @@
         }
 
         function spanBase() {
-            const xs = state.lugs.map(p => Math.abs(p.x));
-            const zs = state.lugs.map(p => Math.abs(p.z));
-            let spanX = Math.max(1.2, Math.max(...xs) * 2);
-            let spanZ = Math.max(0.8, Math.max(...zs) * 2);
+            let maxX = 0, maxZ = 0;
+            const lugs = state.lugs || [];
+            for (let i = 0; i < lugs.length; i++) {
+                const p = lugs[i];
+                if (!p) continue;
+                const ax = Math.abs(p.x), az = Math.abs(p.z);
+                if (ax > maxX) maxX = ax;
+                if (az > maxZ) maxZ = az;
+            }
+            let spanX = Math.max(1.2, maxX * 2);
+            let spanZ = Math.max(0.8, maxZ * 2);
             const beam = state.gear && state.gear.beam;
             if (beam && beam.lengthM != null) spanX = Math.max(0.6, beam.lengthM);
             if (beam && beam.widthM != null) spanZ = Math.max(0.4, beam.widthM);

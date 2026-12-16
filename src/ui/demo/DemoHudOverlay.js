@@ -72,7 +72,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const creditEl = doc.getElementById('demo-music-credit');
   const eqBars = Array.from(doc.querySelectorAll('#demo-eq-bars .demo-eq-bar'));
 
-  let chapterBtns = [], renderedChapters = null;
+  let chapterBtns = [], renderedChapters = null, lastClockTxt = '';
   let lastState = { active: false, paused: false, muted: false, audioMode: 'music', chapterIndex: 0, cue: null };
 
   const renderChapterButtons = (chapters) => {
@@ -157,14 +157,17 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
 
   const syncFrame = (info) => {
     if (!lastState.active || !info) return;
-    if (progressFill) progressFill.style.width = `${(info.progress * 100).toFixed(2)}%`;
-    if (timeEl) timeEl.textContent = `${formatClock(info.timeSec)} / ${formatClock(info.durationSec)}`;
+    if (progressFill) progressFill.style.transform = `scaleX(${Math.max(0, Math.min(1, info.progress)).toFixed(4)})`;
+    if (timeEl) {
+      const nextClock = `${formatClock(info.timeSec)} / ${formatClock(info.durationSec)}`;
+      if (nextClock !== lastClockTxt) { lastClockTxt = nextClock; timeEl.textContent = nextClock; }
+    }
     if (captionEl && info.sopCaption && captionEl.textContent !== info.sopCaption) captionEl.textContent = info.sopCaption;
     hudEl.classList.toggle('beat-hit', Boolean(info.beatPulse > 0.45));
     if (info.bars && eqBars.length) {
       for (let i = 0; i < eqBars.length; i++) {
         const pct = Math.max(14, Math.min(100, Math.round((info.bars[i] || 0) * 100)));
-        eqBars[i].style.height = `${pct}%`;
+        eqBars[i].style.transform = `scaleY(${(pct / 100).toFixed(2)})`;
       }
     }
   };

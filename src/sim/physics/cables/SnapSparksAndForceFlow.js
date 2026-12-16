@@ -183,15 +183,15 @@ export function updateCableForceFlows(dt, deps) {
 }
 
 export function syncCableForceFlowTriggers(deps) {
-  const { phy, cableIsBroken } = deps;
+  const { phy, state, cableIsBroken } = deps;
   (phy.cables || []).forEach(c => {
     if (!c || (cableIsBroken && cableIsBroken(c))) {
       c._forceFlowWasSlack = true;
       return;
     }
     const taut = !c.slack && (c.tensionT || 0) > 0.055;
-    // First sample: arm the edge detector without firing (avoid FX on scene load)
-    if (c._forceFlowWasSlack === undefined) {
+    // First sample or Demo active: keep edge detector armed without spawning force-flow / flash stalls
+    if (c._forceFlowWasSlack === undefined || state?.demoActive) {
       c._forceFlowWasSlack = !taut;
       return;
     }

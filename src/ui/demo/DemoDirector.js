@@ -68,7 +68,7 @@ export function createDemoDirector({
   const attachInteractionListeners = (ctx = lastCtx) => {
     const controls = ctx?.controls || null;
     if (controls && controls !== attachedControls) { attachedControls?.removeEventListener?.('start', markUserCameraOverride); controls.addEventListener?.('start', markUserCameraOverride); attachedControls = controls; }
-    const canvas = typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : null;
+    const canvas = (!attachedCanvas || attachedCanvas.isConnected === false) && typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : attachedCanvas;
     if (canvas && canvas !== attachedCanvas) { canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true }); canvas.addEventListener('wheel', onCanvasInteract, { passive: true }); attachedCanvas = canvas; }
   };
   const detachInteractionListeners = () => {
@@ -112,12 +112,16 @@ export function createDemoDirector({
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
     const comp = traitRunner.prepareForStart(scriptDurationSec);
-    const w = typeof window !== 'undefined' ? window : null;
-    prewarmSnap = (await prepareDemoSceneBeforeStart({ win: w, camera: lastCtx.camera, maxWaitMs: 650 }))?.snap || null;
+    const w = getWin();
     const sc = lastCtx.scene || w?.sceneRenderer?.scene || null;
-    beatDirector.reset({ ...(getState() || {}), ...(comp?.traits || {}), layout: getCachedTransferLayout(getState() || {}) }, { scene: sc, win: w, durationSec: scriptDurationSec });
-    boundsCache.markDirty();
+    const cam0 = lastCtx.camera || w?.sceneRenderer?.camera || null;
+    const origCamFov = cam0?.fov;
     sceneActions.captureWorkspaceSnapshot?.(lastCtx); snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
+    prewarmSnap = (await prepareDemoSceneBeforeStart({ win: w, camera: cam0, maxWaitMs: 900 }))?.snap || null;
+    if (prewarmSnap && Number.isFinite(origCamFov)) prewarmSnap.prevFov = origCamFov;
+    beatDirector.reset({ ...(getState() || {}), ...(comp?.traits || {}), layout: getCachedTransferLayout(getState() || {}) }, { scene: sc, win: w, durationSec: scriptDurationSec });
+    beatDirector.applyCameraFrame({ dt: 1 / 60, paused: true, camera: cam0, controls: lastCtx.controls || w?.sceneRenderer?.controls || null, state: getState(), phy: getPhy(), layout: getCachedTransferLayout(getState() || {}), beat: { timeSec: startSec, bass: 0 }, durationSec: scriptDurationSec, actIndex: 0, scene: sc, win: w });
+    boundsCache.markDirty();
     overlaySched.onDemoEnter();
     const st = getState(); if (st) st.demoActive = true;
     if (typeof document !== 'undefined') document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');

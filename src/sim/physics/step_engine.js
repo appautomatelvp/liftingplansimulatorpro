@@ -828,7 +828,7 @@
                     else dir.normalize();
                 } else return;
                 const parent = g.parent;
-                parent.updateMatrixWorld(true);
+                if (parent !== spreaderRootGroup) parent.updateMatrixWorld(true);
                 const parentQ = parent.getWorldQuaternion(new THREE.Quaternion());
                 const invP = parentQ.clone().invert();
                 let worldQ;

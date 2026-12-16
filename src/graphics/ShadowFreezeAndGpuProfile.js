@@ -111,7 +111,8 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
       } else if (isIntegrated) {
         // Interleave iGPU 2048 shadow updates onto odd ticks so ShadowMap never spikes on the same frame as even GTAO bake
         igpuMoveTick += 1;
-        if ((igpuMoveTick & 1) === 1) { dirtyFrames = Math.max(dirtyFrames, 1); pendingSettleBake = false; }
+        const mod = ctx?.state?.demoActive ? 6 : 2;
+        if ((igpuMoveTick % mod) === 1) { dirtyFrames = Math.max(dirtyFrames, 1); pendingSettleBake = false; }
         else pendingSettleBake = true;
       } else {
         dirtyFrames = Math.max(dirtyFrames, 2);

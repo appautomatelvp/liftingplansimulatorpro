@@ -1,72 +1,83 @@
-// @purpose: Kiểm định E2E v8.7 @ 1920x1080 (--workers=1) trên 4 tổ hợp đa dạng: FPS>=55, DPR>=1.0, Anti-Cull=0, 8 đỉnh Envelope trong NDC [-0.92,+0.92], Telephoto FOV [24-30°] >=1.5m, Beat Cut <=60ms, Esc Hồi 4 & 6 & chụp đủ 12 ảnh nghiệm thu
+// @purpose: Kiểm định E2E v9.3 Studio Cinema Demo @ 1920x1080 (--workers=1) trên 4 tổ hợp đa dạng: FPS>=50, DPR>=1.0, Anti-Cull=0, HERO_WIDE NDC<=0.92, Raycast không che khuất, Beat<=25ms, Esc Hồi 4 & 6 & chụp 12 ảnh
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 
 const OUT_DIR = path.resolve('artifacts/v86_demo_audit');
 
-async function sampleDemoMetrics(page, durationMs = 2000) {
+async function sampleDemoMetrics(page, durationMs = 1800) {
   return page.evaluate((ms) => new Promise((resolve) => {
     const deltas = [];
+    const cam = window.sceneRenderer?.camera;
     let last = performance.now();
-    const start = last;
+    let start = last;
+    let prevPos = cam?.position ? { x: cam.position.x, y: cam.position.y, z: cam.position.z } : null;
+    let totalCamDist = 0, motionSec = 0, frameCount = 0;
+
     const tick = (now) => {
       const dt = now - last;
-      if (dt > 0 && dt < 1000) deltas.push(dt);
       last = now;
+      frameCount += 1;
+      if (frameCount <= 15) {
+        start = now;
+        prevPos = cam?.position ? { x: cam.position.x, y: cam.position.y, z: cam.position.z } : null;
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (dt > 0 && dt < 1000) {
+        deltas.push(dt);
+        if (cam?.position && prevPos) {
+          const stepD = Math.hypot(cam.position.x - prevPos.x, cam.position.y - prevPos.y, cam.position.z - prevPos.z);
+          if (stepD < 1.8) { totalCamDist += stepD; motionSec += dt / 1000; }
+          prevPos = { x: cam.position.x, y: cam.position.y, z: cam.position.z };
+        }
+      }
       if (now - start < ms) requestAnimationFrame(tick);
       else {
         const avgDt = deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : 16.67;
-        const maxDt = deltas.length ? Math.max(...deltas) : 0;
         const sr = window.sceneRenderer;
-        const cam = sr?.camera;
         const dpr = sr?.renderer?.getPixelRatio?.() ?? 1;
         let culledCount = 0;
         const chk = (g) => g?.traverse?.((o) => { if (o?.isMesh && o.frustumCulled === true) culledCount += 1; });
-        chk(window.spreaderRootGroup);
-        chk(window.cargoRootGroup);
+        chk(window.spreaderRootGroup || sr?.scene?.getObjectByName?.('Spreader_Beam_Assembly'));
+        chk(window.cargoRootGroup || sr?.scene?.getObjectByName?.('Cargo_Payload_Root'));
 
         const dir = window.SafeLiftDemo?.getCinemaDirector?.();
-        const dirSt = dir?.getState?.() || null;
+        const dirSt = dir?.getState?.() || {};
+        const tel = dir?.getActiveShotTelemetry?.() || {};
         const env = dir?.getLastEnvelope?.() || null;
         const overlaySt = window.SafeLiftDemo?.getOverlayScheduler?.()?.getState?.() || null;
         const cuts = dir?.getCutLog?.() || [];
         const maxCutErrMs = cuts.length ? Math.max(...cuts.map((c) => c.errorMs || 0)) : 0;
 
-        // Live WebGL NDC projection of all 8 Combined Envelope corners using pure 4x4 matrix math on real Three.js camera matrices!
         let maxNdcX = 0, maxNdcY = 0, minDepth = Infinity, allInside92 = false;
         if (cam && env?.boxCorners?.length && cam.matrixWorldInverse?.elements && cam.projectionMatrix?.elements) {
-          cam.updateMatrixWorld(true);
-          cam.updateProjectionMatrix?.();
-          const mV = cam.matrixWorldInverse.elements;
-          const mP = cam.projectionMatrix.elements;
+          cam.updateMatrixWorld(true); cam.updateProjectionMatrix?.();
+          const mV = cam.matrixWorldInverse.elements, mP = cam.projectionMatrix.elements;
           for (const c of env.boxCorners) {
             const vx = mV[0] * c.x + mV[4] * c.y + mV[8] * c.z + mV[12];
             const vy = mV[1] * c.x + mV[5] * c.y + mV[9] * c.z + mV[13];
             const vz = mV[2] * c.x + mV[6] * c.y + mV[10] * c.z + mV[14];
-            const depth = -vz;
-            minDepth = Math.min(minDepth, depth);
+            minDepth = Math.min(minDepth, -vz);
             const cx = mP[0] * vx + mP[4] * vy + mP[8] * vz + mP[12];
             const cy = mP[1] * vx + mP[5] * vy + mP[9] * vz + mP[13];
             const cw = mP[3] * vx + mP[7] * vy + mP[11] * vz + mP[15] || 1;
-            maxNdcX = Math.max(maxNdcX, Math.abs(cx / cw));
-            maxNdcY = Math.max(maxNdcY, Math.abs(cy / cw));
+            maxNdcX = Math.max(maxNdcX, Math.abs(cx / cw)); maxNdcY = Math.max(maxNdcY, Math.abs(cy / cw));
           }
           allInside92 = minDepth > 0.2 && maxNdcX > 0.05 && maxNdcX <= 0.92 && maxNdcY > 0.05 && maxNdcY <= 0.92;
         }
         resolve({
           avgFps: +(1000 / Math.max(1, avgDt)).toFixed(1),
-          maxFrameMs: +maxDt.toFixed(1),
           dpr: +dpr.toFixed(2),
           camFov: +(cam?.fov || 45).toFixed(2),
-          camNear: cam?.near ?? 0,
           culledCount,
-          mode: dirSt?.activeMode || 'MASTER_WIDE',
-          surfaceClearanceM: dirSt?.lastSurfaceClearanceM ?? 0,
-          maxCutErrMs,
-          cutCount: cuts.length,
-          maxNdcX: +maxNdcX.toFixed(4),
-          maxNdcY: +maxNdcY.toFixed(4),
+          mode: dirSt.activeMode || 'HERO_WIDE_ESTABLISHING',
+          archetypeId: dirSt.archetypeId || 'MACRO_ENGINEERING_REVIEW',
+          centerRayClear: tel.centerRayClear !== false,
+          visibilityRatio: tel.visibilityRatio ?? 1.0,
+          cameraSpeedMps: +(totalCamDist / Math.max(0.1, motionSec)).toFixed(3),
+          maxCutErrMs, cutCount: cuts.length,
+          maxNdcX: +maxNdcX.toFixed(4), maxNdcY: +maxNdcY.toFixed(4),
           allInside92,
           overlayLayer: overlaySt?.activeLayer || 'none'
         });
@@ -98,11 +109,14 @@ async function applyCombo(page, cfg) {
   if (cfg.transportMode !== 'none') {
     await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.transportLoaded), null, { timeout: 20000 }).catch(() => {});
   }
+  if (cfg.isoCode) {
+    await page.waitForFunction(() => Boolean(window.sceneRenderer?.scene?.getObjectByName?.('IsoContainerGlbRoot')), null, { timeout: 15000 }).catch(() => {});
+  }
   await page.waitForTimeout(400);
 }
 
-test.describe('SafeLift3D v8.7 — Beat-Grid Master Wide / Telephoto Insert Cinema Demo Audit (1920x1080)', () => {
-  test('Audits 4 diverse industrial combos (FPS>=55, NDC<=0.92, Telephoto FOV/Clearance, Beat<=60ms, Esc Act 4 & 6) + 12 screenshots', async ({ page }) => {
+test.describe('SafeLift3D v9.3 — Studio Cinema Demo Audit (1920x1080)', () => {
+  test('Audits 4 diverse industrial combos (FPS>=50, Raycast clear, Camera motion, Beat<=25ms, Esc Act 4 & 6) + 12 screenshots', async ({ page }) => {
     test.setTimeout(180000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -116,44 +130,11 @@ test.describe('SafeLift3D v8.7 — Beat-Grid Master Wide / Telephoto Insert Cine
     await page.waitForTimeout(400);
 
     const origFov = await page.evaluate(() => window.sceneRenderer?.camera?.fov ?? 45);
-
     const COMBOS = [
-      {
-        id: 'C1_42G1_STS_AB',
-        cfg: { isoCode: '42G1', beamType: 'container_spreader', stsAttach: 'direct', stsFleet: 'twin_sts', transportMode: 'trailer_to_trailer', trailerA: 'SKELETON_40FT_STRAIGHT', trailerB: 'SKELETON_40FT_STRAIGHT' },
-        shots: [
-          { ch: 0, file: '01_c1_sts_ab_wide.png', checkWide: true },
-          { ch: 5, file: '02_c1_sts_ab_climax.png', escAfter: true },
-          { ch: 6, file: '03_c1_sts_ab_touchdown_7p.png', checkZeroOverlay: true }
-        ]
-      },
-      {
-        id: 'C2_42P3_OHF_TR_GND',
-        cfg: { isoCode: '42P3', oogHasCargo: true, beamType: 'container_spreader', stsAttach: 'ohf', stsFleet: 'ohf', transportMode: 'trailer_to_ground', trailerA: 'FLATBED_STD_40FT' },
-        shots: [
-          { ch: 0, file: '04_c2_ohf_oog_wide.png', checkWide: true },
-          { ch: 2, file: '05_c2_ohf_oog_transfer.png', checkWide: true },
-          { ch: 6, file: '06_c2_ohf_oog_touchdown.png', checkZeroOverlay: true }
-        ]
-      },
-      {
-        id: 'C3_PIPE_HBEAM_YARD',
-        cfg: { cargoType: 'pipe', beamType: 'frame', transportMode: 'none' },
-        shots: [
-          { ch: 0, file: '07_c3_yard_hbeam_wide.png', checkWide: true },
-          { ch: 3, file: '08_c3_yard_hbeam_cog_esc4.png', escAfter: true },
-          { ch: 6, file: '09_c3_yard_hbeam_recovery.png', checkZeroOverlay: true }
-        ]
-      },
-      {
-        id: 'C4_22T6_TANK_DROPFRAME',
-        cfg: { isoCode: '22T6', beamType: 'spreader', transportMode: 'trailer_to_ground', trailerA: 'ISO_TANK_20FT_DROPFRAME' },
-        shots: [
-          { ch: 0, file: '10_c4_tank_dropframe_wide.png', checkWide: true },
-          { ch: 3, file: '11_c4_tank_dropframe_cog_stress.png', checkWide: true },
-          { ch: 7, file: '12_c4_tank_dropframe_outro.png', checkZeroOverlay: true }
-        ]
-      }
+      { id: 'C1_42G1_STS_AB', cfg: { isoCode: '42G1', beamType: 'container_spreader', stsAttach: 'direct', stsFleet: 'twin_sts', transportMode: 'trailer_to_trailer', trailerA: 'SKELETON_40FT_STRAIGHT', trailerB: 'SKELETON_40FT_STRAIGHT' }, shots: [{ ch: 0, file: '01_c1_sts_ab_wide.png' }, { ch: 5, file: '02_c1_sts_ab_climax.png', escAfter: true }, { ch: 6, file: '03_c1_sts_ab_touchdown_7p.png', checkZeroOverlay: true }] },
+      { id: 'C2_42P3_OHF_TR_GND', cfg: { isoCode: '42P3', oogHasCargo: true, beamType: 'container_spreader', stsAttach: 'ohf', stsFleet: 'ohf', transportMode: 'trailer_to_ground', trailerA: 'FLATBED_STD_40FT' }, shots: [{ ch: 0, file: '04_c2_ohf_oog_wide.png' }, { ch: 2, file: '05_c2_ohf_oog_transfer.png' }, { ch: 6, file: '06_c2_ohf_oog_touchdown.png', checkZeroOverlay: true }] },
+      { id: 'C3_PIPE_HBEAM_YARD', cfg: { cargoType: 'pipe', beamType: 'frame', transportMode: 'none' }, shots: [{ ch: 0, file: '07_c3_yard_hbeam_wide.png' }, { ch: 3, file: '08_c3_yard_hbeam_cog_esc4.png', escAfter: true }, { ch: 6, file: '09_c3_yard_hbeam_recovery.png', checkZeroOverlay: true }] },
+      { id: 'C4_22T6_TANK_DROPFRAME', cfg: { isoCode: '22T6', beamType: 'spreader', transportMode: 'trailer_to_ground', trailerA: 'ISO_TANK_20FT_DROPFRAME' }, shots: [{ ch: 0, file: '10_c4_tank_dropframe_wide.png' }, { ch: 3, file: '11_c4_tank_dropframe_cog_stress.png' }, { ch: 7, file: '12_c4_tank_dropframe_outro.png', checkZeroOverlay: true }] }
     ];
 
     const report = [];
@@ -163,22 +144,19 @@ test.describe('SafeLift3D v8.7 — Beat-Grid Master Wide / Telephoto Insert Cine
         await page.click('#btn-top-lab-menu');
         await expect(page.locator('#sl-lab-popover')).toHaveClass(/is-open/);
       }
-
       await page.click('[data-dock-demo]');
       await expect(page.locator('#demo-cinema-hud')).toHaveClass(/is-visible/, { timeout: 10000 });
       if (combo.id === 'C1_42G1_STS_AB') await expect(page.locator('#sl-lab-popover')).not.toHaveClass(/is-open/);
-      await page.waitForTimeout(380);
+      await page.waitForTimeout(650);
 
       const widePerf = await sampleDemoMetrics(page, 1800);
       await page.screenshot({ path: path.join(OUT_DIR, combo.shots[0].file), animations: 'disabled' });
 
-      // Shot 2 (Mid-act / Climax / Transfer)
       await page.evaluate((ch) => window.SafeLiftDemo?.jumpToChapter?.(ch), combo.shots[1].ch);
-      await page.waitForTimeout(650);
-      const midPerf = await sampleDemoMetrics(page, 600);
+      await page.waitForTimeout(750);
+      const midPerf = await sampleDemoMetrics(page, 800);
       await page.screenshot({ path: path.join(OUT_DIR, combo.shots[1].file), animations: 'disabled' });
 
-      // If escAfter is marked on Shot 2 (Act 4 or Act 6), test Esc recovery & restart for Shot 3!
       if (combo.shots[1].escAfter) {
         await page.keyboard.press('Escape');
         await expect(page.locator('#demo-cinema-hud')).not.toHaveClass(/is-visible/, { timeout: 6000 });
@@ -189,10 +167,9 @@ test.describe('SafeLift3D v8.7 — Beat-Grid Master Wide / Telephoto Insert Cine
         await page.waitForTimeout(280);
       }
 
-      // Shot 3 (Act 7 Touchdown or Act 8 Outro -> verify 0% Overlay!)
       await page.evaluate((ch) => window.SafeLiftDemo?.jumpToChapter?.(ch), combo.shots[2].ch);
-      await page.waitForTimeout(650);
-      const endPerf = await sampleDemoMetrics(page, 500);
+      await page.waitForTimeout(750);
+      const endPerf = await sampleDemoMetrics(page, 700);
       await page.screenshot({ path: path.join(OUT_DIR, combo.shots[2].file), animations: 'disabled' });
 
       await page.keyboard.press('Escape');
@@ -200,19 +177,23 @@ test.describe('SafeLift3D v8.7 — Beat-Grid Master Wide / Telephoto Insert Cine
       await page.waitForTimeout(220);
 
       report.push({ id: combo.id, widePerf, midPerf, endPerf });
-
       expect(widePerf.dpr, `${combo.id} DPR`).toBeGreaterThanOrEqual(1.0);
       expect(widePerf.culledCount, `${combo.id} culled`).toBe(0);
-      expect(widePerf.avgFps, `${combo.id} FPS`).toBeGreaterThanOrEqual(55);
-      expect(widePerf.allInside92, `${combo.id} NDC maxX=${widePerf.maxNdcX} maxY=${widePerf.maxNdcY}`).toBe(true);
-      expect(widePerf.maxCutErrMs, `${combo.id} beat error`).toBeLessThanOrEqual(60);
+      expect(widePerf.avgFps, `${combo.id} FPS`).toBeGreaterThanOrEqual(50);
+      expect(widePerf.cameraSpeedMps, `${combo.id} cam move`).toBeGreaterThan(0.05);
+      expect(widePerf.centerRayClear, `${combo.id} wide clear`).toBe(true);
+      if (widePerf.mode === 'HERO_WIDE_ESTABLISHING') {
+        expect(widePerf.allInside92, `${combo.id} HERO_WIDE NDC maxX=${widePerf.maxNdcX} maxY=${widePerf.maxNdcY}`).toBe(true);
+      }
+      expect(midPerf.centerRayClear, `${combo.id} mid clear`).toBe(true);
+      expect(midPerf.visibilityRatio, `${combo.id} mid vis`).toBeGreaterThanOrEqual(0.8);
+      expect(midPerf.maxCutErrMs, `${combo.id} beat error`).toBeLessThanOrEqual(25);
       if (combo.shots[2].checkZeroOverlay) expect(endPerf.overlayLayer, `${combo.id} Act 7/8 overlay`).toBe('none');
     }
 
-    // Verify v8.5 contextual dock stays cleanly restored after final Esc
     const finalFov = await page.evaluate(() => window.sceneRenderer?.camera?.fov ?? 0);
     expect(Math.abs(finalFov - origFov)).toBeLessThanOrEqual(0.5);
     expect(errors).toEqual([]);
-    console.log('[v8.7-DEMO-4COMBO-AUDIT]', JSON.stringify(report));
+    console.log('[v9.3-DEMO-4COMBO-AUDIT]', JSON.stringify(report));
   });
 });

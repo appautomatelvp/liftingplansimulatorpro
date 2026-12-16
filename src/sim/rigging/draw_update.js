@@ -172,6 +172,7 @@
             };
             const end = pointB;
             slingObj.group.visible = true;
+            slingObj.group.matrixWorldAutoUpdate = true;
             if (state.demoActive && !meta.broken && (phy.cables?.length || 0) >= 6 && slingObj.linkInstances?.count > 0 && slingObj.pathPoints?.length >= 2) {
                 slingObj._demoTick = ((slingObj._demoTick || 0) + 1) | 0;
                 if (((slingObj._demoTick + (meta.index || 0) + (meta.role === 'upper' ? 1 : 0)) & 1) === 1) return;
@@ -296,17 +297,20 @@
             const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
             const isGeomSlack = !meta.broken && cable && workLen > 0.25 && chord < workLen * 0.995;
             if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
-            const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < workLen * 0.985 || (cable._morphArcM || 0) > workLen * 1.012);
+            const refArcL0 = (cable && cable._liveL0 > 0.1) ? cable._liveL0 : workLen;
+            const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < refArcL0 * 0.985 || (cable._morphArcM || 0) > refArcL0 * 1.012);
             if (!staleSlackArc && typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
                 slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
                 physicallyTaut, beamResting, isOverloaded, state, phy, actualTension
             })) {
                 if (cable && !cable.broken) {
                     cable._liveL0 = workLen;
+                    if (isGeomSlack) cable._morphArcM = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
                     cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone();
                 }
                 slingObj.group.visible = true;
+                slingObj.group.matrixWorldAutoUpdate = true;
                 return;
             }
             if (typeof RIG !== 'undefined' && RIG.recordStaticSlingDraw) {
@@ -329,6 +333,7 @@
             if (isBrokenStub) {
                 if (typeof window !== 'undefined' && window.SafeLiftDestructionFx?.isCrateShattered?.() && meta.brokenHalf === 'lower') {
                     slingObj.group.visible = false;
+                    slingObj.group.matrixWorldAutoUpdate = false;
                     return;
                 }
                 slingObj.ropeSim = null;
@@ -535,7 +540,7 @@
             if (meta.broken || isOverloaded) mat = MATS.redMaster;
             else if (meta.selected) mat = MATS.lpSelected;
             else if (meta.ctrlHover) mat = MATS.lpCtrlHover || MATS.lpSelected;
-            else if (actualTension > 0 && typeof GFX !== 'undefined' && GFX.resolveStressTintedMaterial) {
+            else if (!state.demoActive && actualTension > 0 && typeof GFX !== 'undefined' && GFX.resolveStressTintedMaterial) {
                 mat = GFX.resolveStressTintedMaterial(mat, actualTension, wllNow, phy._stressMatCache || (phy._stressMatCache = new Map()));
             }
 
@@ -602,6 +607,7 @@
                 seg.material = mat;
                 // Chain uses instanced oval links; continuous flat webbing uses seamless spline ribbon mesh
                 seg.visible = !chain && !useContinuousWeb;
+                seg.matrixWorldAutoUpdate = seg.visible;
                 const segLen = Math.max(0.001, pts[i].distanceTo(pts[i + 1]));
                 const tipDig = (!chain && (i === 0 || i === N - 1) && (showWireEye || showGrommetEye))
                     ? 0.022 * Math.max(1, bodyK) : 0;

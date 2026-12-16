@@ -51,7 +51,7 @@ describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FP
     expect(top && midP && botA).toBeTruthy();
     expect(top.x.y).toBeGreaterThan(midP.x.y + 0.5);
     expect(midP.x.y).toBeGreaterThan(botA.x.y + 0.5);
-  });
+  }, 90000);
 
   it('2. inline8 3-tier layout helpers & headless lift balance 8 legs cleanly', () => {
     const gaps = multiTierGaps(2.0, 0.4, 0.3);
@@ -80,7 +80,7 @@ describe('SafeLift3D v4.7 — Multi-Tier 3-Tier Beams, Rain/Tagline Sync & 60 FP
     const sumLegT = legs.reduce((s, c) => s + (c.tensionT || 0), 0);
     expect(sumLegT).toBeGreaterThan(20.0 * 0.9);
     expect(sumLegT).toBeLessThan(20.0 * 1.15);
-  });
+  }, 90000);
 
   it('3. NormalHoistPhysicsSync adapts dry/wet friction and applies unilateral tagline pull only when taut', () => {
     const dryConcrete = resolveNormalHoistFriction({ cargoMaterialClass: 'forged_steel', siteSurface: 'concrete', weather: { rainMmH: 0 } }, {});

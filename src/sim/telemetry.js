@@ -109,6 +109,7 @@
 
             sling3DPool.forEach(s => {
                 s.group.visible = false;
+                s.group.matrixWorldAutoUpdate = false;
                 if (s.pickers) s.pickers.forEach(p => { p.visible = false; });
             });
 
@@ -218,7 +219,7 @@
             const lastUi = updateSceneAndTelemetry._lastUiMs || 0;
             const uiInterval = perfLevel < 1 ? 120 : 80;
             const doUi = (nowUi - lastUi) >= uiInterval;
-            if (doUi) {
+            if (doUi && !state.demoActive) {
                 updateSceneAndTelemetry._lastUiMs = nowUi;
                 refreshFitMarks();
                 updateGearSelectionRings();
@@ -305,7 +306,11 @@
 
             const nowTel = (typeof performance !== 'undefined') ? performance.now() : Date.now();
             const lastTel = updateSceneAndTelemetry._lastTelMs || 0;
-            if ((nowTel - lastTel) >= 80) {
+            if (state.demoActive) {
+                const showCogDemo = Boolean(state.displayOptions?.showCoG);
+                if (cogIndicatorGroup) cogIndicatorGroup.visible = showCogDemo;
+                if (plumbLineMesh) plumbLineMesh.visible = showCogDemo;
+            } else if ((nowTel - lastTel) >= 80) {
                 updateSceneAndTelemetry._lastTelMs = nowTel;
                 updateUITelemetry(hwWorldPos, masterLinkWorld, rigNow);
             }
