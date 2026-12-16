@@ -1,5 +1,5 @@
 # GÓI 1-FILE KÉO THẢ CHO GEMINI WEB CANVAS — LIFTING PLAN SIMULATOR PRO
-> Tự sinh lúc 2026-12-16 22:20 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
+> Tự sinh lúc 2026-12-16 22:55 | Kéo thả DUY NHẤT file này vào Gemini Web Chat/Canvas rồi gõ ý tưởng module muốn làm (email/tài khoản cá nhân đã được che sạch).
 
 # CANVAS BRIDGE BLUEPRINT — HỒ SƠ KỸ THUẬT CHO GEMINI WEB CANVAS
 > Tự đồng bộ khi dự án đổi cấu trúc, giao diện, thư viện hoặc dữ liệu. Upload thư mục `auto_memory/` lên Gemini Web Chat/Canvas để tạo module `.html` khớp 100% với app mà không cần giải thích lại.
@@ -9,7 +9,7 @@ Hãy đóng vai Senior Frontend / 3D Engineer. Tạo giúp tôi **ĐÚNG 1 FILE 
 
 ## 2. Ảnh chụp công nghệ & Thư viện (Tech & Libs Snapshot)
 <!-- AUTO_TECH_START -->
-- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-16 22:20)
+- **Dự án:** `LIFTING PLAN SIMULATOR PRO` (Cập nhật: 2026-12-16 22:55)
 - **Ngăn xếp chính:** Three.js 3D + Tailwind CSS + Vite + Firebase
 - **Thư viện runtime:** @dimforge/rapier3d-compat@^0.21.0, cannon-es@^0.20.0, firebase@^13.3.0, three@^0.170.0
 - **Công cụ build/style:** postcss@^8.4.49, tailwindcss@^3.4.17, vite@^6.4.6, vitest@^4.1.12

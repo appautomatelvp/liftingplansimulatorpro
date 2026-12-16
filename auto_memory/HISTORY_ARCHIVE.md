@@ -1,0 +1,12 @@
+# KHO LƯU TRỮ LỊCH SỬ ĐẦY ĐỦ (CUỐN CHIẾU TỰ ĐỘNG TỪ HISTORY.MD — 0 MẤT DỮ LIỆU)
+<!-- ARCHIVE_START -->
+
+## 2026-12-14 23:59 [feat] v7.0 Unreal AAA Physics Sandbox: UniversalSocketAndLockGraph (ISO 1161 250kN + Padeye/Shackle), Rapier Contact-Pair trailer load solver, minimal [LOCK-01] Active Anti-Sway + finite hoist accel (re-locked), StochasticScenarioEngine (Mulberry32 50-Seed Chaos Monte-Carlo) + RandomScenarioSandboxPanel & Black-Box Scorer
+- Nhánh: feat/safelift3d-v7-0-unreal-aaa-autonomous-multibody-sandbox | Commit trước đó: 4068390
+- File: UniversalSocketAndLockGraph,PerTrailerContactForceSolver,RiggingMultibodyBridge,UnifiedHandoverController,UnifiedPhysicsRuntime,XpbdFrameOrchestrator,StochasticScenarioEngine,RandomScenarioSandboxPanel,boot.js,v70_*.test.js
+---
+## [Archive Summary] Lịch sử các mốc v3.0 → v6.2 (2026-11-15 → 2026-12-14)
+- **v6.0 → v6.2:** Điểm nâng Cargo-Centric UnifiedLiftDatumSolver, nhún 3-DOF độc lập Xe A/B (PerTrailerContactForceSolver), TrailerTwistlockQuickBar 4 góc FL/FR/RL/RR, Auto-Contrast WCAG, Workspace 16:9 & SEO/GEO llms.txt.
+- **v5.0 → v5.9:** 63 .glb Meshopt (18 Đầu kéo × 32 Rơ-moóc = 142 cặp 4/4 cổng), 6 dòng thiết bị QC/STS từ STS.html (60 FPS Singleton PBR), 35 mã Container ISO + 70 Tem/Seal 3D & 16 vùng Anatomy Inspector, Demo Parabol 8 Hồi.
+- **v3.0 → v4.7:** Nền tảng Physics Quarantine Rapier3D WASM + XPBD (1/60s), 46 .glb Container v8, Khung OHF +2.0m, Xưởng /studio/ tách chunk riêng, Ngăn kéo 6 Tab, GPU Adaptive 3A, tích hợp AI Start Kit Pro V8.2.
+- *Xem toàn văn từng commit cũ tại uto_memory/archive/HISTORY_ARCHIVE_PRE_V7.md.*

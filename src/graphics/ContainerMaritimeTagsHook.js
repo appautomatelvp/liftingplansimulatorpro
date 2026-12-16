@@ -234,7 +234,7 @@ export function attachMaritimeTagsToContainer({
     if (typeof onAttached === 'function') onAttached(tagsGroup, plan);
     if (typeof window !== 'undefined') {
       window.__LIFTING_RUNTIME__?.anatomyInspector?.rebuild?.();
-      window.sceneRenderer?.invalidateShadows?.(); window.sceneRenderer?.render?.(1 / 60);
+      window.sceneRenderer?.requestWakeRender?.(2);
     }
   }).catch((err) => { console.error('❌ [MARITIME_TAGS - ATTACH]:', err); });
 }

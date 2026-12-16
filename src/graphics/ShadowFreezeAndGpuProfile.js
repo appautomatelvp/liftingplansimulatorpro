@@ -38,12 +38,14 @@ export function detectGpuHardwareProfile(renderer) {
  * when cargo, hook, beams, crane and sun light are stationary (e.g. while orbiting
  * the camera or resting on the quay), re-enabling in 0 frames on any motion.
  */
-export function createShadowFreezeController({ renderer = null, envManager = null } = {}) {
+export function createShadowFreezeController({ renderer = null, envManager = null, isIntegrated = false } = {}) {
   let prevSig = '';
   let dirtyFrames = 4; // render first few frames after boot to bake initial shadows
   let frozen = false;
   let skippedPasses = 0;
   let swThrottleTick = 0;
+  let igpuMoveTick = 0;
+  let pendingSettleBake = false;
 
   const invalidate = (frames = 2) => {
     dirtyFrames = Math.max(dirtyFrames, frames);
@@ -87,6 +89,7 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
     if (!ctx) {
       // Legacy render() caller without sim state: keep shadow autoUpdate alive
       renderer.shadowMap.autoUpdate = true;
+      renderer._shadowBakedThisFrame = true;
       frozen = false;
       return true;
     }
@@ -105,20 +108,30 @@ export function createShadowFreezeController({ renderer = null, envManager = nul
       if (isSoftwareShadow) {
         swThrottleTick = (swThrottleTick + 1) % 12;
         if (swThrottleTick === 1) dirtyFrames = Math.max(dirtyFrames, 1);
+      } else if (isIntegrated) {
+        // Interleave iGPU 2048 shadow updates onto odd ticks so ShadowMap never spikes on the same frame as even GTAO bake
+        igpuMoveTick += 1;
+        if ((igpuMoveTick & 1) === 1) { dirtyFrames = Math.max(dirtyFrames, 1); pendingSettleBake = false; }
+        else pendingSettleBake = true;
       } else {
         dirtyFrames = Math.max(dirtyFrames, 2);
       }
+    } else if (pendingSettleBake) {
+      dirtyFrames = Math.max(dirtyFrames, 1);
+      pendingSettleBake = false;
     }
 
     renderer.shadowMap.autoUpdate = false;
     if (dirtyFrames > 0) {
       dirtyFrames -= 1;
       renderer.shadowMap.needsUpdate = true;
+      renderer._shadowBakedThisFrame = true;
       frozen = false;
       return true;
     }
 
     renderer.shadowMap.needsUpdate = false;
+    renderer._shadowBakedThisFrame = false;
     frozen = true;
     skippedPasses += 1;
     return false;

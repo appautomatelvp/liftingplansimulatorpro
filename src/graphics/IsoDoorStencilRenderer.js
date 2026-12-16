@@ -5,7 +5,20 @@ import { measureDoorPivotHardware, computeIsoDoorBayLayout } from './IsoDoorGeom
 
 export { measureDoorPivotHardware, computeIsoDoorBayLayout };
 const DOOR_STENCIL_TAG = 'Iso6346DoorStencilMesh';
+const MAX_DOOR_STENCIL_CACHE = 16;
+const _doorStencilTexCache = new Map();
 export const CHECK_DIGIT_RIGHT_MARGIN_M = 0.056; // >= 55 mm guaranteed clearance before right door gasket!
+
+function touchDoorStencilCache(key, tex) {
+  _doorStencilTexCache.delete(key);
+  _doorStencilTexCache.set(key, tex);
+  while (_doorStencilTexCache.size > MAX_DOOR_STENCIL_CACHE) {
+    const oldestKey = _doorStencilTexCache.keys().next().value;
+    const oldestTex = _doorStencilTexCache.get(oldestKey);
+    _doorStencilTexCache.delete(oldestKey);
+    oldestTex?.dispose?.();
+  }
+}
 
 function pickContrastInk(hexColor) {
   const hex = String(hexColor || '#1e40af').replace('#', '');
@@ -37,8 +50,16 @@ export function computeBayR2SerialBoxMetrics({ bayR2, leafW = 1.079, canvasW = 1
   };
 }
 
-function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }) {
+function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE }) {
   if (typeof document === 'undefined') return null;
+  const aniso = Math.min(16, maxAnisotropy || 16);
+  const fullId = profile?.id?.fullCode || `${profile?.id?.prefix4 || ''}${profile?.id?.serialNumber || ''}${profile?.id?.checkDigit ?? ''}`;
+  const cacheKey = `${side}|${fullId}|${profile?.sizeType?.isoCode || ''}|${ink}|${layout?.isHighCube ? 1 : 0}|${aniso}`;
+  const cached = _doorStencilTexCache.get(cacheKey);
+  if (cached) {
+    touchDoorStencilCache(cacheKey, cached);
+    return cached;
+  }
   const W = 1024, H = 2048;
   const cvs = document.createElement('canvas');
   cvs.width = W; cvs.height = H;
@@ -152,8 +173,13 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(8, maxAnisotropy || 4);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = aniso;
   tex.needsUpdate = true;
+  tex.userData = { ...(tex.userData || {}), isCachedDoorStencil: true };
+  touchDoorStencilCache(cacheKey, tex);
   return tex;
 }
 
@@ -168,7 +194,12 @@ export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e
 
   [doorLeft, doorRight].forEach((d) => {
     const old = d.getObjectByName(DOOR_STENCIL_TAG);
-    if (old) { d.remove(old); old.geometry?.dispose?.(); old.material?.map?.dispose?.(); old.material?.dispose?.(); }
+    if (old) {
+      d.remove(old);
+      old.geometry?.dispose?.();
+      if (old.material?.map && !old.material.map.userData?.isCachedDoorStencil) old.material.map.dispose?.();
+      old.material?.dispose?.();
+    }
   });
 
   const leftHw = measureDoorPivotHardware(THREE, doorLeft, true);

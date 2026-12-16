@@ -140,6 +140,8 @@ export const GTA_SKY_FRAGMENT_SHADER = `
   uniform float uHorizonHaze;
   uniform float uCloudOpacity;
   uniform float uTime;
+  uniform sampler2D uCloudNoiseMap;
+  uniform float uHasCloudMap;
   varying vec3 vSkyDir;
 
   vec3 hash33(vec3 p) {
@@ -149,31 +151,18 @@ export const GTA_SKY_FRAGMENT_SHADER = `
   }
 
   float gnoise3(vec3 p) {
-    vec3 i = floor(p);
-    vec3 f = fract(p);
+    vec3 i = floor(p); vec3 f = fract(p);
     vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     return mix(
-      mix(
-        mix(dot(hash33(i + vec3(0,0,0)), f - vec3(0,0,0)), dot(hash33(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
-        mix(dot(hash33(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(hash33(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x),
-        u.y
-      ),
-      mix(
-        mix(dot(hash33(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(hash33(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
-        mix(dot(hash33(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(hash33(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x),
-        u.y
-      ),
+      mix(mix(dot(hash33(i), f), dot(hash33(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
+          mix(dot(hash33(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(hash33(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),
+      mix(mix(dot(hash33(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(hash33(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
+          mix(dot(hash33(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(hash33(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y),
       u.z
     );
   }
 
   const mat3 OCT_ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
-
-  float fbm2(vec3 p) {
-    float v = 0.56 * gnoise3(p);
-    p = OCT_ROT * p * 2.04 + vec3(11.3, 5.9, 17.7);
-    return v + 0.28 * gnoise3(p);
-  }
 
   float fbm4(vec3 p) {
     float v = 0.0; float amp = 0.52;
@@ -187,49 +176,60 @@ export const GTA_SKY_FRAGMENT_SHADER = `
 
   void main() {
     vec3 dir = normalize(vSkyDir);
-    float y = dir.y;
-    float elev = clamp(y, 0.0, 1.0);
+    float elev = clamp(dir.y, 0.0, 1.0);
     vec3 sunD = normalize(uSunDir);
 
-    // Rayleigh vertical gradient: warm/bright ONLY near horizon, transitioning cleanly into deep zenith blue
     float hazeCurve = smoothstep(0.0, max(0.24, uHorizonHaze * 1.1), elev);
     float upperCurve = smoothstep(0.08, 0.58, elev);
     vec3 lowerGrad = mix(uHorizonColor, mix(uHorizonColor, uMidSkyColor, 0.78), pow(hazeCurve, 1.18));
     vec3 upperGrad = mix(uMidSkyColor, uSkyColor, smoothstep(0.14, 0.78, elev));
     vec3 col = mix(lowerGrad, upperGrad, pow(upperCurve, 1.25));
 
-    // Directional Mie forward scattering & crisp sun disc glow localized around sun azimuth
     float sunCos = max(dot(dir, sunD), 0.0);
     float mieBand = pow(sunCos, 5.0) * 0.24 * (1.0 - smoothstep(0.04, 0.42, elev));
     float sunDisc = pow(sunCos, 16.0) * 0.14 + pow(sunCos, 180.0) * 0.42;
     col += uSunColor * ((mieBand + sunDisc) * uSunGlow * smoothstep(0.01, 0.14, elev));
 
-    // Volumetric dual-layer cumulus + wispy cirrus clouds with silver-lining rim scattering
-    if (elev > 0.02 && elev < 0.46 && uCloudOpacity > 0.01) {
-      vec3 drift = vec3(uTime * 0.0032, 0.0, uTime * 0.0016);
-      vec3 pCum = vec3(dir.x * 2.5, elev * 10.2, dir.z * 2.5) + drift;
-      float warp = gnoise3(pCum * 0.65 + vec3(4.2, 1.5, -3.1));
-      float nCum = fbm4(pCum + vec3(warp * 0.45, warp * 0.2, -warp * 0.45));
-      float cumShape = pow(smoothstep(-0.06, 0.46, nCum), 1.42);
-      float cumAlpha = cumShape * smoothstep(0.025, 0.08, elev) * (1.0 - smoothstep(0.09, 0.23, elev));
+    if (elev > 0.015 && elev < 0.85 && uCloudOpacity > 0.01) {
+      float invH = 1.0 / (elev + 0.135);
+      vec2 skyUv = dir.xz * invH * 0.16;
+      vec2 driftUv = vec2(uTime * 0.0024, uTime * 0.0011);
+      float cumShape = 0.0;
+      float cirAlpha = 0.0;
+      float lightGrad = 0.5;
 
-      vec3 pCir = vec3(dir.x * 1.85, elev * 13.5, dir.z * 1.85) + drift * 0.6 + vec3(warp * 0.65, 0.0, warp * 0.45);
-      float cirAlpha = pow(smoothstep(0.02, 0.48, fbm2(pCir)), 1.65)
-        * smoothstep(0.06, 0.14, elev) * (1.0 - smoothstep(0.20, 0.42, elev)) * 0.34;
+      if (uHasCloudMap > 0.5) {
+        vec4 sA = texture2D(uCloudNoiseMap, skyUv + driftUv);
+        vec4 sB = texture2D(uCloudNoiseMap, skyUv * 2.08 - driftUv * 0.55 + vec2(0.31, 0.17));
+        float baseDensity = mix(sA.r, sB.r, 0.34) * (0.62 + 0.38 * sA.a) - sB.g * 0.18;
+        cumShape = pow(smoothstep(0.34, 0.69, baseDensity), 1.35);
+        vec2 sunStep = sunD.xz / (max(0.25, sunD.y) + 0.45) * 0.032;
+        vec4 sSun = texture2D(uCloudNoiseMap, skyUv + driftUv + sunStep);
+        float sunOcc = smoothstep(0.35, 0.72, mix(sSun.r, sB.r, 0.28) * (0.62 + 0.38 * sSun.a));
+        lightGrad = clamp(0.42 + (cumShape - sunOcc) * 0.95 + smoothstep(0.02, 0.28, elev) * 0.38, 0.0, 1.0);
+        cirAlpha = pow(smoothstep(0.44, 0.78, sA.b * 0.65 + sB.b * 0.35), 1.55)
+          * smoothstep(0.05, 0.18, elev) * (1.0 - smoothstep(0.45, 0.82, elev)) * 0.36;
+      } else {
+        vec3 pCum = vec3(skyUv.x * 2.4, elev * 2.6, skyUv.y * 2.4) + vec3(driftUv.x, 0.0, driftUv.y);
+        float nCum = fbm4(pCum);
+        cumShape = pow(smoothstep(-0.06, 0.46, nCum), 1.42);
+        lightGrad = smoothstep(-0.18, 0.38, nCum) * 0.55 + smoothstep(0.02, 0.15, elev) * 0.45;
+      }
 
+      float cumAlpha = cumShape * smoothstep(0.018, 0.075, elev) * (1.0 - smoothstep(0.38, 0.76, elev));
       float totalCloud = clamp(cumAlpha + cirAlpha * (1.0 - cumAlpha * 0.65), 0.0, 1.0);
-      float lightGrad = smoothstep(-0.18, 0.38, nCum) * 0.55 + smoothstep(0.02, 0.15, elev) * 0.45;
-      vec3 cloudCol = mix(uCloudShadeColor, uCloudLightColor, clamp(lightGrad, 0.0, 1.0));
-      cloudCol += uSunColor * (pow(sunCos, 6.0) * uSunGlow * (1.0 - cumShape * 0.35) * 0.28);
+      vec3 cloudCol = mix(uCloudShadeColor, uCloudLightColor, lightGrad);
+      cloudCol += uSunColor * (pow(sunCos, 6.0) * uSunGlow * (1.0 - cumShape * 0.35) * 0.30);
 
-      float mistBlend = smoothstep(0.02, 0.11, elev);
-      cloudCol = mix(uHorizonColor, cloudCol, 0.28 + 0.72 * mistBlend);
+      float mistBlend = smoothstep(0.015, 0.10, elev);
+      cloudCol = mix(uHorizonColor, cloudCol, 0.25 + 0.75 * mistBlend);
       col = mix(col, cloudCol, totalCloud * uCloudOpacity * mistBlend);
     }
 
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
-    float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * (1.25 / 255.0);
-    gl_FragColor.rgb = clamp(gl_FragColor.rgb + vec3(dither), 0.0, 1.0);
+    // Interleaved Gradient Noise (IGN) prevents float24 sin-hash checkerboard tiles & 8-bit Mach banding
+    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    gl_FragColor.rgb = clamp(gl_FragColor.rgb + vec3((ign - 0.5) * (1.35 / 255.0)), 0.0, 1.0);
   }
 `;

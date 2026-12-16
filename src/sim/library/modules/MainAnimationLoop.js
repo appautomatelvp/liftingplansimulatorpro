@@ -23,6 +23,7 @@ export function runAnimateFrame(deps) {
         if (!camRt.idleGovernor) {
             camRt.idleGovernor = GFX.createIdleFrameGovernor();
             camRt.idleGovernor.attachWakeListeners({ canvas: renderer?.domElement || null, state });
+            window.__SAFELIFT_IDLE_GOVERNOR__ = camRt.idleGovernor;
         }
         const gate = camRt.idleGovernor.shouldRenderFrame({
             state, phy, replay, camera, controls, camRt, studioModalOpen
@@ -33,12 +34,16 @@ export function runAnimateFrame(deps) {
         }
     }
 
-    const dt = Math.min(0.05, simClock.getDelta());
+    const rawDelta = simClock.getDelta();
+    if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
+    const rp = state.renderPerf;
+    const budget = GFX?.consumeAssetSwapFrameBudget
+        ? GFX.consumeAssetSwapFrameBudget(rawDelta, SIM_STEP, rp.level)
+        : { dt: Math.min(0.05, rawDelta), maxCatchUp: rp.level < 1 ? SIM_STEP : SIM_STEP * 2 };
+    const dt = budget.dt;
     if (typeof window !== 'undefined' && window.SafeLiftDemo?.onFrame) {
         window.SafeLiftDemo.onFrame(dt, { camera, controls, scene, envManager, state, phy, deferCamera: true });
     }
-    if (!state.renderPerf) state.renderPerf = { level: 2, emaMs: 16.7, burstUntil: 0 };
-    const rp = state.renderPerf;
     const frameMs = dt * 1000;
     rp.emaMs = rp.emaMs * 0.88 + frameMs * 0.12;
     const nowPerf = (typeof performance !== 'undefined') ? performance.now() : Date.now();
@@ -50,8 +55,7 @@ export function runAnimateFrame(deps) {
     const deterministicFrozen = typeof window !== 'undefined' && Boolean(window.__SAFELIFT_DETERMINISTIC_STEP_MODE__);
     if (replay.playing) stepReplay(dt);
     else if (!deterministicFrozen) {
-        const maxCatchUp = rp.level < 1 ? SIM_STEP : SIM_STEP * 2;
-        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, maxCatchUp);
+        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, budget.maxCatchUp);
         while (camRt.simAccumulator >= SIM_STEP) {
             stepPhysicsEngine();
             camRt.simAccumulator -= SIM_STEP;
@@ -183,7 +187,7 @@ export function runAnimateFrame(deps) {
 
     camRt.shadowTick++;
     if (envManager && (camRt.shadowTick % 4 === 0)) {
-        if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state });
+        if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state, aoPass: sceneRenderer?.aoPass });
         else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);
         if (GFX?.syncPortQuayRainWetness) {
             const floorMat = scene?.children?.find?.((n) => n?.isMesh && n.material?.userData?.isPortQuayPbr)?.material;

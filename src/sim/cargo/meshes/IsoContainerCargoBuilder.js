@@ -7,6 +7,7 @@ import { detectSceneBgMode, resolveSmartColorForContext, pickAutoContrastContain
 import { syncOpenTopRoofBows, setFlatRackEndWallsProgress, animateFlatRackEndWalls } from '../../../graphics/FlatRackWallAnimator.js';
 import { buildOpenTopDynamicTarpGroup } from './OpenTopDynamicTarpMesh.js';
 import { attachMaritimeTagsToContainer } from '../../../graphics/ContainerMaritimeTagsHook.js';
+import { prewarmSpawnedSubtree, notifyAssetSwapTransition } from '../../../graphics/AssetSpawnPrewarmAndSpikeGuard.js';
 
 function applyIsoPostMountEffects(root, spec, state, collapsed, overHeight, cargoH) {
   if (!root || !spec) return;
@@ -180,15 +181,11 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
     if (activeColor) applyContainerPaintAndContrast(cached.root, activeColor, paintOpts);
     applyIsoPostMountEffects(cached.root, spec, state, collapsed, overHeight, H);
     applyContainerInteriorDarkening(cached.root, { category: spec.category });
-    mountNode.userData._isoCode = spec.isoCode;
-    mountNode.userData._isoGlbLoaded = true;
-    mountNode.add(cached.root);
+    mountNode.userData._isoCode = spec.isoCode; mountNode.userData._isoGlbLoaded = true; mountNode.add(cached.root);
+    notifyAssetSwapTransition(1);
   } else {
-    mountNode.userData._isoCode = spec.isoCode;
-    mountNode.userData._isoGlbLoaded = false;
-    state.measuredDeckTopY = deckTopAbs;
-    mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
-
+    mountNode.userData._isoCode = spec.isoCode; mountNode.userData._isoGlbLoaded = false;
+    state.measuredDeckTopY = deckTopAbs; mountNode.add(buildFallbackShell(THREE, L, W, H, spec, collapsed));
     if (isBrowserHttp()) {
       const requestStamp = `${spec.isoCode}:${url}:${L.toFixed(2)}:${W.toFixed(2)}:${H.toFixed(2)}:${collapsed ? 1 : 0}`;
       mountNode.userData._reqStamp = requestStamp;
@@ -197,11 +194,9 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
         if (Number.isFinite(loaded.measuredDeckTopY)) {
           const effDeck = spec.category === 'platform' ? Math.max(spec.deckTopY || 0.165, loaded.measuredDeckTopY) : loaded.measuredDeckTopY;
-          state.measuredDeckTopY = effDeck;
-          group.userData.measuredDeckTopY = effDeck;
+          state.measuredDeckTopY = effDeck; group.userData.measuredDeckTopY = effDeck;
           if (spec.category === 'flatrack' || spec.category === 'platform') {
-            const oldOog = group.getObjectByName('flatRackOogCargo');
-            if (oldOog) group.remove(oldOog);
+            const oldOog = group.getObjectByName('flatRackOogCargo'); if (oldOog) group.remove(oldOog);
             const exactDeckLocalY = -H * 0.5 + effDeck;
             if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
           }
@@ -214,21 +209,16 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (liveColor) applyContainerPaintAndContrast(loaded.root, liveColor, paintOpts);
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
         applyContainerInteriorDarkening(loaded.root, { category: spec.category });
-        mountNode.add(loaded.root);
-        mountNode.userData._isoGlbLoaded = true;
-        if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') {
-          ctx.applyXRayToCargo(group, true);
-        }
-        if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') {
-          ctx.applyCADFeatureEdges(loaded.root, false);
-        }
+        mountNode.add(loaded.root); mountNode.userData._isoGlbLoaded = true;
+        if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') ctx.applyXRayToCargo(group, true);
+        if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') ctx.applyCADFeatureEdges(loaded.root, false);
         attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
         if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
-        window.sceneRenderer?.invalidateShadows?.();
-        window.sceneRenderer?.render?.(1 / 60);
-      }).catch((err) => {
-        console.error('❌ [ISO_GLB - LOAD]: Không thể nạp model container .glb', url, err);
-      });
+        const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
+        prewarmSpawnedSubtree(mountNode, { renderer: sr?.renderer, camera: sr?.camera, scene: sr?.scene });
+        notifyAssetSwapTransition(2);
+        sr?.requestWakeRender?.(2);
+      }).catch((err) => { console.error('❌ [ISO_GLB - LOAD]: Không thể nạp model container .glb', url, err); });
     }
   }
 

@@ -1,12 +1,13 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-16 22:20 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `03c5f24`
+> **Xuất tự động:** 2026-12-16 22:55 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `e1c3243`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# SafeLift3D v9.2 — CHẶNG 2/3 `[LENH_DONG_DOI_AI_WEB]`: Hàn Cứng Khóa Gù 0.000mm & Nhún Đồng Bộ Nguyên Khung Moóc
+# SafeLift3D v9.2 — CHẶNG 3/3 `[LENH_DONG_DOI_AI_WEB]`: Mây Mượt FBM, Khử Rỗ Hạt/Bóng Ma GTAO & Khử Giật Spawn/Đổi Khối 3D
 
-- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 2/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, 106/106 `calibrationHash` bất biến, `|twistlockWorldY - bolsterWorldY| <= 0.0005m` trên mọi frame & trình duyệt thật, giảm xóc van kép 0.000mm nảy phụ, v91/v84/v86b PASS 4/4).
+- **STATUS:** `COMPLETED` — Đã hoàn tất `[LENH_DONG_DOI_AI_WEB]` CHẶNG 3/3 trên nhánh `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` (`LOCK_DIFF_FILES = 0`, `106/106` `calibrationHash` bất biến, `125/125` Vitest `679/679` PASS, `npm run test:aaa` 4/4 `0 violations`, `npm run test:perf:browser` `avg 45.9 FPS / p5 29.9 FPS`, `build + check:dist` PASS, 6 ảnh `1080p` verified).
 - [x] **Chặng 1/3:** Gom cụm bánh xe bất khả tách rời trước khi cắt lưới, khử lỗi `Int16Array` quantized, giữ DoubleSide vỏ xe, bịt kín `0.0 mm` khớp cơ khí rigging, viết test hình học trên GLB thật.
 - [x] **Chặng 2/3:** Hàn chết Twistlock vào `Trailer_Chassis_Sprung` (`<= 0.0005m` drift), đồng bộ nhún nguyên khối Container+Gù+Moóc, giảm chấn van kép (`zetaJ=0.36 / zetaR=1.00`), khử pogo, trễ 1 frame & tra cứu O(1).
+- [x] **Chặng 3/3:** Mây `uCloudNoiseMap` trilinear mượt + IGN dither (`0` banding/vỡ hạt), sửa `initComposer` full physical pixel + `setSceneClipBox` + lọc clutter riêng trong `GTAOPass` + đồng bộ pha `ShadowMap ↔ GTAO` & ngưỡng rung 18cm + SMAA iGPU/dGPU + cache/prewarm chống giật khi spawn/đổi khối 3D.
 
 ## Lộ Trình Cuốn Chiếu 5 Chặng (Checkpointed Execution)
 
@@ -45,6 +46,10 @@
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-16 22:55 [feat] v9.2 Chang 3/3: May FBM trilinear muot 0 banding, loc clutter GTAO + dong bo pha Shadow<->GTAO + SMAA full physical DPR & cache/prewarm chong giat khi spawn/doi khoi 3D (45.9 FPS)
+- Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: e1c3243
+- File: src/graphics/SmoothSkyCloudGenerator.js,src/graphics/AssetSpawnPrewarmAndSpikeGuard.js,src/graphics/GtaAtmosphericSky.js,src/graphics/HorizonSkyDome.js,src/graphics/AaaFrameBudgetAndSharpnessGovernor.js,src/graphics/TightFocusShadowAndGtaoRig.js,src/graphics/ShadowFreezeAndGpuProfile.js,src/graphics/SceneRenderer.js
+
 ## 2026-12-16 22:20 [fix] Hàn cứng khóa gù Twistlock 0.000mm vào khung nhún moóc, đồng bộ nhún nguyên khối Container+Gù+Moóc trên giảm xóc van kép đầm chắc Chặng 2/3
 - Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: 03c5f24
 - File: src/core/TrailerSuspensionPhysics.js, src/core/PerTrailerContactForceSolver.js, src/graphics/TrailerTwistlockVisuals.js, src/graphics/TrailerSuspensionVisualRig.js, src/graphics/TransportRigBuilder.js, src/graphics/WheelAssemblyIslandExtractor.js, src/rigging/TrailerLiveSupportSync.js, src/rigging/TransportMultibodyPhysics.js, src/sim/physics/step_engine.js
@@ -120,7 +125,3 @@
 ## 2026-12-15 19:24 [feat] v8.2 Stage 2 (Pha 5C+5D): 19/24 Chaos Fuzzer PASS (up from 16/24), 13/14 Dual Probe U1=0mm, 36/36 test:physics PASS (6/6 L1 bridge, 0 coarse contracts), 4/4 test:aaa PASS, 0 LOCK & 0 Oracle diff
 - Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 872d976
 - File: TransportPhysicsProfile.js,TransportMultibodyPhysics.js,ProductionColliderBuilder.js,UnifiedOogAndBeamSync.js,UnifiedHandoverController.js,AaaSceneRealityWatchdog.js,FailureLabQuickPopover.js,bake_fleet_parts_helper.mjs,V82_DUAL_PROBE_DIAGNOSTIC.md
-
-## 2026-12-15 18:59 [feat] v8.2 Stage 1 (Pha 5A+5B): 24/24 bit-exact browser determinism, ProductionColliderBuilder SSOT, 6 L1 production-bridge tests (4 PASS/2 RED), dual Collider-Mesh probe & tightened contract-gate (0 LOCK diff)
-- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 6012b7c
-- File: ProductionColliderBuilder.js,V82DualMeasurementProbe.js,l1_production_bridge.test.js,v82_dual_probe_diagnostic.spec.js,V82_INTEGRITY_AUDIT.md,V82_DUAL_PROBE_DIAGNOSTIC.md

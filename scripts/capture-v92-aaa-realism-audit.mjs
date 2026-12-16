@@ -27,7 +27,7 @@ async function lockCameraAndRender(page, camPos, lookTarget) {
     if (!sr || !cam) return;
     cam.clearViewOffset?.(); cam.position.set(cp[0], cp[1], cp[2]); cam.lookAt(lt[0], lt[1], lt[2]); cam.updateMatrixWorld(true);
     const Vec3 = sr.camera.position.constructor;
-    window.GFX?.updateTightFocusSunShadows?.({ Vector3: Vec3 }, { envManager: sr.envManager, scene: sr.scene, phy, state: st });
+    window.GFX?.updateTightFocusSunShadows?.({ Vector3: Vec3 }, { envManager: sr.envManager, scene: sr.scene, phy, state: st, aoPass: sr.aoPass });
     sr.shadowFreeze?.invalidate?.(4); sr.aaaGovernor?.enforceSharpnessNow?.(sr.scene);
     for (let i = 0; i < 3; i++) sr.render(0.016, { force: true, state: st, phy });
   }, [camPos, lookTarget]);

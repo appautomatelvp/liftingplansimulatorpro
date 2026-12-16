@@ -5,6 +5,7 @@ import {
   resolveSharpnessLockedDpr,
   resolveAaa40FpsBootProfile,
   enforceSceneTextureAnisotropy,
+  collectInvisibleGizmoMaskTargets,
   createAaaFrameBudgetAndSharpnessGovernor
 } from '../src/graphics/AaaFrameBudgetAndSharpnessGovernor.js';
 import {
@@ -20,7 +21,10 @@ import {
   resolveTechGrid3DOpacity
 } from '../src/graphics/PortQuayPbrGroundBuilder.js';
 import { createTechGridFloor } from '../src/graphics/TechGridFloor.js';
-import { resolveGtaVietnamAtmosphere } from '../src/graphics/GtaAtmosphericSky.js';
+import { resolveGtaVietnamAtmosphere, GTA_SKY_FRAGMENT_SHADER } from '../src/graphics/GtaAtmosphericSky.js';
+import { getOrCreateSkyCloudNoiseTexture, getSmoothWindCloudTexture } from '../src/graphics/SmoothSkyCloudGenerator.js';
+import { prewarmSpawnedSubtree, notifyAssetSwapTransition, consumeAssetSwapFrameBudget, resetAssetSwapTransitionForTest } from '../src/graphics/AssetSpawnPrewarmAndSpikeGuard.js';
+import { buildPortQuayConcreteMaps as buildCachedQuayMaps } from '../src/graphics/PortQuayPbrGroundBuilder.js';
 
 describe('SafeLift3D v9.2 Stage 4 — AAA >= 40 FPS Sharpness Governor, Texel-Snapped 2048 Shadows, GTAO & PBR Port Quay', () => {
   it('1. Unblocks iGPU AAA stack, hard-locks DPR in [1.0, 1.5], enforces 16x Anisotropy & scales ONLY internal AO below 38 FPS after 2.5s', () => {
@@ -152,5 +156,111 @@ describe('SafeLift3D v9.2 Stage 4 — AAA >= 40 FPS Sharpness Governor, Texel-Sn
       expect(atm.fog).not.toBe(0xd9b08c);
       expect(atm.fog).not.toBe(0xdfbaa0);
     }
+  });
+
+  it('4. SmoothSkyCloudGenerator delivers seamless trilinear FBM clouds, zero-alpha wind borders & IGN shader dither (no float24 sin tiles)', () => {
+    const cloudTex = getOrCreateSkyCloudNoiseTexture(THREE, 256);
+    expect(cloudTex.wrapS).toBe(THREE.RepeatWrapping);
+    expect(cloudTex.wrapT).toBe(THREE.RepeatWrapping);
+    expect(cloudTex.minFilter).toBe(THREE.LinearMipmapLinearFilter);
+    expect(cloudTex.magFilter).toBe(THREE.LinearFilter);
+    expect(cloudTex.generateMipmaps).toBe(true);
+    const { data, width: s, height: h } = cloudTex.image;
+    let maxSeamDelta = 0;
+    for (let y = 0; y < h; y++) {
+      for (let c = 0; c < 4; c++) {
+        maxSeamDelta = Math.max(maxSeamDelta, Math.abs(data[(y * s) * 4 + c] - data[(y * s + s - 1) * 4 + c]));
+      }
+    }
+    expect(maxSeamDelta).toBeLessThanOrEqual(12);
+
+    const windTex = getSmoothWindCloudTexture(THREE, 256);
+    expect(windTex.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(windTex.minFilter).toBe(THREE.LinearMipmapLinearFilter);
+    const wd = windTex.image.data;
+    for (let x = 0; x < 256; x++) {
+      expect(wd[x * 4 + 3]).toBe(0);
+      expect(wd[((255 * 256) + x) * 4 + 3]).toBe(0);
+    }
+    expect(GTA_SKY_FRAGMENT_SHADER).toContain('uCloudNoiseMap');
+    expect(GTA_SKY_FRAGMENT_SHADER).toContain('52.9829189');
+    expect(GTA_SKY_FRAGMENT_SHADER).not.toContain('43758.5453');
+  });
+
+  it('5. Enforces SMAA + >=0.52 AO on iGPU, strips sky/decals ONLY inside GTAOPass & avoids shake-induced 60Hz ghost/spike', () => {
+    const igpuBoot = resolveAaa40FpsBootProfile({ isIntegrated: true, isSoftware: false }, 1.25);
+    const dgpuBoot = resolveAaa40FpsBootProfile({ isIntegrated: false, isSoftware: false }, 1.25);
+    expect(igpuBoot.dpr).toBe(1.25);
+    expect(igpuBoot.aoBaseScale).toBeGreaterThanOrEqual(0.52);
+    expect(igpuBoot.smaaEnabled).toBe(true);
+    expect(dgpuBoot.smaaEnabled).toBe(true);
+
+    const gtaoScene = new THREE.Scene();
+    const skyDome = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    skyDome.userData.excludeFromGtao = true;
+    const tagMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    tagMesh.userData.isMaritimeTag = true;
+    gtaoScene.add(skyDome, tagMesh);
+    // RenderPass keeps sky & decals visible (must NOT be masked by collectInvisibleGizmoMaskTargets!)
+    expect(collectInvisibleGizmoMaskTargets(gtaoScene)).toEqual([]);
+
+    let skyVisibleInGtao = true, tagVisibleInGtao = true;
+    const origRenderSpy = vi.fn(() => {
+      skyVisibleInGtao = skyDome.visible;
+      tagVisibleInGtao = tagMesh.visible;
+    });
+    const clipSpy = vi.fn();
+    let pdParams = null;
+    const cam = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 500);
+    const mockAo = {
+      blendIntensity: 1.0, camera: cam, scene: gtaoScene,
+      copyMaterial: { uniforms: { tDiffuse: { value: null } }, blending: 0 },
+      blendMaterial: { uniforms: { intensity: { value: 0 }, tDiffuse: { value: null } } }, pdRenderTarget: { texture: {} },
+      updateGtaoMaterial: vi.fn(), updatePdMaterial: (p) => { pdParams = p; }, setSize: vi.fn(),
+      setSceneClipBox: clipSpy, renderPass: vi.fn(), render: origRenderSpy
+    };
+    configureIndustrialGtaoPass(mockAo, { THREE, width: 1920, height: 1080, aoScale: 0.54, temporalHalfRate: true });
+    expect(clipSpy).toHaveBeenCalledTimes(1);
+    expect(pdParams.rings).toBe(2);
+    expect(pdParams.samples).toBeGreaterThanOrEqual(8);
+
+    for (let f = 0; f < 6; f++) {
+      cam.position.set(f * 0.5, 4, 12); cam.updateMatrixWorld(true);
+      mockAo.render({}, {}, { texture: {} }, 0.016, false);
+    }
+    expect(skyVisibleInGtao).toBe(false);
+    expect(tagVisibleInGtao).toBe(false);
+    expect(skyDome.visible).toBe(true);
+    expect(tagMesh.visible).toBe(true);
+    expect(origRenderSpy).toHaveBeenCalledTimes(6); // Large camera moves force full 60Hz GTAO
+    for (let f = 0; f < 4; f++) {
+      cam.position.set(2.5 + (f % 2) * 0.005, 4, 12); cam.updateMatrixWorld(true);
+      mockAo.render({ _shadowBakedThisFrame: (f % 2) === 0 }, {}, { texture: {} }, 0.016, false);
+    }
+    expect(origRenderSpy).toHaveBeenCalledTimes(8); // Micro 5mm camera shake keeps 30Hz shadow-interleaved bake!
+    for (let f = 0; f < 4; f++) mockAo.render({}, {}, { texture: {} }, 0.016, false);
+    expect(origRenderSpy).toHaveBeenCalledTimes(10); // Stationary odd frames reuse cached pdRenderTarget (30Hz G-Buffer save)
+    mockAo._forceFullBake = true;
+    mockAo.render({}, {}, { texture: {} }, 0.016, false);
+    expect(origRenderSpy).toHaveBeenCalledTimes(11);
+
+    const fakeRenderer = { capabilities: { getMaxAnisotropy: () => 16 }, compileAsync: vi.fn(() => Promise.resolve()) };
+    const subtree = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: new THREE.DataTexture(new Uint8Array(4), 1, 1) }));
+    const p1 = prewarmSpawnedSubtree(subtree, { renderer: fakeRenderer, camera: cam, scene: new THREE.Scene(), maxAnisotropy: 16 });
+    const p2 = prewarmSpawnedSubtree(subtree, { renderer: fakeRenderer, camera: cam, scene: new THREE.Scene(), maxAnisotropy: 16 });
+    expect(p1.updatedTextures).toBe(1);
+    expect(p2.updatedTextures).toBe(0);
+    expect(fakeRenderer.compileAsync).toHaveBeenCalled();
+
+    const maps1 = buildCachedQuayMaps(256);
+    const maps2 = buildCachedQuayMaps(256);
+    expect(maps1).toBe(maps2);
+
+    resetAssetSwapTransitionForTest();
+    notifyAssetSwapTransition(2);
+    const b1 = consumeAssetSwapFrameBudget(0.048, 1 / 60, 2);
+    expect(b1.isSwapTransition).toBe(true);
+    expect(b1.dt).toBeCloseTo(1 / 60, 6);
+    expect(b1.maxCatchUp).toBeCloseTo(1 / 60, 6);
   });
 });

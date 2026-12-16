@@ -75,7 +75,7 @@ export class SceneRenderer {
             this.envManager.sunLight.shadow.mapSize.set(cappedShadow, cappedShadow);
         }
         this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager, targetFps: 38, recoverFps: 46 });
-        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager });
+        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager, isIntegrated: Boolean(this.gpuProfile?.isIntegrated) });
         this.aaaGovernor = createAaaFrameBudgetAndSharpnessGovernor({
             renderer: this.renderer, scene: this.scene, gpuProfile: this.gpuProfile,
             getAoPass: () => this.aoPass,
@@ -165,11 +165,16 @@ export class SceneRenderer {
             return;
         }
 
-        const renderTarget = new THREE.WebGLRenderTarget(width, height, {
+        const pr = this.renderer.getPixelRatio();
+        const rtW = Math.max(1, Math.round(width * pr));
+        const rtH = Math.max(1, Math.round(height * pr));
+        const renderTarget = new THREE.WebGLRenderTarget(rtW, rtH, {
             type: THREE.HalfFloatType, format: THREE.RGBAFormat, colorSpace: THREE.LinearSRGBColorSpace,
             samples: quality.msaaSamples || bootAaa.msaaSamples || 0, depthBuffer: true
         });
         this.composer = new EffectComposer(this.renderer, renderTarget);
+        this.composer.setPixelRatio(pr);
+        this.composer.setSize(width, height);
         this.renderPass = new RenderPass(this.scene, this.camera);
         this.composer.addPass(this.renderPass);
 
@@ -181,13 +186,13 @@ export class SceneRenderer {
                 console.warn('[SceneRenderer] GTAOPass fallback to SSAOPass:', err);
                 this.aoPass = new SSAOPass(this.scene, this.camera, width, height);
             }
-            configureIndustrialGtaoPass(this.aoPass, { width, height, aoScale, temporalHalfRate: Boolean(bootAaa.isIntegrated) });
             this.composer.addPass(this.aoPass);
+            configureIndustrialGtaoPass(this.aoPass, { THREE, width, height, aoScale, temporalHalfRate: Boolean(bootAaa.isIntegrated) });
         }
 
         if (quality.bloomEnabled) {
             this.bloomPass = new UnrealBloomPass(
-                new THREE.Vector2(Math.max(128, Math.round(width * 0.5)), Math.max(128, Math.round(height * 0.5))),
+                new THREE.Vector2(Math.max(128, Math.round(rtW * 0.5)), Math.max(128, Math.round(rtH * 0.5))),
                 bootAaa.bloomStrength,
                 bootAaa.bloomRadius,
                 bootAaa.bloomThreshold
@@ -199,10 +204,9 @@ export class SceneRenderer {
         this.outputPass = new OutputPass();
         this.composer.addPass(this.outputPass);
 
-        // Pass 5: SMAAPass on dGPU (iGPU uses native WebGL2 2x MSAA on renderTarget to save 3 full-res post passes)
+        // Pass 5: SMAAPass runs at physical device pixels after OutputPass on both iGPU and dGPU
         if (quality.smaaEnabled && bootAaa.smaaEnabled) {
-            const pixelRatio = this.renderer.getPixelRatio();
-            this.smaaPass = new SMAAPass(width * pixelRatio, height * pixelRatio);
+            this.smaaPass = new SMAAPass(rtW, rtH);
             this.composer.addPass(this.smaaPass);
         } else {
             this.smaaPass = null;
@@ -249,9 +253,12 @@ export class SceneRenderer {
     isolateNonPhysicalGizmos(maskOut) {
         if (maskOut) {
             const sig = `${this.scene?.children?.length || 0}`;
-            if (sig !== this._gizmoSig) {
+            if (this._gizmoNodes.length === 0 || (sig !== this._gizmoSig && (this._gizmoRefreshCooldown || 0) <= 0)) {
                 this._gizmoSig = sig;
+                this._gizmoRefreshCooldown = 30;
                 this._gizmoNodes = collectInvisibleGizmoMaskTargets(this.scene);
+            } else if ((this._gizmoRefreshCooldown || 0) > 0) {
+                this._gizmoRefreshCooldown -= 1;
             }
         }
         for (let i = 0; i < this._gizmoNodes.length; i++) {
@@ -259,6 +266,14 @@ export class SceneRenderer {
             if (maskOut) { node.userData._prevVisible = node.visible; node.visible = false; }
             else if (node.userData._prevVisible !== undefined) node.visible = node.userData._prevVisible;
         }
+    }
+
+    requestWakeRender(frames = 2) {
+        this.shadowFreeze?.invalidate?.(frames);
+        this._gizmoSig = '';
+        this._gizmoRefreshCooldown = 0;
+        if (this.aoPass) this.aoPass._forceFullBake = true;
+        if (typeof window !== 'undefined') window.__SAFELIFT_IDLE_GOVERNOR__?.wake?.();
     }
 
     setCamera(nextCamera) {

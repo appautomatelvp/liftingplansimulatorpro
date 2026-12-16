@@ -14,6 +14,8 @@ function createDeterministicRng(seed = 92041) {
   };
 }
 
+const _cachedQuayMapsBySize = new Map();
+
 /**
  * Generates deterministic multi-layer PBR Port Quay Concrete Slab maps (Base, Normal, Roughness, AO):
  * - Neutral cement-grey cast concrete slabs (#737b84 / #6b737c — zero orange/brown tint)
@@ -23,6 +25,7 @@ function createDeterministicRng(seed = 92041) {
  */
 export function buildPortQuayConcreteMaps(size = 1024) {
   const s = Math.max(256, Number(size) || 1024);
+  if (_cachedQuayMapsBySize.has(s)) return _cachedQuayMapsBySize.get(s);
   const rng = createDeterministicRng(20260920);
   const cvsBase = makeCanvas(s, s), ctxBase = cvsBase.getContext('2d');
   const cvsNorm = makeCanvas(s, s), ctxNorm = cvsNorm.getContext('2d');
@@ -130,29 +133,17 @@ export function buildPortQuayConcreteMaps(size = 1024) {
   const jointW = Math.max(4, Math.round(s * 0.0065));
   for (let g = 0; g < gridN; g++) {
     const pos = Math.round(g * slab);
-    ctxBase.fillStyle = '#151920';
-    ctxBase.fillRect(pos, 0, jointW, s);
-    ctxBase.fillRect(0, pos, s, jointW);
-
-    ctxAO.fillStyle = 'rgb(96, 96, 96)';
-    ctxAO.fillRect(pos, 0, jointW + 1, s);
-    ctxAO.fillRect(0, pos, s, jointW + 1);
-
-    ctxRough.fillStyle = 'rgb(115, 115, 115)';
-    ctxRough.fillRect(pos, 0, jointW, s);
-    ctxRough.fillRect(0, pos, s, jointW);
-
-    ctxNorm.fillStyle = 'rgb(92, 128, 235)';
-    ctxNorm.fillRect(pos, 0, 1, s);
-    ctxNorm.fillStyle = 'rgb(164, 128, 235)';
-    ctxNorm.fillRect(pos + jointW, 0, 1, s);
-    ctxNorm.fillStyle = 'rgb(128, 92, 235)';
-    ctxNorm.fillRect(0, pos, s, 1);
-    ctxNorm.fillStyle = 'rgb(128, 164, 235)';
-    ctxNorm.fillRect(0, pos + jointW, s, 1);
+    ctxBase.fillStyle = '#151920'; ctxBase.fillRect(pos, 0, jointW, s); ctxBase.fillRect(0, pos, s, jointW);
+    ctxAO.fillStyle = 'rgb(96, 96, 96)'; ctxAO.fillRect(pos, 0, jointW + 1, s); ctxAO.fillRect(0, pos, s, jointW + 1);
+    ctxRough.fillStyle = 'rgb(115, 115, 115)'; ctxRough.fillRect(pos, 0, jointW, s); ctxRough.fillRect(0, pos, s, jointW);
+    ctxNorm.fillStyle = 'rgb(92, 128, 235)'; ctxNorm.fillRect(pos, 0, 1, s);
+    ctxNorm.fillStyle = 'rgb(164, 128, 235)'; ctxNorm.fillRect(pos + jointW, 0, 1, s);
+    ctxNorm.fillStyle = 'rgb(128, 92, 235)'; ctxNorm.fillRect(0, pos, s, 1);
+    ctxNorm.fillStyle = 'rgb(128, 164, 235)'; ctxNorm.fillRect(0, pos + jointW, s, 1);
   }
-
-  return { cvsBase, cvsNorm, cvsRough, cvsAO };
+  const result = { cvsBase, cvsNorm, cvsRough, cvsAO };
+  _cachedQuayMapsBySize.set(s, result);
+  return result;
 }
 
 /**

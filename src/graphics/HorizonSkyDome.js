@@ -6,6 +6,7 @@ import {
   classifyVietnamGtaBand,
   resolveGtaVietnamAtmosphere
 } from './GtaAtmosphericSky.js';
+import { getOrCreateSkyCloudNoiseTexture } from './SmoothSkyCloudGenerator.js';
 
 const INDUSTRIAL_DAYLIGHT_PRESET = {
   id: 'industrial_daylight', name: 'Engineering Studio (Thời Gian Thực Việt Nam)',
@@ -90,7 +91,8 @@ const SKY_VERTEX_SHADER = `
 `;
 
 export function createHorizonSkyDome(scene) {
-  const geo = new THREE.SphereGeometry(900, 48, 24);
+  const geo = new THREE.SphereGeometry(900, 64, 32);
+  const cloudNoiseMap = getOrCreateSkyCloudNoiseTexture(THREE, 512);
   const mat = new THREE.ShaderMaterial({
     name: 'AtmosphericHorizonSkyDome',
     side: THREE.BackSide,
@@ -109,10 +111,12 @@ export function createHorizonSkyDome(scene) {
       uSunGlow: { value: 0.36 },
       uHorizonHaze: { value: 0.24 },
       uCloudOpacity: { value: 0.68 },
-      uTime: { value: 0.0 }
+      uTime: { value: 0.0 },
+      uCloudNoiseMap: { value: cloudNoiseMap },
+      uHasCloudMap: { value: cloudNoiseMap ? 1.0 : 0.0 }
     },
     vertexShader: SKY_VERTEX_SHADER,
-    // Uses GTA_SKY_FRAGMENT_SHADER (Rayleigh/Mie scattering, dual-layer fbm4 clouds & dark-sky filmic dither)
+    // Uses GTA_SKY_FRAGMENT_SHADER (Rayleigh/Mie scattering, trilinear uCloudNoiseMap FBM & IGN dither)
     fragmentShader: GTA_SKY_FRAGMENT_SHADER
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -121,6 +125,7 @@ export function createHorizonSkyDome(scene) {
   mesh.renderOrder = -1000;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
+  mesh.userData = { ...(mesh.userData || {}), excludeFromGtao: true, noCADEdge: true };
   scene.add(mesh);
   return mesh;
 }

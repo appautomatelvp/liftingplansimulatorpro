@@ -1,4 +1,5 @@
-// @purpose: Bộ điều phối ngân sách >= 40 FPS (25ms/frame) & khóa độ nét Zero-Blur (DPR = clamp(devicePixelRatio, 1.0, 1.5), anisotropy = min(16, maxAnisotropy), mở AAA GTAO/Bloom/Shadow 2048 trên cả iGPU & dGPU, can thiệp êm < 38 FPS sau 2.5s chỉ hạ AO ngầm 0.5x)
+// @purpose: Bộ điều phối ngân sách >= 40 FPS (25ms/frame) & khóa độ nét Zero-Blur (DPR = clamp(devicePixelRatio, 1.0, 1.5), anisotropy = min(16, maxAnisotropy), mở AAA GTAO/SMAA/Bloom/Shadow 2048 trên cả iGPU & dGPU)
+import { getActiveTransportFleetRoot } from './TransportRigBuilder.js';
 
 export const AAA_FLOOR_FPS = 40;
 export const AAA_INTERVENTION_FPS = 38;
@@ -24,9 +25,9 @@ export function resolveAaa40FpsBootProfile(gpuProfile = {}, devicePixelRatio = 1
     floorFps: AAA_FLOOR_FPS, interventionFps: AAA_INTERVENTION_FPS, hysteresisSec: AAA_HYSTERESIS_SEC,
     isSoftware, isIntegrated, dpr, minDpr: isSoftware ? 0.5 : 1.0, maxDpr: isSoftware ? 0.5 : 1.5,
     shadowMapSize: isSoftware ? 512 : 2048, aoEnabled: !isSoftware,
-    aoBaseScale: isSoftware ? 0.5 : (isIntegrated ? 0.50 : 0.75), aoMinScale: 0.45,
+    aoBaseScale: isSoftware ? 0.5 : (isIntegrated ? 0.54 : 0.75), aoMinScale: 0.45,
     bloomEnabled: !isSoftware, bloomThreshold: 0.95, bloomStrength: 0.18, bloomRadius: 0.32,
-    smaaEnabled: !isSoftware && !isIntegrated, msaaSamples: isSoftware ? 0 : 2, targetAnisotropy: 16
+    smaaEnabled: !isSoftware, msaaSamples: isSoftware ? 0 : 2, targetAnisotropy: 16
   };
 }
 
@@ -50,8 +51,20 @@ export function enforceSceneTextureAnisotropy(root, renderer = null, targetMax =
       const tex = mat[ANISO_TEXTURE_SLOTS[i]];
       if (!tex || seenTex.has(tex)) continue;
       seenTex.add(tex);
+      if ((tex.userData?._lockedAniso || 0) >= targetAniso && (Number(tex.anisotropy) || 1) >= targetAniso) continue;
+      let dirty = false;
       if ((Number(tex.anisotropy) || 1) < targetAniso) {
         tex.anisotropy = targetAniso;
+        dirty = true;
+      }
+      if (!tex.isDataTexture && !tex.isRenderTargetTexture && !tex.isCompressedTexture && tex.generateMipmaps !== false && tex.minFilter !== 1008) {
+        tex.minFilter = 1008; // THREE.LinearMipmapLinearFilter
+        tex.magFilter = 1006; // THREE.LinearFilter
+        dirty = true;
+      }
+      if (!tex.userData) tex.userData = {};
+      tex.userData._lockedAniso = targetAniso;
+      if (dirty) {
         tex.needsUpdate = true;
         updatedTextures += 1;
       }
@@ -116,6 +129,7 @@ export function createAaaFrameBudgetAndSharpnessGovernor({
   let frames = 0;
   let accumSec = 0;
   let lastGraphSig = '';
+  let graphCheckCooldownSec = 0;
   let lastAnisotropy = boot.targetAnisotropy;
 
   const resizeAoBuffer = (scale) => {
@@ -140,12 +154,18 @@ export function createAaaFrameBudgetAndSharpnessGovernor({
   };
 
   const sampleFrame = (dtSec = 1 / 60) => {
-    if (scene?.children) {
-      const fleet = scene.getObjectByName?.('SafeLiftTransportFleetGroup');
+    const validDt = Number.isFinite(dtSec) && dtSec > 0 && dtSec <= 0.25;
+    if (graphCheckCooldownSec > 0 && validDt) graphCheckCooldownSec = Math.max(0, graphCheckCooldownSec - dtSec);
+    if (scene?.children && graphCheckCooldownSec <= 0) {
+      const fleet = getActiveTransportFleetRoot(scene);
       const sig = `${scene.children.length}|${fleet?.children?.length || 0}`;
-      if (sig !== lastGraphSig) { lastGraphSig = sig; enforceSharpnessNow(scene); }
+      if (sig !== lastGraphSig) {
+        lastGraphSig = sig;
+        graphCheckCooldownSec = 1.2;
+        enforceSharpnessNow(scene);
+      }
     }
-    if (!Number.isFinite(dtSec) || dtSec <= 0 || dtSec > 0.25) {
+    if (!validDt) {
       return { changedAo: false, aoScale: currentAoScale, dpr: boot.dpr, avgFps: lastAvgFps };
     }
     frames += 1;

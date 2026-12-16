@@ -31,8 +31,15 @@ export {
   computeTightFocusActiveBounds,
   snapSunShadowFrustumToTexels,
   updateTightFocusSunShadows,
+  syncGtaoActiveClipBox,
   configureIndustrialGtaoPass
 } from './TightFocusShadowAndGtaoRig.js';
+export { getOrCreateSkyCloudNoiseTexture, getSmoothWindCloudTexture } from './SmoothSkyCloudGenerator.js';
+export {
+  prewarmSpawnedSubtree,
+  notifyAssetSwapTransition,
+  consumeAssetSwapFrameBudget
+} from './AssetSpawnPrewarmAndSpikeGuard.js';
 export {
   PORT_FOG_MIN_NEAR_M,
   TECH_GRID_3D_REALISTIC_OPACITY,

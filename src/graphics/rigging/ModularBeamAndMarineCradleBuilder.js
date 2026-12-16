@@ -21,7 +21,7 @@ function getBeamPool(THREE) {
 function attachAsMember(obj, memberId, spreaderRootGroup) {
   const tag = (c) => {
     c.userData.gearKind = 'member'; c.userData.memberId = memberId; c.userData.memberBody = true;
-    if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; }
+    if (c.isMesh) { c.castShadow = !c.userData?.isMicroHardware; c.receiveShadow = true; }
   };
   tag(obj); obj.traverse?.(tag);
   spreaderRootGroup.add(obj);
@@ -31,6 +31,7 @@ function addFlangeBoltsAndGussets(THREE, pool, parent, boltCircleR, od, boltMat,
   for (let b = 0; b < 10; b++) {
     const ang = (b / 10) * Math.PI * 2;
     const bolt = new THREE.Mesh(pool.hexBoltGeo, boltMat);
+    bolt.userData.isMicroHardware = true;
     bolt.rotation.z = Math.PI * 0.5;
     bolt.position.set(0, Math.cos(ang) * boltCircleR, Math.sin(ang) * boltCircleR);
     parent.add(bolt);
@@ -40,6 +41,7 @@ function addFlangeBoltsAndGussets(THREE, pool, parent, boltCircleR, od, boltMat,
     const ang = (g / 4) * Math.PI * 2 + Math.PI * 0.25;
     for (const side of [-1, 1]) {
       const rib = new THREE.Mesh(pool.gussetGeo, yellowMat);
+      rib.userData.isMicroHardware = true;
       rib.rotation.x = ang;
       if (side < 0) rib.rotation.y = Math.PI;
       rib.position.set(side * 0.025, Math.cos(ang) * (od * 0.475), Math.sin(ang) * (od * 0.475));

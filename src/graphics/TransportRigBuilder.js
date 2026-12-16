@@ -10,6 +10,7 @@ import { buildTrailerSuspensionVisualRig } from './TrailerSuspensionVisualRig.js
 import { buildCoupledTractorSuspensionRig } from './SuspensionBellowsAndLeafRig.js';
 import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
 import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
+import { prewarmSpawnedSubtree, notifyAssetSwapTransition } from './AssetSpawnPrewarmAndSpikeGuard.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -228,7 +229,9 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           if (trailerObj && tractorObj) root.userData._loadedRigCount += 1;
           root.userData.transportLoaded = root.userData._loadedRigCount >= layout.rigs.length;
           syncGroundDunnageVisibilityForTransport(scene, layout.mode);
-          window?.sceneRenderer?.invalidateShadows?.();
+          const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
+          prewarmSpawnedSubtree(rigGroup, { renderer: sr?.renderer, camera: sr?.camera, scene });
+          notifyAssetSwapTransition(2); sr?.requestWakeRender?.(2);
         });
     }
   }

@@ -1,5 +1,5 @@
 # 04 — KẾT QUẢ KIỂM ĐỊNH VẬT LÝ, HIỆU NĂNG & QA ĐANG CÒN HIỆU LỰC TRÊN HEAD
-> **Xuất tự động:** 2026-12-16 22:20 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `03c5f24` | **`[LOCK-01..06]` diff:** `0 file`
+> **Xuất tự động:** 2026-12-16 22:55 | **Nhánh:** `feat/safelift3d-v9-2-aaa-mechanical-visual-realism` | **HEAD:** `e1c3243` | **`[LOCK-01..06]` diff:** `0 file`
 
 ## 1. Báo cáo Cổng Vật Lý & Hiệu Năng Headless (`auto_memory/physics_report.md`)
 <!-- physics-gate: status=PASS commit=aaf32cc generated=2026-12-16T13:57:55.599Z -->
@@ -53,20 +53,20 @@
 | `holdout-1` | Holdout ẩn: 22G1 + Modular Spreader + gió bão mưa ướt |
 
 ### Phụ lục 1B — Theo dõi FPS Chromium `1920x1080` (`auto_memory/perf_browser_report.md`)
-<!-- perf-browser: status=XẤU HƠN BASELINE commit=aaf32cc generated=2026-12-16T13:55:57.250Z -->
+<!-- perf-browser: status=XẤU HƠN BASELINE commit=e1c3243 generated=2026-12-16T15:49:15.308Z -->
 # Đo hiệu năng Chromium 1920×1080 (`npm run test:perf:browser`) — CHẾ ĐỘ THEO DÕI (không chặn)
 
-- **Commit:** `aaf32cc` · **Bắt đầu:** 2026-12-16T13:55:35.086Z · **Playwright:** PASS
+- **Commit:** `e1c3243` · **Bắt đầu:** 2026-12-16T15:48:51.942Z · **Playwright:** PASS
 - **Máy:** `Intel(R) Core(TM) Ultra 5 225H` · power plan `Balanced` · nguồn `AC (cắm sạc)`
 - **Baseline hiện tại:** `avg 52.2 FPS / p5 29.9 FPS` (Pha 5F v8.2 — Chromium Intel Arc 1920×1080, workers=1 (2026-12-15)) · quy tắc: **không được xấu hơn baseline**
-- **Kết quả:** **XẤU HƠN BASELINE** — avg 46.8 < 52.2 FPS
-- **Số đo lần này:** `avg = 46.8 FPS` · `p5 = 29.9 FPS` · `frame p50 = 16.7 ms` · `frame p95 = 33.4 ms` (120 frames, 42G1 + H_Beam + trailer_to_trailer (2 trailers + 2 tractors) + live cut_1_leg Rapier+XPBD)
+- **Kết quả:** **XẤU HƠN BASELINE** — avg 45.9 < 52.2 FPS
+- **Số đo lần này:** `avg = 45.9 FPS` · `p5 = 29.9 FPS` · `frame p50 = 16.7 ms` · `frame p95 = 33.4 ms` (120 frames, 42G1 + H_Beam + trailer_to_trailer (2 trailers + 2 tractors) + live cut_1_leg Rapier+XPBD)
 
 ---
 ## 2. Báo cáo Giám Định 3D & Vật Lý AAA `1920x1080` (`auto_memory/AAA_DEFECT_REPORT.md`)
 # BÁO CÁO GIÁM ĐỊNH 3D & VẬT LÝ AAA (AAA_DEFECT_REPORT)
 
-- **Thời điểm kiểm định:** 2026-12-16 13:36:51
+- **Thời điểm kiểm định:** 2026-12-16 15:49:59
 - **Độ phân giải mục tiêu:** `1920x1080` (Chromium WebGL thực tế)
 - **Kết quả tổng hợp:** **PASS (0 VI PHẠM)**
 
@@ -74,9 +74,9 @@
 | Kịch bản | Khung hình soi | Số vi phạm | Trạng thái |
 | :--- | :---: | :---: | :---: |
 | 1. Full 8-Act Cinema Demo (Yard + Truck A/B) | 378 | 0 | ✅ PASS |
-| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 56 | 0 | ✅ PASS |
-| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 43 | 0 | ✅ PASS |
-| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 86 | 0 | ✅ PASS |
+| 2. 6-DOF Autonomous Sandbox (5 Hard Seeds) | 71 | 0 | ✅ PASS |
+| 3. Dirty Workflows (Hot-Swap, 4-Corner, Tipper, Reset) | 64 | 0 | ✅ PASS |
+| 4. Sudden Demo Esc Abort (Act 4 & Act 6) | 81 | 0 | ✅ PASS |
 
 ## 2. Kết luận
 Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable Law`, `Newtonian/No-Pop`, `Multi-Body Causality`, `Zero-Teleport`) đều đạt chuẩn tuyệt đối trên mọi khung hình giám sát.
