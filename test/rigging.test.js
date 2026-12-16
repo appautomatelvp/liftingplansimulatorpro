@@ -1330,7 +1330,7 @@ describe('3D Rigging Testbed, Hardware Geometry & Mass Deductions', () => {
         expect(phy.damagePct).toBe(0);
     });
 
-    it('21. Proportional Rig Spec enforces ASME B30.9 geometric minimums, synchronizes upper & lower sling lengths to actual 3D physical meters, and computes live angles', () => {
+    it('21. Proportional Rig Spec enforces geometric minimum angles, synchronizes upper & lower sling lengths to actual 3D physical meters, and computes live angles', () => {
         const st = simApi.getState();
         const phy = simApi.getPhy();
 
@@ -1349,7 +1349,7 @@ describe('3D Rigging Testbed, Hardware Geometry & Mass Deductions', () => {
         // HorizU must be hypot(12.192/2, 2.438/2) ~ 6.22m
         expect(spec.horizU).toBeGreaterThan(5.8);
 
-        // ASME B30.9 minUpper must be >= horizU / cos(30 deg) ~ 7.1m
+        // Reference minUpper (30 deg floor) must be >= horizU / cos(30 deg) ~ 7.1m
         expect(spec.minUpper).toBeGreaterThanOrEqual(7.0);
         expect(spec.topLeg).toBeGreaterThanOrEqual(spec.minUpper);
 

@@ -36,7 +36,7 @@ export const ANGLE_THRESHOLDS = Object.freeze({
 });
 
 // 4-leg statically indeterminate skew load reference
-export const DNV_4LEG = Object.freeze({
+export const FOUR_LEG_SKEW = Object.freeze({
   SKL_MIN: 1.25,
   SKL_MAX: 1.50,
   SKL_DEFAULT: 1.25,

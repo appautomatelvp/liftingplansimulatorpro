@@ -10,9 +10,9 @@ import { computeWebSlingVisualSize, applySlingSegmentTransform } from '../src/ri
 import {
   createContinuousWebRibbonMesh,
   updateWebRibbonMesh,
-  createEn1492WebEyeGroup
+  createWebEyeGroup
 } from '../src/rigging/WebbingSlingMeshBuilder.js';
-import { getEN1492ColorSpec } from '../src/core/ElasticSlingEngine.js';
+import { getSlingColorSpec } from '../src/core/ElasticSlingEngine.js';
 import { EXTRA_UI_EN, translateBadge } from '../src/i18n/sim_ui_phrases.js';
 import {
   startReplayRecording,
@@ -292,7 +292,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     expect(seg.scale.x).toBeLessThanOrEqual(0.115);
     expect(seg.scale.x).toBeGreaterThan(seg.scale.z);
 
-    expect(EXTRA_UI_EN['🎗️ Cáp bẹ dẹt (Webbing · EN 1492-1)']).toBe('🎗️ Flat Webbing Sling (EN 1492-1)');
+    expect(EXTRA_UI_EN['🎗️ Cáp bẹ dẹt (Webbing · Mã màu tham chiếu)']).toBe('🎗️ Flat Webbing Sling (Color-Coded)');
     expect(EXTRA_UI_EN['Thước đo cao độ 3D (Điểm đỏ)']).toBe('3D Elevation Ruler (Hover Probe)');
     expect(translateBadge('🚨 QUÁ TẢI CẨU', 'en')).toBe('🚨 CRANE OVERLOAD');
     expect(translateBadge('🟢 ĐẠT CHUẨN NỀN', 'en')).toBe('🟢 GROUND SAFE');
@@ -306,7 +306,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     expect(rulerSrc).toContain("isVi ? 'Điểm đỏ' : 'Probe'");
   });
 
-  it('11. Continuous EN 1492-1 webbing ribbon builds quad-loop strap, anti-abrasion eye sleeve, and right-handed basis', () => {
+  it('11. Continuous flat webbing ribbon builds quad-loop strap, anti-abrasion eye sleeve, and right-handed basis', () => {
     const dir = new THREE.Vector3(0.45, 0.88, -0.15).normalize();
     const seg = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
     applySlingSegmentTransform(THREE, seg, new THREE.Vector3(0, 0, 0), dir.clone().multiplyScalar(2), new THREE.Vector3(0, 1, 0), 'web', 2, 120, 5, 15, 0, 4, 1);
@@ -327,7 +327,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     const pos = ribbon.geometry.attributes.position.array;
     for (let i = 0; i < 60; i++) expect(Number.isFinite(pos[i])).toBe(true);
 
-    const eye = createEn1492WebEyeGroup(THREE, { webGreen: mat });
+    const eye = createWebEyeGroup(THREE, { webGreen: mat });
     const names = [];
     eye.traverse(c => { if (c.name) names.push(c.name); });
     expect(names).toContain('Web_Eye_Loop');
@@ -367,7 +367,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     legs.forEach(c => expect(Math.abs(c.a.local.x)).toBeCloseTo(5.95 * 0.5, 2));
   });
 
-  it('13. EN 1492-1 web sling progression maps all 8 capacities (1T..10T + 12T+) to exact colors and stripe counts', () => {
+  it('13. Flat web sling progression maps all 8 capacities (1T..10T + 12T+) to exact colors and stripe counts', () => {
     const expected = [
       [1.0, '#9333ea', 1, 30],
       [2.0, '#16a34a', 2, 60],
@@ -380,7 +380,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
       [12.0, '#ea580c', 0, 300]
     ];
     for (const [wll, hex, stripes, widthMm] of expected) {
-      const spec = getEN1492ColorSpec(wll);
+      const spec = getSlingColorSpec(wll);
       expect(spec.colorHex).toBe(hex);
       expect(spec.stripeCount).toBe(stripes);
       expect(spec.webWidthMm).toBe(widthMm);
@@ -391,7 +391,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     expect(texSrc).toContain('Math.max(0, Math.min(12, stripeCount | 0))');
   });
 
-  it('14. ReplayRecorder preserves DNV SKL, activeDiagonal, whipPhase recoil velocities, freeFall, and beam bending', () => {
+  it('14. ReplayRecorder preserves four-leg SKL, activeDiagonal, whipPhase recoil velocities, freeFall, and beam bending', () => {
     const state = { poseLock: false, slewDeg: 0, craneAngleDeg: 0, gear: { legs: [{ broken: false }], uppers: [], hangers: [] } };
     const phy = {
       rigLive: true,
@@ -415,7 +415,7 @@ describe('V3 UX & Physics Upgrades Regression', () => {
       legSlacks: [false],
       legTensions: [14.0],
       upperTensions: [],
-      rigging: { dnvMeta: { sklUsed: 1.38, activeDiagonal: [0, 2] } },
+      rigging: { skewMeta: { sklUsed: 1.38, activeDiagonal: [0, 2] } },
       structuralDeformation: { beamDeflectionMm: 18.4 }
     };
     const replay = { recording: false, playing: false, frames: [], t0: 0, cursor: 0 };
@@ -442,8 +442,8 @@ describe('V3 UX & Physics Upgrades Regression', () => {
     expect(phy.cables[0]._whipState?.whipPhase).toBe(7);
     expect(phy.cables[0]._whipState?.tipVelUpper.y).toBeCloseTo(12.5, 2);
     expect(phy.freeFall).toBe(true);
-    expect(phy.rigging.dnvMeta.sklUsed).toBeCloseTo(1.38, 2);
-    expect(phy.rigging.dnvMeta.activeDiagonal).toEqual([0, 2]);
+    expect(phy.rigging.skewMeta.sklUsed).toBeCloseTo(1.38, 2);
+    expect(phy.rigging.skewMeta.activeDiagonal).toEqual([0, 2]);
     expect(phy.structuralDeformation.beamDeflectionMm).toBeGreaterThan(20);
   });
 });

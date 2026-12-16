@@ -833,10 +833,10 @@
                         + (rg.topology ? ` · ${rg.topology}` : '')
                         + (rg.minAngleDeg != null ? ` · α<sub>min</sub> ${rg.minAngleDeg.toFixed(0)}°` : '');
                 }
-                const dnvEl = document.getElementById('v-rig-dnv');
-                if (dnvEl) {
-                    dnvEl.textContent = rg.dnvNotice || '';
-                    dnvEl.classList.toggle('hidden', !rg.dnvNotice);
+                const skewNoticeEl = document.getElementById('v-rig-dnv');
+                if (skewNoticeEl) {
+                    skewNoticeEl.textContent = rg.skewNotice || '';
+                    skewNoticeEl.classList.toggle('hidden', !rg.skewNotice);
                 }
                 if (rg.sirenActive || (rigUI && rigUI.getState().sirenActive)) {
                     if (typeof simAudio !== 'undefined' && simAudio.playAlarmChirp && !(phy._alarmChirpCool > 0)) {
@@ -873,11 +873,11 @@
             const matType = state.slingMaterialType || 'wire';
             const isRigid = state.isRigidPayload !== false;
             const legTens = (phy.legTensions && phy.legTensions.length === 4) ? phy.legTensions : [0, 0, 0, 0];
-            const dnvMeta = phy.rigging && phy.rigging.dnvMeta;
-            const dnvShares = phy.rigging && Array.isArray(phy.rigging.dnvShares) && phy.rigging.dnvShares.length === 4 ? phy.rigging.dnvShares : null;
-            const skew = dnvMeta
-                ? { heavyPairSharePct: dnvMeta.heavyPairSharePct, hasSkewRisk: dnvMeta.hasSkewRisk, sklUsed: dnvMeta.sklUsed }
-                : (dnvShares
+            const skewMeta = phy.rigging && phy.rigging.skewMeta;
+            const skewShares = phy.rigging && Array.isArray(phy.rigging.skewShares) && phy.rigging.skewShares.length === 4 ? phy.rigging.skewShares : null;
+            const skew = skewMeta
+                ? { heavyPairSharePct: skewMeta.heavyPairSharePct, hasSkewRisk: skewMeta.hasSkewRisk, sklUsed: skewMeta.sklUsed }
+                : (skewShares
                     ? { heavyPairSharePct: 100.0, hasSkewRisk: isRigid }
                     : elasticSlingEngine.evaluateFourLegIndeterminacy(legTens, isRigid));
 

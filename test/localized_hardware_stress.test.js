@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { evaluateShackleComponentLoad } from '../src/core/LocalizedHardwareStress.js';
 import { trackShackleBearing } from '../src/rigging/HardwareBearingTracker.js';
 
-describe('Localized Shackle Hardware Stress (Pin Shear vs Bow ASME B30.26 Derating)', () => {
-  it('applies ASME B30.26 side-load derating on bow: 45° -> 70% WLL, 90° -> 50% WLL', () => {
+describe('Localized Shackle Hardware Stress (Pin Shear vs Bow Side-Load Derating)', () => {
+  it('applies side-load derating on bow: 45° -> 70% WLL, 90° -> 50% WLL', () => {
     const inline = evaluateShackleComponentLoad({ wllT: 17, loadT: 8.5, bearingOn: 'bow', sideAngleDeg: 0 });
     expect(inline.derateFactor).toBe(1.0);
     expect(inline.bowLimitT).toBeCloseTo(17, 3);

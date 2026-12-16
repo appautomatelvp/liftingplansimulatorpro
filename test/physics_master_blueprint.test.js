@@ -276,7 +276,7 @@ describe('PHYSICS SIMULATOR MASTER GATES (M1 - M6)', () => {
         expect(overloadRes.bucklingRatio).toBeGreaterThan(1.0);
     });
 
-    it('T4.1: Shackle Side-Loading Penalty Derating (ASME B30.26)', () => {
+    it('T4.1: Shackle Side-Loading Penalty Derating (Mechanics Reference)', () => {
         const shackle = new ShackleConstraint({
             id: 'shackle_55t',
             parentBody: 'hook',

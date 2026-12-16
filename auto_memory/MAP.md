@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:49 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 6e713ed refactor(v8.9): step 2 - neutralize copyrighted standard labels in UI, i18n, PDF & banners (3 minutes ago)
+Cập nhật: 2026-12-16 09:54 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: ccec0b4 refactor(v8.9): step 3 - neutralize copyrighted standard comments and messages in unlocked logic (5 minutes ago)
 Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
@@ -434,11 +434,11 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/rigging/destruction/SlingRuptureDebrisFx.js` | 167 | Vật lý văng 2 nửa mắt xích hàn gãy (6-DOF nảy sàn e=0.35, mu=0.50), chùm tia lửa, đầu cáp thép 6 tao tòe hoa & tưa sợi cáp vải khi đứt cáp (SafeLift3D v7.3B) |
 | `src/rigging/destruction/StructuredDestructionCoordinator.js` | 143 | Điều phối phá hủy v7.6 theo động năng thực Ek = 0.5*m*v² (Xích văng mắt + Cửa/Hàng tỷ lệ động năng + Vỡ "Cái Bát Vỡ" + OpenTop 4 vách đặc + Bảo vệ sống còn 0 biến mất Container/0 NaN) |
 | `src/rigging/destruction/WoodenCrateShatterPhysics.js` | 198 | Vật lý phá hủy thùng gỗ v8.0 theo xung lực Rapier3D thật (v_impact >= 2.2 m/s hoặc lực đè >= 35 kN tại contactPoint/contactNormal): tách đôi left_hull_half & right_hull_half, 16–24 thanh ván dài (aspect >= 4.0), đai thép bung + bụi mùn cưa 1.4s & Reset 100% |
-| `src/rigging/DnvFourPointLift.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
 | `src/rigging/DynamicMeshDentingEngine.js` | 147 | Động cơ biến dạng móp tôn cục bộ theo σy (dent_*), trầy sơn vertexColors, dán 3D Impact Decal nứt sàn, phát âm thanh CC0 & khôi phục 100% khi Reset (SafeLift3D v4.2 Pha 3) |
 | `src/rigging/DynamicRuptureHandler.js` | 243 | Xử lý đứt cáp quá tải (T >= MBL) hoặc cắt cáp thủ công trong chế độ Unified Physics: ngắt ràng buộc lực khỏi TwoWayCableCoupler để Rigid Body rơi/lật 6-DOF thật và kích hoạt sóng quật BrokenCableWhipXPBD kèm va chạm CCD |
 | `src/rigging/ElasticFourPointSolver.js` | 133 | Giải phân bố lực đàn hồi 4 điểm dựa trên độ cứng kéo dọc trục cáp (EA) và độ cứng xoắn Saint-Venant của dầm (GJ) |
 | `src/rigging/FlatRackLashingPhysics.js` | 234 | Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý. |
+| `src/rigging/FourPointLiftReference.js` | 137 | Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA) |
 | `src/rigging/FractureDebrisPhysics.js` | 235 | Quản lý vật lý phá hủy chi tiết 3D thực tế: gãy rời rơi nảy trọng trường 6-DOF, móp biến dạng vỏ mỏng, điểm nóng ứng suất 3D, giải phóng vỏ va chạm & phục hồi khi Reset |
 | `src/rigging/HardwareBearingTracker.js` | 64 | Truy vết vị trí dây tựa thực tế trên ma ní (Pin vs Bow) và góc tải lệch bên (side-loading angle) theo quy tắc tham khảo |
 | `src/rigging/HierarchicalNaming.js` | 177 | Thuật toán đệ quy đặt tên cáp & phụ kiện theo Cây Phân Cấp (LP1 -> LP11, LP12 -> LP111...) truy xuất nguồn gốc lực |
@@ -686,7 +686,6 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/modules/StsSuiteControlsUi.js` | 140 | Giao diện mở rộng chọn đủ 6 dòng thiết bị QC/STS, thanh trượt Tandem Gap (120-1600mm), Xoay Móc Ramshorn 360°, Flippers & Twistlock trong /app/ |
 | `src/sim/session/modules/UnitConversionUi.js` | 84 | Chuyển đổi đơn vị đo chiều dài Mét ⇄ Feet (SI/Imperial) và cập nhật giới hạn thanh kéo trên giao diện |
 | `src/sim/session/prelift_reset.js` | 1172 |  ⚠️>300 |
-| `src/sim/session/presets/AsmeSafetyPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu) |
 | `src/sim/session/presets/CameraModesBinder.js` | 140 | Gắn sự kiện chế độ bám Camera (Follow / Giữ / Góc / Flycam) và chọn điểm focus Camera |
 | `src/sim/session/presets/CargoAndOogCardsBinder.js` | 216 | Gắn sự kiện X-Ray, chọn Cẩu 3D, thẻ Thư viện Kiện hàng và bảng điều khiển OOG/Bạt phủ |
 | `src/sim/session/presets/DimensionsAndOogSteppersBinder.js` | 219 | Gắn sự kiện thanh kéo, nút bước/preset kích thước L/W/H/Khối lượng/CoG, OOG steppers & KHÓA CỨNG kích thước nguyên bản ISO 668 cho 35 mã Container ISO |
@@ -700,6 +699,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/presets/LpAndCogMapBinder.js` | 104 | Gắn sự kiện tab tai cẩu LP1-LP4, bản đồ kéo thả trọng tâm 2D CoG và nút đưa CoG về tâm |
 | `src/sim/session/presets/OrientationAndDualProjBinder.js` | 203 | Gắn sự kiện xoay góc Yaw/Pitch/Roll, hướng kéo Pull Vector, chế độ 3D/2D Dual Projection và nút góc nhìn Camera Preset |
 | `src/sim/session/presets/RiggingStoreCardsBinder.js` | 140 | Gắn sự kiện chọn thẻ Dầm ngáng (Spreader/H-Beam/STS), chủng loại Cáp treo và Phụ kiện Ma ní/Móc |
+| `src/sim/session/presets/SafetyLiftPresets.js` | 150 | Các bộ cấu hình an toàn cáp treo theo nguyên lý cơ học nâng hạ (góc kéo, an toàn tối thiểu & an toàn tối ưu) |
 | `src/sim/session/presets/SiteEngineeringCalculator.js` | 218 | Tính toán & gắn sự kiện Tab 6 Hiện trường (áp lực nén đà gỗ, áp lực nền đất GBP, lực gió/mưa & cần cẩu/palăng) |
 | `src/sim/session/presets/ThemeGraphicsAndPanelsBinder.js` | 192 | Gắn sự kiện đồ họa HDRI/Dark Studio, âm thanh, ngôn ngữ, điều khiển Drawer/Panel và phím tắt 1-6/H/M/Esc |
 | `src/sim/session/presets/TopDropdownsAndTogglesBinder.js` | 184 | Quản lý menu dropdown thanh trên, nút HUD mở rộng, checkbox hiển thị 3D và 4 nút bật/tắt nhanh (Quick Toggles) |
@@ -815,7 +815,6 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/custom_slings.test.js` | 712 |  ⚠️>300 |
 | `test/demo_mode_beat_sync.test.js` | 242 | Kiểm chứng Demo 3D Zero-Rebuild 60 FPS: Time-Lapse 19s, 4 chế độ camera Frustum-Fit <=0.22 rad/s, Mouse Override theo Hồi, Show-Then-Hide, S-Curve & giữ nguyên kiện hàng gốc |
 | `test/deployment_environment.test.js` | 21 |  |
-| `test/dnv_four_point_lift.test.js` | 93 |  |
 | `test/dual_hook_tandem_upending.test.js` | 75 | Golden Test kiểm chứng cân bằng tĩnh học 2 Móc Cẩu (Dual-Hook Tandem & Upending 0°→90°), quá tải độc lập từng móc & va chạm đuôi sàn |
 | `test/elastic_four_point_torsion.test.js` | 79 |  |
 | `test/engineering.test.js` | 410 |  ⚠️>300 |
@@ -826,6 +825,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/firestore-rules-trial-cms.mjs` | 55 | Emulator test bo sung cho rules 24h trial_devices anti-abuse va system_config/feature_locks |
 | `test/flatrack_oog_beam_containment.test.js` | 223 | Bộ 3 Golden Tests khóa chặt 4 lỗi video thực tế: Flat Rack + OOG không xuyên đáy/đâm chéo chữ X, Spreader/H-Beam/Basket 2 thanh không rơi xuyên nóc hàng & không quay chong chóng (|angvel.y| < 3 rad/s), và dây đứt màu đỏ rơi thật theo trọng lực |
 | `test/force_vector_field.test.js` | 54 |  |
+| `test/four_point_lift_reference.test.js` | 93 |  |
 | `test/golden_physics_invariants.test.js` | 147 | Complete Golden Physics, v3.4 Zero-Regression & v4.0 3-Phase Invariants Gate (UI/UX, Port Protocol, Dry/Wet Friction, D/d, Relative Deformation, GPU Adaptive 3A & Free PDF Policy 4A) |
 | `test/graphics.test.js` | 113 |  |
 | `test/h_style_lifting_beam.test.js` | 191 | Kiểm thử vàng cấu tạo H-Style Lifting Beam 4 góc và 4 tổ hợp liên kết Trên/Dưới |
@@ -863,6 +863,7 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_truth/v82_sealed_holdout_manifest.json` | 35 |  |
 | `test/pipeline.test.js` | 232 |  |
 | `test/pretension_nhom_cap.test.js` | 238 | Kiểm thử vàng nút Nhớm Cáp (pretensionRig): kiện chạm đất 0.00m và toàn bộ hệ cáp căng đúng chiều dài thực |
+| `test/reference_rules_engine.test.js` | 281 |  ⚠️>250 |
 | `test/rigging.test.js` | 1375 |  ⚠️>300 |
 | `test/rigging_groups_and_dynamics.test.js` | 84 |  |
 | `test/rigging_physics_and_alarms.test.js` | 305 | test/rigging_physics_and_alarms.test.js ⚠️>300 |
@@ -878,7 +879,6 @@ Tổng: 835 file, 167128 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/sim_test_harness.js` | 210 |  |
 | `test/simulation.test.js` | 93 |  |
 | `test/sling_angle_gizmo.test.js` | 57 |  |
-| `test/standards_compliance_engine.test.js` | 281 |  ⚠️>250 |
 | `test/structural_contact_fracture.test.js` | 157 | Golden Test kiểm chứng lõi vật lý tiếp xúc chịu lực & phá hủy chi tiết 3D (ví dụ gương ô tô 0.08t bị cáp ép gãy rơi chạm sàn y=0, lắp ngáng rộng F=0t an toàn) |
 | `test/studio_lighting_and_dpr.test.js` | 76 | Kiểm thử phòng đèn Studio Softbox (RoomEnvironment), preset Dark Studio và bộ điều chỉnh Dynamic DPR |
 | `test/tech_grid_floor.test.js` | 52 | Kiểm thử sàn lưới kỹ thuật fwidth (TechGridFloor) và bóng tiếp xúc mềm theo cao độ nâng (SoftContactShadowPlane) |

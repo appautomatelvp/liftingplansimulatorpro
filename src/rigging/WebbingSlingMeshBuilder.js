@@ -173,7 +173,7 @@ export function updateWebRibbonMesh(THREE, mesh, rawPts, diaMm, opts = {}) {
   return true;
 }
 
-export function createEn1492WebEyeGroup(THREE, MATS) {
+export function createWebEyeGroup(THREE, MATS) {
   const g = new THREE.Group();
   g.name = 'Synthetic_Web_Eye_Sleeve';
 

@@ -84,7 +84,7 @@ export {
     listAll23GlbUrls
 } from './IsoContainerCatalog.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
-export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
+export { ElasticSlingEngine, SLING_MATERIALS, SLING_COLOR_TABLE, getSlingColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';
 export { DeformableSteelStructure } from './DeformableSteelStructure.js';
 export { evaluateShackleComponentLoad } from './LocalizedHardwareStress.js';

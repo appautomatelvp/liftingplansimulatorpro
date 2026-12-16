@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import * as CAE from '../src/core/index.js';
 
-describe('SAFELIFT3D — International Standards Compliance Suite', () => {
+describe('SAFELIFT3D — Engineering Reference Mechanics Suite', () => {
 
-    describe('1. Steel Grades & ASME BTH-1 (Structural Lifting Devices)', () => {
+    describe('1. Steel Grades & Structural Lifting Devices', () => {
         it('provides verified mechanical properties for structural steel grades', () => {
             const grades = ['A36', 'A572_50', 'S355JR', 'SS400', 'Q355B'];
             grades.forEach(g => {
@@ -29,7 +29,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
             expect(stressA.allowableShearMPa).toBeCloseTo(0.577 * 355 / 2.0, 1);
         });
 
-        it('checks lifting beam bending and shear per ASME BTH-1 / BS EN 13155', () => {
+        it('checks lifting beam bending and shear strength', () => {
             const beamCheck = CAE.Standards.checkLiftingBeam({
                 loadT: 20.0,
                 spanM: 6.0,
@@ -44,7 +44,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
             expect(beamCheck.bendingUtilPercent).toBeLessThan(100);
         });
 
-        it('checks spreader bar compression and Euler buckling per ASME BTH-1', () => {
+        it('checks spreader bar compression and Euler buckling', () => {
             const spreaderCheck = CAE.Standards.checkSpreaderBar({
                 slingTensionT: 15.0,
                 topBridleAngleDeg: 60.0,
@@ -61,7 +61,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
         });
     });
 
-    describe('2. Wire Rope Rigging per ISO 2408 / BS EN 12385-4 / ASME B30.9', () => {
+    describe('2. Wire Rope Rigging Mechanics', () => {
         it('calculates exact linear mass using approved constant M = 0.0040 kg/m/mm²', () => {
             const wire26 = CAE.Standards.computeWireRopeSpec({
                 diameterMm: 26,
@@ -101,7 +101,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
         });
     });
 
-    describe('3. Alloy Steel Chain Slings per BS EN 818 / ASME B30.9', () => {
+    describe('3. Alloy Steel Chain Slings Mechanics', () => {
         it('calculates Grade 80, 100, and 120 capacities with SF = 4.0', () => {
             const g80 = CAE.Standards.computeChainSpec({ diameterMm: 16, grade: 'g80', sf: 4.0 });
             const g100 = CAE.Standards.computeChainSpec({ diameterMm: 16, grade: 'g100', sf: 4.0 });
@@ -123,7 +123,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
             });
         });
 
-        it('applies edge radius derating factors per EN 818-6', () => {
+        it('applies edge radius derating factors', () => {
             const sharpEdge = CAE.Standards.computeChainSpec({
                 diameterMm: 16,
                 grade: 'g80',
@@ -151,7 +151,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
         });
     });
 
-    describe('4. Synthetic Slings per BS EN 1492-1 (Web) & BS EN 1492-2 (Round)', () => {
+    describe('4. Synthetic Slings (Flat Web & Round)', () => {
         it('enforces international color code and stripe rules', () => {
             const ratings = [
                 { wll: 1.0, color: '#9333ea', stripes: 1 }, // Purple
@@ -169,7 +169,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
                 expect(spec.stripeCount).toBe(r.stripes);
             });
 
-            // Round slings must NOT have black capacity stripes per EN 1492-2
+            // Round slings must NOT have black capacity stripes
             const roundSling = CAE.Standards.computeSyntheticSlingSpec({
                 slingType: 'round_sling',
                 widthOrDiaMm: 40
@@ -187,7 +187,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
         });
     });
 
-    describe('5. Rigging Hardware per ASME B30.26 & RR-C-271', () => {
+    describe('5. Rigging Hardware & Shackle Geometry', () => {
         it('validates shackle pin diameter exceeds body diameter (Dpin > Dbody)', () => {
             const valid = CAE.Standards.validateShackleGeometry({ bodyDiaMm: 25, pinDiaMm: 28 });
             expect(valid.isValid).toBe(true);
@@ -197,7 +197,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
             expect(invalid.error).toContain('D_pin');
         });
 
-        it('enforces ASME B30.26 shackle side loading derating', () => {
+        it('enforces shackle side loading derating', () => {
             // Bow shackle: 0° -> 100%, 45° -> 70%, 90° -> 50%
             expect(CAE.Standards.computeShackleSideDerate('bow', 0).capacityFactor).toBe(1.0);
             expect(CAE.Standards.computeShackleSideDerate('bow', 45).capacityFactor).toBe(0.70);
@@ -210,7 +210,7 @@ describe('SAFELIFT3D — International Standards Compliance Suite', () => {
         });
     });
 
-    describe('6. Sling Angle & Load Amplification Factor (ASME B30.9)', () => {
+    describe('6. Sling Angle & Load Amplification Factor', () => {
         it('calculates exact LAF = 1 / sin(alpha)', () => {
             expect(CAE.Standards.computeLoadAmplificationFactor(90)).toBeCloseTo(1.0, 3);
             expect(CAE.Standards.computeLoadAmplificationFactor(60)).toBeCloseTo(1.155, 3);

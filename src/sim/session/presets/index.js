@@ -3,7 +3,7 @@ export {
   applyPullAnglePreset,
   applyMinSafeRiggingPreset,
   applyAbsoluteSafeRiggingPreset
-} from './AsmeSafetyPresets.js';
+} from './SafetyLiftPresets.js';
 export {
   createDrawerState,
   syncDrawerHeaderLanguage,

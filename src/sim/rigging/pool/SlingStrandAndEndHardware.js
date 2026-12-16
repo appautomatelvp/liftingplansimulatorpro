@@ -153,8 +153,8 @@ export function createSlingEyeTerminationGroup(deps) {
 
 export function createWebEyeSleeveGroup(deps) {
     const { THREE, MATS, RIG } = deps;
-    if (RIG && RIG.createEn1492WebEyeGroup) {
-        return RIG.createEn1492WebEyeGroup(THREE, MATS);
+    if (RIG && RIG.createWebEyeGroup) {
+        return RIG.createWebEyeGroup(THREE, MATS);
     }
     const g = new THREE.Group();
     g.name = 'Synthetic_Web_Eye_Sleeve';

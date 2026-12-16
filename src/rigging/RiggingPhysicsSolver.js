@@ -9,13 +9,13 @@ import {
   HITCH,
   SHACKLE_DERATING,
   ANGLE_THRESHOLDS,
-  DNV_4LEG,
+  FOUR_LEG_SKEW,
   ZONE,
   CASCADE_SHOCK,
   GRAVITY,
   T_TO_KN
 } from './riggingConstants.js';
-import { resolveFourLegDiagonalLoad } from './DnvFourPointLift.js';
+import { resolveFourLegDiagonalLoad } from './FourPointLiftReference.js';
 import { computeCableAxialStiffness } from './ElasticFourPointSolver.js';
 
 export {
@@ -23,7 +23,7 @@ export {
   HITCH,
   SHACKLE_DERATING,
   ANGLE_THRESHOLDS,
-  DNV_4LEG,
+  FOUR_LEG_SKEW,
   ZONE,
   CASCADE_SHOCK,
   GRAVITY,
@@ -253,7 +253,7 @@ export function solveCoGMomentEquilibrium(lugs, cogWorld = { x: 0, y: 0, z: 0 },
  * @param {number} SKL - Skew Load Factor (default 1.25)
  * @returns {number[]} skewShares - multipliers/fractions per leg
  */
-export function applyDNV4LegSkewRule(legs4, cogLoadShares = [0.25, 0.25, 0.25, 0.25], SKL = DNV_4LEG.SKL_DEFAULT, elasticOpts = {}) {
+export function applyFourLegSkewRule(legs4, cogLoadShares = [0.25, 0.25, 0.25, 0.25], SKL = FOUR_LEG_SKEW.SKL_DEFAULT, elasticOpts = {}) {
   const legLengthsM = Array.isArray(legs4) ? legs4.map((c) => (c && c.L0) || 0) : null;
   const res = resolveFourLegDiagonalLoad({
     totalLoadT: 1.0,
@@ -268,17 +268,17 @@ export function applyDNV4LegSkewRule(legs4, cogLoadShares = [0.25, 0.25, 0.25, 0
     beamSpanM: elasticOpts.beamSpanM ?? 6.0,
     lugWidthM: elasticOpts.lugWidthM ?? 2.2
   });
-  const dnvShares = [...res.shares];
-  dnvShares.activeDiagonal = res.activeDiagonal;
-  dnvShares.passiveDiagonal = res.passiveDiagonal;
-  dnvShares.sklUsed = res.sklUsed;
-  dnvShares.heavyPairSharePct = res.heavyPairSharePct;
-  dnvShares.hasSkewRisk = res.hasSkewRisk;
-  dnvShares.elasticTorsionActive = Boolean(res.elasticTorsionActive);
-  dnvShares.dnvNotice = res.elasticTorsionActive
+  const skewShares = [...res.shares];
+  skewShares.activeDiagonal = res.activeDiagonal;
+  skewShares.passiveDiagonal = res.passiveDiagonal;
+  skewShares.sklUsed = res.sklUsed;
+  skewShares.heavyPairSharePct = res.heavyPairSharePct;
+  skewShares.hasSkewRisk = res.hasSkewRisk;
+  skewShares.elasticTorsionActive = Boolean(res.elasticTorsionActive);
+  skewShares.skewNotice = res.elasticTorsionActive
     ? `Elastic 4-Leg Torsion (EA + GJ): primary diagonal ${(res.heavyPairSharePct || 70).toFixed(1)}%, secondary diagonal taut under beam twist.`
     : `4-Leg Statically Indeterminate Ref: Active diagonal carries 100% load * SKL (${res.sklUsed}x). Passive legs carry 0t.`;
-  return dnvShares;
+  return skewShares;
 }
 
 /**
@@ -497,15 +497,15 @@ export function evaluate(phy, state, deps = {}) {
   const equalizer = !!(state.rigSolver && state.rigSolver.equalizer);
 
   // --- 4-leg skew load (rigid cargo, no equalizer) ---
-  let dnvNotice = null;
-  let dnvShares = null;
-  const useDnv =
+  let skewNotice = null;
+  let skewShares = null;
+  const useFourLegSkew =
     airborne &&
     !equalizer &&
     numLegs === 4 &&
     (topology === TOPOLOGY.MULTI_LEG || topology === TOPOLOGY.SPREADER_BEAM);
 
-  if (useDnv && attachWorldFn) {
+  if (useFourLegSkew && attachWorldFn) {
     const lugs = legCables.map((c) => {
       const p = attachWorldFn(c.b);
       return { x: p.x, y: p.y, z: p.z, id: `L${c.index}` };
@@ -516,19 +516,19 @@ export function evaluate(phy, state, deps = {}) {
       z: (phy.cargoPos?.z || 0) + (state.cogZ || 0)
     };
     const cogShares = solveCoGMomentEquilibrium(lugs, cogWorld, payloadWeightT);
-    const skl = (state.rigSolver && state.rigSolver.skl) || DNV_4LEG.SKL_DEFAULT;
+    const skl = (state.rigSolver && state.rigSolver.skl) || FOUR_LEG_SKEW.SKL_DEFAULT;
     const beamSpanM = Math.max(1.5, Number(state.beamLength) || 6.0);
     const beamSwlT = Math.max(10, Number(state.gear?.beam?.swlT) || 30);
     const beamGJ = 79.3e9 * Math.max(3.8e-4, beamSpanM * beamSpanM * beamSwlT * 2.0e-7);
     const cableEA = computeCableAxialStiffness({ material: state.slingType || 'wire', diameterMm: state.slingDiameterMm || 22, lengthM: state.slingLength || 4 }).eaN;
-    dnvShares = applyDNV4LegSkewRule(legCables, cogShares, skl, {
+    skewShares = applyFourLegSkewRule(legCables, cogShares, skl, {
       elasticTorsion: state.rigSolver?.elasticTorsion !== false,
       beamGJ,
       cableEA,
       beamSpanM,
       lugWidthM: Math.max(1.0, Number(state.W) || 2.2)
     });
-    dnvNotice = dnvShares.dnvNotice;
+    skewNotice = skewShares.skewNotice;
   }
 
   const legEvaluations = [];
@@ -571,8 +571,8 @@ export function evaluate(phy, state, deps = {}) {
     // A genuinely slack/unloaded cable (e.g. hanging loose after its upper bridle
     // snaps) carries zero tension and must never trigger a phantom 1/sin(α) MBL snap.
     let designT = 0;
-    if (isTaut && dnvShares && dnvShares[i] != null) {
-      const vertShareT = dnvShares[i] * payloadWeightT;
+    if (isTaut && skewShares && skewShares[i] != null) {
+      const vertShareT = skewShares[i] * payloadWeightT;
       designT = computeLegTension(vertShareT, 1.0, angleInfo.angleDeg, Kdyn);
     }
     const xpbdT = Number(c.tensionT) || 0;
@@ -599,7 +599,7 @@ export function evaluate(phy, state, deps = {}) {
       T_actual,
       T_xpbd: xpbdT,
       T_design: designT,
-      dnvShare: dnvShares ? dnvShares[i] : null,
+      skewShare: skewShares ? skewShares[i] : null,
       hitchFactor,
       SWL_effective,
       MBL,
@@ -681,14 +681,14 @@ export function evaluate(phy, state, deps = {}) {
     minAngleDeg,
     angleWarning,
     angleCritical,
-    dnvNotice,
-    dnvShares: dnvShares ? Array.from(dnvShares) : null,
-    dnvMeta: dnvShares && dnvShares.sklUsed ? {
-      activeDiagonal: dnvShares.activeDiagonal,
-      passiveDiagonal: dnvShares.passiveDiagonal,
-      sklUsed: dnvShares.sklUsed,
-      heavyPairSharePct: dnvShares.heavyPairSharePct,
-      hasSkewRisk: dnvShares.hasSkewRisk
+    skewNotice,
+    skewShares: skewShares ? Array.from(skewShares) : null,
+    skewMeta: skewShares && skewShares.sklUsed ? {
+      activeDiagonal: skewShares.activeDiagonal,
+      passiveDiagonal: skewShares.passiveDiagonal,
+      sklUsed: skewShares.sklUsed,
+      heavyPairSharePct: skewShares.heavyPairSharePct,
+      hasSkewRisk: skewShares.hasSkewRisk
     } : null,
     Kdyn,
     cascadeEvents,

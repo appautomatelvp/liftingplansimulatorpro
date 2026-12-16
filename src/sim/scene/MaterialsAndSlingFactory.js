@@ -171,11 +171,11 @@ export function getDynamicSlingMaterial(look = 'wire', wllT = 15.0, deps) {
   else { colorHex = '#ea580c'; stripeCount = 0; }
 
   const win = typeof window !== 'undefined' ? window : null;
-  const enSpecGetter = (win && win.CAE && win.CAE.getEN1492ColorSpec)
-    || (win && win.getEN1492ColorSpec)
-    || (win && win.Core && win.Core.getEN1492ColorSpec);
-  if (typeof enSpecGetter === 'function') {
-    const spec = enSpecGetter(wll);
+  const colorSpecGetter = (win && win.CAE && win.CAE.getSlingColorSpec)
+    || (win && win.getSlingColorSpec)
+    || (win && win.Core && win.Core.getSlingColorSpec);
+  if (typeof colorSpecGetter === 'function') {
+    const spec = colorSpecGetter(wll);
     if (spec) {
       colorHex = spec.colorHex;
       stripeCount = spec.stripeCount;

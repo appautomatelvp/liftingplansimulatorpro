@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { computeAdaptiveSKL, resolveFourLegDiagonalLoad } from '../src/rigging/DnvFourPointLift.js';
-import { applyDNV4LegSkewRule } from '../src/rigging/RiggingPhysicsSolver.js';
+import { computeAdaptiveSKL, resolveFourLegDiagonalLoad } from '../src/rigging/FourPointLiftReference.js';
+import { applyFourLegSkewRule } from '../src/rigging/RiggingPhysicsSolver.js';
 
-describe('DNV-ST-N001 & Elastic 4-Point Torsional Lift (Golden Tests)', () => {
+describe('Four-Point Asymmetric & Elastic Torsional Lift (Golden Tests)', () => {
   it('(a) elastic 4-point beam torsion shares load organically across all 4 taut legs (never forces 0t)', () => {
     const res = resolveFourLegDiagonalLoad({
       totalLoadT: 20,
@@ -79,12 +79,12 @@ describe('DNV-ST-N001 & Elastic 4-Point Torsional Lift (Golden Tests)', () => {
     expect(res.tensionsT).toEqual([5, 5, 5, 5]);
   });
 
-  it('applyDNV4LegSkewRule delegates to elastic torsional or rigid solver cleanly', () => {
-    const elastic = applyDNV4LegSkewRule([{ L0: 4 }, { L0: 4.01 }, { L0: 4 }, { L0: 4.01 }], [0.25, 0.25, 0.25, 0.25], 1.25);
+  it('applyFourLegSkewRule delegates to elastic torsional or rigid solver cleanly', () => {
+    const elastic = applyFourLegSkewRule([{ L0: 4 }, { L0: 4.01 }, { L0: 4 }, { L0: 4.01 }], [0.25, 0.25, 0.25, 0.25], 1.25);
     expect(elastic[0] + elastic[1] + elastic[2] + elastic[3]).toBeCloseTo(1.0, 3);
     expect(elastic[1]).toBeGreaterThan(0);
 
-    const rigid = applyDNV4LegSkewRule([{ L0: 4 }, { L0: 4 }, { L0: 4 }, { L0: 4 }], [0.25, 0.25, 0.25, 0.25], 1.25, { elasticTorsion: false });
+    const rigid = applyFourLegSkewRule([{ L0: 4 }, { L0: 4 }, { L0: 4 }, { L0: 4 }], [0.25, 0.25, 0.25, 0.25], 1.25, { elasticTorsion: false });
     expect(rigid[0] + rigid[2]).toBeCloseTo(1.25, 4);
     expect(rigid[1]).toBe(0);
     expect(rigid[3]).toBe(0);

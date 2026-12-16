@@ -2,7 +2,7 @@
  * ============================================================================
  * ASSET SPECIFICATIONS & TOLERANCE REGISTRY (AssetSpecs.js)
  * Architecture: CAE / Industrial WebGL Digital Twin Pipeline
- * Standard Reference: ISO 668, ISO 1161, ISO 1496-1, ASME B30.20, ASME B30.26
+ * Standard Reference: ISO 668, ISO 1161, ISO 1496-1, Engineering Mechanics Reference
  * ============================================================================
  */
 
@@ -306,7 +306,7 @@ export const ASSET_SPECS = {
         id: 'tank_container',
         category: 'cargo',
         name: 'Tank Container (ISO Tank) — Container bồn chứa (ISO 22K2)',
-        standard: 'ISO 1496-3 / ASME VIII',
+        standard: 'ISO 1496-3 / Pressure Tank Container',
         verified: true,
         targetDimensions: { x: 6.058, y: 2.591, z: 2.438 },
         tolerance: 0.08,

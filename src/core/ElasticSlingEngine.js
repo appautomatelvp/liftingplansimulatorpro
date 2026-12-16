@@ -67,7 +67,7 @@ export const SLING_MATERIALS = {
 /**
  * Reference Sling Color Coding & Geometric Matrix (Flat Webbing & Round Sling)
  */
-export const EN1492_COLOR_TABLE = [
+export const SLING_COLOR_TABLE = [
     { maxWllT: 1.0, colorNameVi: 'Tím (1T)', colorHex: '#9333ea', stripeCount: 1, webWidthMm: 30, webThickMm: 5.0, roundDiaMm: 24, linearMassWeb: 0.24, linearMassRound: 0.32 },
     { maxWllT: 2.0, colorNameVi: 'Xanh lá (2T)', colorHex: '#16a34a', stripeCount: 2, webWidthMm: 60, webThickMm: 6.0, roundDiaMm: 32, linearMassWeb: 0.48, linearMassRound: 0.58 },
     { maxWllT: 3.0, colorNameVi: 'Vàng (3T)', colorHex: '#eab308', stripeCount: 3, webWidthMm: 90, webThickMm: 7.0, roundDiaMm: 40, linearMassWeb: 0.74, linearMassRound: 0.85 },
@@ -79,18 +79,18 @@ export const EN1492_COLOR_TABLE = [
     { maxWllT: Infinity, colorNameVi: 'Cam (Heavy 12T+)', colorHex: '#ea580c', stripeCount: 0, webWidthMm: 300, webThickMm: 10.0, roundDiaMm: 85, linearMassWeb: 2.80, linearMassRound: 3.10 }
 ];
 
-export function getEN1492ColorSpec(wllT = 2.0) {
+export function getSlingColorSpec(wllT = 2.0) {
     const wll = Math.max(0.1, Number(wllT) || 2.0);
-    for (const entry of EN1492_COLOR_TABLE) {
+    for (const entry of SLING_COLOR_TABLE) {
         if (wll <= entry.maxWllT) return entry;
     }
-    return EN1492_COLOR_TABLE[EN1492_COLOR_TABLE.length - 1];
+    return SLING_COLOR_TABLE[SLING_COLOR_TABLE.length - 1];
 }
 
 export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaMm = null, grade = '') {
     const type = slingType || 'wire';
     const wll = Math.max(0.2, Number(wllT) || 15.0);
-    const enSpec = getEN1492ColorSpec(wll);
+    const enSpec = getSlingColorSpec(wll);
 
     let diaMm = customDiaMm;
     let thicknessMm = 0;
@@ -173,7 +173,7 @@ export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaM
 }
 
 export class ElasticSlingEngine {
-    static getEN1492ColorSpec = getEN1492ColorSpec;
+    static getSlingColorSpec = getSlingColorSpec;
     static getSlingPhysicalSpec = getSlingPhysicalSpec;
     static calculateElongation(tT, lM, mType, dMm) {
         return new ElasticSlingEngine().calculateElongation(tT, lM, mType, dMm);

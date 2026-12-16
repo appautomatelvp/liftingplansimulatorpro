@@ -536,7 +536,7 @@ function updateComplianceHUD() {
         </div>
     ` : '';
 
-    const asmeCardHtml = `
+    const angleRefCardHtml = `
         <div class="p-2 rounded-lg border ${statusBg} mb-2 flex flex-col gap-1.5 shadow-md">
             <div class="flex items-center justify-between border-b border-slate-700/60 pb-1">
                 <span class="font-black text-[11px] tracking-wide text-white flex items-center gap-1.5">
@@ -587,7 +587,7 @@ function updateComplianceHUD() {
             `;
         }).join('');
 
-        listEl.innerHTML = asmeCardHtml + checksHtml;
+        listEl.innerHTML = angleRefCardHtml + checksHtml;
     }
 }
 

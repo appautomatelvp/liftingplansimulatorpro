@@ -1,5 +1,5 @@
 // @purpose: Thuật toán chia tải 4 nhánh kết hợp độ mềm xoắn dầm Saint-Venant (GJ) + độ giãn trục cáp (EA)
-import { DNV_4LEG } from './riggingConstants.js';
+import { FOUR_LEG_SKEW } from './riggingConstants.js';
 import { solveElasticFourPointDistribution } from './ElasticFourPointSolver.js';
 
 function inverseDistanceWeights(lugs, cogXZ) {
@@ -16,7 +16,7 @@ function inverseDistanceWeights(lugs, cogXZ) {
  */
 export function computeAdaptiveSKL({ toleranceFrac = 0, stretchStrainPerT = 0, totalLoadT = 20, legLengthsM = null, skl = null } = {}) {
   if (skl != null && Number.isFinite(Number(skl))) {
-    return Math.max(DNV_4LEG.SKL_MIN, Math.min(DNV_4LEG.SKL_MAX, Number(skl)));
+    return Math.max(FOUR_LEG_SKEW.SKL_MIN, Math.min(FOUR_LEG_SKEW.SKL_MAX, Number(skl)));
   }
   let lenSpreadFrac = Math.max(0, Number(toleranceFrac) || 0);
   if (Array.isArray(legLengthsM) && legLengthsM.length === 4) {
@@ -28,12 +28,12 @@ export function computeAdaptiveSKL({ toleranceFrac = 0, stretchStrainPerT = 0, t
     }
   }
   const stretchBump = Math.max(0, Number(stretchStrainPerT) || 0) * Math.max(0, Number(totalLoadT) || 0);
-  const rawSkl = DNV_4LEG.SKL_MIN + Math.min(0.25, lenSpreadFrac * 20.0 + stretchBump * 5.0);
-  return Number(Math.max(DNV_4LEG.SKL_MIN, Math.min(DNV_4LEG.SKL_MAX, rawSkl)).toFixed(4));
+  const rawSkl = FOUR_LEG_SKEW.SKL_MIN + Math.min(0.25, lenSpreadFrac * 20.0 + stretchBump * 5.0);
+  return Number(Math.max(FOUR_LEG_SKEW.SKL_MIN, Math.min(FOUR_LEG_SKEW.SKL_MAX, rawSkl)).toFixed(4));
 }
 
 /**
- * Single source of truth for DNV-ST-N001 4-point statically indeterminate lift.
+ * Single source of truth for 4-point statically indeterminate lift.
  * Rigid payload without an equalizer beam concentrates 100% of vertical load * SKL
  * onto one diagonal pair [0,2] or [1,3] while the passive diagonal carries 0.
  */
@@ -45,7 +45,7 @@ export function resolveFourLegDiagonalLoad({
   legLengthsM = null,
   toleranceFrac = 0.0025,
   stretchStrainPerT = 0,
-  skl = DNV_4LEG.SKL_DEFAULT,
+  skl = FOUR_LEG_SKEW.SKL_DEFAULT,
   isEqualizer = false,
   isRigid = true,
   elasticTorsion = true,
@@ -129,7 +129,7 @@ export function resolveFourLegDiagonalLoad({
     heavyPairSharePct: 100.0,
     hasSkewRisk: true,
     reasons: [
-      'dnv_4leg_rigid_indeterminate',
+      'four_leg_rigid_indeterminate',
       pickB ? 'active_diagonal_1_3' : 'active_diagonal_0_2',
       `skl_${sklUsed}`
     ]
