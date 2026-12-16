@@ -3,7 +3,7 @@ export const CONTACT_KEYS = {
   vi: {
     contactKicker: 'SAFELIFT3D · ENGINEERING DESK',
     contactTitle: 'Liên hệ & Góp ý kỹ thuật',
-    contactRoleBadge: 'Kiến trúc sư trưởng hệ thống · ASME P30.1 / B30.9 CAE',
+    contactRoleBadge: 'Kiến trúc sư trưởng hệ thống · Mô phỏng Nâng hạ 3D',
     contactCategoryLabel: 'Phân loại nội dung',
     contactCatFeedback: 'Góp ý cải tiến sản phẩm',
     contactCatBug: 'Báo cáo sự cố kỹ thuật / Mô phỏng 3D',
@@ -38,7 +38,7 @@ export const CONTACT_KEYS = {
   en: {
     contactKicker: 'SAFELIFT3D · ENGINEERING DESK',
     contactTitle: 'Engineering Support & Feedback',
-    contactRoleBadge: 'Principal System Architect · ASME P30.1 / B30.9 CAE',
+    contactRoleBadge: 'Principal System Architect · 3D Lifting Simulation',
     contactCategoryLabel: 'Inquiry type',
     contactCatFeedback: 'Product engineering feedback',
     contactCatBug: 'Technical / 3D simulation issue',

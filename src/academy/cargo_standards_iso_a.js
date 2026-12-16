@@ -11,7 +11,7 @@ export const ISO_CARGO_STANDARDS_A = Object.freeze([
     dims: '2.991 × 2.438 × 2.591 m (Bước gù ISO 2.787 × 2.259 m)',
     tareMax: 'Vỏ ~1.35 t · MGW 15.00 t · Tải hàng 13.65 t',
     liftingRule: {
-      vi: 'Kích thước ngắn gọn chuyên dụng cho giàn khoan ngoài khơi (DNV 2.7-1 / ISO 668). Cẩu bằng chùm cáp 4 nhánh có góc nghiêng β ≤ 30° hoặc ngáng ngắn.',
+      vi: 'Kích thước ngắn gọn chuyên dụng cho giàn khoan ngoài khơi (theo kích thước ISO 668). Cẩu bằng chùm cáp 4 nhánh có góc nghiêng β ≤ 30° hoặc ngáng ngắn.',
       en: 'Compact unit suited for offshore rigs and tight decks. Lift with certified 4-leg bridle (angle β ≤ 30°) or dedicated short spreader.'
     },
     dunnageRule: {

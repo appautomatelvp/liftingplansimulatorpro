@@ -913,11 +913,11 @@
             const banner = document.getElementById('fit-banner');
             if (!banner) return;
 
-            // International Cable Sling Angle Safety Rules (ASME B30.9 / OSHA 1910.184 / ISO 12480):
+            // Reference Cable Sling Angle Safety Rules (Universal Mechanics):
             // - Angle Beta >= 60°: Optimal / Recommended
             // - 45° <= Beta < 60°: Acceptable with standard safety factors
             // - 30° <= Beta < 45°: Warning - High tension factor (LAF > 1.41)
-            // - Beta < 30°: PROHIBITED BY ASME B30.9 & OSHA - Tension factor > 2.0x, risk of structural failure
+            // - Beta < 30°: PROHIBITED - Tension factor > 2.0x, risk of structural failure
             const cables = phy.cables || [];
             let worstCable = null;
             let minBeta = 90;
@@ -982,16 +982,16 @@
                     banner.style.borderColor = '#ef4444';
                     banner.style.boxShadow = '0 8px 25px rgba(220, 38, 38, 0.55), 0 0 15px rgba(239, 68, 68, 0.45)';
                     banner.textContent = state.lang === 'en'
-                        ? `⛔ PROHIBITED (ASME B30.9 / OSHA): Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation prohibited.`
-                        : `⛔ NGUY HIỂM (ASME B30.9 / OSHA): Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Nghiêm cấm nâng cẩu.`;
+                        ? `⛔ PROHIBITED (Reference Safety Rule): Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation blocked.`
+                        : `⛔ NGUY HIỂM (Quy tắc an toàn tham khảo): Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Tạm khóa nâng cẩu.`;
                 } else {
                     phy.isOperationBlocked = false;
                     banner.style.background = 'linear-gradient(180deg, rgba(146, 64, 14, 0.96) 0%, rgba(120, 53, 15, 0.98) 100%)';
                     banner.style.borderColor = '#f59e0b';
                     banner.style.boxShadow = '0 8px 25px rgba(245, 158, 11, 0.45), 0 0 15px rgba(245, 158, 11, 0.35)';
                     banner.textContent = state.lang === 'en'
-                        ? `⚠️ SAFETY WARNING: Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 45°) — High tension factor, ASME B30.9 recommends ≥ 60°.`
-                        : `⚠️ CẢNH BÁO GÓC KÉO: Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 45°) — Hệ số tải căng cao, ASME B30.9 khuyến nghị ≥ 60°.`;
+                        ? `⚠️ SAFETY WARNING: Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 45°) — High tension factor, target ≥ 60° for balanced lift.`
+                        : `⚠️ CẢNH BÁO GÓC KÉO: Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 45°) — Hệ số tải căng cao, khuyến nghị ≥ 60°.`;
                 }
             } else {
                 phy.isOperationBlocked = false;

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * COMPLIANCE & ASME P30.1 LIFT PLAN INTEGRATION MODULE (compliance.js)
- * Standards: ASME P30.1, ASME B30.9, ASME B30.20, ASME B30.26, ISO 3874, DNV-ST-N001
+ * REFERENCE SAFETY & LIFT PLAN INTEGRATION MODULE (compliance.js)
+ * Reference Rules: Below-the-Hook Mechanics, Sling Angle, Hardware & Twistlock Checks
  * Assembled into virtual:lifting-sim so it has direct access to state, phy, L()
  * ============================================================================
  */
@@ -126,7 +126,7 @@ function initComplianceUI() {
 }
 
 /**
- * Captures the current 3D viewport and opens the ASME P30.1 Lift Plan printable report / PDF export window.
+ * Captures the current 3D viewport and opens the Lift Plan printable reference report / PDF export window.
  */
 function exportLiftPlanToPDF() {
     if (window.SafeLift?.saas?.canAccessFeature && !window.SafeLift.saas.canAccessFeature('riskAssessmentGenerator')) {
@@ -502,7 +502,7 @@ function updateComplianceHUD() {
         }
     }
 
-    // Evaluate dedicated ASME B30.9 Sling Angle & LAF Analysis
+    // Evaluate dedicated Sling Angle & LAF Reference Analysis
     const tautLegs = (phy && phy.legAngleDeg) ? phy.legAngleDeg.filter((_, i) => !phy.legSlacks || !phy.legSlacks[i]) : [];
     const activeAlpha = tautLegs.length ? Math.min(...tautLegs) : Math.max(1, 90 - (phy.maxAngleVert || 30));
     const grossW = (state.weight || 16.0) + (riggingMassKg / 1000);
@@ -592,7 +592,7 @@ function updateComplianceHUD() {
 }
 
 /**
- * Opens the ASME P30.1 Lift Plan Modal and renders live data.
+ * Opens the Lift Plan Reference Modal and renders live data.
  */
 function openLiftPlanModal() {
     const modal = document.getElementById('liftplan-modal');

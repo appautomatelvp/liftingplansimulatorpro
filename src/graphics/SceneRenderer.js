@@ -346,7 +346,7 @@ export class SceneRenderer {
     }
 
     /**
-     * Captures high-resolution clean screenshot for 3D Lift Plan ASME P30.1 report.
+     * Captures high-resolution clean screenshot for 3D Lift Plan reference report.
      */
     captureScreenshot(width = 1920, height = 1080) {
         const curW = this.renderer.domElement.width;

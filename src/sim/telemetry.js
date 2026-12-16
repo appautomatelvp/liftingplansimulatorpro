@@ -557,12 +557,12 @@
                     ? L(`Hook load exceeds the hook SWL of ${state.gear.hook.swlT} t. Double-click the hook to edit the SWL, or reduce the cargo weight.`, `Tải móc vượt SWL móc ${state.gear.hook.swlT} t. Nhấp đúp vào móc để nhập lại SWL hoặc giảm khối lượng hàng.`)
                     : L(`The combined leg force exceeds the beam SWL of ${state.gear.beam.swlT} t. Double-click the beam to edit it.`, `Tổng lực nhánh vượt SWL dầm ${state.gear.beam.swlT} t. Nhấp đúp vào dầm để sửa thông số.`);
             } else if ((vertAng > 60 || horizAng < 30) && !allSlack) {
-                badge.textContent = L('CRITICAL / VIOLATION', 'VI PHẠM ASME B30.9');
+                badge.textContent = L('CRITICAL / VIOLATION', 'NGUY HIỂM GÓC THẤP');
                 badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
                 led.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]';
                 advice.textContent = L(
-                    'Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9. Solutions: A) Increase sling leg length to reach α ≥ 60°; B) Use a Spreader Bar or Lifting Beam.',
-                    'Lỗi: Góc nâng ngang cáp < 30° (LAF ≥ 2.0). Nghiêm cấm nâng cẩu theo ASME B30.9 & OSHA! Giải pháp: A) Tăng chiều dài cáp để đạt α ≥ 60°; B) Sử dụng Dầm gánh Spreader Bar.'
+                    'Error: Horizontal sling angle is less than 30 degrees. Tension exceeds 200% static share. Solutions: A) Increase sling leg length to reach α ≥ 60°; B) Use a Spreader Bar or Lifting Beam.',
+                    'Lỗi: Góc nâng ngang cáp < 30° (LAF ≥ 2.0) làm lực căng tăng vọt nguy hiểm! Giải pháp: A) Tăng chiều dài cáp để đạt α ≥ 60°; B) Sử dụng Dầm gánh Spreader Bar.'
                 );
             } else if (horizAng < 45 && !allSlack) {
                 badge.textContent = L('WARNING: LOW ANGLE', 'CẢNH BÁO GÓC THẤP');

@@ -11,7 +11,7 @@ export function appendSlingTypeAndDiaSection(box, sel, ctx, deps) {
 
     const sec1Header = document.createElement('div');
     sec1Header.className = 'flex items-center justify-between text-[11px] font-bold text-sky-300';
-    sec1Header.innerHTML = `<span>1. Quy Cách & Chủng Loại Cáp</span><span class="text-[9px] font-mono text-emerald-400 font-bold">${slingSpec ? slingSpec.label : 'EN / ASME B30.9'}</span>`;
+    sec1Header.innerHTML = `<span>1. Quy Cách & Chủng Loại Cáp</span><span class="text-[9px] font-mono text-emerald-400 font-bold">${slingSpec ? slingSpec.label : 'Tham chiếu dây cẩu'}</span>`;
     sec1.appendChild(sec1Header);
 
     const grid1 = document.createElement('div');
@@ -26,9 +26,9 @@ export function appendSlingTypeAndDiaSection(box, sel, ctx, deps) {
     [
         ['chain', '⛓️ Xích cẩu (Alloy Chain · G80/G100/G120)'],
         ['wire', '🔩 Cáp thép (Wire Rope · IWRC/FC)'],
-        ['web', '🎗️ Cáp bẹ dẹt (Webbing · EN 1492-1)'],
-        ['round_sling', '⭕ Cáp vải tròn (Round · EN 1492-2)'],
-        ['grommet', '🔄 Cáp vòng kín (Grommet IMCA)']
+        ['web', '🎗️ Cáp bẹ dẹt (Webbing · Mã màu tham chiếu)'],
+        ['round_sling', '⭕ Cáp vải tròn (Round · Lõi chịu lực)'],
+        ['grommet', '🔄 Cáp vòng kín (Grommet)']
     ].forEach(([val, label]) => {
         const opt = document.createElement('option');
         opt.value = val;
@@ -83,23 +83,23 @@ export function appendSlingTypeAndDiaSection(box, sel, ctx, deps) {
     let gradeOptions = [];
     if (curType === 'chain') {
         gradeOptions = [
-            ['g80', 'Grade 80 · EN 818-2 · SF 4:1'],
+            ['g80', 'Grade 80 · Thép hợp kim · SF 4:1'],
             ['g100', 'Grade 100 · Siêu cường (+25% WLL)'],
             ['g120', 'Grade 120 · Cường lực (+50% WLL)']
         ];
     } else if (curType === 'web') {
         gradeOptions = [
-            ['poly', 'Polyester PES · EN 1492-1 · SF 7:1'],
+            ['poly', 'Polyester PES · Tham chiếu SF 7:1'],
             ['hmpe', 'HMPE Dyneema siêu chịu tải']
         ];
     } else if (curType === 'round_sling') {
         gradeOptions = [
-            ['poly', 'Polyester Core · EN 1492-2 · SF 7:1'],
+            ['poly', 'Polyester Core · Tham chiếu SF 7:1'],
             ['hmpe', 'HMPE Dyneema Core · Siêu nhẹ']
         ];
     } else if (curType === 'grommet') {
         gradeOptions = [
-            ['iwrc_1960', 'IWRC 1960 N/mm² · IMCA M179'],
+            ['iwrc_1960', 'IWRC 1960 N/mm² · Cáp vòng kín'],
             ['iwrc_2160', 'IWRC 2160 N/mm² · Siêu cường']
         ];
     } else {

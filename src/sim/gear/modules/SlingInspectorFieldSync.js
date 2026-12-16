@@ -21,7 +21,7 @@ export function appendSlingTelemetryAndSyncSection(box, ctx, deps) {
         <span>Khoảng cách 2 đầu: <b class="text-sky-300">${spanNow.toFixed(2)} m</b>${fitNote}</span>
         <span>MBL: <b class="text-amber-300">${mbl.toFixed(1)} t</b></span>
         <span>EA: <b class="text-emerald-300">${(EA / 1e6).toFixed(0)} MN</b></span>
-        <span>Chuẩn: <b class="text-sky-200">${slingSpec ? slingSpec.standard : 'ASME B30.9'}</b></span>
+        <span>Quy tắc: <b class="text-sky-200">${slingSpec ? slingSpec.standard : 'Tham chiếu dây cẩu'}</b></span>
     `;
     if (slingSpec && slingSpec.warnings && slingSpec.warnings.length) {
         const warnDiv = document.createElement('div');

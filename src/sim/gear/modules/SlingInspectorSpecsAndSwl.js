@@ -14,7 +14,7 @@ export function createAutoField({ label, unit = '', isAuto, value, autoValue, de
         const autoBadge = document.createElement('span');
         autoBadge.className = 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-600/40 font-mono font-bold leading-tight';
         autoBadge.textContent = 'Auto';
-        autoBadge.title = 'Tự động tính toán theo tiêu chuẩn quốc tế ASME / EN';
+        autoBadge.title = 'Tự động tính toán theo quy tắc cơ học tham khảo';
         top.appendChild(autoBadge);
     } else {
         const resetBtn = document.createElement('button');

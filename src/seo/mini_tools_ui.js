@@ -114,7 +114,7 @@ export function mountMiniToolPage() {
         [vi ? 'Đánh giá cân bằng CoG' : 'CoG Balance Status', statusText(r.status, vi), statusClass(r.status)],
         [vi ? 'Góc chịu tải lớn nhất' : 'Max Corner Static Load', `${r.maxCornerT} t`, statusClass(r.status)],
         [vi ? 'Góc chịu tải nhỏ nhất' : 'Min Corner Static Load', `${r.minCornerT} t`, ''],
-        [vi ? 'Tải thiết kế chéo DNV-ST-N001' : 'DNV-ST-N001 Diagonal Load', `${r.dnvDiagonalT} t`, ''],
+        [vi ? 'Tải thiết kế chéo 4 điểm tham khảo' : '4-Point Reference Diagonal Load', `${r.dnvDiagonalT} t`, ''],
         [vi ? 'Mức độ lệch tâm CoG' : 'CoG Eccentricity Index', `${r.skewPct}%`, statusClass(r.status)]
       ]);
       if (launch) launch.href = buildLaunch3dUrl({ fromTool: 'cog', load: r.loadT, L: r.lengthM, W: r.widthM, cogX: r.cogX, cogZ: r.cogZ });

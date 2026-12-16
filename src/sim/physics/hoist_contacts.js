@@ -224,7 +224,7 @@
                 }
             }
 
-            // ASME B30.9 & OSHA Hard-coded safety trigger: Horizontal angle < 30° strictly blocks lifting
+            // Reference safety trigger: Horizontal angle < 30° strictly blocks lifting
             const isLegBroken = (idx) => !!(state.gear && state.gear.legs && state.gear.legs[idx] && state.gear.legs[idx].broken);
             const tautAngles = (phy.legAngleDeg || []).filter((deg, i) => !isLegBroken(i) && (!phy.legSlacks || !phy.legSlacks[i]));
             const minHorizAngle = tautAngles.length ? Math.min(...tautAngles) : Math.max(0, 90 - (phy.maxAngleVert || 0));
@@ -250,8 +250,8 @@
                 if (banner) {
                     banner.style.display = 'block';
                     banner.textContent = state.lang === 'en'
-                        ? `⛔ PROHIBITED (ASME B30.9 / OSHA): Sling angle is ${minHorizAngle.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation strictly prohibited.`
-                        : `⛔ NGUY HIỂM (ASME B30.9 / OSHA): Góc nâng ngang cáp chỉ đạt ${minHorizAngle.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Nghiêm cấm nâng cẩu.`;
+                        ? `⛔ PROHIBITED (Reference Safety Rule): Sling angle is ${minHorizAngle.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation blocked.`
+                        : `⛔ NGUY HIỂM (Quy tắc an toàn tham khảo): Góc nâng ngang cáp chỉ đạt ${minHorizAngle.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Tạm khóa nâng cẩu.`;
                 }
             }
 

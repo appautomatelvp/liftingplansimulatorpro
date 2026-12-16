@@ -1,4 +1,4 @@
-// @purpose: Dựng cụm Headblock chuẩn STS.html 1:1 (dầm hộp chevron, 4 gù dưới, 4 tai cẩu console góc ngoài, 4 cụm puly rãnh V Lathe Ø0.71m, 8 cáp U-reeved, lan can + thang OSHA + cáp Umbilical)
+// @purpose: Dựng cụm Headblock chuẩn STS.html 1:1 (dầm hộp chevron, 4 gù dưới, 4 tai cẩu console góc ngoài, 4 cụm puly rãnh V Lathe Ø0.71m, 8 cáp U-reeved, lan can + thang công nghiệp + cáp Umbilical)
 import * as THREE from 'three';
 import { STS_SUITE_SPECS } from '../../core/sts/StsSuiteSpecs.js';
 import { createSWLStencilMesh, createSpecPlateMesh } from './StsPbrMaterials.js';

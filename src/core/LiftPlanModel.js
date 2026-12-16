@@ -29,7 +29,7 @@ export class LiftPlanModel {
         // 2. ENVIRONMENTAL & SITE SOIL CONDITIONS
         this.environment = {
             windSpeedMps: customData.windSpeedMps || 6.5,
-            maxWindLimitMps: customData.maxWindLimitMps || 12.0, // ASME/EN 13000 limit
+            maxWindLimitMps: customData.maxWindLimitMps || 12.0, // Reference wind speed limit
             temperatureC: customData.temperatureC || 28,
             seaStateBeaufort: customData.seaStateBeaufort || 2,
             groundCondition: customData.groundCondition || 'Reinforced Concrete Apron',
@@ -156,7 +156,7 @@ export class LiftPlanModel {
             }
         ];
 
-        // 8. RESPONSIBLE ROLES & SIGNATURE BLOCKS (ASME P30.1 / BS 7121)
+        // 8. RESPONSIBLE ROLES & SIGNATURE BLOCKS (Reference Lift Plan)
         this.approvals = {
             appointedPerson: {
                 role: 'Appointed Person / Lifting Engineer',
@@ -168,7 +168,7 @@ export class LiftPlanModel {
             craneSupervisor: {
                 role: 'Crane Operations Supervisor',
                 name: customData.csName || 'Tran Huu B',
-                license: 'LOLER / Port Ops License #4812',
+                license: 'Port Operations Supervisor #4812',
                 status: 'SIGNED',
                 date: this.metadata.datePrepared
             },
@@ -182,7 +182,7 @@ export class LiftPlanModel {
             terminalAuthority: {
                 role: 'Port Terminal Safety Authority',
                 name: customData.taName || 'Harbour Master Office',
-                license: 'ISO 45001 Compliance Desk',
+                license: 'Port Safety Compliance Desk',
                 status: 'APPROVED',
                 date: this.metadata.datePrepared
             }
@@ -262,7 +262,7 @@ export class LiftPlanModel {
 
     /**
      * Generates a 2D CAD Technical Side Elevation Schematic (Section X-Y) as vector SVG.
-     * Complies with ASME P30.1 and ASME B30.20 visualization guidelines.
+     * Reference visualization guidelines for 2D CAD Side Elevation Schematic (Section X-Y).
      */
     generateSideElevationSVG() {
         const L = (this.cargo.dimensionsM && this.cargo.dimensionsM.length) || 6.0;
@@ -518,7 +518,7 @@ export class LiftPlanModel {
     }
 
     /**
-     * Generates a detailed Per-Cable Tension, Angle & Safety Factor Analysis Table HTML (ASME B30.9).
+     * Generates a detailed Per-Cable Tension, Angle & Safety Factor Analysis Table HTML (Reference Mechanics).
      */
     generatePerCableAnalysisTableHTML() {
         const cables = [];
@@ -730,7 +730,7 @@ export class LiftPlanModel {
     }
 
     /**
-     * Generates Formal Engineering Authorization & Signature Box HTML (ASME P30.1 / BS 7121).
+     * Generates Formal Engineering Authorization & Signature Box HTML (Reference Lift Plan).
      */
     generateSignOffBoxHTML() {
         return `
@@ -779,7 +779,7 @@ export class LiftPlanModel {
     }
 
     /**
-     * Generates an executive, printable HTML engineering document complying with ASME P30.1.
+     * Generates an executive, printable HTML engineering reference document.
      * Can be opened directly in a new window and printed to PDF (`window.print()`).
      * @param {string|null} [screenshotUrl] High-res 3D elevation data URL
      * @param {object} [options] License watermark & branding flags ({ isTrialActive, isProUser })
@@ -789,8 +789,8 @@ export class LiftPlanModel {
         const branding = buildPdfBrandingChrome(options);
         const jsaRiskPageHtml = renderRiskAssessmentSectionHTML(this, branding);
         const overallBadge = audit.isCompliant
-            ? '<span style="background:#065f46;color:#34d399;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:12px;border:1px solid #059669;">PASSED COMPLIANCE</span>'
-            : '<span style="background:#881337;color:#f87171;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:12px;border:1px solid #dc2626;">NON-COMPLIANT / REJECTED</span>';
+            ? '<span style="background:#065f46;color:#34d399;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:12px;border:1px solid #059669;">WITHIN REFERENCE LIMITS</span>'
+            : '<span style="background:#881337;color:#f87171;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:12px;border:1px solid #dc2626;">EXCEEDS REFERENCE LIMITS</span>';
 
         const checkRows = audit.checks.map(c => {
             const isPass = c.status === 'PASS';
