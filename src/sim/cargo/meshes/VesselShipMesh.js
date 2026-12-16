@@ -1,4 +1,6 @@
-// @purpose: Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V (Marine Cabin Cruiser & Contoured Cradle)
+// @purpose: Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V kèm Khung ngáng & 2 dải Đai bẹ bản rộng đỡ bụng chữ V (Marine Belly-Band Cradle)
+import { attachMarineBoatBellyBandCradle } from '../../../graphics/rigging/ModularBeamAndMarineCradleBuilder.js';
+
 export function addRealisticShip(group, L, W, H, { THREE, MATS }) {
   const hullMat = MATS.boatHull.clone();
   const bottomPaintMat = MATS.boxMaroon.clone();
@@ -130,4 +132,5 @@ export function addRealisticShip(group, L, W, H, { THREE, MATS }) {
     obGroup.add(cowling, leg, propHub);
     group.add(obGroup);
   });
+  attachMarineBoatBellyBandCradle(group, L, W, H, { THREE, MATS });
 }

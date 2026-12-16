@@ -5,6 +5,7 @@ import {
     createOvalMasterLink,
     createDraggablePadEye
 } from './ForgedHookAndCheeks.js';
+import { enhanceHookBlockLatchAndMasterLink } from '../../../graphics/rigging/HookBlockLatchAndMasterLinkRig.js';
 
 export function buildHookAndRiggingPool(deps) {
     const {
@@ -121,11 +122,9 @@ export function buildHookAndRiggingPool(deps) {
         planeNormal: new THREE.Vector3(1, 0, 0)
     };
     hookAssemblyGroup.add(masterLinkMesh);
+    enhanceHookBlockLatchAndMasterLink({ THREE, MATS, hookAssemblyGroup, masterLinkMesh, createOvalMasterLink, deps });
 
-    const grabSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(0.95, 12, 12),
-        new THREE.MeshBasicMaterial({ visible: false })
-    );
+    const grabSphere = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 12), new THREE.MeshBasicMaterial({ visible: false }));
     grabSphere.position.set(0, 0.1, 0);
     grabSphere.userData = { dragType: 'hook' };
     hookAssemblyGroup.add(grabSphere);

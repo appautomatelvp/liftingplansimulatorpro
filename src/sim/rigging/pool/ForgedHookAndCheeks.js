@@ -1,4 +1,5 @@
-// @purpose: Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu có lỗ chốt
+// @purpose: Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu thép rèn có má gia cường + vảy hàn
+import { buildForgedPadeyeGroup } from '../../../graphics/rigging/ForgedShackleAndPadeyeBuilder.js';
 
 export function createVariableTubeGeometry(THREE, curve, tubularSegments, radialSegments, radiusFn) {
     const frames = curve.computeFrenetFrames(tubularSegments, false);
@@ -202,36 +203,5 @@ export function createBossRingGeometry(THREE, outerR, boreR, thickness) {
 }
 
 export function createDraggablePadEye(lpIndex, deps) {
-    const { THREE, MATS } = deps;
-    const group = new THREE.Group();
-    const alloyMat = MATS.forgedAlloy || MATS.galvSteel;
-
-    const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.020, 0.16), MATS.lpHighlight);
-    basePlate.position.y = 0.010;
-    basePlate.name = 'lpBase';
-
-    const weldBead = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.014, 0.046), MATS.darkSteel);
-    weldBead.position.y = 0.022;
-
-    const cheekPlate = new THREE.Mesh(
-        createBoredLugGeometry(THREE, 0.082, 0.018, 0.12, 0.066, 0.022, 0.026),
-        MATS.yellowHazard
-    );
-
-    const bossRing = new THREE.Mesh(
-        createBossRingGeometry(THREE, 0.042, 0.022, 0.042),
-        alloyMat
-    );
-    bossRing.position.set(0, 0.12, 0);
-
-    const hitSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 12, 12),
-        new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitSphere.position.y = 0.12;
-    hitSphere.userData = { dragType: 'lp', lpIndex };
-
-    group.add(basePlate, weldBead, cheekPlate, bossRing, hitSphere);
-    group.traverse(m => { if (m.isMesh && m.visible) m.castShadow = true; });
-    return group;
+    return buildForgedPadeyeGroup(lpIndex, deps);
 }

@@ -1,4 +1,5 @@
-// @purpose: Cập nhật động học quay toa, nâng cần, xi-lanh thủy lực, xe con cầu trục và 4 nhánh cáp tời bám theo vị trí móc cẩu tách từ scene.js
+// @purpose: Cập nhật động học quay toa, nâng cần, xi-lanh thủy lực, xe con cầu trục, puly móc cẩu quay theo ΔhookY và 4 nhánh cáp tời bám theo vị trí móc cẩu
+import { updateHookBlockMechanicalKinematics } from '../../graphics/rigging/HookBlockLatchAndMasterLinkRig.js';
 
 // Updates the 3D Crane Boom / Trolley & 4-Part Hoist Ropes to dynamically track `phy.hookPos`
 export function updateCraneKinematics(deps) {
@@ -18,6 +19,8 @@ export function updateCraneKinematics(deps) {
   const ropeTopOffset = 0.54; // Top of hook block sheaves relative to hookPos
   const upAxis = new THREE.Vector3(0, 1, 0);
   const invHookQuat = hookAssemblyGroup.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const upperTensionT = Array.isArray(phy?.cables) ? phy.cables.reduce((s, c) => s + ((c && !c.broken && (c.role === 'upper' || (deps.state?.beamType === 'none' && c.role === 'leg'))) ? (Number(c.tensionT) || 0) : 0), 0) : null;
+  updateHookBlockMechanicalKinematics(hookAssemblyGroup, { hookY: hookNow?.y, upperTensionT, hasSubLinks: (deps.state?.numLegs || 4) >= 3 && deps.state?.beamType === 'none' });
 
   const updateHoistFalls = (topY) => {
     // Sheave crown (hook-local) -> suspension point (hook-local): the falls
