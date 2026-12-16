@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 03:52 [feat] v9.3 Studio Cinema Demo: Dao dien 6 phong cach Random, DNA hien truong 4 truc, 360 Raycast chong che khuat & khop Beat <=25ms
+- Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit trước đó: 7a1fa70
+- File: src/core/demo/DemoSceneDnaScanner.js,src/core/demo/StudioDirectorArchetypes.js,src/ui/demo/studio/LiveMechanicalAnchorResolver.js,src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js,src/ui/demo/studio/StudioCameraRigMovements.js,src/ui/demo/studio/BeatSyncedShotSequencer.js,src/ui/demo/choreography/DemoBeatCinemaDirector.js,src/ui/demo/choreography/DemoPrewarmAndAntiCull.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoHudOverlay.js,src/rigging/SlingStaticDrawCache.js
+
 ## 2026-12-17 00:00 [feat] v9.3: Chuoi khoi luong thuc te, quan tinh toi/khi dong hoc, va cham bien dang deo & phan ung khung gam da vat the
 - Nhánh: feat/safelift3d-v9-3-hyper-realistic-mass-impact-physics | Commit trước đó: 4dcacb8
 - File: src/core/RealisticMassAndLoadChainPolicy.js,src/core/AerodynamicDragAndHoistInertiaSolver.js,src/core/PlasticImpactRestitutionModel.js,src/graphics/DirectionalImpactDentHelper.js,src/rigging/CascadeSnapAndSwingDynamics.js,src/rigging/HeavyDropChassisShockSolver.js,src/ui/FailureLabContrastPresets.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 08:19 [feat] SafeLift3D v7.2: Trait-Driven Port SOP Choreography (EntityTraitRegistry, PortSopChoreographyCompiler, DemoActuatorInterpolator, 5 CC0 Mechanical Audio Cues, 6-Shot DemoShotGrammar, TraitDrivenDemoRunner, 10 SOP combos test 8/8 + npm run test:aaa 4/4 PASS 0 vi pham, 0 LOCK touch)
 - Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 160339e
 - File: src/core/demo/EntityTraitRegistry.js, src/core/demo/PortSopChoreographyCompiler.js, src/ui/demo/choreography/DemoActuatorInterpolator.js, src/ui/demo/choreography/DemoMechanicalAudioCues.js, src/ui/demo/choreography/DemoShotGrammar.js, src/ui/demo/choreography/TraitDrivenDemoRunner.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoCameraRig.js, src/ui/demo/DemoHudOverlay.js, test/v72_trait_driven_port_demo_choreography.test.js
-
-## 2026-12-15 01:43 [fix] SafeLift3D v7.1.1: Triet tieu 5 loi 3D/vat ly that tu AAA Watchdog (CoG -Y, Trailer/Tipper floor clamp + pitch guard, CableArcLengthGuard 1-chieu, xoa double-render/PMREM Demo 2 xe) -> npm run test:aaa 4/4 PASS 0 vi pham, auto_verify 5/5 xanh, 0 cham LOCK
-- Nhánh: feat/safelift3d-v7-1-aaa-watchdog-test-audit | Commit trước đó: b239cd4
-- File: src/rigging/CableArcLengthGuard.js, src/graphics/CoGGizmoHelper.js, src/graphics/TrailerSuspensionVisualRig.js, src/graphics/MeshPenetrationGuard.js, src/rigging/TransportMultibodyPhysics.js, src/sim/rigging/draw_update.js, src/graphics/TransportRigBuilder.js, src/graphics/TrailerTwistlockVisuals.js, src/graphics/SceneRenderer.js, e2e/aaa_visual_physics_watchdog.spec.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_
