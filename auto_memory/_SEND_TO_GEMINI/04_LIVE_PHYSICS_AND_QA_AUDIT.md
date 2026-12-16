@@ -1,14 +1,14 @@
 # 04 — KẾT QUẢ KIỂM ĐỊNH VẬT LÝ, HIỆU NĂNG & QA ĐANG CÒN HIỆU LỰC TRÊN HEAD
-> **Xuất tự động:** 2026-12-16 17:37 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `a0ff517` | **`[LOCK-01..06]` diff:** `0 file`
+> **Xuất tự động:** 2026-12-16 17:38 | **Nhánh:** `feat/safelift3d-v9-1-iso-datum-physics` | **HEAD:** `c4daa64` | **`[LOCK-01..06]` diff:** `0 file`
 
 ## 1. Báo cáo Cổng Vật Lý & Hiệu Năng Headless (`auto_memory/physics_report.md`)
-<!-- physics-gate: status=PASS commit=697bc3d+dirty generated=2026-12-16T10:10:51.219Z -->
+<!-- physics-gate: status=PASS commit=c4daa64 generated=2026-12-16T10:38:18.158Z -->
 # BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D (`npm run test:physics`)
 
-- **Commit:** `697bc3d+dirty` · **Trạng thái cổng:** **✅ PASS**
-- **Ngày xuất:** 2026-12-16T10:10:51.219Z · **Tổng thời gian:** `33.92 s`
+- **Commit:** `c4daa64` · **Trạng thái cổng:** **✅ PASS**
+- **Ngày xuất:** 2026-12-16T10:38:18.158Z · **Tổng thời gian:** `34.56 s`
 - **Máy đo:** `Intel(R) Core(TM) Ultra 5 225H` (14 luồng) · **Power plan:** `Balanced` · **Nguồn điện:** `AC (cắm sạc)` · Node `v24.14.0`
-- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.287` (giới hạn `<= 1.3`) · **CV p95:** `9.6%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 2.992 ms)
+- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.24` (giới hạn `<= 1.3`) · **CV p95:** `5.9%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 2.688 ms)
 - **Bộ đếm:** `0` lần INCONCLUSIVE liên tiếp trên commit này (giới hạn 3)
 
 ## 1. Cổng chức năng
@@ -18,30 +18,30 @@
 
 ## 2. Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60 s, substeps = 8, ngưỡng `<= 4 ms/frame` — KHÔNG ĐỔI)
 - **Cảnh:** `31` bodies, `8` joints — 2 trailers + 2 tractors + H-Beam + 6 XPBD cables + 20 shattered crate planks + 2 stacked containers
-- **Kết luận:** **PASS** · trung vị p95 = `3.185 ms` — trung vị p95 3.185 ms <= 4 ms
+- **Kết luận:** **PASS** · trung vị p95 = `3.428 ms` — trung vị p95 3.428 ms <= 4 ms
 
 | Lượt | p50 (ms) | p95 (ms) | max (ms) | calib | CPU app khác (%) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 1.699 | 3.441 | 6.862 | 1.151 | 12.4 |
-| 2 | 1.551 | 3.185 | 4.141 | 1.441 | 12.6 |
-| 3 | 1.593 | 3.119 | 4.456 | 1.287 | 4.3 |
-| 4 | 1.563 | 3.648 | 4.648 | 1.287 | 3.1 |
-| 5 | 1.611 | 2.835 | 4.523 | 1.087 | 7.5 |
+| 1 | 1.576 | 3.451 | 4.766 | 1.119 | 11.5 |
+| 2 | 1.56 | 3.001 | 4.358 | 1.517 | 3.3 |
+| 3 | 1.558 | 3.428 | 4.85 | 1.189 | 4.7 |
+| 4 | 1.6 | 3.482 | 4.903 | 1.24 | 9.5 |
+| 5 | 1.528 | 3.37 | 5.024 | 1.255 | 4.7 |
 
 - **Chromium 1920×1080:** không thuộc `test:physics`. Đo riêng bằng `npm run test:perf:browser` trước khi merge (chế độ theo dõi, không chặn; baseline hiện tại `avg 52.2 FPS / p5 29.9 FPS`) → kết quả tại `auto_memory/perf_browser_report.md`.
 
 ## 3. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
 | Bài kiểm chứng giải tích | Kết quả | Thời gian |
 | :--- | :---: | :---: |
-| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 149 ms |
-| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 87 ms |
-| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 60 ms |
+| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 152 ms |
+| L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 95 ms |
+| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 56 ms |
 | L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 13 ms |
-| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 60 ms |
-| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 37 ms |
+| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 59 ms |
+| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 38 ms |
 | L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 27 ms |
-| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 35 ms |
-| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 39 ms |
+| L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 34 ms |
+| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 40 ms |
 
 ## 4. Lệnh tái hiện 1 chạm (`npm run replay <id>`)
 | Case ID | Mô tả kịch bản |
@@ -104,9 +104,9 @@ Toàn bộ 6 Luật Bất Biến AAA (`Zero-Gap`, `Zero-Clipping/Floor`, `Cable 
 | **SEALED_HOLDOUT_V82** | 24 | 18 | 6 | 5 (249) | 0 (0) | 2 (34) | 0 (0) |
 
 <!-- V90_HEAD_COMPARE:START -->
-## 5. Đối chiếu Chaos Fuzzer trên HEAD `v9.1-step3` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
+## 5. Đối chiếu Chaos Fuzzer trên HEAD `c4daa64` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
 
-- **Commit đo:** `v9.1-step3` (src/ sạch) · **Ngày:** 2026-12-16T10:26:59.212Z · **Lượt HEAD:** `V91_STEP3_P1` + chạy lại `V91_STEP3_P2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
+- **Commit đo:** `c4daa64` (src/ sạch) · **Ngày:** 2026-12-16T10:38:18.267Z · **Lượt HEAD:** `V91_STEP3_P1` + chạy lại `V91_STEP3_P2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
 - **Tổng hợp:** FINAL_V82 `21/24` PASS (U1: 2 seed/140 mẫu · U3: 2 seed/32 mẫu) → HEAD `24/24` PASS (U1: 0 seed/0 mẫu · U3: 0 seed/0 mẫu)
 - **Đổi trạng thái:** #3 🟢 đỏ→xanh, #17 🟢 đỏ→xanh, #22 🟢 đỏ→xanh
 - **Tất định HEAD (chạy 2 lần):** 0/24 seed lệch

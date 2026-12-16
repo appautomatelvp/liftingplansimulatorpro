@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 17:37 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: a0ff517 chore: AI Starter Kit Pro V9.9.0 (9 minutes ago)
+Cập nhật: 2026-12-16 17:38 | Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit cuối: c4daa64 feat(v9.1): upgrade Pairwise L3.2 to 55/55 real Rapier3D cases & achieve 24/24 Chaos Fuzzer PASS (47 seconds ago)
 Tổng: 867 file, 189217 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)

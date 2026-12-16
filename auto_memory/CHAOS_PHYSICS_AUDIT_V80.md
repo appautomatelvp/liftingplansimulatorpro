@@ -89,9 +89,9 @@
 | #224 | 22G1 | Bridle_Sling | none | `wind_gust_eccentric_cog` | ✅ PASS | 0 | 0 | 0 | 0 | — | — |
 
 <!-- V90_HEAD_COMPARE:START -->
-## 5. Đối chiếu Chaos Fuzzer trên HEAD `v9.1-step3` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
+## 5. Đối chiếu Chaos Fuzzer trên HEAD `c4daa64` với `FINAL_V82` (Pha 0.2 Bước 1 — CHƯA sửa gì)
 
-- **Commit đo:** `v9.1-step3` (src/ sạch) · **Ngày:** 2026-12-16T10:26:59.212Z · **Lượt HEAD:** `V91_STEP3_P1` + chạy lại `V91_STEP3_P2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
+- **Commit đo:** `c4daa64` (src/ sạch) · **Ngày:** 2026-12-16T10:38:18.267Z · **Lượt HEAD:** `V91_STEP3_P1` + chạy lại `V91_STEP3_P2` · Oracle/Fuzzer & ngưỡng: KHÔNG đổi
 - **Tổng hợp:** FINAL_V82 `21/24` PASS (U1: 2 seed/140 mẫu · U3: 2 seed/32 mẫu) → HEAD `24/24` PASS (U1: 0 seed/0 mẫu · U3: 0 seed/0 mẫu)
 - **Đổi trạng thái:** #3 🟢 đỏ→xanh, #17 🟢 đỏ→xanh, #22 🟢 đỏ→xanh
 - **Tất định HEAD (chạy 2 lần):** 0/24 seed lệch
