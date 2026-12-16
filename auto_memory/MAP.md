@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:14 | Nhánh: feat/safelift3d-v8-8-fullwidth-ux-stencil-story | Commit cuối: 0b7506b feat(v8.8): Full-Viewport Industrial UX, 6-Family Instant STS Showcase, Human-First Cai Mep Story & Painted-On 3D Stencil (2 minutes ago)
+Cập nhật: 2026-12-16 09:39 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 411cf79 Merge feat/safelift3d-v8-8-fullwidth-ux-stencil-story into main (SafeLift3D v8.8) (25 minutes ago)
 Tổng: 834 file, 167062 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
