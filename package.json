@@ -17,6 +17,7 @@
     "test:aaa": "node -e \"require('fs').rmSync('test-results/aaa_shards',{recursive:true,force:true})\" && vitest run --reporter=./scripts/vitest_progress_reporter.mjs test/aaa_mechanics_ground_truth.test.js test/v70_aaa_autonomous_multibody_and_random_seeds.test.js && playwright test e2e/aaa_visual_physics_watchdog.spec.js --project=fhd-1080p",
     "test:physics": "node scripts/run_physics_gate.mjs",
     "test:perf:browser": "node scripts/run_perf_browser.mjs",
+    "test:chaos": "vitest run --config test/chaos/vitest.chaos.config.mjs",
     "perf:baseline": "node scripts/perf/perf_env_probe.mjs --record-baseline",
     "replay": "node scripts/replay_physics_case.mjs",
     "new:physics-feature": "node scripts/new_physics_feature.mjs",

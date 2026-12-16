@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 12:47 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: cf62db8 docs(perf-gate): bao cao test:physics PASS tren c5c5693 (cong moi), AAA 0 vi pham, Chromium theo doi 44.7 FPS (xau hon baseline 52.2) (22 seconds ago)
-Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-16 13:33 | Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit cuối: 65ec52b docs: auto_log pha 0.1b + 0.2 buoc 1 (46 minutes ago)
+Tổng: 853 file, 168656 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
 - app/index.html (2885 dòng)
@@ -123,7 +123,7 @@ Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `gallery/index.html` | 37 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
-| `package.json` | 49 |  |
+| `package.json` | 50 |  |
 | `playwright.auth.config.js` | 28 |  |
 | `playwright.config.js` | 49 | Cấu hình Playwright tối ưu Intel Arc GPU (Local 4 workers song song @ 1920x1080) & fallback SwiftShader an toàn cho CI |
 | `postcss.config.js` | 6 |  |
@@ -821,6 +821,8 @@ Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/cargo_labels.test.js` | 63 |  |
 | `test/catalog_client.test.js` | 94 |  |
 | `test/chain_interlock_and_whip_ccd.test.js` | 158 | Kiểm chứng công thức lồng vòng xuyên lỗ rỗng 0mm xuyên (Hook→Master→Coupling→Xích), làm mượt xích chùng Laplacian+Resampling & CCD cáp đứt hình Hộp + Hình Trụ (Pressure Vessel 19.75m) |
+| `test/chaos/fleet_pair_static_audit_full.chaos.mjs` | 24 | Fleet-Pair Static Audit BẢN ĐẦY ĐỦ (npm run test:chaos): 142 cặp × MỌI hàng đại diện hợp lệ (20ft, 40ft, 45ft, tank, flat rack), đặt yên 10 s + giảm xóc 3-DOF, xuyên <= 12 mm, không NaN, không trôi |
+| `test/chaos/vitest.chaos.config.mjs` | 14 | Cấu hình Vitest riêng cho bộ test:chaos (bộ kiểm dài, không chạy trong npm test/auto_verify mặc định): chỉ nhận file test/chaos/**/*.chaos.mjs |
 | `test/cms_data.test.js` | 187 |  |
 | `test/cog_gizmo_drag.test.js` | 131 |  |
 | `test/cog_tilt_stability.test.js` | 231 |  |
@@ -864,11 +866,13 @@ Tổng: 849 file, 168471 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_destruction.test.js` | 69 |  |
 | `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |
 | `test/physics_truth/helpers/covering_array_gen.js` | 119 | Bộ sinh Pairwise Covering-Array (2-wise IPO tham lam) tất định theo Mulberry32 và tập Holdout cố định cho tầng L3 Physics Truth |
+| `test/physics_truth/helpers/fleet_pair_audit.js` | 125 | Lõi Fleet-Pair Static Audit (headless, bước cố định 1/60 s): liệt kê 142 cặp đầu kéo × rơ-moóc tương thích, gắn hàng đại diện, dựng collider đúng đường production (TransportMultibodyPhysics + ProductionColliderBuilder), đặt yên + giảm xóc 3-DOF và đo xuyên mọi cặp thân rắn |
 | `test/physics_truth/helpers/truth_harness.js` | 180 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
 | `test/physics_truth/l0_analytical_benchmarks.test.js` | 208 | Tầng L0 Physics Truth — 9 benchmark giải tích thuần SI (rơi tự do, con lắc, mặt nghiêng khô/ướt, va chạm, bảo toàn năng lượng, cáp tĩnh/chùng/đứt/tách xích) chạy Headless Node |
 | `test/physics_truth/l1_component_contacts.test.js` | 203 | Tầng L1 Physics Truth — Ma trận tiếp xúc từng cặp tài sản thật (Container×Floor, Container×Trailer 4-gù/1-gù, FlatRack×OOG, Beam×Container, Crate×Floor, Pipe×Floor) & Stack 3 Container 10s |
 | `test/physics_truth/l1_production_bridge.test.js` | 213 | Tầng L1 Production-Path (Pha 5B.2) — 6 kịch bản 10s dùng chung ProductionColliderBuilder + RiggingMultibodyBridge phơi bày trung thực cụm lỗi AAA-U1 trên Headless Node |
 | `test/physics_truth/l2_chassis_landing_interaction.test.js` | 178 | Kiểm chứng định lượng L2 cho SafeLift3D v8.3 (Hạ bãi đất 4 pha vs Rơ-moóc xương 7 pha, trễ 2-DOF Headblock↔Container >0.05s, Over-Travel Slack-Off >=35mm, Landing Pin, nhún 2 giai đoạn & rebound +6..20mm bánh Y=0) |
+| `test/physics_truth/l2_fleet_pair_static_audit_quick.test.js` | 21 | Fleet-Pair Static Audit BẢN RÚT GỌN (chạy trong test:physics, < 60 s): 142 cặp đầu kéo × rơ-moóc tương thích × 1 hàng đại diện, đặt yên 10 s + giảm xóc 3-DOF, xuyên <= 12 mm, không NaN, không trôi — PHẢI ĐỎ trước khi sửa src/ |
 | `test/physics_truth/l2_scenario_replay.test.js` | 147 | Tầng L2 Physics Truth — Tái lập tất định 4 kịch bản sự cố thực tế từ Pha 0 (Seed #8 UFO gù khóa, Seed #9 pipe treo lơ lửng, Seed #20 FlatRack×OOG, Seed #21/23 xuyên moóc) |
 | `test/physics_truth/l3_covering_array_fuzz.test.js` | 143 | Tầng L3 Physics Truth — Pairwise Covering-Array (phủ 100% cặp {cargo, beam, context, chaosAction, env}) + Tập Holdout cố định chạy Headless Node |
 | `test/physics_truth/l4_metamorphic_determinism.test.js` | 125 | Tầng L4 Physics Truth — 4 tính chất Metamorphic & Determinism (đối xứng xoay X↔Z, bất biến khối lượng rơi tự do, lặp cùng seed trùng từng khung, hội tụ bước thời gian h vs h/2) |
