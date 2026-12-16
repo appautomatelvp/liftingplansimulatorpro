@@ -109,7 +109,7 @@ export {
   slingPathPoints
 } from './DrapedRopePathSolver.js';
 export {
-  getEn818ChainSpec,
+  getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
   smoothAndResampleChainPolyline,

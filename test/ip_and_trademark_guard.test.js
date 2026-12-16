@@ -58,6 +58,37 @@ describe('SafeLift3D 3.0 IP, Trademark, Legal Disclaimer & Community Free Guard'
     expect(riskSrc).toContain('renderDisclaimerHtml');
   });
 
+  it('contains zero copyrighted standard references across unlocked src, public SEO, and HTML entrypoints', () => {
+    const COPYRIGHTED_STD_RE = /\b(ASME|BTH-?1|ISO\s*3874|DNV|EN\s*(13155|1492|12195|818)|OSHA|LEEA|FEM\s*1\.001|CMAA|BS\s*7121|WSTDA|IMCA|CIRIA)\b/i;
+    const ALLOWED_PREFIXES = [
+      'src/core/standards/',
+      'src/core/CraneLoadChartEngine.js',
+      'src/core/GroundPressureEngine.js',
+      'src/core/physics-world/Units.js',
+      'src/seo/mini_tools_engine.js',
+      'src/core/NeutralStandardsLabels.js'
+    ];
+    const scanRoots = ['src', 'app', 'academy', 'vi', 'tools', 'gallery'];
+    const exts = new Set(['.js', '.mjs', '.html', '.css', '.json']);
+    const collected = ['index.html', 'public/llms.txt'];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(path.resolve(dir), { withFileTypes: true })) {
+        const rel = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(rel);
+        else if (exts.has(path.extname(entry.name))) collected.push(rel);
+      }
+    };
+    scanRoots.forEach(walk);
+    const hits = [];
+    for (const rel of collected) {
+      if (ALLOWED_PREFIXES.some((p) => rel.startsWith(p))) continue;
+      const text = fs.readFileSync(path.resolve(rel), 'utf8');
+      const m = text.match(COPYRIGHTED_STD_RE);
+      if (m) hits.push(`${rel}: matched "${m[0]}"`);
+    }
+    expect(hits, `Copyrighted standard leak found:\n${hits.join('\n')}`).toEqual([]);
+  });
+
   it('opens core 3D features free for community while reserving B2B Enterprise features', () => {
     const doc = normalizeTierEntitlementsDoc({ tiers: createDefaultTierMatrix() });
     const freeTier = evaluateUserEntitlements({ profile: { tier: 'free', role: 'user', status: 'active' }, tierMatrix: doc });

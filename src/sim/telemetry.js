@@ -833,7 +833,7 @@
                         + (rg.topology ? ` · ${rg.topology}` : '')
                         + (rg.minAngleDeg != null ? ` · α<sub>min</sub> ${rg.minAngleDeg.toFixed(0)}°` : '');
                 }
-                const skewNoticeEl = document.getElementById('v-rig-dnv');
+                const skewNoticeEl = document.getElementById('v-rig-skew');
                 if (skewNoticeEl) {
                     skewNoticeEl.textContent = rg.skewNotice || '';
                     skewNoticeEl.classList.toggle('hidden', !rg.skewNotice);

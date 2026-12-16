@@ -17,7 +17,7 @@ function disposeTree(obj) {
 
 function buildBrokenChainHalfLink(diaM = 0.018) {
   const g = new THREE.Group(); g.name = 'BrokenChainHalfLink';
-  // True 1:1 EN 818 chain link proportions (wireR = 0.5*d, pitch = 3.0*d, outerW = 3.35*d)
+  // True 1:1 short-link chain proportions (wireR = 0.5*d, pitch = 3.0*d, outerW = 3.35*d)
   const wireR = Math.max(0.008, Math.min(0.018, diaM * 0.52));
   const halfLen = diaM * 1.50, halfW = diaM * 1.15;
   const pts = [

@@ -1,12 +1,12 @@
-// @purpose: Toán học lồng móc vòng-qua-lỗ 0mm xuyên thép (P_B = P_barA + (a_B - r_A)*u), xòe cung đáy Master Link, chuẩn EN 818-2, làm mượt đường xích chùng 2 lượt & Parallel Transport 0°/90°
+// @purpose: Toán học lồng móc vòng-qua-lỗ 0mm xuyên thép (P_B = P_barA + (a_B - r_A)*u), xòe cung đáy Master Link, xích mắt ngắn 3d/1.35d, làm mượt đường xích chùng 2 lượt & Parallel Transport 0°/90°
 
 /**
- * EN 818-2 short-link lifting chain geometry normalized to stock bar diameter `d` (meters).
+ * Short-link lifting chain geometry normalized to stock bar diameter `d` (meters).
  * - innerLen   = 3.0 * d  (exact recursive ring-to-ring pitch: (a+r) + (a-r) = 2a = innerLen)
  * - innerWidth = 1.35 * d
  * - outerLen   = 5.0 * d
  */
-export function getEn818ChainSpec(d = 0.016) {
+export function getShortLinkChainSpec(d = 0.016) {
   const barDia = Math.max(0.006, Number(d) || 0.016);
   const tubeRadius = barDia * 0.5;
   const innerLen = 3.0 * barDia;

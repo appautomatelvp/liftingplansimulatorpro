@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-16 09:56 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 88932a6 refactor(v8.9): step 8 - unify educational simulation disclaimer (2 minutes ago)
+Cập nhật: 2026-12-16 09:56 | Nhánh: feat/safelift3d-v8-9-ip-clean-and-slim | Commit cuối: 5cb0a15 chore(v8.9): remove unused third-party bus.obj and mtl (11 seconds ago)
 Tổng: 835 file, 167115 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## ⚠️ Cần tách (quá 300 dòng)
