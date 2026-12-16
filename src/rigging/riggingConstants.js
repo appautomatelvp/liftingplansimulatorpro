@@ -1,5 +1,5 @@
 // src/rigging/riggingConstants.js
-// ASME B30.9 / B30.26 / DNV-ST-N001 Constants
+// Reference Lifting Mechanics Constants
 
 export const TOPOLOGY = Object.freeze({
   DIRECT_HOOK:    'Direct_Hook',
@@ -14,7 +14,7 @@ export const HITCH = Object.freeze({
   BASKET_90:   { id: 'Basket_90deg', wllFactor: 2.0 },
 });
 
-// Shackle side-load derating (ASME B30.26)
+// Shackle side-load derating (Reference Mechanics)
 // angle in degrees from vertical pin axis
 export const SHACKLE_DERATING = Object.freeze({
   BOW: [
@@ -29,13 +29,13 @@ export const SHACKLE_DERATING = Object.freeze({
   ],
 });
 
-// Sling angle alarm thresholds (ASME B30.9 §4)
+// Sling angle alarm thresholds (Reference Mechanics)
 export const ANGLE_THRESHOLDS = Object.freeze({
   SAFE_MIN:    45,  // deg — below this: WARNING
   CRITICAL_MAX: 30, // deg — below this: CRITICAL (lift prohibited)
 });
 
-// DNV-ST-N001 §9 — 4-leg statically indeterminate skew load
+// 4-leg statically indeterminate skew load reference
 export const DNV_4LEG = Object.freeze({
   SKL_MIN: 1.25,
   SKL_MAX: 1.50,
@@ -45,14 +45,14 @@ export const DNV_4LEG = Object.freeze({
   PASSIVE_DIAGONAL: [1, 3],
 });
 
-// 3-Zone alarm engine (ASME B30.9)
+// 3-Zone alarm engine (Reference Mechanics)
 export const ZONE = Object.freeze({
   SAFE:        1,  // T <= SWL_effective
   OVERLOAD:    2,  // SWL_effective < T < MBL
   SNAP:        3,  // T >= MBL -> cascade failure
 });
 
-// Cascade failure shock multiplier (DNV-ST-N001)
+// Cascade failure shock multiplier (Dynamic Transfer Reference)
 export const CASCADE_SHOCK = 2.0;
 
 // Sub-stepping for high mass-ratio stability (Chaos Physics equivalent)
@@ -65,5 +65,5 @@ export const GRAVITY = 9.81; // m/s²
 // Standard conversion factor
 export const T_TO_KN = 9.80665;
 
-// Manufacturing length tolerance per DNV §9.5.3 (+-0.25% of nominal)
+// Manufacturing length tolerance (+-0.25% of nominal)
 export const LENGTH_TOLERANCE_RATIO = 0.0025;

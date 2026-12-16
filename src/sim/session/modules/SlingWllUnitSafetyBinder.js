@@ -1,4 +1,4 @@
-// @purpose: Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ chuẩn an toàn ASME
+// @purpose: Gắn sự kiện tải WLL, đường kính cáp, chuyển đổi hệ đo Metric/Imperial và bộ cấu hình an toàn tham khảo
 export function bindSlingWllUnitSafetyControls(deps) {
     const {
         CAE, state, computeRiggingMassBreakdown, syncSlingSlidersFromState,
@@ -97,7 +97,7 @@ export function bindSlingWllUnitSafetyControls(deps) {
     const btnUnitPanel = document.getElementById('btn-unit-toggle-panel');
     if (btnUnitPanel) btnUnitPanel.addEventListener('click', toggleUnitSystem);
 
-    // 7. Safety Presets (ASME B30.9 Minimum Safe vs Absolute Safe)
+    // 7. Safety Presets (Minimum Safe vs Absolute Safe)
     const btnRigMinSafe = document.getElementById('btn-rig-min-safe');
     if (btnRigMinSafe) btnRigMinSafe.addEventListener('click', applyMinSafeRiggingPreset);
     const btnRigIdealSafe = document.getElementById('btn-rig-ideal-safe');

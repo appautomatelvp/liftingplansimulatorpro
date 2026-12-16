@@ -180,7 +180,7 @@
                 horizU = Math.max(0.35, Math.hypot(spanX / 2, spanZ / 2));
             }
 
-            // Working pull-angle band β = 40–55° from horizontal (ASME allows ≥30°).
+            // Working pull-angle band β = 40–55° from horizontal (minimum allowed ≥30°).
             // Min length at β=40°; preferred / ideal length at β=50° (even metres).
             const cos40 = Math.cos(40 * Math.PI / 180);
             const cos50 = Math.cos(50 * Math.PI / 180);

@@ -413,7 +413,7 @@
             if (txt && message) txt.textContent = message;
             if (pct) pct.textContent = Math.round(percent) + '%';
             if (stream) {
-                const lanes = ['sys://physics', 'xpbd-solver', 'rigging-catalog', 'asme-compliance', 'viewport'];
+                const lanes = ['sys://physics', 'xpbd-solver', 'rigging-catalog', 'safety-reference', 'viewport'];
                 const idx = Math.min(lanes.length - 1, Math.floor((percent / 100) * lanes.length));
                 stream.textContent = lanes.slice(0, idx + 1).join(' · ');
             }

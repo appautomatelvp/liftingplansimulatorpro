@@ -1,8 +1,8 @@
 /**
  * ============================================================================
  * STANDARDIZED RIGGING & LIFTING DICTIONARY (RiggingDictionary.js)
- * Bilingual Industry Terminology (English - Vietnamese) & Canonical 3D Mesh Names
- * Standards: ASME B30.9, ASME B30.20, ASME B30.26, ASME P30.1, ISO 668, ISO 3874
+ * Reference Terminology (English - Vietnamese) & Canonical 3D Mesh Names
+ * Reference Scope: Slings, Below-the-Hook Gear, Rigging Hardware, ISO 668 Containers
  * ============================================================================
  */
 
@@ -87,7 +87,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Pressure Vessel',
             vi: 'Bồn áp lực',
             label: 'Pressure Vessel — Bồn áp lực',
-            sub: 'ASME Section VIII Cylindrical Process Vessel on Saddles'
+            sub: 'Cylindrical Process Vessel on Saddles'
         },
         wind_turbine_nacelle: {
             id: 'wind_nacelle',
@@ -269,7 +269,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Synthetic Web Sling',
             vi: 'Dây cáp vải bản dẹt (Polyester)',
             label: 'Synthetic Web Sling — Dây cáp vải bản dẹt',
-            sub: 'EN 1492-1 Flat Woven Polyester Webbing Sling with Reinforced Eyes'
+            sub: 'Color-Coded Flat Woven Polyester Webbing Sling with Reinforced Eyes'
         },
         round_sling: {
             id: 'round_sling',
@@ -277,7 +277,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Round Sling',
             vi: 'Dây cáp vải bản tròn',
             label: 'Round Sling — Dây cáp vải bản tròn',
-            sub: 'EN 1492-2 Endless High-Tenacity Polyester/HMPE Tubular Round Sling'
+            sub: 'Endless High-Tenacity Polyester/HMPE Tubular Round Sling'
         },
         grommet_sling: {
             id: 'grommet',
@@ -285,7 +285,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Grommet Sling',
             vi: 'Cáp thép vòng tròn khép kín',
             label: 'Grommet Sling — Cáp thép vòng tròn khép kín',
-            sub: 'IMCA M 179 Endless Cable-Laid Heavy Lift Wire Rope Grommet'
+            sub: 'Endless Cable-Laid Heavy Lift Wire Rope Grommet'
         },
         bridle_sling: {
             id: 'bridle',
@@ -293,7 +293,7 @@ export const RIGGING_DICTIONARY = {
             en: 'Bridle Sling (2-Leg, 3-Leg, 4-Leg)',
             vi: 'Chùm cáp / Xích đa nhánh (2 nhánh, 3 nhánh, 4 nhánh)',
             label: 'Bridle Sling (2-Leg, 3-Leg, 4-Leg) — Chùm cáp đa nhánh',
-            sub: 'ASME B30.9 Multi-Leg Bridle Assembly Collected at Oblong Master Link'
+            sub: 'Multi-Leg Bridle Assembly Collected at Oblong Master Link'
         },
         tagline: {
             id: 'tagline',
@@ -329,7 +329,7 @@ export const RIGGING_DICTIONARY = {
             en: 'ISO Container Spreader',
             vi: 'Khung chụp cẩu Container (Twistlocks)',
             label: 'ISO Container Spreader — Khung chụp cẩu Container',
-            sub: 'ISO 3874 Telescopic Spreader Frame with 4 Automatic Twistlocks & Flippers'
+            sub: 'Telescopic Spreader Frame with 4 Automatic Twistlocks & Flippers'
         },
         cascaded_spreader_system: {
             id: 'cascaded',

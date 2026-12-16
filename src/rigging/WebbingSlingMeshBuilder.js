@@ -1,4 +1,4 @@
-// @purpose: Dựng lưới 3D liền mạch chuẩn EN 1492-1 cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng
+// @purpose: Dựng lưới 3D liền mạch cho cáp bẹ dẹt 2 lớp (Webbing Sling), đầu khuyên thuôn bọc bạt chống mài mòn, chỉ may chữ X/zig-zag và tem xanh/trắng
 import { computeWebSlingVisualSize } from './SlingPerfHelper.js';
 
 // 10-point rounded-rectangle 2-ply fabric cross-section (unit width X = ±0.5, thickness Z = ±0.5)
@@ -177,7 +177,7 @@ export function createEn1492WebEyeGroup(THREE, MATS) {
   const g = new THREE.Group();
   g.name = 'Synthetic_Web_Eye_Sleeve';
 
-  // Pinched half-width folded becket eye (EN 1492-1): flat 2-ply ribbon arch narrowed at the eye
+  // Pinched half-width folded becket eye: flat 2-ply ribbon arch narrowed at the eye
   const eyeCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.015, 0.112, 0),
     new THREE.Vector3(-0.029, 0.056, 0),
@@ -226,7 +226,7 @@ export function createEn1492WebEyeGroup(THREE, MATS) {
   addStitch(0.028, 0.0024, 0.126, -0.55);
   addStitch(0.028, 0.0024, 0.148,  0.55);
 
-  // Folded blue/white industrial EN 1492-1 specification safety tag near eye neck
+  // Folded blue/white industrial specification safety tag near eye neck
   const tagBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.85, metalness: 0.0 });
   const tagWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.88, metalness: 0.0 });
   const tagCover = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.058, 0.0026), tagBlue);

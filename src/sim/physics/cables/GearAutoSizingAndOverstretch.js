@@ -52,7 +52,7 @@ export function evenMm(x, lo = 8) {
     return evenTon(x, lo);
 }
 
-/** Design SF: wire/chain/grommet = 5, synthetic web/round = 7 (ASME B30.9). */
+/** Design SF: wire/chain/grommet = 5, synthetic web/round = 7 (reference mechanics). */
 export function slingSafetyFactor(type) {
     const t = type || 'wire';
     return (t === 'web' || t === 'round_sling') ? 7 : 5;

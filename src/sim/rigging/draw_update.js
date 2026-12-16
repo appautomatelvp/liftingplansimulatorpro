@@ -600,7 +600,7 @@
                     seg.geometry = targetGeo;
                 }
                 seg.material = mat;
-                // Chain uses instanced oval links; continuous EN 1492-1 webbing uses seamless spline ribbon mesh
+                // Chain uses instanced oval links; continuous flat webbing uses seamless spline ribbon mesh
                 seg.visible = !chain && !useContinuousWeb;
                 const segLen = Math.max(0.001, pts[i].distanceTo(pts[i + 1]));
                 const tipDig = (!chain && (i === 0 || i === N - 1) && (showWireEye || showGrommetEye))
@@ -621,7 +621,7 @@
                 }
             }
 
-            // Interlocked Grade-80 / Grade-100 chain per EN 818-2 / ASME B30.9:
+            // Interlocked Grade-80 / Grade-100 chain link pitch p = 3d:
             // Center-to-center pitch under tension equals the inner link pitch p = 3d (48mm @ 16mm stock).
             // When taut, adjacent links rest metal-on-metal with ZERO air gap and zero penetration:
             // link i's top inner crown kisses link i+1's bottom inner crown snugly (tì vào nhau).

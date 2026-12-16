@@ -1,4 +1,4 @@
-// @purpose: Khởi tạo thư viện vật liệu PBR công nghiệp (nạp lười Lazy Getter cho vật liệu ít dùng) và vật liệu dây cẩu EN 1492 động theo WLL
+// @purpose: Khởi tạo thư viện vật liệu PBR công nghiệp (nạp lười Lazy Getter cho vật liệu ít dùng) và vật liệu dây cẩu mã màu động theo WLL
 import { defineLazyMaterials } from '../../graphics/pbr/LazyPBRRegistry.js';
 
 function createStsHazardStripeMaterial(THREE) {
@@ -151,7 +151,7 @@ export function initMaterials(deps) {
   });
 }
 
-// Resolves dynamic EN 1492 color-coded & PBR material for slings based on WLL
+// Resolves dynamic color-coded & PBR material for slings based on WLL
 export function getDynamicSlingMaterial(look = 'wire', wllT = 15.0, deps) {
   const { MATS, pbrFactory } = deps;
   const wll = Math.max(0.2, Number(wllT) || 15.0);

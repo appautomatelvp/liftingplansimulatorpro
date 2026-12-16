@@ -118,7 +118,7 @@ export function writeChainLinkInstanceMatrix(THREE, instances, idx, p0, p1, t, z
 export function computeWebSlingVisualSize(diaMm) {
   const d = Math.max(25, Number(diaMm) || 60);
   const rawM = d / 1000;
-  // Keep 1:1 scale up to 60mm (EN 1492-1 2T = 60mm), then use multi-ply taper up to ~115mm
+  // Keep 1:1 scale up to 60mm (2T webbing width = 60mm), then use multi-ply taper up to ~115mm
   // so 10T+ heavy straps (300mm nominal) stay sleek inside shackles rather than 30cm planks.
   const widthM = d <= 60
     ? Math.max(0.030, rawM)

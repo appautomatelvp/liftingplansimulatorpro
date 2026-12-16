@@ -1,9 +1,7 @@
 /**
  * ============================================================================
  * MODULE: ENGINEERING ANALYTICAL ENGINE (EngineeringEngine.js)
- * Standards: ASME B30.9 (Slings), ASME B30.20 (Below-the-Hook Devices),
- *            ASME B30.26 (Hardware), ISO 3874 (Container Handling),
- *            ISO 8686 / EN 13001 (Cranes - Design Principles & Loads)
+ * Universal Mechanics Reference: Slings, Below-the-Hook Devices, Hardware, Container Handling
  * ============================================================================
  */
 
@@ -12,21 +10,21 @@ export class EngineeringEngine {
     static AIR_DENSITY = 1.225; // kg/m^3 at 15°C sea level
 
     /**
-     * Standard safety factors by rigging component category (ASME B30.9 / B30.26 / B30.20).
+     * Reference design safety factors by rigging component category.
      */
     static SAFETY_FACTORS = {
-        wire_rope: 5.0,        // ASME B30.9-2
-        alloy_chain: 4.0,       // ASME B30.9-1 (Grade 80 / 100)
-        synthetic_web: 5.0,     // ASME B30.9-5
-        synthetic_round: 5.0,   // ASME B30.9-6
-        shackle_forged: 6.0,    // ASME B30.26 (Forged alloy bow shackles)
-        pad_eye: 4.0,           // AISC / ASME B30.20
-        spreader_beam: 3.0,     // ASME B30.20 Category B (Design Factor)
-        crane_load_chart: 1.18  // EN 13000 / ASME B30.5 (Tipping threshold factor: 85% stability limit)
+        wire_rope: 5.0,        // Wire rope sling reference SF
+        alloy_chain: 4.0,       // Alloy chain sling (Grade 80 / 100)
+        synthetic_web: 5.0,     // Synthetic web sling reference SF
+        synthetic_round: 5.0,   // Synthetic round sling reference SF
+        shackle_forged: 6.0,    // Forged alloy bow shackles
+        pad_eye: 4.0,           // Structural pad-eye reference SF
+        spreader_beam: 3.0,     // Below-the-hook spreader design factor
+        crane_load_chart: 1.18  // Tipping threshold factor (85% stability reference)
     };
 
     /**
-     * Safety Zones per ASME B30.9 and OSHA 1910.184 / 1926.251
+     * Reference Safety Zones
      */
     static SAFETY_ZONES = Object.freeze({
         SAFE: 'SAFE',
@@ -37,7 +35,7 @@ export class EngineeringEngine {
     /**
      * Standard Load Angle Factor (LAF) / Tension Factor (TF) matrix
      * Formula: LAF = 1 / sin(alpha)
-     * Hard-coded reference triggers per ASME B30.9
+     * Reference angle triggers
      */
     static LAF_REFERENCE_MATRIX = Object.freeze([
         { alphaDeg: 90, laf: 1.000, description: 'Ideal (90° vertical lift)' },
@@ -57,7 +55,7 @@ export class EngineeringEngine {
         if (!Number.isFinite(alphaDeg) || alphaDeg <= 0) return Infinity;
         const clampedAlpha = Math.min(90, Math.max(0.01, alphaDeg));
 
-        // Exact ASME standard angle matrix matches
+        // Exact standard reference angle matrix matches
         if (Math.abs(clampedAlpha - 90) < 1e-4) return 1.000;
         if (Math.abs(clampedAlpha - 60) < 1e-4) return 1.155;
         if (Math.abs(clampedAlpha - 45) < 1e-4) return 1.414;
@@ -83,14 +81,14 @@ export class EngineeringEngine {
     }
 
     /**
-     * Core Rigging Safety & Load Calculation Algorithm (ASME B30.9 / OSHA).
+     * Core Rigging Safety & Load Calculation Algorithm (Universal Mechanics Reference).
      * 
      * @param {Object} params
      * @param {number} params.grossWeight Total gross weight W (tonnes or kg)
      * @param {number} [params.nominalLegs=4] Number of lifting sling legs N
      * @param {number} [params.alphaDeg=60] Horizontal sling angle alpha in degrees
      * @param {number} [params.ratedWllPerLeg=15] Rated WLL per sling leg
-     * @param {boolean} [params.isRigidLoad=true] Rigidity assumption (4 legs -> N_eff=2 per ASME B30.9 note 1)
+     * @param {boolean} [params.isRigidLoad=true] Rigidity assumption (4 legs -> N_eff=2 conservative rule)
      * @param {string} [params.unit='t'] Weight unit ('t', 'kg', 'lbs')
      * @param {string} [params.lang='vi'] Language ('vi' | 'en')
      * @returns {Object} Full evaluation results, safety status, triggers and recommendations
@@ -118,7 +116,7 @@ export class EngineeringEngine {
         const betaDeg = this.calculateTopIncludedAngle(effectiveAlpha);
         const laf = this.calculateLAF(effectiveAlpha);
 
-        // ASME B30.9 Note (1): Rigid loads with 4 legs assume 2 legs carry the entire load
+        // Conservative rigid-load assumption: 4-leg rigid loads distribute across 2 effective legs
         const effectiveLegs = (nominalLegs === 4 && isRigidLoad) ? 2 : nominalLegs;
 
         // Actual tension on each individual sling leg: T = (W / N_eff) * LAF
@@ -139,12 +137,12 @@ export class EngineeringEngine {
         let warningMessage = null;
 
         if (effectiveAlpha < 30.0) {
-            // DANGER/BLOCK ZONE (alpha < 30°): ASME B30.9 & OSHA Violation
+            // DANGER/BLOCK ZONE (alpha < 30°): Excessive tension factor (>= 2.0x)
             status = this.SAFETY_ZONES.CRITICAL_VIOLATION;
             isBlocked = true;
             errorMessage = lang === 'en'
-                ? 'Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9.'
-                : 'Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9. (Lỗi: Góc nâng ngang cáp nhỏ hơn 30 độ. Nghiêm cấm thao tác cẩu theo tiêu chuẩn ASME B30.9 & OSHA).';
+                ? 'Error: Horizontal sling angle is less than 30 degrees. Lift blocked due to excessive tension.'
+                : 'Error: Horizontal sling angle is less than 30 degrees. (Lỗi: Góc nâng ngang cáp nhỏ hơn 30 độ làm lực căng tăng vọt nguy hiểm, tạm khóa thao tác cẩu).';
         } else if (effectiveAlpha < 60.0) {
             // WARNING ZONE (30° <= alpha < 60°): 15% - 100% tension surge
             status = this.SAFETY_ZONES.WARNING;
@@ -231,7 +229,7 @@ export class EngineeringEngine {
     }
 
     /**
-     * Calculates the dynamic amplification factor (DAF) according to ISO 8686-1 & DNV-ST-N001.
+     * Calculates the dynamic amplification factor (DAF) from hoist speed and operating class.
      *
      * @param {number} hoistSpeedMps Operating hoist speed in m/s
      * @param {string} craneClass 'shore' | 'offshore' | 'heavy_lift'
@@ -244,7 +242,7 @@ export class EngineeringEngine {
     }
 
     /**
-     * Calculates aerodynamic wind drag force on payload according to EN 13001-2 / ISO 4302.
+     * Calculates aerodynamic wind drag force on payload.
      * F_wind = 0.5 * rho * Cd * Area * v^2
      *
      * @param {number} areaM2 Exposed cross-sectional projected area in m²
@@ -374,7 +372,7 @@ export class EngineeringEngine {
                 const cap = p1.capacityT + ratio * (p2.capacityT - p1.capacityT);
                 return {
                     ratedCapacityT: Math.round(cap * 10) / 10,
-                    maxSafeLoadT: Math.round(cap * 0.85 * 10) / 10 // 85% rule per ASME B30.5
+                    maxSafeLoadT: Math.round(cap * 0.85 * 10) / 10 // 85% critical lift threshold
                 };
             }
         }
@@ -428,7 +426,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'DATA_INTEGRITY',
                 name: 'Tính toàn vẹn dữ liệu điểm neo (pad-eye)',
-                standard: 'ASME P30.1 §1-5 (thông tin đầu vào đầy đủ)',
+                standard: 'Quy tắc dữ liệu phương án tham khảo',
                 value: padEyes.reason,
                 limit: 'Toạ độ hữu hạn, ≥ 3 điểm',
                 status: 'FAIL',
@@ -437,7 +435,7 @@ export class EngineeringEngine {
             return { overallStatus: 'FAIL', isCompliant: false, checks };
         }
 
-        // Rule 1: Working Sling Angle to Horizontal (ASME B30.9-1.10.1: beta >= 30 deg, recommended >= 45 or 60 deg)
+        // Rule 1: Working Sling Angle to Horizontal (beta >= 30 deg, recommended >= 45 or 60 deg)
         const apexH = rigging.topBridle && rigging.topBridle.active ? (rigging.topBridle.lengthM * 0.85) : 3.5;
         const tensions = this.calculateSlingTensions(totalMassKg, padEyes.points, cargo.cogLocal || { x: 0, y: 0, z: 0 }, apexH, daf);
 
@@ -447,7 +445,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'DATA_INTEGRITY',
                 name: 'Kết quả tính lực căng không hợp lệ',
-                standard: 'ASME P30.1',
+                standard: 'Quy tắc dữ liệu phương án tham khảo',
                 value: 'NaN / vô hạn',
                 limit: 'Số hữu hạn',
                 status: 'FAIL',
@@ -462,20 +460,20 @@ export class EngineeringEngine {
         if (minBeta < 30.0) {
             hasFail = true;
             checks.push({
-                code: 'ASME_B30_9_BETA',
+                code: 'SLING_ANGLE_BETA',
                 name: 'Góc nghiêng dây cáp với mặt ngang (α)',
-                standard: 'ASME B30.9 §9-2.10',
+                standard: 'Quy tắc an toàn dây cẩu tham khảo',
                 value: `${minBeta.toFixed(1)}° (LAF: ${laf.toFixed(3)})`,
                 limit: '≥ 30.0°',
                 status: 'FAIL',
-                message: 'Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9. (Góc cáp < 30° làm lực căng dây tăng vọt cực kỳ nguy hiểm, nghiêm cấm nâng cẩu).'
+                message: 'Error: Horizontal sling angle is less than 30 degrees. (Góc cáp < 30° làm lực căng dây tăng vọt cực kỳ nguy hiểm, tạm khóa thao tác cẩu).'
             });
         } else if (minBeta < 60.0) {
             hasWarning = true;
             checks.push({
-                code: 'ASME_B30_9_BETA',
+                code: 'SLING_ANGLE_BETA',
                 name: 'Góc nghiêng dây cáp với mặt ngang (α)',
-                standard: 'ASME B30.9 §9-2.10',
+                standard: 'Quy tắc an toàn dây cẩu tham khảo',
                 value: `${minBeta.toFixed(1)}° (LAF: ${laf.toFixed(3)})`,
                 limit: 'Khuyến nghị ≥ 60.0°',
                 status: 'WARNING',
@@ -483,17 +481,17 @@ export class EngineeringEngine {
             });
         } else {
             checks.push({
-                code: 'ASME_B30_9_BETA',
+                code: 'SLING_ANGLE_BETA',
                 name: 'Góc nghiêng dây cáp với mặt ngang (α)',
-                standard: 'ASME B30.9 §9-2.10',
+                standard: 'Quy tắc an toàn dây cẩu tham khảo',
                 value: `${minBeta.toFixed(1)}° (LAF: ${laf.toFixed(3)})`,
                 limit: '60.0° - 90.0° (Lý tưởng)',
                 status: 'PASS',
-                message: 'Góc cáp trong vùng an toàn SAFE ZONE (60° - 90°), tải trọng làm việc tiêu chuẩn.'
+                message: 'Góc cáp trong vùng an toàn SAFE ZONE (60° - 90°), tải trọng làm việc tham khảo.'
             });
         }
 
-        // Rule 2: Sling WLL & Safety Factor Utilization (ASME B30.9: Max Dynamic Tension <= WLL)
+        // Rule 2: Sling WLL & Safety Factor Utilization (Max Dynamic Tension <= WLL)
         tensions.forEach((t, i) => {
             const legWll = (rigging.lowerLegs && rigging.lowerLegs[i] && Number.isFinite(rigging.lowerLegs[i].wllT))
                 ? rigging.lowerLegs[i].wllT
@@ -505,7 +503,7 @@ export class EngineeringEngine {
                 checks.push({
                     code: `WLL_LEG_${i}`,
                     name: `Tải trọng làm việc nhánh neo LP${i + 1}`,
-                    standard: 'ASME B30.9 (SF ≥ 5.0)',
+                    standard: 'Quy tắc dây cẩu tham khảo (SF ≥ 5.0)',
                     value: `${t.dynamicT.toFixed(1)} T (DAF ${daf})`,
                     limit: `WLL ${legWll.toFixed(1)} T (${utilPct}%)`,
                     status: 'FAIL',
@@ -516,7 +514,7 @@ export class EngineeringEngine {
                 checks.push({
                     code: `WLL_LEG_${i}`,
                     name: `Tải trọng làm việc nhánh neo LP${i + 1}`,
-                    standard: 'ASME B30.9 (SF ≥ 5.0)',
+                    standard: 'Quy tắc dây cẩu tham khảo (SF ≥ 5.0)',
                     value: `${t.dynamicT.toFixed(1)} T`,
                     limit: `WLL ${legWll.toFixed(1)} T (${utilPct}%)`,
                     status: 'WARNING',
@@ -526,24 +524,24 @@ export class EngineeringEngine {
                 checks.push({
                     code: `WLL_LEG_${i}`,
                     name: `Tải trọng làm việc nhánh neo LP${i + 1}`,
-                    standard: 'ASME B30.9 (SF ≥ 5.0)',
+                    standard: 'Quy tắc dây cẩu tham khảo (SF ≥ 5.0)',
                     value: `${t.dynamicT.toFixed(1)} T`,
                     limit: `WLL ${legWll.toFixed(1)} T (${utilPct}%)`,
                     status: 'PASS',
-                    message: `Hệ số an toàn nhánh ${i + 1} đạt tiêu chuẩn.`
+                    message: `Hệ số an toàn nhánh ${i + 1} đạt ngưỡng tham khảo.`
                 });
             }
         });
 
-        // Rule 3: Spreader Beam Structural Capacity (ASME B30.20 Below-the-Hook: Design Factor >= 3.0)
+        // Rule 3: Spreader Beam Structural Capacity (Design Factor >= 3.0)
         const spreaderWll = rigging.spreaderWllT || 50.0;
         const spreaderUtilPct = Math.round((totalMassT / spreaderWll) * 100);
         if (spreaderUtilPct > 100) {
             hasFail = true;
             checks.push({
-                code: 'ASME_B30_20_SPREADER',
+                code: 'SPREADER_CAPACITY',
                 name: 'Sức nâng dầm ngáng / Spreader Beam',
-                standard: 'ASME B30.20 §20-1.2',
+                standard: 'Quy tắc thiết bị dưới móc tham khảo',
                 value: `${totalMassT.toFixed(1)} T`,
                 limit: `WLL ${spreaderWll.toFixed(1)} T (${spreaderUtilPct}%)`,
                 status: 'FAIL',
@@ -551,9 +549,9 @@ export class EngineeringEngine {
             });
         } else {
             checks.push({
-                code: 'ASME_B30_20_SPREADER',
+                code: 'SPREADER_CAPACITY',
                 name: 'Sức nâng dầm ngáng / Spreader Beam',
-                standard: 'ASME B30.20 §20-1.2',
+                standard: 'Quy tắc thiết bị dưới móc tham khảo',
                 value: `${totalMassT.toFixed(1)} T`,
                 limit: `WLL ${spreaderWll.toFixed(1)} T (${spreaderUtilPct}%)`,
                 status: 'PASS',
@@ -561,7 +559,7 @@ export class EngineeringEngine {
             });
         }
 
-        // Rule 4: Crane Radius Load Chart Capacity (ASME B30.5 / EN 13000: Max 85% Rated Capacity)
+        // Rule 4: Crane Radius Load Chart Capacity (Max 85% Rated Capacity)
         const hookPos = crane.hookPosition || { x: 0, y: 12, z: 0 };
         const radiusM = Math.hypot(hookPos.x, hookPos.z) || 14.0;
         const chart = this.evaluateLoadChart(crane.loadChartTable, radiusM);
@@ -572,7 +570,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'CRANE_LOAD_CHART_LIMIT',
                 name: 'Biểu đồ tải cẩu tại bán kính thao tác',
-                standard: 'ASME B30.5 / EN 13000',
+                standard: 'Quy tắc biểu đồ tải tham khảo',
                 value: `${totalMassT.toFixed(1)} T tại R = ${radiusM.toFixed(1)}m`,
                 limit: `Sức nâng ${chart.ratedCapacityT.toFixed(1)} T (${craneUtilPct}%)`,
                 status: 'FAIL',
@@ -583,7 +581,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'CRANE_LOAD_CHART_LIMIT',
                 name: 'Biểu đồ tải cẩu tại bán kính thao tác',
-                standard: 'ASME B30.5 / EN 13000 (Quy tắc 85% Critical Lift)',
+                standard: 'Quy tắc biểu đồ tải tham khảo (85% Critical Lift)',
                 value: `${totalMassT.toFixed(1)} T tại R = ${radiusM.toFixed(1)}m`,
                 limit: `Ngưỡng an toàn 85%: ${chart.maxSafeLoadT.toFixed(1)} T (${craneUtilPct}%)`,
                 status: 'WARNING',
@@ -593,7 +591,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'CRANE_LOAD_CHART_LIMIT',
                 name: 'Biểu đồ tải cẩu tại bán kính thao tác',
-                standard: 'ASME B30.5 / EN 13000',
+                standard: 'Quy tắc biểu đồ tải tham khảo',
                 value: `${totalMassT.toFixed(1)} T tại R = ${radiusM.toFixed(1)}m`,
                 limit: `Sức nâng ${chart.ratedCapacityT.toFixed(1)} T (${craneUtilPct}%)`,
                 status: 'PASS',
@@ -601,7 +599,7 @@ export class EngineeringEngine {
             });
         }
 
-        // Rule 5: Wind Speed Limit (ILO Safety in Ports / ISO 4302: Max 12 m/s for general lifts, 10 m/s for containers)
+        // Rule 5: Wind Speed Limit (Max 12 m/s general reference)
         const windSpeed = environment.windSpeedMps != null ? environment.windSpeedMps : 4.5;
         const maxOpWind = environment.maxOperationalWindMps || 12.0;
 
@@ -610,7 +608,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'ENV_WIND_LIMIT',
                 name: 'Tốc độ gió hiện trường',
-                standard: 'ILO Ports / DNV-ST-N001',
+                standard: 'Quy tắc giới hạn gió hiện trường tham khảo',
                 value: `${windSpeed.toFixed(1)} m/s`,
                 limit: `Tối đa ${maxOpWind.toFixed(1)} m/s`,
                 status: 'FAIL',
@@ -621,7 +619,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'ENV_WIND_LIMIT',
                 name: 'Tốc độ gió hiện trường',
-                standard: 'ILO Ports / DNV-ST-N001',
+                standard: 'Quy tắc giới hạn gió hiện trường tham khảo',
                 value: `${windSpeed.toFixed(1)} m/s`,
                 limit: `Tối đa ${maxOpWind.toFixed(1)} m/s`,
                 status: 'WARNING',
@@ -631,7 +629,7 @@ export class EngineeringEngine {
             checks.push({
                 code: 'ENV_WIND_LIMIT',
                 name: 'Tốc độ gió hiện trường',
-                standard: 'ILO Ports / DNV-ST-N001',
+                standard: 'Quy tắc giới hạn gió hiện trường tham khảo',
                 value: `${windSpeed.toFixed(1)} m/s`,
                 limit: `Tối đa ${maxOpWind.toFixed(1)} m/s`,
                 status: 'PASS',
@@ -639,16 +637,16 @@ export class EngineeringEngine {
             });
         }
 
-        // Rule 6: Container Twistlocks Interlock (ISO 3874: 4 corner twistlocks locked)
+        // Rule 6: Container Twistlocks Interlock (4 corner twistlocks locked)
         if (cargo.id && cargo.id.includes('container')) {
             checks.push({
-                code: 'ISO_3874_TWISTLOCK',
+                code: 'CONTAINER_TWISTLOCK_INTERLOCK',
                 name: 'Khóa gù xoay Twistlocks 4 góc',
-                standard: 'ISO 3874 §6.2',
+                standard: 'Quy tắc khóa gù container tham khảo',
                 value: '4/4 Chốt đã khóa',
-                limit: 'Đủ 4 góc gù ISO 1496',
+                limit: 'Đủ 4 góc gù ISO 1161 / 1496',
                 status: 'PASS',
-                message: 'Cơ cấu khóa gù góc đúc đạt tiêu chuẩn khóa an toàn cơ học.'
+                message: 'Cơ cấu khóa gù góc đúc đạt trạng thái khóa cơ học tham khảo.'
             });
         }
 

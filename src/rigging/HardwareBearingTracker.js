@@ -1,4 +1,4 @@
-// @purpose: Truy vết vị trí dây tựa thực tế trên ma ní (Pin vs Bow) và góc tải lệch bên (side-loading angle) theo ASME B30.26
+// @purpose: Truy vết vị trí dây tựa thực tế trên ma ní (Pin vs Bow) và góc tải lệch bên (side-loading angle) theo quy tắc tham khảo
 
 function norm3(v, fallback = { x: 0, y: 1, z: 0 }) {
   const x = Number(v?.x) || 0;

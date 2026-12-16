@@ -1,4 +1,4 @@
-// @purpose: Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu ASME BTH-1 có lỗ chốt
+// @purpose: Tạo hình học ống biến tiết diện, móc cẩu rèn J-Hook, má puly vát, vòng Master Link và tai cẩu có lỗ chốt
 
 export function createVariableTubeGeometry(THREE, curve, tubularSegments, radialSegments, radiusFn) {
     const frames = curve.computeFrenetFrames(tubularSegments, false);
