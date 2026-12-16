@@ -47,7 +47,27 @@ details.v9-acc[open] > summary::after { transform: rotate(90deg); color: var(--v
 details.v9-acc[open] > summary { color: var(--v9-cyan); border-bottom: 1px solid var(--v9-border); }
 .v9-acc-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
 
-/* ── 2. SMOOTH RANGE SLIDERS ── */
+/* ── 2. SMOOTH RANGE SLIDERS & HIGH-CONTRAST NUMBER INPUTS ── */
+#right-side-drawer input[type="number"]:not(.bg-transparent),
+#right-side-drawer select {
+  background: rgba(11, 17, 26, 0.92) !important;
+  color: #F8FAFC !important;
+  border: 1px solid var(--v9-border-strong) !important;
+}
+#right-side-drawer input.bg-transparent {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body.theme-light-cad #right-side-drawer input[type="number"]:not(.bg-transparent),
+body.theme-light-cad #right-side-drawer select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.24) !important;
+}
+body.theme-light-cad #right-side-drawer input.bg-transparent {
+  color: #0F172A !important;
+}
 #right-side-drawer input[type="range"],
 #bottom-dock-bar input[type="range"] {
   -webkit-appearance: none; appearance: none;

@@ -37,7 +37,7 @@ export function initContextualControlConsolidator(
       row.style.cssText = 'display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.28);';
       row.innerHTML = `
         <button id="btn-disp-open-contrast" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">🎨 Màu 4 Nhóm</button>
-        <button id="btn-disp-open-gfx" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">✨ Đồ Họa</button>`;
+        <button id="btn-disp-open-gfx" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">🌤️ Giờ VN & Đồ Họa</button>`;
       dispPop.appendChild(row);
       row.querySelector('#btn-disp-open-contrast')?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -175,7 +175,7 @@ export function initContextualControlConsolidator(
     const cBtn = doc.getElementById('btn-disp-open-contrast');
     if (cBtn) cBtn.textContent = en ? '🎨 4-Group Colors' : '🎨 Màu 4 Nhóm';
     const gBtn = doc.getElementById('btn-disp-open-gfx');
-    if (gBtn) gBtn.textContent = en ? '✨ Graphics' : '✨ Đồ Họa';
+    if (gBtn) gBtn.textContent = en ? '🌤️ VN Time & Gfx' : '🌤️ Giờ VN & Đồ Họa';
 
     const smartDock = doc.getElementById('sl-smart-rigging-dock');
     if (smartDock) {

@@ -28,7 +28,7 @@
 .academy-tab {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--raised);
   color: var(--muted);
@@ -40,13 +40,14 @@
 
 .academy-tab:hover {
   color: var(--ink);
-  border-color: var(--border-hi);
+  border-color: var(--cyan, #38BDF8);
 }
 
 .academy-tab.is-active {
-  background: linear-gradient(180deg, #fbd138 0%, #e5b30f 100%);
+  background: var(--accent);
   color: var(--accent-ink);
-  border-color: #fde068;
+  border-color: #D97706;
+  font-weight: 800;
 }
 
 .academy-search-wrap {
@@ -94,10 +95,11 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 15px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .academy-card:hover {
-  border-color: var(--border-hi);
+  border-color: rgba(56, 189, 248, 0.5);
 }
 
 .academy-card-head {
