@@ -5,6 +5,7 @@ import { createWoodenCrateShatterController } from './WoodenCrateShatterPhysics.
 import { createContainerInteriorCargoSpillController } from './ContainerInteriorCargoSpill.js';
 import { createOpenTopRoofBreachController } from './OpenTopRoofBreachPhysics.js';
 import { evaluateImpactEnergyTier } from '../../core/ImpactEnergyDamageModel.js';
+import { applyDirectionalPlasticImpact } from '../../graphics/DirectionalImpactDentHelper.js';
 
 function ensureCargoFiniteAndVisible(cargoRootGroup, phy, state) {
   if (phy?.cargoPos && (!Number.isFinite(phy.cargoPos.x) || !Number.isFinite(phy.cargoPos.y) || !Number.isFinite(phy.cargoPos.z))) {
@@ -75,6 +76,18 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
       impactSpeedMps: effSpeed, dropHeightM: effDropH, massKg: mKg, floorY, targetScene: sc, energyInfo,
       maxCrushForceN, contactImpacts
     });
+    const dunnageGrp = sc?.getObjectByName?.('Timber_Dunnage') || null;
+    if (root && effSpeed >= 0.45) {
+      const contactPt = { x: cPos.x || 0, y: Math.max(floorY, (cPos.y || 0) - (Number(st?.H) || 2.5) * 0.48), z: cPos.z || 0 };
+      applyDirectionalPlasticImpact({
+        scene: sc, targetRoot: root, contactWorldPt: contactPt,
+        impulseNormal: { x: 0, y: 1, z: 0 }, tangentialVel: ph?.cargoVel || { x: 0, y: 0, z: 0 },
+        massAKg: mKg, normalSpeedMps: effSpeed,
+        materialA: st?.cargoType === 'wooden_crate' ? 'wood_crate' : 'sheet_steel',
+        materialB: dunnageGrp?.visible ? 'timber_dunnage' : 'concrete_quay',
+        dunnageGroup: dunnageGrp
+      });
+    }
     ensureCargoFiniteAndVisible(root, ph, st);
     if (doorTriggered || crateTriggered || flatRackEjected || openTopTriggered || energyInfo.tier === 'light') peakAirClearanceM = 0;
     return { doorTriggered, crateTriggered, flatRackEjected, openTopTriggered, energyInfo };

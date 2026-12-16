@@ -1,5 +1,5 @@
-// @purpose: Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & xóa sạch decal nứt sàn khi bấm Reset
-import { restoreAllDentedMeshes, clearFloorImpactDecals } from '../../../rigging/DynamicMeshDentingEngine.js';
+// @purpose: Nối lành 100% mọi sợi cáp/xích đã cắt, tắt chế độ Cắt, khôi phục 100% đỉnh lưới móp dent_* & đà gỗ kê <0.0001m khi Reset
+import { restoreAllDentedMeshes, clearFloorImpactDecals, healDirectionalImpactAndDunnage } from '../../../rigging/DynamicMeshDentingEngine.js';
 /**
  * Completely heals all broken cables/chains, disarms cut mode, resets cargo & beam
  * orientations/velocities, and clears all Rapier3D / XPBD failure locks on Reset.
@@ -148,7 +148,7 @@ export function healAllBrokenCablesAndResetFlags({
     }
     if (activeCargoVisual) restoreAllDentedMeshes(activeCargoVisual);
     if (window.sceneRenderer?.scene) {
-      restoreAllDentedMeshes(window.sceneRenderer.scene);
+      healDirectionalImpactAndDunnage({ scene: window.sceneRenderer.scene, cargoRootGroup: activeCargoVisual });
       clearFloorImpactDecals(window.sceneRenderer.scene);
     }
     window.SafeLiftDestructionFx?.reset?.(window.sceneRenderer?.scene?.getObjectByName?.('Cargo_Payload_Root') || activeCargoVisual);

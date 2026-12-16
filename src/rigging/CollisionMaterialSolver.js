@@ -1,6 +1,7 @@
 // @purpose: Bộ giải va chạm liên tục (CCD), ma sát cặp vật liệu, độ nảy theo khối lượng và chống xuyên giữa các sợi cáp/xích
 import * as THREE from 'three';
 import { resolveCompoundContact } from './CompoundColliders.js';
+import { computeElastoplasticRestitution } from '../core/PlasticImpactRestitutionModel.js';
 export { resolveCompoundContact };
 
 const GRAVITY = 9.81;
@@ -17,37 +18,29 @@ export function getContactMaterialPair(pairId = 'steel_on_steel') {
   return CONTACT_MATERIAL_PAIRS[pairId] || CONTACT_MATERIAL_PAIRS.steel_on_steel;
 }
 
-/**
- * Heavy steel cargo (>= 5000 kg) absorbs energy plastically (e <= 0.02) and produces
- * large impact forces; light forged hardware (< 80 kg) retains metallic bounce (0.14-0.22).
- */
+const PAIR_MATS = Object.freeze({
+  steel_on_steel: ['forged_steel', 'sheet_steel'],
+  steel_on_wood: ['sheet_steel', 'timber_dunnage'],
+  steel_on_concrete: ['sheet_steel', 'concrete_quay'],
+  web_on_steel: ['brittle_part', 'sheet_steel'],
+  chain_on_steel: ['forged_steel', 'sheet_steel']
+});
+
 export function computeMassScaledRestitution(pairId = 'steel_on_steel', massKg = 1000, impactSpeedMps = 0, dt = 1 / 60) {
   const pair = getContactMaterialPair(pairId);
   const safeMass = Math.max(0.05, Number.isFinite(massKg) ? massKg : 1000);
   const safeSpeed = Math.max(0, Number.isFinite(impactSpeedMps) ? Math.abs(impactSpeedMps) : 0);
   const safeDt = Math.max(1 / 480, Math.min(0.05, dt || 1 / 60));
-
-  let restitution = pair.baseRestitution;
-  if (safeMass >= 5000) {
-    const heavyScale = Math.min(1, (safeMass - 5000) / 15000);
-    restitution = THREE.MathUtils.lerp(0.02, 0.005, heavyScale);
-  } else if (safeMass <= 80) {
-    if (pairId === 'steel_on_steel' || pairId === 'chain_on_steel') {
-      const hardwareBias = 1 - Math.min(1, safeMass / 80);
-      restitution = THREE.MathUtils.clamp(0.14 + 0.08 * hardwareBias, 0.14, 0.22);
-    }
-  } else {
-    const t = Math.log10(safeMass / 80) / Math.log10(5000 / 80);
-    restitution = THREE.MathUtils.lerp(pair.baseRestitution, 0.02, THREE.MathUtils.clamp(t, 0, 1));
-  }
-
-  if (safeSpeed < 0.15) restitution = 0;
+  const [matA, matB] = PAIR_MATS[pairId] || PAIR_MATS.steel_on_steel;
+  const ep = computeElastoplasticRestitution({
+    massAKg: safeMass, normalSpeedMps: safeSpeed, materialA: matA, materialB: matB, baseRestitution: pair.baseRestitution
+  });
+  const restitution = ep.restitution;
   const contactDuration = safeMass >= 1000 ? safeDt : Math.max(0.004, safeDt * 0.5);
   const deltaV = safeSpeed * (1 + restitution);
   const impactForceN = (safeMass * deltaV) / contactDuration;
   const peakG = impactForceN / (safeMass * GRAVITY);
-
-  return { restitution, impactForceN, peakG };
+  return { restitution, impactForceN, peakG, plasticEnergyJ: ep.plasticEnergyJ, yielded: ep.yielded };
 }
 
 function pushOutSingleObb(point, radius, box, invQuatOut, bestNormal) {
@@ -185,25 +178,11 @@ export function applyMaterialCoulombContact(vel, normal, pairId = 'steel_on_stee
 }
 
 function closestSegmentPoints(p0, p1, q0, q1) {
-  const u = p1.clone().sub(p0);
-  const v = q1.clone().sub(q0);
-  const w = p0.clone().sub(q0);
-  const a = u.dot(u);
-  const b = u.dot(v);
-  const c = v.dot(v);
-  const d = u.dot(w);
-  const e = v.dot(w);
-  const denom = a * c - b * b;
-  let sc, tc;
-  if (denom < 1e-9) {
-    sc = 0;
-    tc = b > c ? d / b : (c > 1e-9 ? e / c : 0);
-  } else {
-    sc = THREE.MathUtils.clamp((b * e - c * d) / denom, 0, 1);
-    tc = THREE.MathUtils.clamp((a * e - b * d) / denom, 0, 1);
-  }
-  const cP = p0.clone().addScaledVector(u, sc);
-  const cQ = q0.clone().addScaledVector(v, tc);
+  const u = p1.clone().sub(p0), v = q1.clone().sub(q0), w = p0.clone().sub(q0);
+  const a = u.dot(u), b = u.dot(v), c = v.dot(v), d = u.dot(w), e = v.dot(w), denom = a * c - b * b;
+  const sc = denom < 1e-9 ? 0 : THREE.MathUtils.clamp((b * e - c * d) / denom, 0, 1);
+  const tc = denom < 1e-9 ? (b > c ? d / b : (c > 1e-9 ? e / c : 0)) : THREE.MathUtils.clamp((a * e - b * d) / denom, 0, 1);
+  const cP = p0.clone().addScaledVector(u, sc), cQ = q0.clone().addScaledVector(v, tc);
   return { sc, tc, cP, cQ, delta: cP.clone().sub(cQ) };
 }
 

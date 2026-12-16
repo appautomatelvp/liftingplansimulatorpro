@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { getContactFriction } from '../core/MaterialFrictionMatrix.js';
 import { computeAerodynamicDragAndFlutter } from '../core/AerodynamicDragAndHoistInertiaSolver.js';
+import { computeElastoplasticRestitution } from '../core/PlasticImpactRestitutionModel.js';
 
 const _euler = new THREE.Euler();
 const _quat = new THREE.Quaternion();
@@ -122,14 +123,22 @@ export function syncDynamicFrictionForRapier({ bridge, phy, state } = {}) {
   const surfaceMat = (state.dunnageQty || 0) > 0 ? 'wood' : (state.siteSurface || 'concrete');
   const cargoMat = state.cargoMaterialClass || 'forged_steel';
   const res = getContactFriction(cargoMat, surfaceMat, { rainMmH });
-  if (phy) phy._liveContactFriction = res;
+  const massKg = bridge?.bodyMeta?.get?.('cargo')?.massKg || (Number(state.weight) || 22) * 1000;
+  const ep = computeElastoplasticRestitution({
+    massAKg: massKg, normalSpeedMps: Math.max(1.5, Math.abs(phy?.cargoVel?.y || 2.5)),
+    materialA: cargoMat === 'forged_steel' ? 'sheet_steel' : cargoMat,
+    materialB: surfaceMat === 'wood' ? 'timber_dunnage' : 'concrete_quay',
+    baseRestitution: res.restitution
+  });
+  const effRestitution = massKg >= 5000 ? Math.min(res.restitution, ep.restitution) : res.restitution;
+  if (phy) phy._liveContactFriction = { ...res, restitution: effRestitution };
   if (bridge?.ready && bridge.backend?.bodies?.has?.('cargo')) {
     const body = bridge.backend.bodies.get('cargo');
     const colCount = typeof body?.numColliders === 'function' ? body.numColliders() : 0;
     for (let i = 0; i < colCount; i++) {
-      body.collider(i)?.setFriction?.(res.mu);
-      body.collider(i)?.setRestitution?.(res.restitution);
+      body.collider(i)?.setFriction?.(res.mu * ep.slideFrictionBoost);
+      body.collider(i)?.setRestitution?.(effRestitution);
     }
   }
-  return res;
+  return { ...res, restitution: effRestitution };
 }

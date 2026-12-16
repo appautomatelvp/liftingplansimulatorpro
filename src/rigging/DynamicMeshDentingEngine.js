@@ -2,6 +2,8 @@
 
 import * as THREE from 'three';
 import { playPhysicsImpactSound } from '../sim/PhysicsImpactAudio.js';
+import { computeElastoplasticRestitution } from '../core/PlasticImpactRestitutionModel.js';
+import { applyDirectionalPlasticImpact, healDirectionalImpactAndDunnage } from '../graphics/DirectionalImpactDentHelper.js';
 
 export const MIN_DENT_CLOSING_SPEED_MPS = 0.45;
 
@@ -126,22 +128,14 @@ export function handleCargoImpactV4({ scene, cargoRootGroup, impactPos, closingS
     massKg
   });
   if (!split.triggered) return { triggered: false, dentedCount: 0, decal: null };
-
-  let dentedCount = 0;
-  if (cargoRootGroup && typeof cargoRootGroup.traverse === 'function') {
-    const dentTargets = [];
-    cargoRootGroup.traverse((o) => {
-      if (o.isMesh && (String(o.name || '').startsWith('dent_') || o.userData?.deformable)) dentTargets.push(o);
-    });
-    if (!dentTargets.length) {
-      cargoRootGroup.traverse((o) => { if (o.isMesh && dentTargets.length < 3) dentTargets.push(o); });
-    }
-    const localPt = new THREE.Vector3(0, -0.4, 0);
-    dentTargets.forEach((m) => {
-      if (applyLocalMeshDent(m, localPt, Math.max(0.03, split.dentDepthAM), 0.75)) dentedCount++;
-    });
-  }
-  const decal = spawnFloorImpactDecal(scene, impactPos, 0.45 + split.dentDepthBM * 4);
-  playPhysicsImpactSound({ materialClass, velocityMps: closingSpeedMps, kineticEnergyJ: split.kineticEnergyJ });
-  return { triggered: true, dentedCount, decal, split };
+  const ep = computeElastoplasticRestitution({ massAKg: massKg, normalSpeedMps: closingSpeedMps, materialA: materialClass, materialB: 'concrete_quay' });
+  const impactRes = applyDirectionalPlasticImpact({
+    scene, targetRoot: cargoRootGroup,
+    contactWorldPt: impactPos || { x: 0, y: 0.1, z: 0 },
+    impulseNormal: { x: 0, y: 1, z: 0 },
+    massAKg: massKg, normalSpeedMps: closingSpeedMps, materialA: materialClass, materialB: 'concrete_quay'
+  });
+  playPhysicsImpactSound({ materialClass, velocityMps: closingSpeedMps, kineticEnergyJ: ep.plasticEnergyJ });
+  return { triggered: true, dentedCount: impactRes.dentedMeshes, decal: null, split, elastoplastic: ep };
 }
+export { healDirectionalImpactAndDunnage };
