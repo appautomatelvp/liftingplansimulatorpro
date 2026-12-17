@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 17:24 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: bdf4363 fix(v9.9): resolve 10 mechanical shackle, drape, decal, gravity, trailer, chrome UV1 & quay waterfront defects (12 minutes ago)
+Cập nhật: 2026-12-17 17:57 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 815ff15 docs: update auto_memory history, map and 5-file gemini pack for v9.9 (33 minutes ago)
 Tổng: 954 file, 205126 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
