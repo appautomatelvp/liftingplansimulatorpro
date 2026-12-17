@@ -36,26 +36,36 @@ test('SafeLift3D v9.9.1 — 6-Defect Visual Proof @ 1920x1080', async ({ page })
   test.setTimeout(120000);
   const errors = await bootApp(page);
 
-  // 01: Quay waterfront edge, 19 ULCV bollards @ 20m & smooth horizon fog fusion (no straight cut)
-  const wfStats = await page.evaluate(async () => {
-    const deps = window.__V95_ANIMATE_DEPS__, rt = window.__LIFTING_RUNTIME__, st = rt.api.getState(), phy = rt.api.getPhy();
-    st.poseLock = true; st.groundId = 'flat'; st.transportMode = 'none';
-    window.envManager?.applyPreset?.('sunset');
-    window._portQuayWaterfrontRig?.syncVisibility?.({ presetId: 'sunset', sceneId: st.sceneId, is2dCad: false, groundId: 'flat', floorMaterial: window._quayFloorMaterial });
-    window._portQuayWaterfrontRig?.update?.(2.2, { envManager: window.envManager, scene: deps.scene });
-    deps.camera.position.set(-42, 10.5, -6);
-    deps.controls.target.set(42, -1.2, -72);
-    deps.controls.update();
-    deps.sceneRenderer.render(1 / 60, { state: st, phy });
-    return {
-      count: window._portQuayWaterfrontRig?.bollardCount || 0,
-      spacing: window._portQuayWaterfrontRig?.bollardSpacingM || 0
-    };
-  });
-  expect(wfStats.count).toBe(19);
-  expect(wfStats.spacing).toBe(20);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${OUT_DIR}/01_waterfront_horizon_and_20m_bollards.png` });
+  // 01a/01b/01c: Quay waterfront edge, 19 ULCV bollards @ 20m & 3-preset distant coastal horizon (420..1760m)
+  const horizonShots = [
+    { preset: 'industrial_daylight', file: '01a_port_daylight_teal_cobalt_horizon.png' },
+    { preset: 'sunset', file: '01b_port_golden_coastal_horizon.png' },
+    { preset: 'overcast', file: '01c_port_overcast_marine_horizon.png' }
+  ];
+  for (const shot of horizonShots) {
+    const wfStats = await page.evaluate(async (presetId) => {
+      const deps = window.__V95_ANIMATE_DEPS__, rt = window.__LIFTING_RUNTIME__, st = rt.api.getState(), phy = rt.api.getPhy();
+      st.poseLock = true; st.groundId = 'flat'; st.transportMode = 'none';
+      window.envManager?.applyPreset?.(presetId);
+      if (presetId === 'industrial_daylight') {
+        window.envManager?.applyVietnamHorizonAtmosphere?.(null, new Date('2026-06-15T12:00:00+07:00'));
+      }
+      window._portQuayWaterfrontRig?.syncVisibility?.({ presetId, sceneId: st.sceneId, is2dCad: false, groundId: 'flat', floorMaterial: window._quayFloorMaterial });
+      window._portQuayWaterfrontRig?.update?.(2.2, { envManager: window.envManager, scene: deps.scene });
+      deps.camera.position.set(-42, 10.5, -6);
+      deps.controls.target.set(42, -1.2, -72);
+      deps.controls.update();
+      deps.sceneRenderer.render(1 / 60, { state: st, phy });
+      return {
+        count: window._portQuayWaterfrontRig?.bollardCount || 0,
+        spacing: window._portQuayWaterfrontRig?.bollardSpacingM || 0
+      };
+    }, shot.preset);
+    expect(wfStats.count).toBe(19);
+    expect(wfStats.spacing).toBe(20);
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: `${OUT_DIR}/${shot.file}` });
+  }
 
   // 02: Demo Time-Lapse smooth night->dawn transition (t=3.3s) + zero cable drift while camera orbits
   const cableDrift = await page.evaluate(async () => {

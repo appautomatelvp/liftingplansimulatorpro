@@ -5,8 +5,8 @@ import {
   syncPortQuayGeologyStyle
 } from './pbr/NaturalQuaySurfaceMaps.js';
 
-export const PORT_FOG_MIN_NEAR_M = 86;
-export const PORT_FOG_MIN_FAR_M = 255;
+export const PORT_FOG_MIN_NEAR_M = 240;
+export const PORT_FOG_MIN_FAR_M = 1020;
 export const TECH_GRID_3D_REALISTIC_OPACITY = 0.072;
 export const SELECTIVE_BLOOM_MIN_THRESHOLD = 0.92;
 
@@ -90,7 +90,7 @@ export function resolveTechGrid3DOpacity({ themeKey = 'quay', is2dCad = false, s
 export function sanitizeCrystalClearPortAtmosphere(cfg, presetId = 'industrial_daylight') {
   if (!cfg) return cfg;
   const near = Math.max(PORT_FOG_MIN_NEAR_M, Number(cfg.near) || PORT_FOG_MIN_NEAR_M);
-  const far = Math.max(PORT_FOG_MIN_FAR_M, Number(cfg.far) || PORT_FOG_MIN_FAR_M, near + 145);
+  const far = Math.max(PORT_FOG_MIN_FAR_M, Number(cfg.far) || PORT_FOG_MIN_FAR_M, near + 720);
   const clean = { ...cfg, near, far };
   if (presetId !== 'sunset' && presetId !== 'dark_studio' && presetId !== 'night' && presetId !== 'print_plan') {
     if (clean.fog === 0xdfbaa0 || clean.fog === 0xd9b08c) {

@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { createPortQuayWaterfrontRig, QUAY_WATERFRONT_EDGE_Z } from '../src/graphics/PortQuayWaterfrontRig.js';
 import { applyGroundHorizonFade } from '../src/graphics/GroundHorizonFade.js';
 import { MARITIME_WATER_FRAGMENT_SHADER, syncMaritimeWaterAtmosphereUniforms } from '../src/graphics/pbr/MaritimeWaterAndBollardHelper.js';
+import { PORT_FOG_MIN_NEAR_M, PORT_FOG_MIN_FAR_M } from '../src/graphics/PortQuayPbrGroundBuilder.js';
 import { tryReuseSettledSlackRope, recordSolvedSlackRope } from '../src/rigging/SlingPerfHelper.js';
 import { syncRiggingChainCoherence } from '../src/rigging/DemoRiggingCoherenceSync.js';
 import { sampleTimeLapseAtmosphere } from '../src/ui/demo/DemoTimeLapseSky.js';
@@ -19,13 +20,20 @@ import { TwoWayCableCoupler } from '../src/rigging/TwoWayCableCoupler.js';
 import { createTransportMultibodyController } from '../src/rigging/TransportMultibodyPhysics.js';
 
 describe('SafeLift3D v9.9.1 — Waterfront Horizon/Bollards, Demo Calm, STS Twin/Tandem & Trailer Rear Droop', () => {
-  it('1. Quay waterfront has 2600x1600 water, smooth horizon fusion + colorspace + IGN, live fog sync & 19 ULCV bollards @ 20m', () => {
+  it('1. Quay waterfront has 3600x2200 water, 1920m wall, 3-zone water + wind-streak + 420..1760m horizon fusion & 19 bollards @ 20m', () => {
     const rig = createPortQuayWaterfrontRig(THREE);
-    expect(rig.waterMesh.geometry.parameters.width).toBeGreaterThanOrEqual(2400);
-    expect(rig.waterMesh.geometry.parameters.height).toBeGreaterThanOrEqual(1400);
-    expect(rig.wallMesh.geometry.parameters.width).toBeGreaterThanOrEqual(1100);
+    expect(rig.waterMesh.geometry.parameters.width).toBeGreaterThanOrEqual(3500);
+    expect(rig.waterMesh.geometry.parameters.height).toBeGreaterThanOrEqual(2100);
+    expect(rig.wallMesh.geometry.parameters.width).toBeGreaterThanOrEqual(1900);
+    expect(PORT_FOG_MIN_NEAR_M).toBeGreaterThanOrEqual(220);
+    expect(PORT_FOG_MIN_FAR_M).toBeGreaterThanOrEqual(950);
     expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('#include <colorspace_fragment>');
-    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('mix(col, uFogColor, clamp(horizonBlend');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('berthTeal');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('fairwayBlue');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('offshoreCobalt');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('windSlick');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('aerialMist');
+    expect(MARITIME_WATER_FRAGMENT_SHADER).toContain('smoothstep(1040.0, 1760.0');
     expect(rig.bollardSpacingM).toBe(20);
     expect(rig.bollardCount).toBe(19);
     for (let i = 1; i < rig.bollardXs.length; i++) {
@@ -34,24 +42,25 @@ describe('SafeLift3D v9.9.1 — Waterfront Horizon/Bollards, Demo Calm, STS Twin
     expect(rig.bollardZ).toBeCloseTo(QUAY_WATERFRONT_EDGE_Z + 0.36, 4);
 
     const mockEnv = {
-      sunLight: { position: new THREE.Vector3(36, 17, 24), color: new THREE.Color(0xffe4b8) },
-      skyDome: { material: { uniforms: { uHorizonColor: { value: new THREE.Color(0xd9b08c) }, uSkyColor: { value: new THREE.Color(0x1b3f7a) } } } }
+      sunLight: { position: new THREE.Vector3(36, 17, 24), color: new THREE.Color(0xffe6c0) },
+      skyDome: { material: { uniforms: { uHorizonColor: { value: new THREE.Color(0xd8c6b4) }, uSkyColor: { value: new THREE.Color(0x28568f) } } } }
     };
-    const mockScene = { fog: { color: new THREE.Color(0xd9b08c) } };
+    const mockScene = { fog: { color: new THREE.Color(0xd8c6b4) } };
     rig.update(2.5, { envManager: mockEnv, scene: mockScene });
     syncMaritimeWaterAtmosphereUniforms(rig.waterMesh.material.uniforms, mockEnv, mockScene);
     expect(rig.waterMesh.material.uniforms.uTime.value).toBeCloseTo(2.5, 4);
-    expect(rig.waterMesh.material.uniforms.uFogColor.value.getHex()).toBe(0xd9b08c);
-    expect(rig.waterMesh.material.uniforms.uSkyZenith.value.getHex()).toBe(0x1b3f7a);
+    expect(rig.waterMesh.material.uniforms.uFogColor.value.getHex()).toBe(0xd8c6b4);
+    expect(rig.waterMesh.material.uniforms.uSkyZenith.value.getHex()).toBe(0x28568f);
     rig.dispose();
 
     const groundMat = new THREE.MeshStandardMaterial();
-    applyGroundHorizonFade(groundMat, 110, 240);
-    applyGroundHorizonFade(groundMat, 130, 490);
+    applyGroundHorizonFade(groundMat, 420, 920);
+    applyGroundHorizonFade(groundMat, 450, 960);
     const mockShader = { vertexShader: '#include <fog_vertex>', fragmentShader: '#include <fog_fragment>' };
     groundMat.onBeforeCompile(mockShader);
     expect((mockShader.vertexShader.match(/varying vec2 vGroundFadeWorldXZ/g) || []).length).toBe(1);
     expect((mockShader.fragmentShader.match(/varying vec2 vGroundFadeWorldXZ/g) || []).length).toBe(1);
+    expect(mockShader.fragmentShader).toContain('pow(smoothstep(450.0, 960.0');
     groundMat.dispose();
   });
 

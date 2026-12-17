@@ -1,4 +1,4 @@
-// @purpose: Dựng mép cầu cảng 1120m giật cấp Z=-34.0m (tường chắn + đệm cao su + 19 cọc bích đôi ULCV cách 20m) & mặt nước hòa mượt chân trời
+// @purpose: Dựng mép cầu cảng 1920m giật cấp Z=-34.0m (tường chắn + đệm cao su + 19 cọc bích đôi ULCV cách 20m) & mặt nước hòa mượt chân trời (420..1760m)
 import { applyGroundHorizonFade } from './GroundHorizonFade.js';
 import {
   MARITIME_WATER_VERTEX_SHADER,
@@ -15,39 +15,39 @@ export function createPortQuayWaterfrontRig(THREE) {
   group.name = 'PortQuayWaterfrontRig';
   group.userData = { excludeFromGtao: true, noCADEdge: true };
 
-  // 1. Concrete quay edge curb + safety yellow fascia spanning full quay width (1120m)
+  // 1. Concrete quay edge curb + safety yellow fascia spanning full quay width (1920m)
   const curbMat = applyGroundHorizonFade(
-    new THREE.MeshStandardMaterial({ color: 0x6f7782, roughness: 0.88, metalness: 0.02 }),
-    95, 235
+    new THREE.MeshStandardMaterial({ color: 0x8c9094, roughness: 0.88, metalness: 0.02 }),
+    420, 920
   );
-  const curbMesh = new THREE.Mesh(new THREE.BoxGeometry(1120, 0.14, 0.54), curbMat);
+  const curbMesh = new THREE.Mesh(new THREE.BoxGeometry(1920, 0.14, 0.54), curbMat);
   curbMesh.name = 'QuayCopingCurb';
   curbMesh.position.set(0, 0.05, QUAY_WATERFRONT_EDGE_Z - 0.10);
   curbMesh.receiveShadow = true;
 
   const fasciaMat = applyGroundHorizonFade(
-    new THREE.MeshStandardMaterial({ color: 0xd49a2a, roughness: 0.78, metalness: 0.04 }),
-    95, 235
+    new THREE.MeshStandardMaterial({ color: 0xdc9e24, roughness: 0.78, metalness: 0.04 }),
+    420, 920
   );
-  const fasciaMesh = new THREE.Mesh(new THREE.BoxGeometry(1120, 0.09, 0.12), fasciaMat);
+  const fasciaMesh = new THREE.Mesh(new THREE.BoxGeometry(1920, 0.09, 0.12), fasciaMat);
   fasciaMesh.name = 'QuayHazardFascia';
   fasciaMesh.position.set(0, 0.075, QUAY_WATERFRONT_EDGE_Z - 0.34);
 
   // 2. Stepped vertical concrete seawall dropping below water level (-3.80m) + wet tidal apron
   const wallMat = applyGroundHorizonFade(
-    new THREE.MeshStandardMaterial({ color: 0x525a64, roughness: 0.92, metalness: 0.02 }),
-    95, 235
+    new THREE.MeshStandardMaterial({ color: 0x384047, roughness: 0.92, metalness: 0.02 }),
+    420, 920
   );
-  const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(1120, 3.88, 0.68), wallMat);
+  const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(1920, 3.88, 0.68), wallMat);
   wallMesh.name = 'QuaySeawallFace';
   wallMesh.position.set(0, -1.94, QUAY_WATERFRONT_EDGE_Z - 0.04);
   wallMesh.receiveShadow = true;
 
   const tidalMat = applyGroundHorizonFade(
-    new THREE.MeshStandardMaterial({ color: 0x2f3b3b, roughness: 0.68, metalness: 0.05 }),
-    95, 235
+    new THREE.MeshStandardMaterial({ color: 0x1c2729, roughness: 0.68, metalness: 0.05 }),
+    420, 920
   );
-  const tidalMesh = new THREE.Mesh(new THREE.BoxGeometry(1120, 0.78, 0.72), tidalMat);
+  const tidalMesh = new THREE.Mesh(new THREE.BoxGeometry(1920, 0.78, 0.72), tidalMat);
   tidalMesh.name = 'QuaySeawallTidalBand';
   tidalMesh.position.set(0, WATER_LEVEL_Y + 0.10, QUAY_WATERFRONT_EDGE_Z - 0.05);
 
@@ -55,10 +55,10 @@ export function createPortQuayWaterfrontRig(THREE) {
   const fenderGeo = new THREE.CylinderGeometry(0.24, 0.24, 1.45, 12);
   const fenderMat = applyGroundHorizonFade(
     new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.86, metalness: 0.04 }),
-    95, 235
+    420, 920
   );
   const fenderXs = [];
-  for (let x = -210; x <= 210; x += 15) fenderXs.push(x);
+  for (let x = -270; x <= 270; x += 15) fenderXs.push(x);
   const instFenders = new THREE.InstancedMesh(fenderGeo, fenderMat, fenderXs.length);
   instFenders.name = 'QuaySeawallRubberFenders';
   const dummy = new THREE.Object3D();
@@ -74,8 +74,8 @@ export function createPortQuayWaterfrontRig(THREE) {
   // 4. Heavy cast-steel double-bitt ULCV mooring bollards spaced every 20.0m along the quay edge
   const bollards = buildUlcvMooringBollards(THREE, QUAY_WATERFRONT_EDGE_Z);
 
-  // 5. Recessed animated maritime water surface (2600x1600m) fusing seamlessly into horizon fog
-  const waterGeo = new THREE.PlaneGeometry(2600, 1600, 1, 1);
+  // 5. Recessed animated maritime water surface (3600x2200m) fusing seamlessly into distant horizon
+  const waterGeo = new THREE.PlaneGeometry(3600, 2200, 1, 1);
   waterGeo.rotateX(-Math.PI / 2);
   const waterUniforms = {
     uTime: { value: 0 },
@@ -95,7 +95,7 @@ export function createPortQuayWaterfrontRig(THREE) {
   });
   const waterMesh = new THREE.Mesh(waterGeo, waterMat);
   waterMesh.name = 'PortSeaWaterSurface';
-  waterMesh.position.set(0, WATER_LEVEL_Y, QUAY_WATERFRONT_EDGE_Z - 799.9);
+  waterMesh.position.set(0, WATER_LEVEL_Y, QUAY_WATERFRONT_EDGE_Z - 1099.9);
   waterMesh.renderOrder = 0;
 
   group.add(curbMesh, fasciaMesh, wallMesh, tidalMesh, instFenders, ...bollards.meshes, waterMesh);

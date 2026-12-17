@@ -10,9 +10,9 @@ import { getOrCreateSkyCloudNoiseTexture } from './SmoothSkyCloudGenerator.js';
 
 const INDUSTRIAL_DAYLIGHT_PRESET = {
   id: 'industrial_daylight', name: 'Engineering Studio (Thời Gian Thực Việt Nam)',
-  skyColor: 0x0f5faf, horizonColor: 0xcfe7f8, sunColor: 0xfffdf5, sunIntensity: 2.75, sunPosition: [26, 42, 22],
-  fillColor: 0x90c6f8, fillIntensity: 0.72, fogNear: 76, fogFar: 225, fogDensity: 0.0001,
-  exposure: 1.14, envIntensity: 1.18, backgroundBlur: 0.22, solidBackground: 0xcfe7f8
+  skyColor: 0x0b4c94, horizonColor: 0xcbe4f5, sunColor: 0xfffdf2, sunIntensity: 2.85, sunPosition: [26, 42, 22],
+  fillColor: 0x8cc2f6, fillIntensity: 0.68, fogNear: 240, fogFar: 1020, fogDensity: 0.0001,
+  exposure: 1.12, envIntensity: 1.18, backgroundBlur: 0.22, solidBackground: 0xcbe4f5
 };
 
 export const LIGHTING_PRESETS = {
@@ -22,38 +22,38 @@ export const LIGHTING_PRESETS = {
   liebherr_studio: INDUSTRIAL_DAYLIGHT_PRESET,
   overcast: {
     id: 'overcast', name: 'Daylight Test Pad (Sân Bê Tông Ban Ngày)',
-    skyColor: 0x2b6cb0, horizonColor: 0xd6e8f5, sunColor: 0xfffbeb, sunIntensity: 2.55, sunPosition: [24, 46, 28],
-    fillColor: 0x93c5fd, fillIntensity: 0.82, fogNear: 72, fogFar: 215, fogDensity: 0.0001,
-    exposure: 1.15, envIntensity: 1.12, backgroundBlur: 0.15, solidBackground: 0xd6e8f5
+    skyColor: 0x2f639b, horizonColor: 0xcbdde9, sunColor: 0xfffdf4, sunIntensity: 2.45, sunPosition: [24, 46, 28],
+    fillColor: 0x90bfe8, fillIntensity: 0.78, fogNear: 240, fogFar: 1020, fogDensity: 0.0001,
+    exposure: 1.12, envIntensity: 1.10, backgroundBlur: 0.15, solidBackground: 0xcbdde9
   },
   print_plan: {
     id: 'print_plan', name: 'Lift Plan CAD Sheet (Bản Vẽ Kỹ Thuật Nền Sáng)',
     skyColor: 0xe5ebf2, horizonColor: 0xeef2f6, sunColor: 0xffffff, sunIntensity: 2.05, sunPosition: [22, 36, -16],
-    fillColor: 0xcbd5e1, fillIntensity: 0.46, fogNear: 110, fogFar: 260, fogDensity: 0.00005,
+    fillColor: 0xcbd5e1, fillIntensity: 0.46, fogNear: 240, fogFar: 1020, fogDensity: 0.00005,
     exposure: 1.05, envIntensity: 0.62, backgroundBlur: 0.0, solidBackground: 0xeef2f6
   },
   sunset: {
     id: 'sunset', name: 'Golden Hour Port (Hoàng Hôn Cảng Tự Nhiên)',
-    skyColor: 0x1b3f7a, horizonColor: 0xd9b08c, sunColor: 0xffe4b8, sunIntensity: 2.55, sunPosition: [36, 17, 24],
-    fillColor: 0x7eb5e8, fillIntensity: 0.76, fogNear: 72, fogFar: 215, fogDensity: 0.0001,
-    exposure: 1.14, envIntensity: 1.15, backgroundBlur: 0.2, solidBackground: 0xd9b08c
+    skyColor: 0x28568f, horizonColor: 0xd8c6b4, sunColor: 0xffe6c0, sunIntensity: 2.65, sunPosition: [36, 17, 24],
+    fillColor: 0x82b3e3, fillIntensity: 0.72, fogNear: 240, fogFar: 1020, fogDensity: 0.0001,
+    exposure: 1.12, envIntensity: 1.14, backgroundBlur: 0.2, solidBackground: 0xd8c6b4
   },
   night: {
     id: 'night', name: 'High-Contrast Inspection (Xưởng Đêm Đèn Cao Áp)',
     skyColor: 0x0b162c, horizonColor: 0x1b2d4d, sunColor: 0xdbe8fa, sunIntensity: 1.85, sunPosition: [-20, 38, 22],
-    fillColor: 0x60a5fa, fillIntensity: 0.85, fogNear: 64, fogFar: 195, fogDensity: 0.0001,
+    fillColor: 0x60a5fa, fillIntensity: 0.85, fogNear: 240, fogFar: 1020, fogDensity: 0.0001,
     exposure: 1.24, envIntensity: 1.05, backgroundBlur: 0.2, solidBackground: 0x1b2d4d
   },
   neutral_studio: {
     id: 'neutral_studio', name: 'Neutral High-Contrast Studio (Nền Xám Xanh Tách Khối)',
     skyColor: 0x94a3b8, horizonColor: 0xcbd5e1, sunColor: 0xffffff, sunIntensity: 2.35, sunPosition: [24, 40, 20],
-    fillColor: 0xdbeafe, fillIntensity: 0.78, fogNear: 90, fogFar: 260, fogDensity: 0.00006,
+    fillColor: 0xdbeafe, fillIntensity: 0.78, fogNear: 240, fogFar: 1020, fogDensity: 0.00006,
     exposure: 1.08, envIntensity: 0.96, backgroundBlur: 0.12, solidBackground: 0xcbd5e1
   },
   neutral_studio_dark: {
     id: 'neutral_studio_dark', name: 'Neutral High-Contrast Studio Dark (Xưởng Than Chì Dịu)',
     skyColor: 0x0f172a, horizonColor: 0x1e293b, sunColor: 0xf8fafc, sunIntensity: 2.15, sunPosition: [22, 38, 18],
-    fillColor: 0x93c5fd, fillIntensity: 0.74, fogNear: 85, fogFar: 240, fogDensity: 0.00008,
+    fillColor: 0x93c5fd, fillIntensity: 0.74, fogNear: 240, fogFar: 1020, fogDensity: 0.00008,
     exposure: 1.12, envIntensity: 1.02, backgroundBlur: 0.16, solidBackground: 0x1e293b
   }
 };
@@ -91,7 +91,7 @@ const SKY_VERTEX_SHADER = `
 `;
 
 export function createHorizonSkyDome(scene) {
-  const geo = new THREE.SphereGeometry(900, 64, 32);
+  const geo = new THREE.SphereGeometry(2000, 64, 32);
   const cloudNoiseMap = getOrCreateSkyCloudNoiseTexture(THREE, 512);
   const mat = new THREE.ShaderMaterial({
     name: 'AtmosphericHorizonSkyDome',

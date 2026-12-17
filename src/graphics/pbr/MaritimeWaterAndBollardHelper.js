@@ -63,34 +63,40 @@ export const MARITIME_WATER_FRAGMENT_SHADER = `
     vec3 V = normalize(cameraPosition - vWorldPos);
 
     float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = clamp(0.022 + 0.978 * pow(1.0 - ndv, 4.6), 0.0, 0.95);
+    float fresnel = clamp(0.02 + 0.98 * pow(1.0 - ndv, 4.4), 0.0, 0.74);
 
     float distShore = max(0.0, uWallZ - vWorldPos.z);
-    float deepT = smoothstep(0.0, 42.0, distShore);
     float dayScale = mix(0.28, 1.0, clamp(uDaylight, 0.0, 1.0));
-    vec3 shallowCol = vec3(0.072, 0.205, 0.238) * dayScale + uFogColor * 0.08;
-    vec3 deepCol = vec3(0.022, 0.084, 0.138) * dayScale + uFogColor * 0.06;
-    vec3 waterBody = mix(shallowCol, deepCol, deepT);
+    float berthShadow = mix(0.54, 1.0, smoothstep(0.0, 5.5, distShore));
+    vec3 berthTeal = vec3(0.042, 0.255, 0.295) * dayScale + uFogColor * 0.025;
+    vec3 fairwayBlue = vec3(0.020, 0.145, 0.228) * dayScale + uFogColor * 0.022;
+    vec3 offshoreCobalt = vec3(0.012, 0.088, 0.168) * dayScale + uFogColor * 0.020;
+    vec3 waterBody = mix(berthTeal, fairwayBlue, smoothstep(4.0, 52.0, distShore));
+    waterBody = mix(waterBody, offshoreCobalt, smoothstep(68.0, 320.0, distShore)) * berthShadow;
+
+    float windSlick = wNoise(vWorldPos.xz * vec2(0.055, 0.34) + vec2(uTime * 0.03, 0.0));
+    waterBody *= mix(0.92, 1.10, smoothstep(0.28, 0.76, windSlick));
 
     vec3 R = reflect(-V, N);
-    float skyElev = clamp(R.y * 1.45, 0.0, 1.0);
-    vec3 skyRef = mix(uSkyHorizon, uSkyZenith, pow(skyElev, 0.72));
-    vec3 col = mix(waterBody, skyRef, fresnel * 0.88);
+    float skyElev = clamp(R.y * 1.35, 0.0, 1.0);
+    vec3 skyRef = mix(uSkyHorizon, uSkyZenith, pow(skyElev, 0.68));
+    vec3 col = mix(waterBody, skyRef, fresnel * 0.72);
 
     vec3 H = normalize(uSunDir + V);
-    float glintTight = pow(max(dot(N, H), 0.0), 210.0) * 1.05 * detailFade;
-    float glintBroad = pow(max(dot(N, H), 0.0), 28.0) * 0.18;
+    float glintTight = pow(max(dot(N, H), 0.0), 220.0) * 1.10 * detailFade;
+    float glintBroad = pow(max(dot(N, H), 0.0), 32.0) * 0.16;
     col += uSunColor * (glintTight + glintBroad);
 
     float foamNoise = wNoise(vWorldPos.xz * vec2(0.58, 1.65) + vec2(uTime * 0.22, sin(uTime * 0.65) * 0.25));
-    float foamBand = (1.0 - smoothstep(0.10, 1.55, distShore))
-      * smoothstep(0.36, 0.80, foamNoise + 0.30 * (1.0 - smoothstep(0.0, 0.50, distShore)));
-    vec3 foamCol = mix(vec3(0.55, 0.62, 0.68), uSkyHorizon * 0.92 + vec3(0.12), 0.45);
-    col = mix(col, foamCol, clamp(foamBand * 0.55, 0.0, 0.65));
+    float foamBand = (1.0 - smoothstep(0.08, 1.25, distShore))
+      * smoothstep(0.42, 0.84, foamNoise + 0.26 * (1.0 - smoothstep(0.0, 0.40, distShore)));
+    vec3 foamCol = mix(vec3(0.56, 0.64, 0.70), uSkyHorizon * 0.88 + vec3(0.12), 0.40);
+    col = mix(col, foamCol, clamp(foamBand * 0.44, 0.0, 0.50));
 
     float radialXZ = length(vWorldPos.xz);
-    float horizonBlend = max(smoothstep(95.0, 235.0, radialXZ), smoothstep(115.0, 255.0, distCam));
-    col = mix(col, uFogColor, clamp(horizonBlend, 0.0, 1.0));
+    float aerialMist = pow(smoothstep(340.0, 1080.0, distCam), 1.20) * 0.52;
+    float horizonBlend = max(smoothstep(1040.0, 1760.0, radialXZ), smoothstep(1080.0, 1780.0, distCam));
+    col = mix(col, uFogColor, clamp(max(aerialMist, horizonBlend), 0.0, 1.0));
 
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -137,11 +143,11 @@ export function buildUlcvMooringBollards(THREE, edgeZ) {
 
   const baseMat = applyGroundHorizonFade(
     new THREE.MeshStandardMaterial({ color: 0x252c36, roughness: 0.56, metalness: 0.74 }),
-    95, 235
+    420, 920
   );
   const castMat = applyGroundHorizonFade(
-    new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.46, metalness: 0.55 }),
-    95, 235
+    new THREE.MeshStandardMaterial({ color: 0xe0a022, roughness: 0.46, metalness: 0.55 }),
+    420, 920
   );
 
   const baseGeo = new THREE.BoxGeometry(0.94, 0.08, 0.62);

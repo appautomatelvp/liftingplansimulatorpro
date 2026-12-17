@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 18:35 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: d4c91ef fix(v9.9.1): smooth waterfront horizon & 20m bollards, zero demo cable jitter, flush STS twin dropboxes & locked trailer gravity droop (3 minutes ago)
-Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 18:48 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 4a32a0d chore(memory): sync HISTORY, MAP, PLAN and 5-file Gemini pack after v9.9.1 (13 minutes ago)
+Tổng: 958 file, 205814 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -9,7 +9,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `academy/` | 1 | 83 |  |
 | `app/` | 1 | 2885 | 1 ⚠️>300 |
 | `docs/` | 22 | 2424 |  |
-| `e2e/` | 34 | 6435 | 1 ⚠️>300 |
+| `e2e/` | 34 | 6445 | 1 ⚠️>300 |
 | `gallery/` | 1 | 37 |  |
 | `public/` | 4 | 5565 |  |
 | `scripts/` | 36 | 4270 | 1 ⚠️>300 |
@@ -20,7 +20,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core` | 110 | 20378 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1652 |  |
 | `src/domain` | 6 | 108 |  |
-| `src/graphics` | 106 | 19574 | 3 ⚠️>300 |
+| `src/graphics` | 106 | 19580 | 3 ⚠️>300 |
 | `src/i18n` | 7 | 1283 | 1 ⚠️>300 |
 | `src/rigging` | 88 | 15796 | 2 ⚠️>300 |
 | `src/saas` | 43 | 6145 |  |
@@ -34,7 +34,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui` | 57 | 10520 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
-| `test/` | 146 | 21869 | 1 🔒, 7 ⚠️>300 |
+| `test/` | 146 | 21878 | 1 🔒, 7 ⚠️>300 |
 | `tools/` | 4 | 158 |  |
 | `vi/` | 7 | 471 |  |
 
@@ -183,7 +183,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v97_founder_7defects_visual_proof.spec.js` | 172 | Kiểm định trực quan Chromium 1920x1080 cho 7 lỗi thực tế SafeLift3D v9.7 (chụp 7 ảnh PNG cận cảnh tại artifacts/v97_visual_proof/ & bấm kiểm 5 nút Lab & Faults) |
 | `e2e/v98_founder_10defects_visual_proof.spec.js` | 239 | Kiểm định trực quan Chromium 1920x1080 cho toàn bộ 10 lỗi thực tế SafeLift3D v9.8 (chụp 8 ảnh PNG vào artifacts/v98_visual_proof/ & kiểm chứng 0 nháy trời) |
 | `e2e/v99_founder_10defects_visual_proof.spec.js` | 184 | Kiểm định Playwright E2E 1920x1080 chụp trọn vẹn 10 ảnh chứng minh khắc phục 10 lỗi Founder SafeLift3D v9.9 |
-| `e2e/v991_founder_6defects_visual_proof.spec.js` | 175 | Kiểm định Playwright E2E 1920x1080 chụp 4 ảnh chứng minh 6 lỗi v9.9.1 (mặt nước/chân trời + cọc bích 20m, Demo êm/tua sáng, Tandem Twin gù giữa khít, moóc kh... |
+| `e2e/v991_founder_6defects_visual_proof.spec.js` | 185 | Kiểm định Playwright E2E 1920x1080 chụp 4 ảnh chứng minh 6 lỗi v9.9.1 (mặt nước/chân trời + cọc bích 20m, Demo êm/tua sáng, Tandem Twin gù giữa khít, moóc kh... |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
@@ -450,7 +450,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark S... |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
 | `src/graphics/pbr/LazyPBRRegistry.js` | 79 | Bộ đăng ký vật liệu PBR nạp lười (Lazy Getter) trên MATS và hàm giải phóng geometry an toàn không phá vật liệu dùng chung |
-| `src/graphics/pbr/MaritimeWaterAndBollardHelper.js` | 199 | Shader mặt nước biển 5 lớp sóng xoay góc hòa mượt đường chân trời 100% + dàn cọc bích thép đúc đôi ULCV cách 20m dọc mép cầu cảng |
+| `src/graphics/pbr/MaritimeWaterAndBollardHelper.js` | 205 | Shader mặt nước biển 5 lớp sóng xoay góc hòa mượt đường chân trời 100% + dàn cọc bích thép đúc đôi ULCV cách 20m dọc mép cầu cảng |
 | `src/graphics/pbr/NaturalQuaySurfaceMaps.js` | 235 | Sinh bản đồ bề mặt bê tông cầu cảng tự nhiên (không lặp ô, nứt thưa Voronoi/Perlin 15%, vệt lốp cong, cát đá, shader world-XZ 18m/47m & đồng bộ địa chất) |
 | `src/graphics/pbr/ProceduralTextures.js` | 296 | Vẽ texture canvas thủ công (bê tông cảng, cáp thép, xích, sling, mặt nước, vạch cảnh báo) ⚠️>250 |
 | `src/graphics/pbr/StressPBRMaterials.js` | 177 | Tạo bản đồ PBR thép sơn công nghiệp, thép rèn mạ kẽm và màu ứng suất căng cơ học thời gian thực |
@@ -460,7 +460,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/PerformanceOptimizer.js` | 184 | Tối ưu hiệu năng 60 FPS & dọn dẹp bộ nhớ GPU/VRAM: disposeObject3D chống rò rỉ geometry/material/texture, createDomThrottle tiết lưu cập nhật DOM HUD (15-20... |
 | `src/graphics/PortJobsitePerimeterProps.js` | 163 | Dựng hoạt cảnh công trường cảng siêu nhẹ (<= 4 InstancedMesh draw calls) tại vành đai an toàn R = 26..58 m, tự ẩn ở Dark Studio / 2D CAD |
 | `src/graphics/PortQuayPbrGroundBuilder.js` | 104 | Dựng mặt bãi cảng bê tông tự nhiên PBR không lặp ô (ủy quyền NaturalQuaySurfaceMaps), nhám lì khi khô, phản chiếu vũng nước khi mưa > 0, hạ lưới 3D <= 0.08 &... |
-| `src/graphics/PortQuayWaterfrontRig.js` | 137 | Dựng mép cầu cảng 1120m giật cấp Z=-34.0m (tường chắn + đệm cao su + 19 cọc bích đôi ULCV cách 20m) & mặt nước hòa mượt chân trời |
+| `src/graphics/PortQuayWaterfrontRig.js` | 137 | Dựng mép cầu cảng 1920m giật cấp Z=-34.0m (tường chắn + đệm cao su + 19 cọc bích đôi ULCV cách 20m) & mặt nước hòa mượt chân trời (420..1760m) |
 | `src/graphics/rigging/ForgedShackleAndPadeyeBuilder.js` | 231 | Dựng cơ khí thép rèn chuẩn công trường cho Ma ní Bow/Omega & Dee (tiết diện biến thiên, bu-lông lục giác + đai ốc + chốt chẻ, nhãn WLL) và Tai cẩu Padeye (má... |
 | `src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js` | 164 | Gia cố Cụm Móc Cẩu Thép Rèn (Lẫy khóa lò xo Spring Safety Latch khép kín miệng móc, Puly má vát quay theo ΔhookY, Cổ xoay Swivel Trunnion & cụm Master Link +... |
 | `src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js` | 244 | Dựng kết cấu Dầm Modular Spreader mặt bích bắt dàn 10 bu-lông + gân tam giác gusset + End-Unit côn + thanh thả Drop-Link lắc tự do, lỗ chốt gia công H-Beam &... |
@@ -1068,7 +1068,7 @@ Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v97_founder_7defects_mechanical_visual_fixes.test.js` | 242 | Kiểm định định lượng 7 lỗi thực tế SafeLift3D v9.7 (Xích-Ma ní-Normal lock Normal+Demo, Chắn bùn-Bolster khít sàn, Lab&Faults, Bạt OpenTop 22U1, Tem ISO Tank... |
 | `test/v98_founder_10defects_physics_sts_sky_branding.test.js` | 192 | Kiểm chứng định lượng 10 lỗi thực tế SafeLift3D v9.8 (vặn H-Beam, ma ní 0° & rũ, cáp chùng tỳ khối & wire U mượt, cửa công hướng xuống & móp tại chỗ, OHF/LED... |
 | `test/v99_founder_10defects_rigging_fleet_waterfront.test.js` | 197 | Kiểm định định lượng 10 lỗi Founder SafeLift3D v9.9 (Ma ní Spreader, Dầm ngồi khít bạt/OOG, Xích chùng 0mm xuyên bạt/vách/sàn, Tem bồn né vòng inox, Đổ hạt t... |
-| `test/v991_waterfront_bollards_twin_sts_demo_and_trailer_pitch.test.js` | 143 | Kiểm định 6 lỗi v9.9.1 (mặt nước/chân trời/cọc bích 20m, chống rung cáp Demo & Time-Lapse mượt 60Hz, Twin/Tandem STS gù giữa 0.000m & đuôi moóc 3 trục trĩu x... |
+| `test/v991_waterfront_bollards_twin_sts_demo_and_trailer_pitch.test.js` | 152 | Kiểm định 6 lỗi v9.9.1 (mặt nước/chân trời/cọc bích 20m, chống rung cáp Demo & Time-Lapse mượt 60Hz, Twin/Tandem STS gù giữa 0.000m & đuôi moóc 3 trục trĩu x... |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 39 |  |
 | `tools/ground-bearing-pressure/index.html` | 38 |  |

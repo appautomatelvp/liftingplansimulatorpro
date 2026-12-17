@@ -2,7 +2,7 @@
 import { makeCanvas } from './ProceduralTextures.js';
 
 export const QUAY_GEOLOGY_STYLES = Object.freeze({
-  concrete: { hex: 0xffffff, tint: [1.0, 1.0, 1.0], roughnessDry: 0.90 },
+  concrete: { hex: 0xffffff, tint: [1.02, 1.00, 0.96], roughnessDry: 0.90 },
   asphalt: { hex: 0xd0d4dc, tint: [0.68, 0.70, 0.74], roughnessDry: 0.88 },
   gravel: { hex: 0xe6dccf, tint: [1.04, 0.95, 0.82], roughnessDry: 0.94 },
   stiff_clay: { hex: 0xdcc4a6, tint: [0.98, 0.82, 0.64], roughnessDry: 0.93 },
@@ -44,7 +44,7 @@ export function buildNaturalQuaySurfaceMaps(size = 1024) {
   const cvsRough = makeCanvas(s, s), ctxRough = cvsRough.getContext('2d');
   const cvsAO = makeCanvas(s, s), ctxAO = cvsAO.getContext('2d');
 
-  ctxBase.fillStyle = '#4c545e';
+  ctxBase.fillStyle = '#767878';
   ctxBase.fillRect(0, 0, s, s);
   ctxRough.fillStyle = 'rgb(232, 232, 232)';
   ctxRough.fillRect(0, 0, s, s);
@@ -118,9 +118,9 @@ export function buildNaturalQuaySurfaceMaps(size = 1024) {
       const n = (rng() - 0.5) * 18;
       const grit = rng() > 0.978 ? (rng() > 0.5 ? 20 : -18) : 0;
       const delta = n + grit;
-      dB[p] = Math.max(0, Math.min(255, dB[p] + delta));
+      dB[p] = Math.max(0, Math.min(255, dB[p] + delta * 1.02));
       dB[p + 1] = Math.max(0, Math.min(255, dB[p + 1] + delta));
-      dB[p + 2] = Math.max(0, Math.min(255, dB[p + 2] + delta * 0.96));
+      dB[p + 2] = Math.max(0, Math.min(255, dB[p + 2] + delta * 0.94));
       dR[p] = dR[p + 1] = dR[p + 2] = Math.max(115, Math.min(252, dR[p] + delta * 0.85));
       const dh = delta - hPrev;
       hPrev = delta;
@@ -200,7 +200,7 @@ float _nqNoise(vec2 p){
   float _nqM18 = _nqNoise(vNaturalQuayWorldXZ / 18.0 + vec2(3.7, 9.2));
   vec2 _nqP47 = vNaturalQuayWorldXZ / 47.0;
   float _nqM47 = 0.5 + 0.5 * sin(_nqP47.x * 6.28318 + cos(_nqP47.y * 4.13) * 1.7) * cos(_nqP47.y * 6.28318 - sin(_nqP47.x * 3.71) * 1.5);
-  float _nqPatch = mix(0.84, 1.14, _nqM18 * 0.56 + _nqM47 * 0.44);
+  float _nqPatch = mix(0.90, 1.10, _nqM18 * 0.56 + _nqM47 * 0.44);
   diffuseColor.rgb *= uQuayGeologyTint * _nqPatch;`
       )
       .replace(

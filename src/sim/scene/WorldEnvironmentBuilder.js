@@ -101,9 +101,9 @@ export function buildWorld(deps) {
   }
 
   const prevGeo = floorMesh.geometry;
-  floorMesh.geometry = createCircularGroundGeometry(560, state.groundId, deps);
+  floorMesh.geometry = createCircularGroundGeometry(960, state.groundId, deps);
   if (GFX && GFX.applyGroundHorizonFade) {
-    GFX.applyGroundHorizonFade(floorMesh.material, 110, 240);
+    GFX.applyGroundHorizonFade(floorMesh.material, 420, 920);
   }
   floorMesh.rotation.x = 0;
   prevGeo.dispose();

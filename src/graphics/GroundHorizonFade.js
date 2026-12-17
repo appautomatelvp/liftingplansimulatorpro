@@ -1,5 +1,5 @@
 // @purpose: Hòa mượt mép ngoài đĩa mặt đất vào màu sương mù chân trời ở cấp pixel (fragment shader) không làm sương mù nuốt mất texture PBR vùng 0..110m trên lưới tam giác lớn
-export function applyGroundHorizonFade(material, fadeStartM = 200, fadeEndM = 540) {
+export function applyGroundHorizonFade(material, fadeStartM = 420, fadeEndM = 920) {
   if (!material || typeof material !== 'object') return material;
   const startVal = Number.isFinite(fadeStartM) ? Math.max(85, fadeStartM) : 200;
   const endVal = Number.isFinite(fadeEndM) ? Math.max(startVal + 40, fadeEndM) : 540;
@@ -39,7 +39,7 @@ export function applyGroundHorizonFade(material, fadeStartM = 200, fadeEndM = 54
         '#include <fog_fragment>',
         `#include <fog_fragment>
 #ifdef USE_FOG
-  float _groundHorizonPull = smoothstep(${b.start.toFixed(1)}, ${b.end.toFixed(1)}, length(vGroundFadeWorldXZ));
+  float _groundHorizonPull = pow(smoothstep(${b.start.toFixed(1)}, ${b.end.toFixed(1)}, length(vGroundFadeWorldXZ)), 1.35);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, _groundHorizonPull);
 #endif`
       );

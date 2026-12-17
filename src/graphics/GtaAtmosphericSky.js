@@ -3,48 +3,48 @@ import { sanitizeCrystalClearPortAtmosphere } from './PortQuayPbrGroundBuilder.j
 
 export const GTA_ATMOSPHERE_BANDS = Object.freeze({
   dawn: Object.freeze({
-    fog: 0xdfbaa0, mid: 0x678ec4, sky: 0x1e4378, glow: 0.54, haze: 0.24, near: 70, far: 210,
+    fog: 0xd9c2ad, mid: 0x6289bf, sky: 0x1b4278, glow: 0.44, haze: 0.15, near: 240, far: 1020,
     cloudLight: 0xffe4cc, cloudShade: 0x6b7fa8, cloudOpacity: 0.70,
     sun: [0xffd8b0, 2.35, [-30, 18, 22]], fill: [0x6eb0f5, 0.72], amb: [0xf2f4f8, 0.52],
     exposure: 1.15, workZoneLightIntensity: 0.65
   }),
   morning: Object.freeze({
-    fog: 0xcbe4f6, mid: 0x62ace5, sky: 0x1464b4, glow: 0.40, haze: 0.24, near: 74, far: 220,
+    fog: 0xc9e1f3, mid: 0x4b93d8, sky: 0x0d54a4, glow: 0.34, haze: 0.14, near: 240, far: 1020,
     cloudLight: 0xffffff, cloudShade: 0x9ac2e6, cloudOpacity: 0.68,
     sun: [0xfff3d6, 2.65, [28, 32, -18]], fill: [0x8ec5f8, 0.70], amb: [0xf7fbff, 0.48],
     exposure: 1.14, workZoneLightIntensity: 0.35
   }),
   day: Object.freeze({
-    fog: 0xcfe7f8, mid: 0x5aa4e3, sky: 0x0f5faf, glow: 0.34, haze: 0.22, near: 76, far: 225,
+    fog: 0xcbe4f5, mid: 0x4188d4, sky: 0x0b4c94, glow: 0.30, haze: 0.13, near: 240, far: 1020,
     cloudLight: 0xffffff, cloudShade: 0x99c0e4, cloudOpacity: 0.68,
     sun: [0xfffdf5, 2.75, [18, 42, -14]], fill: [0x90c6f8, 0.66], amb: [0xfcfdff, 0.46],
     exposure: 1.12, workZoneLightIntensity: 0.25
   }),
-  // 15:00-18:30 VN Golden Hour: deep cobalt zenith -> lavender mid -> soft warm peach horizon ONLY (no neon orange wash!)
+  // 15:00-18:30 VN Golden Hour: deep cobalt zenith -> marine mid -> subtle coastal champagne horizon (clean contrast)
   sunset: Object.freeze({
-    fog: 0xd9b08c, mid: 0x5575a8, sky: 0x1b3f7a, glow: 0.60, haze: 0.22, near: 72, far: 215,
+    fog: 0xd8c6b4, mid: 0x5c82b5, sky: 0x28568f, glow: 0.42, haze: 0.15, near: 240, far: 1020,
     cloudLight: 0xffe2c4, cloudShade: 0x4b5c82, cloudOpacity: 0.74,
-    sun: [0xffe4b8, 2.55, [36, 17, 24]], fill: [0x7eb5e8, 0.76], amb: [0xf0f4fa, 0.52],
-    exposure: 1.14, workZoneLightIntensity: 0.55
+    sun: [0xffe6c0, 2.65, [36, 17, 24]], fill: [0x82b3e3, 0.72], amb: [0xf2f5fa, 0.50],
+    exposure: 1.12, workZoneLightIntensity: 0.55
   }),
   dusk: Object.freeze({
-    fog: 0x3b4d70, mid: 0x243b61, sky: 0x102040, glow: 0.24, haze: 0.24, near: 66, far: 195,
+    fog: 0x3b4d70, mid: 0x243b61, sky: 0x102040, glow: 0.24, haze: 0.16, near: 240, far: 1020,
     cloudLight: 0x7c6f94, cloudShade: 0x22304d, cloudOpacity: 0.42,
     sun: [0xd9b89c, 1.50, [30, 14, 22]], fill: [0x60a5fa, 0.74], amb: [0x334866, 0.52],
     exposure: 1.18, workZoneLightIntensity: 1.45
   }),
   // Maritime deep-navy night sky (not pitch black) + automatic high-mast Port Floodlight Rig (>= 1.85)
   night: Object.freeze({
-    fog: 0x1b2d4d, mid: 0x14233f, sky: 0x0b162c, glow: 0.10, haze: 0.24, near: 64, far: 195,
+    fog: 0x1b2d4d, mid: 0x14233f, sky: 0x0b162c, glow: 0.10, haze: 0.16, near: 240, far: 1020,
     cloudLight: 0x3b5378, cloudShade: 0x121f38, cloudOpacity: 0.30,
     sun: [0xdbe8fa, 1.85, [-20, 38, 22]], fill: [0x60a5fa, 0.85], amb: [0x2c3f5e, 0.58],
     exposure: 1.24, workZoneLightIntensity: 1.85
   }),
   overcast: Object.freeze({
-    fog: 0xd6e8f5, mid: 0x7cb2df, sky: 0x2b6cb0, glow: 0.26, haze: 0.32, near: 72, far: 215,
+    fog: 0xcbdde9, mid: 0x7aa4cf, sky: 0x2f639b, glow: 0.22, haze: 0.20, near: 240, far: 1020,
     cloudLight: 0xf8fbff, cloudShade: 0x9abde0, cloudOpacity: 0.68,
     sun: [0xfffbeb, 2.55, [24, 46, 28]], fill: [0x93c5fd, 0.82], amb: [0xffffff, 0.64],
-    exposure: 1.15, workZoneLightIntensity: 0.30
+    exposure: 1.12, workZoneLightIntensity: 0.30
   })
 });
 
@@ -61,7 +61,7 @@ export function resolveGtaVietnamAtmosphere(preset, { band, t = 12 } = {}) {
   const id = preset?.id || 'liebherr_studio';
   if (id === 'dark_studio') {
     return sanitizeCrystalClearPortAtmosphere({
-      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, glow: 0.0, haze: 0.22, near: 86, far: 255,
+      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, glow: 0.0, haze: 0.22, near: 240, far: 1020,
       cloudLight: 0x2a3140, cloudShade: 0x171c24, cloudOpacity: 0.0,
       sun: [0xfff8eb, 2.45, [22, 34, -18]], fill: [0xa6cdf5, 0.72], amb: [0xdbe4f0, 0.42],
       exposure: 1.14, workZoneLightIntensity: 1.65
@@ -69,7 +69,7 @@ export function resolveGtaVietnamAtmosphere(preset, { band, t = 12 } = {}) {
   }
   if (id === 'print_plan') {
     return {
-      fog: 0xeef2f6, mid: 0xebf0f5, sky: 0xe5ebf2, glow: 0.0, haze: 0.36, near: 110, far: 260,
+      fog: 0xeef2f6, mid: 0xebf0f5, sky: 0xe5ebf2, glow: 0.0, haze: 0.36, near: 240, far: 1020,
       cloudLight: 0xffffff, cloudShade: 0xdbe3ec, cloudOpacity: 0.0,
       sun: [0xffffff, 2.05, [22, 36, -16]], fill: [0xcbd5e1, 0.46], amb: [0xffffff, 0.42],
       exposure: 1.05, workZoneLightIntensity: 0.25
@@ -179,11 +179,11 @@ export const GTA_SKY_FRAGMENT_SHADER = `
     float elev = clamp(dir.y, 0.0, 1.0);
     vec3 sunD = normalize(uSunDir);
 
-    float hazeCurve = smoothstep(0.0, max(0.24, uHorizonHaze * 1.1), elev);
-    float upperCurve = smoothstep(0.08, 0.58, elev);
-    vec3 lowerGrad = mix(uHorizonColor, mix(uHorizonColor, uMidSkyColor, 0.78), pow(hazeCurve, 1.18));
-    vec3 upperGrad = mix(uMidSkyColor, uSkyColor, smoothstep(0.14, 0.78, elev));
-    vec3 col = mix(lowerGrad, upperGrad, pow(upperCurve, 1.25));
+    float hazeCurve = smoothstep(0.0, max(0.11, uHorizonHaze * 0.72), elev);
+    float upperCurve = smoothstep(0.03, 0.36, elev);
+    vec3 lowerGrad = mix(uHorizonColor, mix(uHorizonColor, uMidSkyColor, 0.88), pow(hazeCurve, 1.35));
+    vec3 upperGrad = mix(uMidSkyColor, uSkyColor, smoothstep(0.08, 0.62, elev));
+    vec3 col = mix(lowerGrad, upperGrad, pow(upperCurve, 1.15));
 
     float sunCos = max(dot(dir, sunD), 0.0);
     float mieBand = pow(sunCos, 5.0) * 0.24 * (1.0 - smoothstep(0.04, 0.42, elev));

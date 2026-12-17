@@ -98,7 +98,7 @@ export function applyTimeLapseAtmosphere(tSec, envMgr = null) {
     if (em.renderer.shadowMap && !staticNight) em.renderer.shadowMap.needsUpdate = true;
   }
   if (em.scene) ensureWorkZoneLightingRig(THREE, em.scene, { workZoneLightIntensity: s.workZoneLightIntensity });
-  em.applyMatchedHorizonFog?.(s.fog, 72, 218);
+  em.applyMatchedHorizonFog?.(s.fog, 260, 1080);
   em.updateSkyDome?.({
     horizonColor: s.fog, midSkyColor: s.mid, skyColor: s.sky,
     cloudLightColor: s.cloudLight, cloudShadeColor: s.cloudShade,

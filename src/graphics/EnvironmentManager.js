@@ -94,7 +94,7 @@ export class EnvironmentManager {
     }
   }
 
-  applyMatchedHorizonFog(bgColor, near = 74, far = 220, opts) {
+  applyMatchedHorizonFog(bgColor, near = 240, far = 1020, opts) {
     const fogColor = (bgColor && bgColor.isColor) ? bgColor.clone() : new THREE.Color(bgColor != null ? bgColor : 0xcfe7f8);
     this._baseFogColor.copy(fogColor);
     this._baseFogNear = near;
@@ -206,7 +206,7 @@ export class EnvironmentManager {
         if (this.skyDome) this.skyDome.visible = false;
         this.scene.background = envMap;
         this.scene.backgroundBlurriness = options.blurriness || (preset && preset.backgroundBlur) || 0.0;
-        if (preset) this.applyMatchedHorizonFog(preset.horizonColor || 0xe4e2d8, preset.fogNear ?? 68, preset.fogFar ?? 205, { setBackground: false });
+        if (preset) this.applyMatchedHorizonFog(preset.horizonColor || 0xe4e2d8, preset.fogNear ?? 240, preset.fogFar ?? 1020, { setBackground: false });
       }
       return envMap;
     } catch (err) {
