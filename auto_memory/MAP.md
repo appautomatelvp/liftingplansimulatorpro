@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 15:44 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: b4a5698 chore(memory): update PLAN, HISTORY, MAP, physics/AAA reports & 5-file gemini pack for v9.7 (2 hours ago)
+Cập nhật: 2026-12-17 15:48 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 48bc9c6 fix(v9.8): resolve 10 real-world beam-roll, shackle, slack-drape, door-crush, STS/OHF/tandem, sky & branding defects (3 minutes ago)
 Tổng: 950 file, 204211 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
