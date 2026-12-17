@@ -52,6 +52,26 @@ export {
   stabilizeSlingPolylineMicroJitter
 } from './MechanicalBearingAndJitterGuard.js';
 export {
+  collectActiveSolidObstaclesSI,
+  solveConvexEdgeCableDeflection,
+  deflectSlackPolylineOutsideObstaclesSI,
+  resamplePolylinePreservingKinksSI
+} from '../core/ConvexEdgeCableDeflectionSolver.js';
+export {
+  getActiveDentGroovesMap,
+  getCableStictionMap,
+  resetBearingCrushAndStiction,
+  computeCableEdgeBearingStress,
+  syncCableBearingCrush,
+  evaluateGearAndWhipCargoImpactCrush,
+  solveAndApplySlingEdgeDeflection
+} from './CableAndGearBearingCrushSync.js';
+export {
+  enforceBeamZeroCargoPenetration,
+  enforceHookZeroCargoAndBeamPenetration,
+  computeSolidCargoTopAtXZ
+} from './GearOnCargoSolidRestSolver.js';
+export {
   getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,

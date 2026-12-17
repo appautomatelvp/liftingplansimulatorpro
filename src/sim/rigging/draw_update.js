@@ -294,6 +294,11 @@
             }
             let rawPts;
             let usedDynamicXPBD = false;
+            let usedConvexEdgeKink = false;
+            const applyConvexDeflect = (pA, pB) => RIG?.solveAndApplySlingEdgeDeflection?.({
+                pointA: pA, pointB: pB, state, phy, cable, meta, simPad,
+                diaMm: diaNowM * 1000, tensionN, segments: slingObj.numSegments, allowA, allowB, activeCargoVisual
+            }) || null;
             const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
             const isGeomSlack = !meta.broken && cable && workLen > 0.25 && chord < workLen * 0.995;
             if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
@@ -378,7 +383,9 @@
                     window.SafeLiftUnifiedPhysics.cutCable(cable.index ?? 0, cable.role || 'leg');
                 }
                 rawPts = [pointA.clone(), end.clone()];
-                if (meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
+                const kinkPtsU = applyConvexDeflect(pointA, end);
+                if (kinkPtsU) { rawPts = kinkPtsU; usedConvexEdgeKink = true; }
+                else if (meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
                     const wrappedRes = RIG.wrapTautCableAroundCargoHull({
                         pA: pointA, pB: end, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat,
                         dims: state, cargoType: state.cargoType, tensionN, pad: Math.max(0.035, simPad)
@@ -413,21 +420,27 @@
                     rawPts = [pointA.clone(), end.clone()];
                 }
                 if (!rawPts || rawPts.length < 2) rawPts = [pointA.clone(), end.clone()];
-                const sfTaut = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-                const plainBoxTaut = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer40', 'reefer20', 'halfheight', 'drybulk', 'crate'].includes(state.cargoType);
-                const isOogContainerType = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20', 'opentop', 'opentop40', 'opentop40hc'].includes(state.cargoType);
-                if (isOogContainerType && meta.role !== 'upper' && typeof routeRopeAroundCargo === 'function') {
-                    // Enforce strict 0mm penetration around Flat Rack / Platform / Open Top OOG cargo (incl. Collapsed Flat Rack!)
-                    rawPts = routeRopeAroundCargo(rawPts, Math.max(0.035, simPad));
-                } else if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
-                    rawPts = RIG.conformPathToTrueCargoSurface(rawPts.map(cargoLocalFromWorld), simPad, state.cargoType, state, sfTaut, true).map(cargoWorldFromLocal);
-                } else if (!plainBoxTaut && meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
-                    const wrappedRes = RIG.wrapTautCableAroundCargoHull({
-                        pA: pointA, pB: end, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat,
-                        dims: { L: state.L, W: state.W, H: state.H }, cargoType: state.cargoType,
-                        tensionN, pad: Math.max(0.035, simPad)
-                    });
-                    if (wrappedRes.wrapped) { rawPts = wrappedRes.points; if (cable) cable._radialCrushN = wrappedRes.radialCrushN; }
+                const kinkPts = applyConvexDeflect(pointA, end);
+                if (kinkPts) {
+                    rawPts = kinkPts;
+                    usedConvexEdgeKink = true;
+                } else {
+                    if (cable) { cable._kinks = null; cable._kinked = false; }
+                    const sfTaut = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
+                    const plainBoxTaut = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer40', 'reefer20', 'halfheight', 'drybulk', 'crate'].includes(state.cargoType);
+                    const isOogContainerType = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20', 'opentop', 'opentop40', 'opentop40hc'].includes(state.cargoType);
+                    if (isOogContainerType && meta.role !== 'upper' && typeof routeRopeAroundCargo === 'function') {
+                        rawPts = routeRopeAroundCargo(rawPts, Math.max(0.035, simPad));
+                    } else if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
+                        rawPts = RIG.conformPathToTrueCargoSurface(rawPts.map(cargoLocalFromWorld), simPad, state.cargoType, state, sfTaut, true).map(cargoWorldFromLocal);
+                    } else if (!plainBoxTaut && meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.wrapTautCableAroundCargoHull) {
+                        const wrappedRes = RIG.wrapTautCableAroundCargoHull({
+                            pA: pointA, pB: end, cargoPos: phy.cargoPos, cargoQuat: phy.cargoQuat,
+                            dims: { L: state.L, W: state.W, H: state.H }, cargoType: state.cargoType,
+                            tensionN, pad: Math.max(0.035, simPad)
+                        });
+                        if (wrappedRes.wrapped) { rawPts = wrappedRes.points; if (cable) cable._radialCrushN = wrappedRes.radialCrushN; }
+                    }
                 }
             } else if (!meta.broken && renderLen > chord + 0.005) {
                 // Every slack live cable uses the same persistent physical solver,
@@ -453,12 +466,18 @@
                 rawPts = RIG.computeSeamlessSlackTautBlend(THREE, { chordM: chord, restLengthM: workLen, slackPts: slackCurve, tautPts: [pointA.clone(), end.clone()] }).points;
             }
             // Soften jagged polylines, then FORCE arc length back to exact workLen (inextensible)
-            if (!usedDynamicXPBD && !physicallyTaut && rawPts && rawPts.length > 3) {
+            if (!usedConvexEdgeKink && !usedDynamicXPBD && !physicallyTaut && rawPts && rawPts.length > 3) {
                 rawPts = smoothSlingPolyline(rawPts, isChainNow ? 2 : 1);
                 rawPts = drapeOntoSolids(rawPts);
             }
             const segCount = slingObj.numSegments;
-            let pts = resampleSlingPath(rawPts, segCount);
+            let pts = usedConvexEdgeKink ? rawPts : resampleSlingPath(rawPts, segCount);
+            if (!usedConvexEdgeKink && typeof RIG !== 'undefined' && RIG.deflectSlackPolylineOutsideObstaclesSI && RIG.collectActiveSolidObstaclesSI) {
+                const slackObs = RIG.collectActiveSolidObstaclesSI({ state, phy });
+                const skipSet = new Set([...(allowA || []), ...(allowB || [])].filter((id) => id !== 'cargo'));
+                const safeSlack = RIG.deflectSlackPolylineOutsideObstaclesSI(pts, slackObs, simPad, skipSet);
+                if (safeSlack.length > pts.length) pts = resampleSlingPath(safeSlack.map((p) => new THREE.Vector3(p.x, p.y, p.z)), segCount);
+            }
             if (isBrokenStub && phy.cargoPos && typeof RIG !== 'undefined' && RIG.enforcePostSolveSurfaceGuard) {
                 const q = phy.cargoQuat || new THREE.Quaternion();
                 const parts = RIG.buildCargoCompoundSubParts ? RIG.buildCargoCompoundSubParts(state.cargoType, state) : [{ kind: 'box', cx: 0, cy: 0, cz: 0, hx: (state.L || 6) * 0.5, hy: (state.H || 2.5) * 0.5, hz: (state.W || 2.4) * 0.5 }];

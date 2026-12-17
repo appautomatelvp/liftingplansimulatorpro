@@ -67,6 +67,9 @@
                 phy.hookPos.y = minHookY;
                 if (phy.hookVel.y < 0) phy.hookVel.y = 0;
             }
+            if ((cargoGrounded || (phy.hoistSpeed || 0) < -0.01 || phy._setDownActive) && typeof RIG !== 'undefined' && RIG.enforceHookZeroCargoAndBeamPenetration) {
+                RIG.enforceHookZeroCargoAndBeamPenetration({ phy, state, hookCenter: phy.hookPos, masterBottomOffset });
+            }
         }
 
         // Return 0 while the load-supporting legs are genuinely slack and 1
@@ -1153,6 +1156,9 @@
                 b.isRestingOnCargo = true;
             }
             if (typeof depenetrateBeamFromCargo === 'function') depenetrateBeamFromCargo(b, 4);
+            if (typeof RIG !== 'undefined' && RIG.enforceBeamZeroCargoPenetration) {
+                RIG.enforceBeamZeroCargoPenetration(b, { state, phy, beamPadM: Math.max(0.14, (typeof beamCargoContactPad === 'function' ? beamCargoContactPad(b) : 0.14) + 0.005) });
+            }
             if (b.group) {
                 b.group.position.copy(b.x);
                 if (b.q) b.group.quaternion.copy(b.q);

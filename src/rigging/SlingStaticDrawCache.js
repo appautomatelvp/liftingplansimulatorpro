@@ -5,7 +5,7 @@ const STATIC_DRAW_CACHE_VER = 11;
 function buildStyleKey({ look, diaMm, physicallyTaut, beamResting, state, actualTension, angleDanger = false }) {
   const cargoType = state?.cargoType || '';
   const beamType = state?.beamType || '';
-  const oog = state?.oogHasCargo !== false ? 1 : 0;
+  const oog = `${state?.oogHasCargo !== false ? 1 : 0}:${(state?.oogCargoW || 0).toFixed(2)}:${(state?.oogCargoH || 0).toFixed(2)}:${state?._bearingCrushRev || 0}:${state?.hasCornerProtector ? 1 : 0}`;
   const dims = `${(state?.L || 0).toFixed(2)}|${(state?.W || 0).toFixed(2)}|${(state?.H || 0).toFixed(2)}`;
   const tautBit = state?.demoActive ? 1 : (physicallyTaut ? 1 : 0);
   const tBucket = state?.demoActive ? 1 : (actualTension > 0.05 ? Math.round(actualTension * 2) : 0);

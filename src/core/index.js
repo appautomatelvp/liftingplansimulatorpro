@@ -150,6 +150,13 @@ export {
     computeSharpEdgeDerating
 } from './MaterialFrictionMatrix.js';
 
+export {
+    collectActiveSolidObstaclesSI,
+    solveConvexEdgeCableDeflection,
+    deflectSlackPolylineOutsideObstaclesSI,
+    resamplePolylinePreservingKinksSI
+} from './ConvexEdgeCableDeflectionSolver.js';
+
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';
 export {

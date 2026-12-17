@@ -948,7 +948,7 @@
             }
 
             const crateMat = MATS.woodCrate.clone();
-            const crateBody = new THREE.Mesh(new THREE.BoxGeometry(cL, cH, cW), crateMat);
+            const crateBody = new THREE.Mesh(new THREE.BoxGeometry(cL, cH, cW, 20, 8, 10), crateMat);
             crateBody.position.set(offsetX, cargoBottomY + cH / 2, offsetZ);
             crateBody.castShadow = true;
             crateBody.receiveShadow = true;
@@ -963,7 +963,7 @@
                 polygonOffsetFactor: -1.0,
                 polygonOffsetUnits: -2.0
             });
-            const polyHood = new THREE.Mesh(new THREE.BoxGeometry(cL + 0.06, hoodH, cW + 0.06), polyHoodMat);
+            const polyHood = new THREE.Mesh(new THREE.BoxGeometry(cL + 0.06, hoodH, cW + 0.06, 20, 4, 10), polyHoodMat);
             polyHood.position.set(offsetX, cargoTopY - hoodH / 2 + 0.015, offsetZ);
             polyHood.castShadow = true;
             polyHood.receiveShadow = true;
@@ -977,7 +977,7 @@
                 oogGroup.add(stud);
             }
             [0.06, 0.52, 0.96].forEach(hf => {
-                const band = new THREE.Mesh(new THREE.BoxGeometry(cL + 0.04, 0.09, cW + 0.04), plankMat);
+                const band = new THREE.Mesh(new THREE.BoxGeometry(cL + 0.04, 0.09, cW + 0.04, 20, 1, 6), plankMat);
                 band.position.set(offsetX, cargoBottomY + cH * hf, offsetZ);
                 oogGroup.add(band);
             });

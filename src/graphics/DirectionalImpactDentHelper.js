@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { computeElastoplasticRestitution } from '../core/PlasticImpactRestitutionModel.js';
 import { createImpactParticleBurstFX } from '../rigging/ImpactDestructionFX.js';
 import { spawnFloorImpactDecal, clearFloorImpactDecals, restoreAllDentedMeshes } from '../rigging/DynamicMeshDentingEngine.js';
+import { resetBearingCrushAndStiction } from '../rigging/CableAndGearBearingCrushSync.js';
+import { resetMechanicalBearingStates } from '../rigging/MechanicalBearingAndJitterGuard.js';
 
 export const MIN_DIRECTIONAL_DENT_SPEED_MPS = 0.45;
 const _invMat = new THREE.Matrix4();
@@ -165,6 +167,8 @@ export function applyDirectionalPlasticImpact({
 }
 
 export function healDirectionalImpactAndDunnage({ scene = null, cargoRootGroup = null, dunnageGroup = null } = {}) {
+  resetBearingCrushAndStiction();
+  resetMechanicalBearingStates();
   let restored = 0;
   const healRoot = (root) => {
     if (!root) return;
