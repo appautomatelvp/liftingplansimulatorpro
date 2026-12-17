@@ -1,43 +1,43 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 07:13 | **Nhánh:** `feat/safelift3d-60fps-1080p-loading-and-impact-vfx` | **HEAD:** `3bb236e`
+> **Xuất tự động:** 2026-12-17 09:05 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `801effe`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.4 — 60 FPS @ 1080P, ZERO-FREEZE LOADING & ZERO-GC IMPACT VFX
+# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.5 — MẶT BÃI CẦU CẢNG TỰ NHIÊN, SƠN VẠCH CHỮ L, DIỆT GIẬT NHÁY CÁP/MA NÍ & CÁP CẤN GÃY KHÚC / MÓP CẠNH 0MM XUYÊN
 STATUS: COMPLETED
-BRANCH: `feat/safelift3d-60fps-1080p-loading-and-impact-vfx` (tách từ `5a03b1c`)
-QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, mọi file code mới `<= 246` dòng có `// @purpose:`, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
+BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (tách từ `09504f7`)
+QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, `src/core/` thuần SI (0 DOM/Three.js), mọi file code mới `<= 245` dòng có `// @purpose:`, không nới ngưỡng kiểm định, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
 
 ---
 
-## CHẶNG 1 — Màn hình Loading Công nghiệp & Tiền nạp Bất đồng bộ (`ZERO-FREEZE UX`)
-- [x] Tạo `src/styles/tactical_loading_overlay.css` (`<= 170L`) & `src/ui/TacticalLoadingController.js` (`<= 205L`): Full-Stage Loader cho `/academy/` & `/app/` boot (animation GPU `transform`/`opacity`, 4 pha VI/EN, vòng tiến độ + thanh tuyến tính `%`) và Compact Transition Bar (`> 120ms` debounce, `180ms` fade-out, `pointer-events: none !important`).
-- [x] Tạo `src/graphics/AsyncTimeSlicedPrewarmer.js` (`<= 190L`) nhường luồng theo rAF (có fallback 16ms cho mocked-rAF) + `compileAsync`/`compile`, xuất qua `src/graphics/index.js`.
-- [x] Gắn hook mỏng vào `src/academy/academy_sts_lab.js`, `src/app/boot.js`, `src/graphics/TransportRigLoader.js`, `src/graphics/IsoContainerGlbLoader.js`, `src/ui/demo/choreography/DemoPrewarmAndAntiCull.js`.
-- [x] Kiểm chứng Chặng 1 (`auto_check.ps1`, `architecture:gate`, `academy_2d_hub.test.js`, `v86_beat_cinema_demo_and_anticull.test.js`) & commit sạch.
+## CHẶNG 1 — Mặt Bãi Bê Tông Cầu Cảng Tự Nhiên (0 Ô Bàn Cờ), Xóa Tấm Nền Tách Biệt Dưới Hàng, Sơn Vạch Chữ L & Hoạt Cảnh Công Trường
+- [x] Tạo `src/graphics/pbr/NaturalQuaySurfaceMaps.js` (`<= 215L`): sinh map PBR bê tông cảng nhám lì khô (`roughness = 0.90`, `metalness = 0.0`, 0 phản chiếu xanh giả khi `rain = 0`), khe co giãn `10–14mm` tro sẫm tinh tế, vết nứt Voronoi/Perlin thưa (`~12–18%`), vệt lốp cong & cát đá mỏng, vũng ẩm chỉ bật khi `rain > 0`, shader world-XZ macro noise (`18m` + `47m` + `0.8m` grit) phá lặp UV hoàn toàn và đồng bộ địa chất nền (Bê tông / Nhựa đường / Đất cát-đá dăm).
+- [x] Nâng cấp `src/graphics/PortQuayPbrGroundBuilder.js` (`<= 155L`) & `src/graphics/TechGridFloor.js` (`<= 220L`): nối `NaturalQuaySurfaceMaps`, lưới 3D `TECH_GRID_3D_REALISTIC_OPACITY = 0.072` siêu mảnh phai mượt theo khoảng cách (vẫn giữ `0.64` ở Light/2D CAD/Ruler).
+- [x] Xóa bỏ hoàn toàn tấm nền xanh xám tách biệt dưới đáy kiện hàng trong `src/graphics/JobsiteSiteVisuals.js` trên nền phẳng; nâng cấp `src/sim/scene/CompassAndHomePadMarks.js` (`<= 225L`) thành 4 vạch chữ L vàng sơn phun phong hóa bám khít bê tông `+1.5 mm` (`polygonOffset`, matte `MeshStandardMaterial`).
+- [x] Tạo `src/graphics/PortJobsitePerimeterProps.js` (`<= 220L`) và nối vào `src/sim/scene/WorldEnvironmentBuilder.js`: dựng cụm phân làn bê tông Jersey (sọc cảnh báo + vấu cẩu + cụm sỏi chân), bích neo tàu gang, bó vỉa mép bến, chồng gỗ kê dự phòng & cọc tiêu bằng `<= 4` `InstancedMesh` trong vành đai `R = 26..58 m` (tự ẩn ở `dark_studio` / `print_plan` / `2D Orthographic`).
+- [x] Kiểm chứng Chặng 1 (`tech_grid_floor.test.js`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `jobsite_lashing_follow_regression.test.js`, `auto_check.ps1`) & commit sạch.
 
-## CHẶNG 2 — Cắt tỉa Đa giác Nội thất Khuất, `FrontSide` Chọn lọc, Static Batching & Micro-LOD
-- [x] Tạo `src/graphics/InteriorPolygonPrunerAndCuller.js` (`<= 225L`) & `src/graphics/RigidGroupStaticBatcher.js` (`<= 220L`).
-- [x] Gỡ tam giác nội thất lọt kín bên trong, khôi phục `THREE.FrontSide` trên khối kín, bảo toàn `100% DoubleSide` trên vỏ Container ISO (`frontSideShellCount === 0`), bảo toàn `Box3` ngoài `=== 0.000 m`, gộp lưới tĩnh cùng vật liệu (`unionVolume <= 1.28 * sum + 0.015`), loại trừ toàn bộ nút động học/biến dạng/gù Twistlock, tắt bóng `< 75 mm` & distance-cull `< 35 mm` khi `> 22 m`.
-- [x] Nối vào `TransportRigLoader.js`, `StsSuiteLazyFactory.js`, `VehicleCargoAssetLoader.js`, `MainAnimationLoop.js`.
-- [x] Kiểm chứng Chặng 2 (`auto_check.ps1`, `architecture:gate`, `v58`, `v92_fleet`, `v77`) & commit sạch.
+## CHẶNG 2 — Diệt Tận Gốc Giật Nháy Ma Ní, Cáp & Mắt Xích (`TRUE BEARING & ZERO-JITTER`)
+- [x] Tạo `src/rigging/MechanicalBearingAndJitterGuard.js` (`<= 220L`): vòng trễ lực căng 2 chiều (`T_engage > T_release`) + bộ tích phân góc bản lề 1-DOF giảm chấn tới hạn có ma sát chốt Coulomb & ngủ cứng `< 0.004 rad/s` khi `CLEARANCE = 0.00 m`; ổn định trục chốt Padeye khi tải thấp; nội suy liên tục Slack↔Taut vùng `chord/L0 ∈ [0.990, 1.003]`; Khung Vận chuyển Song song Bishop chống lật `180°` gần thẳng đứng & deadzone vi mô `< 0.8 mm`.
+- [x] Nối vào `ShackleHingeKinematicsSolver.js`, `UnifiedShackleSync.js`, `CatenaryAndPolylineUtils.js`, `SlingPerfHelper.js`, `step_engine.js`, `draw_update.js` (giữ mọi file chuẩn `<= 245L`, giữ nguyên 100% test hồi quy v9.2).
+- [x] Kiểm chứng Chặng 2 (`v92_mechanical_rigging_hardware_kinematics.test.js`, `auto_check.ps1`) & commit sạch.
 
-## CHẶNG 3 — Khóa Ngân sách 60 FPS @ Native 1080p, `0.5x` GTAO/Bloom, Shadow Freeze `1.5 mm` & Cache Quay Mipmap
-- [x] Tạo `src/graphics/Native1080p60FpsBudgetHelper.js` (`<= 205L`): giữ `DPR = 1.0` tại `1920x1080` & trần `<= 2.16 MP` trên HiDPI (`DPR >= 1.0`), `Anisotropy` `16x/4x`, `0.5x` GTAO/Bloom, pacer `58 FPS` (`avgFrameMs > 17.2ms`), Shadow Freeze lượng tử hóa `1.5 mm`.
-- [x] Nối hook mỏng vào `SceneRenderer.js` (`<= 6` dòng thêm), `ShadowFreezeAndGpuProfile.js`, và cache `CanvasTexture` mipmapped trong `PortQuayPbrGroundBuilder.js` (bảo toàn 100% contract test `v92_aaa_graphics_governor_shadows_and_quay.test.js`).
-- [x] Kiểm chứng Chặng 3 (`auto_check.ps1`, `architecture:gate`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `performance_idle_and_ram.test.js`) & commit sạch.
+## CHẶNG 3 — Giải Cáp Gãy Khúc Cấn Cạnh Khối Rắn (`src/core/` Thuần SI), Móp Cạnh Chịu Lực & Chặn Ngáng/Móc Xuyên Hàng `0.0 mm`
+- [x] Tạo `src/core/ConvexEdgeCableDeflectionSolver.js` (`<= 235L`, thuần SI, 0 DOM/Three.js): thu thập đủ mọi vật cản rắn (`cargo_shell`, `cargo_oog` thùng OOG trên `42P3`, `beams`, `trucks/trailers`), giải điểm cấn mép ngoài $\mathbf{P}_{\text{kink}}$ đường trắc địa ngắn nhất cho mọi nhánh cáp (`upper`, `hanger`, `leg`, `extra`, slack/broken) với bảo toàn chiều dài dây và ma sát bám mép $\mu_s$.
+- [x] Tạo `src/rigging/CableAndGearBearingCrushSync.js` (`<= 210L`) + tăng mật độ lưới `crateBody`/`polyHood`/`band` trong `containers_iso.js`: tính $\mathbf{F}_{\text{bearing}}$ và $p_{\text{edge}}$ (xét `CornerProtector`), kích hoạt móp mép cục bộ khi $p_{\text{edge}} > \sigma_y$ (`45 MPa` gỗ / `180 MPa` tôn) và neo khớp $\mathbf{P}_{\text{kink}}$ trong rãnh móp mà vẫn giữ `0.0 mm` xuyên; hỗ trợ móp do ngáng/móc/đầu cáp đứt quật trúng.
+- [x] Tạo `src/rigging/GearOnCargoSolidRestSolver.js` (`<= 195L`) và nối vào `BeamSolidDepenetration.js`, `hoist_contacts.js`, `step_engine.js`, `draw_update.js`, `TwoWayCableCoupler.js`: chặn cứng `Modular_Spreader` / `H-Beam` / `HookBlock` / Ma ní không xuyên nóc thùng OOG / Container khi hạ sâu (`0.0 mm` xâm nhập, tựa thật trên nóc hàng, cáp trên chùng tự nhiên).
+- [x] Kiểm chứng Chặng 3 (unit test OOG/kink/depenetration, `auto_check.ps1`) & commit sạch.
 
-## CHẶNG 4 — VFX Khói bụi & Tia lửa HDR Zero-GC (Tối đa 2 Draw Call Instanced)
-- [x] Tạo `src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js` (`<= 235L`): `ImpactDustPlumePool` (256 hạt sprite-sheet 2x2 FBM) & `ImpactSparkStreamPool` (384 tia HDR Selective Bloom, `g = -9.81`, nảy `e = 0.45`), tự gắn `excludeFromGtao` & `noOcclusion`, tên khớp `SKIP_RX` (`Dust`/`Stream`).
-- [x] Nối vào `ImpactDestructionFX.js`, `StructuredDestructionCoordinator.js`, `SlingRuptureDebrisFx.js`, `SnapSparksAndForceFlow.js`, và loại bỏ cấp phát vòng lặp trong `BrokenCableWhipXPBD.js`.
-- [x] Kiểm chứng Chặng 4 (`auto_check.ps1`, `architecture:gate`, `v93_plastic_impact_denting_and_chassis_shock.test.js`, `structural_contact_fracture.test.js`) & commit sạch.
-
-## CHẶNG 5 — Kiểm định 1080p FPS, VFX Proof & Khóa sổ v9.4
-- [x] Viết `test/v94_loading_pruner_batcher_and_vfx_pool.test.js` (`<= 240L`) & `scripts/capture-v94-60fps-vfx-audit.mjs` (`<= 165L`), chụp 3 ảnh `artifacts/v94_60fps_vfx_audit/`.
-- [x] Chạy tuần tự `npm run test:perf:browser` (`e2e/v82_heavy_scene_fps.spec.js`), `e2e/v93_studio_demo_cinematography_audit.spec.js`, `npm run test:aaa`.
-- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, chạy `auto_check.ps1`, `architecture:gate`, `npx vitest run`, `npm run build && npm run check:dist`, `auto_done.ps1`, `npm run test:physics`, `npm run sync:gemini`.
+## CHẶNG 4 — Kiểm Định Định Lượng Kịch Bản Tham Chiếu, Ảnh 1080p & Chốt Toàn Bộ Cổng Hệ Thống
+- [x] Tạo `test/v95_natural_quay_zero_jitter_and_edge_kink.test.js` (`<= 225L`) & `e2e/v95_quay_cable_kink_and_jitter_audit.spec.js` (`<= 225L` @ `1920x1080`), chụp ảnh chứng thực tại `artifacts/v95_natural_quay_and_kink_audit/`.
+- [x] Chạy xanh 100%: `auto_check.ps1`, `npm run architecture:gate` (`LOCK_DIFF_FILES = 0`), `npx vitest run`, `npm run build && npm run check:dist`, `e2e/v95`, `npm run test:physics`, `npm run test:aaa`, `npm run test:perf:browser`.
+- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` & `npm run sync:gemini`.
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 08:58 [feat] SafeLift3D v9.5: Bãi bê tông tự nhiên + hoạt cảnh cảng, xóa tấm nền xanh, Zero-Jitter ma ní/cáp và giải thuần SI cáp cấn cạnh gãy khúc/móp mép 0mm xuyên
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 321f4bf
+- File: src/core/ConvexEdgeCableDeflectionSolver.js,src/graphics/pbr/NaturalQuaySurfaceMaps.js,src/graphics/PortJobsitePerimeterProps.js,src/rigging/MechanicalBearingAndJitterGuard.js,src/rigging/CableAndGearBearingCrushSync.js,src/rigging/GearOnCargoSolidRestSolver.js,src/rigging/CableArcLengthGuard.js,src/rigging/UnifiedShackleSync.js,test/v95_natural_quay_zero_jitter_and_edge_kink.test.js,e2e/v95_quay_cable_kink_and_jitter_audit.spec.js
+
 ## 2026-12-17 07:13 [feat] Hoàn tất SafeLift3D v9.4: Tối ưu 60 FPS @ 1080p (cắt tỉa đa giác nội thất khuất, tiền biên dịch shader GLB/VFX D3D11, gộp lưới tĩnh & cache VBO đội xe bảo toàn subMeshLocalBoxes, pacer 1080p), màn hình Tactical Loading chống đơ và khói bụi FBM + tia lửa HDR Zero-GC
 - Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit trước đó: 3bb236e
 - File: src/ui/TacticalLoadingController.js,src/graphics/InteriorPolygonPrunerAndCuller.js,src/graphics/RigidGroupStaticBatcher.js,src/graphics/GlbShaderSignatureUnifier.js,src/graphics/Native1080p60FpsBudgetHelper.js,src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js,test/v94_loading_pruner_batcher_and_vfx_pool.test.js
@@ -113,7 +113,3 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 ## 2026-12-15 22:33 [feat] SafeLift3D v8.6 Zero-Lag Beat-Synced Adaptive Cinema Demo (60.3/60.4 FPS, DPR>=1.0, Anti-Cull, Show-Then-Hide TTL, Beat Frustum-Fit)
 - Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 9b486cf
 - File: DemoPrewarmAndAntiCull.js, DemoSmartOverlayScheduler.js, DemoBeatCinemaDirector.js, DemoDirector.js, DemoCameraRig.js, DemoStsAndParabolicRunner.js, CableDynamicsXPBD.js, SlingStaticDrawCache.js, draw_update.js
-
-## 2026-12-15 21:29 [fix] SafeLift3D v8.4: Zero-Offset Trailer Twistlock & Corner Casting Alignment (SSOT TwistlockAlignmentSolver, 100% static twistlock hide across 17 trailer GLBs, bolsterCenterWorld suspension fix & 6-combo 0.00mm 3D visual audit)
-- Nhánh: feat/safelift3d-v8-4-twistlock-zero-offset | Commit trước đó: 21060ad
-- File: TwistlockAlignmentSolver.js,TrailerTwistlockPlacementHelper.js,TractorTrailerCoupler.js,TrailerTwistlockVisuals.js,TransportRigBuilder.js,TrailerSuspensionVisualRig.js,TransportPhysicsProfile.js,TwistlockJointConstraintBuilder.js,TransportMultibodyPhysics.js,TransportScenarioPanel.js,v84_twistlock_17trailers_alignment.test.js,v84_twistlock_visual_audit.spec.js

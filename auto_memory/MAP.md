@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 08:58 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 321f4bf feat(v9.5): zero-jitter shackle bearing, pure-SI OOG edge kink/crush, and 1080p audit (stage 4) (4 minutes ago)
+Cập nhật: 2026-12-17 09:05 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 801effe chore(v9.5): record history, codebase map, and canvas blueprint snapshot (7 minutes ago)
 Tổng: 931 file, 200856 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
