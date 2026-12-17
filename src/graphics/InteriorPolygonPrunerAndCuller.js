@@ -170,7 +170,8 @@ export function applySelectiveBackfaceAndMicroShadow(THREE, root, { forceClosedP
   if (!isoTree) {
     candidateMats.forEach((m) => {
       if (protectedMats.has(m)) return;
-      if (!forceClosedPrimitives && (m.map || m.normalMap || m.roughnessMap || m.metalnessMap)) return;
+      const hasRealTex = (m.map && !m.map.userData?.isSharedNeutralTex) || (m.normalMap && !m.normalMap.userData?.isSharedNeutralTex);
+      if (!forceClosedPrimitives && hasRealTex) return;
       const dirty = m.side !== THREE.FrontSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.FrontSide;
       m.shadowSide = THREE.FrontSide;

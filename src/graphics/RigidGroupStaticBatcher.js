@@ -53,15 +53,20 @@ function prepareCompatibleNonIndexed(THREE, geo, matrix) {
   const base = geo.index ? geo.toNonIndexed() : geo.clone();
   dequantizeGeometryToFloat32(THREE, base);
   if (!base.attributes.normal) base.computeVertexNormals();
-  const clean = new geo.constructor();
+  const clean = new THREE.BufferGeometry();
   clean.setAttribute('position', base.attributes.position);
   if (base.attributes.normal) clean.setAttribute('normal', base.attributes.normal);
   if (base.attributes.uv) clean.setAttribute('uv', base.attributes.uv);
   base.dispose();
   clean.applyMatrix4(matrix);
-  clean.computeBoundingBox();
-  clean.computeBoundingSphere();
   return clean;
+}
+
+const _batchedGeoCache = new Map();
+function touchBatchCache(key, entry) {
+  if (!key) return;
+  if (_batchedGeoCache.size >= 128) _batchedGeoCache.delete(_batchedGeoCache.keys().next().value);
+  _batchedGeoCache.set(key, entry);
 }
 
 function boxVolume(box) {
@@ -71,7 +76,7 @@ function boxVolume(box) {
   return dx * dy * dz;
 }
 
-export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(), maxVolumeRatio = 1.28, additiveSlack = 0.015, allowWheelTrim = false, allowStaticVehicleParts = false } = {}) {
+export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(), maxVolumeRatio = 1.28, additiveSlack = 0.015, allowWheelTrim = false, allowStaticVehicleParts = false, preserveSubMeshBoxes = false, cacheScope = '' } = {}) {
   if (!THREE || !group) return { batchedGroups: 0, mergedMeshes: 0 };
   group.updateMatrixWorld?.(true);
   const buckets = new Map();
@@ -80,7 +85,7 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
     const child = group.children[i];
     if (!isStaticBatchCandidate(child, excludeSet, allowWheelTrim, allowStaticVehicleParts)) continue;
     child.updateMatrix();
-    const bKey = `${resolveStructuralBatchZone(child)}|${child.geometry.attributes.uv ? 1 : 0}`;
+    const bKey = preserveSubMeshBoxes ? `${child.geometry.attributes.uv ? 1 : 0}` : `${resolveStructuralBatchZone(child)}|${child.geometry.attributes.uv ? 1 : 0}`;
     let matBuckets = buckets.get(child.material);
     if (!matBuckets) {
       matBuckets = new Map();
@@ -97,34 +102,44 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
   const mergeCluster = (material, items) => {
     if (items.length < 2) return;
     let anyCast = false, anyRecv = false;
-    const prepared = [];
     for (let i = 0; i < items.length; i++) {
-      const m = items[i];
-      if (m.castShadow) anyCast = true;
-      if (m.receiveShadow) anyRecv = true;
-      prepared.push(prepareCompatibleNonIndexed(THREE, m.geometry, m.matrix));
+      if (items[i].castShadow) anyCast = true;
+      if (items[i].receiveShadow) anyRecv = true;
     }
-    const mergedGeo = mergeGeometries(prepared, false);
-    prepared.forEach((g) => g.dispose());
-    if (!mergedGeo) return;
-    mergedGeo.computeBoundingBox();
-    mergedGeo.computeBoundingSphere();
-    const mergedMesh = new THREE.Mesh(mergedGeo, material);
+    const cKey = cacheScope ? `${cacheScope}|S|${group.name}|${material.name || ''}|${items.length}|${items[0].name}|${items[items.length - 1].name}` : '';
+    let cached = cKey ? _batchedGeoCache.get(cKey) : null;
+    if (!cached) {
+      const prepared = [];
+      const subMeshLocalBoxes = preserveSubMeshBoxes ? [] : null;
+      for (let i = 0; i < items.length; i++) {
+        const m = items[i];
+        if (subMeshLocalBoxes) {
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+          if (m.geometry.boundingBox) subMeshLocalBoxes.push({ name: m.name || 'part', box: new THREE.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrix) });
+        }
+        prepared.push(prepareCompatibleNonIndexed(THREE, m.geometry, m.matrix));
+      }
+      const mergedGeo = mergeGeometries(prepared, false);
+      prepared.forEach((g) => g.dispose());
+      if (!mergedGeo) return;
+      mergedGeo.computeBoundingBox(); mergedGeo.computeBoundingSphere();
+      cached = { geo: mergedGeo, subMeshLocalBoxes };
+      touchBatchCache(cKey, cached);
+    }
+    const mergedMesh = new THREE.Mesh(cached.geo, material);
     mergedMesh.name = `${group.name || 'StaticGroup'}_Batched_${batchedGroups}`;
-    mergedMesh.castShadow = anyCast;
-    mergedMesh.receiveShadow = anyRecv;
-    mergedMesh.userData = { isBatchedStatic: true, mergedFromCount: items.length, noCADEdge: true };
-    items.forEach((m) => {
-      group.remove(m);
-      if (!m.userData?.isSharedTransportCache) m.geometry?.dispose?.();
-    });
+    mergedMesh.castShadow = anyCast; mergedMesh.receiveShadow = anyRecv;
+    mergedMesh.userData = { isBatchedStatic: true, mergedFromCount: items.length, noCADEdge: true, isSharedTransportCache: Boolean(cKey) };
+    if (cached.subMeshLocalBoxes?.length) mergedMesh.userData.subMeshLocalBoxes = cached.subMeshLocalBoxes;
+    mergedMesh.updateMatrix(); mergedMesh.matrixAutoUpdate = false;
+    items.forEach((m) => { group.remove(m); if (!m.userData?.isSharedTransportCache) m.geometry?.dispose?.(); });
     group.add(mergedMesh);
-    batchedGroups += 1;
-    mergedMeshes += items.length;
+    batchedGroups += 1; mergedMeshes += items.length;
   };
 
   const processBucket = (material, items) => {
     if (items.length < 2) return;
+    if (preserveSubMeshBoxes) { mergeCluster(material, items); return; }
     const clusters = [];
     for (let i = 0; i < items.length; i++) {
       const m = items[i];
@@ -158,5 +173,58 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
   buckets.forEach((matBuckets, material) => {
     matBuckets.forEach((items) => processBucket(material, items));
   });
+  return { batchedGroups, mergedMeshes };
+}
+
+export function batchWheelAndSuspensionGroups(THREE, { wheelsGroup = null, chassisSprungGroup = null, excludeSet = new Set(), cacheScope = '' } = {}) {
+  if (!THREE) return { batchedGroups: 0, mergedMeshes: 0 };
+  let batchedGroups = 0, mergedMeshes = 0;
+  for (const host of [wheelsGroup, chassisSprungGroup]) {
+    if (!host?.children) continue;
+    for (const sub of host.children) {
+      if (/^Suspension(?:Un)?sprung_/i.test(sub?.name || '')) {
+        const res = batchStaticSiblingMeshes(sub, { THREE, excludeSet, preserveSubMeshBoxes: true, allowStaticVehicleParts: true, cacheScope });
+        batchedGroups += res.batchedGroups; mergedMeshes += res.mergedMeshes;
+      }
+    }
+  }
+  if (wheelsGroup?.children?.length) {
+    wheelsGroup.updateMatrixWorld?.(true);
+    const wBuckets = new Map();
+    for (const m of wheelsGroup.children) {
+      if (!m?.isMesh || !m.visible || excludeSet.has(m) || m.isInstancedMesh || Array.isArray(m.material) || !m.material || !m.geometry?.attributes?.position) continue;
+      m.updateMatrix();
+      const ud = m.userData || {};
+      const wKey = `${ud.axleIndex ?? 'na'}|${ud.wheelSide || 'C'}|${ud.wheelPartRole || 'part'}|${ud.isCoaxialRim === false ? 0 : 1}|${m.geometry.attributes.uv ? 1 : 0}`;
+      let matMap = wBuckets.get(m.material);
+      if (!matMap) { matMap = new Map(); wBuckets.set(m.material, matMap); }
+      let arr = matMap.get(wKey);
+      if (!arr) { arr = []; matMap.set(wKey, arr); }
+      arr.push(m);
+    }
+    wBuckets.forEach((matMap, material) => {
+      matMap.forEach((items, wKey) => {
+        if (items.length < 2) return;
+        const wcKey = cacheScope ? `${cacheScope}|W|${wKey}|${items.length}|${items[0].name}` : '';
+        let mergedGeo = wcKey ? _batchedGeoCache.get(wcKey)?.geo : null;
+        if (!mergedGeo) {
+          const prepared = items.map((m) => prepareCompatibleNonIndexed(THREE, m.geometry, m.matrix));
+          mergedGeo = mergeGeometries(prepared, false);
+          prepared.forEach((g) => g.dispose());
+          if (!mergedGeo) return;
+          mergedGeo.computeBoundingBox(); mergedGeo.computeBoundingSphere();
+          touchBatchCache(wcKey, { geo: mergedGeo });
+        }
+        const merged = new THREE.Mesh(mergedGeo, material);
+        merged.name = `${wheelsGroup.name || 'Wheels'}_Batched_${batchedGroups}`;
+        merged.castShadow = items.some((x) => x.castShadow); merged.receiveShadow = true;
+        merged.userData = { ...(items[0].userData || {}), isBatchedStatic: true, mergedFromCount: items.length, noCADEdge: true, isSharedTransportCache: Boolean(wcKey) };
+        merged.updateMatrix(); merged.matrixAutoUpdate = false;
+        items.forEach((m) => { wheelsGroup.remove(m); if (!m.userData?.isSharedTransportCache) m.geometry?.dispose?.(); });
+        wheelsGroup.add(merged);
+        batchedGroups += 1; mergedMeshes += items.length;
+      });
+    });
+  }
   return { batchedGroups, mergedMeshes };
 }

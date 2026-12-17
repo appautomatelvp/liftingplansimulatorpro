@@ -216,6 +216,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') ctx.applyXRayToCargo(group, true);
         if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') ctx.applyCADFeatureEdges(loaded.root, false);
         attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
+        mountNode.traverse((o) => { if (o.isMesh && !/wall|hinge|tarp|bow/i.test(o.name || '')) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
         if (typeof window !== 'undefined') window.syncDisplayOptionsUI?.();
         const sr = typeof window !== 'undefined' ? window.sceneRenderer : null;
         prewarmSpawnedSubtree(mountNode, { renderer: sr?.renderer, camera: sr?.camera, scene: sr?.scene, skipCompile: true });
@@ -231,6 +232,7 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
   attachOverlays(group, spec, L, W, H, deckTopLocalY, collapsed, overHeight, roofOpen, ctx);
   if (cached) {
     attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });
+    mountNode.traverse((o) => { if (o.isMesh && !/wall|hinge|tarp|bow/i.test(o.name || '')) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
   }
   return true;
 }

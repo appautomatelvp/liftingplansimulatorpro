@@ -182,7 +182,7 @@ export function installUnifiedPhysicsRuntime() {
       stepCylindricalSlopeRolling({ bridge, coupler, state, phy, dunnageGroup, dt: frameDt });
       evaluateDunnageContactAndCrush({ bridge, state, phy, dunnageGroup, impactMps });
       fracture.evaluateFrame({ cargoFloorImpactMps: impactMps, contactImpacts: uSync.contactImpacts });
-      coupler.syncXpbdVisuals(frameDt, { collide: coupler.buildGravityDrapeCollider?.(state) || null });
+      coupler.syncXpbdVisuals(frameDt, { skipBroken: true, collide: coupler.buildGravityDrapeCollider?.(state) || null });
 
       const cTf = bridge.getTransform('cargo');
       if (cTf && Number.isFinite(cTf.position.x) && Number.isFinite(cTf.position.y) && Number.isFinite(cTf.position.z)) {

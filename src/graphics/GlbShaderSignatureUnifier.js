@@ -62,10 +62,8 @@ function canonicalizeMaterial(THREE, m, hasUv, neutral) {
     std.emissiveMap = null;
     std.needsUpdate = true;
   }
-  const hasAnyMap = hasUv && Boolean(std.map || std.normalMap || std.roughnessMap || std.metalnessMap);
-  if (hasAnyMap && !std.emissiveMap) {
+  if (hasUv && std.isMeshStandardMaterial && !std.emissiveMap && !std.bumpMap) {
     if (!std.map) { std.map = neutral.whiteSrgb; std.needsUpdate = true; }
-    if (!std.normalMap) { std.normalMap = neutral.flatNormal; std.needsUpdate = true; }
     if (!std.roughnessMap) { std.roughnessMap = neutral.whiteLinear; std.needsUpdate = true; }
     if (!std.metalnessMap) { std.metalnessMap = neutral.whiteLinear; std.needsUpdate = true; }
   }
@@ -94,6 +92,9 @@ export function unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials = f
       if (geo.attributes.tangent) geo.deleteAttribute('tangent');
       if (geo.attributes.uv1) geo.deleteAttribute('uv1');
       if (geo.attributes.uv2) geo.deleteAttribute('uv2');
+      if (geo.attributes.position && !geo.attributes.uv) {
+        geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+      }
       if (geo.attributes.color && !obj.material?.vertexColors && !(Array.isArray(obj.material) && obj.material.some((x) => x?.vertexColors))) {
         geo.deleteAttribute('color');
       }
@@ -123,4 +124,37 @@ export function unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials = f
   });
 
   return { unifiedMeshes, deduplicatedMaterials };
+}
+
+export function mountBootShaderPrewarmDummies(THREE, scene, camera = null) {
+  if (!THREE || !scene) return () => {};
+  const n = getNeutralTextures(THREE);
+  const grp = new THREE.Group();
+  grp.name = '_BootShaderPrewarmDummies';
+  if (camera?.position) {
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion || new THREE.Quaternion());
+    grp.position.copy(camera.position).addScaledVector(fwd, 3.0);
+  } else grp.position.set(0, 1.5, 0);
+  const geo = new THREE.PlaneGeometry(0.002, 0.002);
+  const specs = [
+    { side: THREE.FrontSide },
+    { side: THREE.DoubleSide },
+    { side: THREE.FrontSide, normalMap: n.flatNormal },
+    { side: THREE.DoubleSide, normalMap: n.flatNormal },
+    { side: THREE.DoubleSide, transparent: true, alphaTest: 0.05 }
+  ];
+  const mats = specs.map((sp) => new THREE.MeshStandardMaterial({
+    map: n.whiteSrgb, roughnessMap: n.whiteLinear, metalnessMap: n.whiteLinear, ...sp
+  }));
+  mats.forEach((mat) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.scale.setScalar(0.001); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true;
+    grp.add(m);
+  });
+  scene.add(grp);
+  return () => {
+    scene.remove(grp);
+    geo.dispose();
+    mats.forEach((m) => m.dispose());
+  };
 }

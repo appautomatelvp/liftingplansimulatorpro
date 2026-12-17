@@ -63,10 +63,18 @@ function collectEntityObbs(THREE, root, entityId, out, excludeSubgroup = null, m
     const nm = String(o.name || '');
     if (SKIP_RX.test(nm) || o.userData?.gearKind === 'shackle' || o.userData?.isMaritimeTag) return;
     if (o.isMesh && o.geometry) {
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      if (o.geometry.boundingBox) {
-        const obb = makeObbFromBoxMatrix(THREE, o.geometry.boundingBox, o.matrixWorld, entityId, nm || entityId);
-        if (obb) { out.push(obb); count++; }
+      const subBoxes = o.userData?.subMeshLocalBoxes;
+      if (Array.isArray(subBoxes) && subBoxes.length > 0) {
+        for (let k = 0; k < subBoxes.length && count < maxMeshes; k++) {
+          const obb = makeObbFromBoxMatrix(THREE, subBoxes[k].box, o.matrixWorld, entityId, subBoxes[k].name || nm || entityId);
+          if (obb) { out.push(obb); count++; }
+        }
+      } else {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        if (o.geometry.boundingBox) {
+          const obb = makeObbFromBoxMatrix(THREE, o.geometry.boundingBox, o.matrixWorld, entityId, nm || entityId);
+          if (obb) { out.push(obb); count++; }
+        }
       }
     }
     if (o.children) for (let i = 0; i < o.children.length; i++) visit(o.children[i]);

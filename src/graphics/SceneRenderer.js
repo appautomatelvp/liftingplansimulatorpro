@@ -22,6 +22,7 @@ import {
 } from './AaaFrameBudgetAndSharpnessGovernor.js';
 import { configureIndustrialGtaoPass } from './TightFocusShadowAndGtaoRig.js';
 import { resolveNative1080pPixelBudgetDpr, createNative1080p58FpsPacer } from './Native1080p60FpsBudgetHelper.js';
+import { isTransportRigLoadInFlight } from './TransportRigLoader.js';
 
 export { disposeObject3D };
 
@@ -247,8 +248,9 @@ export class SceneRenderer {
             this.shadowFreeze.onBeforeRender(state && phy ? { state, phy, shadowStride: pace?.shadowStride } : null);
         }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-        const useComposer = Boolean(this.composer && !quality.bypassComposer && !this._ecoBypassComposer);
-        const needGizmoMask = Boolean(useComposer && quality.aoEnabled);
+        const midFleetLoad = !force && !state?.demoActive && isTransportRigLoadInFlight();
+        const useComposer = Boolean(this.composer && !quality.bypassComposer && !this._ecoBypassComposer && !midFleetLoad);
+        const needGizmoMask = Boolean(useComposer && quality.aoEnabled && (!this.aoPass || this.aoPass.enabled !== false));
 
         if (needGizmoMask) this.isolateNonPhysicalGizmos(true);
 

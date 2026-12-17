@@ -700,28 +700,33 @@
                         : 0);
             }
 
-            // Pass 1: let 3D sling solver align hardware along actual path and record real hwLeave
-            update3DSlingGeometry(sling, visA, visB, visLen, itemSlingType, !sling.drawMeta.broken && tautOverload);
-            if (sling.hwLeaveA && sling.hwLeaveA.lengthSq() > 1e-8) sling.shackleDirA.copy(sling.hwLeaveA).normalize();
-            if (sling.hwLeaveB && sling.hwLeaveB.lengthSq() > 1e-8) sling.shackleDirB.copy(sling.hwLeaveB).normalize();
-            // Pass 2: seat path ends inside shackle crowns using real hwLeave from pass 1
+            let insetA = 0, insetB = 0;
             if (cable && chordNow > 0.28 && !isBrokenStub) {
                 const hwType = state.hwType || 'bow_shackle';
-                let insetA = 0;
-                let insetB = 0;
-                if (cable.a && cable.a.kind === 'hook') {
-                    insetA = termBodyA;
-                } else if (cable.a && cable.a.kind === 'body') {
-                    insetA = hardwareCrownOffset(hwType, 1.0) + termBodyA;
-                }
-                if (cable.b && cable.b.kind === 'body') {
-                    insetB = hardwareCrownOffset(hwType, 1.0) + termBodyB;
-                } else if (cable.b && cable.b.kind === 'cargo') {
-                    insetB = hardwareCrownOffset(hwType, cargoShackleScale(cable.b.index || 0)) + termBodyB;
-                }
+                if (cable.a && cable.a.kind === 'hook') insetA = termBodyA;
+                else if (cable.a && cable.a.kind === 'body') insetA = hardwareCrownOffset(hwType, 1.0) + termBodyA;
+                if (cable.b && cable.b.kind === 'body') insetB = hardwareCrownOffset(hwType, 1.0) + termBodyB;
+                else if (cable.b && cable.b.kind === 'cargo') insetB = hardwareCrownOffset(hwType, cargoShackleScale(cable.b.index || 0)) + termBodyB;
                 const maxInset = chordNow * 0.28;
                 insetA = Math.min(insetA, maxInset);
                 insetB = Math.min(insetB, maxInset);
+            }
+            const curSlingKey = itemSlingType || state.slingType || 'wire';
+            const willRunPass2 = Boolean(cable && chordNow > 0.28 && !isBrokenStub && (insetA > 0 || insetB > 0) && sling.pinA && sling.pinB);
+            const skipPass1 = Boolean(phy._inRafStep) && sling._lastItemSlingType === curSlingKey && willRunPass2 && !tautOverload && tautness >= 0.97
+                && (role === 'upper' || /^(container|container_20ft_glb|iso20hc|iso40|container_40ft_glb|iso40hc|iso45hc|container10|iso53hc|reefer|reefer40|reefer20|halfheight|drybulk|crate|box)$/i.test(state.cargoType || ''));
+            if (skipPass1) {
+                const lv = pointB.clone().sub(pointA);
+                if (lv.lengthSq() > 1e-8) lv.normalize(); else lv.set(0, -1, 0);
+                sling.hwLeaveA = lv.clone(); sling.hwLeaveB = lv.clone().negate();
+                sling.shackleDirA.copy(sling.hwLeaveA); sling.shackleDirB.copy(sling.hwLeaveB);
+            } else {
+                update3DSlingGeometry(sling, visA, visB, visLen, itemSlingType, !sling.drawMeta.broken && tautOverload);
+                if (sling.hwLeaveA && sling.hwLeaveA.lengthSq() > 1e-8) sling.shackleDirA.copy(sling.hwLeaveA).normalize();
+                if (sling.hwLeaveB && sling.hwLeaveB.lengthSq() > 1e-8) sling.shackleDirB.copy(sling.hwLeaveB).normalize();
+            }
+            // Pass 2: seat path ends inside shackle crowns using real hwLeave from pass 1
+            if (cable && chordNow > 0.28 && !isBrokenStub) {
                 if (insetA > 0 && sling.pinA) {
                     const crownOffA = Math.min(sling.bearingInsetA || 0, insetA);
                     const bowDirA = sling.bowAxisA || sling.hwLeaveA || sling.shackleDirA;
@@ -743,6 +748,7 @@
             }
             sling.visA = visA.clone();
             sling.visB = visB.clone();
+            sling._lastItemSlingType = curSlingKey;
             if (cable && !isBrokenStub && typeof RIG !== 'undefined' && RIG.trackShackleBearing) {
                 const track = RIG.trackShackleBearing({
                     pinPos: sling.pinB || pointB,

@@ -8,7 +8,7 @@ import {
 } from '../core/TrailerSuspensionPhysics.js';
 import { standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
 import { partitionVehicleWheelsAndChassis, mountVisibleSuspensionHardware } from './SuspensionBellowsAndLeafRig.js';
-import { batchStaticSiblingMeshes, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
+import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
@@ -83,9 +83,12 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     kind: 'trailer'
   });
   const dynExclude = collectDynamicExcludeSet([tipperRigGroup, suspensionHardware?.items?.map((x) => x.node)]);
-  batchStaticSiblingMeshes(chassisSprungGroup, { THREE, excludeSet: dynExclude, maxVolumeRatio: 1.24, additiveSlack: 0.012, allowStaticVehicleParts: true });
+  const cacheScope = opts.trailerSpec?.id || '';
+  batchStaticSiblingMeshes(chassisSprungGroup, { THREE, excludeSet: dynExclude, maxVolumeRatio: 1.24, additiveSlack: 0.012, allowStaticVehicleParts: true, preserveSubMeshBoxes: true, cacheScope });
+  batchWheelAndSuspensionGroups(THREE, { wheelsGroup: wheelsAxlesGroup, chassisSprungGroup, excludeSet: dynExclude, cacheScope });
   const trWheelDet = wheelsAxlesGroup.getObjectByName?.('FleetWheelHardware_trailer');
   if (trWheelDet) batchStaticSiblingMeshes(trWheelDet, { THREE, allowWheelTrim: true, maxVolumeRatio: 4.5, additiveSlack: 0.25 });
+  wheelsAxlesGroup.traverse((o) => { if (o.isMesh && !o.userData?.isSuspensionDetail) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
 
   const suspState = createTrailerSuspensionState({
     initialLoadT: Number(opts.initialLoadT) || 0,

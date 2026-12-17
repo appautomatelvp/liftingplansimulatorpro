@@ -33,6 +33,8 @@ import { initTabVisualPolishV9 } from '../ui/TabVisualPolishV9.js';
 import '../styles/tactical_ui_v9.css';
 import '../styles/tactical_loading_overlay.css';
 import { getGlobalCompactLoader } from '../ui/TacticalLoadingController.js';
+import { getOrCreateImpactVfxPool } from '../graphics/vfx/InstancedImpactSmokeAndSparksPool.js';
+import { mountBootShaderPrewarmDummies } from '../graphics/GlbShaderSignatureUnifier.js';
 import { initRandomScenarioSandboxPanel } from '../ui/RandomScenarioSandboxPanel.js';
 import { initVisualContrastPopover } from '../ui/VisualContrastPopover.js';
 import { applySubtleFeatureEdges } from '../sim/scene/CadEdgesAndStudioEnv.js';
@@ -119,7 +121,13 @@ export function bootApp(options = {}) {
     runtime.uiConsolidator = initContextualControlConsolidator(document, window);
     runtime.tabPolishV9 = initTabVisualPolishV9(document, window);
     bootLoader?.setPhase('pbr', 86);
-    try { window.sceneRenderer?.render?.(1 / 60, { force: true }); } catch (_) {}
+    const sr = window.sceneRenderer;
+    const vfxPool = getOrCreateImpactVfxPool(sr?.scene);
+    const cleanPrewarm = mountBootShaderPrewarmDummies(THREE, sr?.scene, sr?.camera);
+    vfxPool?.armBootPrewarm?.(true);
+    try { sr?.render?.(1 / 60, { force: true }); } catch (_) {}
+    vfxPool?.armBootPrewarm?.(false);
+    cleanPrewarm?.();
   }
 
   bootLoader?.finish();

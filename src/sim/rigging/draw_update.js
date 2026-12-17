@@ -173,10 +173,6 @@
             const end = pointB;
             slingObj.group.visible = true;
             slingObj.group.matrixWorldAutoUpdate = true;
-            if (state.demoActive && !meta.broken && (phy.cables?.length || 0) >= 6 && slingObj.linkInstances?.count > 0 && slingObj.pathPoints?.length >= 2) {
-                slingObj._demoTick = ((slingObj._demoTick || 0) + 1) | 0;
-                if (((slingObj._demoTick + (meta.index || 0) + (meta.role === 'upper' ? 1 : 0)) & 1) === 1) return;
-            }
             const chord = pointA.distanceTo(end);
             const ropeR = 0.024;
             const cable = (phy.cables || []).find(c => c.role === meta.role && c.index === meta.index);
@@ -204,6 +200,10 @@
 
             const isChainNow = look === 'chain';
             const isFlatNow = look === 'web' || look === 'round_sling';
+            const rafStagger = Boolean(phy._inRafStep && (state.demoActive || (state.renderPerf && state.renderPerf.level === 0)));
+            if (rafStagger && isChainNow && slingObj._lastLook === 'chain' && !meta.broken && !meta.selected && !isOverloaded && (phy.cables?.length || 0) >= 6 && slingObj.linkInstances?.count > 0 && slingObj.pathPoints?.length >= 2) {
+                if ((((phy._rafFrameTick || 0) + (meta.index || 0) + (meta.role === 'upper' ? 1 : 0)) & 1) === 1) return;
+            }
             const diaNowM = Math.max(6, meta.diaMm || (isFlatNow ? 50 : (isChainNow ? 16 : 20))) / 1000;
             // Collision radius = real half-thickness of what is drawn (single contact radius, zero gap)
             const simPad = isChainNow ? 0.85 * diaNowM
@@ -515,6 +515,7 @@
                 grommet: 'Grommet_Sling'
             };
             slingObj.group.name = slingMeshNameMap[look] || 'Wire_Rope_Sling';
+            slingObj._lastLook = look;
 
             const wllNow = (cable && cable.swlT) || meta.swlT || state.wllPerLeg || 15.0;
             const singleWllNow = Math.max(0.2, wllNow / Math.max(1, meta.parts || 1));

@@ -155,8 +155,21 @@ function buildImpactVfxPool(scene) {
     sparkGeo.dispose(); sparkMat.dispose();
   };
 
+  const armBootPrewarm = (active = true) => {
+    if (active) {
+      _m4.makeScale(0, 0, 0);
+      dustMesh.setMatrixAt(0, _m4); sparkMesh.setMatrixAt(0, _m4);
+      dustMesh.instanceMatrix.needsUpdate = true; sparkMesh.instanceMatrix.needsUpdate = true;
+      dustMesh.count = 1; sparkMesh.count = 1;
+      dustMesh.visible = true; sparkMesh.visible = true;
+    } else {
+      if (aliveDust === 0) { dustMesh.count = 0; dustMesh.visible = false; }
+      if (aliveSparks === 0) { sparkMesh.count = 0; sparkMesh.visible = false; }
+    }
+  };
+
   return {
-    dustMesh, sparkMesh, emitDustPlume, emitSparkBurst, step, reset, dispose,
+    dustMesh, sparkMesh, emitDustPlume, emitSparkBurst, step, reset, dispose, armBootPrewarm,
     getStats: () => ({ aliveDust, aliveSparks, drawCalls: (dustMesh.visible ? 1 : 0) + (sparkMesh.visible ? 1 : 0) })
   };
 }

@@ -208,7 +208,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           root.userData.suspensionRigs?.[rig.rigId]?.bindCoupledTractorRig?.(tractorSusp);
           if (trailerObj && !tf.couplingCheck?.isPpuCoupling && !tf.couplingCheck?.isRoro3Piece) {
             rigGroup.updateMatrixWorld(true);
-            const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad });
+            const audit = auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM: 0.005, rigYawRad: tf.rigYawRad, cacheKey: `${rig.tractor?.id || ''}|${rig.trailer?.id || ''}|${(tf.swingClearance?.slideOffsetZ || 0).toFixed(3)}` });
             const susp = root.userData.suspensionRigs?.[rig.rigId];
             if (susp?.setFrontClearanceCap) {
               const kpZ = Number(rig.trailer?.kp?.[2]) || 5.0;

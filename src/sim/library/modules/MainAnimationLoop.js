@@ -44,7 +44,7 @@ export function runAnimateFrame(deps) {
     if (typeof window !== 'undefined' && window.SafeLiftDemo?.onFrame) {
         window.SafeLiftDemo.onFrame(dt, { camera, controls, scene, envManager, state, phy, deferCamera: true });
     }
-    const frameMs = dt * 1000;
+    const frameMs = Math.min(250, Math.max(dt, rawDelta) * 1000);
     rp.emaMs = rp.emaMs * 0.88 + frameMs * 0.12;
     const nowPerf = (typeof performance !== 'undefined') ? performance.now() : Date.now();
     if (nowPerf < (rp.burstUntil || 0)) rp.level = 0;
@@ -53,50 +53,41 @@ export function runAnimateFrame(deps) {
     else rp.level = 2;
 
     const deterministicFrozen = typeof window !== 'undefined' && Boolean(window.__SAFELIFT_DETERMINISTIC_STEP_MODE__);
-    if (replay.playing) stepReplay(dt);
-    else if (!deterministicFrozen) {
-        const effMaxCatchUp = state.demoActive ? SIM_STEP * 1.25 : budget.maxCatchUp;
-        camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, effMaxCatchUp);
-        while (camRt.simAccumulator >= SIM_STEP) {
-            stepPhysicsEngine();
-            camRt.simAccumulator -= SIM_STEP;
+    phy._rafFrameTick = ((phy._rafFrameTick || 0) + 1) | 0;
+    phy._inRafStep = true;
+    try {
+        if (replay.playing) stepReplay(dt);
+        else if (!deterministicFrozen) {
+            const effMaxCatchUp = state.demoActive ? SIM_STEP * 1.25 : budget.maxCatchUp;
+            camRt.simAccumulator = Math.min(camRt.simAccumulator + dt, effMaxCatchUp);
+            while (camRt.simAccumulator >= SIM_STEP) {
+                stepPhysicsEngine();
+                camRt.simAccumulator -= SIM_STEP;
+            }
+            pushReplaySample();
+        } else {
+            camRt.simAccumulator = 0;
         }
-        pushReplaySample();
-    } else {
-        camRt.simAccumulator = 0;
-    }
-
-    // Step 2: Update Camera FIRST & lock world matrix so 2D labels/gizmos have ZERO 1-frame lag!
-    if (typeof updateWeatherFx === 'function') updateWeatherFx(dt);
-    updateCameraCinema(dt);
-
-    const cfNow = state.cameraFollow;
-    const userDriving = !cfNow || cfNow.userManual || cfNow.behavior === 'lock'
-        || !cfNow.enabled || cfNow.orbiting;
-    if (controls) {
-        controls.enableDamping = !!userDriving;
-        controls.update();
-    }
-    updateCameraFollowSystem(dt);
-    if (state.demoActive && typeof window !== 'undefined' && window.SafeLiftDemo?.applyCameraFrame) {
-        window.SafeLiftDemo.applyCameraFrame(dt, { camera, controls, state, phy });
-    }
-    if (phy.shakeOff) camera.position.sub(phy.shakeOff);
-    if (!phy.shakeOff) phy.shakeOff = new THREE.Vector3();
-    else phy.shakeOff.set(0, 0, 0);
-    if ((phy.shakeAmp || 0) > 0.004) {
-        phy.shakeOff.set(
-            (Math.random() - 0.5) * phy.shakeAmp,
-            (Math.random() - 0.5) * phy.shakeAmp * 0.6,
-            (Math.random() - 0.5) * phy.shakeAmp
-        );
-        camera.position.add(phy.shakeOff);
-        phy.shakeAmp *= 0.86;
-    }
-    if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
-
-    // Step 3: Project 2D DOM labels, telemetry & 3D gizmos AFTER camera matrix is finalized
-    updateSceneAndTelemetry();
+        if (typeof updateWeatherFx === 'function') updateWeatherFx(dt);
+        updateCameraCinema(dt);
+        const cfNow = state.cameraFollow;
+        const userDriving = !cfNow || cfNow.userManual || cfNow.behavior === 'lock' || !cfNow.enabled || cfNow.orbiting;
+        if (controls) { controls.enableDamping = !!userDriving; controls.update(); }
+        updateCameraFollowSystem(dt);
+        if (state.demoActive && typeof window !== 'undefined' && window.SafeLiftDemo?.applyCameraFrame) {
+            window.SafeLiftDemo.applyCameraFrame(dt, { camera, controls, state, phy });
+        }
+        if (phy.shakeOff) camera.position.sub(phy.shakeOff);
+        if (!phy.shakeOff) phy.shakeOff = new THREE.Vector3();
+        else phy.shakeOff.set(0, 0, 0);
+        if ((phy.shakeAmp || 0) > 0.004) {
+            phy.shakeOff.set((Math.random() - 0.5) * phy.shakeAmp, (Math.random() - 0.5) * phy.shakeAmp * 0.6, (Math.random() - 0.5) * phy.shakeAmp);
+            camera.position.add(phy.shakeOff);
+            phy.shakeAmp *= 0.86;
+        }
+        if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
+        updateSceneAndTelemetry();
+    } finally { phy._inRafStep = false; }
 
     if (simAudio) {
         const winchSpeed = phy.hoistSpeed || 0;
@@ -171,7 +162,7 @@ export function runAnimateFrame(deps) {
             phy._hoverSlingCableIdx = best;
         });
     }
-    if (phy._slingAngleGizmo) {
+    if (phy._slingAngleGizmo && (rp.level > 0 || (camRt.shadowTick & 1) === 0)) {
         const dOpt = state.displayOptions || {};
         const mode = state.demoActive ? 'off' : (dOpt.showSlingAngleGizmo || 'always');
         const gizmoOn = mode !== 'off';
@@ -188,7 +179,7 @@ export function runAnimateFrame(deps) {
 
     camRt.shadowTick++;
     if (camRt.shadowTick % 8 === 0 && GFX?.applyDistanceMicroLodCulling) GFX.applyDistanceMicroLodCulling(scene, camera, 22);
-    if (envManager && (camRt.shadowTick % 4 === 0)) {
+    if (envManager && (camRt.shadowTick % (rp.level === 0 ? 8 : 4) === 0)) {
         if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state, aoPass: sceneRenderer?.aoPass });
         else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);
         if (GFX?.syncPortQuayRainWetness) {
@@ -204,7 +195,7 @@ export function runAnimateFrame(deps) {
     const fleetGrp = scene?.children?.find?.((c) => c.name === 'SafeLiftTransportFleetGroup') || null;
     if (fleetGrp) fleetGrp.matrixWorldAutoUpdate = Boolean(fleetGrp.visible);
     if (sceneRenderer) {
-        sceneRenderer.render(dt, { state, phy });
+        sceneRenderer.render(rawDelta, { state, phy });
     } else {
         renderer.render(scene, camera);
     }

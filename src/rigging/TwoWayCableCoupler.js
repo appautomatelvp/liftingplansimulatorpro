@@ -205,9 +205,10 @@ export class TwoWayCableCoupler {
   }
 
   /** Syncs visual cable geometry: razor-straight when taut (respecting Hysteresis), 100% arc-conserved curve when slack. */
-  syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8 } = {}) {
+  syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8, skipBroken = false } = {}) {
     const activeCollider = collide || this.buildGravityDrapeCollider();
     for (const link of this.links.values()) {
+      if (skipBroken && link.broken) continue;
       const wA = link.broken ? link.worldA : this.bridge.localToWorld(link.bodyA, link.localAnchorA);
       const wB = link.broken ? link.worldB : this.bridge.localToWorld(link.bodyB, link.localAnchorB);
       link.worldA = wA; link.worldB = wB;
