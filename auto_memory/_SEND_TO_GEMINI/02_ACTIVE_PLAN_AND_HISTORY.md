@@ -1,20 +1,25 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 19:49 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `c4011d2`
+> **Xuất tự động:** 2026-12-17 20:30 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `1f75b76`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# PLAN — SafeLift3D v9.9.3 (Triệt tiêu xuyên cáp Demo/OOG ở cả Tầng trên & Tầng dưới, Chắn bùn nhựa/cao su đen lì & Thép khung xe lì chuẩn PBR, Vành đai Côn 30m, Điều phối viên Áo phản quang & Chim biển Cảng)
+# PLAN — SafeLift3D V9.9 (Phiên bản 9.9.0, Font Tiếng Việt & Song ngữ 100%, Hướng dẫn sử dụng 6 mục, Gmail Gate + Visit Counter Zero-PII & PDF 4 góc 2D/3D)
 
 STATUS: COMPLETED
 BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 
-## Tổng quan 4 Chặng (Checkpointed Execution)
-- [x] **Bước 1 (Triệt tiêu xuyên cáp Demo/chùng qua OOG & Kiện hàng):** Gỡ chặn `role === 'upper'` khỏi `CableAndGearBearingCrushSync.js`, `TwoWayCableCoupler.js`, `draw_update.js`; đồng bộ `deckH` giữa `ConvexEdgeCableDeflectionSolver.js` và `SlackSlingSolidDrapeGuard.js` + ưu tiên đẩy lên nóc OOG & né thân dầm khác; giữ `safeFloorY` trên nóc hàng ở `CableArcLengthGuard.js`; đồng bộ `DemoRiggingCoherenceSync.js`, `DemoSmoothTransitions.js` & `ChassisLandingDemoBridge.js`.
-- [x] **Bước 2 (Chắn bùn đen lì & Thép kết cấu lì chuẩn trên toàn đội xe):** Tạo `src/graphics/FleetFenderAndSteelMaterialCalibrator.js` tách/hiệu chỉnh chắn bùn moóc & chắn bùn cầu sau đầu kéo thành cao su/nhựa đen lì, khử sọc kéo UV và mạ bóng giả trên khung thép/chân chống/sàn xe/mâm lốp; nối vào `SuspensionBellowsAndLeafRig.js`, `TrailerSuspensionVisualRig.js`, `TrailerFenderAndFlushBolsterAligner.js`, `TransportRigBuilder.js`.
-- [x] **Bước 3 (Vành đai Côn An toàn 30m, 2 Điều phối viên & Môi trường Sống động):** Nâng cấp `PortJobsitePerimeterProps.js` dựng vành đai côn cảnh báo `R ≈ 29.5–30.6 m` cô lập vùng nâng; tạo `src/graphics/PortLivingEnvironmentAndBanksmenRig.js` thêm 2 Điều phối viên mặc áo phản quang đứng an toàn ngoài vành đai `>= 30 m`, đàn chim hải âu bay lượn, ống gió chỉ hướng gió và phao luồng; nối vào `graphics/index.js`, `WorldEnvironmentBuilder.js`, `MainAnimationLoop.js`.
-- [x] **Bước 4 (Kiểm chứng Vitest, Ảnh Playwright 1080p & 6 Cổng Kit):** Thêm `test/v993_demo_cable_wrap_matte_fleet_and_30m_safety_zone.test.js` & `e2e/v993_demo_wrap_matte_fleet_and_living_port.spec.js`, soi trực tiếp 3 ảnh 1080p bằng `read_file`, chạy đủ `architecture:gate`, `ip_and_trademark_guard`, `npx vitest run` (`137/137` files, `726/726` tests), `npm run build`, `npm run check:dist`, Playwright E2E, `auto_done.ps1` + `npm run sync:gemini`.
+## Tổng quan 5 Chặng (Checkpointed Execution)
+- [x] **Chặng 1 (Version V9.9 & Khử lỗi Font Tiếng Việt):** Cập nhật `V9.9` / `9.9.0` tại `package.json`, `src/saas/branding.js`, `app/index.html`, `index.html`, `vi/index.html`, `academy/index.html`, `vi/cam-nang/index.html`, `studio/index.html`; thay `Barlow Condensed` & `Consolas`/`Courier New` bằng `Be Vietnam Pro` + `JetBrains Mono` trên HTML, CSS, SVG và Canvas 2D (`DynamicDataPlateRenderer.js`, `IsoDoorStencilRenderer.js`, gizmos).
+- [x] **Chặng 2 (Song ngữ EN/VI 100% & Hướng dẫn sử dụng):** Hỗ trợ `?lang=vi|en` (`loading-screen-init.js`, `src/i18n/index.js`), hoàn tất dịch động `#sl-lab-popover` & `.dock-more-title` (`ContextualControlConsolidator.js`, `UiDictV4Release.js`), tạo `UserGuideContentData.js` & `UserGuideModalController.js` (6 mục thực chiến, tìm kiếm, `F1`/`?`, Dark & Light CAD).
+- [x] **Chặng 3 (Verified Gmail Gate & Visit Counter Zero-PII):** Tạo `functions/api/visits.js` & `src/saas/gmail_gate_and_visits.js`, đồng bộ `SAAS_KEYS` (`keys.js`, `auth_rate_limit.js`), tích hợp kiểm tra Gmail xác thực & ô đồng ý dữ liệu trước đăng nhập (`auth_screen.js`, `session.js`), nút tự xóa tài khoản (`session_ui_bindings.js`) và thẻ KPI truy cập trên `/admin` + `/app/`.
+- [x] **Chặng 4 (PDF Kỹ Thuật Đa Góc 2D/3D & Bảng Chuyên Biệt):** Sửa khôi phục CSS size HiDPI ở `SceneRenderer.captureScreenshot()`, tạo `LiftPlanMultiViewCapture.js` (1 phối cảnh 3D + 3 mặt cắt trực giao 2D X-Y/Z-Y/X-Z), `LiftPlanSpecScheduleBuilder.js` (ISO vs OOG vs Hàng Dự Án, SF chuẩn Xích `4:1` / Cáp `5:1` / Bẹ `7:1` / Ma ní `6:1`), `LiftPlanReportRenderer.js`, `LiftPlanExportOrchestrator.js`, nối vào `LiftPlanModel.js` & `compliance.js` (hỗ trợ Free Watermark theo Rule 4A).
+- [x] **Chặng 5 (Kiểm định, Ảnh thực tế 1080p & Đóng gói):** Thêm `test/v994_version_bilingual_gmail_gate_and_pdf_report.test.js` & `e2e/v994_bilingual_guide_and_pdf_multiview.spec.js`, chạy qua `architecture:gate`, `8/8` Vitest mục tiêu (`43/43`), `npm run build`, `npm run check:dist`, `14/14` Playwright E2E (`layout` + `seo-and-platform` + `v994`), đối chiếu 4 ảnh tại `artifacts/v994_visual_proof/`.
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 20:30 [feat] Nang cap toan dien SafeLift3D V9.9 (9.9.0): font Viet Be Vietnam Pro + song ngu, Huong dan 6 muc F1, Gmail Gate + Visit Counter Zero-PII, PDF 4 goc 2D/3D va bang chuyen biet
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 1f75b76
+- File: package.json, app/index.html, src/saas/gmail_gate_and_visits.js, functions/api/visits.js, src/ui/UserGuideModalController.js, src/graphics/LiftPlanMultiViewCapture.js, src/core/LiftPlanSpecScheduleBuilder.js, src/core/LiftPlanReportRenderer.js, src/ui/LiftPlanExportOrchestrator.js, src/sim/compliance.js
+
 ## 2026-12-17 19:49 [feat] SafeLift3D v9.9.3: zero Demo upper-sling OOG penetration, matte black rubber fenders & satin structural steel fleet, 30m safety cone cordon with banksmen & coastal seagulls
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c4011d2
 - File: src/core/ConvexEdgeCableDeflectionSolver.js,src/rigging/DemoRiggingCoherenceSync.js,src/graphics/FleetFenderAndSteelMaterialCalibrator.js,src/graphics/PortJobsitePerimeterProps.js,src/graphics/PortLivingEnvironmentAndBanksmenRig.js
@@ -90,7 +95,3 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 ## 2026-12-16 17:37 [feat] Khóa sổ nền vật lý SafeLift3D v9.1: nâng Pairwise L3.2 lên 55/55 ca Rapier3D thật, diệt dứt điểm 3 ca xuyên khối cuối (#3/#22, #5 42P0xOOG, #204 CONTAINER_TIPPER_40FT), đạt 24/24 Chaos Fuzzer PASS (0/24 lệch tất định) & 97/97 Fleet-Pair PASS
 - Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: a0ff517
 - File: src/core/ProjectCargoContractRigBuilder.js, src/core/PlatformOogSkidColliderHelper.js, src/core/ProductionColliderBuilder.js, src/rigging/UnifiedOogAndBeamSync.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/CargoPhysicsProfileRegistry.js, src/graphics/TrailerTipperRig.js, src/graphics/TransportRigBuilder.js, src/sim/session/prelift_reset.js, src/sim/telemetry.js, vite.config.js, STATE.md, auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md, test/physics_truth/l1_platform_42p0_oog_tilt.test.js, test/physics_truth/l3_covering_array_fuzz.test.js
-
-## 2026-12-16 16:16 [feat] v9.1 ISO-Datum SSOT xuyen suot Baker-Contract-Runtime (calibrationHash 106/106), khoi phuc car (bus.obj), 100% PASS Fleet-Pair Static Audit (97/97 cap, 135/135 kich ban, 0mm xuyen, 0.7mm troi) & Chaos Fuzzer 21/24 (0/24 lech tat dinh)
-- Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 8d56a09
-- File: src/core/IsoFleetScaleNormalizer.js, src/core/TransportCompatibilityMatrix.js, src/core/TransportPhysicsProfile.js, src/core/TransportColliderDimensionsHelper.js, src/graphics/TransportRigBuilder.js, src/graphics/ConcaveGlbSubMeshSplitter.js, src/graphics/VehicleCargoAssetLoader.js, src/sim/session/modules/CargoSwitchStateGuard.js, scripts/decode_glb_vertices_helper.mjs, scripts/bake_physics_colliders.mjs, scripts/physics-contract-gate.mjs

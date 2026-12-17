@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 20:30 [feat] Nang cap toan dien SafeLift3D V9.9 (9.9.0): font Viet Be Vietnam Pro + song ngu, Huong dan 6 muc F1, Gmail Gate + Visit Counter Zero-PII, PDF 4 goc 2D/3D va bang chuyen biet
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 1f75b76
+- File: package.json, app/index.html, src/saas/gmail_gate_and_visits.js, functions/api/visits.js, src/ui/UserGuideModalController.js, src/graphics/LiftPlanMultiViewCapture.js, src/core/LiftPlanSpecScheduleBuilder.js, src/core/LiftPlanReportRenderer.js, src/ui/LiftPlanExportOrchestrator.js, src/sim/compliance.js
+
 ## 2026-12-17 19:49 [feat] SafeLift3D v9.9.3: zero Demo upper-sling OOG penetration, matte black rubber fenders & satin structural steel fleet, 30m safety cone cordon with banksmen & coastal seagulls
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c4011d2
 - File: src/core/ConvexEdgeCableDeflectionSolver.js,src/rigging/DemoRiggingCoherenceSync.js,src/graphics/FleetFenderAndSteelMaterialCalibrator.js,src/graphics/PortJobsitePerimeterProps.js,src/graphics/PortLivingEnvironmentAndBanksmenRig.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 22:33 [feat] SafeLift3D v8.6 Zero-Lag Beat-Synced Adaptive Cinema Demo (60.3/60.4 FPS, DPR>=1.0, Anti-Cull, Show-Then-Hide TTL, Beat Frustum-Fit)
 - Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 9b486cf
 - File: DemoPrewarmAndAntiCull.js, DemoSmartOverlayScheduler.js, DemoBeatCinemaDirector.js, DemoDirector.js, DemoCameraRig.js, DemoStsAndParabolicRunner.js, CableDynamicsXPBD.js, SlingStaticDrawCache.js, draw_update.js
-
-## 2026-12-15 21:29 [fix] SafeLift3D v8.4: Zero-Offset Trailer Twistlock & Corner Casting Alignment (SSOT TwistlockAlignmentSolver, 100% static twistlock hide across 17 trailer GLBs, bolsterCenterWorld suspension fix & 6-combo 0.00mm 3D visual audit)
-- Nhánh: feat/safelift3d-v8-4-twistlock-zero-offset | Commit trước đó: 21060ad
-- File: TwistlockAlignmentSolver.js,TrailerTwistlockPlacementHelper.js,TractorTrailerCoupler.js,TrailerTwistlockVisuals.js,TransportRigBuilder.js,TrailerSuspensionVisualRig.js,TransportPhysicsProfile.js,TwistlockJointConstraintBuilder.js,TransportMultibodyPhysics.js,TransportScenarioPanel.js,v84_twistlock_17trailers_alignment.test.js,v84_twistlock_visual_audit.spec.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_

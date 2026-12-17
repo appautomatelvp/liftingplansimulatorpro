@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 20:27 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 2a3ee8e chore(memory): sync v9.9.3 auto_memory and 5-file Gemini pack (37 minutes ago)
+Cập nhật: 2026-12-17 20:30 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 1f75b76 feat(v9.9): version V9.9, Be Vietnam Pro fonts, bilingual guide, Gmail gate, Zero-PII visits & 2D/3D multi-view PDF (3 minutes ago)
 Tổng: 972 file, 207929 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
