@@ -24,16 +24,17 @@ export function ensureViewportCornerSignature(doc = typeof document !== 'undefin
     sig = doc.createElement('div');
     sig.id = 'sl-viewport-corner-sig';
     sig.setAttribute('aria-hidden', 'true');
-    sig.textContent = 'SafeLift3D.com · Le Viet Phuong';
-    Object.assign(sig.style, {
-      position: 'fixed', right: '14px', bottom: '8px', zIndex: '6',
-      fontSize: '11px', fontWeight: '600', letterSpacing: '0.02em',
-      color: '#f8fafc', opacity: '0.38', pointerEvents: 'none', userSelect: 'none',
-      textShadow: '0 1px 2px rgba(0, 0, 0, 0.65)'
-    });
     const host = doc.getElementById('canvas-wrap') || doc.getElementById('canvas-container') || doc.body;
     host.appendChild(sig);
   }
+  sig.textContent = 'SAFELIFT3D.COM';
+  Object.assign(sig.style, {
+    position: 'fixed', top: '52px', right: '16px', bottom: 'auto', zIndex: '18',
+    padding: '3px 9px', borderRadius: '6px', background: 'rgba(15, 23, 42, 0.58)',
+    border: '1px solid rgba(245, 158, 11, 0.34)', fontSize: '11px', fontWeight: '700',
+    letterSpacing: '0.06em', color: '#f8fafc', opacity: '0.86', pointerEvents: 'none',
+    userSelect: 'none', textShadow: '0 1px 2px rgba(0, 0, 0, 0.65)'
+  });
   return sig;
 }
 

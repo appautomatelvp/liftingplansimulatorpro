@@ -85,11 +85,13 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
   const stsDir = isDirectSts(state), shattered = typeof window !== 'undefined' && Boolean(window.SafeLiftDestructionFx?.isCrateShattered?.());
   const findCable = (r, i) => cables.find((c) => c && c.role === r && c.index === i) || null;
   const findSling = (r, i) => sling3DPool.find((sl) => sl?.group?.visible && sl.drawMeta && !sl.drawMeta.broken && sl.drawMeta.role === r && sl.drawMeta.index === i && (sl.drawMeta.partIndex || 0) === 0) || null;
-  const solveAndMount = (sh, pinW, pullDir, holeAxis, padUp, cb, slMatch, key) => {
-    const chordM = pullDir.length(); if (chordM > 1e-6) pullDir.multiplyScalar(1 / chordM); else pullDir.copy(s.upY);
+  const solveAndMount = (sh, pinW, pullDir, trueSpanM, holeAxis, padUp, cb, slMatch, key) => {
+    const dirLen = pullDir.length();
+    if (dirLen > 1e-6) pullDir.multiplyScalar(1 / dirLen); else pullDir.copy(s.upY);
+    const chordM = Number.isFinite(trueSpanM) && trueSpanM > 1e-4 ? trueSpanM : dirLen;
     let tenN = computeSustainedSlingTensionN({ cable: cb, state, phy, chordM, restLengthM: cb?.L0 || 1 });
     if (cb && !cb.broken && slMatch) {
-      tenN = Math.max(tenN, resolveAttachedSlingSelfWeightPullN({ cable: cb, look: slMatch._lastLook || slMatch.drawMeta?.slingType || state.slingType, diaMm: slMatch.drawMeta?.diaMm || 16, chordM }));
+      tenN = Math.max(tenN, resolveAttachedSlingSelfWeightPullN({ cable: cb, look: slMatch._lastLook || slMatch.drawMeta?.slingType || state.slingType, diaMm: slMatch.drawMeta?.diaMm || 16, chordM, pullDirWorld: pullDir }));
     }
     const isSusp = clr > 0.025 || Boolean(state.demoActive && phy.autoHoistActive && chordM >= (cb?.L0 || 1) * 0.990);
     const bas = solveShackle1DofHingeBasis(THREE, { slingPullDirWorld: pullDir, holeAxisWorld: holeAxis, padeyeUpWorld: padUp, tensionN: tenN, chordM, restLengthM: cb?.L0 || 1, clearanceM: clr, shackleKey: key, isSuspendedLoad: isSusp });
@@ -98,7 +100,7 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
     sh.quaternion.copy(s.q1.invert()).multiply(bas.quat);
     if (sh.updateWorldMatrix) sh.updateWorldMatrix(false, true); else sh.updateMatrixWorld?.(true);
   };
-  const isSlackCable = (cb) => Boolean(cb?.slack || cb?._kinked);
+  const isSlackOnly = (cb) => Boolean(cb?.slack);
   if (cargoRootGroup && !stsDir && !shattered && Array.isArray(state.lugs)) {
     const cQuat = phy.cargoQuat || s.q2.set(0, 0, 0, 1); s.invQ.copy(cQuat).invert();
     for (let i = 0; i < state.lugs.length; i++) {
@@ -109,11 +111,12 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
       pe.getWorldQuaternion(s.q0); s.v1.copy(s.fbZ).applyQuaternion(s.q0).normalize();
       const nLoc = state.lugNormals?.[i]; s.v2.set(nLoc?.x || 0, nLoc?.y !== undefined ? nLoc.y : 1, nLoc?.z || 0).normalize().applyQuaternion(cQuat);
       const pts = slLeg?.pathPoints, aW = cbLeg && attachWorld ? attachWorld(cbLeg.a) : null;
-      if (pts?.length >= 2 && isSlackCable(cbLeg)) s.v3.subVectors(pts[Math.max(0, pts.length - 3)], s.v0);
+      const trueSpanM = aW ? s.v0.distanceTo(aW) : null;
+      if (pts?.length >= 2 && (isSlackOnly(cbLeg) || cbLeg?._kinked)) s.v3.subVectors(pts[Math.max(0, pts.length - 3)], s.v0);
       else if (aW) s.v3.subVectors(aW, s.v0);
       else if (pts?.length >= 2) s.v3.subVectors(pts[Math.max(0, pts.length - 3)], s.v0);
       else s.v3.copy(s.upY);
-      solveAndMount(hw, s.v0, s.v3, stabilizePadeyePinAxis(THREE, `padeye_${i}`, s.v1, { clearanceM: clr, tautAlpha: Math.min(1, (cbLeg?.tensionT || 0) * 9.81) }), s.v2, cbLeg, slLeg, `cargo_shackle_${i}`);
+      solveAndMount(hw, s.v0, s.v3, trueSpanM, stabilizePadeyePinAxis(THREE, `padeye_${i}`, s.v1, { clearanceM: clr, tautAlpha: Math.min(1, (cbLeg?.tensionT || 0) * 9.81) }), s.v2, cbLeg, slLeg, `cargo_shackle_${i}`);
     }
   }
   let beamHost = null;
@@ -127,13 +130,14 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
     if (isStsLeg) g.parent.localToWorld(s.v0.copy(getLiveStsCornerLocal(state, link.index)));
     else if (cbJ && attachWorld) s.v0.copy(attachWorld(link.role === 'upper' ? cbJ.b : cbJ.a)); else continue;
     const pts = slJ?.pathPoints, otherW = cbJ && attachWorld ? attachWorld(link.role === 'upper' ? cbJ.a : cbJ.b) : null;
-    if (pts?.length >= 2 && isSlackCable(cbJ)) s.v3.subVectors(link.role === 'upper' ? pts[Math.max(0, pts.length - 3)] : pts[Math.min(2, pts.length - 1)], s.v0);
+    const trueSpanM = otherW ? s.v0.distanceTo(otherW) : null;
+    if (pts?.length >= 2 && (isSlackOnly(cbJ) || cbJ?._kinked)) s.v3.subVectors(link.role === 'upper' ? pts[Math.max(0, pts.length - 3)] : pts[Math.min(2, pts.length - 1)], s.v0);
     else if (otherW) s.v3.subVectors(otherW, s.v0);
     else if (pts?.length >= 2) s.v3.subVectors(link.role === 'upper' ? pts[Math.max(0, pts.length - 3)] : pts[Math.min(2, pts.length - 1)], s.v0);
     else s.v3.set(0, link.role === 'upper' ? 1 : -1, 0);
     updSelf(g.parent); g.parent.getWorldQuaternion(s.q0);
     const padUpJ = link.role === 'leg' ? s.v6.copy(s.downY).applyQuaternion(s.q0).normalize() : s.v6.copy(s.upY).applyQuaternion(s.q0).normalize();
-    solveAndMount(g, s.v0, s.v3, s.v1.copy(resolveBeamLugHoleAxisLocal(THREE, state.beamType, link)).applyQuaternion(s.q0).normalize(), padUpJ, cbJ, slJ, `joint_${link.role}_${link.index}`);
+    solveAndMount(g, s.v0, s.v3, trueSpanM, s.v1.copy(resolveBeamLugHoleAxisLocal(THREE, state.beamType, link, g.position)).applyQuaternion(s.q0).normalize(), padUpJ, cbJ, slJ, `joint_${link.role}_${link.index}`);
   }
   if (beamHost) updateModularDropLinkAngles(beamHost);
   const hwType = state.hwType || 'bow_shackle';

@@ -183,6 +183,7 @@
             spreaderRootGroup.name = GFX.SpecialtyMeshes.BEAM_MESH_NAMES[beamType] || 'Spreader_Beam';
             if (beamType === 'none') {
                 spreaderRootGroup.visible = false;
+                if (typeof cargoRootGroup !== 'undefined') GFX.clearTandemCompanionCargo?.(cargoRootGroup);
                 computeRiggingMassBreakdown();
                 mountBeamBodies();
                 return;
@@ -192,10 +193,12 @@
             const rigRef = typeof RIG !== 'undefined' ? RIG : null;
             if (beamType === 'container_spreader') {
                 GFX.SpecialtyMeshes.buildStsSpreaderMeshes({
-                    THREE, MATS, RIG: rigRef, state, spreaderRootGroup, customBeamMeshes,
-                    resolveStsFitToCargo, addIsoTwistlockFeet, isStsDirectAttach, addPickMark, addJointShackle
+                    THREE, MATS, RIG: rigRef, state, spreaderRootGroup,
+                    cargoRootGroup: typeof cargoRootGroup !== 'undefined' ? cargoRootGroup : null,
+                    customBeamMeshes, resolveStsFitToCargo, addIsoTwistlockFeet, isStsDirectAttach, addPickMark, addJointShackle
                 });
             } else {
+                if (typeof cargoRootGroup !== 'undefined') GFX.clearTandemCompanionCargo?.(cargoRootGroup);
                 GFX.SpecialtyMeshes.buildMultiBeamSpreaderMeshes(beamType, spanX, spanZ, {
                     THREE, MATS, RIG: rigRef, state, spreaderRootGroup, customBeamMeshes,
                     memberSpec, memberDiameter, tagMember, dressTubularStrut, addModuliftEnd, addPickMark,

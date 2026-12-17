@@ -19,6 +19,7 @@ import {
     endVelocity
 } from './CableEndComplianceAndBeamGeo.js';
 import { balanceBeamBridles } from './CargoContactsAndBridleBalance.js';
+import { applyXpbdAsymmetricBeamRoll } from '../../../rigging/AsymmetricBeamCutTorqueSync.js';
 
 export function stepXpbdSubstepBodiesAndCables(ctx, deps) {
     const {
@@ -61,6 +62,7 @@ export function stepXpbdSubstepBodiesAndCables(ctx, deps) {
             const bs = b.v.length();
             if (bs > 0.05) b.v.addScaledVector(b.v, -Math.min(0.4, 0.08 * bs) * dt);
             applyBeamAerodynamics(dt, b);
+            applyXpbdAsymmetricBeamRoll({ THREE, state, phy, dt });
             applyGyroscopicTerm(b.w, b.q, b.invI, dt);
             const lockYaw = state.hookSwivelEnabled === false
                 || state.beamType === 'container_spreader';

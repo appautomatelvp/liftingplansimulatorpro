@@ -33,12 +33,15 @@
             const shouldClampToRoof = (w) => {
                 if (!solid) return false;
                 loc.copy(w).sub(phy.cargoPos).applyQuaternion(invQ);
-                if (state.cargoType === 'container' || state.cargoType === 'crate') {
+                const isClosedBox = GFX?.CargoRiggingPool?.isClosedBoxIsoCargo
+                    ? GFX.CargoRiggingPool.isClosedBoxIsoCargo(state)
+                    : (state.cargoType === 'container' || state.cargoType === 'crate');
+                if (isClosedBox) {
                     return Math.abs(loc.x) <= state.L * 0.5 + pad * 0.5 && Math.abs(loc.z) <= state.W * 0.5 + pad * 0.5;
                 }
-                const isFlatRackType = state.cargoType === 'flatrack' || state.cargoType === 'flatrack20'
-                    || state.cargoType === 'flatrack40hc' || state.cargoType === 'flatrack45hc'
-                    || state.cargoType === 'flatrack20fixed' || state.cargoType === 'flatrack40fixed';
+                const isFlatRackType = GFX?.CargoRiggingPool?.isDeckOogCargoType
+                    ? GFX.CargoRiggingPool.isDeckOogCargoType(state)
+                    : (state.cargoType === 'flatrack' || state.cargoType === 'flatrack20' || state.cargoType === 'platform' || state.cargoType === 'platform20');
                 if (isFlatRackType) {
                     const hasCargo = state.oogHasCargo !== false;
                     if (hasCargo && isOverRoofInterior(w)) {
@@ -477,8 +480,8 @@
                 rawPts = RIG.computeSeamlessSlackTautBlend(THREE, { chordM: chord, restLengthM: workLen, slackPts: slackCurve, tautPts: [pointA.clone(), end.clone()] }).points;
             }
             // Soften jagged polylines, then FORCE arc length back to exact workLen (inextensible)
-            if (!usedConvexEdgeKink && !usedDynamicXPBD && !physicallyTaut && rawPts && rawPts.length > 3) {
-                rawPts = smoothSlingPolyline(rawPts, isChainNow ? 2 : 1);
+            if (!usedConvexEdgeKink && !physicallyTaut && rawPts && rawPts.length > 3 && (!usedDynamicXPBD || look === 'wire')) {
+                rawPts = smoothSlingPolyline(rawPts, isChainNow ? 2 : (look === 'wire' ? 3 : 1));
                 rawPts = drapeOntoSolids(rawPts);
             }
             const segCount = slingObj.numSegments;
@@ -518,6 +521,10 @@
                     const supportY = cargoRoofAtXZ(pts[i].x, pts[i].z, simPad);
                     if (supportY != null && pts[i].y < supportY) pts[i].y = supportY;
                 }
+                GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, {
+                    state, phy, padM: Math.max(0.032, simPad), resolveDeckOogGeometry, endLockA: pointA, endLockB: end,
+                    floorYSampler: typeof supportY === 'function' ? supportY : null
+                });
             }
             pts[0].copy(pointA);
             if (!isBrokenStub) {
@@ -527,6 +534,7 @@
                         ? (cargoRoofAtXZ(0.5 * (pointA.x + end.x), 0.5 * (pointA.z + end.z), simPad) || 0) : 0;
                     const fY = Math.max(roofFloor, (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02);
                     cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role, isEdgeKinked: usedConvexEdgeKink });
+                    if (!physicallyTaut) GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: Math.max(0.032, simPad), resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: typeof supportY === 'function' ? supportY : null });
                     cable.xpbdNodes = pts.map((p) => p.clone());
                     cable._liveL0 = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();

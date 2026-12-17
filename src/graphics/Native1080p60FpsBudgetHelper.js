@@ -74,7 +74,7 @@ export function createNative1080p58FpsPacer({
     aoScaleCap: 0.50,
     aoSamples: pacingActive ? 8 : 12,
     ecoBypassAo: Boolean(pacingActive && avgFrameMs > 20.5),
-    ecoBypassComposer: Boolean(pacingActive && avgFrameMs > 23.5)
+    ecoBypassComposer: false
   });
 
   const reset = () => {

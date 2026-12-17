@@ -103,7 +103,9 @@ export function solveShackle1DofHingeBasis(THREE, {
   let droopBow = mechanicalStopBow;
   if (gravInPlane.lengthSq() > 1e-5) {
     gravInPlane.normalize();
-    if (gravInPlane.dot(padUpInPlane) >= Math.cos(stopRad)) {
+    if (padUpInPlane.y < -0.25 && gravInPlane.y < -0.45) {
+      droopBow = gravInPlane;
+    } else if (gravInPlane.dot(padUpInPlane) >= Math.cos(stopRad)) {
       droopBow = gravInPlane;
     } else {
       const sideSign = Math.sign(gravInPlane.dot(padSideInPlane)) || leanSign;

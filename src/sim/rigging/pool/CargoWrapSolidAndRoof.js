@@ -1,5 +1,6 @@
 // @purpose: Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp
 import { computeExactOpenTopTarpLocalY, resolveOpenTopTarpDomeEnvelopeSI } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
+import { isClosedBoxIsoCargo } from './SlackSlingSolidDrapeGuard.js';
 
 export function cargoLocalFromWorld(worldPt, deps) {
     const { phy } = deps;
@@ -205,8 +206,8 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
     }
 
     const sfRoof = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-    const plainRoofTypes = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'halfheight', 'drybulk', 'crate'];
-    if (sfRoof && (sfRoof.detectedSphere || !plainRoofTypes.includes(cargoType)) && RIG && RIG.sampleTrueCargoRoofY) {
+    const plainRoofTypes = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'reefer40', 'reefer45hc', 'palletwide40', 'palletwide45', 'sideopen20', 'sideopen45hc', 'doubleend20', 'curtainside40', 'ventilated20', 'halfheight', 'drybulk', 'crate'];
+    if (sfRoof && (sfRoof.detectedSphere || (!plainRoofTypes.includes(cargoType) && !isClosedBoxIsoCargo(state))) && RIG && RIG.sampleTrueCargoRoofY) {
         return RIG.sampleTrueCargoRoofY(lx, lz, pad, cargoType, { L, W, H }, sfRoof);
     }
 

@@ -9,6 +9,7 @@ import {
   stepRigidDebrisBody, separateDynamicPairs, pushBodyOutOfStaticBoxes,
   computeRotatedBoxExtY, measureMaxPairwiseOverlapMm
 } from './RigidDebrisCollisionAndSleep.js';
+import { measureDoorwayGroundClearance, crushInteriorBoxesInPlace } from './DoorClearanceAndCrushedSpillHelper.js';
 
 const CARTON_RESTITUTION = 0.24, CARTON_FRICTION = 0.58;
 const _vCenter = new THREE.Vector3(), _upVec = new THREE.Vector3();
@@ -126,17 +127,26 @@ export function createContainerInteriorCargoSpillController({ scene } = {}) {
     return true;
   };
 
-  const step = (dt = 1 / 60, { cargoRootGroup = null, cargoQuat = null, state = null, maxDoorAngleDeg = 0, groundClearance = 0, floorY = 0, targetScene = null, energyInfo = null } = {}) => {
+  const step = (dt = 1 / 60, { cargoRootGroup = null, cargoQuat = null, state = null, maxDoorAngleDeg = 0, latchesBreached = false, groundClearance = 0, floorY = 0, targetScene = null, energyInfo = null } = {}) => {
     const h = Math.max(0.001, Math.min(0.05, dt));
     const mode = resolveInteriorCargoMode(state || {});
     if (cargoRootGroup && mode !== 'none' && mode !== 'empty') {
-      if (maxDoorAngleDeg >= 12 || Boolean(state?.xrayCargo)) {
-        const grp = ensureInteriorGroup(cargoRootGroup, state);
-        if (grp) grp.visible = true;
-      } else if (interiorGroup) interiorGroup.visible = false;
-      // Strict gate: never spill unless door opened >= 12 deg AND container is grounded (<= 0.12m)
-      if (maxDoorAngleDeg >= 12 && groundClearance <= 0.12 && !spilled) {
-        triggerSpill({ cargoRootGroup, state, impactSpeedMps: energyInfo?.effSpeedMps || 4.6, floorY, targetScene, energyInfo });
+      const showInterior = Boolean(latchesBreached || maxDoorAngleDeg >= 12 || state?.xrayCargo);
+      const grp = showInterior ? ensureInteriorGroup(cargoRootGroup, state) : interiorGroup;
+      if (grp) grp.visible = showInterior;
+      if (!spilled && (latchesBreached || maxDoorAngleDeg >= 12)) {
+        const frame = resolveDoorFrameWorld(cargoRootGroup, state, cargoQuat);
+        const clrInfo = measureDoorwayGroundClearance({ maxDoorAngleDeg, frame, floorY });
+        if (mode === 'bulk_grain') {
+          if (clrInfo.canBulkTrickle && !clrInfo.upwardFacing) {
+            triggerSpill({ cargoRootGroup, state, impactSpeedMps: energyInfo?.effSpeedMps || 3.8, floorY, targetScene, energyInfo });
+          }
+        } else if (clrInfo.canPourBoxes && (groundClearance <= 0.25 || clrInfo.downwardFacing || maxDoorAngleDeg >= 32)) {
+          triggerSpill({ cargoRootGroup, state, impactSpeedMps: energyInfo?.effSpeedMps || 4.6, floorY, targetScene, energyInfo });
+        } else if (latchesBreached && clrInfo.isBlockedByGround && grp) {
+          // Ground blocks the door from opening -> boxes crush & crumple inside instead of ghost-spilling out!
+          crushInteriorBoxesInPlace(grp, energyInfo?.speedScale || 1.0);
+        }
       }
     }
 
@@ -181,6 +191,7 @@ export function createContainerInteriorCargoSpillController({ scene } = {}) {
     return {
       mode: activeMode, spilled, isReefer: isReeferActive,
       interiorVisible: Boolean(interiorGroup?.visible),
+      interiorCrushed: Boolean(interiorGroup?.userData?.crushedInside),
       minInteriorCartonLocalX: interiorGroup?.userData?.minInteriorCartonLocalX ?? null,
       reeferMotorLimitLocalX: interiorGroup?.userData?.cavityBounds?.minX ?? null,
       cartonCount: cartons.length,

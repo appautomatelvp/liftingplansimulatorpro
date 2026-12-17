@@ -1,4 +1,6 @@
 // @purpose: Tạo chữ sơn phun công nghiệp nền trong suốt (Painted-on Industrial Stencil, 0% PII) bám sát bề mặt thép 3D không cấn khối & không va chạm AAA-U1
+import { stampExtendedSpreaderBrandStencils } from './DiegeticBrandPlacementHelper.js';
+
 const textureCache = new Map();
 const materialCache = new Map();
 let cachedGeometry = null;
@@ -69,6 +71,7 @@ export function getOrCreateBrandDecalMaterial(THREE, { tone = 'light', mini = fa
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2
   });
+  mat.userData = { ...(mat.userData || {}), isSharedBrandMat: true };
   materialCache.set(key, mat);
   return mat;
 }
@@ -76,6 +79,7 @@ export function getOrCreateBrandDecalMaterial(THREE, { tone = 'light', mini = fa
 export function getSharedBrandPlaneGeometry(THREE) {
   if (!cachedGeometry) {
     cachedGeometry = new THREE.PlaneGeometry(1, 1);
+    cachedGeometry.userData = { ...(cachedGeometry.userData || {}), isSharedBrandGeo: true };
   }
   return cachedGeometry;
 }
@@ -169,9 +173,12 @@ function resolveSpreaderSurfaceZ(THREE, spreaderRootGroup, beamType) {
 }
 
 export function stampSpreaderBrandDecals(THREE, spreaderRootGroup, beamType, spanX = 4) {
-  if (!THREE || !spreaderRootGroup || !beamType || beamType === 'none' || beamType === 'basket' || beamType === 'frame') {
+  if (!THREE || !spreaderRootGroup || !beamType || beamType === 'none') {
     if (spreaderRootGroup) clearBrandDecals(spreaderRootGroup);
     return [];
+  }
+  if (beamType === 'frame' || beamType === 'basket' || beamType === 'container_spreader' || beamType === 'sts_spreader') {
+    return stampExtendedSpreaderBrandStencils(THREE, spreaderRootGroup, beamType, spanX);
   }
   clearBrandDecals(spreaderRootGroup);
   const cleanSpan = Math.max(1.6, Number(spanX) || 4);

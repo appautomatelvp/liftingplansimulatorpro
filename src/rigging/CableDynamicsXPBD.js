@@ -1,4 +1,4 @@
-// @purpose: Bộ giải động lực học cáp/xích XPBD chịu kéo, tự va chạm và đứt thu hồi đàn hồi
+// @purpose: Bộ giải động lực học cáp/xích XPBD chịu kéo, võng catenary mượt (không xoắn sóng wire), tự va chạm & đứt thu hồi đàn hồi
 import * as THREE from 'three';
 import { CABLE_MATERIAL_PROFILES, computeElasticSnapRecoil, normalizeCableMaterial } from './BrokenCableWhipXPBD.js';
 import { computeWindDragAccel, getMaterialBehavior } from './CableMaterialBehavior.js';
@@ -8,10 +8,7 @@ export { CABLE_MATERIAL_PROFILES };
 const GRAVITY = 9.81;
 const _tmpD = new THREE.Vector3();
 const _tmpS = new THREE.Vector3();
-
-function finiteVector(value) {
-  return value && Number.isFinite(value.x) && Number.isFinite(value.y) && Number.isFinite(value.z);
-}
+const finiteVector = (v) => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 
 /** Time-stepped XPBD model for a flexible, tension-only cable or chain. */
 export class CableDynamicsXPBD {
@@ -54,7 +51,7 @@ export class CableDynamicsXPBD {
       const t = i / this.segments;
       return pointA.clone().lerp(pointB, t).add(new THREE.Vector3(0, -initialSag * Math.sin(Math.PI * t), 0));
     });
-    this.previous = this.positions.map((point) => point.clone());
+    this.previous = this.positions.map((p) => p.clone());
     this.inverseMasses = Array(this.segments + 1).fill(1 / Math.max(1e-5, this.linearMassKgM * this.segmentLength));
     this.pinnedA = true;
     this.pinnedB = true;
@@ -81,18 +78,15 @@ export class CableDynamicsXPBD {
 
   _projectDistance(index, dt, hard = false) {
     if (index === this.brokenSegment) return;
-    const a = this.positions[index];
-    const b = this.positions[index + 1];
+    const a = this.positions[index], b = this.positions[index + 1];
     const delta = _tmpD.subVectors(b, a);
     const distance = delta.length();
     if (distance < 1e-9) return;
     const constraint = distance - this.segmentLength;
-    const wa = this.inverseMasses[index];
-    const wb = this.inverseMasses[index + 1];
+    const wa = this.inverseMasses[index], wb = this.inverseMasses[index + 1];
     if (wa + wb === 0) return;
     const alpha = hard ? 0 : (this.segmentLength / (this.youngsModulusPa * this.areaM2)) / (dt * dt);
-    const lambda = this._distanceLambda[index];
-    const change = (-constraint - alpha * lambda) / (wa + wb + alpha);
+    const change = (-constraint - alpha * this._distanceLambda[index]) / (wa + wb + alpha);
     this._distanceLambda[index] += change;
     delta.multiplyScalar(1 / distance);
     a.addScaledVector(delta, -wa * change);
@@ -153,9 +147,7 @@ export class CableDynamicsXPBD {
 
   _projectSelfCollision() {
     const minDist = this.radiusM * 2, minDistSq = minDist * minDist, n = this.positions.length;
-    for (let i = 3; i < n; i++) {
-      for (let j = 0; j <= i - 3; j++) this._separateNodePair(i, j, minDist, minDistSq);
-    }
+    for (let i = 3; i < n; i++) for (let j = 0; j <= i - 3; j++) this._separateNodePair(i, j, minDist, minDistSq);
   }
 
   _shiftEndpoint(endIdx, targetPoint, fromStart) {
@@ -229,14 +221,9 @@ export class CableDynamicsXPBD {
     if (tangent.lengthSq() < 1e-9) tangent.set(1, 0, 0);
     tangent.normalize();
     const { storedElasticEnergyJ: energyJ, recoilSpeedMps } = computeElasticSnapRecoil({
-      tensionN,
-      lengthM: this.lengthM,
-      youngsModulusPa: this.youngsModulusPa,
-      areaM2: this.areaM2,
-      linearMassKgM: this.linearMassKgM
+      tensionN, lengthM: this.lengthM, youngsModulusPa: this.youngsModulusPa, areaM2: this.areaM2, linearMassKgM: this.linearMassKgM
     });
-    const directions = [[index, -1], [index + 1, 1]];
-    directions.forEach(([node, sign]) => {
+    [[index, -1], [index + 1, 1]].forEach(([node, sign]) => {
       this.inverseMasses[node] = Math.max(this.inverseMasses[node], 1 / Math.max(0.01, this.linearMassKgM * this.segmentLength));
       const velocity = tangent.clone().multiplyScalar(sign * recoilSpeedMps);
       this.previous[node].copy(this.positions[node]).addScaledVector(velocity, -this.lastDt);

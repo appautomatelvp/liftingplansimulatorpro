@@ -167,4 +167,10 @@ export {
   getOrCreateImpactVfxPool,
   stepImpactVfxPool
 } from './vfx/InstancedImpactSmokeAndSparksPool.js';
+export { clearTandemCompanionCargo, syncTandemCompanionCargo } from './sts/TandemCompanionContainerHelper.js';
+export {
+  stampIsoContainerBrandStencils,
+  stampExtendedSpreaderBrandStencils,
+  stampFleetRigBrandStencils
+} from './DiegeticBrandPlacementHelper.js';
 export * as SceneModules from '../sim/scene/index.js';

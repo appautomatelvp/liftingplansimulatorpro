@@ -131,9 +131,10 @@ export function initStructuredDestructionCoordinator({ runtime = null, win = typ
     doorFx.step(dt, { cargoQuat: ph?.cargoQuat || null, floorY: 0 });
     crateFx.step(dt, { floorY: 0, cargoPos: ph?.cargoPos || null, cargoQuat: ph?.cargoQuat || null, state: st });
     openTopFx.step(dt, { floorY: 0, cargoPos: ph?.cargoPos || null, cargoQuat: ph?.cargoQuat || null, state: st });
+    const doorDiag = doorFx.getDiagnostics();
     interiorFx.step(dt, {
       cargoRootGroup: rootNow, cargoQuat: ph?.cargoQuat || null, state: st,
-      maxDoorAngleDeg: doorFx.getDiagnostics().maxDoorAngleDeg,
+      maxDoorAngleDeg: doorDiag.maxDoorAngleDeg, latchesBreached: doorDiag.burst,
       groundClearance: Number(ph?.groundClearance) || 0, floorY: 0, targetScene: sc, energyInfo: lastEnergyInfo
     });
     getOrCreateImpactVfxPool(sc)?.step(dt, null, 0);

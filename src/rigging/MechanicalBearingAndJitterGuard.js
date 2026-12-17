@@ -57,7 +57,7 @@ export function stepDampedShackleBearing1Dof({
   let st = key ? _bearingStates.get(key) : null;
   if (!st) {
     const initEngaged = suspendedActive || T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease);
-    const initAlpha = initEngaged ? smoothstep(tRelease, tEngage * 2.2, Math.max(T, suspendedActive ? tEngage * 1.9 : (chordRatio >= 0.999 ? tEngage * 1.6 : T))) : 0;
+    const initAlpha = initEngaged ? smoothstep(tRelease, tEngage * 1.05, Math.max(T, suspendedActive ? tEngage * 1.6 : (chordRatio >= 0.999 ? tEngage * 1.4 : T))) : 0;
     const initAngle = droopAngleRad + wrapAngleDelta(targetAngleRad, droopAngleRad) * initAlpha;
     st = { engaged: initEngaged, angle: initAngle, omega: 0, alpha: initAlpha, sleeping: true, droopLatched: droopAngleRad, slackHold: 0 };
     if (key) _bearingStates.set(key, st);
@@ -76,8 +76,8 @@ export function stepDampedShackleBearing1Dof({
     st.droopLatched = droopAngleRad;
   }
 
-  const effT = st.engaged ? Math.max(T, suspendedActive ? tEngage * 1.9 : (chordRatio >= 0.999 ? tEngage * 1.6 : 0)) : 0;
-  const targetAlpha = st.engaged ? smoothstep(tRelease, tEngage * 2.2, effT) : 0;
+  const effT = st.engaged ? Math.max(T, suspendedActive ? tEngage * 1.6 : (chordRatio >= 0.999 ? tEngage * 1.4 : 0)) : 0;
+  const targetAlpha = st.engaged ? smoothstep(tRelease, tEngage * 1.05, effT) : 0;
   const effDroop = st.droopLatched ?? droopAngleRad;
   const thetaGoal = effDroop + wrapAngleDelta(targetAngleRad, effDroop) * targetAlpha;
 

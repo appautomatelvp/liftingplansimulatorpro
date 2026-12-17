@@ -54,6 +54,7 @@ export class EnvironmentManager {
   startRealtimeClock() {
     if (this._realtimeTimer) clearInterval(this._realtimeTimer);
     this._realtimeTimer = setInterval(() => {
+      if (typeof window !== 'undefined' && window.state?.demoActive) return;
       const preset = LIGHTING_PRESETS[this.currentPresetId];
       if (preset && preset.solidBackground !== undefined) {
         const prevBand = this._vietnamHorizonBand;

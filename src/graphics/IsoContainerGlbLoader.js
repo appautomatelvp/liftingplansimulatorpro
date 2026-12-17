@@ -142,10 +142,12 @@ function normalizeParsedGlb(rawScene, url = '') {
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
       if (!m || m.transparent) return;
-      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.DoubleSide;
+      const isCavity = /cavity_steel|inner_lining/i.test(String(m.name || ''));
+      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.DoubleSide;
-      m.shadowSide = THREE.DoubleSide;
-      if (sideDirty) m.needsUpdate = true;
+      m.shadowSide = THREE.FrontSide;
+      if (isCavity) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; }
+      if (sideDirty || isCavity) m.needsUpdate = true;
     });
   });
   return { scene: root, rawSize, rawMin: new THREE.Vector3(-rawSize.x / 2, 0, -rawSize.z / 2), measuredDeckTopY };
@@ -160,10 +162,12 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
       if (!m || m.transparent) return;
-      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.DoubleSide;
+      const isCavity = /cavity_steel|inner_lining/i.test(String(m.name || ''));
+      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.DoubleSide;
-      m.shadowSide = THREE.DoubleSide;
-      if (sideDirty) m.needsUpdate = true;
+      m.shadowSide = THREE.FrontSide;
+      if (isCavity) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; }
+      if (sideDirty || isCavity) m.needsUpdate = true;
     });
     obj.castShadow = true;
     obj.receiveShadow = true;

@@ -1,5 +1,6 @@
 // @purpose: Giải cao độ móc cẩu và dầm ngáng tại trạng thái Nhớm Cáp (kiện chạm đất, toàn bộ cáp căng đúng chiều dài thực)
 import * as THREE from 'three';
+import { resolveAsymmetricSnugTakeupM } from './AsymmetricBeamCutTorqueSync.js';
 
 function maxPullNeedDy(pA, pB, L0) {
   const dx = pB.x - pA.x;
@@ -239,7 +240,8 @@ export function solveGroundedTautPose(ctx) {
         alignBasketBars();
       }
     }
-
+    const asymTakeup = resolveAsymmetricSnugTakeupM({ state, phy, cableIsBroken });
+    if (asymTakeup > 0.01 && phy.hookPos) phy.hookPos.y += asymTakeup;
     (phy.beams || []).forEach((b) => {
       const floorY = (typeof cargoCeilingUnderBeam === 'function')
         ? cargoCeilingUnderBeam(b.x.x, b.x.z, spec, b)

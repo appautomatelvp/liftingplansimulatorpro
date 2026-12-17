@@ -7,10 +7,10 @@ import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
 import { collectContainerSurfaceMeshes, raycastSurfaceSnap5Point } from './CurvedSurfaceDecalHelper.js';
 import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
 import { applyDynamicCscPlateTexture, applyDynamicIsoTankPlateTexture, applyDynamicUnOrangePanelTexture } from './DynamicDataPlateRenderer.js';
+import { stampIsoContainerBrandStencils } from './DiegeticBrandPlacementHelper.js';
 import {
   measureIsoTankGeometry, resolveRearDoorMount, resolveIsoTankPlacement,
-  conformDecalToCylinder, projectDecalOntoDomedSurface,
-  inspectBakedContainerMarkings, filterDeduplicatedPlacements
+  conformDecalToCylinder, projectDecalOntoDomedSurface, inspectBakedContainerMarkings, filterDeduplicatedPlacements
 } from './SurfaceConformalDecal.js';
 
 export { inspectBakedContainerMarkings, filterDeduplicatedPlacements };
@@ -123,6 +123,7 @@ export function attachMaritimeTagsToContainer({
 
   const doorInfo = applyIsoDoorStencils({ THREE, surfaceRoot: hostSurfaceRoot, spec, paintHex, maxAnisotropy });
   const markAudit = sanitizeBakedIsoContainerMarkings(hostSurfaceRoot, spec, { collapsed });
+  stampIsoContainerBrandStencils(THREE, parentGroup, { spec, L, W, H, paintHex, verticalOrigin, collapsed });
   const bakedInfo = inspectBakedContainerMarkings(hostSurfaceRoot);
   const tankGeo = spec.category === 'tank' ? measureIsoTankGeometry(THREE, hostSurfaceRoot, { L, W, H, verticalOrigin }) : null;
   if (tankGeo) hostSurfaceRoot.userData.isoTankGeo = tankGeo;

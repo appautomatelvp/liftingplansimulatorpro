@@ -31,9 +31,14 @@ export function getLiveStsCornerLocal(state, index) {
  * pins every shackle directly to its live Spreader/Cargo lug anchor or drops/hides detached free shackles.
  */
 /** Resolves the local lug-hole axis (perpendicular to steel lug plate) in spreaderRootGroup coordinates. */
-export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null) {
+export function resolveBeamLugHoleAxisLocal(THREE, beamType = 'spreader', link = null, localPos = null) {
   if (beamType === 'container_spreader' || beamType === 'sts_spreader') {
     return new THREE.Vector3(1, 0, 0);
+  }
+  if (beamType === 'frame' && link?.role === 'upper' && localPos) {
+    const lx = Number(localPos.x) || 0, lz = Number(localPos.z) || 0;
+    const v = new THREE.Vector3(-lz, 0, lx);
+    if (v.lengthSq() > 1e-6) return v.normalize();
   }
   if ((beamType === 'spreader' || beamType === 'lifting_beam' || beamType === 'frame') && link?.role === 'leg') {
     return new THREE.Vector3(1, 0, 0);

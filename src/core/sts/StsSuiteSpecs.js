@@ -112,7 +112,7 @@ export function computeStsTargets(fleetRaw = 'twin_sts', modeRaw = '40ft', twinG
   let effMode = modeKey;
   if (fleet === 'single_sts' && modeKey.startsWith('2x20ft')) effMode = '40ft';
   else if (fleet === 'ohf') effMode = resolveOhfSizeKey(modeKey);
-  else if (fleet === 'tandem_sts' && (modeKey === '30ft' || modeKey === '45ft')) effMode = '40ft';
+  else if (fleet === 'tandem_sts' && modeKey === '30ft') effMode = '40ft';
 
   const spec = STS_SUITE_MODES[effMode] || STS_SUITE_MODES['40ft'];
   const isTwin = Boolean(spec.twin && (fleet === 'twin_sts' || fleet === 'tandem_sts'));

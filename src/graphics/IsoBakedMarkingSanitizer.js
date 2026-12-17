@@ -147,7 +147,8 @@ export function sanitizeBakedIsoContainerMarkings(root, specOrUrl = null, { coll
     if (!o.isMesh) return;
     if (!allowForklift && hideDecalPrimitiveOnly(o, BAKED_EMPTY_LIFT_RE)) strippedEmptyLift++;
     if (!allowHc && hideDecalPrimitiveOnly(o, BAKED_HIGH_CUBE_RE)) strippedHighCube++;
-    if (!allowDoors && hideDecalPrimitiveOnly(o, BAKED_DOOR_STENCIL_RE)) strippedDoorStencil++;
+    // Always hide legacy baked door stencil planes because IsoDoorStencilRenderer draws the live dynamic canvas stencils
+    if (hideDecalPrimitiveOnly(o, BAKED_DOOR_STENCIL_RE) && !o.userData?.isIsoDoorStencil) strippedDoorStencil++;
   });
 
   const audit = {

@@ -1,24 +1,16 @@
 // @purpose: Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!)
 import { raycastSurfaceSnap5Point, conformDecalToCylinder, projectDecalOntoDomedSurface } from './CurvedSurfaceDecalHelper.js';
-
 export { raycastSurfaceSnap5Point, conformDecalToCylinder, projectDecalOntoDomedSurface };
-
 export function aabbIntersects2D(a, b, pad = 0) {
   if (!a || !b) return false;
-  return (a.zMin - pad) < (b.zMax + pad) && (a.zMax + pad) > (b.zMin - pad)
-    && (a.yMin - pad) < (b.yMax + pad) && (a.yMax + pad) > (b.yMin - pad);
+  return (a.zMin - pad) < (b.zMax + pad) && (a.zMax + pad) > (b.zMin - pad) && (a.yMin - pad) < (b.yMax + pad) && (a.yMax + pad) > (b.yMin - pad);
 }
-
-/** Hides legacy trapped ISO Tank placards & misaligned diamond frames and measures real Tank_Vessel cylinder, Tank_Frame & Ladder AABB. */
 export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.438, H = 2.591, verticalOrigin = 'bottom' } = {}) {
   const yOff = verticalOrigin === 'center' ? -H * 0.5 : 0;
   const fallback = {
-    radiusM: 1.076, cylLengthM: Math.max(3.6, L - 1.2),
-    vesselCenter: { x: 0, y: 1.32 + yOff, z: 0 },
-    vesselHalfL: Math.max(2.4, L * 0.5 - 0.14),
-    frameHalfL: L * 0.5, frameHalfW: Math.min(1.219, W * 0.5),
-    frameMinY: yOff, frameMaxY: H + yOff,
-    vesselMeshes: [], frameMeshes: [],
+    radiusM: 1.076, cylLengthM: Math.max(3.6, L - 1.2), vesselCenter: { x: 0, y: 1.32 + yOff, z: 0 },
+    vesselHalfL: Math.max(2.4, L * 0.5 - 0.14), frameHalfL: L * 0.5, frameHalfW: Math.min(1.219, W * 0.5),
+    frameMinY: yOff, frameMaxY: H + yOff, vesselMeshes: [], frameMeshes: [],
     ladderBBox: { xMin: L * 0.5 - 0.35, xMax: L * 0.5 + 0.05, yMin: 0.14 + yOff, yMax: 2.55 + yOff, zMin: -0.28, zMax: 0.96 }
   };
   if (!THREE || !surfaceRoot) return fallback;
@@ -195,18 +187,12 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
   return null;
 }
 
-/** Permanently removed in v5.6 — returns null so ZERO synthetic TankPlacardRack struts are ever created! */
-export function buildIsoTankPlacardRacks() {
-  return null;
-}
+export const buildIsoTankPlacardRacks = () => null;
+export const attachTankMountingBracket = () => null;
 
-export function attachTankMountingBracket() {
-  return null;
-}
-
-/** Single Source of Truth: inspects baked GLB markings to prevent duplicate EMPTY LIFT ONLY, HC triangles/tape & legacy CSC plates. */
+/** Single Source of Truth: inspects baked GLB markings to prevent duplicate markings & front-wall text overlaps. */
 export function inspectBakedContainerMarkings(surfaceRoot) {
-  const res = { hasBakedHcTri: false, hasBakedHcTape: false, hasBakedEmptyLift: false, hiddenLegacyCsc: 0, liftedValleyMeshes: 0 };
+  const res = { hasBakedHcTri: false, hasBakedHcTape: false, hasBakedEmptyLift: false, hasBakedFrontStencil: false, hiddenLegacyCsc: 0, liftedValleyMeshes: 0 };
   if (!surfaceRoot) return res;
   surfaceRoot.traverse((o) => {
     if (!o.isMesh || !o.visible) return;
@@ -216,32 +202,48 @@ export function inspectBakedContainerMarkings(surfaceRoot) {
     if (/hc_tri|hc_triangle|hc_albedo/i.test(sig)) res.hasBakedHcTri = true;
     if (/retro_hc_tape|hc_tape/i.test(sig)) res.hasBakedHcTape = true;
     if (/empty_lift_rail|empty_lift|beam_marking|beam_swl|beam_id|beam_wt/i.test(sig)) res.hasBakedEmptyLift = true;
+    if (/front_stencil|fr_id_block|fr_wt_block|front_iso/i.test(sig)) {
+      res.hasBakedFrontStencil = true;
+      if (!Array.isArray(o.material) && !/corten_paint|reefer_cladding|dark_steel/i.test(o.material?.name || '') && !o.userData._v98FrontLifted) {
+        o.position.x -= 0.005; o.updateMatrix?.(); o.userData._v98FrontLifted = true;
+      }
+      matList.forEach((m) => { if (m && /front_stencil|fr_id_block|fr_wt_block|front_iso/i.test(m.name || '')) { m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4; m.depthWrite = false; } });
+    }
     if (/static_csc|baked_csc|csc_plate_old/i.test(sig) && !o.userData?.isMaritimeTag) { o.visible = false; res.hiddenLegacyCsc++; }
     if (/vert_id_valley|vert_iso_valley/i.test(sig)) {
       if (!o.userData._v55ValleyLifted) {
         o.geometry?.computeBoundingBox?.();
         const cz = o.geometry?.boundingBox ? (o.geometry.boundingBox.min.z + o.geometry.boundingBox.max.z) * 0.5 : (o.position?.z || 0);
-        o.position.z += (cz >= 0 ? 1 : -1) * 0.004;
-        o.userData._v55ValleyLifted = true;
+        o.position.z += (cz >= 0 ? 1 : -1) * 0.004; o.updateMatrix?.(); o.userData._v55ValleyLifted = true;
       }
-      matList.forEach((m) => { if (m) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false; } });
+      matList.forEach((m) => { if (m && /vert_id_valley|vert_iso_valley|roof_stencil/i.test(m.name || '')) { m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -3; m.depthWrite = false; } });
       res.liftedValleyMeshes++;
     }
   });
   return res;
 }
-
-/** Filters out duplicate placements (baked EMPTY LIFT ONLY / baked HC / repeated slot IDs). */
+/** Filters out duplicate & overlapping placements. */
 export function filterDeduplicatedPlacements(placements = [], bakedInfo = {}) {
-  const seen = new Set();
+  const seen = new Set(), faceRects = new Map();
   return placements.filter((p) => {
     const id = p?.item?.id || '', face = p?.slot?.face || '';
+    const isFront = face === '-X' || (p?.slot?.normal?.[0] ?? 0) < -0.75;
     if (bakedInfo.hasBakedEmptyLift && id === 'decal_forklift_empty_only') return false;
     if (bakedInfo.hasBakedHcTri && id === 'decal_high_cube_29m' && (face === '+Z' || face === '-Z')) return false;
     if (bakedInfo.hasBakedHcTape && id === 'decal_high_cube_tape' && (face === '+Z' || face === '-Z')) return false;
+    if (bakedInfo.hasBakedFrontStencil && isFront && !/imdg|orange_panel|csc/i.test(id)) return false;
     const key = `${id}|${p?.slot?.slotId || face}`;
     if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+    const pos = p?.slot?.pos;
+    if (Array.isArray(pos) && pos.length >= 3) {
+      const faceKey = face || `${Math.round(p?.slot?.normal?.[0] || 0)},${Math.round(p?.slot?.normal?.[2] || 0)}`;
+      const u = Math.abs(p?.slot?.normal?.[0] || 0) > 0.7 ? pos[2] : pos[0];
+      const hw = (Number(p?.item?.dimensions_m?.width_m) || 0.25) * 0.5, hh = (Number(p?.item?.dimensions_m?.height_m) || 0.25) * 0.5;
+      const rect = { zMin: u - hw, zMax: u + hw, yMin: pos[1] - hh, yMax: pos[1] + hh };
+      const prev = faceRects.get(faceKey) || [];
+      if (prev.some((r) => aabbIntersects2D(rect, r, 0.015))) return false;
+      prev.push(rect); faceRects.set(faceKey, prev);
+    }
+    seen.add(key); return true;
   });
 }

@@ -5,6 +5,7 @@ import { playPhysicsImpactSound } from '../../sim/PhysicsImpactAudio.js';
 import { stepRigidDebrisBody } from './RigidDebrisCollisionAndSleep.js';
 import { isIsoTankContainer } from './OpenTopRoofBreachPhysics.js';
 import { evaluateImpactEnergyTier } from '../../core/ImpactEnergyDamageModel.js';
+import { evaluateGravityDoorSelection } from './DoorClearanceAndCrushedSpillHelper.js';
 
 const MAX_DOOR_OPEN_RAD = (210 * Math.PI) / 180;
 const MIN_DOOR_BURST_ENERGY_J = 120000; // 120 kJ strict threshold
@@ -150,8 +151,14 @@ export function createContainerDoorBurstController({ scene } = {}) {
       return false;
     }
 
-    const { left, right } = findDoorPivots(cargoRootGroup);
+    const gravSel = evaluateGravityDoorSelection({ cargoRootGroup, cargoQuat, contactImpacts });
+    const { left, right } = gravSel.selectedPair || findDoorPivots(cargoRootGroup);
     if (!left && !right) return false;
+    if (!gravSel.allowBurst) {
+      dentCornerBody(cargoRootGroup, energy.dentDepthM);
+      playPhysicsImpactSound({ materialClass: 'sheet_steel', velocityMps: energy.effSpeedMps, kineticEnergyJ: energy.energyJ });
+      return false;
+    }
     if (!sealDebrisGroup.parent && (targetScene || scene)) (targetScene || scene).add(sealDebrisGroup);
     boundRoot = cargoRootGroup; leaves.length = 0;
 

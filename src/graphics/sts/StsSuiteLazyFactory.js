@@ -107,12 +107,12 @@ export function countVisibleShadowCasters(root) {
 
 export function disposeStsGroupKeepSharedMats(root, sharedSet) {
   root.traverse((o) => {
-    if (o.geometry && typeof o.geometry.dispose === 'function') {
+    if (o.geometry && !o.geometry.userData?.isSharedBrandGeo && typeof o.geometry.dispose === 'function') {
       try { o.geometry.dispose(); } catch (_) {}
     }
     const list = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
     list.forEach((m) => {
-      if (!m || sharedSet?.has(m)) return;
+      if (!m || m.userData?.isSharedBrandMat || sharedSet?.has(m)) return;
       if (m.map && typeof m.map.dispose === 'function') { try { m.map.dispose(); } catch (_) {} }
       if (typeof m.dispose === 'function') { try { m.dispose(); } catch (_) {} }
     });

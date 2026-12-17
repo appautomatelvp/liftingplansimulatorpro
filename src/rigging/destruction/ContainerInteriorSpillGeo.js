@@ -1,5 +1,6 @@
 // @purpose: Tạo hình học & vật liệu PBR siêu nhẹ cho hàng hóa ruột Container Khô/Lạnh (Thùng các-tông kraft băng keo + tem mũi tên, khoang lạnh Reefer chừa 0.80m đầu máy lạnh chống lòi 0mm, lòng tối AO) (SafeLift3D v7.5.2)
 import * as THREE from 'three';
+import { findAllDoorPairs, resolve3DDoorOutDir } from './DoorClearanceAndCrushedSpillHelper.js';
 
 export function isReeferContainer(state = {}) {
   const ct = String(state?.cargoType || '').toLowerCase();
@@ -174,29 +175,23 @@ export function buildInteriorCargoGroup({ mode = 'cartons', L = 12.192, W = 2.43
   return g;
 }
 
-export function resolveDoorFrameWorld(cargoRootGroup, state) {
-  let left = null, right = null;
-  cargoRootGroup?.traverse((o) => {
-    const nm = String(o.name || '');
-    if (!left && /door_left_pivot/i.test(nm)) left = o;
-    if (!right && /door_right_pivot/i.test(nm)) right = o;
-  });
+export function resolveDoorFrameWorld(cargoRootGroup, state, cargoQuat = null) {
+  const pairs = findAllDoorPairs(cargoRootGroup);
   const L = Number(state?.L) || 12.192, H = Number(state?.H) || 2.591;
   cargoRootGroup?.updateMatrixWorld(true);
   const rootPos = new THREE.Vector3(), rootQ = new THREE.Quaternion();
-  if (cargoRootGroup) { cargoRootGroup.getWorldPosition(rootPos); cargoRootGroup.getWorldQuaternion(rootQ); }
-  if (left && right) {
-    const vA = new THREE.Vector3(), vB = new THREE.Vector3();
-    left.getWorldPosition(vA); right.getWorldPosition(vB);
-    const doorCenter = vA.add(vB).multiplyScalar(0.5);
-    const outDir = doorCenter.clone().sub(rootPos); outDir.y = 0;
-    if (outDir.lengthSq() < 1e-4) outDir.set(1, 0, 0).applyQuaternion(rootQ);
-    outDir.normalize();
-    const doorSignX = outDir.clone().applyQuaternion(rootQ.clone().invert()).x >= 0 ? 1 : -1;
-    return { doorCenter, outDir, rightAxis: new THREE.Vector3(0, 1, 0).cross(outDir).normalize(), doorSignX, sillY: Math.max(0.16, rootPos.y - H * 0.5 + 0.18) };
+  if (cargoQuat) rootQ.set(cargoQuat.x, cargoQuat.y, cargoQuat.z, cargoQuat.w);
+  else if (cargoRootGroup) cargoRootGroup.getWorldQuaternion(rootQ);
+  if (cargoRootGroup) cargoRootGroup.getWorldPosition(rootPos);
+  let chosen = pairs[0] || { left: null, right: null };
+  if (pairs.length > 1) {
+    let bestY = -Infinity;
+    pairs.forEach((p) => {
+      const yDown = -new THREE.Vector3(p.localSignX, 0, 0).applyQuaternion(rootQ).y;
+      if (yDown > bestY) { bestY = yDown; chosen = p; }
+    });
   }
-  const outDir = new THREE.Vector3(1, 0, 0).applyQuaternion(rootQ).normalize();
-  return { doorCenter: rootPos.clone().addScaledVector(outDir, L * 0.49), outDir, rightAxis: new THREE.Vector3(0, 1, 0).cross(outDir).normalize(), doorSignX: 1, sillY: Math.max(0.16, rootPos.y - H * 0.5 + 0.18) };
+  return resolve3DDoorOutDir(cargoRootGroup, chosen.left, chosen.right, rootPos, rootQ, L, H);
 }
 
 export function disposeSpillTree(obj) {

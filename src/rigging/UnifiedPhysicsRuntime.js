@@ -23,6 +23,7 @@ import { syncUniversalSolidColliders } from './UniversalSolidColliderSync.js';
 import { getProjectCargoContract } from '../core/PhysicsContractSchema.js';
 import { configureIndustrialRigidContactSolver } from '../core/ProductionColliderBuilder.js';
 import { createUniversalSocketAndLockGraph, buildIsoContainerCornerSockets, buildTwistlockBaySockets } from '../core/UniversalSocketAndLockGraph.js';
+import { ensureAsymmetricBeamSubstepHook } from './AsymmetricBeamCutTorqueSync.js';
 
 export function shouldWarmUpRapierNow(state, phy) {
   if (!state || !phy) return false;
@@ -41,8 +42,7 @@ export function installUnifiedPhysicsRuntime() {
 
   const getScenarioKey = (s, p) => {
     const q = (v) => Math.round((Number(v) || 0) * 100);
-    const cogPart = s?.demoActive ? 'demoCog' : `${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}`;
-    return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${cogPart}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
+    return `${s?.beamType || 'none'}|${s?.cargoType || 'box'}|${q(s?.L)}x${q(s?.W)}x${q(s?.H)}|${q(s?.weight)}|${s?.demoActive ? 'demoCog' : `${q(s?.cogX)},${q(s?.cogY)},${q(s?.cogZ)}`}|${s?.oogHasCargo !== false ? 1 : 0}:${q(s?.oogCargoL)}x${q(s?.oogCargoW)}x${q(s?.oogCargoH)}|${s?.stsAttachMode || 'direct'}|${s?.stsSizeFt || 40}|${s?.stsTwinLift ? 1 : 0}|${q(s?.gear?.beam?.lengthM || s?.beamL)}|${(p?.beams || []).length}|${Math.round((s?.groundSlopeDeg || 0) * 10)}`;
   };
   const disposeActiveBridge = () => { socketGraph.reset(bridge); transportPhy?.reset?.(); bridge?.dispose?.(); bridge = null; coupler = null; rupture = null; fracture = null; oogVisualCenter = null; activeScenarioKey = null; };
   const ensureToggleBtn = () => { const s = typeof document !== 'undefined' ? document.getElementById('btn-toggle-unified-physics') : null; if (s?.parentElement) s.parentElement.removeChild(s); };
@@ -166,7 +166,7 @@ export function installUnifiedPhysicsRuntime() {
         const cargoOnFloor = bridge.backend.hasContactBetween('cargo', 'floor') || (phy.groundClearance || 0) <= 0.05;
         bridge.setBodyDamping('cargo', cargoOnFloor ? 0.35 : 0.04, cargoOnFloor ? 2.8 : 1.4);
         (bridge.beamBodyIds || []).forEach((bId) => bridge.setBodyDamping(bId, 0.04, cargoOnFloor ? 4.2 : 2.8));
-      }
+      } else ensureAsymmetricBeamSubstepHook({ bridge, coupler, state, phy });
       if (phy.hookTarget) bridge.setHoistTarget(phy.hookTarget, { maxStepM: 0.04 });
       syncDynamicFrictionForRapier({ bridge, phy, state });
       applyWindForceToRapierCargo({ bridge, phy, state, frameDt });

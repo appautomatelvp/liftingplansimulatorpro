@@ -1,10 +1,11 @@
 // @purpose: Thay thế 100% Ngáng STS trong /app/ bằng StsSuiteAssembler 6 dòng chuẩn STS.html (0 mesh cũ, tích hợp Headblock + 8 cáp + Tandem 2 làn container + OHF #E66E00 + khóa Ma ní Pad-Eyes)
 import { isStsOhfActive } from '../../../core/OhfSpecs.js';
 import {
-  STS_SUITE_ISO, STS_SUITE_MODES,
+  STS_SUITE_ISO,
   computeStsTargets, normalizeStsFleet, normalizeStsSizeMode
 } from '../../../core/sts/StsSuiteSpecs.js';
 import { createIsoStsSpreader } from '../../../graphics/StsSpreaderIsoBuilder.js';
+import { syncTandemCompanionCargo } from '../../../graphics/sts/TandemCompanionContainerHelper.js';
 
 const CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
@@ -14,65 +15,38 @@ function resolveActiveFleet(state) {
   return 'twin_sts';
 }
 
+function inferCargoSizeFt(state, ft) {
+  const len = Number(state?.L);
+  if (Number.isFinite(len) && len > 1.0) {
+    if (len < 7.8) return 20;
+    if (len > 13.0) return 45;
+    if (len > 8.5 && len < 10.5) return 30;
+    return 40;
+  }
+  return Number(ft) || Number(state?.stsSizeFt) || 40;
+}
+
 function resolveActiveMode(state, ft) {
   const onTrailer = Boolean(state?.transportMode && state.transportMode !== 'none');
-  const raw = state?.stsIsoMode
-    ? normalizeStsSizeMode(state.stsIsoMode)
-    : (state?.stsTwinLift ? '2x20ft_cell' : normalizeStsSizeMode(ft || state?.stsSizeFt || 40));
+  const cargoFt = inferCargoSizeFt(state, ft);
+  const explicitIso = typeof state?.stsIsoMode === 'string' ? state.stsIsoMode : '';
+  const lockedTwinMode = state?.stsTwinLift || explicitIso.startsWith('2x20ft');
+  let raw;
+  if (lockedTwinMode) {
+    raw = normalizeStsSizeMode(explicitIso || '2x20ft_cell');
+  } else if (state?.isoCode || Number.isFinite(Number(state?.L))) {
+    raw = normalizeStsSizeMode(cargoFt);
+  } else {
+    raw = explicitIso ? normalizeStsSizeMode(explicitIso) : normalizeStsSizeMode(ft || state?.stsSizeFt || 40);
+  }
   // ISO 668 / ISO 1161: Twin-Lift 2x20ft seated on a 40ft/45ft chassis MUST lock 76mm cell gap (12.192m outer envelope)
   if (onTrailer && (raw === '2x20ft_sep' || state?.stsTwinLift)) return '2x20ft_cell';
   return raw;
 }
 
-function buildTandemCompanionLane(THREE, targets, cargoH) {
-  const grp = new THREE.Group();
-  grp.name = 'Tandem_Lane2_Companion_Cargo';
-  const matBody = new THREE.MeshStandardMaterial({ color: 0x135d47, metalness: 0.34, roughness: 0.56 });
-  const matCast = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.36 });
-  const H = Math.max(1.2, Number(cargoH) || 2.591);
-  const W = STS_SUITE_ISO.WIDTH_EXT;
-  const laneZ = targets.tandemZ;
-
-  const addBox = (len, cx) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(len, H, W), matBody);
-    b.position.set(cx, -H * 0.5, laneZ);
-    b.castShadow = true; b.receiveShadow = true;
-    grp.add(b);
-    const xOff = len * 0.5 - STS_SUITE_ISO.END_OFFSET_X;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const cc = new THREE.Mesh(new THREE.BoxGeometry(0.178, 0.118, 0.162), matCast);
-      cc.position.set(cx + sx * xOff, -0.059, laneZ + sz * STS_SUITE_ISO.Z_TWISTLOCK);
-      grp.add(cc);
-    }
-  };
-
-  if (targets.isTwin) {
-    const len20 = STS_SUITE_MODES['20ft'].extL;
-    const cx = targets.gap * 0.5 + len20 * 0.5;
-    addBox(len20, -cx); addBox(len20, cx);
-  } else {
-    addBox(STS_SUITE_MODES[targets.effMode]?.extL || 12.192, 0);
-  }
-  return grp;
-}
-
-function syncTandemCompanionLane(THREE, suiteGroup, fleet, targets, cargoH) {
-  const prev = suiteGroup.getObjectByName('Tandem_Lane2_Companion_Cargo');
-  if (prev) {
-    prev.traverse((o) => {
-      if (o.geometry?.dispose) o.geometry.dispose();
-      if (o.material?.dispose) o.material.dispose();
-    });
-    suiteGroup.remove(prev);
-  }
-  if (fleet === 'tandem_sts') {
-    suiteGroup.add(buildTandemCompanionLane(THREE, targets, cargoH));
-  }
-}
-
 export function buildStsSpreaderMeshes(deps) {
   const {
-    THREE, state, spreaderRootGroup,
+    THREE, state, spreaderRootGroup, cargoRootGroup = null,
     resolveStsFitToCargo, isStsDirectAttach,
     addPickMark, addJointShackle
   } = deps;
@@ -106,7 +80,9 @@ export function buildStsSpreaderMeshes(deps) {
 
   let suite = spreaderRootGroup.userData?.stsSuiteHandle || null;
   if (suite && suite.group && !suite._disposed) {
-    suite.setState(cfg, true);
+    const structureChanged = suite.state.fleet !== cfg.fleet || suite.state.mode !== cfg.mode;
+    suite.setState(cfg, structureChanged);
+    if (!structureChanged && typeof window !== 'undefined') window.sceneRenderer?.requestWakeRender?.(65);
   } else {
     const handle = createIsoStsSpreader({ ...cfg, seated: !cableHang, withHeadblock: true });
     suite = handle.suite;
@@ -116,7 +92,8 @@ export function buildStsSpreaderMeshes(deps) {
     ? (STS_SUITE_ISO.APP_SEATING_OFFSET_Y - STS_SUITE_ISO.OHF_CLEAR_H)
     : STS_SUITE_ISO.APP_SEATING_OFFSET_Y;
   suite.group.position.set(0, seatOffsetY, fleet === 'tandem_sts' ? targets.tandemZ : 0);
-  syncTandemCompanionLane(THREE, suite.group, fleet, targets, state?.H);
+  const resolvedCargoRoot = cargoRootGroup || (typeof window !== 'undefined' ? window.cargoRootGroup : null);
+  syncTandemCompanionCargo({ THREE, state, suiteGroup: suite.group, cargoRootGroup: resolvedCargoRoot, fleet, targets });
 
   suite.group.traverse((o) => {
     if (!o.isMesh) return;

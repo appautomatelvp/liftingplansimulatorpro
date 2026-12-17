@@ -87,6 +87,9 @@ export function runAnimateFrame(deps) {
         }
         if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
         if (!deterministicFrozen && typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
+        if (!deterministicFrozen && spreaderRootGroup?.userData?.stsSuiteHandle?.step?.(dt) && typeof window !== 'undefined') {
+            window.sceneRenderer?.requestWakeRender?.(4);
+        }
         updateSceneAndTelemetry();
     } finally { phy._inRafStep = false; }
 

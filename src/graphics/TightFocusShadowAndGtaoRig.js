@@ -121,7 +121,7 @@ function didCameraJumpForGtao(cam, prevPose) {
   if (!prevPose) return { jumped: true, pose };
   const dpSq = (pose.px - prevPose.px) ** 2 + (pose.py - prevPose.py) ** 2 + (pose.pz - prevPose.pz) ** 2;
   const dfSq = (pose.fx - prevPose.fx) ** 2 + (pose.fy - prevPose.fy) ** 2 + (pose.fz - prevPose.fz) ** 2;
-  const jumped = dpSq >= 0.0324 || dfSq >= 0.000225 || Math.abs(pose.p5 - prevPose.p5) > 1e-3;
+  const jumped = dpSq >= 1e-4 || dfSq >= 1e-7 || Math.abs(pose.p5 - prevPose.p5) > 1e-4;
   return { jumped, pose };
 }
 

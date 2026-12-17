@@ -115,3 +115,9 @@ export {
   smoothAndResampleChainPolyline,
   computeParallelTransportChainFrames
 } from './ChainLinkInterlockMath.js';
+export {
+  isClosedBoxIsoCargo,
+  isDeckOogCargoType,
+  collectCargoCompoundLocalObbs,
+  projectPolylineOutsideCargoObbs
+} from './SlackSlingSolidDrapeGuard.js';

@@ -62,7 +62,8 @@ function canonicalizeMaterial(THREE, m, hasUv, neutral) {
     std.emissiveMap = null;
     std.needsUpdate = true;
   }
-  if (hasUv && std.isMeshStandardMaterial && !std.emissiveMap && !std.bumpMap) {
+  const isOverlayOrStencil = Boolean(std.transparent || (std.alphaTest || 0) > 0 || /stencil|decal|placard|valley|mark|gasket/i.test(std.name || ''));
+  if (hasUv && std.isMeshStandardMaterial && !std.emissiveMap && !std.bumpMap && !isOverlayOrStencil) {
     if (!std.map) { std.map = neutral.whiteSrgb; std.needsUpdate = true; }
     if (!std.roughnessMap) { std.roughnessMap = neutral.whiteLinear; std.needsUpdate = true; }
     if (!std.metalnessMap) { std.metalnessMap = neutral.whiteLinear; std.needsUpdate = true; }

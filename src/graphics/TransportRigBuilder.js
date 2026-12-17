@@ -12,6 +12,7 @@ import { buildCoupledTractorSuspensionRig } from './SuspensionBellowsAndLeafRig.
 import { resolveTractorUniformScale } from '../core/IsoFleetScaleNormalizer.js';
 import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
 import { prewarmSpawnedSubtree, notifyAssetSwapTransition } from './AssetSpawnPrewarmAndSpikeGuard.js';
+import { stampFleetRigBrandStencils } from './DiegeticBrandPlacementHelper.js';
 export { applyTipperAngleInScene, hideStaticTrailerTwistlockMeshes };
 
 const FLEET_GROUP_NAME = 'SafeLiftTransportFleetGroup';
@@ -225,6 +226,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           }
         }
         if (trailerObj && tractorObj) root.userData._loadedRigCount += 1;
+        stampFleetRigBrandStencils(THREE, { tractorObj, trailerObj, rig });
       };
       for (let i = 0; i < rigJobs.length; i++) mountSingleRig(rigJobs[i], allLoaded[i]);
       root.userData.transportLoaded = root.userData._loadedRigCount >= layout.rigs.length;

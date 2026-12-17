@@ -78,13 +78,17 @@ export function resolveStableChainEndNormal(THREE, slingObj, leaveDir, parentNor
  * end shackles so shackles track the attached chain/cable exit tangent instead of flopping 76° sideways
  * away from the sling. Severed/detached shackles (`cable.broken`) return 0 and droop freely under gravity.
  */
-export function resolveAttachedSlingSelfWeightPullN({ cable = null, look = 'wire', diaMm = 16, chordM = 1 } = {}) {
+export function resolveAttachedSlingSelfWeightPullN({ cable = null, look = 'wire', diaMm = 16, chordM = 1, pullDirWorld = null } = {}) {
   if (!cable || cable.broken || (Number(chordM) || 0) <= 0.28) return 0;
+  const liveT = Number(cable.tensionT) || 0;
+  const dirY = pullDirWorld && Number.isFinite(pullDirWorld.y) ? pullDirWorld.y : 0;
+  // Truly slack unloaded sling: never yank an inverted/sideways shackle upward against gravity!
+  if (cable.slack && liveT < 0.05 && dirY > -0.25) return 0;
   const d = Math.max(8, Number(diaMm) || 16);
   const kgPerM = look === 'chain' ? 0.022 * d * d : (look === 'web' || look === 'round_sling' ? 0.85 : 0.004 * d * d);
   const estMassKg = Math.max(8, kgPerM * Math.max(1.2, Number(cable.L0) || Number(chordM) || 2));
-  // Exceeds tEngage (~380-460 N) gently so intact shackles settle collinearly toward the attached sling tangent
-  return Math.max(480, Math.min(1800, 420 + estMassKg * 9.81 * 0.65));
+  const raw = Math.max(480, Math.min(1800, 420 + estMassKg * 9.81 * 0.65));
+  return cable.slack && liveT < 0.05 ? raw * 0.55 : raw;
 }
 
 /**

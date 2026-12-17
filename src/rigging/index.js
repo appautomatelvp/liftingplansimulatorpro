@@ -45,6 +45,7 @@ export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
 export { computeSustainedSlingTensionN, syncRiggingChainCoherence, measureRiggingChainCoherence } from './DemoRiggingCoherenceSync.js';
+export { applyAsymmetricBeamCutPhysics, ensureAsymmetricBeamSubstepHook, applyXpbdAsymmetricBeamRoll, resolveAsymmetricSnugTakeupM } from './AsymmetricBeamCutTorqueSync.js';
 export { resolveStableChainEndNormal, resolveAttachedSlingSelfWeightPullN, resolveLiveHookMasterSeatWorld } from './ChainNormalStabilityAndInterlock.js';
 export {
   resetMechanicalBearingStates,

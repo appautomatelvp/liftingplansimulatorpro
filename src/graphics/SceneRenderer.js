@@ -234,22 +234,22 @@ export class SceneRenderer {
                 if (gRes?.downgraded && gRes.tier !== this.currentQuality) this.setQuality(gRes.tier);
             }
         }
+        const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
+        const midFleetLoad = !force && !state?.demoActive && isTransportRigLoadInFlight();
         if (this.shadowFreeze) {
             if (force) {
                 this.shadowFreeze.invalidate(1);
-                if (this.aoPass) { this.aoPass._forceFullBake = true; if (QUALITY_TIERS[this.currentQuality]?.aoEnabled) this.aoPass.enabled = true; }
+                if (this.aoPass) { this.aoPass._forceFullBake = true; if (quality.aoEnabled) this.aoPass.enabled = true; }
             }
             const pace = this.fps58Pacer ? this.fps58Pacer.sampleFrame(dt) : null;
             if (!force && this.aoPass && !state?.demoActive) {
-                if (pace?.ecoBypassAo) this.aoPass.enabled = false;
-                else if (pace && !pace.pacingActive && QUALITY_TIERS[this.currentQuality]?.aoEnabled) this.aoPass.enabled = true;
+                if (pace?.ecoBypassAo || midFleetLoad) this.aoPass.enabled = false;
+                else if (pace && !pace.pacingActive && quality.aoEnabled) this.aoPass.enabled = true;
             }
-            this._ecoBypassComposer = Boolean(!force && !state?.demoActive && pace?.ecoBypassComposer);
+            this._ecoBypassComposer = false;
             this.shadowFreeze.onBeforeRender(state && phy ? { state, phy, shadowStride: pace?.shadowStride } : null);
         }
-        const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-        const midFleetLoad = !force && !state?.demoActive && isTransportRigLoadInFlight();
-        const useComposer = Boolean(this.composer && !quality.bypassComposer && !this._ecoBypassComposer && !midFleetLoad);
+        const useComposer = Boolean(this.composer && !quality.bypassComposer);
         const needGizmoMask = Boolean(useComposer && quality.aoEnabled && (!this.aoPass || this.aoPass.enabled !== false));
 
         if (needGizmoMask) this.isolateNonPhysicalGizmos(true);
