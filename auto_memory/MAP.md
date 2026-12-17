@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 12:13 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: edcf927 feat(v9.6): stage 3/3 80-85% dynamic wide overview director, >=4m medium-close floor, STS/beam draw-call batching and E2E sign-off (8 minutes ago)
+Cập nhật: 2026-12-17 12:20 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 53a5a0e feat(v9.6): stage 3/3 80-85% dynamic wide overview director, >=4m medium-close floor, STS/beam draw-call batching and E2E sign-off (15 minutes ago)
 Tổng: 936 file, 201714 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
