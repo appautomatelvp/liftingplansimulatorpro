@@ -195,15 +195,6 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         .then((loaded) => {
         if (!loaded || !mountNode.parent || mountNode.userData._reqStamp !== requestStamp) return;
         while (mountNode.children.length > 0) mountNode.remove(mountNode.children[0]);
-        if (Number.isFinite(loaded.measuredDeckTopY)) {
-          const effDeck = spec.category === 'platform' ? Math.max(spec.deckTopY || 0.165, loaded.measuredDeckTopY) : loaded.measuredDeckTopY;
-          state.measuredDeckTopY = effDeck; group.userData.measuredDeckTopY = effDeck;
-          if (spec.category === 'flatrack' || spec.category === 'platform') {
-            const oldOog = group.getObjectByName('flatRackOogCargo'); if (oldOog) group.remove(oldOog);
-            const exactDeckLocalY = -H * 0.5 + effDeck;
-            if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
-          }
-        }
         const liveBg = detectSceneBgMode();
         const liveColor = state.autoContrast !== false
           ? pickAutoContrastContainerHex({ category: spec.category, presetId: liveBg === 'dark' ? 'dark_studio' : 'industrial_daylight', slotIndex: 0 })
@@ -213,6 +204,16 @@ export function tryBuildIsoCadCargo(group, type, L, W, H, ctx) {
         applyIsoPostMountEffects(loaded.root, spec, state, collapsed, overHeight, H);
         applyContainerInteriorDarkening(loaded.root, { category: spec.category });
         mountNode.add(loaded.root); mountNode.userData._isoGlbLoaded = true;
+        if (Number.isFinite(loaded.measuredDeckTopY)) {
+          const effDeck = spec.category === 'platform' ? Math.max(spec.deckTopY || 0.165, loaded.measuredDeckTopY) : loaded.measuredDeckTopY;
+          state.measuredDeckTopY = effDeck; group.userData.measuredDeckTopY = effDeck;
+          if (spec.category === 'flatrack' || spec.category === 'platform') {
+            ['flatRackOogCargo', 'flatRackBrokenStraps'].forEach((nm) => { const n = group.getObjectByName(nm); if (n) group.remove(n); });
+            group.children.filter((c) => c.userData?.isFlatRackOogDunnage).forEach((d) => group.remove(d));
+            const exactDeckLocalY = -H * 0.5 + effDeck;
+            if (typeof ctx.addDeckOogCargoOverlay === 'function') ctx.addDeckOogCargoOverlay(group, L, W, H, exactDeckLocalY);
+          }
+        }
         if (state.xrayCargo && typeof ctx.applyXRayToCargo === 'function') ctx.applyXRayToCargo(group, true);
         if (state.displayOptions?.showCADEdges && typeof ctx.applyCADFeatureEdges === 'function') ctx.applyCADFeatureEdges(loaded.root, false);
         attachMaritimeTagsToContainer({ THREE, parentGroup: group, surfaceRoot: mountNode, spec, L, W, H, paintHex: state.containerColor, verticalOrigin: 'center', seed: state.maritimeTagSeed ?? 101, collapsed, enabled: state.showMaritimeTags !== false, isDangerousGoods: state.maritimeDgMode ?? null });

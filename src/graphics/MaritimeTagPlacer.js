@@ -93,7 +93,8 @@ export class MaritimeTagPlacer {
   } = {}) {
     if (!tagObj || !slot) return null;
     const isCylTankDecal = String(targetKey || '').startsWith('ISO_Tank') && /tank_side_/i.test(slot.slotId || '');
-    const clearance = Math.min(0.0025, Math.max(0.0018, Number(surfaceOffsetM) || 0.002));
+    const rawOff = Number(surfaceOffsetM);
+    const clearance = (Number.isFinite(rawOff) && rawOff === 0) ? 0 : Math.min(0.0025, Math.max(0.0018, Number.isFinite(rawOff) ? rawOff : 0.002));
 
     if (surfaceMeshes?.length && targetGroup) {
       const snapped = raycastSurfaceSnap5Point({

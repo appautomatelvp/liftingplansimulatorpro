@@ -933,6 +933,7 @@
                 bearer.position.set(bx, deckTopY + dunnageH / 2, offsetZ);
                 bearer.castShadow = true;
                 bearer.userData.noLugWeld = true;
+                bearer.userData.isFlatRackOogDunnage = true;
                 group.add(bearer);
             }
 
@@ -986,7 +987,7 @@
             if (typeof RIG !== 'undefined' && RIG.buildTightFlatRackLashingVisuals) {
                 RIG.buildTightFlatRackLashingVisuals({
                     THREE, oogGroup, group, MATS,
-                    dims: { cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY: geom.deckTopY + 0.008, W }
+                    dims: { L, H, cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY: geom.deckTopY + 0.008, W }
                 });
             }
 

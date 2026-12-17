@@ -9,13 +9,14 @@ import {
 import { standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
 import { partitionVehicleWheelsAndChassis, mountVisibleSuspensionHardware } from './SuspensionBellowsAndLeafRig.js';
 import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
+import { conformVehicleFendersToTireEnvelope, alignTrailerBolsterTopFlushToCargoSeat } from './TrailerFenderAndFlushBolsterAligner.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
 export function isWheelOrAxleMesh(mesh, localBox, localSize) {
-  const nm = String(mesh?.name || '');
+  const nm = String(mesh?.name || '').replace(/\d+_?axle|wheelchock|tiretorque/gi, '');
   const mat = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material;
-  const matNm = String(mat?.name || '');
+  const matNm = String(mat?.name || '').replace(/\d+_?axle|wheelchock|tiretorque/gi, '');
   if (WHEEL_NAME_RE.test(nm) || WHEEL_NAME_RE.test(matNm)) return true;
   if (!localBox || !localSize) return false;
   const isLowGround = localBox.min.y <= 0.18 && localBox.max.y <= 1.28 && localSize.y <= 1.24;
@@ -51,7 +52,8 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     toRoot.multiplyMatrices(invRoot, m.matrixWorld);
     box.copy(m.geometry.boundingBox).applyMatrix4(toRoot);
-    if (Number.isFinite(box.min.y)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
+    const matNm = String(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name || '');
+    if (Number.isFinite(box.min.y) && !/decal/i.test(`${m.name || ''} ${matNm}`)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
     if (Number.isFinite(box.min.z)) maxSprungExtentZ = Math.max(maxSprungExtentZ, Math.abs(box.min.z), Math.abs(box.max.z));
     if (Number.isFinite(box.min.x)) maxSprungExtentX = Math.max(maxSprungExtentX, Math.abs(box.min.x), Math.abs(box.max.x));
     if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(m);
@@ -73,6 +75,13 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     ...a,
     worldDiameterM: wheelMeta.axles?.[i]?.worldDiameterM || STANDARD_FLEET_TIRE_DIA_M
   }));
+  const effDeckY = Number(opts.deckY) || Number(opts.trailerSpec?.deckY) || 1.45;
+  conformVehicleFendersToTireEnvelope(THREE, {
+    vehicleRoot: trailerObj, chassisSprungGroup, axles: enrichedAxles, uniformScale: 1.0, deckY: effDeckY, kind: 'trailer'
+  });
+  alignTrailerBolsterTopFlushToCargoSeat(THREE, {
+    trailerObj, chassisSprungGroup, trailerSpec: opts.trailerSpec || null, targetSeatY: opts.baseSupportY
+  });
   const suspensionHardware = mountVisibleSuspensionHardware(THREE, {
     wheelsAxlesGroup,
     chassisSprungGroup,

@@ -1,33 +1,39 @@
-// @purpose: Dựng dây chằng Flat Rack ôm khít kiện hàng (không lòi ngang) và mô phỏng đứt tuần tự tự nhiên theo vật lý.
+// @purpose: Dựng dây chằng Flat Rack ôm khít kiện hàng & neo đúng vào lỗ móc (lashing pocket) vật lý trên dầm biên Base_Frame, mô phỏng đứt tuần tự theo vật lý.
+import {
+  extractPhysicalFlatRackLashingPockets,
+  selectActiveLashingPocketsForCargo
+} from './FlatRackLashingPocketLocator.js';
 
 function seededUnit(seed, k) {
   const raw = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453;
   return raw - Math.floor(raw);
 }
 
-/** Compute tight anchor Z inside/at Flat Rack side rail so no bar protrudes into open air. */
-export function computeTightStrapGeometry({ cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY, W, strapCount, k }) {
-  const sx = offsetX + (strapCount <= 1 ? 0 : (-cL * 0.42 + (k / (strapCount - 1)) * (cL * 0.84)));
+/** Compute tight anchor Z & physical pocket coords inside/at Flat Rack side rail so no bar protrudes into open air. */
+export function computeTightStrapGeometry({
+  cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY, W, strapCount, k, binding = null
+}) {
+  const sx = binding ? binding.strapCargoX : (offsetX + (strapCount <= 1 ? 0 : (-cL * 0.42 + (k / (strapCount - 1)) * (cL * 0.84))));
+  const pocketX = binding ? binding.pocketX : sx;
+  const pocketY = binding ? binding.pocketY : (deckTopY - 0.045);
   const outerFaceOffset = cW * 0.5 + 0.032; // flush outside 30mm polyHood & 20mm wooden studs
-  const maxDeckRailHalfW = Math.max(0.4, W * 0.5 - 0.045);
+  const maxDeckRailHalfW = binding ? binding.pocketZ : Math.max(0.4, W * 0.5 - 0.045);
 
   const sides = [-1, 1].map(sz => {
     const wallZ = offsetZ + sz * outerFaceOffset;
-    // Anchor stays strictly inside deck frame rail (diagonal inward leg if OOG overhangs deck)
-    const rawRailZ = sz * maxDeckRailHalfW;
-    const anchorZ = Math.abs(wallZ) <= maxDeckRailHalfW ? wallZ - sz * 0.012 : rawRailZ;
-    const clampedZ = Math.abs(anchorZ) > Math.max(maxDeckRailHalfW, Math.abs(wallZ)) ? wallZ : anchorZ;
     return {
       sz,
       wallZ,
-      anchorZ: clampedZ,
+      anchorZ: sz * maxDeckRailHalfW,
+      pocketX,
+      pocketY,
       ratchetY: cargoBottomY + cH * 0.24,
-      sideBottomY: Math.max(deckTopY + 0.025, cargoBottomY + 0.008),
+      sideBottomY: Math.max(deckTopY + 0.015, cargoBottomY + 0.008),
       strapTopY: cargoTopY + 0.020
     };
   });
 
-  return { sx, outerFaceOffset, strapTopY: cargoTopY + 0.020, topSpanW: outerFaceOffset * 2 + 0.014, sides };
+  return { sx, pocketX, pocketY, pocketZ: maxDeckRailHalfW, outerFaceOffset, strapTopY: cargoTopY + 0.020, topSpanW: outerFaceOffset * 2 + 0.014, sides };
 }
 
 /** Compute per-strap normalized failure thresholds (0.42..1.05) with natural random asymmetry. */
@@ -55,13 +61,17 @@ export function buildTightFlatRackLashingVisuals({ THREE, oogGroup, group, MATS,
   brokenLashingGroup.name = 'flatRackBrokenStraps';
   brokenLashingGroup.visible = false;
 
-  const strapCount = Math.max(4, Math.min(8, Math.floor(cL * 0.85)));
+  const L = dims.L || (cL > 6.2 ? 12.192 : 6.058), H = dims.H || 2.591;
+  const allPockets = extractPhysicalFlatRackLashingPockets(group, { L, W, H, deckTopY });
+  const activeBindings = selectActiveLashingPocketsForCargo(allPockets, { cL, offsetX });
+  const strapCount = activeBindings.length || Math.max(4, Math.min(8, Math.floor(cL * 0.85)));
   const seed = Math.abs((cL * 7.31 + cW * 3.17) % 97) + 1.37;
   const strapNodes = [];
 
   for (let k = 0; k < strapCount; k++) {
+    const binding = activeBindings[k] || null;
     const geo = computeTightStrapGeometry({
-      cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY, W, strapCount, k
+      cL, cW, cH, offsetX, offsetZ, cargoBottomY, cargoTopY, deckTopY, W, strapCount, k, binding
     });
     const intactNode = new THREE.Group();
     intactNode.name = `strapIntact_${k}`;
@@ -80,12 +90,12 @@ export function buildTightFlatRackLashingVisuals({ THREE, oogGroup, group, MATS,
       sideStrap.castShadow = true;
       intactNode.add(sideStrap);
 
-      // Diagonal tie-down leg strictly inward from crate bottom corner into deck D-ring
-      const anchorY = deckTopY + 0.018;
-      const dxVec = new THREE.Vector3(0, anchorY - sideBottomY, anchorZ - wallZ);
+      // Diagonal tie-down leg running directly from crate bottom corner into physical recessed black lashing pocket
+      const anchorX = side.pocketX, anchorY = side.pocketY;
+      const dxVec = new THREE.Vector3(anchorX - geo.sx, anchorY - sideBottomY, anchorZ - wallZ);
       const legLen = Math.max(0.05, dxVec.length());
       const tieLeg = new THREE.Mesh(new THREE.BoxGeometry(0.052, legLen, 0.014), strapMat);
-      tieLeg.position.set(geo.sx, (sideBottomY + anchorY) * 0.5, (wallZ + anchorZ) * 0.5);
+      tieLeg.position.set((geo.sx + anchorX) * 0.5, (sideBottomY + anchorY) * 0.5, (wallZ + anchorZ) * 0.5);
       if (legLen > 1e-4) {
         tieLeg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dxVec.clone().normalize());
       }
@@ -95,18 +105,18 @@ export function buildTightFlatRackLashingVisuals({ THREE, oogGroup, group, MATS,
       cornerPad.position.set(geo.sx, sideBottomY, wallZ);
       intactNode.add(cornerPad);
 
-      const dRing = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.032, 0.045), MATS.galvSteel);
-      dRing.position.set(geo.sx, anchorY, anchorZ);
+      const dRing = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.036, 0.032), MATS.galvSteel);
+      dRing.position.set(anchorX, anchorY, anchorZ);
       intactNode.add(dRing);
 
       const ratchet = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.13, 0.038), MATS.galvSteel);
       ratchet.position.set(geo.sx, ratchetY, wallZ + sz * 0.016);
       intactNode.add(ratchet);
 
-      // Recoil tail on the deck D-ring + upper whip tail on cargo top corner
+      // Recoil tail anchored inside the deck pocket + upper whip tail on cargo top corner
       const botTailLen = 0.28 + (k % 2) * 0.10;
       const botPivot = new THREE.Group();
-      botPivot.position.set(geo.sx, deckTopY + 0.02, anchorZ);
+      botPivot.position.set(anchorX, anchorY, anchorZ);
       const botMesh = new THREE.Mesh(new THREE.BoxGeometry(0.055, botTailLen, 0.014), brokenMat);
       botMesh.position.y = botTailLen * 0.5;
       botPivot.add(botMesh);
@@ -130,6 +140,9 @@ export function buildTightFlatRackLashingVisuals({ THREE, oogGroup, group, MATS,
     strapNodes.push({
       index: k,
       sx: geo.sx,
+      pocketX: geo.pocketX,
+      pocketY: geo.pocketY,
+      pocketZ: geo.pocketZ,
       seed,
       intactNode,
       sideTails,

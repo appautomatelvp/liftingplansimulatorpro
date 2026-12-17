@@ -439,7 +439,7 @@
                     if (cable) { cable._kinks = null; cable._kinked = false; }
                     const sfTaut = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
                     const plainBoxTaut = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer40', 'reefer20', 'halfheight', 'drybulk', 'crate'].includes(state.cargoType);
-                    const isOogContainerType = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'platform', 'platform20', 'opentop', 'opentop40', 'opentop40hc'].includes(state.cargoType);
+                    const isOogContainerType = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed', 'platform', 'platform20', 'opentop', 'opentop20', 'opentop40', 'opentop40hc'].includes(state.cargoType);
                     if (isOogContainerType && meta.role !== 'upper' && typeof routeRopeAroundCargo === 'function') {
                         rawPts = routeRopeAroundCargo(rawPts, Math.max(0.035, simPad));
                     } else if (sfTaut && (sfTaut.detectedSphere || !plainBoxTaut) && typeof RIG !== 'undefined' && RIG.conformPathToTrueCargoSurface && meta.role !== 'upper') {
@@ -705,21 +705,10 @@
                 const leave0 = new THREE.Vector3().subVectors(chainPts[Math.min(1, chainPts.length - 1)], chainPts[0]);
                 if (leave0.lengthSq() < 1e-8) leave0.copy(upY).negate();
                 else leave0.normalize();
-                let zEnd;
-                if (slingObj.masterCouplingNormal && slingObj.masterCouplingNormal.isVector3 && slingObj.masterCouplingNormal.lengthSq() > 1e-8) {
-                    zEnd = slingObj.masterCouplingNormal.clone().normalize();
-                } else {
-                    const nParentA = (slingObj.parentNormalA && slingObj.parentNormalA.isVector3 && slingObj.parentNormalA.lengthSq() > 1e-8)
-                        ? slingObj.parentNormalA.clone().normalize() : new THREE.Vector3(0, 0, 1);
-                    zEnd = new THREE.Vector3().crossVectors(nParentA, leave0);
-                    if (zEnd.lengthSq() < 1e-8) {
-                        zEnd = Math.abs(leave0.y) < 0.92 ? new THREE.Vector3(0, 1, 0).cross(leave0) : new THREE.Vector3(1, 0, 0).cross(leave0);
-                    }
-                    zEnd.normalize();
-                }
-                let zLink0 = new THREE.Vector3().crossVectors(zEnd, leave0);
-                if (zLink0.lengthSq() < 1e-8) zLink0 = new THREE.Vector3(1, 0, 0);
-                zLink0.normalize();
+                const zEnd = (typeof RIG !== 'undefined' && RIG.resolveStableChainEndNormal)
+                    ? RIG.resolveStableChainEndNormal(THREE, slingObj, leave0, slingObj.parentNormalA, slingObj.masterCouplingNormal)
+                    : new THREE.Vector3(0, 0, 1);
+                slingObj._chainCoherenceSynced = false;
 
                 const writeLink = (typeof RIG !== 'undefined' && RIG.writeChainLinkInstanceMatrix)
                     ? RIG.writeChainLinkInstanceMatrix : null;
@@ -737,7 +726,7 @@
                         while (kCursor < acc.length - 1 && acc[kCursor] < d) kCursor++;
                         const span = Math.max(1e-6, acc[kCursor] - acc[kCursor - 1]);
                         const t = THREE.MathUtils.clamp((d - acc[kCursor - 1]) / span, 0, 1);
-                        if (writeLink) writeLink(THREE, instances, i, chainPts[kCursor - 1], chainPts[kCursor], t, (i % 2 === 0) ? zLink0 : zEnd, sx, sy, upY);
+                        if (writeLink) writeLink(THREE, instances, i, chainPts[kCursor - 1], chainPts[kCursor], t, zEnd, sx, sy, upY);
                     }
                 }
                 instances.count = linkCount;

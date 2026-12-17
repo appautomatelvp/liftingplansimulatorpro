@@ -25,8 +25,9 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
 
   surfaceRoot.updateMatrixWorld(true);
   const invRoot = new THREE.Matrix4().copy(surfaceRoot.matrixWorld).invert();
-  let vesselBox = null, frameBox = null, ladderBox = null;
-  const vesselMeshes = [], frameMeshes = [];
+  const toRoot = new THREE.Matrix4();
+  let vesselBox = null, claddingBox = null, frameBox = null, ladderBox = null;
+  const vesselMeshes = [], claddingMeshes = [], frameMeshes = [];
 
   surfaceRoot.traverse((m) => {
     if (!m.isMesh || !m.geometry) return;
@@ -37,10 +38,23 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
       return;
     }
     const parentName = `${m.name || ''} ${m.parent?.name || ''}`;
-    const mb = new THREE.Box3().setFromObject(m).applyMatrix4(invRoot);
+    m.geometry.computeBoundingBox?.();
+    let mb;
+    if (m.geometry.boundingBox) {
+      toRoot.copy(invRoot).multiply(m.matrixWorld);
+      mb = m.geometry.boundingBox.clone().applyMatrix4(toRoot);
+    } else {
+      mb = new THREE.Box3().setFromObject(m).applyMatrix4(invRoot);
+    }
     if (/tank_vessel/i.test(parentName)) {
       vesselBox = vesselBox ? vesselBox.union(mb) : mb.clone();
       vesselMeshes.push(m);
+      const isOuterCladding = /reefer_cladding|cladding|tank_shell|paint/i.test(matName)
+        || (!/stainless|saddle|collar|ring/i.test(matName) && mb.getSize(new THREE.Vector3()).x > 1.2);
+      if (isOuterCladding) {
+        claddingBox = claddingBox ? claddingBox.union(mb) : mb.clone();
+        claddingMeshes.push(m);
+      }
     } else if (/tank_frame/i.test(parentName)) {
       frameBox = frameBox ? frameBox.union(mb) : mb.clone();
       frameMeshes.push(m);
@@ -49,10 +63,11 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
     }
   });
 
-  const vCenter = vesselBox ? vesselBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.32 + yOff, 0);
-  const vSize = vesselBox ? vesselBox.getSize(new THREE.Vector3()) : new THREE.Vector3(Math.max(4.8, L - 0.3), 2.152, 2.152);
+  const shellBox = claddingBox || vesselBox;
+  const vCenter = shellBox ? shellBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.32 + yOff, 0);
+  const vSize = shellBox ? shellBox.getSize(new THREE.Vector3()) : new THREE.Vector3(Math.max(4.8, L - 0.3), 2.152, 2.152);
   const radiusM = Math.max(0.60, Math.min(vSize.y, vSize.z) * 0.5);
-  const vesselHalfL = vesselBox ? Math.max(Math.abs(vesselBox.min.x), Math.abs(vesselBox.max.x)) : fallback.vesselHalfL;
+  const vesselHalfL = shellBox ? Math.max(Math.abs(shellBox.min.x), Math.abs(shellBox.max.x)) : fallback.vesselHalfL;
   const fMin = frameBox ? frameBox.min : new THREE.Vector3(-L * 0.5, yOff, -W * 0.5);
   const fMax = frameBox ? frameBox.max : new THREE.Vector3(L * 0.5, H + yOff, W * 0.5);
   const lad = ladderBox
@@ -68,7 +83,7 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
     frameHalfW: +Math.min(1.219, Math.max(Math.abs(fMin.z), Math.abs(fMax.z))).toFixed(4),
     frameMinY: +fMin.y.toFixed(4),
     frameMaxY: +fMax.y.toFixed(4),
-    vesselMeshes, frameMeshes, ladderBBox: lad
+    vesselMeshes, claddingMeshes: claddingMeshes.length ? claddingMeshes : vesselMeshes, frameMeshes, ladderBBox: lad
   };
 }
 
@@ -121,7 +136,9 @@ export function resolveRearDoorMount({ item, slot, doorInfo }) {
 export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
   if (!tankGeo || !item || !slot) return null;
   // v5.6: Eliminate floating outer-frame aluminum holders; decals wrap directly onto Tank_Vessel!
-  if (item.id.includes('holder_iso_tank')) return { skip: true, reason: 'v56_barrel_direct_wrap' };
+  if (item.id.includes('holder_iso_tank') || item.category === '05_terminal_tags_and_seals_3d') {
+    return { skip: true, reason: 'v56_barrel_direct_wrap' };
+  }
 
   const nx = slot.normal?.[0] || 0, nz = slot.normal?.[2] || 0;
   const fL = tankGeo.frameHalfL;
@@ -137,11 +154,12 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
     const postZ = Math.min(1.219 - halfTri - 0.012, Math.max(lad.zMax + 0.08, 1.06));
     return { pos: [fL + 0.0025, tankGeo.frameMinY + 1.15, postZ], normal: [1, 0, 0], scale: 115 / 150, snapToFrameBeam: true, maxOuterZ: +(postZ + halfTri).toFixed(4) };
   }
-  // 2. Pressure Data Plate & CSC Plate directly on existing bottom steel crossbeam of Tank_Frame (<=3mm raycast)
-  if (item.id === 'plate_iso_tank_data' || item.id === 'plate_csc_combined') {
-    const isCsc = item.id === 'plate_csc_combined';
-    const plateZ = isCsc ? Math.max(-0.98, clearOppZ - 0.28) : clearOppZ;
-    return { pos: [fL + 0.0025, tankGeo.frameMinY + 0.145, plateZ], normal: [1, 0, 0], scale: isCsc ? 0.72 : 0.85, snapToFrameBeam: true };
+  // 2. Pressure Data Plate, CSC Plate & ACEP decal directly on existing bottom steel crossbeam of Tank_Frame (<=3mm raycast)
+  if (item.id === 'plate_iso_tank_data' || item.id === 'plate_csc_combined' || item.id === 'decal_acep_pes_inspection') {
+    const isCsc = item.id === 'plate_csc_combined', isAcep = item.id === 'decal_acep_pes_inspection';
+    const plateZ = (isCsc || isAcep) ? Math.max(-0.98, clearOppZ - 0.28) : clearOppZ;
+    const plateY = tankGeo.frameMinY + (isAcep ? 0.225 : 0.145);
+    return { pos: [fL + 0.0025, plateY, plateZ], normal: [1, 0, 0], scale: isCsc ? 0.72 : (isAcep ? 0.80 : 0.85), snapToFrameBeam: true };
   }
   // 3. ALL Side Decals (±Z): wrap conformally (24x8) DIRECTLY onto open unobstructed Tank_Vessel barrel bay (clear of center vertical frame post at x=0!)
   if (Math.abs(nz) > 0.7) {
@@ -158,10 +176,11 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
       swappable: item.category === '01_imdg_placards' || item.category === '02_imdg_subsidiary_marks'
     };
   }
-  // 4. End Head Decals (±X): raycast-project (12x12) DIRECTLY onto curved Tank_Vessel domed end head!
+  // 4. End Head Decals (±X): ONLY primary IMDG placard & orange UN panel project onto Tank_Vessel domed end head!
   if (Math.abs(nx) > 0.7) {
     const signX = nx >= 0 ? 1 : -1;
     const isOrange = item.id.includes('orange_panel');
+    if (!isOrange && item.category !== '01_imdg_placards') return { skip: true, reason: 'dome_primary_only' };
     const yPos = isOrange ? midY - 0.24 : midY + 0.10;
     const domeApproxX = signX * (Math.min(fL - 0.12, tankGeo.vesselHalfL || (fL - 0.16)));
     return {

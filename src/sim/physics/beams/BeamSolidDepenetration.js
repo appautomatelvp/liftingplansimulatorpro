@@ -5,6 +5,7 @@ import { cargoComNow, writeCargoCom, cableIsBroken } from './HookTautSyncAndStat
 import { beamCollisionRadius, segmentEnds, beamSegments, closestOnSegments, craneSolids } from './CableEndComplianceAndBeamGeo.js';
 import { boxExit, stopClosing, shoveBody, contactLocals } from './CargoContactsAndBridleBalance.js';
 import { enforceBeamZeroCargoPenetration } from '../../../rigging/GearOnCargoSolidRestSolver.js';
+import { resolveBeamBottomHardwarePadM } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
 
 export function beamContactSamples(b, nSegments, deps) {
     const { THREE, state, getLPBoundingSpan } = deps;
@@ -65,7 +66,7 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
             if (b.v && b.w) stopClosing(b.v, b.w, b.x, satPt, satN, b.invMass, b.invI, b.q, deps);
         }
     }
-    const restRad = beamCargoContactPad(b) + 0.006;
+    const restRad = resolveBeamBottomHardwarePadM(state, beamCargoContactPad(b) + 0.006);
     const sideRad = Math.max(restRad, Math.min(beamCollisionRadius(b), restRad + 0.04) + 0.008);
     let any = false;
     for (let pass = 0; pass < (maxPasses || 4); pass++) {
@@ -124,7 +125,7 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
         cargoShellTopRaw(b.x.x - axisDir.x * halfSpan, b.x.z - axisDir.z * halfSpan, spec),
         cargoShellTopRaw(b.x.x + axisDir.x * halfSpan, b.x.z + axisDir.z * halfSpan, spec)
     );
-    const seatY = shell + beamCargoContactPad(b);
+    const seatY = shell + resolveBeamBottomHardwarePadM(state, beamCargoContactPad(b));
     if (b.x.y < seatY) b.x.y = seatY;
     const gRest = enforceBeamZeroCargoPenetration(b, { state, phy, beamPadM: Math.max(0.14, beamCargoContactPad(b) + 0.005), beamHalfSpanM: halfSpan });
     const effSeatY = Math.max(seatY, Number.isFinite(gRest.roofTopY) ? gRest.roofTopY : -Infinity);

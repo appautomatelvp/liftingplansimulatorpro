@@ -1,6 +1,7 @@
 // @purpose: Khóa chặn xuyên 0.0mm giữa Ngáng/Dầm (Modular/Spreader/H-Beam), Cụm Móc cẩu & Ma ní với nóc hàng OOG / Container / Thành xe khi hạ thấp hoặc va lắc
 import * as THREE from 'three';
 import { collectActiveSolidObstaclesSI } from '../core/ConvexEdgeCableDeflectionSolver.js';
+import { resolveBeamBottomHardwarePadM } from '../core/CargoTarpAndBeamObstacleHelper.js';
 
 const _bPos = new THREE.Vector3();
 const _bQuat = new THREE.Quaternion();
@@ -48,7 +49,7 @@ export function enforceBeamZeroCargoPenetration(beam, { state, phy, beamPadM = 0
   const obstacles = collectCargoAndTrailerObstacles(state, phy);
   if (!obstacles.length) return { clamped: false, roofTopY: -Infinity, resting: false };
 
-  const pad = Math.max(0.08, Number(beamPadM) || 0.18);
+  const pad = resolveBeamBottomHardwarePadM(state, Math.max(0.08, Number(beamPadM) || 0.18));
   const span = Math.max(0.4, Number(beamHalfSpanM) || ((beam.len || beam.length || state.beamLength || state.L || 4) * 0.5));
   const isZ = beam.axis === 'z', isFrm = beam.axis === 'frame';
   _bQuat.copy(beam.q || new THREE.Quaternion());

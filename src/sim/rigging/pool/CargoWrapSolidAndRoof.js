@@ -1,4 +1,5 @@
 // @purpose: Tính tọa độ cục bộ/thế giới, khối bao hàng và cao độ nóc hàng 3D cho dây cáp
+import { computeExactOpenTopTarpLocalY, resolveOpenTopTarpDomeEnvelopeSI } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
 
 export function cargoLocalFromWorld(worldPt, deps) {
     const { phy } = deps;
@@ -55,7 +56,7 @@ export function cargoWrapSolid(pad, deps) {
             bottomY: -H * 0.5 + p
         };
     }
-    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop20' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
     const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
     if (isTarpOt || isHardTopOpen) {
         const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
@@ -66,15 +67,13 @@ export function cargoWrapSolid(pad, deps) {
         const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.15, 0.6, 4.8);
         const cargoPeakY = floorTopY + cH;
         if (hasTarp) {
-            const bulge = (hasCargo && cargoPeakY > H * 0.5 - 0.05)
-                ? Math.max(0, cargoPeakY - H * 0.5 + 0.06)
-                : 0.04;
+            const dm = resolveOpenTopTarpDomeEnvelopeSI(state);
             return {
-                ox: 0, oy: 0, oz: 0,
+                ox: dm.cx, oy: 0, oz: dm.cz,
                 hx: L * 0.5 + p,
-                hy: H * 0.5 + bulge * 0.5 + p,
+                hy: H * 0.5 + dm.domeHy + p,
                 hz: W * 0.5 + p,
-                roofY: H * 0.5 + bulge + p,
+                roofY: dm.peakY + p,
                 bottomY: -H * 0.5 + p
             };
         }
@@ -128,7 +127,7 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
     const p = Math.max(0.015, pad || 0.025);
     const { cargoType, L, W, H } = state;
 
-    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
+    const isTarpOt = cargoType === 'opentop' || cargoType === 'opentop20' || cargoType === 'opentop40' || cargoType === 'opentop40hc' || cargoType === 'halfheight';
     const isHardTopOpen = (cargoType === 'hardtop20' || cargoType === 'hardtop40' || cargoType === 'hardtop40hc') && state.isoVariant === 'openRoof';
     if (isTarpOt || isHardTopOpen) {
         const floorTopY = -H * 0.5 + (Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165);
@@ -141,16 +140,7 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
 
         if (Math.abs(lx) > L * 0.5 + p || Math.abs(lz) > W * 0.5 + p) return null;
 
-        if (hasTarp) {
-            const ux = Math.max(0, 1 - Math.pow(lx / Math.max(0.4, (L * 0.48)), 2));
-            const uz = Math.max(0, 1 - Math.pow(lz / Math.max(0.3, (W * 0.48)), 2));
-            const cxNorm = Math.max(0, 1 - Math.pow(lx / Math.max(0.35, cL * 0.54), 2));
-            const czNorm = Math.max(0, 1 - Math.pow(lz / Math.max(0.30, cW * 0.54), 2));
-            const bulge = (hasCargo && cargoPeakY > H * 0.5 - 0.05)
-                ? Math.max(0, cargoPeakY - H * 0.5 + 0.06) * Math.pow(cxNorm * czNorm, 0.65)
-                : 0.04 * ux * uz;
-            return H * 0.5 + bulge + p;
-        }
+        if (hasTarp) return computeExactOpenTopTarpLocalY(lx, lz, state, p);
 
         if (hasCargo && Math.abs(lx) <= cL * 0.5 + p && Math.abs(lz) <= cW * 0.5 + p) {
             return cargoPeakY + p;
@@ -163,7 +153,7 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
         return floorTopY + p;
     }
 
-    const isFlatRackRoof = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc' || cargoType === 'flatrack45hc';
+    const isFlatRackRoof = cargoType === 'flatrack' || cargoType === 'flatrack20' || cargoType === 'flatrack40hc' || cargoType === 'flatrack45hc' || cargoType === 'flatrack20fixed' || cargoType === 'flatrack40fixed';
     const isPlatformRoof = cargoType === 'platform' || cargoType === 'platform20';
     if (isFlatRackRoof || isPlatformRoof) {
         const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlatformRoof ? 0.631 : 0.612);

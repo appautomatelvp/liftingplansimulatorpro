@@ -1,4 +1,4 @@
-// src/rigging/index.js
+// @purpose: Điểm xuất tập trung (barrel export) các module hình học, đồng bộ cơ khí và vật lý dây treo dưới móc
 export * from './riggingConstants.js';
 export * from './FourPointLiftReference.js';
 export * from './ElasticFourPointSolver.js';
@@ -35,6 +35,7 @@ export * from './CraneTippingAndCollision.js';
 export * from './WebbingSlingMeshBuilder.js';
 export * from './UnifiedHoistProfile.js';
 export * from './FlatRackLashingPhysics.js';
+export * from './FlatRackLashingPocketLocator.js';
 export * from './ReplayRecorder.js';
 export * from './PartContactDetector.js';
 export * from './FractureDebrisPhysics.js';
@@ -44,6 +45,7 @@ export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
 export { computeSustainedSlingTensionN, syncRiggingChainCoherence, measureRiggingChainCoherence } from './DemoRiggingCoherenceSync.js';
+export { resolveStableChainEndNormal, resolveAttachedSlingSelfWeightPullN, resolveLiveHookMasterSeatWorld } from './ChainNormalStabilityAndInterlock.js';
 export {
   resetMechanicalBearingStates,
   stepDampedShackleBearing1Dof,

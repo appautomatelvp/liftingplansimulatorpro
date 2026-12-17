@@ -757,10 +757,12 @@
         }
 
         function alignLinkedHardware(rig, master) {
-            if (state.demoActive && typeof RIG !== 'undefined' && RIG.syncRiggingChainCoherence && !(phy.cables || []).some(c => c && c.broken)) {
-                if (!phy._inRafStep) RIG.syncRiggingChainCoherence({ THREE, state, phy, cargoRootGroup, spreaderRootGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld });
-                return;
+            const hasBrokenCable = (phy.cables || []).some(c => c && c.broken);
+            if (typeof RIG !== 'undefined' && RIG.syncRiggingChainCoherence && !phy._inRafStep) {
+                RIG.syncRiggingChainCoherence({ THREE, state, phy, cargoRootGroup, spreaderRootGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld });
+                if (!hasBrokenCable) return;
             }
+            if (state.demoActive && !hasBrokenCable) return;
             if (rig) {
             if (spreaderRootGroup.updateWorldMatrix) spreaderRootGroup.updateWorldMatrix(true, false); else spreaderRootGroup.updateMatrixWorld(true);
             jointLinks.forEach(g => {

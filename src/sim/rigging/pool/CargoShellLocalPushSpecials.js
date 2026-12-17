@@ -1,4 +1,5 @@
 // @purpose: Đẩy điểm cáp ra ngoài vỏ kiện hàng đặc thù trong hệ tọa độ cục bộ (bồn áp lực/ống, Open Top, Flat Rack OOG, Platform, ISO Tank)
+import { computeExactOpenTopTarpLocalY } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
 
 export function releaseLocalBox(q, cx, cy, cz, hx, hy, hz, biasUp) {
     const dPosX = (cx + hx) - q.x;
@@ -125,14 +126,7 @@ export function pushOutOfCargoShellLocalSpecials(q, p, up, deps) {
         const cargoPeakY = floorTopY + cH;
 
         if (hasTarp) {
-            const ux = Math.max(0, 1 - Math.pow(q.x / Math.max(0.4, (L * 0.48)), 2));
-            const uz = Math.max(0, 1 - Math.pow(q.z / Math.max(0.3, (W * 0.48)), 2));
-            const cxNorm = Math.max(0, 1 - Math.pow(q.x / Math.max(0.35, cL * 0.54), 2));
-            const czNorm = Math.max(0, 1 - Math.pow(q.z / Math.max(0.30, cW * 0.54), 2));
-            const bulge = (hasCargo && cargoPeakY > H * 0.5 - 0.05)
-                ? Math.max(0, cargoPeakY - H * 0.5 + 0.06) * Math.pow(cxNorm * czNorm, 0.65)
-                : 0.04 * ux * uz;
-            const roofSurfaceY = H * 0.5 + bulge;
+            const roofSurfaceY = computeExactOpenTopTarpLocalY(q.x, q.z, state, 0) ?? (H * 0.5 + 0.04);
             if (Math.abs(q.x) <= L * 0.5 + p && Math.abs(q.z) <= W * 0.5 + p && q.y > -H * 0.5 - p && q.y < roofSurfaceY + p) {
                 const dTop = (roofSurfaceY + p) - q.y;
                 const dSideX = (L * 0.5 + p) - Math.abs(q.x);

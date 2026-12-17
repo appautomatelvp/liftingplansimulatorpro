@@ -4,7 +4,7 @@ import { generateCompliantContainerTags, resolveUnNumberForImdg } from '../core/
 import { isTagEligibleForIsoContainer, sanitizeOpenDeckPlacementSlot } from '../core/IsoMarkingEligibilityPolicy.js';
 import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
 import { MaritimeTagPlacer } from './MaritimeTagPlacer.js';
-import { collectContainerSurfaceMeshes } from './CurvedSurfaceDecalHelper.js';
+import { collectContainerSurfaceMeshes, raycastSurfaceSnap5Point } from './CurvedSurfaceDecalHelper.js';
 import { applyIsoDoorStencils } from './IsoDoorStencilRenderer.js';
 import { applyDynamicCscPlateTexture, applyDynamicIsoTankPlateTexture, applyDynamicUnOrangePanelTexture } from './DynamicDataPlateRenderer.js';
 import {
@@ -212,13 +212,18 @@ export function attachMaritimeTagsToContainer({
         const tp = resolveIsoTankPlacement({ item: p.item, slot: p.slot, tankGeo });
         if (tp?.skip) { placer.disposeObject(obj); return; }
         if (tp) {
-          const nextSlot = { ...p.slot, pos: tp.pos, normal: tp.normal, scale: tp.scale ?? p.slot.scale };
-          if (tp.conformalCylinder) conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0025, segsU: tp.segsU || 24, segsV: tp.segsV || 8 });
-          if (tp.conformalDome) projectDecalOntoDomedSurface(THREE, obj, { vesselMeshes: tankGeo.vesselMeshes, hostGroup: hostSurfaceRoot, localPos: tp.pos, localNormal: tp.normal, segsU: tp.segsU || 12, segsV: tp.segsV || 12, clearanceM: 0.0025 });
-          placer.attachAtLocalSlot(obj, nextSlot, {
-            targetGroup: tagsGroup, surfaceMeshes: tp.snapToFrameBeam ? tankGeo.frameMeshes : null,
-            surfaceOffsetM: tp.snapToFrameBeam ? 0.0025 : 0.0, itemDims: p.item.dimensions_m, targetKey: plan.targetKey
-          });
+          const shellMeshes = tankGeo.claddingMeshes?.length ? tankGeo.claddingMeshes : tankGeo.vesselMeshes;
+          const slotPos = [...tp.pos], effScale = tp.scale ?? p.slot.scale ?? 1;
+          if (tp.conformalCylinder) {
+            if (shellMeshes?.length) {
+              const s = raycastSurfaceSnap5Point({ THREE, hostGroup: hostSurfaceRoot, surfaceMeshes: shellMeshes, localPos: slotPos, localNormal: tp.normal, widthM: 0.04, heightM: 0.04, clearanceM: 0.0042 });
+              if (s.hitCount > 0) slotPos.splice(0, 3, s.snappedPos.x, s.snappedPos.y, s.snappedPos.z);
+            }
+            conformDecalToCylinder(THREE, obj, { radiusM: tankGeo.radiusM, radialOffsetM: 0.0042, segsU: tp.segsU || 24, segsV: tp.segsV || 8, scale: effScale });
+          }
+          if (tp.conformalDome) projectDecalOntoDomedSurface(THREE, obj, { vesselMeshes: shellMeshes, hostGroup: hostSurfaceRoot, localPos: slotPos, localNormal: tp.normal, tankGeo, segsU: tp.segsU || 12, segsV: tp.segsV || 12, clearanceM: 0.0042, scale: effScale });
+          const nextSlot = { ...p.slot, pos: slotPos, normal: tp.normal, scale: effScale };
+          placer.attachAtLocalSlot(obj, nextSlot, { targetGroup: tagsGroup, surfaceMeshes: tp.snapToFrameBeam ? tankGeo.frameMeshes : null, surfaceOffsetM: tp.snapToFrameBeam ? 0.0025 : 0.0, itemDims: p.item.dimensions_m, targetKey: plan.targetKey });
           obj.traverse((o) => { o.userData.swappableSlot = Boolean(tp.swappable); if (tp.swappable) o.userData.anatomyHotspotId = 'imdg_placard_and_marks'; });
           return;
         }

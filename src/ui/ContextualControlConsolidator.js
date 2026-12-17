@@ -105,9 +105,21 @@ export function initContextualControlConsolidator(
         const act = e.target.closest('[data-lab-act]')?.getAttribute('data-lab-act');
         if (!act) return;
         closeLab();
-        if (act === 'sandbox') doc.getElementById('btn-top-random-sandbox')?.click();
-        else if (act === 'cut') doc.getElementById('btn-cut-tool')?.click();
-        else win.__SAFELIFT_FAILURE_LAB__?.runScenario?.(act);
+        win.__SAFELIFT_IDLE_GOVERNOR__?.wake?.();
+        if (act === 'sandbox') {
+          const nextSeed = (Math.floor(Date.now()) % 99999) + 1;
+          const sc = win.__SAFELIFT_RANDOM_SANDBOX__?.applyScenarioToSim?.(nextSeed);
+          if (!sc) doc.getElementById('btn-top-random-sandbox')?.click();
+          const stEl = doc.getElementById('sim-status-text');
+          if (stEl && sc) stEl.textContent = isEn() ? (sc.summaryEn || `🎲 Random 6-DOF #${sc.seed}`) : (sc.summaryVi || `🎲 Kịch bản 6-DOF #${sc.seed}`);
+        } else if (act === 'cut') {
+          const cutBtn = doc.getElementById('btn-cut-tool');
+          if (cutBtn) cutBtn.click();
+          else if (win.__LIFTING_RUNTIME__?.api?.setCutToolActive) win.__LIFTING_RUNTIME__.api.setCutToolActive(true);
+        } else {
+          win.__SAFELIFT_FAILURE_LAB__?.runScenario?.(act);
+        }
+        win.sceneRenderer?.requestWakeRender?.(4);
       });
       doc.addEventListener('click', (e) => { if (!labPop.contains(e.target) && e.target !== labBtn) closeLab(); });
       doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLab(); });

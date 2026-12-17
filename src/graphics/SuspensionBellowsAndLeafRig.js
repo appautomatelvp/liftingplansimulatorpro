@@ -3,6 +3,7 @@ import { detectVehicleWheelAxles, standardizeVehicleWheelsAndAxles, STANDARD_FLE
 import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
 
 import { computeCoupledTractorSquatSI } from '../core/CoupledFleetSuspensionCalibrator.js';
+import { conformVehicleFendersToTireEnvelope } from './TrailerFenderAndFlushBolsterAligner.js';
 
 const EXPLICIT_WHEEL_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 const CHASSIS_PRIORITY_RE = /_(?:deck|head|cab_up|fw_mid)(?:_|\b)|chassis|frame|bolster|platform|bed|floor|gooseneck|bumper|fender|mudguard|mudflap|taillight|landing/i;
@@ -47,7 +48,8 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
   const wheelMeshes = [], chassisMeshes = [];
   for (const m of rawMeshes) {
     if (!m.geometry) continue;
-    const nm = `${m.name || ''} ${(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name) || ''}`;
+    const nm = `${m.name || ''} ${(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name) || ''}`
+      .replace(/\d+_?axle|wheelchock|tiretorque/gi, '');
     if (m.userData?.isIntactWheelAssembly || m.parent?.userData?.isIntactWheelAssembly || EXPLICIT_WHEEL_RE.test(nm)) {
       wheelMeshes.push(m);
       continue;
@@ -62,6 +64,7 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
       (box.min.y <= 0.08 * invS && box.max.y <= 1.28 * invS && sz.z <= 1.38 * invS ? wheelMeshes : chassisMeshes).push(m);
       continue;
     }
+    if (/rubber_weathered/i.test(nm) && box.min.y <= 0.08 * invS && box.max.y <= 1.08 * invS) { wheelMeshes.push(m); continue; }
     if (box.min.y > 1.06 * invS) { chassisMeshes.push(m); continue; }
     const mCy = (box.min.y + box.max.y) * 0.5, mCz = (box.min.z + box.max.z) * 0.5;
     const isAxlePart = sz.y <= 1.35 * invS && sz.z <= 1.35 * invS && detectedAxles.some((ax) => (
@@ -137,6 +140,7 @@ export function buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpe
 
   const wheelMeta = standardizeVehicleWheelsAndAxles(THREE, tractorObj, { kind: 'tractor', spec: tractorSpec, uniformScale: uScale, rearMaxWorldDiaCapM, wheelsHostGroup: wheelsGroup });
   const enrichedAxles = axles.map((a, i) => ({ ...a, worldDiameterM: wheelMeta.axles?.[i]?.worldDiameterM || STANDARD_FLEET_TIRE_DIA_M }));
+  conformVehicleFendersToTireEnvelope(THREE, { vehicleRoot: tractorObj, chassisSprungGroup: sprungGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
   const hw = mountVisibleSuspensionHardware(THREE, { wheelsAxlesGroup: wheelsGroup, chassisSprungGroup: sprungGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
   const dynExclude = collectDynamicExcludeSet(hw?.items?.map((x) => x.node));
   const cacheScope = tractorSpec?.id || '';

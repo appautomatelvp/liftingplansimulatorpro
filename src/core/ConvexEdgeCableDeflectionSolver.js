@@ -1,4 +1,5 @@
-// @purpose: Bộ giải thuần SI tính đường cáp gãy khúc tì đè mép ngoài mọi khối rắn OBB (gồm hàng OOG FlatRack), ma sát bám mép μs & bảo toàn góc gãy (0 DOM / 0 Three.js)
+// @purpose: Bộ giải thuần SI tính đường cáp gãy khúc tì đè mép ngoài mọi khối rắn OBB (gồm hàng OOG FlatRack & vòm bạt OpenTop), ma sát bám mép μs (0 DOM / 0 Three.js)
+import { resolveOpenTopTarpDomeEnvelopeSI } from './CargoTarpAndBeamObstacleHelper.js';
 const clamp = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
 const dist3 = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
 function rotateByQuat(v, q, inv = false) {
@@ -55,9 +56,11 @@ export function collectActiveSolidObstaclesSI({ state = {}, phy = {}, extraObsta
       pushLoc('cargo_oog', 'cargo_oog', ox, deckTopLocalY + 0.13 + (cH + 0.015) * 0.5, oz, cL * 0.5 + 0.03, (cH + 0.015) * 0.5, cW * 0.5 + 0.03, matCls, matCls === 'sheet_steel' ? 180 : 45);
     }
   } else if (isOpen) {
-    const floorH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165, cH = clamp(Number(state.oogCargoH) || H * 1.15, 0.4, 5.2);
-    const bulge = (state.oogHasCargo !== false && -H * 0.5 + floorH + cH > H * 0.5 - 0.05) ? (-H * 0.5 + floorH + cH - H * 0.5 + 0.06) : 0.04;
-    pushLoc('cargo_shell', 'cargo_shell', 0, bulge * 0.25, 0, L * 0.5, H * 0.5 + bulge * 0.5, W * 0.5, 'sheet_steel', 180);
+    pushLoc('cargo_shell', 'cargo_shell', 0, 0, 0, L * 0.5, H * 0.5, W * 0.5, 'sheet_steel', 180);
+    if (state.oogHasCargo !== false) {
+      const dm = resolveOpenTopTarpDomeEnvelopeSI(state);
+      pushLoc('cargo_tarp_dome', 'cargo_shell', dm.cx, dm.domeCenterY, dm.cz, dm.domeHx, dm.domeHy, dm.domeHz, dm.hasTarp ? 'wood_crate' : 'sheet_steel', 45);
+    }
   } else {
     const isWood = /crate|wood/.test(ct);
     pushLoc('cargo_shell', 'cargo_shell', 0, 0, 0, L * 0.5, H * 0.5, W * 0.5, isWood ? 'wood_crate' : 'sheet_steel', isWood ? 45 : 180);
