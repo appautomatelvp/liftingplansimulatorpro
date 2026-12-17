@@ -7,8 +7,8 @@ function buildStyleKey({ look, diaMm, physicallyTaut, beamResting, state, actual
   const beamType = state?.beamType || '';
   const oog = `${state?.oogHasCargo !== false ? 1 : 0}:${(state?.oogCargoW || 0).toFixed(2)}:${(state?.oogCargoH || 0).toFixed(2)}:${state?._bearingCrushRev || 0}:${state?.hasCornerProtector ? 1 : 0}`;
   const dims = `${(state?.L || 0).toFixed(2)}|${(state?.W || 0).toFixed(2)}|${(state?.H || 0).toFixed(2)}`;
-  const tautBit = state?.demoActive ? 1 : (physicallyTaut ? 1 : 0);
-  const tBucket = state?.demoActive ? 1 : (actualTension > 0.05 ? Math.round(actualTension * 2) : 0);
+  const tautBit = physicallyTaut ? 1 : 0;
+  const tBucket = actualTension > 0.05 ? Math.round(actualTension * 2) : 0;
   return `${look}|${Math.round(diaMm || 0)}|${tautBit}|${beamResting ? 1 : 0}|${cargoType}|${beamType}|${oog}|${dims}|${tBucket}|${angleDanger ? 1 : 0}`;
 }
 
@@ -41,15 +41,20 @@ export function canReuseSettledSlingDraw({
     && Math.abs(phy?.cargoVel?.y || 0) < 0.015
     && Math.abs(phy?.cargoVel?.z || 0) < 0.015;
 
+  const rigMoving = Boolean(
+    phy?.autoHoistActive || phy?._trialLiftActive || phy?._setDownActive
+    || Math.abs(phy?.hoistSpeed || 0) > 1e-4
+    || Math.abs(phy?.cargoVel?.x || 0) >= 0.008 || Math.abs(phy?.cargoVel?.y || 0) >= 0.008 || Math.abs(phy?.cargoVel?.z || 0) >= 0.008
+    || Math.abs(phy?.hookVel?.x || 0) >= 0.008 || Math.abs(phy?.hookVel?.y || 0) >= 0.008 || Math.abs(phy?.hookVel?.z || 0) >= 0.008
+  );
   const isDemoActive = Boolean(state?.demoActive && !meta?.broken);
-  if (!(physicallyTaut || isSettledSlack || isDemoActive)) return false;
+  if (isDemoActive && rigMoving) return false;
+  if (!(physicallyTaut || isSettledSlack || (isDemoActive && !rigMoving))) return false;
 
   const key = buildStyleKey({ look, diaMm, physicallyTaut, beamResting, state, actualTension, angleDanger: Boolean(cable?._angleDanger) });
   const slots = slingObj._drawSlots;
-  const frameTick = isDemoActive
-    ? Math.floor((typeof performance !== 'undefined' ? performance.now() : Date.now()) / 16.67)
-    : 0;
-  const phase = ((meta?.index || 0) + (meta?.role === 'upper' ? 2 : 0)) & 3;
+  const posEpsSq = (isDemoActive || rigMoving) ? 2.5e-7 : 2.5e-5;
+  const lenEps = (isDemoActive || rigMoving) ? 0.001 : 0.003;
   for (let sIdx = 0; sIdx < 2; sIdx++) {
     const sl = slots[sIdx];
     if (!sl) continue;
@@ -57,12 +62,6 @@ export function canReuseSettledSlingDraw({
       && (sl.a.distanceToSquared(pointA) >= 2.5e-4 || sl.b.distanceToSquared(end) >= 2.5e-4 || Math.abs(sl.len - renderLen) >= 0.01)) {
       continue;
     }
-    const isPass1InDual = sIdx === 0 && Boolean(slingObj._hasTwoPasses);
-    const allowDemoReuse = isDemoActive && (isPass1InDual
-      ? (((frameTick + phase) & 7) !== 0)
-      : (((frameTick + phase) & 3) !== 0));
-    const posEpsSq = allowDemoReuse ? (isPass1InDual ? 3.24e-2 : 1.96e-2) : 2.5e-5;
-    const lenEps = allowDemoReuse ? (isPass1InDual ? 0.09 : 0.07) : 0.003;
     if (!matchSlot(sl, pointA, end, renderLen, key, posEpsSq, lenEps)) continue;
 
     if (slingObj._hasTwoPasses) {

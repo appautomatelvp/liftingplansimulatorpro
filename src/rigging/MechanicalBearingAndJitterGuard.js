@@ -41,12 +41,14 @@ export function stepDampedShackleBearing1Dof({
   slingMassKg = 22.0,
   targetAngleRad = 0,
   droopAngleRad = 1.32645,
+  isSuspendedLoad = false,
   dt = 1 / 60
 } = {}) {
   const T = Math.max(0, Number(tensionN) || 0);
   const L0 = Math.max(0.05, Number(restLengthM) || 1);
   const chordRatio = Math.max(0, Number(chordM) || L0) / L0;
   const clr = Math.max(0, Number(clearanceM) || 0);
+  const suspendedActive = Boolean(isSuspendedLoad || (clr > 0.025 && chordRatio >= 0.982));
   const selfWeightN = Math.max(10, (Math.max(1, shackleMassKg) + 0.5 * Math.max(0, slingMassKg)) * 9.81);
   const tEngage = Math.max(260, 1.45 * selfWeightN);
   const tRelease = Math.max(95, 0.65 * selfWeightN);
@@ -54,24 +56,27 @@ export function stepDampedShackleBearing1Dof({
   const key = shackleKey ? String(shackleKey) : null;
   let st = key ? _bearingStates.get(key) : null;
   if (!st) {
-    const initEngaged = T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease);
-    const initAlpha = initEngaged ? smoothstep(tRelease, tEngage * 2.2, Math.max(T, chordRatio >= 0.999 ? tEngage * 1.6 : T)) : 0;
+    const initEngaged = suspendedActive || T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease);
+    const initAlpha = initEngaged ? smoothstep(tRelease, tEngage * 2.2, Math.max(T, suspendedActive ? tEngage * 1.9 : (chordRatio >= 0.999 ? tEngage * 1.6 : T))) : 0;
     const initAngle = droopAngleRad + wrapAngleDelta(targetAngleRad, droopAngleRad) * initAlpha;
-    st = { engaged: initEngaged, angle: initAngle, omega: 0, alpha: initAlpha, sleeping: true, droopLatched: droopAngleRad };
+    st = { engaged: initEngaged, angle: initAngle, omega: 0, alpha: initAlpha, sleeping: true, droopLatched: droopAngleRad, slackHold: 0 };
     if (key) _bearingStates.set(key, st);
     return { angleRad: st.angle, omegaRadS: 0, engaged: st.engaged, tautAlpha: initAlpha, sleeping: true, tEngage, tRelease };
   }
 
   if (!st.engaged) {
-    if (T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease)) st.engaged = true;
-  } else if (T <= tRelease && chordRatio <= 0.9965) {
-    st.engaged = false;
+    if (suspendedActive || T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease)) { st.engaged = true; st.slackHold = 0; }
+  } else if (!suspendedActive && T <= tRelease && chordRatio <= 0.994 && clr <= 0.02) {
+    st.slackHold = (st.slackHold || 0) + 1;
+    if (st.slackHold >= 4) st.engaged = false;
+  } else {
+    st.slackHold = 0;
   }
   if (Math.abs(wrapAngleDelta(droopAngleRad, st.droopLatched)) < 0.35) {
     st.droopLatched = droopAngleRad;
   }
 
-  const effT = st.engaged ? Math.max(T, chordRatio >= 0.999 ? tEngage * 1.6 : T) : 0;
+  const effT = st.engaged ? Math.max(T, suspendedActive ? tEngage * 1.9 : (chordRatio >= 0.999 ? tEngage * 1.6 : 0)) : 0;
   const targetAlpha = st.engaged ? smoothstep(tRelease, tEngage * 2.2, effT) : 0;
   const effDroop = st.droopLatched ?? droopAngleRad;
   const thetaGoal = effDroop + wrapAngleDelta(targetAngleRad, effDroop) * targetAlpha;

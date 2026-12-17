@@ -52,6 +52,7 @@ export function solveShackle1DofHingeBasis(THREE, {
   chordM = null,
   restLengthM = null,
   clearanceM = 0,
+  isSuspendedLoad = false,
   shackleMassKg = 6.5,
   slingMassKg = 22.0,
   dt = 1 / 60
@@ -118,7 +119,7 @@ export function solveShackle1DofHingeBasis(THREE, {
       tensionN: forceN !== null ? forceN : (alpha * TAUT_TENSION_THRESHOLD_N * 4),
       chordM: Number.isFinite(chordM) ? chordM : 1,
       restLengthM: Number.isFinite(restLengthM) ? restLengthM : 1,
-      clearanceM, shackleMassKg, slingMassKg,
+      clearanceM, isSuspendedLoad, shackleMassKg, slingMassKg,
       targetAngleRad: angleInPlane(tautBow), droopAngleRad: angleInPlane(droopBow), dt
     });
     alpha = step.tautAlpha;

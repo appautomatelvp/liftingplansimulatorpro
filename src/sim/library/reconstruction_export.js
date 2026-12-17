@@ -181,6 +181,8 @@
             get hookAssemblyGroup() { return hookAssemblyGroup; },
             get padEyeMeshes() { return padEyeMeshes; },
             get hwMeshes() { return hwMeshes; },
+            get jointLinks() { return typeof jointLinks !== 'undefined' ? jointLinks : []; },
+            get RIG() { return typeof RIG !== 'undefined' ? RIG : null; },
             get sling3DPool() { return sling3DPool; },
             get attachWorld() { return typeof attachWorld === 'function' ? attachWorld : null; },
             get stepReplay() { return stepReplay; },

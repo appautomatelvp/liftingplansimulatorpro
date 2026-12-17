@@ -38,9 +38,9 @@ export function runXpbdFrame(frameDt, deps) {
     const speedHint = (phy.cargoVel ? phy.cargoVel.length() : 0)
         + (phy.hookVel ? phy.hookVel.length() * 0.5 : 0)
         + ((phy.beams || []).reduce((s, b) => s + (b.v ? b.v.length() : 0), 0) * 0.25);
-    const perfLow = Boolean(state.demoActive || (state.renderPerf && state.renderPerf.level <= 1));
+    const perfLow = Boolean(!state.demoActive && state.renderPerf && state.renderPerf.level <= 1);
     let substeps = 20;
-    if (perfLow) substeps = 10;
+    if (state.demoActive || perfLow) substeps = 10;
     else if (speedHint < 0.08 && (phy.groundClearance || 0) < 0.12) substeps = 10;
     else if (speedHint < 0.35) substeps = 14;
     substeps = Math.max(8, substeps);

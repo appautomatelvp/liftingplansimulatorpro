@@ -200,7 +200,8 @@
 
             const isChainNow = look === 'chain';
             const isFlatNow = look === 'web' || look === 'round_sling';
-            const rafStagger = Boolean(phy._inRafStep && (state.demoActive || (state.renderPerf && state.renderPerf.level === 0)));
+            const endpointsStatic = Boolean(slingObj.visA && slingObj.visB && slingObj.visA.distanceToSquared(pointA) < 1e-7 && slingObj.visB.distanceToSquared(end) < 1e-7);
+            const rafStagger = Boolean(phy._inRafStep && !state.demoActive && state.renderPerf?.level === 0 && endpointsStatic);
             if (rafStagger && isChainNow && slingObj._lastLook === 'chain' && !meta.broken && !meta.selected && !isOverloaded && (phy.cables?.length || 0) >= 6 && slingObj.linkInstances?.count > 0 && slingObj.pathPoints?.length >= 2) {
                 if ((((phy._rafFrameTick || 0) + (meta.index || 0) + (meta.role === 'upper' ? 1 : 0)) & 1) === 1) return;
             }
@@ -309,6 +310,10 @@
             if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
             const refArcL0 = (cable && cable._liveL0 > 0.1) ? cable._liveL0 : workLen;
             const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < refArcL0 * 0.985 || (cable._morphArcM || 0) > refArcL0 * 1.012);
+            if (state.demoActive && !meta.broken && !isOverloaded && !cable?._kinked && (physicallyTaut || upperCarryingGear) && slingObj._lastLook === look && slingObj.pathPoints?.length >= 2 && ((((slingObj._demoTick = ((slingObj._demoTick || 0) + 1) | 0) + (meta.index || 0) + (meta.role === 'upper' ? 2 : 0)) & 3) !== 0)) {
+                if (cable) { cable._liveL0 = workLen; cable._morphArcM = renderLen; cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone(); cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone(); }
+                slingObj.group.visible = true; return;
+            }
             if (!staleSlackArc && typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
                 slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
                 physicallyTaut, beamResting, isOverloaded, state, phy, actualTension
@@ -402,7 +407,7 @@
                 // taut branch (T>5 kN); otherwise a low-T call would wrongly droop.
                 slingObj.ropeSim = null;
                 const PCS = (typeof CAE !== 'undefined' && CAE.PhysicalCableSolver) || null;
-                if (PCS && tensionN > 5000) {
+                if (!state.demoActive && PCS && tensionN > 5000) {
                     try {
                         const solver = new PCS(Math.max(workLen, chord), Math.max(8, diaNowM * 1000), isChainNow ? 200 : 110, 24);
                         const floorY = (typeof supportY === 'function')
@@ -423,6 +428,7 @@
                     }
                 } else {
                     rawPts = [pointA.clone(), end.clone()];
+                    if (cable) { cable._maxSagM = 0; cable._morphArcM = renderLen; }
                 }
                 if (!rawPts || rawPts.length < 2) rawPts = [pointA.clone(), end.clone()];
                 const kinkPts = applyConvexDeflect(pointA, end);

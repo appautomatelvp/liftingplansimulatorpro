@@ -7,7 +7,7 @@ export function runAnimateFrame(deps) {
         scene, camera, controls, renderer, sceneRenderer, envManager, simAudio,
         studioRenderer, studioControls, studioPreviewGroup, studioScene, studioCamera,
         cargoRootGroup, spreaderRootGroup, craneVehicleGroup, dunnageGroup,
-        hookAssemblyGroup, padEyeMeshes, hwMeshes, sling3DPool, attachWorld,
+        hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld, RIG,
         stepReplay, stepPhysicsEngine, pushReplaySample, updateSceneAndTelemetry,
         updateWeatherFx, updateCameraCinema, updateCameraFollowSystem, updateCableForceFlows
     } = deps;
@@ -86,6 +86,7 @@ export function runAnimateFrame(deps) {
             phy.shakeAmp *= 0.86;
         }
         if (camera?.updateMatrixWorld) camera.updateMatrixWorld(true);
+        if (!deterministicFrozen && typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
         updateSceneAndTelemetry();
     } finally { phy._inRafStep = false; }
 
@@ -121,7 +122,6 @@ export function runAnimateFrame(deps) {
     });
 
     if (!state.demoActive && typeof updateCableForceFlows === 'function') updateCableForceFlows(dt);
-    if (!deterministicFrozen && typeof window !== 'undefined') window.SafeLiftDestructionFx?.step?.(dt, { state, phy, cargoRootGroup, scene });
 
     if (!phy._elevationRuler && GFX && GFX.createElevationRulerTool && scene && renderer?.domElement) {
         phy._elevationRuler = GFX.createElevationRulerTool({ THREE, scene });
@@ -203,6 +203,7 @@ export function runAnimateFrame(deps) {
 
     const fleetGrp = scene?.children?.find?.((c) => c.name === 'SafeLiftTransportFleetGroup') || null;
     if (fleetGrp) fleetGrp.matrixWorldAutoUpdate = Boolean(fleetGrp.visible);
+    RIG?.syncRiggingChainCoherence?.({ THREE, state, phy, cargoRootGroup, spreaderRootGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld });
     if (sceneRenderer) {
         sceneRenderer.render(rawDelta, { state, phy });
     } else {

@@ -67,9 +67,6 @@ export function computeCoplanarShackleQuaternion(THREE_REF, dirWorld, holeAxisWo
 
 export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLinks = [], attachWorld = null, cargoRootGroup = null } = {}) {
   const isSts = state?.beamType === 'container_spreader' || state?.beamType === 'sts_spreader';
-  const beamHalfLimitX = isSts
-    ? (Math.abs(getLiveStsCornerLocal(state, 0).x) + 0.08)
-    : (Number(state?.gear?.beam?.lengthM) > 0.5 ? Number(state.gear.beam.lengthM) * 0.5 + 0.15 : null);
 
   (jointLinks || []).forEach((g) => {
     if (!g) return;
@@ -93,9 +90,8 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
       const end = c ? (link.role === 'upper' ? c.b : c.a) : null;
       const wPt = end ? attachWorld(end) : null;
       if (wPt && Number.isFinite(wPt.x)) {
-        g.parent.updateMatrixWorld?.(true);
+        if (g.parent.updateWorldMatrix) g.parent.updateWorldMatrix(true, false); else g.parent.updateMatrixWorld?.(true);
         const loc = g.parent.worldToLocal(wPt.clone());
-        if (beamHalfLimitX && Math.abs(loc.x) > beamHalfLimitX) loc.x = Math.sign(loc.x) * beamHalfLimitX;
         g.position.copy(loc);
         g.visible = true;
       } else if (c?.broken) {
@@ -114,6 +110,12 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
     const lug = Array.isArray(state?.lugs) ? state.lugs[i] : null;
     if (!sh.parent || !lug) { sh.visible = false; return; }
     const dist = Math.hypot(sh.position.x - lug.x, sh.position.y - lug.y, sh.position.z - lug.z);
-    if (dist > 0.35 && cargoRootGroup) sh.position.set(lug.x, lug.y + 0.10, lug.z);
+    if (dist > 0.35 && cargoRootGroup) {
+      const nLoc = state.lugNormals?.[i];
+      _vLocal.set(nLoc?.x || 0, nLoc?.y !== undefined ? nLoc.y : 1, nLoc?.z || 0);
+      if (_vLocal.lengthSq() < 0.25) _vLocal.set(0, 1, 0); else _vLocal.normalize();
+      const sagY = Number(phy?.cornerSag?.[i]) || 0;
+      sh.position.set(lug.x + _vLocal.x * 0.12, lug.y + _vLocal.y * 0.12 - sagY, lug.z + _vLocal.z * 0.12);
+    }
   });
 }

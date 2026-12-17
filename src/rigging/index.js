@@ -43,6 +43,7 @@ export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
+export { computeSustainedSlingTensionN, syncRiggingChainCoherence, measureRiggingChainCoherence } from './DemoRiggingCoherenceSync.js';
 export {
   resetMechanicalBearingStates,
   stepDampedShackleBearing1Dof,

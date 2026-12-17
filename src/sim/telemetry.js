@@ -123,6 +123,9 @@
             };
 
             applyBeamVisuals();
+            hookAssemblyGroup?.updateWorldMatrix?.(true, false);
+            cargoRootGroup?.updateWorldMatrix?.(true, false);
+            spreaderRootGroup?.updateWorldMatrix?.(true, false);
             if (phy.cables && phy.cables.length) {
                 let poolIdx = 0;
                 phy.cables.forEach((c) => {

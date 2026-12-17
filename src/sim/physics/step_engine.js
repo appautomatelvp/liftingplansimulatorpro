@@ -757,8 +757,12 @@
         }
 
         function alignLinkedHardware(rig, master) {
+            if (state.demoActive && typeof RIG !== 'undefined' && RIG.syncRiggingChainCoherence && !(phy.cables || []).some(c => c && c.broken)) {
+                if (!phy._inRafStep) RIG.syncRiggingChainCoherence({ THREE, state, phy, cargoRootGroup, spreaderRootGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld });
+                return;
+            }
             if (rig) {
-            spreaderRootGroup.updateMatrixWorld(true);
+            if (spreaderRootGroup.updateWorldMatrix) spreaderRootGroup.updateWorldMatrix(true, false); else spreaderRootGroup.updateMatrixWorld(true);
             jointLinks.forEach(g => {
                 const link = g.userData.jointLink;
                 if (!link || !g.parent) return;
@@ -834,7 +838,9 @@
                     const holeAxisW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, link).applyQuaternion(parentQ).normalize();
                     const cbJ = (phy.cables || []).find(c => c && c.role === link.role && c.index === link.index);
                     const jTenN = Math.max(0, Number(cbJ?.tensionT) || 0) * 9810;
-                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW, cbJ ? { shackleKey: `joint_${link.role}_${link.index}`, tensionN: jTenN, chordM: cbJ.L0 || 1, restLengthM: cbJ.L0 || 1, clearanceM: phy.groundClearance || 0 } : null);
+                    const cbChordM = cbJ && cbJ._liveA && cbJ._liveB ? cbJ._liveA.distanceTo(cbJ._liveB) : (cbJ?.L0 || 1);
+                    const cbSusp = (phy.groundClearance || 0) > 0.025 || Boolean(state.demoActive && phy.autoHoistActive && cbChordM >= ((cbJ?.L0 || 1) * 0.990));
+                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW, cbJ ? { shackleKey: `joint_${link.role}_${link.index}`, tensionN: jTenN, chordM: cbChordM, restLengthM: cbJ.L0 || 1, clearanceM: phy.groundClearance || 0, isSuspendedLoad: cbSusp } : null);
                 } else {
                     worldQ = tensionQuaternion(from, from.clone().add(dir));
                 }
