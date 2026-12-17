@@ -6,6 +6,7 @@ import { getLiveStsCornerLocal, resolveBeamLugHoleAxisLocal } from './UnifiedSha
 import { updateModularDropLinkAngles } from '../graphics/rigging/ModularBeamAndMarineCradleBuilder.js';
 import { applySlingSegmentTransform, computeWebSlingVisualSize, writeChainLinkInstanceMatrix } from './SlingPerfHelper.js';
 import { computeParallelTransportChainFrames, smoothAndResampleChainPolyline } from '../sim/rigging/pool/ChainLinkInterlockMath.js';
+import { projectPolylineOutsideCargoObbs } from '../sim/rigging/pool/SlackSlingSolidDrapeGuard.js';
 import { updateWebRibbonMesh } from './WebbingSlingMeshBuilder.js';
 import { resolveStableChainEndNormal, resolveAttachedSlingSelfWeightPullN, resolveLiveHookMasterSeatWorld } from './ChainNormalStabilityAndInterlock.js';
 export { measureRiggingChainCoherence } from './DemoRiggingCoherenceAudit.js';
@@ -90,7 +91,7 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
     if (dirLen > 1e-6) pullDir.multiplyScalar(1 / dirLen); else pullDir.copy(s.upY);
     const chordM = Number.isFinite(trueSpanM) && trueSpanM > 1e-4 ? trueSpanM : dirLen;
     let tenN = computeSustainedSlingTensionN({ cable: cb, state, phy, chordM, restLengthM: cb?.L0 || 1 });
-    if (cb && !cb.broken && slMatch) {
+    if (cb && !cb.broken && slMatch && (!cb.slack || (cb.tensionT || 0) >= 0.05 || clr > 0.025)) {
       tenN = Math.max(tenN, resolveAttachedSlingSelfWeightPullN({ cable: cb, look: slMatch._lastLook || slMatch.drawMeta?.slingType || state.slingType, diaMm: slMatch.drawMeta?.diaMm || 16, chordM, pullDirWorld: pullDir }));
     }
     const isSusp = clr > 0.025 || Boolean(state.demoActive && phy.autoHoistActive && chordM >= (cb?.L0 || 1) * 0.990);
@@ -190,9 +191,11 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
       for (let k = 0; k <= N; k++) pts[k].lerpVectors(s.v2, s.v3, k / N);
     } else if (phy?._inRafStep) {
       for (let k = 0; k <= N; k++) pts[k].addScaledVector(s.dA, 1 - k / N).addScaledVector(s.dB, k / N);
+      projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: 0.036 });
     } else {
       // Preserve collision-resolved interior nodes from draw_update.js; only snap endpoints to seats
       pts[0].copy(s.v2); pts[N].copy(s.v3);
+      projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: 0.036 });
     }
     sl.visA = copyOrClone(sl.visA, pts[0]); sl.visB = copyOrClone(sl.visB, pts[N]); sl.pinA = copyOrClone(sl.pinA, s.pA); sl.pinB = copyOrClone(sl.pinB, s.pB);
     sl.bowAxisA = copyOrClone(sl.bowAxisA, s.bowA); sl.bowAxisB = copyOrClone(sl.bowAxisB, s.bowB); sl.parentNormalA = copyOrClone(sl.parentNormalA, s.nA); sl.parentNormalB = copyOrClone(sl.parentNormalB, s.nB);

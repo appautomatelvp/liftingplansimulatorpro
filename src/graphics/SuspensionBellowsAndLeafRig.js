@@ -45,17 +45,22 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
   const rawMeshes = [];
   vehicleObj.traverse((o) => { if (o.isMesh && !o.userData?.isTipperRig && !o.userData?.isFleetWheelDetail && !o.userData?.isSuspensionDetail) rawMeshes.push(o); });
 
+  const hasExtracted = Boolean(vehicleObj.userData?._extractedWheelAxles?.length);
   const wheelMeshes = [], chassisMeshes = [];
   for (const m of rawMeshes) {
     if (!m.geometry) continue;
     const nm = `${m.name || ''} ${(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name) || ''}`
       .replace(/\d+_?axle|wheelchock|tiretorque/gi, '');
-    if (m.userData?.isIntactWheelAssembly || m.parent?.userData?.isIntactWheelAssembly || EXPLICIT_WHEEL_RE.test(nm)) {
+    if (m.userData?.isIntactWheelAssembly || m.parent?.userData?.isIntactWheelAssembly) {
       wheelMeshes.push(m);
       continue;
     }
     if (CHASSIS_PRIORITY_RE.test(nm)) {
       chassisMeshes.push(m);
+      continue;
+    }
+    if (!hasExtracted && EXPLICIT_WHEEL_RE.test(nm)) {
+      wheelMeshes.push(m);
       continue;
     }
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -64,8 +69,8 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
       (box.min.y <= 0.08 * invS && box.max.y <= 1.28 * invS && sz.z <= 1.38 * invS ? wheelMeshes : chassisMeshes).push(m);
       continue;
     }
-    if (/rubber_weathered/i.test(nm) && box.min.y <= 0.08 * invS && box.max.y <= 1.08 * invS) { wheelMeshes.push(m); continue; }
-    if (box.min.y > 1.06 * invS) { chassisMeshes.push(m); continue; }
+    if (/rubber_weathered/i.test(nm) && box.min.y <= 0.08 * invS && box.max.y <= 1.08 * invS && !/_low_|fender|mudguard|mudflap/i.test(nm)) { wheelMeshes.push(m); continue; }
+    if (hasExtracted || box.min.y > 1.06 * invS) { chassisMeshes.push(m); continue; }
     const mCy = (box.min.y + box.max.y) * 0.5, mCz = (box.min.z + box.max.z) * 0.5;
     const isAxlePart = sz.y <= 1.35 * invS && sz.z <= 1.35 * invS && detectedAxles.some((ax) => (
       Math.abs(mCy - ax.centerY) <= ax.rawRadius * 0.45

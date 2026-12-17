@@ -31,7 +31,7 @@ export function cargoWrapSolid(pad, deps) {
                 : null;
             const cL = geom ? geom.cL : THREE.MathUtils.clamp(state.oogCargoL || L * 0.72, 1.5, 14.5);
             const cW = geom ? geom.cW : THREE.MathUtils.clamp(state.oogCargoW || W * 1.28, 1.0, 5.2);
-            const cH = (geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8)) + 0.09;
+            const cH = (geom ? geom.cH : THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8));
             const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12) + 0.01;
             const baseOx = geom ? geom.offsetX : (state.oogCargoOffsetX || 0);
             const baseOz = geom ? geom.offsetZ : (state.oogCargoOffsetZ || 0);
@@ -167,7 +167,7 @@ export function cargoLocalRoofY(lx, lz, pad, deps) {
             const oz = (state.oogCargoOffsetZ || 0) + ((st === 'sliding' && phy.oogState) ? phy.oogState.localPos.z : 0);
             const cL = THREE.MathUtils.clamp(state.oogCargoL || L * 0.72, 1.5, 14.5);
             const cW = THREE.MathUtils.clamp(state.oogCargoW || W * 1.28, 1.0, 5.2);
-            const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8) + 0.09;
+            const cH = THREE.MathUtils.clamp(state.oogCargoH || H * 1.08, 0.8, 4.8);
             const dunnageTopY = deckTopY + 0.13;
             if (Math.abs(lx - ox) <= cL * 0.5 + p && Math.abs(lz - oz) <= cW * 0.5 + p) {
                 return dunnageTopY + cH + p;

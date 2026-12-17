@@ -3,7 +3,7 @@ import { dequantizeGeometryToFloat32 } from './WheelAssemblyIslandExtractor.js';
 import { STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
 
 const FENDER_MAT_RE = /palettematerial002|fender|mudguard|wheel_arch|arch_trim/i;
-const SKIP_BOLSTER_RE = /palettematerial00[256]|fender|mudguard|mudflap|taillight|bumper|sign_|ece_chevron|wheelchock|tire|tyre|wheel|rim|hub|axle|bogie|twistlock|landing/i;
+const SKIP_BOLSTER_RE = /fender|mudguard|mudflap|taillight|bumper|sign_|ece_chevron|wheelchock|tire|tyre|wheel|rim|hub|axle|bogie|twistlock|landing/i;
 
 /**
  * Expands curved fender arches in `chassisSprungGroup` radially outside the standardized tire envelope
@@ -112,7 +112,8 @@ export function alignTrailerBolsterTopFlushToCargoSeat(THREE, {
   trailerObj,
   chassisSprungGroup,
   trailerSpec = null,
-  targetSeatY = null
+  targetSeatY = null,
+  axles = []
 } = {}) {
   if (!THREE || !trailerObj || !chassisSprungGroup || !trailerSpec) return { adjustedVerts: 0 };
   if ((Number(trailerSpec.twCount) || 0) < 4 || trailerSpec.id === 'CONTAINER_TIPPER_40FT') return { adjustedVerts: 0 };
@@ -148,12 +149,13 @@ export function alignTrailerBolsterTopFlushToCargoSeat(THREE, {
     // Preserve tall stanchions / gooseneck aprons protruding well above cargo deck
     if (box.max.y > flushTopY + 0.25 && trailerSpec.id !== 'ISO_TANK_20FT_DROPFRAME') return;
 
-    // Measure this structural mesh's actual top surface within the bolster zone
+    // Measure this structural mesh's actual top surface within the bolster zone (excluding wheel fender arches)
+    const isFenderArch = (px, py, pz) => Math.abs(px) > 0.72 && py < flushTopY - 0.14 && axles.some((a) => Math.abs(pz - a.centerZ) <= 0.85);
     const pos = mesh.geometry.attributes.position;
     let localTopY = -Infinity;
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(toTr);
-      if (Math.abs(v.x) <= maxZoneX && v.y >= minBandY && v.y <= flushTopY + 0.14 && v.y > localTopY) {
+      if (Math.abs(v.x) <= maxZoneX && v.y >= minBandY && v.y <= flushTopY + 0.14 && !isFenderArch(v.x, v.y, v.z) && v.y > localTopY) {
         localTopY = v.y;
       }
     }
@@ -169,7 +171,7 @@ export function alignTrailerBolsterTopFlushToCargoSeat(THREE, {
     let changed = false;
     for (let i = 0; i < out.count; i++) {
       v.fromBufferAttribute(out, i).applyMatrix4(toTr);
-      if (Math.abs(v.x) <= maxZoneX && v.y >= liftFloorY && v.y <= localTopY + 0.04) {
+      if (Math.abs(v.x) <= maxZoneX && v.y >= liftFloorY && v.y <= localTopY + 0.04 && !isFenderArch(v.x, v.y, v.z)) {
         const w = Math.max(0, Math.min(1, (v.y - liftFloorY) / Math.max(0.02, localTopY - liftFloorY)));
         v.y = Math.min(flushTopY, v.y + deltaY * w);
         v.applyMatrix4(invMesh);
@@ -185,4 +187,48 @@ export function alignTrailerBolsterTopFlushToCargoSeat(THREE, {
     }
   });
   return { adjustedVerts, flushTopY };
+}
+
+/**
+ * Mounts flush forged-steel I-beam bolster crossbeams across full container width (2.40 m)
+ * directly inside `chassisSprungGroup` at each twistlock bolster Z plane where skeleton rails sit below `targetSeatY`,
+ * eliminating any air gap / daylight beneath containers on skeleton & container chassis trailers.
+ */
+export function mountFlushSteelBolsterCrossbeams(THREE, { chassisSprungGroup, targetSeatY, twistlockNodes = [] } = {}) {
+  const seatY = Number(targetSeatY);
+  if (!THREE || !chassisSprungGroup || !Number.isFinite(seatY) || seatY < 0.5) return 0;
+  const old = chassisSprungGroup.getObjectByName?.('FlushSteelBolsterCrossbeams');
+  if (old) {
+    old.parent?.remove(old);
+    old.traverse?.((o) => { if (o.isMesh) { o.geometry?.dispose?.(); o.material?.dispose?.(); } });
+  }
+  chassisSprungGroup.updateMatrixWorld?.(true);
+  const invCh = new THREE.Matrix4().copy(chassisSprungGroup.matrixWorld).invert();
+  const zPlanes = [];
+  const p = new THREE.Vector3();
+  for (const host of twistlockNodes) {
+    const kids = host?.children?.length ? host.children : [host];
+    for (const k of kids) {
+      if (!k?.isObject3D) continue;
+      k.updateWorldMatrix?.(true, false);
+      p.setFromMatrixPosition(k.matrixWorld).applyMatrix4(invCh);
+      if (!zPlanes.some((z) => Math.abs(z - p.z) < 0.25)) zPlanes.push(p.z);
+    }
+  }
+  if (!zPlanes.length) return 0;
+  const flushTopY = +(seatY - 0.001).toFixed(4);
+  const beamH = 0.165;
+  const grp = new THREE.Group();
+  grp.name = 'FlushSteelBolsterCrossbeams';
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.48, metalness: 0.72 });
+  const geo = new THREE.BoxGeometry(2.41, beamH, 0.23);
+  for (const zc of zPlanes) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(0, flushTopY - beamH * 0.5, zc);
+    m.castShadow = true; m.receiveShadow = true;
+    m.userData.isClosedSolidPrimitive = true;
+    grp.add(m);
+  }
+  chassisSprungGroup.add(grp);
+  return zPlanes.length;
 }

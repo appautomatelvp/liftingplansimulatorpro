@@ -76,8 +76,9 @@ export function resolveOpenTopTarpDomeEnvelopeSI(state = {}) {
 export function resolveBeamBottomHardwarePadM(state = {}, baseBeamPadM = 0.16) {
   const bt = String(state?.beamType || '');
   const base = Math.max(0.14, Number(baseBeamPadM) || 0.16);
-  if (bt === 'modular_truss' || bt === 'spreader' || bt === 'cascaded') return Math.max(base, 0.36);
+  if (bt === 'modular_truss') return Math.max(base, 0.302);
+  if (bt === 'spreader' || bt === 'cascaded') return Math.max(base, 0.26);
   if (bt === 'spatial8' || bt === 'inline8' || bt === 'inline4') return Math.max(base, 0.34);
-  if (bt === 'lifting_beam' || bt === 'frame') return Math.max(base, 0.30);
+  if (bt === 'lifting_beam' || bt === 'frame') return Math.max(base, 0.22);
   return base;
 }

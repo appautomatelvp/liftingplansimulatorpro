@@ -159,7 +159,8 @@ export function attachNaturalQuayMacroShader(material) {
   material.userData.__naturalQuayMacroAttached = true;
   material.userData.quayUniforms = {
     uQuayWetness: { value: 0 },
-    uQuayGeologyTint: { value: { x: 1, y: 1, z: 1 } }
+    uQuayGeologyTint: { value: { x: 1, y: 1, z: 1 } },
+    uWaterfrontEdgeZ: { value: -34.0 }
   };
 
   const prevCompile = typeof material.onBeforeCompile === 'function' ? material.onBeforeCompile : null;
@@ -173,6 +174,7 @@ export function attachNaturalQuayMacroShader(material) {
     if (!shader || typeof shader.vertexShader !== 'string' || typeof shader.fragmentShader !== 'string') return;
     shader.uniforms.uQuayWetness = this.userData.quayUniforms.uQuayWetness;
     shader.uniforms.uQuayGeologyTint = this.userData.quayUniforms.uQuayGeologyTint;
+    shader.uniforms.uWaterfrontEdgeZ = this.userData.quayUniforms.uWaterfrontEdgeZ;
 
     shader.vertexShader = `varying vec2 vNaturalQuayWorldXZ;\n${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
@@ -183,6 +185,7 @@ export function attachNaturalQuayMacroShader(material) {
 varying vec2 vNaturalQuayWorldXZ;
 uniform float uQuayWetness;
 uniform vec3 uQuayGeologyTint;
+uniform float uWaterfrontEdgeZ;
 float _nqHash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float _nqNoise(vec2 p){
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);
@@ -193,6 +196,7 @@ float _nqNoise(vec2 p){
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
+  if (vNaturalQuayWorldXZ.y < uWaterfrontEdgeZ) discard;
   float _nqM18 = _nqNoise(vNaturalQuayWorldXZ / 18.0 + vec2(3.7, 9.2));
   vec2 _nqP47 = vNaturalQuayWorldXZ / 47.0;
   float _nqM47 = 0.5 + 0.5 * sin(_nqP47.x * 6.28318 + cos(_nqP47.y * 4.13) * 1.7) * cos(_nqP47.y * 6.28318 - sin(_nqP47.x * 3.71) * 1.5);

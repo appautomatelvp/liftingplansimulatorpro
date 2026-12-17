@@ -181,11 +181,13 @@ export function standardizeVehicleWheelsAndAxles(THREE, vehicleObj, {
   const invVeh = new THREE.Matrix4().copy(vehicleObj.matrixWorld).invert(), toVeh = new THREE.Matrix4(), invMesh = new THREE.Matrix4(), v = new THREE.Vector3(), tmpB = new THREE.Box3();
   const maxAxleTopY = axles.reduce((m, a) => Math.max(m, a.rawYDia * 1.12), 1.5);
 
+  const hasExtracted = Boolean(vehicleObj.userData?._extractedWheelAxles?.length);
   let adjustedVerts = 0;
   targetRoot.traverse((mesh) => {
     if (!mesh.isMesh || !mesh.geometry?.attributes?.position || mesh.userData?.isFleetWheelDetail || mesh.userData?.isSuspensionDetail) return;
-    toVeh.multiplyMatrices(invVeh, mesh.matrixWorld);
     const isIntact = Boolean(mesh.userData?.isIntactWheelAssembly && Number.isInteger(mesh.userData.axleIndex));
+    if (hasExtracted && !isIntact) return;
+    toVeh.multiplyMatrices(invVeh, mesh.matrixWorld);
     if (!isIntact && mesh.geometry.boundingBox && tmpB.copy(mesh.geometry.boundingBox).applyMatrix4(toVeh).min.y > maxAxleTopY) return;
     invMesh.copy(toVeh).invert();
     const fixedAxIdx = isIntact ? mesh.userData.axleIndex : -1, e = toVeh.elements;

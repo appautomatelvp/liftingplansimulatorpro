@@ -119,7 +119,7 @@ export function buildBoltedModularEndAndDropLink(x, y, memberId, outward, twinLo
   const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.255, twinLowerEars ? 0.42 : 0.145), yellowMat);
   dropBox.position.set(x, y, 0);
   tagMember(dropBox, memberId, deps);
-  addLugPlate(x - outward * 0.025, y + 0.22, 0, memberId, false, deps);
+  addLugPlate(x, y + 0.22, 0, memberId, false, deps);
 
   (twinLowerEars ? [0.16, -0.16] : [0]).forEach((zo, idx) => {
     const pivot = new THREE.Group();

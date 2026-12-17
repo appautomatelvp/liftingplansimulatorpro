@@ -50,15 +50,6 @@ function makeBarrierGeo(THREE) {
   ]);
 }
 
-function makeBollardAndCopingGeo(THREE) {
-  return buildColoredMergedGeometry(THREE, [
-    { geo: new THREE.BoxGeometry(12.0, 0.28, 1.1), ty: 0.14, color: 0x525b66 },
-    { geo: new THREE.CylinderGeometry(0.28, 0.34, 0.10, 12), ty: 0.33, color: 0x2b313a },
-    { geo: new THREE.CylinderGeometry(0.16, 0.20, 0.48, 12), ty: 0.62, color: 0x333a45 },
-    { geo: new THREE.CylinderGeometry(0.24, 0.20, 0.24, 12), ty: 0.92, color: 0x3b424d }
-  ]);
-}
-
 function makeDunnageStackGeo(THREE) {
   return buildColoredMergedGeometry(THREE, [
     { geo: new THREE.BoxGeometry(2.4, 0.18, 0.22), ty: 0.09, tz: -0.55, color: 0x6d4524 },
@@ -118,7 +109,7 @@ export function createPortJobsitePerimeterProps(THREE) {
     const rad = 29.5 + (localIdx % 3) * 3.8;
     const x = Math.sin(ang) * rad;
     const z = Math.cos(ang) * rad;
-    if (Math.abs(z) >= 11.2 && Math.hypot(x, z) >= 27.5) {
+    if (Math.abs(z) >= 11.2 && z >= -32.0 && Math.hypot(x, z) >= 27.5) {
       barrierCoords.push([x, z, ang + Math.PI * 0.5]);
     }
   }
@@ -126,12 +117,6 @@ export function createPortJobsitePerimeterProps(THREE) {
   const instBarriers = new THREE.InstancedMesh(barrierGeo, matProps, Math.max(1, barrierCoords.length));
   barrierCoords.forEach(([x, z, yaw], i) => stampInstance(THREE, instBarriers, i, x, 0, z, yaw, i % 2 ? 0xf3f4f6 : 0xe5e7eb));
   configureInstancedProp(instBarriers, 'QuayJerseyBarriersAndGravel');
-
-  const bollardGeo = makeBollardAndCopingGeo(THREE);
-  const bollardSpots = [-36, -24, -12, 0, 12, 24, 36].map((x) => [x, -39.0]);
-  const instBollards = new THREE.InstancedMesh(bollardGeo, matProps, bollardSpots.length);
-  bollardSpots.forEach(([x, z], i) => stampInstance(THREE, instBollards, i, x, 0, z, 0, 0xf8fafc));
-  configureInstancedProp(instBollards, 'QuayCopingAndMooringBollards');
 
   const dunnageGeo = makeDunnageStackGeo(THREE);
   const dunnageSpots = [
@@ -148,13 +133,13 @@ export function createPortJobsitePerimeterProps(THREE) {
     const a = (i / 14) * Math.PI * 2 + 0.19;
     const r = 27.6 + (i % 2) * 3.5;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (Math.abs(z) >= 10.5) coneSpots.push([x, z, a]);
+    if (Math.abs(z) >= 10.5 && z >= -32.0) coneSpots.push([x, z, a]);
   }
   const instCones = new THREE.InstancedMesh(coneGeo, matProps, Math.max(1, coneSpots.length));
   coneSpots.forEach(([x, z, yaw], i) => stampInstance(THREE, instCones, i, x, 0, z, yaw, 0xffffff));
   configureInstancedProp(instCones, 'QuaySafetyConesAndMarkers');
 
-  const instancedMeshes = [instBarriers, instBollards, instDunnage, instCones];
+  const instancedMeshes = [instBarriers, instDunnage, instCones];
   group.add(...instancedMeshes);
 
   const syncVisibility = ({ presetId = 'industrial_daylight', sceneId = 'studio', is2dCad = false, groundId = 'flat' } = {}) => {

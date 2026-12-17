@@ -530,11 +530,14 @@
             if (!isBrokenStub) {
                 pts[pts.length - 1].copy(end);
                 if (cable && !cable.broken && typeof RIG !== 'undefined' && RIG.enforceCablePolylineArcLength) {
+                    const padDrape = Math.max(0.032, simPad);
+                    const fSampler = typeof supportY === 'function' ? supportY : null;
+                    if (!physicallyTaut) GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: padDrape, resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: fSampler });
                     const roofFloor = (meta.role === 'upper' && typeof cargoRoofAtXZ === 'function')
                         ? (cargoRoofAtXZ(0.5 * (pointA.x + end.x), 0.5 * (pointA.z + end.z), simPad) || 0) : 0;
-                    const fY = Math.max(roofFloor, (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02);
-                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role, isEdgeKinked: usedConvexEdgeKink });
-                    if (!physicallyTaut) GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: Math.max(0.032, simPad), resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: typeof supportY === 'function' ? supportY : null });
+                    const fY = Math.max(roofFloor, fSampler ? Math.max(0.02, fSampler(pointA.x, pointA.z) + simPad) : 0.02);
+                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role, isEdgeKinked: usedConvexEdgeKink, preserveObstacleDrape: Boolean(pts._obstacleDraped) });
+                    if (!physicallyTaut) GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: padDrape, resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: fSampler });
                     cable.xpbdNodes = pts.map((p) => p.clone());
                     cable._liveL0 = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();

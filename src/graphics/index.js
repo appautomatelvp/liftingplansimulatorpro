@@ -52,6 +52,7 @@ export {
   sanitizeCrystalClearPortAtmosphere
 } from './PortQuayPbrGroundBuilder.js';
 export { createPortJobsitePerimeterProps } from './PortJobsitePerimeterProps.js';
+export { createPortQuayWaterfrontRig, QUAY_WATERFRONT_EDGE_Z, WATER_LEVEL_Y } from './PortQuayWaterfrontRig.js';
 export {
   syncCameraProjectionSize,
   createDualProjectionController,

@@ -1,6 +1,9 @@
-// @purpose: Chặn 0.0mm xích/cáp chùng xuyên cửa container 22U6, vách đầu Flat Rack 22P1/42P1, sàn + OOG Platform 42P0/29P0 & góc OOG 42P3 bằng bao đa khối + đoạn giữa
-const CLOSED_ISO_BOX_RE = /^(container|container_20ft_glb|iso20hc|iso40|container_40ft_glb|iso40hc|iso45hc|container10|iso53hc|reefer|reefer20|reefer40|reefer45hc|halfheight|drybulk|palletwide40|palletwide45|sideopen20|sideopen45hc|doubleend20|curtainside40|ventilated20|crate)$/i;
+// @purpose: Chặn 0.0mm xích/cáp chùng xuyên cửa 22U6, bạt vồng Open-Top 22U1/28U1, vách Flat Rack & sàn/OOG Platform 42P0
+import { computeExactOpenTopTarpLocalY } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
+
+const CLOSED_ISO_BOX_RE = /^(container|container_20ft_glb|iso20hc|iso40|container_40ft_glb|iso40hc|iso45hc|container10|iso53hc|reefer|reefer20|reefer40|reefer45hc|drybulk|palletwide40|palletwide45|sideopen20|sideopen45hc|doubleend20|curtainside40|ventilated20|crate)$/i;
 const HARDTOP_BOX_RE = /^(hardtop20|hardtop40|hardtop40hc)$/i;
+const OPENTOP_RE = /^(opentop20|opentop40|opentop40hc|halfheight)$/i;
 const FLATRACK_RE = /^(flatrack|flatrack20|flatrack40hc|flatrack45hc|flatrack20fixed|flatrack40fixed)$/i;
 const PLATFORM_RE = /^(platform|platform20)$/i;
 
@@ -33,6 +36,12 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
     return obbs;
   }
 
+  const isOpenTop = OPENTOP_RE.test(ct) || (HARDTOP_BOX_RE.test(ct) && state?.isoVariant === 'openRoof') || /^(22u1|28u1|42u1|45u1)$/i.test(String(state.isoCode || ''));
+  if (isOpenTop) {
+    obbs.push({ cx: 0, cy: 0, cz: 0, hx: L * 0.5 + p, hy: H * 0.5 + p, hz: W * 0.5 + p, noBottomPush: true, isOpenTop: true });
+    return obbs;
+  }
+
   const isFr = FLATRACK_RE.test(ct);
   const isPlat = PLATFORM_RE.test(ct);
   if (isFr || isPlat) {
@@ -43,12 +52,12 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
     obbs.push({
       cx: 0, cy: -H * 0.5 + effDeckH * 0.5, cz: 0,
       hx: L * 0.5 + p, hy: effDeckH * 0.5 + p, hz: W * 0.5 + p,
-      noBottomPush: true
+      noBottomPush: true, underDeckClamp: true
     });
     const isFixedEnd = ct === 'flatrack20fixed' || ct === 'flatrack40fixed';
     const isCollapsed = isPlat || (!isFixedEnd && state.isoVariant === 'collapsed');
     if (isFr && !isCollapsed) {
-      const wallHx = 0.145 + p;
+      const wallHx = 0.155 + p;
       [-1, 1].forEach((sx) => {
         obbs.push({
           cx: sx * (L * 0.5 - 0.145), cy: 0, cz: 0,
@@ -63,7 +72,7 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const cL = geom ? geom.cL : clamp(Number(state.oogCargoL) || L * 0.72, 1.2, 14.5);
       const cW = geom ? geom.cW : clamp(Number(state.oogCargoW) || W * 1.28, 0.9, 5.2);
-      const cH = (geom ? geom.cH : clamp(Number(state.oogCargoH) || H * 1.08, 0.6, 4.8)) + 0.09;
+      const cH = (geom ? geom.cH : clamp(Number(state.oogCargoH) || H * 1.08, 0.6, 4.8));
       const dunnageTopY = deckTopY + (geom ? geom.dunnageH : 0.12) + 0.01;
       const ox = (geom ? geom.offsetX : (Number(state.oogCargoOffsetX) || 0)) + (st === 'sliding' && phy.oogState ? phy.oogState.localPos.x : 0);
       const oz = (geom ? geom.offsetZ : (Number(state.oogCargoOffsetZ) || 0)) + (st === 'sliding' && phy.oogState ? phy.oogState.localPos.z : 0);
@@ -77,11 +86,25 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
   return obbs;
 }
 
-function ejectLocalPtFromObb(loc, obb, skin = 0.008) {
+function ejectLocalPtFromObb(loc, obb, skin = 0.008, state = null, padM = 0.032, allowDeckCatch = true) {
   const dx = obb.hx - Math.abs(loc.x - obb.cx);
   const dyTop = (obb.cy + obb.hy) - loc.y;
   const dyBot = loc.y - (obb.cy - obb.hy);
   const dz = obb.hz - Math.abs(loc.z - obb.cz);
+  if (obb.isOpenTop && state && dx > 0 && dz > 0 && loc.y >= -obb.hy + 0.10) {
+    const tarpY = computeExactOpenTopTarpLocalY(loc.x, loc.z, state, padM);
+    if (loc.y < tarpY + skin) {
+      const dyTarp = tarpY - loc.y;
+      if (dyTarp <= Math.min(dx, dz) + 0.35) { loc.y = tarpY + skin; return true; }
+      if (dx < dz) loc.x = obb.cx + (Math.sign(loc.x - obb.cx) || 1) * (obb.hx + skin);
+      else loc.z = obb.cz + (Math.sign(loc.z - obb.cz) || 1) * (obb.hz + skin);
+      return true;
+    }
+  }
+  if (obb.underDeckClamp && allowDeckCatch && dx > 0.02 && dz > 0.02 && dyTop > 0 && loc.y >= (obb.cy - obb.hy) - 1.25) {
+    loc.y = obb.cy + obb.hy + skin;
+    return true;
+  }
   if (dx <= 0 || dyTop <= 0 || dyBot <= 0 || dz <= 0) return false;
 
   // Never eject downward out the bottom of a cargo deck or OOG box sitting on deck!
@@ -116,36 +139,49 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
   const loc = new THREE.Vector3();
   const mid = new THREE.Vector3();
   const N = pts.length - 1;
+  const deckObb = obbs.find(o => o.underDeckClamp);
+  let allowDeckCatch = Boolean(deckObb);
+  if (deckObb) {
+    const locA = pts[0].clone().sub(cPos).applyQuaternion(invQ);
+    const locB = pts[N].clone().sub(cPos).applyQuaternion(invQ);
+    const minEndY = (deckObb.cy - deckObb.hy) - 0.12;
+    allowDeckCatch = locA.y >= minEndY && locB.y >= minEndY;
+  }
+  let anyPushed = false;
 
   for (let pass = 0; pass < 4; pass++) {
     for (let i = 1; i < N; i++) {
       loc.copy(pts[i]).sub(cPos).applyQuaternion(invQ);
       let pushed = false;
       for (let o = 0; o < obbs.length; o++) {
-        if (ejectLocalPtFromObb(loc, obbs[o], 0.008)) pushed = true;
+        if (ejectLocalPtFromObb(loc, obbs[o], 0.008, state, padM, allowDeckCatch)) pushed = true;
       }
-      if (pushed) pts[i].copy(loc).applyQuaternion(q).add(cPos);
+      if (pushed) { pts[i].copy(loc).applyQuaternion(q).add(cPos); anyPushed = true; }
       if (typeof floorYSampler === 'function') {
         const minY = floorYSampler(pts[i].x, pts[i].z) + Math.max(0.02, padM);
         if (pts[i].y < minY) pts[i].y = minY;
       }
     }
-    // Segment midpoint anti-chord-cut check (pushes adjacent interior nodes outward off 3D corners!)
+    // Segment sub-sample anti-chord-cut check (pushes adjacent interior nodes outward off 3D corners!)
     for (let i = 0; i < N; i++) {
-      mid.lerpVectors(pts[i], pts[i + 1], 0.5);
-      loc.copy(mid).sub(cPos).applyQuaternion(invQ);
-      const before = loc.clone();
-      let segHit = false;
-      for (let o = 0; o < obbs.length; o++) {
-        if (ejectLocalPtFromObb(loc, obbs[o], 0.010)) segHit = true;
+      for (const sFrac of [0.25, 0.5, 0.75]) {
+        mid.lerpVectors(pts[i], pts[i + 1], sFrac);
+        loc.copy(mid).sub(cPos).applyQuaternion(invQ);
+        const before = loc.clone();
+        let segHit = false;
+        for (let o = 0; o < obbs.length; o++) {
+          if (ejectLocalPtFromObb(loc, obbs[o], 0.010, state, padM, allowDeckCatch)) segHit = true;
+        }
+        if (!segHit) continue;
+        anyPushed = true;
+        const deltaW = loc.sub(before).applyQuaternion(q);
+        if (i > 0) pts[i].addScaledVector(deltaW, 0.72);
+        if (i + 1 < N) pts[i + 1].addScaledVector(deltaW, 0.72);
       }
-      if (!segHit) continue;
-      const deltaW = loc.sub(before).applyQuaternion(q);
-      if (i > 0) pts[i].addScaledVector(deltaW, 0.72);
-      if (i + 1 < N) pts[i + 1].addScaledVector(deltaW, 0.72);
     }
     if (endLockA) pts[0].copy(endLockA);
     if (endLockB) pts[N].copy(endLockB);
   }
+  pts._obstacleDraped = anyPushed;
   return pts;
 }

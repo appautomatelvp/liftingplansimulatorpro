@@ -158,7 +158,9 @@ export function applySelectiveBackfaceAndMicroShadow(THREE, root, { forceClosedP
 
     if (isoTree) return;
     const isKnownClosed = forceClosedPrimitives || obj.userData?.isClosedSolidPrimitive === true || obj.userData?.isWheelAssemblyMesh === true || obj.userData?.isSolidSealCore === true;
-    const isSolidClosed = isKnownClosed || computeSignedMeshVolume(geo) > 1e-6;
+    const sigMatObj = `${obj.name || ''} ${mats.map((m) => m?.name || '').join(' ')}`;
+    const isOpenFenderOrTrim = /fender|mudguard|mudflap|wheel_arch|arch_trim|skirt|_low_|palettematerial002/i.test(sigMatObj);
+    const isSolidClosed = isKnownClosed || (!isOpenFenderOrTrim && computeSignedMeshVolume(geo) > 1e-6);
     mats.forEach((m) => {
       if (!m) return;
       if (isDoubleSideProtected(obj, m) || !isSolidClosed) protectedMats.add(m);

@@ -115,7 +115,7 @@ export function createContainerInteriorCargoSpillController({ scene } = {}) {
       spillRoot.add(mesh);
       const vel = frame.outDir.clone().multiplyScalar((1.60 + (i % 5) * 0.48 + rand() * 1.05) * spdScale)
         .addScaledVector(frame.rightAxis, (col * 0.44 + (rand() - 0.5) * 0.85) * spdScale);
-      vel.y = 0.25 + rand() * 0.85;
+      vel.y = Math.min(-0.08, -(0.12 + rand() * 0.35));
       cartons.push({
         mesh, hx: bw * 0.5, hy: bh * 0.5, hz: bd * 0.5, halfY: bh * 0.5, sleeping: false, resting: false, vel,
         targetFaceRot,
@@ -164,8 +164,9 @@ export function createContainerInteriorCargoSpillController({ scene } = {}) {
       for (let i = 0; i < cartons.length; i++) pushBodyOutOfStaticBoxes(cartons[i], containerStaticBoxes, { floorY, gapM: 0.008 });
     }
     if (organicBulk) {
-      const liveFrame = cargoRootGroup ? resolveDoorFrameWorld(cargoRootGroup, state) : null;
-      organicBulk.step(h, { cargoQuat, liveFrame });
+      const liveFrame = cargoRootGroup ? resolveDoorFrameWorld(cargoRootGroup, state, cargoQuat) : null;
+      const liveQuat = cargoQuat || cargoRootGroup?.quaternion || null;
+      organicBulk.step(h, { cargoQuat: liveQuat, liveFrame });
     }
   };
 

@@ -63,6 +63,11 @@ function canonicalizeMaterial(THREE, m, hasUv, neutral) {
     std.needsUpdate = true;
   }
   const isOverlayOrStencil = Boolean(std.transparent || (std.alphaTest || 0) > 0 || /stencil|decal|placard|valley|mark|gasket/i.test(std.name || ''));
+  if ((std.metalness ?? 0) >= 0.70 || /chrome|bright|exhaust|alum/i.test(std.name || '')) {
+    std.envMapIntensity = Math.max(1.30, std.envMapIntensity ?? 1.0);
+    if ((std.roughness ?? 1) > 0.28) std.roughness = 0.22;
+    std.needsUpdate = true;
+  }
   if (hasUv && std.isMeshStandardMaterial && !std.emissiveMap && !std.bumpMap && !isOverlayOrStencil) {
     if (!std.map) { std.map = neutral.whiteSrgb; std.needsUpdate = true; }
     if (!std.roughnessMap) { std.roughnessMap = neutral.whiteLinear; std.needsUpdate = true; }
@@ -76,7 +81,7 @@ function materialDedupKey(m) {
   const mt = Math.round((m.metalness ?? 0) * 50);
   const hex = m.color?.getHexString?.() || 'ffffff';
   const em = m.emissive?.getHexString?.() || '000000';
-  return `${m.side}|${m.alphaTest || 0}|${hex}|${r}|${mt}|${em}|${m.map?.uuid || ''}|${m.normalMap?.uuid || ''}|${m.roughnessMap?.uuid || ''}|${m.metalnessMap?.uuid || ''}`;
+  return `${m.side}|${m.alphaTest || 0}|${hex}|${r}|${mt}|${em}|${m.map?.uuid || ''}:${m.map?.channel || 0}|${m.normalMap?.uuid || ''}|${m.roughnessMap?.uuid || ''}:${m.roughnessMap?.channel || 0}|${m.metalnessMap?.uuid || ''}:${m.metalnessMap?.channel || 0}`;
 }
 
 export function unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials = false } = {}) {
@@ -89,9 +94,11 @@ export function unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials = f
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     const geo = obj.geometry;
+    const matArr = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const usesUv1 = matArr.some((m) => /palettematerial/i.test(m?.name || '') || ['map', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'normalMap'].some((k) => m?.[k]?.channel === 1));
     if (geo?.attributes) {
       if (geo.attributes.tangent) geo.deleteAttribute('tangent');
-      if (geo.attributes.uv1) geo.deleteAttribute('uv1');
+      if (geo.attributes.uv1 && !usesUv1) geo.deleteAttribute('uv1');
       if (geo.attributes.uv2) geo.deleteAttribute('uv2');
       if (geo.attributes.position && !geo.attributes.uv) {
         geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));

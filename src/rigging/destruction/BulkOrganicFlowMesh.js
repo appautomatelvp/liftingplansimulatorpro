@@ -1,5 +1,6 @@
-// @purpose: Hệ hàng rời Bulk/Vent v7.7 tách 2 lưới độc lập 6-DOF: (1) InteriorBulkGrainMesh con của cargoRootGroup kẹp chặt lọt lòng OBB nghiêng theo trọng lực (0mm thò ra ngoài) + (2) ExteriorBulkMoundMesh chạm sàn Y=0 & dải hạt rơi nối từ ngưỡng cửa
+// @purpose: Hệ hàng rời Bulk/Vent v9.9 6-DOF chuẩn trọng lực: (1) InteriorBulkGrainMesh luôn trượt về đáy trọng lực thật uDown (0 dính trần khi lật 90°) + (2) ExteriorBulkMoundMesh chạm sàn Y=0
 import * as THREE from 'three';
+import { computeGravitySlumpBasisLocal, sampleGravityClippedGrainPoint } from './DoorClearanceAndCrushedSpillHelper.js';
 
 const IN_U = 20, IN_V = 14, OUT_R = 16, OUT_T = 28;
 export const BULK_FINE_GRAIN_RADIUS_M = 0.010;
@@ -28,7 +29,7 @@ export function createFineBulkGrainMaterial() {
     map = new THREE.CanvasTexture(cvs); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(7, 6); map.colorSpace = THREE.SRGBColorSpace;
     bumpMap = new THREE.CanvasTexture(bCvs); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.set(7, 6);
   }
-  return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.085, color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0.01, envMapIntensity: 0.24 });
+  return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.085, color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0.01, envMapIntensity: 0.24, side: THREE.DoubleSide });
 }
 
 /** Pure SI height helper kept exported for unit tests & smooth exterior 32-deg organic mound verification. */
@@ -45,14 +46,14 @@ export function evaluateOrganicBulkVertex(u, v, { L = 6.058, W = 2.438, H = 2.59
 }
 
 /** Builds Mesh 1 (6-DOF InteriorBulkGrainMesh, direct child of cargoRootGroup, strictly clamped inside OBB). */
-function buildInteriorGrainMesh({ L, W, H, doorSignX, mat }) {
+function buildInteriorGrainMesh({ L, W, H, doorSignX, mat, initGLoc = { x: 0, y: -1, z: 0 } }) {
   const minX = -L * 0.5 + 0.16, maxX = L * 0.5 - 0.10, halfW = Math.max(0.75, W * 0.5 - 0.16);
   const floorY = -H * 0.5 + 0.16, ceilY = H * 0.5 - 0.24;
   const cols = IN_U + 1, rows = IN_V + 1, count = cols * rows;
   const pos = new Float32Array(count * 3), col = new Float32Array(count * 3), uv = new Float32Array(count * 2), idx = [];
   for (let iu = 0; iu < IN_U; iu++) for (let iv = 0; iv < IN_V; iv++) {
     const a = iu * rows + iv, b = (iu + 1) * rows + iv, c = (iu + 1) * rows + (iv + 1), d = iu * rows + (iv + 1);
-    idx.push(a, b, d, b, c, d);
+    idx.push(a, d, b, b, d, c);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -62,31 +63,32 @@ function buildInteriorGrainMesh({ L, W, H, doorSignX, mat }) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'InteriorBulkGrainMesh'; mesh.receiveShadow = true; mesh.castShadow = false;
 
+  const bounds = { minX, maxX, floorY, ceilY, halfW };
   const update = (ease = 1.0, gLoc = { x: 0, y: -1, z: 0 }) => {
-    const bedH = Math.max(0.55, (ceilY - floorY) * 0.54);
+    const basis = computeGravitySlumpBasisLocal({ gLoc, ...bounds, doorSignX });
+    const spanDown = Math.max(0.4, basis.sDownMax - basis.sDownMin);
+    const bedH = Math.max(0.44, Math.min(spanDown * 0.52, 1.15));
     let p = 0, u = 0;
     for (let iu = 0; iu <= IN_U; iu++) {
-      const t = iu / IN_U; // 0 = back wall, 1 = doorway
-      const lx = doorSignX >= 0 ? (minX + t * (maxX - minX)) : (maxX - t * (maxX - minX));
+      const t = iu / IN_U;
+      const tDoor = basis.doorAtMaxU ? t : (1 - t);
       for (let iv = 0; iv <= IN_V; iv++) {
-        const vn = (iv / IN_V) * 2 - 1, lz = vn * halfW;
-        const funnel = Math.pow(t, 1.4) * (0.55 * ease) * (1 - 0.45 * vn * vn);
-        const gravSlope = (gLoc.x * (lx / (L * 0.5)) + gLoc.z * (lz / Math.max(0.5, halfW))) * 0.35;
-        const rawY = floorY + bedH * (1 - 0.2 * t - funnel) + vn * vn * 0.10 - gravSlope + smoothNoise2D(t * 3.5, vn * 2.5) * 0.025;
-        // HARD OBB CLAMP: every vertex strictly inside [floorY+0.02, ceilY-0.02] & [minX,maxX] & [-halfW,halfW]
-        pos[p] = Math.max(minX, Math.min(maxX, lx));
-        pos[p + 1] = Math.max(floorY + 0.02, Math.min(ceilY - 0.02, rawY));
-        pos[p + 2] = Math.max(-halfW, Math.min(halfW, lz));
-        const ao = 0.24 + 0.50 * Math.pow(t, 1.3);
+        const snLat = iv / IN_V, vn = snLat * 2 - 1;
+        const tDoor = basis.doorAtMaxU ? t : (1 - t);
+        const taper = Math.max(0.04, 1 - (0.35 + 0.58 * ease) * Math.pow(tDoor, 1.15));
+        const hLoc = Math.max(0.02, bedH * taper + vn * vn * 0.04 * (1 - tDoor * 0.7) + smoothNoise2D(t * 3.5, vn * 2.5) * 0.02);
+        const pt = sampleGravityClippedGrainPoint(basis, t, snLat, hLoc, bounds);
+        pos[p] = pt[0]; pos[p + 1] = pt[1]; pos[p + 2] = pt[2];
+        const ao = 0.24 + 0.50 * Math.pow(tDoor, 1.3);
         col[p] = ao; col[p + 1] = ao * 0.98; col[p + 2] = ao * 0.93;
-        uv[u] = t * 2.4; uv[u + 1] = (vn + 1) * 1.1;
+        uv[u] = t * 2.4; uv[u + 1] = snLat * 2.2;
         p += 3; u += 2;
       }
     }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.attributes.uv.needsUpdate = true;
     geo.computeVertexNormals(); geo.computeBoundingSphere();
   };
-  update(0.2);
+  update(0.2, initGLoc);
   return { mesh, update };
 }
 
@@ -142,7 +144,9 @@ export function createOrganicBulkFlowSystem({ cargoRootGroup, frame, state = {},
   const group = new THREE.Group(); group.name = 'BulkOrganicFlowSystem';
 
   // Mesh 1: 6-DOF interior grain bed attached directly to cargoRootGroup (strictly inside OBB!)
-  const interior = buildInteriorGrainMesh({ L, W, H, doorSignX: frame.doorSignX, mat });
+  const initQ = cargoRootGroup?.quaternion;
+  if (initQ) { _invQ.copy(initQ).invert(); _locDown.set(0, -1, 0).applyQuaternion(_invQ); } else _locDown.set(0, -1, 0);
+  const interior = buildInteriorGrainMesh({ L, W, H, doorSignX: frame.doorSignX, mat, initGLoc: { x: _locDown.x, y: _locDown.y, z: _locDown.z } });
   if (cargoRootGroup) cargoRootGroup.add(interior.mesh);
   else group.add(interior.mesh);
 
@@ -165,14 +169,16 @@ export function createOrganicBulkFlowSystem({ cargoRootGroup, frame, state = {},
   }));
 
   let elapsed = 0, lastEase = 0.2;
+  const prevG = new THREE.Vector3(0, -1, 0);
   const step = (h, { cargoQuat = null, liveFrame = null } = {}) => {
     elapsed += h;
     const ease = 1 - Math.pow(1 - Math.min(1.0, elapsed / 2.0), 2.0);
     const f = liveFrame || frame;
-    if (cargoQuat) { _invQ.set(cargoQuat.x, cargoQuat.y, cargoQuat.z, cargoQuat.w).invert(); _locDown.set(0, -1, 0).applyQuaternion(_invQ); }
+    const qUse = cargoQuat || cargoRootGroup?.quaternion;
+    if (qUse) { _invQ.set(qUse.x, qUse.y, qUse.z, qUse.w).invert(); _locDown.set(0, -1, 0).applyQuaternion(_invQ); }
     else _locDown.set(0, -1, 0);
-    if (Math.abs(ease - lastEase) > 0.008 || elapsed < 2.2) {
-      lastEase = ease;
+    if (Math.abs(ease - lastEase) > 0.008 || elapsed < 2.2 || prevG.distanceToSquared(_locDown) > 1e-4) {
+      lastEase = ease; prevG.copy(_locDown);
       interior.update(ease, _locDown);
       exterior.update(ease);
       exterior.mesh.position.set(f.doorCenter.x + f.outDir.x * 0.78, 0, f.doorCenter.z + f.outDir.z * 0.78);

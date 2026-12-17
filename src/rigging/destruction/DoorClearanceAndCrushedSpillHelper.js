@@ -60,6 +60,79 @@ export function evaluateGravityDoorSelection({ cargoRootGroup, cargoQuat = null,
 }
 
 /**
+ * Computes orthonormal gravity-aligned local basis { uDown, axisU, axisV, sDownMin, sDownMax, doorAtMaxU }
+ * so interior bulk grain always rests on the TRUE WORLD GRAVITY BOTTOM at any 6-DOF container tilt/roll.
+ */
+export function computeGravitySlumpBasisLocal({
+  gLoc = { x: 0, y: -1, z: 0 },
+  minX = -2.8, maxX = 2.8, floorY = 0.02, ceilY = 2.35, halfW = 1.08, doorSignX = 1
+} = {}) {
+  let gx = Number(gLoc?.x) || 0, gy = Number(gLoc?.y), gz = Number(gLoc?.z) || 0;
+  if (!Number.isFinite(gy)) gy = -1;
+  const gLen = Math.hypot(gx, gy, gz);
+  if (gLen > 1e-5) { gx /= gLen; gy /= gLen; gz /= gLen; } else { gx = 0; gy = -1; gz = 0; }
+  const uDown = { x: gx, y: gy, z: gz };
+
+  const dSign = doorSignX >= 0 ? 1 : -1;
+  let ux = (1 - gx * gx) * dSign, uy = (-gx * gy) * dSign, uz = (-gx * gz) * dSign;
+  let uLen = Math.hypot(ux, uy, uz);
+  if (uLen < 0.15) { ux = -gz * gx; uy = -gz * gy; uz = 1 - gz * gz; uLen = Math.hypot(ux, uy, uz); }
+  ux /= Math.max(1e-5, uLen); uy /= Math.max(1e-5, uLen); uz /= Math.max(1e-5, uLen);
+  const axisU = { x: ux, y: uy, z: uz };
+
+  const vx = gy * uz - gz * uy, vy = gz * ux - gx * uz, vz = gx * uy - gy * ux;
+  const vLen = Math.max(1e-5, Math.hypot(vx, vy, vz));
+  const axisV = { x: vx / vLen, y: vy / vLen, z: vz / vLen };
+
+  let sDownMin = Infinity, sDownMax = -Infinity;
+  for (const cx of [minX, maxX]) for (const cy of [floorY, ceilY]) for (const cz of [-halfW, halfW]) {
+    const sd = cx * gx + cy * gy + cz * gz;
+    if (sd < sDownMin) sDownMin = sd; if (sd > sDownMax) sDownMax = sd;
+  }
+  return { uDown, axisU, axisV, sDownMin, sDownMax, doorAtMaxU: (dSign * ux) >= 0 };
+}
+
+/** Clips grain surface vertex at gravity plane `p·uDown = sDownMax - localH` strictly inside container inner OBB. */
+export function sampleGravityClippedGrainPoint(basis, tDoor, snLat, localH, b) {
+  const { uDown, axisU, axisV, sDownMax } = basis;
+  const sd = sDownMax - Math.max(0.02, localH);
+  const xMin = b.minX + 0.02, xMax = b.maxX - 0.02, yMin = b.floorY + 0.02, yMax = b.ceilY - 0.02, zMax = b.halfW - 0.02;
+  const corners = [[xMin, yMin, -zMax], [xMax, yMin, -zMax], [xMax, yMax, -zMax], [xMin, yMax, -zMax], [xMin, yMin, zMax], [xMax, yMin, zMax], [xMax, yMax, zMax], [xMin, yMax, zMax]];
+  const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  let suLo = Infinity, suHi = -Infinity;
+  for (const [ia, ib] of edges) {
+    const va = corners[ia], vb = corners[ib];
+    const da = va[0] * uDown.x + va[1] * uDown.y + va[2] * uDown.z - sd;
+    const db = vb[0] * uDown.x + vb[1] * uDown.y + vb[2] * uDown.z - sd;
+    if ((da >= -1e-4 && db <= 1e-4) || (da <= 1e-4 && db >= -1e-4)) {
+      const den = da - db;
+      const t = Math.abs(den) > 1e-6 ? Math.max(0, Math.min(1, da / den)) : 0.5;
+      const px = va[0] + (vb[0] - va[0]) * t, py = va[1] + (vb[1] - va[1]) * t, pz = va[2] + (vb[2] - va[2]) * t;
+      const su = px * axisU.x + py * axisU.y + pz * axisU.z;
+      if (su < suLo) suLo = su; if (su > suHi) suHi = su;
+    }
+  }
+  if (!Number.isFinite(suLo)) { suLo = -1.0; suHi = 1.0; }
+  const su = suLo + Math.max(0, Math.min(1, tDoor)) * Math.max(0.02, suHi - suLo);
+  const bx = su * axisU.x + sd * uDown.x, by = su * axisU.y + sd * uDown.y, bz = su * axisU.z + sd * uDown.z;
+
+  let svLo = -Infinity, svHi = Infinity;
+  const clipSlab = (o, dir, lo, hi) => {
+    if (Math.abs(dir) < 1e-6) return;
+    const t0 = (lo - o) / dir, t1 = (hi - o) / dir;
+    svLo = Math.max(svLo, Math.min(t0, t1)); svHi = Math.min(svHi, Math.max(t0, t1));
+  };
+  clipSlab(bx, axisV.x, xMin, xMax); clipSlab(by, axisV.y, yMin, yMax); clipSlab(bz, axisV.z, -zMax, zMax);
+  if (svLo > svHi) { const m = 0.5 * (svLo + svHi); svLo = m; svHi = m; }
+  const sv = svLo + Math.max(0, Math.min(1, snLat)) * (svHi - svLo);
+  return [
+    Math.max(xMin, Math.min(xMax, bx + sv * axisV.x)),
+    Math.max(yMin, Math.min(yMax, by + sv * axisV.y)),
+    Math.max(-zMax, Math.min(zMax, bz + sv * axisV.z))
+  ];
+}
+
+/**
  * Measures real floor-blocking state at the doorway:
  * - Blocked when the door leaves are pinned below ~28 deg against ground or tilted straight down on floor.
  * - Unblocked once the container is hoisted / rotated clear so doors swing >= 28 deg with >= 0.36m clearance.

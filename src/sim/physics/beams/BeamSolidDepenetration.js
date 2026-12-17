@@ -139,7 +139,8 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     const isStsCable = state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') === 'cable';
     const isLbDirectTop = state.beamType === 'lifting_beam' && (state.liftingBeamTopMode || 'bridle2') === 'direct_hook';
     const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
-    if (uppersSlack && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > effSeatY && b.x.y < effSeatY + 0.45) {
+    const isMultiTier = (Number(b.tier) || 0) > 0 || /^(inline4|inline8|spatial8|cascaded)$/i.test(String(state.beamType || ''));
+    if (uppersSlack && !isMultiTier && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > effSeatY && b.x.y < effSeatY + 0.75) {
         b.x.y = effSeatY;
         if (b.v && b.v.y > 0) b.v.y = 0;
     }

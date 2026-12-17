@@ -22,6 +22,7 @@ const GRID_FRAGMENT_SHADER = `
   uniform float uFadeStart;
   uniform float uFadeEnd;
   uniform float uOpacity;
+  uniform float uWaterfrontEdgeZ;
   uniform vec3 uCellColor;
   uniform vec3 uSectionColor;
   uniform vec3 uAxisColor;
@@ -41,6 +42,7 @@ const GRID_FRAGMENT_SHADER = `
   }
 
   void main() {
+    if (vWorldXZ.y < uWaterfrontEdgeZ) discard;
     float gMinor = gridLine(vWorldXZ, uCellSize, 0.60);
     float gMajor = gridLine(vWorldXZ, uSectionSize, 0.92);
     float gAxis  = axisLine(vWorldXZ, 1.05);
@@ -68,6 +70,7 @@ export function createTechGridFloor(THREE, options = {}) {
       uFadeStart: { value: Number(options.fadeStart) || 22.0 },
       uFadeEnd: { value: Number(options.fadeEnd) || 62.0 },
       uOpacity: { value: initTheme.opacity },
+      uWaterfrontEdgeZ: { value: (options.theme || 'quay') === 'quay' ? -34.0 : -99999.0 },
       uCellColor: { value: new THREE.Color(initTheme.cellColor) },
       uSectionColor: { value: new THREE.Color(initTheme.sectionColor) },
       uAxisColor: { value: new THREE.Color(initTheme.axisColor) }
@@ -99,6 +102,7 @@ export function createTechGridFloor(THREE, options = {}) {
   let overlayState = { is2dCad: false, showRuler: false };
 
   const applyOverlayOpacity = () => {
+    mat.uniforms.uWaterfrontEdgeZ.value = (currentTheme === 'quay' && !overlayState.is2dCad) ? -34.0 : -99999.0;
     mat.uniforms.uOpacity.value = resolveTechGrid3DOpacity({
       themeKey: currentTheme, is2dCad: overlayState.is2dCad, showRuler: overlayState.showRuler
     });

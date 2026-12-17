@@ -9,7 +9,7 @@ import {
 import { standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
 import { partitionVehicleWheelsAndChassis, mountVisibleSuspensionHardware } from './SuspensionBellowsAndLeafRig.js';
 import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
-import { conformVehicleFendersToTireEnvelope, alignTrailerBolsterTopFlushToCargoSeat } from './TrailerFenderAndFlushBolsterAligner.js';
+import { conformVehicleFendersToTireEnvelope, alignTrailerBolsterTopFlushToCargoSeat, mountFlushSteelBolsterCrossbeams } from './TrailerFenderAndFlushBolsterAligner.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
@@ -53,7 +53,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     toRoot.multiplyMatrices(invRoot, m.matrixWorld);
     box.copy(m.geometry.boundingBox).applyMatrix4(toRoot);
     const matNm = String(Array.isArray(m.material) ? m.material[0]?.name : m.material?.name || '');
-    if (Number.isFinite(box.min.y) && !/decal/i.test(`${m.name || ''} ${matNm}`)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
+    if (Number.isFinite(box.min.y) && !/decal|mudflap|chock|rubber_weathered|landing/i.test(`${m.name || ''} ${matNm}`)) minSprungLocalY = Math.min(minSprungLocalY, box.min.y);
     if (Number.isFinite(box.min.z)) maxSprungExtentZ = Math.max(maxSprungExtentZ, Math.abs(box.min.z), Math.abs(box.max.z));
     if (Number.isFinite(box.min.x)) maxSprungExtentX = Math.max(maxSprungExtentX, Math.abs(box.min.x), Math.abs(box.max.x));
     if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(m);
@@ -80,7 +80,7 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     vehicleRoot: trailerObj, chassisSprungGroup, axles: enrichedAxles, uniformScale: 1.0, deckY: effDeckY, kind: 'trailer'
   });
   alignTrailerBolsterTopFlushToCargoSeat(THREE, {
-    trailerObj, chassisSprungGroup, trailerSpec: opts.trailerSpec || null, targetSeatY: opts.baseSupportY
+    trailerObj, chassisSprungGroup, trailerSpec: opts.trailerSpec || null, targetSeatY: opts.baseSupportY, axles: enrichedAxles
   });
   const suspensionHardware = mountVisibleSuspensionHardware(THREE, {
     wheelsAxlesGroup,
@@ -124,11 +124,14 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   };
 
   const bindTwistlockNodes = (nodes = []) => {
-    // Weld any external twistlock groups rigidly onto chassisSprungGroup (0.000mm relative drift under heave/pitch/roll)
-    for (const n of (Array.isArray(nodes) ? nodes : [])) {
+    const list = Array.isArray(nodes) ? nodes : [];
+    for (const n of list) {
       if (!n || isDescendantOfSprung(n)) continue;
       if (typeof chassisSprungGroup.attach === 'function') chassisSprungGroup.attach(n);
       else chassisSprungGroup.add(n);
+    }
+    if ((Number(opts.trailerSpec?.twCount) || 0) >= 4 && opts.trailerSpec?.id !== 'CONTAINER_TIPPER_40FT') {
+      mountFlushSteelBolsterCrossbeams(THREE, { chassisSprungGroup, targetSeatY: opts.baseSupportY, twistlockNodes: list });
     }
   };
 

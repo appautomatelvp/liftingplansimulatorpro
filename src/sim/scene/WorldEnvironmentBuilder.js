@@ -135,6 +135,17 @@ export function buildWorld(deps) {
       groundId: state.groundId || 'flat'
     });
   }
+  if (typeof window !== 'undefined' && GFX?.createPortQuayWaterfrontRig && scene) {
+    if (!window._portQuayWaterfrontRig) {
+      window._portQuayWaterfrontRig = GFX.createPortQuayWaterfrontRig(THREE);
+      scene.add(window._portQuayWaterfrontRig.group);
+    }
+    window._quayFloorMaterial = floorMesh?.material || window._quayFloorMaterial || null;
+    window._portQuayWaterfrontRig.syncVisibility({
+      presetId: activePresetId, sceneId: state.sceneId, is2dCad: Boolean(deps.camera?.isOrthographicCamera),
+      groundId: state.groundId || 'flat', floorMaterial: window._quayFloorMaterial
+    });
+  }
 
   // Clear any previous dressing — keep ONLY flat-ground CAD engineering reference lines (zero buildings/ships/containers!)
   while (envDressing.children.length) envDressing.remove(envDressing.children[0]);

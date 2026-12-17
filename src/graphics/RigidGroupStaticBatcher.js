@@ -57,6 +57,7 @@ function prepareCompatibleNonIndexed(THREE, geo, matrix) {
   clean.setAttribute('position', base.attributes.position);
   if (base.attributes.normal) clean.setAttribute('normal', base.attributes.normal);
   if (base.attributes.uv) clean.setAttribute('uv', base.attributes.uv);
+  if (base.attributes.uv1) clean.setAttribute('uv1', base.attributes.uv1);
   base.dispose();
   clean.applyMatrix4(matrix);
   return clean;
@@ -86,7 +87,7 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
     if (!isStaticBatchCandidate(child, excludeSet, allowWheelTrim, allowStaticVehicleParts)) continue;
     child.updateMatrix();
     const zone = resolveStructuralBatchZone(child);
-    const bKey = `${zone}|${child.geometry.attributes.uv ? 1 : 0}`;
+    const bKey = `${zone}|${child.geometry.attributes.uv ? 1 : 0}|${child.geometry.attributes.uv1 ? 1 : 0}`;
     let matBuckets = buckets.get(child.material);
     if (!matBuckets) {
       matBuckets = new Map();
@@ -198,7 +199,7 @@ export function batchWheelAndSuspensionGroups(THREE, { wheelsGroup = null, chass
       if (!m?.isMesh || !m.visible || excludeSet.has(m) || m.isInstancedMesh || Array.isArray(m.material) || !m.material || !m.geometry?.attributes?.position) continue;
       m.updateMatrix();
       const ud = m.userData || {};
-      const wKey = `${ud.axleIndex ?? 'na'}|${ud.wheelSide || 'C'}|${ud.wheelPartRole || 'part'}|${ud.isCoaxialRim === false ? 0 : 1}|${m.geometry.attributes.uv ? 1 : 0}`;
+      const wKey = `${ud.axleIndex ?? 'na'}|${ud.wheelSide || 'C'}|${ud.wheelPartRole || 'part'}|${ud.isCoaxialRim === false ? 0 : 1}|${m.geometry.attributes.uv ? 1 : 0}|${m.geometry.attributes.uv1 ? 1 : 0}`;
       let matMap = wBuckets.get(m.material);
       if (!matMap) { matMap = new Map(); wBuckets.set(m.material, matMap); }
       let arr = matMap.get(wKey);

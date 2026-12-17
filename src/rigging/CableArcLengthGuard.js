@@ -126,7 +126,7 @@ function buildExactCatenaryInto(pts, pointA, pointB, targetLen, floorY = 0.02) {
  * - Taut (chord >= 0.995 * L0): straightens runaway zigzags to <= 1.012 * L0
  * - Slack (chord < 0.995 * L0): guarantees arc in [0.988 * L0, 1.012 * L0], lateralBulge <= 0.045 * L0 & midY < chordMidY
  */
-export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { isTaut = false, floorY = 0.02, role = 'leg', isEdgeKinked = false } = {}) {
+export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { isTaut = false, floorY = 0.02, role = 'leg', isEdgeKinked = false, preserveObstacleDrape = false } = {}) {
   if (!Array.isArray(pts) || pts.length < 2 || !pointA || !pointB) return 0;
   const n = pts.length - 1;
   pts[0].copy(pointA);
@@ -149,14 +149,15 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
   const avgY = 0.5 * (pointA.y + pointB.y);
   const midY = pts[Math.floor(n * 0.5)].y;
   const maxLat = measureMaxLateralBulge(pts, pointA, pointB);
-  const badSag = midY >= avgY - 0.002 && avgY > floorY + 0.04;
-  const badBalloon = maxLat > L0 * 0.045;
+  const badSag = !preserveObstacleDrape && midY >= avgY - 0.002 && avgY > floorY + 0.04;
+  const badBalloon = !preserveObstacleDrape && maxLat > L0 * 0.045;
 
-  if (badSag || badBalloon || arc < L0 * 0.92 || arc > L0 * 1.045) {
+  if (badSag || badBalloon || (!preserveObstacleDrape && (arc < L0 * 0.92 || arc > L0 * 1.045))) {
     const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
     return buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
   }
-  if (arc > L0 * 1.010 || arc < L0 * 0.988) {
+  if (preserveObstacleDrape && arc <= L0 * 1.015) return arc;
+  if (arc > L0 * 1.010 || (!preserveObstacleDrape && arc < L0 * 0.988)) {
     if (n + 1 > _arcCap) {
       _arcCap = Math.max(_arcCap * 2, n + 1);
       _devX = new Float64Array(_arcCap); _devY = new Float64Array(_arcCap); _devZ = new Float64Array(_arcCap);
@@ -170,14 +171,14 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
       chZ[i] = pointA.z + (pointB.z - pointA.z) * t;
       devX[i] = pts[i].x - chX[i]; devY[i] = pts[i].y - chY[i]; devZ[i] = pts[i].z - chZ[i];
     }
-    let lo = 0.4, hi = 2.2;
+    let lo = preserveObstacleDrape ? 0.25 : 0.4, hi = preserveObstacleDrape ? 1.0 : 2.2;
     for (let iter = 0; iter < 12; iter++) {
       const s = 0.5 * (lo + hi);
       for (let i = 1; i < n; i++) pts[i].set(chX[i] + devX[i] * s, Math.max(floorY, chY[i] + devY[i] * s), chZ[i] + devZ[i] * s);
       if (measurePolylineArc(pts) < L0 * 0.999) lo = s; else hi = s;
     }
     arc = measurePolylineArc(pts);
-    if (arc < L0 * 0.988 || arc > L0 * 1.010) {
+    if (!preserveObstacleDrape && (arc < L0 * 0.988 || arc > L0 * 1.010)) {
       const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
       arc = buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
     }

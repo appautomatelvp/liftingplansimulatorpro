@@ -1,5 +1,6 @@
-// @purpose: Khóa bề mặt 0mm bay (cấm đè cửa sau 4 khoang + IoT Bay L1 + IMDG +4.5mm, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 Tank_Vessel ISO Tank — 0 thanh giá đỡ tự chế!)
+// @purpose: Khóa bề mặt 0mm bay (cấm đè cửa sau & IoT Bay L1, dán trực tiếp thân trụ 24×8 & chỏm cầu 12×12 ISO Tank — né vòng inox & gỡ tấm đen!)
 import { raycastSurfaceSnap5Point, conformDecalToCylinder, projectDecalOntoDomedSurface } from './CurvedSurfaceDecalHelper.js';
+import { stripIsoTankBakedPlacardPlates, collectIsoTankRingAndPostBands, pickClearTankBayX } from './IsoTankDecalBayResolver.js';
 export { raycastSurfaceSnap5Point, conformDecalToCylinder, projectDecalOntoDomedSurface };
 export function aabbIntersects2D(a, b, pad = 0) {
   if (!a || !b) return false;
@@ -19,7 +20,7 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
   const invRoot = new THREE.Matrix4().copy(surfaceRoot.matrixWorld).invert();
   const toRoot = new THREE.Matrix4();
   let vesselBox = null, claddingBox = null, frameBox = null, ladderBox = null;
-  const vesselMeshes = [], claddingMeshes = [], frameMeshes = [];
+  const vesselMeshes = [], claddingMeshes = [], frameMeshes = [], fittingDarkMeshes = [];
 
   surfaceRoot.traverse((m) => {
     if (!m.isMesh || !m.geometry) return;
@@ -52,6 +53,8 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
       frameMeshes.push(m);
     } else if (/tank_fittings/i.test(parentName) && /galv_steel/i.test(matName)) {
       ladderBox = ladderBox ? ladderBox.union(mb) : mb.clone();
+    } else if (/tank_fittings/i.test(parentName) && /dark_steel/i.test(matName)) {
+      fittingDarkMeshes.push(m);
     }
   });
 
@@ -62,6 +65,11 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
   const vesselHalfL = shellBox ? Math.max(Math.abs(shellBox.min.x), Math.abs(shellBox.max.x)) : fallback.vesselHalfL;
   const fMin = frameBox ? frameBox.min : new THREE.Vector3(-L * 0.5, yOff, -W * 0.5);
   const fMax = frameBox ? frameBox.max : new THREE.Vector3(L * 0.5, H + yOff, W * 0.5);
+  const frameHalfL = +Math.max(Math.abs(fMin.x), Math.abs(fMax.x)).toFixed(4);
+  const frameHalfW = +Math.min(1.219, Math.max(Math.abs(fMin.z), Math.abs(fMax.z))).toFixed(4);
+  const frameBounds = { frameHalfL, frameHalfW, frameMinY: +fMin.y.toFixed(4), frameMaxY: +fMax.y.toFixed(4) };
+  for (const fm of fittingDarkMeshes) stripIsoTankBakedPlacardPlates(THREE, fm, invRoot, frameBounds);
+  const blockedSideXBands = collectIsoTankRingAndPostBands(THREE, vesselMeshes, frameMeshes, invRoot, { radiusM, frameHalfL, midY: vCenter.y });
   const lad = ladderBox
     ? { xMin: Math.max(fMax.x - 0.45, ladderBox.min.x), xMax: fMax.x + 0.04, yMin: ladderBox.min.y, yMax: ladderBox.max.y, zMin: Math.max(-0.35, ladderBox.min.z), zMax: Math.min(1.08, ladderBox.max.z) }
     : fallback.ladderBBox;
@@ -71,11 +79,8 @@ export function measureIsoTankGeometry(THREE, surfaceRoot, { L = 6.058, W = 2.43
     cylLengthM: +Math.max(2.6, vSize.x - radiusM * 0.9).toFixed(4),
     vesselCenter: { x: +vCenter.x.toFixed(4), y: +vCenter.y.toFixed(4), z: +vCenter.z.toFixed(4) },
     vesselHalfL: +vesselHalfL.toFixed(4),
-    frameHalfL: +Math.max(Math.abs(fMin.x), Math.abs(fMax.x)).toFixed(4),
-    frameHalfW: +Math.min(1.219, Math.max(Math.abs(fMin.z), Math.abs(fMax.z))).toFixed(4),
-    frameMinY: +fMin.y.toFixed(4),
-    frameMaxY: +fMax.y.toFixed(4),
-    vesselMeshes, claddingMeshes: claddingMeshes.length ? claddingMeshes : vesselMeshes, frameMeshes, ladderBBox: lad
+    ...frameBounds,
+    vesselMeshes, claddingMeshes: claddingMeshes.length ? claddingMeshes : vesselMeshes, frameMeshes, blockedSideXBands, ladderBBox: lad
   };
 }
 
@@ -153,12 +158,13 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
     const plateY = tankGeo.frameMinY + (isAcep ? 0.225 : 0.145);
     return { pos: [fL + 0.0025, plateY, plateZ], normal: [1, 0, 0], scale: isCsc ? 0.72 : (isAcep ? 0.80 : 0.85), snapToFrameBeam: true };
   }
-  // 3. ALL Side Decals (±Z): wrap conformally (24x8) DIRECTLY onto open unobstructed Tank_Vessel barrel bay (clear of center vertical frame post at x=0!)
+  // 3. Side Decals (±Z): wrap conformally (24x8) DIRECTLY onto unobstructed Tank_Vessel barrel bay (0% stainless ring overlap!)
   if (Math.abs(nz) > 0.7) {
     const signZ = nz >= 0 ? 1 : -1;
     const isOrange = item.id.includes('orange_panel');
     const isSub = /foodstuffs|elevated_temperature|marine_pollutant/i.test(item.id);
-    const xPos = isOrange ? 0.94 : (isSub ? -0.68 : 0.58);
+    const role = isOrange ? 'orange' : (isSub ? 'sub' : 'primary');
+    const xPos = pickClearTankBayX({ role, tankGeo, widthM: isOrange ? 0.34 : 0.32 });
     return {
       pos: [xPos, midY, vZ + signZ * (R + 0.0025)],
       normal: [0, 0, signZ],
@@ -190,7 +196,6 @@ export function resolveIsoTankPlacement({ item, slot, tankGeo }) {
 export const buildIsoTankPlacardRacks = () => null;
 export const attachTankMountingBracket = () => null;
 
-/** Single Source of Truth: inspects baked GLB markings to prevent duplicate markings & front-wall text overlaps. */
 export function inspectBakedContainerMarkings(surfaceRoot) {
   const res = { hasBakedHcTri: false, hasBakedHcTape: false, hasBakedEmptyLift: false, hasBakedFrontStencil: false, hiddenLegacyCsc: 0, liftedValleyMeshes: 0 };
   if (!surfaceRoot) return res;
@@ -222,25 +227,18 @@ export function inspectBakedContainerMarkings(surfaceRoot) {
   });
   return res;
 }
-/** Filters out duplicate & overlapping placements. */
 export function filterDeduplicatedPlacements(placements = [], bakedInfo = {}) {
   const seen = new Set(), faceRects = new Map();
   return placements.filter((p) => {
-    const id = p?.item?.id || '', face = p?.slot?.face || '';
-    const isFront = face === '-X' || (p?.slot?.normal?.[0] ?? 0) < -0.75;
-    if (bakedInfo.hasBakedEmptyLift && id === 'decal_forklift_empty_only') return false;
-    if (bakedInfo.hasBakedHcTri && id === 'decal_high_cube_29m' && (face === '+Z' || face === '-Z')) return false;
-    if (bakedInfo.hasBakedHcTape && id === 'decal_high_cube_tape' && (face === '+Z' || face === '-Z')) return false;
-    if (bakedInfo.hasBakedFrontStencil && isFront && !/imdg|orange_panel|csc/i.test(id)) return false;
+    const id = p?.item?.id || '', face = p?.slot?.face || '', isFront = face === '-X' || (p?.slot?.normal?.[0] ?? 0) < -0.75;
+    if ((bakedInfo.hasBakedEmptyLift && id === 'decal_forklift_empty_only') || (bakedInfo.hasBakedHcTri && id === 'decal_high_cube_29m' && (face === '+Z' || face === '-Z')) || (bakedInfo.hasBakedHcTape && id === 'decal_high_cube_tape' && (face === '+Z' || face === '-Z')) || (bakedInfo.hasBakedFrontStencil && isFront && !/imdg|orange_panel|csc/i.test(id))) return false;
     const key = `${id}|${p?.slot?.slotId || face}`;
     if (seen.has(key)) return false;
     const pos = p?.slot?.pos;
     if (Array.isArray(pos) && pos.length >= 3) {
-      const faceKey = face || `${Math.round(p?.slot?.normal?.[0] || 0)},${Math.round(p?.slot?.normal?.[2] || 0)}`;
-      const u = Math.abs(p?.slot?.normal?.[0] || 0) > 0.7 ? pos[2] : pos[0];
+      const faceKey = face || `${Math.round(p?.slot?.normal?.[0] || 0)},${Math.round(p?.slot?.normal?.[2] || 0)}`, u = Math.abs(p?.slot?.normal?.[0] || 0) > 0.7 ? pos[2] : pos[0];
       const hw = (Number(p?.item?.dimensions_m?.width_m) || 0.25) * 0.5, hh = (Number(p?.item?.dimensions_m?.height_m) || 0.25) * 0.5;
-      const rect = { zMin: u - hw, zMax: u + hw, yMin: pos[1] - hh, yMax: pos[1] + hh };
-      const prev = faceRects.get(faceKey) || [];
+      const rect = { zMin: u - hw, zMax: u + hw, yMin: pos[1] - hh, yMax: pos[1] + hh }, prev = faceRects.get(faceKey) || [];
       if (prev.some((r) => aabbIntersects2D(rect, r, 0.015))) return false;
       prev.push(rect); faceRects.set(faceKey, prev);
     }
