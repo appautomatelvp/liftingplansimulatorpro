@@ -103,7 +103,7 @@ export function buildWorld(deps) {
   const prevGeo = floorMesh.geometry;
   floorMesh.geometry = createCircularGroundGeometry(560, state.groundId, deps);
   if (GFX && GFX.applyGroundHorizonFade) {
-    GFX.applyGroundHorizonFade(floorMesh.material, 130, 490);
+    GFX.applyGroundHorizonFade(floorMesh.material, 110, 240);
   }
   floorMesh.rotation.x = 0;
   prevGeo.dispose();
@@ -145,6 +145,7 @@ export function buildWorld(deps) {
       presetId: activePresetId, sceneId: state.sceneId, is2dCad: Boolean(deps.camera?.isOrthographicCamera),
       groundId: state.groundId || 'flat', floorMaterial: window._quayFloorMaterial
     });
+    window._portQuayWaterfrontRig.update?.(0, { envManager: deps.envManager || null, scene });
   }
 
   // Clear any previous dressing — keep ONLY flat-ground CAD engineering reference lines (zero buildings/ships/containers!)

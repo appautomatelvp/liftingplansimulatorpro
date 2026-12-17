@@ -208,8 +208,8 @@ export function createDemoDirector({
       sceneActions.stepTransitions?.(dt); traitRunner.step(dt, NaN); overlaySched.step(dt);
       const act1End = activeChapters[1]?.tSec || 16.5;
       if (currentChapterIdx === 0 && t < act1End) {
-        timeLapseAccum += dt;
-        if (timeLapseAccum >= 0.15) { timeLapseAccum = 0; sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager); }
+        timeLapseAccum = 0;
+        sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
       if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);

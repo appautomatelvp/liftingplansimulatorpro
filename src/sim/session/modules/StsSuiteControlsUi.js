@@ -1,8 +1,9 @@
 // @purpose: Giao diện mở rộng chọn đủ 6 dòng thiết bị QC/STS, thanh trượt Tandem Gap (120-1600mm), Xoay Móc Ramshorn 360°, Flippers & Twistlock trong /app/
 import {
   STS_SUITE_FAMILIES, STS_SUITE_MODES, STS_SUITE_SPECS,
-  computeStsTargets, normalizeStsFleet
+  normalizeStsFleet
 } from '../../../core/sts/StsSuiteSpecs.js';
+import { resolveCanonicalStsTwinState } from '../../../core/sts/StsTwinCargoSyncHelper.js';
 
 export function syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, refreshUi) {
   if (!stsPanel || typeof document === 'undefined') return;
@@ -55,7 +56,13 @@ export function syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, refres
 
     const applyUpdate = () => {
       const nextFleet = normalizeStsFleet(famSel.value);
-      const t = computeStsTargets(nextFleet, modeSel.value, state.stsTwinGapM, state.stsTandemGapM);
+      const nextMode = String(modeSel.value || '');
+      const sync = resolveCanonicalStsTwinState({
+        fleetRaw: nextFleet, modeRaw: nextMode, stsTwinLift: nextMode.startsWith('2x20ft'),
+        transportMode: state.transportMode, stsTwinGapM: state.stsTwinGapM, stsTandemGapM: state.stsTandemGapM
+      });
+      const t = sync.targets;
+      const twinChanged = Boolean(state.stsTwinLift) !== t.isTwin;
       state.stsFleetFamily = nextFleet;
       state.stsIsoMode = t.effMode;
       state.stsSizeFt = t.sizeFt;
@@ -71,6 +78,10 @@ export function syncStsSuiteControlsUi(stsPanel, state, isoTargets, deps, refres
         state.gear.beam.widthM = 2.259;
         state.gear.beam.weightT = t.tareT;
         state.gear.beam.swlT = t.swlT;
+      }
+      if (state.beamType === 'container_spreader' && (twinChanged || t.isTwin || state.stsSizeLinked !== false)) {
+        state.L = sync.cargoEnvelopeL;
+        deps.rebuildCargoAndRig?.(false);
       }
       deps.rebuildSpreaderVisuals?.();
       deps.seatStsSpreaderToCargo?.();

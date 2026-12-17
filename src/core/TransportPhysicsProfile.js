@@ -62,9 +62,11 @@ export function resolveTrailerRealMassKg(trailer) {
   if (id.includes('DRY_VAN') || id.includes('REEFER') || id.includes('WALKING_FLOOR')) return 8400;
   if (id.includes('FLATBED') || id.includes('DROPSIDE') || id.includes('STEEL_COIL') || id.includes('CURTAINSIDER') || id.includes('WING_VAN')) return 7600;
   if (id.includes('TANKER_') || id.includes('DUMP') || id.includes('HOPPER') || id.includes('LOGGING')) return 7400;
-  if (id.includes('SKELETON_20FT') || id.includes('ISO_TANK_20FT')) return L <= 8.5 ? 3800 : 4150;
-  if (id.includes('PORT_BOMB_CART') || id.includes('EXTENDABLE')) return 6350;
-  if (id.includes('SKELETON_40FT') || id.includes('GOOSENECK_40FT') || id.includes('CONTAINER_TIPPER') || id.includes('PORT_ROLL')) return 5800;
+  if (id.includes('SKELETON_20FT')) return L <= 8.5 ? 3800 : 4800;
+  if (id.includes('ISO_TANK_20FT')) return L <= 8.5 ? 3950 : 7200;
+  if (id.includes('PORT_BOMB_CART')) return 6350;
+  if (id.includes('EXTENDABLE')) return 7850;
+  if (id.includes('SKELETON_40FT') || id.includes('GOOSENECK_40FT') || id.includes('CONTAINER_TIPPER') || id.includes('PORT_ROLL')) return 6800;
   return L <= 8.5 ? 4000 : 6100;
 }
 
@@ -94,7 +96,11 @@ export function buildTrailerPhysicsProfile(rig) {
   const tractorChassisTopY = Math.min(0.88, Math.max(0.60, kpWorldY - 0.16));
   const H = Number(tr.dimsM?.H) || frameTopY;
 
+  const trId = String(tr?.id || '').toUpperCase();
+  const isSymmetricCart = trId.includes('PORT_BOMB_CART') || trId.includes('SPMT') || trId.includes('PORT_ROLL');
+  const comRatio = isSymmetricCart ? 0.52 : (L <= 8.5 ? 0.70 : 0.74);
   const bodyOrigin = { x: +(frontEndX - dirX * (trMaxX - trMinX) * 0.57).toFixed(4), y: +(Math.min(0.92, Math.max(0.76, deckTopY * 0.62))).toFixed(4), z: +wz0.toFixed(4) };
+  const comLocal = { x: +(-dirX * (trMaxX - trMinX) * (comRatio - 0.57)).toFixed(4), y: -0.18, z: 0 };
   const compoundBoxes = buildVehicleCompoundColliders('trailer', {
     dirX, bodyOrigin, deckTopY, frameTopY, apronUndersideY, tractorChassisTopY,
     kpWorldX, kpWorldY, lgFrontWorldX, trMinX, trMaxX, rearEndX, frontEndX, W, L, H, twCount: tr.twCount
@@ -103,7 +109,7 @@ export function buildTrailerPhysicsProfile(rig) {
     rigId: rig?.rigId || 'A', dirX, massKg, dims: { l: L, w: W, h: deckTopY },
     deckTopY, frameTopY, seatOff, tractorChassisTopY, cargoAlignOffsetX: +shiftLocalZ.toFixed(4),
     bodyOrigin, meshOriginWorld: { x: wx0, y: 0, z: wz0 },
-    comLocal: { x: 0, y: 0, z: 0 },
+    comLocal,
     kingpinWorld: { x: +kpWorldX.toFixed(4), y: +kpWorldY.toFixed(4), z: +kpWorldZ.toFixed(4) },
     kingpinLocal: { x: +(kpWorldX - bodyOrigin.x).toFixed(4), y: +(kpWorldY - bodyOrigin.y).toFixed(4), z: +(kpWorldZ - bodyOrigin.z).toFixed(4) },
     compoundBoxes
@@ -192,12 +198,15 @@ export function evaluateTransportArticulation({ trailerTf, tractorTf, trailerPro
   const tcAng = extractPitchRollDegFromQuat(tractorTf.quaternion);
   const kingpinPitchDeg = +(trAng.pitchDeg - tcAng.pitchDeg).toFixed(3);
   const kingpinRollDeg = +(trAng.rollDeg - tcAng.rollDeg).toFixed(3);
+  const dirX = trailerProfile?.dirX ?? -1;
+  const trailerTailDownPitchDeg = +(dirX * trAng.pitchDeg).toFixed(3);
   const hazardActive = kingpinSheared || (lockedCount > 0 && (trailerMinY > 0.03 || addedHookLoadT > 0.5));
   return {
     trailerMinY, tractorMinY,
     tractorRearAxleY: +Math.max(0, tractorTf.position.y + rearW.y).toFixed(4),
     tractorFrontAxleY: +Math.max(0, tractorTf.position.y + frontW.y).toFixed(4),
     trailerPitchDeg: trAng.pitchDeg, tractorPitchDeg: tcAng.pitchDeg,
+    trailerTailDownPitchDeg,
     kingpinPitchDeg, kingpinRollDeg, kingpinSeparationM,
     kingpinSheared: Boolean(kingpinSheared), kingpinStressPct: +Math.min(100, Math.max(0, kingpinStressPct)).toFixed(1),
     addedHookLoadT: +Math.max(0, addedHookLoadT).toFixed(3),

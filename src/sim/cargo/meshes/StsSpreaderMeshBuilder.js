@@ -2,8 +2,9 @@
 import { isStsOhfActive } from '../../../core/OhfSpecs.js';
 import {
   STS_SUITE_ISO,
-  computeStsTargets, normalizeStsFleet, normalizeStsSizeMode
+  computeStsTargets, normalizeStsFleet
 } from '../../../core/sts/StsSuiteSpecs.js';
+import { resolveCanonicalStsTwinState } from '../../../core/sts/StsTwinCargoSyncHelper.js';
 import { createIsoStsSpreader } from '../../../graphics/StsSpreaderIsoBuilder.js';
 import { syncTandemCompanionCargo } from '../../../graphics/sts/TandemCompanionContainerHelper.js';
 
@@ -27,21 +28,17 @@ function inferCargoSizeFt(state, ft) {
 }
 
 function resolveActiveMode(state, ft) {
-  const onTrailer = Boolean(state?.transportMode && state.transportMode !== 'none');
-  const cargoFt = inferCargoSizeFt(state, ft);
-  const explicitIso = typeof state?.stsIsoMode === 'string' ? state.stsIsoMode : '';
-  const lockedTwinMode = state?.stsTwinLift || explicitIso.startsWith('2x20ft');
-  let raw;
-  if (lockedTwinMode) {
-    raw = normalizeStsSizeMode(explicitIso || '2x20ft_cell');
-  } else if (state?.isoCode || Number.isFinite(Number(state?.L))) {
-    raw = normalizeStsSizeMode(cargoFt);
-  } else {
-    raw = explicitIso ? normalizeStsSizeMode(explicitIso) : normalizeStsSizeMode(ft || state?.stsSizeFt || 40);
-  }
-  // ISO 668 / ISO 1161: Twin-Lift 2x20ft seated on a 40ft/45ft chassis MUST lock 76mm cell gap (12.192m outer envelope)
-  if (onTrailer && (raw === '2x20ft_sep' || state?.stsTwinLift)) return '2x20ft_cell';
-  return raw;
+  return resolveCanonicalStsTwinState({
+    fleetRaw: resolveActiveFleet(state),
+    modeRaw: typeof state?.stsIsoMode === 'string' ? state.stsIsoMode : '',
+    stsTwinLift: Boolean(state?.stsTwinLift),
+    cargoLengthM: Number(state?.L),
+    fallbackFt: Number(ft) || Number(state?.stsSizeFt) || 40,
+    isoCode: state?.isoCode || '',
+    transportMode: state?.transportMode || 'none',
+    stsTwinGapM: state?.stsTwinGapM,
+    stsTandemGapM: state?.stsTandemGapM
+  }).mode;
 }
 
 export function buildStsSpreaderMeshes(deps) {
@@ -59,6 +56,8 @@ export function buildStsSpreaderMeshes(deps) {
   const twinGap = onTrailer ? 0.076 : Math.max(0.076, Math.min(1.600, Number(state?.stsTwinGapM) || 0.400));
   const tandemGap = Math.max(0.120, Math.min(1.600, Number(state?.stsTandemGapM) || 0.400));
   const targets = computeStsTargets(fleet, isoMode, twinGap, tandemGap);
+  state.stsTwinLift = targets.isTwin;
+  state.stsSizeFt = targets.sizeFt;
 
   const cableHang = fleet === 'hook_beam' || fleet === 'headblock'
     || (typeof isStsDirectAttach === 'function' ? !isStsDirectAttach() : (state.stsAttachMode || 'direct') === 'cable');
@@ -80,7 +79,10 @@ export function buildStsSpreaderMeshes(deps) {
 
   let suite = spreaderRootGroup.userData?.stsSuiteHandle || null;
   if (suite && suite.group && !suite._disposed) {
-    const structureChanged = suite.state.fleet !== cfg.fleet || suite.state.mode !== cfg.mode;
+    const gapChanged = Math.abs((suite.state.twinGap || 0) - cfg.twinGap) > 1e-4
+      || Math.abs((suite.state.tandemGap || 0) - cfg.tandemGap) > 1e-4;
+    const dropMismatch = Math.abs((suite.live?.twinDropY ?? targets.twinDropY) - targets.twinDropY) > 1e-3;
+    const structureChanged = suite.state.fleet !== cfg.fleet || suite.state.mode !== cfg.mode || gapChanged || dropMismatch;
     suite.setState(cfg, structureChanged);
     if (!structureChanged && typeof window !== 'undefined') window.sceneRenderer?.requestWakeRender?.(65);
   } else {

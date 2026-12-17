@@ -84,23 +84,27 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       if (!trTf || !tcTf) continue;
 
       const ay = Math.max(0, ((tcTf.linvel?.y || 0) - entry.prevTractorVy) / Math.max(1 / 120, dt));
-      const trAir = computeLowestCompoundWorldY(entry.trProf.compoundBoxes, trTf) > 0.04;
+      const trMinY = computeLowestCompoundWorldY(entry.trProf.compoundBoxes, trTf);
+      const trAir = trMinY > 0.04;
       const tcAirY = computeLowestCompoundWorldY(entry.tcProf.compoundBoxes, tcTf);
       const rawTel = evaluateTransportArticulation({ trailerTf: trTf, tractorTf: tcTf, trailerProfile: entry.trProf, tractorProfile: entry.tcProf, lockedCount: entry.lockedCount, kingpinSheared: entry.kingpinSheared });
+      const dirX = entry.trProf.dirX ?? -1;
 
       if (!entry.kingpinSheared) {
-        if (rawTel.tractorPitchDeg < KINGPIN_LIMITS_DEG.pitchMin) {
-          const ex = (KINGPIN_LIMITS_DEG.pitchMin - rawTel.tractorPitchDeg) * (Math.PI / 180);
-          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x + 2.2, y: tcTf.position.y, z: tcTf.position.z });
+        if (-dirX * rawTel.tractorPitchDeg < KINGPIN_LIMITS_DEG.pitchMin) {
+          const ex = (KINGPIN_LIMITS_DEG.pitchMin - (-dirX * rawTel.tractorPitchDeg)) * (Math.PI / 180);
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: Math.min(8500, ex * 42000) * dt, z: 0 }, { x: tcTf.position.x - dirX * 2.2, y: tcTf.position.y, z: tcTf.position.z });
         }
-        // Mechanical Fifth-Wheel Pitch Stop (prevents trailer nose from dipping into tractor rear fenders while coupled)
-        if (rawTel.kingpinPitchDeg < -1.2) {
-          const ex = (-1.2 - rawTel.kingpinPitchDeg) * (Math.PI / 180);
+        // Mechanical Fifth-Wheel Pitch Stop: allow free tail-down gravity droop (+), stop only nose-down fender collision (relTailDownDeg < -1.5°)
+        const relTailDownDeg = dirX * rawTel.kingpinPitchDeg;
+        if (relTailDownDeg < -1.5) {
+          const ex = (-1.5 - relTailDownDeg) * (Math.PI / 180);
           const leverImp = Math.min(18000, ex * 95000) * dt;
-          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: leverImp, z: 0 }, { x: tcTf.position.x - 1.9, y: tcTf.position.y, z: tcTf.position.z });
-          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp * 0.6, z: 0 }, { x: trTf.position.x + 2.4, y: trTf.position.y, z: trTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.trailerId, { x: 0, y: leverImp, z: 0 }, { x: trTf.position.x + dirX * 2.4, y: trTf.position.y, z: trTf.position.z });
+          bridge.backend.applyImpulseAtPoint(entry.tractorId, { x: 0, y: -leverImp * 0.65, z: 0 }, { x: tcTf.position.x - dirX * 1.9, y: tcTf.position.y, z: tcTf.position.z });
         }
-        const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) : 0;
+        const airScale = tcAirY > 0.06 ? 1.0 : Math.min(1.0, Math.max(0.35, (trMinY - 0.02) / 0.14));
+        const fKingpinN = (tcAirY > 0.06 || trAir) ? entry.tcProf.massKg * (9.81 + Math.min(12, ay)) * (1 + 0.025 * Math.abs(rawTel.tractorPitchDeg)) * airScale : 0;
         const instantRatio = fKingpinN / KINGPIN_BREAK_FORCE_N;
         entry.hangFatigue = (tcAirY > 0.35 && (instantRatio > 0.65 || Math.abs(rawTel.tractorPitchDeg) > 22))
           ? Math.min(1, entry.hangFatigue + dt * (0.38 + Math.max(0, instantRatio - 0.65) * 0.8))

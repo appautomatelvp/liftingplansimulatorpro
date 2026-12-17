@@ -198,7 +198,6 @@ export function runAnimateFrame(deps) {
             }
             window._portJobsitePerimeterProps?.syncVisibility?.({ presetId: envManager?.currentPresetId, sceneId: state.sceneId, is2dCad: Boolean(camera?.isOrthographicCamera), groundId: state.groundId || 'flat' });
             window._portQuayWaterfrontRig?.syncVisibility?.({ presetId: envManager?.currentPresetId, sceneId: state.sceneId, is2dCad: Boolean(camera?.isOrthographicCamera), groundId: state.groundId || 'flat', floorMaterial: window._quayFloorMaterial || null });
-            window._portQuayWaterfrontRig?.update?.(simClock?.elapsedTime || (performance.now() * 0.001));
             window._techGridFloor?.syncOverlayVisibility?.({
                 is2dCad: Boolean(camera?.isOrthographicCamera),
                 showRuler: Boolean(state.displayOptions?.showRuler)
@@ -206,6 +205,7 @@ export function runAnimateFrame(deps) {
         }
     }
 
+    window._portQuayWaterfrontRig?.update?.(simClock?.elapsedTime || (performance.now() * 0.001), { envManager, scene });
     const fleetGrp = scene?.children?.find?.((c) => c.name === 'SafeLiftTransportFleetGroup') || null;
     if (fleetGrp) fleetGrp.matrixWorldAutoUpdate = Boolean(fleetGrp.visible);
     RIG?.syncRiggingChainCoherence?.({ THREE, state, phy, cargoRootGroup, spreaderRootGroup, hookAssemblyGroup, padEyeMeshes, hwMeshes, jointLinks, sling3DPool, attachWorld });

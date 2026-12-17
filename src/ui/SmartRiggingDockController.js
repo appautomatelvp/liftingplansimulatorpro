@@ -1,6 +1,7 @@
 // @purpose: Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft)
 import '../styles/workspace_16x9_dock.css';
-import { computeStsTargets, normalizeStsFleet } from '../core/sts/StsSuiteSpecs.js';
+import { normalizeStsFleet } from '../core/sts/StsSuiteSpecs.js';
+import { resolveCanonicalStsTwinState } from '../core/sts/StsTwinCargoSyncHelper.js';
 
 export const STS_SIZE_CYCLE_ORDER = Object.freeze(['20ft', '30ft', '40ft', '45ft', '2x20ft_sep']);
 
@@ -187,8 +188,13 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
         sel.value = next;
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       } else {
-        const t = computeStsTargets(normalizeStsFleet(st.stsFleetFamily || 'twin_sts'), next, st.stsTwinGapM, st.stsTandemGapM);
-        st.stsIsoMode = t.effMode; st.stsSizeFt = t.sizeFt; st.stsTwinLift = t.isTwin;
+        const sync = resolveCanonicalStsTwinState({
+          fleetRaw: normalizeStsFleet(st.stsFleetFamily || 'twin_sts'),
+          modeRaw: next, stsTwinLift: next.startsWith('2x20ft'),
+          transportMode: st.transportMode, stsTwinGapM: st.stsTwinGapM, stsTandemGapM: st.stsTandemGapM
+        });
+        st.stsIsoMode = sync.mode; st.stsSizeFt = sync.sizeFt; st.stsTwinLift = sync.isTwin;
+        if (st.beamType === 'container_spreader') { st.L = sync.cargoEnvelopeL; win?.rebuildCargoAndRig?.(false); }
         win?.rebuildSpreaderVisuals?.();
       }
       syncDock();

@@ -49,8 +49,15 @@ export function tryReuseSettledSlackRope(slingObj, A, B, L, cargoKey, isIdle) {
     slingObj._settledFrames = 0;
     return null;
   }
-  if ((slingObj._settledFrames || 0) >= 8) {
-    return slingObj._settledPts;
+  if ((slingObj._settledFrames || 0) >= 8 && slingObj._settledPts?.length) {
+    const out = slingObj._settledWorkPts || (slingObj._settledWorkPts = []);
+    const src = slingObj._settledPts;
+    for (let i = 0; i < src.length; i++) {
+      if (out[i]) out[i].copy(src[i]);
+      else out[i] = src[i].clone();
+    }
+    out.length = src.length;
+    return out;
   }
   return null;
 }
@@ -80,7 +87,12 @@ export function recordSolvedSlackRope(slingObj, A, B, L, cargoKey, pts, isIdle) 
   else slingObj._settledB.copy(B);
   slingObj._settledLen = L;
   slingObj._settledCargoKey = cargoKey;
-  slingObj._settledPts = pts;
+  const snap = slingObj._settledPts || (slingObj._settledPts = []);
+  for (let i = 0; i < pts.length; i++) {
+    if (snap[i]) snap[i].copy(pts[i]);
+    else snap[i] = pts[i].clone();
+  }
+  snap.length = pts.length;
   return pts;
 }
 

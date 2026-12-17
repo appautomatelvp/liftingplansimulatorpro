@@ -128,9 +128,18 @@ export function applyOverstretchRestoringImpulse({ bridge, link, dt = 1 / 360 } 
   return true;
 }
 
+function hasLockedTrailerJoint(bridge, bodyId) {
+  if (!bridge?.jointMeta) return false;
+  for (const m of bridge.jointMeta.values()) {
+    if (m && !m.broken && String(m.id || '').startsWith('tw_') && (m.bodyA === bodyId || m.bodyB === bodyId)) return true;
+  }
+  return false;
+}
+
 /** Hard Gauss-Seidel position projection preventing Rapier3D RopeJoint 1-frame rubber-band drift (>1.012*L0) under shock. */
 export function projectRapierRopeOverstretch({ bridge, coupler } = {}) {
   if (!bridge?.ready || !coupler || typeof bridge.backend?.setBodyTranslation !== 'function') return 0;
+  if (hasLockedTrailerJoint(bridge, 'cargo')) return 0;
   let fixed = 0;
   const links = coupler.getActiveLinks();
   for (let pass = 0; pass < 3; pass++) {

@@ -145,7 +145,7 @@ export function createTechGridFloor(THREE, options = {}) {
       // On PBR Concrete Port Quay, let floorMesh receive real directional + wet specular shadows directly
       shadowCatcher.visible = false;
     }
-    if (typeof applyFadeFn === 'function' && floorMesh.material) applyFadeFn(floorMesh.material, 130, 490);
+    if (typeof applyFadeFn === 'function' && floorMesh.material) applyFadeFn(floorMesh.material, 110, 240);
     floorMesh.receiveShadow = !shadowCatcher.visible;
     return themeKey;
   };

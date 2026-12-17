@@ -187,20 +187,23 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
       s.v3.copy(s.seatB).addScaledVector(s.lB, Math.max(0.02, 0.087 * endSc - (pRB + childR)));
     } else { s.v2.copy(s.cA); s.v3.copy(s.cB); }
     s.dA.subVectors(s.v2, pts[0]); s.dB.subVectors(s.v3, pts[N]);
+    const pSA = sl._lastCoherenceSeatA, pSB = sl._lastCoherenceSeatB;
+    const seatStatic = Boolean(sl._chainCoherenceSynced && sl._lastCoherenceTaut === taut && !taut && pSA && pSB && pSA.distanceToSquared(s.v2) <= 9e-8 && pSB.distanceToSquared(s.v3) <= 9e-8);
     if (taut && !isKinked) {
       for (let k = 0; k <= N; k++) pts[k].lerpVectors(s.v2, s.v3, k / N);
-    } else if (phy?._inRafStep) {
-      for (let k = 0; k <= N; k++) pts[k].addScaledVector(s.dA, 1 - k / N).addScaledVector(s.dB, k / N);
+    } else if (!seatStatic) {
+      if (phy?._inRafStep) for (let k = 0; k <= N; k++) pts[k].addScaledVector(s.dA, 1 - k / N).addScaledVector(s.dB, k / N);
+      else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
       projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: 0.036 });
-    } else {
-      // Preserve collision-resolved interior nodes from draw_update.js; only snap endpoints to seats
-      pts[0].copy(s.v2); pts[N].copy(s.v3);
-      projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: 0.036 });
-    }
+      sl._lastSlackPts = pts.map((p, k) => (sl._lastSlackPts?.[k] ? sl._lastSlackPts[k].copy(p) : p.clone()));
+    } else if (sl._lastSlackPts?.length === pts.length) {
+      for (let k = 0; k <= N; k++) pts[k].copy(sl._lastSlackPts[k]);
+    } else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
+    sl._lastCoherenceSeatA = copyOrClone(sl._lastCoherenceSeatA, s.v2); sl._lastCoherenceSeatB = copyOrClone(sl._lastCoherenceSeatB, s.v3); sl._lastCoherenceTaut = taut;
     sl.visA = copyOrClone(sl.visA, pts[0]); sl.visB = copyOrClone(sl.visB, pts[N]); sl.pinA = copyOrClone(sl.pinA, s.pA); sl.pinB = copyOrClone(sl.pinB, s.pB);
     sl.bowAxisA = copyOrClone(sl.bowAxisA, s.bowA); sl.bowAxisB = copyOrClone(sl.bowAxisB, s.bowB); sl.parentNormalA = copyOrClone(sl.parentNormalA, s.nA); sl.parentNormalB = copyOrClone(sl.parentNormalB, s.nB);
     sl.shackleDirA = copyOrClone(sl.shackleDirA, s.bowA); sl.shackleDirB = copyOrClone(sl.shackleDirB, s.bowB);
-    const moved = !sl._chainCoherenceSynced || s.dA.lengthSq() > 2.5e-9 || s.dB.lengthSq() > 2.5e-9;
+    const moved = !sl._chainCoherenceSynced || (!seatStatic && (s.dA.lengthSq() > 2.5e-9 || s.dB.lengthSq() > 2.5e-9));
     const eyeSc = clamp((diaMm / (look === 'web' ? 50 : 18)) * (meta.selected ? 1.35 : 1), 0.72, 1.45), bodyK = (Math.max(diaMm, 10) / 36) * (meta.selected ? 1.15 : 1);
     if (sl.endEyeA?.visible) orientEye(THREE, sl.endEyeA, pts[0], s.lA, s.nA, eyeSc);
     if (sl.endEyeB?.visible) orientEye(THREE, sl.endEyeB, pts[N], s.lB, s.nB, eyeSc);

@@ -144,14 +144,14 @@
                 slingObj._ropeSimCargoKey = cargoKey;
                 slingObj._settledFrames = 0;
             }
-            const isIdleState = !!(Math.abs(phy.cargoVel?.y || 0) < 0.015 && Math.abs(phy.cargoVel?.x || 0) < 0.015 && Math.abs(phy.cargoVel?.z || 0) < 0.015);
+            const isIdleState = !!(Math.abs(phy.cargoVel?.y || 0) < 0.005 && Math.abs(phy.cargoVel?.x || 0) < 0.005 && Math.abs(phy.cargoVel?.z || 0) < 0.005);
             const settledCached = (typeof RIG !== 'undefined' && RIG.tryReuseSettledSlackRope)
                 ? RIG.tryReuseSettledSlackRope(slingObj, A, B, L, cargoKey, isIdleState)
                 : null;
             if (settledCached) {
                 return settledCached;
             }
-            const xpbdIters = state.demoActive ? 6 : 14;
+            const xpbdIters = 14;
             const result = slingObj.ropeSim.step(1 / 60, A, B, {
                 iterations: xpbdIters,
                 collide: (point, index, radius) => collide(point, slingObj.ropeSim.previous[index], radius)
@@ -313,10 +313,6 @@
             if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
             const refArcL0 = (cable && cable._liveL0 > 0.1) ? cable._liveL0 : workLen;
             const staleSlackArc = isGeomSlack && ((cable._morphArcM || 0) < refArcL0 * 0.985 || (cable._morphArcM || 0) > refArcL0 * 1.012);
-            if (state.demoActive && !meta.broken && !isOverloaded && !cable?._kinked && slingObj._lastLook === look && slingObj.pathPoints?.length >= 2 && ((((slingObj._demoTick = ((slingObj._demoTick || 0) + 1) | 0) + (meta.index || 0) + (meta.role === 'upper' ? 2 : 0)) & 3) !== 0)) {
-                if (cable) { cable._liveL0 = workLen; cable._morphArcM = renderLen; cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone(); cable._liveB = cable._liveB ? cable._liveB.copy(end) : end.clone(); }
-                slingObj.group.visible = true; slingObj.group.matrixWorldAutoUpdate = true; return;
-            }
             if (!staleSlackArc && typeof RIG !== 'undefined' && RIG.canReuseSettledSlingDraw && RIG.canReuseSettledSlingDraw({
                 slingObj, meta, cable, pointA, end, renderLen, look, diaMm: diaForCache,
                 physicallyTaut, beamResting, isOverloaded, state, phy, actualTension

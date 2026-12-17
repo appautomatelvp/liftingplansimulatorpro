@@ -169,11 +169,19 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
       }
     };
 
+    const hasLockedTrailer = (() => {
+      if (!bridge?.jointMeta) return false;
+      for (const m of bridge.jointMeta.values()) {
+        if (m && !m.broken && String(m.id || '').startsWith('tw_') && (m.bodyA === 'cargo' || m.bodyB === 'cargo')) return true;
+      }
+      return false;
+    })();
     if (!anyUpperBroken) {
-      if (!anyLowerBroken && cogBalanced) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 38, 10, true, true);
+      const allowBeamLevel = !(hasLockedTrailer && isStsDirectMode(state));
+      if (!anyLowerBroken && cogBalanced) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 38, 10, allowBeamLevel, true);
       else if (anyLowerBroken) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 26, 9.5, false, true);
     }
-    if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state)) {
+    if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state) && !hasLockedTrailer) {
       applyLevelAndAntiTwist('cargo', L, W, 38, 10, true, true);
     }
   });

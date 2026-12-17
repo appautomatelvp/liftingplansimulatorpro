@@ -378,7 +378,13 @@
             const gap = Math.max(0.076, Number(gapM) || 0.076);
             const halfSep = (cL + gap) * 0.5;
             [-1, 1].forEach((sx, idx) => {
+                const prevIso = state.isoCode;
+                state.isoCode = cH > 2.75 ? '25G1' : '22G1';
                 const box = buildCargoMesh('container', cL, cW, cH);
+                state.isoCode = prevIso;
+                if (!box.getObjectByName('ISO_TopTwistlockHoles') && typeof stampIsoTopTwistlockHoles === 'function') {
+                    stampIsoTopTwistlockHoles(box, cL, cW, cH);
+                }
                 box.position.set(sx * halfSep, 0, 0);
                 box.name = idx === 0 ? 'Twin_20ft_A' : 'Twin_20ft_B';
                 box.userData.twinHalf = idx === 0 ? 'A' : 'B';
@@ -405,7 +411,10 @@
             });
             return group;
         }
-        if (typeof window !== 'undefined') window.buildStsTwinTwentyVisual = buildStsTwinTwentyVisual;
+        if (typeof window !== 'undefined') {
+            window.buildStsTwinTwentyVisual = buildStsTwinTwentyVisual;
+            window.rebuildCargoAndRig = rebuildCargoAndRig;
+        }
 
         // Visual cache for instant model switching (0ms stutter, eliminates geometry churn)
         const cargoMeshCache = new Map();
