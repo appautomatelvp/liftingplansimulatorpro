@@ -1,37 +1,49 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 12:19 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `53a5a0e`
+> **Xuất tự động:** 2026-12-17 14:09 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `764cfd8`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# KẾ HOẠCH TRIỂN KHAI `[LENH_DONG_DOI_AI_WEB]` CHẶNG 3/3 — ĐẠO DIỄN DEMO 80%–85% BAO QUÁT TOÀN CẢNH ĐẢO HƯỚNG MƯỢT (`40°–48°`) & TỐI ĐA 15%–20% TRUNG CẬN (`>= 4.0m–7.0m`) + CHỐT E2E
+# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.7 — SỬA TRIỆT ĐỂ 7 LỖI CƠ KHÍ 3D, RƠ-MOÓC, BẠT NÓC, TEM BỒN, LASHING & MENU `LAB & FAULTS`
 STATUS: COMPLETED
-BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (nối tiếp Chặng 2/3 `762379c`)
-QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa `.glb`/`.obj` (`106/106 calibrationHash`), `src/core/demo/* < 240L` (0 Three.js/DOM), các file sửa `<= 245L` (`BeatSyncedShotSequencer.js <= 242L`), giữ nguyên 15 luật AAA Oracle/Watchdog & `p95 <= 4.0ms`.
+BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (từ HEAD `97dd4f3`)
+QUY TẮC: Giữ nguyên dev server `npm run dev` (`http://localhost:5177/app/`), khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa `.glb`/`.obj` (`106/106 calibrationHash`), `src/core/` thuần SI (`0 DOM/Three.js`), mọi file tạo/sửa `<= 250L` (`// @purpose:` dòng 1), file legacy `> 300L` chỉ gắn hook mỏng `<= 6L`, chống gian lận test.
 
 ---
 
-## BƯỚC 0 — Backup & Ghi Sổ Quyết Định
-- [x] Chạy `auto_backup.ps1 -FeatureName "v96_chang3_wide80_director_e2e_final"`.
-- [x] Cập nhật `auto_memory/PLAN.md` & tạo `auto_memory/DECISIONS.md` ghi chốt chuẩn quay mới của Founder.
+## BƯỚC 0 — Backup & Khóa Mốc An Toàn
+- [x] Kiểm tra nhánh hiện tại & kích hoạt `auto_backup.ps1 -FeatureName "v97-fix-7-visual-mechanical-defects"`.
+- [x] Lập kế hoạch `ACTIVE` vào `auto_memory/PLAN.md`.
 
-## BƯỚC 1 — Core Thuần SI: Bao Quát 80%–85% & Đảo Hướng 45°–120° (`src/core/demo/`)
-- [x] `src/core/demo/DemoMasterEnvelopeSolver.js` (`170L < 240L`): khóa `MASTER_WIDE_FOV_RANGE` `[40°, 48°]` (`defaultFov = 44`), `TELEPHOTO_FOV_RANGE` `[32°, 40°]`, `TELEPHOTO_MIN_SURFACE_CLEARANCE_M = 3.6`, `MEDIUM_CLOSE_MIN_DISTANCE_M = 4.2` (`solveTelephotoInsertPose` luôn `>= 4.2m`, không bao giờ `< 3.5m`).
-- [x] `src/core/demo/StudioDirectorArchetypes.js` (`197L < 240L`): bổ sung `WIDE_OVERVIEW_MOVEMENTS` (`HERO_WIDE_ESTABLISHING`, `WIDE_DIAGONAL_DOLLY`, `WIDE_HIGH_OVERVIEW`), 6 phong cách đều đạt `81.7%–85.0%` góc bao quát toàn cảnh (FOV `40°–48°`), đảo phương vị `50°–114°` mỗi bước cắt phủ 4 góc phần tư, chỉ chèn `1–2` cảnh trung cận đắt giá (`closeShotIndices` cách nhau `>= 4` cảnh bao quát, chọn qua `pickSignatureInsertAnchor` lọc theo DNA).
+## BƯỚC 1 — Hạng mục 1: Khóa Liền Mạch `0.0 mm` Xích ↔ Đốt Đỏ ↔ Ma Ní ↔ Master Link, Đan Xích `0°/90°` & Diệt Đổi Chiều (Normal + Demo)
+- [x] Tạo `src/rigging/ChainNormalStabilityAndInterlock.js` (`<= 175L`): `resolveStableChainEndNormal`, `resolveAttachedSlingSelfWeightPullN`, `resolveLiveHookMasterSeatWorld`.
+- [x] Sửa `src/rigging/DemoRiggingCoherenceSync.js` (`<= 242L`): bỏ cổng `!state?.demoActive`, đồng bộ ma ní treo dưới dầm (`padUp = (0, -1, 0)`), dùng `sy = (tot / cnt) / 0.048`, `zEnd` ổn định thời gian, chạy mượt cả Normal lẫn Demo & nối mỏng `draw_update.js`, `step_engine.js`, `src/rigging/index.js`.
 
-## BƯỚC 2 — Bộ Giải Cự Ly Trung Cận `>= 4.2m`, 3 Chuyển Động Bao Quát, Sequencer & Gộp Lưới Giữ `>= 50 FPS` (`src/ui/demo/`, `src/graphics/`, `src/sim/rigging/`)
-- [x] `src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js` (`209L`): nâng sàn `computeMotivatedShotDistance` lên `>= 4.2m` (`25%–35%` khung hình), ưu tiên góc lệch `45°–120°` trong `solveBestSightline` kèm tiền lọc `ignoreRoot` & OBB ray-box cho lưới `> 900` đỉnh.
-- [x] `src/ui/demo/studio/StudioCameraRigMovements.js` (`191L`): thêm `WIDE_DIAGONAL_DOLLY` & `WIDE_HIGH_OVERVIEW` (`40°–48°`), kẹp cứng `MIN_CLOSEUP_CAMERA_DIST_M = 4.05m` cả trong `evaluateStudioMovementPose` lẫn hậu-damping hình cầu tại `applyPoseToCamera`.
-- [x] `src/ui/demo/studio/BeatSyncedShotSequencer.js` (`231L`) & `src/ui/demo/choreography/DemoBeatCinemaDirector.js` (`120L`): xử lý đồng nhất cả 3 kiểu bao quát (`isWide = isWideOverviewMovement`), giải `widePose` theo đúng `activeAzimuthRad` mới sau Raycast, đo `minCloseUpDistanceM`, `wideShotCountRatio`, `closeUpShotCount`, `minWideGapBetweenCloseUps`.
-- [x] Tối ưu giữ `FPS >= 50` @ `1920x1080`: gộp đệ quy lưới tĩnh STS/Headblock (`StsSuiteLazyFactory.js` `121L`), gộp housing & lever khóa gù (`FlushForgedTwistlockMesh.js` `122L`), gộp bu-lông/gân mặt bích Dầm Modular & lỗ chốt H-Beam (`ModularBeamAndMarineCradleBuilder.js` `245L`), stagger XPBD cáp chùng Demo `xpbdIters=6` (`draw_update.js`), tắt `MutationObserver` HUD khi chạy Demo (`TabVisualPolishV9.js` `168L`).
+## BƯỚC 2 — Hạng mục 2 & 3: Chắn Bùn (`Fenders`) Ôm Ngoài Bánh Xe `0 mm` Cấn Lốp & Mặt Sàn/Bolster Rơ-moóc Khít Phẳng `0.0 mm` Đáy Container
+- [x] Cập nhật `SPECIALIZED_TRAILER_TIRE_DIA_M` trong `src/graphics/FleetWheelAndAxleStandardizer.js` (`<= 246L`) cho `EXTENDABLE_COMBI_EU`, `GOOSENECK_40FT_HC`, `SKELETON_20FT_US_SLIDER`.
+- [x] Tạo `src/graphics/TrailerFenderAndFlushBolsterAligner.js` (`<= 215L`): `conformVehicleFendersToTireEnvelope` + `alignTrailerBolsterTopFlushToCargoSeat`.
+- [x] Rút gọn `src/graphics/FlushForgedTwistlockMesh.js` (`<= 115L`) bỏ trụ ống nhô cao; nối `TrailerSuspensionVisualRig.js` & `SuspensionBellowsAndLeafRig.js`.
 
-## BƯỚC 3 — Cập Nhật Unit Test & E2E (`v86`, `v87`, `v93`)
-- [x] `test/v87_beat_grid_and_master_envelope.test.js`, `test/v93_studio_demo_dna_and_6archetypes.test.js`, `test/v86_beat_cinema_demo_and_anticull.test.js` (+ `v58/v84/v92/v96`): PASS 100%, khóa bất biến `wideRatio` `0.80..0.86`, `closeUpShotCount` `1..2`, `minWideGapBetweenCloseUps >= 3`, `minCloseUpDistanceM >= 3.8`, `45°..120°` đảo hướng.
-- [x] `e2e/v93_studio_demo_cinematography_audit.spec.js` & `e2e/v86_demo_fps_and_framing_audit.spec.js`: đo trực tiếp `minCamDistM >= 3.8m`, `wideRatio >= 0.80`, `closeUpShotCount <= 2`, kiểm chứng cảnh Trung Cận sống & góc Wide NDC `<= 0.92`, `FPS = 52.7–60.0 >= 50` @ 1080p.
+## BƯỚC 3 — Hạng mục 4: Khôi Phục 5/5 Chức Năng Menu `🧪 Lab & Faults` (`#sl-lab-popover`)
+- [x] Sửa `src/ui/FailureLabQuickPopover.js` (`<= 242L`) & `src/ui/ContextualControlConsolidator.js` (`<= 245L`): hỗ trợ `snap_one_leg`/`snap_max_load`, tự bật bối cảnh moóc khi bấm `jammed_corner_rr`, gọi trực tiếp sandbox, thông báo `#sim-status-text` & đánh thức `IdleFrameGovernor`.
 
-## BƯỚC 4 — Nghiệm Thu Toàn Diện & Khép Vòng Đồng Đội
-- [x] Chạy PASS 100%: 5 bộ E2E tuần tự @ 1080p (`e2e/v93`, `e2e/v86`, `e2e/v84`, `e2e/v95`, `e2e/v91` `3/3`), soi ảnh PNG thực tế, `npm run test:physics` (`106/106`, `46/46` L0–L4, `55/55` Pairwise, `p95 = 3.428 ms <= 4.0 ms`), `npm run test:aaa` (`0` vi phạm), `auto_done.ps1` & `npm run sync:gemini`.
+## BƯỚC 4 — Hạng mục 5: Chặn `0.0 mm` Xích & Modular Spreader Đâm Xuyên Bạt Phồng Open-Top (`22U1/42U1`) & Nóc Container (`22B0`)
+- [x] Tạo `src/core/CargoTarpAndBeamObstacleHelper.js` (`<= 145L`, thuần SI): `computeExactOpenTopTarpLocalY`, `pushOpenTopObstaclesSI`, `resolveBeamBottomHardwarePadM`.
+- [x] Nối gọn vào `ConvexEdgeCableDeflectionSolver.js`, `CargoWrapSolidAndRoof.js`, `CargoShellLocalPushSpecials.js`, `GearOnCargoSolidRestSolver.js`, `BeamSolidDepenetration.js`.
+
+## BƯỚC 5 — Hạng mục 6 & 7: Dán Sát Tem/Biển ISO Tank (`<= 2.5 mm`) & Bắt Đúng Dây Lashing Vào Hốc Đen Flat Rack
+- [x] Sửa `SurfaceConformalDecal.js`, `CurvedSurfaceDecalHelper.js`, `ContainerMaritimeTagsHook.js` để tem chỏm cầu (`±X`) & thân trụ (`±Z`) ôm khít `Tank_Vessel`.
+- [x] Tạo `src/rigging/FlatRackLashingPocketLocator.js` (`<= 185L`) & cập nhật `FlatRackLashingPhysics.js`, `containers_iso.js` móc dây chằng cam xiên 3D chuẩn tâm hốc đen `Base_Frame`.
+
+## BƯỚC 6 — Kiểm Chứng Định Lượng, Chụp & Soi Ảnh 1080p, Nghiệm Thu Toàn Hệ Thống
+- [x] Viết `test/v97_founder_7defects_mechanical_visual_fixes.test.js` (`<= 235L`) & chạy PASS `npm run architecture:gate`, `npx vitest run`, `npm run test:physics`, `npm run test:aaa`.
+- [x] Viết & chạy `e2e/v97_founder_7defects_visual_proof.spec.js` (`<= 235L`), mở soi trực tiếp toàn bộ ảnh `artifacts/v97_visual_proof/01..07_*.png` bằng `read_file`.
+- [x] Chạy thêm `e2e/v84_twistlock_visual_audit.spec.js` & `e2e/v91_flexible_oog_demo_stability.spec.js`, rồi chạy `auto_done.ps1` + `npm run sync:gemini`.
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 14:09 [fix] Sua triet de 7 loi co khi xich-ma ni, chan bun-mooc khit san, Lab & Faults, xich xuyen bat, tem ISO Tank va lashing Flat Rack
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 764cfd8
+- File: src/rigging/*,src/graphics/*,src/core/CargoTarpAndBeamObstacleHelper.js,src/ui/*
+
 ## 2026-12-17 12:19 [feat] SafeLift3D v9.6 Chặng 3/3: Đạo diễn Demo 80-85% góc bao quát toàn cảnh đảo hướng 45-120°, tối đa 15-20% góc trung cận >=4.0m (cấm <3.5m), gộp lưới STS/Twistlock/Modular Beam giữ FPS >=50 và chốt xanh trọn bộ E2E + Physics + AAA
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 53a5a0e
 - File: src/core/demo/StudioDirectorArchetypes.js,src/core/demo/DemoMasterEnvelopeSolver.js,src/ui/demo/studio/BeatSyncedShotSequencer.js,src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js,src/ui/demo/studio/StudioCameraRigMovements.js,src/ui/demo/choreography/DemoBeatCinemaDirector.js,src/graphics/sts/StsSuiteLazyFactory.js,src/graphics/FlushForgedTwistlockMesh.js,src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js,src/sim/rigging/draw_update.js,src/ui/TabVisualPolishV9.js
@@ -107,7 +119,3 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa `.
 ## 2026-12-16 08:48 [fix] v8.7.2: ISO 1:1 fixed scale & uniform 1.05m circular wheels, live STS Flippers SOP (down->lock->up), visible Trailer A unlock before lift & 0 mid-air release on Trailer B
 - Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 2fa587c
 - File: IsoFleetScaleNormalizer.js, VehicleWheelNormalizer.js, ConcaveGlbSubMeshSplitter.js, StsDemoStateRunner.js, DemoCraneMotionProfile.js, StsTransformAuthority.js, hoist_contacts.js, step_engine.js, PerTrailerContactForceSolver.js, TrailerSuspensionVisualRig.js, v872_iso_scale_wheels_flippers_and_seat.test.js
-
-## 2026-12-16 00:55 [feat] SafeLift3D v8.7.1 STS-Correct Demo Physics: Single Transform Authority (<=2 writers), Load-Centric Datum Driver, 17-state Guard-Driven STS FSM, fixed-step DEMO-P1..P6 & 8-combo pairwise E2E matrix (0 violations)
-- Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 2029265
-- File: src/rigging/StsTransformAuthority.js,src/core/demo/LoadCentricDatumDriver.js,src/core/demo/StsDemoStateMachine.js,src/ui/demo/choreography/StsDemoStateRunner.js,src/debug/AaaDemoPhysicsRules.js,test/v871_demo_physics_rules_and_fsm.test.js,e2e/v871_sts_demo_physics_matrix.spec.js
