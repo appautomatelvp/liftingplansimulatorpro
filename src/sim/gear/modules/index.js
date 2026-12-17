@@ -117,6 +117,12 @@ export {
   finishMarqueeSelect
 } from './GearMarqueeSelector.js';
 export {
+  freezeUnselectedSiblingSpecs,
+  areAllActiveTierCablesSelected,
+  pickBestGearAtScreenPoint,
+  collectFullSpanGearInScreenRect
+} from './GearFullSpanHitHelper.js';
+export {
   pickGearHit,
   screenDistToWorld,
   screenDistToBox3,

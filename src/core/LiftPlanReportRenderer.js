@@ -58,7 +58,8 @@ export function renderComprehensiveLiftPlanHTML(planModel, screenshotInput = nul
     return `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;font-weight:600;">${c.name}</td><td style="padding:7px 10px;font-family:'JetBrains Mono','Be Vietnam Pro',monospace;">${c.value}</td><td style="padding:7px 10px;font-family:'JetBrains Mono','Be Vietnam Pro',monospace;">${c.limit}</td><td style="padding:7px 10px;font-weight:bold;color:${color};">${icon}</td><td style="padding:7px 10px;font-size:11px;color:#94a3b8;">${c.standard}</td></tr>`;
   }).join('');
 
-  const riskRows = planModel.riskAssessment.map((r) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;">${r.hazard}</td><td style="padding:7px 10px;font-weight:bold;color:${r.probability === 'HIGH' ? '#ef4444' : '#f59e0b'}">${r.probability}</td><td style="padding:7px 10px;font-weight:bold;color:${r.severity === 'CRITICAL' ? '#ef4444' : '#f59e0b'}">${r.severity}</td><td style="padding:7px 10px;">${r.mitigation}</td></tr>`).join('');
+  const risks = norm?.riskAssessment?.length ? norm.riskAssessment : planModel.riskAssessment;
+  const riskRows = risks.map((r) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;">${r.hazard}</td><td style="padding:7px 10px;font-weight:bold;color:${r.probability === 'HIGH' ? '#ef4444' : '#f59e0b'}">${r.probability}</td><td style="padding:7px 10px;font-weight:bold;color:${r.severity === 'CRITICAL' ? '#ef4444' : '#f59e0b'}">${r.severity}</td><td style="padding:7px 10px;">${r.mitigation}</td></tr>`).join('');
   const steps = norm?.sequenceSteps?.length ? norm.sequenceSteps : planModel.sequenceSteps;
   const stepRows = steps.map((s) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;font-weight:bold;text-align:center;">${s.stepNumber}</td><td style="padding:7px 10px;font-weight:600;">${s.name}</td><td style="padding:7px 10px;">${s.description}</td></tr>`).join('');
 
@@ -133,7 +134,7 @@ export function renderComprehensiveLiftPlanHTML(planModel, screenshotInput = nul
       <div class="grid-2" style="margin-top:8px;">
         <div><div class="data-label">${vi ? 'Mô hình / Ngưỡng móc' : 'Crane / Envelope'}</div><div style="font-weight:700;">${planModel.crane.model}</div></div>
         <div><div class="data-label">${vi ? 'Cấu hình' : 'Type'}</div><div style="font-weight:700;">${planModel.crane.type}</div></div>
-        <div><div class="data-label">${vi ? 'Bán kính / Cần' : 'Radius / Boom'}</div><div class="data-val">${planModel.crane.workingRadiusM.toFixed(1)} m / ${planModel.crane.boomLengthM.toFixed(1)} m</div></div>
+        <div><div class="data-label">${vi ? 'Bán kính / Cần' : 'Radius / Boom'}</div><div class="data-val">${(norm?.workingRadiusM ?? planModel.crane.workingRadiusM).toFixed(1)} m / ${planModel.crane.boomLengthM.toFixed(1)} m</div></div>
         <div><div class="data-label">${vi ? 'Sức nâng / Móc' : 'Rated Cap / Hook'}</div><div class="data-val">${planModel.crane.maxRatedCapacityT.toFixed(1)} T / ${(planModel.crane.hookBlockMassKg / 1000).toFixed(2)} T</div></div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 # 01 — NGỮ CẢNH DỰ ÁN, HỢP ĐỒNG KIẾN TRÚC & MA TRẬN KHÓA [LOCK-01..06]
-> **Xuất tự động:** 2026-12-17 22:07 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `a7e6ffd` | **Gói chuẩn 5 file (`auto_memory/_SEND_TO_GEMINI/`)**
+> **Xuất tự động:** 2026-12-17 23:32 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `70314a1` | **Gói chuẩn 5 file (`auto_memory/_SEND_TO_GEMINI/`)**
 
 ## CHỈ THỊ CỐT LÕI CHO AI ĐỌC BỘ 5 FILE NÀY
 1. **Không bịa đường dẫn / tên hàm / API:** Đối chiếu chính xác trong `03_CODEBASE_MAP.md`. Thiếu nội dung file cụ thể thì yêu cầu dán đúng file đó.

@@ -167,6 +167,23 @@ export {
 } from './ConvexEdgeCableDeflectionSolver.js';
 
 export { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
+export {
+    PORT_STOCK_SLING_LENGTHS_M,
+    MARKET_SLING_RATINGS_T,
+    solveOptimalPortSlingLength,
+    ensureSafeRatedSwlT,
+    solveMarketRiggingDimensions,
+    solveMarketShackleSpec
+} from './PortSlingLengthOptimizer.js';
+export {
+    STS_SUB_RIG_MODES,
+    isFixedFrameQcEquipment,
+    normalizeQcSubRigMode,
+    resolveDefaultQcSubRigMode,
+    computeSwivelledRamshornHornsLocal,
+    assignCornersToSwivelledHorns,
+    solveQcSpecialRigLayout
+} from './sts/StsHookBeamRigSolver.js';
 
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';

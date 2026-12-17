@@ -408,7 +408,9 @@
                 if (typeof syncTwinCableLugsFromFlare === 'function') syncTwinCableLugsFromFlare();
             }
             // After set-down, direct/OHF STS must re-seat on the roof — never loop seatStsSpreaderToCargo on cable mode!
-            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') !== 'cable' && typeof seatStsSpreaderToCargo === 'function') {
+            if (!phy._nhomFreezeSpreader && state.beamType === 'container_spreader'
+                && ((state.stsAttachMode || 'direct') !== 'cable' || state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')
+                && typeof seatStsSpreaderToCargo === 'function') {
                 seatStsSpreaderToCargo();
             }
         }
@@ -432,6 +434,11 @@
             const brokenHalf = opts && opts.brokenHalf ? opts.brokenHalf : null;
             const isBrokenStub = !!brokenHalf || !!(item && item.broken);
             const itemSlingType = effectiveSlingType(item);
+            const hasDia = Number(item?.diaMm) > 0;
+            const mktDim = (!hasDia && typeof CAE !== 'undefined' && CAE.solveMarketRiggingDimensions)
+                ? CAE.solveMarketRiggingDimensions({ slingType: itemSlingType, swlT: swl, grade: item?.grade, parts: item?.parts })
+                : null;
+            const resolvedDiaMm = hasDia ? Number(item.diaMm) : (mktDim ? mktDim.diaMm : (itemSlingType === 'web' ? 50 : 20));
             sling.drawMeta = {
                 role,
                 index,
@@ -441,7 +448,7 @@
                 ctrlHover: (typeof gearIsCtrlHover === 'function')
                     ? gearIsCtrlHover('sling', role, index)
                     : false,
-                diaMm: item && item.diaMm ? item.diaMm : (itemSlingType === 'web' ? 50 : 18),
+                diaMm: resolvedDiaMm,
                 swlT: swl,
                 grade: item && item.grade ? item.grade : '',
                 slingType: itemSlingType,

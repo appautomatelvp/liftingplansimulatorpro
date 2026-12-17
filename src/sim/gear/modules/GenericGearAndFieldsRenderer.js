@@ -112,11 +112,33 @@ export function renderGenericGearFields(box, sel, deps) {
     if (sel.length === 1 && (sel[0].kind === 'member' || sel[0].kind === 'beam')) appendSpreaderInspector(box, deps);
     if (sel.length === 1 && (sel[0].kind === 'hook' || sel[0].kind === 'beam' || sel[0].kind === 'shackle' || sel[0].kind === 'member')) {
         const rec = gearRecord(sel[0], deps);
+        const isEn = state.lang === 'en';
         const note = document.createElement('div');
         note.className = 'text-[10px] font-mono text-slate-400 leading-snug bg-slate-900/60 p-2 rounded border border-slate-800';
         if (sel[0].kind === 'shackle' && rec) {
-            note.textContent = `Crosby WLL ${rec.swlT.toFixed(1)} t · chốt ${rec.pinMm} mm · má ${rec.jawMm} mm · tự trọng ${rec.massKg != null ? rec.massKg : (0.45 + 0.24 * Math.pow(rec.swlT, 1.18)).toFixed(1)} kg · MBL ${(rec.swlT * (rec.sf || 6)).toFixed(1)} t`;
+            const mKg = rec.massKg != null ? rec.massKg : (0.45 + 0.24 * Math.pow(rec.swlT, 1.18)).toFixed(1);
+            note.textContent = `Forged Shackle WLL ${rec.swlT.toFixed(1)} t · chốt ${rec.pinMm} mm · má ${rec.jawMm} mm · tự trọng ${mKg} kg · MBL ${(rec.swlT * (rec.sf || 6)).toFixed(1)} t`;
             box.appendChild(note);
+            const syncShBtn = document.createElement('button');
+            syncShBtn.type = 'button';
+            syncShBtn.id = 'btn-sync-all-shackles';
+            syncShBtn.className = 'w-full text-[10px] font-bold rounded bg-sky-950 hover:bg-sky-900 border border-sky-600/50 text-sky-200 py-1 px-2 flex items-center justify-center gap-1.5 transition-colors shadow';
+            syncShBtn.innerHTML = isEn ? '<span>⇋</span><span>Apply spec to all shackles</span>' : '<span>⇋</span><span>Áp dụng quy cách này cho toàn bộ ma ní</span>';
+            syncShBtn.addEventListener('click', () => {
+                (state.gear.shackles || []).forEach((s, idx) => {
+                    if (!s) return;
+                    s.swlT = rec.swlT; s.pinMm = rec.pinMm; s.jawMm = rec.jawMm; s.massKg = rec.massKg; s.sf = rec.sf || 6; s.mblT = rec.mblT;
+                    const hm = deps.hwMeshes?.[idx];
+                    if (hm && deps.THREE) {
+                        const jawS = (s.jawMm || 44) / 44, rateS = Math.pow(Math.max(0.4, (s.swlT || 12) / 12), 0.33);
+                        hm.scale.setScalar(deps.THREE.MathUtils.clamp(jawS * rateS, 0.45, 2.6));
+                    }
+                });
+                computeRiggingMassBreakdown?.(); renderGearFields?.();
+                const st = document.getElementById('sim-status-text');
+                if (st) st.textContent = isEn ? 'Applied spec to all shackles.' : 'Đã đồng bộ quy cách cho toàn bộ ma ní.';
+            });
+            box.appendChild(syncShBtn);
         } else if (sel[0].kind === 'hook' && rec) {
             note.textContent = `SWL móc ${rec.swlT.toFixed(1)} t · tự trọng ${rec.massKg} kg · MBL ${(rec.swlT * (rec.sf || 4)).toFixed(1)} t`;
             box.appendChild(note);

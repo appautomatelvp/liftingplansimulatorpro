@@ -180,22 +180,19 @@
                 horizU = Math.max(0.35, Math.hypot(spanX / 2, spanZ / 2));
             }
 
-            // Working pull-angle band β = 40–55° from horizontal (minimum allowed ≥30°).
-            // Min length at β=40°; preferred / ideal length at β=50° (even metres).
-            const cos40 = Math.cos(40 * Math.PI / 180);
-            const cos50 = Math.cos(50 * Math.PI / 180);
             const evenIntLen = (raw, lo, hi) => {
                 let e = Math.round(raw / 2) * 2;
-                if (e < raw) e += 2; // never shorter than geometry need
+                if (e < raw) e += 2;
                 if (e < lo) e = lo;
-                if (e > hi) e = Math.ceil(raw / 2) * 2; // allow beyond preferred band
+                if (e > hi) e = Math.ceil(raw / 2) * 2;
                 if (e < raw) e = Math.ceil(raw / 2) * 2;
                 return Math.max(2, e);
             };
-            let minUpper = Math.max(0.8, Math.ceil((horizU / cos40) * 10) / 10);
-            const rawUpper = Math.max(minUpper, horizU / cos50);
-            let recUpper = evenIntLen(rawUpper, 8, 12);
-            if (recUpper < minUpper) recUpper = evenIntLen(minUpper, 8, 40);
+            const portOpt = (typeof CAE !== 'undefined' && CAE?.solveOptimalPortSlingLength) ? CAE.solveOptimalPortSlingLength : null;
+            const upperOpt = portOpt ? portOpt({ horizSpanM: horizU, minVertDropM: 0.6, preferMinAngleDeg: 50, minSafeAngleDeg: 45, maxTargetAngleDeg: 60 }) : null;
+            let minUpper = Math.max(0.8, Math.ceil((horizU / Math.cos(40 * Math.PI / 180)) * 10) / 10);
+            let recUpper = upperOpt ? upperOpt.lengthM : evenIntLen(Math.max(minUpper, horizU / Math.cos(52 * Math.PI / 180)), 6, 12);
+            if (recUpper < minUpper) recUpper = evenIntLen(minUpper, 6, 40);
             let maxUpper = Math.max(25.0, Math.ceil(recUpper * 2.0));
             if (beamType === 'container_spreader') {
                 const stsDirectU2 = (typeof isStsDirectAttach === 'function')
@@ -260,11 +257,10 @@
                 // H-beam / frame / STS cable: same lower-tier sizing (near-vertical 2–4 m).
                 const geomDrop = Math.max(0.35, maxVDrop);
                 minLower = Math.max(0.4, Math.ceil(Math.hypot(horizL, geomDrop) * 10) / 10);
-                const autoDrop = (horizL < 0.18)
-                    ? Math.max(minLower, geomDrop)
-                    : Math.max(geomDrop, horizL * Math.tan(50 * Math.PI / 180));
-                const rawLower = Math.max(minLower, Math.hypot(horizL, autoDrop));
-                recLower = evenIntLen(rawLower, 2, 4);
+                const lowerOpt = portOpt ? portOpt({
+                    horizSpanM: horizL, minVertDropM: geomDrop, isVerticalDrop: horizL < 0.18
+                }) : null;
+                recLower = lowerOpt ? lowerOpt.lengthM : evenIntLen(Math.max(minLower, Math.hypot(horizL, geomDrop)), 2, 4);
                 if (recLower < minLower) recLower = evenIntLen(minLower, 2, 40);
                 maxLower = Math.max(20.0, Math.ceil(recLower * 2.5));
             }
@@ -545,6 +541,7 @@
         /** Live / post-seed: drop beam onto taut uppers, or onto cargo roof if bridle is slack. */
         function settleBeamsToUpperBridle() {
             if (!phy.beams || !phy.beams.length || state.beamType === 'none') return;
+            if (state.beamType === 'container_spreader' && (state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')) return;
             if (state.beamType === 'basket' && basketUsesKinematicPose()) return;
             const master = new THREE.Vector3(phy.hookPos.x, phy.hookPos.y + HOOK_MASTER_OFFSET_Y, phy.hookPos.z);
             const spec = getRigSpec();

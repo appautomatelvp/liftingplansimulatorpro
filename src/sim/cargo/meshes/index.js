@@ -21,4 +21,11 @@ export {
   tagMember, addLugPlate, addModuliftEnd, dressTubularStrut, addPickMark, addJointShackle
 } from './BeamHardwareDressing.js';
 export { buildStsSpreaderMeshes } from './StsSpreaderMeshBuilder.js';
+export {
+  attachQcRamshornMasterLinks,
+  attachQcSubRigVisuals,
+  buildQcSpecialBeamRecipe,
+  seatQcSpecialAssemblyToCargo,
+  applyLiveRamshornSwivel
+} from './StsHookBeamSubRigHelper.js';
 export { BEAM_MESH_NAMES, buildMultiBeamSpreaderMeshes } from './MultiBeamMeshBuilder.js';

@@ -20,15 +20,18 @@ export function bindSlingWllUnitSafetyControls(deps) {
 
         state.wllPerLeg = val;
         if (!state._manualSlingDia) {
-            const getSpec = (CAE && CAE.getSlingPhysicalSpec)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
-            if (getSpec) {
-                const spec = getSpec(state.slingType || 'wire', val);
-                state.slingDiaMm = spec.diaMm;
-                if (state.gear) {
-                    (state.gear.uppers || []).forEach(u => { u.diaMm = spec.diaMm; });
-                    (state.gear.legs || []).forEach(l => { l.diaMm = spec.diaMm; });
-                }
+            const mktSolve = (CAE && CAE.solveMarketRiggingDimensions) || (typeof window !== 'undefined' && window.CAE && window.CAE.solveMarketRiggingDimensions);
+            const getSpec = (CAE && CAE.getSlingPhysicalSpec) || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
+            const sType = state.slingType || 'wire';
+            const legMkt = mktSolve ? mktSolve({ slingType: sType, swlT: val }) : null;
+            const upVal = Math.max(25, val * 2);
+            const upMkt = mktSolve ? mktSolve({ slingType: sType, swlT: upVal }) : null;
+            const fbLeg = !legMkt && getSpec ? getSpec(sType, val) : null;
+            const fbUp = !upMkt && getSpec ? getSpec(sType, upVal) : null;
+            state.slingDiaMm = legMkt ? legMkt.diaMm : (fbLeg ? fbLeg.diaMm : state.slingDiaMm);
+            if (state.gear) {
+                (state.gear.legs || []).forEach(l => { l.swlT = val; l.diaMm = state.slingDiaMm; if (legMkt) { l.sf = legMkt.sf; l.mblT = legMkt.mblT; } });
+                (state.gear.uppers || []).forEach(u => { u.swlT = upVal; u.diaMm = upMkt ? upMkt.diaMm : (fbUp ? fbUp.diaMm : state.slingDiaMm); if (upMkt) { u.sf = upMkt.sf; u.mblT = upMkt.mblT; } });
             }
         }
         computeRiggingMassBreakdown();

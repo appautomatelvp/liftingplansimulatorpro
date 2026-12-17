@@ -79,7 +79,10 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
     const link = g.userData?.jointLink;
     if (!link) return;
 
-    if (isSts && link.role === 'leg') {
+    const qcSpecialCustomLegs = (state?.stsFleetFamily === 'hook_beam' && state?.stsSubRigMode !== 'aux_4lug')
+      || ((state?.stsFleetFamily === 'hook_beam' || state?.stsFleetFamily === 'headblock')
+        && (state?.stsSubRigMode === 'ramshorn_spreader' || state?.stsSubRigMode === 'ramshorn_basket'));
+    if (isSts && link.role === 'leg' && !qcSpecialCustomLegs) {
       const loc = getLiveStsCornerLocal(state, link.index);
       g.position.set(loc.x, loc.y, loc.z);
       g.visible = true;

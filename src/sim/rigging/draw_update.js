@@ -660,7 +660,14 @@
             const bishopFrames = (!chain && !useContinuousWeb && (!physicallyTaut || usedConvexEdgeKink) && typeof RIG !== 'undefined' && RIG.computeBishopParallelTransportFrames)
                 ? RIG.computeBishopParallelTransportFrames(THREE, pts, slingObj.parentNormalA, `seg_${meta.role || 'leg'}_${meta.index || 0}_${meta.brokenHalf || ''}`) : null;
             for (let i = 0; i < N; i++) {
-                const seg = slingObj.segments[i];
+                let seg = slingObj.segments[i];
+                if (!seg && slingObj.segments[0]) {
+                    seg = slingObj.segments[0].clone();
+                    slingObj.group.add(seg);
+                    slingObj.segments[i] = seg;
+                    tagSling(seg);
+                }
+                if (!seg) continue;
                 if (seg.geometry !== targetGeo) {
                     seg.geometry = targetGeo;
                 }
@@ -711,6 +718,7 @@
                     instances.castShadow = false;
                     instances.receiveShadow = false;
                     instances.frustumCulled = false;
+                    tagSling(instances);
                     slingObj.group.remove(oldInstances);
                     slingObj.group.add(instances);
                     slingObj.linkInstances = instances;
@@ -751,6 +759,8 @@
                 }
                 instances.count = linkCount;
                 instances.instanceMatrix.needsUpdate = true;
+                tagSling(instances);
+                instances.computeBoundingSphere();
             } else if (slingObj.linkInstances) {
                 slingObj.linkInstances.count = 0;
             }

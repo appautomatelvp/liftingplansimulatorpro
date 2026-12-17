@@ -9,6 +9,7 @@ import { EngineeringEngine } from './EngineeringEngine.js';
 import { renderDisclaimerHtml } from './EngineeringDisclaimer.js';
 import { renderComprehensiveLiftPlanHTML } from './LiftPlanReportRenderer.js';
 import { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
+import { buildNormalizedAuditCompliance, buildNormalizedSafetyPresetsHTML } from './LiftPlanAuditAndPresetBuilder.js';
 
 export class LiftPlanModel {
     constructor(customData = {}) {
@@ -205,26 +206,7 @@ export class LiftPlanModel {
      * @returns {Object} Complete compliance report with green/yellow/red flags
      */
     evaluateCompliance() {
-        const lc = this.liveContext || {};
-        const norm = this.getNormalizedData();
-        const planForEngine = {
-            cargo: {
-                id: this.cargo.id, cargoType: lc.cargoType, isoCode: lc.isoCode,
-                tareKg: lc.tareWeightKg || this.cargo.tareWeightKg, oogHasCargo: lc.oogEnabled,
-                cargoInteriorMode: lc.cargoInteriorMode, massKg: this.cargo.grossWeightKg,
-                dimensions: { x: this.cargo.dimensionsM.length, y: this.cargo.dimensionsM.height, z: this.cargo.dimensionsM.width },
-                cogLocal: this.cargo.cogOffsetM,
-                padEyes: this.cargo.padEyes.map(pe => ({ localPos: { x: pe.x, y: pe.y, z: pe.z }, wllT: pe.wllT }))
-            },
-            rigging: {
-                beamType: this.liveRigging?.beamType, spreaderMassKg: this.rigging.spreaderMassKg,
-                topBridle: { active: norm.upperLegs.length > 0, wllT: norm.upperLegs[0]?.wllT || this.rigging.topBridle.wllT, lengthM: this.rigging.topBridle.lengthM },
-                lowerLegs: norm.lowerLegs.map(l => ({ wllT: l.wllT }))
-            },
-            crane: { capacityT: norm.craneCapT, workingRadiusM: this.crane.workingRadiusM },
-            environment: { windSpeedMps: norm.windSpeedMps, maxWindSpeedMps: norm.windLimitMps }
-        };
-        return EngineeringEngine.validateCompliance(planForEngine);
+        return buildNormalizedAuditCompliance(this.getNormalizedData(), this);
     }
 
     /**
@@ -262,7 +244,7 @@ export class LiftPlanModel {
         const grossT = (this.cargo.grossWeightKg / 1000) || 16.0;
         const hasSpreader = !!(this.liveRigging && this.liveRigging.hasSpreader);
         const spanM = (this.liveRigging && this.liveRigging.beamSpanM) || L;
-        const compT = (this.liveRigging && this.liveRigging.beamCompT) || 0;
+        const compT = (this.liveRigging?.upperCables?.length ? this.getNormalizedData().beamCompT : this.liveRigging?.beamCompT) ?? this.getNormalizedData().beamCompT;
         const upperLen = (this.liveRigging && this.liveRigging.upperCables && this.liveRigging.upperCables[0]) 
             ? this.liveRigging.upperCables[0].lengthM : (this.rigging.topBridle.lengthM || 3.8);
         const upperAngle = (this.liveRigging && this.liveRigging.upperCables && this.liveRigging.upperCables[0]) 
@@ -619,63 +601,7 @@ export class LiftPlanModel {
      * Generates a Safety Presets & Mitigation Comparison Table HTML.
      */
     generateSafetyComparisonTableHTML() {
-        const norm = this.getNormalizedData();
-        const grossT = norm.cargoGrossT;
-        const curAlpha = norm.minAlphaDeg;
-        const curLaf = norm.maxLaf;
-        const curT = norm.maxTensionT || (grossT / 4) * curLaf;
-
-        const lafA = EngineeringEngine.calculateLAF(45.0);
-        const tA = (grossT / 4) * lafA;
-
-        const lafB1 = EngineeringEngine.calculateLAF(60.0);
-        const tB1 = (grossT / 4) * lafB1;
-        const tB2 = grossT / 4;
-
-        return `
-            <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px;">
-                <thead>
-                    <tr style="background: #090d16; border-bottom: 2px solid #475569;">
-                        <th style="padding: 8px 10px;">Phương Án Nâng</th>
-                        <th style="padding: 8px 10px;">Góc Cáp α (Tầng 1 / Tầng 2)</th>
-                        <th style="padding: 8px 10px;">Hệ Số Góc LAF</th>
-                        <th style="padding: 8px 10px;">Lực Căng Cáp Max (T)</th>
-                        <th style="padding: 8px 10px;">Lực Xé Ngang Kiện Hàng</th>
-                        <th style="padding: 8px 10px;">Yêu Cầu Chiều Cao (Headroom)</th>
-                        <th style="padding: 8px 10px;">Khuyến Nghị Kỹ Sư (Reference)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom: 1px solid #334155;">
-                        <td style="padding: 8px 10px; font-weight: bold; color: #38bdf8;">1. Cấu Hình Đang Mô Phỏng (Live)</td>
-                        <td style="padding: 8px 10px; font-family: monospace;">α = ${curAlpha.toFixed(1)}°</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold;">${curLaf.toFixed(3)}</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #f8fafc;">${curT.toFixed(2)} T</td>
-                        <td style="padding: 8px 10px; color: ${curAlpha >= 85 ? '#34d399' : '#fbbf24'};">${curAlpha >= 85 ? 'Gần như triệt tiêu (0 kN)' : 'Tồn tại thành phần xé ngang Fx = T·cos(α)'}</td>
-                        <td style="padding: 8px 10px;">Tùy chỉnh theo thanh trượt</td>
-                        <td style="padding: 8px 10px;">Kiểm tra độ chùng và cân bằng tải</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #334155; background: #221c08;">
-                        <td style="padding: 8px 10px; font-weight: bold; color: #fbbf24;">2. Phương Án Nâng Tối Thiểu An Toàn</td>
-                        <td style="padding: 8px 10px; font-family: monospace;">α = 45.0° (Cả 2 tầng)</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #fbbf24;">1.414</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #fbbf24;">${tA.toFixed(2)} T (+41.4%)</td>
-                        <td style="padding: 8px 10px; color: #fbbf24;">Lực ép ngang Fx = 100% trọng lượng nhánh</td>
-                        <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">Tiết kiệm chiều cao nâng tối đa (Low Headroom)</td>
-                        <td style="padding: 8px 10px; color: #cbd5e1;">Phù hợp khi chiều cao móc bị giới hạn nhà xưởng, yêu cầu kiểm định WLL cáp chịu tăng tải</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #334155; background: #0f291e;">
-                        <td style="padding: 8px 10px; font-weight: bold; color: #34d399;">3. Phương Án Tuyệt Đối An Toàn (Chuẩn Quốc Tế)</td>
-                        <td style="padding: 8px 10px; font-family: monospace;">Tầng 1: α = 60.0°<br/>Tầng 2: α = 90.0° (Thẳng đứng)</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #34d399;">T1: 1.155<br/>T2: 1.000</td>
-                        <td style="padding: 8px 10px; font-family: monospace; font-weight: bold; color: #34d399;">T1: ${tB1.toFixed(2)} T<br/>T2: ${tB2.toFixed(2)} T</td>
-                        <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">Triệt tiêu 100% lực xé ngang vào hàng (Dầm gánh chịu lực nén)</td>
-                        <td style="padding: 8px 10px;">Yêu cầu chiều cao tiêu chuẩn tự do</td>
-                        <td style="padding: 8px 10px; color: #34d399; font-weight: bold;">CẤU HÌNH TỐI ƯU NGUYÊN LÝ CƠ HỌC: Bảo vệ kiện hàng và tai cẩu tối đa!</td>
-                    </tr>
-                </tbody>
-            </table>
-        `;
+        return buildNormalizedSafetyPresetsHTML(this.getNormalizedData(), this.lang !== 'en');
     }
 
     /**

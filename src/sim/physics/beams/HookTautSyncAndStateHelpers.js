@@ -12,7 +12,8 @@ export function syncHookToRigTaut(deps) {
     if (!state.poseLock && (phy.groundClearance || 0) > 0.05) return;
     // Direct STS only: twistlock seat. Cable STS uses the same bridle taut path as H-beam.
     if (state.beamType === 'container_spreader'
-        && typeof isStsDirectAttach === 'function' && isStsDirectAttach()) {
+        && ((typeof isStsDirectAttach === 'function' && isStsDirectAttach())
+            || state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')) {
         seatStsSpreaderToCargo();
         return;
     }

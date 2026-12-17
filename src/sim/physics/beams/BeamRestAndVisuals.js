@@ -37,6 +37,12 @@ export function syncCableRest(captureDesign, deps) {
         if (captureDesign && c.role === 'hanger' && held == null && !customLength) {
             c.designL0 = Math.max(0.15, attachWorld(c.a, deps).distanceTo(attachWorld(c.b, deps)));
         }
+        const isQcSpecial = state.beamType === 'container_spreader'
+            && (state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock');
+        if (isQcSpecial && c.role === 'upper') {
+            c.L0 = c.designL0 = phy._qcHoistFallL0 || 0.88;
+            return;
+        }
         const isLbDirectTopPin = c.role === 'upper' && state.beamType === 'lifting_beam' && state.liftingBeamTopMode === 'direct_hook';
         const isLbDirectBotPin = c.role === 'leg' && state.beamType === 'lifting_beam' && state.liftingBeamBottomMode === 'direct';
         let nominal;
@@ -46,6 +52,10 @@ export function syncCableRest(captureDesign, deps) {
         else if (userEditedAfterHold) nominal = item.lengthM;
         else if (held != null) nominal = held;
         else if (customLength) nominal = item.lengthM;
+        else if (isQcSpecial && c.role === 'hanger' && phy._qcLayout?.tier1?.lengthM) nominal = phy._qcLayout.tier1.lengthM;
+        else if (isQcSpecial && c.role === 'leg' && (phy._qcLayout?.tier2?.lengthM || phy._qcLayout?.tier1?.lengthM)) {
+            nominal = phy._qcLayout.tier2 ? phy._qcLayout.tier2.lengthM : phy._qcLayout.tier1.lengthM;
+        }
         else if (c.role === 'upper') nominal = spec.topLeg;
         else if (c.role === 'hanger') {
             const mastFallback = isThreeTier(state.beamType)

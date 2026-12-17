@@ -78,20 +78,24 @@ function resolveActiveTopology(st, live, planModel) {
         : (rawBeam.includes('h-section') || rawBeam.includes('h_beam') || rawBeam.includes('lifting_beam') ? 'lifting_beam'
           : (rawBeam === 'none' ? 'none' : (live?.beamType || 'spreader'))))));
   const hasSpreader = beamType !== 'none' && live?.hasSpreader !== false;
-  const isStsDirect = beamType === 'container_spreader' && st.stsAttachMode !== 'cable';
+  const fixedQc = st.stsFleetFamily === 'hook_beam' || st.stsFleetFamily === 'headblock';
+  const isStsDirect = !fixedQc && beamType === 'container_spreader' && st.stsAttachMode !== 'cable';
   const isDirectHookBeam = (beamType === 'lifting_beam' || beamType === 'h_beam') && st.liftingBeamTopMode === 'direct_hook';
   const nLugs = Math.max(2, Math.min(8, Number(planModel?.cargo?.padEyes?.length) || Number(live?.lowerCables?.length) || 4));
   let upperCount = 0, lowerCount = nLugs;
   if (isStsDirect) { upperCount = 0; lowerCount = 0; }
-  else if (!hasSpreader) { upperCount = 0; lowerCount = nLugs; }
+  else if (fixedQc) {
+    upperCount = st.stsSubRigMode === 'ramshorn_spreader' ? 2 : (st.stsSubRigMode === 'ramshorn_basket' ? 4 : 0);
+    lowerCount = nLugs;
+  } else if (!hasSpreader) { upperCount = 0; lowerCount = nLugs; }
   else {
     upperCount = isDirectHookBeam ? 0 : (beamType === 'frame' || beamType === 'basket' ? 4 : 2);
     lowerCount = (beamType === 'lifting_beam' || beamType === 'h_beam') && st.liftingBeamBottomMode === 'direct' ? 0 : nLugs;
   }
-  return { beamType, hasSpreader, isStsDirect, isDirectHookBeam, upperCount, lowerCount, nLugs };
+  return { beamType, hasSpreader, fixedQc, isStsDirect, isDirectHookBeam, upperCount, lowerCount, nLugs };
 }
 
-function buildEquipmentSopSteps(topo, windLim, vi) {
+function buildEquipmentSopSteps(topo, windLim, vi, kpa = 350) {
   const wStr = windLim.toFixed(1);
   if (topo.isStsDirect) {
     return vi ? [
@@ -114,19 +118,19 @@ function buildEquipmentSopSteps(topo, windLim, vi) {
     { stepNumber: 2, name: hasBeam ? 'Ráp dầm ngáng, cáp Tầng 1 & Tầng 2' : 'Lắp chùm cáp & ma ní vào 4 tai cẩu', description: hasBeam ? 'Bắt chốt ma ní đủ 2 nhánh Tầng 1 vào dầm ngáng và 4 nhánh Tầng 2 vào tai cẩu kiện hàng.' : 'Lắp đồng bộ 4 nhánh cáp vào vòng khuyên chủ (Master Link) và tai cẩu kiện hàng.' },
     { stepNumber: 3, name: 'Nhớm căng cáp & nhấc thử 150 mm', description: 'Nhớm căng đều các nhánh, nhấc 150 mm kiểm tra độ cân bằng góc α, nghiêng <= 2° và Lashing.' },
     { stepNumber: 4, name: 'Chuyển tải có điều phối bằng dây mồi', description: 'Di chuyển chậm giữ tĩnh không >= 2.0 m; dùng 2 dây mồi Tagline chống xoay lắc.' },
-    { stepNumber: 5, name: 'Hạ lên đà gỗ kê & tháo mã ní an toàn', description: 'Đặt phẳng lên đà kê (kiểm tra kPa nền); xả chùng hoàn toàn mới tháo ma ní khỏi tai cẩu.' }
+    { stepNumber: 5, name: 'Hạ lên đà gỗ kê & tháo mã ní an toàn', description: `Đặt phẳng lên đà kê (kiểm tra nền <= ${kpa} kPa); xả chùng hoàn toàn mới tháo ma ní khỏi tai cẩu.` }
   ] : [
     { stepNumber: 1, name: 'Pre-Lift Gear, Dunnage & Wind Check', description: `Cordon 30m zone; verify slings/shackle WLL, timber dunnage, taglines, and wind <= ${wStr} m/s.` },
     { stepNumber: 2, name: hasBeam ? 'Rig Spreader Beam, Tier 1 & Tier 2 Slings' : 'Rig Direct Bridle & Shackles to Pad-Eyes', description: hasBeam ? 'Connect Tier 1 bridle to spreader beam top lugs and Tier 2 drop slings to cargo pad-eyes.' : 'Connect multi-leg bridle via master link and shackles to cargo pad-eyes with corner guards.' },
     { stepNumber: 3, name: 'Slack Take-Up & 150 mm Trial Lift', description: 'Pre-tension legs evenly; hoist 150 mm and verify alpha angle, tilt <= 2 deg, and lashing.' },
     { stepNumber: 4, name: 'Controlled Transit with Taglines', description: 'Maintain >= 2.0 m obstacle clearance using dual non-conductive taglines to damp yaw.' },
-    { stepNumber: 5, name: 'Landing on Dunnage & De-Rigging', description: 'Land level onto timber dunnage within kPa soil limit; slacken slings fully before pin removal.' }
+    { stepNumber: 5, name: 'Landing on Dunnage & De-Rigging', description: `Land level onto timber dunnage within ${kpa} kPa soil limit; slacken slings fully before pin removal.` }
   ];
 }
 
 export function normalizeLiftPlanData(planModel = {}, liveState = null, livePhy = null) {
   const ctx = planModel?.liveContext || {};
-  const st = liveState || ctx.state || {};
+  const st = liveState || ctx.state || ctx || {};
   const phy = livePhy || ctx.phy || {};
   const live = planModel?.liveRigging || {};
   const vi = (planModel?.lang || st.lang || 'vi') !== 'en';
@@ -167,6 +171,8 @@ export function normalizeLiftPlanData(planModel = {}, liveState = null, livePhy 
   const beamWllT = Math.max(4, Number(live?.beamWllT || planModel?.rigging?.spreaderWllT || 40));
   const beamCompT = topo.hasSpreader && !topo.isStsDirect ? +((cargoGrossT + spreaderMassT) / (2 * Math.tan((Math.max(15, alpha1Deg) * Math.PI) / 180))).toFixed(2) : 0;
   const craneCapT = Number(planModel?.crane?.maxRatedCapacityT || 50);
+  const workingRadiusM = Number(planModel?.crane?.workingRadiusM) > 0 ? Number(planModel.crane.workingRadiusM) : 4.0;
+  const allowableBearingKpa = Math.round(Number(planModel?.environment?.allowableBearingKpa) || 350);
   const windLimitMps = Math.min(12.0, Number(planModel?.environment?.maxWindLimitMps || 12.0)) || 12.0;
   const windSpeedMps = Number(planModel?.environment?.windSpeedMps ?? 3.5);
   const shackleWllT = Math.max(12, Number(planModel?.rigging?.shackles?.wllT || (tier1Bal.legs[0]?.wllT || 25)));
@@ -215,6 +221,12 @@ export function normalizeLiftPlanData(planModel = {}, liveState = null, livePhy 
     standard: 'Engineering Reference', remarks: vi ? 'Kiểm tra NDT / MPI định kỳ' : 'Periodic NDT / MPI check'
   });
 
+  const rawRisks = Array.isArray(planModel?.riskAssessment) ? planModel.riskAssessment : [];
+  const riskAssessment = rawRisks.map((r) => topo.isStsDirect ? r : {
+    ...r,
+    hazard: String(r.hazard || '').replace(/\bSTS boom transit\b/gi, 'crane boom/trolley transit'),
+    mitigation: String(r.mitigation || '').replace(/\bSTS boom transit\b/gi, 'crane boom/trolley transit')
+  });
   const tensionMode = tier1Bal.mode === 'LIVE_SUSPENDED' || tier2Bal.mode === 'LIVE_SUSPENDED' ? 'LIVE_SUSPENDED' : 'STATIC_REFERENCE';
   return {
     topology: topo, tensionMode, cargoGrossT: +cargoGrossT.toFixed(2), spreaderMassT: +spreaderMassT.toFixed(2),
@@ -222,7 +234,7 @@ export function normalizeLiftPlanData(planModel = {}, liveState = null, livePhy 
     tier1VertSumT: tier1Bal.vertSumT, tier2VertSumT: tier2Bal.vertSumT,
     minAlphaDeg: +minAlphaDeg.toFixed(1), alpha1Deg: +alpha1Deg.toFixed(1), maxLaf: +(1 / Math.max(0.15, Math.sin((minAlphaDeg * Math.PI) / 180))).toFixed(3),
     maxTensionT: maxTensionLeg ? maxTensionLeg.tensionT : 0, maxUtilPct: maxUtilLeg ? maxUtilLeg.utilPct : 0,
-    beamWllT, beamCompT, craneCapT, shackleWllT, windSpeedMps, windLimitMps,
-    bom, sequenceSteps: buildEquipmentSopSteps(topo, windLimitMps, vi)
+    beamWllT, beamCompT, craneCapT, workingRadiusM, allowableBearingKpa, shackleWllT, windSpeedMps, windLimitMps,
+    bom, riskAssessment, sequenceSteps: buildEquipmentSopSteps(topo, windLimitMps, vi, allowableBearingKpa)
   };
 }

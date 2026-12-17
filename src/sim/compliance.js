@@ -189,10 +189,16 @@ function buildCurrentLiftPlanModel() {
     const grossT = (grossWeightKg / 1000) || 16.0;
     const hasSpreader = state.beamType !== 'none';
 
-    const activeUppers = typeof activeUpperIndexes === 'function' ? activeUpperIndexes() : (hasSpreader ? [0, 1] : []);
+    const fixedQc = state.beamType === 'container_spreader' && (state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock');
+    const activeUppers = fixedQc ? [] : (typeof activeUpperIndexes === 'function' ? activeUpperIndexes() : (hasSpreader ? [0, 1] : []));
     const slingSf = (window.CAE?.resolveSlingDesignSafetyFactor) ? window.CAE.resolveSlingDesignSafetyFactor(state.slingType) : 5.0;
     const isResting = (phy?.groundClearance || 0) < 0.03;
-    const upperCables = activeUppers.map((i) => {
+    const qcUpCount = state.stsSubRigMode === 'ramshorn_spreader' ? 2 : (state.stsSubRigMode === 'ramshorn_basket' ? 4 : 0);
+    const upperCables = fixedQc ? (state.gear?.hangers || []).slice(0, qcUpCount).map((u, i) => ({
+        id: `LP${i + 1}`, role: 'upper', tierName: state.lang === 'en' ? 'Tier 1 (Hook ➔ Sub-Rig)' : 'Tầng 1 (Móc ➔ Dầm)',
+        name: `Cáp LP${i + 1}`, lengthM: u.lengthM || 4, angleDeg: 55, laf: 1.221,
+        tensionT: (grossT / Math.max(1, qcUpCount)) * 1.22, wllT: u.swlT || 25, sf: slingSf, utilPct: 50, diaMm: u.diaMm || 28, type: state.slingType || 'wire'
+    })) : activeUppers.map((i) => {
         const u = (state.gear && state.gear.uppers && state.gear.uppers[i]) || {};
         const lenM = (u && u.lengthM) || state.upperSlingLength || state.slingLength || 8.0;
         const rawAngle = (phy && phy.upperAngleDeg && phy.upperAngleDeg[i] != null && !isNaN(phy.upperAngleDeg[i])) ? Math.abs(phy.upperAngleDeg[i]) : 60.0;
@@ -237,15 +243,16 @@ function buildCurrentLiftPlanModel() {
     const beamSpanM = state.L || 6.0;
 
     const shackleWllT = (state.gear?.shackles?.[0]?.swlT) || (upperCables[0]?.wllT || 25.0);
-    const bom = window.CAE.normalizeLiftPlanData({
+    const normObj = window.CAE.normalizeLiftPlanData({
         cargo: { grossWeightKg, dimensionsM: { length: state.L, width: state.W, height: state.H }, padEyes },
         rigging: { spreaderType: spreaderNames[state.beamType], spreaderMassKg: riggingMassKg, spreaderWllT: beamWllT, shackles: { wllT: shackleWllT } },
-        crane: { maxRatedCapacityT: craneCapT },
-        environment: { windSpeedMps: Number(state.windSpeedMps ?? 3.5), maxWindLimitMps: 12.0 },
+        crane: { maxRatedCapacityT: craneCapT, workingRadiusM: radiusM },
+        environment: { windSpeedMps: Number(state.windSpeedMps ?? 3.5), maxWindLimitMps: 12.0, allowableBearingKpa: 350 },
         lang: state.lang || 'vi',
         liveRigging: { hasSpreader, beamType: state.beamType, beamName: spreaderNames[state.beamType] || 'Spreader Beam', beamSpanM, beamWllT, beamCompT, groundClearanceM: phy?.groundClearance || 0, upperCables, lowerCables },
         liveContext: { state, phy, isResting }
-    }).bom;
+    });
+    const bom = normObj.bom;
 
     const liveRiggingData = {
         hasSpreader,
@@ -253,7 +260,7 @@ function buildCurrentLiftPlanModel() {
         beamName: spreaderNames[state.beamType] || 'Spreader Beam',
         beamSpanM,
         beamWllT,
-        beamCompT,
+        beamCompT: normObj.beamCompT,
         hookHeightM: (phy && phy.hookPos && Number.isFinite(phy.hookPos.y)) ? phy.hookPos.y : 12.0,
         groundClearanceM: (phy && phy.groundClearance && Number.isFinite(phy.groundClearance)) ? Math.max(0, phy.groundClearance) : 0,
         upperCables,
@@ -308,6 +315,7 @@ function buildCurrentLiftPlanModel() {
             transportMode: state.transportMode, tractorId: state.tractorId, trailerId: state.trailerId,
             trailerLocksCount: Array.isArray(state.trailerTwistlocks) ? state.trailerTwistlocks.filter(Boolean).length : 0,
             stsPreset: state.stsPreset, stsOhf: state.stsOhf, imdgClass: state.imdgClass, unNumber: state.unNumber,
+            stsFleetFamily: state.stsFleetFamily, stsSubRigMode: state.stsSubRigMode,
             stsAttachMode: state.stsAttachMode, liftingBeamTopMode: state.liftingBeamTopMode, liftingBeamBottomMode: state.liftingBeamBottomMode, isResting
         },
         liveRiggingData

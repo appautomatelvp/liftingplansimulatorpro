@@ -54,6 +54,8 @@ export function bindGearEditor(rt, deps) {
         if (!hasSel) return;
         const panel = document.getElementById('gear-editor');
         if (panel && panel.contains(ev.target)) return;
+        const canvasEl = deps.renderer?.domElement;
+        if (canvasEl && (ev.target === canvasEl || canvasEl.contains(ev.target))) return;
         if (ev.button != null && ev.button !== 0) return;
         if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.detail === 2) return;
         if (state.cutToolActive || ev.shiftKey) return;

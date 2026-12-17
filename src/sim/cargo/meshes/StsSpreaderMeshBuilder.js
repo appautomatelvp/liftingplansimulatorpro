@@ -7,6 +7,7 @@ import {
 import { resolveCanonicalStsTwinState } from '../../../core/sts/StsTwinCargoSyncHelper.js';
 import { createIsoStsSpreader } from '../../../graphics/StsSpreaderIsoBuilder.js';
 import { syncTandemCompanionCargo } from '../../../graphics/sts/TandemCompanionContainerHelper.js';
+import { attachQcRamshornMasterLinks, attachQcSubRigVisuals } from './StsHookBeamSubRigHelper.js';
 
 const CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
@@ -63,6 +64,7 @@ export function buildStsSpreaderMeshes(deps) {
     || (typeof isStsDirectAttach === 'function' ? !isStsDirectAttach() : (state.stsAttachMode || 'direct') === 'cable');
   const flippersDown = state.stsFlippersDown === true;
   const locked = state.stsTwistlocksLocked !== false;
+  const showRopes = (fleet === 'hook_beam' || fleet === 'headblock') ? true : !cableHang;
   const cfg = {
     fleet,
     mode: targets.effMode,
@@ -71,7 +73,7 @@ export function buildStsSpreaderMeshes(deps) {
     locked,
     landed: !cableHang,
     showHeadblock: true,
-    showRopes: !cableHang,
+    showRopes,
     hookSwivel: Number(state?.stsHookSwivelDeg) || 0,
     weatheringPct: Number(state?.stsWeatheringPct ?? 65),
     flippers: flippersDown ? 0 : 180
@@ -106,10 +108,12 @@ export function buildStsSpreaderMeshes(deps) {
     o.userData.memberBody = true;
   });
   if (suite.group.parent !== spreaderRootGroup) spreaderRootGroup.add(suite.group);
+  if (fleet === 'hook_beam') attachQcRamshornMasterLinks(THREE, suite.parts?.cargoBeam?.hookPivot, state);
+  if (fleet === 'hook_beam' || fleet === 'headblock') attachQcSubRigVisuals(THREE, spreaderRootGroup, state, targets, seatOffsetY);
 
   const rawLugs = suite.getActiveLiftingPointsLocal(seatOffsetY);
   const cornerLugs = fleet === 'hook_beam'
-    ? rawLugs.filter((p) => p.role === 'aux_lug')
+    ? (state.stsSubRigMode === 'aux_4lug' ? rawLugs.filter((p) => p.role === 'aux_lug') : rawLugs.filter((p) => p.role === 'ramshorn'))
     : (fleet === 'tandem_sts' ? rawLugs.filter((p) => p.lane === 0) : rawLugs);
   const lugsLocal = cornerLugs.map((p) => (fleet === 'tandem_sts' ? { ...p, z: +(p.z + targets.tandemZ).toFixed(4) } : p));
 
@@ -140,7 +144,9 @@ export function buildStsSpreaderMeshes(deps) {
   addPickMark(-hangX, 0, -hangZ, 'corner2');
   addPickMark(hangX, 0, -hangZ, 'corner3');
 
-  if (cableHang && lugsLocal.length >= 4) {
+  const skipCornerJoints = (fleet === 'hook_beam' && state.stsSubRigMode !== 'aux_4lug')
+    || ((fleet === 'hook_beam' || fleet === 'headblock') && (state.stsSubRigMode === 'ramshorn_spreader' || state.stsSubRigMode === 'ramshorn_basket'));
+  if (!skipCornerJoints && cableHang && lugsLocal.length >= 4) {
     CORNER_SIGNS.forEach(([sx, sz], idx) => {
       const pt = lugsLocal.find((p) => p.xSide === sx && p.zSide === sz) || lugsLocal[idx];
       addJointShackle(pt.x, pt.y, pt.z, 'spreader_main', { role: 'leg', index: idx });

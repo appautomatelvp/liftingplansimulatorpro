@@ -4,13 +4,7 @@ import { isStsOhfActive, OHF_STACK_HEIGHT_M } from '../../../core/OhfSpecs.js';
 import { resolveLiftDatumMode, solveLiftDatumFromCargoBottom } from '../../../core/UnifiedLiftDatumSolver.js';
 import { syncManualStsLandingAndSlack } from '../../../rigging/StsLandingPinAndSlackController.js';
 
-/**
- * Seat STS spreader onto the cargo footprint:
- * - plan: centred so black twistlock “gù” sit in ISO roof holes
- * - direct: pins engaged in castings, yellow underside on roof
- * - cable: stand-off = lower sling L0
- * - hook = short headblock above the yellow beam
- */
+/** Seats STS spreader onto cargo footprint (direct/OHF/cable/SL-HB65/SL-CHB65). */
 export function seatStsSpreaderToCargo(deps) {
     const {
         THREE, state, phy, HOOK_MASTER_OFFSET_Y,
@@ -24,6 +18,10 @@ export function seatStsSpreaderToCargo(deps) {
     if (phy._stsSeating) return false;
     phy._stsSeating = true;
     try {
+        if ((state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')
+            && typeof GFX !== 'undefined' && GFX?.SpecialtyMeshes?.seatQcSpecialAssemblyToCargo) {
+            return GFX.SpecialtyMeshes.seatQcSpecialAssemblyToCargo({ ...deps, attachWorld: (end) => attachWorld(end, deps) });
+        }
         const spec = (typeof getRigSpec === 'function') ? getRigSpec() : null;
         let b = (phy.beams || [])[0];
         const stsDirect = typeof isStsDirectAttach === 'function'

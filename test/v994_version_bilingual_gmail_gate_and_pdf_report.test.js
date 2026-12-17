@@ -162,18 +162,10 @@ describe('SafeLift3D V9.9 — Version, Fonts, User Guide, Gmail Gate, Visits & M
       grossWeightKg: 24000,
       spreaderMassKg: 1400,
       cogOffsetM: { x: 0, y: 0, z: 0 },
-      craneModel: 'Hook Reference 50T',
-      maxRatedCapacityT: 50,
+      craneModel: 'Hook Reference 50T', maxRatedCapacityT: 50,
       environment: { maxWindLimitMps: 12.0 },
       liveContext: { isResting: true, state: { slingType: 'chain', beamType: 'spreader' } },
-      liveRiggingData: {
-        hasSpreader: true,
-        beamType: 'spreader',
-        beamWllT: 40,
-        groundClearanceM: 0,
-        upperCables: phantomUppers,
-        lowerCables: phantomLowers
-      }
+      liveRiggingData: { hasSpreader: true, beamType: 'spreader', beamWllT: 40, groundClearanceM: 0, upperCables: phantomUppers, lowerCables: phantomLowers }
     });
 
     const norm = plan.getNormalizedData();
@@ -204,5 +196,49 @@ describe('SafeLift3D V9.9 — Version, Fonts, User Guide, Gmail Gate, Visits & M
     expect(stsNorm.upperLegs).toHaveLength(0);
     expect(stsNorm.lowerLegs).toHaveLength(0);
     expect(stsNorm.sequenceSteps[1].name).toContain('Twistlock');
+  });
+
+  it('syncs PDF Sections 1, 6, 7, 8 & 9 strictly to normalizedLiftPlanData SSOT without stale 14m / 50T / SF5 / kPa mismatches', () => {
+    const plan = new LiftPlanModel({
+      lang: 'en',
+      cargoId: '42G1',
+      grossWeightKg: 24000,
+      spreaderMassKg: 1400,
+      workingRadiusM: 4.0,
+      maxRatedCapacityT: 50,
+      environment: { allowableBearingKpa: 350, maxWindLimitMps: 12.0, windSpeedMps: 3.5 },
+      liveContext: { isResting: true, state: { slingType: 'chain', beamType: 'spreader' } },
+      liveRiggingData: {
+        hasSpreader: true,
+        beamType: 'spreader',
+        beamWllT: 30,
+        beamCompT: 0.1,
+        groundClearanceM: 0,
+        upperCables: [
+          { id: 'LP1', role: 'upper', type: 'chain', diaMm: 30, lengthM: 8.0, angleDeg: 50, tensionT: 16.56, wllT: 25.0 },
+          { id: 'LP2', role: 'upper', type: 'chain', diaMm: 30, lengthM: 8.0, angleDeg: 50, tensionT: 16.56, wllT: 25.0 }
+        ],
+        lowerCables: Array.from({ length: 4 }, (_, i) => ({
+          id: `LP1${i + 1}`, role: 'leg', type: 'chain', diaMm: 20, lengthM: 2.0, angleDeg: 88.5, tensionT: 6.0, wllT: 12.0
+        }))
+      }
+    });
+    const norm = plan.getNormalizedData();
+    const audit = plan.evaluateCompliance();
+    const html = plan.generatePrintableHTML(null, { lang: 'en' });
+
+    expect(norm.beamCompT).toBeGreaterThan(10.0);
+    expect(html).toContain(`COMPRESSION: ${norm.beamCompT.toFixed(1)} T`);
+    expect(audit.checks.find((c) => c.code === 'SLING_ANGLE_BETA')?.value).toContain('50.0°');
+    expect(audit.checks.filter((c) => c.code.startsWith('WLL_LEG_'))).toHaveLength(6);
+    expect(audit.checks.find((c) => c.code === 'WLL_LEG_0')?.limit).toContain('WLL 25.0 T');
+    expect(audit.checks.find((c) => c.code === 'WLL_LEG_0')?.standard).toContain('SF ≥ 4.0');
+    expect(audit.checks.find((c) => c.code === 'SPREADER_CAPACITY')?.limit).toContain('WLL 30.0 T');
+    expect(audit.checks.find((c) => c.code === 'CRANE_LOAD_CHART_LIMIT')?.value).toContain('R = 4.0m');
+    expect(html).not.toContain('R = 14.0m');
+    expect(html).toContain('within 350 kPa soil limit');
+    expect(html).toContain('crane boom/trolley transit');
+    expect(html).not.toContain('STS boom transit');
+    expect(html).toContain('(2 nhánh T1)');
   });
 });

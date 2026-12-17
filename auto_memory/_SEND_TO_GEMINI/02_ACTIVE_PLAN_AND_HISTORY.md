@@ -1,5 +1,5 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 22:07 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `a7e6ffd`
+> **Xuất tự động:** 2026-12-17 23:32 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `70314a1`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
 # PLAN — SafeLift3D V9.9 (Phiên bản 9.9.0, Font Tiếng Việt & Song ngữ 100%, Hướng dẫn sử dụng 6 mục, Gmail Gate + Visit Counter Zero-PII & PDF 4 góc 2D/3D)
@@ -16,6 +16,10 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 23:32 [feat] V9.9.7: Chon bat ky vi tri & sua doc lap tung chi tiet 3D, tu dong tinh kich thuoc thuc te cap/ma ni theo SWL, xoay 360 dau trau SL-CHB65 & SL-HB65 + toi uu cap so nguyen 45-60 do & dong bo 100% PDF Muc 1,6,7,8,9
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 70314a1
+- File: src/core/PortSlingLengthOptimizer.js,src/core/sts/StsHookBeamRigSolver.js,src/sim/gear/modules/GearFullSpanHitHelper.js,src/sim/cargo/meshes/StsHookBeamSubRigHelper.js,src/core/LiftPlanAuditAndPresetBuilder.js
+
 ## 2026-12-17 22:07 [feat] V9.9.6: Da ke + lashing khit san FlatRack 3D ngoai, an STS o tab Container, 8 hinh minh hoa Gallery, header co dinh + dem truy cap + Vao Khong Gian Gia Lap, auto-close menu & chuot phai tat Cat, SWL mac dinh 12t/25t & PDF SSOT
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: a7e6ffd
 - File: src/core/LiftPlanDataNormalizer.js,src/academy/academy_flatrack_dunnage_lashing.js,src/seo/public_visit_badge.js,src/ui/CompactHudController.js,src/sim/state.js
@@ -91,7 +95,3 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 ## 2026-12-16 21:45 [fix] Sửa tách rời vành-lốp (gom đảo bánh xe nguyên khối & giải nén Int16 trước cắt lưới), kín vỏ DoubleSide và khít 0mm khớp cơ khí rigging Chặng 1/3
 - Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: 54c80ea
 - File: src/graphics/WheelAssemblyIslandExtractor.js, src/graphics/FleetWheelAndAxleStandardizer.js, src/graphics/TransportRigLoader.js, src/graphics/SuspensionBellowsAndLeafRig.js, src/graphics/ConcaveGlbSubMeshSplitter.js, src/graphics/rigging/*
-
-## 2026-12-16 20:58 [feat] SafeLift3D v9.2 Master Overhaul (5 Chang): Chuan hoa tem ISO theo hinh hoc that (0 Forklift 40/45ft), banh xe don/doi 1.05m & he treo bau hoi/nhip that (0.0mm lun gu), ma ni thep ren 1-DOF <=2mm + ben cap Thimble/ong bam chi + dam mat bich Drop-Link + khung dai be boat, va bai cang be tong PBR + bong 2048 Texel-Snapped + Temporal GTAO >= 40 FPS (avg 46.8 FPS, p95 3.005ms, 125/125 Vitest, 24/24 Chaos Fuzzer, 6 anh 1080p)
-- Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: aaf32cc
-- File: src/core/IsoMarkingEligibilityPolicy.js, src/graphics/IsoBakedMarkingSanitizer.js, src/graphics/FleetWheelAndAxleStandardizer.js, src/graphics/SuspensionBellowsAndLeafRig.js, src/graphics/rigging/ForgedShackleAndPadeyeBuilder.js, src/rigging/ShackleHingeKinematicsSolver.js, src/graphics/rigging/SlingTerminationAndRopeDetailBuilder.js, src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js, src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js, src/graphics/AaaFrameBudgetAndSharpnessGovernor.js, src/graphics/TightFocusShadowAndGtaoRig.js, src/graphics/PortQuayPbrGroundBuilder.js, src/graphics/GroundHorizonFade.js, scripts/capture-v92-aaa-realism-audit.mjs

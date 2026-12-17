@@ -638,6 +638,10 @@
                 return { bodies: bodies, cables: cables, lugs: null };
             }
             if (type === 'container_spreader') {
+                if ((state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')
+                    && typeof GFX !== 'undefined' && GFX?.SpecialtyMeshes?.buildQcSpecialBeamRecipe) {
+                    return GFX.SpecialtyMeshes.buildQcSpecialBeamRecipe({ THREE, state, phy, endOf });
+                }
                 // Physics unchanged: direct = 4 short headblock falls + twistlocks;
                 // cable = H-beam 2-upper + 4-leg. The “8 vertical ropes” look is visual-only
                 // (see updateStsHeadblockVisual) — never add them to the XPBD graph.

@@ -4,6 +4,11 @@ import {
     hasExplicitCableLength,
     cascadedSubBeamHalfSpan
 } from './LiftPointAnchorsAndSpecs.js';
+import {
+    ensureSafeRatedSwlT,
+    solveMarketRiggingDimensions,
+    solveMarketShackleSpec
+} from '../../../core/PortSlingLengthOptimizer.js';
 
 export function effectiveSlingType(item, state) {
     if (item && item.slingType) return item.slingType;
@@ -87,8 +92,14 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
     const upperMargin = state.beamType === 'basket' ? Math.max(margin, 1.55) : margin;
     const wllLegRaw = evenTon((Tleg * margin) / hitch, 2);
     const wllUpperRaw = evenTon((Tupper * upperMargin) / hitch, 2);
-    const wllLeg = o.useDefaultPresetSwl ? 12 : Math.max(minDefaultSwl, wllLegRaw);
-    const wllUpper = o.useDefaultPresetSwl ? 25 : Math.max(minDefaultSwl, wllUpperRaw);
+    const safeLegSwl = ensureSafeRatedSwlT({
+        suspendedWeightT: W, legCount: nLegs, angleDeg: state.beamType === 'none' ? 52 : 88, minFloorSwlT: minDefaultSwl
+    });
+    const safeUpperSwl = ensureSafeRatedSwlT({
+        suspendedWeightT: W * 1.06, legCount: nUpper, angleDeg: 50, minFloorSwlT: o.allowSmallSwl ? minDefaultSwl : 25
+    });
+    const wllLeg = o.useDefaultPresetSwl ? safeLegSwl : Math.max(safeLegSwl, wllLegRaw);
+    const wllUpper = o.useDefaultPresetSwl ? safeUpperSwl : Math.max(safeUpperSwl, wllUpperRaw);
 
     const nHanger = (state.beamType === 'cascaded' || state.beamType === 'modular_truss') ? 4
         : ((state.beamType === 'inline4' || state.beamType === 'inline8' || state.beamType === 'spatial8') ? 2 : 2);
@@ -99,35 +110,26 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
     const wllHangerRaw = evenTon((Thanger * margin) / hitch, 2);
     const wllHanger = Math.max(minDefaultSwl, wllHangerRaw);
     const wllBeam = evenTon(W * margin, 4);
-    const wllShackle = evenTon(Math.max(wllLeg, wllUpper, wllHanger), 4);
+    const shackleSpec = solveMarketShackleSpec(Math.max(wllLeg, wllUpper, wllHanger));
+    const wllShackle = shackleSpec.swlT;
     const wllHook = evenTon(W * margin * 1.25, 8);
 
     const globalType = state.slingType || 'wire';
-    const getSpec = (CAE && CAE.getSlingPhysicalSpec)
-        || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
-
-    const paint = (rec, wllT, sizeRefWllT, fallbackType) => {
+    const paint = (rec, wllT, fallbackType) => {
         if (!rec) return;
         const type = effectiveSlingType(rec, state) || fallbackType || globalType;
-        const sf = slingSafetyFactor(type);
+        const mkt = solveMarketRiggingDimensions({ slingType: type, swlT: wllT, grade: rec.grade || '', parts: rec.parts || 1 });
         rec.swlT = wllT;
-        rec.sf = sf;
-        rec.mblT = evenTon(wllT * sf, wllT * sf);
-        if (getSpec) {
-            const spec = getSpec(type, sizeRefWllT, null, rec.grade || '');
-            if (spec && spec.diaMm) rec.diaMm = evenMm(spec.diaMm, type === 'web' ? 30 : 8);
-        }
-        if (type === 'chain') {
-            const gr = String(rec.grade || '').toLowerCase();
-            const k = gr.includes('120') ? 0.0473 : (gr.includes('100') ? 0.0394 : 0.0315);
-            rec.diaMm = Math.max(rec.diaMm || 0, evenMm(Math.ceil(Math.sqrt(sizeRefWllT / k)), 8));
-        }
+        rec.sf = mkt.sf;
+        rec.mblT = mkt.mblT;
+        rec.diaMm = mkt.diaMm;
+        rec._manualDiaOverride = false;
     };
 
     if (state.gear) {
-        (state.gear.legs || []).forEach(l => paint(l, wllLeg, Math.max(wllLeg, wllLegRaw), globalType));
-        (state.gear.uppers || []).forEach(u => paint(u, wllUpper, Math.max(wllUpper, wllUpperRaw), globalType));
-        (state.gear.hangers || []).forEach(h => paint(h, wllHanger, wllHangerRaw, globalType));
+        (state.gear.legs || []).forEach(l => paint(l, wllLeg, globalType));
+        (state.gear.uppers || []).forEach(u => paint(u, wllUpper, globalType));
+        (state.gear.hangers || []).forEach(h => paint(h, wllHanger, globalType));
         if (state.gear.beam) {
             state.gear.beam.swlT = wllBeam;
             state.gear.beam.sf = state.gear.beam.sf || 4;
@@ -135,9 +137,12 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
         }
         (state.gear.shackles || []).forEach(s => {
             if (!s) return;
-            s.swlT = wllShackle;
+            s.swlT = shackleSpec.swlT;
+            s.pinMm = shackleSpec.pinMm;
+            s.jawMm = shackleSpec.jawMm;
+            s.massKg = shackleSpec.massKg;
             s.sf = 6;
-            s.mblT = evenTon(wllShackle * 6);
+            s.mblT = shackleSpec.mblT;
         });
         if (state.gear.hook) {
             state.gear.hook.swlT = wllHook;

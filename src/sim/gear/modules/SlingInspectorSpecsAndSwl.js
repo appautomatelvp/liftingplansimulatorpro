@@ -1,6 +1,7 @@
 // @purpose: Tạo ô nhập Auto/Manual và dựng Mục 2 của Sling Inspector (chiều dài, SWL, khối lượng, SF, tăng đơ & độ giãn Hooke)
 import { gearRecord } from './GearCoreAndOverrides.js';
 import { createSliderRow } from './GearAutoMathAndWidgets.js';
+import { freezeUnselectedSiblingSpecs, areAllActiveTierCablesSelected } from './GearFullSpanHitHelper.js';
 
 export function createAutoField({ label, unit = '', isAuto, value, autoValue, decimals = 1, onManualChange, onResetAuto }) {
     const wrap = document.createElement('div');
@@ -48,54 +49,41 @@ export function appendSlingSpecsAndSwlSection(box, sel, ctx, deps) {
         isImp, primary, rec, activeL0, curSf, minStdSf,
         isAutoSwl, autoSwlVal, isAutoMass, autoMassVal
     } = ctx;
-    const {
-        THREE, state, phy, syncCableRest, syncHookToRigTaut, applyBeamVisuals,
-        syncCableControlsSelection, syncSlingSlidersFromState,
-        computeRiggingMassBreakdown, scheduleRebuildSpreaderVisuals, renderGearFields
-    } = deps;
-
+    const { THREE, state, phy, CAE, syncCableRest, syncHookToRigTaut, applyBeamVisuals, syncCableControlsSelection, syncSlingSlidersFromState, computeRiggingMassBreakdown, scheduleRebuildSpreaderVisuals, renderGearFields } = deps;
+    const isEn = state.lang === 'en';
     const sec2 = document.createElement('div');
     sec2.className = 'bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 flex flex-col gap-1.5';
-
     const sec2Header = document.createElement('div');
     sec2Header.className = 'flex items-center justify-between text-[11px] font-bold text-sky-300';
-    sec2Header.innerHTML = '<span>2. Kích Thước & Tải Trọng Định Mức</span><span class="text-[9px] font-mono text-emerald-400">Tự Động Tính Toán</span>';
+    sec2Header.innerHTML = isEn ? '<span>2. Length &amp; Rated Capacity</span><span class="text-[9px] font-mono text-emerald-400">Auto Market Calc</span>' : '<span>2. Kích Thước &amp; Tải Trọng Định Mức</span><span class="text-[9px] font-mono text-emerald-400">Tự Động Tính Toán</span>';
     sec2.appendChild(sec2Header);
-
     const grid2 = document.createElement('div');
     grid2.className = 'space-y-1.5 text-[10px]';
 
-    // 2.1 Chiều dài làm việc
     const isManualLen = rec.lengthM != null;
     const lenDisplayVal = isImp ? (activeL0 * 3.28084) : activeL0;
     const lenUnit = isImp ? 'ft' : 'm';
     const lenStep = isImp ? 0.5 : 0.1;
     const applyInspectorCableLengths = (meters, refreshPanel) => {
+        freezeUnselectedSiblingSpecs(sel, deps);
         sel.forEach(s => {
             const r = gearRecord(s, deps);
-            if (r) {
-                r.lengthM = meters;
-                r.userSet = true;
-                r._nhomAutoLen = false;
-                r._manualLengthOverride = true;
-            }
-            if (state.heldCableL0 && s.role && state.heldCableL0[s.role]) {
-                state.heldCableL0[s.role][s.index] = null;
-            }
+            if (r) { r.lengthM = meters; r.userSet = true; r._nhomAutoLen = false; r._manualLengthOverride = true; }
+            if (state.heldCableL0?.[s.role]) state.heldCableL0[s.role][s.index] = null;
         });
         state.slingUserSet = true;
-        if (sel.every(s => s.role === 'upper')) state.upperSlingLength = meters;
-        else if (sel.every(s => s.role === 'leg')) state.lowerSlingLength = meters;
-        else if (sel.every(s => s.role === 'hanger')) state.hangerSlingLength = meters;
-        if (typeof syncCableRest === 'function') syncCableRest(false);
-        if (state.poseLock && typeof syncHookToRigTaut === 'function') syncHookToRigTaut();
-        if (typeof applyBeamVisuals === 'function') applyBeamVisuals();
-        if (typeof syncCableControlsSelection === 'function') syncCableControlsSelection();
-        if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
-        if (refreshPanel) {
-            if (typeof computeRiggingMassBreakdown === 'function') computeRiggingMassBreakdown();
-            if (typeof renderGearFields === 'function') renderGearFields();
+        const syncRole = primary.role;
+        if (sel.every(s => s.role === syncRole) && areAllActiveTierCablesSelected(syncRole, sel, phy)) {
+            if (syncRole === 'upper') state.upperSlingLength = meters;
+            else if (syncRole === 'leg') state.lowerSlingLength = meters;
+            else if (syncRole === 'hanger') state.hangerSlingLength = meters;
         }
+        syncCableRest?.(false);
+        if (state.poseLock) syncHookToRigTaut?.();
+        applyBeamVisuals?.();
+        syncCableControlsSelection?.();
+        syncSlingSlidersFromState?.();
+        if (refreshPanel) { computeRiggingMassBreakdown?.(); renderGearFields?.(); }
     };
     const lenRow = createSliderRow({
         label: `Chiều dài làm việc${!isManualLen ? ' · Auto' : ''}`,
@@ -117,33 +105,46 @@ export function appendSlingSpecsAndSwlSection(box, sel, ctx, deps) {
         if (typeof renderGearFields === 'function') renderGearFields();
     };
 
-    // 2.2 SWL / WLL (t)
+    // 2.2 SWL / WLL (t) — chỉ cập nhật chi tiết đang chọn & tự quy đổi kích thước thực tế ngoài thị trường
+    const mktFn = CAE?.solveMarketRiggingDimensions || (typeof window !== 'undefined' && window.CAE?.solveMarketRiggingDimensions);
     const swlCol = createAutoField({
-        label: 'SWL / WLL định mức', unit: 't', isAuto: isAutoSwl,
+        label: isEn ? 'Rated SWL / WLL' : 'SWL / WLL định mức', unit: 't', isAuto: isAutoSwl,
         value: rec.swlT != null ? rec.swlT : autoSwlVal, autoValue: autoSwlVal, decimals: 2,
-        onManualChange: (val) => { sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.swlT = val; }); refreshAll(); },
-        onResetAuto: () => { sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.swlT = null; }); refreshAll(); }
+        onManualChange: (val) => {
+            freezeUnselectedSiblingSpecs(sel, deps);
+            sel.forEach(s => {
+                const r = gearRecord(s, deps);
+                if (!r) return;
+                r.swlT = val;
+                if (!r._manualDiaOverride && mktFn) {
+                    const m = mktFn({ slingType: r.slingType || state.slingType, swlT: val, grade: r.grade, parts: r.parts });
+                    r.diaMm = m.diaMm; r.sf = m.sf; r.mblT = m.mblT;
+                }
+            });
+            refreshAll();
+        },
+        onResetAuto: () => { freezeUnselectedSiblingSpecs(sel, deps); sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.swlT = null; }); refreshAll(); }
     });
     grid2.appendChild(swlCol.wrap);
 
     // 2.3 Khối lượng sợi cáp (kg)
     const massCol = createAutoField({
-        label: 'Khối lượng sợi cáp', unit: 'kg', isAuto: isAutoMass,
+        label: isEn ? 'Sling Tare Mass' : 'Khối lượng sợi cáp', unit: 'kg', isAuto: isAutoMass,
         value: rec.massKg != null ? rec.massKg : autoMassVal, autoValue: autoMassVal, decimals: 1,
-        onManualChange: (val) => { sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.massKg = val; }); refreshAll(); },
-        onResetAuto: () => { sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.massKg = null; }); refreshAll(); }
+        onManualChange: (val) => { freezeUnselectedSiblingSpecs(sel, deps); sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.massKg = val; }); refreshAll(); },
+        onResetAuto: () => { freezeUnselectedSiblingSpecs(sel, deps); sel.forEach(s => { const r = gearRecord(s, deps); if (r) r.massKg = null; }); refreshAll(); }
     });
     grid2.appendChild(massCol.wrap);
 
     // 2.4 Hệ số an toàn SF
     const sfRow = createSliderRow({
-        label: 'Hệ số an toàn SF · MBL/SWL', value: curSf, min: minStdSf || 2, max: 15, step: 0.5, decimals: 1, unit: '', accent: 'amber',
+        label: isEn ? 'Design Safety Factor (MBL/SWL)' : 'Hệ số an toàn SF · MBL/SWL', value: curSf, min: minStdSf || 2, max: 15, step: 0.5, decimals: 1, unit: '', accent: 'amber',
         onInput: (newSf) => {
+            freezeUnselectedSiblingSpecs(sel, deps);
             sel.forEach(s => { const r = gearRecord(s, deps); if (r) { r.sf = newSf; r.swlT = null; } });
-            if (typeof computeRiggingMassBreakdown === 'function') computeRiggingMassBreakdown();
-            if (typeof scheduleRebuildSpreaderVisuals === 'function') scheduleRebuildSpreaderVisuals();
+            computeRiggingMassBreakdown?.(); scheduleRebuildSpreaderVisuals?.();
         },
-        onChange: (newSf) => { sel.forEach(s => { const r = gearRecord(s, deps); if (r) { r.sf = newSf; r.swlT = null; } }); refreshAll(); }
+        onChange: (newSf) => { freezeUnselectedSiblingSpecs(sel, deps); sel.forEach(s => { const r = gearRecord(s, deps); if (r) { r.sf = newSf; r.swlT = null; } }); refreshAll(); }
     });
     grid2.appendChild(sfRow.wrap);
 
@@ -151,16 +152,16 @@ export function appendSlingSpecsAndSwlSection(box, sel, ctx, deps) {
     if (primary.role === 'leg') {
         const curTurn = (state.legDeltaL[primary.index] || 0);
         const applyTurn = (newTurn, syncSel) => {
+            freezeUnselectedSiblingSpecs(sel, deps);
             const clamped = THREE.MathUtils.clamp(newTurn, -1.5, 2.5);
             sel.forEach(s => {
                 if (s.role !== 'leg') return;
                 while (state.legDeltaL.length <= s.index) state.legDeltaL.push(0);
                 state.legDeltaL[s.index] = clamped;
-                if (state.heldCableL0 && state.heldCableL0.leg) state.heldCableL0.leg[s.index] = null;
+                if (state.heldCableL0?.leg) state.heldCableL0.leg[s.index] = null;
             });
-            if (typeof syncCableRest === 'function') syncCableRest(false);
-            if (typeof applyBeamVisuals === 'function') applyBeamVisuals();
-            if (syncSel && typeof syncCableControlsSelection === 'function') syncCableControlsSelection();
+            syncCableRest?.(false); applyBeamVisuals?.();
+            if (syncSel) syncCableControlsSelection?.();
         };
         const turnRow = createSliderRow({
             label: 'Tăng đơ ΔL', value: curTurn, min: -1.5, max: 2.5, step: 0.02, decimals: 2, unit: ' m', accent: 'sky',

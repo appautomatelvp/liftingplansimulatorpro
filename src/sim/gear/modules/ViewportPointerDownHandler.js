@@ -75,6 +75,9 @@ export function onPointerDown(e, rt, deps) {
     const forceSelect = e.detail === 2 || e.altKey;
     const gizmoHits = raycaster.intersectObjects(getInteractiveGizmos(deps), false);
     const wantGizmoDrag = !forceSelect && gizmoHits.length > 0;
+    rt.plainClickCandidate = (onCanvas && !forceSelect && !wantGizmoDrag && !e.shiftKey && !e.ctrlKey && !e.metaKey)
+        ? { x0: e.clientX, y0: e.clientY }
+        : null;
 
     if (forceSelect) {
         let gear = pickGearNearPointer(e.clientX, e.clientY, 48, rt, deps);
