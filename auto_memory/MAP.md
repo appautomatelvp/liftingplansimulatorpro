@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 09:35 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 8fa8b0c feat(v9.6): stage 1/3 flush 0mm bolster twistlocks and coupled trailer-tractor squat (6 minutes ago)
+Cập nhật: 2026-12-17 09:40 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 21a68f3 fix(v9.6): align TractorTrailerCoupler supportYAtOrigin with flush bolster seatY (5 minutes ago)
 Tổng: 933 file, 201015 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
