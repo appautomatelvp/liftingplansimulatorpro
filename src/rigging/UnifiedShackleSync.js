@@ -113,17 +113,24 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
       if (c && !c.broken) {
         const pA = attachWorld(c.a), pB = attachWorld(c.b);
         const chord = (pA && pB) ? pA.distanceTo(pB) : (c.L0 || 1);
-        const isTrulySlack = (Number(c.tensionT) || 0) <= 0.002 && chord < (Number(c.L0) || chord) - 0.035;
-        if (isTrulySlack) {
-          const pullW = (pA && pB) ? pA.clone().sub(pB).normalize() : new THREE.Vector3(0, 1, 0);
-          const shWorldQ = sh.getWorldQuaternion(new THREE.Quaternion());
-          const pinAxisW = new THREE.Vector3(1, 0, 0).applyQuaternion(shWorldQ).normalize();
-          const nLoc = state?.lugNormals?.[i] || new THREE.Vector3(0, 1, 0);
-          const padUpW = nLoc.clone().applyQuaternion(cargoQ).normalize();
-          const pose = solveShackle1DofHingeBasis(THREE, { slingPullDirWorld: pullW, holeAxisWorld: pinAxisW, padeyeUpWorld: padUpW, tensionN: 0 });
-          sh.quaternion.copy(invCargo).multiply(pose.quat);
-          sh.userData.shackle1DofState = pose;
-        }
+        const tensionN = Math.max(0, Number(c.tensionT) || 0) * 9810;
+        const pullW = (pA && pB) ? pA.clone().sub(pB).normalize() : new THREE.Vector3(0, 1, 0);
+        const shWorldQ = sh.getWorldQuaternion(new THREE.Quaternion());
+        const pinAxisW = new THREE.Vector3(1, 0, 0).applyQuaternion(shWorldQ).normalize();
+        const nLoc = state?.lugNormals?.[i] || new THREE.Vector3(0, 1, 0);
+        const padUpW = nLoc.clone().applyQuaternion(cargoQ).normalize();
+        const pose = solveShackle1DofHingeBasis(THREE, {
+          shackleKey: `cargo_shackle_${i}`,
+          slingPullDirWorld: pullW,
+          holeAxisWorld: pinAxisW,
+          padeyeUpWorld: padUpW,
+          tensionN,
+          chordM: chord,
+          restLengthM: Number(c.L0) || chord,
+          clearanceM: phy?.groundClearance || 0
+        });
+        sh.quaternion.copy(invCargo).multiply(pose.quat);
+        sh.userData.shackle1DofState = pose;
       }
     }
   });

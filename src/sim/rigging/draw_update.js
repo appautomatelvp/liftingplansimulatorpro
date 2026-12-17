@@ -448,6 +448,10 @@
                 rawPts = solveDrapedRopePath(pointA, end, renderLen, ropeR, allowA, allowB, pathMeta);
                 rawPts = drapeOntoSolids(rawPts);
             }
+            if (!isBrokenStub && !meta.broken && typeof RIG !== 'undefined' && RIG.computeSeamlessSlackTautBlend && workLen > 0.25 && chord / workLen > 0.990 && chord / workLen < 1.003 && Array.isArray(rawPts) && rawPts.length >= 2) {
+                const slackCurve = rawPts.length > 2 ? rawPts : (catenaryPoints(pointA, end, Math.max(renderLen, chord + 0.01), 12) || rawPts);
+                rawPts = RIG.computeSeamlessSlackTautBlend(THREE, { chordM: chord, restLengthM: workLen, slackPts: slackCurve, tautPts: [pointA.clone(), end.clone()] }).points;
+            }
             // Soften jagged polylines, then FORCE arc length back to exact workLen (inextensible)
             if (!usedDynamicXPBD && !physicallyTaut && rawPts && rawPts.length > 3) {
                 rawPts = smoothSlingPolyline(rawPts, isChainNow ? 2 : 1);
@@ -503,6 +507,9 @@
             }
             if (!physicallyTaut && typeof RIG !== 'undefined' && RIG.applySlingPoolCapsuleSeparation) {
                 RIG.applySlingPoolCapsuleSeparation(slingObj, sling3DPool, pts, simPad);
+            }
+            if (typeof RIG !== 'undefined' && RIG.stabilizeSlingPolylineMicroJitter && !isBrokenStub) {
+                RIG.stabilizeSlingPolylineMicroJitter(pts, { cacheKey: `${meta.role || 'leg'}_${meta.index || 0}`, cargoVel: phy.cargoVel });
             }
             if (cable && pts.length >= 3) cable._renderedMidY = pts[pts.length >> 1].y;
             const reached = !meta.broken;
@@ -600,6 +607,8 @@
             }
 
             const useContinuousWeb = (look === 'web') && !!slingObj.webRibbon && !!(typeof RIG !== 'undefined' && RIG.updateWebRibbonMesh);
+            const bishopFrames = (!chain && !useContinuousWeb && typeof RIG !== 'undefined' && RIG.computeBishopParallelTransportFrames)
+                ? RIG.computeBishopParallelTransportFrames(THREE, pts, slingObj.parentNormalA, `seg_${meta.role || 'leg'}_${meta.index || 0}_${meta.brokenHalf || ''}`) : null;
             for (let i = 0; i < N; i++) {
                 const seg = slingObj.segments[i];
                 if (seg.geometry !== targetGeo) {
@@ -614,7 +623,7 @@
                     ? 0.022 * Math.max(1, bodyK) : 0;
                 const overlapLen = segLen + tipDig + (i > 0 && i < N - 1 ? 0.018 * bodyK : 0.004);
                 if (typeof RIG !== 'undefined' && RIG.applySlingSegmentTransform) {
-                    RIG.applySlingSegmentTransform(THREE, seg, pts[i], pts[i + 1], upY, look, overlapLen, dia, actualTension, wllNow, i, N, bodyK);
+                    RIG.applySlingSegmentTransform(THREE, seg, pts[i], pts[i + 1], upY, look, overlapLen, dia, actualTension, wllNow, i, N, bodyK, bishopFrames ? bishopFrames[i]?.normal : null);
                 } else {
                     const segVec = new THREE.Vector3().subVectors(pts[i + 1], pts[i]);
                     seg.position.copy(pts[i]).lerp(pts[i + 1], 0.5);

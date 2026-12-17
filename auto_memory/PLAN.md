@@ -13,9 +13,9 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 1 (`tech_grid_floor.test.js`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `jobsite_lashing_follow_regression.test.js`, `auto_check.ps1`) & commit sạch.
 
 ## CHẶNG 2 — Diệt Tận Gốc Giật Nháy Ma Ní, Cáp & Mắt Xích (`TRUE BEARING & ZERO-JITTER`)
-- [ ] Tạo `src/rigging/MechanicalBearingAndJitterGuard.js` (`<= 220L`): vòng trễ lực căng 2 chiều (`T_engage > T_release`) + bộ tích phân góc bản lề 1-DOF giảm chấn tới hạn có ma sát chốt Coulomb & ngủ cứng `< 0.004 rad/s` khi `CLEARANCE = 0.00 m`; ổn định trục chốt Padeye khi tải thấp; nội suy liên tục Slack↔Taut vùng `chord/L0 ∈ [0.990, 1.003]`; Khung Vận chuyển Song song Bishop chống lật `180°` gần thẳng đứng & deadzone vi mô `< 0.8 mm`.
-- [ ] Nối vào `ShackleHingeKinematicsSolver.js`, `UnifiedShackleSync.js`, `CatenaryAndPolylineUtils.js`, `SlingPerfHelper.js`, `step_engine.js`, `draw_update.js` (giữ mọi file chuẩn `<= 245L`, giữ nguyên 100% test hồi quy v9.2).
-- [ ] Kiểm chứng Chặng 2 (`v92_mechanical_rigging_hardware_kinematics.test.js`, `auto_check.ps1`) & commit sạch.
+- [x] Tạo `src/rigging/MechanicalBearingAndJitterGuard.js` (`<= 220L`): vòng trễ lực căng 2 chiều (`T_engage > T_release`) + bộ tích phân góc bản lề 1-DOF giảm chấn tới hạn có ma sát chốt Coulomb & ngủ cứng `< 0.004 rad/s` khi `CLEARANCE = 0.00 m`; ổn định trục chốt Padeye khi tải thấp; nội suy liên tục Slack↔Taut vùng `chord/L0 ∈ [0.990, 1.003]`; Khung Vận chuyển Song song Bishop chống lật `180°` gần thẳng đứng & deadzone vi mô `< 0.8 mm`.
+- [x] Nối vào `ShackleHingeKinematicsSolver.js`, `UnifiedShackleSync.js`, `CatenaryAndPolylineUtils.js`, `SlingPerfHelper.js`, `step_engine.js`, `draw_update.js` (giữ mọi file chuẩn `<= 245L`, giữ nguyên 100% test hồi quy v9.2).
+- [x] Kiểm chứng Chặng 2 (`v92_mechanical_rigging_hardware_kinematics.test.js`, `auto_check.ps1`) & commit sạch.
 
 ## CHẶNG 3 — Giải Cáp Gãy Khúc Cấn Cạnh Khối Rắn (`src/core/` Thuần SI), Móp Cạnh Chịu Lực & Chặn Ngáng/Móc Xuyên Hàng `0.0 mm`
 - [ ] Tạo `src/core/ConvexEdgeCableDeflectionSolver.js` (`<= 235L`, thuần SI, 0 DOM/Three.js): thu thập đủ mọi vật cản rắn (`cargo_shell`, `cargo_oog` thùng OOG trên `42P3`, `beams`, `trucks/trailers`), giải điểm cấn mép ngoài $\mathbf{P}_{\text{kink}}$ đường trắc địa ngắn nhất cho mọi nhánh cáp (`upper`, `hanger`, `leg`, `extra`, slack/broken) với bảo toàn chiều dài dây và ma sát bám mép $\mu_s$.

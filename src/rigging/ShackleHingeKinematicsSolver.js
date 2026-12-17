@@ -1,5 +1,6 @@
 // @purpose: Bộ giải động học bản lề 1-DOF Pin-in-Padeye cho Ma ní (khe hở chốt-lỗ <= 2mm, rũ gục theo trọng lực tỳ đế tai cẩu khi T=0, xoay thẳng tắp phương cáp khi T>0 & xuất sideLoadDeg sang HardwareBearingTracker)
 import { trackShackleBearing } from './HardwareBearingTracker.js';
+import { stepDampedShackleBearing1Dof } from './MechanicalBearingAndJitterGuard.js';
 
 export const DEFAULT_SHACKLE_PIN_DIA_MM = 39.6;
 export const DEFAULT_PADEYE_HOLE_DIA_MM = 41.2;
@@ -45,7 +46,14 @@ export function solveShackle1DofHingeBasis(THREE, {
   tensionT = null,
   tautness = null,
   pinPosWorld = null,
-  droopStopDeg = GRAVITY_DROOP_STOP_DEG
+  droopStopDeg = GRAVITY_DROOP_STOP_DEG,
+  shackleKey = null,
+  chordM = null,
+  restLengthM = null,
+  clearanceM = 0,
+  shackleMassKg = 6.5,
+  slingMassKg = 22.0,
+  dt = 1 / 60
 } = {}) {
   const xAxis = holeAxisWorld ? holeAxisWorld.clone() : new THREE.Vector3(0, 0, 1);
   if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
@@ -109,9 +117,31 @@ export function solveShackle1DofHingeBasis(THREE, {
     }
   }
 
-  const yAxis = alpha >= 0.999
-    ? tautBow.clone()
-    : (alpha <= 0.001 ? droopBow.clone() : droopBow.clone().lerp(tautBow, alpha).normalize());
+  let yAxis;
+  if (shackleKey) {
+    const angleInPlane = (v) => Math.atan2(v.dot(padSideInPlane), v.dot(padUpInPlane));
+    const step = stepDampedShackleBearing1Dof({
+      shackleKey,
+      tensionN: forceN !== null ? forceN : (alpha * TAUT_TENSION_THRESHOLD_N * 4),
+      chordM: Number.isFinite(chordM) ? chordM : 1,
+      restLengthM: Number.isFinite(restLengthM) ? restLengthM : 1,
+      clearanceM,
+      shackleMassKg,
+      slingMassKg,
+      targetAngleRad: angleInPlane(tautBow),
+      droopAngleRad: angleInPlane(droopBow),
+      dt
+    });
+    alpha = step.tautAlpha;
+    yAxis = padUpInPlane.clone()
+      .multiplyScalar(Math.cos(step.angleRad))
+      .addScaledVector(padSideInPlane, Math.sin(step.angleRad))
+      .normalize();
+  } else {
+    yAxis = alpha >= 0.999
+      ? tautBow.clone()
+      : (alpha <= 0.001 ? droopBow.clone() : droopBow.clone().lerp(tautBow, alpha).normalize());
+  }
   const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
   const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
 

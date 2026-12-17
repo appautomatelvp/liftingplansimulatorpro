@@ -44,6 +44,14 @@ export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
 export {
+  resetMechanicalBearingStates,
+  stepDampedShackleBearing1Dof,
+  stabilizePadeyePinAxis,
+  computeSeamlessSlackTautBlend,
+  computeBishopParallelTransportFrames,
+  stabilizeSlingPolylineMicroJitter
+} from './MechanicalBearingAndJitterGuard.js';
+export {
   getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,

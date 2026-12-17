@@ -133,7 +133,7 @@ export function computeWebSlingVisualSize(diaMm) {
 /**
  * Updates a tubular or flat-web sling segment transform in place without per-segment allocations.
  */
-export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overlapLen, dia, actualTension, wllNow, index, totalCount, bodyK) {
+export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overlapLen, dia, actualTension, wllNow, index, totalCount, bodyK, bishopNormal = null) {
   ensureScratch(THREE);
   _scratchV0.subVectors(p1, p0);
   _scratchPos.copy(p0).lerp(p1, 0.5);
@@ -153,7 +153,19 @@ export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overla
     return;
   }
 
-  seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+  if (bishopNormal && bishopNormal.isVector3 && bishopNormal.lengthSq() > 1e-8) {
+    _scratchX.copy(bishopNormal).addScaledVector(_scratchV0, -bishopNormal.dot(_scratchV0));
+    if (_scratchX.lengthSq() > 1e-8) {
+      _scratchX.normalize();
+      _scratchZ.crossVectors(_scratchX, _scratchV0).normalize();
+      _scratchBasis.makeBasis(_scratchX, _scratchV0, _scratchZ);
+      seg.quaternion.setFromRotationMatrix(_scratchBasis);
+    } else {
+      seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+    }
+  } else {
+    seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+  }
   if (look === 'round_sling') {
     const tensionRatio = Math.max(0, Math.min(1, actualTension / Math.max(1, wllNow)));
     const pinSquash = (index === 0 || index === totalCount - 1) ? 0.35 : ((index === 1 || index === totalCount - 2) ? 0.18 : 0);

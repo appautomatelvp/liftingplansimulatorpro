@@ -838,7 +838,9 @@
                 let worldQ;
                 if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion && RIG.resolveBeamLugHoleAxisLocal) {
                     const holeAxisW = RIG.resolveBeamLugHoleAxisLocal(THREE, state.beamType, link).applyQuaternion(parentQ).normalize();
-                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW);
+                    const cbJ = (phy.cables || []).find(c => c && c.role === link.role && c.index === link.index);
+                    const jTenN = Math.max(0, Number(cbJ?.tensionT) || 0) * 9810;
+                    worldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, holeAxisW, cbJ ? { shackleKey: `joint_${link.role}_${link.index}`, tensionN: jTenN, chordM: cbJ.L0 || 1, restLengthM: cbJ.L0 || 1, clearanceM: phy.groundClearance || 0 } : null);
                 } else {
                     worldQ = tensionQuaternion(from, from.clone().add(dir));
                 }
@@ -879,15 +881,18 @@
                 const pinW = ring;
                 const nLoc = (state.lugNormals && state.lugNormals[i]) ? state.lugNormals[i] : new THREE.Vector3(0, 1, 0);
                 const nWorld = nLoc.clone().applyQuaternion(phy.cargoQuat).normalize();
-                const pePinAxis = new THREE.Vector3().crossVectors(dir, nWorld);
+                let pePinAxis = new THREE.Vector3().crossVectors(dir, nWorld);
                 if (pePinAxis.lengthSq() < 1e-6) pePinAxis.set(1, 0, 0).applyQuaternion(phy.cargoQuat);
                 else pePinAxis.normalize();
+                const cbLeg = (phy.cables || []).find(c => c && c.role === 'leg' && c.index === i);
+                const legTenN = Math.max(0, Number(cbLeg?.tensionT) || 0) * 9810;
+                if (typeof RIG !== 'undefined' && RIG.stabilizePadeyePinAxis) pePinAxis = RIG.stabilizePadeyePinAxis(THREE, `padeye_${i}`, pePinAxis, { clearanceM: phy.groundClearance || 0, tautAlpha: Math.min(1, legTenN / 1000) });
                 orientPadEyeToPin(padEyeMeshes[i], nLoc, pePinAxis);
                 padEyeMeshes[i].updateMatrixWorld(true);
                 let hwWorldQ;
                 if (typeof RIG !== 'undefined' && RIG.computeCoplanarShackleQuaternion) {
                     const peHoleAxisW = new THREE.Vector3(0, 0, 1).applyQuaternion(padEyeMeshes[i].getWorldQuaternion(new THREE.Quaternion())).normalize();
-                    hwWorldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleAxisW);
+                    hwWorldQ = RIG.computeCoplanarShackleQuaternion(THREE, dir, peHoleAxisW, cbLeg ? { shackleKey: `cargo_shackle_${i}`, tensionN: legTenN, chordM: cbLeg._liveA && cbLeg._liveB ? cbLeg._liveA.distanceTo(cbLeg._liveB) : (cbLeg.L0 || 1), restLengthM: cbLeg.L0 || 1, clearanceM: phy.groundClearance || 0, padeyeUpWorld: nWorld } : null);
                 } else {
                     hwWorldQ = tensionQuaternion(ring, ring.clone().add(dir));
                 }
