@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 18:48 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 4a32a0d chore(memory): sync HISTORY, MAP, PLAN and 5-file Gemini pack after v9.9.1 (13 minutes ago)
+Cập nhật: 2026-12-17 18:51 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 4129685 feat(v9.9.2): calibrate coastal port horizon 420-1760m, 3-zone harbor water & quay concrete contrast (4 minutes ago)
 Tổng: 958 file, 205814 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
