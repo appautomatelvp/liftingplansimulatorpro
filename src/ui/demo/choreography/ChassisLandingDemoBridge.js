@@ -66,10 +66,11 @@ export function createChassisLandingDemoBridge({ getState, getPhy, getWin, audio
       ? targetType
       : resolveLandingTargetType(st, toSlot);
     const H = Number(st?.H) || 2.591;
+    const effH = Math.max(H, (st?.oogHasCargo !== false && Number(st?.oogCargoH) > 0) ? (0.78 + Number(st.oogCargoH)) : H);
     const datumMode = resolveLiftDatumMode(st);
     const hookAboveBottom = datumMode === 'hook'
-      ? Math.max(H + 0.55, (Number(phy.hookPos.y) || 6) - Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5))
-      : (H + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
+      ? Math.max(effH + 0.55, (Number(phy.hookPos.y) || 6) - Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5))
+      : (effH + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
 
     const pB = {
       x: Number(pointB?.x ?? phy.hookTarget.x) || 0,

@@ -10,6 +10,7 @@ import { standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './F
 import { partitionVehicleWheelsAndChassis, mountVisibleSuspensionHardware } from './SuspensionBellowsAndLeafRig.js';
 import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
 import { conformVehicleFendersToTireEnvelope, alignTrailerBolsterTopFlushToCargoSeat, mountFlushSteelBolsterCrossbeams } from './TrailerFenderAndFlushBolsterAligner.js';
+import { calibrateFleetFenderAndSteelMaterials } from './FleetFenderAndSteelMaterialCalibrator.js';
 
 const WHEEL_NAME_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 
@@ -81,6 +82,9 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   });
   alignTrailerBolsterTopFlushToCargoSeat(THREE, {
     trailerObj, chassisSprungGroup, trailerSpec: opts.trailerSpec || null, targetSeatY: opts.baseSupportY, axles: enrichedAxles
+  });
+  calibrateFleetFenderAndSteelMaterials(THREE, {
+    vehicleRoot: trailerObj, chassisSprungGroup, wheelsGroup: wheelsAxlesGroup, axles: enrichedAxles, uniformScale: 1.0, deckY: effDeckY, kind: 'trailer'
   });
   const suspensionHardware = mountVisibleSuspensionHardware(THREE, {
     wheelsAxlesGroup,

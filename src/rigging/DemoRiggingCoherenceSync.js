@@ -9,16 +9,17 @@ import { computeParallelTransportChainFrames, smoothAndResampleChainPolyline } f
 import { projectPolylineOutsideCargoObbs } from '../sim/rigging/pool/SlackSlingSolidDrapeGuard.js';
 import { updateWebRibbonMesh } from './WebbingSlingMeshBuilder.js';
 import { resolveStableChainEndNormal, resolveAttachedSlingSelfWeightPullN, resolveLiveHookMasterSeatWorld } from './ChainNormalStabilityAndInterlock.js';
+import { getFrameCachedSolidObstaclesSI } from './CableAndGearBearingCrushSync.js';
+import { solveConvexEdgeCableDeflection, resamplePolylinePreservingKinksSI } from '../core/ConvexEdgeCableDeflectionSolver.js';
 export { measureRiggingChainCoherence } from './DemoRiggingCoherenceAudit.js';
 
 let _s = null;
 const sc = (T) => _s || (_s = {
-  v0: new T.Vector3(), v1: new T.Vector3(), v2: new T.Vector3(), v3: new T.Vector3(), v4: new T.Vector3(),
-  v6: new T.Vector3(), pA: new T.Vector3(), pB: new T.Vector3(), dA: new T.Vector3(), dB: new T.Vector3(),
-  lA: new T.Vector3(), lB: new T.Vector3(), bowA: new T.Vector3(), bowB: new T.Vector3(), nA: new T.Vector3(),
-  nB: new T.Vector3(), cA: new T.Vector3(), cB: new T.Vector3(), seatA: new T.Vector3(), seatB: new T.Vector3(),
-  x: new T.Vector3(), y: new T.Vector3(), z: new T.Vector3(), off: new T.Vector3(), sag: new T.Vector3(),
-  upY: new T.Vector3(0, 1, 0), downY: new T.Vector3(0, -1, 0), fbZ: new T.Vector3(0, 0, 1), fbX: new T.Vector3(1, 0, 0),
+  v0: new T.Vector3(), v1: new T.Vector3(), v2: new T.Vector3(), v3: new T.Vector3(), v4: new T.Vector3(), v6: new T.Vector3(),
+  pA: new T.Vector3(), pB: new T.Vector3(), dA: new T.Vector3(), dB: new T.Vector3(), lA: new T.Vector3(), lB: new T.Vector3(),
+  bowA: new T.Vector3(), bowB: new T.Vector3(), nA: new T.Vector3(), nB: new T.Vector3(), cA: new T.Vector3(), cB: new T.Vector3(),
+  seatA: new T.Vector3(), seatB: new T.Vector3(), x: new T.Vector3(), y: new T.Vector3(), z: new T.Vector3(), off: new T.Vector3(),
+  sag: new T.Vector3(), upY: new T.Vector3(0, 1, 0), downY: new T.Vector3(0, -1, 0), fbZ: new T.Vector3(0, 0, 1), fbX: new T.Vector3(1, 0, 0),
   q0: new T.Quaternion(), q1: new T.Quaternion(), q2: new T.Quaternion(), invQ: new T.Quaternion(), m4: new T.Matrix4()
 });
 export const clamp = (x, lo, hi) => (x < lo ? lo : (x > hi ? hi : x));
@@ -44,15 +45,11 @@ function orientEye(T, mesh, seat, leave, parentN, scaleXYZ, flipMat = false, dir
     s.z.normalize(); s.x.crossVectors(s.y, s.z).normalize(); s.z.crossVectors(s.x, s.y).normalize();
   }
   mesh.position.copy(seat); mesh.quaternion.setFromRotationMatrix(s.m4.makeBasis(s.x, s.y, s.z));
-  if (Array.isArray(scaleXYZ)) mesh.scale.set(scaleXYZ[0], scaleXYZ[1], scaleXYZ[2]); else mesh.scale.setScalar(scaleXYZ);
-  updSelf(mesh);
+  if (Array.isArray(scaleXYZ)) mesh.scale.set(scaleXYZ[0], scaleXYZ[1], scaleXYZ[2]); else mesh.scale.setScalar(scaleXYZ); updSelf(mesh);
 }
 
 function readShackleWorld(shNode, off, pOut, bowOut, nOut, fbPin, fbBow, fbN, s) {
-  if (shNode?.visible) {
-    shNode.getWorldPosition(pOut).add(off); shNode.getWorldQuaternion(s.q0);
-    bowOut.copy(s.upY).applyQuaternion(s.q0); nOut.copy(s.fbZ).applyQuaternion(s.q0); return true;
-  }
+  if (shNode?.visible) { shNode.getWorldPosition(pOut).add(off); shNode.getWorldQuaternion(s.q0); bowOut.copy(s.upY).applyQuaternion(s.q0); nOut.copy(s.fbZ).applyQuaternion(s.q0); return true; }
   if (!fbPin) return false;
   pOut.copy(fbPin); bowOut.copy(fbBow || s.upY); nOut.copy(fbN || s.fbZ); return true;
 }
@@ -87,8 +84,7 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
   const findCable = (r, i) => cables.find((c) => c && c.role === r && c.index === i) || null;
   const findSling = (r, i) => sling3DPool.find((sl) => sl?.group?.visible && sl.drawMeta && !sl.drawMeta.broken && sl.drawMeta.role === r && sl.drawMeta.index === i && (sl.drawMeta.partIndex || 0) === 0) || null;
   const solveAndMount = (sh, pinW, pullDir, trueSpanM, holeAxis, padUp, cb, slMatch, key) => {
-    const dirLen = pullDir.length();
-    if (dirLen > 1e-6) pullDir.multiplyScalar(1 / dirLen); else pullDir.copy(s.upY);
+    const dirLen = pullDir.length(); if (dirLen > 1e-6) pullDir.multiplyScalar(1 / dirLen); else pullDir.copy(s.upY);
     const chordM = Number.isFinite(trueSpanM) && trueSpanM > 1e-4 ? trueSpanM : dirLen;
     let tenN = computeSustainedSlingTensionN({ cable: cb, state, phy, chordM, restLengthM: cb?.L0 || 1 });
     if (cb && !cb.broken && slMatch && (!cb.slack || (cb.tensionT || 0) >= 0.05 || clr > 0.025)) {
@@ -96,10 +92,8 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
     }
     const isSusp = clr > 0.025 || Boolean(state.demoActive && phy.autoHoistActive && chordM >= (cb?.L0 || 1) * 0.990);
     const bas = solveShackle1DofHingeBasis(THREE, { slingPullDirWorld: pullDir, holeAxisWorld: holeAxis, padeyeUpWorld: padUp, tensionN: tenN, chordM, restLengthM: cb?.L0 || 1, clearanceM: clr, shackleKey: key, isSuspendedLoad: isSusp });
-    updSelf(sh.parent); sh.parent.getWorldQuaternion(s.q1);
-    sh.position.copy(sh.parent.worldToLocal(s.v4.copy(pinW)));
-    sh.quaternion.copy(s.q1.invert()).multiply(bas.quat);
-    if (sh.updateWorldMatrix) sh.updateWorldMatrix(false, true); else sh.updateMatrixWorld?.(true);
+    updSelf(sh.parent); sh.parent.getWorldQuaternion(s.q1); sh.position.copy(sh.parent.worldToLocal(s.v4.copy(pinW)));
+    sh.quaternion.copy(s.q1.invert()).multiply(bas.quat); if (sh.updateWorldMatrix) sh.updateWorldMatrix(false, true); else sh.updateMatrixWorld?.(true);
   };
   const isSlackOnly = (cb) => Boolean(cb?.slack);
   if (cargoRootGroup && !stsDir && !shattered && Array.isArray(state.lugs)) {
@@ -170,15 +164,11 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
       s.seatA.copy(sl.masterSeatDirect ? s.pA : s.v0.copy(s.pA).addScaledVector(s.bowA, Math.max(0, crOffA - childR * 0.15)));
       s.seatB.copy(s.pB).addScaledVector(s.bowB, Math.max(0, crOffB - childR * 0.15));
     } else { s.seatA.copy(s.cA); s.seatB.copy(s.cB); }
-    const isKinked = Boolean(cb?._kinked || meta._kinked);
-    const taut = !cb?.slack && !isKinked;
-    if (taut && s.lA.subVectors(s.seatB, s.seatA).lengthSq() >= 1e-8) {
-      s.lA.normalize(); s.lB.copy(s.lA).negate();
-    } else {
-      if (s.lA.subVectors(pts[Math.min(2, N)], s.seatA).lengthSq() < 1e-8) s.lA.subVectors(s.seatB, s.seatA);
-      if (s.lA.lengthSq() < 1e-8) s.lA.set(0, -1, 0); else s.lA.normalize();
-      if (s.lB.subVectors(pts[Math.max(0, N - 2)], s.seatB).lengthSq() < 1e-8) s.lB.subVectors(s.seatA, s.seatB);
-      if (s.lB.lengthSq() < 1e-8) s.lB.set(0, 1, 0); else s.lB.normalize();
+    const isKinked = Boolean(cb?._kinked || meta._kinked), taut = !cb?.slack && !isKinked;
+    if (taut && s.lA.subVectors(s.seatB, s.seatA).lengthSq() >= 1e-8) { s.lA.normalize(); s.lB.copy(s.lA).negate(); }
+    else {
+      if (s.lA.subVectors(pts[Math.min(2, N)], s.seatA).lengthSq() < 1e-8) s.lA.subVectors(s.seatB, s.seatA); if (s.lA.lengthSq() < 1e-8) s.lA.set(0, -1, 0); else s.lA.normalize();
+      if (s.lB.subVectors(pts[Math.max(0, N - 2)], s.seatB).lengthSq() < 1e-8) s.lB.subVectors(s.seatA, s.seatB); if (s.lB.lengthSq() < 1e-8) s.lB.set(0, 1, 0); else s.lB.normalize();
     }
     if (look === 'chain') {
       const pRA = cb?.a?.kind === 'hook' ? 0.022 * endSc : 0.0185 * endSc, pRB = 0.0185 * endSc;
@@ -189,26 +179,38 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
     s.dA.subVectors(s.v2, pts[0]); s.dB.subVectors(s.v3, pts[N]);
     const pSA = sl._lastCoherenceSeatA, pSB = sl._lastCoherenceSeatB;
     const seatStatic = Boolean(sl._chainCoherenceSynced && sl._lastCoherenceTaut === taut && !taut && pSA && pSB && pSA.distanceToSquared(s.v2) <= 9e-8 && pSB.distanceToSquared(s.v3) <= 9e-8);
+    const padC = Math.max(0.018, (look === 'chain' ? 0.85 : (look === 'web' ? 0.55 : 0.52)) * (diaMm / 1000)); let resDeflected = false;
+    const ownBeamId = (cb?.a?.kind === 'body' && cb.a.body?.id != null) ? `beam:${cb.a.body.id}` : ((cb?.b?.kind === 'body' && cb.b.body?.id != null) ? `beam:${cb.b.body.id}` : null);
     if (taut && !isKinked) {
-      for (let k = 0; k <= N; k++) pts[k].lerpVectors(s.v2, s.v3, k / N);
+      if (cb?._routedAroundSolid) {
+        if (phy?._inRafStep) for (let k = 0; k <= N; k++) pts[k].addScaledVector(s.dA, 1 - k / N).addScaledVector(s.dB, k / N);
+        else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
+        projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: Math.max(0.032, padC), endLockA: s.v2, endLockB: s.v3, skipBeamId: ownBeamId });
+        resDeflected = true;
+      } else {
+        const obs = getFrameCachedSolidObstaclesSI({ state, phy });
+        const dRes = obs.length ? solveConvexEdgeCableDeflection({ anchorA: s.v2, anchorB: s.v3, obstacles: obs, cableRadiusM: padC, clearanceM: 0.002, skipObstacleIds: new Set(ownBeamId ? [ownBeamId] : []) }) : null;
+        if (dRes?.deflected) {
+          const rPts = resamplePolylinePreservingKinksSI(dRes.points, dRes.kinkIndices, N);
+          for (let k = 0; k <= N && k < rPts.length; k++) pts[k].set(rPts[k].x, rPts[k].y, rPts[k].z);
+          resDeflected = true;
+        } else for (let k = 0; k <= N; k++) pts[k].lerpVectors(s.v2, s.v3, k / N);
+      }
     } else if (!seatStatic) {
       if (phy?._inRafStep) for (let k = 0; k <= N; k++) pts[k].addScaledVector(s.dA, 1 - k / N).addScaledVector(s.dB, k / N);
       else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
-      projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: 0.036 });
+      projectPolylineOutsideCargoObbs(THREE, pts, { state, phy, padM: Math.max(0.036, padC), endLockA: s.v2, endLockB: s.v3, skipBeamId: ownBeamId });
       sl._lastSlackPts = pts.map((p, k) => (sl._lastSlackPts?.[k] ? sl._lastSlackPts[k].copy(p) : p.clone()));
-    } else if (sl._lastSlackPts?.length === pts.length) {
-      for (let k = 0; k <= N; k++) pts[k].copy(sl._lastSlackPts[k]);
-    } else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
+    } else if (sl._lastSlackPts?.length === pts.length) for (let k = 0; k <= N; k++) pts[k].copy(sl._lastSlackPts[k]);
+    else { pts[0].copy(s.v2); pts[N].copy(s.v3); }
     sl._lastCoherenceSeatA = copyOrClone(sl._lastCoherenceSeatA, s.v2); sl._lastCoherenceSeatB = copyOrClone(sl._lastCoherenceSeatB, s.v3); sl._lastCoherenceTaut = taut;
     sl.visA = copyOrClone(sl.visA, pts[0]); sl.visB = copyOrClone(sl.visB, pts[N]); sl.pinA = copyOrClone(sl.pinA, s.pA); sl.pinB = copyOrClone(sl.pinB, s.pB);
-    sl.bowAxisA = copyOrClone(sl.bowAxisA, s.bowA); sl.bowAxisB = copyOrClone(sl.bowAxisB, s.bowB); sl.parentNormalA = copyOrClone(sl.parentNormalA, s.nA); sl.parentNormalB = copyOrClone(sl.parentNormalB, s.nB);
-    sl.shackleDirA = copyOrClone(sl.shackleDirA, s.bowA); sl.shackleDirB = copyOrClone(sl.shackleDirB, s.bowB);
-    const moved = !sl._chainCoherenceSynced || (!seatStatic && (s.dA.lengthSq() > 2.5e-9 || s.dB.lengthSq() > 2.5e-9));
+    sl.bowAxisA = copyOrClone(sl.bowAxisA, s.bowA); sl.bowAxisB = copyOrClone(sl.bowAxisB, s.bowB); sl.parentNormalA = copyOrClone(sl.parentNormalA, s.nA);
+    sl.parentNormalB = copyOrClone(sl.parentNormalB, s.nB); sl.shackleDirA = copyOrClone(sl.shackleDirA, s.bowA); sl.shackleDirB = copyOrClone(sl.shackleDirB, s.bowB);
+    const moved = !sl._chainCoherenceSynced || Boolean(pts._obstacleDraped || resDeflected) || (!seatStatic && (s.dA.lengthSq() > 2.5e-9 || s.dB.lengthSq() > 2.5e-9));
     const eyeSc = clamp((diaMm / (look === 'web' ? 50 : 18)) * (meta.selected ? 1.35 : 1), 0.72, 1.45), bodyK = (Math.max(diaMm, 10) / 36) * (meta.selected ? 1.15 : 1);
-    if (sl.endEyeA?.visible) orientEye(THREE, sl.endEyeA, pts[0], s.lA, s.nA, eyeSc);
-    if (sl.endEyeB?.visible) orientEye(THREE, sl.endEyeB, pts[N], s.lB, s.nB, eyeSc);
-    if (sl.grommetEyeA?.visible) orientEye(THREE, sl.grommetEyeA, pts[0], s.lA, s.nA, eyeSc);
-    if (sl.grommetEyeB?.visible) orientEye(THREE, sl.grommetEyeB, pts[N], s.lB, s.nB, eyeSc);
+    for (const mEye of [sl.endEyeA, sl.grommetEyeA]) if (mEye?.visible) orientEye(THREE, mEye, pts[0], s.lA, s.nA, eyeSc);
+    for (const mEye of [sl.endEyeB, sl.grommetEyeB]) if (mEye?.visible) orientEye(THREE, mEye, pts[N], s.lB, s.nB, eyeSc);
     if (sl.webEyeA?.visible || sl.webEyeB?.visible) {
       const ws = computeWebSlingVisualSize(diaMm), webSc = [ws.eyeScaleX, ws.eyeScaleY, ws.eyeScaleZ];
       if (sl.webEyeA?.visible) orientEye(THREE, sl.webEyeA, pts[0], s.lA, s.nA, webSc, true);
@@ -230,7 +232,6 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
         for (let k = 0; k < cnt; k++) if (frames[k]) writeChainLinkInstanceMatrix(THREE, sl.linkInstances, k, frames[k].p0, frames[k].p1, frames[k].t, frames[k].normal, stockSc, sy, s.upY);
         sl.linkInstances.instanceMatrix.needsUpdate = true;
       }
-      sl._chainCoherenceSynced = true;
     } else if (moved && !sl.webRibbon?.visible) {
       for (let k = 0; k < N; k++) {
         const seg = sl.segments?.[k]; if (!seg?.visible) continue;
@@ -238,6 +239,7 @@ export function syncRiggingChainCoherence({ THREE = THREE_MOD, state, phy, cargo
         applySlingSegmentTransform(THREE, seg, pts[k], pts[k + 1], s.upY, look, Math.max(0.001, pts[k].distanceTo(pts[k + 1])) + tip + (k > 0 && k < N - 1 ? 0.018 * bodyK : 0.004), diaMm, cb?.tensionT || 0, cb?.swlT || 15, k, N, bodyK, null);
       }
     }
+    sl._chainCoherenceSynced = true;
   }
   return { synced: true };
 }

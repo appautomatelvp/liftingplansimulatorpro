@@ -188,7 +188,7 @@ export function solveAndApplySlingEdgeDeflection({
   allowA = null, allowB = null, activeCargoVisual = null, obstacles = null
 } = {}) {
   const roleNow = meta.role || cable?.role || 'leg';
-  if (!pointA || !pointB || !state || roleNow === 'upper') return null;
+  if (!pointA || !pointB || !state) return null;
   const obsList = obstacles || getFrameCachedSolidObstaclesSI({ state, phy });
   if (!obsList.length) return null;
   const ownBeamId = (cable?.a?.kind === 'body' && cable.a.body?.id != null) ? `beam:${cable.a.body.id}`

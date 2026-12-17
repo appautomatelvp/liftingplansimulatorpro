@@ -4,6 +4,7 @@ import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamic
 
 import { computeCoupledTractorSquatSI } from '../core/CoupledFleetSuspensionCalibrator.js';
 import { conformVehicleFendersToTireEnvelope } from './TrailerFenderAndFlushBolsterAligner.js';
+import { calibrateFleetFenderAndSteelMaterials } from './FleetFenderAndSteelMaterialCalibrator.js';
 
 const EXPLICIT_WHEEL_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
 const CHASSIS_PRIORITY_RE = /_(?:deck|head|cab_up|fw_mid)(?:_|\b)|chassis|frame|bolster|platform|bed|floor|gooseneck|bumper|fender|mudguard|mudflap|taillight|landing/i;
@@ -146,6 +147,7 @@ export function buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpe
   const wheelMeta = standardizeVehicleWheelsAndAxles(THREE, tractorObj, { kind: 'tractor', spec: tractorSpec, uniformScale: uScale, rearMaxWorldDiaCapM, wheelsHostGroup: wheelsGroup });
   const enrichedAxles = axles.map((a, i) => ({ ...a, worldDiameterM: wheelMeta.axles?.[i]?.worldDiameterM || STANDARD_FLEET_TIRE_DIA_M }));
   conformVehicleFendersToTireEnvelope(THREE, { vehicleRoot: tractorObj, chassisSprungGroup: sprungGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
+  calibrateFleetFenderAndSteelMaterials(THREE, { vehicleRoot: tractorObj, chassisSprungGroup: sprungGroup, wheelsGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
   const hw = mountVisibleSuspensionHardware(THREE, { wheelsAxlesGroup: wheelsGroup, chassisSprungGroup: sprungGroup, axles: enrichedAxles, uniformScale: uScale, kind: 'tractor' });
   const dynExclude = collectDynamicExcludeSet(hw?.items?.map((x) => x.node));
   const cacheScope = tractorSpec?.id || '';

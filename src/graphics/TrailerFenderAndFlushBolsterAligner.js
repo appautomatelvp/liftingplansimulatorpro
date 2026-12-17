@@ -220,7 +220,7 @@ export function mountFlushSteelBolsterCrossbeams(THREE, { chassisSprungGroup, ta
   const beamH = 0.165;
   const grp = new THREE.Group();
   grp.name = 'FlushSteelBolsterCrossbeams';
-  const mat = new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.48, metalness: 0.72 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.74, metalness: 0.30 });
   const geo = new THREE.BoxGeometry(2.41, beamH, 0.23);
   for (const zc of zPlanes) {
     const m = new THREE.Mesh(geo, mat);

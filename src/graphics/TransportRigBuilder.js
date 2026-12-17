@@ -217,7 +217,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           const yDiff = Math.abs((tf.kpInRig[1] || 1.18) - (tf.anchorWorldInRig[1] || 1.18));
           if (yDiff > 0.004 || (tf.swingClearance?.slideOffsetZ || 0) > 0.01) {
             const bridgeH = Math.max(0.055, yDiff + 0.045);
-            const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.80 }));
+            const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, bridgeH, 16), new THREE.MeshStandardMaterial({ color: 0x242932, roughness: 0.70, metalness: 0.32 }));
             saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`; saddle.userData.noCADEdge = true;
             saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
             tractorBody.add(saddle);

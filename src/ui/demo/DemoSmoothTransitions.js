@@ -31,10 +31,8 @@ export function computeAdaptiveTautHookY({ state, phy } = {}) {
   if (lugs.length > 0) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sumY = 0;
     for (let i = 0; i < lugs.length; i++) {
-      const lp = lugs[i];
-      const lx = Number(lp?.x) || 0, ly = Number(lp?.y) || (H * 0.5), lz = Number(lp?.z) || 0;
-      if (lx < minX) minX = lx; if (lx > maxX) maxX = lx;
-      if (lz < minZ) minZ = lz; if (lz > maxZ) maxZ = lz;
+      const lp = lugs[i], lx = Number(lp?.x) || 0, ly = Number(lp?.y) || (H * 0.5), lz = Number(lp?.z) || 0;
+      minX = Math.min(minX, lx); maxX = Math.max(maxX, lx); minZ = Math.min(minZ, lz); maxZ = Math.max(maxZ, lz);
       sumY += cargoY + ly;
     }
     lugY = sumY / lugs.length;
@@ -133,10 +131,11 @@ export function createDemoSmoothTransitions({ getState, getPhy, getWin } = {}) {
     const st = getState?.(), phy = getPhy?.();
     if (!phy?.hookTarget || !phy?.hookPos) return false;
     const H = Number(st?.H) || 2.591;
+    const effH = Math.max(H, (st?.oogHasCargo !== false && Number(st?.oogCargoH) > 0) ? (0.78 + Number(st.oogCargoH)) : H);
     const startHookY = Number(phy.hookTarget.y ?? phy.hookPos.y) || 8.0;
-    const startCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : Math.max(targetSupportY + 2.0, startHookY - H - 3.0);
+    const startCargoBottomY = phy.cargoPos ? (Number(phy.cargoPos.y) - H * 0.5) : Math.max(targetSupportY + 2.0, startHookY - effH - 3.0);
     const dropM = Math.max(0, startCargoBottomY - targetSupportY);
-    const targetHookY = Math.max(targetSupportY + H + 0.55, startHookY - dropM);
+    const targetHookY = Math.max(targetSupportY + effH + 0.55, startHookY - dropM);
     phy._setDownActive = true; phy.autoHoistActive = true; phy.hoistSpeed = 0;
     hoistJob = {
       mode: 'setDown', startY: startHookY, targetY: targetHookY,

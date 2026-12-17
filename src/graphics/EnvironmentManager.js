@@ -75,8 +75,8 @@ export class EnvironmentManager {
     this.sunLight.shadow.camera.right = 26;
     this.sunLight.shadow.camera.top = 26;
     this.sunLight.shadow.camera.bottom = -26;
-    this.sunLight.shadow.bias = -0.00025;
-    this.sunLight.shadow.normalBias = 0.024;
+    this.sunLight.shadow.bias = -0.00055;
+    this.sunLight.shadow.normalBias = 0.042;
     this.sunLight.shadow.radius = 2.4;
     this.scene.add(this.sunLight, this.sunLight.target);
 

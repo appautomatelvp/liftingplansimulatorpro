@@ -45,7 +45,8 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
   const isFr = FLATRACK_RE.test(ct);
   const isPlat = PLATFORM_RE.test(ct);
   if (isFr || isPlat) {
-    const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlat ? 0.646 : 0.620);
+    const minDeck = isPlat ? 0.646 : (L < 8 ? 0.365 : 0.650);
+    const deckH = Math.max(minDeck, Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : minDeck);
     const effDeckH = Math.min(H, Math.max(0.28, deckH));
     const deckTopY = -H * 0.5 + effDeckH;
     // Full length/width steel base deck (prevents slack chains dipping under Platform or FlatRack deck!)
@@ -79,14 +80,14 @@ export function collectCargoCompoundLocalObbs(state = {}, phy = {}, padM = 0.032
       obbs.push({
         cx: ox, cy: dunnageTopY + cH * 0.5, cz: oz,
         hx: cL * 0.5 + p, hy: cH * 0.5 + p, hz: cW * 0.5 + p,
-        noBottomPush: true
+        noBottomPush: true, isOogCrate: true
       });
     }
   }
   return obbs;
 }
 
-function ejectLocalPtFromObb(loc, obb, skin = 0.008, state = null, padM = 0.032, allowDeckCatch = true) {
+function ejectLocalPtFromObb(loc, obb, skin = 0.008, state = null, padM = 0.032, allowDeckCatch = true, overheadSling = false) {
   const dx = obb.hx - Math.abs(loc.x - obb.cx);
   const dyTop = (obb.cy + obb.hy) - loc.y;
   const dyBot = loc.y - (obb.cy - obb.hy);
@@ -107,10 +108,13 @@ function ejectLocalPtFromObb(loc, obb, skin = 0.008, state = null, padM = 0.032,
   }
   if (dx <= 0 || dyTop <= 0 || dyBot <= 0 || dz <= 0) return false;
 
-  // Never eject downward out the bottom of a cargo deck or OOG box sitting on deck!
   const allowBot = !obb.noBottomPush;
   let best = dyTop;
   let axis = 'top';
+  if (overheadSling && (obb.isOogCrate || !obb.underDeckClamp) && (dyTop <= Math.max(dx, dz) + 0.85 || Math.min(dx, dz) > 0.18)) {
+    loc.y = obb.cy + obb.hy + skin;
+    return true;
+  }
   if (allowBot && dyBot < best) { best = dyBot; axis = 'bot'; }
   if (dx < best) { best = dx; axis = 'x'; }
   if (dz < best) { best = dz; axis = 'z'; }
@@ -127,7 +131,7 @@ function ejectLocalPtFromObb(loc, obb, skin = 0.008, state = null, padM = 0.032,
  * (blocks diagonal edge cutting across Flat Rack headboards, 22U6 doors, and OOG corners).
  */
 export function projectPolylineOutsideCargoObbs(THREE, pts, {
-  state, phy, padM = 0.032, resolveDeckOogGeometry = null, endLockA = null, endLockB = null, floorYSampler = null
+  state, phy, padM = 0.032, resolveDeckOogGeometry = null, endLockA = null, endLockB = null, floorYSampler = null, skipBeamId = null
 } = {}) {
   if (!THREE || !Array.isArray(pts) || pts.length < 3 || !phy?.cargoPos || !phy?.cargoQuat) return pts;
   const obbs = collectCargoCompoundLocalObbs(state, phy, padM, resolveDeckOogGeometry);
@@ -138,25 +142,63 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
   const cPos = phy.cargoPos;
   const loc = new THREE.Vector3();
   const mid = new THREE.Vector3();
+  const axVec = new THREE.Vector3();
   const N = pts.length - 1;
+  const locA = pts[0].clone().sub(cPos).applyQuaternion(invQ);
+  const locB = pts[N].clone().sub(cPos).applyQuaternion(invQ);
+  let topObbRoofY = -Infinity;
+  for (let o = 0; o < obbs.length; o++) topObbRoofY = Math.max(topObbRoofY, obbs[o].cy + obbs[o].hy);
+  const overheadSling = Math.max(locA.y, locB.y) >= topObbRoofY - 0.25;
   const deckObb = obbs.find(o => o.underDeckClamp);
   let allowDeckCatch = Boolean(deckObb);
   if (deckObb) {
-    const locA = pts[0].clone().sub(cPos).applyQuaternion(invQ);
-    const locB = pts[N].clone().sub(cPos).applyQuaternion(invQ);
     const minEndY = (deckObb.cy - deckObb.hy) - 0.12;
     allowDeckCatch = locA.y >= minEndY && locB.y >= minEndY;
   }
+  const beams = Array.isArray(phy?.beams) ? phy.beams : [];
+  const beamCaps = [];
+  for (let bi = 0; bi < beams.length; bi++) {
+    const bm = beams[bi];
+    if (!bm?.x || !bm?.q) continue;
+    const bid = `beam:${bm.id}`;
+    const halfLen = Math.max(0.4, (bm.len || bm.length || state.beamLength || 4) * 0.5);
+    axVec.set(bm.axis === 'z' ? 0 : 1, 0, bm.axis === 'z' ? 1 : 0).applyQuaternion(bm.q).normalize();
+    beamCaps.push({
+      bid, a: bm.x.clone().addScaledVector(axVec, -halfLen), b: bm.x.clone().addScaledVector(axVec, halfLen),
+      rad: Math.max(0.13, bm.radius || 0.16) + padM
+    });
+  }
+  const pushFromBeams = (wPt) => {
+    let hitAny = false;
+    for (let bi = 0; bi < beamCaps.length; bi++) {
+      const c = beamCaps[bi];
+      if (skipBeamId && c.bid === skipBeamId && (wPt.distanceToSquared(pts[0]) < 0.18 || wPt.distanceToSquared(pts[N]) < 0.18)) continue;
+      mid.subVectors(c.b, c.a);
+      const l2 = Math.max(1e-8, mid.lengthSq());
+      const t = Math.max(0, Math.min(1, loc.subVectors(wPt, c.a).dot(mid) / l2));
+      loc.copy(c.a).addScaledVector(mid, t);
+      const dVec = wPt.clone().sub(loc), d = dVec.length();
+      if (d < c.rad) {
+        if (d > 1e-5) dVec.multiplyScalar(1 / d); else dVec.set(0, 1, 0);
+        wPt.copy(loc).addScaledVector(dVec, c.rad + 0.006);
+        hitAny = true;
+      }
+    }
+    return hitAny;
+  };
   let anyPushed = false;
+  let nearSurface = false;
 
   for (let pass = 0; pass < 4; pass++) {
     for (let i = 1; i < N; i++) {
       loc.copy(pts[i]).sub(cPos).applyQuaternion(invQ);
       let pushed = false;
       for (let o = 0; o < obbs.length; o++) {
-        if (ejectLocalPtFromObb(loc, obbs[o], 0.008, state, padM, allowDeckCatch)) pushed = true;
+        if (ejectLocalPtFromObb(loc, obbs[o], 0.008, state, padM, allowDeckCatch, overheadSling)) pushed = true;
+        if (!pushed && Math.abs(loc.x - obbs[o].cx) <= obbs[o].hx + 0.04 && Math.abs(loc.z - obbs[o].cz) <= obbs[o].hz + 0.04 && Math.abs(loc.y - (obbs[o].cy + obbs[o].hy)) <= 0.05) nearSurface = true;
       }
       if (pushed) { pts[i].copy(loc).applyQuaternion(q).add(cPos); anyPushed = true; }
+      if (beamCaps.length && pushFromBeams(pts[i])) anyPushed = true;
       if (typeof floorYSampler === 'function') {
         const minY = floorYSampler(pts[i].x, pts[i].z) + Math.max(0.02, padM);
         if (pts[i].y < minY) pts[i].y = minY;
@@ -170,7 +212,7 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
         const before = loc.clone();
         let segHit = false;
         for (let o = 0; o < obbs.length; o++) {
-          if (ejectLocalPtFromObb(loc, obbs[o], 0.010, state, padM, allowDeckCatch)) segHit = true;
+          if (ejectLocalPtFromObb(loc, obbs[o], 0.010, state, padM, allowDeckCatch, overheadSling)) segHit = true;
         }
         if (!segHit) continue;
         anyPushed = true;
@@ -182,6 +224,6 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
     if (endLockA) pts[0].copy(endLockA);
     if (endLockB) pts[N].copy(endLockB);
   }
-  pts._obstacleDraped = anyPushed;
+  pts._obstacleDraped = Boolean(anyPushed || nearSurface);
   return pts;
 }

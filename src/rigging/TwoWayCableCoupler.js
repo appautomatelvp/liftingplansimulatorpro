@@ -212,12 +212,15 @@ export class TwoWayCableCoupler {
         if (link.cableXpbd && link._wasTautVisual !== true) link.cableXpbd.reset(_vA, _vB);
         link._wasTautVisual = true;
         const nearVert = !hasOogDeck && Math.abs(_vA.x - _vB.x) < 0.35 && Math.abs(_vA.z - _vB.z) < 0.35;
-        const obsReady = (!nearVert && this._lastState && cTf && !String(link.id).startsWith('upper'))
+        const obsReady = (!nearVert && this._lastState && cTf)
           ? (sharedObs || (sharedObs = collectActiveSolidObstaclesSI({ state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion } })))
           : null;
+        const allowA = link.bodyA?.startsWith('spreader_beam') ? [`beam:${link.bodyA}`] : null;
+        const allowB = link.bodyB?.startsWith('spreader_beam') ? [`beam:${link.bodyB}`] : null;
         const kinkPts = obsReady ? solveAndApplySlingEdgeDeflection({
           pointA: _vA, pointB: _vB, state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion },
-          simPad: (link.diameterMm || 20) * 0.0005, diaMm: link.diameterMm || 20, tensionN: link.tensionN || 0, segments: segs, obstacles: obsReady
+          meta: { role: String(link.id).startsWith('upper') ? 'upper' : 'leg', index: link.index || 0 },
+          simPad: (link.diameterMm || 20) * 0.0005, diaMm: link.diameterMm || 20, tensionN: link.tensionN || 0, segments: segs, allowA, allowB, obstacles: obsReady
         }) : null;
         if (kinkPts) { link.worldPts = kinkPts; continue; }
         const pts = link._tautPts || (link._tautPts = Array.from({ length: segs + 1 }, () => new THREE.Vector3()));

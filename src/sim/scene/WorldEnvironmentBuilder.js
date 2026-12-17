@@ -135,6 +135,18 @@ export function buildWorld(deps) {
       groundId: state.groundId || 'flat'
     });
   }
+  if (typeof window !== 'undefined' && GFX?.createPortLivingEnvironmentRig && scene) {
+    if (!window._portLivingEnvironmentRig) {
+      window._portLivingEnvironmentRig = GFX.createPortLivingEnvironmentRig(THREE);
+      scene.add(window._portLivingEnvironmentRig.group);
+    }
+    window._portLivingEnvironmentRig.syncVisibility({
+      presetId: activePresetId,
+      sceneId: state.sceneId,
+      is2dCad: Boolean(deps.camera?.isOrthographicCamera),
+      groundId: state.groundId || 'flat'
+    });
+  }
   if (typeof window !== 'undefined' && GFX?.createPortQuayWaterfrontRig && scene) {
     if (!window._portQuayWaterfrontRig) {
       window._portQuayWaterfrontRig = GFX.createPortQuayWaterfrontRig(THREE);

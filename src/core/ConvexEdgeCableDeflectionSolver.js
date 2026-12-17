@@ -41,7 +41,8 @@ export function collectActiveSolidObstaclesSI({ state = {}, phy = {}, extraObsta
   };
 
   if (isFlat || isPlat) {
-    const deckH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : (isPlat ? 0.646 : (L < 8 ? 0.365 : 0.620));
+    const minDeck = isPlat ? 0.646 : (L < 8 ? 0.365 : 0.650);
+    const deckH = Math.max(minDeck, Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : minDeck);
     const deckTopLocalY = -H * 0.5 + Math.min(H, deckH);
     pushLoc('cargo_deck', 'cargo_shell', 0, -H * 0.5 + deckH * 0.5, 0, L * 0.5, deckH * 0.5, W * 0.5, 'ship_tanktop', 235);
     if (!isPlat && state.isoVariant !== 'collapsed') {

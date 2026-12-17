@@ -153,7 +153,8 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
   const badBalloon = !preserveObstacleDrape && maxLat > L0 * 0.045;
 
   if (badSag || badBalloon || (!preserveObstacleDrape && (arc < L0 * 0.92 || arc > L0 * 1.045))) {
-    const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
+    const hasElevatedRoof = floorY > 0.35;
+    const safeFloorY = hasElevatedRoof ? floorY : Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
     return buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
   }
   if (preserveObstacleDrape && arc <= L0 * 1.015) return arc;
@@ -179,7 +180,8 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
     }
     arc = measurePolylineArc(pts);
     if (!preserveObstacleDrape && (arc < L0 * 0.988 || arc > L0 * 1.010)) {
-      const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
+      const hasElevatedRoof = floorY > 0.35;
+      const safeFloorY = hasElevatedRoof ? floorY : Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
       arc = buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
     }
   }
