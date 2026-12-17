@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 18:31 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 12c5e07 Snapshot 175617122026 (test): truoc khi lam v991-water-horizon-bollards-demo-sts-twin-trailer-pitch (35 minutes ago)
+Cập nhật: 2026-12-17 18:35 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: d4c91ef fix(v9.9.1): smooth waterfront horizon & 20m bollards, zero demo cable jitter, flush STS twin dropboxes & locked trailer gravity droop (3 minutes ago)
 Tổng: 958 file, 205789 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
