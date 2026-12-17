@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 23:32 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 70314a1 feat(v9.9.6): flush flatrack dunnage/lashing, gallery 3d art, fixed header + visit badge, cut right-click UX, 12t/25t SWL & PDF SSOT (84 minutes ago)
-Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 23:40 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 0f370ad feat(v9.9.7): per-item 3d pick & edit isolation, market swl sizing, ramshorn 360 swivel & sub-rigs, integer 45-60deg slings & pdf audit ssot (8 minutes ago)
+Tổng: 990 file, 211050 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -22,9 +22,9 @@ Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/debug` | 8 | 1652 |  |
 | `src/domain` | 6 | 108 |  |
 | `src/graphics` | 109 | 20111 | 3 ⚠️>300 |
-| `src/i18n` | 7 | 1320 | 1 ⚠️>300 |
+| `src/i18n` | 7 | 1327 | 1 ⚠️>300 |
 | `src/rigging` | 88 | 15817 | 2 ⚠️>300 |
-| `src/saas` | 44 | 6383 |  |
+| `src/saas` | 44 | 6387 |  |
 | `src/seo` | 7 | 1046 | 1 🔒 |
 | `src/shared` | 2 | 32 |  |
 | `src/sim` | 188 | 41504 | 7 🔒, 17 ⚠️>300 |
@@ -32,7 +32,7 @@ Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 14 | 3443 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 61 | 11151 |  |
+| `src/ui` | 61 | 11169 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 80 |  |
 | `test/` | 151 | 22726 | 1 🔒, 7 ⚠️>300 |
@@ -531,7 +531,7 @@ Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/contact_keys.js` | 73 | Bộ từ điển song ngữ VI/EN chuẩn công nghiệp cho hộp thoại Hỗ trợ kỹ thuật & Góp ý |
 | `src/i18n/index.js` | 145 |  |
 | `src/i18n/keys.js` | 624 |  ⚠️>300 |
-| `src/i18n/sim_ui_phrases.js` | 198 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
+| `src/i18n/sim_ui_phrases.js` | 205 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 49 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
 | `src/main.js` | 84 |  |
 | `src/rigging/AsymmetricBeamCutTorqueSync.js` | 121 | Truyền tải trọng dây xích treo thật & giảm chấn cuộn tự nhiên cho ngáng chữ H (Rapier3D & XPBD) khi cắt lệch bên hông |
@@ -648,7 +648,7 @@ Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/feedback.js` | 194 | Giải mã động địa chỉ nhận góp ý và xác thực hành vi thao tác chống bot/spam đa lớp |
 | `src/saas/firebase.js` | 95 |  |
 | `src/saas/firebase_data.js` | 118 |  |
-| `src/saas/gmail_gate_and_visits.js` | 212 | Cổng kiểm tra tài khoản Gmail xác thực khi vào Xưởng 3D chính & Bộ đếm lượt truy cập ẩn danh Zero-PII |
+| `src/saas/gmail_gate_and_visits.js` | 216 | Cổng kiểm tra tài khoản Gmail xác thực khi vào Xưởng 3D chính & Bộ đếm lượt truy cập ẩn danh Zero-PII |
 | `src/saas/i18n.js` | 16 | Định dạng khóa ngôn ngữ SaaS và hộp thoại góp ý theo ngôn ngữ hiện tại |
 | `src/saas/plan_snapshot.js` | 173 | Chuẩn hóa dữ liệu thiết bị và đóng gói/giải mã/di trú snapshot phương án nâng hạ |
 | `src/saas/runtime_flags.js` | 63 |  |
@@ -939,7 +939,7 @@ Tổng: 990 file, 211021 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/SmartRiggingDockController.js` | 248 | Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft) |
 | `src/ui/structural_damage_hud.js` | 189 | Cầu nối runtime vật lý phá hủy chi tiết 3D, nút công tắc bật/tắt 1 chạm (1A), âm thanh gãy nhẹ và thẻ báo cáo Tổn hại Kiện hàng + gợi ý khắc phục (3A) |
 | `src/ui/TabVisualPolishV9.js` | 167 | Điều phối phân cấp Sub-Card 6 Tab, Accordion đóng gọn Tab 1/4/6, chấm LED 6px & vạch Telemetry HUD v9.0 (< 180 dòng) |
-| `src/ui/TacticalLoadingController.js` | 181 | Industrial Maritime Command & Steel loading overlay controller (Full-Stage & Compact Bar, 0-freeze GPU compositor) |
+| `src/ui/TacticalLoadingController.js` | 199 | Industrial Maritime Command & Steel loading overlay controller (Full-Stage & Compact Bar, 0-freeze GPU compositor) |
 | `src/ui/TrailerTwistlockQuickBar.js` | 233 | Cụm điều khiển Mở/Khóa Gù Rơ-moóc (Xe A/B + 4 góc FL/FR/RL/RR độc lập) đồng bộ 2 chiều giữa Floating Dock, Menu chính #top-bar & TransportScenarioPanel |
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |

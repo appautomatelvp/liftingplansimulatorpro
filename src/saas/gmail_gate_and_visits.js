@@ -194,7 +194,11 @@ export function installVisitCounterTrigger(doc = typeof document !== 'undefined'
     pill.type = 'button';
     pill.className = 'pendant-btn !py-1 !px-2 text-[10.5px] font-mono font-bold whitespace-nowrap flex items-center gap-1 shadow';
     pill.style.cssText = 'min-width:74px;justify-content:center;font-variant-numeric:tabular-nums;';
-    pill.title = 'Thống kê lượt truy cập (Zero-PII)';
+    const syncTitle = () => {
+      pill.title = saasT('saasVisitModalTitle', null, getLang());
+    };
+    syncTitle();
+    doc.defaultView?.addEventListener?.('safelift:language-changed', syncTitle);
     pill.innerHTML = '<span>👁</span><span data-top-visit-count>1</span>';
     sysMenu.parentElement.insertBefore(pill, sysMenu);
     fetchAnonymousVisitStats().then((st) => {

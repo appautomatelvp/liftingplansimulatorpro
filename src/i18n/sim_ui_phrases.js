@@ -165,7 +165,14 @@ export const EXTRA_UI_EN = {
   'Vật lý 3D': 'Unified 3D',
   'Vật lý Rapier3D': 'Unified 3D',
   'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM va chạm rắn toàn phần + Trọng lực tuyệt đối)': 'Toggle Unified Physics Mode (Rapier3D WASM full solid collision + strict gravity)',
-  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)'
+  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)',
+  'Hướng Dẫn Sử Dụng': 'User Guide & Reference',
+  'Thống Kê Truy Cập': 'Visit Analytics',
+  'Thống kê lượt truy cập (Zero-PII)': 'Anonymous Visit Analytics (Zero-PII)',
+  'Áp dụng quy cách này cho toàn bộ cáp nhánh LP': 'Apply this spec to all lower leg slings',
+  'Áp dụng quy cách này cho toàn bộ cáp treo trên': 'Apply this spec to all upper bridle slings',
+  'Áp dụng quy cách này cho toàn bộ cáp trung gian': 'Apply this spec to all middle hanger slings',
+  'Áp dụng quy cách này cho toàn bộ ma ní': 'Apply this spec to all shackles'
 };
 
 const BADGE_PAIRS = [

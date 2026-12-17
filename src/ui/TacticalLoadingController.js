@@ -61,8 +61,9 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
   const isCompact = mode === 'compact';
   const targetHost = hostEl || doc.body;
   if (!targetHost) return createNoopController();
-  const isEn = resolveLang(lang, doc) === 'en';
-  const heading = title || (isEn ? 'SAFELIFT3D // SYSTEM BOOT' : 'SAFELIFT3D // KHỞI TẠO HỆ THỐNG');
+  const isEnNow = () => resolveLang(lang, doc) === 'en';
+  const heading = (enFlag) => title || (enFlag ? 'SAFELIFT3D // SYSTEM BOOT' : 'SAFELIFT3D // KHỞI TẠO HỆ THỐNG');
+  const isEn = isEnNow();
 
   if (!isCompact && targetHost !== doc.body && targetHost.style && (!targetHost.style.position || targetHost.style.position === 'static')) {
     targetHost.style.position = 'relative';
@@ -70,8 +71,9 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
   const el = doc.createElement('div');
   el.className = isCompact ? 'sl-loader-compact' : 'sl-loader-stage';
   el.setAttribute('aria-hidden', 'true');
+  el.style.visibility = 'hidden';
   el.dataset.loaderMode = mode;
-  el.innerHTML = isCompact ? buildCompactMarkup(isEn) : buildFullStageMarkup(isEn, heading);
+  el.innerHTML = isCompact ? buildCompactMarkup(isEn) : buildFullStageMarkup(isEn, heading(isEn));
   targetHost.appendChild(el);
 
   const ringEl = el.querySelector('[data-sl-ring]');
@@ -85,6 +87,7 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
   let delayTimer = null;
   let hideTimer = null;
   let currentPct = 0;
+  let currentPhaseIdx = 0;
   let visible = false;
 
   const applyVisual = (pct, label, phaseIdx) => {
@@ -104,17 +107,30 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
 
   const showNow = () => {
     visible = true;
+    el.style.visibility = 'visible';
     el.classList.add('is-visible');
     el.setAttribute('aria-hidden', 'false');
   };
 
   const setPhase = (phaseKey, pctOverride = null, customLabel = '') => {
     const idx = Math.max(0, LOADING_PHASES.findIndex((p) => p.key === phaseKey));
+    currentPhaseIdx = idx;
     const phase = LOADING_PHASES[idx] || LOADING_PHASES[0];
     const nextPct = pctOverride != null ? Number(pctOverride) : Math.max(currentPct, phase.pct);
-    const label = customLabel || (isEn ? phase.en : phase.vi);
+    const label = customLabel || (isEnNow() ? phase.en : phase.vi);
     applyVisual(nextPct, label, idx);
   };
+
+  const syncLocale = () => {
+    const enFlag = isEnNow();
+    if (titleEl && !title) titleEl.textContent = heading(enFlag);
+    const phase = LOADING_PHASES[currentPhaseIdx] || LOADING_PHASES[0];
+    if (phaseEl) phaseEl.textContent = enFlag ? phase.en : phase.vi;
+    if (stepEls.length > 0) {
+      stepEls.forEach((s, idx) => { if (LOADING_PHASES[idx]) s.textContent = enFlag ? LOADING_PHASES[idx].shortEn : LOADING_PHASES[idx].shortVi; });
+    }
+  };
+  doc.defaultView?.addEventListener?.('safelift:language-changed', syncLocale);
 
   const begin = ({ delayMs = isCompact ? 120 : 0, immediate = false, phaseKey = 'decode', titleText = '', customLabel = '' } = {}) => {
     activeJobs += 1;
@@ -137,6 +153,7 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
     setPhase('ready', 100);
     if (!visible) {
       el.setAttribute('aria-hidden', 'true');
+      el.style.visibility = 'hidden';
       return;
     }
     hideTimer = setTimeout(() => {
@@ -144,6 +161,7 @@ export function createTacticalLoadingController({ hostEl = null, doc = typeof do
       visible = false;
       el.classList.remove('is-visible');
       el.setAttribute('aria-hidden', 'true');
+      el.style.visibility = 'hidden';
     }, 180);
   };
 
