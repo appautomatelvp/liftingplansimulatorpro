@@ -5,6 +5,9 @@ import { STS_FLIPPER_KEYS, computeStsTargets } from '../core/sts/StsSuiteSpecs.j
 import { createStsFleetSuite } from '../graphics/sts/StsSuiteAssembler.js';
 import { createStsLabCargoAndRig } from './academy_sts_lab_cargo.js';
 import { buildStsLabToAppUrl, renderStsLabHtml, syncStsLabUi } from './academy_sts_lab_ui.js';
+import '../styles/tactical_loading_overlay.css';
+import { createTacticalLoadingController } from '../ui/TacticalLoadingController.js';
+import { compileSceneShadersAsync } from '../graphics/AsyncTimeSlicedPrewarmer.js';
 
 export { buildStsLabToAppUrl };
 
@@ -53,6 +56,8 @@ export function mountAcademyStsLab(hostEl, lang = 'vi', opts = {}) {
   const grid = new THREE.GridHelper(28, 28, 0x475569, 0x1e293b);
   grid.position.y = -2.60; scene.add(grid);
 
+  const stsLoader = createTacticalLoadingController({ hostEl: canvasHost, mode: 'full', lang: isEn ? 'en' : 'vi', title: isEn ? 'STS LAB // PREWARMING 3D RIG' : 'PHÒNG LAB STS // KHỞI TẠO MÔ HÌNH 3D' });
+  stsLoader.begin({ immediate: true, phaseKey: 'decode' });
   const suite = createStsFleetSuite(state);
   scene.add(suite.group);
   let idleSleeping = false;
@@ -173,8 +178,20 @@ export function mountAcademyStsLab(hostEl, lang = 'vi', opts = {}) {
   }) : null;
   ro?.observe(canvasHost);
   pushSuite(true);
+  let disposed = false;
+  Promise.resolve().then(async () => {
+    try {
+      if (disposed) return;
+      stsLoader.setPhase('mesh', 55);
+      await compileSceneShadersAsync(renderer, scene, camera, ({ phase, pct }) => {
+        if (!disposed) stsLoader.setPhase(phase, pct);
+      });
+    } finally {
+      if (!disposed) { stsLoader.finish(); wakeRender(); }
+    }
+  });
 
-  let rafId = null; let lastT = performance.now(); let disposed = false; let cycT = 0; let uiAcc = 0;
+  let rafId = null; let lastT = performance.now(); let cycT = 0; let uiAcc = 0;
   const animate = (now) => {
     if (disposed) return;
     rafId = requestAnimationFrame(animate);
@@ -224,7 +241,7 @@ export function mountAcademyStsLab(hostEl, lang = 'vi', opts = {}) {
       hostEl.removeEventListener('click', onClick); hostEl.removeEventListener('input', onInput); hostEl.removeEventListener('change', onChange);
       if (rafId != null) cancelAnimationFrame(rafId);
       ro?.disconnect();
-      suite.dispose(); cargoRig.dispose();
+      suite.dispose(); cargoRig.dispose(); stsLoader.destroy();
       grid.geometry?.dispose?.(); grid.material?.dispose?.();
       controls.dispose(); renderer.dispose(); renderer.domElement?.remove();
     }

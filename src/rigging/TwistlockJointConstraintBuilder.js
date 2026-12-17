@@ -124,9 +124,10 @@ function toSolidColliders(boxes, groupMask) {
   }));
 }
 
-function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = null, isoCode = '') {
+function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = null, isoCode = '', cargoType = '') {
   const seatOff = Number(trProf?.seatOff) || 0;
-  if (seatOff <= 0.004) return [];
+  const isIsoCargo = Boolean(isoCode) || /iso|container|flatrack|opentop|hardtop|reefer|tank|platform|halfheight|drybulk/i.test(String(cargoType || ''));
+  if (seatOff <= 0.004 || !isIsoCargo) return [];
   const map = cornerLocalOffsets(cargoL, trailer, isoCode), bo = trProf.bodyOrigin;
   const mx = trProf.meshOriginWorld.x, mz = trProf.meshOriginWorld.z;
   const padHy = seatOff * 0.5, padCy = trProf.deckTopY - padHy - bo.y;
@@ -139,10 +140,17 @@ function buildTwistlockHousingPadColliders(trProf, cargoL, groupMask, trailer = 
 
 /** Mounts Trailer + Tractor with P4 Collision Groups, immediate mass refresh, Kingpin spherical joint, and 1 exact-DOF Twistlock joint. */
 export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, tcProf, trQuat, lockedCorners = [] }) {
+  if (bridge?.bodyIds && !bridge.bodyIds.has('floor')) {
+    const fY = Number(bridge.floorY) || 0;
+    bridge.registerDynamicEntity(
+      { id: 'floor', type: 'fixed', position: { x: 0, y: fY - 0.5, z: 0 } },
+      [{ name: 'ground_floor', type: 'box', hx: 45, hy: 0.5, hz: 45, friction: 0.72, restitution: 0.04 }]
+    );
+  }
   const trailerId = `trailer_${rid}`, tractorId = `tractor_${rid}`, kingpinJointId = `kingpin_${rid}`;
   const trCols = [
     ...toSolidColliders(trProf.compoundBoxes, COLLISION_GROUPS.TRAILER_SOLID),
-    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID, rig?.trailer || null, state?.isoCode || '')
+    ...buildTwistlockHousingPadColliders(trProf, Number(state?.L) || 6.058, COLLISION_GROUPS.TRAILER_SOLID, rig?.trailer || null, state?.isoCode || '', state?.cargoType || '')
   ];
   const tcCols = toSolidColliders(tcProf.compoundBoxes, COLLISION_GROUPS.TRACTOR_SOLID);
 
@@ -154,7 +162,7 @@ export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, t
     { id: tractorId, type: 'dynamic', mass: tcProf.massKg, position: tcProf.bodyOrigin, rotation: { x: 0, y: 0, z: 0, w: 1 }, linearDamping: 0.30, angularDamping: 1.4, ccdEnabled: true },
     tcCols, tcProf.comLocal, tcProf.dims
   );
-  bridge.backend.createImpulseJoint({ id: kingpinJointId, type: 'spherical', bodyA: tractorId, bodyB: trailerId, anchorA: tcProf.kingpinLocal, anchorB: trProf.kingpinLocal, contactsEnabled: false });
+  bridge.createJoint({ id: kingpinJointId, type: 'spherical', bodyA: tractorId, bodyB: trailerId, anchorA: tcProf.kingpinLocal, anchorB: trProf.kingpinLocal, contactsEnabled: false });
 
   const twistlockJointIds = [];
   let appliedCorners = [];
@@ -180,7 +188,7 @@ export function mountRigBodiesAndTwistlocks({ bridge, rig, rid, state, trProf, t
     });
     if (spec && !spec.blockedByGap) {
       const jid = `tw_${rid}_${spec.type}`;
-      bridge.backend.createImpulseJoint({
+      bridge.createJoint({
         id: jid, type: spec.type, bodyA: 'cargo', bodyB: trailerId,
         anchorA: spec.anchorA, anchorB: spec.anchorB, axis: spec.axis,
         contactsEnabled: true
@@ -198,7 +206,7 @@ export function syncLiveTwistlockConstraint({ bridge, entry, state, lockedNow = 
   const prevKey = (entry.appliedCorners || []).join(',');
   const nextKey = lockedNow.join(',');
   if (prevKey === nextKey) return;
-  for (const jid of entry.twistlockJointIds) bridge.backend.removeImpulseJoint(jid);
+  for (const jid of entry.twistlockJointIds) bridge.removeJoint(jid);
   entry.twistlockJointIds.length = 0;
   entry.appliedCorners = [];
   if (lockedNow.length > 0 && bridge.bodyIds?.has('cargo') && entry.rig?.role === 'source') {
@@ -214,7 +222,7 @@ export function syncLiveTwistlockConstraint({ bridge, entry, state, lockedNow = 
     });
     if (spec && !spec.blockedByGap) {
       const jid = `tw_${entry.rid}_${spec.type}`;
-      bridge.backend.createImpulseJoint({ id: jid, type: spec.type, bodyA: 'cargo', bodyB: entry.trailerId, anchorA: spec.anchorA, anchorB: spec.anchorB, axis: spec.axis, contactsEnabled: true });
+      bridge.createJoint({ id: jid, type: spec.type, bodyA: 'cargo', bodyB: entry.trailerId, anchorA: spec.anchorA, anchorB: spec.anchorB, axis: spec.axis, contactsEnabled: true });
       entry.twistlockJointIds.push(jid);
       entry.appliedCorners = spec.lockedCorners;
     }

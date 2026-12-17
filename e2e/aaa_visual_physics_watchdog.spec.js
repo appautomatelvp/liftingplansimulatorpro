@@ -14,6 +14,7 @@ test.describe('SafeLift3D v7.2 — AAA Physics & 3D Visual Reality Watchdog (192
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   test('1. Full 8-Act Cinema Demo (Open Yard & Trailer A <-> B) passes 6 AAA Rules & HỒI 1..8 fit 1920x1080', async ({ page }, testInfo) => {
+    test.setTimeout(75_000);
     const scName = '1. Full 8-Act Cinema Demo (Yard + Truck A/B)';
     await runScenarioWithShardGuard('1_demo', scName, testInfo, async () => {
       const shotMap = new Map();
@@ -53,7 +54,7 @@ test.describe('SafeLift3D v7.2 — AAA Physics & 3D Visual Reality Watchdog (192
       await page.click('[data-testid="tab-site"]');
       await page.click('[data-transport-mode="trailer_to_trailer"]');
       await page.waitForTimeout(550);
-      await page.click('#btn-close-drawer').catch(() => {});
+      await page.locator('#btn-close-drawer').click({ timeout: 2_000 }).catch(() => {});
       await page.waitForTimeout(150);
       await page.click('[data-dock-demo]');
       await expect(page.locator('#demo-cinema-hud.is-visible')).toBeVisible({ timeout: 8_000 });

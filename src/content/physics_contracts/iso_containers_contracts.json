@@ -5,6 +5,9 @@
     "container_12G1_10ft_Dry_Offshore": {
       "version": "1.0.0",
       "hash": "bbad12e18586bfc8",
+      "calibrationHash": "cal-v91-401e26f499a42cb4",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_12G1_10ft_Dry_Offshore",
       "glbUrl": "/models/containers/container_12G1_10ft_Dry_Offshore.glb",
       "isoCode": "12G1",
@@ -162,6 +165,9 @@
     "container_22G1_20ft_Dry_Standard": {
       "version": "1.0.0",
       "hash": "bd1a1b17adb6eb11",
+      "calibrationHash": "cal-v91-d5ef2de5796f796e",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22G1_20ft_Dry_Standard",
       "glbUrl": "/models/containers/container_22G1_20ft_Dry_Standard.glb",
       "isoCode": "22G1",
@@ -319,6 +325,9 @@
     "container_25G1_20ft_Dry_HighCube": {
       "version": "1.0.0",
       "hash": "1be0ac56ade11a58",
+      "calibrationHash": "cal-v91-ac81ebb7838f853f",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_25G1_20ft_Dry_HighCube",
       "glbUrl": "/models/containers/container_25G1_20ft_Dry_HighCube.glb",
       "isoCode": "25G1",
@@ -476,6 +485,9 @@
     "container_42G1_40ft_Dry_Standard": {
       "version": "1.0.0",
       "hash": "ab61f195c7f807fc",
+      "calibrationHash": "cal-v91-163b2e83508d2cfa",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42G1_40ft_Dry_Standard",
       "glbUrl": "/models/containers/container_42G1_40ft_Dry_Standard.glb",
       "isoCode": "42G1",
@@ -633,6 +645,9 @@
     "container_45G1_40ft_Dry_HighCube": {
       "version": "1.0.0",
       "hash": "f28bbca7af3328f6",
+      "calibrationHash": "cal-v91-0c01027abb99b397",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45G1_40ft_Dry_HighCube",
       "glbUrl": "/models/containers/container_45G1_40ft_Dry_HighCube.glb",
       "isoCode": "45G1",
@@ -790,6 +805,9 @@
     "container_L5G1_45ft_Dry_HighCube": {
       "version": "1.0.0",
       "hash": "309d3b6ac213fd37",
+      "calibrationHash": "cal-v91-5891f28de4ba09d2",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_L5G1_45ft_Dry_HighCube",
       "glbUrl": "/models/containers/container_L5G1_45ft_Dry_HighCube.glb",
       "isoCode": "L5G1",
@@ -947,6 +965,9 @@
     "container_22R1_20ft_Reefer_Standard": {
       "version": "1.0.0",
       "hash": "506d0bcbf990d844",
+      "calibrationHash": "cal-v91-6efc57fbe621f527",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22R1_20ft_Reefer_Standard",
       "glbUrl": "/models/containers/container_22R1_20ft_Reefer_Standard.glb",
       "isoCode": "22R1",
@@ -1104,6 +1125,9 @@
     "container_42R1_40ft_Reefer_Standard": {
       "version": "1.0.0",
       "hash": "0f052e495a2a3f17",
+      "calibrationHash": "cal-v91-19d80d00517ec18d",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42R1_40ft_Reefer_Standard",
       "glbUrl": "/models/containers/container_42R1_40ft_Reefer_Standard.glb",
       "isoCode": "42R1",
@@ -1261,6 +1285,9 @@
     "container_45R1_40ft_Reefer_HighCube": {
       "version": "1.0.0",
       "hash": "540ae3bcff2568ab",
+      "calibrationHash": "cal-v91-bf683e9e6733bb60",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45R1_40ft_Reefer_HighCube",
       "glbUrl": "/models/containers/container_45R1_40ft_Reefer_HighCube.glb",
       "isoCode": "45R1",
@@ -1418,6 +1445,9 @@
     "container_L5R1_45ft_Reefer_HighCube": {
       "version": "1.0.0",
       "hash": "62875e329e697141",
+      "calibrationHash": "cal-v91-ec84dda10aa19677",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_L5R1_45ft_Reefer_HighCube",
       "glbUrl": "/models/containers/container_L5R1_45ft_Reefer_HighCube.glb",
       "isoCode": "L5R1",
@@ -1575,6 +1605,9 @@
     "container_22U1_20ft_OpenTop_Standard_WithTarp": {
       "version": "1.0.0",
       "hash": "40bbcfe78771f8e6",
+      "calibrationHash": "cal-v91-5c22016ef331621f",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22U1_20ft_OpenTop_Standard_WithTarp",
       "glbUrl": "/models/containers/container_22U1_20ft_OpenTop_Standard_WithTarp.glb",
       "isoCode": "22U1",
@@ -1749,6 +1782,9 @@
     "container_22U1_20ft_OpenTop_Standard_NoTarp": {
       "version": "1.0.0",
       "hash": "514821d47c2d276d",
+      "calibrationHash": "cal-v91-11884097e1a526af",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22U1_20ft_OpenTop_Standard_NoTarp",
       "glbUrl": "/models/containers/container_22U1_20ft_OpenTop_Standard_NoTarp.glb",
       "isoCode": "22U1",
@@ -1923,6 +1959,9 @@
     "container_42U1_40ft_OpenTop_Standard_WithTarp": {
       "version": "1.0.0",
       "hash": "74baa471251c2837",
+      "calibrationHash": "cal-v91-84a866db665f4b11",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42U1_40ft_OpenTop_Standard_WithTarp",
       "glbUrl": "/models/containers/container_42U1_40ft_OpenTop_Standard_WithTarp.glb",
       "isoCode": "42U1",
@@ -2097,6 +2136,9 @@
     "container_42U1_40ft_OpenTop_Standard_NoTarp": {
       "version": "1.0.0",
       "hash": "1d0c43491ded7ff5",
+      "calibrationHash": "cal-v91-7e2f92c9ccb85769",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42U1_40ft_OpenTop_Standard_NoTarp",
       "glbUrl": "/models/containers/container_42U1_40ft_OpenTop_Standard_NoTarp.glb",
       "isoCode": "42U1",
@@ -2271,6 +2313,9 @@
     "container_45U1_40ft_OpenTop_HighCube_WithTarp": {
       "version": "1.0.0",
       "hash": "b772399307444ac8",
+      "calibrationHash": "cal-v91-adf3f1ed4461fa8a",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45U1_40ft_OpenTop_HighCube_WithTarp",
       "glbUrl": "/models/containers/container_45U1_40ft_OpenTop_HighCube_WithTarp.glb",
       "isoCode": "45U1",
@@ -2445,6 +2490,9 @@
     "container_45U1_40ft_OpenTop_HighCube_NoTarp": {
       "version": "1.0.0",
       "hash": "21047e819327306e",
+      "calibrationHash": "cal-v91-18eca912f5b45252",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45U1_40ft_OpenTop_HighCube_NoTarp",
       "glbUrl": "/models/containers/container_45U1_40ft_OpenTop_HighCube_NoTarp.glb",
       "isoCode": "45U1",
@@ -2619,6 +2667,9 @@
     "container_28U1_20ft_HalfHeight_OpenTop_WithTarp": {
       "version": "1.0.0",
       "hash": "142ef56a1dfa6ccf",
+      "calibrationHash": "cal-v91-83ff48184e81b252",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_28U1_20ft_HalfHeight_OpenTop_WithTarp",
       "glbUrl": "/models/containers/container_28U1_20ft_HalfHeight_OpenTop_WithTarp.glb",
       "isoCode": "28U1",
@@ -2793,6 +2844,9 @@
     "container_28U1_20ft_HalfHeight_OpenTop_NoTarp": {
       "version": "1.0.0",
       "hash": "fd3d0fd0b84c18a8",
+      "calibrationHash": "cal-v91-efa834d5e0577bb2",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_28U1_20ft_HalfHeight_OpenTop_NoTarp",
       "glbUrl": "/models/containers/container_28U1_20ft_HalfHeight_OpenTop_NoTarp.glb",
       "isoCode": "28U1",
@@ -2967,6 +3021,9 @@
     "container_22U6_20ft_HardTop_ClosedRoof": {
       "version": "1.0.0",
       "hash": "90a544927747ce25",
+      "calibrationHash": "cal-v91-8f836241ab586454",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22U6_20ft_HardTop_ClosedRoof",
       "glbUrl": "/models/containers/container_22U6_20ft_HardTop_ClosedRoof.glb",
       "isoCode": "22U6",
@@ -3141,6 +3198,9 @@
     "container_22U6_20ft_HardTop_OpenRoof": {
       "version": "1.0.0",
       "hash": "81d7a65ceeea7679",
+      "calibrationHash": "cal-v91-806632937808f926",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22U6_20ft_HardTop_OpenRoof",
       "glbUrl": "/models/containers/container_22U6_20ft_HardTop_OpenRoof.glb",
       "isoCode": "22U6",
@@ -3298,6 +3358,9 @@
     "container_42U6_40ft_HardTop_ClosedRoof": {
       "version": "1.0.0",
       "hash": "b69c1e9b3917a605",
+      "calibrationHash": "cal-v91-3c4e8b70d7e8d700",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42U6_40ft_HardTop_ClosedRoof",
       "glbUrl": "/models/containers/container_42U6_40ft_HardTop_ClosedRoof.glb",
       "isoCode": "42U6",
@@ -3472,6 +3535,9 @@
     "container_42U6_40ft_HardTop_OpenRoof": {
       "version": "1.0.0",
       "hash": "ef874f1b73d0b46a",
+      "calibrationHash": "cal-v91-abfa151312a38382",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42U6_40ft_HardTop_OpenRoof",
       "glbUrl": "/models/containers/container_42U6_40ft_HardTop_OpenRoof.glb",
       "isoCode": "42U6",
@@ -3629,6 +3695,9 @@
     "container_45U6_40ft_HardTop_HighCube_ClosedRoof": {
       "version": "1.0.0",
       "hash": "5b88099b1b6d912a",
+      "calibrationHash": "cal-v91-c0cd69a82b08fa34",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45U6_40ft_HardTop_HighCube_ClosedRoof",
       "glbUrl": "/models/containers/container_45U6_40ft_HardTop_HighCube_ClosedRoof.glb",
       "isoCode": "45U6",
@@ -3803,6 +3872,9 @@
     "container_45U6_40ft_HardTop_HighCube_OpenRoof": {
       "version": "1.0.0",
       "hash": "73c59573f6c4f1c5",
+      "calibrationHash": "cal-v91-e02c689d51598b9a",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45U6_40ft_HardTop_HighCube_OpenRoof",
       "glbUrl": "/models/containers/container_45U6_40ft_HardTop_HighCube_OpenRoof.glb",
       "isoCode": "45U6",
@@ -3960,6 +4032,9 @@
     "container_22B0_20ft_DryBulk": {
       "version": "1.0.0",
       "hash": "189d7955dbe20121",
+      "calibrationHash": "cal-v91-0ab3391bbf3ddc4a",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22B0_20ft_DryBulk",
       "glbUrl": "/models/containers/container_22B0_20ft_DryBulk.glb",
       "isoCode": "22B0",
@@ -4117,6 +4192,9 @@
     "container_22V0_20ft_Ventilated": {
       "version": "1.0.0",
       "hash": "b1d934d071f63f84",
+      "calibrationHash": "cal-v91-9b59622b7027ed5e",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22V0_20ft_Ventilated",
       "glbUrl": "/models/containers/container_22V0_20ft_Ventilated.glb",
       "isoCode": "22V0",
@@ -4274,6 +4352,9 @@
     "container_22P3_20ft_FlatRack_Erected": {
       "version": "1.0.0",
       "hash": "fc4e9ec3c604b490",
+      "calibrationHash": "cal-v91-13e3bc7b60509d7d",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22P3_20ft_FlatRack_Erected",
       "glbUrl": "/models/containers/container_22P3_20ft_FlatRack_Erected.glb",
       "isoCode": "22P3",
@@ -4414,6 +4495,9 @@
     "container_22P3_20ft_FlatRack_Collapsed": {
       "version": "1.0.0",
       "hash": "99de2c28e051ed0f",
+      "calibrationHash": "cal-v91-139c0c7ff4bdcf88",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22P3_20ft_FlatRack_Collapsed",
       "glbUrl": "/models/containers/container_22P3_20ft_FlatRack_Collapsed.glb",
       "isoCode": "22P3",
@@ -4554,6 +4638,9 @@
     "container_42P3_40ft_FlatRack_Erected": {
       "version": "1.0.0",
       "hash": "25aae3ab71c7fea9",
+      "calibrationHash": "cal-v91-4509c9c98ba5f29d",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42P3_40ft_FlatRack_Erected",
       "glbUrl": "/models/containers/container_42P3_40ft_FlatRack_Erected.glb",
       "isoCode": "42P3",
@@ -4694,6 +4781,9 @@
     "container_42P3_40ft_FlatRack_Collapsed": {
       "version": "1.0.0",
       "hash": "c266bd26777c0456",
+      "calibrationHash": "cal-v91-aa39974dd22796c2",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42P3_40ft_FlatRack_Collapsed",
       "glbUrl": "/models/containers/container_42P3_40ft_FlatRack_Collapsed.glb",
       "isoCode": "42P3",
@@ -4834,6 +4924,9 @@
     "container_45P3_40ft_FlatRack_HighCube_Erected": {
       "version": "1.0.0",
       "hash": "998911974b22f7db",
+      "calibrationHash": "cal-v91-1e4b24ac1cb58669",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45P3_40ft_FlatRack_HighCube_Erected",
       "glbUrl": "/models/containers/container_45P3_40ft_FlatRack_HighCube_Erected.glb",
       "isoCode": "45P3",
@@ -4974,6 +5067,9 @@
     "container_45P3_40ft_FlatRack_HighCube_Collapsed": {
       "version": "1.0.0",
       "hash": "cb64fa9fdd5f865d",
+      "calibrationHash": "cal-v91-37e5611b98bf91fe",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45P3_40ft_FlatRack_HighCube_Collapsed",
       "glbUrl": "/models/containers/container_45P3_40ft_FlatRack_HighCube_Collapsed.glb",
       "isoCode": "45P3",
@@ -5114,6 +5210,9 @@
     "container_L5P3_45ft_FlatRack_HighCube_Erected": {
       "version": "1.0.0",
       "hash": "c1ba580c2cb2b37a",
+      "calibrationHash": "cal-v91-4a4024d505e21522",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_L5P3_45ft_FlatRack_HighCube_Erected",
       "glbUrl": "/models/containers/container_L5P3_45ft_FlatRack_HighCube_Erected.glb",
       "isoCode": "L5P3",
@@ -5254,6 +5353,9 @@
     "container_L5P3_45ft_FlatRack_HighCube_Collapsed": {
       "version": "1.0.0",
       "hash": "3c1d03e1cdabb302",
+      "calibrationHash": "cal-v91-dc6842ad3558f909",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_L5P3_45ft_FlatRack_HighCube_Collapsed",
       "glbUrl": "/models/containers/container_L5P3_45ft_FlatRack_HighCube_Collapsed.glb",
       "isoCode": "L5P3",
@@ -5394,6 +5496,9 @@
     "container_22P1_20ft_FlatRack_FixedEnd": {
       "version": "1.0.0",
       "hash": "e9636e46e1c5474b",
+      "calibrationHash": "cal-v91-f1b7fff1756ab713",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22P1_20ft_FlatRack_FixedEnd",
       "glbUrl": "/models/containers/container_22P1_20ft_FlatRack_FixedEnd.glb",
       "isoCode": "22P1",
@@ -5534,6 +5639,9 @@
     "container_42P1_40ft_FlatRack_FixedEnd": {
       "version": "1.0.0",
       "hash": "d7d5218f9124090f",
+      "calibrationHash": "cal-v91-5cc904bb9c91d355",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42P1_40ft_FlatRack_FixedEnd",
       "glbUrl": "/models/containers/container_42P1_40ft_FlatRack_FixedEnd.glb",
       "isoCode": "42P1",
@@ -5674,6 +5782,9 @@
     "container_22T6_20ft_ISO_Tank": {
       "version": "1.0.0",
       "hash": "45c28534decc498c",
+      "calibrationHash": "cal-v91-27ea16a60318ece6",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22T6_20ft_ISO_Tank",
       "glbUrl": "/models/containers/container_22T6_20ft_ISO_Tank.glb",
       "isoCode": "22T6",
@@ -5797,6 +5908,9 @@
     "container_22T8_20ft_ISO_GasTank": {
       "version": "1.0.0",
       "hash": "f0fa745bca95d5d3",
+      "calibrationHash": "cal-v91-8dd64ee59f9d0562",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22T8_20ft_ISO_GasTank",
       "glbUrl": "/models/containers/container_22T8_20ft_ISO_GasTank.glb",
       "isoCode": "22T8",
@@ -5920,6 +6034,9 @@
     "container_42T6_40ft_ISO_Tank": {
       "version": "1.0.0",
       "hash": "00d4387c9aeb05af",
+      "calibrationHash": "cal-v91-d3fe008dbb27129c",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42T6_40ft_ISO_Tank",
       "glbUrl": "/models/containers/container_42T6_40ft_ISO_Tank.glb",
       "isoCode": "42T6",
@@ -6043,6 +6160,9 @@
     "container_29P0_20ft_Platform_Flatbed": {
       "version": "1.0.0",
       "hash": "a2d2414414c4274a",
+      "calibrationHash": "cal-v91-f600178396131915",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_29P0_20ft_Platform_Flatbed",
       "glbUrl": "/models/containers/container_29P0_20ft_Platform_Flatbed.glb",
       "isoCode": "29P0",
@@ -6149,6 +6269,9 @@
     "container_42P0_40ft_Platform_Flatbed": {
       "version": "1.0.0",
       "hash": "4c0aa2d0aef8e963",
+      "calibrationHash": "cal-v91-a6ff14fcad5be58d",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_42P0_40ft_Platform_Flatbed",
       "glbUrl": "/models/containers/container_42P0_40ft_Platform_Flatbed.glb",
       "isoCode": "42P0",
@@ -6255,6 +6378,9 @@
     "container_22G2_20ft_DoubleDoor": {
       "version": "1.0.0",
       "hash": "cfeadda3d2e9f996",
+      "calibrationHash": "cal-v91-8ba8081e1676fc9f",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22G2_20ft_DoubleDoor",
       "glbUrl": "/models/containers/container_22G2_20ft_DoubleDoor.glb",
       "isoCode": "22G2",
@@ -6412,6 +6538,9 @@
     "container_22G3_20ft_OpenSide": {
       "version": "1.0.0",
       "hash": "f118c7f34e2b8824",
+      "calibrationHash": "cal-v91-3c4882f4c451040f",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_22G3_20ft_OpenSide",
       "glbUrl": "/models/containers/container_22G3_20ft_OpenSide.glb",
       "isoCode": "22G3",
@@ -6569,6 +6698,9 @@
     "container_45G3_40ft_OpenSide_HighCube": {
       "version": "1.0.0",
       "hash": "5531191ad63e6060",
+      "calibrationHash": "cal-v91-fefaa01e50fbc371",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_45G3_40ft_OpenSide_HighCube",
       "glbUrl": "/models/containers/container_45G3_40ft_OpenSide_HighCube.glb",
       "isoCode": "45G3",
@@ -6726,6 +6858,9 @@
     "container_4EG1_40ft_PalletWide_HighCube": {
       "version": "1.0.0",
       "hash": "2dfe5ec09a048ecd",
+      "calibrationHash": "cal-v91-ce929346403e6de2",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_4EG1_40ft_PalletWide_HighCube",
       "glbUrl": "/models/containers/container_4EG1_40ft_PalletWide_HighCube.glb",
       "isoCode": "4EG1",
@@ -6883,6 +7018,9 @@
     "container_LEG1_45ft_PalletWide_HighCube": {
       "version": "1.0.0",
       "hash": "72e721b5fd1ef3e5",
+      "calibrationHash": "cal-v91-f07dcc8ab8c214f9",
+      "uniformScale": 1,
+      "scaleApplied": true,
       "assetId": "container_LEG1_45ft_PalletWide_HighCube",
       "glbUrl": "/models/containers/container_LEG1_45ft_PalletWide_HighCube.glb",
       "isoCode": "LEG1",

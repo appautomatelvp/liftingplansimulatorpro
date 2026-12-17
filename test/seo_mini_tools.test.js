@@ -10,8 +10,8 @@ import {
 } from '../src/seo/mini_tools_engine.js';
 import { lafOf } from '../src/core/standards/slingAngle.js';
 
-describe('SEO Free Mini-Tools Engine (backed by LOCKED standards)', () => {
-  it('calculates sling tension matching exact ASME B30.9 LAF and flags forbidden angles < 30 deg', () => {
+describe('SEO Free Mini-Tools Engine (backed by Engineering Reference core)', () => {
+  it('calculates sling tension matching exact geometric LAF and flags caution angles < 30 deg', () => {
     const safe = calcSlingTensionTool({ loadT: 20, legs: 2, angleDeg: 60, kDyn: 1.1, slingWllT: 18 });
     expect(safe.laf).toBeCloseTo(lafOf(60), 2);
     expect(safe.legTensionT).toBeCloseTo(10 * 1.1 * lafOf(60), 1);

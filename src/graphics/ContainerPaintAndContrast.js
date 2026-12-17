@@ -60,7 +60,7 @@ export function resolveContrastInkHex(bgHex) {
 }
 
 function getOrCreateRecoloredStencilTexture(origTex, inkHex) {
-  if (!origTex || typeof document === 'undefined') return origTex;
+  if (!origTex || origTex.isDataTexture || origTex.userData?.isSharedNeutralTex || typeof document === 'undefined') return origTex;
   const img = origTex.image;
   if (!img || !img.width || !img.height) return origTex;
 
@@ -125,7 +125,7 @@ export function applyContainerPaintAndContrast(root, paintHex, opts = {}) {
           mat.color.set(paintHex);
         }
         mat.side = THREE.DoubleSide;
-        mat.shadowSide = THREE.DoubleSide;
+        mat.shadowSide = THREE.FrontSide;
         mat.needsUpdate = true;
         paintedCount++;
       } else if (STENCIL_TEXT_MATS.has(name)) {

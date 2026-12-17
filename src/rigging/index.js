@@ -1,6 +1,6 @@
-// src/rigging/index.js
+// @purpose: Điểm xuất tập trung (barrel export) các module hình học, đồng bộ cơ khí và vật lý dây treo dưới móc
 export * from './riggingConstants.js';
-export * from './DnvFourPointLift.js';
+export * from './FourPointLiftReference.js';
 export * from './ElasticFourPointSolver.js';
 export * from './HierarchicalNaming.js';
 export * from './CableTelemetryMapper.js';
@@ -35,6 +35,7 @@ export * from './CraneTippingAndCollision.js';
 export * from './WebbingSlingMeshBuilder.js';
 export * from './UnifiedHoistProfile.js';
 export * from './FlatRackLashingPhysics.js';
+export * from './FlatRackLashingPocketLocator.js';
 export * from './ReplayRecorder.js';
 export * from './PartContactDetector.js';
 export * from './FractureDebrisPhysics.js';
@@ -43,8 +44,44 @@ export * from './DynamicRuptureHandler.js';
 export * from './BreakableJointFracture.js';
 export { syncShacklesToLiveAnchors } from './UnifiedCableSync.js';
 export { computeCoplanarShackleBasis, computeCoplanarShackleQuaternion, resolveBeamLugHoleAxisLocal } from './UnifiedShackleSync.js';
+export { computeSustainedSlingTensionN, syncRiggingChainCoherence, measureRiggingChainCoherence } from './DemoRiggingCoherenceSync.js';
+export { applyAsymmetricBeamCutPhysics, ensureAsymmetricBeamSubstepHook, applyXpbdAsymmetricBeamRoll, resolveAsymmetricSnugTakeupM } from './AsymmetricBeamCutTorqueSync.js';
+export { resolveStableChainEndNormal, resolveAttachedSlingSelfWeightPullN, resolveLiveHookMasterSeatWorld } from './ChainNormalStabilityAndInterlock.js';
 export {
-  getEn818ChainSpec,
+  resetMechanicalBearingStates,
+  stepDampedShackleBearing1Dof,
+  stabilizePadeyePinAxis,
+  computeSeamlessSlackTautBlend,
+  computeBishopParallelTransportFrames,
+  stabilizeSlingPolylineMicroJitter
+} from './MechanicalBearingAndJitterGuard.js';
+export {
+  detectAntiGravitySlackArchSI,
+  solveObstacleAwareGravityDrapeSI
+} from '../core/SlackGravityDrapeSolver.js';
+export {
+  collectActiveSolidObstaclesSI,
+  solveConvexEdgeCableDeflection,
+  deflectSlackPolylineOutsideObstaclesSI,
+  resamplePolylinePreservingKinksSI
+} from '../core/ConvexEdgeCableDeflectionSolver.js';
+export {
+  getActiveDentGroovesMap,
+  getCableStictionMap,
+  resetBearingCrushAndStiction,
+  computeCableEdgeBearingStress,
+  syncCableBearingCrush,
+  evaluateGearAndWhipCargoImpactCrush,
+  getFrameCachedSolidObstaclesSI,
+  solveAndApplySlingEdgeDeflection
+} from './CableAndGearBearingCrushSync.js';
+export {
+  enforceBeamZeroCargoPenetration,
+  enforceHookZeroCargoAndBeamPenetration,
+  computeSolidCargoTopAtXZ
+} from './GearOnCargoSolidRestSolver.js';
+export {
+  getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
   smoothAndResampleChainPolyline,

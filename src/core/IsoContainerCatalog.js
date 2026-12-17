@@ -99,7 +99,9 @@ export function resolveIsoSpecFromState(state = {}) {
   const byType = getIsoContainerSpec(rawType);
   // If cargoType is explicitly a non-ISO project cargo (boat, car, transformer, etc.), never leak a stale isoCode!
   if (rawType && !byType) return null;
-  if (explicit && byType && explicit.category === byType.category) return explicit;
+  const reqLen = Number(state?.L);
+  const explicitLenOk = Boolean(explicit) && (!Number.isFinite(reqLen) || reqLen <= 0.1 || Math.abs(explicit.ext.L - reqLen) < 1.2);
+  if (explicit && byType && explicit.category === byType.category && explicitLenOk) return explicit;
   if (byType) {
     if (byType.isoCode === '42P3') {
       if ((Number(state?.L) || 0) > 13.0) return ISO_CONTAINER_CATALOG.L5P3;

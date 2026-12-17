@@ -1,10 +1,13 @@
 // @purpose: Đẩy điểm cáp khỏi vỏ 3D kiện hàng (cả hệ tọa độ cục bộ & thế giới) và tìm cao độ đỉnh vỏ kiện tại (X, Z)
 import { releaseLocalBox, pushOutOfCargoShellLocalSpecials } from './CargoShellLocalPushSpecials.js';
+import { isClosedBoxIsoCargo, isDeckOogCargoType } from './SlackSlingSolidDrapeGuard.js';
 
 const PLAIN_BOX_TYPES = [
     'container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb',
     'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20',
-    'halfheight', 'drybulk', 'crate'
+    'reefer40', 'reefer45hc', 'palletwide40', 'palletwide45', 'sideopen20',
+    'sideopen45hc', 'doubleend20', 'curtainside40', 'ventilated20',
+    'halfheight', 'drybulk', 'hardtop20', 'hardtop40', 'hardtop40hc', 'crate'
 ];
 
 export function pushOutOfCargoShellLocal(localPt, pad, biasUp, deps) {
@@ -45,7 +48,7 @@ export function pushOutOfCargoShellLocal(localPt, pad, biasUp, deps) {
     }
 
     const sf = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-    if (sf && (sf.detectedSphere || !PLAIN_BOX_TYPES.includes(cargoType)) && RIG && RIG.projectPointOntoTrueCargoSurface) {
+    if (sf && (sf.detectedSphere || (!PLAIN_BOX_TYPES.includes(cargoType) && !isClosedBoxIsoCargo(state))) && RIG && RIG.projectPointOntoTrueCargoSurface) {
         return RIG.projectPointOntoTrueCargoSurface(q, pad || 0.015, cargoType, { L, W, H }, sf, up);
     }
 
@@ -91,7 +94,7 @@ export function cargoShellTopWorldY(worldX, worldZ, radiusMargin, deps) {
     const samples = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]];
     let maxY = -1e9;
     const testY = phy.cargoPos.y;
-    const isDeckOog = ['flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed', 'platform', 'platform20'].includes(state.cargoType);
+    const isDeckOog = isDeckOogCargoType(state);
     const isOt = ['opentop', 'opentop40', 'opentop40hc', 'halfheight'].includes(state.cargoType)
         || (['hardtop20', 'hardtop40', 'hardtop40hc'].includes(state.cargoType) && state.isoVariant === 'openRoof');
     const hasOog = (isDeckOog || isOt) && state.oogHasCargo !== false;

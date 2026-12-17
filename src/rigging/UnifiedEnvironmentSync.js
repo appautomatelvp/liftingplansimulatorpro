@@ -1,6 +1,8 @@
 // @purpose: Đồng bộ môi trường thực tế (đà gỗ kê, nền dốc, gió bão/mưa và va chạm gãy chi tiết) vào Rapier3D để hệ thống vận hành như 1 bộ máy vật lý duy nhất
 import * as THREE from 'three';
 import { getContactFriction } from '../core/MaterialFrictionMatrix.js';
+import { computeAerodynamicDragAndFlutter } from '../core/AerodynamicDragAndHoistInertiaSolver.js';
+import { computeElastoplasticRestitution } from '../core/PlasticImpactRestitutionModel.js';
 
 const _euler = new THREE.Euler();
 const _quat = new THREE.Quaternion();
@@ -64,27 +66,25 @@ export function extractDunnageCollidersForRapier(dunnageGroup, state = {}) {
  */
 export function applyWindForceToRapierCargo({ bridge, phy, state, frameDt = 1 / 60 } = {}) {
   if (!bridge?.ready || !bridge.bodyIds?.has('cargo') || !phy || !state) return false;
-  const windSpd = Number(phy.liveWindMs ?? state.wind?.speedMps ?? state.wind?.speedMs ?? 0);
-  const rainMmH = Number(phy.liveRainMmH ?? state.weather?.rainMmH ?? 0);
-  if (windSpd < 0.5 && rainMmH < 0.5) return false;
-
-  const wForceN = Number(phy.windForceN) || (0.5 * 1.225 * windSpd * windSpd * Math.max(2, (state.L || 6) * (state.H || 2.4)) * 1.25);
-  const rForceN = Number(phy.rainForceN) || 0;
-  const totalN = Math.min(250000, Math.max(0, wForceN + rForceN));
-  if (totalN < 5) return false;
-
-  const dirRad = ((Number(state.wind?.dirDeg) || 0) * Math.PI) / 180;
-  const fx = Math.cos(dirRad) * totalN;
-  const fz = Math.sin(dirRad) * totalN;
+  const dt = Math.min(0.05, Math.max(1 / 240, Number(frameDt) || 1 / 60));
   const cTf = bridge.getTransform('cargo');
   if (!cTf?.position) return false;
-
-  const dt = Math.min(0.05, Math.max(1 / 240, Number(frameDt) || 1 / 60));
-  bridge.backend.applyImpulseAtPoint(
-    'cargo',
-    { x: fx * dt, y: 0, z: fz * dt },
-    { x: cTf.position.x, y: cTf.position.y, z: cTf.position.z }
-  );
+  const massKg = bridge.bodyMeta?.get('cargo')?.massKg || (Number(state.weight) || 22) * 1000;
+  const aero = computeAerodynamicDragAndFlutter({
+    massKg, L: Number(state.L) || 6.058, W: Number(state.W) || 2.438, H: Number(state.H) || 2.591,
+    quat: cTf.quaternion, linvel: cTf.linvel, angvel: cTf.angvel
+  });
+  if (aero.dragForceN > 1) {
+    bridge.backend.applyImpulseAtPoint('cargo', { x: aero.force.x * dt, y: aero.force.y * dt, z: aero.force.z * dt }, cTf.position);
+  }
+  const windSpd = Number(phy.liveWindMs ?? state.wind?.speedMps ?? state.wind?.speedMs ?? 0);
+  const rainMmH = Number(phy.liveRainMmH ?? state.weather?.rainMmH ?? 0);
+  if (windSpd < 0.5 && rainMmH < 0.5) return aero.dragForceN > 1;
+  const wForceN = Number(phy.windForceN) || (0.5 * 1.225 * windSpd * windSpd * Math.max(2, (state.L || 6) * (state.H || 2.4)) * 1.25);
+  const totalN = Math.min(250000, Math.max(0, wForceN + (Number(phy.rainForceN) || 0)));
+  if (totalN < 5) return aero.dragForceN > 1;
+  const dirRad = ((Number(state.wind?.dirDeg) || 0) * Math.PI) / 180;
+  bridge.backend.applyImpulseAtPoint('cargo', { x: Math.cos(dirRad) * totalN * dt, y: 0, z: Math.sin(dirRad) * totalN * dt }, cTf.position);
   return true;
 }
 
@@ -123,14 +123,22 @@ export function syncDynamicFrictionForRapier({ bridge, phy, state } = {}) {
   const surfaceMat = (state.dunnageQty || 0) > 0 ? 'wood' : (state.siteSurface || 'concrete');
   const cargoMat = state.cargoMaterialClass || 'forged_steel';
   const res = getContactFriction(cargoMat, surfaceMat, { rainMmH });
-  if (phy) phy._liveContactFriction = res;
+  const massKg = bridge?.bodyMeta?.get?.('cargo')?.massKg || (Number(state.weight) || 22) * 1000;
+  const ep = computeElastoplasticRestitution({
+    massAKg: massKg, normalSpeedMps: Math.max(1.5, Math.abs(phy?.cargoVel?.y || 2.5)),
+    materialA: cargoMat === 'forged_steel' ? 'sheet_steel' : cargoMat,
+    materialB: surfaceMat === 'wood' ? 'timber_dunnage' : 'concrete_quay',
+    baseRestitution: res.restitution
+  });
+  const effRestitution = massKg >= 5000 ? Math.min(res.restitution, ep.restitution) : res.restitution;
+  if (phy) phy._liveContactFriction = { ...res, restitution: effRestitution };
   if (bridge?.ready && bridge.backend?.bodies?.has?.('cargo')) {
     const body = bridge.backend.bodies.get('cargo');
     const colCount = typeof body?.numColliders === 'function' ? body.numColliders() : 0;
     for (let i = 0; i < colCount; i++) {
       body.collider(i)?.setFriction?.(res.mu);
-      body.collider(i)?.setRestitution?.(res.restitution);
+      body.collider(i)?.setRestitution?.(effRestitution);
     }
   }
-  return res;
+  return { ...res, restitution: effRestitution };
 }

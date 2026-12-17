@@ -53,7 +53,7 @@ export class AnalysisHUD {
                 this.statusText.className = 'text-xs font-mono font-bold text-amber-300';
             } else {
                 this.statusLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
-                this.statusText.textContent = 'MÔ PHỎNG AN TOÀN (B30.9)';
+                this.statusText.textContent = 'MÔ PHỎNG AN TOÀN (THAM CHIẾU)';
                 this.statusText.className = 'text-xs font-mono font-bold text-emerald-300';
             }
         }

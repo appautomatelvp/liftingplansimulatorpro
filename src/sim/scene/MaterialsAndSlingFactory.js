@@ -1,4 +1,4 @@
-// @purpose: Khởi tạo thư viện vật liệu PBR công nghiệp (nạp lười Lazy Getter cho vật liệu ít dùng) và vật liệu dây cẩu EN 1492 động theo WLL
+// @purpose: Khởi tạo thư viện vật liệu PBR công nghiệp (nạp lười Lazy Getter cho vật liệu ít dùng) và vật liệu dây cẩu mã màu động theo WLL
 import { defineLazyMaterials } from '../../graphics/pbr/LazyPBRRegistry.js';
 
 function createStsHazardStripeMaterial(THREE) {
@@ -32,6 +32,7 @@ export function initMaterials(deps) {
     deps.pbrFactory = new PbrClass();
     if (win) win.pbrFactory = deps.pbrFactory;
   }
+  if (win && MATS) win.MATS = MATS;
   const pbrFactory = deps.pbrFactory;
 
   const mkInd = (hex, rx = 2, ry = 1) => (pbrFactory && pbrFactory.createIndustrialCargoMaterial)
@@ -42,9 +43,9 @@ export function initMaterials(deps) {
     : new THREE.MeshStandardMaterial({ color: hex, metalness: 0.25, roughness: 0.62 });
 
   // Core always-needed UI / Rigging / Floor materials (eager)
-  MATS.flashRed = new THREE.MeshPhysicalMaterial({
+  MATS.flashRed = new THREE.MeshStandardMaterial({
     color: 0xff0022, emissive: 0xff0022, emissiveIntensity: 1.4,
-    metalness: 0.35, roughness: 0.15, clearcoat: 0.6
+    metalness: 0.35, roughness: 0.18
   });
   MATS.ferruleSilver = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.92, roughness: 0.24 });
   MATS.lpHighlight = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, metalness: 0.55, roughness: 0.25 });
@@ -63,7 +64,9 @@ export function initMaterials(deps) {
 
   if (pbrFactory) {
     MATS.wireRope = pbrFactory.createWireRopeMaterial();
-    MATS.quayConcrete = pbrFactory.createQuayConcreteMaterial();
+    MATS.quayConcrete = GFX?.createPortQuayPbrMaterial
+      ? GFX.createPortQuayPbrMaterial(THREE, { maxAnisotropy: pbrFactory.maxAnisotropy || 16 })
+      : pbrFactory.createQuayConcreteMaterial();
     MATS.hookChevrons = new THREE.MeshPhysicalMaterial({
       map: pbrFactory.createHazardChevronTexture(6),
       metalness: 0.42, roughness: 0.24, clearcoat: 0.5
@@ -151,7 +154,7 @@ export function initMaterials(deps) {
   });
 }
 
-// Resolves dynamic EN 1492 color-coded & PBR material for slings based on WLL
+// Resolves dynamic color-coded & PBR material for slings based on WLL
 export function getDynamicSlingMaterial(look = 'wire', wllT = 15.0, deps) {
   const { MATS, pbrFactory } = deps;
   const wll = Math.max(0.2, Number(wllT) || 15.0);
@@ -171,11 +174,11 @@ export function getDynamicSlingMaterial(look = 'wire', wllT = 15.0, deps) {
   else { colorHex = '#ea580c'; stripeCount = 0; }
 
   const win = typeof window !== 'undefined' ? window : null;
-  const enSpecGetter = (win && win.CAE && win.CAE.getEN1492ColorSpec)
-    || (win && win.getEN1492ColorSpec)
-    || (win && win.Core && win.Core.getEN1492ColorSpec);
-  if (typeof enSpecGetter === 'function') {
-    const spec = enSpecGetter(wll);
+  const colorSpecGetter = (win && win.CAE && win.CAE.getSlingColorSpec)
+    || (win && win.getSlingColorSpec)
+    || (win && win.Core && win.Core.getSlingColorSpec);
+  if (typeof colorSpecGetter === 'function') {
+    const spec = colorSpecGetter(wll);
     if (spec) {
       colorHex = spec.colorHex;
       stripeCount = spec.stripeCount;

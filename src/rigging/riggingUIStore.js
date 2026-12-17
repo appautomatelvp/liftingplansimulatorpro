@@ -15,8 +15,8 @@ const _state = {
   hudBorderClass: 'border-green-500',
   sirenActive: false,
 
-  // DNV notice
-  dnvNotice: null,
+  // 4-leg skew notice
+  skewNotice: null,
 
   // DAF / Kdyn
   Kdyn: 1.0,
@@ -57,7 +57,7 @@ export function sync(phy, state) {
   _state.canLift = r.canLift !== false;
   _state.topology = r.topology || 'Direct_Hook';
   _state.minAngleDeg = r.minAngleDeg || 90.0;
-  _state.dnvNotice = r.dnvNotice || null;
+  _state.skewNotice = r.skewNotice || null;
   _state.Kdyn = r.Kdyn || 1.0;
   _state.cascadeEvents = r.cascadeEvents || [];
 

@@ -22,13 +22,13 @@ export const CATALOG_QUICK_TEMPLATES = [
     id: 'shackle-bow-55t',
     templateLabel: 'Shackle 55t',
     kind: 'hardware',
-    title: 'Crosby G-2130 Bow Shackle 55t',
+    title: 'Alloy Bow Shackle 55t',
     category: 'shackle',
     wllT: '55',
     massKg: '39',
     tier: 'free',
     enabled: true,
-    notes: 'ASME B30.26 Alloy Bow Shackle (SF 6:1)'
+    notes: 'Reference Alloy Bow Shackle (SF 6:1)'
   },
   {
     id: 'wire-sling-4leg-32mm',
@@ -64,11 +64,11 @@ export const CATALOG_QUICK_TEMPLATES = [
     massKg: '120000',
     tier: 'premium',
     enabled: true,
-    notes: 'Offset CoG heavy industrial cargo (ASME P30.1)'
+    notes: 'Offset CoG heavy industrial cargo (Reference Lift Plan)'
   }
 ];
 
-export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = {}, errorSummary = {}, auditLogs = [] } = {}) {
+export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = {}, errorSummary = {}, auditLogs = [], visitStats = {} } = {}) {
   const totalUsers = users.length;
   const activeUsers = users.filter((u) => u?.status === 'active').length;
   const lockedOrBannedUsers = users.filter((u) => u?.status === 'locked' || u?.status === 'banned').length;
@@ -97,7 +97,10 @@ export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = 
     freePlanLimit: Number(flags?.freePlanLimit || 20),
     disabledModulesCount: disabledList.length,
     sessionErrors: Number(errorSummary?.totalCount || 0),
-    auditCount: auditLogs.length
+    auditCount: auditLogs.length,
+    totalSiteVisits: Number(visitStats?.totalSiteVisits || 0),
+    totalStudioEntries: Number(visitStats?.totalStudioEntries || 0),
+    todayVisits: Number(visitStats?.todayVisits || 0)
   };
 }
 

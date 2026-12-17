@@ -8,6 +8,7 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
   const getPhy = () => win?.__LIFTING_RUNTIME__?.phy || null;
   let activeScenario = null;
   let currentSeed = 101;
+  let randomMode = 'realistic_ops';
   let checkLiftRevealed = false;
   let peakTiltDeg = 0;
   let peakUtilPct = 0;
@@ -44,11 +45,12 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
     return host;
   };
 
-  const applyScenarioToSim = (seed) => {
+  const applyScenarioToSim = (seed, opts = {}) => {
     const st = getState();
     if (!st) return null;
     currentSeed = Math.max(1, Math.floor(Math.abs(Number(seed) || 1)));
-    const sc = generateStochasticScenario(currentSeed);
+    if (opts.mode === 'stress_test' || opts.mode === 'realistic_ops') randomMode = opts.mode;
+    const sc = generateStochasticScenario(currentSeed, { mode: randomMode });
     activeScenario = sc;
     checkLiftRevealed = false;
     peakTiltDeg = 0; peakUtilPct = 0; collisionCount = 0;
@@ -60,9 +62,13 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
     st.weight = sc.cargo.massT;
     st.cogX = sc.hazards.hiddenCogOffsetM.x;
     st.cogZ = sc.hazards.hiddenCogOffsetM.z;
+    st.wllPerLeg = sc.wllT || st.wllPerLeg;
+    st.beamType = sc.beamType || sc.recommendedRigging || st.beamType;
+    if (sc.stsFleet) st.stsFleetFamily = sc.stsFleet;
     st.transportMode = sc.transportMode;
     st.transportSeed = sc.seed * 31 + 17;
-    st.transportTrailerAId = null; st.transportTractorAId = null;
+    st.transportTrailerAId = sc.preferredTrailerA || null;
+    st.transportTractorAId = sc.preferredTractorA || null;
     st.groundSlopeDeg = sc.hazards.groundSlopeDeg;
     st.cornerProtector = !sc.hazards.sharpEdgeNoProtector;
     if (!st.wind) st.wind = {};
@@ -128,6 +134,7 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
       blackBoxHtml = `
         <div class="bg-slate-900/90 border border-sky-500/40 rounded p-1.5 text-[9px] space-y-0.5 font-mono">
           <div class="text-sky-300 font-bold">${isEn ? activeScenario.summaryEn : activeScenario.summaryVi}</div>
+          <div class="text-cyan-300">⛓️ ${isEn ? 'Below-Hook Chain' : 'Chuỗi dưới móc'}: <b>${activeScenario.massChain?.belowHookMassT ?? activeScenario.cargo.massT}t</b> · ${activeScenario.loadRegime || 'heavy'} · WLL ${activeScenario.wllT || '-'}t</div>
           <div class="text-amber-300">⚖️ ${cogNote}</div>
           <div class="text-rose-300">${hz.jammedTwistlocks.active ? `🔐 ${isEn ? `Jammed Twistlocks Rig ${hz.jammedTwistlocks.rigId}:` : `Kẹt gù Moóc ${hz.jammedTwistlocks.rigId}:`} ${hz.jammedTwistlocks.jammedCorners.join(',')}` : (isEn ? '🔓 No jammed twistlocks' : '🔓 Không kẹt gù')}</div>
           <div class="flex justify-between pt-1 border-t border-slate-800 text-emerald-300">
@@ -147,6 +154,10 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
         <button type="button" id="btn-sandbox-apply" class="flex-1 py-1 px-2 rounded text-[9.5px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/60">▶ ${isEn ? 'Load Seed' : 'Chạy Seed'}</button>
         <button type="button" id="btn-sandbox-random" class="py-1 px-2 rounded text-[9.5px] font-bold bg-amber-400 text-slate-950 border border-amber-300">🎲 ${isEn ? 'Random' : 'Ngẫu nhiên'}</button>
       </div>
+      <div class="flex items-center gap-1 text-[9px]">
+        <button type="button" id="btn-sandbox-mode-ops" class="flex-1 py-0.5 px-1.5 rounded font-bold border ${randomMode === 'realistic_ops' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${isEn ? 'Realistic Ops' : 'Vận hành chuẩn'}</button>
+        <button type="button" id="btn-sandbox-mode-stress" class="flex-1 py-0.5 px-1.5 rounded font-bold border ${randomMode === 'stress_test' ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${isEn ? 'Stress / Overload' : 'Sự cố quá tải'}</button>
+      </div>
       <div class="grid grid-cols-2 gap-1.5 text-[9px]">
         <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer"><input id="chk-sandbox-6dof" type="checkbox" ${sandboxOn ? 'checked' : ''}><span>${isEn ? 'Continuous 6-DOF' : '6-DOF Liên tục'}</span></label>
         <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer"><input id="chk-sandbox-antisway" type="checkbox" ${antiSwayOn ? 'checked' : ''}><span>Active Anti-Sway</span></label>
@@ -161,6 +172,8 @@ export function initRandomScenarioSandboxPanel(doc = typeof document !== 'undefi
     host.querySelector('#btn-sandbox-random')?.addEventListener('click', () => {
       applyScenarioToSim(((currentSeed * 1664525 + 1013904223) >>> 0) % 99999 + 1);
     });
+    host.querySelector('#btn-sandbox-mode-ops')?.addEventListener('click', () => applyScenarioToSim(currentSeed, { mode: 'realistic_ops' }));
+    host.querySelector('#btn-sandbox-mode-stress')?.addEventListener('click', () => applyScenarioToSim(currentSeed, { mode: 'stress_test' }));
     host.querySelector('#chk-sandbox-6dof')?.addEventListener('change', (ev) => {
       const s = getState();
       if (s) s.autonomousSandboxMode = Boolean(ev.target.checked);

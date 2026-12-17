@@ -67,6 +67,9 @@
                 phy.hookPos.y = minHookY;
                 if (phy.hookVel.y < 0) phy.hookVel.y = 0;
             }
+            if ((cargoGrounded || (phy.hoistSpeed || 0) < -0.01 || phy._setDownActive) && typeof RIG !== 'undefined' && RIG.enforceHookZeroCargoAndBeamPenetration) {
+                RIG.enforceHookZeroCargoAndBeamPenetration({ phy, state, hookCenter: phy.hookPos, masterBottomOffset });
+            }
         }
 
         // Return 0 while the load-supporting legs are genuinely slack and 1
@@ -224,7 +227,7 @@
                 }
             }
 
-            // ASME B30.9 & OSHA Hard-coded safety trigger: Horizontal angle < 30° strictly blocks lifting
+            // Reference safety trigger: Horizontal angle < 30° strictly blocks lifting
             const isLegBroken = (idx) => !!(state.gear && state.gear.legs && state.gear.legs[idx] && state.gear.legs[idx].broken);
             const tautAngles = (phy.legAngleDeg || []).filter((deg, i) => !isLegBroken(i) && (!phy.legSlacks || !phy.legSlacks[i]));
             const minHorizAngle = tautAngles.length ? Math.min(...tautAngles) : Math.max(0, 90 - (phy.maxAngleVert || 0));
@@ -250,8 +253,8 @@
                 if (banner) {
                     banner.style.display = 'block';
                     banner.textContent = state.lang === 'en'
-                        ? `⛔ PROHIBITED (ASME B30.9 / OSHA): Sling angle is ${minHorizAngle.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation strictly prohibited.`
-                        : `⛔ NGUY HIỂM (ASME B30.9 / OSHA): Góc nâng ngang cáp chỉ đạt ${minHorizAngle.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Nghiêm cấm nâng cẩu.`;
+                        ? `⛔ PROHIBITED (Reference Safety Rule): Sling angle is ${minHorizAngle.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation blocked.`
+                        : `⛔ NGUY HIỂM (Quy tắc an toàn tham khảo): Góc nâng ngang cáp chỉ đạt ${minHorizAngle.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Tạm khóa nâng cẩu.`;
                 }
             }
 
@@ -635,6 +638,10 @@
                 return { bodies: bodies, cables: cables, lugs: null };
             }
             if (type === 'container_spreader') {
+                if ((state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')
+                    && typeof GFX !== 'undefined' && GFX?.SpecialtyMeshes?.buildQcSpecialBeamRecipe) {
+                    return GFX.SpecialtyMeshes.buildQcSpecialBeamRecipe({ THREE, state, phy, endOf });
+                }
                 // Physics unchanged: direct = 4 short headblock falls + twistlocks;
                 // cable = H-beam 2-upper + 4-leg. The “8 vertical ropes” look is visual-only
                 // (see updateStsHeadblockVisual) — never add them to the XPBD graph.
@@ -1153,6 +1160,9 @@
                 b.isRestingOnCargo = true;
             }
             if (typeof depenetrateBeamFromCargo === 'function') depenetrateBeamFromCargo(b, 4);
+            if (typeof RIG !== 'undefined' && RIG.enforceBeamZeroCargoPenetration) {
+                RIG.enforceBeamZeroCargoPenetration(b, { state, phy, beamPadM: Math.max(0.14, (typeof beamCargoContactPad === 'function' ? beamCargoContactPad(b) : 0.14) + 0.005) });
+            }
             if (b.group) {
                 b.group.position.copy(b.x);
                 if (b.q) b.group.quaternion.copy(b.q);

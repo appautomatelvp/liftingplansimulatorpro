@@ -26,7 +26,8 @@ export function seedBeamsFromKinematic(deps) {
     }
     // Direct twistlock: seat as STS headblock. Cable hang: same kinematic path as H-beam.
     if (state.beamType === 'container_spreader'
-        && typeof isStsDirectAttach === 'function' && isStsDirectAttach()
+        && ((typeof isStsDirectAttach === 'function' && isStsDirectAttach())
+            || state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock')
         && typeof seatStsSpreaderToCargo === 'function') {
         seatStsSpreaderToCargo();
         return;

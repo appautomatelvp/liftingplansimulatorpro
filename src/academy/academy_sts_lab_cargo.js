@@ -14,6 +14,7 @@ import {
   createISOCornerLugHook, createDynamicCatenaryRopeMesh
 } from '../graphics/sts/StsRiggingHardwareHelper.js';
 import { disposeObject3D } from '../graphics/PerformanceOptimizer.js';
+import { measureExactFlatRackDeckTopY, buildDeckOogDunnageAndLashingGroup } from './academy_flatrack_dunnage_lashing.js';
 
 const UP_VEC = new THREE.Vector3(0, 1, 0);
 
@@ -24,23 +25,30 @@ function makeWireBox(len, h, w, colorHex) {
   );
 }
 
-function createOhfProtrudingOogBlock(lenM, widthM, cargoH) {
+function createOhfProtrudingOogBlock(lenM, widthM, cargoH, deckTopY = 0.648, isFlatRack = false) {
+  const safeDeckY = Math.max(0.16, deckTopY);
+  const targetTopY = cargoH + 1.38;
+  const oogH = Math.max(1.5, targetTopY - safeDeckY - (isFlatRack ? 0.11 : 0));
+  const cL = Math.max(2.2, lenM * 0.64);
+  const cW = isFlatRack ? Math.min(2.34, Math.max(1.85, widthM - 0.12)) : Math.min(2.12, widthM - 0.30);
+  if (isFlatRack) {
+    return buildDeckOogDunnageAndLashingGroup(THREE, {
+      deckLenM: lenM, deckWidthM: widthM, deckTopY: safeDeckY,
+      oogL: cL, oogW: cW, oogH, crateColor: 0xb45309, withCap: false
+    });
+  }
   const grp = new THREE.Group();
   grp.name = 'OHF_OOG_Protruding_Cargo';
-  const cL = Math.max(2.2, lenM * 0.56);
-  const cW = Math.min(2.12, widthM - 0.30);
-  const totalH = Math.max(1.8, cargoH * 0.65 + 1.38);
-  const yCenter = cargoH + 1.38 - totalH * 0.5;
   const box = new THREE.Mesh(
-    new THREE.BoxGeometry(cL, totalH, cW),
+    new THREE.BoxGeometry(cL, oogH, cW),
     new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.68, metalness: 0.16 })
   );
-  box.position.y = yCenter; box.castShadow = true; box.receiveShadow = true;
+  box.position.y = safeDeckY + oogH * 0.5; box.castShadow = true; box.receiveShadow = true;
   grp.add(box);
   const bandMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.72 });
   [-cL * 0.32, cL * 0.32].forEach((bx) => {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.12, totalH + 0.03, cW + 0.04), bandMat);
-    strap.position.set(bx, yCenter, 0); grp.add(strap);
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.12, oogH + 0.03, cW + 0.04), bandMat);
+    strap.position.set(bx, safeDeckY + oogH * 0.5, 0); grp.add(strap);
   });
   grp.traverse((o) => { o.userData.isLocalProcedural = true; });
   return grp;
@@ -114,7 +122,10 @@ export function createStsLabCargoAndRig(mats, opts = {}) {
         wrapper.userData.appliedPaintHex = paintHex;
         applyContainerPaintAndContrast(res.root, paintHex, { category: spec.category, tankFrameOnly: spec.category === 'tank' });
         if (isOhf && (spec.category === 'opentop' || spec.category === 'flatrack')) {
-          wrapper.add(createOhfProtrudingOogBlock(targetL, targetW, targetH));
+          const isFr = spec.category === 'flatrack';
+          const fallbackDeck = isFr ? (targetL < 8 ? 0.365 : 0.648) : 0.17;
+          const exactDeckY = isFr ? measureExactFlatRackDeckTopY(THREE, res.root, fallbackDeck) : fallbackDeck;
+          wrapper.add(createOhfProtrudingOogBlock(targetL, targetW, targetH, exactDeckY, isFr));
         }
 
         cargoGroup.add(wrapper);

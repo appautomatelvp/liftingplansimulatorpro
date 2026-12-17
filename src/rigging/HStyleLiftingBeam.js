@@ -1,5 +1,6 @@
 // @purpose: Cấu tạo 3D và thông số khớp nối H-Style Lifting Beam (tùy chọn trên Direct Hook/2-Cáp và dưới 4-Cáp/Twistlock)
 import * as THREE from 'three';
+import { addMachinedBeamPinHoleArray } from '../graphics/rigging/ModularBeamAndMarineCradleBuilder.js';
 
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -80,6 +81,7 @@ export function buildHStyleLiftingBeamMeshes({
       attach(rib, false);
     });
   }
+  addMachinedBeamPinHoleArray(THREE, group, outerX, matDark, attach);
 
   // 2. Hai thanh ngang vuông góc tại 2 đầu (±halfX) tạo khung chữ H với 4 góc bắt tải
   [halfX, -halfX].forEach((cx) => {

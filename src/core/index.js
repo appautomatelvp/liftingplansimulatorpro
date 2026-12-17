@@ -12,6 +12,13 @@ export { AnalysisHUD } from './AnalysisHUD.js';
 export { EngineeringEngine } from './EngineeringEngine.js';
 export { RopeConstraint } from './RopeConstraint.js';
 export { LiftPlanModel } from './LiftPlanModel.js';
+export {
+    resolveSlingDesignSafetyFactor,
+    resolveSlingMaterialLabel,
+    buildSpecializedLiftSchedules,
+    renderSpecializedSchedulesHTML
+} from './LiftPlanSpecScheduleBuilder.js';
+export { renderComprehensiveLiftPlanHTML } from './LiftPlanReportRenderer.js';
 export { ASSET_SPECS, getAssetSpec } from './AssetSpecs.js';
 export { AssetPipeline } from './AssetPipeline.js';
 export { AssetLoaders } from './AssetLoaders.js';
@@ -84,12 +91,14 @@ export {
     listAll23GlbUrls
 } from './IsoContainerCatalog.js';
 export { GroundPressureEngine, SOIL_BEARING_LIBRARY, COMMERCIAL_MAT_PRESETS } from './GroundPressureEngine.js';
-export { ElasticSlingEngine, SLING_MATERIALS, EN1492_COLOR_TABLE, getEN1492ColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
+export { ElasticSlingEngine, SLING_MATERIALS, SLING_COLOR_TABLE, getSlingColorSpec, getSlingPhysicalSpec } from './ElasticSlingEngine.js';
 export { PhysicalCableSolver } from './PhysicalCableSolver.js';
 export { DeformableSteelStructure } from './DeformableSteelStructure.js';
 export { evaluateShackleComponentLoad } from './LocalizedHardwareStress.js';
 export { RIGGING_DICTIONARY, getDictionaryEntry } from './RiggingDictionary.js';
 export { RIGGING_EQUIPMENT_CATALOG, getRiggingEquipmentGroup } from './RiggingEquipmentCatalog.js';
+export { detectAntiGravitySlackArchSI, solveObstacleAwareGravityDrapeSI } from './SlackGravityDrapeSolver.js';
+export { evaluateLongContainerRiggingHazard } from './ContainerSpanRiggingSafetyRule.js';
 
 // Physics Engine Modern Architecture — QUARANTINED (ADR-003). Live solver = src/sim/physics.
 export {
@@ -149,6 +158,32 @@ export {
     getContactFriction,
     computeSharpEdgeDerating
 } from './MaterialFrictionMatrix.js';
+
+export {
+    collectActiveSolidObstaclesSI,
+    solveConvexEdgeCableDeflection,
+    deflectSlackPolylineOutsideObstaclesSI,
+    resamplePolylinePreservingKinksSI
+} from './ConvexEdgeCableDeflectionSolver.js';
+
+export { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
+export {
+    PORT_STOCK_SLING_LENGTHS_M,
+    MARKET_SLING_RATINGS_T,
+    solveOptimalPortSlingLength,
+    ensureSafeRatedSwlT,
+    solveMarketRiggingDimensions,
+    solveMarketShackleSpec
+} from './PortSlingLengthOptimizer.js';
+export {
+    STS_SUB_RIG_MODES,
+    isFixedFrameQcEquipment,
+    normalizeQcSubRigMode,
+    resolveDefaultQcSubRigMode,
+    computeSwivelledRamshornHornsLocal,
+    assignCornersToSwivelledHorns,
+    solveQcSpecialRigLayout
+} from './sts/StsHookBeamRigSolver.js';
 
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';

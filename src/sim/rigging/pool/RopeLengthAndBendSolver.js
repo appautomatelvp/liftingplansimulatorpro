@@ -5,6 +5,7 @@ import {
     cargoWorldFromLocal,
     cargoRoofAtXZ
 } from './CargoWrapSolidAndRoof.js';
+import { resolveMaterialSlackBendingProfile } from '../../../graphics/rigging/SlingTerminationAndRopeDetailBuilder.js';
 
 // Force polyline arc length ≈ L0 with ends pinned (inextensible sling).
 // Too long → take up toward chord; too short → deepen vertical gravity belly ONLY (never scale horizontal X/Z!).
@@ -139,11 +140,12 @@ export function polylineLength(pts) {
     return acc;
 }
 
-// Heavy steel wire: min bend radius ≈ 8–12× rope diameter (no sharp folds)
+// Bending-stiffness (EI) differentiated min bend radius: springy wire (>=9.5d) vs articulated chain vs flat webbing
 export function ropeMinBendRadius(THREE, ropeR, meta) {
-    const dia = Math.max(0.014, (ropeR || 0.024) * 2);
-    const stiff = (meta && (meta.grade === 'g80' || meta.grade === 'g100')) ? 6.5 : 10.0;
-    return THREE.MathUtils.clamp(dia * stiff, 0.16, 0.42);
+    const diaMm = (meta && Number(meta.diaMm) > 0) ? Number(meta.diaMm) : Math.max(14, (ropeR || 0.024) * 2000);
+    const matKey = (meta && (meta.slingType || meta.grade)) || 'wire';
+    const prof = resolveMaterialSlackBendingProfile(matKey, diaMm);
+    return THREE.MathUtils.clamp(prof.minBendRadiusM, 0.010, 0.44);
 }
 
 export function enforceMinBendRadius(THREE, pts, minR) {
@@ -180,7 +182,12 @@ export function ejectFromCargoSolid(worldPt, pad, solid, deps) {
     if (!solid) return worldPt.clone();
     const loc = cargoLocalFromWorld(worldPt, deps);
     const sfEject = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-    const plainBoxEject = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'halfheight', 'drybulk', 'crate'];
+    const plainBoxEject = [
+        'container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc',
+        'reefer', 'reefer20', 'reefer40', 'reefer45hc', 'halfheight', 'drybulk', 'crate',
+        'flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed',
+        'platform', 'platform20', 'opentop', 'opentop20', 'opentop40', 'opentop40hc', 'hardtop20', 'hardtop40', 'hardtop40hc'
+    ];
     if (sfEject && (sfEject.detectedSphere || !plainBoxEject.includes(state.cargoType)) && RIG && RIG.projectPointOntoTrueCargoSurface) {
         return cargoWorldFromLocal(
             RIG.projectPointOntoTrueCargoSurface(loc, pad || 0.015, state.cargoType, state, sfEject, false),

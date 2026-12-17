@@ -136,7 +136,7 @@ export const UI_DICT_PHYSICS_CONTROLS = {
     'Transformer — Máy biến áp': 'Transformer',
     'Máy biến áp lực 110kV có cánh tản nhiệt & sứ cách điện': '110 kV power transformer with radiators and bushings',
     'Pressure Vessel — Bồn áp lực': 'Pressure vessel',
-    'Bồn trụ ngang ASME có tai cẩu hàn trên thân vỏ tròn': 'ASME horizontal vessel with pad-eyes welded to the shell',
+    'Bồn trụ ngang có tai cẩu hàn trên thân vỏ tròn': 'Horizontal pressure vessel with pad-eyes welded to the shell',
     'Wind Turbine Nacelle — Tua-bin điện gió': 'Wind turbine nacelle',
     'Cụm máy phát điện gió nặng, lệch tâm CoG về phía Hub': 'Heavy wind-turbine generator with CoG offset toward the hub',
     'Excavator / Heavy Machinery — Máy xúc / Xe cơ giới nặng': 'Excavator / heavy machinery',

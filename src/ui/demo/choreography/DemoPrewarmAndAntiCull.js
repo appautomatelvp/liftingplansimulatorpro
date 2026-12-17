@@ -1,5 +1,6 @@
 // @purpose: Tiền nạp đồng bộ GLB/Shader, chống cắt cụt Frustum Culling cho STS/Xe/Cáp, khóa độ nét DPR >=1.0 (chống out-net) và bộ đệm Box3/Sphere zero-alloc cho Demo 60 FPS
 import * as THREE from 'three';
+import { compileSceneShadersAsync, emitLoadingSignal } from '../../../graphics/AsyncTimeSlicedPrewarmer.js';
 
 const DYNAMIC_ROOT_PATTERN = /spreader|sts|headblock|ohf|trailer|tractor|rig_|cargo|container|sling|cable|shackle|beam|transport/i;
 const DEMO_DPR_MIN = 1.0;
@@ -63,7 +64,10 @@ export function applyDemoSharpnessLocks({ renderer = null, sceneRenderer = null,
     prevFar: cam?.far ?? 650,
     prevFov: cam?.fov ?? 45,
     prevBloomThreshold: sr?.bloomPass?.threshold ?? null,
+    prevAoEnabled: sr?.aoPass ? Boolean(sr.aoPass.enabled) : null,
+    prevComposer: sr?.composer || null,
     prevShadowSize: sr?.envManager?.sunLight?.shadow?.mapSize?.x ?? null,
+    prevCheckShaderErrors: ren?.debug && typeof ren.debug.checkShaderErrors === 'boolean' ? ren.debug.checkShaderErrors : null,
     instancedShadowRestore: []
   };
 
@@ -77,13 +81,18 @@ export function applyDemoSharpnessLocks({ renderer = null, sceneRenderer = null,
   if (sr?.bloomPass && typeof sr.bloomPass.threshold === 'number') {
     sr.bloomPass.threshold = Math.max(DEMO_BLOOM_THRESHOLD_MIN, sr.bloomPass.threshold);
   }
+  if (sr?.aoPass && sr?.gpuProfile?.isIntegrated) sr.aoPass.enabled = false;
+  if (sr?.gpuProfile?.isIntegrated && !sr?.gpuProfile?.isSoftware && sr?.composer) sr.composer = null;
+  if (ren?.debug && typeof ren.debug.checkShaderErrors === 'boolean') ren.debug.checkShaderErrors = false;
   const sun = sr?.envManager?.sunLight;
   if (sun?.shadow?.mapSize && sun.shadow.mapSize.x > 2048) {
     sun.shadow.mapSize.set(2048, 2048);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
   sr?.scene?.traverse?.((o) => {
-    if (o?.isInstancedMesh && o.castShadow && (o.count > 40 || o.instanceMatrix?.count >= 200)) {
+    const isHeavyInstanced = o?.isInstancedMesh && (o.count > 40 || o.instanceMatrix?.count >= 200);
+    const isMicroShadow = Boolean(o?.userData?.isMicroHardware && o?.isMesh);
+    if (o?.castShadow && (isHeavyInstanced || isMicroShadow)) {
       snap.instancedShadowRestore.push(o);
       o.castShadow = false;
     }
@@ -109,6 +118,9 @@ export function restoreDemoSharpnessLocks(snap, { renderer = null, sceneRenderer
   }
   if (ren?.setPixelRatio && Number.isFinite(snap.prevDpr)) ren.setPixelRatio(snap.prevDpr);
   if (sr?.bloomPass && snap.prevBloomThreshold !== null) sr.bloomPass.threshold = snap.prevBloomThreshold;
+  if (sr?.aoPass && typeof snap.prevAoEnabled === 'boolean') sr.aoPass.enabled = snap.prevAoEnabled;
+  if (sr && snap.prevComposer && !sr.composer) sr.composer = snap.prevComposer;
+  if (ren?.debug && typeof snap.prevCheckShaderErrors === 'boolean') ren.debug.checkShaderErrors = snap.prevCheckShaderErrors;
   const sun = sr?.envManager?.sunLight;
   if (sun?.shadow?.mapSize && snap.prevShadowSize && sun.shadow.mapSize.x !== snap.prevShadowSize) {
     sun.shadow.mapSize.set(snap.prevShadowSize, snap.prevShadowSize);
@@ -133,17 +145,23 @@ export async function prepareDemoSceneBeforeStart({
   const cam = camera || sr?.camera || null;
   const ren = renderer || sr?.renderer || null;
 
-  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const hasMeshChild = (g) => {
     let found = false;
     g?.traverse?.((o) => { if (o?.isMesh) found = true; });
     return found;
   };
-  if (sc && maxWaitMs > 0) {
+  const st = win?.__LIFTING_RUNTIME__?.state || win?.__LIFTING_RUNTIME__?.api?.getState?.() || null;
+  const isReady = () => {
     const cargoG = win?.cargoRootGroup || win?.__LIFTING_RUNTIME__?.cargoRootGroup;
-    while (cargoG && !hasMeshChild(cargoG)) {
-      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-      if (now - t0 >= maxWaitMs) break;
+    const cargoOk = st?.isoCode ? Boolean(sc?.getObjectByName?.('IsoContainerGlbRoot')) : (!cargoG || hasMeshChild(cargoG));
+    const needFleet = Boolean(st?.transportMode && st.transportMode !== 'none');
+    const fleetOk = !needFleet || Boolean(sc?.getObjectByName?.('SafeLiftTransportFleetGroup')?.userData?.transportLoaded);
+    return cargoOk && fleetOk;
+  };
+  if (sc && maxWaitMs > 0) {
+    const maxPolls = Math.max(1, Math.ceil(maxWaitMs / 16));
+    let polls = 0;
+    while (!isReady() && polls++ < maxPolls) {
       await new Promise((r) => setTimeout(r, 16));
     }
   }
@@ -155,9 +173,40 @@ export async function prepareDemoSceneBeforeStart({
 
   const lockInfo = applyDemoSharpnessLocks({ renderer: ren, sceneRenderer: sr, camera: cam, win });
 
-  let compiled = false;
-  if (ren?.compile && sc && cam) {
-    try { ren.compile(sc, cam); compiled = true; } catch (_) { compiled = false; }
+  let compiled = false, warmGrp = null, warmGeo = null, warmBasic = null;
+  if (sc && win?.MATS) {
+    warmGrp = new THREE.Group();
+    warmGeo = new THREE.BufferGeometry();
+    warmGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1e-4, 0, 0, 0, 1e-4, 0]), 3));
+    warmGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    if (cam?.position) {
+      const fwd = new THREE.Vector3(0, 0, -1);
+      if (cam.quaternion) fwd.applyQuaternion(cam.quaternion);
+      warmGrp.position.copy(cam.position).addScaledVector(fwd, 1.5);
+    }
+    warmBasic = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.72, depthTest: false, depthWrite: false });
+    const mats = [win.MATS.flashRed, win.MATS.redMaster, win.MATS.lpSelected, win.MATS.lpCtrlHover, warmBasic].filter(Boolean);
+    const idM4 = new THREE.Matrix4();
+    for (let i = 0; i < mats.length; i++) {
+      const m = new THREE.Mesh(warmGeo, mats[i]); m.frustumCulled = false; warmGrp.add(m);
+      if (THREE.InstancedMesh && i < 4) {
+        const im = new THREE.InstancedMesh(warmGeo, mats[i], 1);
+        im.setMatrixAt(0, idM4); im.frustumCulled = false; im.castShadow = false; warmGrp.add(im);
+      }
+    }
+    sc.add(warmGrp);
+  }
+  emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'pbr' });
+  try {
+    const res = await compileSceneShadersAsync(ren, sc, cam);
+    compiled = res.compiled;
+    if (sr?.aoPass && sr.aoPass.enabled !== false) { sr.aoPass._clutterNodes = null; sr.aoPass._forceFullBake = true; }
+    if (ren?.shadowMap) ren.shadowMap.needsUpdate = true;
+    if (typeof sr?.render === 'function') { try { sr.render(); } catch (_) { /* optional warmup render */ } }
+  } finally {
+    emitLoadingSignal('finish');
+    if (warmGrp && sc) sc.remove(warmGrp);
+    warmGeo?.dispose?.(); warmBasic?.dispose?.();
   }
   return { compiled, touchedMeshes, rootCount: roots.length, ...lockInfo };
 }

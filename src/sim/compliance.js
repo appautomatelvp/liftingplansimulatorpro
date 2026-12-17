@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * COMPLIANCE & ASME P30.1 LIFT PLAN INTEGRATION MODULE (compliance.js)
- * Standards: ASME P30.1, ASME B30.9, ASME B30.20, ASME B30.26, ISO 3874, DNV-ST-N001
+ * REFERENCE SAFETY & LIFT PLAN INTEGRATION MODULE (compliance.js)
+ * Reference Rules: Below-the-Hook Mechanics, Sling Angle, Hardware & Twistlock Checks
  * Assembled into virtual:lifting-sim so it has direct access to state, phy, L()
  * ============================================================================
  */
@@ -126,33 +126,25 @@ function initComplianceUI() {
 }
 
 /**
- * Captures the current 3D viewport and opens the ASME P30.1 Lift Plan printable report / PDF export window.
+ * Captures the current 3D viewport and opens the Lift Plan printable reference report / PDF export window.
  */
 function exportLiftPlanToPDF() {
-    if (window.SafeLift?.saas?.canAccessFeature && !window.SafeLift.saas.canAccessFeature('riskAssessmentGenerator')) {
-        const trigger = document.getElementById('btn-liftplan-print') || document.getElementById('btn-comp-hud-export');
-        trigger?.click();
+    activeLiftPlanModel = buildCurrentLiftPlanModel();
+    const lang = state.lang || 'vi';
+    const sr = window.sceneRenderer || sceneRenderer;
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.openMultiViewLiftPlanPdf) {
+        orch.openMultiViewLiftPlanPdf({ model: activeLiftPlanModel, sceneRenderer: sr, runtime: window.__LIFTING_RUNTIME__, THREE, lang });
         return;
     }
-    activeLiftPlanModel = buildCurrentLiftPlanModel();
-    let screenshot = null;
-    const sr = window.sceneRenderer || sceneRenderer;
-    if (sr && typeof sr.captureScreenshot === 'function') {
-        try {
-            screenshot = sr.captureScreenshot(1920, 1080);
-        } catch (e) {
-            console.warn('[Compliance] Screenshot capture error:', e);
-        }
-    }
-    const licenseOptions = window.SafeLift?.saas?.getPdfLicenseOptions?.() || { isTrialActive: true, isProUser: false };
-    const printableHtml = activeLiftPlanModel.generatePrintableHTML(screenshot, licenseOptions);
+    const views = GFX?.captureLiftPlanMultiViews ? GFX.captureLiftPlanMultiViews({ sceneRenderer: sr, runtime: window.__LIFTING_RUNTIME__, THREE }) : null;
+    const licenseOptions = window.SafeLift?.saas?.getPdfLicenseOptions?.() || { isTrialActive: true, isProUser: false, lang };
+    const printableHtml = activeLiftPlanModel.generatePrintableHTML(views, { ...licenseOptions, lang });
     const printWindow = window.open('', '_blank');
     if (printWindow) {
         printWindow.document.open();
         printWindow.document.write(printableHtml);
         printWindow.document.close();
-    } else {
-        alert('Vui lòng cho phép Pop-up để mở bản in Lift Plan!');
     }
 }
 window.exportLiftPlanToPDF = exportLiftPlanToPDF;
@@ -197,70 +189,51 @@ function buildCurrentLiftPlanModel() {
     const grossT = (grossWeightKg / 1000) || 16.0;
     const hasSpreader = state.beamType !== 'none';
 
-    // Tier 1 Bridle Slings (Hook ➔ Spreader / Master Link)
-    const upperCables = (state.gear && state.gear.uppers ? state.gear.uppers : [{}, {}, {}, {}]).map((u, i) => {
-        const lenM = (u && u.lengthM) || state.upperSlingLength || state.slingLength || 3.8;
-        const rawAngle = (phy && phy.upperAngleDeg && phy.upperAngleDeg[i] != null && !isNaN(phy.upperAngleDeg[i]))
-            ? Math.abs(phy.upperAngleDeg[i]) : 60.0;
-        const angleDeg = THREE.MathUtils.clamp(rawAngle, 10.0, 90.0);
+    const fixedQc = state.beamType === 'container_spreader' && (state.stsFleetFamily === 'hook_beam' || state.stsFleetFamily === 'headblock');
+    const activeUppers = fixedQc ? [] : (typeof activeUpperIndexes === 'function' ? activeUpperIndexes() : (hasSpreader ? [0, 1] : []));
+    const slingSf = (window.CAE?.resolveSlingDesignSafetyFactor) ? window.CAE.resolveSlingDesignSafetyFactor(state.slingType) : 5.0;
+    const isResting = (phy?.groundClearance || 0) < 0.03;
+    const qcUpCount = state.stsSubRigMode === 'ramshorn_spreader' ? 2 : (state.stsSubRigMode === 'ramshorn_basket' ? 4 : 0);
+    const upperCables = fixedQc ? (state.gear?.hangers || []).slice(0, qcUpCount).map((u, i) => ({
+        id: `LP${i + 1}`, role: 'upper', tierName: state.lang === 'en' ? 'Tier 1 (Hook ➔ Sub-Rig)' : 'Tầng 1 (Móc ➔ Dầm)',
+        name: `Cáp LP${i + 1}`, lengthM: u.lengthM || 4, angleDeg: 55, laf: 1.221,
+        tensionT: (grossT / Math.max(1, qcUpCount)) * 1.22, wllT: u.swlT || 25, sf: slingSf, utilPct: 50, diaMm: u.diaMm || 28, type: state.slingType || 'wire'
+    })) : activeUppers.map((i) => {
+        const u = (state.gear && state.gear.uppers && state.gear.uppers[i]) || {};
+        const lenM = (u && u.lengthM) || state.upperSlingLength || state.slingLength || 8.0;
+        const rawAngle = (phy && phy.upperAngleDeg && phy.upperAngleDeg[i] != null && !isNaN(phy.upperAngleDeg[i])) ? Math.abs(phy.upperAngleDeg[i]) : 60.0;
+        const angleDeg = THREE.MathUtils.clamp(rawAngle, 15.0, 90.0);
         const laf = 1 / Math.sin(angleDeg * Math.PI / 180);
-        let tensionT = (phy && phy.upperTensions && phy.upperTensions[i] != null && phy.upperTensions[i] > 0.05)
-            ? phy.upperTensions[i] : null;
-        if (tensionT == null || tensionT < 0.01) {
-            tensionT = (grossT + (riggingMassKg / 1000)) / 4 * laf;
-        }
-        const wllT = (state.wllPerLeg || 15.0) * 1.5;
-        const sf = wllT > 0 && tensionT > 0 ? ((wllT * 5.0) / tensionT) : 5.0;
+        let tensionT = (!isResting && phy?.upperTensions?.[i] > 0.1) ? phy.upperTensions[i] : ((grossT + (riggingMassKg / 1000)) / Math.max(1, activeUppers.length) * laf);
+        const wllT = typeof upperSwl === 'function' ? upperSwl(i) : (u.swlT || 25.0);
+        const sf = wllT > 0 && tensionT > 0 ? ((wllT * slingSf) / tensionT) : slingSf;
         const utilPct = wllT > 0 ? (tensionT / wllT) * 100 : 0;
         const hierId = (typeof RIG !== 'undefined' && RIG.resolveCableLabel) ? RIG.resolveCableLabel('upper', i, state, phy) : `LP${i + 1}`;
         return {
-            id: hierId,
-            role: 'upper',
-            tierName: 'Tầng 1 (Móc ➔ Dầm)',
-            name: `Cáp ${hierId}`,
-            lengthM: lenM,
-            angleDeg: angleDeg,
-            laf: laf,
-            tensionT: tensionT,
-            wllT: wllT,
-            sf: sf,
-            utilPct: utilPct,
-            diaMm: (u && u.diaMm) || 26,
-            type: state.slingType || 'wire'
+            id: hierId, role: 'upper',
+            tierName: state.lang === 'en' ? 'Tier 1 (Hook ➔ Beam)' : 'Tầng 1 (Móc ➔ Dầm)',
+            name: `Cáp ${hierId}`, lengthM: lenM, angleDeg, laf, tensionT, wllT, sf, utilPct,
+            diaMm: (u && u.diaMm) || 26, type: state.slingType || 'wire'
         };
     });
 
     // Tier 2 Lower Legs (Spreader ➔ Cargo Lugs / Pad-Eyes)
-    const lowerCables = (state.lugs || [{}, {}, {}, {}]).map((lug, i) => {
+    const lowerCables = (state.beamType === 'container_spreader' && state.stsAttachMode !== 'cable') ? [] : (state.lugs || [{}, {}, {}, {}]).map((lug, i) => {
         const l = (state.gear && state.gear.legs && state.gear.legs[i]) || {};
-        const lenM = l.lengthM || state.lowerSlingLength || 2.8;
-        const rawAngle = (phy && phy.legAngleDeg && phy.legAngleDeg[i] != null && !isNaN(phy.legAngleDeg[i]))
-            ? Math.abs(phy.legAngleDeg[i]) : (hasSpreader ? 90.0 : 60.0);
-        const angleDeg = THREE.MathUtils.clamp(rawAngle, 10.0, 90.0);
+        const lenM = l.lengthM || state.lowerSlingLength || 2.0;
+        const rawAngle = (phy && phy.legAngleDeg && phy.legAngleDeg[i] != null && !isNaN(phy.legAngleDeg[i])) ? Math.abs(phy.legAngleDeg[i]) : (hasSpreader ? 88.5 : 60.0);
+        const angleDeg = THREE.MathUtils.clamp(rawAngle, 15.0, 90.0);
         const laf = 1 / Math.sin(angleDeg * Math.PI / 180);
-        let tensionT = (phy && phy.legTensions && phy.legTensions[i] != null && phy.legTensions[i] > 0.05)
-            ? phy.legTensions[i] : null;
-        if (tensionT == null || tensionT < 0.01) {
-            tensionT = grossT / Math.max(1, state.lugs ? state.lugs.length : 4) * laf;
-        }
-        const wllT = typeof legSwl === 'function' ? legSwl(i) : (state.wllPerLeg || 15.0);
-        const sf = wllT > 0 && tensionT > 0 ? ((wllT * 5.0) / tensionT) : 5.0;
+        const tensionT = (!isResting && phy?.legTensions?.[i] > 0.1) ? phy.legTensions[i] : (grossT / Math.max(1, state.lugs ? state.lugs.length : 4) * laf);
+        const wllT = typeof legSwl === 'function' ? legSwl(i) : (l.swlT || state.wllPerLeg || 12.0);
+        const sf = wllT > 0 && tensionT > 0 ? ((wllT * slingSf) / tensionT) : slingSf;
         const utilPct = wllT > 0 ? (tensionT / wllT) * 100 : 0;
         const legHierId = (typeof RIG !== 'undefined' && RIG.resolveCableLabel) ? RIG.resolveCableLabel('leg', i, state, phy) : `LP${i + 1}`;
         return {
-            id: legHierId,
-            role: 'leg',
-            tierName: hasSpreader ? 'Tầng 2 (Dầm ➔ Tai Cẩu)' : 'Tầng 1 (Móc ➔ Tai Cẩu)',
-            name: `Cáp ${legHierId}`,
-            lengthM: lenM,
-            angleDeg: angleDeg,
-            laf: laf,
-            tensionT: tensionT,
-            wllT: wllT,
-            sf: sf,
-            utilPct: utilPct,
-            diaMm: l.diaMm || 26,
-            type: state.slingType || 'wire'
+            id: legHierId, role: 'leg',
+            tierName: hasSpreader ? (state.lang === 'en' ? 'Tier 2 (Beam ➔ Cargo)' : 'Tầng 2 (Dầm ➔ Tai Cẩu)') : (state.lang === 'en' ? 'Tier 1 (Hook ➔ Cargo)' : 'Tầng 1 (Móc ➔ Tai Cẩu)'),
+            name: `Cáp ${legHierId}`, lengthM: lenM, angleDeg, laf, tensionT, wllT, sf, utilPct,
+            diaMm: l.diaMm || 26, type: state.slingType || 'wire'
         };
     });
 
@@ -269,91 +242,17 @@ function buildCurrentLiftPlanModel() {
     const beamWllT = (state.gear && state.gear.beam && state.gear.beam.swlT) || 40.0;
     const beamSpanM = state.L || 6.0;
 
-    // Rigging BOM Items
-    const bom = [
-        {
-            itemNo: 1,
-            category: 'Hook & Master Link',
-            name: 'Móc Cẩu & Bộ Vòng Khuyên Cẩu Mẹ (Quad Sub-Assembly)',
-            spec: `Grade 100 Alloy Steel, WLL ${craneCapT.toFixed(0)}T`,
-            quantity: 1,
-            wllT: craneCapT,
-            proofT: craneCapT * 2.0,
-            standard: 'Engineering Reference',
-            remarks: 'Kết nối đỉnh chùm cáp Tầng 1'
-        },
-        {
-            itemNo: 2,
-            category: 'Tier 1 Bridle Slings',
-            name: `Cáp Treo Dầm Tầng 1 (${upperCables.length} nhánh)`,
-            spec: `${state.slingType === 'chain' ? 'Xích G80' : (state.slingType === 'web' ? 'Cáp Vải Dẹt' : 'Cáp Thép 6x36 IWRC')} Ø${upperCables[0].diaMm}mm × L=${upperCables[0].lengthM.toFixed(2)}m`,
-            quantity: upperCables.length,
-            wllT: upperCables[0].wllT,
-            proofT: upperCables[0].wllT * 2.0,
-            standard: 'Engineering Reference',
-            remarks: `Góc làm việc α = ${alpha1Deg.toFixed(1)}° (LAF = ${(1/Math.sin(alpha1Deg*Math.PI/180)).toFixed(3)})`
-        }
-    ];
-
-    if (hasSpreader) {
-        bom.push({
-            itemNo: 3,
-            category: 'Spreader Beam',
-            name: spreaderNames[state.beamType] || 'Dầm Gánh Tải / Spreader Bar',
-            spec: `Chiều dài Span ${beamSpanM.toFixed(1)}m, Chịu nén danh định ${beamWllT.toFixed(0)}T`,
-            quantity: 1,
-            wllT: beamWllT,
-            proofT: beamWllT * 1.5,
-            standard: 'Engineering Reference',
-            remarks: `Lực nén tính toán P = ${beamCompT.toFixed(1)} T (${((beamCompT/beamWllT)*100).toFixed(1)}% WLL)`
-        });
-        bom.push({
-            itemNo: 4,
-            category: 'Rigging Hardware',
-            name: state.hwType === 'dshackle' ? 'Ma Ní Chữ D (D-Shackles)' : 'Ma Ní Móng Ngựa Bu-lông Chốt (Bow Shackles)',
-            spec: `${state.hwType === 'dshackle' ? 'Forged Dee Shackle' : 'Forged Safety Bow Shackle'} Thép Hợp Kim WLL 17.0T`,
-            quantity: 8,
-            wllT: 17.0,
-            proofT: 34.0,
-            standard: 'Engineering Reference',
-            remarks: 'Hệ số an toàn SF 6:1'
-        });
-        bom.push({
-            itemNo: 5,
-            category: 'Tier 2 Lower Slings',
-            name: `Cáp Hạ Tầng 2 (${lowerCables.length} sợi dầm ➔ hàng)`,
-            spec: `${state.slingType === 'chain' ? 'Xích G80' : (state.slingType === 'web' ? 'Cáp Vải' : 'Cáp Thép 6x36 IWRC')} Ø${lowerCables[0].diaMm}mm × L=${lowerCables[0].lengthM.toFixed(2)}m`,
-            quantity: lowerCables.length,
-            wllT: lowerCables[0].wllT,
-            proofT: lowerCables[0].wllT * 2.0,
-            standard: 'Engineering Reference',
-            remarks: `Góc làm việc α = ${lowerCables[0].angleDeg.toFixed(1)}° (Lực căng T = ${lowerCables[0].tensionT.toFixed(2)} T)`
-        });
-    } else {
-        bom.push({
-            itemNo: 3,
-            category: 'Rigging Hardware',
-            name: state.hwType === 'dshackle' ? 'Ma Ní Chữ D (D-Shackles)' : 'Ma Ní Móng Ngựa Bu-lông Chốt (Bow Shackles)',
-            spec: 'Forged Safety Bow Shackle Thép Hợp Kim WLL 17.0T',
-            quantity: 4,
-            wllT: 17.0,
-            proofT: 34.0,
-            standard: 'Engineering Reference',
-            remarks: 'Kết nối tai cẩu kiện hàng'
-        });
-    }
-
-    bom.push({
-        itemNo: bom.length + 1,
-        category: 'Cargo Pad-Eyes',
-        name: 'Tai Cẩu / Khóa Chóp Kiện Hàng (Pad-Eyes)',
-        spec: state.cargoType && state.cargoType.includes('container') ? 'Structural Container Corner Castings' : 'Welded Structural Pad-Eye Plate',
-        quantity: state.lugs ? state.lugs.length : 4,
-        wllT: state.wllPerLeg || 15.0,
-        proofT: (state.wllPerLeg || 15.0) * 2.0,
-        standard: 'Engineering Reference',
-        remarks: 'Kiểm tra NDT / MPI định kỳ'
+    const shackleWllT = (state.gear?.shackles?.[0]?.swlT) || (upperCables[0]?.wllT || 25.0);
+    const normObj = window.CAE.normalizeLiftPlanData({
+        cargo: { grossWeightKg, dimensionsM: { length: state.L, width: state.W, height: state.H }, padEyes },
+        rigging: { spreaderType: spreaderNames[state.beamType], spreaderMassKg: riggingMassKg, spreaderWllT: beamWllT, shackles: { wllT: shackleWllT } },
+        crane: { maxRatedCapacityT: craneCapT, workingRadiusM: radiusM },
+        environment: { windSpeedMps: Number(state.windSpeedMps ?? 3.5), maxWindLimitMps: 12.0, allowableBearingKpa: 350 },
+        lang: state.lang || 'vi',
+        liveRigging: { hasSpreader, beamType: state.beamType, beamName: spreaderNames[state.beamType] || 'Spreader Beam', beamSpanM, beamWllT, beamCompT, groundClearanceM: phy?.groundClearance || 0, upperCables, lowerCables },
+        liveContext: { state, phy, isResting }
     });
+    const bom = normObj.bom;
 
     const liveRiggingData = {
         hasSpreader,
@@ -361,7 +260,7 @@ function buildCurrentLiftPlanModel() {
         beamName: spreaderNames[state.beamType] || 'Spreader Beam',
         beamSpanM,
         beamWllT,
-        beamCompT,
+        beamCompT: normObj.beamCompT,
         hookHeightM: (phy && phy.hookPos && Number.isFinite(phy.hookPos.y)) ? phy.hookPos.y : 12.0,
         groundClearanceM: (phy && phy.groundClearance && Number.isFinite(phy.groundClearance)) ? Math.max(0, phy.groundClearance) : 0,
         upperCables,
@@ -395,14 +294,30 @@ function buildCurrentLiftPlanModel() {
             diameterMm: (state.gear && state.gear.legs && state.gear.legs[0] && state.gear.legs[0].diaMm) || 20,
             lengthM: state.slingLength || 3.8,
             slingAngleDeg: workingSlingAngle,
-            mblT: (state.wllPerLeg || 15.0) * 5.0,
-            safetyFactor: 5.0,
-            wllT: state.wllPerLeg || 15.0
+            mblT: (upperCables[0]?.wllT || 25.0) * slingSf,
+            safetyFactor: slingSf,
+            wllT: upperCables[0]?.wllT || 25.0
         },
+        shackles: { model: 'Forged Alloy Bolt-Type Bow Shackle', wllT: shackleWllT, safetyFactor: 6.0 },
+        lowerConnections: { type: hasSpreader ? 'Tier 2 Slings & Shackles' : 'Direct Bridle Shackles', wllT: lowerCables[0]?.wllT || 12.0, count: lowerCables.length || 4 },
         windSpeedMps: Number.isFinite(Number(state.windSpeedMps)) ? Number(state.windSpeedMps) : 3.5,
-        maxWindLimitMps: Number.isFinite(Number(state.maxWindLimitMps)) ? Number(state.maxWindLimitMps) : 13.8,
+        maxWindLimitMps: Math.min(12.0, Number(state.maxWindLimitMps) || 12.0),
         groundBearingKpa: (phy && Number.isFinite(Number(phy.groundBearingKpa))) ? Number(phy.groundBearingKpa) : undefined,
         inspectionStatus: (state.gear && state.gear.inspectionStatus) || 'VALID',
+        lang: state.lang || 'vi',
+        appVersion: 'V9.9',
+        liveContext: {
+            cargoType: state.cargoType, isoCode: state.isoCode, isoFamily: state.isoFamily, isoVariant: state.isoVariant,
+            tareWeightKg: state.isoTareKg || 2200, payloadWeightKg: Math.max(0, grossWeightKg - (state.isoTareKg || 2200)),
+            oogEnabled: Boolean(state.oogEnabled || state.oogH > 0 || state.oogW > 0 || state.oogL > 0),
+            oogL: state.oogL, oogW: state.oogW, oogH: state.oogH, oogTarp: state.oogTarp,
+            lashingCount: state.oogLashingCount || 8, lashingWllT: 5.0,
+            transportMode: state.transportMode, tractorId: state.tractorId, trailerId: state.trailerId,
+            trailerLocksCount: Array.isArray(state.trailerTwistlocks) ? state.trailerTwistlocks.filter(Boolean).length : 0,
+            stsPreset: state.stsPreset, stsOhf: state.stsOhf, imdgClass: state.imdgClass, unNumber: state.unNumber,
+            stsFleetFamily: state.stsFleetFamily, stsSubRigMode: state.stsSubRigMode,
+            stsAttachMode: state.stsAttachMode, liftingBeamTopMode: state.liftingBeamTopMode, liftingBeamBottomMode: state.liftingBeamBottomMode, isResting
+        },
         liveRiggingData
     });
 }
@@ -454,8 +369,14 @@ function updateComplianceHUD() {
     const mb = (phy && phy.massBreakdown) ? phy.massBreakdown : null;
     const riggingMassKg = Math.round(((mb ? mb.belowHookRiggingT : (phy.gearWeight || 0.35))) * 1000);
 
+    const isoSpec = window.CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType);
     const plan = {
         cargo: {
+            cargoType: state.cargoType,
+            isoCode: state.isoCode,
+            tareT: isoSpec?.tareT,
+            cargoInteriorMode: state.cargoInteriorMode,
+            oogHasCargo: state.oogHasCargo,
             massKg: Math.round((state.weight || 16.0) * 1000),
             dimensions: { x: state.L || 4.5, y: state.H || 2.4, z: state.W || 2.6 },
             cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 },
@@ -465,6 +386,7 @@ function updateComplianceHUD() {
             }))
         },
         rigging: {
+            beamType: state.beamType,
             spreaderMassKg: state.beamType === 'none' ? 0 : riggingMassKg,
             spreaderWllT: (state.gear && state.gear.beam && state.gear.beam.swlT) || 40.0,
             topBridle: {
@@ -502,7 +424,7 @@ function updateComplianceHUD() {
         }
     }
 
-    // Evaluate dedicated ASME B30.9 Sling Angle & LAF Analysis
+    // Evaluate dedicated Sling Angle & LAF Reference Analysis
     const tautLegs = (phy && phy.legAngleDeg) ? phy.legAngleDeg.filter((_, i) => !phy.legSlacks || !phy.legSlacks[i]) : [];
     const activeAlpha = tautLegs.length ? Math.min(...tautLegs) : Math.max(1, 90 - (phy.maxAngleVert || 30));
     const grossW = (state.weight || 16.0) + (riggingMassKg / 1000);
@@ -515,6 +437,12 @@ function updateComplianceHUD() {
         unit: 'T',
         lang: state.lang || 'vi'
     });
+
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.renderBilingualComplianceHud) {
+        orch.renderBilingualComplianceHud({ panel, audit, safetyEval, lang: state.lang || 'vi' });
+        return;
+    }
 
     const isCrit = safetyEval.status === window.CAE.EngineeringEngine.SAFETY_ZONES.CRITICAL_VIOLATION;
     const isWarn = safetyEval.status === window.CAE.EngineeringEngine.SAFETY_ZONES.WARNING;
@@ -536,7 +464,7 @@ function updateComplianceHUD() {
         </div>
     ` : '';
 
-    const asmeCardHtml = `
+    const angleRefCardHtml = `
         <div class="p-2 rounded-lg border ${statusBg} mb-2 flex flex-col gap-1.5 shadow-md">
             <div class="flex items-center justify-between border-b border-slate-700/60 pb-1">
                 <span class="font-black text-[11px] tracking-wide text-white flex items-center gap-1.5">
@@ -587,18 +515,24 @@ function updateComplianceHUD() {
             `;
         }).join('');
 
-        listEl.innerHTML = asmeCardHtml + checksHtml;
+        listEl.innerHTML = angleRefCardHtml + checksHtml;
     }
 }
 
 /**
- * Opens the ASME P30.1 Lift Plan Modal and renders live data.
+ * Opens the Lift Plan Reference Modal and renders live data.
  */
 function openLiftPlanModal() {
     const modal = document.getElementById('liftplan-modal');
     if (!modal) return;
 
     activeLiftPlanModel = buildCurrentLiftPlanModel();
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.captureLiveLiftPlanViews) {
+        try {
+            orch.captureLiveLiftPlanViews({ sceneRenderer: window.sceneRenderer || sceneRenderer, runtime: window.__LIFTING_RUNTIME__, THREE });
+        } catch (e) { console.warn('[Compliance] Live modal capture skipped:', e); }
+    }
     if (window.UI?.layout) window.UI.layout.openModal('liftplan-modal');
     else modal.classList.add('open');
     renderLiftPlanModalContent();
@@ -610,13 +544,16 @@ function openLiftPlanModal() {
 function renderLiftPlanModalContent() {
     if (!activeLiftPlanModel) return;
 
-    // View 1: Rendered Printable Document
+    // View 1: Rendered Printable Document (includes 4 live 3D/2D views)
     const reportContainer = document.getElementById('liftplan-report-container');
     if (reportContainer) {
-        const fullHtml = activeLiftPlanModel.generatePrintableHTML();
-        // Extract body contents for inline embedding
+        const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+        const lang = state.lang || 'vi';
+        const views = orch?.getLatestCapturedViews?.() || null;
+        const licenseOptions = orch?.resolveEffectivePdfLicenseOptions?.(lang) || { isTrialActive: true, isProUser: false, lang };
+        const fullHtml = activeLiftPlanModel.generatePrintableHTML(views, { ...licenseOptions, inlinePreview: true });
         const bodyContent = fullHtml.substring(fullHtml.indexOf('<body>') + 6, fullHtml.indexOf('</body>'));
-        reportContainer.innerHTML = bodyContent;
+        reportContainer.innerHTML = `<div class="sl-inline-liftplan" style="font-family:'Be Vietnam Pro','Inter',sans-serif;line-height:1.45;">${bodyContent}</div>`;
     }
 
     // View 2: JSON Schema Raw Viewer

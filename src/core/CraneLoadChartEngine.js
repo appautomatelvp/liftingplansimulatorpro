@@ -8,8 +8,8 @@
 
 export const CRANE_MODELS = {
     // 1. Generic 200-Tonne Telescopic Reference Envelope (72m boom class)
-    LIEBHERR_LTM_1200: {
-        id: 'liebherr_ltm1200',
+    REF_MOBILE_200T: {
+        id: 'ref_mobile_200t',
         name: 'Reference Mobile Hook Class (200T)',
         type: 'mobile_telescopic',
         maxCapacityT: 200.0,
@@ -18,7 +18,7 @@ export const CRANE_MODELS = {
         defaultCounterweightT: 72.0,
         outriggerBase: { lengthM: 8.90, widthM: 8.30 }, // Longitudinal x Transverse
         boomLengthsM: [13.2, 17.7, 26.7, 35.8, 45.0, 53.8, 62.8, 72.0],
-        tippingMarginPct: 85.0, // ASME B30.5 / EN 13000 standard on outriggers
+        tippingMarginPct: 85.0, // Reference outrigger tipping margin
         // Load chart matrix: capacity in Tonnes for given [radiusM, boomLengthM, CW_72T]
         chartData_72T: [
             { radius: 3.0, caps: { 13.2: 200.0, 17.7: 155.0, 26.7: 110.0, 35.8: 72.0, 45.0: null, 53.8: null, 62.8: null, 72.0: null } },
@@ -44,8 +44,8 @@ export const CRANE_MODELS = {
     },
 
     // 2. Generic 300-Tonne Heavy Crawler Reference Envelope
-    LIEBHERR_LR_1300: {
-        id: 'liebherr_lr1300',
+    REF_CRAWLER_300T: {
+        id: 'ref_crawler_300t',
         name: 'Reference Crawler Hook Class (300T)',
         type: 'crawler',
         maxCapacityT: 300.0,
@@ -54,7 +54,7 @@ export const CRANE_MODELS = {
         defaultCounterweightT: 124.0,
         trackBase: { lengthM: 9.65, widthM: 8.00 },
         boomLengthsM: [20.0, 29.0, 38.0, 47.0, 56.0, 68.0, 80.0],
-        tippingMarginPct: 75.0, // ASME B30.5 crawler tipping line (75%)
+        tippingMarginPct: 75.0, // Reference crawler tipping line (75%)
         chartData_124T: [
             { radius: 4.5, caps: { 20.0: 300.0, 29.0: 220.0, 38.0: 165.0, 47.0: 125.0, 56.0: 95.0, 68.0: null, 80.0: null } },
             { radius: 6.0, caps: { 20.0: 245.0, 29.0: 200.0, 38.0: 155.0, 47.0: 120.0, 56.0: 92.0, 68.0: 65.0, 80.0: null } },
@@ -75,8 +75,8 @@ export const CRANE_MODELS = {
     },
 
     // 3. Generic 50-Tonne Compact Rough-Terrain Reference Envelope
-    KATO_KR_500: {
-        id: 'kato_kr500',
+    REF_COMPACT_50T: {
+        id: 'ref_compact_50t',
         name: 'Reference Compact Hook Class (50T)',
         type: 'rough_terrain',
         maxCapacityT: 50.0,
@@ -103,13 +103,13 @@ export const CRANE_MODELS = {
 };
 
 export class CraneLoadChartEngine {
-    constructor(craneId = 'liebherr_ltm1200') {
+    constructor(craneId = 'ref_mobile_200t') {
         this.selectCrane(craneId);
     }
 
     selectCrane(craneId) {
         const found = Object.values(CRANE_MODELS).find(c => c.id === craneId);
-        this.crane = found || CRANE_MODELS.LIEBHERR_LTM_1200;
+        this.crane = found || CRANE_MODELS.REF_MOBILE_200T;
         this.selectedCounterweightT = this.crane.defaultCounterweightT;
         this.outriggerExtensionPct = 100; // 100% full, 75%, 50%
         return this.crane;
@@ -212,7 +212,7 @@ export class CraneLoadChartEngine {
      * @param {number} params.grossLoadT Gross crane load (Payload + Rigging + Hook block)
      * @param {number} params.radiusM Current working radius R (meters)
      * @param {number} params.boomLengthM Boom length Lb (meters)
-     * @returns {Object} Complete LMI telemetry, safety categorization, and ASME P30.1 compliance
+     * @returns {Object} Complete LMI telemetry and critical-lift reference status
      */
     evaluateLift(params) {
         const gross = Number(params.grossLoadT) || 0;
@@ -230,7 +230,7 @@ export class CraneLoadChartEngine {
         const isStructuralZone = boomAngleDeg >= 70.0;
         const failureMode = isStructuralZone ? 'STRUCTURAL_BUCKLING' : 'OVERTURNING_TIPPING';
 
-        // ASME P30.1 Critical Lift Evaluation
+        // Critical Lift Reference Evaluation (85% utilization threshold)
         let safetyStatus = 'SAFE';
         let alertBadge = '🟢 AN TOÀN';
         let isCriticalLift = false;
@@ -250,7 +250,7 @@ export class CraneLoadChartEngine {
             messageVi = `CẢNH BÁO QUÁ TẢI: Tải trọng nâng (${gross.toFixed(1)}T) vượt mức cho phép (${ratedCapacityT.toFixed(1)}T) đạt ${utilizationPct.toFixed(1)}% công suất cẩu!`;
         } else if (utilizationPct >= 85.0) {
             safetyStatus = 'CRITICAL_LIFT';
-            alertBadge = '🟠 CẨU NGUY HIỂM (ASME P30.1)';
+            alertBadge = '🟠 CẨU TỚI HẠN (CRITICAL LIFT)';
             isCriticalLift = true;
             messageVi = `CẨU TỚI HẠN (CRITICAL LIFT): Đạt ${utilizationPct.toFixed(1)}% sức nâng (≥ 85%). Bắt buộc có Giám sát viên và Lift Plan phê duyệt trước khi bấm máy.`;
         } else if (utilizationPct >= 75.0) {

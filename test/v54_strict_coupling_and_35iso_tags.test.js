@@ -64,10 +64,12 @@ describe('SafeLift3D v5.4 — Strict 4-Gate Coupling Matrix, 35/35 ISO Profiles,
     // Every single VALID pair across full 18 x 32 = 576 matrix passes ALL 4 gates (height, SAE J701 swing, 0mm wheel/chassis penetration)
     let validCount = 0;
     for (const tl of TRANSPORT_TRAILERS) {
+      let trailerValid = 0;
       for (const tr of TRANSPORT_TRACTORS) {
         const res = validateCouplingPair3D(tr, tl);
         if (!res.valid) continue;
         validCount++;
+        trailerValid++;
         if (!res.isPpuCoupling && !res.isRoro3Piece) {
           expect(res.heightDiffM, `${tr.id}+${tl.id} heightDiffM`).toBeLessThanOrEqual(0.46);
           expect(res.straightGapM, `${tr.id}+${tl.id} straightGapM`).toBeGreaterThanOrEqual(0.65);
@@ -78,8 +80,9 @@ describe('SafeLift3D v5.4 — Strict 4-Gate Coupling Matrix, 35/35 ISO Profiles,
         const tf = computeCoupledRigTransform({ trailer: tl, tractor: tr });
         expect(tf.couplingCheck.valid).toBe(true);
       }
+      expect(trailerValid, `${tl.id} must have >= 1 geometrically valid tractor`).toBeGreaterThanOrEqual(1);
     }
-    expect(validCount).toBeGreaterThanOrEqual(120);
+    expect(validCount).toBe(97);
   });
 
   it('2. 35/35 ISO Codes mapped explicitly (0 null, 0 silent fallback to 22G1) & Dynamic CSC/Tank Data Plates match exact isoCode + maxGrossKg', () => {

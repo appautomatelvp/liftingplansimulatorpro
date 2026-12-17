@@ -6,7 +6,8 @@ import { appendSlingSpecsAndSwlSection } from './SlingInspectorSpecsAndSwl.js';
 
 export function appendSlingTelemetryAndSyncSection(box, ctx, deps) {
     const { primary, cable, activeL0, spanNow, mbl, EA, slingSpec } = ctx;
-    const { state, computeRiggingMassBreakdown, scheduleRebuildSpreaderVisuals, renderGearFields } = deps;
+    const { state, phy, syncCableRest, applyBeamVisuals, computeRiggingMassBreakdown, scheduleRebuildSpreaderVisuals, renderGearFields } = deps;
+    const isEn = state.lang === 'en';
 
     const sec3 = document.createElement('div');
     sec3.className = 'bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 flex flex-col gap-1.5';
@@ -21,7 +22,7 @@ export function appendSlingTelemetryAndSyncSection(box, ctx, deps) {
         <span>Khoảng cách 2 đầu: <b class="text-sky-300">${spanNow.toFixed(2)} m</b>${fitNote}</span>
         <span>MBL: <b class="text-amber-300">${mbl.toFixed(1)} t</b></span>
         <span>EA: <b class="text-emerald-300">${(EA / 1e6).toFixed(0)} MN</b></span>
-        <span>Chuẩn: <b class="text-sky-200">${slingSpec ? slingSpec.standard : 'ASME B30.9'}</b></span>
+        <span>Quy tắc: <b class="text-sky-200">${slingSpec ? slingSpec.standard : 'Tham chiếu dây cẩu'}</b></span>
     `;
     if (slingSpec && slingSpec.warnings && slingSpec.warnings.length) {
         const warnDiv = document.createElement('div');
@@ -31,31 +32,35 @@ export function appendSlingTelemetryAndSyncSection(box, ctx, deps) {
     }
     sec3.appendChild(tele);
 
-    const tierName = primary.role === 'upper' ? 'cáp treo dầm' : (primary.role === 'hanger' ? 'cáp treo tầng dầm' : 'cáp nhánh LP');
+    const tierName = primary.role === 'upper' ? (isEn ? 'all upper bridle slings' : 'cáp treo dầm') : (primary.role === 'hanger' ? (isEn ? 'all hanger slings' : 'cáp treo tầng dầm') : (isEn ? 'all lower LP slings' : 'cáp nhánh LP'));
     const syncBtn = document.createElement('button');
     syncBtn.type = 'button';
+    syncBtn.id = 'btn-sync-sling-tier';
     syncBtn.className = 'w-full text-[10px] font-bold rounded bg-sky-950 hover:bg-sky-900 border border-sky-600/50 text-sky-200 py-1 px-2 flex items-center justify-center gap-1.5 transition-colors shadow';
-    syncBtn.innerHTML = `<span>⇋</span><span>Áp dụng quy cách này cho toàn bộ ${tierName}</span>`;
+    syncBtn.innerHTML = isEn ? `<span>⇋</span><span>Apply spec &amp; length to ${tierName}</span>` : `<span>⇋</span><span>Áp dụng quy cách &amp; chiều dài cho toàn bộ ${tierName}</span>`;
     syncBtn.addEventListener('click', () => {
         const src = gearRecord(primary, deps);
         if (!src) return;
+        const cableNow = (phy.cables || []).find(c => c.role === primary.role && c.index === primary.index);
+        const syncLen = src.lengthM != null ? src.lengthM : (cableNow?.L0 || activeL0);
         const tierList = primary.role === 'upper' ? state.gear.uppers : (primary.role === 'hanger' ? state.gear.hangers : state.gear.legs);
         if (tierList) {
             tierList.forEach(item => {
-                item.slingType = src.slingType;
-                item.parts = src.parts;
-                item.grade = src.grade;
-                item.diaMm = src.diaMm;
-                item.sf = src.sf;
-                item.swlT = src.swlT;
-                item.massKg = src.massKg;
+                if (!item) return;
+                item.slingType = src.slingType; item.parts = src.parts; item.grade = src.grade;
+                item.diaMm = src.diaMm; item.sf = src.sf; item.swlT = src.swlT; item.mblT = src.mblT;
+                item.massKg = src.massKg; item._manualDiaOverride = src._manualDiaOverride;
+                item.lengthM = syncLen; item.userSet = true; item._manualLengthOverride = true; item._nhomAutoLen = false;
             });
         }
-        if (typeof computeRiggingMassBreakdown === 'function') computeRiggingMassBreakdown();
-        if (typeof scheduleRebuildSpreaderVisuals === 'function') scheduleRebuildSpreaderVisuals();
-        if (typeof renderGearFields === 'function') renderGearFields();
+        if (state.heldCableL0?.[primary.role]) state.heldCableL0[primary.role] = [];
+        if (primary.role === 'upper') state.upperSlingLength = syncLen;
+        else if (primary.role === 'leg') state.lowerSlingLength = syncLen;
+        else if (primary.role === 'hanger') state.hangerSlingLength = syncLen;
+        syncCableRest?.(false); applyBeamVisuals?.();
+        computeRiggingMassBreakdown?.(); scheduleRebuildSpreaderVisuals?.(); renderGearFields?.();
         const status = document.getElementById('sim-status-text');
-        if (status) status.textContent = `Đã đồng bộ quy cách cáp cho toàn bộ ${tierName}.`;
+        if (status) status.textContent = isEn ? `Synchronized specs & ${syncLen.toFixed(2)}m to ${tierName}.` : `Đã đồng bộ quy cách & dài ${syncLen.toFixed(2)} m cho toàn bộ ${tierName}.`;
     });
     sec3.appendChild(syncBtn);
     box.appendChild(sec3);

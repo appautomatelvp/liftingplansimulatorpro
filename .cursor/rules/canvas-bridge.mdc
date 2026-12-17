@@ -1,5 +1,32 @@
 ---
-description: Ghép module HTML từ Gemini Web Canvas (_canvas_modules/inbox/) vào dự án hoặc cập nhật CANVAS_BRIDGE_BLUEPRINT.md
+description: Nạp tính năng mới từ _THA_VAO_DAY/ hoặc hút tự động file HTML/GLB vừa tải về trong Downloads — soát chuẩn, ủy thác subagent canvas-porter ghép code tiết kiệm quota và mở browser bấm thử. Dùng khi founder gõ @canvas-bridge, 'thả file', 'vừa tải về', 'nạp tính năng', 'ghép HTML', 'GLB' hoặc '3D'.
 alwaysApply: false
 ---
-Founder gọi luồng Cầu nối Gemini Canvas. Đọc `auto_kit/CANVAS_MODULE_INTEGRATION.md` rồi thực hiện đúng 3 bước (Quota-Safe Read -> Auto-Detect & Port -> Checkpoint, Nối dây, Chuyển file sang `integrated/` kèm `YYYYMMDD` & Cập nhật `CANVAS_BRIDGE_BLUEPRINT.md`).
+Founder gọi luồng Nạp Tính Năng (`_THA_VAO_DAY/` hoặc file vừa tải trong `Downloads`). Đọc `chuyên đề `CANVAS_MODULE_INTEGRATION.md` (đã gộp sẵn ngay bên dưới)`:
+1. Nếu `_THA_VAO_DAY/` trống hoặc Founder nói *"vừa tải về"*, chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pull_downloads.ps1" -Include3D`.
+2. Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_inbox_check.ps1"` (trượt -> trả câu nhắn tiếng Việt dán lại Gemini Web và dừng).
+3. Với file HTML dài, ưu tiên gọi `invoke_subagent` (`canvas-porter`) chuyển ngữ vào `src/features/<ten>/core|ui` & `public/assets/models|textures` để không làm phình token chat chính, sau đó mở subagent `browser` bấm thử (nếu có `npm run dev`), chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_done.ps1"` và dời file gốc vào `_THA_VAO_DAY/_da_ghep/`.
+
+---
+<!-- Chuyên đề gộp sẵn: CANVAS_MODULE_INTEGRATION.md -->
+# LUỒNG NẠP TÍNH NĂNG & TÀI NGUYÊN (`_THA_VAO_DAY/` · `Downloads` · SUBAGENT `canvas-porter`)
+
+> **Chiều đi (tạo `.html` trên Gemini Web):** Kéo thả **1 file** `_GUI_AI_WEB/READY_FOR_GEMINI_CANVAS.md` (đã gồm Blueprint + CONTEXT + Gu UI + `MAU_MODULE.html`, che sạch email/nick Cloud) lên Gemini Web Canvas rồi gõ ý tưởng.
+> **Chiều về:** Tải `.html` / `.glb` về `Downloads` (hoặc thả vào **`_THA_VAO_DAY/`**) rồi nhắn Antigravity: **`ghép file vừa tải về vào app`** hoặc **`ghép file trong _THA_VAO_DAY vào app`**.
+
+## QUY TRÌNH 7 BƯỚC BẮT BUỘC (ƯU TIÊN GIAO SUBAGENT `canvas-porter` ĐỂ TIẾT KIỆM QUOTA)
+1. **Tự hút từ `Downloads` & Soát hợp đồng tự động:**
+   - Nếu `_THA_VAO_DAY/` đang trống hoặc Founder nói *"vừa tải về"*, chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_pull_downloads.ps1" -Include3D` để hút các file `.html` có `MODULE_META` (và `.glb`) mới tải từ `Downloads` vào `_THA_VAO_DAY/`.
+   - Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_inbox_check.ps1"`. Nếu file `.html` **TRƯỢT**: gửi câu nhắn tiếng Việt script đã in sẵn cho Founder dán ngược lên Gemini Web sửa lại, rồi **DỪNG**.
+2. **Ủy thác cho Subagent `canvas-porter` (nếu file HTML `>= 150` dòng):**
+   - Gọi `invoke_subagent` với `TypeName: "canvas-porter"` xử lý đọc & chuyển ngữ ở ngữ cảnh riêng để toàn bộ HTML nháp không làm phình token của cuộc hội thoại chính.
+3. **Đọc tiết kiệm Quota & Checkpoint Git:**
+   - Chỉ đọc `CONTEXT.md`, `CANVAS_BRIDGE_BLUEPRINT.md`, `STATE.md` (`[LOCKED]`), `MAP.md`, `package.json`, file trong `_THA_VAO_DAY/` và 1–2 file đích (`targetSlot`). Tạo commit checkpoint hoặc `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_backup.ps1"` trước khi sửa code.
+4. **Chuyển ngữ sạch & Đặt đúng thư viện tài nguyên:**
+   - **`.html`:** Bóc bỏ 100% `CANVAS PREVIEW SHELL`; tách logic thuần (0 DOM, 0 React) vào `src/features/<ten>/core/`, giao diện vào `src/features/<ten>/ui/` (`< 250 dòng/file`, có `@purpose:`, giữ CSS bọc riêng, nối `destroy()` khi unmount).
+   - **`.glb`/`.gltf`:** Đưa vào `public/assets/models/<ten>.glb` (`> 5 MB` nhắc nén Draco; `> 25 MB` hỏi dùng Storage/R2).
+   - **Ảnh/Texture:** Đưa vào `public/assets/textures/`.
+5. **Mở trình duyệt thật bằng Subagent `browser`:**
+   - Nếu dự án có `npm run dev`: bật server local và gọi subagent `browser` của Antigravity mở URL bấm thử module/cảnh 3D vừa ghép, xác nhận không trắng trang hay lỗi F12.
+6. **Kết thúc 1 lệnh `auto_done` & Dọn hộp:**
+   - Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\auto_done.ps1" -Type feat -Summary "Nap tinh nang <ten>" -Files "..."` rồi dời file gốc sang `_THA_VAO_DAY/_da_ghep/<ten>_YYYYMMDD.<đuôi>`.

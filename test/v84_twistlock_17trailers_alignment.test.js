@@ -11,6 +11,7 @@ import {
   resolveActiveTwistlockPlacements,
   BOLSTER_RAYCAST_MAX_DROP_M
 } from '../src/core/TwistlockAlignmentSolver.js';
+import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../src/core/TrailerTwistlockInterlock.js';
 import {
   hideStaticTrailerTwistlockMeshes,
   snapTwistlockToTrailerBolster
@@ -27,8 +28,9 @@ const CONTAINER_SIZES = Object.freeze([
 describe('SafeLift3D v8.4 — Zero-Offset Twistlock Alignment across all 17 Top-Lift Trailers', () => {
   const topLiftTrailers = TRANSPORT_TRAILERS.filter((t) => t.topLiftCapable);
 
-  it('1. Audits all 17 crane-liftable trailers × compatible 20/40/45ft sizes (<=3mm X/Z/Y, exact 4 vs 0 locks)', () => {
+  it('1. Audits all 17 crane-liftable trailers × compatible 20/40/45ft sizes (<=3mm X/Z/Y, flush 0mm seat, exact 4 vs 0 locks)', () => {
     expect(topLiftTrailers).toHaveLength(17);
+    expect(TWISTLOCK_HOUSING_SEAT_OFFSET_M).toBe(0);
     let checkedPairs = 0;
 
     for (const trailer of topLiftTrailers) {
@@ -57,11 +59,11 @@ describe('SafeLift3D v8.4 — Zero-Offset Twistlock Alignment across all 17 Top-
           const [hx, hz] = holes.corners[p.cornerId];
           expect(Math.abs(p.worldX - (tf.rigPos[0] + hx))).toBeLessThanOrEqual(0.003);
           expect(Math.abs(p.worldZ - (tf.rigPos[2] + hz))).toBeLessThanOrEqual(0.003);
+          expect(Math.abs(p.localY - p.cargoBottomY)).toBeLessThanOrEqual(0.0005);
           expect(Math.abs(p.housingTopY - cargoBottomY)).toBeLessThanOrEqual(0.003);
           expect(p.housingTopY).toBeGreaterThan(trailer.deckY - BOLSTER_RAYCAST_MAX_DROP_M);
           const coneAboveSeat = p.coneTipY - p.housingTopY;
-          expect(coneAboveSeat).toBeGreaterThanOrEqual(0.028);
-          expect(coneAboveSeat).toBeLessThanOrEqual(0.045);
+          expect(coneAboveSeat).toBeCloseTo(0.042, 3);
         }
       }
     }

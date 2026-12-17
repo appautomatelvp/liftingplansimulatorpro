@@ -110,3 +110,9 @@ export function sealSolidCargoShell(THREE, group, cargoType, dims = {}) {
 
   return group;
 }
+
+export function sealVehicleSheetMetalAndGlass(THREE, root) {
+  if (!THREE || !root) return root;
+  ensureSolidMaterials(THREE, root);
+  return root;
+}

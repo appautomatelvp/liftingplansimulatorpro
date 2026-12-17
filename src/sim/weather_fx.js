@@ -7,7 +7,10 @@
         const WEATHER_FX_VERSION = 6; // bump to force rebuild when FX design changes
 
         function makeWindSmokeTexture() {
-            const size = 256;
+            if (typeof GFX !== 'undefined' && GFX.getSmoothWindCloudTexture) {
+                return GFX.getSmoothWindCloudTexture(THREE, 512);
+            }
+            const size = 512;
             const c = document.createElement('canvas');
             c.width = size;
             c.height = size;
@@ -49,6 +52,10 @@
             g.fillRect(0, 0, size, size);
             g.globalCompositeOperation = 'source-over';
             const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.generateMipmaps = true;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
             tex.needsUpdate = true;
             return tex;
         }
@@ -100,7 +107,7 @@
                     transparent: true,
                     opacity: 0,
                     depthWrite: false,
-                    alphaTest: 0.003,
+                    alphaTest: 0,
                     fog: true,
                     toneMapped: true,
                     blending: THREE.NormalBlending
@@ -431,7 +438,7 @@
             if (!scene || !scene.fog || !scene.fog.isFog) return;
             const wet = Math.min(1, rainMmH / 50);
             const windy = Math.min(1, Math.max(0, windSpd - 1) / 18);
-            if (wet < 0.02 && windy < 0.05) return;
+            if (wet < 0.02) return;
             const target = new THREE.Color(0x1e293b).lerp(new THREE.Color(0x334155), wet * 0.55 + windy * 0.2);
             scene.fog.color.lerp(target, 0.035);
             scene.fog.near = THREE.MathUtils.lerp(scene.fog.near || 80, 42 - wet * 12, 0.03);

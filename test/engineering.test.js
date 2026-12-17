@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { EngineeringEngine } from '../src/core/EngineeringEngine.js';
 import { ElasticSlingEngine } from '../src/core/ElasticSlingEngine.js';
 
-describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
+describe('EngineeringEngine Analytical Formulation (Mechanics & Geometry)', () => {
     it('1. Symmetrical 4-point lift tension matches analytical formula T = W / (4 * sin(beta))', () => {
         const massKg = 24000;
         const totalWeightN = massKg * EngineeringEngine.GRAVITY;
@@ -56,7 +56,7 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         expect(Math.abs(sumVerticalN - totalWeightN)).toBeLessThan(totalWeightN * 0.005);
     });
 
-    it('3. Dynamic Amplification Factor (DAF) calculates per ISO 8686', () => {
+    it('3. Dynamic Amplification Factor (DAF) calculates per hoisting dynamics', () => {
         const dafSlow = EngineeringEngine.calculateDAF(0.2, 'shore');
         const dafFast = EngineeringEngine.calculateDAF(0.8, 'shore');
         expect(dafSlow).toBeGreaterThanOrEqual(1.05);
@@ -64,7 +64,7 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         expect(dafFast).toBeLessThanOrEqual(1.4);
     });
 
-    it('4. Wind load calculation obeys quadratic velocity law EN 13001-2', () => {
+    it('4. Wind load calculation obeys quadratic velocity law', () => {
         const area = 15.0; // m^2
         const wind10 = EngineeringEngine.calculateWindLoad(area, 10.0, 1.2);
         const wind20 = EngineeringEngine.calculateWindLoad(area, 20.0, 1.2);
@@ -92,7 +92,7 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         };
         const audit = EngineeringEngine.validateCompliance(badPlan);
         expect(audit.overallStatus).toBe('FAIL');
-        const betaCheck = audit.checks.find(c => c.code === 'ASME_B30_9_BETA');
+        const betaCheck = audit.checks.find(c => c.code === 'SLING_ANGLE_BETA');
         expect(betaCheck.status).toBe('FAIL');
     });
 
@@ -179,7 +179,7 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         });
     });
 
-    it('10. calculateLAF strictly adheres to ASME B30.9 / OSHA Standard Reference Matrix', () => {
+    it('10. calculateLAF strictly adheres to Sling Angle LAF Reference Matrix', () => {
         // Hard-coded matrix triggers:
         // α = 90° -> LAF = 1.000 (Ideal)
         // α = 60° -> LAF = 1.155 (Safe / Recommended)
@@ -253,7 +253,7 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         expect(result.recommendations[1].code).toBe('OPTION_B');
     });
 
-    it('14. evaluateRiggingSafety BLOCKS operation in DANGER ZONE (α < 30°) per ASME B30.9', () => {
+    it('14. evaluateRiggingSafety BLOCKS operation in DANGER ZONE (α < 30°)', () => {
         const result = EngineeringEngine.evaluateRiggingSafety({
             grossWeight: 10.0,
             nominalLegs: 2,
@@ -266,11 +266,11 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
 
         expect(result.status).toBe(EngineeringEngine.SAFETY_ZONES.CRITICAL_VIOLATION);
         expect(result.isBlocked).toBe(true);
-        expect(result.errorMessage).toContain('Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9.');
+        expect(result.errorMessage).toContain('Error: Horizontal sling angle is less than 30 degrees. Lift blocked due to excessive tension.');
         expect(result.recommendations.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('15. evaluateRiggingSafety implements 4-leg rigid hitch rule (N_eff = 2) per ASME B30.9 Note 1', () => {
+    it('15. evaluateRiggingSafety implements 4-leg rigid hitch rule (N_eff = 2)', () => {
         // Gross weight 10T, 4 legs, 60° horizontal angle
         // If rigid: N_eff = 2 -> T = (10 / 2) * 1.155 = 5.78 T
         const rigidResult = EngineeringEngine.evaluateRiggingSafety({
@@ -317,39 +317,39 @@ describe('EngineeringEngine Analytical Formulation (ASME / ISO)', () => {
         expect(() => EngineeringEngine.evaluateRiggingSafety({ grossWeight: 10, nominalLegs: 4, alphaDeg: -5 })).toThrow();
     });
 
-    it('18. getEN1492ColorSpec correctly maps WLL to international color standards and stripe counts', () => {
+    it('18. getSlingColorSpec correctly maps WLL to color-coding reference and stripe counts', () => {
         // 1t -> Purple (#9333ea, 1 stripe)
-        const c1 = ElasticSlingEngine.getEN1492ColorSpec(1.0);
+        const c1 = ElasticSlingEngine.getSlingColorSpec(1.0);
         expect(c1.colorHex).toBe('#9333ea');
         expect(c1.stripeCount).toBe(1);
 
         // 2t -> Green (#16a34a, 2 stripes)
-        const c2 = ElasticSlingEngine.getEN1492ColorSpec(2.0);
+        const c2 = ElasticSlingEngine.getSlingColorSpec(2.0);
         expect(c2.colorHex).toBe('#16a34a');
         expect(c2.stripeCount).toBe(2);
 
         // 3t -> Yellow (#eab308, 3 stripes)
-        const c3 = ElasticSlingEngine.getEN1492ColorSpec(3.0);
+        const c3 = ElasticSlingEngine.getSlingColorSpec(3.0);
         expect(c3.colorHex).toBe('#eab308');
         expect(c3.stripeCount).toBe(3);
 
         // 4t -> Grey (#64748b, 4 stripes)
-        const c4 = ElasticSlingEngine.getEN1492ColorSpec(4.0);
+        const c4 = ElasticSlingEngine.getSlingColorSpec(4.0);
         expect(c4.colorHex).toBe('#64748b');
         expect(c4.stripeCount).toBe(4);
 
         // 5t -> Red (#dc2626, 5 stripes)
-        const c5 = ElasticSlingEngine.getEN1492ColorSpec(5.0);
+        const c5 = ElasticSlingEngine.getSlingColorSpec(5.0);
         expect(c5.colorHex).toBe('#dc2626');
         expect(c5.stripeCount).toBe(5);
 
         // 8t -> Blue (#2563eb, 8 stripes)
-        const c8 = ElasticSlingEngine.getEN1492ColorSpec(8.0);
+        const c8 = ElasticSlingEngine.getSlingColorSpec(8.0);
         expect(c8.colorHex).toBe('#2563eb');
         expect(c8.stripeCount).toBe(8);
 
         // 10t+ -> Orange (#ea580c)
-        const c12 = ElasticSlingEngine.getEN1492ColorSpec(12.0);
+        const c12 = ElasticSlingEngine.getSlingColorSpec(12.0);
         expect(c12.colorHex).toBe('#ea580c');
     });
 

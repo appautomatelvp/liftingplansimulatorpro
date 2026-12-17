@@ -1,6 +1,7 @@
 // @purpose: Điều khiển Floating Dock Workspace 16:9 & 3 nút Smart Toggle (Flipper, Twistlock 1 nút 2 trạng thái, Cycle Khổ Ngáng 20→30→40→45→2×20ft)
 import '../styles/workspace_16x9_dock.css';
-import { computeStsTargets, normalizeStsFleet } from '../core/sts/StsSuiteSpecs.js';
+import { normalizeStsFleet } from '../core/sts/StsSuiteSpecs.js';
+import { resolveCanonicalStsTwinState } from '../core/sts/StsTwinCargoSyncHelper.js';
 
 export const STS_SIZE_CYCLE_ORDER = Object.freeze(['20ft', '30ft', '40ft', '45ft', '2x20ft_sep']);
 
@@ -62,6 +63,8 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
       <button type="button" class="sl-dock-btn" data-smart-toggle="flippers" data-state="stowed"></button>
       <button type="button" class="sl-dock-btn" data-smart-toggle="twistlock" data-state="locked"></button>
       <button type="button" class="sl-dock-btn" data-smart-cycle="sts-size"></button>
+      <button type="button" class="sl-dock-btn" data-smart-cycle="ramshorn-swivel"></button>
+      <button type="button" class="sl-dock-btn" data-smart-cycle="qc-subrig"></button>
       <span class="sl-dock-sep"></span>
       <button type="button" class="sl-dock-btn" data-dock-contrast>🎨 Màu 4 Nhóm</button>
       <button type="button" class="sl-dock-btn" data-dock-demo>▶ Demo</button>
@@ -114,20 +117,19 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
     const downBtn = dock.querySelector('[data-dock-hoist="down"]');
     if (downBtn) downBtn.textContent = isEn ? '⬇ Lower' : '⬇ Hạ';
 
+    const isFixedQc = isSts && (st?.stsFleetFamily === 'hook_beam' || st?.stsFleetFamily === 'headblock');
     const flipBtn = dock.querySelector('[data-smart-toggle="flippers"]');
     if (flipBtn) {
       const d = formatSmartToggleDescriptor('flippers', st?.stsFlippersDown === true, isEn);
-      flipBtn.dataset.state = d.state;
-      flipBtn.textContent = d.label;
-      flipBtn.style.display = isSts ? 'inline-flex' : 'none';
+      flipBtn.dataset.state = d.state; flipBtn.textContent = d.label;
+      flipBtn.style.display = (isSts && !isFixedQc) ? 'inline-flex' : 'none';
     }
 
     const lockBtn = dock.querySelector('[data-smart-toggle="twistlock"]');
     if (lockBtn) {
       const d = formatSmartToggleDescriptor('twistlock', st?.stsTwistlocksLocked !== false, isEn);
-      lockBtn.dataset.state = d.state;
-      lockBtn.textContent = d.label;
-      lockBtn.style.display = isSts ? 'inline-flex' : 'none';
+      lockBtn.dataset.state = d.state; lockBtn.textContent = d.label;
+      lockBtn.style.display = (isSts && !isFixedQc) ? 'inline-flex' : 'none';
     }
     win?.__SAFELIFT_TRAILER_QUICKBAR__?.sync?.();
 
@@ -135,9 +137,19 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
     if (cycleBtn) {
       const curMode = st?.stsIsoMode || (st?.stsTwinLift ? '2x20ft_sep' : `${st?.stsSizeFt || 40}ft`);
       const d = formatSmartToggleDescriptor('sts-size', curMode, isEn);
-      cycleBtn.dataset.state = d.state;
-      cycleBtn.textContent = d.label;
-      cycleBtn.style.display = isSts ? 'inline-flex' : 'none';
+      cycleBtn.dataset.state = d.state; cycleBtn.textContent = d.label;
+      cycleBtn.style.display = (isSts && !isFixedQc) ? 'inline-flex' : 'none';
+    }
+    const swBtn = dock.querySelector('[data-smart-cycle="ramshorn-swivel"]');
+    if (swBtn) {
+      swBtn.textContent = isEn ? `↻ Ramshorn: ${Math.round(Number(st?.stsHookSwivelDeg) || 0)}°` : `↻ Đầu Trâu: ${Math.round(Number(st?.stsHookSwivelDeg) || 0)}°`;
+      swBtn.style.display = (isSts && st?.stsFleetFamily === 'hook_beam') ? 'inline-flex' : 'none';
+    }
+    const srBtn = dock.querySelector('[data-smart-cycle="qc-subrig"]');
+    if (srBtn) {
+      const lblMap = { ramshorn_4leg: '4-Leg', ramshorn_spreader: 'Spreader', ramshorn_basket: 'Basket', aux_4lug: '4-Lug' };
+      srBtn.textContent = isEn ? `⚓ Rig: ${lblMap[st?.stsSubRigMode] || 'Auto'}` : `⚓ Đấu cáp: ${lblMap[st?.stsSubRigMode] || 'Auto'}`;
+      srBtn.style.display = isFixedQc ? 'inline-flex' : 'none';
     }
 
     const cBtn = dock.querySelector('[data-dock-contrast]');
@@ -187,12 +199,29 @@ export function initSmartRiggingDockController(doc = typeof document !== 'undefi
         sel.value = next;
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       } else {
-        const t = computeStsTargets(normalizeStsFleet(st.stsFleetFamily || 'twin_sts'), next, st.stsTwinGapM, st.stsTandemGapM);
-        st.stsIsoMode = t.effMode; st.stsSizeFt = t.sizeFt; st.stsTwinLift = t.isTwin;
+        const sync = resolveCanonicalStsTwinState({
+          fleetRaw: normalizeStsFleet(st.stsFleetFamily || 'twin_sts'),
+          modeRaw: next, stsTwinLift: next.startsWith('2x20ft'),
+          transportMode: st.transportMode, stsTwinGapM: st.stsTwinGapM, stsTandemGapM: st.stsTandemGapM
+        });
+        st.stsIsoMode = sync.mode; st.stsSizeFt = sync.sizeFt; st.stsTwinLift = sync.isTwin;
+        if (st.beamType === 'container_spreader') { st.L = sync.cargoEnvelopeL; win?.rebuildCargoAndRig?.(false); }
         win?.rebuildSpreaderVisuals?.();
       }
       syncDock();
       return;
+    }
+    if (e.target.closest('[data-smart-cycle="ramshorn-swivel"]') && st) {
+      const nextDeg = ((Math.round(Number(st.stsHookSwivelDeg) || 0) + 45) % 360);
+      win?.GFX?.SpecialtyMeshes?.applyLiveRamshornSwivel?.({ state: st, phy: win?.__LIFTING_RUNTIME__?.phy, deg: nextDeg });
+      syncDock(); return;
+    }
+    if (e.target.closest('[data-smart-cycle="qc-subrig"]') && st) {
+      const sel = doc.getElementById('sts-sub-rig-select');
+      const modes = ['ramshorn_4leg', 'ramshorn_spreader', 'ramshorn_basket', 'aux_4lug'];
+      const next = modes[(modes.indexOf(st.stsSubRigMode || 'ramshorn_4leg') + 1) % modes.length];
+      if (sel) { sel.value = next; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      syncDock(); return;
     }
     if (e.target.closest('[data-dock-contrast]')) {
       win?.__SAFELIFT_CONTRAST_UI__?.toggle?.();

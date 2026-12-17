@@ -2,7 +2,7 @@
  * ============================================================================
  * HARDWARE & RIGGING ACCESSORY CONSTRAINTS (HardwareConstraint.js)
  * Implements Physical Models for Groups 2, 3, 4, 5, 6, 8:
- *  - Shackles (Side-load penalty ASME B30.26)
+ *  - Shackles (Side-load derating reference)
  *  - Eyebolts & Swivel Hoist Rings
  *  - Swivels (Zero torsional resistance / free yaw)
  *  - Plate Lifting Clamps (Cam friction & slack auto-release)
@@ -35,7 +35,7 @@ export class ShackleConstraint {
     }
 
     /**
-     * Calculates WLL reduction factor based on out-of-plane side load angle (ASME B30.26)
+     * Calculates WLL reduction factor based on out-of-plane side load angle (Reference Mechanics)
      * 0 deg: 100%
      * 45 deg: 70%
      * 90 deg: 50%
@@ -81,7 +81,7 @@ export class EyeboltConstraint {
     }
 
     /**
-     * Capacity reduction according to ASME B30.26
+     * Capacity reduction according to out-of-plane angle (Reference Mechanics)
      */
     getAngularCapacityFactor(angleRad) {
         if (this.type === 'SWIVEL_HOIST_RING') {

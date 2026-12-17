@@ -7,6 +7,7 @@ import {
   clearFloorImpactDecals
 } from './DynamicMeshDentingEngine.js';
 import { computeKineticImpactDamagePct, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
+import { applyDirectionalPlasticImpact, healDirectionalImpactAndDunnage } from '../graphics/DirectionalImpactDentHelper.js';
 import { playPhysicsImpactSound } from '../sim/PhysicsImpactAudio.js';
 
 export const MIN_VEHICLE_IMPACT_SPEED_MPS = 1.8;
@@ -105,7 +106,12 @@ export function createTransportImpactDestructionController(win = typeof window !
 
     if (vehicleNode) {
       affectedRoots.add(vehicleNode);
-      dentedVertexCount += applyDentAndScuff(vehicleNode, worldImpactPoint, depthM, radiusM);
+      const res = applyDirectionalPlasticImpact({
+        scene, targetRoot: vehicleNode, contactWorldPt: worldImpactPoint,
+        impulseNormal: { x: 0, y: 1, z: 0 }, massAKg: massKg, normalSpeedMps: v,
+        materialA: 'sheet_steel', materialB: 'concrete_quay'
+      });
+      dentedVertexCount += res.movedVertices || applyDentAndScuff(vehicleNode, worldImpactPoint, depthM, radiusM);
     }
 
     if (scene) {
@@ -142,7 +148,7 @@ export function createTransportImpactDestructionController(win = typeof window !
     for (const n of affectedRoots) healNode(n);
     const fleet = scene?.getObjectByName?.('SafeLiftTransportFleetGroup');
     if (fleet) healNode(fleet);
-    if (scene) clearFloorImpactDecals(scene);
+    healDirectionalImpactAndDunnage({ scene, cargoRootGroup: fleet });
     affectedRoots.clear();
     totalDamagePct = 0;
     peakForceKn = 0;

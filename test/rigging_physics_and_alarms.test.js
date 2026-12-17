@@ -7,15 +7,15 @@ import {
   evaluateZone,
   computeShackleSideDerate,
   solveCoGMomentEquilibrium,
-  applyDNV4LegSkewRule,
+  applyFourLegSkewRule,
   cascadeFailure,
   computeSpreaderCompression,
   computeLiftingBeamMoment
 } from '../src/rigging/RiggingPhysicsSolver.js';
-import { ZONE, DNV_4LEG, ANGLE_THRESHOLDS } from '../src/rigging/riggingConstants.js';
+import { ZONE, FOUR_LEG_SKEW, ANGLE_THRESHOLDS } from '../src/rigging/riggingConstants.js';
 
 // ─────────────────────────────────────────────
-// TEST 1: Low Angle Detection (ASME B30.9)
+// TEST 1: Low Angle Detection (Rigging Mechanics)
 // ─────────────────────────────────────────────
 describe('Test 1 — Low Angle (α = 29°)', () => {
   it('classifies 29° as CRITICAL_LOW_ANGLE and canLift = false', () => {
@@ -53,12 +53,12 @@ describe('Test 1 — Low Angle (α = 29°)', () => {
 });
 
 // ─────────────────────────────────────────────
-// TEST 2: DNV 4-Leg Skew Load Rule
+// TEST 2: Asymmetric 4-Leg Skew Load Rule
 // ─────────────────────────────────────────────
-describe('Test 2 — DNV 4-Leg Statically Indeterminate (40t)', () => {
+describe('Test 2 — Asymmetric 4-Leg Statically Indeterminate (40t)', () => {
   const totalWeight = 40; // tonnes
   const angleDeg = 60; // 60°
-  const SKL = DNV_4LEG.SKL_DEFAULT; // 1.25
+  const SKL = FOUR_LEG_SKEW.SKL_DEFAULT; // 1.25
 
   const lugs = [
     { x: -5, y: 0, z: -5, id: 'L0' },
@@ -70,16 +70,16 @@ describe('Test 2 — DNV 4-Leg Statically Indeterminate (40t)', () => {
 
   it('redistributes unequal elastic tension without forcing passive diagonal legs to 0t', () => {
     const cogShares = solveCoGMomentEquilibrium(lugs, cogWorld, totalWeight);
-    const dnvShares = applyDNV4LegSkewRule(lugs, cogShares, SKL);
+    const dnvShares = applyFourLegSkewRule(lugs, cogShares, SKL);
     expect(dnvShares[1]).toBeGreaterThan(0);
     expect(dnvShares[3]).toBeGreaterThan(0);
     expect(dnvShares[0] + dnvShares[1] + dnvShares[2] + dnvShares[3]).toBeCloseTo(1.0, 2);
-    expect(dnvShares.dnvNotice).toBeTruthy();
+    expect(dnvShares.skewNotice).toBeTruthy();
   });
 
-  it('assigns heavier diagonal tension (> 10t) while rigid opt-out keeps DNV 1.50 SKL envelope', () => {
+  it('assigns heavier diagonal tension (> 10t) while rigid opt-out keeps 1.50 SKL envelope', () => {
     const cogShares = solveCoGMomentEquilibrium(lugs, cogWorld, totalWeight);
-    const dnvShares = applyDNV4LegSkewRule(lugs, cogShares, SKL);
+    const dnvShares = applyFourLegSkewRule(lugs, cogShares, SKL);
 
     // Active vertical load in tonnes: share * totalWeight
     const vertLoad0 = dnvShares[0] * totalWeight;
@@ -98,7 +98,7 @@ describe('Test 2 — DNV 4-Leg Statically Indeterminate (40t)', () => {
 
   it('Test 2b — Pure rigid SKL boundary 1.50 (elasticTorsion=false) assigns 30t to active diagonal', () => {
     const cogShares = solveCoGMomentEquilibrium(lugs, cogWorld, totalWeight);
-    const dnvShares = applyDNV4LegSkewRule(lugs, cogShares, 1.50, { elasticTorsion: false });
+    const dnvShares = applyFourLegSkewRule(lugs, cogShares, 1.50, { elasticTorsion: false });
     const vertLoad0 = dnvShares[0] * totalWeight;
     expect(vertLoad0).toBeCloseTo(30, 1); // 40 * 0.5 * 1.50 = 30t
   });
@@ -152,7 +152,7 @@ describe('Test 3 — 3-Zone Alarm Thresholds', () => {
 });
 
 // ─────────────────────────────────────────────
-// TEST 4: Cascade Failure Shock (DNV shock × 2.0)
+// TEST 4: Cascade Failure Shock (dynamic shock × 2.0)
 // ─────────────────────────────────────────────
 describe('Test 4 — Cascade Failure Shock', () => {
   it('surviving legs receive dynamic shock from snapped leg', () => {
@@ -261,7 +261,7 @@ describe('Test 8 — 3-Lug 3D Moment Equilibrium', () => {
 });
 
 // ─────────────────────────────────────────────
-// TEST 9: Shackle Side-Loading Derating (ASME B30.26)
+// TEST 9: Shackle Side-Loading Derating (Engineering Reference)
 // ─────────────────────────────────────────────
 describe('Test 9 — Shackle Side-Loading Derating', () => {
   it('Dee shackle at 6° triggers CRITICAL_SIDE_LOAD error', () => {

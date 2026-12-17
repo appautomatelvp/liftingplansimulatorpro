@@ -35,6 +35,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
       <div class="demo-hud-top">
         <div class="demo-hud-caption-wrap">
           <span class="demo-live-badge">CINEMA DEMO</span>
+          <span id="demo-archetype-badge" class="demo-archetype-badge"></span>
           <span id="demo-caption-text" class="demo-caption-text"></span>
         </div>
         <div class="demo-eq-bars" id="demo-eq-bars" aria-hidden="true">
@@ -45,6 +46,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
         </div>
         <span id="demo-time-label" class="demo-time-label">00:00 / 02:45</span>
         <div class="demo-hud-controls">
+          <button id="btn-demo-cycle-archetype" type="button" class="pendant-btn !py-0.5 !px-2 text-[10px] font-bold">🎲 Đổi Góc</button>
           <button id="btn-demo-pause" type="button" class="pendant-btn !py-0.5 !px-2 text-[10px] font-bold">⏸</button>
           <button id="btn-demo-mute" type="button" class="pendant-btn !py-0.5 !px-2 text-[10px] font-bold">🔊</button>
           <button id="btn-demo-stop" type="button" class="pendant-btn red !py-0.5 !px-2 text-[10px] font-bold">⏹ Esc</button>
@@ -65,10 +67,12 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const pauseBtn = doc.getElementById('btn-demo-pause');
   const muteBtn = doc.getElementById('btn-demo-mute');
   const stopBtn = doc.getElementById('btn-demo-stop');
+  const archBtn = doc.getElementById('btn-demo-cycle-archetype');
+  const archBadge = doc.getElementById('demo-archetype-badge');
   const creditEl = doc.getElementById('demo-music-credit');
   const eqBars = Array.from(doc.querySelectorAll('#demo-eq-bars .demo-eq-bar'));
 
-  let chapterBtns = [], renderedChapters = null;
+  let chapterBtns = [], renderedChapters = null, lastClockTxt = '';
   let lastState = { active: false, paused: false, muted: false, audioMode: 'music', chapterIndex: 0, cue: null };
 
   const renderChapterButtons = (chapters) => {
@@ -140,19 +144,30 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
     if (stopBtn) {
       stopBtn.textContent = vi ? '⏹ Thoát (Esc)' : '⏹ Exit (Esc)';
     }
+    const arch = lastState.archetype || director.getActiveArchetype?.();
+    if (archBadge && arch) {
+      archBadge.textContent = vi ? arch.labelVi : arch.labelEn;
+    }
+    if (archBtn) {
+      archBtn.textContent = vi ? '🎲 Đổi Góc Đạo Diễn' : '🎲 Switch Director';
+      archBtn.title = vi ? 'Chuyển sang kịch bản đạo diễn tiếp theo trong 6 phong cách Studio' : 'Cycle through 6 Studio Director Archetypes';
+    }
     chapterBtns.forEach((b, i) => b.classList.toggle('active', i === lastState.chapterIndex));
   };
 
   const syncFrame = (info) => {
     if (!lastState.active || !info) return;
-    if (progressFill) progressFill.style.width = `${(info.progress * 100).toFixed(2)}%`;
-    if (timeEl) timeEl.textContent = `${formatClock(info.timeSec)} / ${formatClock(info.durationSec)}`;
+    if (progressFill) progressFill.style.transform = `scaleX(${Math.max(0, Math.min(1, info.progress)).toFixed(4)})`;
+    if (timeEl) {
+      const nextClock = `${formatClock(info.timeSec)} / ${formatClock(info.durationSec)}`;
+      if (nextClock !== lastClockTxt) { lastClockTxt = nextClock; timeEl.textContent = nextClock; }
+    }
     if (captionEl && info.sopCaption && captionEl.textContent !== info.sopCaption) captionEl.textContent = info.sopCaption;
     hudEl.classList.toggle('beat-hit', Boolean(info.beatPulse > 0.45));
     if (info.bars && eqBars.length) {
       for (let i = 0; i < eqBars.length; i++) {
         const pct = Math.max(14, Math.min(100, Math.round((info.bars[i] || 0) * 100)));
-        eqBars[i].style.height = `${pct}%`;
+        eqBars[i].style.transform = `scaleY(${(pct / 100).toFixed(2)})`;
       }
     }
   };
@@ -161,6 +176,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   const onPauseClick = () => director.togglePause();
   const onMuteClick = () => (typeof director.cycleAudioMode === 'function' ? director.cycleAudioMode() : director.toggleMute());
   const onStopClick = () => director.stop({ restore: true });
+  const onArchClick = () => director.cycleArchetype?.();
   const onKeyDown = (ev) => {
     if (ev?.key === 'Escape' && director.isActive()) {
       ev.preventDefault?.();
@@ -177,6 +193,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
   pauseBtn?.addEventListener('click', onPauseClick);
   muteBtn?.addEventListener('click', onMuteClick);
   stopBtn?.addEventListener('click', onStopClick);
+  archBtn?.addEventListener('click', onArchClick);
   doc.addEventListener?.('keydown', onKeyDown);
   win?.addEventListener?.('safelift:language-changed', onLangChange);
 
@@ -190,6 +207,7 @@ export function createDemoHudOverlay({ director, doc = typeof document !== 'unde
       pauseBtn?.removeEventListener('click', onPauseClick);
       muteBtn?.removeEventListener('click', onMuteClick);
       stopBtn?.removeEventListener('click', onStopClick);
+      archBtn?.removeEventListener('click', onArchClick);
       doc.removeEventListener?.('keydown', onKeyDown);
       win?.removeEventListener?.('safelift:language-changed', onLangChange);
       hudEl?.remove?.();

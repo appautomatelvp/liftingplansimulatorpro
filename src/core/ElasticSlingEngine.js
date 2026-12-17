@@ -1,15 +1,14 @@
 /**
  * ============================================================================
  * ELASTIC SLING ELONGATION & 4-LEG STATIC INDETERMINACY ENGINE (ElasticSlingEngine.js)
- * Standards: ASME B30.9 (Slings), DNV-ST-N001 (Marine Operations & Offshore Lifting),
- *            ASME B30.26 (Rigging Hardware - Shackle Side-loading Limits)
+ * Reference Mechanics: Slings, 4-Leg Static Indeterminacy, Shackle Side-Loading Limits
  * ============================================================================
  * Purpose:
  *   1. Elastic elongation calculation: Delta_L = (F * L0) / (E * A)
  *   2. Material modulus library: Wire Rope (IWRC), Grade 100 Chain,
  *      Polyester Webbing/Round, HMPE/Dyneema.
- *   3. 4-Leg Static Indeterminacy: DNV skew load factor (diagonal load concentration).
- *   4. Shackle out-of-plane side-loading de-rating curve (Crosby / Green Pin standard).
+ *   3. 4-Leg Static Indeterminacy: skew load factor (diagonal load concentration).
+ *   4. Shackle out-of-plane side-loading de-rating curve (reference mechanics).
  * ============================================================================
  */
 
@@ -66,9 +65,9 @@ export const SLING_MATERIALS = {
 };
 
 /**
- * International Sling Color Coding & Geometric Matrix per EN 1492-1 (Web) & EN 1492-2 (Round)
+ * Reference Sling Color Coding & Geometric Matrix (Flat Webbing & Round Sling)
  */
-export const EN1492_COLOR_TABLE = [
+export const SLING_COLOR_TABLE = [
     { maxWllT: 1.0, colorNameVi: 'Tím (1T)', colorHex: '#9333ea', stripeCount: 1, webWidthMm: 30, webThickMm: 5.0, roundDiaMm: 24, linearMassWeb: 0.24, linearMassRound: 0.32 },
     { maxWllT: 2.0, colorNameVi: 'Xanh lá (2T)', colorHex: '#16a34a', stripeCount: 2, webWidthMm: 60, webThickMm: 6.0, roundDiaMm: 32, linearMassWeb: 0.48, linearMassRound: 0.58 },
     { maxWllT: 3.0, colorNameVi: 'Vàng (3T)', colorHex: '#eab308', stripeCount: 3, webWidthMm: 90, webThickMm: 7.0, roundDiaMm: 40, linearMassWeb: 0.74, linearMassRound: 0.85 },
@@ -80,18 +79,18 @@ export const EN1492_COLOR_TABLE = [
     { maxWllT: Infinity, colorNameVi: 'Cam (Heavy 12T+)', colorHex: '#ea580c', stripeCount: 0, webWidthMm: 300, webThickMm: 10.0, roundDiaMm: 85, linearMassWeb: 2.80, linearMassRound: 3.10 }
 ];
 
-export function getEN1492ColorSpec(wllT = 2.0) {
+export function getSlingColorSpec(wllT = 2.0) {
     const wll = Math.max(0.1, Number(wllT) || 2.0);
-    for (const entry of EN1492_COLOR_TABLE) {
+    for (const entry of SLING_COLOR_TABLE) {
         if (wll <= entry.maxWllT) return entry;
     }
-    return EN1492_COLOR_TABLE[EN1492_COLOR_TABLE.length - 1];
+    return SLING_COLOR_TABLE[SLING_COLOR_TABLE.length - 1];
 }
 
 export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaMm = null, grade = '') {
     const type = slingType || 'wire';
     const wll = Math.max(0.2, Number(wllT) || 15.0);
-    const enSpec = getEN1492ColorSpec(wll);
+    const enSpec = getSlingColorSpec(wll);
 
     let diaMm = customDiaMm;
     let thicknessMm = 0;
@@ -128,7 +127,7 @@ export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaM
         modulusE_GPa = (grade === 'hmpe') ? 32.0 : 2.8;
         colorHex = enSpec.colorHex;
         colorNameVi = enSpec.colorNameVi;
-        stripeCount = 0; // Round sling does not have black capacity stripes per EN 1492-2
+        stripeCount = 0; // Round sling does not have black capacity stripes
         if (!diaMm || diaMm <= 0) diaMm = enSpec.roundDiaMm;
         thicknessMm = diaMm;
         linearMassKgPerM = 0.00054 * diaMm * diaMm;
@@ -137,7 +136,7 @@ export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaM
         materialId = 'wire';
         modulusE_GPa = 105.0;
         colorHex = '#6e7885';
-        colorNameVi = 'Cáp thép vòng kín IMCA M179';
+        colorNameVi = 'Cáp thép vòng kín (Grommet)';
         if (!diaMm || diaMm <= 0) diaMm = Math.max(10, Math.round(Math.sqrt(wll / (1.75 * 0.0163))));
         thicknessMm = diaMm;
         linearMassKgPerM = 2 * 0.00425 * diaMm * diaMm;
@@ -174,7 +173,7 @@ export function getSlingPhysicalSpec(slingType = 'wire', wllT = 15.0, customDiaM
 }
 
 export class ElasticSlingEngine {
-    static getEN1492ColorSpec = getEN1492ColorSpec;
+    static getSlingColorSpec = getSlingColorSpec;
     static getSlingPhysicalSpec = getSlingPhysicalSpec;
     static calculateElongation(tT, lM, mType, dMm) {
         return new ElasticSlingEngine().calculateElongation(tT, lM, mType, dMm);
@@ -271,7 +270,7 @@ export class ElasticSlingEngine {
             severity: angleDeg < 30 ? 'CRITICAL' : (angleDeg < 45 ? 'WARNING' : 'SAFE'),
             verticalFactor: 1 / Math.max(0.05, Math.sin(angleDeg)),
             messageVi: angleDeg < 30
-                ? 'Góc cáp dưới 30°: nguy hiểm theo ASME, lực căng tăng rất mạnh.'
+                ? 'Góc cáp dưới 30°: lực căng tăng rất mạnh, không an toàn.'
                 : (angleDeg < 45 ? 'Góc cáp dưới 45°: cần xem xét giảm tải hoặc tăng khẩu độ.' : 'Góc cáp nằm trong vùng làm việc thông thường.')
         };
     }
@@ -325,12 +324,12 @@ export class ElasticSlingEngine {
     }
 
     /**
-     * Evaluates 4-leg static indeterminacy and diagonal skew load sharing per DNV-ST-N001.
+     * Evaluates 4-leg static indeterminacy and diagonal skew load sharing.
      * For a rigid payload, small length tolerances cause 2 diagonal legs to take 75% to 85% of load.
      *
      * @param {Array<number>} symmetricTensionsT Array of 4 idealized static tensions [T1, T2, T3, T4]
      * @param {boolean} isRigidPayload Whether cargo behaves as a rigid body (Container, Skid, Machine)
-     * @param {number} [skewFactor=1.35] DNV Skew Load Factor (typically 1.25 - 1.50)
+     * @param {number} [skewFactor=1.35] Skew Load Factor (typically 1.25 - 1.50)
      * @returns {Object} Realistic load sharing across 4 legs with diagonal overload warning
      */
     evaluateFourLegIndeterminacy(symmetricTensionsT, isRigidPayload = true, skewFactor = 1.35) {
@@ -351,11 +350,11 @@ export class ElasticSlingEngine {
 
         // Diagonal pair 1: Leg 0 (+X,+Z) and Leg 2 (-X,-Z)
         // Diagonal pair 2: Leg 1 (-X,+Z) and Leg 3 (+X,-Z)
-        // DNV-ST-N001 Rule: Assume Diagonal 1 carries the heavy share (SF * base) and Diagonal 2 carries the remainder
+        // Skew Rule: Assume Diagonal 1 carries the heavy share (SF * base) and Diagonal 2 carries the remainder
         const totalStaticT = symmetricTensionsT.reduce((a, b) => a + b, 0);
         const sf = Math.max(1.15, Math.min(1.50, Number(skewFactor) || 1.35));
 
-        // When load is at rest or zero tension, retain theoretical DNV-ST-N001 skew share (default ~67.5%)
+        // When load is at rest or zero tension, retain theoretical skew share (default ~67.5%)
         if (totalStaticT < 0.001) {
             const defaultSharePct = Math.round((sf / 2) * 1000) / 10;
             return {
@@ -363,7 +362,7 @@ export class ElasticSlingEngine {
                 skewFactor: sf,
                 heavyPairSharePct: defaultSharePct,
                 hasSkewRisk: defaultSharePct > 65.0,
-                skewDescriptionVi: `Theo chuẩn DNV-ST-N001: 2 nhánh đường chéo gánh ${defaultSharePct}% tổng tải trọng do tính chất siêu tĩnh của vật thể cứng.`
+                skewDescriptionVi: `Tham chiếu siêu tĩnh 4 nhánh: 2 nhánh đường chéo gánh ${defaultSharePct}% tổng tải trọng của vật thể cứng.`
             };
         }
 
@@ -392,13 +391,13 @@ export class ElasticSlingEngine {
             skewFactor: sf,
             heavyPairSharePct,
             hasSkewRisk: heavyPairSharePct > 65.0,
-            skewDescriptionVi: `Theo chuẩn DNV-ST-N001: 2 nhánh đường chéo gánh ${heavyPairSharePct}% tổng tải trọng do tính chất siêu tĩnh của vật thể cứng.`
+            skewDescriptionVi: `Tham chiếu siêu tĩnh 4 nhánh: 2 nhánh đường chéo gánh ${heavyPairSharePct}% tổng tải trọng của vật thể cứng.`
         };
     }
 
     /**
-     * Calculates shackle out-of-plane side loading de-rating according to ASME B30.26.
-     * Standard Crosby / Green Pin de-rating curve:
+     * Calculates shackle out-of-plane side loading de-rating (reference mechanics).
+     * Reference de-rating curve:
      *   Angle 0° - 5°: 100% of WLL
      *   Angle 5° - 45°: 70% of WLL
      *   Angle 45° - 90°: 50% of WLL
@@ -423,7 +422,7 @@ export class ElasticSlingEngine {
         } else if (angle <= 45.0) {
             derateFactor = 0.70;
             status = 'WARNING_SIDE_LOAD';
-            alertMessageVi = `Góc kéo xiên lệch mặt phẳng tai cẩu ${angle.toFixed(1)}°: Ma ní bị giảm tải xuống 70% WLL theo ASME B30.26.`;
+            alertMessageVi = `Góc kéo xiên lệch mặt phẳng tai cẩu ${angle.toFixed(1)}°: Ma ní bị giảm tải xuống 70% WLL theo quy tắc tham khảo.`;
         } else if (angle <= 90.0) {
             derateFactor = 0.50;
             status = 'CRITICAL_SIDE_LOAD';
@@ -432,7 +431,7 @@ export class ElasticSlingEngine {
             derateFactor = 0.00;
             isProhibited = true;
             status = 'PROHIBITED';
-            alertMessageVi = `NGHIÊM CẤM (ASME B30.26): Góc kéo lệch ${angle.toFixed(1)}° (> 90°). Ma ní bị uốn ngược, nghiêm cấm thao tác cẩu!`;
+            alertMessageVi = `CẢNH BÁO NGUY HIỂM: Góc kéo lệch ${angle.toFixed(1)}° (> 90°). Ma ní bị uốn ngược, tạm khóa thao tác cẩu!`;
         }
 
         const effectiveWllT = Math.round(wll * derateFactor * 100) / 100;

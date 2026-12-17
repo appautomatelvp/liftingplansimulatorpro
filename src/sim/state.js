@@ -91,15 +91,15 @@
             hangerSlingLength: 2.00, // cascaded / truss middle tier (even int)
             cableAdjustMode: false, // show Auto-balance after user edits cable params
             unitSystem: 'metric', // 'metric' (m, mm, kg, t) | 'imperial' (ft, in, lbs)
-            wllPerLeg: 16.0,
+            wllPerLeg: 12.0,
             // Scissors cut tool: click a sling in the 3D view to sever it at the hit point
             cutToolActive: false,
             gear: {
                 selection: [],
-                legs: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ lengthM: null, swlT: 16, diaMm: 22, massKg: null, sf: 5, mblT: 80, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
-                uppers: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ lengthM: null, swlT: 26, diaMm: 26, massKg: null, sf: 5, mblT: 130, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
-                hangers: [0, 1, 2, 3, 4, 5].map(() => ({ lengthM: null, swlT: 16, diaMm: 22, massKg: null, sf: 5, mblT: 80, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
-                shackles: [0, 1, 2, 3].map(() => ({ swlT: 26, massKg: null, pinMm: 38, jawMm: 54, sf: 6, mblT: 156 })),
+                legs: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ lengthM: null, swlT: 12, diaMm: 20, massKg: null, sf: 4, mblT: 48, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
+                uppers: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ lengthM: null, swlT: 25, diaMm: 30, massKg: null, sf: 4, mblT: 100, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
+                hangers: [0, 1, 2, 3, 4, 5].map(() => ({ lengthM: null, swlT: 12, diaMm: 20, massKg: null, sf: 4, mblT: 48, grade: 'chain_g80', broken: false, slingType: null, parts: 1 })),
+                shackles: [0, 1, 2, 3].map(() => ({ swlT: 25, massKg: null, pinMm: 38, jawMm: 54, sf: 6, mblT: 150 })),
                 beam: { swlT: 32, massT: null, lengthM: null, widthM: null, depthM: 0.24, sf: 4, mblT: 128 },
                 hook: { swlT: 40, massKg: 380, sf: 4, mblT: 160 },
                 members: {},
@@ -413,7 +413,7 @@
             if (txt && message) txt.textContent = message;
             if (pct) pct.textContent = Math.round(percent) + '%';
             if (stream) {
-                const lanes = ['sys://physics', 'xpbd-solver', 'rigging-catalog', 'asme-compliance', 'viewport'];
+                const lanes = ['sys://physics', 'xpbd-solver', 'rigging-catalog', 'safety-reference', 'viewport'];
                 const idx = Math.min(lanes.length - 1, Math.floor((percent / 100) * lanes.length));
                 stream.textContent = lanes.slice(0, idx + 1).join(' · ');
             }
@@ -488,7 +488,7 @@
                 }
             }
             if (typeof autoSizeGearForLoad === 'function') {
-                autoSizeGearForLoad(24, { betaWorstDeg: 40 });
+                autoSizeGearForLoad(24, { betaWorstDeg: 40, useDefaultPresetSwl: true });
             }
             const activateCard = (selector, attr, val) => {
                 document.querySelectorAll(selector).forEach(c => c.classList.toggle('active', c.dataset[attr] === val));

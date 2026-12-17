@@ -46,8 +46,8 @@ export function onPointerDown(e, rt, deps) {
         const status = document.getElementById('sim-status-text');
         if (status) {
             status.textContent = L(
-                'Scissors: move closer to a rope or chain until it flashes red, then click.',
-                'Kéo cắt: đưa gần cáp/xích đến khi nháy đỏ, rồi bấm.'
+                'Scissors: move closer to a rope or chain until it flashes red, then click (right-click to exit).',
+                'Kéo cắt: đưa gần cáp/xích đến khi nháy đỏ, rồi bấm (chuột phải để tắt).'
             );
         }
         e.preventDefault();
@@ -75,6 +75,9 @@ export function onPointerDown(e, rt, deps) {
     const forceSelect = e.detail === 2 || e.altKey;
     const gizmoHits = raycaster.intersectObjects(getInteractiveGizmos(deps), false);
     const wantGizmoDrag = !forceSelect && gizmoHits.length > 0;
+    rt.plainClickCandidate = (onCanvas && !forceSelect && !wantGizmoDrag && !e.shiftKey && !e.ctrlKey && !e.metaKey)
+        ? { x0: e.clientX, y0: e.clientY }
+        : null;
 
     if (forceSelect) {
         let gear = pickGearNearPointer(e.clientX, e.clientY, 48, rt, deps);

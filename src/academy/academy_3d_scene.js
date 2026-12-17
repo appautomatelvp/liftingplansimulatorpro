@@ -68,8 +68,8 @@ export function mountCenteredGlbWithCage(THREE, scene, camera, controls, modelRo
   scene.add(cageObj);
 
   if (!keepCamera) {
-    camera.position.set(Math.max(5.5, sz.x * 0.85), Math.max(3.5, sz.y * 1.45 + 2.0), Math.max(5.5, sz.x * 0.85));
-    controls.target.set(0, sz.y * 0.45, 0);
+    camera.position.set(Math.max(4.6, sz.x * 0.72), Math.max(2.9, sz.y * 1.25 + 1.45), Math.max(4.6, sz.x * 0.72));
+    controls.target.set(0, sz.y * 0.44, 0);
     controls.update();
   }
   return cageObj;

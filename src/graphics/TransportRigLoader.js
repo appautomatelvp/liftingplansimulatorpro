@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { decomposeTractorMeshes, decomposeTrailerMeshes } from './ConcaveGlbSubMeshSplitter.js';
+import { extractIntactWheelAssemblies, copyWheelMetadataToClone } from './WheelAssemblyIslandExtractor.js';
+import { sealVehicleSheetMetalAndGlass } from './SolidShellSealer.js';
+import { unifyGlbShaderSignatures } from './GlbShaderSignatureUnifier.js';
+import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
+import { optimizeAssetPolygonsAndCulling } from './InteriorPolygonPrunerAndCuller.js';
 
 const MAX_TRACTOR_CACHE = 4;
 const MAX_TRAILER_CACHE = 4;
@@ -24,7 +29,7 @@ export function disposeTransportObjectTree(root, { forceDisposeShared = false } 
     mats.forEach((m) => {
       if (!m) return;
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-        m[k]?.dispose?.();
+        if (m[k] && !m[k].userData?.isSharedNeutralTex) m[k].dispose?.();
       }
       m.dispose?.();
     });
@@ -41,7 +46,7 @@ function touchCache(map, maxEntries, url, scene) {
   }
 }
 
-function normalizeGroundedScene(rawScene, roleTag, deckY = 1.48) {
+export function normalizeTransportVehicleScene(rawScene, roleTag, deckY = 1.48) {
   const root = new THREE.Group();
   root.name = `Transport_${roleTag}_Root`;
   root.add(rawScene);
@@ -56,15 +61,20 @@ function normalizeGroundedScene(rawScene, roleTag, deckY = 1.48) {
     if (tmpBox.min.y < minY) minY = tmpBox.min.y;
   });
   if (Number.isFinite(minY)) rawScene.position.y -= minY;
+  root.updateMatrixWorld(true);
+  extractIntactWheelAssemblies(THREE, root);
   if (roleTag === 'tractor') decomposeTractorMeshes(THREE, rawScene);
   else if (roleTag === 'trailer') decomposeTrailerMeshes(THREE, rawScene, deckY);
+  sealVehicleSheetMetalAndGlass(THREE, root);
+  optimizeAssetPolygonsAndCulling(THREE, root, { roleTag });
+  unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials: true });
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     const bb = obj.geometry?.boundingBox;
     if (bb) bb.getSize(sz);
     const maxDim = bb ? Math.max(sz.x, sz.y, sz.z) : 1.0;
-    obj.castShadow = maxDim >= 1.2;
+    obj.castShadow = maxDim >= 1.2 && obj.castShadow !== false;
     obj.receiveShadow = true;
     obj.userData.isTransportVehicle = true;
     obj.userData.isSharedTransportCache = true;
@@ -81,21 +91,30 @@ export async function loadTransportVehicleGlb(url, kind = 'trailer', deckY = 1.4
   if (cacheMap.has(url)) {
     const cached = cacheMap.get(url);
     touchCache(cacheMap, maxEntries, url, cached);
-    return cached.clone(true);
+    return copyWheelMetadataToClone(cached, cached.clone(true));
   }
 
   let pending = _inflight.get(url);
   if (!pending) {
+    emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'decode' });
     pending = _loader.loadAsync(url).then((gltf) => {
-      const normalized = normalizeGroundedScene(gltf.scene, kind, deckY);
+      emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 62 });
+      const normalized = normalizeTransportVehicleScene(gltf.scene, kind, deckY);
       touchCache(cacheMap, maxEntries, url, normalized);
       return normalized;
-    }).finally(() => _inflight.delete(url));
+    }).finally(() => {
+      _inflight.delete(url);
+      emitLoadingSignal('finish');
+    });
     _inflight.set(url, pending);
   }
 
   const proto = await pending;
-  return proto.clone(true);
+  return copyWheelMetadataToClone(proto, proto.clone(true));
+}
+
+export function isTransportRigLoadInFlight() {
+  return _inflight.size > 0;
 }
 
 export function clearTransportRigCaches() {

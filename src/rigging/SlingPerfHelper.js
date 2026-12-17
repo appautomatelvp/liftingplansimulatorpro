@@ -49,8 +49,15 @@ export function tryReuseSettledSlackRope(slingObj, A, B, L, cargoKey, isIdle) {
     slingObj._settledFrames = 0;
     return null;
   }
-  if ((slingObj._settledFrames || 0) >= 8) {
-    return slingObj._settledPts;
+  if ((slingObj._settledFrames || 0) >= 8 && slingObj._settledPts?.length) {
+    const out = slingObj._settledWorkPts || (slingObj._settledWorkPts = []);
+    const src = slingObj._settledPts;
+    for (let i = 0; i < src.length; i++) {
+      if (out[i]) out[i].copy(src[i]);
+      else out[i] = src[i].clone();
+    }
+    out.length = src.length;
+    return out;
   }
   return null;
 }
@@ -80,7 +87,12 @@ export function recordSolvedSlackRope(slingObj, A, B, L, cargoKey, pts, isIdle) 
   else slingObj._settledB.copy(B);
   slingObj._settledLen = L;
   slingObj._settledCargoKey = cargoKey;
-  slingObj._settledPts = pts;
+  const snap = slingObj._settledPts || (slingObj._settledPts = []);
+  for (let i = 0; i < pts.length; i++) {
+    if (snap[i]) snap[i].copy(pts[i]);
+    else snap[i] = pts[i].clone();
+  }
+  snap.length = pts.length;
   return pts;
 }
 
@@ -118,7 +130,7 @@ export function writeChainLinkInstanceMatrix(THREE, instances, idx, p0, p1, t, z
 export function computeWebSlingVisualSize(diaMm) {
   const d = Math.max(25, Number(diaMm) || 60);
   const rawM = d / 1000;
-  // Keep 1:1 scale up to 60mm (EN 1492-1 2T = 60mm), then use multi-ply taper up to ~115mm
+  // Keep 1:1 scale up to 60mm (2T webbing width = 60mm), then use multi-ply taper up to ~115mm
   // so 10T+ heavy straps (300mm nominal) stay sleek inside shackles rather than 30cm planks.
   const widthM = d <= 60
     ? Math.max(0.030, rawM)
@@ -133,7 +145,7 @@ export function computeWebSlingVisualSize(diaMm) {
 /**
  * Updates a tubular or flat-web sling segment transform in place without per-segment allocations.
  */
-export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overlapLen, dia, actualTension, wllNow, index, totalCount, bodyK) {
+export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overlapLen, dia, actualTension, wllNow, index, totalCount, bodyK, bishopNormal = null) {
   ensureScratch(THREE);
   _scratchV0.subVectors(p1, p0);
   _scratchPos.copy(p0).lerp(p1, 0.5);
@@ -153,7 +165,19 @@ export function applySlingSegmentTransform(THREE, seg, p0, p1, upY, look, overla
     return;
   }
 
-  seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+  if (bishopNormal && bishopNormal.isVector3 && bishopNormal.lengthSq() > 1e-8) {
+    _scratchX.copy(bishopNormal).addScaledVector(_scratchV0, -bishopNormal.dot(_scratchV0));
+    if (_scratchX.lengthSq() > 1e-8) {
+      _scratchX.normalize();
+      _scratchZ.crossVectors(_scratchX, _scratchV0).normalize();
+      _scratchBasis.makeBasis(_scratchX, _scratchV0, _scratchZ);
+      seg.quaternion.setFromRotationMatrix(_scratchBasis);
+    } else {
+      seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+    }
+  } else {
+    seg.quaternion.setFromUnitVectors(upY, _scratchV0);
+  }
   if (look === 'round_sling') {
     const tensionRatio = Math.max(0, Math.min(1, actualTension / Math.max(1, wllNow)));
     const pinSquash = (index === 0 || index === totalCount - 1) ? 0.35 : ((index === 1 || index === totalCount - 2) ? 0.18 : 0);

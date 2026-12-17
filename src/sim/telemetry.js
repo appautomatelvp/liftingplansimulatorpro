@@ -109,6 +109,7 @@
 
             sling3DPool.forEach(s => {
                 s.group.visible = false;
+                s.group.matrixWorldAutoUpdate = false;
                 if (s.pickers) s.pickers.forEach(p => { p.visible = false; });
             });
 
@@ -122,6 +123,9 @@
             };
 
             applyBeamVisuals();
+            hookAssemblyGroup?.updateWorldMatrix?.(true, false);
+            cargoRootGroup?.updateWorldMatrix?.(true, false);
+            spreaderRootGroup?.updateWorldMatrix?.(true, false);
             if (phy.cables && phy.cables.length) {
                 let poolIdx = 0;
                 phy.cables.forEach((c) => {
@@ -206,19 +210,15 @@
                     });
                 }
             }
-            // Align shackles every frame normally; every other frame when FPS is low
+            // Align shackles every frame so placeLiftPoints (poseLock) never causes 30 Hz ping-pong at perfLevel === 0
+            alignLinkedHardware(rigNow, masterLinkWorld);
             const perfLevel = (state.renderPerf && state.renderPerf.level != null) ? state.renderPerf.level : 2;
-            if (!updateSceneAndTelemetry._alignTick) updateSceneAndTelemetry._alignTick = 0;
-            updateSceneAndTelemetry._alignTick++;
-            if (perfLevel >= 1 || (updateSceneAndTelemetry._alignTick % 2 === 0)) {
-                alignLinkedHardware(rigNow, masterLinkWorld);
-            }
             // DOM / fit-marks: ~12 Hz; selection rings still track camera when needed
             const nowUi = (typeof performance !== 'undefined') ? performance.now() : Date.now();
             const lastUi = updateSceneAndTelemetry._lastUiMs || 0;
             const uiInterval = perfLevel < 1 ? 120 : 80;
             const doUi = (nowUi - lastUi) >= uiInterval;
-            if (doUi) {
+            if (doUi && !state.demoActive) {
                 updateSceneAndTelemetry._lastUiMs = nowUi;
                 refreshFitMarks();
                 updateGearSelectionRings();
@@ -305,7 +305,11 @@
 
             const nowTel = (typeof performance !== 'undefined') ? performance.now() : Date.now();
             const lastTel = updateSceneAndTelemetry._lastTelMs || 0;
-            if ((nowTel - lastTel) >= 80) {
+            if (state.demoActive) {
+                const showCogDemo = Boolean(state.displayOptions?.showCoG);
+                if (cogIndicatorGroup) cogIndicatorGroup.visible = showCogDemo;
+                if (plumbLineMesh) plumbLineMesh.visible = showCogDemo;
+            } else if ((nowTel - lastTel) >= 80) {
                 updateSceneAndTelemetry._lastTelMs = nowTel;
                 updateUITelemetry(hwWorldPos, masterLinkWorld, rigNow);
             }
@@ -495,10 +499,18 @@
                         rainValLive.textContent = `${rainMm.toFixed(0)} mm/h · ${rainLabel}`;
                     }
                 }
+                const longSpanHazard = (typeof CAE !== 'undefined' && CAE.evaluateLongContainerRiggingHazard)
+                    ? CAE.evaluateLongContainerRiggingHazard({
+                        cargoType: state.cargoType, isoCode: state.isoCode, lengthM: state.L,
+                        grossWeightT: state.weight, tareWeightT: CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType)?.tareT,
+                        cargoInteriorMode: state.cargoInteriorMode, oogHasCargo: state.oogHasCargo, beamType: state.beamType
+                    })
+                    : { violated: false };
                 let risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
                     ? RIG.evaluateSafetyRiskScore({ anyBroken, craneOverloadPct: phy.craneUtilPct || 0, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
                     : (anyBroken || (phy.craneUtilPct || 0) > 100 ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
                 if (legPct > 100 || (phy.damagePct || 0) >= 25) risk = Math.max(risk, 85);
+                if (longSpanHazard.violated) risk = Math.max(risk, 92);
                 const riskEl = document.getElementById('hud-risk');
                 const riskBar = document.getElementById('hud-riskbar');
                 riskBar.style.width = risk.toFixed(0) + '%';
@@ -532,6 +544,13 @@
             const led = document.getElementById('status-led');
             const advice = document.getElementById('eng-advice');
 
+            const longSpanWarn = (typeof CAE !== 'undefined' && CAE.evaluateLongContainerRiggingHazard)
+                ? CAE.evaluateLongContainerRiggingHazard({
+                    cargoType: state.cargoType, isoCode: state.isoCode, lengthM: state.L,
+                    grossWeightT: state.weight, tareWeightT: CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType)?.tareT,
+                    cargoInteriorMode: state.cargoInteriorMode, oogHasCargo: state.oogHasCargo, beamType: state.beamType
+                })
+                : { violated: false };
             if (anyBroken) {
                 badge.textContent = L('ROPE PARTED', 'CÁP ĐÃ ĐỨT');
                 badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
@@ -556,13 +575,18 @@
                 advice.textContent = hookOver
                     ? L(`Hook load exceeds the hook SWL of ${state.gear.hook.swlT} t. Double-click the hook to edit the SWL, or reduce the cargo weight.`, `Tải móc vượt SWL móc ${state.gear.hook.swlT} t. Nhấp đúp vào móc để nhập lại SWL hoặc giảm khối lượng hàng.`)
                     : L(`The combined leg force exceeds the beam SWL of ${state.gear.beam.swlT} t. Double-click the beam to edit it.`, `Tổng lực nhánh vượt SWL dầm ${state.gear.beam.swlT} t. Nhấp đúp vào dầm để sửa thông số.`);
+            } else if (longSpanWarn.violated) {
+                badge.textContent = L('40FT+ CONTAINER HAZARD', 'NGUY CƠ GÃY CÔNG 40FT+');
+                badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
+                led.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]';
+                advice.textContent = L(longSpanWarn.detailEn, longSpanWarn.detailVi);
             } else if ((vertAng > 60 || horizAng < 30) && !allSlack) {
-                badge.textContent = L('CRITICAL / VIOLATION', 'VI PHẠM ASME B30.9');
+                badge.textContent = L('CRITICAL / VIOLATION', 'NGUY HIỂM GÓC THẤP');
                 badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
                 led.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]';
                 advice.textContent = L(
-                    'Error: Horizontal sling angle is less than 30 degrees. Operation prohibited under ASME B30.9. Solutions: A) Increase sling leg length to reach α ≥ 60°; B) Use a Spreader Bar or Lifting Beam.',
-                    'Lỗi: Góc nâng ngang cáp < 30° (LAF ≥ 2.0). Nghiêm cấm nâng cẩu theo ASME B30.9 & OSHA! Giải pháp: A) Tăng chiều dài cáp để đạt α ≥ 60°; B) Sử dụng Dầm gánh Spreader Bar.'
+                    'Error: Horizontal sling angle is less than 30 degrees. Tension exceeds 200% static share. Solutions: A) Increase sling leg length to reach α ≥ 60°; B) Use a Spreader Bar or Lifting Beam.',
+                    'Lỗi: Góc nâng ngang cáp < 30° (LAF ≥ 2.0) làm lực căng tăng vọt nguy hiểm! Giải pháp: A) Tăng chiều dài cáp để đạt α ≥ 60°; B) Sử dụng Dầm gánh Spreader Bar.'
                 );
             } else if (horizAng < 45 && !allSlack) {
                 badge.textContent = L('WARNING: LOW ANGLE', 'CẢNH BÁO GÓC THẤP');
@@ -833,10 +857,10 @@
                         + (rg.topology ? ` · ${rg.topology}` : '')
                         + (rg.minAngleDeg != null ? ` · α<sub>min</sub> ${rg.minAngleDeg.toFixed(0)}°` : '');
                 }
-                const dnvEl = document.getElementById('v-rig-dnv');
-                if (dnvEl) {
-                    dnvEl.textContent = rg.dnvNotice || '';
-                    dnvEl.classList.toggle('hidden', !rg.dnvNotice);
+                const skewNoticeEl = document.getElementById('v-rig-skew');
+                if (skewNoticeEl) {
+                    skewNoticeEl.textContent = rg.skewNotice || '';
+                    skewNoticeEl.classList.toggle('hidden', !rg.skewNotice);
                 }
                 if (rg.sirenActive || (rigUI && rigUI.getState().sirenActive)) {
                     if (typeof simAudio !== 'undefined' && simAudio.playAlarmChirp && !(phy._alarmChirpCool > 0)) {
@@ -873,11 +897,11 @@
             const matType = state.slingMaterialType || 'wire';
             const isRigid = state.isRigidPayload !== false;
             const legTens = (phy.legTensions && phy.legTensions.length === 4) ? phy.legTensions : [0, 0, 0, 0];
-            const dnvMeta = phy.rigging && phy.rigging.dnvMeta;
-            const dnvShares = phy.rigging && Array.isArray(phy.rigging.dnvShares) && phy.rigging.dnvShares.length === 4 ? phy.rigging.dnvShares : null;
-            const skew = dnvMeta
-                ? { heavyPairSharePct: dnvMeta.heavyPairSharePct, hasSkewRisk: dnvMeta.hasSkewRisk, sklUsed: dnvMeta.sklUsed }
-                : (dnvShares
+            const skewMeta = phy.rigging && phy.rigging.skewMeta;
+            const skewShares = phy.rigging && Array.isArray(phy.rigging.skewShares) && phy.rigging.skewShares.length === 4 ? phy.rigging.skewShares : null;
+            const skew = skewMeta
+                ? { heavyPairSharePct: skewMeta.heavyPairSharePct, hasSkewRisk: skewMeta.hasSkewRisk, sklUsed: skewMeta.sklUsed }
+                : (skewShares
                     ? { heavyPairSharePct: 100.0, hasSkewRisk: isRigid }
                     : elasticSlingEngine.evaluateFourLegIndeterminacy(legTens, isRigid));
 
@@ -945,6 +969,7 @@
                 });
             }
         }
+        if (typeof window !== 'undefined') window.updateSceneAndTelemetry = updateSceneAndTelemetry;
 
         const _projTmpVec = new THREE.Vector3();
         function _setElemPosCached(domElem, xPx, yPx, opacityStr) {

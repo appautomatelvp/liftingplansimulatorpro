@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * UNITS & CONSTANTS (Units.js)
- * Standards: ASME B30.9, ASME B30.26, DNV-ST-N001, EN 13155
+ * Reference: Universal SI mechanics & material constants
  * ============================================================================
  */
 
@@ -34,7 +34,7 @@ export const MATERIAL_DAMPING = {
     GROMMET: 0.04
 };
 
-// Safety Factors (ASME B30.9 / DNV-ST-N001)
+// Safety Factors (Engineering Mechanics Reference)
 export const SAFETY_FACTOR = {
     WIRE_ROPE_SLING: 5.0,
     ALLOY_STEEL_CHAIN: 4.0,

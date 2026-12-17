@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+  <defs><linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1220"/><stop offset="100%" stop-color="#060a12"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#bg5)"/>
+  <!-- 8-fall crane ropes -->
+  <path d="M180 6 V68 M194 6 V68 M210 6 V68 M224 6 V68 M256 6 V68 M270 6 V68 M286 6 V68 M300 6 V68" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Headblock & Telescopic Spreader -->
+  <rect x="172" y="64" width="136" height="28" rx="3" fill="#eab308" stroke="#fef08a" stroke-width="1.2"/>
+  <rect x="88" y="96" width="304" height="26" rx="4" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+  <rect x="86" y="122" width="14" height="20" fill="#ef4444"/><rect x="380" y="122" width="14" height="20" fill="#ef4444"/>
+  <!-- 40ft Container -->
+  <polygon points="88,144 372,144 396,130 112,130" fill="#0369a1" stroke="#38bdf8" stroke-width="1.2"/>
+  <rect x="88" y="144" width="284" height="92" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.3"/>
+  <polygon points="372,144 396,130 396,222 372,236" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+  <circle cx="96" cy="146" r="4" fill="#10b981"/><circle cx="364" cy="146" r="4" fill="#10b981"/>
+  <text x="16" y="282" fill="#94a3b8" font-family="monospace" font-size="11" font-weight="700">40FT TELESCOPIC STS SPREADER · TWISTLOCK · 30.0T</text>
+</svg>

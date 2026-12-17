@@ -1,11 +1,4 @@
-/**
- * ============================================================================
- * HYPER-REALISTIC SCENE RENDERER & EFFECT COMPOSER (SceneRenderer.js)
- * Architecture: AAA Photorealism & Real-Time CAE Industrial Post-Processing
- * Three.js Version: r170+ (EffectComposer, GTAOPass, UnrealBloomPass, OutputPass, SMAA)
- * ============================================================================
- */
-
+// @purpose: Bộ dựng cảnh 3D & EffectComposer HDR (GTAOPass, Selective UnrealBloomPass >= 0.92, SMAAPass, Tight-Focus Shadow 2048 & bộ khóa độ nét >= 40 FPS)
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -21,19 +14,28 @@ import { createAdaptiveDprController } from './StudioLightingRig.js';
 import { createAdaptivePerfGovernor, disposeObject3D } from './PerformanceOptimizer.js';
 import { createShadowFreezeController, detectGpuHardwareProfile } from './ShadowFreezeAndGpuProfile.js';
 import { syncCameraProjectionSize } from './OrthoCameraBridge.js';
+import {
+    collectInvisibleGizmoMaskTargets,
+    createAaaFrameBudgetAndSharpnessGovernor,
+    resolveAaa40FpsBootProfile,
+    resolveSharpnessLockedDpr
+} from './AaaFrameBudgetAndSharpnessGovernor.js';
+import { configureIndustrialGtaoPass } from './TightFocusShadowAndGtaoRig.js';
+import { resolveNative1080pPixelBudgetDpr, createNative1080p58FpsPacer } from './Native1080p60FpsBudgetHelper.js';
+import { isTransportRigLoadInFlight } from './TransportRigLoader.js';
 
 export { disposeObject3D };
 
 export const QUALITY_TIERS = {
     ultra: {
         id: 'ultra', name: 'Ultra (AAA Photoreal)', shadowMapSize: 4096, shadowType: 'soft',
-        aoEnabled: true, aoType: 'gtao', bloomEnabled: true, smaaEnabled: true, msaaSamples: 4, maxDPR: 2.0
+        aoEnabled: true, aoType: 'gtao', bloomEnabled: true, smaaEnabled: true, msaaSamples: 2, maxDPR: 1.5
     },
-    // Default interactive tier — crisp adaptive DPR up to 1.5x + native MSAA
+    // v9.2 Default AAA >= 40 FPS tier — GTAO + 2048 Tight-Focus Sun Shadows + Selective Bloom + DPR >= 1.0 on iGPU & dGPU
     high: {
-        id: 'high', name: 'High (1080p / Cân bằng)', shadowMapSize: 4096, shadowType: 'pcf',
-        aoEnabled: false, aoType: 'gtao', bloomEnabled: false, smaaEnabled: false,
-        antialias: true, msaaSamples: 0, maxDPR: 1.5, bypassComposer: true
+        id: 'high', name: 'High (1080p AAA / >= 40 FPS)', shadowMapSize: 4096, shadowType: 'soft',
+        aoEnabled: true, aoType: 'gtao', bloomEnabled: true, smaaEnabled: true,
+        antialias: true, msaaSamples: 0, maxDPR: 1.5, bypassComposer: false
     },
     studio: {
         id: 'studio', name: 'CAD / Industrial Studio (Sắc Nét)', shadowMapSize: 2048, shadowType: 'pcf',
@@ -68,18 +70,22 @@ export class SceneRenderer {
         // 2. Initialize PBR Engine & Environment Manager
         this.pbrFactory = new PBRMaterialFactory(this.renderer);
         this.envManager = new EnvironmentManager(this.scene, this.renderer);
-        // Align shadow map with selected quality tier (cap iGPU/software GPUs for cool laptop operation)
         if (this.envManager.sunLight) {
             const q0 = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
-            const cappedShadow = this.gpuProfile?.isSoftware
-                ? 512
-                : (this.currentQuality === 'ultra'
-                    ? q0.shadowMapSize
-                    : Math.min(q0.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q0.shadowMapSize));
+            this.envManager.sunLight.userData.isSoftwareShadow = Boolean(this.gpuProfile?.isSoftware);
+            const cappedShadow = this.gpuProfile?.isSoftware ? 512 : (this.currentQuality === 'ultra' ? q0.shadowMapSize : 2048);
             this.envManager.sunLight.shadow.mapSize.set(cappedShadow, cappedShadow);
         }
-        this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager });
-        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager });
+        this.perfGovernor = createAdaptivePerfGovernor({ renderer: this.renderer, envManager: this.envManager, targetFps: 38, recoverFps: 46 });
+        this.shadowFreeze = createShadowFreezeController({ renderer: this.renderer, envManager: this.envManager, isIntegrated: Boolean(this.gpuProfile?.isIntegrated) });
+        this.aaaGovernor = createAaaFrameBudgetAndSharpnessGovernor({
+            renderer: this.renderer, scene: this.scene, gpuProfile: this.gpuProfile,
+            getAoPass: () => this.aoPass,
+            getViewportSize: () => ({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight }),
+            getDevicePixelRatio: () => resolveNative1080pPixelBudgetDpr({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight, requestedDpr: window.devicePixelRatio || 1, isSoftware: Boolean(this.gpuProfile?.isSoftware) })
+        });
+        this._gizmoSig = '';
+        this._gizmoNodes = [];
 
         // 3. Initialize Post-Processing EffectComposer
         this.composer = null;
@@ -88,7 +94,7 @@ export class SceneRenderer {
         this.bloomPass = null;
         this.outputPass = null;
         this.smaaPass = null;
-
+        this.fps58Pacer = createNative1080p58FpsPacer();
         this.initComposer();
     }
 
@@ -116,17 +122,14 @@ export class SceneRenderer {
         this._isTabletTouch = isTabletTouch;
         this.gpuProfile = detectGpuHardwareProfile(this.renderer);
         if (this.gpuProfile.isSoftware && typeof document !== 'undefined') document.body?.classList?.add('software-webgl');
-        const effMaxDpr = this.gpuProfile.isSoftware
-            ? 0.5
-            : (this.currentQuality === 'ultra'
-                ? (quality.maxDPR || 2.0)
-                : Math.min(quality.maxDPR || 1.5, this.gpuProfile.recommendedMaxDpr || 1.5));
+        const isSw = Boolean(this.gpuProfile.isSoftware);
+        const lockedDpr = resolveNative1080pPixelBudgetDpr({ width, height, requestedDpr: resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: Math.min(1.5, quality.maxDPR || 1.5) }), isSoftware: isSw });
         this.dprController = createAdaptiveDprController({
-            minDpr: Math.min(1.0, effMaxDpr), maxDpr: effMaxDpr,
-            devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch
+            minDpr: isSw ? 0.5 : 1.0, maxDpr: isSw ? 0.5 : Math.min(1.5, quality.maxDPR || 1.5),
+            devicePixelRatio: window.devicePixelRatio || 1, isTablet: isTabletTouch, targetFps: 38, recoverFps: 46, windowFrames: 90
         });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(this.dprController.getCurrentDpr());
+        this.renderer.setPixelRatio(lockedDpr);
 
         // Color Management & Tone Mapping (Three.js r152+)
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -157,53 +160,45 @@ export class SceneRenderer {
         const height = this.container.clientHeight || window.innerHeight;
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
 
-        if (quality.bypassComposer) {
+        const bootAaa = resolveAaa40FpsBootProfile(this.gpuProfile, typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1);
+        if (quality.bypassComposer || bootAaa.isSoftware) {
             this.composer = null;
+            this.aoPass = null;
+            this.bloomPass = null;
             return;
         }
 
-        // 16-bit Half-Float HDR RenderTarget with optional MSAA
-        const renderTarget = new THREE.WebGLRenderTarget(width, height, {
-            type: THREE.HalfFloatType,
-            format: THREE.RGBAFormat,
-            colorSpace: THREE.LinearSRGBColorSpace,
-            samples: quality.msaaSamples || 0,
-            depthBuffer: true
+        const pr = this.renderer.getPixelRatio();
+        const rtW = Math.max(1, Math.round(width * pr));
+        const rtH = Math.max(1, Math.round(height * pr));
+        const renderTarget = new THREE.WebGLRenderTarget(rtW, rtH, {
+            type: THREE.HalfFloatType, format: THREE.RGBAFormat, colorSpace: THREE.LinearSRGBColorSpace,
+            samples: quality.msaaSamples || bootAaa.msaaSamples || 0, depthBuffer: true
         });
-
         this.composer = new EffectComposer(this.renderer, renderTarget);
-
-        // Pass 1: RenderPass (Base Scene in Linear HDR)
+        this.composer.setPixelRatio(pr);
+        this.composer.setSize(width, height);
         this.renderPass = new RenderPass(this.scene, this.camera);
         this.composer.addPass(this.renderPass);
 
-        // Pass 2: Ambient Occlusion Pass (GTAO or SSAO)
         if (quality.aoEnabled) {
+            const aoScale = bootAaa.isIntegrated ? Math.min(0.50, this.aaaGovernor?.getState?.().aoScale || bootAaa.aoBaseScale) : (this.aaaGovernor?.getState?.().aoScale || bootAaa.aoBaseScale);
             try {
                 this.aoPass = new GTAOPass(this.scene, this.camera, width, height);
-                this.aoPass.blendIntensity = 0.42;
-                if (typeof this.aoPass.updateGtaoMaterial === 'function') {
-                    this.aoPass.updateGtaoMaterial({ radius: 1.4, distanceExponent: 1.5, thickness: 1.0 });
-                }
-                this.composer.addPass(this.aoPass);
             } catch (err) {
                 console.warn('[SceneRenderer] GTAOPass fallback to SSAOPass:', err);
                 this.aoPass = new SSAOPass(this.scene, this.camera, width, height);
-                this.aoPass.kernelRadius = 1.2;
-                this.aoPass.minDistance = 0.005;
-                this.aoPass.maxDistance = 0.15;
-                this.composer.addPass(this.aoPass);
             }
+            this.composer.addPass(this.aoPass);
+            configureIndustrialGtaoPass(this.aoPass, { THREE, width, height, aoScale, temporalHalfRate: Boolean(bootAaa.isIntegrated) });
         }
 
-        // Pass 3: UnrealBloomPass (HDR Glare for crane floodlights and reflections)
         if (quality.bloomEnabled) {
-            // High threshold (1.05) ensures only true HDR emitters and hot reflections bloom
             this.bloomPass = new UnrealBloomPass(
-                new THREE.Vector2(width, height),
-                0.22,  // strength
-                0.38,  // radius
-                1.05   // threshold (> 1.0 for true HDR highlights only)
+                new THREE.Vector2(Math.max(128, Math.round(rtW * 0.5)), Math.max(128, Math.round(rtH * 0.5))),
+                bootAaa.bloomStrength,
+                bootAaa.bloomRadius,
+                bootAaa.bloomThreshold
             );
             this.composer.addPass(this.bloomPass);
         }
@@ -212,11 +207,12 @@ export class SceneRenderer {
         this.outputPass = new OutputPass();
         this.composer.addPass(this.outputPass);
 
-        // Pass 5: SMAAPass (Subpixel Morphological Anti-Aliasing for thin cables)
-        if (quality.smaaEnabled) {
-            const pixelRatio = this.renderer.getPixelRatio();
-            this.smaaPass = new SMAAPass(width * pixelRatio, height * pixelRatio);
+        // Pass 5: SMAAPass runs at physical device pixels after OutputPass on both iGPU and dGPU
+        if (quality.smaaEnabled && bootAaa.smaaEnabled) {
+            this.smaaPass = new SMAAPass(rtW, rtH);
             this.composer.addPass(this.smaaPass);
+        } else {
+            this.smaaPass = null;
         }
     }
 
@@ -232,21 +228,29 @@ export class SceneRenderer {
             this.envManager.syncFrameAtmosphere(dt);
         }
         if (this.dprController && !force) {
-            const sample = this.dprController.sampleFrame(dt);
-            if (sample.changed) this.renderer.setPixelRatio(sample.dpr);
-            this.perfGovernor?.onBeforeRender(dt);
+            this.aaaGovernor?.sampleFrame(dt);
             if (dt > 0.001 && typeof window !== 'undefined' && window.SafeLiftGraphics?.reportFrameFps) {
                 const gRes = window.SafeLiftGraphics.reportFrameFps(1 / dt, dt);
                 if (gRes?.downgraded && gRes.tier !== this.currentQuality) this.setQuality(gRes.tier);
             }
         }
-        if (this.shadowFreeze) {
-            if (force) this.shadowFreeze.invalidate(1);
-            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy } : null);
-        }
         const quality = QUALITY_TIERS[this.currentQuality] || QUALITY_TIERS.high;
+        const midFleetLoad = !force && !state?.demoActive && isTransportRigLoadInFlight();
+        if (this.shadowFreeze) {
+            if (force) {
+                this.shadowFreeze.invalidate(1);
+                if (this.aoPass) { this.aoPass._forceFullBake = true; if (quality.aoEnabled) this.aoPass.enabled = true; }
+            }
+            const pace = this.fps58Pacer ? this.fps58Pacer.sampleFrame(dt) : null;
+            if (!force && this.aoPass && !state?.demoActive) {
+                if (pace?.ecoBypassAo || midFleetLoad) this.aoPass.enabled = false;
+                else if (pace && !pace.pacingActive && quality.aoEnabled) this.aoPass.enabled = true;
+            }
+            this._ecoBypassComposer = false;
+            this.shadowFreeze.onBeforeRender(state && phy ? { state, phy, shadowStride: pace?.shadowStride } : null);
+        }
         const useComposer = Boolean(this.composer && !quality.bypassComposer);
-        const needGizmoMask = Boolean(useComposer && quality.aoEnabled);
+        const needGizmoMask = Boolean(useComposer && quality.aoEnabled && (!this.aoPass || this.aoPass.enabled !== false));
 
         if (needGizmoMask) this.isolateNonPhysicalGizmos(true);
 
@@ -259,24 +263,30 @@ export class SceneRenderer {
         if (needGizmoMask) this.isolateNonPhysicalGizmos(false);
     }
 
-    /**
-     * Hides invisible interaction hit-spheres (e.g. hook grabSphere, hookPick)
-     * during normal/depth pass so they don't produce dark floating shadows.
-     */
     isolateNonPhysicalGizmos(maskOut) {
-        this.scene.traverse(node => {
-            if (node.isMesh && node.material) {
-                const mat = Array.isArray(node.material) ? node.material[0] : node.material;
-                if (mat && (mat.visible === false || (mat.transparent && mat.opacity === 0))) {
-                    if (maskOut) {
-                        node.userData._prevVisible = node.visible;
-                        node.visible = false;
-                    } else if (node.userData._prevVisible !== undefined) {
-                        node.visible = node.userData._prevVisible;
-                    }
-                }
+        if (maskOut) {
+            const sig = `${this.scene?.children?.length || 0}`;
+            if (this._gizmoNodes.length === 0 || (sig !== this._gizmoSig && (this._gizmoRefreshCooldown || 0) <= 0)) {
+                this._gizmoSig = sig;
+                this._gizmoRefreshCooldown = 30;
+                this._gizmoNodes = collectInvisibleGizmoMaskTargets(this.scene);
+            } else if ((this._gizmoRefreshCooldown || 0) > 0) {
+                this._gizmoRefreshCooldown -= 1;
             }
-        });
+        }
+        for (let i = 0; i < this._gizmoNodes.length; i++) {
+            const node = this._gizmoNodes[i];
+            if (maskOut) { node.userData._prevVisible = node.visible; node.visible = false; }
+            else if (node.userData._prevVisible !== undefined) node.visible = node.userData._prevVisible;
+        }
+    }
+
+    requestWakeRender(frames = 2) {
+        this.shadowFreeze?.invalidate?.(frames);
+        this._gizmoSig = '';
+        this._gizmoRefreshCooldown = 0;
+        if (this.aoPass) this.aoPass._forceFullBake = true;
+        if (typeof window !== 'undefined') window.__SAFELIFT_IDLE_GOVERNOR__?.wake?.();
     }
 
     setCamera(nextCamera) {
@@ -296,10 +306,9 @@ export class SceneRenderer {
 
         if (this.composer) {
             this.composer.setSize(width, height);
+            this.aaaGovernor?.resizeAoBuffer?.();
             const pr = this.renderer.getPixelRatio();
-            if (this.smaaPass) {
-                this.smaaPass.setSize(width * pr, height * pr);
-            }
+            if (this.smaaPass) this.smaaPass.setSize(width * pr, height * pr);
         }
     }
 
@@ -311,14 +320,14 @@ export class SceneRenderer {
         this.currentQuality = qualityKey;
         const q = QUALITY_TIERS[qualityKey];
 
-        const capDpr = this.gpuProfile?.isSoftware ? 0.5 : (qualityKey === 'ultra' ? q.maxDPR : Math.min(q.maxDPR, this.gpuProfile?.recommendedMaxDpr || q.maxDPR));
-        const nextDpr = this.dprController
-            ? this.dprController.setBounds({ minDpr: Math.min(1.0, capDpr), maxDpr: capDpr, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch })
-            : Math.min(window.devicePixelRatio || 1, capDpr);
+        const isSw = Boolean(this.gpuProfile?.isSoftware);
+        const capDpr = isSw ? 0.5 : Math.min(1.5, q.maxDPR || 1.5);
+        const nextDpr = resolveNative1080pPixelBudgetDpr({ width: this.container.clientWidth || window.innerWidth, height: this.container.clientHeight || window.innerHeight, requestedDpr: resolveSharpnessLockedDpr({ devicePixelRatio: window.devicePixelRatio || 1, isSoftware: isSw, minDpr: 1.0, maxDpr: capDpr }), isSoftware: isSw });
+        this.dprController?.setBounds({ minDpr: isSw ? 0.5 : 1.0, maxDpr: capDpr, devicePixelRatio: window.devicePixelRatio || 1, isTablet: this._isTabletTouch });
         this.renderer.setPixelRatio(nextDpr);
         this.applyShadowType(q.shadowType || 'pcf');
         if (this.envManager && this.envManager.sunLight) {
-            const capSh = this.gpuProfile?.isSoftware ? 512 : (qualityKey === 'ultra' ? q.shadowMapSize : Math.min(q.shadowMapSize, this.gpuProfile?.recommendedShadowSize || q.shadowMapSize));
+            const capSh = isSw ? 512 : (qualityKey === 'ultra' ? q.shadowMapSize : (qualityKey === 'performance' ? 1024 : 2048));
             this.envManager.sunLight.shadow.mapSize.set(capSh, capSh);
             if (this.envManager.sunLight.shadow.map) {
                 this.envManager.sunLight.shadow.map.dispose();
@@ -346,18 +355,25 @@ export class SceneRenderer {
     }
 
     /**
-     * Captures high-resolution clean screenshot for 3D Lift Plan ASME P30.1 report.
+     * Captures high-resolution clean screenshot for 3D Lift Plan reference report.
      */
     captureScreenshot(width = 1920, height = 1080) {
-        const curW = this.renderer.domElement.width;
-        const curH = this.renderer.domElement.height;
+        const dom = this.renderer?.domElement;
+        if (!dom) return null;
+        const rect = typeof dom.getBoundingClientRect === 'function' ? dom.getBoundingClientRect() : null;
+        const curW = Math.max(1, Math.round(rect?.width || dom.clientWidth || width));
+        const curH = Math.max(1, Math.round(rect?.height || dom.clientHeight || height));
+        const prevDpr = typeof this.renderer.getPixelRatio === 'function' ? this.renderer.getPixelRatio() : 1;
 
-        this.setSize(width, height);
-        this.render(0.016, { force: true });
-        const dataUrl = this.renderer.domElement.toDataURL('image/jpeg', 0.95);
-
-        // Restore original dimensions
-        this.setSize(curW, curH);
-        return dataUrl;
+        try {
+            if (typeof this.renderer.setPixelRatio === 'function') this.renderer.setPixelRatio(1);
+            this.setSize(width, height);
+            this.render(0.016, { force: true });
+            return dom.toDataURL('image/jpeg', 0.92);
+        } finally {
+            if (typeof this.renderer.setPixelRatio === 'function') this.renderer.setPixelRatio(prevDpr);
+            this.setSize(curW, curH);
+            this.render(0.016, { force: true });
+        }
     }
 }

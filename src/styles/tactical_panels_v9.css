@@ -1,0 +1,154 @@
+/* @purpose: Tinh gọn 6 Tab (Sub-Card, Accordion, Slider), Popover đồng nhất & Tactile Dock/HUD v9.0 (< 220 dòng) */
+
+@keyframes v9Fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v9PopUp { from { opacity: 0; transform: translateY(4px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* ── 1. 6-TAB VISUAL HIERARCHY, SUB-CARDS & ACCORDIONS ── */
+#right-side-drawer .drawer-body-container { padding: 12px !important; }
+#right-side-drawer .drawer-page.active { display: flex !important; flex-direction: column; gap: 12px !important; }
+#right-side-drawer .drawer-page.active > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#right-side-drawer .v9-subcard {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--v9-border) !important;
+  border-radius: var(--v9-r-card, 10px) !important;
+  padding: 10px 12px !important;
+  display: flex; flex-direction: column; gap: 8px;
+}
+body.theme-light-cad #right-side-drawer .v9-subcard {
+  background: rgba(15, 23, 42, 0.03) !important;
+}
+#right-side-drawer .section-title {
+  padding-bottom: 5px;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid var(--v9-border) !important;
+}
+details.v9-acc,
+#drawer-page-site .up-accordion {
+  border: 1px solid var(--v9-border) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-radius: var(--v9-r-card, 10px) !important;
+  overflow: hidden;
+}
+body.theme-light-cad details.v9-acc,
+body.theme-light-cad #drawer-page-site .up-accordion {
+  background: rgba(15, 23, 42, 0.03) !important;
+}
+details.v9-acc > summary,
+#drawer-page-site .up-accordion > summary {
+  list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; cursor: pointer; user-select: none;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--v9-muted);
+}
+details.v9-acc > summary::-webkit-details-marker { display: none; }
+details.v9-acc > summary::after { content: '▸'; font-size: 11px; transition: transform 0.14s ease-out; }
+details.v9-acc[open] > summary::after { transform: rotate(90deg); color: var(--v9-cyan); }
+details.v9-acc[open] > summary { color: var(--v9-cyan); border-bottom: 1px solid var(--v9-border); }
+.v9-acc-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── 2. SMOOTH RANGE SLIDERS & HIGH-CONTRAST NUMBER INPUTS ── */
+#right-side-drawer input[type="number"]:not(.bg-transparent),
+#right-side-drawer select {
+  background: rgba(11, 17, 26, 0.92) !important;
+  color: #F8FAFC !important;
+  border: 1px solid var(--v9-border-strong) !important;
+}
+#right-side-drawer input.bg-transparent {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body.theme-light-cad #right-side-drawer input[type="number"]:not(.bg-transparent),
+body.theme-light-cad #right-side-drawer select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.24) !important;
+}
+body.theme-light-cad #right-side-drawer input.bg-transparent {
+  color: #0F172A !important;
+}
+#right-side-drawer input[type="range"],
+#bottom-dock-bar input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 4px !important; border-radius: 999px !important;
+  background: rgba(148, 163, 184, 0.24) !important; outline: none; cursor: pointer;
+}
+#right-side-drawer input[type="range"]::-webkit-slider-thumb,
+#bottom-dock-bar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #F59E0B; border: 2px solid #0B111A;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+#right-side-drawer input[type="range"]:hover::-webkit-slider-thumb,
+#right-side-drawer input[type="range"]:active::-webkit-slider-thumb,
+#bottom-dock-bar input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
+}
+
+/* ── 3. UNIFIED POPOVERS (max 340px, 140ms ease-out) & SPLIT-PANE MODAL ── */
+#sl-trailer-corners-popover,
+#sl-visual-contrast-popover,
+#sl-lab-popover,
+#dock-more-popover,
+.topbar-popover-panel {
+  max-width: 340px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(12px) !important;
+}
+#sl-trailer-corners-popover,
+#sl-visual-contrast-popover { width: min(340px, calc(100vw - 24px)) !important; }
+.topbar-popover-panel { max-width: 280px !important; }
+#sl-trailer-corners-popover.is-open,
+#sl-visual-contrast-popover.is-open { animation: v9Fade 140ms ease-out; }
+#sl-lab-popover.is-open,
+#dock-more-popover.is-open,
+.topbar-popover-panel.open { animation: v9PopUp 140ms ease-out; }
+#library-studio-modal #lib-items-grid { gap: 8px !important; }
+#library-studio-modal #lib-items-grid .card-btn.active {
+  border-color: #38BDF8 !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+}
+body.theme-light-cad #library-studio-modal #lib-items-grid .card-btn.active {
+  border-color: #0284C7 !important;
+  background: #E0F2FE !important;
+}
+
+/* ── 4. TOP BAR SEPARATORS, TACTILE DOCK & 6PX LEDS ── */
+.v9-top-sep {
+  width: 1px; height: 18px; margin: 0 2px;
+  background: rgba(148, 163, 184, 0.22); flex-shrink: 0;
+}
+body.theme-light-cad .v9-top-sep { background: rgba(15, 23, 42, 0.16); }
+#bottom-dock-bar button:not(.sl-v85-hidden):active,
+#sl-smart-rigging-dock button:not(.sl-v85-hidden):active,
+#top-bar button:not(.sl-v85-hidden):active {
+  transform: translateY(1px) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45) !important;
+}
+.v9-led {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block;
+  background: #94A3B8; box-shadow: 0 0 0 1px rgba(15, 23, 36, 0.45);
+}
+.v9-led[data-v9-led="safe"] { background: #10B981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.7); }
+.v9-led[data-v9-led="warn"] { background: #F59E0B; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
+.v9-led[data-v9-led="danger"] { background: #EF4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.75); }
+.v9-led[data-v9-led="cyan"] { background: #38BDF8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.7); }
+
+/* ── 5. TELEMETRY CARD STATUS STRIPES ON 3x2 HUD ── */
+#dock-hud .hud-card {
+  position: relative !important;
+  padding-left: 7px !important;
+  overflow: hidden !important;
+}
+#dock-hud .hud-card::before {
+  content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2.5px; border-radius: 2px;
+  background: #38BDF8; opacity: 0.9;
+}
+#dock-hud .hud-card[data-v9-state="safe"]::before { background: #10B981; }
+#dock-hud .hud-card[data-v9-state="warn"]::before { background: #F59E0B; }
+#dock-hud .hud-card[data-v9-state="danger"]::before { background: #EF4444; }
+#dock-hud .hud-card[data-v9-state="info"]::before { background: #38BDF8; }

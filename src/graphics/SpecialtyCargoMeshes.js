@@ -86,7 +86,7 @@ export function buildSteelPipeCargoMesh(THREE, L = 12.0, W = 2.2, H = 2.2, mats 
 }
 
 /**
- * Builds a coach bus proxy matching `bus.obj` scale and teal-green palette so
+ * Builds a coach bus proxy with full 9.0m scale and teal-green palette so
  * selecting Vehicle never flips from a small red sedan to a large teal coach bus.
  */
 export function buildProceduralCoachBusMesh(THREE, L = 9.0, W = 2.38, H = 2.80, mats = {}, targetGroup = null) {
@@ -100,59 +100,61 @@ export function buildProceduralCoachBusMesh(THREE, L = 9.0, W = 2.38, H = 2.80, 
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.2, metalness: 0.1 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.25, metalness: 0.2 });
 
-  const wheelR = Math.min(0.46, H * 0.165);
-  const bodyH = H - wheelR * 0.72;
+  const wheelR = Math.min(0.42, H * 0.165);
+  const roofPodH = Math.min(0.10, H * 0.055);
+  const bodyH = Math.max(0.4, H - wheelR * 0.72 - roofPodH);
   const bodyY = -H * 0.5 + wheelR * 0.72 + bodyH * 0.5;
 
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(L * 0.98, bodyH, W * 0.98), bodyMat);
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(L * 0.96, bodyH, W * 0.94), bodyMat);
   hull.position.set(0, bodyY, 0);
   hull.castShadow = true;
   hull.receiveShadow = true;
   group.add(hull);
 
-  const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(L * 0.90, bodyH * 0.34, W + 0.015), glassMat);
+  const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(L * 0.88, bodyH * 0.34, W * 0.955), glassMat);
   sideGlass.position.set(L * 0.01, bodyY + bodyH * 0.16, 0);
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.06, bodyH * 0.42, W * 0.88), glassMat);
-  windshield.position.set(L * 0.49, bodyY + bodyH * 0.14, 0);
-  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, bodyH * 0.30, W * 0.82), glassMat);
-  rearGlass.position.set(-L * 0.49, bodyY + bodyH * 0.18, 0);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.05, bodyH * 0.42, W * 0.86), glassMat);
+  windshield.position.set(L * 0.48 - 0.025, bodyY + bodyH * 0.14, 0);
+  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, bodyH * 0.30, W * 0.80), glassMat);
+  rearGlass.position.set(-L * 0.48 + 0.025, bodyY + bodyH * 0.18, 0);
   group.add(sideGlass, windshield, rearGlass);
 
   [-L * 0.16, L * 0.16].forEach((hx) => {
-    const hvac = new THREE.Mesh(new THREE.BoxGeometry(L * 0.20, 0.14, W * 0.54), roofMat);
-    hvac.position.set(hx, H * 0.5 - 0.05, 0);
+    const hvac = new THREE.Mesh(new THREE.BoxGeometry(L * 0.20, roofPodH, W * 0.54), roofMat);
+    hvac.position.set(hx, H * 0.5 - roofPodH * 0.5, 0);
     hvac.castShadow = true;
     group.add(hvac);
   });
 
-  [-L * 0.495, L * 0.495].forEach((bx) => {
-    const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.20, W * 0.98), rimMat);
-    bumper.position.set(bx, -H * 0.5 + wheelR * 0.85, 0);
+  [-1, 1].forEach((sx) => {
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, W * 0.94), rimMat);
+    bumper.position.set(sx * (L * 0.5 - 0.05), -H * 0.5 + wheelR * 0.85, 0);
     group.add(bumper);
   });
 
   [-W * 0.34, W * 0.34].forEach((lz) => {
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.24), lampMat);
-    head.position.set(L * 0.495, -H * 0.5 + wheelR * 1.25, lz);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.22), tailMat);
-    tail.position.set(-L * 0.495, -H * 0.5 + wheelR * 1.30, lz);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.22), lampMat);
+    head.position.set(L * 0.5 - 0.025, -H * 0.5 + wheelR * 1.25, lz);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.20), tailMat);
+    tail.position.set(-L * 0.5 + 0.025, -H * 0.5 + wheelR * 1.30, lz);
     group.add(head, tail);
   });
 
-  [-W * 0.53, W * 0.53].forEach((mz) => {
-    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.08), tireMat);
-    mirror.position.set(L * 0.46, bodyY + bodyH * 0.08, mz);
+  [-1, 1].forEach((sz) => {
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.06), tireMat);
+    mirror.position.set(L * 0.43, bodyY + bodyH * 0.08, sz * (W * 0.5 - 0.03));
     group.add(mirror);
   });
 
-  const wheelW = 0.28;
+  const wheelW = Math.min(0.24, W * 0.13);
   [-L * 0.30, L * 0.31].forEach((wx) => {
-    [-W * 0.46, W * 0.46].forEach((wz) => {
+    [-1, 1].forEach((sz) => {
+      const wz = sz * (W * 0.5 - wheelW * 0.5 - 0.01);
       const tire = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 20), tireMat);
       tire.rotation.x = Math.PI / 2;
       tire.position.set(wx, -H * 0.5 + wheelR, wz);
       tire.castShadow = true;
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.55, wheelR * 0.55, wheelW + 0.015, 14), rimMat);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.55, wheelR * 0.55, wheelW + 0.01, 14), rimMat);
       hub.rotation.x = Math.PI / 2;
       hub.position.copy(tire.position);
       group.add(tire, hub);

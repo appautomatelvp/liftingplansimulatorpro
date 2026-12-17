@@ -100,24 +100,25 @@ export function bindRiggingStoreCards(deps) {
             if (typeof autoSizeGearForLoad === 'function') {
                 autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
             }
-            const getSpec = (CAE && CAE.getSlingPhysicalSpec)
-                || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
-            const spec = getSpec ? getSpec(selectedType, state.wllPerLeg || 16) : null;
-            if (spec) {
-                state.slingDiaMm = (typeof evenMm === 'function') ? evenMm(spec.diaMm) : spec.diaMm;
-            }
+            const mktSolve = (CAE && CAE.solveMarketRiggingDimensions) || (typeof window !== 'undefined' && window.CAE && window.CAE.solveMarketRiggingDimensions);
+            const getSpec = (CAE && CAE.getSlingPhysicalSpec) || (typeof window !== 'undefined' && window.CAE && window.CAE.getSlingPhysicalSpec);
+            const gradeFor = (sel) => (sel === 'chain') ? 'g80' : ((sel === 'web' || sel === 'round_sling') ? 'poly' : 'iwrc_1960');
+            const applyTypeDia = (rec, defSwl) => {
+                rec.slingType = selectedType;
+                rec.grade = gradeFor(selectedType);
+                rec._manualDiaOverride = false;
+                const swl = Number(rec.swlT) || defSwl;
+                const mkt = mktSolve ? mktSolve({ slingType: selectedType, swlT: swl, grade: rec.grade, parts: rec.parts || 1 }) : null;
+                if (mkt) { rec.diaMm = mkt.diaMm; rec.sf = mkt.sf; rec.mblT = mkt.mblT; }
+                else if (getSpec) { const sp = getSpec(selectedType, swl); if (sp?.diaMm) rec.diaMm = (typeof evenMm === 'function') ? evenMm(sp.diaMm) : sp.diaMm; }
+            };
+            const legMkt = mktSolve ? mktSolve({ slingType: selectedType, swlT: state.wllPerLeg || 12, grade: gradeFor(selectedType) }) : null;
+            const fbSpec = getSpec ? getSpec(selectedType, state.wllPerLeg || 12) : null;
+            state.slingDiaMm = legMkt ? legMkt.diaMm : (fbSpec ? ((typeof evenMm === 'function') ? evenMm(fbSpec.diaMm) : fbSpec.diaMm) : state.slingDiaMm);
 
             if (state.gear) {
-                (state.gear.uppers || []).forEach(u => {
-                    u.slingType = selectedType;
-                    if (spec) u.diaMm = state.slingDiaMm || spec.diaMm;
-                    u.grade = (selectedType === 'chain') ? 'g80' : ((selectedType === 'web' || selectedType === 'round_sling') ? 'poly' : 'iwrc');
-                });
-                (state.gear.legs || []).forEach(l => {
-                    l.slingType = selectedType;
-                    if (spec) l.diaMm = state.slingDiaMm || spec.diaMm;
-                    l.grade = (selectedType === 'chain') ? 'g80' : ((selectedType === 'web' || selectedType === 'round_sling') ? 'poly' : 'iwrc');
-                });
+                (state.gear.uppers || []).forEach(u => applyTypeDia(u, Math.max(25, (state.wllPerLeg || 12) * 2)));
+                (state.gear.legs || []).forEach(l => applyTypeDia(l, state.wllPerLeg || 12));
             }
 
             computeRiggingMassBreakdown();

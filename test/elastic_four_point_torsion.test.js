@@ -4,7 +4,7 @@ import {
   computeXpbdCableCompliance,
   solveElasticFourPointDistribution
 } from '../src/rigging/ElasticFourPointSolver.js';
-import { resolveFourLegDiagonalLoad } from '../src/rigging/DnvFourPointLift.js';
+import { resolveFourLegDiagonalLoad } from '../src/rigging/FourPointLiftReference.js';
 import { createHeadlessSim } from './sim_test_harness.js';
 
 describe('Elastic 4-Point Lift Distribution (EA + Saint-Venant GJ Torsion)', () => {

@@ -1,5 +1,6 @@
 // @purpose: Nội suy liên tục Time-Lapse bầu trời & chuyển cảnh ánh sáng mượt 60 FPS (zero PMREM stall) cho Showreel Demo
-import { GTA_ATMOSPHERE_BANDS } from '../../graphics/GtaAtmosphericSky.js';
+import * as THREE from 'three';
+import { GTA_ATMOSPHERE_BANDS, ensureWorkZoneLightingRig } from '../../graphics/GtaAtmosphericSky.js';
 import { LIGHTING_PRESETS, getVietnamTimeInfo, resolveAtmosphereConfig } from '../../graphics/HorizonSkyDome.js';
 
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -13,26 +14,47 @@ function lerpHex(c1, c2, t) {
 
 /**
  * Pure Time-Lapse atmosphere sampler for Act 1 (00:00–00:19).
- * 0–4s: Dark Studio / Night Floodlights.
+ * 0–2.4s: Dark Studio / Night Floodlights.
+ * 2.4–4.0s: Smooth cubic blend from Studio Night into Dawn (05:30).
  * 4–19s: Continuous smooth sweep Dawn (05:30) -> Morning (10:00) -> Golden Sunset (16:45) -> Dusk (19:00).
  */
 export function sampleTimeLapseAtmosphere(tSec = 0) {
   const t = Math.max(0, Math.min(19.0, Number(tSec) || 0));
+  const dawnB = GTA_ATMOSPHERE_BANDS.dawn;
+  const nightSunPos = [22, 34, -18];
+  const dawnAz = -2.35, dawnEl = 0.16, r = 46;
+  const dawnSunPos = [Math.cos(dawnAz) * Math.cos(dawnEl) * r, Math.sin(dawnEl) * r, Math.sin(dawnAz) * Math.cos(dawnEl) * r];
   if (t < 4.0) {
     const b = GTA_ATMOSPHERE_BANDS.night;
+    if (t <= 2.4) {
+      return {
+        phase: 'studio_night', hour: 22.0,
+        fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, cloudLight: 0x2a3140, cloudShade: 0x171c24,
+        glow: 0.0, haze: 0.22, cloudOpacity: 0.0, exposure: 1.14, workZoneLightIntensity: 1.65,
+        sunColor: 0xfff8eb, sunIntensity: 2.45, sunPos: nightSunPos,
+        fillColor: b.fill[0], fillIntensity: 0.72, ambColor: 0xdbe4f0, ambIntensity: 0.42
+      };
+    }
+    const w = (t - 2.4) / 1.6;
+    const s = w * w * (3 - 2 * w);
     return {
-      phase: 'studio_night', hour: 22.0,
-      fog: 0x1b2029, mid: 0x171c24, sky: 0x13171e, cloudLight: 0x2a3140, cloudShade: 0x171c24,
-      glow: 0.0, haze: 0.22, cloudOpacity: 0.0, exposure: 1.14, workZoneLightIntensity: 1.65,
-      sunColor: 0xfff8eb, sunIntensity: 2.45, sunPos: [22, 34, -18],
-      fillColor: b.fill[0], fillIntensity: 0.72, ambColor: 0xdbe4f0, ambIntensity: 0.42
+      phase: 'night_to_dawn', hour: lerp(4.0, 5.5, s),
+      fog: lerpHex(0x1b2029, dawnB.fog, s), mid: lerpHex(0x171c24, dawnB.mid, s), sky: lerpHex(0x13171e, dawnB.sky, s),
+      cloudLight: lerpHex(0x2a3140, dawnB.cloudLight, s), cloudShade: lerpHex(0x171c24, dawnB.cloudShade, s),
+      glow: lerp(0.0, dawnB.glow, s), haze: lerp(0.22, dawnB.haze, s),
+      cloudOpacity: lerp(0.0, dawnB.cloudOpacity, s), exposure: lerp(1.14, dawnB.exposure, s),
+      workZoneLightIntensity: lerp(1.65, dawnB.workZoneLightIntensity, s),
+      sunColor: lerpHex(0xfff8eb, dawnB.sun[0], s), sunIntensity: lerp(2.45, dawnB.sun[1], s),
+      sunPos: [lerp(nightSunPos[0], dawnSunPos[0], s), lerp(nightSunPos[1], dawnSunPos[1], s), lerp(nightSunPos[2], dawnSunPos[2], s)],
+      fillColor: lerpHex(b.fill[0], dawnB.fill[0], s), fillIntensity: lerp(0.72, dawnB.fill[1], s),
+      ambColor: lerpHex(0xdbe4f0, dawnB.amb[0], s), ambIntensity: lerp(0.42, dawnB.amb[1], s)
     };
   }
   const u = (t - 4.0) / 15.0;
   const hour = 5.5 + u * (19.0 - 5.5);
   let fromB, toB, segU, phase;
   if (u < 0.34) {
-    fromB = GTA_ATMOSPHERE_BANDS.dawn; toB = GTA_ATMOSPHERE_BANDS.morning; segU = u / 0.34; phase = 'dawn_to_morning';
+    fromB = dawnB; toB = GTA_ATMOSPHERE_BANDS.morning; segU = u / 0.34; phase = 'dawn_to_morning';
   } else if (u < 0.74) {
     fromB = GTA_ATMOSPHERE_BANDS.morning; toB = GTA_ATMOSPHERE_BANDS.sunset; segU = (u - 0.34) / 0.40; phase = 'morning_to_sunset';
   } else {
@@ -41,7 +63,6 @@ export function sampleTimeLapseAtmosphere(tSec = 0) {
 
   const az = lerp(-2.35, 0.68, u);
   const el = Math.max(0.14, Math.sin(u * Math.PI) * 0.92 + 0.16);
-  const r = 46;
   const sunPos = [Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r];
 
   return {
@@ -58,19 +79,26 @@ export function sampleTimeLapseAtmosphere(tSec = 0) {
   };
 }
 
-/** Applies interpolated Time-Lapse uniforms & sun arc directly to EnvironmentManager (<0.1ms, zero shadow stutter). */
+/** Applies interpolated Time-Lapse uniforms & sun arc directly to EnvironmentManager (60 FPS smooth, zero shadow stutter). */
 export function applyTimeLapseAtmosphere(tSec, envMgr = null) {
   const s = sampleTimeLapseAtmosphere(tSec);
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
   if (!em) return s;
+  const staticNight = s.phase === 'studio_night';
+  if (staticNight && em._demoNightLocked === true) return s;
+  em._demoNightLocked = staticNight;
   em.sunLight?.color?.setHex(s.sunColor);
   if (em.sunLight) { em.sunLight.intensity = s.sunIntensity; em.sunLight.position?.set(...s.sunPos); }
   em.fillLight?.color?.setHex(s.fillColor);
   if (em.fillLight) em.fillLight.intensity = s.fillIntensity;
   em.ambientLight?.color?.setHex(s.ambColor);
   if (em.ambientLight) em.ambientLight.intensity = s.ambIntensity;
-  if (em.renderer) em.renderer.toneMappingExposure = s.exposure;
-  em.applyMatchedHorizonFog?.(s.fog, 72, 218);
+  if (em.renderer) {
+    em.renderer.toneMappingExposure = s.exposure;
+    if (em.renderer.shadowMap && !staticNight) em.renderer.shadowMap.needsUpdate = true;
+  }
+  if (em.scene) ensureWorkZoneLightingRig(THREE, em.scene, { workZoneLightIntensity: s.workZoneLightIntensity });
+  em.applyMatchedHorizonFog?.(s.fog, 260, 1080);
   em.updateSkyDome?.({
     horizonColor: s.fog, midSkyColor: s.mid, skyColor: s.sky,
     cloudLightColor: s.cloudLight, cloudShadeColor: s.cloudShade,
@@ -137,6 +165,7 @@ function resolveTargetAtmosphere(presetKey, skyTime) {
 export function createAtmosphereTransition({ presetKey = null, skyTime = null, durSec = 0.75 } = {}, envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
   if (!em) return null;
+  em._demoNightLocked = false;
   const from = captureCurrentAtmosphere(em);
   const to = resolveTargetAtmosphere(presetKey, skyTime);
   const sel = typeof document !== 'undefined' ? document.getElementById('sel-gfx-preset') : null;
@@ -188,39 +217,13 @@ export function stepAtmosphereTransition(job, dt = 1 / 60) {
   return u >= 1;
 }
 
-/** Staggers PMREM pre-warming across animation frames; skips software WebGL & duplicate passes to prevent CPU stalls. */
+/** Ensures single active environment map is ready synchronously before frame 1 (0 mid-Act-1 PMREM rAF stalls). */
 export function prewarmDemoEnvironments(envMgr = null) {
   const em = envMgr || (typeof window !== 'undefined' ? window.envManager : null);
-  if (!em || em._demoPrewarmed || typeof requestAnimationFrame === 'undefined') return;
+  if (!em || em._demoPrewarmed) return;
   em._demoPrewarmed = true;
-  try {
-    const gl = em.renderer?.getContext?.();
-    const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
-    const ren = String((dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl?.getParameter?.(gl.RENDERER)) || '');
-    if (/swiftshader|llvmpipe|software|basic render/i.test(ren)) return;
-  } catch (_) {}
-  const presets = ['dark_studio', 'print_plan', 'industrial_daylight', 'sunset', 'night'];
-  let idx = 0;
-  const origEnv = em.scene?.environment;
-  const warmNext = () => {
-    if (idx >= presets.length) {
-      if (origEnv && em.scene) em.scene.environment = origEnv;
-      return;
-    }
-    const p = LIGHTING_PRESETS[presets[idx++]];
-    if (p && !em.currentHDREnvMap) {
-      const { band } = getVietnamTimeInfo();
-      const key = `${p.id}_${band}`;
-      if (!em._proceduralEnvCache?.has(key)) {
-        const prevBg = em.scene?.background;
-        const prevFog = em._baseFogColor?.clone?.();
-        em.generateProceduralSkyHDR(p);
-        if (origEnv && em.scene) em.scene.environment = origEnv;
-        if (prevBg && em.scene) em.scene.background = prevBg;
-        if (prevFog) em._baseFogColor.copy(prevFog);
-      }
-    }
-    requestAnimationFrame(warmNext);
-  };
-  requestAnimationFrame(warmNext);
+  if (em.scene && !em.scene.environment && !em.currentHDREnvMap) {
+    const p = LIGHTING_PRESETS[em.currentPresetId || 'industrial_daylight'] || LIGHTING_PRESETS.industrial_daylight;
+    if (p && typeof em.generateProceduralSkyHDR === 'function') em.generateProceduralSkyHDR(p);
+  }
 }

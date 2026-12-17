@@ -1,6 +1,7 @@
 // @purpose: Tính đường cong võng trọng lực (0,-1,0) bảo toàn 100% chiều dài cung [0.988..1.012]*L0, chống phình ngang quá 4% L0 (anti-balloon) & chống đâm vỏ hàng
 import * as THREE from 'three';
 import { enforceCablePolylineArcLength, measurePolylineArc, measureMaxLateralBulge } from './CableArcLengthGuard.js';
+import { detectAntiGravitySlackArchSI, solveObstacleAwareGravityDrapeSI } from '../core/SlackGravityDrapeSolver.js';
 
 const _qBox = new THREE.Quaternion();
 const _qBoxInv = new THREE.Quaternion();
@@ -42,7 +43,7 @@ export function computePolylineLength(pts) {
  * Generates a strict vertical-plane gravity-draped slack cable curve between anchors `a` and `b`
  * whose total polyline arc length strictly stays in [0.988*L0, 1.012*L0] with lateralBulge <= 4.5% L0.
  */
-export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, collide = null, floorY = 0.028, cargoBox = null } = {}) {
+export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, collide = null, floorY = 0.028, cargoBox = null, obstacles = [] } = {}) {
   const targetLen = Math.max(0.1, Number(restLengthM) || 1.0);
   const chord = a.distanceTo(b);
   const n = Math.max(8, segments);
@@ -58,21 +59,25 @@ export function solveArcConservedSlackCurve(a, b, restLengthM, { segments = 16, 
     return pts;
   }
 
-  // Primary vertical gravity-plane catenary solver (0mm ballooning, exact arc length)
   enforceCablePolylineArcLength(pts, a, b, targetLen, { isTaut: false, floorY });
 
-  // Apply gentle solid collision wrap ONLY if points enter a real solid obstacle, then re-verify arc & anti-balloon
-  if (collide || cargoBox) {
+  if (collide || cargoBox || obstacles.length) {
     for (let i = 1; i < n; i++) {
       if (collide) collide(pts[i]);
       if (pts[i].y < floorY) pts[i].y = floorY;
     }
     if (cargoBox) pushPointsOutsideCargoBox(pts, cargoBox.center, cargoBox.quat, cargoBox);
+    const arch = detectAntiGravitySlackArchSI(pts, a, b, obstacles, { floorY });
     const arc = measurePolylineArc(pts);
     const lat = measureMaxLateralBulge(pts, a, b);
     const avgY = 0.5 * (a.y + b.y);
-    if (arc < targetLen * 0.986 || arc > targetLen * 1.012 || lat > targetLen * 0.045 || pts[Math.floor(n * 0.5)].y >= avgY - 0.002) {
-      enforceCablePolylineArcLength(pts, a, b, targetLen, { isTaut: false, floorY });
+    if (arch.hasUpwardArch || arc < targetLen * 0.986 || arc > targetLen * 1.012 || lat > targetLen * 0.045 || pts[Math.floor(n * 0.5)].y >= avgY - 0.002) {
+      if (obstacles.length) {
+        const fixed = solveObstacleAwareGravityDrapeSI(a, b, targetLen, { segments: n, obstacles, floorY });
+        for (let i = 0; i <= n && i < fixed.length; i++) pts[i].set(fixed[i].x, fixed[i].y, fixed[i].z);
+      } else {
+        enforceCablePolylineArcLength(pts, a, b, targetLen, { isTaut: false, floorY });
+      }
     }
   }
   pts[0].copy(a);

@@ -36,7 +36,7 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     const holder = scene?.getObjectByName?.('isoContainerGlbHolder');
     if (holder) {
       applyContainerPaintAndContrast(holder, st.containerColor, { category: spec?.category, tankFrameOnly: !!spec?.tankFrameOnly });
-      win.sceneRenderer?.render?.(1 / 60);
+      win.sceneRenderer?.requestWakeRender?.(2);
     }
   };
 
@@ -78,18 +78,21 @@ export function initIsoContainerSelectorUi(doc = typeof document !== 'undefined'
     doc.querySelectorAll('#cargo-library .card-btn').forEach((c) => c.classList.remove('active'));
     if (changedCode) resetBeamAndSlingForIsoChange(st, win);
 
-    // Ensure lower slings clear OOG crate top cleanly on Collapsed Flat Rack / Platform
+    // Ensure lower slings clear OOG crate top cleanly on Collapsed Flat Rack / Platform without permanently mutating subsequent cargos
     if ((isCollapsed || spec.category === 'platform') && st.oogHasCargo !== false) {
       const oogH = Number(st.oogCargoH) > 0.3 ? Number(st.oogCargoH) : 2.0;
       const oogTopAbs = (spec.deckTopY || 0.620) + 0.14 + oogH;
       const neededDrop = Math.max(2.0, Math.ceil((oogTopAbs - st.H + 1.05) * 2) / 2);
       if ((Number(st.lowerSlingLength) || 2.0) < neededDrop) {
+        if (st._savedLowerSlingLen === undefined) st._savedLowerSlingLen = st.lowerSlingLength ?? null;
         st.lowerSlingLength = neededDrop;
-        const elLo = doc.getElementById('inp-lowerSlingLen');
-        const vLo = doc.getElementById('v-lowerSlingLen');
+        const elLo = doc.getElementById('inp-lowerSlingLen'), vLo = doc.getElementById('v-lowerSlingLen');
         if (elLo) elLo.value = String(neededDrop);
         if (vLo) vLo.textContent = `${neededDrop.toFixed(1)} m`;
       }
+    } else if (st._savedLowerSlingLen !== undefined) {
+      st.lowerSlingLength = st._savedLowerSlingLen;
+      st._savedLowerSlingLen = undefined;
     }
 
     const bgMode = detectSceneBgMode();

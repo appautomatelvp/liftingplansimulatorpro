@@ -7,6 +7,7 @@ import {
   isTransportScenarioActive, captureTransportDemoSnapshot,
   restoreTransportDemoSnapshot, executeTransportDemoAction
 } from './DemoTransportActions.js';
+import { snapshotAndSizeDemoGear } from './choreography/FlexibleRigDemoStabilizer.js';
 
 export { sampleTimeLapseAtmosphere };
 
@@ -61,7 +62,7 @@ export function createDemoSceneActions(runtime = null) {
     if (st?.xrayCargo) setToggleButton('btn-xray', false);
     if (st?.displayOptions) {
       const hadCad = Boolean(st.displayOptions.showCADEdges), hadVec = Boolean(st.displayOptions.showVectors);
-      Object.assign(st.displayOptions, { showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off', showVectors: false, showForces: false, showRuler: false });
+      Object.assign(st.displayOptions, { showCADEdges: false, showCoG: false, showSlingAngleGizmo: 'off', showVectors: false, showForces: false, showRuler: false, showSlingAngles: false, showShackleLoads: false, showSlingLengths: false, showHookLoad: false, showGroundAngle: false });
       if (hadCad) setToggleButton('btn-toggle-cad-edges', false);
       if (hadVec) setToggleButton('btn-toggle-vectors', false);
       if (typeof document !== 'undefined') ['chk-disp-cog', 'chk-disp-angle-gizmo', 'chk-disp-ruler'].forEach((id) => { const el = document.getElementById(id); if (el) el.checked = false; });
@@ -215,6 +216,7 @@ export function createDemoSceneActions(runtime = null) {
       case 'safeRecoveryLift': {
         const stRec = getState(), isStsDirRec = stRec?.beamType === 'container_spreader' && (stRec.stsAttachMode || 'direct') !== 'cable';
         setProjection(false); healAndResetRigPreservingCargo({ preservePositions: isStsDirRec });
+        if (!isStsDirRec && stRec?.demoActive) snapshotAndSizeDemoGear({ state: stRec, phy: getPhy(), captureBackup: false });
         if (stRec) { stRec.cogX = 0; stRec.cargoYawDeg = 0; stRec.poseLock = false; }
         if (getPhy()) getPhy()._demoOnSafeOpenPad = false;
         setWeather(params); setOverlays(params);

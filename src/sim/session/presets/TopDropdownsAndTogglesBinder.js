@@ -74,8 +74,15 @@ export function bindTopDropdownsAndToggles(syncDisplayOptionsUI, deps) {
         }
     });
 
-    ['btn-open-compliance', 'btn-open-liftplan', 'btn-open-plan-wizard', 'btn-quick-export-pdf', 'btn-open-3d-library'].forEach(id => {
+    ['btn-open-compliance', 'btn-open-liftplan', 'btn-open-plan-wizard', 'btn-quick-export-pdf', 'btn-open-3d-library', 'btn-open-user-guide', 'btn-system-user-guide', 'btn-open-visit-counter'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', () => closeAllTopDropdowns());
+    });
+    ['dropdown-panel-camera', 'dropdown-panel-docs', 'dropdown-panel-system'].forEach(pid => {
+        document.getElementById(pid)?.addEventListener('click', (e) => {
+            if (e.target?.closest?.('button') && !e.target.closest('[data-keep-menu-open]')) {
+                queueMicrotask(() => closeAllTopDropdowns());
+            }
+        });
     });
     document.querySelectorAll('#dropdown-panel-camera .cam-btn').forEach(btn => {
         btn.addEventListener('click', () => closeAllTopDropdowns());

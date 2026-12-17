@@ -34,59 +34,63 @@ export const I18N_FALLBACK = {
     }
 };
 
+const EMPTY_MEMBER_CATALOG = Object.freeze([]);
+const STATIC_MEMBER_CATALOGS = Object.freeze({
+    container_spreader: Object.freeze([
+        Object.freeze({ id: 'spreader_main', axis: 'x', nameKey: 'memMain' }),
+        Object.freeze({ id: 'endPlus', axis: 'z', nameKey: 'memEndPos' }),
+        Object.freeze({ id: 'endMinus', axis: 'z', nameKey: 'memEndNeg' })
+    ]),
+    spreader: Object.freeze([Object.freeze({ id: 'main', axis: 'x', nameKey: 'memTubular' })]),
+    lifting_beam: Object.freeze([Object.freeze({ id: 'main', axis: 'x', nameKey: 'memMain' })]),
+    cascaded: Object.freeze([
+        Object.freeze({ id: 'top', axis: 'x', nameKey: 'memTop' }),
+        Object.freeze({ id: 'lowPlus', axis: 'z', nameKey: 'memLowPlus' }),
+        Object.freeze({ id: 'lowMinus', axis: 'z', nameKey: 'memLowMinus' })
+    ]),
+    modular_truss: Object.freeze([
+        Object.freeze({ id: 'truss', axis: 'x', nameKey: 'memTruss' }),
+        Object.freeze({ id: 'lowPlus', axis: 'z', nameKey: 'memLowPlus' }),
+        Object.freeze({ id: 'lowMinus', axis: 'z', nameKey: 'memLowMinus' })
+    ]),
+    frame: Object.freeze([
+        Object.freeze({ id: 'railPos', axis: 'x', nameKey: 'memRailPos' }),
+        Object.freeze({ id: 'railNeg', axis: 'x', nameKey: 'memRailNeg' }),
+        Object.freeze({ id: 'endPos', axis: 'z', nameKey: 'memEndPos' }),
+        Object.freeze({ id: 'endNeg', axis: 'z', nameKey: 'memEndNeg' })
+    ]),
+    basket: Object.freeze([
+        Object.freeze({ id: 'barPos', axis: 'z', nameKey: 'memBarPos' }),
+        Object.freeze({ id: 'barNeg', axis: 'z', nameKey: 'memBarNeg' })
+    ]),
+    inline4: Object.freeze([
+        Object.freeze({ id: 'i4top', axis: 'x', nameKey: 'memTop', scale: 0.62 }),
+        Object.freeze({ id: 'i4lowA', axis: 'x', nameKey: 'memLowPlus', scale: 0.28 }),
+        Object.freeze({ id: 'i4lowB', axis: 'x', nameKey: 'memLowMinus', scale: 0.28 })
+    ]),
+    inline8: Object.freeze([
+        Object.freeze({ id: 'n8top', axis: 'x', nameKey: 'memTop', scale: 0.50 }),
+        Object.freeze({ id: 'n8midP', axis: 'x', nameKey: 'memLowPlus', scale: 0.26 }),
+        Object.freeze({ id: 'n8midM', axis: 'x', nameKey: 'memLowMinus', scale: 0.26 }),
+        Object.freeze({ id: 'n8a', axis: 'x', nameKey: 'memLowPlus', scale: 0.14 }),
+        Object.freeze({ id: 'n8b', axis: 'x', nameKey: 'memLowPlus', scale: 0.14 }),
+        Object.freeze({ id: 'n8c', axis: 'x', nameKey: 'memLowMinus', scale: 0.14 }),
+        Object.freeze({ id: 'n8d', axis: 'x', nameKey: 'memLowMinus', scale: 0.14 })
+    ]),
+    spatial8: Object.freeze([
+        Object.freeze({ id: 's8top', axis: 'x', nameKey: 'memTop', scale: 0.72 }),
+        Object.freeze({ id: 's8midP', axis: 'z', nameKey: 'memLowPlus', scale: 0.70 }),
+        Object.freeze({ id: 's8midM', axis: 'z', nameKey: 'memLowMinus', scale: 0.70 }),
+        Object.freeze({ id: 's8a', axis: 'x', nameKey: 'memLowPlus', scale: 0.16 }),
+        Object.freeze({ id: 's8b', axis: 'x', nameKey: 'memLowMinus', scale: 0.16 }),
+        Object.freeze({ id: 's8c', axis: 'x', nameKey: 'memLowPlus', scale: 0.16 }),
+        Object.freeze({ id: 's8d', axis: 'x', nameKey: 'memLowMinus', scale: 0.16 })
+    ])
+});
+const _specCache = new WeakMap();
+
 export function memberCatalog(state) {
-    const type = state.beamType;
-    if (type === 'container_spreader') return [
-        { id: 'spreader_main', axis: 'x', nameKey: 'memMain' },
-        { id: 'endPlus', axis: 'z', nameKey: 'memEndPos' },
-        { id: 'endMinus', axis: 'z', nameKey: 'memEndNeg' }
-    ];
-    if (type === 'spreader') return [{ id: 'main', axis: 'x', nameKey: 'memTubular' }];
-    if (type === 'lifting_beam') return [{ id: 'main', axis: 'x', nameKey: 'memMain' }];
-    if (type === 'cascaded') return [
-        { id: 'top', axis: 'x', nameKey: 'memTop' },
-        { id: 'lowPlus', axis: 'z', nameKey: 'memLowPlus' },
-        { id: 'lowMinus', axis: 'z', nameKey: 'memLowMinus' }
-    ];
-    if (type === 'modular_truss') return [
-        { id: 'truss', axis: 'x', nameKey: 'memTruss' },
-        { id: 'lowPlus', axis: 'z', nameKey: 'memLowPlus' },
-        { id: 'lowMinus', axis: 'z', nameKey: 'memLowMinus' }
-    ];
-    if (type === 'frame') return [
-        { id: 'railPos', axis: 'x', nameKey: 'memRailPos' },
-        { id: 'railNeg', axis: 'x', nameKey: 'memRailNeg' },
-        { id: 'endPos', axis: 'z', nameKey: 'memEndPos' },
-        { id: 'endNeg', axis: 'z', nameKey: 'memEndNeg' }
-    ];
-    if (type === 'basket') return [
-        { id: 'barPos', axis: 'z', nameKey: 'memBarPos' },
-        { id: 'barNeg', axis: 'z', nameKey: 'memBarNeg' }
-    ];
-    if (type === 'inline4') return [
-        { id: 'i4top', axis: 'x', nameKey: 'memTop', scale: 0.62 },
-        { id: 'i4lowA', axis: 'x', nameKey: 'memLowPlus', scale: 0.28 },
-        { id: 'i4lowB', axis: 'x', nameKey: 'memLowMinus', scale: 0.28 }
-    ];
-    if (type === 'inline8') return [
-        { id: 'n8top', axis: 'x', nameKey: 'memTop', scale: 0.50 },
-        { id: 'n8midP', axis: 'x', nameKey: 'memLowPlus', scale: 0.26 },
-        { id: 'n8midM', axis: 'x', nameKey: 'memLowMinus', scale: 0.26 },
-        { id: 'n8a', axis: 'x', nameKey: 'memLowPlus', scale: 0.14 },
-        { id: 'n8b', axis: 'x', nameKey: 'memLowPlus', scale: 0.14 },
-        { id: 'n8c', axis: 'x', nameKey: 'memLowMinus', scale: 0.14 },
-        { id: 'n8d', axis: 'x', nameKey: 'memLowMinus', scale: 0.14 }
-    ];
-    if (type === 'spatial8') return [
-        { id: 's8top', axis: 'x', nameKey: 'memTop', scale: 0.72 },
-        { id: 's8midP', axis: 'z', nameKey: 'memLowPlus', scale: 0.70 },
-        { id: 's8midM', axis: 'z', nameKey: 'memLowMinus', scale: 0.70 },
-        { id: 's8a', axis: 'x', nameKey: 'memLowPlus', scale: 0.16 },
-        { id: 's8b', axis: 'x', nameKey: 'memLowMinus', scale: 0.16 },
-        { id: 's8c', axis: 'x', nameKey: 'memLowPlus', scale: 0.16 },
-        { id: 's8d', axis: 'x', nameKey: 'memLowMinus', scale: 0.16 }
-    ];
-    return [];
+    return STATIC_MEMBER_CATALOGS[state?.beamType] || EMPTY_MEMBER_CATALOG;
 }
 
 export function memberStore(id, state) {
@@ -101,6 +105,11 @@ export function memberSpec(id, deps) {
     if (!cat) return null;
     const base = spanBase();
     const rec = memberStore(id, state);
+    const stamp = `${state.beamType}|${state.L}|${state.W}|${state.H}|${state.isoCode || ''}|${state.oogHasCargo}|${state.oogCargoW || 0}|${base.spanX}|${base.spanZ}|${state.gear?.beam?.lengthM ?? ''}|${rec.lengthM ?? ''}|${rec.aM ?? ''}|${rec.bM ?? ''}`;
+    let byId = _specCache.get(state);
+    if (!byId) { byId = new Map(); _specCache.set(state, byId); }
+    const cached = byId.get(id);
+    if (cached && cached.stamp === stamp && cached.spec.rec === rec) return cached.spec;
     const full = cat.axis === 'z' ? base.spanZ : base.spanX;
     const splayBar = cat.axis === 'z' && (state.beamType === 'cascaded' || state.beamType === 'modular_truss');
     const isBasketBar = cat.axis === 'z' && state.beamType === 'basket';
@@ -126,7 +135,9 @@ export function memberSpec(id, deps) {
     const lim = Math.max(0.08, length / 2 - 0.04);
     const a = THREE.MathUtils.clamp(rec.aM != null ? rec.aM : length / 2, -lim, lim);
     const b = THREE.MathUtils.clamp(rec.bM != null ? rec.bM : -length / 2, -lim, lim);
-    return { id, axis: cat.axis, nameKey: cat.nameKey, length, a, b, rec };
+    const spec = { id, axis: cat.axis, nameKey: cat.nameKey, length, a, b, rec };
+    byId.set(id, { stamp, spec });
+    return spec;
 }
 
 export function getLPBoundingSpan(deps) {

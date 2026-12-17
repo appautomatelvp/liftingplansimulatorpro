@@ -13,6 +13,7 @@ import {
 } from '../../../rigging/StsLandingPinAndSlackController.js';
 import { isDirectRigidStsMode } from './PhysicsDrivenDemoAdapter.js';
 import { createDemoMechanicalAudioCues } from './DemoMechanicalAudioCues.js';
+import { getTransportDeckSupportY } from '../../../graphics/TransportRigBuilder.js';
 
 /** Resolves whether target landing surface is a skeleton/flatbed trailer ('trailer') or flat quay yard ('ground'). */
 export function resolveLandingTargetType(state = {}, toSlot = null) {
@@ -65,10 +66,11 @@ export function createChassisLandingDemoBridge({ getState, getPhy, getWin, audio
       ? targetType
       : resolveLandingTargetType(st, toSlot);
     const H = Number(st?.H) || 2.591;
+    const effH = Math.max(H, (st?.oogHasCargo !== false && Number(st?.oogCargoH) > 0) ? (0.78 + Number(st.oogCargoH)) : H);
     const datumMode = resolveLiftDatumMode(st);
     const hookAboveBottom = datumMode === 'hook'
-      ? Math.max(H + 0.55, (Number(phy.hookPos.y) || 6) - Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5))
-      : (H + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
+      ? Math.max(effH + 0.55, (Number(phy.hookPos.y) || 6) - Math.max(0, (Number(phy.cargoPos?.y) || H * 0.5) - H * 0.5))
+      : (effH + computeControlOffsetAboveRoof({ mode: datumMode, cableDropH: Math.max(0.8, st?.lowerSlingLength || 2.0) }));
 
     const pB = {
       x: Number(pointB?.x ?? phy.hookTarget.x) || 0,
@@ -128,7 +130,10 @@ export function createChassisLandingDemoBridge({ getState, getPhy, getWin, audio
     phy._demoCameraPresetOverride = sample.cameraShot;
 
     const directSts = isDirectRigidStsMode(st);
-    const cargoBottomY = job.pointB.y + sample.cargoClearanceM;
+    const liveSeatY = job.targetType === 'trailer'
+      ? (getTransportDeckSupportY(job.pointB.x, job.pointB.z, st) || job.pointB.y)
+      : job.pointB.y;
+    const cargoBottomY = liveSeatY + sample.cargoClearanceM;
     const hookY = cargoBottomY + job.hookAboveBottom + sample.spreaderClearanceAboveRoofM - sample.headblockOverTravelM;
 
     phy.hookTarget.x = job.pointB.x + sample.headblockOffsetX;

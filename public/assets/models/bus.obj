@@ -1,6 +1,5 @@
-# Blender v3.2.1 OBJ File: 'bus_byjoao3DModels.blend'
-# www.blender.org
-mtllib bus_byjoao3DModels.mtl
+# SafeLift3D Neutral Utility Coach Mesh (SI Normalized, 0% Third-Party Brand)
+mtllib bus.mtl
 o base2(int)_base2_int
 v -0.316774 1.531763 2.575488
 v -0.316774 1.533184 2.382302

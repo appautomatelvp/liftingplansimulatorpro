@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * CORNER PROTECTOR & WEAR PAD MECHANICS (CornerProtectorModel.js)
- * Standards: ASME B30.9 D/d Ratio Sling Efficiency Table & Capstan Friction
+ * Reference Mechanics: D/d Ratio Sling Efficiency Table & Capstan Friction
  * ============================================================================
  */
 
 export class CornerProtectorModel {
     /**
-     * Computes sling bending efficiency eta based on D/d ratio (ASME B30.9 Table with Smooth Interpolation)
+     * Computes sling bending efficiency eta based on D/d ratio (Smooth Interpolation)
      * D = Diameter of bend curvature (or 2 * corner radius)
      * d = Diameter of wire rope / sling
      * @param {number} cornerRadiusMm - Corner edge radius in mm

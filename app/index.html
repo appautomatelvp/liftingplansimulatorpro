@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" href="/safelift3d-icons/branding/app-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/src/styles/app.css">
     <link rel="stylesheet" href="/src/styles/industrial_theme.css">
     <link rel="stylesheet" href="/src/styles/compact_hud_dock.css">
@@ -33,7 +33,7 @@
             overflow: hidden;
             background-color: #070b12 !important;
             color: #e2e8f0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+            font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         /* Completely hide raw UI until application is initialized and assets are loaded */
         #top-bar, #ui-layer, #labels-container {
@@ -103,7 +103,7 @@
         .loader-status-row span:last-child {
             color: #f59e0b;
             font-weight: 700;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
         }
         .loader-badges {
             display: flex;
@@ -122,7 +122,7 @@
             letter-spacing: 0.5px;
         }
         .loader-stream {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-size: 10px;
             color: #64748b;
             letter-spacing: 0.4px;
@@ -182,7 +182,7 @@
             <div class="loader-stream" id="app-loading-stream">sys://physics · xpbd · rigging-catalog</div>
             <div class="loader-badges">
                 <span>WebGL2</span>
-                <span>Below-the-Hook 3.0</span>
+                <span>SafeLift3D V9.9</span>
                 <span>Engineering Mechanics Ref</span>
                 <span>XPBD Cable Solver</span>
                 <span>safelift3d.com</span>
@@ -218,7 +218,7 @@
             <div class="leading-tight">
                 <div class="flex items-center gap-1">
                     <span class="font-extrabold text-[11px] tracking-wide text-white uppercase whitespace-nowrap">SafeLift3D</span>
-                    <span class="px-1 py-0.2 text-[7.5px] font-mono font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">V3.0</span>
+                    <span id="top-brand-version" class="px-1 py-0.2 text-[7.5px] font-mono font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">V9.9</span>
                 </div>
                 <div class="text-[7.5px] font-mono text-slate-400 hidden 2xl:block whitespace-nowrap">Below-the-Hook · Engineering Mechanics Reference</div>
             </div>
@@ -2564,7 +2564,7 @@
                     <span class="text-2xl">📋</span>
                     <div>
                         <div class="text-sm font-extrabold text-white tracking-wide uppercase">BELOW-THE-HOOK LIFT PLAN &amp; ENGINEERING REFERENCE AUDIT</div>
-                        <div id="liftplan-modal-sub" class="text-[10px] font-mono text-amber-300">SafeLift3D 3.0 · Engineering Mechanics Reference Calculation</div>
+                        <div id="liftplan-modal-sub" class="text-[10px] font-mono text-amber-300">SafeLift3D V9.9 · Engineering Mechanics Reference Calculation</div>
                     </div>
                 </div>
 
@@ -2847,6 +2847,7 @@
         <button id="btn-open-liftplan" type="button" class="up-menu-item"><span>📋</span><span>Hồ Sơ Phương Án</span></button>
         <button id="btn-open-plan-wizard" type="button" class="hidden" aria-hidden="true" tabindex="-1">Xếp Khối Phương Án</button>
         <button id="btn-open-3d-library" type="button" class="up-menu-item"><span>📦</span><span>Kho Tài Sản 3D</span></button>
+        <button id="btn-open-user-guide" type="button" class="up-menu-item"><span>📖</span><span>Hướng Dẫn Sử Dụng</span></button>
         <a href="/studio/" class="up-menu-item" style="text-decoration:none;"><span>🛠️</span><span>Mở SafeLift3D Studio ↗</span></a>
         <div class="h-px bg-slate-800 my-1"></div>
         <button id="btn-quick-export-pdf" type="button" class="up-menu-item is-primary"><span>📄</span><span>Xuất Báo Cáo PDF</span></button>
@@ -2872,6 +2873,12 @@
             <button id="btn-fullscreen-view" type="button" class="pendant-btn yellow !px-2.5 !py-0.5 text-[10.5px]">⛶ Mở</button>
         </div>
         <div class="h-px bg-slate-800 my-1"></div>
+        <button id="btn-system-user-guide" type="button" class="w-full text-left pendant-btn !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
+            <span aria-hidden="true">📖</span><span>Hướng Dẫn Sử Dụng</span>
+        </button>
+        <button id="btn-open-visit-counter" type="button" class="w-full text-left pendant-btn !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
+            <span aria-hidden="true">📊</span><span>Thống Kê Truy Cập</span>
+        </button>
         <button id="btn-contact-developer" type="button" class="w-full text-left pendant-btn blue !py-1.5 !px-2.5 text-[11px] font-bold shadow flex items-center gap-2">
             <span aria-hidden="true">✉</span><span data-contact-label>Liên hệ nhà phát triển</span>
         </button>

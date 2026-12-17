@@ -62,7 +62,7 @@ async function bootFuzzerPage(page) {
   await page.addInitScript(() => { window.__SAFELIFT_DETERMINISTIC_STEP_MODE__ = true; });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/app/?aaa_probe=1&lang=vi', { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__SAFELIFT_AAA_WATCHDOG__ && window.SafeLiftDestructionFx && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
+  await page.waitForFunction(() => Boolean(window.__LIFTING_RUNTIME__?.api && window.__LIFTING_RUNTIME__?.transportPanel && window.__SAFELIFT_AAA_WATCHDOG__ && window.SafeLiftDestructionFx && window.__ISO_SELECTOR_API__), null, { timeout: 25000 });
   await page.waitForFunction(() => { const s = document.getElementById('app-loading-screen'); return !s || getComputedStyle(s).display === 'none' || parseFloat(getComputedStyle(s).opacity) < 0.05; }, null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(() => {
     window.SafeLiftAudio?.setMuted?.(true); window.simAudio?.setMuted?.(true);

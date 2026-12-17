@@ -103,7 +103,7 @@ export function snapTwistlockToTrailerBolster(THREE, {
   const cx = placement ? placement.localX : (cornerLocal?.[0] ?? 0);
   const cy = placement ? placement.localY : (cornerLocal?.[1] ?? baseRawY);
   const cz = placement ? placement.localZ : (cornerLocal?.[2] ?? 0);
-  const housingTopY = placement ? placement.housingTopY : (cy + 0.038);
+  const housingTopY = placement ? placement.housingTopY : cy;
   const minValidY = +(baseRawY - BOLSTER_RAYCAST_MAX_DROP_M).toFixed(4);
   const maxValidY = +(baseRawY + 0.12).toFixed(4);
 
@@ -158,7 +158,7 @@ export function snapTwistlockToTrailerBolster(THREE, {
     }
   }
 
-  const pedestalHeightM = +Math.max(0.098, Math.min(0.36, housingTopY - measuredBolsterY + 0.04)).toFixed(4);
+  const pedestalHeightM = +Math.max(0.06, Math.min(0.24, housingTopY - measuredBolsterY + 0.04)).toFixed(4);
   return {
     x: +cx.toFixed(4),
     y: +cy.toFixed(4),

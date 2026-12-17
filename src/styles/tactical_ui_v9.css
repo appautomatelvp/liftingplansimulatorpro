@@ -1,0 +1,239 @@
+/* @purpose: Hệ thống Design System "Maritime Command & Steel" v9.0 cho /app/ (Dark Command & Light Blueprint, WCAG AA >= 4.5:1, 60 FPS) */
+
+:root {
+  --v9-shell: #0B111A;
+  --v9-surface: rgba(15, 23, 36, 0.82);
+  --v9-surface-solid: #0F1724;
+  --v9-elevated: rgba(22, 33, 51, 0.94);
+  --v9-border: rgba(148, 163, 184, 0.16);
+  --v9-border-strong: rgba(148, 163, 184, 0.28);
+  --v9-border-top: rgba(255, 255, 255, 0.08);
+  --v9-ink: #F8FAFC;
+  --v9-muted: #94A3B8;
+  --v9-amber: #F59E0B;
+  --v9-amber-hover: #FBBF24;
+  --v9-amber-ink: #0B111A;
+  --v9-cyan: #38BDF8;
+  --v9-cyan-ink: #E0F2FE;
+  --v9-safe: #10B981;
+  --v9-warn: #F59E0B;
+  --v9-danger: #EF4444;
+  --v9-r-panel: 12px;
+  --v9-r-card: 10px;
+  --v9-r-ctrl: 7px;
+  --v9-r-pill: 999px;
+  --v9-font-mono: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
+  --sl-bg-surface: var(--v9-surface);
+  --sl-bg-elevated: var(--v9-elevated);
+  --sl-border: var(--v9-border-strong);
+  --sl-ink: var(--v9-ink);
+  --sl-ink-muted: var(--v9-muted);
+  --sl-accent-amber: #FBBF24;
+  --sl-accent-sky: var(--v9-cyan);
+  --sl-accent-green: #6EE7B7;
+  --up-bg: var(--v9-surface);
+  --up-border: var(--v9-border-strong);
+  --up-accent: var(--v9-amber);
+  --up-text: var(--v9-ink);
+}
+
+body.theme-light-cad {
+  --v9-shell: #EEF2F6;
+  --v9-surface: rgba(255, 255, 255, 0.92);
+  --v9-surface-solid: #FFFFFF;
+  --v9-elevated: #F8FAFC;
+  --v9-border: rgba(15, 23, 42, 0.12);
+  --v9-border-strong: rgba(15, 23, 42, 0.24);
+  --v9-border-top: rgba(255, 255, 255, 0.90);
+  --v9-ink: #0F172A;
+  --v9-muted: #475569;
+  --v9-amber: #D97706;
+  --v9-amber-hover: #F59E0B;
+  --v9-amber-ink: #0B111A;
+  --v9-cyan: #0284C7;
+  --v9-cyan-ink: #075985;
+  --sl-bg-surface: var(--v9-surface);
+  --sl-bg-elevated: var(--v9-elevated);
+  --sl-border: var(--v9-border-strong);
+  --sl-ink: var(--v9-ink);
+  --sl-ink-muted: var(--v9-muted);
+  --up-bg: var(--v9-surface);
+  --up-border: var(--v9-border-strong);
+  --up-text: var(--v9-ink);
+}
+
+/* ── 1. SHELL & STATIC FROSTED SURFACES (No backdrop-filter on moving 3D labels) ── */
+#top-bar {
+  background: var(--v9-shell) !important;
+  border-bottom: 1px solid var(--v9-border) !important;
+  box-shadow: inset 0 -1px 0 var(--v9-border-top), 0 6px 20px rgba(2, 6, 23, 0.42) !important;
+  color: var(--v9-ink) !important;
+}
+#right-side-drawer,
+#dock-hud .hud-shell,
+#sl-smart-rigging-dock,
+#bottom-dock-bar #footer-left-crane,
+#library-studio-modal > .cad-panel,
+.cad-panel {
+  background: var(--v9-surface) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--v9-border) !important;
+  box-shadow: inset 0 1px 0 var(--v9-border-top), 0 14px 36px rgba(2, 6, 23, 0.42) !important;
+  border-radius: var(--v9-r-panel) !important;
+  color: var(--v9-ink) !important;
+}
+#right-side-drawer { border-radius: var(--v9-r-panel) 0 0 var(--v9-r-panel) !important; }
+.topbar-popover-panel,
+#sl-lab-popover,
+#sl-visual-contrast-popover,
+#sl-trailer-corners-popover,
+#dock-more-popover,
+.hud-card,
+#right-side-drawer .card-btn {
+  border-radius: var(--v9-r-card) !important;
+  border-color: var(--v9-border) !important;
+}
+.topbar-popover-panel,
+#sl-lab-popover,
+#sl-visual-contrast-popover,
+#sl-trailer-corners-popover,
+#dock-more-popover {
+  background: var(--v9-surface) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow: inset 0 1px 0 var(--v9-border-top), 0 16px 40px rgba(2, 6, 23, 0.48) !important;
+}
+.label-3d { backdrop-filter: none !important; }
+
+/* ── 2. TYPOGRAPHY & TABULAR MONOSPACE NUMBERS ── */
+.section-title,
+.rig-subcat-title,
+#sl-lab-popover .sl-lab-hdr,
+#dock-hud .hud-header-row > span:first-child {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--v9-muted) !important;
+}
+#right-side-drawer label,
+.param-slider-row label {
+  font-size: 12.5px;
+  color: var(--v9-ink);
+}
+.hud-val,
+#top-gross-load,
+#top-rig-load,
+#top-net-load,
+#num-hook-y,
+#right-side-drawer input[type="number"],
+.param-val,
+.tabular-nums {
+  font-family: var(--v9-font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.01em;
+}
+#top-bar #top-gross-load { color: var(--v9-amber) !important; }
+#top-bar #top-rig-load { color: var(--v9-cyan) !important; }
+body.theme-light-cad #top-bar #top-gross-load { color: #92400E !important; }
+body.theme-light-cad #top-bar #top-rig-load { color: #075985 !important; }
+
+/* ── 3. CONTROLS, PRIMARY CTA (#F59E0B), ACTIVE CYAN (#38BDF8) & RADII ── */
+#top-bar button:not(.sl-v85-hidden),
+#bottom-dock-bar button:not(.sl-v85-hidden),
+#sl-smart-rigging-dock button:not(.sl-v85-hidden),
+#right-side-drawer input,
+#right-side-drawer select {
+  border-radius: var(--v9-r-ctrl) !important;
+}
+#top-bar button:focus-visible,
+#bottom-dock-bar button:focus-visible,
+#sl-smart-rigging-dock button:focus-visible,
+#right-side-drawer button:focus-visible,
+#right-side-drawer input:focus-visible,
+#right-side-drawer select:focus-visible {
+  outline: 2px solid var(--v9-cyan) !important;
+  outline-offset: 1px;
+}
+#top-bar #btn-start-demo,
+#bottom-dock-bar #btn-hoist-up {
+  background: #F59E0B !important;
+  border-color: #D97706 !important;
+  color: #0B111A !important;
+  font-weight: 800 !important;
+}
+#top-bar #btn-start-demo:hover,
+#bottom-dock-bar #btn-hoist-up:hover {
+  background: #FBBF24 !important;
+  border-color: #F59E0B !important;
+  color: #0B111A !important;
+}
+#top-bar #btn-toggle-drawer {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: #10B981 !important;
+  color: #A7F3D0 !important;
+  font-weight: 800 !important;
+}
+body.theme-light-cad #top-bar #btn-toggle-drawer {
+  background: #ECFDF5 !important;
+  border-color: #059669 !important;
+  color: #065F46 !important;
+}
+#bottom-dock-bar #btn-pretension,
+#drawer-inner-tabs .drawer-inner-tab-btn.active,
+#right-side-drawer .card-btn.active {
+  background: rgba(56, 189, 248, 0.16) !important;
+  border-color: #38BDF8 !important;
+  color: #E0F2FE !important;
+}
+#right-side-drawer .card-btn:hover { border-color: rgba(56, 189, 248, 0.65) !important; }
+body.theme-light-cad #bottom-dock-bar #btn-pretension,
+body.theme-light-cad #drawer-inner-tabs .drawer-inner-tab-btn.active,
+body.theme-light-cad #right-side-drawer .card-btn.active {
+  background: #E0F2FE !important;
+  border-color: #0284C7 !important;
+  color: #075985 !important;
+}
+#bottom-dock-bar #btn-hard-reset {
+  background: rgba(127, 29, 29, 0.52) !important;
+  border-color: #EF4444 !important;
+  color: #FEE2E2 !important;
+}
+body.theme-light-cad #bottom-dock-bar #btn-hard-reset {
+  background: #FEF2F2 !important;
+  border-color: #DC2626 !important;
+  color: #991B1B !important;
+}
+
+/* ── 4. STATUS PILLS & LIGHT BLUEPRINT FLOOR ── */
+#dock-hud #hud-risk,
+.sl-badge,
+#library-studio-modal .studio-tab-btn,
+#library-studio-modal .unified-mode-pills > button {
+  border-radius: var(--v9-r-pill) !important;
+}
+#dock-hud #hud-risk {
+  background: rgba(6, 78, 59, 0.85) !important;
+  border-color: #10B981 !important;
+  color: #A7F3D0 !important;
+}
+#dock-hud #hud-risk.text-amber-300 {
+  background: rgba(120, 53, 15, 0.85) !important;
+  border-color: #F59E0B !important;
+  color: #FDE68A !important;
+}
+#dock-hud #hud-risk.text-red-400 {
+  background: rgba(127, 29, 29, 0.88) !important;
+  border-color: #EF4444 !important;
+  color: #FEE2E2 !important;
+}
+body.theme-light-cad #dock-hud #hud-risk { background: #ECFDF5 !important; border-color: #059669 !important; color: #065F46 !important; }
+body.theme-light-cad #dock-hud #hud-risk.text-amber-300 { background: #FEF3C7 !important; border-color: #D97706 !important; color: #78350F !important; }
+body.theme-light-cad #dock-hud #hud-risk.text-red-400 { background: #FEF2F2 !important; border-color: #DC2626 !important; color: #991B1B !important; }
+body.theme-light-cad #dock-hud .hud-card { background: #F8FAFC !important; border-color: rgba(15, 23, 42, 0.12) !important; }
+#top-bar .pendant-btn { min-height: 30px; font-variant-numeric: tabular-nums; }
+#top-bar #btn-menu-camera { min-width: 96px; justify-content: center; }
+#top-bar #btn-display-options { min-width: 98px; justify-content: center; }
+#top-bar #btn-top-lab-menu { min-width: 112px; justify-content: center; }
+#top-bar #btn-menu-docs { min-width: 126px; justify-content: center; }
+#top-bar #btn-menu-system { min-width: 102px; justify-content: center; }
+#top-bar #top-net-load, #top-bar #top-rig-load, #top-bar #top-gross-load { display: inline-block; min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }

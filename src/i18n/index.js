@@ -11,6 +11,14 @@ const EN_DEFAULT_FLAG = 'safelift-en-init';
 function detectInitialLang() {
   if (typeof localStorage === 'undefined') return 'en';
   try {
+    if (typeof window !== 'undefined' && window.location?.search) {
+      const qLang = new URLSearchParams(window.location.search).get('lang');
+      if (SUPPORTED.has(qLang)) {
+        localStorage.setItem(EN_DEFAULT_FLAG, '1');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(qLang));
+        return qLang;
+      }
+    }
     if (localStorage.getItem(EN_DEFAULT_FLAG) !== '1') {
       if (localStorage.getItem(STORAGE_KEY) === '"vi"') {
         localStorage.removeItem(STORAGE_KEY);
@@ -18,7 +26,10 @@ function detectInitialLang() {
       localStorage.setItem(EN_DEFAULT_FLAG, '1');
     }
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return 'en';
+    if (!raw) {
+      if (typeof document !== 'undefined' && String(document.referrer || '').includes('/vi/')) return 'vi';
+      return 'en';
+    }
     if (SUPPORTED.has(raw)) return raw;
     const cleaned = raw.replace(/^"|"$/g, '');
     if (SUPPORTED.has(cleaned)) return cleaned;

@@ -3,7 +3,6 @@ import { createDemoAudioBeatEngine } from './DemoAudioBeatEngine.js';
 import { createCc0IndustrialAudio, shouldUseEnterpriseCc0Audio } from './Cc0IndustrialAudio.js';
 import { DEMO_CHAPTERS, DEMO_CUES, DEFAULT_DEMO_DURATION_SEC, resolveDemoScriptForMode } from './DemoTimelineScript.js';
 import { createDemoSceneActions } from './DemoSceneActions.js';
-import { isTransportScenarioActive } from './DemoTransportActions.js';
 import { createDemoCameraRig } from './DemoCameraRig.js';
 import { createTraitDrivenDemoRunner } from './choreography/TraitDrivenDemoRunner.js';
 import { prepareDemoSceneBeforeStart, restoreDemoSharpnessLocks, createThrottledAssemblyBoundsCache } from './choreography/DemoPrewarmAndAntiCull.js';
@@ -32,16 +31,17 @@ export function createDemoDirector({
   let audioMode = shouldUseEnterpriseCc0Audio() ? 'cc0' : 'music';
   let userOverrideChapter = -1, snapCaptured = false, beatPulseDecay = 0, timeLapseAccum = 0.05, hudUpdateAccum = 0.1;
   let lastBeat = { timeSec: 0, bass: 0, energy: 0, isBeatHit: false, bars: new Float32Array(8) };
-  let lastCtx = { camera: null, controls: null, envManager: null };
+  let lastCtx = { camera: null, controls: null, envManager: null, scene: null };
   let attachedControls = null, attachedCanvas = null, prevMutedSimAudio = null;
 
-  const getState = () => runtime?.state || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.state : null);
-  const getPhy = () => runtime?.phy || (typeof window !== 'undefined' ? window.__LIFTING_RUNTIME__?.phy : null);
+  const getWin = () => (typeof window !== 'undefined' ? window : null);
+  const getState = () => runtime?.state || getWin()?.__LIFTING_RUNTIME__?.state || null;
+  const getPhy = () => runtime?.phy || getWin()?.__LIFTING_RUNTIME__?.phy || null;
 
   const emitState = () => onStateChange?.({
     active, paused, muted: audioMode === 'muted', audioMode, chapterIndex: currentChapterIdx,
     userOverrideActive: userOverrideChapter === currentChapterIdx, chapters: activeChapters, cue: currentCue,
-    transportBranchActive, branchId: activeBranchId
+    transportBranchActive, branchId: activeBranchId, archetype: beatDirector.getActiveArchetype?.() || null
   });
 
   const applyAudioMode = (mode) => {
@@ -68,7 +68,7 @@ export function createDemoDirector({
   const attachInteractionListeners = (ctx = lastCtx) => {
     const controls = ctx?.controls || null;
     if (controls && controls !== attachedControls) { attachedControls?.removeEventListener?.('start', markUserCameraOverride); controls.addEventListener?.('start', markUserCameraOverride); attachedControls = controls; }
-    const canvas = typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : null;
+    const canvas = (!attachedCanvas || attachedCanvas.isConnected === false) && typeof document !== 'undefined' ? document.querySelector('#canvas-container canvas') : attachedCanvas;
     if (canvas && canvas !== attachedCanvas) { canvas.addEventListener('pointerdown', onCanvasInteract, { passive: true }); canvas.addEventListener('wheel', onCanvasInteract, { passive: true }); attachedCanvas = canvas; }
   };
   const detachInteractionListeners = () => {
@@ -112,11 +112,17 @@ export function createDemoDirector({
     currentChapterIdx = 0; userOverrideChapter = -1; timeLapseAccum = 0.05;
     camRig.reset(currentCue);
     const comp = traitRunner.prepareForStart(scriptDurationSec);
-    beatDirector.reset(comp?.traits || getState() || {}); boundsCache.markDirty();
+    const w = getWin();
+    const sc = lastCtx.scene || w?.sceneRenderer?.scene || null;
+    const cam0 = lastCtx.camera || w?.sceneRenderer?.camera || null;
+    const origCamFov = cam0?.fov;
     sceneActions.captureWorkspaceSnapshot?.(lastCtx); snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
+    prewarmSnap = (await prepareDemoSceneBeforeStart({ win: w, camera: cam0, maxWaitMs: 900 }))?.snap || null;
+    if (prewarmSnap && Number.isFinite(origCamFov)) prewarmSnap.prevFov = origCamFov;
+    beatDirector.reset({ ...(getState() || {}), ...(comp?.traits || {}), layout: getCachedTransferLayout(getState() || {}) }, { scene: sc, win: w, durationSec: scriptDurationSec });
+    beatDirector.applyCameraFrame({ dt: 1 / 60, paused: true, camera: cam0, controls: lastCtx.controls || w?.sceneRenderer?.controls || null, state: getState(), phy: getPhy(), layout: getCachedTransferLayout(getState() || {}), beat: { timeSec: startSec, bass: 0 }, durationSec: scriptDurationSec, actIndex: 0, scene: sc, win: w });
+    boundsCache.markDirty();
     overlaySched.onDemoEnter();
-    const w = typeof window !== 'undefined' ? window : null;
-    prewarmSnap = (await prepareDemoSceneBeforeStart({ win: w, camera: lastCtx.camera, maxWaitMs: 650 }))?.snap || null;
     const st = getState(); if (st) st.demoActive = true;
     if (typeof document !== 'undefined') document.body?.classList?.add('demo-cinema-active', 'demo-mode-active');
 
@@ -140,7 +146,7 @@ export function createDemoDirector({
   const cycleAudioMode = () => { const order = shouldUseEnterpriseCc0Audio() ? ['cc0', 'muted'] : ['music', 'cc0', 'muted']; applyAudioMode(order[(order.indexOf(audioMode) + 1) % order.length]); emitState(); return audioMode; };
   const jumpToChapter = (chapterIndex) => {
     if (!active || !activeChapters[chapterIndex]) return false;
-    const ch = activeChapters[chapterIndex];
+    const ch = activeChapters[chapterIndex]; sceneActions.cancelTransitions?.();
     audio.seek(ch.tSec); nextCueIdx = Math.max(0, activeCues.findIndex((c) => c.tSec >= ch.tSec - 0.05));
     reclaimCameraForNewChapter(chapterIndex); traitRunner.getPhysicsAdapter?.()?.prepareRigForChapterJump?.(chapterIndex);
     if (!transportBranchActive && chapterIndex >= 3 && chapterIndex <= 5 && (getPhy()?.groundClearance || 0) < 0.35) sceneActions.execute('trialLift', {});
@@ -176,13 +182,12 @@ export function createDemoDirector({
     const shotOv = traitRunner.getCurrentShotOverride({ userOverriding: false });
     if (cameraRig) return camRig.step({ dt, paused, cue: currentCue || activeCues[0] || {}, beat: lastBeat, shotOverride: shotOv, camera, controls, state: st, phy });
     const cueShotId = (currentCue?.action === 'transportUnlockTwistlocks' || currentCue?.action === 'demoStsDockContainer') ? currentCue.camPreset : null;
-    return beatDirector.applyCameraFrame({ dt, paused, camera, controls, state: st, phy, layout: getCachedTransferLayout(st), beat: lastBeat, durationSec: scriptDurationSec, desiredShotId: cueShotId || shotOv?.shotId || null, actIndex: currentChapterIdx, userOverriding: false });
+    const w = getWin();
+    return beatDirector.applyCameraFrame({ dt, paused, camera, controls, state: st, phy, layout: getCachedTransferLayout(st), beat: lastBeat, durationSec: scriptDurationSec, desiredShotId: cueShotId || shotOv?.shotId || null, actIndex: currentChapterIdx, userOverriding: false, scene: ctx?.scene || lastCtx.scene || w?.sceneRenderer?.scene || null, win: w });
   };
 
   const onFrame = (dt = 1 / 60, ctx = null) => {
-    if (ctx?.camera) lastCtx.camera = ctx.camera;
-    if (ctx?.controls) lastCtx.controls = ctx.controls;
-    if (ctx?.envManager) lastCtx.envManager = ctx.envManager;
+    if (ctx) { if (ctx.camera) lastCtx.camera = ctx.camera; if (ctx.controls) lastCtx.controls = ctx.controls; if (ctx.envManager) lastCtx.envManager = ctx.envManager; if (ctx.scene) lastCtx.scene = ctx.scene; }
     if (!active) return false;
     if (!snapCaptured && (lastCtx.camera || lastCtx.controls)) {
       sceneActions.captureCameraPoseIfMissing?.(lastCtx); snapCaptured = Boolean(lastCtx.camera && lastCtx.controls);
@@ -196,23 +201,15 @@ export function createDemoDirector({
     if (!paused) {
       while (nextCueIdx < activeCues.length) {
         const nextC = activeCues[nextCueIdx];
-        const due = nextC.beatSynced
-          ? ((t >= nextC.tSec - 0.35 && beat.isBeatHit) || t >= nextC.tSec + 0.85)
-          : (t >= nextC.tSec);
+        const due = nextC.beatSynced ? ((t >= nextC.tSec - 0.35 && beat.isBeatHit) || t >= nextC.tSec + 0.85) : (t >= nextC.tSec);
         if (!due) break;
-        fireCue(nextC);
-        nextCueIdx++;
+        fireCue(nextC); nextCueIdx++;
       }
-      sceneActions.stepTransitions?.(dt);
-      traitRunner.step(dt, NaN);
-      overlaySched.step(dt);
+      sceneActions.stepTransitions?.(dt); traitRunner.step(dt, NaN); overlaySched.step(dt);
       const act1End = activeChapters[1]?.tSec || 16.5;
       if (currentChapterIdx === 0 && t < act1End) {
-        timeLapseAccum += dt;
-        if (timeLapseAccum >= 0.15) {
-          timeLapseAccum = 0;
-          sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
-        }
+        timeLapseAccum = 0;
+        sceneActions.applyTimeLapseAt?.((t / Math.max(1, act1End)) * 19.0, lastCtx.envManager);
       }
       beatPulseDecay = beat.isBeatHit ? 1.0 : Math.max(0, beatPulseDecay - dt * 4.5);
       if (!ctx?.deferCamera) applyCameraFrame(dt, ctx);
@@ -232,14 +229,15 @@ export function createDemoDirector({
     return true;
   };
 
+  const cycleArchetype = () => { const w = getWin(); const res = beatDirector.cycleArchetype?.({ durationSec: scriptDurationSec, scene: lastCtx.scene || w?.sceneRenderer?.scene || null, win: w }); emitState(); return res?.archetype || null; };
+  const setArchetype = (styleId) => { const w = getWin(); const res = beatDirector.setArchetype?.(styleId, { durationSec: scriptDurationSec, scene: lastCtx.scene || w?.sceneRenderer?.scene || null, win: w }); emitState(); return res?.archetype || null; };
   return {
-    start, stop, toggle: () => (active ? stop({ restore: true }) : start(0)),
-    togglePause, toggleMute, cycleAudioMode, getAudioMode: () => audioMode, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
-    isUserOverriding: () => active && userOverrideChapter === currentChapterIdx,
-    isActive: () => active, isPaused: () => paused,
+    start, stop, toggle: () => (active ? stop({ restore: true }) : start(0)), togglePause, toggleMute, cycleAudioMode,
+    getAudioMode: () => audioMode, jumpToChapter, onFrame, applyCameraFrame, markUserCameraOverride,
+    cycleArchetype, setArchetype, getActiveArchetype: () => beatDirector.getActiveArchetype?.() || null, getSceneDna: () => beatDirector.getSceneDna?.() || null,
+    isUserOverriding: () => active && userOverrideChapter === currentChapterIdx, isActive: () => active, isPaused: () => paused,
     getCurrentChapterIndex: () => currentChapterIdx, getChapters: () => activeChapters, getCues: () => activeCues,
-    isTransportBranch: () => transportBranchActive,
-    getBranchId: () => activeBranchId, getTraitRunner: () => traitRunner,
-    getCinemaDirector: () => beatDirector, getOverlayScheduler: () => overlaySched
+    isTransportBranch: () => transportBranchActive, getBranchId: () => activeBranchId,
+    getTraitRunner: () => traitRunner, getCinemaDirector: () => beatDirector, getOverlayScheduler: () => overlaySched
   };
 }

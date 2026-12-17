@@ -141,8 +141,8 @@ export function captureReplayFrame({ replay, state, phy, activeCargoVisual, nowS
     legSlacks: [...(phy.legSlacks || [])],
     legTensions: [...(phy.legTensions || [])],
     upperTensions: [...(phy.upperTensions || [])],
-    sklUsed: Number(phy.rigging?.dnvMeta?.sklUsed || 1.25),
-    activeDiagonal: phy.rigging?.dnvMeta?.activeDiagonal ? [...phy.rigging.dnvMeta.activeDiagonal] : null,
+    sklUsed: Number(phy.rigging?.skewMeta?.sklUsed || 1.25),
+    activeDiagonal: phy.rigging?.skewMeta?.activeDiagonal ? [...phy.rigging.skewMeta.activeDiagonal] : null,
     freeFall: Boolean(phy.freeFall),
     beamFreeFall: Boolean(phy.beamFreeFall),
     beamDeflectionMm: Number(phy.structuralDeformation?.beamDeflectionMm || 0),
@@ -269,7 +269,7 @@ export function applyReplayFrame({ THREE, replay, state, phy, activeCargoVisual,
   phy.freeFall = Boolean(fSrc.freeFall);
   phy.beamFreeFall = Boolean(fSrc.beamFreeFall);
   if (phy.rigging) {
-    phy.rigging.dnvMeta = { ...(phy.rigging.dnvMeta || {}), sklUsed: fSrc.sklUsed || 1.25, activeDiagonal: fSrc.activeDiagonal || null };
+    phy.rigging.skewMeta = { ...(phy.rigging.skewMeta || {}), sklUsed: fSrc.sklUsed || 1.25, activeDiagonal: fSrc.activeDiagonal || null };
   }
   if (phy.structuralDeformation && fSrc.beamDeflectionMm != null) {
     phy.structuralDeformation.beamDeflectionMm = THREE.MathUtils.lerp(a.beamDeflectionMm || 0, end.beamDeflectionMm || 0, t);

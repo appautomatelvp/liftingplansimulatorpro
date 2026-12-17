@@ -5,6 +5,12 @@ import {
   computeAutoPlacementSlots,
   isIsoTankTarget
 } from './SafeLiftTagCatalog.js';
+import {
+  resolveCanonicalIsoSpec,
+  resolveConsistentUnForImdg,
+  isTagEligibleForIsoContainer,
+  sanitizeOpenDeckPlacementSlot
+} from './IsoMarkingEligibilityPolicy.js';
 
 export const IMDG_TO_UN_NUMBER = Object.freeze({
   imdg_1_1_explosive: '0335',
@@ -30,16 +36,9 @@ export const IMDG_TO_UN_NUMBER = Object.freeze({
   mark_marine_pollutant: '3082'
 });
 
-/** Resolves a mandatory 4-digit UN number for any IMDG placard/panel ID (NEVER returns blank). */
+/** Resolves a mandatory 4-digit UN number strictly matching the active IMDG hazard class (NEVER blank). */
 export function resolveUnNumberForImdg(imdgId, panelId = '', seed = 0) {
-  const m = String(panelId || '').match(/un(\d{4})/i);
-  if (imdgId && IMDG_TO_UN_NUMBER[imdgId]) {
-    if (imdgId === 'imdg_3_flammable_liquid') return m ? m[1] : ((Math.abs(seed) % 2 === 1) ? '1993' : '1203');
-    if (imdgId === 'imdg_8_corrosive') return m ? m[1] : ((Math.abs(seed) % 2 === 1) ? '1830' : '1824');
-    return IMDG_TO_UN_NUMBER[imdgId];
-  }
-  if (m) return m[1];
-  return '3082';
+  return resolveConsistentUnForImdg(imdgId, panelId, seed);
 }
 
 function createMulberry32(seed) {
@@ -73,18 +72,21 @@ function matchUnPanelForImdg(imdgId, allowedPanels, rng) {
   if (imdgId === 'imdg_8_corrosive' && allowedPanels.includes('mark_orange_panel_un1824')) return 'mark_orange_panel_un1824';
   if (imdgId === 'imdg_9_miscellaneous' && allowedPanels.includes('mark_orange_panel_un3082')) return 'mark_orange_panel_un3082';
   if (allowedPanels.includes('mark_orange_panel_blank')) return 'mark_orange_panel_blank';
-  return pickOne(allowedPanels, rng);
+  const nonNumbered = allowedPanels.filter((id) => !/un\d{4}/i.test(id));
+  return pickOne(nonNumbered.length ? nonNumbered : allowedPanels, rng);
 }
 
 export function generateCompliantContainerTags({
   isoSpec, catalog, placementMatrix, seed = 101,
-  isDangerousGoods = null, collapsed = false, verticalOrigin = 'bottom'
+  isDangerousGoods = null, collapsed = false, verticalOrigin = 'bottom',
+  hasPhysicalForkliftPockets = undefined
 } = {}) {
-  if (!isoSpec || !catalog?.items || !placementMatrix?.targets) {
+  const fullSpec = resolveCanonicalIsoSpec(isoSpec);
+  if (!fullSpec || !catalog?.items || !placementMatrix?.targets) {
     return { targetKey: null, placements: [], selectedTagIds: [], resolvedUnNumber: null };
   }
 
-  const targetKey = resolveMaritimeTagTarget(isoSpec, placementMatrix);
+  const targetKey = resolveMaritimeTagTarget(fullSpec, placementMatrix);
   const targetRule = placementMatrix.targets[targetKey];
   if (!targetRule) return { targetKey: null, placements: [], selectedTagIds: [], resolvedUnNumber: null };
 
@@ -94,14 +96,15 @@ export function generateCompliantContainerTags({
   const isDoubleDoor = targetKey === 'Dry_DoubleDoor';
   const isOpenTopFamily = targetKey.startsWith('OpenTop') || targetKey === 'HalfHeight_OpenTop';
 
-  const rng = createMulberry32(hashCodeSeed(isoSpec.isoCode, seed));
+  const rng = createMulberry32(hashCodeSeed(fullSpec.isoCode, seed));
   const itemById = new Map(catalog.items.map((it) => [it.id, it]));
   const chosenIds = [];
   const chosenSet = new Set();
+  let primaryImdgId = null;
 
   const tryAdd = (tagId) => {
     if (!tagId || chosenSet.has(tagId)) return false;
-    if (isFlatOrPlatform && (tagId.startsWith('seal_3d_') || tagId.startsWith('tag_3d_'))) return false;
+    if (!isTagEligibleForIsoContainer({ tagId, spec: fullSpec, activeImdgId: primaryImdgId, hasPhysicalForkliftPockets, collapsed })) return false;
     const item = itemById.get(tagId);
     if (!item) return false;
     if (!checkTagApplicability(placementMatrix, targetKey, tagId).allowed) return false;
@@ -121,10 +124,9 @@ export function generateCompliantContainerTags({
   }
 
   const cond = targetRule.conditional_tags || [];
-  const condImdg = cond.filter((id) => id.startsWith('imdg_'));
-  const condPanels = cond.filter((id) => id.startsWith('mark_orange_panel_'));
+  const condImdg = cond.filter((id) => id.startsWith('imdg_') && isTagEligibleForIsoContainer({ tagId: id, spec: fullSpec, hasPhysicalForkliftPockets, collapsed }));
+  const condPanels = cond.filter((id) => id.startsWith('mark_orange_panel_') && isTagEligibleForIsoContainer({ tagId: id, spec: fullSpec, hasPhysicalForkliftPockets, collapsed }));
   const wantDg = isDangerousGoods === true || (isDangerousGoods === null && condImdg.length > 0 && rng() < (isTank ? 0.55 : 0.35));
-  let primaryImdgId = null;
   let chosenPanelId = '';
 
   if (wantDg && condImdg.length > 0) {
@@ -155,16 +157,19 @@ export function generateCompliantContainerTags({
   if ((isTank || isOpenTopFamily) && cond.includes('seal_3d_cable_seal') && rng() < 0.70) tryAdd('seal_3d_cable_seal');
 
   const resolvedUnNumber = primaryImdgId ? resolveUnNumberForImdg(primaryImdgId, chosenPanelId, seed) : null;
-  const L = Number(isoSpec.ext?.L) || 6.058, W = Number(isoSpec.ext?.W) || 2.438, H = Number(isoSpec.ext?.H) || 2.591;
-  const isWallFolded = Boolean(collapsed && isoSpec.variantType === 'wall');
+  const L = Number(fullSpec.ext?.L) || 6.058, W = Number(fullSpec.ext?.W) || 2.438, H = Number(fullSpec.ext?.H) || 2.591;
+  const isWallFolded = Boolean(collapsed && fullSpec.variantType === 'wall');
   const occupiedSlots = new Set();
   const placements = [];
 
   for (const tagId of chosenIds) {
+    if (!isTagEligibleForIsoContainer({ tagId, spec: fullSpec, activeImdgId: primaryImdgId, hasPhysicalForkliftPockets, collapsed })) continue;
     const item = itemById.get(tagId);
     const isTankHolder = tagId === 'holder_iso_tank_placard_3d';
     const slots = computeAutoPlacementSlots({ L, W, H }, targetKey, item, placementMatrix, { verticalOrigin });
-    for (const s of slots) {
+    for (const rawSlot of slots) {
+      const s = sanitizeOpenDeckPlacementSlot(rawSlot, fullSpec, { verticalOrigin, collapsed });
+      if (!s) continue;
       if (!isTankHolder && occupiedSlots.has(s.slotId)) continue;
       if (isWallFolded && (s.face === '+X' || s.face === '-X')) continue;
       if (isFlatOrPlatform && (s.face === '+Z' || s.face === '-Z') && !(s.slotId.includes('rail') || s.slotId.includes('corner') || s.slotId.includes('cargo_'))) continue;

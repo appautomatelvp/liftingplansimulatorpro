@@ -1,6 +1,8 @@
 // @purpose: Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%)
 import { getCachedTransferLayout } from '../../graphics/TransportRigBuilder.js';
-import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../../core/TrailerTwistlockInterlock.js';
+import { resolveTrailerCargoSeatY } from '../../core/TwistlockAlignmentSolver.js';
+import { computeSafeDemoEccentricCogX } from '../../core/demo/FlexibleDemoMotionGuard.js';
+import { snapshotAndSizeDemoGear, unlockTrailerRigsImmediate } from './choreography/FlexibleRigDemoStabilizer.js';
 
 export function isTransportScenarioActive(state) {
   return Boolean(state?.transportMode && state.transportMode !== 'none');
@@ -78,12 +80,14 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
 
   if (action === 'transportUnlockTwistlocks') {
     const rigId = params.rigId || 'A';
+    const isStsDir = state?.beamType === 'container_spreader' && (state?.stsAttachMode || 'direct') !== 'cable';
     ctrl?.toggleRigLock?.(rigId, false, { trailerMinY: 0 });
-    if (isHeadless) snapRigLockImmediate(ctrl?.getState?.(), rigId, false);
+    if (isHeadless || !isStsDir) snapRigLockImmediate(ctrl?.getState?.(), rigId, false);
     if (params.ensureTargetOpenRigId) {
       ctrl?.toggleRigLock?.(params.ensureTargetOpenRigId, false, { trailerMinY: 0 });
-      if (isHeadless) snapRigLockImmediate(ctrl?.getState?.(), params.ensureTargetOpenRigId, false);
+      if (isHeadless || !isStsDir) snapRigLockImmediate(ctrl?.getState?.(), params.ensureTargetOpenRigId, false);
     }
+    if (!isStsDir) { if (phy) phy._twistlockPinned = false; if (state) state._trailerTwistlocksLockedActive = false; }
     return { unlocked: true, rigId, targetOpened: params.ensureTargetOpenRigId || null };
   }
 
@@ -125,8 +129,7 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
       if (params.rigId) {
         const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
         if (targetRig) {
-          const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
-          yB = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+          yB = resolveTrailerCargoSeatY(targetRig.trailer, targetRig.transform?.deckY);
           if (Array.isArray(targetRig.transform?.rigPos)) { xB = targetRig.transform.rigPos[0]; zB = targetRig.transform.rigPos[2]; }
         }
       }
@@ -180,14 +183,17 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
       if (state) { state.cogX = +((Number(state.L) || 6.058) * frac * 0.5).toFixed(3); state.poseLock = false; }
       return { cogX: state?.cogX || 0, tiltDeg: 0, stsSync };
     }
-    if (params.unlockBeforeLiftRigId) executeTransportDemoAction('transportUnlockTwistlocks', { rigId: params.unlockBeforeLiftRigId }, { state, phy, transitions, win });
-    if (state) { state.cogX = +((Number(state.L) || 6.058) * frac).toFixed(3); state.poseLock = false; }
-    if (Math.abs(frac) > 0.01 && (phy?.groundClearance || 0) < 0.8) transitions?.startHoistSCurve?.('trialLift', { durationSec: 2.2 });
-    if (phy?.cargoQuat?.set) {
-      const rad = (tiltDeg * Math.PI) / 180;
-      phy.cargoQuat.set(0, 0, Math.sin(rad * 0.5), Math.cos(rad * 0.5));
+    unlockTrailerRigsImmediate({ state, phy, win, rigIds: params.unlockBeforeLiftRigId ? [params.unlockBeforeLiftRigId, 'A', 'B'] : ['A', 'B'] });
+    snapshotAndSizeDemoGear({ state, phy, captureBackup: false });
+    const hasDeckOog = Boolean(state?.oogHasCargo !== false && (/flatrack|platform/i.test(String(state?.cargoType || '')) || /^22P|^42P|^45P|^L5P|^29P/i.test(String(state?.isoCode || ''))));
+    const targetCogX = computeSafeDemoEccentricCogX({ cargoLengthM: state?.L, cogXFraction: frac, hasDeckOog });
+    if (state) {
+      state.poseLock = false;
+      if (typeof transitions?.startSmoothCogRamp === 'function') transitions.startSmoothCogRamp(targetCogX);
+      else state.cogX = targetCogX;
     }
-    return { cogX: state?.cogX || 0, tiltDeg, stsSync };
+    if (Math.abs(frac) > 0.01 && (phy?.groundClearance || 0) < 0.8) transitions?.startHoistSCurve?.('trialLift', { durationSec: 2.6 });
+    return { cogX: targetCogX, tiltDeg, stsSync };
   }
 
   if (action === 'demoYawShowcase') {
@@ -210,8 +216,7 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
     if (params.rigId) {
       const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
       if (targetRig) {
-        const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
-        targetSupportY = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+        targetSupportY = resolveTrailerCargoSeatY(targetRig.trailer, targetRig.transform?.deckY);
         if (Array.isArray(targetRig.transform?.rigPos)) { targetX = targetRig.transform.rigPos[0]; targetZ = targetRig.transform.rigPos[2]; }
       }
     }

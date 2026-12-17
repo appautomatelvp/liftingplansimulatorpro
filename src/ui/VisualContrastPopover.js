@@ -66,14 +66,17 @@ export function initVisualContrastPopover(doc = typeof document !== 'undefined' 
       return `<div class="sl-cp-grp"><span class="sl-cp-lbl">${en ? g.en : g.vi}</span><div class="sl-cp-row">${swatches}</div></div>`;
     }).join('');
 
+    const livePreset = win?.envManager?.currentPresetId || doc.getElementById('sel-gfx-preset')?.value || 'industrial_daylight';
+    const vnActive = cur.studioMode === 'industrial_daylight' || (cur.studioMode === 'default' && livePreset === 'industrial_daylight');
     pop.innerHTML = `
       <div class="sl-cp-head">
-        <b>🎨 ${en ? '4-Group 3D Contrast & Studio' : 'Tương Phản 3D · 4 Nhóm & Studio'}</b>
+        <b>🎨 ${en ? '4-Group 3D Contrast & Studio' : 'Tương Phản 3D · 4 Nhóm & Giờ VN'}</b>
         <button type="button" class="sl-cp-close" data-cp-close>✕</button>
       </div>
       ${groupsHtml}
       <div class="sl-cp-foot">
         <button type="button" class="sl-cp-btn ${cur.autoContrast !== false ? 'is-on' : ''}" data-cp-auto style="grid-column:1/-1;">${en ? '⚡ Auto Contrast Container (ON/OFF)' : '⚡ Tự Động Tương Phản Màu Container (Auto)'}</button>
+        <button type="button" class="sl-cp-btn ${vnActive ? 'is-on' : ''}" data-cp-studio="industrial_daylight" style="grid-column:1/-1;">${en ? '🌤️ Vietnam Real-Time Sky & Auto Color' : '🌤️ Màu & Ánh Sáng Giờ Việt Nam (Thực tế)'}</button>
         <button type="button" class="sl-cp-btn ${cur.subtleEdges ? 'is-on' : ''}" data-cp-edges>${en ? '✨ Subtle Edges 28°' : '✨ Viền Mảnh 28°'}</button>
         <button type="button" class="sl-cp-btn ${cur.studioMode === 'neutral_studio' ? 'is-on' : ''}" data-cp-studio="neutral_studio">${en ? '☀️ Studio Neutral' : '☀️ Studio Trung Tính'}</button>
         <button type="button" class="sl-cp-btn ${cur.studioMode === 'neutral_studio_dark' ? 'is-on' : ''}" data-cp-studio="neutral_studio_dark">${en ? '🌙 Studio Dark' : '🌙 Studio Tối'}</button>
@@ -82,6 +85,7 @@ export function initVisualContrastPopover(doc = typeof document !== 'undefined' 
   };
 
   const setOpen = (open) => {
+    if (open) doc.querySelector('#sl-trailer-corners-popover [data-qb-close]')?.click();
     pop.classList.toggle('is-open', open);
     doc.querySelector('[data-dock-contrast]')?.classList.toggle('is-contrast-open', open);
     if (open) render();
@@ -107,7 +111,10 @@ export function initVisualContrastPopover(doc = typeof document !== 'undefined' 
     }
     const stBtn = e.target.closest('[data-cp-studio]');
     if (stBtn) {
-      controller.setStudioMode(stBtn.getAttribute('data-cp-studio'));
+      const mode = stBtn.getAttribute('data-cp-studio');
+      controller.setStudioMode(mode);
+      const sel = doc.getElementById('sel-gfx-preset');
+      if (sel && Array.from(sel.options).some((o) => o.value === mode)) sel.value = mode;
       render();
       return;
     }

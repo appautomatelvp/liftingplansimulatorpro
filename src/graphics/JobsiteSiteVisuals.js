@@ -131,21 +131,20 @@ export function rebuildDunnageVisual3D({ THREE, dunnageGroup, state, MATS }) {
   const slopeRad = THREE.MathUtils.degToRad(cfg.slopeDeg);
   const padL = Math.max(L + 3.2, 6.4);
   const padW = Math.max(cfg.lengthM + 1.6, W + 2.0);
+  const hasSlopedOrNonFlatPad = Math.abs(cfg.slopeDeg) > 0.05 || cfg.groundId !== 'flat';
   const padH = cfg.groundId === 'soil' ? 0.08 : 0.045;
-  const baseTopY = cfg.groundId === 'soil' ? 0.015 : 0.004;
-  // Elevate tilted pad so its lowest edge sits cleanly ON y = 0 (zero underground floor penetration)
+  const baseTopY = hasSlopedOrNonFlatPad ? (cfg.groundId === 'soil' ? 0.015 : 0.004) : 0.0;
   const slopeLiftY = slopeRad > 1e-4 ? (Math.sin(slopeRad) * (padL * 0.5) + padH * 0.5) : 0;
   siteContainer.rotation.z = -slopeRad;
   siteContainer.position.y = slopeLiftY;
-
-  const sitePad = new THREE.Mesh(new THREE.BoxGeometry(padL, padH, padW), padMat);
-  sitePad.position.y = baseTopY - padH * 0.5;
-  sitePad.receiveShadow = true;
-  sitePad.userData.noCADEdge = true;
-  siteContainer.add(sitePad);
-
+  if (hasSlopedOrNonFlatPad) {
+    const sitePad = new THREE.Mesh(new THREE.BoxGeometry(padL, padH, padW), padMat);
+    sitePad.position.y = baseTopY - padH * 0.5;
+    sitePad.receiveShadow = true;
+    sitePad.userData.noCADEdge = true;
+    siteContainer.add(sitePad);
+  }
   if (cfg.slopeDeg > 0.05) {
-    // Grounded earthen/concrete ramp wedge flush between y = 0 and the tilted pad underside
     const rampShape = new THREE.Shape();
     const hLeft = Math.max(0.02, slopeLiftY + Math.sin(slopeRad) * (padL * 0.5) - padH * 0.5);
     const hRight = Math.max(0.01, slopeLiftY - Math.sin(slopeRad) * (padL * 0.5) - padH * 0.5);

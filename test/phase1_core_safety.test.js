@@ -11,9 +11,9 @@ import {
 
 describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slings)', () => {
 
-    describe('1. Crane Load Chart & LMI Engine (ASME B30.5 / EN 13000 / ASME P30.1)', () => {
-        it('1.1 Accurately evaluates Liebherr LTM 1200 capacity at exact tabular points', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+    describe('1. Crane Load Chart & LMI Engine (Generic Reference Envelope)', () => {
+        it('1.1 Accurately evaluates Generic 200T All-Terrain capacity at exact tabular points', () => {
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // At R = 8.0m, Boom = 35.8m, table capacity is exactly 59.0T
             const cap = engine.getRatedCapacityT(8.0, 35.8);
@@ -25,7 +25,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
 
         it('1.2 Bilinearly interpolates capacity between both radius and boom lengths', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // Radius 7.0m is halfway between 6.0m and 8.0m
             // Boom 17.7m: Cap at 6m is 115T, at 8m is 89T -> Midpoint should be ~102T
@@ -39,8 +39,8 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
             expect(capInterp).toBeLessThan(89.0);
         });
 
-        it('1.3 Classifies ASME P30.1 Critical Lift (>= 85%) and Overload (> 100%)', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+        it('1.3 Classifies Critical Lift (>= 85%) and Overload (> 100%)', () => {
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // R = 10m, Boom = 35.8m -> Rated capacity is 53.0T
             // Case A: 30T load -> 30 / 53 = 56.6% -> SAFE
@@ -62,7 +62,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
 
         it('1.4 Detects failure mode: Structural Buckling at high angle vs Tipping at low angle', () => {
-            const engine = new CraneLoadChartEngine('liebherr_ltm1200');
+            const engine = new CraneLoadChartEngine('ref_mobile_200t');
 
             // High boom angle: R = 6m on 35.8m boom -> angle ~80° -> Structural Buckling zone
             const evalHigh = engine.evaluateLift({ grossLoadT: 40.0, radiusM: 6.0, boomLengthM: 35.8 });
@@ -76,7 +76,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
     });
 
-    describe('2. Ground Bearing Pressure & Crane Mat Sizing Engine (CIRIA C703)', () => {
+    describe('2. Ground Bearing Pressure & Crane Mat Sizing Engine', () => {
         it('2.1 Satisfies 3D static vertical equilibrium on 4 outriggers (sum P_i = TotalWeight)', () => {
             const engine = new GroundPressureEngine();
 
@@ -139,7 +139,7 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
         });
     });
 
-    describe('3. Elastic Sling Elongation & Static Indeterminacy Engine (ASME B30.9 / DNV-ST-N001)', () => {
+    describe('3. Elastic Sling Elongation & Static Indeterminacy Engine', () => {
         it('3.1 Calculates Hooke elongation: Polyester stretches ~30x more than Wire Rope', () => {
             const engine = new ElasticSlingEngine();
 
@@ -159,13 +159,13 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
             expect(stretchPoly.deltaL_mm / stretchWire.deltaL_mm).toBeGreaterThan(15.0);
         });
 
-        it('3.2 Evaluates DNV-ST-N001 4-leg static indeterminacy and diagonal skew load sharing', () => {
+        it('3.2 Evaluates 4-leg static indeterminacy and diagonal skew load sharing', () => {
             const engine = new ElasticSlingEngine();
 
             // Symmetrical ideal tension on 4 legs: 10T each (Total 40T)
             const symmetricTensions = [10.0, 10.0, 10.0, 10.0];
 
-            // For rigid payload, DNV skew factor (e.g. 1.35) concentrates load on diagonal pair
+            // For rigid payload, skew factor (e.g. 1.35) concentrates load on diagonal pair
             const indeterminacy = engine.evaluateFourLegIndeterminacy(symmetricTensions, true, 1.35);
 
             expect(indeterminacy.hasSkewRisk).toBe(true);
@@ -180,15 +180,15 @@ describe('Phase 1 Core Safety Engines (Load Chart, Ground Pressure, Elastic Slin
             expect(indeterminacy.heavyPairSharePct).toBeGreaterThan(65.0);
         });
 
-        it('3.3 De-rates shackle capacity when subjected to out-of-plane side loading (ASME B30.26)', () => {
-            const nominalWll = 17.0; // 17-Tonne Crosby Bow Shackle
+        it('3.3 De-rates shackle capacity when subjected to out-of-plane side loading', () => {
+            const nominalWll = 17.0; // 17-Tonne Bow Shackle
 
             // 0° straight in-line pull -> 100% WLL
             const pull0 = ElasticSlingEngine.evaluateShackleSideLoading(nominalWll, 0);
             expect(pull0.derateFactor).toBe(1.00);
             expect(pull0.effectiveWllT).toBe(17.0);
 
-            // 30° out-of-plane side pull -> 70% WLL (ASME B30.26 standard)
+            // 30° out-of-plane side pull -> 70% WLL reference derating
             const pull30 = ElasticSlingEngine.evaluateShackleSideLoading(nominalWll, 30);
             expect(pull30.derateFactor).toBe(0.70);
             expect(pull30.effectiveWllT).toBeCloseTo(11.9, 1);

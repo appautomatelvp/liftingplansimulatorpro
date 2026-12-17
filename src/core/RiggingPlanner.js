@@ -3,7 +3,7 @@
  * MODULE 2: RIGGING PLANNER (RiggingPlanner.js)
  * Architecture: CAE / Industrial Grade WebGL Physics Simulator
  * Mode: Kinematic Setup Mode (Interactive Geometric Rigging without Physics)
- * Standards: ASME B30.9 (Slings), ASME B30.20 (Below-the-Hook), ISO 3874
+ * Reference Mechanics: Slings, Below-the-Hook Gear, Container Twistlocks
  * ============================================================================
  */
 
@@ -142,7 +142,7 @@ export class RiggingPlanner {
     }
 
     /**
-     * Evaluates theoretical geometric sling tension factors (ASME B30.9).
+     * Evaluates theoretical geometric sling tension factors (Universal Mechanics).
      * Calculates angle to horizontal beta and tension multiplier.
      */
     evaluateKinematicTensionFactors() {

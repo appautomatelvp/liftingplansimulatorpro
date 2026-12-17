@@ -236,6 +236,7 @@
             if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && typeof activeCargoVisual !== 'undefined') {
                 window.SafeLiftStructuralDamage.reset(activeCargoVisual);
             }
+            if (typeof RIG !== 'undefined') { RIG.resetMechanicalBearingStates?.(); RIG.resetBearingCrushAndStiction?.(); }
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
                 window.SafeLiftUnifiedPhysics.reset();
             }
@@ -273,6 +274,7 @@
             phy.groundClearance = 0;
             syncPoseLockUI();
             parkHookSlack();
+            if (phy.hookTarget && phy.hookPos) phy.hookTarget.copy(phy.hookPos);
             if (state.beamType === 'basket') {
                 if (typeof alignBasketBars === 'function') alignBasketBars();
                 if (typeof attachWorld === 'function' && Array.isArray(phy.cables)) {
@@ -350,6 +352,7 @@
             state.pullRadius = 0;
             syncOrientationAndPullUI();
             if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
+            if (typeof camera !== 'undefined' && camera && typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
             const gapNote = (phy.twinCableFlare && (phy.twinCableFlare.sepExtra || 0) > 0.08)
                 ? L(' Residual twin gap kept after pry-open.', ' Giữ khe twin sau khi ngoác.')
                 : '';
@@ -398,7 +401,7 @@
             if (typeof syncPoseLockUI === 'function') syncPoseLockUI();
             if (typeof syncSlingSlidersFromState === 'function') syncSlingSlidersFromState();
             if (typeof syncOrientationAndPullUI === 'function') syncOrientationAndPullUI();
-            if (typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
+            if (typeof camera !== 'undefined' && camera && typeof updateSceneAndTelemetry === 'function') updateSceneAndTelemetry();
             if (typeof updateCraneKinematics === 'function') updateCraneKinematics();
 
             if (phy.hookPos) {
@@ -811,7 +814,7 @@
             applyStartupAssemblyPreset();
             // Size cable / chain / beam / shackle / hook from cargo weight (MBL = WLL×SF)
             if (typeof autoSizeGearForLoad === 'function') {
-                autoSizeGearForLoad(state.weight, { betaWorstDeg: 40 });
+                autoSizeGearForLoad(state.weight, { betaWorstDeg: 40, useDefaultPresetSwl: true });
             }
             if (typeof applyPullAnglePreset === 'function') {
                 applyPullAnglePreset(50);
@@ -826,9 +829,9 @@
                 const vSlingL = document.getElementById('v-slingL');
                 if (vSlingL) vSlingL.textContent = String(state.upperSlingLength || 8);
                 const inpWll = document.getElementById('inp-wll');
-                if (inpWll) inpWll.value = state.wllPerLeg || 16;
+                if (inpWll) inpWll.value = state.wllPerLeg || 12;
                 const vWll = document.getElementById('v-wll');
-                if (vWll) vWll.textContent = String(state.wllPerLeg || 16);
+                if (vWll) vWll.textContent = String(state.wllPerLeg || 12);
             }
             document.querySelectorAll('#sling-store .card-btn').forEach(c => c.classList.toggle('active', c.dataset.sling === 'wire'));
             document.querySelectorAll('#hw-store .card-btn').forEach(c => c.classList.toggle('active', c.dataset.hw === 'bow_shackle'));

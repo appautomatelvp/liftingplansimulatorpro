@@ -170,7 +170,7 @@ export function renderProfileDetailsHtml(profile, isEn) {
     </div>`;
 }
 
-export function renderAcademy3dModalHtml(ctx) {
+export function renderAcademy3dModalHtml(ctx, { inlineMode = false } = {}) {
   const { mode, spec, projectProfile, variant, isEn } = ctx;
   const title = mode === 'project'
     ? projectProfile.title[isEn ? 'en' : 'vi']
@@ -179,21 +179,40 @@ export function renderAcademy3dModalHtml(ctx) {
     ? `${projectProfile.badge} · 360° Interactive 3D Preview`
     : 'ISO 668 / 6346 / 1496 Reference Specification (10 Families · 35 Codes · 46 GLBs)';
   const profile = mode === 'project' ? projectProfile : getIsoFamilyProfile(spec.category);
+  const shellCls = inlineMode ? 'ac3d-inline-stage' : 'ac3d-modal';
+  const roleAttrs = inlineMode ? `role="region" aria-label="${esc(title)}"` : `role="dialog" aria-modal="true" aria-label="${esc(title)}"`;
 
   return `
-    <div class="ac3d-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="${shellCls}" data-ac3d-shell ${roleAttrs}>
       <header class="ac3d-head">
         <div>
           <h3 data-ac3d-title>🧊 ${esc(title)}</h3>
           <small style="color:#94a3b8;font-family:var(--mono);font-size:11px;">${esc(sub)}</small>
         </div>
-        <button type="button" class="ac3d-close" data-ac3d-close aria-label="Close">×</button>
+        <div class="ac3d-head-actions">
+          <button type="button" class="ac3d-panel-toggle" data-ac3d-panel-collapse>${isEn ? '◫ Collapse Panel' : '◫ Thu Gọn Bảng'}</button>
+          ${inlineMode ? '' : '<button type="button" class="ac3d-close" data-ac3d-close aria-label="Close">×</button>'}
+        </div>
       </header>
       <div class="ac3d-body">
         <div class="ac3d-viewport" data-ac3d-canvas>
-          <div class="ac3d-loading" data-ac3d-loading>${isEn ? 'Loading 3D model...' : 'Đang tải mô hình 3D...'}</div>
+          <div class="ac3d-loading" data-ac3d-loading>
+            <div class="ac3d-loader-ring" aria-hidden="true"></div>
+            <div>${isEn ? 'Loading 3D model...' : 'Đang nạp mô hình 3D chuẩn ISO...'}</div>
+            <div class="ac3d-loader-track"><div class="ac3d-loader-bar"></div></div>
+          </div>
         </div>
-        <aside class="ac3d-sidebar">
+        <aside class="ac3d-sidebar" data-ac3d-sidebar>
+          ${renderSidebarInnerHtml(ctx)}
+        </aside>
+      </div>
+    </div>`;
+}
+
+export function renderSidebarInnerHtml(ctx) {
+  const { mode, spec, projectProfile, variant, isEn } = ctx;
+  const profile = mode === 'project' ? projectProfile : getIsoFamilyProfile(spec.category);
+  return `
           ${mode === 'iso' ? `<div data-ac3d-fam-bar>${renderIsoFamilyAndSiblingBar(spec, isEn)}</div>` : ''}
           <div data-ac3d-params>${renderParamControlsHtml(ctx)}</div>
           <div class="ac3d-row">
@@ -211,9 +230,6 @@ export function renderAcademy3dModalHtml(ctx) {
           ${mode === 'iso' ? `<table class="ac3d-spec-table" data-ac3d-table>${renderSpecTableRows(spec, variant, isEn)}</table>` : ''}
           <div data-ac3d-profile>${renderProfileDetailsHtml(profile, isEn)}</div>
           <a class="btn btn-primary" data-ac3d-launch href="${esc(buildAcademyTo3dUrl(ctx))}" style="margin-top:auto;">
-            🚀 ${isEn ? 'Simulate in 3D Lift Studio (Keep Params) →' : 'Đưa vào Xưởng Mô Phỏng Nâng Hạ (Giữ Thông Số) →'}
-          </a>
-        </aside>
-      </div>
-    </div>`;
+            🚀 ${isEn ? 'Enter Simulation Space With Exact Specs →' : 'Vào Không Gian Giả Lập Với Thông Số Này →'}
+          </a>`;
 }

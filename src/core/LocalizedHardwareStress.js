@@ -1,4 +1,4 @@
-// @purpose: Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo ASME B30.26
+// @purpose: Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo quy tắc cơ học tham khảo
 import {
   computeShackleSideDerate,
   HARDWARE_SAFETY_FACTOR_MIN
@@ -11,13 +11,13 @@ const PIN_SHEAR_ALLOW_PA = PIN_SHEAR_ULTIMATE_PA / HARDWARE_SAFETY_FACTOR_MIN; /
 
 function inferPinMmFromWll(wllT) {
   const w = Math.max(0.5, Number(wllT) || 17);
-  // Matches Crosby G-2130 scale (~41.3mm at 17t, ~35mm at 12t, ~25mm at 6.5t)
+  // Reference forged bow shackle pin diameter scale (~41.3mm at 17t, ~35mm at 12t, ~25mm at 6.5t)
   return Math.max(8, 11.4 * Math.pow(w, 0.455));
 }
 
 /**
  * Computes localized component stress limits for a rigging shackle, tracking
- * Pin double-shear stress vs Bow ASME B30.26 side-load derating.
+ * Pin double-shear stress vs Bow side-load derating (reference mechanics).
  */
 export function evaluateShackleComponentLoad({
   wllT = 17,
@@ -35,7 +35,7 @@ export function evaluateShackleComponentLoad({
   const bearing = String(bearingOn || 'bow').toLowerCase() === 'pin' ? 'pin' : 'bow';
   const theta = Number.isFinite(Number(sideAngleDeg)) ? Math.abs(Number(sideAngleDeg)) : 0;
 
-  // 1. Bow side-load derating via [LOCKED] standards/hardware.js (ASME B30.26)
+  // 1. Bow side-load derating via [LOCKED] standards/hardware.js
   const derate = computeShackleSideDerate(hwType, theta);
   const derateFactor = Number.isFinite(Number(derate.factor)) ? Number(derate.factor) : 0;
   const bowLimitT = Number((safeWllT * derateFactor).toFixed(4));

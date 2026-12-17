@@ -1,6 +1,6 @@
-// @purpose: Vẽ khung kéo chọn nhiều thiết bị (Ctrl+drag Marquee) và gom danh sách thiết bị nằm trong hình chữ nhật màn hình
+// @purpose: Vẽ khung kéo chọn nhiều thiết bị (Ctrl+drag Marquee) và gom danh sách thiết bị cắt ngang toàn thân trong khung hình chữ nhật
 import { gearItemKey } from './GearCoreAndOverrides.js';
-import { normalizeGearItem, worldToScreenPx } from './GearMeshAndPosResolver.js';
+import { collectFullSpanGearInScreenRect } from './GearFullSpanHitHelper.js';
 
 export const CTRL_MARQUEE_THRESH_PX = 8;
 
@@ -33,73 +33,7 @@ export function updateMarqueeEl(rt) {
 }
 
 export function collectGearItemsInScreenRect(x0, y0, x1, y1, deps) {
-    const {
-        THREE, phy, getCamera, sling3DPool, hwMeshes,
-        hookAssemblyGroup, cargoRootGroup, spreaderRootGroup
-    } = deps;
-    const camera = getCamera();
-    const left = Math.min(x0, x1);
-    const right = Math.max(x0, x1);
-    const top = Math.min(y0, y1);
-    const bottom = Math.max(y0, y1);
-    if (right - left < 6 && bottom - top < 6) return [];
-    const hits = [];
-    const seen = new Set();
-    const tryAdd = (item, worldPos) => {
-        if (!item || !worldPos) return;
-        const scr = worldToScreenPx(worldPos, camera);
-        if (scr.behind) return;
-        if (scr.x < left || scr.x > right || scr.y < top || scr.y > bottom) return;
-        const norm = normalizeGearItem(item);
-        const key = gearItemKey(norm);
-        if (seen.has(key)) return;
-        seen.add(key);
-        hits.push(norm);
-    };
-
-    (sling3DPool || []).forEach(s => {
-        if (!s.group || !s.group.visible || !s.drawMeta) return;
-        const meta = s.drawMeta;
-        const pos = s.lastMid
-            || (s.group.getWorldPosition ? (() => { const p = new THREE.Vector3(); s.group.getWorldPosition(p); return p; })() : null);
-        if (!pos) return;
-        tryAdd({ kind: 'sling', role: meta.role || 'leg', index: meta.index || 0 }, pos);
-    });
-    (hwMeshes || []).forEach((h, i) => {
-        if (!h) return;
-        const p = new THREE.Vector3();
-        h.getWorldPosition(p);
-        tryAdd({ kind: 'shackle', index: i }, p);
-    });
-    if (hookAssemblyGroup) {
-        const p = phy.hookPos ? phy.hookPos.clone() : new THREE.Vector3();
-        if (!phy.hookPos) hookAssemblyGroup.getWorldPosition(p);
-        tryAdd({ kind: 'hook', index: 0 }, p);
-    }
-    if (cargoRootGroup) {
-        const p = new THREE.Vector3();
-        cargoRootGroup.getWorldPosition(p);
-        tryAdd({ kind: 'cargo', index: 0 }, p);
-    }
-    if (spreaderRootGroup && spreaderRootGroup.visible) {
-        const p = new THREE.Vector3();
-        spreaderRootGroup.getWorldPosition(p);
-        tryAdd({ kind: 'beam', index: 0 }, p);
-        spreaderRootGroup.traverse(o => {
-            if (!o.userData || !o.userData.memberId) return;
-            if (!(o.userData.memberBody || o.userData.gearKind === 'member')) return;
-            const mp = new THREE.Vector3();
-            o.getWorldPosition(mp);
-            tryAdd({ kind: 'member', index: 0, memberId: o.userData.memberId }, mp);
-        });
-    }
-    (phy.beamGroups || []).forEach(g => {
-        if (!g) return;
-        const p = new THREE.Vector3();
-        g.getWorldPosition(p);
-        tryAdd({ kind: 'beam', index: 0 }, p);
-    });
-    return hits;
+    return collectFullSpanGearInScreenRect(x0, y0, x1, y1, deps);
 }
 
 export function finishMarqueeSelect(additive, rt, deps) {

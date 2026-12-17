@@ -112,7 +112,7 @@ export function computeStsTargets(fleetRaw = 'twin_sts', modeRaw = '40ft', twinG
   let effMode = modeKey;
   if (fleet === 'single_sts' && modeKey.startsWith('2x20ft')) effMode = '40ft';
   else if (fleet === 'ohf') effMode = resolveOhfSizeKey(modeKey);
-  else if (fleet === 'tandem_sts' && (modeKey === '30ft' || modeKey === '45ft')) effMode = '40ft';
+  else if (fleet === 'tandem_sts' && modeKey === '30ft') effMode = '40ft';
 
   const spec = STS_SUITE_MODES[effMode] || STS_SUITE_MODES['40ft'];
   const isTwin = Boolean(spec.twin && (fleet === 'twin_sts' || fleet === 'tandem_sts'));
@@ -125,6 +125,17 @@ export function computeStsTargets(fleetRaw = 'twin_sts', modeRaw = '40ft', twinG
   const ohfAsset = STS_OHF_ASSETS[resolveOhfSizeKey(effMode)];
   const tareT = fleet === 'ohf' ? +(STS_SUITE_SPECS.twin_sts.tareT + ohfAsset.tareT).toFixed(2) : equip.tareT;
   const swlT = fleet === 'twin_sts' ? (isTwin ? equip.swlT : equip.singleSwlT) : equip.swlT;
+  if (fleet === 'hook_beam' || fleet === 'headblock') {
+    const fixedX = fleet === 'hook_beam' ? 2.400 : 2.320;
+    const fixedL = fleet === 'hook_beam' ? 5.360 : 5.200;
+    const fixedW = fleet === 'hook_beam' ? 2.040 : 2.200;
+    return {
+      fleet, effMode: '40ft', sizeFt: 20, isTwin: false, gap: 0, tandemGap: 0, tandemZ: 0,
+      xOuter: fixedX, xInner: 0.3025, twinDropY: 0.290,
+      extLenM: fixedL, extWidthM: fixedW,
+      tareT, swlT, lugSwlT: equip.lugSwlT, equipmentSpec: equip, ohfAsset
+    };
+  }
 
   return {
     fleet, effMode, sizeFt: spec.sizeFt, isTwin, gap, tandemGap, tandemZ,
@@ -146,8 +157,8 @@ export function computeStsLiftingPointsLocal(fleetRaw = 'twin_sts', xOuter = 5.9
     return pts;
   }
   if (fleet === 'hook_beam') {
-    pts.push({ id: 'RAMSHORN_L', role: 'ramshorn', xSide: -1, zSide: 0, x: -0.314, y: +(0.844 + dy).toFixed(4), z: 0, wllT: 32.5 });
-    pts.push({ id: 'RAMSHORN_R', role: 'ramshorn', xSide: 1, zSide: 0, x: 0.314, y: +(0.844 + dy).toFixed(4), z: 0, wllT: 32.5 });
+    pts.push({ id: 'RAMSHORN_L', role: 'ramshorn', xSide: -1, zSide: 0, x: -0.314, y: +(0.720 + dy).toFixed(4), z: 0, wllT: 32.5 });
+    pts.push({ id: 'RAMSHORN_R', role: 'ramshorn', xSide: 1, zSide: 0, x: 0.314, y: +(0.720 + dy).toFixed(4), z: 0, wllT: 32.5 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       pts.push({ id: `CHB_LUG_${sz > 0 ? 'F' : 'R'}${sx < 0 ? 'L' : 'R'}`, role: 'aux_lug', xSide: sx, zSide: sz, x: +(sx * 2.400).toFixed(4), y: +(1.564 + dy).toFixed(4), z: +(sz * 0.800).toFixed(4), wllT: 12.5 });
     }

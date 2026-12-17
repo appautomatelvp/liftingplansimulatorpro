@@ -1,5 +1,6 @@
 // @purpose: Ghi giá trị thông số thiết bị vào state/vật lý (commitGearField) và đóng/mở panel Gear Editor kèm căn khung camera
 import { gearRecord, gearTitle, gearItemLabel } from './GearCoreAndOverrides.js';
+import { freezeUnselectedSiblingSpecs } from './GearFullSpanHitHelper.js';
 
 export function commitTargetsFromInput(input, state) {
     if (input && input.dataset.scope === '1') {
@@ -15,7 +16,7 @@ export function commitTargetsFromInput(input, state) {
 
 export function commitGearField(input, refreshForm, deps) {
     const {
-        THREE, state, phy, hwMeshes, preserveOtherCables, syncCableRest,
+        THREE, state, phy, CAE, hwMeshes, preserveOtherCables, syncCableRest,
         syncCableControlsSelection, scheduleRebuildSpreaderVisuals,
         computeRiggingMassBreakdown, setDimAndCoG, rebuildCargoAndRig, renderGearFields
     } = deps;
@@ -33,11 +34,17 @@ export function commitGearField(input, refreshForm, deps) {
     const targets = commitTargetsFromInput(input, state);
     const geometryKey = isLenField;
     const slingLength = key === 'lengthM' && targets.length > 0 && targets.every(s => s.kind === 'sling');
+    if (slingLength) freezeUnselectedSiblingSpecs(targets, deps);
     if (geometryKey && !slingLength && typeof preserveOtherCables === 'function') preserveOtherCables();
+    const shackleMktFn = CAE?.solveMarketShackleSpec || (typeof window !== 'undefined' && window.CAE?.solveMarketShackleSpec);
     targets.forEach(sel => {
         const rec = gearRecord(sel, deps);
         if (!rec) return;
         rec[key] = value;
+        if (sel.kind === 'shackle' && key === 'swlT' && value != null && shackleMktFn) {
+            const ms = shackleMktFn(value);
+            rec.pinMm = ms.pinMm; rec.jawMm = ms.jawMm; rec.sf = 6; rec.mblT = +(Number(value) * 6).toFixed(1);
+        }
         if (key === 'lengthM' && (sel.role === 'extra' || sel.kind === 'sling')) {
             rec.userSet = value != null;
             rec._nhomAutoLen = false;

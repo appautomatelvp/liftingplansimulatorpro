@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
-  getEn818ChainSpec,
+  getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
   smoothAndResampleChainPolyline,
@@ -60,9 +60,9 @@ describe('AAA Ring-Through-Ring 0mm Interlock, Smooth Slack Chain & Box/Cylinder
     expect(seats2[0].contactDist).toBeCloseTo(rA + rB, 5);
   });
 
-  it('2. EN 818-2 chain pitch = innerLen (3.0*d), 2-pass Laplacian + uniform arc-length resampling eliminates kinks & keeps 0°/90° Parallel Transport', () => {
+  it('2. Short-link chain pitch = innerLen (3.0*d), 2-pass Laplacian + uniform arc-length resampling eliminates kinks & keeps 0°/90° Parallel Transport', () => {
     const d = 0.016;
-    const spec = getEn818ChainSpec(d);
+    const spec = getShortLinkChainSpec(d);
     expect(spec.innerLen).toBeCloseTo(3.0 * d, 6);
     expect(spec.innerWidth).toBeCloseTo(1.35 * d, 6);
     expect(spec.outerLen).toBeCloseTo(5.0 * d, 6);

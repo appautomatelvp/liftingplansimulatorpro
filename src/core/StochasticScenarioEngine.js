@@ -1,6 +1,12 @@
 // @purpose: Bộ sinh hàng trăm tình huống nâng hạ ngẫu nhiên tái lập 100% theo hạt giống Seed (Mulberry32 PRNG) + Hộp đen Chấm điểm Kỹ thuật chuẩn SI (0 DOM/Three.js)
 import { ISO_CONTAINER_CATALOG } from './IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from './TractorTrailerCoupler.js';
+import {
+  resolveRealisticIsoContainerMassAndCog,
+  resolveRealisticProjectCargoSpec,
+  computeTrueSuspendedMassChain,
+  selectMatchedRiggingAndTransport
+} from './RealisticMassAndLoadChainPolicy.js';
 
 const ISO_SPECS_LIST = Object.freeze(Array.isArray(ISO_CONTAINER_CATALOG) ? ISO_CONTAINER_CATALOG : Object.values(ISO_CONTAINER_CATALOG || {}));
 const CORNERS = Object.freeze(['FL', 'FR', 'RL', 'RR']);
@@ -43,39 +49,43 @@ function roundTo(val, digits = 3) {
 export function generateStochasticScenario(seed = 1, opts = {}) {
   const safeSeed = Math.max(1, Math.floor(Math.abs(Number(seed) || 1)));
   const rng = createMulberry32(safeSeed);
+  const mode = opts.mode === 'stress_test' ? 'stress_test' : 'realistic_ops';
+  const isStress = mode === 'stress_test';
 
   const useIso = opts.forceIso !== undefined ? Boolean(opts.forceIso) : rng() < 0.72;
   let cargo;
+  let loadRegime = 'heavy';
+  let realisticCog = { x: 0, y: 0, z: 0 };
   if (useIso && ISO_SPECS_LIST.length) {
     const spec = pickFrom(rng, ISO_SPECS_LIST);
-    const maxPayT = Math.max(8, (Number(spec.maxGrossKg) || 30480) / 1000);
-    const tareT = Math.max(1.8, (Number(spec.tareKg) || 2300) / 1000);
-    const massT = roundTo(tareT + (maxPayT - tareT) * (0.45 + rng() * 0.50), 1);
+    const regimeRoll = rng();
+    loadRegime = isStress && regimeRoll < 0.45
+      ? 'overload_test'
+      : (regimeRoll < 0.16 ? 'empty' : (regimeRoll < 0.44 ? 'light' : 'heavy'));
+    const massSpec = resolveRealisticIsoContainerMassAndCog({ isoCode: spec.isoCode, regime: loadRegime, rng, allowOverload: isStress });
+    realisticCog = massSpec.cogOffsetM;
     cargo = {
-      isIsoContainer: true,
-      isoCode: spec.isoCode,
-      cargoType: spec.legacyType || 'iso40',
-      category: spec.category || 'dry',
-      labelVi: `${spec.isoCode} · ${spec.nameVi || spec.isoCode}`,
-      labelEn: `${spec.isoCode} · ${spec.nameEn || spec.isoCode}`,
-      L: Number(spec.ext?.L) || 12.192,
-      W: Number(spec.ext?.W) || 2.438,
-      H: Number(spec.ext?.H) || 2.591,
-      massT
+      isIsoContainer: true, isoCode: spec.isoCode, cargoType: spec.legacyType || 'iso40', category: spec.category || 'dry',
+      labelVi: `${spec.isoCode} · ${spec.nameVi || spec.isoCode}`, labelEn: `${spec.isoCode} · ${spec.nameEn || spec.isoCode}`,
+      L: Number(spec.ext?.L) || 12.192, W: Number(spec.ext?.W) || 2.438, H: Number(spec.ext?.H) || 2.591,
+      massT: massSpec.massT, tareKg: massSpec.tareKg, maxGrossKg: massSpec.maxGrossKg, loadRegime
     };
   } else {
     const p = pickFrom(rng, PROJECT_CARGO_SANDBOX_POOL);
+    const projSpec = resolveRealisticProjectCargoSpec({ cargoType: p.id, L: p.L, W: p.W, H: p.H, rng, allowOverload: isStress });
+    realisticCog = projSpec.cogOffsetM;
+    loadRegime = isStress ? 'overload_test' : 'project_density';
     cargo = {
-      isIsoContainer: false,
-      isoCode: null,
-      cargoType: p.id,
-      category: 'project',
-      labelVi: p.vi,
-      labelEn: p.en,
-      L: p.L, W: p.W, H: p.H,
-      massT: roundTo(p.massT * (0.85 + rng() * 0.28), 1)
+      isIsoContainer: false, isoCode: null, cargoType: p.id, category: 'project',
+      labelVi: p.vi, labelEn: p.en, L: p.L, W: p.W, H: p.H,
+      massT: projSpec.massT, bulkDensityKgM3: projSpec.bulkDensityKgM3, materialClass: projSpec.materialClass, loadRegime
     };
   }
+
+  const matched = selectMatchedRiggingAndTransport({
+    cargoType: cargo.cargoType, isoCode: cargo.isoCode || '', isIsoContainer: cargo.isIsoContainer,
+    L: cargo.L, W: cargo.W, grossMassKg: Math.round(cargo.massT * 1000), mode, rng
+  });
 
   const modes = cargo.isIsoContainer
     ? ['trailer_to_trailer', 'trailer_to_ground', 'ground_to_trailer', 'none']
@@ -86,15 +96,15 @@ export function generateStochasticScenario(seed = 1, opts = {}) {
     isIsoContainer: cargo.isIsoContainer,
     isoCode: cargo.isoCode || '',
     L: cargo.L, W: cargo.W, H: cargo.H,
+    preferredTrailerA: matched.preferredTrailerA,
+    preferredTractorA: matched.preferredTractorA,
     seed: safeSeed * 31 + 17
   });
 
-  // Randomized Hidden CoG eccentricity (forces 0.3m Check-Lift inspection!)
+  // Randomized Hidden CoG eccentricity bounded inside physical internal cavity (forces 0.3m Check-Lift!)
   const hasHiddenCog = rng() < 0.78;
-  const maxCogX = Math.min(0.85, cargo.L * 0.14);
-  const maxCogZ = Math.min(0.35, cargo.W * 0.15);
-  const cogX = hasHiddenCog ? roundTo((rng() * 2 - 1) * maxCogX, 3) : 0;
-  const cogZ = hasHiddenCog ? roundTo((rng() * 2 - 1) * maxCogZ, 3) : 0;
+  const cogX = hasHiddenCog ? realisticCog.x : 0;
+  const cogZ = hasHiddenCog ? realisticCog.z : 0;
 
   // Randomized Jammed Twistlocks (1/4 or 2/4 corners stuck on Rig A or B)
   const hasJammedLock = cargo.isIsoContainer && transportMode !== 'none' && rng() < 0.62;
@@ -126,14 +136,19 @@ export function generateStochasticScenario(seed = 1, opts = {}) {
     toleranceM: 0.015
   };
 
-  const recommendedRigging = cargo.isIsoContainer && rng() < 0.55 ? 'container_spreader' : (cargo.L >= 8 ? 'spreader' : 'none');
+  const recommendedRigging = matched.beamType;
+  const massChain = computeTrueSuspendedMassChain({
+    cargoType: cargo.cargoType, isoCode: cargo.isoCode || '', weight: cargo.massT, L: cargo.L,
+    beamType: recommendedRigging, stsFleetFamily: matched.stsFleet,
+    stsSizeFt: cargo.L >= 13 ? 45 : (cargo.L >= 9 ? 40 : 20)
+  });
 
   return {
-    seed: safeSeed,
-    cargo,
-    transportMode,
-    recommendedRigging,
-    layout,
+    seed: safeSeed, randomMode: mode, loadRegime, cargo, transportMode, recommendedRigging,
+    beamType: matched.beamType, stsModelId: matched.stsModelId, stsFleet: matched.stsFleet,
+    wllT: matched.wllT, slingDiaMm: matched.slingDiaMm,
+    preferredTrailerA: matched.preferredTrailerA, preferredTractorA: matched.preferredTractorA,
+    massChain, layout,
     hazards: {
       hiddenCogOffsetM: { x: cogX, z: cogZ },
       significantCogHazard: Math.abs(cogX) >= 0.30 || Math.abs(cogZ) >= 0.15,

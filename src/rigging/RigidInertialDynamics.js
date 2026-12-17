@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { BrokenCableWhipSimulator } from './BrokenCableWhipXPBD.js';
 import { buildCargoCompoundSubParts } from './CargoPhysicsProfileRegistry.js';
+import { computeContainerInertiaTensorSI } from '../core/RealisticMassAndLoadChainPolicy.js';
 import {
   resolveSweptCableNodeCCD,
   applyBrokenCableBounceAndFriction,
@@ -16,11 +17,7 @@ import {
 
 const GRAVITY = 9.81;
 
-/**
- * Computes the 3x3 inertia tensor of a rectangular rigid body shifted to an eccentric CoG
- * using the parallel-axis theorem (Steiner-Huygens): I = I_box + m * ((d.d)E - d x d^T).
- */
-export function computeEccentricInertiaTensor(massKg = 1000, dimsM = { L: 2, W: 2, H: 2 }, cogOffsetM = { x: 0, y: 0, z: 0 }) {
+export function computeEccentricInertiaTensor(massKg = 1000, dimsM = { L: 2, W: 2, H: 2 }, cogOffsetM = { x: 0, y: 0, z: 0 }, opts = null) {
   const m = Math.max(0.1, Number.isFinite(massKg) ? massKg : 1000);
   const L = Math.max(0.1, dimsM.L || 2);
   const W = Math.max(0.1, dimsM.W || 2);
@@ -29,30 +26,22 @@ export function computeEccentricInertiaTensor(massKg = 1000, dimsM = { L: 2, W: 
   const dy = Number.isFinite(cogOffsetM.y) ? cogOffsetM.y : 0;
   const dz = Number.isFinite(cogOffsetM.z) ? cogOffsetM.z : 0;
 
-  const ibx = (m / 12) * (H * H + W * W);
-  const iby = (m / 12) * (L * L + W * W);
-  const ibz = (m / 12) * (L * L + H * H);
-  const d2 = dx * dx + dy * dy + dz * dz;
+  let ixx, iyy, izz, ixy, ixz, iyz;
+  if (opts?.isoCode) {
+    const t = computeContainerInertiaTensorSI({ isoCode: opts.isoCode, grossMassKg: m, cogOffsetM: { x: dx, y: dy, z: dz }, L, W, H });
+    ({ ixx, iyy, izz, ixy, ixz, iyz } = t);
+  } else {
+    const ibx = (m / 12) * (H * H + W * W), iby = (m / 12) * (L * L + W * W), ibz = (m / 12) * (L * L + H * H);
+    const d2 = dx * dx + dy * dy + dz * dz;
+    ixx = ibx + m * (d2 - dx * dx); iyy = iby + m * (d2 - dy * dy); izz = ibz + m * (d2 - dz * dz);
+    ixy = -m * dx * dy; ixz = -m * dx * dz; iyz = -m * dy * dz;
+  }
 
-  const ixx = ibx + m * (d2 - dx * dx);
-  const iyy = iby + m * (d2 - dy * dy);
-  const izz = ibz + m * (d2 - dz * dz);
-  const ixy = -m * dx * dy;
-  const ixz = -m * dx * dz;
-  const iyz = -m * dy * dz;
-
-  const matrix = new THREE.Matrix3().set(
-    ixx, ixy, ixz,
-    ixy, iyy, iyz,
-    ixz, iyz, izz
-  );
+  const matrix = new THREE.Matrix3().set(ixx, ixy, ixz, ixy, iyy, iyz, ixz, iyz, izz);
   const inverseMatrix = matrix.clone().invert();
   return { massKg: m, ixx, iyy, izz, ixy, ixz, iyz, matrix, inverseMatrix };
 }
 
-/**
- * Evaluates net force and 3D rotational torque induced by rigging sling tensions about an eccentric CoG.
- */
 export function computeAsymmetricRiggingTorque({
   anchorPointsWorld = [],
   tensionsN = [],
@@ -92,15 +81,7 @@ export function computeAsymmetricRiggingTorque({
   };
 }
 
-/**
- * Steps any detached rigid body (hookless cargo, dropped beam, severed shackle) under -9.81 m/s^2 gravity
- * with zero floating, swept CCD solid resolution, Coulomb contact friction, and corner tipping torque.
- */
-export function stepDetachedBodyUnderGravity(bodyState, dt = 1 / 60, {
-  groundY = 0,
-  obbList = [],
-  pairId = 'steel_on_concrete'
-} = {}) {
+export function stepDetachedBodyUnderGravity(bodyState, dt = 1 / 60, { groundY = 0, obbList = [], pairId = 'steel_on_concrete' } = {}) {
   if (!bodyState || !(dt > 0)) return bodyState;
   const h = Math.min(1 / 30, Math.max(1 / 240, dt));
   const massKg = Math.max(0.1, bodyState.massKg || 100);

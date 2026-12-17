@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { decomposeHollowContainerMeshes } from './ConcaveGlbSubMeshSplitter.js';
+import { emitLoadingSignal } from './AsyncTimeSlicedPrewarmer.js';
+import { sanitizeBakedIsoContainerMarkings } from './IsoBakedMarkingSanitizer.js';
+import { unifyGlbShaderSignatures } from './GlbShaderSignatureUnifier.js';
 
 const MAX_CACHE_ENTRIES = 6;
 const GLB_ASSET_VERSION = 'v8';
@@ -9,35 +12,26 @@ const _loader = new GLTFLoader();
 const _cache = new Map(); // url -> { scene, rawSize, rawMin, measuredDeckTopY }
 const _inflight = new Map(); // url -> Promise
 
-export function withGlbCacheBust(url) {
-  if (!url) return url;
-  return url.includes('?') ? url : `${url}?v=${GLB_ASSET_VERSION}`;
-}
+export function withGlbCacheBust(url) { return !url ? url : (url.includes('?') ? url : `${url}?v=${GLB_ASSET_VERSION}`); }
 
 function disposeObjectTree(root) {
   if (!root) return;
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.geometry?.dispose?.();
-    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    mats.forEach((m) => {
+    (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m) => {
       if (!m) return;
-      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-        m[k]?.dispose?.();
-      }
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[k] && !m[k].userData?.isSharedNeutralTex) m[k].dispose();
       m.dispose?.();
     });
   });
 }
 
 function touchLru(url, entry) {
-  _cache.delete(url);
-  _cache.set(url, entry);
+  _cache.delete(url); _cache.set(url, entry);
   while (_cache.size > MAX_CACHE_ENTRIES) {
-    const oldestKey = _cache.keys().next().value;
-    const oldest = _cache.get(oldestKey);
-    _cache.delete(oldestKey);
-    disposeObjectTree(oldest?.scene);
+    const oldestKey = _cache.keys().next().value, oldest = _cache.get(oldestKey);
+    _cache.delete(oldestKey); disposeObjectTree(oldest?.scene);
   }
 }
 
@@ -62,8 +56,9 @@ const WEATHERING_TEXTURES = ['map', 'roughnessMap', 'metalnessMap', 'normalMap',
  * Strips baked rust, grime, and dust weathering maps from ISO container GLBs
  * for a crisp factory-new studio finish and smoother 60 FPS GPU rendering.
  */
-export function stripContainerWeathering(root) {
+export function stripContainerWeathering(root, specOrUrl = null) {
   if (!root) return root;
+  sanitizeBakedIsoContainerMarkings(root, specOrUrl);
   let cleanBodyColor = null;
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
@@ -117,7 +112,8 @@ function normalizeParsedGlb(rawScene, url = '') {
   const root = new THREE.Group();
   root.name = 'IsoContainerGlbRoot';
   root.add(rawScene);
-  stripContainerWeathering(root);
+  stripContainerWeathering(root, url);
+  unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials: false });
   decomposeHollowContainerMeshes(THREE, rawScene, /OpenTop|22U1|42U1|45U1|28U1/i.test(String(url)));
 
   // Align long axis to X if model was exported along Z
@@ -146,9 +142,12 @@ function normalizeParsedGlb(rawScene, url = '') {
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
       if (!m || m.transparent) return;
+      const isCavity = /cavity_steel|inner_lining/i.test(String(m.name || ''));
+      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.DoubleSide;
-      m.shadowSide = THREE.DoubleSide;
-      m.needsUpdate = true;
+      m.shadowSide = THREE.FrontSide;
+      if (isCavity) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; }
+      if (sideDirty || isCavity) m.needsUpdate = true;
     });
   });
   return { scene: root, rawSize, rawMin: new THREE.Vector3(-rawSize.x / 2, 0, -rawSize.z / 2), measuredDeckTopY };
@@ -163,9 +162,12 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     mats.forEach((m) => {
       if (!m || m.transparent) return;
+      const isCavity = /cavity_steel|inner_lining/i.test(String(m.name || ''));
+      const sideDirty = m.side !== THREE.DoubleSide || m.shadowSide !== THREE.FrontSide;
       m.side = THREE.DoubleSide;
-      m.shadowSide = THREE.DoubleSide;
-      m.needsUpdate = true;
+      m.shadowSide = THREE.FrontSide;
+      if (isCavity) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; }
+      if (sideDirty || isCavity) m.needsUpdate = true;
     });
     obj.castShadow = true;
     obj.receiveShadow = true;
@@ -189,8 +191,11 @@ function cloneWithIsolatedMaterials(entry, { targetL, targetW, targetH, isWithTa
   clone.updateMatrixWorld(true);
 
   const scaledDeckTopY = Number.isFinite(entry.measuredDeckTopY) ? (entry.measuredDeckTopY * sy) : null;
+  clone.userData.hasPhysicalForkliftPockets = Boolean(entry.scene?.userData?.hasPhysicalForkliftPockets);
+  clone.userData.isoMarkingAudit = entry.scene?.userData?.isoMarkingAudit || null;
   clone.userData.isoGlbMeta = {
     measuredDeckTopY: scaledDeckTopY,
+    hasPhysicalForkliftPockets: clone.userData.hasPhysicalForkliftPockets,
     scale: { x: sx, y: sy, z: sz },
     rawSize: { x: entry.rawSize.x, y: entry.rawSize.y, z: entry.rawSize.z }
   };
@@ -211,22 +216,17 @@ export async function loadIsoContainerGlb(url, opts = {}) {
 
   let promise = _inflight.get(url);
   if (!promise) {
+    emitLoadingSignal('begin', { delayMs: 120, phaseKey: 'decode' });
     promise = new Promise((resolve, reject) => {
-      _loader.load(
-        withGlbCacheBust(url),
-        (gltf) => {
-          try {
-            const entry = normalizeParsedGlb(gltf.scene, url);
-            touchLru(url, entry);
-            resolve(entry);
-          } catch (err) {
-            reject(err);
-          }
-        },
-        undefined,
-        (err) => reject(err)
-      );
-    }).finally(() => _inflight.delete(url));
+      _loader.load(withGlbCacheBust(url), (gltf) => {
+        try {
+          emitLoadingSignal('phase', { phaseKey: 'mesh', pct: 65 });
+          const entry = normalizeParsedGlb(gltf.scene, url);
+          touchLru(url, entry);
+          resolve(entry);
+        } catch (err) { reject(err); }
+      }, undefined, reject);
+    }).finally(() => { _inflight.delete(url); emitLoadingSignal('finish'); });
     _inflight.set(url, promise);
   }
 

@@ -7,6 +7,7 @@ import { isTrailerCompatibleWithCargo } from './TransportCompatibilityMatrix.js'
 import {
   resolveTrailerBolsterCenterZ,
   resolveTrailerBolsterLiftM,
+  resolveTrailerCargoSeatY,
   resolveActiveTwistlockCornersLocal
 } from './TwistlockAlignmentSolver.js';
 import { resolveTractorUniformScale, resolveScaledTractorAnchor } from './IsoFleetScaleNormalizer.js';
@@ -94,8 +95,10 @@ export function computeCoupledRigTransform({ trailer, tractor, cargoL = 12.192, 
   let tractorLocal;
   let adapterLocal = null;
   if (check.isPpuCoupling) {
-    // 1-1 SPMT PPU bolted directly onto front flange of SPMT_6AXLE_PPU
-    const ppuZ = kpInRig[2] + 1.55;
+    // 1-1 SPMT PPU bolted flush onto front flange of SPMT_6AXLE_PPU (0mm hull overlap!)
+    const frontLeadM = Math.max(1.4, (Number(trailer?.frontZ) || 6.10) - kp[2]);
+    const ppuTailLenM = Math.abs(Number(tractor?.chassisMinZ) || -1.40);
+    const ppuZ = kpInRig[2] + frontLeadM + ppuTailLenM + 0.08;
     tractorLocal = [0, 0, +ppuZ.toFixed(4)];
   } else if (check.isRoro3Piece && adapter) {
     // 3-piece Ro-Ro chain: Tractor(08) <-> Gooseneck Adapter(17) <-> Roll Trailer (0mm container rear-door & rear-wheel clip!)
@@ -163,18 +166,20 @@ export function computeTransferScenarioLayout({
 
   if (mode === 'trailer_to_ground') {
     const rigA = mkRig('A', 'source', trailerA, tractorA, 0);
+    const seatYA = resolveTrailerCargoSeatY(trailerA, rigA.transform.deckY);
     return {
-      mode, rigs: [rigA], supportYAtOrigin: rigA.transform.deckY,
+      mode, rigs: [rigA], supportYAtOrigin: seatYA,
       dropTarget: { x: 0, y: 0, z: laneOffsetZ, labelVi: 'Bãi hạ hàng (Mặt đất)', labelEn: 'Ground Set-Down Pad' },
-      suggestedWaypoints: buildTransferWaypoints(rigA.transform.deckY, 0, H, 0, laneOffsetZ)
+      suggestedWaypoints: buildTransferWaypoints(seatYA, 0, H, 0, laneOffsetZ)
     };
   }
   if (mode === 'ground_to_trailer') {
     const rigA = mkRig('A', 'destination', trailerA, tractorA, laneOffsetZ);
+    const seatYA = resolveTrailerCargoSeatY(trailerA, rigA.transform.deckY);
     return {
       mode, rigs: [rigA], supportYAtOrigin: 0,
-      dropTarget: { x: 0, y: rigA.transform.deckY, z: laneOffsetZ, labelVi: 'Sàn Rơ-moóc tiếp nhận', labelEn: 'Target Trailer Deck' },
-      suggestedWaypoints: buildTransferWaypoints(0, rigA.transform.deckY, H, 0, laneOffsetZ)
+      dropTarget: { x: 0, y: seatYA, z: laneOffsetZ, labelVi: 'Sàn Rơ-moóc tiếp nhận', labelEn: 'Target Trailer Deck' },
+      suggestedWaypoints: buildTransferWaypoints(0, seatYA, H, 0, laneOffsetZ)
     };
   }
 
@@ -183,10 +188,12 @@ export function computeTransferScenarioLayout({
   const tractorB = selectRandomCompatibleTractor(trailerB, { seed: seedB, preferredTractorId: preferredTractorB });
   const rigA = mkRig('A', 'source', trailerA, tractorA, 0);
   const rigB = mkRig('B', 'destination', trailerB, tractorB, laneOffsetZ);
+  const seatYA = resolveTrailerCargoSeatY(trailerA, rigA.transform.deckY);
+  const seatYB = resolveTrailerCargoSeatY(trailerB, rigB.transform.deckY);
   return {
-    mode: 'trailer_to_trailer', rigs: [rigA, rigB], supportYAtOrigin: rigA.transform.deckY,
-    dropTarget: { x: 0, y: rigB.transform.deckY, z: laneOffsetZ, labelVi: 'Sàn Rơ-moóc B tiếp nhận', labelEn: 'Target Trailer B Deck' },
-    suggestedWaypoints: buildTransferWaypoints(rigA.transform.deckY, rigB.transform.deckY, H, 0, laneOffsetZ)
+    mode: 'trailer_to_trailer', rigs: [rigA, rigB], supportYAtOrigin: seatYA,
+    dropTarget: { x: 0, y: seatYB, z: laneOffsetZ, labelVi: 'Sàn Rơ-moóc B tiếp nhận', labelEn: 'Target Trailer B Deck' },
+    suggestedWaypoints: buildTransferWaypoints(seatYA, seatYB, H, 0, laneOffsetZ)
   };
 }
 

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "entries": {
+    "Intel(R) Core(TM) Ultra 5 225H | Balanced": {
+      "cpuModel": "Intel(R) Core(TM) Ultra 5 225H",
+      "powerPlan": "Balanced",
+      "powerSourceAtRecord": "AC (cắm sạc)",
+      "calibMinMs": 4.86,
+      "rounds": 25,
+      "lastRunMinMs": 4.86,
+      "lastRunMedianMs": 5.512,
+      "recordedAt": "2026-12-16T05:36:55.419Z",
+      "commit": "6c93ad8"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * ALLOY STEEL CHAIN SLING SPECIFICATIONS (BS EN 818 / ASME B30.9)
+ * ALLOY STEEL CHAIN SLING SPECIFICATIONS (Engineering Reference Calculations)
  * ============================================================================
  */
 

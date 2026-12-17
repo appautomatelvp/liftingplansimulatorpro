@@ -1,7 +1,11 @@
 // @purpose: Kiểm toán hình học 3D thực (Clear Deck Envelope 17 moóc, Real Sub-Mesh AABB Đầu kéo ↔ Rơ-moóc <= 5mm & khóa sàn đỡ <= 2mm) chống xuyên khối 0 mm
 
+const _clearDeckCache = new Map();
+
 /** Measures the real unobstructed Clear Deck Envelope [clearMinZ..clearMaxZ] above deckY + 0.08m directly from a loaded trailer GLB. */
 export function measureClearDeckEnvelope(THREE, trailerObj, { deckY = 1.45, trailerSpec = null } = {}) {
+  const cacheKey = THREE && trailerObj && trailerSpec?.id ? `${trailerSpec.id}:${Number(deckY).toFixed(3)}` : '';
+  if (cacheKey && _clearDeckCache.has(cacheKey)) return _clearDeckCache.get(cacheKey);
   const fallbackMinZ = Number.isFinite(trailerSpec?.clearDeckMinZ)
     ? trailerSpec.clearDeckMinZ
     : (Number.isFinite(trailerSpec?.minZ) ? trailerSpec.minZ + 0.08 : -6.10);
@@ -75,7 +79,7 @@ export function measureClearDeckEnvelope(THREE, trailerObj, { deckY = 1.45, trai
   const outMinZ = validSpan ? clearMinZ : fallbackMinZ;
   const outMaxZ = validSpan ? clearMaxZ : fallbackMaxZ;
 
-  return {
+  const res = {
     clearMinZ: +outMinZ.toFixed(4),
     clearMaxZ: +outMaxZ.toFixed(4),
     clearLengthM: +Math.max(0, outMaxZ - outMinZ).toFixed(4),
@@ -84,6 +88,8 @@ export function measureClearDeckEnvelope(THREE, trailerObj, { deckY = 1.45, trai
     obstacles,
     measuredFromGlb: true
   };
+  if (cacheKey) _clearDeckCache.set(cacheKey, res);
+  return res;
 }
 
 /** Clamps cargoAlignOffsetZ so cargo stays >= 40mm clear of front headboard / gooseneck step & rear ramps. */
@@ -119,8 +125,11 @@ function collectVehicleSubMeshBoxes(THREE, rootObj, minY = 0.25) {
   return boxes;
 }
 
+const _pairAuditCache = new Map();
+
 /** Audits real 3D sub-mesh AABB penetration between coupled Tractor & Trailer (strict <= 5mm threshold). */
-export function auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM = 0.005, rigYawRad = Math.PI * 0.5 } = {}) {
+export function auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerObj, maxAllowedOverlapM = 0.005, rigYawRad = Math.PI * 0.5, cacheKey = '' } = {}) {
+  if (cacheKey && _pairAuditCache.has(cacheKey)) return _pairAuditCache.get(cacheKey);
   if (!THREE || !tractorObj || !trailerObj) {
     return { hasCollision: false, maxOverlapM: 0, recommendedSlideM: 0, pairsChecked: 0 };
   }
@@ -145,12 +154,14 @@ export function auditTractorTrailerMeshPenetration(THREE, { tractorObj, trailerO
       }
     }
   }
-  return {
+  const res = {
     hasCollision: maxOverlapM > maxAllowedOverlapM,
     maxOverlapM: +maxOverlapM.toFixed(4),
     recommendedSlideM: +(recommendedSlideM > 0 ? recommendedSlideM + 0.02 : 0).toFixed(4),
     pairsChecked
   };
+  if (cacheKey) _pairAuditCache.set(cacheKey, res);
+  return res;
 }
 
 /** Locks flush cargo seating elevation to measured deck support surface (<= 2mm tolerance). */

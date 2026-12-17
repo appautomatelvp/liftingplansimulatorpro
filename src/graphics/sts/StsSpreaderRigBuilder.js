@@ -66,11 +66,16 @@ function buildHpuCabinet(mats) {
 function buildOperatorLedBank(mats) {
   const ledBank = new THREE.Group();
   ledBank.name = 'Operator_LED_Signal_Bank';
-  ledBank.position.set(0.32, 1.04, 0.785);
+  ledBank.position.set(0.76, 1.32, 0.785);
 
   const ledBracket = createBeveledBox(0.70, 0.05, 0.14, 0.004, mats.darkSteel);
   ledBracket.position.set(0, -0.09, -0.04);
   ledBank.add(ledBracket);
+  [-0.24, 0.24].forEach((sx) => {
+    const stanchion = createBeveledBox(0.048, 0.20, 0.048, 0.003, mats.darkSteel);
+    stanchion.position.set(sx, -0.10, -0.125);
+    ledBank.add(stanchion);
+  });
   ledBank.add(createBeveledBox(0.72, 0.21, 0.14, 0.006, mats.blackRubber));
 
   const visorGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.070, 20, 1, true);

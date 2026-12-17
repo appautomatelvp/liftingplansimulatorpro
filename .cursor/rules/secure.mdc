@@ -1,6 +1,26 @@
 ---
-description: Bảo mật, đăng nhập, phân quyền, rules Firestore, lộ key
+description: Bảo mật, đăng nhập, phân quyền, rules Firestore, lộ key. Dùng khi founder gõ @secure hoặc nói việc tương tự.
 alwaysApply: false
 ---
-Founder gọi lệnh @secure. Đọc file auto_kit/secure.md rồi làm theo, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).
+Founder gọi lệnh @secure. Đọc file chuyên đề `secure.md` (đã gộp sẵn ngay bên dưới) rồi làm theo, kết hợp luật Lõi và bộ nhớ auto_memory/. Sau khi xong vẫn làm bước CUỐI (auto_verify + auto_log).
 
+---
+<!-- Chuyên đề gộp sẵn: secure.md -->
+# @secure — SOI BẢO MẬT, KHIÊN PHI THƯƠNG MẠI, CHỐNG SPAM GMAIL & ZERO-PII LUẬT VN 2026
+
+Kiểm từng mục, báo kết quả bằng bảng ✅/❌ + cách sửa tiếng Việt đời thường:
+1. **Khóa bí mật:** `GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`, `GOOGLE_ROUTES_API_KEY` có bị lộ ở Front-end hoặc `VITE_*` không? (Phải nằm ở `functions/api/` hoặc `api/`). `.env*` có nằm trong Git không?
+2. **Cổng chống Spam 3 Tầng (cho App có Firebase Cloud):**
+   - **Tầng 1 (Chặn Tool/Bot):** Đã bật `Firebase App Check` (`VITE_FIREBASE_APPCHECK_SITE_KEY` trong `firebase.js`) hoặc `Cloudflare Turnstile` chưa?
+   - **Tầng 2 (Chỉ người dùng Gmail thật):** Đã dùng `GoogleZeroPiiGate.jsx` + `zeroPiiAuth.js` và chặn `Anonymous` + bắt buộc `request.auth.token.email_verified == true` trong `firestore.rules` chưa? (Tuyệt đối cấm `allow read, write: if true`!).
+   - **Tầng 3 (Chống bấm phá liên thanh):** `firestore.rules` đã có `notRapidSpam()` (cooldown 2s) và chặn nhồi quá 60 trường chưa?
+3. **Tuân thủ Zero-PII (Luật Bảo vệ dữ liệu cá nhân Việt Nam số 91/2025/QH15):**
+   - Trước nút Đăng nhập Google có **ô tích đồng ý mặc định bỏ trống (`false`)** nêu rõ chỉ dùng để xác thực chống spam không?
+   - Có **nút "Xóa dữ liệu của tôi"** gọi `purgeMyDataAndAccount()` và `firestore.rules` có cho phép `allow delete: if isUser() && request.auth.uid == uid` không?
+   - **Quét 0% lưu thông tin cá nhân:** Kiểm tra toàn bộ `src/` đảm bảo **KHÔNG** lưu `user.email`, `displayName`, `photoURL`, `phoneNumber`, `cccd`, `cmnd`, `bankAccount` xuống Firestore hay `localStorage` (chỉ lưu mã ngẫu nhiên `uid` và mọi lệnh ghi đều đi qua `prepareFirestorePayload()`).
+4. **Khiên Phi Thương Mại, Không MXH Mở & Miễn Trừ Kỹ Thuật (NĐ 85/2021 & 147/2024):**
+   - **0% Thương mại điện tử:** Đảm bảo không có nút Giỏ hàng (`addToCart`), Đặt mua trực tuyến, Gói cước hay mã thu tiền (`VietQR`, `VNPay`, `MoMo`, `PayOS`) trên giao diện để không vướng thủ tục Bộ Công Thương.
+   - **0% MXH công khai / Profiling SĐT:** Nếu có trao đổi/ghi chú thì khóa chặt trong nhóm thành viên nội bộ (`members/{uid}`); tool tra cứu OSINT/SĐT chỉ chạy Local `127.0.0.1`.
+   - **Miễn trừ pháp lý & kỹ thuật:** Cuối trang (và bản in PDF của app kỹ thuật/3D) đã gắn `LegalSafetyFooter.jsx` chưa?
+5. **Phân quyền & XSS:** User có tự nâng `role` được không? Dữ liệu nhập có gán vào `innerHTML` không? Có `console.log` token/PII không?
+6. Chạy `auto_verify.ps1` (đã gồm còi quét Zero-PII & còi Đỏ chặn TMĐT trong `auto_check.ps1`) và đưa kết quả vào báo cáo.

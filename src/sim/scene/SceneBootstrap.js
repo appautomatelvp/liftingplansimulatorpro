@@ -6,7 +6,7 @@ export function initScene(deps) {
   const { THREE, GFX, state, MATS } = deps;
   const scene = new THREE.Scene();
   deps.scene = scene;
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.15, 1200);
+  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.15, 2600);
   // Perspective framing on Flat Rack Container + Spreader Beam + Hook (1/3 left offset for open right drawer)
   // High-angle 1/3 composition (cargo left of free stage when right drawer opens)
   camera.position.set(-13.5, 9.2, 19.5);
@@ -141,7 +141,7 @@ export function initScene(deps) {
 
   // Wide Circular Engineered Concrete Testbed Slab (radius 460m, zero square corners)
   const floorMesh = new THREE.Mesh(
-    createCircularGroundGeometry(460, 'flat', deps),
+    createCircularGroundGeometry(960, 'flat', deps),
     MATS.quayConcrete || new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.88, metalness: 0.06 })
   );
   floorMesh.receiveShadow = true;

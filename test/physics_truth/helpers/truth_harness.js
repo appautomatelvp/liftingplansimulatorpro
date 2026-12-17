@@ -7,6 +7,8 @@ import {
   buildProductionCargoColliders,
   buildProductionTrailerRigColliders,
   buildHBeamCrossColliders,
+  buildProjectContractRigSpec,
+  applyProjectContractToBridgeCargo,
   configureIndustrialRigidContactSolver
 } from '../../../src/core/ProductionColliderBuilder.js';
 import { getIsoContainerContract, getTransportContract, getProjectCargoContractLoaded } from '../../../src/rigging/PhysicsContractLoader.js';
@@ -15,6 +17,8 @@ export {
   buildProductionCargoColliders,
   buildProductionTrailerRigColliders,
   buildHBeamCrossColliders,
+  buildProjectContractRigSpec,
+  applyProjectContractToBridgeCargo,
   getIsoContainerContract,
   getTransportContract,
   getProjectCargoContractLoaded

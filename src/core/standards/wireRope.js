@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * STEEL WIRE ROPE SPECIFICATIONS & CALCULATIONS (ISO 2408 / BS EN 12385-4 / ASME B30.9)
+ * STEEL WIRE ROPE SPECIFICATIONS & CALCULATIONS (Engineering Reference)
  * ============================================================================
  */
 
@@ -31,10 +31,10 @@ export const WIRE_ROPE_CORES = Object.freeze({
 
 export const WIRE_ROPE_TENSILE_GRADES = Object.freeze([1770, 1960, 2160]);
 
-export const WIRE_ROPE_SAFETY_FACTOR_MIN = 5.0; // ASME B30.9 / TCVN 4244
+export const WIRE_ROPE_SAFETY_FACTOR_MIN = 5.0; // Wire rope 5:1 reference factor
 
 /**
- * Calculates ISO 2408 compliant mechanical properties for Steel Wire Rope.
+ * Calculates reference mechanical properties for Steel Wire Rope.
  * 
  * Calibration Check:
  *   d = 26mm, Rr = 1960 N/mm², IWRC (K=0.356, M=0.0040):

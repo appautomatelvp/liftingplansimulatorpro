@@ -176,7 +176,16 @@ export function buildMultiBeamSpreaderMeshes(beamType, spanX, spanZ, deps) {
             gusset.userData.memberId = id;
             gusset.userData.gearKind = 'member';
             spreaderRootGroup.add(gusset);
-            addLugPlate(x, 0.18, z, id, false);
+            const diagRotY = Math.atan2(-z, x);
+            const topLugGrp = new THREE.Group();
+            topLugGrp.position.set(x, 0, z);
+            topLugGrp.rotation.y = diagRotY;
+            topLugGrp.userData.memberId = id;
+            topLugGrp.userData.gearKind = 'member';
+            const plateTop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.028), MATS.yellowHazard);
+            plateTop.position.set(0, 0.18 * 0.72, 0);
+            topLugGrp.add(plateTop);
+            spreaderRootGroup.add(topLugGrp);
             addLugPlate(x, -0.18, z, id, true);
             addJointShackle(x, 0.18, z, id, { role: 'upper', index: i });
             addJointShackle(x, -0.18, z, id, { role: 'leg', index: i });

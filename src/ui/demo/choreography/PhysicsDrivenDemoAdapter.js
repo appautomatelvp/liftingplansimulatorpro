@@ -1,5 +1,12 @@
 // @purpose: Cầu nối Demo thuần vật lý 1 trục (Hook-Driven) cho đủ 6 loại dầm × 4 bối cảnh: chỉ dẫn hướng hookTarget, tự khóa cặp Moóc×Hàng hợp lệ & nối phá hủy v7.3B bãi trống (SafeLift3D v7.4)
 import { isTrailerCompatibleWithCargo } from '../../../core/TransportCompatibilityMatrix.js';
+import { clampDemoHookCeilingY } from '../../../core/demo/FlexibleDemoMotionGuard.js';
+import { computeAdaptiveTautHookY } from '../DemoSmoothTransitions.js';
+import {
+  snapshotAndSizeDemoGear,
+  restoreDemoGearSnapshot,
+  settleRigForDemoChapterJump
+} from './FlexibleRigDemoStabilizer.js';
 
 const BEAM_ALIASES = Object.freeze({
   modular_spreader: 'spreader', spreader: 'spreader',
@@ -54,7 +61,8 @@ export function pickSafeTrailerForCargo(state = {}) {
 export function applyHookDrivenMotionStep({ state, phy, sample, hookAboveBottom, cargoH = 2.591, pointBY = 0 } = {}) {
   if (!phy?.hookTarget || !sample) return { mode: 'none' };
   const isDirectSts = isDirectRigidStsMode(state);
-  const nextHookY = sample.y + hookAboveBottom;
+  const rawHookY = sample.y + hookAboveBottom;
+  const nextHookY = isDirectSts ? rawHookY : clampDemoHookCeilingY(rawHookY);
   phy.hookTarget.x = sample.x;
   phy.hookTarget.y = nextHookY;
   phy.hookTarget.z = sample.z;
@@ -115,19 +123,7 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
       changedTrailer: false, gearBackup: null
     };
     if (!isDirectRigidStsMode(st) && st.gear) {
-      const snapArr = (arr) => (arr || []).map((r) => (r ? { swlT: r.swlT, mblT: r.mblT, lengthM: r.lengthM, userSet: r.userSet } : null));
-      sanitizeSnap.gearBackup = { uppers: snapArr(st.gear.uppers), legs: snapArr(st.gear.legs), wllPerLeg: st.wllPerLeg, cables: (phy?.cables || []).map((c) => c?.swlT) };
-      const W = Math.max(4, Number(st.weight) || 24), nU = Math.max(1, (st.gear.uppers || []).length), nL = Math.max(1, (st.gear.legs || []).length);
-      const minU = Math.ceil(((W * 1.35) / nU / 0.38) * 1.75 / 2) * 2, minL = Math.ceil(((W * 1.25) / nL / 0.50) * 1.65 / 2) * 2;
-      const bump = (arr, minSwl) => (arr || []).forEach((r) => { if (r && (Number(r.swlT) || 0) < minSwl) { r.swlT = minSwl; r.mblT = minSwl * (Number(r.sf) || 5); } });
-      bump(st.gear.uppers, minU); bump(st.gear.legs, minL);
-      st.wllPerLeg = Math.max(Number(st.wllPerLeg) || 12, minL);
-      (phy?.cables || []).forEach((c) => {
-        if (!c) return;
-        const m = c.role === 'upper' ? minU : minL;
-        if ((Number(c.swlT) || 0) < m) c.swlT = m;
-        c._isFlashing = false; c._hasFlashedForAngle = false; c._angleDanger = false;
-      });
+      sanitizeSnap.gearBackup = snapshotAndSizeDemoGear({ state: st, phy, captureBackup: true });
     }
 
     const hasTransport = Boolean(st.transportMode && st.transportMode !== 'none');
@@ -195,14 +191,9 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
 
   /** Restores sanitized trailer selection and clears 100% of v7.3B destruction FX on Demo end / Esc. */
   const restoreDemoContextAfterStop = () => {
-    const st = getState?.(), win = getWin?.();
+    const st = getState?.(), phy = getPhy?.(), win = getWin?.();
     win?.SafeLiftDestructionFx?.reset?.();
-    if (sanitizeSnap?.gearBackup && st?.gear) {
-      const rest = (arr, bk) => (bk || []).forEach((v, i) => { if (v && arr?.[i]) { arr[i].swlT = v.swlT; arr[i].mblT = v.mblT; arr[i].lengthM = v.lengthM; arr[i].userSet = v.userSet; } });
-      rest(st.gear.uppers, sanitizeSnap.gearBackup.uppers); rest(st.gear.legs, sanitizeSnap.gearBackup.legs);
-      if (sanitizeSnap.gearBackup.wllPerLeg !== undefined) st.wllPerLeg = sanitizeSnap.gearBackup.wllPerLeg;
-      (getPhy?.()?.cables || []).forEach((c, i) => { if (c && sanitizeSnap.gearBackup.cables?.[i] !== undefined) c.swlT = sanitizeSnap.gearBackup.cables[i]; });
-    }
+    if (sanitizeSnap?.gearBackup) restoreDemoGearSnapshot({ state: st, phy, gearBackup: sanitizeSnap.gearBackup });
     if (sanitizeSnap && st && sanitizeSnap.changedTrailer) {
       st.transportTrailerAId = sanitizeSnap.trailerAId; st.transportTrailerBId = sanitizeSnap.trailerBId;
       win?.__LIFTING_RUNTIME__?.transportPanel?.syncAll?.({ resetCargoPose: true });
@@ -211,35 +202,15 @@ export function createPhysicsDrivenDemoAdapter({ getState, getPhy, getWin } = {}
     return true;
   };
 
-  /** Prepares rig safety interlocks & taut hook datum when jumping directly to Act >= 2 on Demo HUD. */
+  /** Prepares rig safety interlocks & clean zero-velocity multi-body datum when jumping to ANY Act 1..8 on Demo HUD. */
   const prepareRigForChapterJump = (chapterIndex = 0) => {
     const st = getState?.(), phy = getPhy?.(), win = getWin?.();
-    if (!st || chapterIndex < 1) return false;
-    if (chapterIndex === 1 && isDirectRigidStsMode(st)) {
-      st.stsTwistlocksLocked = false;
-      if (phy?.cargoPos && st.transportMode !== 'none' && Number.isFinite(st.transportSupportY)) {
-        phy.cargoPos.y = Number(st.transportSupportY) + (Number(st.H) || 2.591) * 0.5;
-        phy.groundClearance = 0;
-      }
-      return true;
-    }
-    if (chapterIndex < 2) return false;
-    const isTransport = Boolean(st.transportMode && st.transportMode !== 'none');
-    if (isTransport && chapterIndex <= 5) {
-      const ctrl = win?.__SAFELIFT_TWISTLOCK_INTERLOCK__, cur = ctrl?.getState?.();
-      ['A', 'B'].forEach((rid) => {
-        const r = cur?.rigs?.[rid]; if (!r) return;
-        ctrl.toggleRigLock?.(rid, false, { trailerMinY: 0 });
-        r.status = 'UNLOCKED'; r.angleRad = 0; r.targetAngleRad = 0;
-        for (const c of Object.values(r.locks || {})) { c.status = 'UNLOCKED'; c.angleRad = 0; c.progress = 1; }
-      });
-    }
-    if (isDirectRigidStsMode(st)) { st.stsTwistlocksLocked = true; st.stsFlippersDown = false; }
-    else if (phy?.cables?.length) {
-      phy._demoSnapHookToTaut = true;
-      win?.relieveCableOverstretch?.({ rising: false, margin: 0.015, persistToState: true });
-    }
-    return true;
+    if (!st || !phy) return false;
+    return settleRigForDemoChapterJump({
+      chapterIndex, state: st, phy, win,
+      isDirectSts: isDirectRigidStsMode(st),
+      computeTautHookY: computeAdaptiveTautHookY
+    });
   };
 
   return {

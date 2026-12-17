@@ -1,16 +1,15 @@
-// @purpose: Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Auto-Expanding Covering-Array + Performance Budget p95 <= 4.0ms/frame + xuất auto_memory/physics_report.md
+// @purpose: Cổng kiểm định vật lý tự động duy nhất (npm run test:physics): Physics Contract Gate + L0-L4 Headless Truth + Covering-Array + Cổng hiệu năng p95 <= 4.0ms/frame (warm-up + trung vị N=5 + calib, PASS/FAIL/INCONCLUSIVE, exit 0/1/2) + xuất auto_memory/physics_report.md
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { L3_DOMAINS, generatePairwiseCoveringArray, verifyPairwiseCoverage } from '../test/physics_truth/helpers/covering_array_gen.js';
-import { runHeavyScenePerformanceBenchmark, HEAVY_BENCH_BUDGET_P95_MS } from './v82_heavy_scene_benchmark.mjs';
+import { runHeavyPerfGate, formatPerfGateConsole } from './perf/heavy_perf_gate.mjs';
+import { buildPhysicsReportMarkdown, resolveGateStatus, exitCodeForGateStatus } from './perf/physics_report_writer.mjs';
 
 const ROOT = process.cwd();
-const PERF_BUDGET_P95_MS = HEAVY_BENCH_BUDGET_P95_MS;
 const REPORT_MD = path.join(ROOT, 'auto_memory', 'physics_report.md');
 const VITEST_JSON = path.join(ROOT, 'artifacts', 'physics_gate_vitest.json');
-const HEAVY_FPS_JSON = path.join(ROOT, 'artifacts', 'v82_heavy_fps.json');
 
 function runCmd(cmd) {
   const t0 = performance.now();
@@ -39,10 +38,6 @@ function inspectCatalogCoverage() {
   };
 }
 
-async function runPerformanceBudgetBenchmark() {
-  return runHeavyScenePerformanceBenchmark({ frames: 180, substeps: 8 });
-}
-
 async function main() {
   const tStart = performance.now();
   fs.mkdirSync(path.dirname(VITEST_JSON), { recursive: true });
@@ -56,50 +51,24 @@ async function main() {
   const vJson = fs.existsSync(VITEST_JSON) ? JSON.parse(fs.readFileSync(VITEST_JSON, 'utf8')) : { numTotalTests: 0, numPassedTests: 0, numFailedTests: 0, testResults: [] };
   console.log(`Vitest L0-L4: ${vJson.numPassedTests}/${vJson.numTotalTests} PASS (${vJson.numFailedTests} FAIL) in ${vitestRes.sec}s`);
 
-  console.log('\n=== [3/3] Auto-Expanding Covering-Array & Performance Budget (p95 <= 4.0ms) ===');
+  console.log('\n=== [3/3] Covering-Array & Cổng hiệu năng (warm-up + trung vị N=5, p95 <= 4.0ms) ===');
   const catalogCov = inspectCatalogCoverage();
+  const l3BaseCaseCount = generatePairwiseCoveringArray(L3_DOMAINS, 8101).length;
   await new Promise((r) => setTimeout(r, 250)); // Let Vitest child workers finish teardown before timing p95
-  const perf = await runPerformanceBudgetBenchmark();
-  console.log(`Covering-Array auto-expanded: ${catalogCov.expandedCaseCount} cases (${catalogCov.coveragePct}% 2-wise, ${catalogCov.totalContracts} contracts)`);
-  console.log(`Perf Budget (180 frames, substeps=8, ${perf.bodies} bodies, ${perf.joints} joints): p50=${perf.p50}ms | p95=${perf.p95}ms | max=${perf.maxMs}ms (limit <= ${PERF_BUDGET_P95_MS}ms) -> ${perf.pass ? 'PASS' : 'FAIL'}`);
+  const perf = await runHeavyPerfGate({ root: ROOT, overrideReason: process.env.PERF_GATE_OVERRIDE_REASON || '' });
+  console.log(`Covering-Array: ${l3BaseCaseCount}/${catalogCov.expandedCaseCount} ca chạy vật lý Rapier3D thật (L3.2, độ phủ ${catalogCov.coveragePct}% 2-wise, ${catalogCov.totalContracts} contracts)`);
+  console.log(formatPerfGateConsole(perf));
 
   const allTests = (vJson.testResults || []).flatMap((f) => (f.assertionResults || []).map((a) => ({
     file: path.basename(f.name), title: a.title, status: a.status, ms: Math.round(a.duration || 0)
   })));
   const l0Rows = allTests.filter((t) => t.file.startsWith('l0_')).map((t) => `| ${t.title} | ${t.status === 'passed' ? '✅ PASS' : '❌ FAIL'} | ${t.ms} ms |`).join('\n');
-  const fpsInfo = fs.existsSync(HEAVY_FPS_JSON) ? JSON.parse(fs.readFileSync(HEAVY_FPS_JSON, 'utf8')) : null;
-  const fpsLine = fpsInfo
-    ? `- **Chromium Intel Arc 1920×1080 (\`workers=1\`, cảnh nặng thật):** \`avg = ${fpsInfo.avgFps} FPS\` · \`p5 = ${fpsInfo.p5Fps} FPS\` · \`frame p50 = ${fpsInfo.frameP50Ms} ms\` · \`frame p95 = ${fpsInfo.frameP95Ms} ms\` (${fpsInfo.frames} frames, ${fpsInfo.sceneLabel})`
-    : `- **Chromium Intel Arc 1920×1080 (\`workers=1\`, cảnh nặng thật):** _(chưa đo — chạy \`npx playwright test e2e/v82_heavy_scene_fps.spec.js --workers=1 --project=fhd-1080p\`)_`;
+  const status = resolveGateStatus({ contractOk: contractRes.ok, vitestOk: vitestRes.ok, coverageOk: catalogCov.coveragePct === 100 && catalogCov.extraProjectCargosDetected.length === 0, perf });
   const totalSec = +((performance.now() - tStart) / 1000).toFixed(2);
-  const overallPass = contractRes.ok && vitestRes.ok && perf.pass && catalogCov.coveragePct === 100;
-
-  const md = `# BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D v8.2 (\`npm run test:physics\`)
-
-- **Ngày xuất:** ${new Date().toISOString()} · **Tổng thời gian:** \`${totalSec} s\` (< 60 s)
-- **Kết quả tổng thể:** ${overallPass ? '**✅ PASS 100%**' : '**❌ FAIL**'}
-- **Physics Contracts:** \`${catalogCov.totalContracts}/${catalogCov.totalContracts}\` hợp lệ (Auto-expanding Covering-Array: \`${catalogCov.expandedCaseCount}\` ca · \`${catalogCov.coveragePct}%\` phủ 2-wise)
-- **Headless Truth Pyramid (L0–L4):** \`${vJson.numPassedTests}/${vJson.numTotalTests}\` PASS · \`${vJson.numFailedTests}\` FAIL
-- **Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60s, substeps=8):** \`p50 = ${perf.p50} ms\` · \`p95 = ${perf.p95} ms\` · \`max = ${perf.maxMs} ms\` (ngưỡng \`<= ${PERF_BUDGET_P95_MS} ms/frame\`, \`${perf.bodies}\` bodies, \`${perf.joints}\` joints — ${perf.description}) → **${perf.pass ? 'PASS' : 'FAIL'}**
-${fpsLine}
-
-## 1. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
-| Bài kiểm chứng giải tích | Kết quả | Thời gian |
-| :--- | :---: | :---: |
-${l0Rows}
-
-## 2. Top 5 Tổ Hợp Sát Ngưỡng & Lệnh Tái Hiện 1 Chạm (\`npm run replay <id>\`)
-| Case ID | Mô tả kịch bản | Lệnh tái hiện 1 chạm |
-| :--- | :--- | :--- |
-| \`seed-8\` | 22G1 khóa 4 gù + nhấc thử (kiểm chống nổ Baumgarte & UFO) | \`npm run replay seed-8\` |
-| \`seed-20\` | 42P3 Flat Rack + 11.60m OOG đứt 2 cáp (kiểm xuyên vách <= 12 mm) | \`npm run replay seed-20\` |
-| \`seed-21\` | 22T6 khóa 2 gù FL+FR (kiểm chống cắt xuyên sàn moóc <= 12 mm) | \`npm run replay seed-21\` |
-| \`ca-1\` | Pairwise Covering-Array tổ hợp đầu tiên (Mulberry32 seed 8101) | \`npm run replay ca-1\` |
-| \`holdout-1\` | Holdout ẩn: 22G1 + Modular Spreader + gió bão mưa ướt | \`npm run replay holdout-1\` |
-`;
+  const md = buildPhysicsReportMarkdown({ status, totalSec, contractOk: contractRes.ok, vJson, catalogCov, l3BaseCaseCount, perf, l0Rows });
   fs.writeFileSync(REPORT_MD, md, 'utf8');
-  console.log(`\n📝 Wrote ${path.relative(ROOT, REPORT_MD)} (${totalSec}s)`);
-  if (!overallPass) process.exit(1);
+  console.log(`\n📝 Wrote ${path.relative(ROOT, REPORT_MD)} (${totalSec}s) · commit ${perf.commit} · TRẠNG THÁI CỔNG: ${status}`);
+  process.exit(exitCodeForGateStatus(status));
 }
 
 main().catch((err) => { console.error('❌ [run_physics_gate]:', err); process.exit(1); });

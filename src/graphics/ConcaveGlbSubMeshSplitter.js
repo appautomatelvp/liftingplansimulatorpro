@@ -1,7 +1,8 @@
-// @purpose: Tách lưới GLB lõm/chữ L theo tọa độ root-space chuẩn SI (+Y lên, +Z trước) cho Đầu kéo, Rơ-moóc, Corner Castings 8 góc & vỏ 5 mặt Open Top (0 hộp rỗng bao không khí)
+// @purpose: Chia nhóm mặt tam giác thuần túy (0 dịch đỉnh, 0 xóa/bóp méo biên bao) theo vùng kết cấu root-space chuẩn SI (+Y lên, +Z trước) cho Đầu kéo, Rơ-moóc & Container ISO
+import { dequantizeGeometryToFloat32 } from './WheelAssemblyIslandExtractor.js';
 
-function splitMeshByRootBuckets(THREE, rootObj, mesh, classifyRootPt) {
-  const geo = mesh?.geometry;
+function splitMeshByRootTriBuckets(THREE, rootObj, mesh, classifyRootTri) {
+  const geo = dequantizeGeometryToFloat32(THREE, mesh?.geometry);
   if (!geo?.attributes?.position) return false;
   const pos = geo.attributes.position;
   const idxAttr = geo.index;
@@ -12,15 +13,20 @@ function splitMeshByRootBuckets(THREE, rootObj, mesh, classifyRootPt) {
   const toRoot = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
   const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
   const buckets = new Map();
+  const rootPos = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    v0.fromBufferAttribute(pos, i).applyMatrix4(toRoot);
+    rootPos[i * 3] = v0.x; rootPos[i * 3 + 1] = v0.y; rootPos[i * 3 + 2] = v0.z;
+  }
 
   for (let t = 0; t < triCount; t++) {
     const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
     const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
     const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
-    v0.fromBufferAttribute(pos, i0).applyMatrix4(toRoot);
-    v1.fromBufferAttribute(pos, i1).applyMatrix4(toRoot);
-    v2.fromBufferAttribute(pos, i2).applyMatrix4(toRoot);
-    const key = classifyRootPt((v0.x + v1.x + v2.x) / 3, (v0.y + v1.y + v2.y) / 3, (v0.z + v1.z + v2.z) / 3);
+    v0.set(rootPos[i0 * 3], rootPos[i0 * 3 + 1], rootPos[i0 * 3 + 2]);
+    v1.set(rootPos[i1 * 3], rootPos[i1 * 3 + 1], rootPos[i1 * 3 + 2]);
+    v2.set(rootPos[i2 * 3], rootPos[i2 * 3 + 1], rootPos[i2 * 3 + 2]);
+    const key = classifyRootTri(v0, v1, v2);
     let arr = buckets.get(key);
     if (!arr) { arr = []; buckets.set(key, arr); }
     arr.push(i0, i1, i2);
@@ -42,15 +48,24 @@ function splitMeshByRootBuckets(THREE, rootObj, mesh, classifyRootPt) {
     const vCount = tris.length;
     for (const aName of attrNames) {
       const src = geo.attributes[aName];
-      const itemSize = src.itemSize;
-      const outArr = new Float32Array(vCount * itemSize);
-      for (let k = 0; k < vCount; k++) {
-        const vi = tris[k];
-        const base = k * itemSize;
-        if (itemSize === 2) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); }
-        else if (itemSize === 3) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); }
-        else if (itemSize === 4) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); outArr[base + 3] = src.getW(vi); }
-        else { outArr[base] = src.getX(vi); }
+      const itemSize = src.itemSize, outArr = new Float32Array(vCount * itemSize), sArr = src.array instanceof Float32Array ? src.array : null;
+      if (sArr) {
+        for (let k = 0; k < vCount; k++) {
+          const sb = tris[k] * itemSize, db = k * itemSize;
+          for (let d = 0; d < itemSize; d++) outArr[db + d] = sArr[sb + d];
+        }
+      } else {
+        for (let k = 0; k < vCount; k++) {
+          const vi = tris[k], base = k * itemSize;
+          if (itemSize === 2) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); }
+          else if (itemSize === 3) {
+            let x = src.getX(vi), y = src.getY(vi), z = src.getZ(vi);
+            if (aName === 'normal') { const len = Math.hypot(x, y, z); if (len > 1e-6) { x /= len; y /= len; z /= len; } }
+            outArr[base] = x; outArr[base + 1] = y; outArr[base + 2] = z;
+          }
+          else if (itemSize === 4) { outArr[base] = src.getX(vi); outArr[base + 1] = src.getY(vi); outArr[base + 2] = src.getZ(vi); outArr[base + 3] = src.getW(vi); }
+          else { outArr[base] = src.getX(vi); }
+        }
       }
       subGeo.setAttribute(aName, new THREE.BufferAttribute(outArr, itemSize));
     }
@@ -77,87 +92,97 @@ function getRootSpaceMeshBox(THREE, rootObj, mesh) {
   return mesh.geometry.boundingBox.clone().applyMatrix4(toRoot);
 }
 
-/** Splits L-shaped tractor meshes in root-space (+Y up, +Z forward) into cab_upper / chassis_mid / wheels_low. */
+/** Partitions L-shaped tractor meshes into cab_up_*, fw_mid_*, and low_* without mutating any vertex. */
 export function decomposeTractorMeshes(THREE, tractorRoot) {
   if (!THREE || !tractorRoot) return 0;
   tractorRoot.updateMatrixWorld(true);
-  const targets = [];
-  const sz = new THREE.Vector3();
+  const targets = [], sz = new THREE.Vector3();
+  let gMinZ = Infinity, gMaxZ = -Infinity;
   tractorRoot.traverse((o) => {
     if (!o.isMesh || !o.geometry) return;
     const rb = getRootSpaceMeshBox(THREE, tractorRoot, o);
     rb.getSize(sz);
-    if (sz.y > 0.70 || Math.max(sz.x, sz.z) > 1.5) targets.push({ mesh: o, rb });
+    if (rb.min.z < gMinZ) gMinZ = rb.min.z;
+    if (rb.max.z > gMaxZ) gMaxZ = rb.max.z;
+    if (!o.userData?.isIntactWheelAssembly && (sz.y > 0.60 || Math.max(sz.x, sz.z) > 1.4)) targets.push({ mesh: o });
   });
+  const spanZ = Math.max(0.5, gMaxZ - gMinZ), nZ = 4;
   let splitCount = 0;
-  for (const { mesh, rb } of targets) {
-    const midZ = (rb.min.z + rb.max.z) * 0.5;
-    const ok = splitMeshByRootBuckets(THREE, tractorRoot, mesh, (_x, y, z) => {
-      if (y > 1.32) return z >= midZ ? 'cab_up_f' : 'cab_up_r';
-      if (y >= 0.56) return z >= midZ ? 'fw_mid_f' : 'fw_mid_r';
-      return z >= midZ ? 'low_f' : 'low_r';
+  for (const { mesh } of targets) {
+    const ok = splitMeshByRootTriBuckets(THREE, tractorRoot, mesh, (v0, v1, v2) => {
+      const tMinY = Math.min(v0.y, v1.y, v2.y), tMaxY = Math.max(v0.y, v1.y, v2.y);
+      const cz = (v0.z + v1.z + v2.z) / 3;
+      const zi = Math.min(nZ - 1, Math.max(0, Math.floor(((cz - gMinZ) / spanZ) * nZ)));
+      if (tMaxY > 1.32) return `cab_up_${zi}`;
+      if (tMinY >= 0.88) return `fw_mid_${zi}`;
+      return `low_${zi}`;
     });
     if (ok) splitCount++;
   }
   return splitCount;
 }
 
-/** Splits trailer meshes in root-space into headboard_upper (> deckY+0.06), deck_mid, and intact bogie wheels (low_*) WITHOUT slicing tires in half! */
+/** Partitions trailer meshes into kp_pin, head_*, deck_*, and intact unsprung low_* without slicing tires or mutating vertices. */
 export function decomposeTrailerMeshes(THREE, trailerRoot, deckY = 1.48) {
   if (!THREE || !trailerRoot) return 0;
   trailerRoot.updateMatrixWorld(true);
-  const targets = [];
-  const sz = new THREE.Vector3();
+  const targets = [], sz = new THREE.Vector3();
+  let gMinZ = Infinity, gMaxZ = -Infinity;
   trailerRoot.traverse((o) => {
     if (!o.isMesh || !o.geometry) return;
     const rb = getRootSpaceMeshBox(THREE, trailerRoot, o);
     rb.getSize(sz);
-    if (sz.y > 0.70 || Math.max(sz.x, sz.z) > 2.8) targets.push({ mesh: o, rb });
+    if (rb.min.z < gMinZ) gMinZ = rb.min.z;
+    if (rb.max.z > gMaxZ) gMaxZ = rb.max.z;
+    if (!o.userData?.isIntactWheelAssembly && (sz.y > 0.60 || Math.max(sz.x, sz.z) > 2.4)) targets.push({ mesh: o });
   });
+  const spanZ = Math.max(0.5, gMaxZ - gMinZ), nZ = 6;
+  const headY = Math.max(1.52, (Number(deckY) || 1.48) + 0.06);
   let splitCount = 0;
-  const wheelCutY = Math.max(0.96, Math.min(1.24, (Number(deckY) || 1.48) - 0.16));
-  for (const { mesh, rb } of targets) {
-    const z1 = rb.min.z + (rb.max.z - rb.min.z) * 0.33;
-    const z2 = rb.min.z + (rb.max.z - rb.min.z) * 0.67;
-    const headY = Math.max(1.52, deckY + 0.06);
-    const ok = splitMeshByRootBuckets(THREE, trailerRoot, mesh, (x, y, z) => {
-      const zBand = z < z1 ? 'r' : (z > z2 ? 'f' : 'm');
-      if (y > headY) return `head_${zBand}`;
-      // Keep full circular tires & rear bogie axles (y < wheelCutY) intact in low_r/low_m so suspension NEVER slices a tire in half!
-      if (y < wheelCutY && (z < z2 && Math.abs(x) > 0.45 || y < 0.42)) return `low_${zBand}`;
-      return `deck_${zBand}`;
+  for (const { mesh } of targets) {
+    const ok = splitMeshByRootTriBuckets(THREE, trailerRoot, mesh, (v0, v1, v2) => {
+      const tMinY = Math.min(v0.y, v1.y, v2.y), tMaxY = Math.max(v0.y, v1.y, v2.y);
+      const maxAbsX = Math.max(Math.abs(v0.x), Math.abs(v1.x), Math.abs(v2.x));
+      const cz = (v0.z + v1.z + v2.z) / 3;
+      if (maxAbsX < 0.20 && tMinY > 0.68 && tMaxY < (Number(deckY) || 1.48) && cz > gMaxZ - 2.6) {
+        return 'deck_kp_pin';
+      }
+      const zi = Math.min(nZ - 1, Math.max(0, Math.floor(((cz - gMinZ) / spanZ) * nZ)));
+      if (tMinY >= 1.18 && tMaxY > headY) return `head_${zi}`;
+      if (tMinY < 0.86) return `low_${zi}`;
+      return `deck_${zi}`;
     });
     if (ok) splitCount++;
   }
   return splitCount;
 }
 
-/** Splits Corner_Castings_Mesh into 8 true 178mm octant blocks & hollow OpenTop shells into 5 true slabs in root-space. */
+/** Splits Corner_Castings_Mesh into 8 true 178mm octants & hollow OpenTop shells into 5 true slabs in root-space. */
 export function decomposeHollowContainerMeshes(THREE, containerRoot, isOpenTop = false) {
   if (!THREE || !containerRoot) return 0;
   containerRoot.updateMatrixWorld(true);
-  const targets = [];
-  const sz = new THREE.Vector3();
+  const targets = [], sz = new THREE.Vector3();
   containerRoot.traverse((o) => {
     if (!o.isMesh || !o.geometry) return;
     const nm = String(o.name || '');
     const rb = getRootSpaceMeshBox(THREE, containerRoot, o);
     rb.getSize(sz);
-    if (/corner_casting/i.test(nm) && Math.max(sz.x, sz.z) > 2.0) {
-      targets.push({ mesh: o, mode: 'octants', rb });
-    } else if (isOpenTop && Math.max(sz.x, sz.z) > 3.5 && sz.y > 1.2 && !/tarp|bow|door|seal|decal/i.test(nm)) {
-      targets.push({ mesh: o, mode: 'hollow5', rb });
-    }
+    if (/corner_casting/i.test(nm) && Math.max(sz.x, sz.z) > 2.0) targets.push({ mesh: o, mode: 'octants', rb });
+    else if (isOpenTop && Math.max(sz.x, sz.z) > 3.5 && sz.y > 1.2 && !/tarp|bow|door|seal|decal/i.test(nm)) targets.push({ mesh: o, mode: 'hollow5', rb });
   });
   let splitCount = 0;
   for (const { mesh, mode, rb } of targets) {
     const cx0 = (rb.min.x + rb.max.x) * 0.5, cy0 = (rb.min.y + rb.max.y) * 0.5, cz0 = (rb.min.z + rb.max.z) * 0.5;
     const hx = (rb.max.x - rb.min.x) * 0.5, hy = (rb.max.y - rb.min.y) * 0.5, hz = (rb.max.z - rb.min.z) * 0.5;
     if (mode === 'octants') {
-      if (splitMeshByRootBuckets(THREE, containerRoot, mesh, (x, y, z) => `c${x >= cx0 ? 1 : 0}${y >= cy0 ? 1 : 0}${z >= cz0 ? 1 : 0}`)) splitCount++;
+      if (splitMeshByRootTriBuckets(THREE, containerRoot, mesh, (v0, v1, v2) => {
+        const x = (v0.x + v1.x + v2.x) / 3, y = (v0.y + v1.y + v2.y) / 3, z = (v0.z + v1.z + v2.z) / 3;
+        return `c${x >= cx0 ? 1 : 0}${y >= cy0 ? 1 : 0}${z >= cz0 ? 1 : 0}`;
+      })) splitCount++;
     } else {
       const longIsX = hx >= hz;
-      if (splitMeshByRootBuckets(THREE, containerRoot, mesh, (x, y, z) => {
+      if (splitMeshByRootTriBuckets(THREE, containerRoot, mesh, (v0, v1, v2) => {
+        const x = (v0.x + v1.x + v2.x) / 3, y = (v0.y + v1.y + v2.y) / 3, z = (v0.z + v1.z + v2.z) / 3;
         const dx = (x - cx0) / Math.max(0.1, hx), dy = (y - cy0) / Math.max(0.1, hy), dz = (z - cz0) / Math.max(0.1, hz);
         if (dy < -0.78) return 'floor';
         if (longIsX) return Math.abs(dz) > 0.72 ? (dz >= 0 ? 'wall_posZ' : 'wall_negZ') : (dx >= 0 ? 'wall_posX' : 'wall_negX');
@@ -168,49 +193,9 @@ export function decomposeHollowContainerMeshes(THREE, containerRoot, isOpenTop =
   return splitCount;
 }
 
-/** Ensures tractor upper fifth-wheel lip clears trailer overhead deck by >= 18mm without ever crushing tires/axles/chassis. */
-export function enforceTractorRearUnderClearance(THREE, tractorObj, trailerObj, clearanceM = 0.018) {
-  if (!THREE || !tractorObj || !trailerObj) return 0;
-  tractorObj.updateMatrixWorld(true); trailerObj.updateMatrixWorld(true);
-  const trBoxes = [];
-  trailerObj.traverse((o) => {
-    if (!o.isMesh || !o.visible || !o.geometry || o.userData?.isTwistlockHardware) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    const wb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
-    // Only consider overhead gooseneck/deck underside (>= 0.98m); ignore landing gear legs, axles & bumpers!
-    if (wb.min.y >= 0.98 && wb.max.y >= 1.10) trBoxes.push(wb);
-  });
-  if (!trBoxes.length) return 0;
-  let trimmed = 0;
-  const invM = new THREE.Matrix4(), v = new THREE.Vector3();
-  const safeFloorY = 1.02;
-  tractorObj.traverse((o) => {
-    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
-    // Never deform rear drive tires, axles or main chassis rails (low_r)
-    if (!/fw_mid/i.test(o.name || '')) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    const tb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
-    let maxCapY = Infinity;
-    for (const rb of trBoxes) {
-      const ox = Math.min(tb.max.x, rb.max.x) - Math.max(tb.min.x, rb.min.x);
-      const oz = Math.min(tb.max.z, rb.max.z) - Math.max(tb.min.z, rb.min.z);
-      if (ox > 0.01 && oz > 0.01 && tb.max.y > rb.min.y - clearanceM && tb.min.y < rb.max.y) {
-        const cap = Math.max(safeFloorY, rb.min.y - clearanceM);
-        if (cap < maxCapY) maxCapY = cap;
-      }
-    }
-    if (!Number.isFinite(maxCapY) || maxCapY >= tb.max.y) return;
-    const clampedCapY = Math.max(safeFloorY, tb.max.y - 0.04, maxCapY);
-    if (clampedCapY >= tb.max.y - 0.002) return;
-    if (o.userData?.isSharedTransportCache) { o.geometry = o.geometry.clone(); o.userData.isSharedTransportCache = false; }
-    const pos = o.geometry.attributes.position;
-    invM.copy(o.matrixWorld).invert();
-    let changed = false;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      if (v.y > clampedCapY && v.y > safeFloorY) { v.y = clampedCapY; v.applyMatrix4(invM); pos.setXYZ(i, v.x, v.y, v.z); changed = true; }
-    }
-    if (changed) { pos.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); trimmed++; }
-  });
-  return trimmed;
+/** Pure read-only no-op (v9.1 ISO-Datum SSOT forbids post-bake mesh-only vertex crushing; clearance is guaranteed by 4-Gate SSOT). */
+export function enforceTractorRearUnderClearance(_THREE, tractorObj, trailerObj) {
+  tractorObj?.updateMatrixWorld?.(true);
+  trailerObj?.updateMatrixWorld?.(true);
+  return 0;
 }

@@ -525,53 +525,12 @@
             root.userData.isoRealisticV2 = true;
         }
 
-        let _sharedPortAssetLoader = null;
         function ensureCargoPortAsset(cargoType) {
-            if (!cargoType) return;
-            // All 35 ISO containers load directly from public/models/containers/*.glb via IsoContainerGlbLoader.
-            if (cargoType !== 'car') return;
-            const LoaderCtor = window.CAE?.AssetLoaders || AssetLoaders;
-            const loaders = _sharedPortAssetLoader || (_sharedPortAssetLoader = new LoaderCtor());
-            if (cargoType === 'car') {
-                loadPortAssetOnce('cargo:bus', () =>
-                    loaders.loadFromUrl('/assets/models/bus.obj', {
-                        specKey: 'generic_cargo',
-                        targetDimensions: { x: 9.0, y: 2.80, z: 2.38 },
-                        forceExactDimensions: true,
-                        mode: 'cad_strict'
-                    }).then(res => {
-                        const bodyMat = new THREE.MeshStandardMaterial({
-                            color: 0x2c8c8a, roughness: 0.38, metalness: 0.22, side: THREE.DoubleSide, name: 'Vehicle_BodyPaint'
-                        });
-                        const glassMat = new THREE.MeshStandardMaterial({
-                            color: 0x0b1526, roughness: 0.08, metalness: 0.86, transparent: false, opacity: 1.0, side: THREE.DoubleSide, name: 'Vehicle_Glass'
-                        });
-                        const darkMat = new THREE.MeshStandardMaterial({
-                            color: 0x111827, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide, name: 'Vehicle_Trim'
-                        });
-                        res.root.traverse(child => {
-                            if (!child.isMesh) return;
-                            child.castShadow = true;
-                            child.receiveShadow = true;
-                            const matName = Array.isArray(child.material)
-                                ? (child.material[0]?.name || '')
-                                : (child.material?.name || '');
-                            const n = `${child.name || ''} ${matName}`.toLowerCase();
-                            if (n.includes('glass') || n.includes('window') || n.includes('wind') || n.startsWith('glass')) child.material = glassMat;
-                            else if (n.includes('wheel') || n.includes('tyre') || n.includes('tire') || n.includes('chassis') || n.includes('under') || /^w_/.test(n)) child.material = darkMat;
-                            else child.material = bodyMat;
-                        });
-                        res.root.name = 'Vehicle_Bus_CAD';
-                        customCargoMeshes['car'] = res.root;
-                        if (typeof rebuildCargoAndRig === 'function' && state.cargoType === 'car') {
-                            if (activeCargoVisual) activeCargoVisual.userData.meshKey = '';
-                            rebuildCargoAndRig(false);
-                        }
-                    }).catch(e => {
-                        console.warn('[AssetManager] bus.obj load notice:', e);
-                    })
-                );
-            }
+            if (cargoType !== 'car' || typeof GFX === 'undefined' || !GFX.loadNeutralCoachCargoAsset) return;
+            GFX.loadNeutralCoachCargoAsset({
+                THREE, LoaderCtor: window.CAE?.AssetLoaders || AssetLoaders, loadPortAssetOnce, customCargoMeshes,
+                onReady: () => { if (state.cargoType === 'car' && typeof rebuildCargoAndRig === 'function') { if (activeCargoVisual) activeCargoVisual.userData.meshKey = ''; rebuildCargoAndRig(false); } }
+            });
         }
 
         function ensureBeamPortAsset(beamType, stsSizeFt = 40, stsTwinLift = false) {

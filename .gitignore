@@ -36,3 +36,6 @@ auto_memory/kit_proposals.md
 .tmp_verify_timing.json
 test-results/aaa_shards/
 artifacts/
+_GUI_AI_WEB/
+_THA_VAO_DAY/*
+!_THA_VAO_DAY/README.md

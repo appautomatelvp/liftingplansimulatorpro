@@ -63,8 +63,20 @@ export function stabilizeStsVerticalHoist({ state, phy } = {}) {
     if (!stsDirect) {
       if (b.v) { b.v.x = Math.max(-0.2, Math.min(0.2, b.v.x * 0.25)); b.v.z = Math.max(-0.2, Math.min(0.2, b.v.z * 0.25)); }
       if (phy.hookPos && b.x) {
-        b.x.x += (phy.hookPos.x - b.x.x) * 0.18;
-        b.x.z += (phy.hookPos.z - b.x.z) * 0.18;
+        b.x.x += (phy.hookPos.x - b.x.x) * 0.12;
+        b.x.z += (phy.hookPos.z - b.x.z) * 0.12;
+      }
+      if (b.x) {
+        const dt = 1 / 60, maxDv = 2.0 * dt;
+        const minRoofY = (phy.cargoPos ? phy.cargoPos.y : (Number(state.H) || 2.591) * 0.5) + (Number(state.H) || 2.591) * 0.5 + STS_TWISTLOCK_OFFSET;
+        const resetJump = !Number.isFinite(b._stsPrevY) || Math.abs(b.x.y - b._stsPrevY) > 0.35 || Boolean(state.poseLock);
+        const prevY = resetJump ? b.x.y : b._stsPrevY;
+        const prevVy = resetJump ? 0 : (Number(b._stsPrevVy) || 0);
+        const rawVy = (b.x.y - prevY) / dt;
+        const clampedVy = prevVy + Math.max(-maxDv, Math.min(maxDv, rawVy - prevVy));
+        b.x.y = Math.max(minRoofY, prevY + clampedVy * dt);
+        b._stsPrevY = b.x.y; b._stsPrevVy = (b.x.y - prevY) / dt;
+        if (b.v) b.v.y = b._stsPrevVy;
       }
       if (b.group?.position && b.x) b.group.position.copy(b.x);
       if (b.group?.quaternion?.set) b.group.quaternion.set(0, qy, 0, qw);
@@ -157,11 +169,19 @@ export function registerStsLinksAndTwistlocks({ bridge, coupler, state, phy, L =
       }
     };
 
+    const hasLockedTrailer = (() => {
+      if (!bridge?.jointMeta) return false;
+      for (const m of bridge.jointMeta.values()) {
+        if (m && !m.broken && String(m.id || '').startsWith('tw_') && (m.bodyA === 'cargo' || m.bodyB === 'cargo')) return true;
+      }
+      return false;
+    })();
     if (!anyUpperBroken) {
-      if (!anyLowerBroken && cogBalanced) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 38, 10, true, true);
+      const allowBeamLevel = !(hasLockedTrailer && isStsDirectMode(state));
+      if (!anyLowerBroken && cogBalanced) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 38, 10, allowBeamLevel, true);
       else if (anyLowerBroken) applyLevelAndAntiTwist(beamId, bDims.l, bDims.w, 26, 9.5, false, true);
     }
-    if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state)) {
+    if (!anyUpperBroken && !anyLowerBroken && cogBalanced && !isStsDirectMode(state) && !hasLockedTrailer) {
       applyLevelAndAntiTwist('cargo', L, W, 38, 10, true, true);
     }
   });

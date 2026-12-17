@@ -2,7 +2,7 @@
 export const UI_DICT_CARGO_RIGGING = {
     'Thùng Máy Công Nghiệp': 'Industrial machinery case',
     'Khung dầm thép gia cường': 'Stiffened steel frame',
-    'Bồn Áp Lực ASME': 'ASME pressure vessel',
+    'Bồn Áp Lực Công Nghiệp': 'Industrial pressure vessel',
     'Dải bồn chịu áp 28–55 t': 'Pressure-vessel band 28–55 t',
     'Máy Biến Áp 110kV': '110 kV transformer',
     'Dải máy biến áp 45–85 t': 'Transformer band 45–85 t',

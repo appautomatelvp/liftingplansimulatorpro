@@ -112,25 +112,34 @@ function buildTransformerMesh(THREE, MATS, group, L, W, H) {
   const mainTank = new THREE.Mesh(new THREE.BoxGeometry(tankL, tankH, tankW), MATS.trafoGrey.clone());
   mainTank.position.set(tankX, tankY, 0); mainTank.castShadow = true;
   group.add(mainTank);
-  [-1, 1].forEach((sideZ) => [-0.22, 0.22].forEach((bankOffset) => {
-    const bx = tankX + bankOffset * tankL, bz = sideZ * (tankW / 2 + 0.18);
-    for (let f = -3; f <= 3; f++) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.03, tankH * 0.82, 0.32), MATS.vesselSteel.clone());
-      fin.position.set(bx + f * 0.065, tankY, bz);
-      group.add(fin);
+  const finGeo = new THREE.BoxGeometry(0.03, tankH * 0.82, 0.32);
+  if (THREE.InstancedMesh && THREE.Matrix4) {
+    const fins = new THREE.InstancedMesh(finGeo, MATS.vesselSteel, 28);
+    const m4 = new THREE.Matrix4(); let fi = 0;
+    for (const sideZ of [-1, 1]) for (const bo of [-0.22, 0.22]) {
+      const bx = tankX + bo * tankL, bz = sideZ * (tankW / 2 + 0.18);
+      for (let f = -3; f <= 3; f++) fins.setMatrixAt(fi++, m4.makeTranslation(bx + f * 0.065, tankY, bz));
     }
-  }));
-  [-0.2, 0.08, 0.36].forEach((bx) => {
-    const px = L * bx, py = tankY + tankH / 2;
-    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.22, 16), MATS.trafoGrey.clone());
-    turret.position.set(px, py + 0.11, -0.15); group.add(turret);
-    for (let s = 0; s < 8; s++) {
-      const shed = new THREE.Mesh(new THREE.CylinderGeometry(0.11 - s * 0.004, 0.14 - s * 0.004, 0.07, 16), MATS.porcelain.clone());
-      shed.position.set(px, py + 0.26 + s * 0.085, -0.15); group.add(shed);
-    }
-    const term = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25, 12), MATS.galvSteel.clone());
-    term.position.set(px, py + 1.0, -0.15); group.add(term);
-  });
+    fins.instanceMatrix.needsUpdate = true; fins.castShadow = false; fins.userData.noOcclusion = true; group.add(fins);
+    const shedInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.14, 0.07, 14), MATS.porcelain, 24);
+    const q0 = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(); let si = 0;
+    [-0.2, 0.08, 0.36].forEach((bx) => {
+      const px = L * bx, py = tankY + tankH / 2;
+      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.22, 16), MATS.trafoGrey);
+      turret.position.set(px, py + 0.11, -0.15); turret.castShadow = true; group.add(turret);
+      for (let s = 0; s < 8; s++) {
+        const sc = 1 - s * 0.032;
+        shedInst.setMatrixAt(si++, m4.compose(pos.set(px, py + 0.26 + s * 0.085, -0.15), q0, scl.set(sc, 1, sc)));
+      }
+      const term = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25, 12), MATS.galvSteel);
+      term.position.set(px, py + 1.0, -0.15); term.castShadow = false; group.add(term);
+    });
+    shedInst.instanceMatrix.needsUpdate = true; shedInst.castShadow = false; shedInst.userData.noOcclusion = true; group.add(shedInst);
+  } else {
+    [-1, 1].forEach((sideZ) => [-0.22, 0.22].forEach((bo) => {
+      for (let f = -3; f <= 3; f++) { const fin = new THREE.Mesh(finGeo, MATS.vesselSteel); fin.position.set(tankX + bo * tankL + f * 0.065, tankY, sideZ * (tankW / 2 + 0.18)); group.add(fin); }
+    }));
+  }
   const conserv = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, L * 0.48, 24), MATS.vesselSteel.clone());
   conserv.rotation.z = Math.PI / 2; conserv.position.set(L * 0.14, H * 0.36, W * 0.26);
   const cabinet = new THREE.Mesh(new THREE.BoxGeometry(L * 0.22, tankH * 0.82, tankW * 0.78), MATS.vesselSteel.clone());
@@ -166,8 +175,13 @@ export function buildCargoMeshCore(type, L, W, H, ctx) {
   } else if (type === 'transformer') {
     buildTransformerMesh(THREE, MATS, group, L, W, H);
   } else if (type === 'car') {
-    if (GFX?.buildProceduralCoachBusMesh) GFX.buildProceduralCoachBusMesh(THREE, L, W, H, MATS, group);
-    else addRealisticCar(group, L, W, H);
+    if (customCargoMeshes?.car && GFX?.mountFittedVehicleCargoClone && GFX.mountFittedVehicleCargoClone(THREE, customCargoMeshes.car, L, W, H, group)) {
+      // Loaded neutral bus.obj fitted 1:1 to [±L/2, ±H/2, ±W/2]
+    } else if (GFX?.buildProceduralCoachBusMesh) {
+      GFX.buildProceduralCoachBusMesh(THREE, L, W, H, MATS, group);
+    } else {
+      addRealisticCar(group, L, W, H);
+    }
   } else if (type === 'pipe') {
     if (GFX?.buildSteelPipeCargoMesh) group.add(GFX.buildSteelPipeCargoMesh(THREE, L, W, H, MATS));
   } else if (type === 'boat') {

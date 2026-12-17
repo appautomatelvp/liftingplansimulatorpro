@@ -109,9 +109,15 @@ export {
   slingPathPoints
 } from './DrapedRopePathSolver.js';
 export {
-  getEn818ChainSpec,
+  getShortLinkChainSpec,
   computeRingInterlockPose,
   computeMasterLinkSaddleSeats,
   smoothAndResampleChainPolyline,
   computeParallelTransportChainFrames
 } from './ChainLinkInterlockMath.js';
+export {
+  isClosedBoxIsoCargo,
+  isDeckOogCargoType,
+  collectCargoCompoundLocalObbs,
+  projectPolylineOutsideCargoObbs
+} from './SlackSlingSolidDrapeGuard.js';

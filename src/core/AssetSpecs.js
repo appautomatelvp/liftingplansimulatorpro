@@ -2,7 +2,7 @@
  * ============================================================================
  * ASSET SPECIFICATIONS & TOLERANCE REGISTRY (AssetSpecs.js)
  * Architecture: CAE / Industrial WebGL Digital Twin Pipeline
- * Standard Reference: ISO 668, ISO 1161, ISO 1496-1, ASME B30.20, ASME B30.26
+ * Standard Reference: ISO 668, ISO 1161, ISO 1496-1, Engineering Mechanics Reference
  * ============================================================================
  */
 
@@ -140,7 +140,7 @@ export const ASSET_SPECS = {
         id: 'sts_spreader_20',
         category: 'beam',
         name: 'STS Telescopic Spreader 20ft Retracted',
-        standard: 'ISO 3874 / RAM SingFlex style',
+        standard: 'Reference Container Spreader',
         verified: true,
         targetDimensions: { x: 6.058, y: 1.20, z: 2.438 },
         tolerance: 0.20,
@@ -152,7 +152,7 @@ export const ASSET_SPECS = {
         id: 'sts_spreader_40',
         category: 'beam',
         name: 'STS Telescopic Spreader 40ft Master',
-        standard: 'ISO 3874 / RAM SingFlex style',
+        standard: 'Reference Container Spreader',
         verified: true,
         targetDimensions: { x: 12.192, y: 1.20, z: 2.438 },
         tolerance: 0.20,
@@ -306,7 +306,7 @@ export const ASSET_SPECS = {
         id: 'tank_container',
         category: 'cargo',
         name: 'Tank Container (ISO Tank) — Container bồn chứa (ISO 22K2)',
-        standard: 'ISO 1496-3 / ASME VIII',
+        standard: 'ISO 1496-3 / Pressure Tank Container',
         verified: true,
         targetDimensions: { x: 6.058, y: 2.591, z: 2.438 },
         tolerance: 0.08,
@@ -334,7 +334,7 @@ export const ASSET_SPECS = {
         id: 'transformer',
         category: 'cargo',
         name: 'Transformer — Máy biến áp công suất lớn',
-        standard: 'IEC 60076 / ASME P30.1 Critical Lift',
+        standard: 'Reference Lifting Plan (Critical Lift)',
         verified: false,
         targetDimensions: { x: 5.2, y: 3.2, z: 2.8 },
         tolerance: 0.35,
@@ -348,7 +348,7 @@ export const ASSET_SPECS = {
         id: 'pressure_vessel',
         category: 'cargo',
         name: 'Pressure Vessel — Bồn áp lực công nghiệp',
-        standard: 'ASME Boiler & Pressure Vessel Code Sec. VIII',
+        standard: 'Reference Cylindrical Process Vessel',
         verified: false,
         targetDimensions: { x: 7.5, y: 2.6, z: 2.6 },
         tolerance: 0.35,
@@ -362,7 +362,7 @@ export const ASSET_SPECS = {
         id: 'wind_turbine_nacelle',
         category: 'cargo',
         name: 'Wind Turbine Nacelle — Tua-bin điện gió',
-        standard: 'DNV-ST-N001 Offshore Heavy Lift',
+        standard: 'Reference Heavy Lift (4-Point)',
         verified: false,
         targetDimensions: { x: 8.5, y: 3.6, z: 3.4 },
         tolerance: 0.35,
@@ -390,7 +390,7 @@ export const ASSET_SPECS = {
         id: 'tugboat_hull',
         category: 'cargo',
         name: 'Tugboat / Vessel Hull — Tàu kéo / Vỏ tàu thủy',
-        standard: 'DNV-ST-N001 Marine Lifting',
+        standard: 'Reference Marine Lifting',
         verified: false,
         targetDimensions: { x: 12.0, y: 3.2, z: 3.4 },
         tolerance: 0.35,
@@ -404,7 +404,7 @@ export const ASSET_SPECS = {
         id: 'lifting_beam_h',
         category: 'beam',
         name: 'Lifting Beam / H-Beam Spreader — Dầm nâng chữ H',
-        standard: 'ASME B30.20 / BTH-1',
+        standard: 'Reference Below-the-Hook Lifting Beam',
         verified: false,
         targetDimensions: { x: 6.0, y: 0.48, z: 0.32 },
         tolerance: 0.25,
@@ -420,7 +420,7 @@ export const ASSET_SPECS = {
         id: 'generic_cargo',
         category: 'cargo',
         name: 'Heavy Lift / Out of Gauge (OOG) — Hàng siêu trường siêu trọng',
-        standard: 'ASME P30.1 General Handling',
+        standard: 'Reference General Handling',
         verified: false,
         targetDimensions: { x: 4.5, y: 2.4, z: 2.6 },
         tolerance: 0.60,

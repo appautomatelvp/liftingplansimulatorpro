@@ -1,4 +1,8 @@
-// @purpose: Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích Modulift, vòng gân, điểm chọn, ma ní khớp)
+// @purpose: Dựng phụ kiện lắp ghép trên thân ngáng dầm (tai cẩu, mặt bích bu-lông + gân gusset Modular Spreader, thanh thả Drop-Link, điểm chọn, ma ní khớp)
+import {
+    dressBoltedFlangedModularStrut,
+    buildBoltedModularEndAndDropLink
+} from '../../../graphics/rigging/ModularBeamAndMarineCradleBuilder.js';
 export function tagMember(mesh, id, deps) {
     const { THREE, MATS, state, spreaderRootGroup } = deps;
     const mat = MATS.yellowHazard.clone();
@@ -35,59 +39,11 @@ export function addLugPlate(x, y, z, memberId, boreAlongX, deps) {
 }
 
 export function addModuliftEnd(x, y, memberId, outward, twinLowerEars, deps) {
-    const { THREE, MATS, spreaderRootGroup, memberDiameter } = deps;
-    const od = memberDiameter(memberId);
-    // Collar sits on the pipe face (pipe ends ~0.30 m inboard of lug center)
-    const flange = new THREE.Mesh(new THREE.CylinderGeometry(od * 0.72, od * 0.72, 0.032, 24), MATS.darkSteel);
-    flange.rotation.z = Math.PI / 2;
-    flange.position.set(x - outward * 0.30, y, 0);
-    flange.userData.gearKind = 'member';
-    flange.userData.memberId = memberId;
-    flange.userData.memberBody = true;
-    flange.castShadow = true;
-    spreaderRootGroup.add(flange);
-
-    // Taper sleeve overlaps pipe OD -> drop-box (continuous steel, no floating end)
-    const taper = new THREE.Mesh(new THREE.CylinderGeometry(od * 0.42, od * 0.58, 0.32, 20), MATS.yellowHazard);
-    taper.rotation.z = Math.PI / 2;
-    taper.position.set(x - outward * 0.16, y, 0);
-    tagMember(taper, memberId, deps);
-
-    // End drop box head (widened for twin YZ lower ears spaced >= 1.6x bowOuterWidth = 320mm)
-    const dropBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, twinLowerEars ? 0.42 : 0.14), MATS.yellowHazard);
-    dropBox.position.set(x, y, 0);
-    tagMember(dropBox, memberId, deps);
-
-    // Top compression sling lug (XY plate, pin along Z -> swings toward hook along X)
-    addLugPlate(x, y + 0.22, 0, memberId, false, deps);
-    if (twinLowerEars) {
-        // Twin lower lugs in YZ plane (boreAlongX=true, pin along X -> bows swing freely along ±Z, 0 figure-8 overlap)
-        addLugPlate(x, y - 0.22, 0.16, memberId, true, deps);
-        addLugPlate(x, y - 0.22, -0.16, memberId, true, deps);
-    } else {
-        addLugPlate(x, y - 0.22, 0, memberId, false, deps);
-    }
+    return buildBoltedModularEndAndDropLink(x, y, memberId, outward, twinLowerEars, { ...deps, addLugPlate, tagMember });
 }
 
 export function dressTubularStrut(length, y, axis, memberId, originX = 0, originZ = 0, deps) {
-    const { THREE, MATS, spreaderRootGroup, memberDiameter } = deps;
-    const segments = Math.max(2, Math.round(length / 1.4));
-    const od = memberDiameter(memberId);
-    for (let i = 1; i < segments; i++) {
-        const along = (-0.5 + i / segments) * length;
-        const flangePair = new THREE.Mesh(new THREE.CylinderGeometry(od * 0.68, od * 0.68, 0.036, 20), MATS.darkSteel);
-        if (axis === 'x') {
-            flangePair.rotation.z = Math.PI / 2;
-            flangePair.position.set(originX + along, y, originZ);
-        } else {
-            flangePair.rotation.x = Math.PI / 2;
-            flangePair.position.set(originX, y, originZ + along);
-        }
-        flangePair.userData.gearKind = 'member';
-        flangePair.userData.memberId = memberId;
-        flangePair.userData.memberBody = true;
-        spreaderRootGroup.add(flangePair);
-    }
+    return dressBoltedFlangedModularStrut(length, y, axis, memberId, originX, originZ, deps);
 }
 
 export function addPickMark(x, y, z, id, deps) {

@@ -1,4 +1,5 @@
-// @purpose: Điều phối Đồ họa Siêu thực Thích ứng GPU nối thật với SceneRenderer EffectComposer (Chính sách 3A: iGPU mặc định High 60 FPS tắt SSAO/Bloom; bật EffectComposer GTAO/SSAO + Bloom ở Ultra & Demo; tự hạ bậc nếu FPS < 45 quá 2s)
+// @purpose: Điều phối Đồ họa Siêu thực Thích ứng GPU nối thật với SceneRenderer EffectComposer (hỗ trợ chuẩn AAA >= 40 FPS v9.2 mở GTAO/Shadow 2048/Bloom trên cả iGPU & dGPU, can thiệp êm < 38 FPS sau 2.5s & tương thích hợp đồng 3A)
+import { AAA_INTERVENTION_FPS, AAA_HYSTERESIS_SEC } from './AaaFrameBudgetAndSharpnessGovernor.js';
 
 const IGPU_REGEX = /(intel|arc|iris|uhd|hd graphics|swiftshader|llvmpipe|mesa|apple gpu|radeon\(tm\) graphics)/i;
 
@@ -16,6 +17,10 @@ export function detectIntegratedGpu(rendererStr = '') {
 
 export function createAdaptiveGraphicsRig(options = {}) {
   const isIntegrated = options.isIntegratedGpu ?? detectIntegratedGpu(options.gpuRenderer || '');
+  const floor40Mode = Boolean(options.floor40Policy);
+  const isSoftware = /swiftshader|llvmpipe|software/i.test(String(options.gpuRenderer || ''));
+  const thresholdFps = floor40Mode ? AAA_INTERVENTION_FPS : 45;
+  const windowSec = floor40Mode ? AAA_HYSTERESIS_SEC : 2.0;
   const getSceneRenderer = options.getSceneRenderer || (() => (typeof window !== 'undefined' ? window.sceneRenderer : null));
   let currentTier = TIER_PROFILES[options.initialTier] ? options.initialTier : (isIntegrated ? 'high' : 'ultra');
   let demoOverride = false;
@@ -32,16 +37,19 @@ export function createAdaptiveGraphicsRig(options = {}) {
     const effectiveTier = demoOverride ? 'ultra' : currentTier;
     const base = TIER_PROFILES[effectiveTier] || TIER_PROFILES.high;
     const sr = getSceneRenderer();
-    const composerActive = Boolean(sr?.composer && sr.currentQuality === 'ultra');
+    const aaaHighActive = floor40Mode && !isSoftware && effectiveTier === 'high';
+    const composerActive = Boolean(sr?.composer && (sr.currentQuality === 'ultra' || aaaHighActive));
     return {
       ...base,
+      ssao: aaaHighActive ? true : base.ssao,
+      bloom: aaaHighActive ? true : base.bloom,
       isIntegratedGpu: isIntegrated,
       demoOverride,
       composerActive,
       aoActive: Boolean(composerActive && sr?.aoPass),
       bloomActive: Boolean(composerActive && sr?.bloomPass),
-      autoDowngradeThresholdFps: 45,
-      autoDowngradeWindowSec: 2.0
+      autoDowngradeThresholdFps: thresholdFps,
+      autoDowngradeWindowSec: windowSec
     };
   };
 
@@ -61,10 +69,15 @@ export function createAdaptiveGraphicsRig(options = {}) {
 
   const reportFrameFps = (fps, dtSec = 1 / 60) => {
     if (!Number.isFinite(fps) || !Number.isFinite(dtSec) || dtSec <= 0) return { downgraded: false, tier: currentTier };
-    if (fps < 45) {
+    if (fps < thresholdFps) {
       lowFpsAccumSec += dtSec;
-      if (lowFpsAccumSec >= 2.0) {
+      if (lowFpsAccumSec >= windowSec) {
         lowFpsAccumSec = 0;
+        if (floor40Mode) {
+          // v9.2 Zero-Blur Policy: scale only internal AO buffer via SceneRenderer.aaaGovernor, NEVER drop DPR or kill PBR shadows
+          const sr = getSceneRenderer();
+          if (sr?.aaaGovernor) return { downgraded: false, aoScaledDown: true, tier: currentTier };
+        }
         if (currentTier === 'ultra') {
           currentTier = 'high';
           syncRendererTier(currentTier);
@@ -98,6 +111,7 @@ export function initAaaPostAndHdriRig(win = window, doc = document) {
 
   const rig = createAdaptiveGraphicsRig({
     gpuRenderer,
+    floor40Policy: true,
     getSceneRenderer: () => win?.sceneRenderer || null
   });
   const selQuality = doc?.getElementById?.('sel-gfx-quality');

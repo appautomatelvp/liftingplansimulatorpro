@@ -1,8 +1,8 @@
 /**
- * session/presets_events — ASME presets, drawers, i18n, setupUIEvents
+ * session/presets_events — Safety presets, drawers, i18n, setupUIEvents
  * Split from legacy god-file (strangler Phase 2). Shared scope via assemble.
  */
-        // --- ASME B30.9 RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS ---
+        // --- RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS ---
         function _presetDeps() {
             return {
                 THREE, state, phy, L,

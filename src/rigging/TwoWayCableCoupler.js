@@ -3,44 +3,34 @@ import * as THREE from 'three';
 import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 import { computePolylineLength, solveArcConservedSlackCurve } from './SlackCatenaryArc.js';
 import { computeAxialOverstretchTensionN, applyOverstretchRestoringImpulse } from './InextensibleCableGuard.js';
+import { solveAndApplySlingEdgeDeflection, collectActiveSolidObstaclesSI } from './CableAndGearBearingCrushSync.js';
+import { detectAntiGravitySlackArchSI } from '../core/SlackGravityDrapeSolver.js';
 
 const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _qInv = new THREE.Quaternion(), _qBody = new THREE.Quaternion(), _locP = new THREE.Vector3();
 
 function cross(a, b) { return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }; }
-
 function anchorWorldVelocity(tf, worldAnchor) {
   const r = { x: worldAnchor.x - tf.position.x, y: worldAnchor.y - tf.position.y, z: worldAnchor.z - tf.position.z };
   const wxr = cross(tf.angvel, r);
   return { x: tf.linvel.x + wxr.x, y: tf.linvel.y + wxr.y, z: tf.linvel.z + wxr.z };
 }
-
 export class TwoWayCableCoupler {
   constructor(bridge, { slackHysteresisSubsteps = 18 } = {}) {
-    this.bridge = bridge;
-    this.slackHysteresisSubsteps = slackHysteresisSubsteps; // 18 substeps = 3 full 60Hz frames
-    /** @type {Map<string, any>} */
-    this.links = new Map();
-    this._prevVy = new Map();
-    this._smoothAy = new Map();
+    this.bridge = bridge; this.slackHysteresisSubsteps = slackHysteresisSubsteps;
+    this.links = new Map(); this._prevVy = new Map(); this._smoothAy = new Map();
     this._boundSubstep = (h) => this.solveSubstep(h);
     bridge.addSubstepListener(this._boundSubstep);
   }
-
-  /** Registers an inextensible unilateral Rapier3D RopeJoint (dist <= restLengthM) between two rigid bodies. */
   registerCableLink({ id, bodyA, localAnchorA = { x: 0, y: 0, z: 0 }, bodyB, localAnchorB = { x: 0, y: 0, z: 0 }, restLengthM = 5.0, jointMaxLength = null, initialTensionN = 0, existingTipU = null, existingTipL = null, diameterMm = 24, material = 'wire', mblN = 350000, segments = 16, createXpbd = true }) {
     const safeLen = Math.max(0.08, Number(restLengthM) || 5.0);
     const cableXpbd = createXpbd ? new CableDynamicsXPBD({ lengthM: safeLen, diameterMm, material, segments }) : null;
     const jointId = this.bridge.createRopeJoint({ id: `rope_${id}`, bodyA, bodyB, anchorA: localAnchorA, anchorB: localAnchorB, maxLength: Math.max(safeLen, Number(jointMaxLength) || safeLen) });
-    const worldA = this.bridge.localToWorld(bodyA, localAnchorA);
-    const worldB = this.bridge.localToWorld(bodyB, localAnchorB);
+    const worldA = this.bridge.localToWorld(bodyA, localAnchorA); const worldB = this.bridge.localToWorld(bodyB, localAnchorB);
     if (cableXpbd) cableXpbd.reset(_vA.set(worldA.x, worldA.y, worldA.z), _vB.set(worldB.x, worldB.y, worldB.z));
     const initN = Math.max(0, Number(initialTensionN) || 0);
     const link = {
-      id, jointId, bodyA, localAnchorA: { ...localAnchorA }, bodyB, localAnchorB: { ...localAnchorB },
-      diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd, existingTipU, existingTipL,
-      active: true, broken: false, slack: initN <= 0, _slackSubsteps: 0,
-      tensionN: initN, peakTensionN: initN, tensionT: +(initN / 9810).toFixed(4),
-      extensionM: 0, currentDistM: 0, maxStretchRatio: 0, worldA, worldB, dirAB: { x: 0, y: -1, z: 0 },
+      id, jointId, bodyA, localAnchorA: { ...localAnchorA }, bodyB, localAnchorB: { ...localAnchorB }, diameterMm, material, mblN: Math.max(1000, mblN), cableXpbd, existingTipU, existingTipL,
+      active: true, broken: false, slack: initN <= 0, _slackSubsteps: 0, tensionN: initN, peakTensionN: initN, tensionT: +(initN / 9810).toFixed(4), extensionM: 0, currentDistM: 0, maxStretchRatio: 0, worldA, worldB, dirAB: { x: 0, y: -1, z: 0 },
       worldPts: [new THREE.Vector3(worldA.x, worldA.y, worldA.z), new THREE.Vector3(worldB.x, worldB.y, worldB.z)]
     };
     Object.defineProperty(link, 'restLengthM', { value: safeLen, writable: false, enumerable: true, configurable: false });
@@ -57,19 +47,16 @@ export class TwoWayCableCoupler {
     link.active = false; link.broken = true; link.tensionN = 0; link.tensionT = 0; link.slack = true; link._slackSubsteps = 0;
     return { link, snapTensionN };
   }
-
   _bodyVerticalAccel(bodyId, h) {
     const vy = this.bridge.getTransform(bodyId).linvel.y;
     const prev = this._prevVy.has(bodyId) ? this._prevVy.get(bodyId) : vy;
     this._prevVy.set(bodyId, vy);
     const rawAy = Math.max(-4, Math.min(12, (vy - prev) / Math.max(1e-5, h)));
-    const prevSmooth = this._smoothAy.get(bodyId) || 0;
-    const smooth = prevSmooth * 0.92 + rawAy * 0.08;
+    const smooth = (this._smoothAy.get(bodyId) || 0) * 0.92 + rawAy * 0.08;
     this._smoothAy.set(bodyId, smooth);
     return smooth;
   }
-
-  /** Measures live RopeJoint geometry with taut/slack Hysteresis and EMA-filtered tensions (zero fake overload!). */
+  /** Measures live RopeJoint geometry with taut/slack Hysteresis and EMA-filtered tensions. */
   solveSubstep(h) {
     const tautByLower = new Map();
     const cargoOnFloor = this.bridge.backend.hasContactBetween('cargo', 'floor');
@@ -172,6 +159,7 @@ export class TwoWayCableCoupler {
 
   /** Builds a solid OBB + beam + dunnage + sloped floor collider for XPBD slack cable draping under gravity. */
   buildGravityDrapeCollider(stateOrPad = 0.028) {
+    if (typeof stateOrPad === 'object' && stateOrPad) this._lastState = stateOrPad;
     const pad = typeof stateOrPad === 'number' ? stateOrPad : 0.028, st = typeof stateOrPad === 'object' ? stateOrPad : null;
     const solidIds = ['cargo', 'oog_payload', ...(this.bridge.beamBodyIds || [])].filter((id) => this.bridge.bodyIds.has(id));
     for (const id of this.bridge.bodyIds || []) if (String(id).startsWith('dunnage_')) solidIds.push(id);
@@ -203,11 +191,14 @@ export class TwoWayCableCoupler {
       }
     };
   }
-
-  /** Syncs visual cable geometry: razor-straight when taut (respecting Hysteresis), 100% arc-conserved curve when slack. */
-  syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8 } = {}) {
+  /** Syncs visual cable geometry: razor-straight when taut, 100% arc-conserved curve when slack. */
+  syncXpbdVisuals(frameDt = 1 / 60, { windVelocity = null, collide = null, iterations = 8, skipBroken = false } = {}) {
     const activeCollider = collide || this.buildGravityDrapeCollider();
+    const cTf = this._lastState && this.bridge.bodyIds?.has?.('cargo') ? this.bridge.getTransform('cargo') : null;
+    const hasOogDeck = /flatrack|platform|opentop|halfheight|hardtop/i.test(this._lastState?.cargoType || '') && this._lastState?.oogHasCargo !== false;
+    let sharedObs = null;
     for (const link of this.links.values()) {
+      if (skipBroken && link.broken) continue;
       const wA = link.broken ? link.worldA : this.bridge.localToWorld(link.bodyA, link.localAnchorA);
       const wB = link.broken ? link.worldB : this.bridge.localToWorld(link.bodyB, link.localAnchorB);
       link.worldA = wA; link.worldB = wB;
@@ -218,18 +209,34 @@ export class TwoWayCableCoupler {
       const segs = link.cableXpbd ? link.cableXpbd.segments : 16;
       const isTautVisual = !link.broken && !link.slack && link.tensionT > 0.05;
       if (isTautVisual) {
-        if (link.cableXpbd) link.cableXpbd.reset(_vA, _vB);
-        const pts = new Array(segs + 1);
-        for (let i = 0; i <= segs; i++) pts[i] = new THREE.Vector3().lerpVectors(_vA, _vB, i / segs);
+        if (link.cableXpbd && link._wasTautVisual !== true) link.cableXpbd.reset(_vA, _vB);
+        link._wasTautVisual = true;
+        const nearVert = !hasOogDeck && Math.abs(_vA.x - _vB.x) < 0.35 && Math.abs(_vA.z - _vB.z) < 0.35;
+        const obsReady = (!nearVert && this._lastState && cTf)
+          ? (sharedObs || (sharedObs = collectActiveSolidObstaclesSI({ state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion } })))
+          : null;
+        const allowA = link.bodyA?.startsWith('spreader_beam') ? [`beam:${link.bodyA}`] : null;
+        const allowB = link.bodyB?.startsWith('spreader_beam') ? [`beam:${link.bodyB}`] : null;
+        const kinkPts = obsReady ? solveAndApplySlingEdgeDeflection({
+          pointA: _vA, pointB: _vB, state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion },
+          meta: { role: String(link.id).startsWith('upper') ? 'upper' : 'leg', index: link.index || 0 },
+          simPad: (link.diameterMm || 20) * 0.0005, diaMm: link.diameterMm || 20, tensionN: link.tensionN || 0, segments: segs, allowA, allowB, obstacles: obsReady
+        }) : null;
+        if (kinkPts) { link.worldPts = kinkPts; continue; }
+        const pts = link._tautPts || (link._tautPts = Array.from({ length: segs + 1 }, () => new THREE.Vector3()));
+        if (pts.length !== segs + 1) { while (pts.length < segs + 1) pts.push(new THREE.Vector3()); pts.length = segs + 1; }
+        for (let i = 0; i <= segs; i++) pts[i].lerpVectors(_vA, _vB, i / segs);
         link.worldPts = pts;
       } else if (!link.broken) {
+        link._wasTautVisual = false;
+        const floorY = (this.bridge.floorY || 0) + 0.028;
+        const obsNow = (this._lastState && cTf) ? (sharedObs || (sharedObs = collectActiveSolidObstaclesSI({ state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion } }))) : [];
         let pts = link.cableXpbd ? link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations }) : null;
         const arcLen = pts ? computePolylineLength(pts) : 0;
-        const midY = pts ? pts[Math.floor(pts.length / 2)].y : Infinity;
-        if (!pts || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01 || (span < link.restLengthM * 0.99 && midY >= (_vA.y + _vB.y) * 0.5 - 0.015)) {
-          const outRef = this.bridge.bodyIds.has('cargo') ? this.bridge.getTransform('cargo').position : null;
-          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028, outwardOrigin: outRef });
-          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
+        const badArch = pts ? detectAntiGravitySlackArchSI(pts, _vA, _vB, obsNow, { floorY }).hasUpwardArch : true;
+        if (!pts || badArch || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01) {
+          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY, obstacles: obsNow });
+          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) for (let i = 0; i < pts.length; i++) { link.cableXpbd.positions[i].copy(pts[i]); link.cableXpbd.previous[i]?.copy(pts[i]); }
         }
         link.worldPts = pts;
       } else {
@@ -237,7 +244,6 @@ export class TwoWayCableCoupler {
       }
     }
   }
-
   getActiveLinks() { return Array.from(this.links.values()).filter((l) => l.active && !l.broken); }
   getAllLinks() { return Array.from(this.links.values()); }
 }

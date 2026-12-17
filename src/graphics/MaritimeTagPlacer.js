@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DEFAULT_SURFACE_OFFSET_M, resolveTagAssetUrls } from '../core/SafeLiftTagCatalog.js';
 import { raycastSurfaceSnap5Point, conformDecalToCylinder } from './CurvedSurfaceDecalHelper.js';
+import { unifyGlbShaderSignatures } from './GlbShaderSignatureUnifier.js';
 
 const _zAxis = new THREE.Vector3(0, 0, 1);
 const _upVec = new THREE.Vector3(0, 1, 0);
@@ -66,6 +67,7 @@ export class MaritimeTagPlacer {
             m.polygonOffsetUnits = -2;
           });
         });
+        unifyGlbShaderSignatures(THREE, root, { deduplicateMaterials: false });
         this._cache.set(id, root);
         while (this._cache.size > this.maxCache) {
           const oldest = this._cache.keys().next().value;
@@ -91,7 +93,8 @@ export class MaritimeTagPlacer {
   } = {}) {
     if (!tagObj || !slot) return null;
     const isCylTankDecal = String(targetKey || '').startsWith('ISO_Tank') && /tank_side_/i.test(slot.slotId || '');
-    const clearance = Math.min(0.0025, Math.max(0.0018, Number(surfaceOffsetM) || 0.002));
+    const rawOff = Number(surfaceOffsetM);
+    const clearance = (Number.isFinite(rawOff) && rawOff === 0) ? 0 : Math.min(0.0025, Math.max(0.0018, Number.isFinite(rawOff) ? rawOff : 0.002));
 
     if (surfaceMeshes?.length && targetGroup) {
       const snapped = raycastSurfaceSnap5Point({
@@ -143,7 +146,7 @@ export class MaritimeTagPlacer {
       list.forEach((m) => {
         if (!m) return;
         for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-          m[k]?.dispose?.();
+          if (m[k] && !m[k].userData?.isSharedNeutralTex) m[k].dispose?.();
         }
         m.dispose?.();
       });

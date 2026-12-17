@@ -169,9 +169,33 @@ test('v8.6B Visual & Geometric Audit (1920x1080): Solid Tractor, Solid STS, ISO 
     };
   });
 
-  // Set eccentric CoG + click real UI Set down (#btn-reset-initial) -> smooth landing & trailer spring compression!
+  // Set eccentric CoG + click real UI Set down (#btn-reset-initial) -> smooth landing & frame-by-frame twistlock bolster weld check!
   await page.evaluate(() => {
     window.__LIFTING_RUNTIME__.api.getState().cogX = 0.95;
+    const fg = window.sceneRenderer.scene.getObjectByName('SafeLiftTransportFleetGroup');
+    const rigA = fg?.userData?.suspensionRigs?.A, markers = fg?.getObjectByName('TransportRig_A')?.getObjectByName('TwistlockMarkers_A');
+    const probe = { active: true, maxDriftM: 0, frames: 0, samples: [] };
+    if (rigA && markers?.children?.length) {
+      const sprung = rigA.chassisSprungGroup;
+      const anchors = markers.children.map((u) => {
+        const wp = u.getWorldPosition(u.position.clone());
+        return sprung.worldToLocal(wp.clone());
+      });
+      const sample = () => {
+        if (!probe.active) return;
+        window.sceneRenderer.scene.updateMatrixWorld(true);
+        const vTmp = anchors[0].clone();
+        markers.children.forEach((u, i) => {
+          const lockY = u.getWorldPosition(vTmp.clone()).y;
+          const bolY = sprung.localToWorld(anchors[i].clone()).y;
+          probe.maxDriftM = Math.max(probe.maxDriftM, Math.abs(lockY - bolY));
+        });
+        probe.frames++;
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    }
+    window.__v86bTwDriftProbe = probe;
   });
   await page.locator('#btn-reset-initial').click();
   await page.waitForFunction(() => {
@@ -180,6 +204,8 @@ test('v8.6B Visual & Geometric Audit (1920x1080): Solid Tractor, Solid STS, ISO 
   }, null, { timeout: 25_000 });
   await page.waitForTimeout(1200);
   const pressedState = await page.evaluate(() => {
+    const p = window.__v86bTwDriftProbe;
+    if (p) p.active = false;
     const fg = window.sceneRenderer.scene.getObjectByName('SafeLiftTransportFleetGroup');
     const rigA = fg?.userData?.suspensionRigs?.A;
     const phy = window.__LIFTING_RUNTIME__.api.getPhy();
@@ -187,7 +213,9 @@ test('v8.6B Visual & Geometric Audit (1920x1080): Solid Tractor, Solid STS, ISO 
       y: +rigA.chassisSprungGroup.position.y.toFixed(4),
       pitchRad: +rigA.chassisSprungGroup.rotation.x.toFixed(4),
       clearance: +(phy.groundClearance || 0).toFixed(3),
-      wy: +rigA.wheelsAxlesGroup.position.y.toFixed(4)
+      wy: +rigA.wheelsAxlesGroup.position.y.toFixed(4),
+      twMaxDriftM: +(p?.maxDriftM || 0).toFixed(5),
+      twFrames: p?.frames || 0
     };
   });
 
@@ -225,4 +253,6 @@ test('v8.6B Visual & Geometric Audit (1920x1080): Solid Tractor, Solid STS, ISO 
   expect(Math.abs(suspMetrics.pitchRad)).toBeGreaterThanOrEqual(0.008);
   expect(suspMetrics.wheelY1).toBe(0);
   expect(suspMetrics.wheelY2).toBe(0);
+  expect(pressedState.twFrames).toBeGreaterThanOrEqual(10);
+  expect(pressedState.twMaxDriftM).toBeLessThanOrEqual(0.0005);
 });

@@ -11,5 +11,16 @@ export const UI_DICT_V4_RELEASE = {
   'Hồ Sơ Phương Án': 'Lift Plan Dossier',
   'Kho Tài Sản 3D': '3D Asset Library',
   '🧱 Dựng vách đầu': '🧱 Erected Walls',
-  '📐 Gập vách phẳng': '📐 Collapsed Flat'
+  '📐 Gập vách phẳng': '📐 Collapsed Flat',
+  '📖 Hướng Dẫn Sử Dụng': '📖 User Guide',
+  '📊 Thống Kê Truy Cập': '📊 Access Counter',
+  'Đánh Giá Tổng Thể:': 'Overall Evaluation:',
+  'Kiểm tra tự động thời gian thực': 'Real-time automated check',
+  '📋 Xuất Hồ Sơ Lift Plan': '📋 Export Lift Plan Dossier',
+  '🟢 ĐẠT NGƯỠNG THAM CHIẾU': '🟢 PASSES REFERENCE THRESHOLD',
+  '🟡 CẢNH BÁO AN TOÀN': '🟡 SAFETY WARNING',
+  '🔴 KHÔNG ĐẠT (VI PHẠM)': '🔴 FAIL (VIOLATION)',
+  'BELOW-THE-HOOK LIFT PLAN & ENGINEERING REFERENCE AUDIT': 'BELOW-THE-HOOK LIFT PLAN & ENGINEERING REFERENCE AUDIT',
+  '🔄 Đồng Bộ Hiện Trường 3D': '🔄 Sync Live 3D Scene',
+  'Tự động xếp khối & nâng': 'Auto-stack & lift'
 };

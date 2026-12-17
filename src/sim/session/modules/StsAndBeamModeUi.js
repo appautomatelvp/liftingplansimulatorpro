@@ -129,9 +129,16 @@ export function updateStsBeamDimUI(deps) {
             ohfBar.classList.toggle('text-yellow-200', evalRes.statusLevel !== 'danger');
         }
     }
+    const fixedQc = fleet === 'hook_beam' || fleet === 'headblock';
+    const dirBtn = document.getElementById('btn-sts-attach-direct');
+    if (dirBtn) {
+        dirBtn.disabled = fixedQc;
+        dirBtn.classList.toggle('opacity-40', fixedQc);
+        dirBtn.classList.toggle('pointer-events-none', fixedQc);
+    }
     const ohfBtn = document.getElementById('btn-sts-attach-ohf');
     if (ohfBtn) {
-        const blockOhf = !!state.stsTwinLift;
+        const blockOhf = !!state.stsTwinLift || fixedQc;
         ohfBtn.disabled = blockOhf;
         ohfBtn.classList.toggle('opacity-40', blockOhf);
         ohfBtn.classList.toggle('pointer-events-none', blockOhf);

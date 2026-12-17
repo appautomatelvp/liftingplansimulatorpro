@@ -3,42 +3,57 @@
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export const TRAILER_SUSPENSION_DEFAULTS = Object.freeze({
-  naturalFreqHz: 1.45,
-  dampingRatio: 0.28,
+  naturalFreqHz: 1.38,
+  dampingRatio: 0.36,
+  reboundDampingRatio: 1.00,
   mmPerTonne: 1.88,
+  preloadSoftZoneT: 3.0,
+  preloadSoftFactor: 1.65,
   spreaderStiffnessFactor: 0.60,
   maxLoadT: 58,
   maxStaticStrokeM: 0.095,
   maxDynamicStrokeM: 0.115,
+  bumpStopStartM: 0.078,
   maxPitchRad: 0.028,
   maxRollRad: 0.032
 });
 
+function evalAirBellowsCurveM(loadT, mmPerT, maxSt) {
+  const x = clamp(Number(loadT) || 0, 0, TRAILER_SUSPENSION_DEFAULTS.maxLoadT);
+  const softT = TRAILER_SUSPENSION_DEFAULTS.preloadSoftZoneT;
+  const softK = TRAILER_SUSPENSION_DEFAULTS.preloadSoftFactor;
+  const mm = x <= softT ? x * mmPerT * softK : softT * mmPerT * softK + (x - softT) * mmPerT;
+  return clamp(-mm / 1000, -maxSt, maxSt);
+}
+
 export function computeStaticSuspensionEqM(loadT, referenceLoadT = 0, opts = {}) {
   const mmPerT = Number(opts.mmPerTonne) || TRAILER_SUSPENSION_DEFAULTS.mmPerTonne;
   const maxSt = Number(opts.maxStaticStrokeM) || TRAILER_SUSPENSION_DEFAULTS.maxStaticStrokeM;
-  const cap = TRAILER_SUSPENSION_DEFAULTS.maxLoadT;
-  const deltaT = clamp(Number(loadT) || 0, 0, cap) - clamp(Number(referenceLoadT) || 0, 0, cap);
-  const raw = (-deltaT * mmPerT) / 1000;
-  return raw === 0 ? 0 : clamp(raw, -maxSt, maxSt);
+  const eq = evalAirBellowsCurveM(loadT, mmPerT, maxSt) - evalAirBellowsCurveM(referenceLoadT, mmPerT, maxSt);
+  return eq === 0 ? 0 : clamp(eq, -maxSt, maxSt);
 }
 
 export function createTrailerSuspensionState({
   initialLoadT = 0,
+  referenceLoadT = null,
   naturalFreqHz = TRAILER_SUSPENSION_DEFAULTS.naturalFreqHz,
   dampingRatio = TRAILER_SUSPENSION_DEFAULTS.dampingRatio,
+  reboundDampingRatio = TRAILER_SUSPENSION_DEFAULTS.reboundDampingRatio,
   mmPerTonne = TRAILER_SUSPENSION_DEFAULTS.mmPerTonne,
   trailerLengthM = 12.2,
   trailerWidthM = 2.438,
   datum = 'relative'
 } = {}) {
   const initT = clamp(Number(initialLoadT) || 0, 0, 45);
-  const fn = clamp(Number(naturalFreqHz) || 1.45, 0.8, 3.0);
-  const zeta = clamp(Number(dampingRatio) || 0.28, 0.12, 0.75);
+  const fn = clamp(Number(naturalFreqHz) || 1.38, 0.8, 3.0);
+  const zeta = clamp(Number(dampingRatio) || TRAILER_SUSPENSION_DEFAULTS.dampingRatio, 0.12, 0.95);
+  const reboundZeta = clamp(Number(reboundDampingRatio) || TRAILER_SUSPENSION_DEFAULTS.reboundDampingRatio, zeta, 1.25);
   const mmPerT = clamp(Number(mmPerTonne) || 1.88, 1.0, 3.2);
-  const refT = datum === 'unloaded' ? 0 : initT;
+  const refT = (referenceLoadT !== null && Number.isFinite(Number(referenceLoadT)))
+    ? clamp(Number(referenceLoadT), 0, 45)
+    : (datum === 'unloaded' ? 0 : initT);
   const absEqY = computeStaticSuspensionEqM(initT, 0, { mmPerTonne: mmPerT });
-  const startOffsetY = datum === 'unloaded' ? absEqY : 0;
+  const startOffsetY = computeStaticSuspensionEqM(initT, refT, { mmPerTonne: mmPerT });
 
   return {
     datum,
@@ -52,6 +67,7 @@ export function createTrailerSuspensionState({
     trailerWidthM: Math.max(1.8, Number(trailerWidthM) || 2.438),
     naturalFreqHz: fn,
     dampingRatio: zeta,
+    reboundDampingRatio: reboundZeta,
     mmPerTonne: mmPerT,
     offsetY: startOffsetY,
     heaveY: absEqY,
@@ -82,14 +98,16 @@ export function setTrailerSuspensionLoad(state, loadT, { cogOffsetXM = 0, cogOff
   state.eqY = computeStaticSuspensionEqM(nextT, state.referenceLoadT, state);
   state.absEqY = computeStaticSuspensionEqM(nextT, 0, state);
 
-  const pitchFrac = clamp(lx / Math.max(2.0, state.trailerLengthM * 0.5), -1.0, 1.0);
+  const pitchHalfBaseM = Math.max(1.8, state.trailerLengthM * 0.26);
+  const pitchFrac = clamp(lx / pitchHalfBaseM, -1.0, 1.0);
   const rollFrac = clamp(lz / Math.max(0.8, state.trailerWidthM * 0.5), -1.0, 1.0);
   const loadScale = clamp(nextT / 24, 0, 1.4);
-  state.eqPitchRad = clamp(pitchFrac * loadScale * 0.022, -TRAILER_SUSPENSION_DEFAULTS.maxPitchRad, TRAILER_SUSPENSION_DEFAULTS.maxPitchRad);
+  state.eqPitchRad = clamp(pitchFrac * loadScale * 0.026, -TRAILER_SUSPENSION_DEFAULTS.maxPitchRad, TRAILER_SUSPENSION_DEFAULTS.maxPitchRad);
   state.eqRollRad = clamp(rollFrac * loadScale * 0.024, -TRAILER_SUSPENSION_DEFAULTS.maxRollRad, TRAILER_SUSPENSION_DEFAULTS.maxRollRad);
 
   if (Math.abs(impactVyMps) > 0.05) {
-    state.velY += clamp(impactVyMps * 0.18, -0.35, 0.25);
+    const minVy = impactVyMps < -1.0 ? -1.45 : -0.35;
+    state.velY = clamp(state.velY + impactVyMps * 0.36, minVy, 0.35);
   }
   if (nextT < prevT - 0.5) state.lastEvent = 'unload_rebound';
   else if (nextT > prevT + 0.5) state.lastEvent = 'load_compression';
@@ -129,22 +147,33 @@ export function stepTrailerSuspension(state, dt = 1 / 60) {
   const safeDt = clamp(Number(dt) || (1 / 60), 0.001, 0.05);
   const omega = 2 * Math.PI * state.naturalFreqHz;
   const k = omega * omega;
-  const c = 2 * state.dampingRatio * omega;
+  const cPitch = 2 * Math.max(0.68, state.dampingRatio * 1.6) * omega;
+  const cRoll = cPitch;
   const substeps = 4;
   const h = safeDt / substeps;
   const maxDyn = TRAILER_SUSPENSION_DEFAULTS.maxDynamicStrokeM;
   const refOffsetM = computeStaticSuspensionEqM(state.referenceLoadT, 0, state);
 
   for (let i = 0; i < substeps; i++) {
-    const accY = -k * (state.offsetY - state.eqY) - c * state.velY;
+    const effZeta = state.velY > 0 ? (state.reboundDampingRatio || 1.0) : state.dampingRatio;
+    const c = 2 * effZeta * omega;
+    let accY = -k * (state.offsetY - state.eqY) - c * state.velY;
+    const bsStart = -TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM;
+    if (state.offsetY < bsStart) {
+      const bsPen = (bsStart - state.offsetY) / Math.max(0.01, maxDyn - TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM);
+      accY += k * 4.5 * bsPen * bsPen * (maxDyn - TRAILER_SUSPENSION_DEFAULTS.bumpStopStartM) - state.velY * omega * 1.4 * bsPen;
+      state.bumpStopActive = true;
+    } else if (i === 0) {
+      state.bumpStopActive = false;
+    }
     state.velY += accY * h;
     state.offsetY = clamp(state.offsetY + state.velY * h, -maxDyn, maxDyn);
 
-    const accP = -k * 0.85 * (state.pitchRad - state.eqPitchRad) - c * 1.15 * state.pitchVel;
+    const accP = -k * 0.85 * (state.pitchRad - state.eqPitchRad) - cPitch * state.pitchVel;
     state.pitchVel += accP * h;
     state.pitchRad = clamp(state.pitchRad + state.pitchVel * h, -TRAILER_SUSPENSION_DEFAULTS.maxPitchRad, TRAILER_SUSPENSION_DEFAULTS.maxPitchRad);
 
-    const accR = -k * 0.92 * (state.rollRad - state.eqRollRad) - c * 1.12 * state.rollVel;
+    const accR = -k * 0.92 * (state.rollRad - state.eqRollRad) - cRoll * state.rollVel;
     state.rollVel += accR * h;
     state.rollRad = clamp(state.rollRad + state.rollVel * h, -TRAILER_SUSPENSION_DEFAULTS.maxRollRad, TRAILER_SUSPENSION_DEFAULTS.maxRollRad);
   }
@@ -181,4 +210,37 @@ export function detectCargoOnTrailerLoad({
   const inZ = cargoZ >= deckFootprint.minZ - 0.18 && cargoZ <= deckFootprint.maxZ + 0.18;
   if (!inX || !inZ) return 0;
   return cargoBottomY <= supportTopY + toleranceM ? Math.max(0, Number(cargoMassT) || 0) : 0;
+}
+
+/**
+ * Pure-SI coupled semi-trailer suspension kinematics:
+ * Rear bogie compresses by `offsetY` while front Kingpin at `frontLeverZM` is vertically supported by the tractor Fifth-Wheel
+ * (`frontDeltaY >= -maxFrontDropM`), preventing front apron penetration into the tractor fifth-wheel / tires.
+ */
+export function resolveCoupledSuspensionPose({ offsetY = 0, pitchRad = 0, rollRad = 0 } = {}, {
+  maxFrontDropM = Infinity,
+  frontLeverZM = 5.0,
+  safeMinSprungY = 0.35,
+  maxSprungExtentZ = 6.1,
+  maxSprungExtentX = 1.25
+} = {}) {
+  let effPitch = clamp(Number(pitchRad) || 0, -0.035, 0.035);
+  const effRoll = clamp(Number(rollRad) || 0, -0.04, 0.04);
+  const tiltDropY = Math.abs(Math.sin(effPitch)) * maxSprungExtentZ + Math.abs(Math.sin(effRoll)) * maxSprungExtentX;
+  const minAllowedOffset = tiltDropY - safeMinSprungY + 0.004;
+  let clampedY = Math.max(minAllowedOffset, Number(offsetY) || 0);
+  if (Number.isFinite(maxFrontDropM)) {
+    const cap = Math.max(0, maxFrontDropM);
+    const zRef = Math.max(1.2, Number(frontLeverZM) || maxSprungExtentZ);
+    const frontDeltaY = clampedY - zRef * Math.sin(effPitch);
+    if (frontDeltaY < -cap) {
+      const liftNeeded = (-cap) - frontDeltaY;
+      const maxPitchBack = clampedY < 0 ? Math.min(0.035, (-clampedY + cap) / zRef) : 0;
+      const pitchCorr = Math.min(0.035, maxPitchBack, liftNeeded / zRef);
+      effPitch = clamp(effPitch - pitchCorr, -0.035, 0.035);
+      const remDeltaY = clampedY - zRef * Math.sin(effPitch);
+      if (remDeltaY < -cap) clampedY = Math.min(0, clampedY + (-cap - remDeltaY));
+    }
+  }
+  return { clampedY, effPitch, effRoll };
 }

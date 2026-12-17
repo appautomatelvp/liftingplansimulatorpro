@@ -2,7 +2,7 @@
  * ============================================================================
  * UNILATERAL CABLE CONSTRAINT (UnilateralCableConstraint.js)
  * Formulation: Multibody Coupled Distance Constraint with Compliance & Critical Damping
- * Standard: ASME B30.9, DNV-ST-N001
+ * Reference: Unilateral Tension & 4-Point Static Indeterminacy
  * Behavior:
  *   - Pure Tension Only (Slack when distance <= L0, zero compressive resistance)
  *   - Physical Elastic Elongation: Delta L = (T * L0) / (E * A)

@@ -51,7 +51,7 @@ describe('LiftPlanModel Below-the-Hook Reference Verification', () => {
         const html = plan.generatePrintableHTML();
         expect(html).toContain('BELOW-THE-HOOK LIFT PLAN');
         expect(html).toContain('sl-engineering-disclaimer');
-        expect(html).toContain('PASSED COMPLIANCE');
+        expect(html).toContain('WITHIN REFERENCE LIMITS');
         expect(html).toContain('Appointed Person');
     });
 
@@ -90,7 +90,7 @@ describe('LiftPlanModel Below-the-Hook Reference Verification', () => {
         expect(topSvg).toContain('LP4');
     });
 
-    it('6. Generates ASME B30.9 Per-Cable Tension & LAF Analysis Table', () => {
+    it('6. Generates Per-Cable Tension & LAF Analysis Table', () => {
         const plan = new LiftPlanModel({
             grossWeightKg: 28000,
             liveRiggingData: {
@@ -118,16 +118,16 @@ describe('LiftPlanModel Below-the-Hook Reference Verification', () => {
         const plan = new LiftPlanModel({
             liveRiggingData: {
                 bom: [
-                    { itemNo: 1, category: 'Hook', name: 'Móc Cẩu Liebherr 100T', spec: 'DIN 15401', quantity: 1, wllT: 100, proofT: 200, standard: 'ASME B30.26', remarks: 'Main hook' },
-                    { itemNo: 2, category: 'Spreader', name: 'Dầm Modulift 40ft', spec: 'Span 12.0m', quantity: 1, wllT: 50, proofT: 75, standard: 'ASME B30.20', remarks: 'Compression strut' }
+                    { itemNo: 1, category: 'Hook', name: 'Móc Cẩu Di Động 100T', spec: 'Forged Hook 100T', quantity: 1, wllT: 100, proofT: 200, standard: 'Reference', remarks: 'Main hook' },
+                    { itemNo: 2, category: 'Spreader', name: 'Dầm Tổ Hợp 40ft', spec: 'Span 12.0m', quantity: 1, wllT: 50, proofT: 75, standard: 'Reference', remarks: 'Compression strut' }
                 ]
             }
         });
 
         const bomHtml = plan.generateRiggingBOMTableHTML();
-        expect(bomHtml).toContain('Móc Cẩu Liebherr 100T');
-        expect(bomHtml).toContain('Dầm Modulift 40ft');
-        expect(bomHtml).toContain('ASME B30.20');
+        expect(bomHtml).toContain('Móc Cẩu Di Động 100T');
+        expect(bomHtml).toContain('Dầm Tổ Hợp 40ft');
+        expect(bomHtml).toContain('Reference');
     });
 
     it('8. Generates Safety Presets Comparison Table (Live vs Min Safe vs Absolute Safe)', () => {

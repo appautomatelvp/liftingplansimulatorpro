@@ -1,4 +1,4 @@
-// @purpose: Giải sơ đồ phân nhánh cáp nâng hạ chuẩn ASME/DNV (Topology) và tính bảng kê số lượng vật tư bộ treo (BOM)
+// @purpose: Giải sơ đồ phân nhánh cáp nâng hạ (Topology) và tính bảng kê số lượng vật tư bộ treo (BOM)
 export function getRiggingTopology(state) {
     const type = state.beamType;
     const isNone = type === 'none';

@@ -3,7 +3,8 @@ import { updateCutToolHover } from './CutToolHoverAndPick.js';
 import { isTypingFocusTarget, setCtrlPickMode, updateCtrlPickHover } from './CtrlPickHighlightController.js';
 import { applyGearSelection } from './GearSelectionAndRings.js';
 import { CTRL_MARQUEE_THRESH_PX, updateMarqueeEl, finishMarqueeSelect } from './GearMarqueeSelector.js';
-import { pickGearNearPointer } from './GearRaycastPicker.js';
+import { pickGearHit, pickGearNearPointer } from './GearRaycastPicker.js';
+import { pickBestGearAtScreenPoint } from './GearFullSpanHitHelper.js';
 import { getInteractiveGizmos, setHookDragCommand } from './GearEditorBinderAndGizmos.js';
 
 export function onPointerMove(e, rt, deps) {
@@ -19,6 +20,11 @@ export function onPointerMove(e, rt, deps) {
 
     rt.ctrlPickPointer.x = e.clientX;
     rt.ctrlPickPointer.y = e.clientY;
+    if (rt.plainClickCandidate) {
+        const dx = e.clientX - rt.plainClickCandidate.x0;
+        const dy = e.clientY - rt.plainClickCandidate.y0;
+        if ((dx * dx + dy * dy) > 36) rt.plainClickCandidate = null;
+    }
     if ((e.ctrlKey || e.metaKey) && !state.cutToolActive && !isTypingFocusTarget(document.activeElement)) {
         if (!rt.ctrlPickActive) setCtrlPickMode(true, rt, deps);
         updateCtrlPickHover(e, rt, deps);
@@ -181,25 +187,34 @@ export function finishPendingCtrlClick(e, rt, deps) {
 export function onPointerUp(e, rt, deps) {
     const {
         state, phy, L, GFX, mouse, raycaster, renderer, controls, getCamera,
-        getDragTarget, setDragTarget, cargoRootGroup, cogIndicatorGroup,
+        getDragTarget, setDragTarget, setGearSelection, closeGearEditor, cargoRootGroup, cogIndicatorGroup,
         getActiveCargoVisual, applyXRayToCargo, syncDisplayOptionsUI, rebuildCargoAndRig
     } = deps;
     if (rt.marqueeSelect) {
-        finishMarqueeSelect(false, rt, deps);
+        rt.plainClickCandidate = null; finishMarqueeSelect(false, rt, deps);
         if (state.cameraFollow) state.cameraFollow.orbiting = false;
         return;
     }
     if (rt.pendingCtrlSelect) {
-        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        rt.plainClickCandidate = null;
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouse, getCamera());
-        rt.pendingCtrlSelect.x1 = e.clientX;
-        rt.pendingCtrlSelect.y1 = e.clientY;
+        rt.pendingCtrlSelect.x1 = e.clientX; rt.pendingCtrlSelect.y1 = e.clientY;
         finishPendingCtrlClick(e, rt, deps);
         return;
     }
-    controls.enabled = true;
+    const plainCandidate = rt.plainClickCandidate; rt.plainClickCandidate = null; controls.enabled = true;
     const dragTarget = typeof getDragTarget === 'function' ? getDragTarget() : null;
+    if (!dragTarget && plainCandidate && (e.button == null || e.button === 0)) {
+        const moved = Math.hypot(e.clientX - plainCandidate.x0, e.clientY - plainCandidate.y0);
+        if (moved <= 6 && renderer?.domElement && (e.target === renderer.domElement || renderer.domElement.contains(e.target))) {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, getCamera());
+            const picked = pickBestGearAtScreenPoint(e.clientX, e.clientY, 22, deps, (opts) => pickGearHit(opts, deps));
+            if (picked) { if (typeof setGearSelection === 'function') setGearSelection([picked]); }
+            else if (typeof closeGearEditor === 'function') closeGearEditor();
+        }
+    }
     if (dragTarget) {
         if (dragTarget.type === 'cog') {
             state.xrayCargo = Boolean(dragTarget.prevXRay);

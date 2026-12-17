@@ -3,6 +3,7 @@ import { lugEyeWorld, slingAnchorWorld } from './LiftPointAnchorsAndSpecs.js';
 import { legRestLength } from './GearAutoSizingAndOverstretch.js';
 import { legSwl, upperSwl, activeUpperIndexes, verticalShares, upperAnchorWorld } from './CableSwlAndStaticShares.js';
 import { publishXpbdLoads } from './XpbdLoadPublisher.js';
+import { computePendantBrakeArrestShock } from '../../../core/AerodynamicDragAndHoistInertiaSolver.js';
 
 export function publishCableLoads(deps) {
   const { THREE, phy, state, RIG, computeRigPose, upperRestLength } = deps;
@@ -40,7 +41,8 @@ export function publishCableLoads(deps) {
     tautIdx.forEach((i, k) => {
       const ny = Math.max(0.5, geos[i].ny);
       const snatch = Math.max(0, -phy.cargoVel.y) * 0.1 + Math.abs(phy.hookVel.y) * 0.06;
-      const dyn = 1 + Math.min(0.25, snatch);
+      const brakeDyn = Number(phy._brakeDynamicFactor) > 1.0 ? phy._brakeDynamicFactor : 1.0;
+      const dyn = Math.min(1.55, (1 + Math.min(0.25, snatch)) * brakeDyn);
       const rawShare = (phy.groundClearance < 0.02) ? Math.min(shares[k], maxAllowedShare) : shares[k];
       targets[i] = rawShare / ny * dyn;
       phy.legFactor[i] = (1 / ny) * dyn;
@@ -144,7 +146,8 @@ export function cargoHoistRates(deps) {
   const { state, THREE, RIG } = deps;
   const scale = hoistSpeedScaleFactor(state, THREE);
   if (RIG && RIG.computeUnifiedHoistRates) {
-    return RIG.computeUnifiedHoistRates(scale);
+    const massKg = ((Number(state?.weight) || 22) + (Number(deps?.phy?.gearWeight) || 0)) * 1000;
+    return RIG.computeUnifiedHoistRates(scale, { suspendedMassKg: massKg, demoActive: Boolean(state?.demoActive) });
   }
   const v = 0.85 * scale;
   return { up: v, down: v };

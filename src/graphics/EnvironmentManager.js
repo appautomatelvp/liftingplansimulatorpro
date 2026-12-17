@@ -54,6 +54,7 @@ export class EnvironmentManager {
   startRealtimeClock() {
     if (this._realtimeTimer) clearInterval(this._realtimeTimer);
     this._realtimeTimer = setInterval(() => {
+      if (typeof window !== 'undefined' && window.state?.demoActive) return;
       const preset = LIGHTING_PRESETS[this.currentPresetId];
       if (preset && preset.solidBackground !== undefined) {
         const prevBand = this._vietnamHorizonBand;
@@ -74,8 +75,8 @@ export class EnvironmentManager {
     this.sunLight.shadow.camera.right = 26;
     this.sunLight.shadow.camera.top = 26;
     this.sunLight.shadow.camera.bottom = -26;
-    this.sunLight.shadow.bias = -0.00025;
-    this.sunLight.shadow.normalBias = 0.024;
+    this.sunLight.shadow.bias = -0.00055;
+    this.sunLight.shadow.normalBias = 0.042;
     this.sunLight.shadow.radius = 2.4;
     this.scene.add(this.sunLight, this.sunLight.target);
 
@@ -93,7 +94,7 @@ export class EnvironmentManager {
     }
   }
 
-  applyMatchedHorizonFog(bgColor, near = 74, far = 220, opts) {
+  applyMatchedHorizonFog(bgColor, near = 240, far = 1020, opts) {
     const fogColor = (bgColor && bgColor.isColor) ? bgColor.clone() : new THREE.Color(bgColor != null ? bgColor : 0xcfe7f8);
     this._baseFogColor.copy(fogColor);
     this._baseFogNear = near;
@@ -205,7 +206,7 @@ export class EnvironmentManager {
         if (this.skyDome) this.skyDome.visible = false;
         this.scene.background = envMap;
         this.scene.backgroundBlurriness = options.blurriness || (preset && preset.backgroundBlur) || 0.0;
-        if (preset) this.applyMatchedHorizonFog(preset.horizonColor || 0xe4e2d8, preset.fogNear ?? 68, preset.fogFar ?? 205, { setBackground: false });
+        if (preset) this.applyMatchedHorizonFog(preset.horizonColor || 0xe4e2d8, preset.fogNear ?? 240, preset.fogFar ?? 1020, { setBackground: false });
       }
       return envMap;
     } catch (err) {

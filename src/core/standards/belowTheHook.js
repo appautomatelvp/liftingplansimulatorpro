@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * BELOW-THE-HOOK LIFTING DEVICES (ASME BTH-1 / ASME B30.20 / BS EN 13155)
+ * BELOW-THE-HOOK LIFTING DEVICES (Engineering Reference Calculations)
  * ============================================================================
  */
 

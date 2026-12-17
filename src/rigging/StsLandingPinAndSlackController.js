@@ -1,5 +1,6 @@
 // @purpose: Điều khiển Over-Travel Slack-Off (0..5cm), Backlash (+2.5cm), Khóa liên động Landing Pin (LED Vàng/Xanh/Đỏ) & truyền tải 9.5–12.2t ngáng STS xuống rơ-moóc cho cả thao tác tay /app/ lẫn Demo
 import { resolveSpreaderMassKg } from '../core/demo/ChassisLandingProfile.js';
+import { STS_SUITE_ISO } from '../core/sts/StsSuiteSpecs.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG_TO_RAD = Math.PI / 180;
@@ -133,9 +134,14 @@ export function applyStsLandingSlackVisuals({ state, phy, win = typeof window !=
       ctrl.lastLandedVisual = ctrl.landingPinsPressed;
       suite.setState({ landed: ctrl.landingPinsPressed }, false);
     }
+    if (typeof suite.step === 'function') suite.step(1 / 60);
     const hb = suite.parts?.headblockSingle;
     if (hb) {
-      const baseY = hb.userData._v83BaseY ?? (hb.userData._v83BaseY = hb.position.y);
+      delete hb.userData._v83BaseY;
+      const activeFleet = suite.state?.fleet || 'twin_sts';
+      const baseY = activeFleet === 'ohf'
+        ? STS_SUITE_ISO.OHF_CLEAR_H
+        : (activeFleet === 'hook_beam' ? (STS_SUITE_ISO.HOOK_BEAM_TOP_Y - STS_SUITE_ISO.HEADBLOCK_BASE_Y) : 0);
       const dropY = ctrl.overTravelM * 0.85;
       hb.position.y = baseY - dropY;
       hb.rotation.z = ctrl.headblockTiltDeg * DEG_TO_RAD;

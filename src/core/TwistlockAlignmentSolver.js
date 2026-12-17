@@ -86,18 +86,21 @@ export function resolveIsoCornerHoleOffsets({ cargoL = 12.192, trailer = null, i
 }
 
 /**
- * Single Source of Truth for container seating elevation (cargoBottomY === housingTopY).
- * Matches TransportRigBuilder.getTransportDeckSupportY to 0.000 m so housing top pad touches Corner Casting bottom flush.
+ * Single Source of Truth for container seating elevation (cargoBottomY === housingTopY === flush bolster top).
+ * Matches TransportRigBuilder.getTransportDeckSupportY to 0.000 m so container rests directly on the flat steel bolster.
  */
 export function resolveTrailerCargoSeatY(trailer, deckY = null) {
   const liftedDeckY = Number.isFinite(deckY)
     ? Number(deckY)
     : +((Number(trailer?.deckY) || 1.45) + resolveTrailerBolsterLiftM(trailer)).toFixed(4);
-  const twCount = Number(trailer?.twCount) || 0;
-  const isTipper = String(trailer?.id || '').toUpperCase() === 'CONTAINER_TIPPER_40FT';
-  const seatOff = twCount >= 4
-    ? (TWISTLOCK_HOUSING_SEAT_OFFSET_M + (isTipper ? 0.048 : 0.028))
-    : 0.022;
+  const id = String(trailer?.id || '').toUpperCase();
+  const flushBolsterSkinM = id === 'CONTAINER_TIPPER_40FT' ? 0.048
+    : (id === 'EXTENDABLE_COMBI_EU' ? 0.034
+      : (id === 'SKELETON_20FT_US_SLIDER' ? 0.024
+        : (id === 'ISO_TANK_20FT_DROPFRAME' ? 0.014 : 0.020)));
+  const seatOff = (Number(trailer?.twCount) || 0) >= 4
+    ? (TWISTLOCK_HOUSING_SEAT_OFFSET_M + flushBolsterSkinM)
+    : 0.020;
   return +(liftedDeckY + seatOff).toFixed(4);
 }
 

@@ -1,5 +1,8 @@
-// @purpose: Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp, đốt cuối xích đỏ, thẻ an toàn và tăng đơ trên dây
-import { createOvalMasterLink } from './ForgedHookAndCheeks.js';
+// @purpose: Tạo hình học cáp thép xoắn 6 tao, cáp vải tròn nhăn, đầu mắt cáp bẹn lót Thimble + ống bấm chì, khóa xích Hammerlock + cóc rút, thẻ an toàn và tăng đơ trên dây
+import {
+    buildWireThimbleAndFerruleTermination,
+    buildChainHammerlockAndClutchGroup
+} from '../../../graphics/rigging/SlingTerminationAndRopeDetailBuilder.js';
 
 export function createHelicalWireStrandGeometry(THREE, radius = 0.018, length = 1.0, radialSegs = 18, heightSegs = 6) {
     const geo = new THREE.CylinderGeometry(radius, radius, length, radialSegs, heightSegs, false);
@@ -37,27 +40,7 @@ export function createRoundSlingWrinkleGeometry(THREE, radius = 0.018, length = 
 }
 
 export function createChainEndHardwareGroup(isTop = true, deps) {
-    const { THREE, MATS } = deps;
-    const g = new THREE.Group();
-    g.name = isTop ? 'Chain_End_Link_Top' : 'Chain_End_Link_Bottom';
-    const redMat = MATS.chainPowderRed || MATS.redMaster;
-
-    const subH = 0.115, subW = 0.090, subR = 0.014;
-    const innerHalf = subH * 0.5 - subR;
-    const sub = createOvalMasterLink(subH, subW, subR, deps);
-    sub.name = 'Chain_End_Link';
-    sub.rotation.x = Math.PI;
-    sub.position.y = innerHalf;
-    sub.traverse(m => {
-        if (m.isMesh) m.material = redMat;
-    });
-
-    g.userData.bearingLength = 2 * innerHalf;
-    g.userData.tubeR = subR;
-    g.userData.innerHalf = innerHalf;
-    g.add(sub);
-    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
-    return g;
+    return buildChainHammerlockAndClutchGroup(isTop, deps);
 }
 
 export function createRoundSlingTagGroup(THREE) {
@@ -109,52 +92,13 @@ export function createGrommetSeizingEyeGroup(deps) {
 }
 
 export function createSlingEyeTerminationGroup(deps) {
-    const { THREE, MATS } = deps;
-    const termGroup = new THREE.Group();
-    termGroup.name = 'Wire_Rope_Eye_Termination';
-    const alloyMat = MATS.forgedAlloy || MATS.galvSteel;
-
-    const eyeCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.010, 0.098, 0),
-        new THREE.Vector3(-0.032, 0.046, 0),
-        new THREE.Vector3(-0.028, 0.010, 0),
-        new THREE.Vector3( 0.000, -0.008, 0),
-        new THREE.Vector3( 0.028, 0.010, 0),
-        new THREE.Vector3( 0.032, 0.046, 0),
-        new THREE.Vector3( 0.010, 0.098, 0)
-    ], false, 'centripetal', 0.4);
-    const wireEye = new THREE.Mesh(new THREE.TubeGeometry(eyeCurve, 22, 0.013, 10, false), MATS.wireRope);
-    wireEye.name = 'Wire_Rope_Eye_Loop';
-
-    const thimbleCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.012, 0.078, 0),
-        new THREE.Vector3(-0.022, 0.038, 0),
-        new THREE.Vector3( 0.000, 0.002, 0),
-        new THREE.Vector3( 0.022, 0.038, 0),
-        new THREE.Vector3( 0.012, 0.078, 0)
-    ], false, 'centripetal', 0.4);
-    const thimbleMesh = new THREE.Mesh(new THREE.TubeGeometry(thimbleCurve, 16, 0.0085, 8, false), alloyMat);
-    thimbleMesh.name = 'Thimble';
-
-    const ferruleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.027, 0.088, 16), MATS.ferruleSilver);
-    ferruleBody.position.y = 0.126;
-    ferruleBody.name = 'Ferrule_Wire_Rope_Sleeve';
-    const ferruleCone = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.023, 0.026, 16), MATS.ferruleSilver);
-    ferruleCone.position.y = 0.182;
-    ferruleCone.name = 'Ferrule_Wire_Rope_Tip';
-    const ropeStub = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.013, 0.055, 10), MATS.wireRope);
-    ropeStub.position.y = 0.208;
-    ropeStub.name = 'Ferrule_Rope_Stub';
-
-    termGroup.add(wireEye, thimbleMesh, ferruleBody, ferruleCone, ropeStub);
-    termGroup.traverse(m => { if (m.isMesh) m.castShadow = true; });
-    return termGroup;
+    return buildWireThimbleAndFerruleTermination(deps);
 }
 
 export function createWebEyeSleeveGroup(deps) {
     const { THREE, MATS, RIG } = deps;
-    if (RIG && RIG.createEn1492WebEyeGroup) {
-        return RIG.createEn1492WebEyeGroup(THREE, MATS);
+    if (RIG && RIG.createWebEyeGroup) {
+        return RIG.createWebEyeGroup(THREE, MATS);
     }
     const g = new THREE.Group();
     g.name = 'Synthetic_Web_Eye_Sleeve';

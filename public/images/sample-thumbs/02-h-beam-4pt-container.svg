@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+  <defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1220"/><stop offset="100%" stop-color="#060a12"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#bg2)"/>
+  <line x1="240" y1="8" x2="240" y2="56" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="228" y="34" width="24" height="18" rx="3" fill="#eab308" stroke="#fef08a" stroke-width="1.2"/>
+  <circle cx="240" cy="60" r="6" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+  <!-- H-Style Lifting Beam -->
+  <path d="M240 66 L156 96 M240 66 L324 96" stroke="#38bdf8" stroke-width="2.5"/>
+  <polygon points="140,94 340,94 340,108 140,108" fill="#d97706" stroke="#fbbf24" stroke-width="1.4"/>
+  <polygon points="128,88 164,114 172,108 136,82" fill="#f59e0b"/>
+  <polygon points="316,108 352,82 360,88 324,114" fill="#f59e0b"/>
+  <!-- 4 Vertical Wire Slings -->
+  <path d="M134 100 L134 156 M166 112 L166 168 M314 112 L314 168 M346 100 L346 156" stroke="#94a3b8" stroke-width="2.4"/>
+  <!-- 20ft ISO Container -->
+  <polygon points="134,156 314,168 314,244 134,232" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.2"/>
+  <polygon points="134,156 166,138 346,150 314,168" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+  <polygon points="314,168 346,150 346,226 314,244" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="16" y="282" fill="#94a3b8" font-family="monospace" font-size="11" font-weight="700">4-POINT H-BEAM · LOW HEADROOM · 28.0T</text>
+</svg>

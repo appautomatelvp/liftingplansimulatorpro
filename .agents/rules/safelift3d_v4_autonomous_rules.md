@@ -60,13 +60,12 @@ Sau mỗi hạng mục, chạy tuần tự **6 Cổng Kiểm Chứng**:
 
 ---
 
-## 6. LUẬT HỒ SƠ NGỮ CẢNH AI NGOÀI (`auto_memory/GEMINI_CLAUDE_*.md`)
-1. **Tập trung 1 thư mục duy nhất (`auto_memory/`):** Toàn bộ file ngữ cảnh phục vụ AI chat bên ngoài (Gemini, Claude, Cursor...) **BẮT BUỘC** đặt trực tiếp trong `auto_memory/` với tiền tố **`GEMINI_CLAUDE_`** để Founder dễ lọc và kéo thả một chỗ; **CẤM** tạo thư mục rời `CLAUDE_GEMINI/` ở gốc dự án.
-2. **Danh mục chuẩn `GEMINI_CLAUDE_00..05`:**
-   - `GEMINI_CLAUDE_00_README.md` — Hướng dẫn nạp ngữ cảnh & chỉ thị cho AI ngoài.
-   - `GEMINI_CLAUDE_01_PROJECT_OVERVIEW_AND_RULES.md` — Tổng quan, kiến trúc, hợp đồng Firestore, khóa `[LOCK-01..06]` & IP 3.0.
-   - `GEMINI_CLAUDE_02_PHYSICS_INVARIANTS_AND_3D_SPECS.md` — Định luật vật lý SI & hệ sinh thái 3D.
-   - `GEMINI_CLAUDE_03_CODEBASE_ARCHITECTURE_MAP.md` — Bản đồ mã nguồn sống (tự sinh).
-   - `GEMINI_CLAUDE_04_CURRENT_STATUS_AND_AUDIT_RESULTS.md` — Trạng thái mới nhất, kết quả kiểm định & báo cáo chẩn đoán mới nhất (tự sinh).
-   - `GEMINI_CLAUDE_05_FULL_3D_ASSET_CATALOG_REFERENCE.md` — Danh mục 3D chi tiết đã lọc PII (tự sinh).
-3. **Đồng bộ bắt buộc sau mỗi mốc công việc:** Sau mỗi lần hoàn tất một pha, nâng cấp tính năng hoặc viết báo cáo kiểm toán/chẩn đoán mới cho AI ngoài đọc, **BẮT BUỘC** chạy `./scripts/sync_claude_gemini_pack.ps1` (đã tích hợp sẵn trong `scripts/auto_log.ps1`) để cập nhật toàn bộ `auto_memory/GEMINI_CLAUDE_*.md` khớp mã nguồn sống và kiểm duyệt **0% rò rỉ PII / tài khoản Cloud cá nhân**. Mọi báo cáo riêng cần AI ngoài đọc trực tiếp cũng phải đặt trong `auto_memory/` với tiền tố `GEMINI_CLAUDE_` hoặc được gom tự động vào `GEMINI_CLAUDE_04_CURRENT_STATUS_AND_AUDIT_RESULTS.md`.
+## 6. LUẬT HỒ SƠ NGỮ CẢNH AI NGOÀI (`auto_memory/_SEND_TO_GEMINI/`)
+1. **Tập trung đúng 1 gói 5 file chuẩn (`auto_memory/_SEND_TO_GEMINI/`):** Toàn bộ hồ sơ ngữ cảnh phục vụ kéo thả lên AI chat bên ngoài (Gemini Web, Claude, Cursor...) **BẮT BUỘC** xuất tập trung vào `auto_memory/_SEND_TO_GEMINI/` gồm **ĐÚNG 5 FILE** không trùng lặp nội dung; **CẤM** tạo file `GEMINI_CLAUDE_*.md` nằm lẻ ngoài `auto_memory/` hoặc thư mục rời `CLAUDE_GEMINI/` ở gốc dự án.
+2. **Danh mục 5 file chuẩn trong `auto_memory/_SEND_TO_GEMINI/`:**
+   - `01_CONTEXT_AND_LOCKS.md` — Ngữ cảnh cốt lõi (`CONTEXT.md`), trạng thái & hợp đồng dữ liệu (`STATE.md` đã ẩn Mục 1B), danh sách đầy đủ từng file `[LOCK-01..06]` và quy tắc kiến trúc.
+   - `02_ACTIVE_PLAN_AND_HISTORY.md` — Kế hoạch hiện tại (`PLAN.md`) + 20 mục nhật ký mới nhất (`HISTORY.md`).
+   - `03_CODEBASE_MAP.md` — Bản đồ mã nguồn sống theo phân hệ (`src/core`, `src/rigging`, `src/graphics`, `src/sim`, `src/ui`, nền tảng, `test`, `e2e`, `scripts`) kèm số dòng, `@purpose`, `[LOCKED]`, `[>300L]` / `[NEAR-CAP]`.
+   - `04_LIVE_PHYSICS_AND_QA_AUDIT.md` — Kết quả kiểm định đang còn hiệu lực trên HEAD (`physics_report.md`, `AAA_DEFECT_REPORT.md`, bảng tổng hợp & đối chiếu HEAD mới nhất của `CHAOS_PHYSICS_AUDIT_V80.md`).
+   - `05_3D_ASSET_AND_PHYSICS_SPECS.md` — Bảng tham chiếu thông số chuẩn SI sống của toàn bộ tài sản 3D, luật khớp nối & bất biến vật lý.
+3. **Đồng bộ bắt buộc sau mỗi mốc công việc:** Chạy `npm run sync:gemini` (hoặc `./scripts/sync_claude_gemini_pack.ps1`, đã tích hợp tự động trong `scripts/auto_log.ps1`) để làm sạch và xuất lại 5 file mới nhất với **0% rò rỉ PII / tài khoản Cloud cá nhân**.

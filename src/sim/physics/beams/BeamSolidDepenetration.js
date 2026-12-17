@@ -4,6 +4,8 @@ import { attachWorld } from './BeamSeedingAndAttach.js';
 import { cargoComNow, writeCargoCom, cableIsBroken } from './HookTautSyncAndStateHelpers.js';
 import { beamCollisionRadius, segmentEnds, beamSegments, closestOnSegments, craneSolids } from './CableEndComplianceAndBeamGeo.js';
 import { boxExit, stopClosing, shoveBody, contactLocals } from './CargoContactsAndBridleBalance.js';
+import { enforceBeamZeroCargoPenetration } from '../../../rigging/GearOnCargoSolidRestSolver.js';
+import { resolveBeamBottomHardwarePadM } from '../../../core/CargoTarpAndBeamObstacleHelper.js';
 
 export function beamContactSamples(b, nSegments, deps) {
     const { THREE, state, getLPBoundingSpan } = deps;
@@ -64,7 +66,7 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
             if (b.v && b.w) stopClosing(b.v, b.w, b.x, satPt, satN, b.invMass, b.invI, b.q, deps);
         }
     }
-    const restRad = beamCargoContactPad(b) + 0.006;
+    const restRad = resolveBeamBottomHardwarePadM(state, beamCargoContactPad(b) + 0.006);
     const sideRad = Math.max(restRad, Math.min(beamCollisionRadius(b), restRad + 0.04) + 0.008);
     let any = false;
     for (let pass = 0; pass < (maxPasses || 4); pass++) {
@@ -123,8 +125,10 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
         cargoShellTopRaw(b.x.x - axisDir.x * halfSpan, b.x.z - axisDir.z * halfSpan, spec),
         cargoShellTopRaw(b.x.x + axisDir.x * halfSpan, b.x.z + axisDir.z * halfSpan, spec)
     );
-    const seatY = shell + beamCargoContactPad(b);
+    const seatY = shell + resolveBeamBottomHardwarePadM(state, beamCargoContactPad(b));
     if (b.x.y < seatY) b.x.y = seatY;
+    const gRest = enforceBeamZeroCargoPenetration(b, { state, phy, beamPadM: Math.max(0.14, beamCargoContactPad(b) + 0.005), beamHalfSpanM: halfSpan });
+    const effSeatY = Math.max(seatY, Number.isFinite(gRest.roofTopY) ? gRest.roofTopY : -Infinity);
     const ups = (phy.cables || []).filter(c =>
         (c.role === 'upper' || c.role === 'hanger') && !cableIsBroken(c, state) && c.b && c.b.body === b
     );
@@ -135,12 +139,13 @@ export function depenetrateBeamFromCargo(b, maxPasses, deps) {
     const isStsCable = state.beamType === 'container_spreader' && (state.stsAttachMode || 'direct') === 'cable';
     const isLbDirectTop = state.beamType === 'lifting_beam' && (state.liftingBeamTopMode || 'bridle2') === 'direct_hook';
     const hoistingUp = !state.poseLock && ((phy.hoistSpeed || 0) > 0.01 || !!phy.autoHoistActive || (phy.hookTarget && phy.hookPos && phy.hookTarget.y > phy.hookPos.y + 0.05));
-    if (uppersSlack && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > seatY && b.x.y < seatY + 0.45) {
-        b.x.y = seatY;
+    const isMultiTier = (Number(b.tier) || 0) > 0 || /^(inline4|inline8|spatial8|cascaded)$/i.test(String(state.beamType || ''));
+    if (uppersSlack && !isMultiTier && !isStsCable && !isLbDirectTop && !phy._nhomFreezeSpreader && !hoistingUp && b.x.y > effSeatY && b.x.y < effSeatY + 0.75) {
+        b.x.y = effSeatY;
         if (b.v && b.v.y > 0) b.v.y = 0;
     }
-    b.isRestingOnCargo = uppersSlack && Math.abs(b.x.y - seatY) < 0.015;
-    return any || b.isRestingOnCargo;
+    b.isRestingOnCargo = Boolean(gRest.resting || (uppersSlack && Math.abs(b.x.y - effSeatY) < 0.015));
+    return any || b.isRestingOnCargo || gRest.clamped;
 }
 
 export function keepSolidsApart(invMass, invI, vCom, omega, deps) {

@@ -4,10 +4,10 @@ export const REFERENCE_BADGE_VI = 'Tham chiếu nguyên lý cơ học kỹ thu�
 export const REFERENCE_BADGE_EN = 'Engineering Mechanics Reference Calculation';
 
 export const ENGINEERING_DISCLAIMER_VI =
-  'Tuyên bố miễn trừ kỹ thuật: Mọi kết quả tính toán và mô phỏng 3D trong SafeLift3D chỉ mang tính tham chiếu theo nguyên lý cơ học phổ quát nhằm hỗ trợ lập phương án sơ bộ. Kỹ sư phụ trách nâng hạ (Appointed Person) bắt buộc đối chiếu chứng chỉ thử tải thực tế của nhà sản xuất dụng cụ, điều kiện hiện trường và quy trình an toàn nội bộ trước khi thi công.';
+  'SafeLift3D là ứng dụng mô phỏng phục vụ học tập, tham khảo cơ học nâng hạ; không phải công cụ chứng nhận và không thay thế tiêu chuẩn, bảng tải hay phê duyệt của kỹ sư có thẩm quyền.';
 
 export const ENGINEERING_DISCLAIMER_EN =
-  'Engineering Disclaimer: All calculations and 3D physics simulations in SafeLift3D are provided strictly as universal engineering mechanics reference aids for preliminary lift planning. A qualified Appointed Person must verify actual manufacturer load certificates, rigging inspection status, and site conditions prior to any lifting operation.';
+  'SafeLift3D is a lifting-mechanics simulation app for learning and reference only; it is not a certification tool and does not replace official standards, load charts, or approval by a qualified engineer.';
 
 export const DEMO_AUDIO_CREDIT_VI = 'Nhạc nền: "Freaky" — Aylex (freetouse.com)';
 export const DEMO_AUDIO_CREDIT_EN = 'Music: "Freaky" — Aylex (freetouse.com)';

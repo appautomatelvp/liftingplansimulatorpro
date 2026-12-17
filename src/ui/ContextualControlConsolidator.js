@@ -17,46 +17,29 @@ export function initContextualControlConsolidator(
   const isEn = () => getState()?.lang === 'en';
 
   // 1. Gắn cờ data-sl-cinema-hide="1" cho tất cả nhóm điều khiển để v8.6 Cinema Demo ẩn sạch
-  const markCinemaHide = () => {
-    CINEMA_HIDE_IDS.forEach((id) => doc.getElementById(id)?.setAttribute('data-sl-cinema-hide', '1'));
-  };
-
+  const markCinemaHide = () => { CINEMA_HIDE_IDS.forEach((id) => doc.getElementById(id)?.setAttribute('data-sl-cinema-hide', '1')); };
   // 2. Quy hoạch #top-bar: 1 hàng gọn, xóa nút trùng, gom Sandbox + Failure Lab vào 1 popover duy nhất
   const consolidateTopBar = () => {
     const startDemo = doc.getElementById('btn-start-demo');
     if (startDemo) startDemo.setAttribute('data-dock-demo', '1');
-
     ['menu-gfx', 'btn-open-plan-wizard-header', 'btn-top-trailer-locks', 'btn-top-random-sandbox']
       .forEach((id) => doc.getElementById(id)?.classList.add('sl-v85-hidden'));
-
-    // Chuyển nút Màu 4 Nhóm & Đồ Họa vào trong #display-options-popover (Display/Appearance 1 nhà)
     const dispPop = doc.getElementById('display-options-popover');
     if (dispPop && !doc.getElementById('sl-disp-appearance-row')) {
       const row = doc.createElement('div');
       row.id = 'sl-disp-appearance-row';
       row.style.cssText = 'display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.28);';
-      row.innerHTML = `
-        <button id="btn-disp-open-contrast" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">🎨 Màu 4 Nhóm</button>
-        <button id="btn-disp-open-gfx" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">✨ Đồ Họa</button>`;
+      row.innerHTML = `<button id="btn-disp-open-contrast" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">🎨 Màu 4 Nhóm</button><button id="btn-disp-open-gfx" type="button" class="pendant-btn" style="flex:1;height:28px;font-size:11px;font-weight:700;">🌤️ Giờ VN & Đồ Họa</button>`;
       dispPop.appendChild(row);
-      row.querySelector('#btn-disp-open-contrast')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        win.UI?.layout?.closeAllMenus?.();
-        win.__SAFELIFT_CONTRAST_UI__?.toggle?.();
-      });
+      row.querySelector('#btn-disp-open-contrast')?.addEventListener('click', (e) => { e.stopPropagation(); win.UI?.layout?.closeAllMenus?.(); win.__SAFELIFT_CONTRAST_UI__?.toggle?.(); });
       row.querySelector('#btn-disp-open-gfx')?.addEventListener('click', (e) => {
         e.stopPropagation();
         win.UI?.layout?.closeAllMenus?.();
-        const gfxPop = doc.getElementById('gfx-menu-popover');
-        const dispBtn = doc.getElementById('btn-display-options');
+        const gfxPop = doc.getElementById('gfx-menu-popover'), dispBtn = doc.getElementById('btn-display-options');
         if (gfxPop && dispBtn) {
           const r = dispBtn.getBoundingClientRect();
-          gfxPop.classList.remove('hidden');
-          gfxPop.classList.add('open');
-          gfxPop.style.position = 'fixed';
-          gfxPop.style.top = `${r.bottom + 6}px`;
-          gfxPop.style.left = `${Math.max(12, Math.min(r.left, win.innerWidth - 320))}px`;
-          gfxPop.style.zIndex = 'var(--z-popover)';
+          gfxPop.classList.remove('hidden'); gfxPop.classList.add('open');
+          gfxPop.style.cssText = `position:fixed;top:${r.bottom + 6}px;left:${Math.max(12, Math.min(r.left, win.innerWidth - 320))}px;z-index:var(--z-popover);`;
         }
       });
     }
@@ -105,9 +88,21 @@ export function initContextualControlConsolidator(
         const act = e.target.closest('[data-lab-act]')?.getAttribute('data-lab-act');
         if (!act) return;
         closeLab();
-        if (act === 'sandbox') doc.getElementById('btn-top-random-sandbox')?.click();
-        else if (act === 'cut') doc.getElementById('btn-cut-tool')?.click();
-        else win.__SAFELIFT_FAILURE_LAB__?.runScenario?.(act);
+        win.__SAFELIFT_IDLE_GOVERNOR__?.wake?.();
+        if (act === 'sandbox') {
+          const nextSeed = (Math.floor(Date.now()) % 99999) + 1;
+          const sc = win.__SAFELIFT_RANDOM_SANDBOX__?.applyScenarioToSim?.(nextSeed);
+          if (!sc) doc.getElementById('btn-top-random-sandbox')?.click();
+          const stEl = doc.getElementById('sim-status-text');
+          if (stEl && sc) stEl.textContent = isEn() ? (sc.summaryEn || `🎲 Random 6-DOF #${sc.seed}`) : (sc.summaryVi || `🎲 Kịch bản 6-DOF #${sc.seed}`);
+        } else if (act === 'cut') {
+          const cutBtn = doc.getElementById('btn-cut-tool');
+          if (cutBtn) cutBtn.click();
+          else if (win.__LIFTING_RUNTIME__?.api?.setCutToolActive) win.__LIFTING_RUNTIME__.api.setCutToolActive(true);
+        } else {
+          win.__SAFELIFT_FAILURE_LAB__?.runScenario?.(act);
+        }
+        win.sceneRenderer?.requestWakeRender?.(4);
       });
       doc.addEventListener('click', (e) => { if (!labPop.contains(e.target) && e.target !== labBtn) closeLab(); });
       doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLab(); });
@@ -172,10 +167,22 @@ export function initContextualControlConsolidator(
 
     const labLbl = doc.querySelector('#btn-top-lab-menu [data-lab-label]');
     if (labLbl) labLbl.textContent = en ? 'Lab & Faults' : 'Thử Nghiệm';
+    const labHdr = doc.querySelector('#sl-lab-popover [data-lab-hdr]');
+    if (labHdr) labHdr.textContent = en ? 'Physics Lab & Fault Scenarios' : 'Thử Nghiệm & Sự Cố Vật Lý';
+    const labMap = {
+      sandbox: en ? '🎲 Random 6-DOF Scenario (Sandbox)' : '🎲 Kịch Bản Ngẫu Nhiên (Sandbox)',
+      cut: en ? '✂ Cable Cutter (Click Sling)' : '✂ Kéo Cắt Cáp (Chạm Dây)',
+      snap_one_leg: en ? '⚡ Snap 1 Sling Under Load' : '⚡ Đứt 1 Cáp Khi Treo Tải',
+      free_fall_drop: en ? '💥 Winch Brake Fail Free-Fall' : '💥 Rơi Tự Do Mất Phanh Tời',
+      jammed_corner_rr: en ? '🔒 Jammed Trailer Lock (RR)' : '🔒 Kẹt 1 Góc Gù Moóc (RR)'
+    };
+    doc.querySelectorAll('#sl-lab-popover [data-lab-act]').forEach((b) => { const t = labMap[b.getAttribute('data-lab-act')]; if (t) b.textContent = t; });
+    const moreTitle = doc.querySelector('#dock-more-popover .dock-more-title');
+    if (moreTitle) moreTitle.textContent = en ? 'Hoist, Slew & Faults' : 'Tời, Cần & Sự Cố';
     const cBtn = doc.getElementById('btn-disp-open-contrast');
     if (cBtn) cBtn.textContent = en ? '🎨 4-Group Colors' : '🎨 Màu 4 Nhóm';
     const gBtn = doc.getElementById('btn-disp-open-gfx');
-    if (gBtn) gBtn.textContent = en ? '✨ Graphics' : '✨ Đồ Họa';
+    if (gBtn) gBtn.textContent = en ? '🌤️ VN Time & Gfx' : '🌤️ Giờ VN & Đồ Họa';
 
     const smartDock = doc.getElementById('sl-smart-rigging-dock');
     if (smartDock) {
@@ -227,10 +234,7 @@ export function initContextualControlConsolidator(
   win.addEventListener('safelift:language-changed', sync);
   const timer = setInterval(sync, 300);
 
-  const api = {
-    sync,
-    destroy: () => { clearInterval(timer); win.removeEventListener('safelift:language-changed', sync); }
-  };
+  const api = { sync, destroy: () => { clearInterval(timer); win.removeEventListener('safelift:language-changed', sync); } };
   win.__SAFELIFT_UI_CONSOLIDATOR__ = api;
   return api;
 }

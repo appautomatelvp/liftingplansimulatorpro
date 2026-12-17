@@ -378,7 +378,13 @@
             const gap = Math.max(0.076, Number(gapM) || 0.076);
             const halfSep = (cL + gap) * 0.5;
             [-1, 1].forEach((sx, idx) => {
+                const prevIso = state.isoCode;
+                state.isoCode = cH > 2.75 ? '25G1' : '22G1';
                 const box = buildCargoMesh('container', cL, cW, cH);
+                state.isoCode = prevIso;
+                if (!box.getObjectByName('ISO_TopTwistlockHoles') && typeof stampIsoTopTwistlockHoles === 'function') {
+                    stampIsoTopTwistlockHoles(box, cL, cW, cH);
+                }
                 box.position.set(sx * halfSep, 0, 0);
                 box.name = idx === 0 ? 'Twin_20ft_A' : 'Twin_20ft_B';
                 box.userData.twinHalf = idx === 0 ? 'A' : 'B';
@@ -405,13 +411,19 @@
             });
             return group;
         }
-        if (typeof window !== 'undefined') window.buildStsTwinTwentyVisual = buildStsTwinTwentyVisual;
+        if (typeof window !== 'undefined') {
+            window.buildStsTwinTwentyVisual = buildStsTwinTwentyVisual;
+            window.rebuildCargoAndRig = rebuildCargoAndRig;
+        }
 
         // Visual cache for instant model switching (0ms stutter, eliminates geometry churn)
         const cargoMeshCache = new Map();
         const MAX_CARGO_CACHE_SIZE = 6;
 
         function rebuildCargoAndRig(resetSymmetricLugs = false) {
+            if (typeof GFX !== 'undefined' && GFX.SessionModules?.sanitizeStateOnCargoRebuild) {
+                GFX.SessionModules.sanitizeStateOnCargoRebuild({ state, resetSymmetricLugs, activeCargoVisual });
+            }
             const { cargoType, L, W, H, hwType, cogX, cogY, cogZ } = state;
             if (typeof ensureCargoPortAsset === 'function') ensureCargoPortAsset(cargoType);
             const twinLift = !!(state.stsTwinLift && state.beamType === 'container_spreader');
@@ -425,7 +437,7 @@
                 || cargoType === 'platform' || cargoType === 'platform20')
                 ? `|${state.oogHasCargo ? 1 : 0}|${state.oogTarp ? 1 : 0}|${(state.oogOh || 0).toFixed(2)}|${(state.oogOwL || 0).toFixed(2)}|${(state.oogOwR || 0).toFixed(2)}|${(state.oogOlF || 0).toFixed(2)}|${(state.oogOlR || 0).toFixed(2)}|${(state.oogCargoL || 0).toFixed(2)}|${(state.oogCargoW || 0).toFixed(2)}|${(state.oogCargoH || 0).toFixed(2)}`
                 : '';
-            // Include custom OBJ readiness so late-loaded prototypes (e.g. bus.obj / Realistic V2) force a visual rebuild
+            // Include custom OBJ readiness so late-loaded prototypes force a visual rebuild
             const hasOwnCad = !!(customCargoMeshes && customCargoMeshes[cargoType]);
             const has40Cad = !!(customCargoMeshes && (customCargoMeshes['iso40'] || customCargoMeshes['container_40ft_glb']));
             const has22g1 = !!(customCargoMeshes && customCargoMeshes['container_22g1']);
@@ -448,6 +460,7 @@
                 if (cargoMeshCache.has(meshKey)) {
                     // Instantaneous switch from memory cache (0ms lag, no geometry churn)
                     activeCargoVisual = cargoMeshCache.get(meshKey);
+                    if (typeof GFX !== 'undefined' && GFX.SessionModules?.healCachedCargoVisual) GFX.SessionModules.healCachedCargoVisual(activeCargoVisual);
                     cargoRootGroup.add(activeCargoVisual);
                     cargoMeshCache.delete(meshKey);
                     cargoMeshCache.set(meshKey, activeCargoVisual);

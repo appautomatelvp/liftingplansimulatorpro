@@ -1,11 +1,10 @@
 ---
-description: AI Starter Kit Pro V8.2 - Con trỏ gọn tới AGENTS.md (tránh nạp trùng 2 bộ luật trên Cursor)
+description: AI Starter Kit Pro V9.9 — Con trỏ luật cho Cursor ở dự án Thuần-Plugin
 alwaysApply: true
 ---
-# CURSOR WORKSPACE POINTER (V8.2)
+# CURSOR POINTER (THUẦN-PLUGIN)
 
-Dự án dùng **1 nguồn luật duy nhất** để không nạp trùng 2 lần và giữ Cursor chạy nhanh:
-
-1. **Luật lõi, 3 Luồng Tốc Độ & Bộ định tuyến V8.2:** Đọc và tuân thủ đầy đủ [AGENTS.md](../../AGENTS.md) ở thư mục gốc.
-2. **Luật chuyên ngành riêng của dự án (nếu có):** Đặt trong `.agents/rules/` hoặc `.cursor/rules/project_*.mdc`.
-3. **Chọn đúng Luồng Tốc Độ:** Hỏi đáp / Việc nhỏ đi luồng nhanh (không đọc thừa 6 file nhớ); Việc lớn / ghép Canvas mới chạy đủ bộ kiểm chứng.
+1. **Luật lõi:** `.cursor/rules/kit_core.mdc` (tự nạp mọi lượt). `AGENTS.md` ở gốc chỉ là con trỏ cho Antigravity.
+2. **Lệnh @ / câu tiếng Việt:** Cursor tự chọn file `.cursor/rules/<lệnh>.mdc` khớp mô tả (`@ui`, `@data`, `@test`, `@debug`...). Nội dung chuyên đề đã gộp sẵn trong từng file.
+3. **Script:** Chạy bằng PowerShell tại `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\<tên>.ps1"` (đứng ở gốc dự án). KHÔNG tìm `scripts/auto_*.ps1` hay `auto_kit/*.md` trong dự án (đã gỡ, dùng chung kho Plugin).
+4. **Bộ nhớ riêng:** `STATE.md` (`[LOCKED]`), `.agents/rules/`, `auto_memory/` (`HANDOFF`, `CONTEXT`, `PLAN`, `MAP` — dự án lớn đọc Tầng 1 trước, `GOLDEN_CASES`).

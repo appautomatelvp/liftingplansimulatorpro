@@ -33,8 +33,8 @@
 .section-title,
 #dock-hud .uppercase,
 #top-bar .uppercase {
-  font-family: 'Barlow Condensed', 'Inter', sans-serif;
-  letter-spacing: 0.055em;
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  letter-spacing: 0.045em;
 }
 
 /* Matte Charcoal Surfaces (replacing neon cyan glow, preserving all geometry/positions) */

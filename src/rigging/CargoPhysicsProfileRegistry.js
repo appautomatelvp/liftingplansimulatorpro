@@ -83,8 +83,8 @@ export function computeCargoTrueBounds(cargoType, state = {}) {
     }
     shapeKind = 'compound';
   } else if (t === 'car') {
-    topY = halfH + 0.05; // Roof HVAC pods
-    maxHalfZ = Math.max(halfW, W * 0.53);
+    topY = halfH; // Strictly bounded within [±L/2, ±H/2, ±W/2] matching bus.obj & solid box collider
+    maxHalfZ = halfW;
   } else if (TANK_CARGOS.has(t)) {
     shapeKind = 'box'; // Rectangular ISO tank frame — NEVER rolls as cylinder
   }
@@ -210,25 +210,15 @@ export function buildCargoCompoundSubParts(cargoType, state = {}) {
     return parts;
   }
 
-  return [{ kind: 'box', cx: 0, cy: 0, cz: 0, hx: halfL, hy: b.topY, hz: halfW }];
+  return [{ kind: 'box', cx: 0, cy: (b.topY - halfH) * 0.5, cz: 0, hx: halfL, hy: (b.topY + halfH) * 0.5, hz: halfW }];
 }
 
-/** Keeps ground-seated pipe cradles anchored on the quay when the pipe lifts off. */
-export function syncStayOnGroundCradles(THREE, activeCargoVisual, cargoRootGroup, phy, state, groundY = 0) {
-  if (!activeCargoVisual || !cargoRootGroup || !phy?.cargoPos || !phy?.cargoQuat) return;
-  const cradle = activeCargoVisual.userData?._groundCradleGroup || activeCargoVisual.getObjectByName?.('PipeGroundCradles');
+/** Keeps pipe saddle skids locked 1:1 to `pipe_cradle_base` collider on `cargo` (0mm Collider↔Mesh mismatch). */
+export function syncStayOnGroundCradles(_THREE, activeCargoVisual) {
+  const cradle = activeCargoVisual?.userData?._groundCradleGroup || activeCargoVisual?.getObjectByName?.('PipeGroundCradles');
   if (!cradle) return;
   activeCargoVisual.userData._groundCradleGroup = cradle;
-  const isTransport = Boolean(state?.transportMode && state.transportMode !== 'none');
-  const dunnageH = Number(state?.dunnageH || state?.jobsite?.dunnageH) || 0.15;
-  const seatY = isTransport
-    ? Math.max(groundY, Number(state?.transportSupportY) || 0, Number(phy?._v80SupportY) || 0)
-    : Math.max(groundY, Number(phy?._v80SupportY) || 0, 0.004 + dunnageH + 0.004);
-  const restY = seatY + (Number(state?.H) || 2.2) * 0.5;
-  const invQ = phy.cargoQuat.clone().invert();
-  const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((Number(state?.cargoYawDeg) || 0) * Math.PI) / 180);
-  const targetW = new THREE.Vector3(0, restY, 0);
-  cradle.position.copy(targetW.sub(phy.cargoPos).applyQuaternion(invQ));
-  cradle.quaternion.copy(invQ).multiply(yawQ);
+  cradle.position.set(0, 0, 0);
+  cradle.quaternion.identity();
 }
 

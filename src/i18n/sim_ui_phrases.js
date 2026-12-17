@@ -71,9 +71,9 @@ export const EXTRA_UI_EN = {
   'Chủng loại dây cẩu:': 'Sling type:',
   '⛓️ Xích cẩu (Alloy Chain · G80/G100/G120)': '⛓️ Alloy Chain Sling (G80/G100/G120)',
   '🔩 Cáp thép (Wire Rope · IWRC/FC)': '🔩 Steel Wire Rope (IWRC/FC)',
-  '🎗️ Cáp bẹ dẹt (Webbing · EN 1492-1)': '🎗️ Flat Webbing Sling (EN 1492-1)',
-  '⭕ Cáp vải tròn (Round · EN 1492-2)': '⭕ Round Sling (EN 1492-2)',
-  '🔄 Cáp vòng kín (Grommet IMCA)': '🔄 Endless Grommet (IMCA)',
+  '🎗️ Cáp bẹ dẹt (Webbing · Mã màu tham chiếu)': '🎗️ Flat Webbing Sling (Color-Coded)',
+  '⭕ Cáp vải tròn (Round · Lõi chịu lực)': '⭕ Round Sling (Core-Loop)',
+  '🔄 Cáp vòng kín (Grommet)': '🔄 Endless Grommet',
   'Cấp bền / Tiêu chuẩn:': 'Grade / Standard:',
   'Grade 100 · Siêu cường (+25% WLL)': 'Grade 100 · High Tensile (+25% WLL)',
   'Grade 120 · Cường lực (+50% WLL)': 'Grade 120 · Ultra Tensile (+50% WLL)',
@@ -165,7 +165,14 @@ export const EXTRA_UI_EN = {
   'Vật lý 3D': 'Unified 3D',
   'Vật lý Rapier3D': 'Unified 3D',
   'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM va chạm rắn toàn phần + Trọng lực tuyệt đối)': 'Toggle Unified Physics Mode (Rapier3D WASM full solid collision + strict gravity)',
-  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)'
+  'Bật/tắt chế độ Unified Physics Engine (Rapier3D WASM đa vật thể + Cáp XPBD 2 chiều + Khớp dễ gãy)': 'Toggle Unified Physics Mode (Rapier3D WASM multibody + Two-Way XPBD + Breakable Joints)',
+  'Hướng Dẫn Sử Dụng': 'User Guide & Reference',
+  'Thống Kê Truy Cập': 'Visit Analytics',
+  'Thống kê lượt truy cập (Zero-PII)': 'Anonymous Visit Analytics (Zero-PII)',
+  'Áp dụng quy cách này cho toàn bộ cáp nhánh LP': 'Apply this spec to all lower leg slings',
+  'Áp dụng quy cách này cho toàn bộ cáp treo trên': 'Apply this spec to all upper bridle slings',
+  'Áp dụng quy cách này cho toàn bộ cáp trung gian': 'Apply this spec to all middle hanger slings',
+  'Áp dụng quy cách này cho toàn bộ ma ní': 'Apply this spec to all shackles'
 };
 
 const BADGE_PAIRS = [

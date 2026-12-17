@@ -101,9 +101,9 @@ export function buildWorld(deps) {
   }
 
   const prevGeo = floorMesh.geometry;
-  floorMesh.geometry = createCircularGroundGeometry(560, state.groundId, deps);
+  floorMesh.geometry = createCircularGroundGeometry(960, state.groundId, deps);
   if (GFX && GFX.applyGroundHorizonFade) {
-    GFX.applyGroundHorizonFade(floorMesh.material, 130, 490);
+    GFX.applyGroundHorizonFade(floorMesh.material, 420, 920);
   }
   floorMesh.rotation.x = 0;
   prevGeo.dispose();
@@ -115,22 +115,68 @@ export function buildWorld(deps) {
   }
   gridHelper.visible = state.groundId === 'flat';
 
+  const activePresetId = envManager?.currentPresetId || targetPreset;
+  if (typeof window !== 'undefined' && GFX?.syncPortQuayGeologyStyle && floorMesh.material?.userData?.isPortQuayPbr) {
+    GFX.syncPortQuayGeologyStyle(floorMesh.material, {
+      soilType: state.cargoSoilType || 'concrete',
+      groundId: state.groundId || 'flat',
+      rainMmH: state.weather?.rainMmH || 0
+    });
+  }
+  if (typeof window !== 'undefined' && GFX?.createPortJobsitePerimeterProps && scene) {
+    if (!window._portJobsitePerimeterProps) {
+      window._portJobsitePerimeterProps = GFX.createPortJobsitePerimeterProps(THREE);
+      scene.add(window._portJobsitePerimeterProps.group);
+    }
+    window._portJobsitePerimeterProps.syncVisibility({
+      presetId: activePresetId,
+      sceneId: state.sceneId,
+      is2dCad: Boolean(deps.camera?.isOrthographicCamera),
+      groundId: state.groundId || 'flat'
+    });
+  }
+  if (typeof window !== 'undefined' && GFX?.createPortLivingEnvironmentRig && scene) {
+    if (!window._portLivingEnvironmentRig) {
+      window._portLivingEnvironmentRig = GFX.createPortLivingEnvironmentRig(THREE);
+      scene.add(window._portLivingEnvironmentRig.group);
+    }
+    window._portLivingEnvironmentRig.syncVisibility({
+      presetId: activePresetId,
+      sceneId: state.sceneId,
+      is2dCad: Boolean(deps.camera?.isOrthographicCamera),
+      groundId: state.groundId || 'flat'
+    });
+  }
+  if (typeof window !== 'undefined' && GFX?.createPortQuayWaterfrontRig && scene) {
+    if (!window._portQuayWaterfrontRig) {
+      window._portQuayWaterfrontRig = GFX.createPortQuayWaterfrontRig(THREE);
+      scene.add(window._portQuayWaterfrontRig.group);
+    }
+    window._quayFloorMaterial = floorMesh?.material || window._quayFloorMaterial || null;
+    window._portQuayWaterfrontRig.syncVisibility({
+      presetId: activePresetId, sceneId: state.sceneId, is2dCad: Boolean(deps.camera?.isOrthographicCamera),
+      groundId: state.groundId || 'flat', floorMaterial: window._quayFloorMaterial
+    });
+    window._portQuayWaterfrontRig.update?.(0, { envManager: deps.envManager || null, scene });
+  }
+
   // Clear any previous dressing — keep ONLY flat-ground CAD engineering reference lines (zero buildings/ships/containers!)
   while (envDressing.children.length) envDressing.remove(envDressing.children[0]);
 
   if (state.groundId === 'flat') {
-    const ringColor = isPrintSheet ? 0x64748b : 0x38bdf8;
+    const ringColor = isPrintSheet ? 0x64748b : 0x64748b;
     const axisColor = isPrintSheet ? 0x94a3b8 : 0x475569;
 
-    // Concentric Working-Radius Gauge Circles on Testbed Floor (R = 6m, 10m, 14m, 18m)
+    // Subtle Working-Radius Gauge Circles on Testbed Floor (R = 6m, 10m, 14m, 18m)
+    const ringAlphaMajor = isPrintSheet ? 0.30 : 0.045;
+    const ringAlphaMinor = isPrintSheet ? 0.18 : 0.028;
+    const axisAlpha = isPrintSheet ? 0.38 : 0.055;
     [6.0, 10.0, 14.0, 18.0].forEach((r, idx) => {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(r - 0.025, r + 0.025, 96),
         new THREE.MeshBasicMaterial({
-          color: ringColor,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: idx === 1 ? 0.30 : 0.16
+          color: ringColor, side: THREE.DoubleSide, transparent: true,
+          opacity: idx === 1 ? ringAlphaMajor : ringAlphaMinor
         })
       );
       ring.rotation.x = -Math.PI / 2;
@@ -142,7 +188,7 @@ export function buildWorld(deps) {
     // Clean X & Z Engineering Centerlines through Load Datum (0, 0, 0)
     const xAxisLine = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 0.03),
-      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: axisAlpha, side: THREE.DoubleSide })
     );
     xAxisLine.rotation.x = -Math.PI / 2;
     xAxisLine.position.set(0, 0.009, 0);
@@ -150,7 +196,7 @@ export function buildWorld(deps) {
 
     const zAxisLine = new THREE.Mesh(
       new THREE.PlaneGeometry(0.03, 40),
-      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: axisColor, transparent: true, opacity: axisAlpha, side: THREE.DoubleSide })
     );
     zAxisLine.rotation.x = -Math.PI / 2;
     zAxisLine.position.set(0, 0.009, 0);

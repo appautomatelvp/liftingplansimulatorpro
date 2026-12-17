@@ -1,7 +1,31 @@
 ---
-description: Quy trình 2 chiều gửi đề xuất cải tiến ngược về AI Starter Kit Pro hoặc duyệt gộp từ dự án lẻ về Kit
+description: Vòng lặp tiến hóa 2 chiều dự án lẻ ⇄ AI Starter Kit Pro & Plugin toàn cục — ghi phiếu kit_proposals.md ở dự án, hoặc thu hoạch (@thu-hoach) & phát hành Plugin tại kho Kit. Dùng khi founder gõ @sync-kit, @thu-hoach, 'ghi đề xuất về Kit' hoặc 'đồng bộ về Kit'.
 alwaysApply: false
 ---
-Founder gọi vòng lặp tiến hóa 2 chiều của AI Starter Kit Pro. Đọc `auto_kit/KIT_EVOLUTION_LOOP.md`:
-- Nếu đang ở **dự án lẻ**: phân tách cải tiến riêng (`.agents/rules/`) vs cải tiến dùng chung → ghi đề xuất sạch vào `auto_memory/kit_proposals.md` (commit tự đẩy sang `_second_brain/03_KIT_PROPOSALS/`), hoặc chạy `./scripts/auto_export_kit_sync.ps1`.
-- Nếu đang ở **kho AI START KIT PRO**: đọc `_second_brain/03_KIT_PROPOSALS/` và `_KIT_INBOX_DIFF/` → báo Founder lọc gộp cái hay vào Kit rồi chạy `./scripts/manual_test_kit.ps1`.
+Founder gọi vòng lặp tiến hóa 2 chiều của AI Starter Kit Pro (`chuyên đề `KIT_EVOLUTION_LOOP.md` (đã gộp sẵn ngay bên dưới)`):
+- **Đang ở dự án lẻ:** Tách rõ luật riêng dự án (`.agents/rules/`) với cải tiến dùng chung → ghi phiếu sạch (0 tên riêng/email, kèm diff) vào `auto_memory/kit_proposals.md` (khi `git commit` sẽ tự đẩy về `_second_brain/03_KIT_PROPOSALS/`).
+- **Đang ở kho `AI START KIT PRO` (`@thu-hoach` / `@sync-kit`):** Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\manual_thu_hoach.ps1" -ProjectsParentDir "D:\APP PROJECT\PHUONG PROJECT"` → đọc `_KIT_INBOX_DIFF/THU_HOACH_YYYYMMDD.md` trình bảng cho Founder chọn `ĐỒNG Ý` → gộp gọn vào Kit → chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\manual_phat_hanh.ps1"` (test 100% PASS mới phát hành Plugin) → dời phiếu sang `03_KIT_PROPOSALS/_applied/`.
+
+---
+<!-- Chuyên đề gộp sẵn: KIT_EVOLUTION_LOOP.md -->
+# KIT EVOLUTION LOOP — VÒNG LẶP TIẾN HÓA 2 CHIỀU QUA PLUGIN (V9.0)
+
+> **Triết lý "Xưởng & Hàng đã kiểm":** Kho `AI START KIT PRO` là **Xưởng**; Plugin toàn cục `ai-starter-kit` là **Hàng đã kiểm 100% PASS**. Phát hành 1 lần là toàn bộ ~20 dự án trên Antigravity nhận luật, skill và script mới ngay lập tức mà không cần rải copy thủ công.
+
+## 1. Phân tầng Chung vs Riêng
+- **Lớp Kit Dùng Chung (Toàn cục từ Plugin `ai-starter-kit`):** Luật lõi `AGENTS.md <= 8 KB`, toàn bộ Skills (đã gộp sẵn chuyên đề `auto_kit/`), bộ `scripts/` và `templates/`.
+- **Lớp Riêng Từng Dự Án (Bất khả xâm phạm):** `.agents/rules/*.md` (luật riêng dự án), `auto_memory/*`, `STATE.md`, và toàn bộ mã nguồn `src/`. **Không bao giờ** đẩy ngược phần đặc thù riêng lên Kit chung.
+
+## 2. Chiều về: Dự án lẻ ──> Kho Kit (`kit_proposals.md` & `@thu-hoach`)
+1. **Tại dự án lẻ:** Khi AI giải quyết được một cải tiến quy trình/mẫu code dùng chung được cho nhiều dự án, AI tự ghi 1 phiếu gọn (đã bỏ sạch tên dự án, email, domain riêng, kèm đoạn code/diff) vào `auto_memory/kit_proposals.md`. Khi `git commit`, hook `post-commit` tự đẩy phiếu về `_second_brain/03_KIT_PROPOSALS/` rồi dọn sạch hòm.
+2. **Tại kho `AI START KIT PRO` (`@thu-hoach`):** Chạy 1 lệnh gom cả phiếu đề xuất lẫn các file Kit bị sửa trực tiếp ở dự án lẻ:
+   ```powershell
+   & "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\manual_thu_hoach.ps1" -ProjectsParentDir "D:\APP PROJECT\PHUONG PROJECT"
+   ```
+   Script chỉ đọc và xuất bảng tổng hợp `_KIT_INBOX_DIFF/THU_HOACH_YYYYMMDD.md`.
+
+## 3. Duyệt 1 cửa & Phát hành ra toàn bộ dự án (`manual_phat_hanh.ps1`)
+1. AI mở `THU_HOACH_YYYYMMDD.md`, trình bảng phân loại **Nên gộp (dùng chung)** vs **Bỏ qua (đặc thù dự án)**.
+2. Founder chốt **`ĐỒNG Ý`** mục nào → AI gộp tinh gọn vào kho Kit (giữ `AGENTS.md <= 8 KB`).
+3. Chạy `& "$env:USERPROFILE\.gemini\config\plugins\ai-starter-kit\scripts\manual_phat_hanh.ps1"`: tự chạy `manual_test_kit.ps1` (nếu 1 bài FAIL sẽ chặn đứng không cho phát hành); khi 100% PASS mới cập nhật Plugin `ai-starter-kit` cho mọi dự án.
+4. Dời các phiếu đã xử lý sang `_second_brain/03_KIT_PROPOSALS/_applied/`.

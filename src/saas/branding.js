@@ -15,7 +15,8 @@ export const BRAND = {
     vi: 'Phần mềm mô phỏng phương án nâng hạ chuyên nghiệp'
   },
   domain: 'safelift3d.com',
-  versionLabel: 'V3.0',
+  versionLabel: 'V9.9',
+  versionNumber: '9.9.0',
   standardsLine: 'Below-the-Hook 3D · Engineering Reference Calculation'
 };
 

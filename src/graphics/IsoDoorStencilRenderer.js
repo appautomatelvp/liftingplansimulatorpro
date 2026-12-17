@@ -1,10 +1,24 @@
 // @purpose: Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (lề phải >=55mm chống cắt Check Digit, WCAG 2.1)
 import { buildFullIso6346Profile } from '../core/Iso6346Decoder.js';
+import { hasRearDoorsForStencils, isHighCubeEligibleIsoSpec, hasEnclosedCubicCapacity } from '../core/IsoMarkingEligibilityPolicy.js';
 import { measureDoorPivotHardware, computeIsoDoorBayLayout } from './IsoDoorGeometryLayout.js';
 
 export { measureDoorPivotHardware, computeIsoDoorBayLayout };
 const DOOR_STENCIL_TAG = 'Iso6346DoorStencilMesh';
+const MAX_DOOR_STENCIL_CACHE = 16;
+const _doorStencilTexCache = new Map();
 export const CHECK_DIGIT_RIGHT_MARGIN_M = 0.056; // >= 55 mm guaranteed clearance before right door gasket!
+
+function touchDoorStencilCache(key, tex) {
+  _doorStencilTexCache.delete(key);
+  _doorStencilTexCache.set(key, tex);
+  while (_doorStencilTexCache.size > MAX_DOOR_STENCIL_CACHE) {
+    const oldestKey = _doorStencilTexCache.keys().next().value;
+    const oldestTex = _doorStencilTexCache.get(oldestKey);
+    _doorStencilTexCache.delete(oldestKey);
+    oldestTex?.dispose?.();
+  }
+}
 
 function pickContrastInk(hexColor) {
   const hex = String(hexColor || '#1e40af').replace('#', '');
@@ -36,8 +50,16 @@ export function computeBayR2SerialBoxMetrics({ bayR2, leafW = 1.079, canvasW = 1
   };
 }
 
-function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }) {
+function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE }) {
   if (typeof document === 'undefined') return null;
+  const aniso = Math.min(16, maxAnisotropy || 16);
+  const fullId = profile?.id?.fullCode || `${profile?.id?.prefix4 || ''}${profile?.id?.serialNumber || ''}${profile?.id?.checkDigit ?? ''}`;
+  const cacheKey = `${side}|${fullId}|${profile?.sizeType?.isoCode || ''}|${ink}|${layout?.isHighCube ? 1 : 0}|${aniso}`;
+  const cached = _doorStencilTexCache.get(cacheKey);
+  if (cached) {
+    touchDoorStencilCache(cacheKey, cached);
+    return cached;
+  }
   const W = 1024, H = 2048;
   const cvs = document.createElement('canvas');
   cvs.width = W; cvs.height = H;
@@ -83,7 +105,7 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
     const h50 = Math.round(0.044 * pxPerM);
 
     ctx.textAlign = 'right';
-    ctx.font = `900 ${h100}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${h100}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     ctx.fillText(profile.id.prefix4, r1RightU - 10, yToV(idY));
 
     // Auto-fit 6-digit serial + [Check Digit] strictly inside Bay R2 keeping >=55mm right gasket margin!
@@ -92,14 +114,14 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
     let fontPx = Math.round(h100 * 0.84);
     let boxW = Math.round(0.062 * pxPerM);
     const gapPx = 10;
-    ctx.font = `900 ${fontPx}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${fontPx}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     let sw = ctx.measureText(serialTxt).width;
     const maxSpan = Math.max(100, r2m.r2RightU - sU);
     if (sw + gapPx + boxW > maxSpan) {
       const ratio = maxSpan / (sw + gapPx + boxW);
       fontPx = Math.max(28, Math.floor(fontPx * ratio));
       boxW = Math.max(36, Math.floor(boxW * ratio));
-      ctx.font = `900 ${fontPx}px "Consolas", "Arial Narrow", monospace`;
+      ctx.font = `900 ${fontPx}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
       sw = ctx.measureText(serialTxt).width;
     }
     ctx.textAlign = 'left';
@@ -111,21 +133,22 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
     ctx.fillText(String(profile.id.checkDigit), boxX + boxW * 0.5, yToV(idY) + 2);
 
     ctx.textAlign = 'left';
-    ctx.font = `900 ${Math.round(h100 * 0.94)}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${Math.round(h100 * 0.94)}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     ctx.fillText(profile.sizeType.isoCode, sU, yToV(sizeY));
 
+    const showCube = hasEnclosedCubicCapacity(profile.spec);
     const rows = [
       ['MAX. GROSS', `${fmtNum(profile.ratings.maxGrossKg)} KG`, `${fmtNum(profile.ratings.maxGrossLb)} LB`],
       ['TARE', `${fmtNum(profile.ratings.tareKg)} KG`, `${fmtNum(profile.ratings.tareLb)} LB`],
       ['PAYLOAD', `${fmtNum(profile.ratings.payloadKg)} KG`, `${fmtNum(profile.ratings.payloadLb)} LB`],
-      ['CU. CAP.', `${profile.ratings.cubeM3.toFixed(1)} CU.M`, `${fmtNum(profile.ratings.cubeFt3)} CU.FT`]
+      ['CU. CAP.', showCube ? `${profile.ratings.cubeM3.toFixed(1)} CU.M` : '—', showCube ? `${fmtNum(profile.ratings.cubeFt3)} CU.FT` : '']
     ];
     rows.forEach(([lbl, v1, v2], idx) => {
       const yRow = hw.maxY - 0.72 - idx * 0.165;
       ctx.textAlign = 'left';
       ctx.font = `800 ${h50}px "Segoe UI", Arial, sans-serif`;
       ctx.fillText(lbl, r1LeftU + 12, yToV(yRow));
-      ctx.font = `800 ${Math.round(h50 * 0.90)}px "Consolas", Arial, monospace`;
+      ctx.font = `800 ${Math.round(h50 * 0.90)}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
       ctx.fillText(v1, sU, yToV(yRow + 0.028));
       ctx.fillText(v2, sU, yToV(yRow - 0.032));
     });
@@ -150,13 +173,18 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 4, THREE }
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(8, maxAnisotropy || 4);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = aniso;
   tex.needsUpdate = true;
+  tex.userData = { ...(tex.userData || {}), isCachedDoorStencil: true };
+  touchDoorStencilCache(cacheKey, tex);
   return tex;
 }
 
 export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e40af', containerId = null, maxAnisotropy = 4 } = {}) {
-  if (!THREE || !surfaceRoot || !spec) return null;
+  if (!THREE || !surfaceRoot || !spec || !hasRearDoorsForStencils(spec)) return null;
   let doorLeft = null, doorRight = null;
   surfaceRoot.traverse((o) => {
     if (!doorLeft && /door_left_pivot/i.test(o.name || '')) doorLeft = o;
@@ -166,13 +194,18 @@ export function applyIsoDoorStencils({ THREE, surfaceRoot, spec, paintHex = '#1e
 
   [doorLeft, doorRight].forEach((d) => {
     const old = d.getObjectByName(DOOR_STENCIL_TAG);
-    if (old) { d.remove(old); old.geometry?.dispose?.(); old.material?.map?.dispose?.(); old.material?.dispose?.(); }
+    if (old) {
+      d.remove(old);
+      old.geometry?.dispose?.();
+      if (old.material?.map && !old.material.map.userData?.isCachedDoorStencil) old.material.map.dispose?.();
+      old.material?.dispose?.();
+    }
   });
 
   const leftHw = measureDoorPivotHardware(THREE, doorLeft, true);
   const rightHw = measureDoorPivotHardware(THREE, doorRight, false);
   const profile = buildFullIso6346Profile({ isoCode: spec.isoCode, containerId, spec });
-  const layout = computeIsoDoorBayLayout({ leftHw, rightHw, isHighCube: profile.sizeType.isHighCube });
+  const layout = computeIsoDoorBayLayout({ leftHw, rightHw, isHighCube: isHighCubeEligibleIsoSpec(spec) });
   layout.checkDigitRightMarginM = computeBayR2SerialBoxMetrics({ bayR2: layout.bayR2 }).rightMarginM;
   const ink = pickContrastInk(paintHex);
 
