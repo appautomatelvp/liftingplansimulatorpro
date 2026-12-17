@@ -28,8 +28,8 @@ export function syncCutToolButton(rt, deps) {
     const status = document.getElementById('sim-status-text');
     if (on && status) {
         status.textContent = L(
-            'Scissors ON — move near a rope/chain (it flashes red), then click to cut. Esc to cancel.',
-            'Kéo cắt BẬT — đưa gần cáp/xích (đoạn đó nháy đỏ), rồi bấm để cắt. Esc để tắt.'
+            'Scissors ON — move near a rope/chain (it flashes red), then click to cut. Right-click or Esc to cancel.',
+            'Kéo cắt BẬT — đưa gần cáp/xích (đoạn đó nháy đỏ), rồi bấm để cắt. Chuột phải hoặc Esc để tắt.'
         );
     }
 }

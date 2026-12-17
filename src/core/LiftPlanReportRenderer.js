@@ -44,6 +44,7 @@ export function renderComprehensiveLiftPlanHTML(planModel, screenshotInput = nul
   const lang = options.lang || planModel.lang || 'vi';
   const vi = lang === 'vi';
   const audit = planModel.evaluateCompliance();
+  const norm = typeof planModel.getNormalizedData === 'function' ? planModel.getNormalizedData() : null;
   const branding = buildPdfBrandingChrome({ ...options, lang });
   const jsaRiskPageHtml = renderRiskAssessmentSectionHTML(planModel, branding);
   const views = normalizeViews(screenshotInput);
@@ -58,7 +59,8 @@ export function renderComprehensiveLiftPlanHTML(planModel, screenshotInput = nul
   }).join('');
 
   const riskRows = planModel.riskAssessment.map((r) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;">${r.hazard}</td><td style="padding:7px 10px;font-weight:bold;color:${r.probability === 'HIGH' ? '#ef4444' : '#f59e0b'}">${r.probability}</td><td style="padding:7px 10px;font-weight:bold;color:${r.severity === 'CRITICAL' ? '#ef4444' : '#f59e0b'}">${r.severity}</td><td style="padding:7px 10px;">${r.mitigation}</td></tr>`).join('');
-  const stepRows = planModel.sequenceSteps.map((s) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;font-weight:bold;text-align:center;">${s.stepNumber}</td><td style="padding:7px 10px;font-weight:600;">${s.name}</td><td style="padding:7px 10px;">${s.description}</td></tr>`).join('');
+  const steps = norm?.sequenceSteps?.length ? norm.sequenceSteps : planModel.sequenceSteps;
+  const stepRows = steps.map((s) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:7px 10px;font-weight:bold;text-align:center;">${s.stepNumber}</td><td style="padding:7px 10px;font-weight:600;">${s.name}</td><td style="padding:7px 10px;">${s.description}</td></tr>`).join('');
 
   return `<!DOCTYPE html>
 <html lang="${vi ? 'vi' : 'en'}">

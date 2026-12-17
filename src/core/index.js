@@ -166,6 +166,8 @@ export {
     resamplePolylinePreservingKinksSI
 } from './ConvexEdgeCableDeflectionSolver.js';
 
+export { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
+
 // International Standards & Engineering Rule Engine
 export * as Standards from './standards/index.js';
 export {

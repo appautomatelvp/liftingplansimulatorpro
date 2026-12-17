@@ -89,8 +89,16 @@ export function initCompactHudController(doc = typeof document !== 'undefined' ?
     if (moreOpen) positionMorePopover();
   };
 
+  const onMorePopClick = (ev) => {
+    const btn = ev?.target?.closest?.('button');
+    if (!btn || !moreOpen) return;
+    if (btn.matches('.btn-step-hoist, #btn-slew-left, #btn-slew-right, [data-fine-step]')) return;
+    queueMicrotask(() => setMoreOpen(false));
+  };
+
   if (hudBtn) hudBtn.addEventListener('click', onHudClick);
   if (moreBtn) moreBtn.addEventListener('click', onMoreClick);
+  morePopover?.addEventListener?.('click', onMorePopClick);
   doc.addEventListener?.('click', onDocClick);
   doc.addEventListener?.('keydown', onKeyDown);
   win?.addEventListener?.('resize', onResize);
@@ -107,6 +115,7 @@ export function initCompactHudController(doc = typeof document !== 'undefined' ?
     destroy() {
       if (hudBtn) hudBtn.removeEventListener('click', onHudClick);
       if (moreBtn) moreBtn.removeEventListener('click', onMoreClick);
+      morePopover?.removeEventListener?.('click', onMorePopClick);
       doc.removeEventListener?.('click', onDocClick);
       doc.removeEventListener?.('keydown', onKeyDown);
       win?.removeEventListener?.('resize', onResize);
@@ -116,5 +125,6 @@ export function initCompactHudController(doc = typeof document !== 'undefined' ?
   };
 
   doc[BOUND_KEY] = api;
+  if (win) win.__SAFELIFT_COMPACT_HUD__ = api;
   return api;
 }

@@ -8,6 +8,7 @@
 import { EngineeringEngine } from './EngineeringEngine.js';
 import { renderDisclaimerHtml } from './EngineeringDisclaimer.js';
 import { renderComprehensiveLiftPlanHTML } from './LiftPlanReportRenderer.js';
+import { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
 
 export class LiftPlanModel {
     constructor(customData = {}) {
@@ -31,8 +32,8 @@ export class LiftPlanModel {
 
         // 2. ENVIRONMENTAL & SITE SOIL CONDITIONS
         this.environment = {
-            windSpeedMps: customData.windSpeedMps || 6.5,
-            maxWindLimitMps: customData.maxWindLimitMps || 12.0, // Reference wind speed limit
+            windSpeedMps: customData.windSpeedMps ?? 3.5,
+            maxWindLimitMps: Math.min(12.0, customData.maxWindLimitMps || 12.0), // Reference wind speed limit
             temperatureC: customData.temperatureC || 28,
             seaStateBeaufort: customData.seaStateBeaufort || 2,
             groundCondition: customData.groundCondition || 'Reinforced Concrete Apron',
@@ -120,7 +121,7 @@ export class LiftPlanModel {
                 hazard: 'Sudden dynamic snatch load from rapid hoisting or wave action (ship unmooring)',
                 probability: 'LOW',
                 severity: 'HIGH',
-                mitigation: 'Apply ISO 8686 DAF 1.15; winch controller employs smooth torque-ramping motor curve.'
+                mitigation: 'Apply engineering DAF 1.15; winch controller employs smooth torque-ramping motor curve.'
             },
             {
                 hazard: 'High wind gusts exceeding operational threshold during STS boom transit',
@@ -195,54 +196,34 @@ export class LiftPlanModel {
         this.liveRigging = customData.liveRiggingData || null;
     }
 
+    getNormalizedData(liveState = null, livePhy = null) {
+        return normalizeLiftPlanData(this, liveState, livePhy);
+    }
+
     /**
      * Executes analytical engineering verification across all criteria.
      * @returns {Object} Complete compliance report with green/yellow/red flags
      */
     evaluateCompliance() {
         const lc = this.liveContext || {};
+        const norm = this.getNormalizedData();
         const planForEngine = {
             cargo: {
-                id: this.cargo.id,
-                cargoType: lc.cargoType,
-                isoCode: lc.isoCode,
-                tareKg: lc.tareWeightKg || this.cargo.tareWeightKg,
-                oogHasCargo: lc.oogEnabled,
-                cargoInteriorMode: lc.cargoInteriorMode,
-                massKg: this.cargo.grossWeightKg,
-                dimensions: {
-                    x: this.cargo.dimensionsM.length,
-                    y: this.cargo.dimensionsM.height,
-                    z: this.cargo.dimensionsM.width
-                },
+                id: this.cargo.id, cargoType: lc.cargoType, isoCode: lc.isoCode,
+                tareKg: lc.tareWeightKg || this.cargo.tareWeightKg, oogHasCargo: lc.oogEnabled,
+                cargoInteriorMode: lc.cargoInteriorMode, massKg: this.cargo.grossWeightKg,
+                dimensions: { x: this.cargo.dimensionsM.length, y: this.cargo.dimensionsM.height, z: this.cargo.dimensionsM.width },
                 cogLocal: this.cargo.cogOffsetM,
                 padEyes: this.cargo.padEyes.map(pe => ({ localPos: { x: pe.x, y: pe.y, z: pe.z }, wllT: pe.wllT }))
             },
             rigging: {
-                beamType: this.liveRigging?.beamType,
-                spreaderMassKg: this.rigging.spreaderMassKg,
-                topBridle: {
-                    active: true,
-                    wllT: this.rigging.topBridle.wllT,
-                    lengthM: this.rigging.topBridle.lengthM
-                },
-                lowerLegs: [
-                    { wllT: this.rigging.lowerConnections.wllT },
-                    { wllT: this.rigging.lowerConnections.wllT },
-                    { wllT: this.rigging.lowerConnections.wllT },
-                    { wllT: this.rigging.lowerConnections.wllT }
-                ]
+                beamType: this.liveRigging?.beamType, spreaderMassKg: this.rigging.spreaderMassKg,
+                topBridle: { active: norm.upperLegs.length > 0, wllT: norm.upperLegs[0]?.wllT || this.rigging.topBridle.wllT, lengthM: this.rigging.topBridle.lengthM },
+                lowerLegs: norm.lowerLegs.map(l => ({ wllT: l.wllT }))
             },
-            crane: {
-                capacityT: this.crane.maxRatedCapacityT,
-                workingRadiusM: this.crane.workingRadiusM
-            },
-            environment: {
-                windSpeedMps: this.environment.windSpeedMps,
-                maxWindSpeedMps: this.environment.maxWindLimitMps
-            }
+            crane: { capacityT: norm.craneCapT, workingRadiusM: this.crane.workingRadiusM },
+            environment: { windSpeedMps: norm.windSpeedMps, maxWindSpeedMps: norm.windLimitMps }
         };
-
         return EngineeringEngine.validateCompliance(planForEngine);
     }
 
@@ -532,46 +513,11 @@ export class LiftPlanModel {
      * Generates a detailed Per-Cable Tension, Angle & Safety Factor Analysis Table HTML (Reference Mechanics).
      */
     generatePerCableAnalysisTableHTML() {
-        const cables = [];
-        if (this.liveRigging && this.liveRigging.upperCables && this.liveRigging.upperCables.length) {
-            cables.push(...this.liveRigging.upperCables);
-        }
-        if (this.liveRigging && this.liveRigging.lowerCables && this.liveRigging.lowerCables.length) {
-            cables.push(...this.liveRigging.lowerCables);
-        }
-
-        if (!cables.length) {
-            const grossT = (this.cargo.grossWeightKg / 1000) || 16.0;
-            const angle = this.rigging.topBridle.slingAngleDeg || 60.0;
-            const laf = EngineeringEngine.calculateLAF(angle);
-            const t = (grossT / 4) * laf;
-            for (let i = 1; i <= 4; i++) {
-                cables.push({
-                    id: `L1-${i}`,
-                    role: 'upper',
-                    tierName: 'Tầng 1 (Móc ➔ Hàng)',
-                    name: `Cáp nâng L1-${i}`,
-                    lengthM: this.rigging.topBridle.lengthM || 3.8,
-                    angleDeg: angle,
-                    laf: laf,
-                    tensionT: t,
-                    wllT: this.rigging.topBridle.wllT || 15.0,
-                    sf: 5.0,
-                    utilPct: (t / (this.rigging.topBridle.wllT || 15.0)) * 100,
-                    diaMm: this.rigging.topBridle.diameterMm || 26,
-                    type: 'wire'
-                });
-            }
-        }
-
+        const norm = this.getNormalizedData();
+        const cables = norm.allLegs;
+        if (!cables.length) return `<p style="padding:8px;color:#34d399;font-weight:700;">Ngáng chụp STS Twistlock khóa 4 góc trực tiếp — không dùng nhánh cáp rời.</p>`;
         const rows = cables.map(c => {
-            const angle = c.angleDeg || 60.0;
-            const laf = EngineeringEngine.calculateLAF(angle);
-            const beta = EngineeringEngine.calculateTopIncludedAngle(angle);
-            const tension = c.tensionT || 0;
-            const wll = c.wllT || 15.0;
-            const util = wll > 0 ? (tension / wll) * 100 : 0;
-            const sf = (wll * 5.0) / Math.max(0.01, tension);
+            const angle = c.angleDeg, laf = c.laf, beta = c.vertexBetaDeg, tension = c.tensionT, wll = c.wllT, util = c.utilPct, sf = c.actualSF;
 
             let statusBadge = '<span style="color:#34d399;font-weight:bold;">🟢 SAFE (Lý Tưởng)</span>';
             let rowBg = '';
@@ -631,15 +577,7 @@ export class LiftPlanModel {
      * Generates a complete Rigging Bill of Materials (BOM) Table HTML.
      */
     generateRiggingBOMTableHTML() {
-        const bomItems = (this.liveRigging && this.liveRigging.bom) ? this.liveRigging.bom : [];
-        if (!bomItems.length) {
-            bomItems.push(
-                { itemNo: 1, category: 'Hook & Master Link', name: 'Móc Cẩu & Vòng Khuyên Cẩu Mẹ (Quad Sub-Assembly)', spec: `WLL ${this.crane.maxRatedCapacityT.toFixed(0)}T Grade 100`, quantity: 1, wllT: this.crane.maxRatedCapacityT, proofT: this.crane.maxRatedCapacityT * 2, standard: 'Reference', remarks: 'Điểm treo chính' },
-                { itemNo: 2, category: 'Tier 1 Bridle Slings', name: 'Cáp Treo Dầm Tầng 1 (Chùm 4 nhánh)', spec: `Wire Rope Ø${this.rigging.topBridle.diameterMm}mm × L=${this.rigging.topBridle.lengthM.toFixed(2)}m`, quantity: 4, wllT: this.rigging.topBridle.wllT, proofT: this.rigging.topBridle.wllT * 2, standard: 'Reference', remarks: 'Hệ số an toàn 5:1' },
-                { itemNo: 3, category: 'Rigging Hardware', name: 'Ma Ní Móng Ngựa Chốt An Toàn (Safety Bow Shackle)', spec: 'Forged Alloy Steel WLL 17.0T', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'Reference', remarks: 'SF 6:1' },
-                { itemNo: 4, category: 'Cargo Pad-Eyes', name: 'Tai Cẩu Kiện Hàng (Corner Castings / Pad-Eyes)', spec: 'Structural Steel Lifting Points', quantity: 4, wllT: 17.0, proofT: 34.0, standard: 'Reference', remarks: 'Điểm móc cố định' }
-            );
-        }
+        const bomItems = (this.liveRigging?.bom?.length) ? this.liveRigging.bom : this.getNormalizedData().bom;
 
         const rows = bomItems.map(item => `
             <tr style="border-bottom: 1px solid #334155;">
@@ -681,11 +619,11 @@ export class LiftPlanModel {
      * Generates a Safety Presets & Mitigation Comparison Table HTML.
      */
     generateSafetyComparisonTableHTML() {
-        const grossT = (this.cargo.grossWeightKg / 1000) || 16.0;
-        const curAlpha = (this.liveRigging && this.liveRigging.upperCables && this.liveRigging.upperCables[0]) 
-            ? this.liveRigging.upperCables[0].angleDeg : (this.rigging.topBridle.slingAngleDeg || 60.0);
-        const curLaf = EngineeringEngine.calculateLAF(curAlpha);
-        const curT = (grossT / 4) * curLaf;
+        const norm = this.getNormalizedData();
+        const grossT = norm.cargoGrossT;
+        const curAlpha = norm.minAlphaDeg;
+        const curLaf = norm.maxLaf;
+        const curT = norm.maxTensionT || (grossT / 4) * curLaf;
 
         const lafA = EngineeringEngine.calculateLAF(45.0);
         const tA = (grossT / 4) * lafA;

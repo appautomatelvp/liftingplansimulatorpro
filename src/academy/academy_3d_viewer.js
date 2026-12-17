@@ -105,10 +105,11 @@ export async function openAcademy3dViewer({ isoCode = null, projectCargoId = nul
   const syncOogOverlayMesh = () => {
     if (oogMesh) { scene.remove(oogMesh); disposeSceneTree(oogMesh); oogMesh = null; }
     if (mode !== 'iso' || !spec || !oogEnabled) return;
-    const exactDeckTopY = project3dMod.measureWoodDeckTopY(THREE, modelRoot, spec.deckTopY || 0.368);
+    const fallbackDeck = spec.deckTopY || (spec.category === 'flatrack' || spec.category === 'platform' ? (spec.ext.L < 8 ? 0.365 : 0.648) : 0.368);
+    const exactDeckTopY = project3dMod.measureWoodDeckTopY(THREE, modelRoot, fallbackDeck);
     if (spec.category === 'flatrack' || spec.category === 'platform') {
       const b = computeDeckOogBox(spec, { oogOh, oogOwL, oogOwR, oogOlF, oogOlR });
-      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: exactDeckTopY });
+      oogMesh = project3dMod.buildAcademyDeckOogCrateMesh(THREE, { deckLenM: spec.ext.L, deckWidthM: spec.ext.W, oogL: b.cL, oogW: b.cW, oogH: b.cH, offsetX: b.offsetX, offsetZ: b.offsetZ, deckTopY: exactDeckTopY });
       scene.add(oogMesh);
     } else if (spec.variantType === 'tarp' || (spec.variantType === 'roof' && variant === 'openRoof')) {
       const overH = isAcademyOpenTopOverHeight(spec, { oogEnabled, oogH });

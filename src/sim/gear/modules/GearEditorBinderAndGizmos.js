@@ -38,6 +38,16 @@ export function bindGearEditor(rt, deps) {
     });
     window.addEventListener('blur', () => setCtrlPickMode(false, rt, deps));
 
+    const cancelActiveToolOnRightClick = (ev) => {
+        if (!state.cutToolActive && !rt.ctrlPickActive) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (state.cutToolActive) setCutToolActive(false, ev, rt, deps);
+        if (rt.ctrlPickActive) setCtrlPickMode(false, rt, deps);
+    };
+    window.addEventListener('pointerdown', (ev) => { if (ev.button === 2) cancelActiveToolOnRightClick(ev); }, true);
+    window.addEventListener('contextmenu', cancelActiveToolOnRightClick, true);
+
     document.addEventListener('pointerdown', (ev) => {
         const hasSel = !!(document.body.classList.contains('gear-editor-open')
             || (state.gear.selection && state.gear.selection.length));

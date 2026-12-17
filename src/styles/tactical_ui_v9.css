@@ -230,3 +230,10 @@ body.theme-light-cad #dock-hud #hud-risk { background: #ECFDF5 !important; borde
 body.theme-light-cad #dock-hud #hud-risk.text-amber-300 { background: #FEF3C7 !important; border-color: #D97706 !important; color: #78350F !important; }
 body.theme-light-cad #dock-hud #hud-risk.text-red-400 { background: #FEF2F2 !important; border-color: #DC2626 !important; color: #991B1B !important; }
 body.theme-light-cad #dock-hud .hud-card { background: #F8FAFC !important; border-color: rgba(15, 23, 42, 0.12) !important; }
+#top-bar .pendant-btn { min-height: 30px; font-variant-numeric: tabular-nums; }
+#top-bar #btn-menu-camera { min-width: 96px; justify-content: center; }
+#top-bar #btn-display-options { min-width: 98px; justify-content: center; }
+#top-bar #btn-top-lab-menu { min-width: 112px; justify-content: center; }
+#top-bar #btn-menu-docs { min-width: 126px; justify-content: center; }
+#top-bar #btn-menu-system { min-width: 102px; justify-content: center; }
+#top-bar #top-net-load, #top-bar #top-rig-load, #top-bar #top-gross-load { display: inline-block; min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }

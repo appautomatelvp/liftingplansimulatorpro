@@ -28,14 +28,17 @@
         <img src="/safelift3d-icons/branding/app-icon.png" alt="SafeLift3D">
         <span>SAFELIFT<b>3D</b></span>
       </a>
-      <nav class="nav-links" aria-label="Academy navigation">
+      <nav class="nav-links nav-segmented" aria-label="Academy navigation">
         <a href="/">Home</a>
-        <a href="/academy/" style="color:var(--accent);font-weight:700;">3D Knowledge Hub</a>
+        <a href="/academy/" class="is-active">3D Hub</a>
         <a href="/gallery/">3D Samples</a>
         <a href="/tools/sling-tension-calculator/">Calculators</a>
         <a href="/vi/cam-nang/" hreflang="vi">Tiếng Việt</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="/app/">Launch 3D Studio →</a>
+      <div class="nav-actions">
+        <span class="nav-visit-pill" title="Anonymous site visit counter (Zero-PII)">👁 <b data-visit-count>1</b> visits</span>
+        <a class="btn btn-primary btn-sm nav-cta-fixed" href="/app/?lang=en">Enter Simulation Space →</a>
+      </div>
     </div>
   </header>
 
@@ -75,12 +78,13 @@
     <div class="wrap seo-footer-in">
       <span>© 2026 SafeLift3D V9.9 · Free 3D Maritime Rigging Knowledge Hub</span>
       <div class="nav-links">
-        <a href="/app/">3D Studio</a>
+        <a href="/app/?lang=en">Simulation Space</a>
         <a href="/gallery/">3D Samples</a>
         <a href="/vi/cam-nang/" hreflang="vi">Xem bản Tiếng Việt →</a>
       </div>
     </div>
   </footer>
   <script type="module" src="/src/academy/academy_renderer.js"></script>
+  <script type="module" src="/src/seo/public_visit_badge.js"></script>
 </body>
 </html>

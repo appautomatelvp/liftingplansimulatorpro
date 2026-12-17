@@ -46,7 +46,7 @@ export const AUTH_COPY = {
     verifySignOut: 'Dùng tài khoản khác',
     termsAgree: 'Tôi đồng ý Điều khoản sử dụng & Chính sách dữ liệu cá nhân SafeLift3D (kết quả tính chỉ mang tính tham khảo).',
     termsRequired: 'Vui lòng đánh dấu đồng ý Điều khoản & Chính sách dữ liệu trước khi tiếp tục.',
-    gmailRequired: 'Môi trường Xưởng 3D chính bắt buộc dùng tài khoản Google / Gmail đã xác minh (@gmail.com).'
+    gmailRequired: 'Môi trường Không gian giả lập chính bắt buộc dùng tài khoản Google / Gmail đã xác minh (@gmail.com).'
   }
 };
 

@@ -148,4 +148,61 @@ describe('SafeLift3D V9.9 — Version, Fonts, User Guide, Gmail Gate, Visits & M
     expect(html).toContain('11.80 × 3.10 × 3.20 m');
     expect(html).toContain('SAFELIFT3D COMMUNITY REFERENCE');
   });
+
+  it('enforces SSOT force equilibrium (Tier 1 & Tier 2), rejects 0.10T resting stubs, filters phantom legs & syncs SOP', () => {
+    const phantomUppers = Array.from({ length: 8 }, (_, i) => ({
+      id: `U-${i + 1}`, role: 'upper', type: 'chain', diaMm: 26, lengthM: 8.0, angleDeg: 60, tensionT: 0.10, wllT: 25.0
+    }));
+    const phantomLowers = Array.from({ length: 4 }, (_, i) => ({
+      id: `L-${i + 1}`, role: 'leg', type: 'chain', diaMm: 20, lengthM: 2.0, angleDeg: 90, tensionT: 0.10, wllT: 12.0
+    }));
+    const plan = new LiftPlanModel({
+      lang: 'vi',
+      cargoId: '42P3',
+      grossWeightKg: 24000,
+      spreaderMassKg: 1400,
+      cogOffsetM: { x: 0, y: 0, z: 0 },
+      craneModel: 'Hook Reference 50T',
+      maxRatedCapacityT: 50,
+      environment: { maxWindLimitMps: 12.0 },
+      liveContext: { isResting: true, state: { slingType: 'chain', beamType: 'spreader' } },
+      liveRiggingData: {
+        hasSpreader: true,
+        beamType: 'spreader',
+        beamWllT: 40,
+        groundClearanceM: 0,
+        upperCables: phantomUppers,
+        lowerCables: phantomLowers
+      }
+    });
+
+    const norm = plan.getNormalizedData();
+    expect(norm.tensionMode).toBe('STATIC_REFERENCE');
+    expect(norm.upperLegs).toHaveLength(2);
+    expect(norm.lowerLegs).toHaveLength(4);
+    expect(norm.allLegs.every((l) => l.tensionT > 1.0)).toBe(true);
+    expect(Math.abs(norm.tier2VertSumT - 24.0)).toBeLessThan(0.1);
+    expect(Math.abs(norm.tier1VertSumT - 25.4)).toBeLessThan(0.15);
+    expect(norm.upperLegs[0].designSF).toBe(4.0);
+    expect(norm.lowerLegs[0].wllT).toBe(12.0);
+    expect(norm.upperLegs[0].wllT).toBe(25.0);
+
+    const html = plan.generatePrintableHTML(null, { lang: 'vi' });
+    expect(html).not.toContain('>0.10 T<');
+    expect(html).toContain('Tầng 1: 2 · Tầng 2: 4');
+    expect(html).toContain('Ráp dầm ngáng, cáp Tầng 1 & Tầng 2');
+    expect(html).not.toContain('75T');
+    expect(html).not.toContain('ISO 8686');
+
+    const stsPlan = new LiftPlanModel({
+      lang: 'vi',
+      spreaderType: 'Telescopic Container Twistlock Spreader',
+      liveRiggingData: { hasSpreader: true, beamType: 'container_spreader', upperCables: [], lowerCables: [] },
+      liveContext: { state: { beamType: 'container_spreader', stsAttachMode: 'direct' } }
+    });
+    const stsNorm = stsPlan.getNormalizedData();
+    expect(stsNorm.upperLegs).toHaveLength(0);
+    expect(stsNorm.lowerLegs).toHaveLength(0);
+    expect(stsNorm.sequenceSteps[1].name).toContain('Twistlock');
+  });
 });

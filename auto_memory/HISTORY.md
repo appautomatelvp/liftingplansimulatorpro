@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 22:07 [feat] V9.9.6: Da ke + lashing khit san FlatRack 3D ngoai, an STS o tab Container, 8 hinh minh hoa Gallery, header co dinh + dem truy cap + Vao Khong Gian Gia Lap, auto-close menu & chuot phai tat Cat, SWL mac dinh 12t/25t & PDF SSOT
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: a7e6ffd
+- File: src/core/LiftPlanDataNormalizer.js,src/academy/academy_flatrack_dunnage_lashing.js,src/seo/public_visit_badge.js,src/ui/CompactHudController.js,src/sim/state.js
+
 ## 2026-12-17 21:30 [fix] V9.9.5: Khu cap chung vong nguoc trong luc, phong lon khung 3D Container 0 nhay trang, luat cam keo cong hang >=40ft bang chum cap/basket & am thanh may cau u u / dut cap tach
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c765ffc
 - File: src/core/SlackGravityDrapeSolver.js,src/core/ContainerSpanRiggingSafetyRule.js,src/academy/academy_inline_stage_host.js,src/ui/ContainerSpanSafetyNoticeUi.js,src/sim/audio.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 23:39 [feat] v8.7: Beat-Grid 100BPM MP3 sync, Master Envelope NDC<=0.75 & Telephoto 26deg Single Camera Authority, Exclusive Show-One Overlay & 4-combo 12-shot 1080p audit
 - Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 17a54fb
 - File: DemoBeatGridSpec.js,DemoMasterEnvelopeSolver.js,DemoBeatCinemaDirector.js,DemoSmartOverlayScheduler.js,PortSopChoreographyCompiler.js,TraitDrivenDemoRunner.js,DemoDirector.js,DemoPrewarmAndAntiCull.js
-
-## 2026-12-15 23:22 [fix] v8.6B: restore solid tractor rear & STS geometry, sync ISO 1161 8-lock Twin-Lift & GLB trailer pockets, activate live 3-DOF trailer suspension
-- Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: e79b170
-- File: ConcaveGlbSubMeshSplitter.js,hoist_contacts.js,StsSpreaderMeshBuilder.js,TwistlockAlignmentSolver.js,TransportCompatibilityMatrix.js,TrailerTwistlockVisuals.js,TrailerSuspensionVisualRig.js,TransportMultibodyPhysics.js,UnifiedPhysicsRuntime.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_

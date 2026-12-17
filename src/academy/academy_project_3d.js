@@ -1,51 +1,17 @@
 // @purpose: Bộ dựng khối 3D PBR tương tác nhẹ (lazy-import 0 KB lúc tải trang) cho đủ 8 Hàng Dự Án, OOG 5 chiều Flat Rack/Platform & OOG + Bạt động Open Top trong Trình xem 3D Cẩm nang
 import { buildOpenTopDynamicTarpGroup } from '../sim/cargo/meshes/OpenTopDynamicTarpMesh.js';
+import { measureExactFlatRackDeckTopY, buildDeckOogDunnageAndLashingGroup } from './academy_flatrack_dunnage_lashing.js';
 
 export function measureWoodDeckTopY(THREE, root, fallbackY = 0.368) {
-  if (!THREE || !root) return fallbackY;
-  root.updateMatrixWorld(true);
-  let maxY = -Infinity;
-  const bx = new THREE.Box3();
-  root.traverse((o) => {
-    if (!o.isMesh || !o.geometry) return;
-    const mn = String(Array.isArray(o.material) ? o.material[0]?.name : o.material?.name || '');
-    if (/wood_deck|timber_deck|floor/i.test(`${o.name || ''} ${mn}`)) {
-      bx.setFromObject(o);
-      if (Number.isFinite(bx.max.y) && bx.max.y > maxY) maxY = bx.max.y;
-    }
-  });
-  return Number.isFinite(maxY) ? +maxY.toFixed(4) : fallbackY;
+  return measureExactFlatRackDeckTopY(THREE, root, fallbackY);
 }
 
 export function buildAcademyDeckOogCrateMesh(THREE, {
-  oogL = 8.5, oogW = 2.8, oogH = 2.2, offsetX = 0, offsetZ = 0, deckTopY = 0.62
+  deckLenM = 12.192, deckWidthM = 2.438, oogL = 8.5, oogW = 2.8, oogH = 2.2, offsetX = 0, offsetZ = 0, deckTopY = 0.62
 } = {}) {
-  const g = new THREE.Group();
-  g.name = 'academyDeckOogCrate';
-  const crateMat = new THREE.MeshStandardMaterial({ color: 0xb47b44, roughness: 0.78, metalness: 0.08 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.62, metalness: 0.05 });
-  const strapMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.55, metalness: 0.12 });
-
-  // Seat OOG cargo bottom flush on exact wood_deck (0mm air gap, 0mm penetration!)
-  const baseY = deckTopY;
-  const bodyH = Math.max(0.3, oogH - 0.08);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(oogL, bodyH, oogW), crateMat);
-  body.position.set(offsetX, baseY + bodyH * 0.5, offsetZ);
-  g.add(body);
-  g.userData.oogBottomY = +baseY.toFixed(4);
-
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(oogL + 0.04, 0.08, oogW + 0.04), capMat);
-  roof.position.set(offsetX, baseY + bodyH + 0.04, offsetZ);
-  g.add(roof);
-
-  const nStraps = Math.max(2, Math.min(6, Math.round(oogL / 2.2)));
-  for (let i = 0; i < nStraps; i++) {
-    const x = offsetX - oogL * 0.38 + (oogL * 0.76) * (i / Math.max(1, nStraps - 1));
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.06, oogH + 0.06, oogW + 0.07), strapMat);
-    strap.position.set(x, baseY + oogH * 0.5, offsetZ);
-    g.add(strap);
-  }
-  return g;
+  return buildDeckOogDunnageAndLashingGroup(THREE, {
+    deckLenM, deckWidthM, oogL, oogW, oogH, offsetX, offsetZ, deckTopY
+  });
 }
 
 export function buildAcademyOpenTopCargoMesh(THREE, {

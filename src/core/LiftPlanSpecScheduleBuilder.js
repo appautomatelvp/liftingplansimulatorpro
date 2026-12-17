@@ -1,4 +1,5 @@
 // @purpose: Tổng hợp bảng thông số chuyên biệt theo từng loại hàng hóa, OOG, cáp/xích, dầm/STS/OHF & đội xe (thuần SI, 0 DOM/Three)
+import { normalizeLiftPlanData } from './LiftPlanDataNormalizer.js';
 
 const SLING_SF = {
   chain: 4.0,
@@ -61,33 +62,10 @@ export function buildSpecializedLiftSchedules(planModel, liveState = null, liveP
     lashingWllT: hasOog ? Number(ctx.lashingWllT || 5.0) : 0
   };
 
-  const uppers = Array.isArray(live.upperCables) ? live.upperCables : [];
-  const lowers = Array.isArray(live.lowerCables) ? live.lowerCables : [];
-  const allLegs = [...uppers, ...lowers].map((c, idx) => {
-    const sfDesign = resolveSlingDesignSafetyFactor(c.type || st.slingType);
-    const wllT = Number(c.wllT || 15);
-    const tensionT = Number(c.tensionT || 0);
-    const actualSf = tensionT > 0.05 ? (wllT * sfDesign) / tensionT : sfDesign;
-    const lenM = Number(c.lengthM || 0);
-    const elongMm = Number.isFinite(Number(c.elongationMm)) ? Number(c.elongationMm) : (tensionT > 0 && wllT > 0 ? Math.min(18, (tensionT / (wllT * sfDesign)) * lenM * 32) : 0);
-    const angleDeg = Number(c.angleDeg || 60);
-    return {
-      id: c.id || `L-${idx + 1}`,
-      tier: c.tierName || (c.role === 'upper' ? 'Tier 1' : 'Tier 2'),
-      material: resolveSlingMaterialLabel(c.type || st.slingType, planModel?.lang || 'vi'),
-      diaMm: Number(c.diaMm || 26),
-      lengthM: lenM,
-      elongationMm: elongMm,
-      angleDeg,
-      vertexBetaDeg: Math.max(0, 180 - 2 * angleDeg),
-      laf: Number(c.laf || (1 / Math.sin((Math.max(10, angleDeg) * Math.PI) / 180))),
-      tensionT,
-      wllT,
-      designSF: sfDesign,
-      actualSF: actualSf,
-      utilPct: wllT > 0 ? (tensionT / wllT) * 100 : 0
-    };
-  });
+  const norm = planModel?.getNormalizedData ? planModel.getNormalizedData(liveState, livePhy) : normalizeLiftPlanData(planModel, liveState, livePhy);
+  const uppers = norm.upperLegs;
+  const lowers = norm.lowerLegs;
+  const allLegs = norm.allLegs;
 
   const transport = {
     mode: st.transportMode || ctx.transportMode || 'none',
@@ -100,7 +78,7 @@ export function buildSpecializedLiftSchedules(planModel, liveState = null, liveP
     allowableKpa: Number(planModel?.environment?.allowableBearingPressureKPa ?? 350)
   };
 
-  return { cargoProfile, uppersCount: uppers.length, lowersCount: lowers.length, allLegs, transport };
+  return { cargoProfile, uppersCount: uppers.length, lowersCount: lowers.length, tensionMode: norm.tensionMode, tier1VertSumT: norm.tier1VertSumT, tier2VertSumT: norm.tier2VertSumT, allLegs, transport };
 }
 
 export function renderSpecializedSchedulesHTML(planModel, lang = 'vi') {
@@ -123,8 +101,8 @@ export function renderSpecializedSchedulesHTML(planModel, lang = 'vi') {
   const legRows = sched.allLegs.map((l) => `
     <tr>
       <td><b>${esc(l.id)}</b></td>
-      <td>${esc(l.tier)}</td>
-      <td>${esc(l.material)}</td>
+      <td>${esc(l.tierName || l.tier)}</td>
+      <td>${esc(resolveSlingMaterialLabel(l.type, lang))}</td>
       <td style="font-family:monospace;">Ø${Math.round(l.diaMm)}mm · ${formatNum(l.lengthM)}m</td>
       <td style="font-family:monospace;">${formatNum(l.elongationMm, 1)} mm</td>
       <td style="font-family:monospace;">α=${formatNum(l.angleDeg, 1)}° / β=${formatNum(l.vertexBetaDeg, 1)}°</td>
@@ -132,6 +110,9 @@ export function renderSpecializedSchedulesHTML(planModel, lang = 'vi') {
       <td style="font-family:monospace;">${formatNum(l.tensionT)} T / ${formatNum(l.wllT, 1)} T</td>
       <td style="font-family:monospace;">${l.designSF}:1 (${formatNum(l.actualSF, 1)}:1)</td>
     </tr>`).join('');
+  const tensionNote = sched.tensionMode === 'STATIC_REFERENCE'
+    ? (vi ? `Trạng thái nghỉ: hiển thị lực tĩnh tham chiếu (ΣFy T1=${formatNum(sched.tier1VertSumT)}T · T2=${formatNum(sched.tier2VertSumT)}T)` : `Resting on support: Static Reference Tensions (ΣFy T1=${formatNum(sched.tier1VertSumT)}T · T2=${formatNum(sched.tier2VertSumT)}T)`)
+    : (vi ? `Đang treo cân bằng (ΣFy T1=${formatNum(sched.tier1VertSumT)}T · T2=${formatNum(sched.tier2VertSumT)}T)` : `Live Suspended Equilibrium (ΣFy T1=${formatNum(sched.tier1VertSumT)}T · T2=${formatNum(sched.tier2VertSumT)}T)`);
 
   return `
     <div class="box-card">
@@ -146,6 +127,6 @@ export function renderSpecializedSchedulesHTML(planModel, lang = 'vi') {
       </div>
       ${cp.imdgClass ? `<div style="margin-top:6px;font-size:11px;"><b>IMDG / UN:</b> Class ${esc(cp.imdgClass)} ${cp.unCode ? `· UN ${esc(cp.unCode)}` : ''}</div>` : ''}
       ${oogHtml}
-      ${legRows ? `<table style="margin-top:10px;font-size:10.5px;"><thead><tr><th>ID</th><th>${vi ? 'Tầng' : 'Tier'}</th><th>${vi ? 'Vật liệu' : 'Material'}</th><th>${vi ? 'Quy cách & L0' : 'Spec & L0'}</th><th>ΔL</th><th>α / β</th><th>LAF</th><th>T / WLL</th><th>SF (${vi ? 'Chuẩn/Thực' : 'Design/Actual'})</th></tr></thead><tbody>${legRows}</tbody></table>` : ''}
+      ${legRows ? `<div style="margin-top:8px;font-size:10.5px;color:#38bdf8;font-weight:700;">${esc(tensionNote)}</div><table style="margin-top:6px;font-size:10.5px;"><thead><tr><th>ID</th><th>${vi ? 'Tầng' : 'Tier'}</th><th>${vi ? 'Vật liệu' : 'Material'}</th><th>${vi ? 'Quy cách & L0' : 'Spec & L0'}</th><th>ΔL</th><th>α / β</th><th>LAF</th><th>T / WLL</th><th>SF (${vi ? 'Chuẩn/Thực' : 'Design/Actual'})</th></tr></thead><tbody>${legRows}</tbody></table>` : ''}
     </div>`;
 }

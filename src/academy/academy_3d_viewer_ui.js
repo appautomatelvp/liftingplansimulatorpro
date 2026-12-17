@@ -230,6 +230,6 @@ export function renderSidebarInnerHtml(ctx) {
           ${mode === 'iso' ? `<table class="ac3d-spec-table" data-ac3d-table>${renderSpecTableRows(spec, variant, isEn)}</table>` : ''}
           <div data-ac3d-profile>${renderProfileDetailsHtml(profile, isEn)}</div>
           <a class="btn btn-primary" data-ac3d-launch href="${esc(buildAcademyTo3dUrl(ctx))}" style="margin-top:auto;">
-            🚀 ${isEn ? 'Simulate in 3D Lift Studio (Keep Params) →' : 'Đưa vào Xưởng Mô Phỏng Nâng Hạ (Giữ Thông Số) →'}
+            🚀 ${isEn ? 'Enter Simulation Space With Exact Specs →' : 'Vào Không Gian Giả Lập Với Thông Số Này →'}
           </a>`;
 }

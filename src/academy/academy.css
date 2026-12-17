@@ -20,22 +20,24 @@
 }
 
 .academy-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(185px, 1fr));
   gap: 8px;
 }
 
 .academy-tab {
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--raised);
   color: var(--muted);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .academy-tab:hover {

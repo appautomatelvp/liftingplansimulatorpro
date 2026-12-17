@@ -54,10 +54,12 @@ test('SafeLift3D V9.9 — Version V9.9, Bilingual Guide/UI, Visit Counter & Mult
   await expect(page.locator('#sl-lab-popover')).not.toContainText('Thử Nghiệm & Sự Cố');
   await page.keyboard.press('Escape');
 
-  // Switch back to VI and open Zero-PII Access Counter modal
+  // Switch back to VI (V9.9.6 auto-closes system dropdown after action) and reopen to click Visit Counter
   await page.locator('#btn-menu-system').click();
   await page.locator('#btn-lang').click();
   await page.waitForTimeout(150);
+  await expect(page.locator('#dropdown-panel-system')).toBeHidden();
+  await page.locator('#btn-menu-system').click();
   await page.locator('#btn-open-visit-counter').click();
   await expect(page.locator('[data-testid="visit-counter-modal"]')).toBeVisible();
   await expect(page.locator('[data-testid="visit-counter-modal"]')).toContainText('Zero-PII');

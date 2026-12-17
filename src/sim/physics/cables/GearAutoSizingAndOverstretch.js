@@ -52,10 +52,12 @@ export function evenMm(x, lo = 8) {
     return evenTon(x, lo);
 }
 
-/** Design SF: wire/chain/grommet = 5, synthetic web/round = 7 (reference mechanics). */
+/** Design SF: chain = 4, synthetic web/round = 7, wire/grommet = 5 (reference mechanics). */
 export function slingSafetyFactor(type) {
-    const t = type || 'wire';
-    return (t === 'web' || t === 'round_sling') ? 7 : 5;
+    const t = String(type || 'wire').toLowerCase();
+    if (t === 'chain') return 4;
+    if (t === 'web' || t === 'round_sling' || t === 'round') return 7;
+    return 5;
 }
 
 /**
@@ -85,8 +87,8 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
     const upperMargin = state.beamType === 'basket' ? Math.max(margin, 1.55) : margin;
     const wllLegRaw = evenTon((Tleg * margin) / hitch, 2);
     const wllUpperRaw = evenTon((Tupper * upperMargin) / hitch, 2);
-    const wllLeg = Math.max(minDefaultSwl, wllLegRaw);
-    const wllUpper = Math.max(minDefaultSwl, wllUpperRaw);
+    const wllLeg = o.useDefaultPresetSwl ? 12 : Math.max(minDefaultSwl, wllLegRaw);
+    const wllUpper = o.useDefaultPresetSwl ? 25 : Math.max(minDefaultSwl, wllUpperRaw);
 
     const nHanger = (state.beamType === 'cascaded' || state.beamType === 'modular_truss') ? 4
         : ((state.beamType === 'inline4' || state.beamType === 'inline8' || state.beamType === 'spatial8') ? 2 : 2);
@@ -115,11 +117,16 @@ export function autoSizeGearForLoad(weightT, opts, deps) {
             const spec = getSpec(type, sizeRefWllT, null, rec.grade || '');
             if (spec && spec.diaMm) rec.diaMm = evenMm(spec.diaMm, type === 'web' ? 30 : 8);
         }
+        if (type === 'chain') {
+            const gr = String(rec.grade || '').toLowerCase();
+            const k = gr.includes('120') ? 0.0473 : (gr.includes('100') ? 0.0394 : 0.0315);
+            rec.diaMm = Math.max(rec.diaMm || 0, evenMm(Math.ceil(Math.sqrt(sizeRefWllT / k)), 8));
+        }
     };
 
     if (state.gear) {
-        (state.gear.legs || []).forEach(l => paint(l, wllLeg, wllLegRaw, globalType));
-        (state.gear.uppers || []).forEach(u => paint(u, wllUpper, wllUpperRaw, globalType));
+        (state.gear.legs || []).forEach(l => paint(l, wllLeg, Math.max(wllLeg, wllLegRaw), globalType));
+        (state.gear.uppers || []).forEach(u => paint(u, wllUpper, Math.max(wllUpper, wllUpperRaw), globalType));
         (state.gear.hangers || []).forEach(h => paint(h, wllHanger, wllHangerRaw, globalType));
         if (state.gear.beam) {
             state.gear.beam.swlT = wllBeam;

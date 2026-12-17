@@ -27,12 +27,10 @@ export function evaluateLiveRiskMatrix(planModel = {}) {
   const groundRatio = groundKpa / Math.max(1, groundLimitKpa);
   const groundScore = groundRatio >= 1.0 ? 4 : (groundRatio >= 0.85 ? 3 : (groundRatio >= 0.65 ? 2 : 1));
 
-  const upperAngles = Array.isArray(rigging.upperCables) ? rigging.upperCables.map((c) => Number(c.angleDeg)).filter(Number.isFinite) : [];
-  const lowerAngles = Array.isArray(rigging.lowerCables) ? rigging.lowerCables.map((c) => Number(c.angleDeg)).filter(Number.isFinite) : [];
-  const bridleAngle = Number(rigging.topBridle?.slingAngleDeg);
-  const allAngles = [...upperAngles, ...lowerAngles];
-  if (!allAngles.length && Number.isFinite(bridleAngle)) allAngles.push(bridleAngle);
-  const minSlingAngle = allAngles.length ? Math.min(...allAngles) : Number(planModel.workingSlingAngleDeg || 60);
+  const norm = typeof planModel.getNormalizedData === 'function' ? planModel.getNormalizedData() : null;
+  const upperAngles = (norm?.upperLegs || rigging.upperCables || []).map((c) => Number(c.angleDeg)).filter(Number.isFinite);
+  const lowerAngles = (norm?.lowerLegs || rigging.lowerCables || []).map((c) => Number(c.angleDeg)).filter(Number.isFinite);
+  const minSlingAngle = norm ? norm.minAlphaDeg : ((upperAngles.length || lowerAngles.length) ? Math.min(...upperAngles, ...lowerAngles) : Number(planModel.workingSlingAngleDeg || rigging.topBridle?.slingAngleDeg || 60));
   const angleScore = minSlingAngle < 30 ? 4 : (minSlingAngle < 45 ? 3 : (minSlingAngle < 55 ? 2 : 1));
 
   const cogOffset = cargo.cogOffsetM || cargo.cogOffset || { x: 0, y: 0, z: 0 };
@@ -44,7 +42,7 @@ export function evaluateLiveRiskMatrix(planModel = {}) {
   const windMps = Number.isFinite(Number(planModel.windSpeedMps))
     ? Number(planModel.windSpeedMps)
     : Number(env.windSpeedMps ?? 3.5);
-  const windLimitMps = Number(env.maxWindLimitMps || env.windLimitMps || 12.0);
+  const windLimitMps = Number(norm?.windLimitMps || env.maxWindLimitMps || env.windLimitMps || 12.0);
   const windRatio = windMps / Math.max(1, windLimitMps);
   const windScore = windRatio >= 1.0 ? 4 : (windRatio >= 0.8 ? 3 : (windRatio >= 0.55 ? 2 : 1));
 
@@ -79,7 +77,7 @@ export function evaluateLiveRiskMatrix(planModel = {}) {
     {
       id: 'cog_eccentricity',
       factor: 'CoG Eccentricity & Tilt Envelope',
-      parameterValue: `Lateral offset = ${cogEccM.toFixed(2)} m (Crane cap: ${crane.ratedCapacityT || 75}T)`,
+      parameterValue: `Lateral offset = ${cogEccM.toFixed(2)} m (Crane cap: ${norm?.craneCapT || crane.maxRatedCapacityT || crane.ratedCapacityT || 50}T)`,
       probability: cogScore >= 3 ? 'HIGH' : (cogScore === 2 ? 'MEDIUM' : 'LOW'),
       severity: cogScore >= 3 ? 'MAJOR' : 'MODERATE',
       riskLevel: classifyScore(cogScore),

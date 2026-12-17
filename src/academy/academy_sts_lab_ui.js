@@ -137,7 +137,7 @@ export function renderStsLabHtml(isEn) {
 
       <div class="sts-lab-metrics" data-sts-metrics></div>
       <a class="sts-lab-launch" data-sts-launch href="/app/?beam=container_spreader">${
-        isEn ? '🚀 Open Exact STS Config in 3D Studio (/app/) →' : '🚀 Đưa Cấu Hình STS Này Vào Xưởng 3D (/app/) →'
+        isEn ? '🚀 Open Exact STS Config in Simulation Space (/app/) →' : '🚀 Đưa Cấu Hình STS Vào Không Gian Giả Lập (/app/) →'
       }</a>
     </aside>
   </div>`;

@@ -46,8 +46,8 @@ export function onPointerDown(e, rt, deps) {
         const status = document.getElementById('sim-status-text');
         if (status) {
             status.textContent = L(
-                'Scissors: move closer to a rope or chain until it flashes red, then click.',
-                'Kéo cắt: đưa gần cáp/xích đến khi nháy đỏ, rồi bấm.'
+                'Scissors: move closer to a rope or chain until it flashes red, then click (right-click to exit).',
+                'Kéo cắt: đưa gần cáp/xích đến khi nháy đỏ, rồi bấm (chuột phải để tắt).'
             );
         }
         e.preventDefault();

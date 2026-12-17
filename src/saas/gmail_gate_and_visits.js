@@ -187,8 +187,23 @@ export async function openVisitCounterModal(doc = typeof document !== 'undefined
 export function installVisitCounterTrigger(doc = typeof document !== 'undefined' ? document : null) {
   if (!doc || doc.__slVisitTriggerInstalled) return;
   doc.__slVisitTriggerInstalled = true;
+  const sysMenu = doc.getElementById('menu-system');
+  if (sysMenu?.parentElement && !doc.getElementById('btn-top-visit-pill')) {
+    const pill = doc.createElement('button');
+    pill.id = 'btn-top-visit-pill';
+    pill.type = 'button';
+    pill.className = 'pendant-btn !py-1 !px-2 text-[10.5px] font-mono font-bold whitespace-nowrap flex items-center gap-1 shadow';
+    pill.style.cssText = 'min-width:74px;justify-content:center;font-variant-numeric:tabular-nums;';
+    pill.title = 'Thống kê lượt truy cập (Zero-PII)';
+    pill.innerHTML = '<span>👁</span><span data-top-visit-count>1</span>';
+    sysMenu.parentElement.insertBefore(pill, sysMenu);
+    fetchAnonymousVisitStats().then((st) => {
+      const el = pill.querySelector('[data-top-visit-count]');
+      if (el && st) el.textContent = Math.max(1, Number(st.totalSiteVisits || 1)).toLocaleString('en-US');
+    }).catch(() => {});
+  }
   doc.addEventListener('click', (e) => {
-    const btn = e.target?.closest?.('#btn-open-visit-counter');
+    const btn = e.target?.closest?.('#btn-open-visit-counter, #btn-top-visit-pill');
     if (!btn) return;
     e.stopPropagation();
     if (typeof window !== 'undefined') window.UI?.layout?.closeAllMenus?.();

@@ -36,7 +36,7 @@ export function renderGearCardHtml(item, lang = 'vi') {
     <p class="academy-block"><b>${isEn ? 'Mechanics:' : 'Nguyên lý chịu lực:'}</b> ${esc(item.mechanics[lang])}</p>
     <p class="academy-inspect"><b>${isEn ? 'Inspection & Rejection:' : 'Kiểm định & Loại bỏ:'}</b> ${esc(item.inspection[lang])}</p>
     <div class="academy-card-foot">
-      <a class="btn btn-primary btn-sm" href="${esc(url)}">${isEn ? 'Practice in 3D Studio →' : 'Thực hành trong Xưởng 3D →'}</a>
+      <a class="btn btn-primary btn-sm" href="${esc(url)}">${isEn ? 'Practice in 3D Studio →' : 'Thực hành trong Không Gian Giả Lập →'}</a>
     </div>
   </article>`;
 }
@@ -136,7 +136,11 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
   };
   const render = () => {
     syncTabButtons();
-    if (stsOverviewEl) stsOverviewEl.innerHTML = activeTab === 'sts' ? '' : renderStsOverviewSectionHtml(lang);
+    const showStsStrip = activeTab === 'gear';
+    if (stsOverviewEl) {
+      stsOverviewEl.style.display = showStsStrip ? '' : 'none';
+      stsOverviewEl.innerHTML = showStsStrip ? renderStsOverviewSectionHtml(lang) : '';
+    }
     if (activeTab === 'sts') {
       if (countEl) countEl.textContent = isEn ? 'Interactive 3D QC/STS Spreader Lab (ISO 668 / 1161)' : 'Phòng thí nghiệm Ngáng QC/STS 3D (ISO 668 / 1161)';
       if (!gridEl) return;

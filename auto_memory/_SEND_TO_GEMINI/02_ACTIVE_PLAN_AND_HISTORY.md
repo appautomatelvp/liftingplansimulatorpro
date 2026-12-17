@@ -1,5 +1,5 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 21:31 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `c765ffc`
+> **Xuất tự động:** 2026-12-17 22:07 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `a7e6ffd`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
 # PLAN — SafeLift3D V9.9 (Phiên bản 9.9.0, Font Tiếng Việt & Song ngữ 100%, Hướng dẫn sử dụng 6 mục, Gmail Gate + Visit Counter Zero-PII & PDF 4 góc 2D/3D)
@@ -16,6 +16,10 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 22:07 [feat] V9.9.6: Da ke + lashing khit san FlatRack 3D ngoai, an STS o tab Container, 8 hinh minh hoa Gallery, header co dinh + dem truy cap + Vao Khong Gian Gia Lap, auto-close menu & chuot phai tat Cat, SWL mac dinh 12t/25t & PDF SSOT
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: a7e6ffd
+- File: src/core/LiftPlanDataNormalizer.js,src/academy/academy_flatrack_dunnage_lashing.js,src/seo/public_visit_badge.js,src/ui/CompactHudController.js,src/sim/state.js
+
 ## 2026-12-17 21:30 [fix] V9.9.5: Khu cap chung vong nguoc trong luc, phong lon khung 3D Container 0 nhay trang, luat cam keo cong hang >=40ft bang chum cap/basket & am thanh may cau u u / dut cap tach
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c765ffc
 - File: src/core/SlackGravityDrapeSolver.js,src/core/ContainerSpanRiggingSafetyRule.js,src/academy/academy_inline_stage_host.js,src/ui/ContainerSpanSafetyNoticeUi.js,src/sim/audio.js
@@ -91,7 +95,3 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 ## 2026-12-16 20:58 [feat] SafeLift3D v9.2 Master Overhaul (5 Chang): Chuan hoa tem ISO theo hinh hoc that (0 Forklift 40/45ft), banh xe don/doi 1.05m & he treo bau hoi/nhip that (0.0mm lun gu), ma ni thep ren 1-DOF <=2mm + ben cap Thimble/ong bam chi + dam mat bich Drop-Link + khung dai be boat, va bai cang be tong PBR + bong 2048 Texel-Snapped + Temporal GTAO >= 40 FPS (avg 46.8 FPS, p95 3.005ms, 125/125 Vitest, 24/24 Chaos Fuzzer, 6 anh 1080p)
 - Nhánh: feat/safelift3d-v9-2-aaa-mechanical-visual-realism | Commit trước đó: aaf32cc
 - File: src/core/IsoMarkingEligibilityPolicy.js, src/graphics/IsoBakedMarkingSanitizer.js, src/graphics/FleetWheelAndAxleStandardizer.js, src/graphics/SuspensionBellowsAndLeafRig.js, src/graphics/rigging/ForgedShackleAndPadeyeBuilder.js, src/rigging/ShackleHingeKinematicsSolver.js, src/graphics/rigging/SlingTerminationAndRopeDetailBuilder.js, src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js, src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js, src/graphics/AaaFrameBudgetAndSharpnessGovernor.js, src/graphics/TightFocusShadowAndGtaoRig.js, src/graphics/PortQuayPbrGroundBuilder.js, src/graphics/GroundHorizonFade.js, scripts/capture-v92-aaa-realism-audit.mjs
-
-## 2026-12-16 18:46 [fix] SafeLift3D v9.1 Bước 4: Diệt nổ xung lực/đứt cáp sớm Cinema Demo cáp mềm + dầm ngáng + Flat Rack OOG + 2 xe, khóa 5 bất biến E2E & chốt báo cáo FPS trình duyệt
-- Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 771a343
-- File: src/core/demo/FlexibleDemoMotionGuard.js, src/ui/demo/choreography/FlexibleRigDemoStabilizer.js, src/ui/demo/choreography/PhysicsDrivenDemoAdapter.js, src/ui/demo/DemoSmoothTransitions.js, src/ui/demo/DemoStsAndParabolicRunner.js, src/ui/demo/DemoTransportActions.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoSceneActions.js, src/rigging/StsUnifiedPhysicsAdapter.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/UnifiedCableSync.js, e2e/v91_flexible_oog_demo_stability.spec.js, test/v91_flexible_demo_motion_guard.test.js
