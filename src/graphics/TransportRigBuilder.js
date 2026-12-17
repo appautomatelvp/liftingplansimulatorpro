@@ -2,6 +2,7 @@
 import { resolveIsoSpecFromState } from '../core/IsoContainerCatalog.js';
 import { computeTransferScenarioLayout } from '../core/TractorTrailerCoupler.js';
 import { resolveTrailerCargoSeatY } from '../core/TwistlockAlignmentSolver.js';
+import { COUPLED_FLEET_SUSPENSION_PROFILE } from '../core/CoupledFleetSuspensionCalibrator.js';
 import { loadTransportVehicleGlb, disposeTransportObjectTree } from './TransportRigLoader.js';
 import { hideStaticTrailerTwistlockMeshes } from './TrailerTwistlockPlacementHelper.js';
 import { stripFrozenTipperGeometry, mountArticulatedTipperRig, applyTipperAngleInScene } from './TrailerTipperRig.js';
@@ -27,15 +28,11 @@ export function getActiveTransportFleetRoot(scene = null) {
   return found;
 }
 
-function isBrowserHttp() {
-  return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '');
-}
-
+function isBrowserHttp() { return typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || ''); }
 export function syncGroundDunnageVisibilityForTransport(scene, mode = 'none') {
   if (!scene) return;
-  const hideDunnage = mode === 'trailer_to_ground' || mode === 'trailer_to_trailer';
   const dunnage = scene.getObjectByName?.('Timber_Dunnage');
-  if (dunnage) dunnage.visible = !hideDunnage;
+  if (dunnage) dunnage.visible = !(mode === 'trailer_to_ground' || mode === 'trailer_to_trailer');
 }
 
 export function getCachedTransferLayout(state = {}) {
@@ -93,13 +90,10 @@ function buildLaneOutline(THREE, cx, cz, lenX, lenZ, colorHex) {
 }
 
 function buildRigPlaceholder(THREE, rig) {
-  const g = new THREE.Group();
-  g.name = `RigPlaceholder_${rig.rigId}`;
+  const g = new THREE.Group(); g.name = `RigPlaceholder_${rig.rigId}`;
   const tDims = rig.trailer?.dimsM || { L: 12.2, W: 2.5, H: 1.4 };
-  const mat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.4 });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(tDims.W * 0.9, 0.25, tDims.L * 0.92), mat);
-  deck.position.set(0, rig.transform.deckY - 0.125, 0);
-  g.add(deck);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(tDims.W * 0.9, 0.25, tDims.L * 0.92), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.4 }));
+  deck.position.set(0, rig.transform.deckY - 0.125, 0); g.add(deck);
   return g;
 }
 
@@ -148,15 +142,12 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
   const rigJobs = [];
   for (const rig of layout.rigs) {
     const tf = rig.transform;
-    const rigGroup = new THREE.Group(); rigGroup.name = `TransportRig_${rig.rigId}`;
-    rigGroup.userData.trailerId = rig.trailer?.id || '';
-    rigGroup.position.set(tf.rigPos[0], tf.rigPos[1], tf.rigPos[2]); rigGroup.rotation.y = tf.rigYawRad;
-    root.add(rigGroup);
+    const rigGroup = new THREE.Group(); rigGroup.name = `TransportRig_${rig.rigId}`; rigGroup.userData.trailerId = rig.trailer?.id || '';
+    rigGroup.position.set(tf.rigPos[0], tf.rigPos[1], tf.rigPos[2]); rigGroup.rotation.y = tf.rigYawRad; root.add(rigGroup);
     const trailerBody = new THREE.Group(); trailerBody.name = `TransportTrailerBody_${rig.rigId}`;
     const tractorBody = new THREE.Group(); tractorBody.name = `TransportTractorBody_${rig.rigId}`;
-    rigGroup.add(trailerBody, tractorBody);
-    const ph = buildRigPlaceholder(THREE, rig);
-    trailerBody.add(ph);
+    rigGroup.add(trailerBody, tractorBody); trailerBody.add(buildRigPlaceholder(THREE, rig));
+    const ph = trailerBody.children[0];
 
     if (isBrowserHttp()) {
       const safeLoad = (url, kind, deckY) => loadTransportVehicleGlb(url, kind, deckY).catch((err) => { console.error(`❌ [TRANSPORT_RIG - LOAD_${kind.toUpperCase()}]: Không nạp được ${url}`, err); return null; });
@@ -188,7 +179,7 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
           root.userData.suspensionRigs = root.userData.suspensionRigs || {};
           const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
             slotId: rig.rigId, initialLoadT: rig.role === 'source' ? nominalWeightT : 0, referenceLoadT: nominalWeightT, datum: 'relative',
-            trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
+            ...COUPLED_FLEET_SUSPENSION_PROFILE, trailerSpec: rig.trailer, deckY: tf.deckY, rigYawRad: tf.rigYawRad,
             baseSupportY: resolveTrailerCargoSeatY(rig.trailer, tf.deckY), deckFootprintWorld: tf.deckFootprintWorld,
             bolsterCenterWorld: [tf.rigPos[0], tf.rigPos[2]], trailerLengthM: rig.trailer?.dimsM?.L || 12.2, trailerWidthM: rig.trailer?.dimsM?.W || 2.438
           });
@@ -229,6 +220,8 @@ export function syncTransportRigsInScene({ THREE, scene, state, twistlockVisuals
             saddle.name = `FifthWheelCouplingPlate_${rig.rigId}`; saddle.userData.noCADEdge = true;
             saddle.position.set(tf.kpInRig[0], 0.5 * (tf.kpInRig[1] + tf.anchorWorldInRig[1]), tf.kpInRig[2]);
             tractorBody.add(saddle);
+            const tcSusp = root.userData.tractorSuspensionRigs?.[rig.rigId];
+            if (tcSusp?.sprungGroup?.attach) { rigGroup.updateMatrixWorld(true); tcSusp.sprungGroup.attach(saddle); }
           }
         }
         if (trailerObj && tractorObj) root.userData._loadedRigCount += 1;

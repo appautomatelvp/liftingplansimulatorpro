@@ -86,7 +86,7 @@ test.describe('SafeLift3D v8.4 — 3D Twistlock vs Corner Casting Visual Audit (
         for (const unit of markers.children) {
           const cid = (unit.name || '').replace('ForgedTwistlock_', '');
           const wp = unit.getWorldPosition(unit.position.clone());
-          const housingTopY = wp.y + 0.038;
+          const housingTopY = wp.y + (Number(unit.userData?.housingSeatOffsetM) || 0);
           const exp = expected[cid];
           const errH = exp ? Math.hypot(wp.x - exp[0], wp.z - exp[2]) * 1000 : 999;
           const errY = exp ? Math.abs(housingTopY - exp[1]) * 1000 : 999;

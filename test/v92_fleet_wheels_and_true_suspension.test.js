@@ -7,6 +7,7 @@ import { resolveTractorUniformScale } from '../src/core/IsoFleetScaleNormalizer.
 import { computeTransferScenarioLayout } from '../src/core/TractorTrailerCoupler.js';
 import { resolveTrailerCargoSeatY } from '../src/core/TwistlockAlignmentSolver.js';
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../src/core/TrailerTwistlockInterlock.js';
+import { COUPLED_FLEET_SUSPENSION_PROFILE } from '../src/core/CoupledFleetSuspensionCalibrator.js';
 import { driveSingleTrailerSuspension } from '../src/rigging/TrailerLiveSupportSync.js';
 import {
   STANDARD_FLEET_TIRE_DIA_M,
@@ -60,33 +61,23 @@ describe('SafeLift3D v9.2 Stage 2 — Fleet Single/Dual Wheels, Rigid Twistlocks
         expect(targetDia, `${tl.id} commercial 22.5" tire`).toBeCloseTo(STANDARD_FLEET_TIRE_DIA_M, 3);
       }
     }
-
-    // Verify tractor with uniformScale = 0.8838 (04_VN_ASIA_CABOVER_6X4_HEAVY) matches 1.050m trailer wheels to <= 5mm!
     const trSpec = TRANSPORT_TRACTORS.find((t) => t.id === '04_VN_ASIA_CABOVER_6X4_HEAVY');
     const tlSpec = TRANSPORT_TRAILERS.find((t) => t.id === 'FLATBED_STD_40FT');
     const tScale = resolveTractorUniformScale(trSpec);
     expect(tScale).toBeCloseTo(0.8838, 4);
-
     const tractorObj = buildSyntheticMergedVehicleMesh({ axleZs: [-2.3, -1.0, 2.2], rawTireDiaM: 0.96, deckY: 1.18, lengthM: 6.8, uniformScale: tScale });
     const trailerObj = buildSyntheticMergedVehicleMesh({ axleZs: [-4.4, -3.1, -1.8], rawTireDiaM: 0.93, deckY: 1.48, lengthM: 12.4, uniformScale: 1.0 });
-
     const tractorRig = buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpec: trSpec, uniformScale: tScale });
     const trailerRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { trailerSpec: tlSpec, initialLoadT: 0, datum: 'unloaded', deckY: 1.48 });
-
     expect(tractorRig.wheelMeta.standardized).toBe(true);
     expect(trailerRig.wheelMeta.standardized).toBe(true);
     expect(tractorRig.wheelMeta.axles.length).toBe(3);
     expect(trailerRig.wheelMeta.axles.length).toBe(3);
-
-    // Front tractor axle = single_steer; rear drive & all trailer bogie axles = dual_twin
     expect(tractorRig.wheelMeta.axles[2].wheelConfiguration).toBe('single_steer');
     expect(tractorRig.wheelMeta.axles[0].wheelConfiguration).toBe('dual_twin');
     expect(tractorRig.wheelMeta.axles[1].wheelConfiguration).toBe('dual_twin');
     trailerRig.wheelMeta.axles.forEach((ax) => expect(ax.wheelConfiguration).toBe('dual_twin'));
-
-    // Measure actual world bounding box of standardized wheel groups: diameter === 1.050m (±15mm) & minY === 0.000m
-    tractorObj.updateMatrixWorld(true);
-    trailerObj.updateMatrixWorld(true);
+    tractorObj.updateMatrixWorld(true); trailerObj.updateMatrixWorld(true);
     const tcWheelBox = new THREE.Box3().setFromObject(tractorRig.wheelsGroup);
     const tlWheelBox = new THREE.Box3().setFromObject(trailerRig.wheelsAxlesGroup);
     expect(Math.abs(tcWheelBox.min.y)).toBeLessThanOrEqual(0.002);
@@ -94,63 +85,39 @@ describe('SafeLift3D v9.2 Stage 2 — Fleet Single/Dual Wheels, Rigid Twistlocks
     expect(Math.abs(tcWheelBox.max.y - STANDARD_FLEET_TIRE_DIA_M)).toBeLessThanOrEqual(0.015);
     expect(Math.abs(tlWheelBox.max.y - STANDARD_FLEET_TIRE_DIA_M)).toBeLessThanOrEqual(0.015);
     expect(Math.abs(tcWheelBox.max.y - tlWheelBox.max.y)).toBeLessThanOrEqual(0.015);
-
-    // Lowbed 5-axle uniform across all 5 axles
     const lowbedSpec = TRANSPORT_TRAILERS.find((t) => t.id === 'LOWBED_5AXLE_RAMPS');
     const lowbedObj = buildSyntheticMergedVehicleMesh({ axleZs: [-6.2, -5.0, -3.8, -2.6, -1.4], rawTireDiaM: 0.74, deckY: 0.92, lengthM: 15.0 });
     const lowbedMeta = standardizeVehicleWheelsAndAxles(THREE, lowbedObj, { kind: 'trailer', spec: lowbedSpec });
     expect(lowbedMeta.axles.length).toBe(5);
-    for (const ax of lowbedMeta.axles) {
-      expect(ax.worldDiameterM).toBeCloseTo(0.82, 3);
-    }
+    for (const ax of lowbedMeta.axles) expect(ax.worldDiameterM).toBeCloseTo(0.82, 3);
   });
 
   it('2. Rigidly parents TwistlockVisuals to chassisSprungGroup (0.000m relative drift across 0..45t & pitch/roll), -5.64cm 30t squat, Air-Ride bulge, Leaf springs & coupled Tractor rear squat', () => {
-    const layout = computeTransferScenarioLayout({
-      mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '42G1', L: 12.192, W: 2.438, H: 2.591,
-      preferredTrailerA: 'FLATBED_STD_40FT', preferredTractorA: '04_VN_ASIA_CABOVER_6X4_HEAVY'
-    });
-    const rig = layout.rigs[0];
-    const tScale = resolveTractorUniformScale(rig.tractor);
-
+    const layout = computeTransferScenarioLayout({ mode: 'trailer_to_ground', isIsoContainer: true, isoCode: '42G1', L: 12.192, W: 2.438, H: 2.591, preferredTrailerA: 'FLATBED_STD_40FT', preferredTractorA: '04_VN_ASIA_CABOVER_6X4_HEAVY' });
+    const rig = layout.rigs[0], tScale = resolveTractorUniformScale(rig.tractor);
     const fleetRoot = new THREE.Group(); fleetRoot.name = 'SafeLiftTransportFleetGroup';
     const rigGroup = new THREE.Group(); rigGroup.name = 'TransportRig_A';
     rigGroup.position.set(...rig.transform.rigPos); rigGroup.rotation.y = rig.transform.rigYawRad;
     const trailerBody = new THREE.Group(); trailerBody.name = 'TransportTrailerBody_A';
     const tractorBody = new THREE.Group(); tractorBody.name = 'TransportTractorBody_A';
     rigGroup.add(trailerBody, tractorBody); fleetRoot.add(rigGroup);
-
     const trailerObj = buildSyntheticMergedVehicleMesh({ axleZs: [-4.4, -3.1, -1.8], rawTireDiaM: 0.98, deckY: rig.transform.deckY, lengthM: 12.4 });
-    trailerObj.position.set(...rig.transform.trailerLocal);
-    trailerBody.add(trailerObj);
-
+    trailerObj.position.set(...rig.transform.trailerLocal); trailerBody.add(trailerObj);
     const tractorObj = buildSyntheticMergedVehicleMesh({ axleZs: [-2.2, -0.9, 2.2], rawTireDiaM: 0.96, deckY: 1.18, lengthM: 6.8, uniformScale: tScale });
-    tractorObj.position.set(...rig.transform.tractorLocal);
-    tractorBody.add(tractorObj);
-
-    const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, {
-      slotId: 'A', initialLoadT: 0, datum: 'unloaded', trailerSpec: rig.trailer, deckY: rig.transform.deckY,
-      trailerLengthM: 12.4, trailerWidthM: 2.438
-    });
+    tractorObj.position.set(...rig.transform.tractorLocal); tractorBody.add(tractorObj);
+    const suspRig = buildTrailerSuspensionVisualRig(THREE, trailerObj, { slotId: 'A', initialLoadT: 0, datum: 'unloaded', trailerSpec: rig.trailer, deckY: rig.transform.deckY, trailerLengthM: 12.4, trailerWidthM: 2.438 });
     const tractorSusp = buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpec: rig.tractor, uniformScale: tScale });
     suspRig.bindCoupledTractorRig(tractorSusp);
-
-    const twCtrl = createTrailerTwistlockController(null);
-    const state = { isoCode: '42G1', cargoType: 'iso40', L: 12.192, W: 2.438, H: 2.591 };
+    const twCtrl = createTrailerTwistlockController(null), state = { isoCode: '42G1', cargoType: 'iso40', L: 12.192, W: 2.438, H: 2.591 };
     twCtrl.visuals.syncFromLayout({ THREE, parentGroup: fleetRoot, layout, state });
     twCtrl.visuals.resnapToLoadedTrailer({ THREE, parentGroup: fleetRoot, layout, state, rigId: 'A', trailerObj });
-
     const markers = trailerObj.getObjectByName('TwistlockMarkers_A');
     expect(markers).toBeTruthy();
     expect(markers.parent, 'TwistlockMarkers_A must be a direct rigid child of Trailer_Chassis_Sprung').toBe(suspRig.chassisSprungGroup);
-
-    // Record initial local positions of twistlocks wrt bolster (chassisSprungGroup)
     fleetRoot.updateMatrixWorld(true);
     const invSprung = new THREE.Matrix4().copy(suspRig.chassisSprungGroup.matrixWorld).invert();
     const initialInSprung = markers.children.map((u) => u.getWorldPosition(new THREE.Vector3()).applyMatrix4(invSprung));
-    const bag0 = suspRig.suspensionHardware.items[0].node;
-    const unloadedBagScaleY = bag0.scale.y;
-    const unloadedBagScaleX = bag0.scale.x;
+    const bag0 = suspRig.suspensionHardware.items[0].node, unloadedBagScaleY = bag0.scale.y, unloadedBagScaleX = bag0.scale.x;
 
     // Sweep loads: 15t eccentric -> 30t centered (full bogie squat & Poisson air-bag bulge) -> 45t eccentric pitch/roll
     for (const [loadT, lx, lz] of [[15, 2.1, 0.45], [30, 0, 0], [45, -2.2, -0.5]]) {
@@ -254,5 +221,36 @@ describe('SafeLift3D v9.2 Stage 2 — Fleet Single/Dual Wheels, Rigid Twistlocks
     expect(startY - minY).toBeGreaterThanOrEqual(0.045);
     expect(signFlips).toBeLessThanOrEqual(1);
     expect(Math.abs(suspRig.state.velY)).toBe(0);
+    // Verify flush 0.0mm twistlock housing (zero raised +38mm black box, only +42mm cone protrudes) & coupled 22t squat (12-28mm trailer, 10-20mm tractor)
+    expect(TWISTLOCK_HOUSING_SEAT_OFFSET_M).toBe(0);
+    let leakedDeckInWheels = 0;
+    suspRig.wheelsAxlesGroup.traverse((o) => { if (o.isMesh && /_deck_|bolster|chassis/i.test(o.name || '')) leakedDeckInWheels++; });
+    expect(leakedDeckInWheels).toBe(0);
+    const invU = new THREE.Matrix4(), bLoc = new THREE.Box3();
+    for (const u of markers.children) {
+      expect(u.userData.isFlushBolsterTwistlock).toBe(true);
+      expect(u.userData.housingSeatOffsetM).toBe(0);
+      u.updateMatrixWorld(true); invU.copy(u.matrixWorld).invert();
+      u.traverse((m) => {
+        if (!m.isMesh || !m.geometry) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        bLoc.copy(m.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(invU, m.matrixWorld));
+        if (/^TwistlockCone_/i.test(m.name || '')) { expect(bLoc.max.y).toBeGreaterThanOrEqual(0.038); expect(bLoc.max.y).toBeLessThanOrEqual(0.045); }
+        else expect(bLoc.max.y, `${m.name} must sit flush <= 0.001m`).toBeLessThanOrEqual(0.001);
+      });
+    }
+    const tr22 = await loadRealFleetGlbForTest(rig.trailer.url, 'trailer', rig.transform.deckY);
+    const tc22 = await loadRealFleetGlbForTest(rig.tractor.url, 'tractor', 1.18);
+    const tSc = resolveTractorUniformScale(rig.tractor); tc22.scale.setScalar(tSc);
+    const s22 = buildTrailerSuspensionVisualRig(THREE, tr22, { ...COUPLED_FLEET_SUSPENSION_PROFILE, trailerSpec: rig.trailer, initialLoadT: 0, datum: 'unloaded', deckY: rig.transform.deckY });
+    const tcS22 = buildCoupledTractorSuspensionRig(THREE, tc22, { tractorSpec: rig.tractor, uniformScale: tSc });
+    s22.bindCoupledTractorRig(tcS22);
+    s22.setLoadT(20); for (let i = 0; i < 180; i++) s22.step(1 / 60);
+    expect(s22.chassisSprungGroup.position.y).toBeLessThanOrEqual(-0.012);
+    expect(s22.chassisSprungGroup.position.y).toBeGreaterThanOrEqual(-0.028);
+    expect(tcS22.getRearSquatWorldM()).toBeLessThanOrEqual(-0.010);
+    expect(tcS22.getRearSquatWorldM()).toBeGreaterThanOrEqual(-0.020);
+    expect(s22.wheelsAxlesGroup.position.y).toBe(0);
+    expect(tcS22.wheelsGroup.position.y).toBe(0);
   }, 30000);
 });

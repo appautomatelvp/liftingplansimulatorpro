@@ -1,6 +1,6 @@
 // @purpose: Điều phối Demo 3D v5.9 nhánh Xe/Moóc & Ngáng STS (quỹ đạo Parabol 5 pha lệch→nhớm→micro-jog→ngồi khít, Chụp/Nhả STS, khóa 4/4 gù & Snapshot/Restore 100%)
 import { getCachedTransferLayout } from '../../graphics/TransportRigBuilder.js';
-import { TWISTLOCK_HOUSING_SEAT_OFFSET_M } from '../../core/TrailerTwistlockInterlock.js';
+import { resolveTrailerCargoSeatY } from '../../core/TwistlockAlignmentSolver.js';
 import { computeSafeDemoEccentricCogX } from '../../core/demo/FlexibleDemoMotionGuard.js';
 import { snapshotAndSizeDemoGear, unlockTrailerRigsImmediate } from './choreography/FlexibleRigDemoStabilizer.js';
 
@@ -129,8 +129,7 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
       if (params.rigId) {
         const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
         if (targetRig) {
-          const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
-          yB = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+          yB = resolveTrailerCargoSeatY(targetRig.trailer, targetRig.transform?.deckY);
           if (Array.isArray(targetRig.transform?.rigPos)) { xB = targetRig.transform.rigPos[0]; zB = targetRig.transform.rigPos[2]; }
         }
       }
@@ -217,8 +216,7 @@ export function executeTransportDemoAction(action, params = {}, { state, phy, tr
     if (params.rigId) {
       const targetRig = layout?.rigs?.find((r) => r.rigId === params.rigId);
       if (targetRig) {
-        const seatOff = (Number(targetRig.trailer?.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
-        targetSupportY = (Number(targetRig.transform?.deckY) || 1.45) + seatOff;
+        targetSupportY = resolveTrailerCargoSeatY(targetRig.trailer, targetRig.transform?.deckY);
         if (Array.isArray(targetRig.transform?.rigPos)) { targetX = targetRig.transform.rigPos[0]; targetZ = targetRig.transform.rigPos[2]; }
       }
     }

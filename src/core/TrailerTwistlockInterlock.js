@@ -3,7 +3,7 @@ export const TWISTLOCK_ANIM_DURATION_S = 0.85;
 export const TWISTLOCK_UNLOCKED_ANGLE_RAD = 0;
 export const TWISTLOCK_LOCKED_ANGLE_RAD = Math.PI * 0.5;
 export const TWISTLOCK_CORNER_IDS = Object.freeze(['FL', 'FR', 'RL', 'RR']);
-export const TWISTLOCK_HOUSING_SEAT_OFFSET_M = 0.038;
+export const TWISTLOCK_HOUSING_SEAT_OFFSET_M = 0.000;
 
 function makeCornerLock(id, startLocked) {
   return {

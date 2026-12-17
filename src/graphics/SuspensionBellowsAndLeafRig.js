@@ -2,7 +2,10 @@
 import { detectVehicleWheelAxles, standardizeVehicleWheelsAndAxles, STANDARD_FLEET_TIRE_DIA_M } from './FleetWheelAndAxleStandardizer.js';
 import { batchStaticSiblingMeshes, batchWheelAndSuspensionGroups, collectDynamicExcludeSet } from './RigidGroupStaticBatcher.js';
 
+import { computeCoupledTractorSquatSI } from '../core/CoupledFleetSuspensionCalibrator.js';
+
 const EXPLICIT_WHEEL_RE = /wheel|tire|tyre|rim|hub|axle|bogie|spindle|drum_brake/i;
+const CHASSIS_PRIORITY_RE = /_(?:deck|head|cab_up|fw_mid)(?:_|\b)|chassis|frame|bolster|platform|bed|floor|gooseneck|bumper|fender|mudguard|mudflap|taillight|landing/i;
 
 let _suspPool = null;
 function getSuspPool(THREE) {
@@ -49,15 +52,23 @@ export function partitionVehicleWheelsAndChassis(THREE, vehicleObj, { uniformSca
       wheelMeshes.push(m);
       continue;
     }
+    if (CHASSIS_PRIORITY_RE.test(nm)) {
+      chassisMeshes.push(m);
+      continue;
+    }
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     toRoot.multiplyMatrices(invRoot, m.matrixWorld); box.copy(m.geometry.boundingBox).applyMatrix4(toRoot); box.getSize(sz);
     if (!detectedAxles.length) {
       (box.min.y <= 0.08 * invS && box.max.y <= 1.28 * invS && sz.z <= 1.38 * invS ? wheelMeshes : chassisMeshes).push(m);
       continue;
     }
-    if (box.min.y > 1.12 * invS) { chassisMeshes.push(m); continue; }
+    if (box.min.y > 1.06 * invS) { chassisMeshes.push(m); continue; }
     const mCy = (box.min.y + box.max.y) * 0.5, mCz = (box.min.z + box.max.z) * 0.5;
-    const isAxlePart = sz.y <= 1.45 * invS && sz.z <= 1.45 * invS && detectedAxles.some((ax) => Math.hypot(mCy - ax.centerY, mCz - ax.centerZ) <= ax.rawRadius * 0.65);
+    const isAxlePart = sz.y <= 1.35 * invS && sz.z <= 1.35 * invS && detectedAxles.some((ax) => (
+      Math.abs(mCy - ax.centerY) <= ax.rawRadius * 0.45
+      && Math.abs(mCz - ax.centerZ) <= ax.rawRadius * 0.58
+      && box.max.y <= ax.centerY + ax.rawRadius * 1.08
+    ));
     (isAxlePart ? wheelMeshes : chassisMeshes).push(m);
   }
   return { axles: detectedAxles, wheelMeshes, chassisMeshes };
@@ -141,17 +152,16 @@ export function buildCoupledTractorSuspensionRig(THREE, tractorObj, { tractorSpe
   let rearSquatWorldM = 0, fifthWheelReactionT = 0;
 
   const syncFromTrailerState = (trState) => {
-    const mmPerT = Math.max(1.0, Number(trState?.mmPerTonne) || 1.88), liveHeaveM = Number(trState?.heaveY);
-    const loadT = Number.isFinite(liveHeaveM) ? Math.max(0, (-liveHeaveM * 1000) / mmPerT)
-      : (Math.max(0, Number(trState?.targetLoadT) || 0) + Math.max(0, (Number(trState?.spreaderSeatedMassKg) || 0) / 1000) * 0.6);
-    const cogShift = Math.max(-0.25, Math.min(0.25, (Number(trState?.cogOffsetXM) || 0) / Math.max(6.0, Number(trState?.trailerLengthM) || 12.2)));
-    fifthWheelReactionT = loadT * (0.42 + cogShift * 0.35);
-    rearSquatWorldM = loadT <= 0.1 ? 0 : -Math.min(0.030, Math.max(0.004, fifthWheelReactionT * 0.00175));
-    const pitchRad = Math.asin(Math.max(-0.04, Math.min(0.01, rearSquatWorldM / wheelbaseWorldM)));
+    const res = computeCoupledTractorSquatSI(trState, { wheelbaseWorldM });
+    fifthWheelReactionT = res.fifthWheelReactionT;
+    rearSquatWorldM = res.rearSquatWorldM;
+    const pitchRad = res.pitchRad;
+    const invScale = 1 / uScale;
     wheelsGroup.position.set(0, 0, 0); sprungGroup.rotation.x = pitchRad;
-    sprungGroup.position.y = frontZ * Math.sin(pitchRad); sprungGroup.position.z = frontZ * (1 - Math.cos(pitchRad));
+    sprungGroup.position.y = res.frontSquatWorldM * invScale + frontZ * Math.sin(pitchRad);
+    sprungGroup.position.z = frontZ * (1 - Math.cos(pitchRad));
     hw?.updateDeformation?.(rearSquatWorldM, pitchRad, 0);
-    return { rearSquatWorldM, fifthWheelReactionT, pitchRad };
+    return { rearSquatWorldM, frontSquatWorldM: res.frontSquatWorldM, fifthWheelReactionT, pitchRad };
   };
   const rig = { wheelsGroup, sprungGroup, wheelMeta, hardware: hw, syncFromTrailerState, getRearSquatWorldM: () => rearSquatWorldM, getFifthWheelReactionT: () => fifthWheelReactionT };
   tractorObj.userData.tractorSuspensionRig = rig;

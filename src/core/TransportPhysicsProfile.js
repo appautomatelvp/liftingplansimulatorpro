@@ -1,6 +1,6 @@
 // @purpose: Hồ sơ vật lý SI thuần AAA (trọng lượng thực 18 Đầu kéo + 32 Rơ-moóc, CoG chuẩn uniformScale ISO-Datum, Compound Colliders khớp 1:1 Three.js, Hard Floor Guard & lực bứt Kingpin)
 import { TWISTLOCK_HOUSING_SEAT_OFFSET_M, TWISTLOCK_CORNER_IDS } from './TrailerTwistlockInterlock.js';
-import { resolveIsoCornerHoleOffsets } from './TwistlockAlignmentSolver.js';
+import { resolveIsoCornerHoleOffsets, resolveTrailerCargoSeatY } from './TwistlockAlignmentSolver.js';
 import { resolveScaledTractorEnvelope } from './IsoFleetScaleNormalizer.js';
 import { buildVehicleCompoundColliders } from './TransportColliderDimensionsHelper.js';
 
@@ -74,9 +74,10 @@ export function buildTrailerPhysicsProfile(rig) {
   const dirX = Math.sin(tf.rigYawRad ?? -Math.PI * 0.5) >= 0 ? 1 : -1;
   const L = Math.max(6.0, Number(tr.dimsM?.L) || 12.2);
   const W = Math.max(2.3, Number(tr.dimsM?.W) || 2.66);
-  const seatOff = (Number(tr.twCount) || 0) >= 4 ? TWISTLOCK_HOUSING_SEAT_OFFSET_M : 0;
-  const frameTopY = Number(tf.deckY) || 1.45;
-  const deckTopY = frameTopY + seatOff;
+  const rawFrameY = Number(tf.deckY) || 1.45;
+  const deckTopY = resolveTrailerCargoSeatY(tr, rawFrameY);
+  const frameTopY = deckTopY;
+  const seatOff = TWISTLOCK_HOUSING_SEAT_OFFSET_M;
   const massKg = resolveTrailerRealMassKg(tr);
 
   const wx0 = tf.rigPos[0], wz0 = tf.rigPos[2];

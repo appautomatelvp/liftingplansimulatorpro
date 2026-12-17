@@ -93,6 +93,10 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
   const suspState = createTrailerSuspensionState({
     initialLoadT: Number(opts.initialLoadT) || 0,
     referenceLoadT: opts.referenceLoadT ?? null,
+    naturalFreqHz: opts.naturalFreqHz,
+    dampingRatio: opts.dampingRatio,
+    reboundDampingRatio: opts.reboundDampingRatio,
+    mmPerTonne: opts.mmPerTonne,
     trailerLengthM: Number(opts.trailerLengthM) || 12.2,
     trailerWidthM: Number(opts.trailerWidthM) || 2.438,
     datum: opts.datum || 'relative'
@@ -177,6 +181,10 @@ export function buildTrailerSuspensionVisualRig(THREE, trailerObj, opts = {}) {
     const fresh = createTrailerSuspensionState({
       initialLoadT,
       referenceLoadT: opts.referenceLoadT ?? null,
+      naturalFreqHz: opts.naturalFreqHz,
+      dampingRatio: opts.dampingRatio,
+      reboundDampingRatio: opts.reboundDampingRatio,
+      mmPerTonne: opts.mmPerTonne,
       trailerLengthM: suspState.trailerLengthM,
       trailerWidthM: suspState.trailerWidthM,
       datum: suspState.datum

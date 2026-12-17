@@ -127,16 +127,18 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
         syncRigMeshPivotExact(trNode, trTf, entry.trProf, entry.rig.transform.rigPos, yaw);
         syncRigMeshPivotExact(tcNode, tcTf, entry.tcProf, entry.rig.transform.rigPos, yaw);
       }
+      const cTfLive = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : null;
       const suspRig = getActiveTransportFleetRoot(scene)?.userData?.suspensionRigs?.[entry.rid];
       const trailerGrounded = (trTf.position.y - entry.trProf.bodyOrigin.y) < 0.08;
-      if (suspRig && trailerGrounded && phy?.cargoPos) {
-        driveSingleTrailerSuspension(suspRig, state, phy, dt);
+      if (suspRig && trailerGrounded && (cTfLive?.position || phy?.cargoPos)) {
+        const livePhy = cTfLive ? { ...phy, cargoPos: cTfLive.position, cargoQuat: cTfLive.quaternion, cargoVel: cTfLive.linvel } : phy;
+        driveSingleTrailerSuspension(suspRig, state, livePhy, dt);
         if (suspRig._lastHeavyDropVyMps > 1.15) {
           evaluateHeavyDropOnTrailerChassis({
             bridge, entry, suspRig, trNode, tcNode, scene, state,
             closingVyMps: suspRig._lastHeavyDropVyMps,
             cargoMassKg: (Number(state?.weight) || 24) * 1000,
-            cargoPos: phy.cargoPos, kingpinBreakable, destruction
+            cargoPos: livePhy.cargoPos, kingpinBreakable, destruction
           });
           suspRig._lastHeavyDropVyMps = 0;
         }
@@ -151,7 +153,6 @@ export function createTransportMultibodyController(win = typeof window !== 'unde
       }
       entry.prevTractorVy = tcTf.linvel?.y || 0;
 
-      const cTfLive = bridge.bodyIds?.has('cargo') ? bridge.getTransform('cargo') : null;
       const cargoSeatY = entry.trProf.deckTopY + (Number(state?.H) || 2.591) * 0.5;
       if (entry.lockedCount > 0 && entry.lockedCount < 4 && cTfLive) {
         applyJammedTwistlockSnagDynamics({ bridge, entry, cTfLive, cargoSeatY, dt });

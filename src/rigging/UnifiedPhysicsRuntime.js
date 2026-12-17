@@ -18,6 +18,7 @@ import { stepCylindricalSlopeRolling, evaluateDunnageContactAndCrush, sampleSlop
 import { computeKineticImpactDamagePct, syncOogBrokenStrapsVisual, createImpactParticleBurstFX } from './ImpactDestructionFX.js';
 import { enforceCraneCargoCollisionGuard } from './CraneTippingAndCollision.js';
 import { createTransportMultibodyController } from './TransportMultibodyPhysics.js';
+import { syncSeatedCargoVisualWithLiveSuspension } from './TrailerLiveSupportSync.js';
 import { syncUniversalSolidColliders } from './UniversalSolidColliderSync.js';
 import { getProjectCargoContract } from '../core/PhysicsContractSchema.js';
 import { configureIndustrialRigidContactSolver } from '../core/ProductionColliderBuilder.js';
@@ -224,8 +225,8 @@ export function installUnifiedPhysicsRuntime() {
       phy.hookPos?.set(hTf.position.x, hTf.position.y, hTf.position.z);
       syncBeamsVisualFromBridge({ bridge, phy, spreaderRootGroup });
       if (isStsSpreaderBeam(state)) enforceStsRoofContainment({ state, phy });
+      syncSeatedCargoVisualWithLiveSuspension({ state, phy, cargoRootGroup, spreaderRootGroup, scene: window.sceneRenderer?.scene });
       syncOogVisualFromBridge({ bridge, cTf, cargoQuat: phy.cargoQuat, oogVisualCenter, activeCargoVisual });
-
       syncLinksToSimCables({ coupler, rupture, phy, state, hwMeshes, frameDt });
       syncShacklesToLiveAnchors({ phy, state, hwMeshes, jointLinks, attachWorld, cargoRootGroup });
       return true;

@@ -28,7 +28,7 @@ export function collectDynamicExcludeSet(rootOrEntries, targetSet = new Set()) {
   return targetSet;
 }
 
-const ZONE_SUFFIX_RX = /_(cab_up|fw_mid|head|deck_kp_pin|deck|low)(?:_\d+)?$/i;
+const ZONE_SUFFIX_RX = /_(cab_up|fw_mid|head|deck_kp_pin|deck|low_r|low_f|low)(?:_\d+)?$/i;
 
 function resolveStructuralBatchZone(obj) {
   if (obj?.userData?.batchZone) return String(obj.userData.batchZone);
@@ -85,7 +85,8 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
     const child = group.children[i];
     if (!isStaticBatchCandidate(child, excludeSet, allowWheelTrim, allowStaticVehicleParts)) continue;
     child.updateMatrix();
-    const bKey = preserveSubMeshBoxes ? `${child.geometry.attributes.uv ? 1 : 0}` : `${resolveStructuralBatchZone(child)}|${child.geometry.attributes.uv ? 1 : 0}`;
+    const zone = resolveStructuralBatchZone(child);
+    const bKey = `${zone}|${child.geometry.attributes.uv ? 1 : 0}`;
     let matBuckets = buckets.get(child.material);
     if (!matBuckets) {
       matBuckets = new Map();
@@ -106,7 +107,9 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
       if (items[i].castShadow) anyCast = true;
       if (items[i].receiveShadow) anyRecv = true;
     }
-    const cKey = cacheScope ? `${cacheScope}|S|${group.name}|${material.name || ''}|${items.length}|${items[0].name}|${items[items.length - 1].name}` : '';
+    const zone = resolveStructuralBatchZone(items[0]);
+    const zoneTag = zone && zone !== 'default' ? `_${zone}` : '';
+    const cKey = cacheScope ? `${cacheScope}|S|${group.name}|${zone}|${material.name || ''}|${items.length}|${items[0].name}|${items[items.length - 1].name}` : '';
     let cached = cKey ? _batchedGeoCache.get(cKey) : null;
     if (!cached) {
       const prepared = [];
@@ -127,7 +130,7 @@ export function batchStaticSiblingMeshes(group, { THREE, excludeSet = new Set(),
       touchBatchCache(cKey, cached);
     }
     const mergedMesh = new THREE.Mesh(cached.geo, material);
-    mergedMesh.name = `${group.name || 'StaticGroup'}_Batched_${batchedGroups}`;
+    mergedMesh.name = `${group.name || 'StaticGroup'}${zoneTag}_Batched_${batchedGroups}`;
     mergedMesh.castShadow = anyCast; mergedMesh.receiveShadow = anyRecv;
     mergedMesh.userData = { isBatchedStatic: true, mergedFromCount: items.length, noCADEdge: true, isSharedTransportCache: Boolean(cKey) };
     if (cached.subMeshLocalBoxes?.length) mergedMesh.userData.subMeshLocalBoxes = cached.subMeshLocalBoxes;

@@ -1,6 +1,7 @@
 // @purpose: Đồng bộ 1-lần/frame lực tựa & độ nhún sống giữa Container ↔ Mặt tựa rơ-moóc (chốt chống pogo, không trễ frame)
 import { evaluatePerTrailerContact } from '../core/PerTrailerContactForceSolver.js';
 import { HEAVY_DECK_DROP_MIN_SPEED_MPS } from './HeavyDropChassisShockSolver.js';
+import { getActiveTransportFleetRoot } from '../graphics/TransportRigBuilder.js';
 
 export function driveSingleTrailerSuspension(r, state, phy, dt = 1 / 60) {
   if (!r?.step) return;
@@ -76,4 +77,30 @@ export function driveSingleTrailerSuspension(r, state, phy, dt = 1 / 60) {
     }
   }
   r.step(dt);
+}
+
+/** Keeps seated cargo (and STS spreader when resting on cargo) riding flush 0.0mm with live trailer suspension heave/squat. */
+export function syncSeatedCargoVisualWithLiveSuspension({ state, phy, cargoRootGroup, spreaderRootGroup = null, scene = null } = {}) {
+  if (!state?.transportMode || state.transportMode === 'none' || !cargoRootGroup || !phy?.cargoPos) return 0;
+  const rigs = getActiveTransportFleetRoot(scene)?.userData?.suspensionRigs;
+  if (!rigs) return 0;
+  const cH = Number(state.H) || 2.591, cBot = Number(phy.cargoPos.y) - cH * 0.5;
+  const cx = Number(phy.cargoPos.x) || 0, cz = Number(phy.cargoPos.z) || 0;
+  for (const r of Object.values(rigs)) {
+    const fp = r?.deckFootprintWorld;
+    if (!fp || !r._contactLatched) continue;
+    if (cx < fp.minX - 0.18 || cx > fp.maxX + 0.18 || cz < fp.minZ - 0.18 || cz > fp.maxZ + 0.18) continue;
+    const gap = cBot - (Number(r.baseSupportY) || 1.45);
+    if (gap > 0.065) continue;
+    const w = 1 - Math.max(0, Math.min(1, (gap - 0.020) / 0.045));
+    const dy = (typeof r.getLiveSprungOffsetY === 'function' ? r.getLiveSprungOffsetY() : 0) * w;
+    if (Math.abs(dy) < 1e-6) return 0;
+    cargoRootGroup.position.y += dy;
+    if (phy?.cargoPos) phy.cargoPos.y += dy;
+    const massT = Math.max(0.5, Number(state.weight) || 24), rigT = Math.max(0, Number(state.stsFleetTareT || state.gear?.beam?.weightT) || 0);
+    const hoistFrac = Math.max(0, Math.min(1, ((Number(phy.hookLoadT) || 0) - rigT) / massT));
+    if (spreaderRootGroup && state.beamType === 'container_spreader' && hoistFrac < 0.25) spreaderRootGroup.position.y += dy;
+    return dy;
+  }
+  return 0;
 }
