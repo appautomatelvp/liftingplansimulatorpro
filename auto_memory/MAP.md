@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 11:01 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 1c61150 feat(v9.6): stage 2/3 lock 0mm sling-shackle-padeye chain and eliminate demo jitter (53 minutes ago)
+Cập nhật: 2026-12-17 11:09 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 762379c chore(memory): sync v9.6 stage 2/3 logs and 5-file gemini pack (8 minutes ago)
 Tổng: 936 file, 201531 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
