@@ -1,29 +1,24 @@
-# KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.5 — MẶT BÃI CẦU CẢNG TỰ NHIÊN, SƠN VẠCH CHỮ L, DIỆT GIẬT NHÁY CÁP/MA NÍ & CÁP CẤN GÃY KHÚC / MÓP CẠNH 0MM XUYÊN
-STATUS: COMPLETED
-BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (tách từ `09504f7`)
-QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, `src/core/` thuần SI (0 DOM/Three.js), mọi file code mới `<= 245` dòng có `// @purpose:`, không nới ngưỡng kiểm định, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
+# KẾ HOẠCH TRIỂN KHAI `[LENH_DONG_DOI_AI_WEB]` CHẶNG 1/3 — GÙ TWISTLOCK PHẲNG NGANG MẶT SÀN MOÓC (`0.0 mm`) & NHÚN NHẸ NGUYÊN KHỐI CẢ RƠ-MOÓC + ĐẦU KÉO
+STATUS: ACTIVE
+BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (từ `bea9bdf`, tiếp nối nền `v9.5`)
+QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj` (`106/106 calibrationHash`), `src/core/` thuần SI (0 DOM/Three.js), mọi file mới/sửa `<= 250L` có `// @purpose:`, 0% thương hiệu hãng thứ 3.
 
 ---
 
-## CHẶNG 1 — Mặt Bãi Bê Tông Cầu Cảng Tự Nhiên (0 Ô Bàn Cờ), Xóa Tấm Nền Tách Biệt Dưới Hàng, Sơn Vạch Chữ L & Hoạt Cảnh Công Trường
-- [x] Tạo `src/graphics/pbr/NaturalQuaySurfaceMaps.js` (`<= 215L`): sinh map PBR bê tông cảng nhám lì khô (`roughness = 0.90`, `metalness = 0.0`, 0 phản chiếu xanh giả khi `rain = 0`), khe co giãn `10–14mm` tro sẫm tinh tế, vết nứt Voronoi/Perlin thưa (`~12–18%`), vệt lốp cong & cát đá mỏng, vũng ẩm chỉ bật khi `rain > 0`, shader world-XZ macro noise (`18m` + `47m` + `0.8m` grit) phá lặp UV hoàn toàn và đồng bộ địa chất nền (Bê tông / Nhựa đường / Đất cát-đá dăm).
-- [x] Nâng cấp `src/graphics/PortQuayPbrGroundBuilder.js` (`<= 155L`) & `src/graphics/TechGridFloor.js` (`<= 220L`): nối `NaturalQuaySurfaceMaps`, lưới 3D `TECH_GRID_3D_REALISTIC_OPACITY = 0.072` siêu mảnh phai mượt theo khoảng cách (vẫn giữ `0.64` ở Light/2D CAD/Ruler).
-- [x] Xóa bỏ hoàn toàn tấm nền xanh xám tách biệt dưới đáy kiện hàng trong `src/graphics/JobsiteSiteVisuals.js` trên nền phẳng; nâng cấp `src/sim/scene/CompassAndHomePadMarks.js` (`<= 225L`) thành 4 vạch chữ L vàng sơn phun phong hóa bám khít bê tông `+1.5 mm` (`polygonOffset`, matte `MeshStandardMaterial`).
-- [x] Tạo `src/graphics/PortJobsitePerimeterProps.js` (`<= 220L`) và nối vào `src/sim/scene/WorldEnvironmentBuilder.js`: dựng cụm phân làn bê tông Jersey (sọc cảnh báo + vấu cẩu + cụm sỏi chân), bích neo tàu gang, bó vỉa mép bến, chồng gỗ kê dự phòng & cọc tiêu bằng `<= 4` `InstancedMesh` trong vành đai `R = 26..58 m` (tự ẩn ở `dark_studio` / `print_plan` / `2D Orthographic`).
-- [x] Kiểm chứng Chặng 1 (`tech_grid_floor.test.js`, `v92_aaa_graphics_governor_shadows_and_quay.test.js`, `jobsite_lashing_follow_regression.test.js`, `auto_check.ps1`) & commit sạch.
+## BƯỚC 1 — Chuẩn hóa Gù Twistlock Phẳng Ngang Mặt Sàn (`0.0 mm`) & Calibrator Thuần SI (`src/core/`)
+- [ ] `src/core/TrailerTwistlockInterlock.js`: đặt `TWISTLOCK_HOUSING_SEAT_OFFSET_M = 0.000`.
+- [ ] `src/core/TwistlockAlignmentSolver.js`: cập nhật `resolveTrailerCargoSeatY` ngồi khít 0.0mm lên mặt bolster/sàn GLB (`nodeBaseY === cargoBottomY === housingTopY`, chỉ đầu nấm `+42 mm` nhô lên).
+- [ ] `src/core/TransportPhysicsProfile.js` & `src/ui/demo/DemoTransportActions.js`: đồng bộ `deckTopY = frameTopY = resolveTrailerCargoSeatY(tr, rawFrameY)` (loại bỏ 4 hộp đế collider `+38mm`).
+- [ ] Tạo `src/core/CoupledFleetSuspensionCalibrator.js` (`<= 90L`, thuần SI): `COUPLED_FLEET_SUSPENSION_PROFILE` (`mmPerTonne = 1.22, dampingRatio = 0.78, reboundDampingRatio = 1.08`), `invertSuspensionHeaveToLoadT`, `computeCoupledTractorSquatSI` (`10–20 mm` cầu sau + `~26%` cầu trước).
 
-## CHẶNG 2 — Diệt Tận Gốc Giật Nháy Ma Ní, Cáp & Mắt Xích (`TRUE BEARING & ZERO-JITTER`)
-- [x] Tạo `src/rigging/MechanicalBearingAndJitterGuard.js` (`<= 220L`): vòng trễ lực căng 2 chiều (`T_engage > T_release`) + bộ tích phân góc bản lề 1-DOF giảm chấn tới hạn có ma sát chốt Coulomb & ngủ cứng `< 0.004 rad/s` khi `CLEARANCE = 0.00 m`; ổn định trục chốt Padeye khi tải thấp; nội suy liên tục Slack↔Taut vùng `chord/L0 ∈ [0.990, 1.003]`; Khung Vận chuyển Song song Bishop chống lật `180°` gần thẳng đứng & deadzone vi mô `< 0.8 mm`.
-- [x] Nối vào `ShackleHingeKinematicsSolver.js`, `UnifiedShackleSync.js`, `CatenaryAndPolylineUtils.js`, `SlingPerfHelper.js`, `step_engine.js`, `draw_update.js` (giữ mọi file chuẩn `<= 245L`, giữ nguyên 100% test hồi quy v9.2).
-- [x] Kiểm chứng Chặng 2 (`v92_mechanical_rigging_hardware_kinematics.test.js`, `auto_check.ps1`) & commit sạch.
+## BƯỚC 2 — Thiết kế lại Mesh Gù Âm Phẳng Sàn & Khóa Cứng Hierarchy Nhún Nguyên Khối (`src/graphics/`, `src/rigging/`)
+- [ ] Tạo `src/graphics/FlushForgedTwistlockMesh.js` (`<= 100L`): xóa bỏ cục hộp đen `+38 mm` & vòng phao; dựng mặt bích thép phẳng ngang `y = 0.000 m` cùng tông thép khung + ống dẫn âm + đầu nấm `+42 mm` + tay gạt khóa dưới gầm.
+- [ ] Rút gọn `src/graphics/TrailerTwistlockVisuals.js` (`<= 200L`) & cập nhật `src/graphics/TrailerTwistlockPlacementHelper.js` (`cy` thay `cy + 0.038`), gắn chết `TwistlockMarkers_*` vào `Trailer_Chassis_Sprung`.
+- [ ] `src/graphics/SuspensionBellowsAndLeafRig.js` (`<= 190L`): chặn mesh sàn/khung (`_deck_`, `bolster`, `chassis`, `fender`...) lọt sang `wheelsAxlesGroup`, và nối `computeCoupledTractorSquatSI` (kèm quy đổi `1/uScale` và độ lún cầu trước).
+- [ ] `src/graphics/TrailerSuspensionVisualRig.js` & `src/graphics/TransportRigBuilder.js` (`<= 242L`): truyền `COUPLED_FLEET_SUSPENSION_PROFILE` và gắn `FifthWheelCouplingPlate` vào `tractorSusp.sprungGroup`.
+- [ ] `src/rigging/TrailerLiveSupportSync.js`, `src/rigging/TransportMultibodyPhysics.js` & `src/rigging/UnifiedPhysicsRuntime.js`: cập nhật liên động `0` frame trễ với `cTfLive` và `syncSeatedCargoVisualWithLiveSuspension` để thùng container (+ ngáng STS khi tựa) cùng nhún đồng bộ 1 khối với sàn moóc & gù.
 
-## CHẶNG 3 — Giải Cáp Gãy Khúc Cấn Cạnh Khối Rắn (`src/core/` Thuần SI), Móp Cạnh Chịu Lực & Chặn Ngáng/Móc Xuyên Hàng `0.0 mm`
-- [x] Tạo `src/core/ConvexEdgeCableDeflectionSolver.js` (`<= 235L`, thuần SI, 0 DOM/Three.js): thu thập đủ mọi vật cản rắn (`cargo_shell`, `cargo_oog` thùng OOG trên `42P3`, `beams`, `trucks/trailers`), giải điểm cấn mép ngoài $\mathbf{P}_{\text{kink}}$ đường trắc địa ngắn nhất cho mọi nhánh cáp (`upper`, `hanger`, `leg`, `extra`, slack/broken) với bảo toàn chiều dài dây và ma sát bám mép $\mu_s$.
-- [x] Tạo `src/rigging/CableAndGearBearingCrushSync.js` (`<= 210L`) + tăng mật độ lưới `crateBody`/`polyHood`/`band` trong `containers_iso.js`: tính $\mathbf{F}_{\text{bearing}}$ và $p_{\text{edge}}$ (xét `CornerProtector`), kích hoạt móp mép cục bộ khi $p_{\text{edge}} > \sigma_y$ (`45 MPa` gỗ / `180 MPa` tôn) và neo khớp $\mathbf{P}_{\text{kink}}$ trong rãnh móp mà vẫn giữ `0.0 mm` xuyên; hỗ trợ móp do ngáng/móc/đầu cáp đứt quật trúng.
-- [x] Tạo `src/rigging/GearOnCargoSolidRestSolver.js` (`<= 195L`) và nối vào `BeamSolidDepenetration.js`, `hoist_contacts.js`, `step_engine.js`, `draw_update.js`, `TwoWayCableCoupler.js`: chặn cứng `Modular_Spreader` / `H-Beam` / `HookBlock` / Ma ní không xuyên nóc thùng OOG / Container khi hạ sâu (`0.0 mm` xâm nhập, tựa thật trên nóc hàng, cáp trên chùng tự nhiên).
-- [x] Kiểm chứng Chặng 3 (unit test OOG/kink/depenetration, `auto_check.ps1`) & commit sạch.
-
-## CHẶNG 4 — Kiểm Định Định Lượng Kịch Bản Tham Chiếu, Ảnh 1080p & Chốt Toàn Bộ Cổng Hệ Thống
-- [x] Tạo `test/v95_natural_quay_zero_jitter_and_edge_kink.test.js` (`<= 225L`) & `e2e/v95_quay_cable_kink_and_jitter_audit.spec.js` (`<= 225L` @ `1920x1080`), chụp ảnh chứng thực tại `artifacts/v95_natural_quay_and_kink_audit/`.
-- [x] Chạy xanh 100%: `auto_check.ps1`, `npm run architecture:gate` (`LOCK_DIFF_FILES = 0`), `npx vitest run`, `npm run build && npm run check:dist`, `e2e/v95`, `npm run test:physics`, `npm run test:aaa`, `npm run test:perf:browser`.
-- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` & `npm run sync:gemini`.
+## BƯỚC 3 — Kiểm định Định lượng, E2E 1080p & Khép Vòng Đồng Đội
+- [ ] Cập nhật `test/v84_twistlock_17trailers_alignment.test.js`, `test/v92_fleet_wheels_and_true_suspension.test.js`, `e2e/v84_twistlock_visual_audit.spec.js`.
+- [ ] Chạy PASS 100%: bộ Vitest liên quan, `physics-contract-gate.mjs` (`106/106`), `l2_fleet_pair_static_audit_quick.test.js` (`97/97`), `e2e/v84_twistlock_visual_audit.spec.js`, `e2e/v86b_iso_truck_sts_suspension_audit.spec.js`.
+- [ ] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` (tự làm mới `0_HO_SO_DONG_DOI_AI_WEB.md`) & `npm run sync:gemini`.
