@@ -1,9 +1,10 @@
-// @purpose: Bộ giải hình học Khung hình Master Wide (bao trọn 100% 8 đỉnh tổ hợp từ sàn tới đỉnh móc, 0 cắt cụt) & Cận cảnh Telephoto Insert (FOV 24-30°, luôn ngoài vỏ sắt >= 1.8m) thuần SI (0 DOM/Three.js)
+// @purpose: Bộ giải hình học Khung hình Bao Quát Toàn Cảnh (FOV 40-48°, bao trọn 100% 8 đỉnh tổ hợp từ sàn tới đỉnh móc) & Trung Cận Thoáng (FOV 32-40°, sàn cự ly >=4.2m, không dí <3.5m) thuần SI (0 DOM/Three.js)
 
 export const MASTER_WIDE_SAFETY_MARGIN = 1.32;
-export const MASTER_WIDE_FOV_RANGE = Object.freeze({ min: 36, max: 42, defaultFov: 40 });
-export const TELEPHOTO_FOV_RANGE = Object.freeze({ min: 24, max: 30, defaultFov: 26 });
-export const TELEPHOTO_MIN_SURFACE_CLEARANCE_M = 1.8;
+export const MASTER_WIDE_FOV_RANGE = Object.freeze({ min: 40, max: 48, defaultFov: 44 });
+export const TELEPHOTO_FOV_RANGE = Object.freeze({ min: 32, max: 40, defaultFov: 36 });
+export const TELEPHOTO_MIN_SURFACE_CLEARANCE_M = 3.6;
+export const MEDIUM_CLOSE_MIN_DISTANCE_M = 4.2;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dot3 = (ax, ay, az, bx, by, bz) => ax * bx + ay * by + az * bz;
@@ -115,7 +116,7 @@ export function solveMasterWidePose({
   aspect = 16 / 9, safetyMargin = MASTER_WIDE_SAFETY_MARGIN, hudBottomPadFrac = 0.10
 } = {}) {
   const env = envelope || computeCombinedEnvelope();
-  const fov = clamp(Number(fovDeg) || 40, MASTER_WIDE_FOV_RANGE.min, MASTER_WIDE_FOV_RANGE.max);
+  const fov = clamp(Number(fovDeg) || MASTER_WIDE_FOV_RANGE.defaultFov, MASTER_WIDE_FOV_RANGE.min, MASTER_WIDE_FOV_RANGE.max);
   const asp = clamp(Number(aspect) || (16 / 9), 0.75, 2.5);
   const pitch = clamp(Number(pitchRad) || 0.24, 0.14, 0.62);
   const margin = Math.max(1.15, Number(safetyMargin) || MASTER_WIDE_SAFETY_MARGIN);
@@ -143,7 +144,7 @@ export function solveMasterWidePose({
   return { mode: 'MASTER_WIDE', position, target, dist, fovDeg: fov, yawRad, pitchRad: pitch };
 }
 
-/** Solves Telephoto Insert camera pose (FOV 24°-30°): ALWAYS strictly outside Combined Envelope by >= 1.8m. */
+/** Solves Medium-Close Insert camera pose (FOV 32°-40°): spacious >= 4.2m (NEVER < 3.5m), outside Envelope >= 3.6m. */
 export function solveTelephotoInsertPose({
   envelope, focusPoint, yawRad = 0.65, pitchRad = 0.18,
   fovDeg = TELEPHOTO_FOV_RANGE.defaultFov, targetSpanM = 2.6, minSurfaceClearanceM = TELEPHOTO_MIN_SURFACE_CLEARANCE_M
@@ -153,13 +154,13 @@ export function solveTelephotoInsertPose({
   const pitch = clamp(Number(pitchRad) || 0.18, 0.08, 0.42);
   const target = { x: Number(focusPoint?.x ?? env.center.x), y: Math.max(0.65, Number(focusPoint?.y ?? env.center.y)), z: Number(focusPoint?.z ?? env.center.z) };
   const dirX = Math.sin(yawRad) * Math.cos(pitch), dirY = Math.sin(pitch), dirZ = Math.cos(yawRad) * Math.cos(pitch);
-  const idealTeleDist = (Math.max(1.2, Number(targetSpanM) || 2.6) * 0.55) / Math.tan(fov * (Math.PI / 360));
+  const idealTeleDist = (Math.max(1.4, Number(targetSpanM) || 2.6) * 1.55) / (2 * Math.tan(fov * (Math.PI / 360)));
 
   const clearance = Math.max(TELEPHOTO_MIN_SURFACE_CLEARANCE_M, Number(minSurfaceClearanceM) || TELEPHOTO_MIN_SURFACE_CLEARANCE_M);
   const exits = [];
   if (Math.abs(dirX) > 0.05) { const t = ((dirX > 0 ? env.max.x + clearance : env.min.x - clearance) - target.x) / dirX; if (t > 0) exits.push(t); }
   if (Math.abs(dirZ) > 0.05) { const t = ((dirZ > 0 ? env.max.z + clearance : env.min.z - clearance) - target.z) / dirZ; if (t > 0) exits.push(t); }
-  const dist = +Math.max(idealTeleDist, exits.length ? Math.min(...exits) : (env.boundingRadius + clearance), 4.8).toFixed(3);
+  const dist = +Math.max(idealTeleDist, exits.length ? Math.min(...exits) : (env.boundingRadius + clearance), MEDIUM_CLOSE_MIN_DISTANCE_M).toFixed(3);
   const position = { x: +(target.x + dirX * dist).toFixed(3), y: +Math.max(1.25, target.y + dirY * dist).toFixed(3), z: +(target.z + dirZ * dist).toFixed(3) };
   const ox = Math.max(0, env.min.x - position.x, position.x - env.max.x);
   const oy = Math.max(0, env.min.y - position.y, position.y - env.max.y);

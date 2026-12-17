@@ -150,7 +150,7 @@ export function initTabVisualPolishV9(
   win?.addEventListener?.('safelift:language-changed', syncLabels);
   let moTimer = 0;
   const scheduleSync = () => {
-    if (moTimer) return;
+    if (moTimer || doc.body?.classList?.contains('demo-cinema-active')) return;
     moTimer = win?.requestAnimationFrame ? win.requestAnimationFrame(() => { moTimer = 0; syncLedAndTelemetryStates(); }) : 0;
   };
   if (typeof win?.MutationObserver === 'function') {

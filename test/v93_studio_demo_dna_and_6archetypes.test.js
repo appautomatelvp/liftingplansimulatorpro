@@ -42,20 +42,34 @@ describe('SafeLift3D v9.3 Studio Demo — SceneDNA (8 Configs), 6 Random Archety
     }
   });
 
-  it('2. All 6 Studio Archetypes compile Beat-locked plans (15-25% wide, >=4 quadrants, <=25ms) & random selector never repeats back-to-back', () => {
+  it('2. All 6 Studio Archetypes enforce 80-85% Dynamic Wide Overview (FOV 40-48, 45-120 deg step), max 1-2 Medium-Close (>=4 wide gap) & <=5ms beat lock', () => {
     expect(STUDIO_ARCHETYPE_IDS).toHaveLength(6);
     const dna = scanDemoSceneDna(EIGHT_CONFIGS[0].snap);
     const dnaYard = scanDemoSceneDna(EIGHT_CONFIGS[3].snap);
 
     for (const archId of STUDIO_ARCHETYPE_IDS) {
       const plan = compileStudioShotPlan({ archetypeId: archId, dna, durationSec: 144.005 });
-      expect(plan.wideRatio, archId).toBeGreaterThanOrEqual(0.14);
-      expect(plan.wideRatio, archId).toBeLessThanOrEqual(0.26);
+      expect(plan.wideRatio, `${archId} wideRatio`).toBeGreaterThanOrEqual(0.80);
+      expect(plan.wideRatio, `${archId} wideRatio`).toBeLessThanOrEqual(0.86);
+      expect(plan.wideShotCountRatio, `${archId} wideShotCountRatio`).toBeGreaterThanOrEqual(0.80);
+      expect(plan.wideShotCountRatio, `${archId} wideShotCountRatio`).toBeLessThanOrEqual(0.86);
+      expect(plan.closeUpShotCount, `${archId} closeUpShotCount`).toBeGreaterThanOrEqual(1);
+      expect(plan.closeUpShotCount, `${archId} closeUpShotCount`).toBeLessThanOrEqual(2);
+      expect(plan.minWideGapBetweenCloseUps, `${archId} wideGap`).toBeGreaterThanOrEqual(3);
       expect(plan.quadrantsCovered, archId).toBeGreaterThanOrEqual(4);
       expect(plan.shots.length, archId).toBeGreaterThanOrEqual(12);
+      for (const sh of plan.shots) {
+        if (sh.isWideHero) {
+          expect(sh.fovDeg, `${archId} wide fov`).toBeGreaterThanOrEqual(40);
+          expect(sh.fovDeg, `${archId} wide fov`).toBeLessThanOrEqual(48);
+        }
+      }
       for (let i = 1; i < plan.shots.length; i++) {
         const deltaMs = Math.abs(plan.shots[i].tStartSec - (0.045 + plan.shots[i].barStart * 2.400)) * 1000;
         expect(deltaMs).toBeLessThanOrEqual(5);
+        const azDiffDeg = Math.abs(Math.atan2(Math.sin(plan.shots[i].azimuthSeedRad - plan.shots[i - 1].azimuthSeedRad), Math.cos(plan.shots[i].azimuthSeedRad - plan.shots[i - 1].azimuthSeedRad))) * (180 / Math.PI);
+        expect(azDiffDeg, `${archId} shot ${i} az step`).toBeGreaterThanOrEqual(45);
+        expect(azDiffDeg, `${archId} shot ${i} az step`).toBeLessThanOrEqual(120);
       }
 
       const yardPlan = compileStudioShotPlan({ archetypeId: archId, dna: dnaYard, durationSec: 144.005 });

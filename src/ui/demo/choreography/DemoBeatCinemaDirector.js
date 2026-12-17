@@ -1,5 +1,6 @@
-// @purpose: Đạo diễn Studio Cinema khớp Beat nhạc thực (gỡ khóa cứng 80% Master Wide / 26° Telephoto, ủy quyền cho BeatSyncedShotSequencer 6 phong cách × 360° Raycast chống che khuất)
+// @purpose: Đạo diễn Studio Cinema khớp Beat nhạc thực (80-85% Bao Quát Toàn Cảnh đảo hướng 45-120°, tối đa 20% Trung Cận thoáng >=4.2m, 6 phong cách × 360° Raycast)
 import { resolveSimulationTraits } from '../../../core/demo/EntityTraitRegistry.js';
+import { isWideOverviewMovement } from '../../../core/demo/StudioDirectorArchetypes.js';
 import { getMusicalClockState, MEASURED_TRACK_SPEC } from '../../../core/demo/DemoBeatGridSpec.js';
 import { createBeatSyncedShotSequencer } from '../studio/BeatSyncedShotSequencer.js';
 
@@ -80,11 +81,11 @@ export function createDemoBeatCinemaDirector({ minHoldSec = MIN_SHOT_HOLD_SEC, f
     if (!userOverriding && queuedShotId && holdElapsedSec >= holdFloor && (isStrongBeat || (!hasTrackTime && queuedWaitSec >= maxBeatWaitSec))) {
       activeShotId = queuedShotId; holdElapsedSec = 0; queuedShotId = null; queuedWaitSec = 0; didCut = true;
     }
-    const isWide = activeShotId === 'ESTABLISHING_HERO' || activeShotId === 'FULL_RIG_HERO_CONTEXT';
+    const isWide = activeShotId === 'ESTABLISHING_HERO' || activeShotId === 'FULL_RIG_HERO_CONTEXT' || isWideOverviewMovement(lastTelemetry?.mode);
     _out.shotId = activeShotId; _out.didCut = didCut;
-    _out.mode = isWide ? 'HERO_WIDE_ESTABLISHING' : 'MOTIVATED_CLOSE';
+    _out.mode = isWide ? (lastTelemetry?.mode || 'HERO_WIDE_ESTABLISHING') : 'MOTIVATED_CLOSE';
     _out.isWideShot = isWide;
-    _out.fovDeg = isWide ? clamp(fovDeg, 36, 50) : 34;
+    _out.fovDeg = isWide ? clamp(fovDeg, 40, 48) : 36;
     _out.beatDollyScale = userOverriding ? 1.0 : +(1.0 - smoothBass * Math.min(0.015, profile.beatDollyStrength)).toFixed(4);
     _out.minWideDistM = isWide ? computeFullAssemblyFrustumDistance({ sphereRadius, fovDeg: _out.fovDeg, aspect, margin: frustumMargin }) : 0;
     _out.yawRateLimit = MAX_CINEMA_YAW_RATE;

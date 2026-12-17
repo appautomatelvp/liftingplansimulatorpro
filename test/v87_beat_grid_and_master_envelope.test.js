@@ -7,9 +7,14 @@ import {
   computePreRollTriggerSec, getScaledMusicalActs, snapToNearestStrongBeat
 } from '../src/core/demo/DemoBeatGridSpec.js';
 import {
-  computeCombinedEnvelope, solveMasterWidePose, projectBoxCornersToNdc
+  MASTER_WIDE_FOV_RANGE,
+  MEDIUM_CLOSE_MIN_DISTANCE_M,
+  computeCombinedEnvelope,
+  solveMasterWidePose,
+  solveTelephotoInsertPose,
+  projectBoxCornersToNdc
 } from '../src/core/demo/DemoMasterEnvelopeSolver.js';
-import { computeMotivatedShotDistance } from '../src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js';
+import { computeMotivatedShotDistance, MIN_MEDIUM_CLOSE_DISTANCE_M } from '../src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js';
 
 describe('SafeLift3D v9.3 — Beat-Grid Spec, Envelope & Motivated Shot Distance', () => {
   it('1. Physics Quarantine: core demo modules have 0 Three.js / DOM / window imports & < 240 lines', () => {
@@ -94,13 +99,21 @@ describe('SafeLift3D v9.3 — Beat-Grid Spec, Envelope & Motivated Shot Distance
     }
   });
 
-  it('4. Motivated Studio Shot Distance scales with anchor radius & flexible FOV [28..50] deg without near-plane clipping', () => {
-    const shackleDist = computeMotivatedShotDistance({ targetRadiusM: 0.72, fovDeg: 32, aspect: 16 / 9, nearM: 0.25 });
-    const flangeDist = computeMotivatedShotDistance({ targetRadiusM: 0.95, fovDeg: 34, aspect: 16 / 9, nearM: 0.25 });
+  it('4. Motivated Studio Shot Distance enforces spacious Medium-Close >= 4.0m (NEVER < 3.5m) & Wide FOV 40..48 deg', () => {
+    expect(MASTER_WIDE_FOV_RANGE.min).toBe(40);
+    expect(MASTER_WIDE_FOV_RANGE.max).toBe(48);
+    expect(MEDIUM_CLOSE_MIN_DISTANCE_M).toBeGreaterThanOrEqual(4.0);
+    expect(MIN_MEDIUM_CLOSE_DISTANCE_M).toBeGreaterThanOrEqual(4.0);
+
+    const shackleDist = computeMotivatedShotDistance({ targetRadiusM: 0.72, fovDeg: 38, aspect: 16 / 9, nearM: 0.25 });
+    const flangeDist = computeMotivatedShotDistance({ targetRadiusM: 0.95, fovDeg: 38, aspect: 16 / 9, nearM: 0.25 });
     const ohfDist = computeMotivatedShotDistance({ targetRadiusM: 1.95, fovDeg: 40, aspect: 16 / 9, nearM: 0.25 });
-    expect(shackleDist).toBeGreaterThanOrEqual(0.72 + 1.3);
-    expect(shackleDist).toBeLessThan(6.0);
+    expect(shackleDist).toBeGreaterThanOrEqual(4.0);
     expect(flangeDist).toBeGreaterThan(shackleDist);
     expect(ohfDist).toBeGreaterThan(flangeDist);
+
+    const env = computeCombinedEnvelope({ state: { L: 12.192, W: 2.438, H: 2.591, beamType: 'spreader', transportMode: 'none' }, phy: { cargoPos: { x: 0, y: 1.3, z: 0 }, hookPos: { x: 0, y: 8.2, z: 0 } } });
+    const tele = solveTelephotoInsertPose({ envelope: env, focusPoint: { x: 2.8, y: 2.6, z: 1.1 }, targetSpanM: 1.4, fovDeg: 36 });
+    expect(tele.dist).toBeGreaterThanOrEqual(4.0);
   });
 });

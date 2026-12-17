@@ -9,31 +9,45 @@ import { buildCargoHookBeam } from './StsHookBeamBuilder.js';
 import { applySelectiveBackfaceAndMicroShadow } from '../InteriorPolygonPrunerAndCuller.js';
 import { batchStaticSiblingMeshes, collectDynamicExcludeSet } from '../RigidGroupStaticBatcher.js';
 
+function batchStsStaticTree(node, excludeSet) {
+  if (!node || excludeSet.has(node) || !node.children?.length) return;
+  for (let i = 0; i < node.children.length; i++) {
+    const ch = node.children[i];
+    if (ch && !ch.isMesh && !excludeSet.has(ch)) batchStsStaticTree(ch, excludeSet);
+  }
+  batchStaticSiblingMeshes(node, { THREE, excludeSet, preserveSubMeshBoxes: true, allowStaticVehicleParts: true });
+}
+
 function optimizeStsSubAssembly(asmRoot, dynamicSources) {
   if (!asmRoot) return;
   applySelectiveBackfaceAndMicroShadow(THREE, asmRoot, { forceClosedPrimitives: true, roleTag: 'sts' });
   const excludeSet = collectDynamicExcludeSet(dynamicSources);
-  const staticHost = asmRoot.getObjectByName?.('01_STS_MainFrame_Fixed') || asmRoot;
-  batchStaticSiblingMeshes(staticHost, { THREE, excludeSet });
+  batchStsStaticTree(asmRoot, excludeSet);
 }
+
+const spreaderDynamicList = (sp) => [
+  sp.rods, sp.chains, sp.outerTwistlocks, sp.innerTwistlocks,
+  Object.values(sp.flippers || {}).map((p) => p?.parent || p),
+  sp.twinSystem?.sepRods?.L?.rod, sp.twinSystem?.sepRods?.R?.rod
+];
 
 export function ensureStsFamilyBuilt(parts, builtFamilies, group, mats, fleet, withHb, mode) {
   builtFamilies.add(fleet);
   if ((fleet === 'twin_sts' || fleet === 'ohf') && !parts.twinSpreader) {
     parts.twinSpreader = buildSTSSpreaderRig(mats, { hasTwinLift: true, tandemSide: 0, name: '01_STS_TwinLift_Spreader' });
-    optimizeStsSubAssembly(parts.twinSpreader.root, [parts.twinSpreader.arms, parts.twinSpreader.rods, parts.twinSpreader.chains, parts.twinSpreader.outerTwistlocks, parts.twinSpreader.innerTwistlocks, parts.twinSpreader.flippers, parts.twinSpreader.twinSystem]);
+    optimizeStsSubAssembly(parts.twinSpreader.root, spreaderDynamicList(parts.twinSpreader));
     group.add(parts.twinSpreader.root);
   }
   if (fleet === 'single_sts' && !parts.singleSpreader) {
     parts.singleSpreader = buildSTSSpreaderRig(mats, { hasTwinLift: false, tandemSide: 0, name: '01_STS_SingleLift_Spreader' });
-    optimizeStsSubAssembly(parts.singleSpreader.root, [parts.singleSpreader.arms, parts.singleSpreader.rods, parts.singleSpreader.chains, parts.singleSpreader.outerTwistlocks, parts.singleSpreader.innerTwistlocks, parts.singleSpreader.flippers]);
+    optimizeStsSubAssembly(parts.singleSpreader.root, spreaderDynamicList(parts.singleSpreader));
     group.add(parts.singleSpreader.root);
   }
   if (fleet === 'tandem_sts' && !parts.tandemLeft) {
     parts.tandemLeft = buildSTSSpreaderRig(mats, { hasTwinLift: true, tandemSide: -1, name: '01A_STS_Tandem_Spreader_Left' });
     parts.tandemRight = buildSTSSpreaderRig(mats, { hasTwinLift: true, tandemSide: 1, name: '01B_STS_Tandem_Spreader_Right' });
-    optimizeStsSubAssembly(parts.tandemLeft.root, [parts.tandemLeft.arms, parts.tandemLeft.rods, parts.tandemLeft.chains, parts.tandemLeft.outerTwistlocks, parts.tandemLeft.innerTwistlocks, parts.tandemLeft.flippers, parts.tandemLeft.twinSystem]);
-    optimizeStsSubAssembly(parts.tandemRight.root, [parts.tandemRight.arms, parts.tandemRight.rods, parts.tandemRight.chains, parts.tandemRight.outerTwistlocks, parts.tandemRight.innerTwistlocks, parts.tandemRight.flippers, parts.tandemRight.twinSystem]);
+    optimizeStsSubAssembly(parts.tandemLeft.root, spreaderDynamicList(parts.tandemLeft));
+    optimizeStsSubAssembly(parts.tandemRight.root, spreaderDynamicList(parts.tandemRight));
     group.add(parts.tandemLeft.root, parts.tandemRight.root);
   }
   if (fleet === 'ohf' && !parts.ohfManager) {
@@ -48,7 +62,7 @@ export function ensureStsFamilyBuilt(parts, builtFamilies, group, mats, fleet, w
     parts.headblockSingle = buildHeadblockAssembly(mats, false, {
       name: '00_STS_Headblock_Single', ladderSide: 1, spec: STS_SUITE_SPECS.headblock
     });
-    optimizeStsSubAssembly(parts.headblockSingle, [parts.headblockSingle.userData?.twistlocks, parts.headblockSingle.userData?.sheaves, parts.headblockSingle.userData?.hoistRopesGroup]);
+    optimizeStsSubAssembly(parts.headblockSingle, [parts.headblockSingle.userData?.twistlocks, parts.headblockSingle.userData?.sheaves]);
     group.add(parts.headblockSingle);
   }
   if (fleet === 'tandem_sts' && withHb && !parts.headblockTandemGroup) {
@@ -60,8 +74,8 @@ export function ensureStsFamilyBuilt(parts, builtFamilies, group, mats, fleet, w
     parts.headblockTandemRight = buildHeadblockAssembly(mats, false, {
       name: '00B_STS_Tandem_Headblock_Right', ladderSide: 1, spec: STS_SUITE_SPECS.tandem_headblock
     });
-    optimizeStsSubAssembly(parts.headblockTandemLeft, [parts.headblockTandemLeft.userData?.twistlocks, parts.headblockTandemLeft.userData?.sheaves, parts.headblockTandemLeft.userData?.hoistRopesGroup]);
-    optimizeStsSubAssembly(parts.headblockTandemRight, [parts.headblockTandemRight.userData?.twistlocks, parts.headblockTandemRight.userData?.sheaves, parts.headblockTandemRight.userData?.hoistRopesGroup]);
+    optimizeStsSubAssembly(parts.headblockTandemLeft, [parts.headblockTandemLeft.userData?.twistlocks, parts.headblockTandemLeft.userData?.sheaves]);
+    optimizeStsSubAssembly(parts.headblockTandemRight, [parts.headblockTandemRight.userData?.twistlocks, parts.headblockTandemRight.userData?.sheaves]);
     parts.tandemBridge = buildTandemSeparatorBridge(mats);
     parts.headblockTandemGroup.add(parts.headblockTandemLeft, parts.headblockTandemRight, parts.tandemBridge.group);
     group.add(parts.headblockTandemGroup);

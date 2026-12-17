@@ -1,4 +1,4 @@
-// @purpose: Kiểm định E2E v9.3 Studio Cinema Demo @ 1920x1080 (--workers=1) trên 4 tổ hợp đa dạng: FPS>=50, DPR>=1.0, Anti-Cull=0, HERO_WIDE NDC<=0.92, Raycast không che khuất, Beat<=25ms, Esc Hồi 4 & 6 & chụp 12 ảnh
+// @purpose: Kiểm định E2E v9.6 Studio Cinema Demo @ 1920x1080 (--workers=1): 80-85% Wide Overview (NDC<=0.92), >=3.8m Medium-Close, FPS>=50, DPR>=1.0, Raycast clear & Beat<=25ms
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -9,10 +9,11 @@ async function sampleDemoMetrics(page, durationMs = 1800) {
   return page.evaluate((ms) => new Promise((resolve) => {
     const deltas = [];
     const cam = window.sceneRenderer?.camera;
+    const ctrls = window.sceneRenderer?.controls;
     let last = performance.now();
     let start = last;
     let prevPos = cam?.position ? { x: cam.position.x, y: cam.position.y, z: cam.position.z } : null;
-    let totalCamDist = 0, motionSec = 0, frameCount = 0;
+    let totalCamDist = 0, motionSec = 0, frameCount = 0, minCamDistM = Infinity;
 
     const tick = (now) => {
       const dt = now - last;
@@ -26,6 +27,9 @@ async function sampleDemoMetrics(page, durationMs = 1800) {
       }
       if (dt > 0 && dt < 1000) {
         deltas.push(dt);
+        if (cam?.position && ctrls?.target) {
+          minCamDistM = Math.min(minCamDistM, Math.hypot(cam.position.x - ctrls.target.x, cam.position.y - ctrls.target.y, cam.position.z - ctrls.target.z));
+        }
         if (cam?.position && prevPos) {
           const stepD = Math.hypot(cam.position.x - prevPos.x, cam.position.y - prevPos.y, cam.position.z - prevPos.z);
           if (stepD < 1.8) { totalCamDist += stepD; motionSec += dt / 1000; }
@@ -72,6 +76,10 @@ async function sampleDemoMetrics(page, durationMs = 1800) {
           camFov: +(cam?.fov || 45).toFixed(2),
           culledCount,
           mode: dirSt.activeMode || 'HERO_WIDE_ESTABLISHING',
+          isWide: Boolean(tel.isWide ?? /HERO_WIDE_ESTABLISHING|WIDE_DIAGONAL_DOLLY|WIDE_HIGH_OVERVIEW/.test(dirSt.activeMode || '')),
+          wideRatio: dirSt.wideRatio ?? 0,
+          closeUpShotCount: dirSt.closeUpShotCount ?? 0,
+          minCamDistM: Number.isFinite(minCamDistM) ? +minCamDistM.toFixed(3) : 99,
           archetypeId: dirSt.archetypeId || 'MACRO_ENGINEERING_REVIEW',
           centerRayClear: tel.centerRayClear !== false,
           visibilityRatio: tel.visibilityRatio ?? 1.0,
@@ -180,10 +188,15 @@ test.describe('SafeLift3D v9.3 — Studio Cinema Demo Audit (1920x1080)', () => 
       expect(widePerf.dpr, `${combo.id} DPR`).toBeGreaterThanOrEqual(1.0);
       expect(widePerf.culledCount, `${combo.id} culled`).toBe(0);
       expect(widePerf.avgFps, `${combo.id} FPS`).toBeGreaterThanOrEqual(50);
+      expect(widePerf.wideRatio, `${combo.id} wideRatio`).toBeGreaterThanOrEqual(0.80);
+      expect(widePerf.closeUpShotCount, `${combo.id} closeUpShotCount`).toBeLessThanOrEqual(2);
+      expect(widePerf.minCamDistM, `${combo.id} wide minCamDistM`).toBeGreaterThanOrEqual(3.8);
+      expect(midPerf.minCamDistM, `${combo.id} mid minCamDistM`).toBeGreaterThanOrEqual(3.8);
+      expect(endPerf.minCamDistM, `${combo.id} end minCamDistM`).toBeGreaterThanOrEqual(3.8);
       expect(widePerf.cameraSpeedMps, `${combo.id} cam move`).toBeGreaterThan(0.05);
       expect(widePerf.centerRayClear, `${combo.id} wide clear`).toBe(true);
-      if (widePerf.mode === 'HERO_WIDE_ESTABLISHING') {
-        expect(widePerf.allInside92, `${combo.id} HERO_WIDE NDC maxX=${widePerf.maxNdcX} maxY=${widePerf.maxNdcY}`).toBe(true);
+      if (widePerf.isWide) {
+        expect(widePerf.allInside92, `${combo.id} WIDE NDC maxX=${widePerf.maxNdcX} maxY=${widePerf.maxNdcY}`).toBe(true);
       }
       expect(midPerf.centerRayClear, `${combo.id} mid clear`).toBe(true);
       expect(midPerf.visibilityRatio, `${combo.id} mid vis`).toBeGreaterThanOrEqual(0.8);

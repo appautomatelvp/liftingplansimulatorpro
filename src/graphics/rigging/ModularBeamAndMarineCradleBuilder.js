@@ -1,4 +1,5 @@
 // @purpose: Dựng kết cấu Dầm Modular Spreader mặt bích bắt dàn 10 bu-lông + gân tam giác gusset + End-Unit côn + thanh thả Drop-Link lắc tự do, lỗ chốt gia công H-Beam & Khung đai bẹ bản rộng đỡ bụng chữ V cho tàu/xuồng (boat)
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const _beamPoolCache = new WeakMap();
 
 function getBeamPool(THREE) {
@@ -13,7 +14,10 @@ function getBeamPool(THREE) {
   const dropPinGeo = new THREE.CylinderGeometry(0.019, 0.019, 0.140, 14);
   const pinHoleBossGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.036, 12); pinHoleBossGeo.rotateX(Math.PI * 0.5);
   const collectorRingGeo = new THREE.TorusGeometry(0.058, 0.013, 10, 20);
-  pool = { hexBoltGeo, gussetGeo, dropLinkPlateGeo, dropPinGeo, pinHoleBossGeo, collectorRingGeo };
+  pool = {
+    hexBoltGeo, gussetGeo, dropLinkPlateGeo, dropPinGeo, pinHoleBossGeo, collectorRingGeo,
+    boltRingCache: new Map(), gussetRingCache: new Map(), pinArrayCache: new Map()
+  };
   _beamPoolCache.set(THREE, pool);
   return pool;
 }
@@ -28,26 +32,47 @@ function attachAsMember(obj, memberId, spreaderRootGroup) {
 }
 
 function addFlangeBoltsAndGussets(THREE, pool, parent, boltCircleR, od, boltMat, yellowMat, withGussets = true) {
-  for (let b = 0; b < 10; b++) {
-    const ang = (b / 10) * Math.PI * 2;
-    const bolt = new THREE.Mesh(pool.hexBoltGeo, boltMat);
-    bolt.userData.isMicroHardware = true;
-    bolt.rotation.z = Math.PI * 0.5;
-    bolt.position.set(0, Math.cos(ang) * boltCircleR, Math.sin(ang) * boltCircleR);
-    parent.add(bolt);
-  }
-  if (!withGussets) return;
-  for (let g = 0; g < 4; g++) {
-    const ang = (g / 4) * Math.PI * 2 + Math.PI * 0.25;
-    for (const side of [-1, 1]) {
-      const rib = new THREE.Mesh(pool.gussetGeo, yellowMat);
-      rib.userData.isMicroHardware = true;
-      rib.rotation.x = ang;
-      if (side < 0) rib.rotation.y = Math.PI;
-      rib.position.set(side * 0.025, Math.cos(ang) * (od * 0.475), Math.sin(ang) * (od * 0.475));
-      parent.add(rib);
+  const bKey = boltCircleR.toFixed(4), dummy = new THREE.Object3D();
+  let boltRingGeo = pool.boltRingCache.get(bKey);
+  if (!boltRingGeo) {
+    const parts = [];
+    for (let b = 0; b < 10; b++) {
+      const ang = (b / 10) * Math.PI * 2;
+      dummy.rotation.set(0, 0, Math.PI * 0.5);
+      dummy.position.set(0, Math.cos(ang) * boltCircleR, Math.sin(ang) * boltCircleR);
+      dummy.updateMatrix();
+      parts.push(pool.hexBoltGeo.clone().applyMatrix4(dummy.matrix));
     }
+    boltRingGeo = mergeGeometries(parts, false);
+    parts.forEach((g) => g.dispose());
+    boltRingGeo.computeBoundingBox(); boltRingGeo.computeBoundingSphere();
+    pool.boltRingCache.set(bKey, boltRingGeo);
   }
+  const boltRing = new THREE.Mesh(boltRingGeo, boltMat);
+  boltRing.userData.isMicroHardware = true;
+  parent.add(boltRing);
+  if (!withGussets) return;
+  const gKey = od.toFixed(4);
+  let gussetRingGeo = pool.gussetRingCache.get(gKey);
+  if (!gussetRingGeo) {
+    const gParts = [];
+    for (let g = 0; g < 4; g++) {
+      const ang = (g / 4) * Math.PI * 2 + Math.PI * 0.25;
+      for (const side of [-1, 1]) {
+        dummy.rotation.set(ang, side < 0 ? Math.PI : 0, 0);
+        dummy.position.set(side * 0.025, Math.cos(ang) * (od * 0.475), Math.sin(ang) * (od * 0.475));
+        dummy.updateMatrix();
+        gParts.push(pool.gussetGeo.clone().applyMatrix4(dummy.matrix));
+      }
+    }
+    gussetRingGeo = mergeGeometries(gParts, false);
+    gParts.forEach((g) => g.dispose());
+    gussetRingGeo.computeBoundingBox(); gussetRingGeo.computeBoundingSphere();
+    pool.gussetRingCache.set(gKey, gussetRingGeo);
+  }
+  const gussetRing = new THREE.Mesh(gussetRingGeo, yellowMat);
+  gussetRing.userData.isMicroHardware = true;
+  parent.add(gussetRing);
 }
 
 /** Builds paired Bolted Flanges (10 hex bolts + 4 triangular gusset ribs) at each modular strut joint. */
@@ -132,14 +157,27 @@ export function updateModularDropLinkAngles(spreaderRootGroup, lowerDirLocal = n
 
 export function addMachinedBeamPinHoleArray(THREE, group, outerX, matDark, attachFn) {
   const pool = getBeamPool(THREE), holeCount = Math.max(6, Math.min(16, Math.round(outerX * 2.2)));
-  for (let i = 0; i < holeCount; i++) {
-    const hx = -outerX * 0.44 + (i / Math.max(1, holeCount - 1)) * (outerX * 0.88);
-    if (Math.abs(hx) < 0.22) continue;
-    const boss = new THREE.Mesh(pool.pinHoleBossGeo, matDark);
-    boss.name = `Beam_Machined_Pin_Hole_${i}`; boss.position.set(hx, -0.095, 0);
-    if (typeof attachFn === 'function') attachFn(boss, false);
-    else group?.add(boss);
+  const pKey = `${holeCount}|${Number(outerX).toFixed(3)}`;
+  let mergedPinGeo = pool.pinArrayCache.get(pKey);
+  if (!mergedPinGeo) {
+    const pParts = [];
+    for (let i = 0; i < holeCount; i++) {
+      const hx = -outerX * 0.44 + (i / Math.max(1, holeCount - 1)) * (outerX * 0.88);
+      if (Math.abs(hx) < 0.22) continue;
+      const c = pool.pinHoleBossGeo.clone();
+      c.translate(hx, -0.095, 0);
+      pParts.push(c);
+    }
+    if (!pParts.length) return;
+    mergedPinGeo = mergeGeometries(pParts, false);
+    pParts.forEach((g) => g.dispose());
+    mergedPinGeo.computeBoundingBox(); mergedPinGeo.computeBoundingSphere();
+    pool.pinArrayCache.set(pKey, mergedPinGeo);
   }
+  const boss = new THREE.Mesh(mergedPinGeo, matDark);
+  boss.name = 'Beam_Machined_Pin_Hole_0';
+  if (typeof attachFn === 'function') attachFn(boss, false);
+  else group?.add(boss);
 }
 
 /** Builds 2 Wide Belly-Band Marine Webbing Slings + Overhead Anti-Crush Spreader Cross-Bars contoured to Deep-V boat hull. */

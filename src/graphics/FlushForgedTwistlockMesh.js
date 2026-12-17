@@ -1,4 +1,38 @@
 // @purpose: Dựng cụm 3D Gù Twistlock âm/phẳng ngang mặt sàn bolster (0.0mm hộp nhô, đồng màu thép khung, chỉ đầu nấm ISO 1161 +42mm nhô lên)
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const _housingGeoCache = new Map();
+const _leverGeoCache = new Map();
+
+function getMergedBolsterHousingGeo(THREE, sleeveH) {
+  const key = sleeveH.toFixed(3);
+  if (_housingGeoCache.has(key)) return _housingGeoCache.get(key);
+  const plateGeo = new THREE.BoxGeometry(0.164, 0.008, 0.164);
+  plateGeo.translate(0, -0.004, 0);
+  const sleeveGeo = new THREE.CylinderGeometry(0.044, 0.044, sleeveH, 14);
+  sleeveGeo.translate(0, -sleeveH * 0.5, 0);
+  const merged = mergeGeometries([plateGeo, sleeveGeo], false);
+  plateGeo.dispose(); sleeveGeo.dispose();
+  merged.computeBoundingBox(); merged.computeBoundingSphere();
+  _housingGeoCache.set(key, merged);
+  return merged;
+}
+
+function getMergedLeverBodyGeo(THREE, sideSignZ) {
+  const key = sideSignZ >= 0 ? 'P' : 'N';
+  if (_leverGeoCache.has(key)) return _leverGeoCache.get(key);
+  const s = sideSignZ >= 0 ? 1 : -1;
+  const shankGeo = new THREE.CylinderGeometry(0.011, 0.012, 0.21, 10);
+  shankGeo.rotateX(Math.PI * 0.5);
+  shankGeo.translate(0, 0, s * 0.115);
+  const gripGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.055, 10);
+  gripGeo.translate(0, -0.016, s * 0.215);
+  const merged = mergeGeometries([shankGeo, gripGeo], false);
+  shankGeo.dispose(); gripGeo.dispose();
+  merged.computeBoundingBox(); merged.computeBoundingSphere();
+  _leverGeoCache.set(key, merged);
+  return merged;
+}
 
 /** Builds bevelled ISO 1161 locking cone geometry rising strictly from y = 0.000 to +0.042 m. */
 export function createIso1161ConeGeometry(THREE) {
@@ -38,15 +72,10 @@ export function buildFlushForgedTwistlockUnit(THREE, {
   node.name = `ForgedTwistlock_${cornerId}`;
   const sleeveH = Math.max(0.06, Math.min(0.22, Number(sleeveHeightM) || 0.09));
 
-  // Flat steel bolster wear plate flush with trailer bolster top (max.y === 0.000 m)
-  const bolsterPlate = new THREE.Mesh(new THREE.BoxGeometry(0.164, 0.008, 0.164), mats.plateMat);
+  // Flat steel bolster wear plate + recessed forged sleeve merged (max.y === 0.000 m)
+  const bolsterPlate = new THREE.Mesh(getMergedBolsterHousingGeo(THREE, sleeveH), mats.plateMat);
   bolsterPlate.name = `TwistlockBolsterPlate_${cornerId}`;
-  bolsterPlate.position.y = -0.004;
-
-  // Recessed forged pocket sleeve buried inside trailer bolster steel
-  const recessedSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, sleeveH, 14), mats.plateMat);
-  recessedSleeve.name = `TwistlockPocketSleeve_${cornerId}`;
-  recessedSleeve.position.y = -sleeveH * 0.5;
+  bolsterPlate.userData.isSharedTransportCache = true;
 
   // Thin flush bearing collar (max.y === 0.000 m)
   const flushCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.002, 14), mats.stemMat);
@@ -68,20 +97,16 @@ export function buildFlushForgedTwistlockUnit(THREE, {
   leverArm.name = `TwistlockLever_${cornerId}`;
   leverArm.position.set(0, -0.046, 0);
 
-  const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.21, 10), mats.leverMat);
-  shank.rotation.x = Math.PI * 0.5;
-  shank.position.z = sideSignZ * 0.115;
-
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.055, 10), mats.plateMat);
-  grip.position.set(0, -0.016, sideSignZ * 0.215);
+  const leverBody = new THREE.Mesh(getMergedLeverBodyGeo(THREE, sideSignZ), mats.leverMat);
+  leverBody.userData.isSharedTransportCache = true;
 
   const latchMat = mats.latchBaseMat.clone();
   const latchPin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.032, 10), latchMat);
   latchPin.position.set(0, 0.010, sideSignZ * 0.195);
-  leverArm.add(shank, grip, latchPin);
+  leverArm.add(leverBody, latchPin);
 
   rotPivot.add(stem, cone, leverArm);
-  node.add(bolsterPlate, recessedSleeve, flushCollar, rotPivot);
+  node.add(bolsterPlate, flushCollar, rotPivot);
   node.userData.housingSeatOffsetM = 0;
   node.userData.isFlushBolsterTwistlock = true;
   node.traverse((m) => {

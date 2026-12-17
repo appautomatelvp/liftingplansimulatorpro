@@ -1,4 +1,4 @@
-// @purpose: Kiểm định E2E Studio Cinema Demo v9.3 @ 1920x1080 (--workers=1): 4 tổ hợp đối lập (Có 2 Xe/Không Xe H-Beam/Boat V-Cradle/OOG Modular), xoay đủ 6 Archetypes HUD, Raycast=0 che khuất, Beat<=25ms & FPS>=50
+// @purpose: Kiểm định E2E Studio Cinema Demo v9.6 @ 1920x1080 (--workers=1): 80-85% Bao Quát Toàn Cảnh đảo hướng, tối đa 20% Trung Cận >=3.8m (cấm <3.5m), 6 Archetypes HUD, 0 Raycast che khuất & FPS>=50
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -9,11 +9,12 @@ async function sampleStudioShot(page, durationMs = 1500) {
   return page.evaluate((ms) => new Promise((resolve) => {
     const deltas = [];
     const cam = window.sceneRenderer?.camera;
+    const ctrls = window.sceneRenderer?.controls;
     let last = performance.now();
     let start = last;
     let count = 0;
     let prev = cam?.position ? { x: cam.position.x, y: cam.position.y, z: cam.position.z } : null;
-    let totalDist = 0, moveSec = 0;
+    let totalDist = 0, moveSec = 0, minCamDistM = Infinity;
 
     const tick = (now) => {
       const dt = now - last;
@@ -27,6 +28,9 @@ async function sampleStudioShot(page, durationMs = 1500) {
       }
       if (dt > 0 && dt < 1000) {
         deltas.push(dt);
+        if (cam?.position && ctrls?.target) {
+          minCamDistM = Math.min(minCamDistM, Math.hypot(cam.position.x - ctrls.target.x, cam.position.y - ctrls.target.y, cam.position.z - ctrls.target.z));
+        }
         if (cam?.position && prev) {
           const d = Math.hypot(cam.position.x - prev.x, cam.position.y - prev.y, cam.position.z - prev.z);
           if (d < 1.8) { totalDist += d; moveSec += dt / 1000; }
@@ -48,6 +52,12 @@ async function sampleStudioShot(page, durationMs = 1500) {
           archetypeId: st.archetypeId,
           shotId: st.activeShotId,
           mode: st.activeMode,
+          wideRatio: st.wideRatio ?? 0,
+          wideShotCountRatio: st.wideShotCountRatio ?? 0,
+          closeUpShotCount: st.closeUpShotCount ?? 0,
+          minWideGapBetweenCloseUps: st.minWideGapBetweenCloseUps ?? 0,
+          minCloseUpDistanceM: st.minCloseUpDistanceM ?? null,
+          minCamDistM: Number.isFinite(minCamDistM) ? +minCamDistM.toFixed(3) : 99,
           quadrantsCovered: st.quadrantsCovered || 0,
           centerRayClear: tel.centerRayClear !== false,
           visibilityRatio: tel.visibilityRatio ?? 1.0,
@@ -117,7 +127,7 @@ test.describe('SafeLift3D v9.3 — Studio Demo Cinematography & 6 Archetypes Aud
       const badgeTxt = await page.locator('#demo-archetype-badge').textContent();
       expect(badgeTxt?.trim().length).toBeGreaterThan(4);
       seenArch.add(id);
-      await page.click('#btn-demo-cycle-archetype');
+      await page.locator('#btn-demo-cycle-archetype').evaluate((b) => b.click());
       await page.waitForTimeout(240);
     }
     expect(seenArch.size).toBe(6);
@@ -128,6 +138,10 @@ test.describe('SafeLift3D v9.3 — Studio Demo Cinematography & 6 Archetypes Aud
     const c1Mid = await sampleStudioShot(page, 1500);
     await page.screenshot({ path: path.join(OUT_DIR, '01_c1_2trucks_force_chain.png'), animations: 'disabled' });
     expect(c1Mid.hasAnyTruck).toBe(true);
+    expect(c1Mid.wideRatio).toBeGreaterThanOrEqual(0.80);
+    expect(c1Mid.closeUpShotCount).toBeLessThanOrEqual(2);
+    expect(c1Mid.minWideGapBetweenCloseUps).toBeGreaterThanOrEqual(3);
+    expect(c1Mid.minCamDistM).toBeGreaterThanOrEqual(3.8);
     expect(c1Mid.centerRayClear).toBe(true);
     expect(c1Mid.visibilityRatio).toBeGreaterThanOrEqual(0.8);
     expect(c1Mid.cameraSpeedMps).toBeGreaterThan(0.05);
@@ -146,6 +160,8 @@ test.describe('SafeLift3D v9.3 — Studio Demo Cinematography & 6 Archetypes Aud
     const c2Yard = await sampleStudioShot(page, 1500);
     await page.screenshot({ path: path.join(OUT_DIR, '02_c2_transformer_hbeam_yard_0truck.png'), animations: 'disabled' });
     expect(c2Yard.hasAnyTruck).toBe(false);
+    expect(c2Yard.wideRatio).toBeGreaterThanOrEqual(0.80);
+    expect(c2Yard.minCamDistM).toBeGreaterThanOrEqual(3.8);
     expect(c2Yard.plannedAnchors).not.toContain('TRAILER_TWISTLOCK_NEAREST');
     expect(c2Yard.plannedAnchors).not.toContain('AIR_BELLOWS_AND_FIFTH_WHEEL');
     expect(c2Yard.centerRayClear).toBe(true);
@@ -162,6 +178,8 @@ test.describe('SafeLift3D v9.3 — Studio Demo Cinematography & 6 Archetypes Aud
     const c3Boat = await sampleStudioShot(page, 1500);
     await page.screenshot({ path: path.join(OUT_DIR, '03_c3_boat_vcradle_yard.png'), animations: 'disabled' });
     expect(c3Boat.hasAnyTruck).toBe(false);
+    expect(c3Boat.wideRatio).toBeGreaterThanOrEqual(0.80);
+    expect(c3Boat.minCamDistM).toBeGreaterThanOrEqual(3.8);
     expect(c3Boat.plannedAnchors).toContain('BOAT_BELLY_VCRADLE');
     expect(c3Boat.centerRayClear).toBe(true);
     expect(c3Boat.avgFps).toBeGreaterThanOrEqual(50);
@@ -177,13 +195,25 @@ test.describe('SafeLift3D v9.3 — Studio Demo Cinematography & 6 Archetypes Aud
     const c4Mod = await sampleStudioShot(page, 1500);
     await page.screenshot({ path: path.join(OUT_DIR, '04_c4_42p3_modular_1truck.png'), animations: 'disabled' });
     expect(c4Mod.riggingKind).toBe('Modular_Spreader');
+    expect(c4Mod.wideRatio).toBeGreaterThanOrEqual(0.80);
+    expect(c4Mod.closeUpShotCount).toBeLessThanOrEqual(2);
+    expect(c4Mod.minCamDistM).toBeGreaterThanOrEqual(3.8);
     expect(c4Mod.plannedAnchors).toContain('MODULAR_FLANGE_DROPLINK');
     expect(c4Mod.centerRayClear).toBe(true);
     expect(c4Mod.avgFps).toBeGreaterThanOrEqual(50);
+
+    await page.evaluate(() => window.SafeLiftDemo?.setArchetype?.('MACRO_ENGINEERING_REVIEW'));
+    await page.evaluate(() => window.SafeLiftDemo?.jumpToChapter?.(1));
+    await page.waitForTimeout(2650);
+    const c4Close = await sampleStudioShot(page, 1200);
+    expect(c4Close.minCamDistM).toBeGreaterThanOrEqual(3.8);
+    expect(c4Close.minCloseUpDistanceM).toBeGreaterThanOrEqual(3.8);
+    expect(c4Close.centerRayClear).toBe(true);
+    expect(c4Close.avgFps).toBeGreaterThanOrEqual(50);
     await page.keyboard.press('Escape');
     await expect(page.locator('#demo-cinema-hud')).not.toHaveClass(/is-visible/, { timeout: 6000 });
 
     expect(errors).toEqual([]);
-    console.log('[v9.3-STUDIO-DEMO-AUDIT]', JSON.stringify({ c1Mid, c2Yard, c3Boat, c4Mod }));
+    console.log('[v9.3-STUDIO-DEMO-AUDIT]', JSON.stringify({ c1Mid, c2Yard, c3Boat, c4Mod, c4Close }));
   });
 });

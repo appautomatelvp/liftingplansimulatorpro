@@ -1,4 +1,4 @@
-// @purpose: Unit tests v9.3 kiểm chứng Prewarm/Anti-Cull/DPR>=1.0, Smart Overlay TTL & Đạo diễn Studio đa góc quay khớp Beat <=25ms, phủ >=3 góc phần tư và tỷ lệ HERO_WIDE 15-25%
+// @purpose: Unit tests v9.6 kiểm chứng Prewarm/Anti-Cull/DPR>=1.0, Smart Overlay TTL & Đạo diễn Studio 80-85% Bao Quát Toàn Cảnh đảo hướng mượt + Trung Cận >=4.0m
 import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import {
@@ -128,11 +128,11 @@ describe('SafeLift3D v9.3 — Prewarm, Anti-Cull, Smart Overlay TTL & Studio Bea
     expect(applyDemoSharpnessLocks().lockedDpr).toBeGreaterThanOrEqual(1.0);
   });
 
-  it('4. Studio Cinema Director replaces 80/20 lock with motivated multi-quadrant shots, <=25ms beat cuts, dynamic camera motion & 0% Act 7-8 overlays', () => {
+  it('4. Studio Cinema Director holds 80-85% Dynamic Wide Overview, >=3.8m minCloseUpDistanceM, <=25ms beat cuts & dynamic orbit sweep', () => {
     const dir = createDemoBeatCinemaDirector();
     const state = { L: 12.192, W: 2.438, H: 2.591, beamType: 'container_spreader', transportMode: 'trailer_to_trailer', transportSupportY: 1.48 };
     const phy = { cargoPos: { x: 0, y: 2.78, z: 0 }, hookPos: { x: 0, y: 8.2, z: 0 } };
-    const camera = { fov: 45, aspect: 16 / 9, position: { x: 20, y: 10, z: 20 }, lookAt: vi.fn(), updateProjectionMatrix: vi.fn(), updateMatrixWorld: vi.fn() };
+    const camera = { fov: 44, aspect: 16 / 9, position: { x: 20, y: 10, z: 20 }, lookAt: vi.fn(), updateProjectionMatrix: vi.fn(), updateMatrixWorld: vi.fn() };
     const controls = { target: { x: 0, y: 3, z: 0 } };
     dir.reset(state, { forcedStyleId: 'MACRO_ENGINEERING_REVIEW' });
 
@@ -141,8 +141,8 @@ describe('SafeLift3D v9.3 — Prewarm, Anti-Cull, Smart Overlay TTL & Studio Bea
     for (let i = 0; i < 900; i++) {
       const tSec = 0.045 + i * 0.05; // 45s across Intro + Build + Drop 1
       const out = dir.applyCameraFrame({ dt: 0.05, camera, controls, state, phy, beat: { timeSec: tSec, bass: 0.6 }, durationSec: 144.005, actIndex: i < 200 ? 0 : 2 });
-      expect(out.fovDeg).toBeGreaterThanOrEqual(25);
-      expect(out.fovDeg).toBeLessThanOrEqual(52);
+      expect(out.fovDeg).toBeGreaterThanOrEqual(32);
+      expect(out.fovDeg).toBeLessThanOrEqual(48);
       if (!out.didCut) movedSum += Math.hypot(camera.position.x - prevX, camera.position.z - prevZ);
       prevX = camera.position.x; prevZ = camera.position.z;
     }
@@ -150,7 +150,10 @@ describe('SafeLift3D v9.3 — Prewarm, Anti-Cull, Smart Overlay TTL & Studio Bea
     const cuts = dir.getCutLog();
     expect(cuts.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...cuts.map((c) => c.errorMs))).toBeLessThanOrEqual(25);
-    expect(st.wideRatio).toBeLessThanOrEqual(0.30);
+    expect(st.wideRatio).toBeGreaterThanOrEqual(0.80);
+    expect(st.wideRatio).toBeLessThanOrEqual(0.86);
+    expect(st.closeUpShotCount).toBeLessThanOrEqual(2);
+    expect(st.minCloseUpDistanceM).toBeGreaterThanOrEqual(3.8);
     expect(st.quadrantsCovered).toBeGreaterThanOrEqual(3);
     expect(movedSum).toBeGreaterThan(2.0);
     expect(resolveOverlayRuleForAction('WIND_GUST_STABILITY', 6).layer).toBe('none');
