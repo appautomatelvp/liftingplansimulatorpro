@@ -1,6 +1,7 @@
 // @purpose: Lõi Fleet-Pair Static Audit (headless, bước cố định 1/60 s): liệt kê mọi cặp đầu kéo × rơ-moóc hợp lệ theo 4 cổng ISO-Datum SSOT, gắn hàng đại diện, dựng collider đúng đường production, đặt yên + giảm xóc 3-DOF & đo xuyên mọi cặp thân rắn
 import { TRANSPORT_TRAILERS, listCompatibleTractorsForTrailer } from '../../../src/core/TransportFleetCatalog.js';
 import { computeCoupledRigTransform, isTrailerCompatibleWithCargo } from '../../../src/core/TractorTrailerCoupler.js';
+import { resolveTrailerCargoSeatY } from '../../../src/core/TwistlockAlignmentSolver.js';
 import { createTransportMultibodyController } from '../../../src/rigging/TransportMultibodyPhysics.js';
 import { buildIsoCargoExtraColliders } from '../../../src/core/ProductionColliderBuilder.js';
 import {
@@ -76,7 +77,7 @@ export async function runFleetPairScenario({ trailer, tractor, cargoCode, settle
   const defects = [];
   const transform = computeCoupledRigTransform({ trailer, tractor, cargoL: rep?.L || Math.min(12.192, (trailer.dimsM?.L || 12.2) * 0.8), worldCenterX: 0, worldCenterZ: 0 });
   const rig = { rigId: 'A', role: 'source', trailer, tractor, adapter: transform.adapter || null, transform };
-  const layout = { mode: 'trailer_to_ground', rigs: [rig], supportYAtOrigin: transform.deckY, dropTarget: { x: 0, y: 0, z: 6 } };
+  const layout = { mode: 'trailer_to_ground', rigs: [rig], supportYAtOrigin: resolveTrailerCargoSeatY(trailer, transform.deckY), dropTarget: { x: 0, y: 0, z: 6 } };
   const tf = rig.transform, dirX = Math.sin(tf.rigYawRad ?? -Math.PI / 2) >= 0 ? 1 : -1;
   const seatY = Number(layout.supportYAtOrigin) || tf.deckY;
   const bridge = await createHeadlessBridge();

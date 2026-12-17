@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 09:29 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 25a781e Snapshot 091417122026 (test): truoc khi lam v96_chang1_flush_twistlock_unified_squat (14 minutes ago)
-Tổng: 933 file, 201009 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 09:35 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 8fa8b0c feat(v9.6): stage 1/3 flush 0mm bolster twistlocks and coupled trailer-tractor squat (6 minutes ago)
+Tổng: 933 file, 201015 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -17,7 +17,7 @@ Tổng: 933 file, 201009 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy` | 25 | 3970 |  |
 | `src/app` | 5 | 317 |  |
 | `src/content` | 11 | 33471 |  |
-| `src/core` | 107 | 20099 | 24 🔒, 10 ⚠️>300 |
+| `src/core` | 107 | 20104 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1652 |  |
 | `src/domain` | 6 | 108 |  |
 | `src/graphics` | 100 | 18284 | 3 ⚠️>300 |
@@ -34,7 +34,7 @@ Tổng: 933 file, 201009 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui` | 57 | 10418 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
 | `studio/` | 1 | 77 |  |
-| `test/` | 141 | 20851 | 1 🔒, 7 ⚠️>300 |
+| `test/` | 141 | 20852 | 1 🔒, 7 ⚠️>300 |
 | `tools/` | 4 | 158 |  |
 | `vi/` | 7 | 471 |  |
 
@@ -369,7 +369,7 @@ Tổng: 933 file, 201009 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/StsFleetCatalog.js` | 57 | Facade danh mục 6 dòng thiết bị QC/STS đọc 100% từ nguồn chân lý duy nhất src/core/sts/StsSuiteSpecs.js (0 DOM/Three.js, 0 bản sao thông số cũ) |
 | `src/core/StsSpreaderIsoSpecs.js` | 63 | Facade tương thích ngược cho hằng số & hàm tọa độ Ngáng STS (đọc 100% từ src/core/sts/StsSuiteSpecs.js — 0 trùng lặp) |
 | `src/core/TaglineAndObstacleEngine.js` | 159 | Lõi vật lý & an toàn thuần SI cho Dây mồi (Tagline), Vùng nguy hiểm (Line of Fire / Drop Zone) và Khoảng hở Vật cản Hàng hải |
-| `src/core/TractorTrailerCoupler.js` | 203 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
+| `src/core/TractorTrailerCoupler.js` | 208 | Bộ ghép nối chuẩn SI Đầu kéo + Adapter (Ro-Ro 3 mảnh) + Rơ-moóc vượt đủ 4/4 cổng validateCouplingPair3D & bố trí 3 kịch bản (0 DOM/Three.js) |
 | `src/core/TrailerSuspensionPhysics.js` | 246 | Lõi vật lý hệ thống treo khí nén & nhíp rơ-moóc 3-DOF (Heave + Pitch + Roll) chuẩn SI, cô lập từng xe A/B (0 DOM/Three.js) |
 | `src/core/TrailerTwistlockInterlock.js` | 205 | Máy trạng thái thuần SI Khóa An Toàn Gù Twistlock ISO 1161 (độc lập 4 góc FL/FR/RL/RR, xoay 0° MỞ ↔ 90° KHÓA trong 0.85s, 0 DOM, 0 Three.js) |
 | `src/core/TransportColliderDimensionsHelper.js` | 137 | Dựng Compound Colliders chuẩn SI cho Đầu kéo (đã nhân uniformScale 1:1 với Three.js) & Rơ-moóc (gầm cổ ngỗng bậc thang + chân chống thu gầm >= 0.22m, 0 xuyên... |
@@ -969,7 +969,7 @@ Tổng: 933 file, 201009 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/physics_destruction.test.js` | 69 |  |
 | `test/physics_master_blueprint.test.js` | 524 |  ⚠️>300 |
 | `test/physics_truth/helpers/covering_array_gen.js` | 122 | Bộ sinh Pairwise Covering-Array (2-wise IPO tham lam) tất định theo Mulberry32 và tập Holdout cố định cho tầng L3 Physics Truth |
-| `test/physics_truth/helpers/fleet_pair_audit.js` | 145 | Lõi Fleet-Pair Static Audit (headless, bước cố định 1/60 s): liệt kê mọi cặp đầu kéo × rơ-moóc hợp lệ theo 4 cổng ISO-Datum SSOT, gắn hàng đại diện, dựng col... |
+| `test/physics_truth/helpers/fleet_pair_audit.js` | 146 | Lõi Fleet-Pair Static Audit (headless, bước cố định 1/60 s): liệt kê mọi cặp đầu kéo × rơ-moóc hợp lệ theo 4 cổng ISO-Datum SSOT, gắn hàng đại diện, dựng col... |
 | `test/physics_truth/helpers/truth_harness.js` | 184 | Bộ khung chạy vật lý Headless Node tất định (KHÔNG WebGL) và hàm đo OBB/AABB xuyên khối chuẩn SI cho Kim tự tháp kiểm thử SafeLift3D v8.1 |
 | `test/physics_truth/l0_analytical_benchmarks.test.js` | 208 | Tầng L0 Physics Truth — 9 benchmark giải tích thuần SI (rơi tự do, con lắc, mặt nghiêng khô/ướt, va chạm, bảo toàn năng lượng, cáp tĩnh/chùng/đứt/tách xích)... |
 | `test/physics_truth/l1_component_contacts.test.js` | 203 | Tầng L1 Physics Truth — Ma trận tiếp xúc từng cặp tài sản thật (Container×Floor, Container×Trailer 4-gù/1-gù, FlatRack×OOG, Beam×Container, Crate×Floor, Pipe... |
