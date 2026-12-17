@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 19:49 [feat] SafeLift3D v9.9.3: zero Demo upper-sling OOG penetration, matte black rubber fenders & satin structural steel fleet, 30m safety cone cordon with banksmen & coastal seagulls
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c4011d2
+- File: src/core/ConvexEdgeCableDeflectionSolver.js,src/rigging/DemoRiggingCoherenceSync.js,src/graphics/FleetFenderAndSteelMaterialCalibrator.js,src/graphics/PortJobsitePerimeterProps.js,src/graphics/PortLivingEnvironmentAndBanksmenRig.js
+
 ## 2026-12-17 18:51 [feat] v9.9.2: Can chinh do xa chan troi 420-1760m, nuoc cang 3 tang mau & tuong phan cau cang-bau troi chuan anh that
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 4129685
 - File: SceneBootstrap.js,WorldEnvironmentBuilder.js,GroundHorizonFade.js,PortQuayPbrGroundBuilder.js,HorizonSkyDome.js,GtaAtmosphericSky.js,NaturalQuaySurfaceMaps.js,PortQuayWaterfrontRig.js,MaritimeWaterAndBollardHelper.js,EnvironmentManager.js,DemoTimeLapseSky.js,TechGridFloor.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 21:29 [fix] SafeLift3D v8.4: Zero-Offset Trailer Twistlock & Corner Casting Alignment (SSOT TwistlockAlignmentSolver, 100% static twistlock hide across 17 trailer GLBs, bolsterCenterWorld suspension fix & 6-combo 0.00mm 3D visual audit)
 - Nhánh: feat/safelift3d-v8-4-twistlock-zero-offset | Commit trước đó: 21060ad
 - File: TwistlockAlignmentSolver.js,TrailerTwistlockPlacementHelper.js,TractorTrailerCoupler.js,TrailerTwistlockVisuals.js,TransportRigBuilder.js,TrailerSuspensionVisualRig.js,TransportPhysicsProfile.js,TwistlockJointConstraintBuilder.js,TransportMultibodyPhysics.js,TransportScenarioPanel.js,v84_twistlock_17trailers_alignment.test.js,v84_twistlock_visual_audit.spec.js
-
-## 2026-12-15 20:56 [feat] SafeLift3D v8.3: Realistic Chassis Landing (4-phase ground vs 7-phase skeleton trailer, 2-DOF inertia lag, Over-Travel Slack-Off, Landing Pin interlock, 2-stage suspension rebound, CHASSIS_BOLSTER_SIGHTLINE & 2 CC0 audio cues)
-- Nhánh: feat/safelift3d-v8-3-realistic-chassis-landing | Commit trước đó: 86e7f00
-- File: ChassisLandingProfile.js,TrailerSuspensionPhysics.js,TrailerSuspensionVisualRig.js,StsLandingPinAndSlackController.js,StsSpreaderSeating.js,StsHeadblockAndTwistlock.js,DemoShotGrammar.js,DemoMechanicalAudioCues.js,ChassisLandingDemoBridge.js,DemoStsAndParabolicRunner.js,DemoSmoothTransitions.js,TraitDrivenDemoRunner.js,DemoTransportActions.js,PortSopChoreographyCompiler.js,l2_chassis_landing_interaction.test.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_

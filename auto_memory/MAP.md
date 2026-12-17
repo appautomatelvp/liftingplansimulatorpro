@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 19:46 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 7f12362 chore(memory): sync v9.9.2 history, codebase map and 5-file pack (55 minutes ago)
+Cập nhật: 2026-12-17 19:50 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: c4011d2 feat(v9.9.3): zero Demo upper-sling OOG penetration, matte black fenders & satin steel fleet, 30m safety cone cordon, banksmen & seagulls (3 minutes ago)
 Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)

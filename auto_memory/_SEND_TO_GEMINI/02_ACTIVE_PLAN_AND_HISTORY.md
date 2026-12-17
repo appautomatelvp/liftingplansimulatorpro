@@ -1,20 +1,24 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 18:51 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `4129685`
+> **Xuất tự động:** 2026-12-17 19:49 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `c4011d2`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
-# PLAN — SafeLift3D v9.9.2 (Hiệu chỉnh Độ Xa Chân Trời 420–1760 m, Nước Cảng 3 Tầng Màu & Tương Phản Cầu Cảng–Bầu Trời Chuẩn Ảnh Thật)
+# PLAN — SafeLift3D v9.9.3 (Triệt tiêu xuyên cáp Demo/OOG ở cả Tầng trên & Tầng dưới, Chắn bùn nhựa/cao su đen lì & Thép khung xe lì chuẩn PBR, Vành đai Côn 30m, Điều phối viên Áo phản quang & Chim biển Cảng)
 
 STATUS: COMPLETED
 BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 
 ## Tổng quan 4 Chặng (Checkpointed Execution)
-- [x] **Bước 1 (Frustum, Đĩa nền & Biên Sương mù):** Mở rộng `PerspectiveCamera` far `1200 -> 2600`, đĩa nền `460/560 -> 960 m`, `GroundHorizonFade(420, 920)` lũy thừa `1.35`, `PORT_FOG_MIN_NEAR_M = 240` & `PORT_FOG_MIN_FAR_M = 1020` (`SceneBootstrap.js`, `WorldEnvironmentBuilder.js`, `GroundHorizonFade.js`, `TechGridFloor.js`, `PortQuayPbrGroundBuilder.js`).
-- [x] **Bước 2 (Vòm trời, Đường cong Sương chân trời & Preset Ánh sáng Cảng):** Mở rộng `HorizonSkyDome` `900 -> 2000 m`, tinh chỉnh preset `industrial_daylight` / `overcast` / `sunset` / `night` + dải `GTA_ATMOSPHERE_BANDS`, nén dải mù chân trời (`hazeCurve` / `upperCurve`) trong `GtaAtmosphericSky.js`, và nâng fog `DemoTimeLapseSky.js` & `EnvironmentManager.js` (`260/1080` & `240/1020`).
-- [x] **Bước 3 (Bê tông Cầu cảng, Tường kè & Mặt nước 3 Tầng màu + Vệt Gió):** Sửa `NaturalQuaySurfaceMaps.js` sang bê tông cảng ấm tự nhiên (`#767878`), mở rộng `PortQuayWaterfrontRig.js` (`1920 m`, nước `3600x2200 m`, tương phản gờ/tường kè/mực triều), nâng `MARITIME_WATER_FRAGMENT_SHADER` với bóng đổ kè, 3 tầng màu ngọc lam -> xanh biển -> cô-ban, vệt gió, Fresnel `<= 0.74`, sương 2 tầng `340..1760 m` (`MaritimeWaterAndBollardHelper.js`).
-- [x] **Bước 4 (Kiểm chứng 3 Preset Ảnh 1080p, Vitest, Build & E2E):** Cập nhật `test/v991_waterfront_bollards_twin_sts_demo_and_trailer_pitch.test.js` & `e2e/v991_founder_6defects_visual_proof.spec.js`, soi ảnh `01a`, `01b`, `01c`, `04` bằng `read_file`, chạy đủ `architecture:gate`, `ip_and_trademark_guard`, `npx vitest run` (`136/136` files, `723/723` tests), `npm run build`, `npm run check:dist`, Playwright E2E (`1/1`), hoàn tất `auto_done.ps1` + `npm run sync:gemini`.
+- [x] **Bước 1 (Triệt tiêu xuyên cáp Demo/chùng qua OOG & Kiện hàng):** Gỡ chặn `role === 'upper'` khỏi `CableAndGearBearingCrushSync.js`, `TwoWayCableCoupler.js`, `draw_update.js`; đồng bộ `deckH` giữa `ConvexEdgeCableDeflectionSolver.js` và `SlackSlingSolidDrapeGuard.js` + ưu tiên đẩy lên nóc OOG & né thân dầm khác; giữ `safeFloorY` trên nóc hàng ở `CableArcLengthGuard.js`; đồng bộ `DemoRiggingCoherenceSync.js`, `DemoSmoothTransitions.js` & `ChassisLandingDemoBridge.js`.
+- [x] **Bước 2 (Chắn bùn đen lì & Thép kết cấu lì chuẩn trên toàn đội xe):** Tạo `src/graphics/FleetFenderAndSteelMaterialCalibrator.js` tách/hiệu chỉnh chắn bùn moóc & chắn bùn cầu sau đầu kéo thành cao su/nhựa đen lì, khử sọc kéo UV và mạ bóng giả trên khung thép/chân chống/sàn xe/mâm lốp; nối vào `SuspensionBellowsAndLeafRig.js`, `TrailerSuspensionVisualRig.js`, `TrailerFenderAndFlushBolsterAligner.js`, `TransportRigBuilder.js`.
+- [x] **Bước 3 (Vành đai Côn An toàn 30m, 2 Điều phối viên & Môi trường Sống động):** Nâng cấp `PortJobsitePerimeterProps.js` dựng vành đai côn cảnh báo `R ≈ 29.5–30.6 m` cô lập vùng nâng; tạo `src/graphics/PortLivingEnvironmentAndBanksmenRig.js` thêm 2 Điều phối viên mặc áo phản quang đứng an toàn ngoài vành đai `>= 30 m`, đàn chim hải âu bay lượn, ống gió chỉ hướng gió và phao luồng; nối vào `graphics/index.js`, `WorldEnvironmentBuilder.js`, `MainAnimationLoop.js`.
+- [x] **Bước 4 (Kiểm chứng Vitest, Ảnh Playwright 1080p & 6 Cổng Kit):** Thêm `test/v993_demo_cable_wrap_matte_fleet_and_30m_safety_zone.test.js` & `e2e/v993_demo_wrap_matte_fleet_and_living_port.spec.js`, soi trực tiếp 3 ảnh 1080p bằng `read_file`, chạy đủ `architecture:gate`, `ip_and_trademark_guard`, `npx vitest run` (`137/137` files, `726/726` tests), `npm run build`, `npm run check:dist`, Playwright E2E, `auto_done.ps1` + `npm run sync:gemini`.
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 19:49 [feat] SafeLift3D v9.9.3: zero Demo upper-sling OOG penetration, matte black rubber fenders & satin structural steel fleet, 30m safety cone cordon with banksmen & coastal seagulls
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c4011d2
+- File: src/core/ConvexEdgeCableDeflectionSolver.js,src/rigging/DemoRiggingCoherenceSync.js,src/graphics/FleetFenderAndSteelMaterialCalibrator.js,src/graphics/PortJobsitePerimeterProps.js,src/graphics/PortLivingEnvironmentAndBanksmenRig.js
+
 ## 2026-12-17 18:51 [feat] v9.9.2: Can chinh do xa chan troi 420-1760m, nuoc cang 3 tang mau & tuong phan cau cang-bau troi chuan anh that
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 4129685
 - File: SceneBootstrap.js,WorldEnvironmentBuilder.js,GroundHorizonFade.js,PortQuayPbrGroundBuilder.js,HorizonSkyDome.js,GtaAtmosphericSky.js,NaturalQuaySurfaceMaps.js,PortQuayWaterfrontRig.js,MaritimeWaterAndBollardHelper.js,EnvironmentManager.js,DemoTimeLapseSky.js,TechGridFloor.js
@@ -90,7 +94,3 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 ## 2026-12-16 16:16 [feat] v9.1 ISO-Datum SSOT xuyen suot Baker-Contract-Runtime (calibrationHash 106/106), khoi phuc car (bus.obj), 100% PASS Fleet-Pair Static Audit (97/97 cap, 135/135 kich ban, 0mm xuyen, 0.7mm troi) & Chaos Fuzzer 21/24 (0/24 lech tat dinh)
 - Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 8d56a09
 - File: src/core/IsoFleetScaleNormalizer.js, src/core/TransportCompatibilityMatrix.js, src/core/TransportPhysicsProfile.js, src/core/TransportColliderDimensionsHelper.js, src/graphics/TransportRigBuilder.js, src/graphics/ConcaveGlbSubMeshSplitter.js, src/graphics/VehicleCargoAssetLoader.js, src/sim/session/modules/CargoSwitchStateGuard.js, scripts/decode_glb_vertices_helper.mjs, scripts/bake_physics_colliders.mjs, scripts/physics-contract-gate.mjs
-
-## 2026-12-16 14:25 [chore] Buoc 1: don 14.7GB backup/artifact cu, quy hoach auto_memory/archive & nang cap sync:gemini xuat goi 5 file _SEND_TO_GEMINI (0 cham src/)
-- Nhánh: feat/safelift3d-v9-0-tactical-ui | Commit trước đó: 7ad81d8
-- File: scripts/sync_claude_gemini_pack.ps1,package.json,STATE.md,auto_memory/CONTEXT.md,auto_memory/PLAN.md,auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md
