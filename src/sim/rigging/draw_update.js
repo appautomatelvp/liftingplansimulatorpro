@@ -295,10 +295,15 @@
             let rawPts;
             let usedDynamicXPBD = false;
             let usedConvexEdgeKink = false;
-            const applyConvexDeflect = (pA, pB) => RIG?.solveAndApplySlingEdgeDeflection?.({
-                pointA: pA, pointB: pB, state, phy, cable, meta, simPad,
-                diaMm: diaNowM * 1000, tensionN, segments: slingObj.numSegments, allowA, allowB, activeCargoVisual
-            }) || null;
+            const applyConvexDeflect = (pA, pB) => {
+                if (meta.role === 'upper') return null;
+                const hasOogDeck = /flatrack|platform|opentop|halfheight|hardtop/i.test(state?.cargoType || '') && state?.oogHasCargo !== false;
+                if (!hasOogDeck && Math.abs(pA.x - pB.x) < 0.35 && Math.abs(pA.z - pB.z) < 0.35) return null;
+                return RIG?.solveAndApplySlingEdgeDeflection?.({
+                    pointA: pA, pointB: pB, state, phy, cable, meta, simPad,
+                    diaMm: diaNowM * 1000, tensionN, segments: slingObj.numSegments, allowA, allowB, activeCargoVisual
+                }) || null;
+            };
             const diaForCache = Math.max(6, meta.diaMm || (look === 'web' ? 50 : (look === 'chain' ? 16 : 20)));
             const isGeomSlack = !meta.broken && cable && workLen > 0.25 && chord < workLen * 0.995;
             if (isGeomSlack) { cable.tensionT = 0; cable.slack = true; }
@@ -461,7 +466,7 @@
                 rawPts = solveDrapedRopePath(pointA, end, renderLen, ropeR, allowA, allowB, pathMeta);
                 rawPts = drapeOntoSolids(rawPts);
             }
-            if (!isBrokenStub && !meta.broken && typeof RIG !== 'undefined' && RIG.computeSeamlessSlackTautBlend && workLen > 0.25 && chord / workLen > 0.990 && chord / workLen < 1.003 && Array.isArray(rawPts) && rawPts.length >= 2) {
+            if (!physicallyTaut && !upperCarryingGear && !usedConvexEdgeKink && !isBrokenStub && !meta.broken && typeof RIG !== 'undefined' && RIG.computeSeamlessSlackTautBlend && workLen > 0.25 && chord / workLen > 0.990 && chord / workLen < 1.003 && Array.isArray(rawPts) && rawPts.length >= 2) {
                 const slackCurve = rawPts.length > 2 ? rawPts : (catenaryPoints(pointA, end, Math.max(renderLen, chord + 0.01), 12) || rawPts);
                 rawPts = RIG.computeSeamlessSlackTautBlend(THREE, { chordM: chord, restLengthM: workLen, slackPts: slackCurve, tautPts: [pointA.clone(), end.clone()] }).points;
             }
@@ -472,8 +477,8 @@
             }
             const segCount = slingObj.numSegments;
             let pts = usedConvexEdgeKink ? rawPts : resampleSlingPath(rawPts, segCount);
-            if (!usedConvexEdgeKink && typeof RIG !== 'undefined' && RIG.deflectSlackPolylineOutsideObstaclesSI && RIG.collectActiveSolidObstaclesSI) {
-                const slackObs = RIG.collectActiveSolidObstaclesSI({ state, phy });
+            if (!usedConvexEdgeKink && !physicallyTaut && !upperCarryingGear && !isBrokenStub && meta.role !== 'upper' && typeof RIG !== 'undefined' && RIG.deflectSlackPolylineOutsideObstaclesSI && RIG.collectActiveSolidObstaclesSI) {
+                const slackObs = (RIG.getFrameCachedSolidObstaclesSI || RIG.collectActiveSolidObstaclesSI)({ state, phy });
                 const skipSet = new Set([...(allowA || []), ...(allowB || [])].filter((id) => id !== 'cargo'));
                 const safeSlack = RIG.deflectSlackPolylineOutsideObstaclesSI(pts, slackObs, simPad, skipSet);
                 if (safeSlack.length > pts.length) pts = resampleSlingPath(safeSlack.map((p) => new THREE.Vector3(p.x, p.y, p.z)), segCount);
@@ -515,7 +520,7 @@
                     const roofFloor = (meta.role === 'upper' && typeof cargoRoofAtXZ === 'function')
                         ? (cargoRoofAtXZ(0.5 * (pointA.x + end.x), 0.5 * (pointA.z + end.z), simPad) || 0) : 0;
                     const fY = Math.max(roofFloor, (typeof supportY === 'function') ? Math.max(0.02, supportY(pointA.x, pointA.z) + simPad) : 0.02);
-                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role });
+                    cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role, isEdgeKinked: usedConvexEdgeKink });
                     cable.xpbdNodes = pts.map((p) => p.clone());
                     cable._liveL0 = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();
@@ -626,7 +631,7 @@
             }
 
             const useContinuousWeb = (look === 'web') && !!slingObj.webRibbon && !!(typeof RIG !== 'undefined' && RIG.updateWebRibbonMesh);
-            const bishopFrames = (!chain && !useContinuousWeb && typeof RIG !== 'undefined' && RIG.computeBishopParallelTransportFrames)
+            const bishopFrames = (!chain && !useContinuousWeb && (!physicallyTaut || usedConvexEdgeKink) && typeof RIG !== 'undefined' && RIG.computeBishopParallelTransportFrames)
                 ? RIG.computeBishopParallelTransportFrames(THREE, pts, slingObj.parentNormalA, `seg_${meta.role || 'leg'}_${meta.index || 0}_${meta.brokenHalf || ''}`) : null;
             for (let i = 0; i < N; i++) {
                 const seg = slingObj.segments[i];

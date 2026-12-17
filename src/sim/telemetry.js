@@ -207,13 +207,9 @@
                     });
                 }
             }
-            // Align shackles every frame normally; every other frame when FPS is low
+            // Align shackles every frame so placeLiftPoints (poseLock) never causes 30 Hz ping-pong at perfLevel === 0
+            alignLinkedHardware(rigNow, masterLinkWorld);
             const perfLevel = (state.renderPerf && state.renderPerf.level != null) ? state.renderPerf.level : 2;
-            if (!updateSceneAndTelemetry._alignTick) updateSceneAndTelemetry._alignTick = 0;
-            updateSceneAndTelemetry._alignTick++;
-            if (perfLevel >= 1 || (updateSceneAndTelemetry._alignTick % 2 === 0)) {
-                alignLinkedHardware(rigNow, masterLinkWorld);
-            }
             // DOM / fit-marks: ~12 Hz; selection rings still track camera when needed
             const nowUi = (typeof performance !== 'undefined') ? performance.now() : Date.now();
             const lastUi = updateSceneAndTelemetry._lastUiMs || 0;

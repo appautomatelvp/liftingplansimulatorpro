@@ -7,6 +7,7 @@ export const DEFAULT_PADEYE_HOLE_DIA_MM = 41.2;
 export const MAX_PIN_IN_PADEYE_CLEARANCE_MM = 2.0;
 export const TAUT_TENSION_THRESHOLD_N = 35.0; // ~3.5 kgf self-weight threshold overcoming forged bow gravity droop
 export const GRAVITY_DROOP_STOP_DEG = 76.0;   // Mechanical stop angle where bow neck rests on padeye base/cheek
+let _shS = null;
 
 /** Validates strict <= 2.0 mm coaxial Pin-in-Padeye mechanical clearance. */
 export function verifyPinInPadeyeClearance({
@@ -55,31 +56,32 @@ export function solveShackle1DofHingeBasis(THREE, {
   slingMassKg = 22.0,
   dt = 1 / 60
 } = {}) {
-  const xAxis = holeAxisWorld ? holeAxisWorld.clone() : new THREE.Vector3(0, 0, 1);
-  if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1);
-  else xAxis.normalize();
+  if (!_shS) {
+    _shS = {
+      x: new THREE.Vector3(), pull: new THREE.Vector3(), padUp: new THREE.Vector3(), upP: new THREE.Vector3(),
+      sideP: new THREE.Vector3(), taut: new THREE.Vector3(), grav: new THREE.Vector3(), stopBow: new THREE.Vector3(),
+      droop: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), fb: new THREE.Vector3(), mat: new THREE.Matrix4()
+    };
+  }
+  const xAxis = _shS.x.set(holeAxisWorld ? holeAxisWorld.x : 0, holeAxisWorld ? holeAxisWorld.y : 0, holeAxisWorld ? holeAxisWorld.z : 1);
+  if (xAxis.lengthSq() < 1e-8) xAxis.set(0, 0, 1); else xAxis.normalize();
 
-  const rawPull = slingPullDirWorld ? slingPullDirWorld.clone() : new THREE.Vector3(0, 1, 0);
-  if (rawPull.lengthSq() < 1e-8) rawPull.set(0, 1, 0);
-  else rawPull.normalize();
+  const rawPull = _shS.pull.set(slingPullDirWorld ? slingPullDirWorld.x : 0, slingPullDirWorld ? slingPullDirWorld.y : 1, slingPullDirWorld ? slingPullDirWorld.z : 0);
+  if (rawPull.lengthSq() < 1e-8) rawPull.set(0, 1, 0); else rawPull.normalize();
 
-  const padUp = padeyeUpWorld ? padeyeUpWorld.clone() : new THREE.Vector3(0, 1, 0);
-  if (padUp.lengthSq() < 1e-8) padUp.set(0, 1, 0);
-  else padUp.normalize();
-  const padUpInPlane = padUp.clone().addScaledVector(xAxis, -padUp.dot(xAxis));
+  const padUp = _shS.padUp.set(padeyeUpWorld ? padeyeUpWorld.x : 0, padeyeUpWorld ? padeyeUpWorld.y : 1, padeyeUpWorld ? padeyeUpWorld.z : 0);
+  if (padUp.lengthSq() < 1e-8) padUp.set(0, 1, 0); else padUp.normalize();
+  const padUpInPlane = _shS.upP.copy(padUp).addScaledVector(xAxis, -padUp.dot(xAxis));
   if (padUpInPlane.lengthSq() < 1e-6) {
-    const fb = Math.abs(xAxis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-    padUpInPlane.crossVectors(fb, xAxis);
+    _shS.fb.set(Math.abs(xAxis.y) < 0.9 ? 0 : 1, Math.abs(xAxis.y) < 0.9 ? 1 : 0, 0);
+    padUpInPlane.crossVectors(_shS.fb, xAxis);
   }
   padUpInPlane.normalize();
-  const padSideInPlane = new THREE.Vector3().crossVectors(xAxis, padUpInPlane).normalize();
+  const padSideInPlane = _shS.sideP.crossVectors(xAxis, padUpInPlane).normalize();
 
-  // Project sling pull direction onto the 1-DOF hinge plane perpendicular to the pin axis
-  const tautBow = rawPull.clone().addScaledVector(xAxis, -rawPull.dot(xAxis));
-  if (tautBow.lengthSq() < 1e-6) tautBow.copy(padUpInPlane);
-  else tautBow.normalize();
+  const tautBow = _shS.taut.copy(rawPull).addScaledVector(xAxis, -rawPull.dot(xAxis));
+  if (tautBow.lengthSq() < 1e-6) tautBow.copy(padUpInPlane); else tautBow.normalize();
 
-  // Determine live tension factor alpha in [0 = pure gravity droop (T=0), 1 = fully taut collinear (T>0)]
   const forceN = Number.isFinite(tensionN)
     ? Math.max(0, Number(tensionN))
     : (Number.isFinite(tensionT) ? Math.max(0, Number(tensionT)) * 9810 : null);
@@ -91,29 +93,20 @@ export function solveShackle1DofHingeBasis(THREE, {
     alpha = Math.max(0, Math.min(1, Number(tautness) / 0.25));
   }
 
-  // Gravity droop direction in the 1-DOF hinge plane, clamped by padeye mechanical base stop
-  const gravityVec = new THREE.Vector3(0, -1, 0);
-  const gravInPlane = gravityVec.addScaledVector(xAxis, -gravityVec.dot(xAxis));
-  const leanSign = Math.sign(tautBow.dot(padSideInPlane)) || 1;
+  const gravInPlane = _shS.grav.set(0, -1, 0).addScaledVector(xAxis, xAxis.y);
+  const rawSide = tautBow.dot(padSideInPlane);
+  const leanSign = Math.abs(rawSide) > 0.08 ? Math.sign(rawSide) : 1;
   const stopRad = (Math.max(35, Math.min(115, Number(droopStopDeg) || GRAVITY_DROOP_STOP_DEG)) * Math.PI) / 180;
-  const mechanicalStopBow = padUpInPlane.clone()
-    .multiplyScalar(Math.cos(stopRad))
-    .addScaledVector(padSideInPlane, leanSign * Math.sin(stopRad))
-    .normalize();
+  const mechanicalStopBow = _shS.stopBow.copy(padUpInPlane).multiplyScalar(Math.cos(stopRad)).addScaledVector(padSideInPlane, leanSign * Math.sin(stopRad)).normalize();
 
   let droopBow = mechanicalStopBow;
   if (gravInPlane.lengthSq() > 1e-5) {
     gravInPlane.normalize();
-    // Cannot rotate further down into padeye base plate than stopRad from padUpInPlane
-    const cosFromUp = gravInPlane.dot(padUpInPlane);
-    if (cosFromUp >= Math.cos(stopRad)) {
+    if (gravInPlane.dot(padUpInPlane) >= Math.cos(stopRad)) {
       droopBow = gravInPlane;
     } else {
       const sideSign = Math.sign(gravInPlane.dot(padSideInPlane)) || leanSign;
-      droopBow = padUpInPlane.clone()
-        .multiplyScalar(Math.cos(stopRad))
-        .addScaledVector(padSideInPlane, sideSign * Math.sin(stopRad))
-        .normalize();
+      droopBow = _shS.droop.copy(padUpInPlane).multiplyScalar(Math.cos(stopRad)).addScaledVector(padSideInPlane, sideSign * Math.sin(stopRad)).normalize();
     }
   }
 
@@ -125,40 +118,26 @@ export function solveShackle1DofHingeBasis(THREE, {
       tensionN: forceN !== null ? forceN : (alpha * TAUT_TENSION_THRESHOLD_N * 4),
       chordM: Number.isFinite(chordM) ? chordM : 1,
       restLengthM: Number.isFinite(restLengthM) ? restLengthM : 1,
-      clearanceM,
-      shackleMassKg,
-      slingMassKg,
-      targetAngleRad: angleInPlane(tautBow),
-      droopAngleRad: angleInPlane(droopBow),
-      dt
+      clearanceM, shackleMassKg, slingMassKg,
+      targetAngleRad: angleInPlane(tautBow), droopAngleRad: angleInPlane(droopBow), dt
     });
     alpha = step.tautAlpha;
-    yAxis = padUpInPlane.clone()
-      .multiplyScalar(Math.cos(step.angleRad))
-      .addScaledVector(padSideInPlane, Math.sin(step.angleRad))
-      .normalize();
+    yAxis = _shS.y.copy(padUpInPlane).multiplyScalar(Math.cos(step.angleRad)).addScaledVector(padSideInPlane, Math.sin(step.angleRad)).normalize();
   } else {
-    yAxis = alpha >= 0.999
-      ? tautBow.clone()
-      : (alpha <= 0.001 ? droopBow.clone() : droopBow.clone().lerp(tautBow, alpha).normalize());
+    yAxis = alpha >= 0.999 ? _shS.y.copy(tautBow) : (alpha <= 0.001 ? _shS.y.copy(droopBow) : _shS.y.copy(droopBow).lerp(tautBow, alpha).normalize());
   }
-  const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+  const zAxis = _shS.z.crossVectors(xAxis, yAxis).normalize();
+  const quat = new THREE.Quaternion().setFromRotationMatrix(_shS.mat.makeBasis(xAxis, yAxis, zAxis));
 
   const hingeAngleFromUpDeg = +((Math.acos(Math.max(-1, Math.min(1, yAxis.dot(padUpInPlane)))) * 180) / Math.PI).toFixed(2);
   const collinearErrDeg = +((Math.acos(Math.max(-1, Math.min(1, yAxis.dot(tautBow)))) * 180) / Math.PI).toFixed(2);
-  const bearing = trackShackleBearing({
-    pinPos: pinPosWorld,
-    shackleAxis: yAxis,
-    pinAxis: xAxis,
-    slingLeaveVec: rawPull
-  });
+  const bearing = trackShackleBearing({ pinPos: pinPosWorld, shackleAxis: yAxis, pinAxis: xAxis, slingLeaveVec: rawPull });
 
   return {
     quat,
-    pinAxis: xAxis,
-    bowAxis: yAxis,
-    planeNormal: zAxis,
+    pinAxis: new THREE.Vector3().copy(xAxis),
+    bowAxis: new THREE.Vector3().copy(yAxis),
+    planeNormal: new THREE.Vector3().copy(zAxis),
     tautAlpha: +alpha.toFixed(4),
     isDrooped: alpha < 0.15,
     hingeAngleFromUpDeg,

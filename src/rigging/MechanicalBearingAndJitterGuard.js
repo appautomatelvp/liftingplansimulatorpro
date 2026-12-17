@@ -2,7 +2,9 @@
 const _bearingStates = new Map();
 const _padeyeAxes = new Map();
 const _bishopSeeds = new Map();
+const _bishopFramePools = new Map();
 const _polylineCaches = new Map();
+let _bScratch = null;
 
 function smoothstep(e0, e1, x) {
   const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
@@ -21,6 +23,7 @@ export function resetMechanicalBearingStates() {
   _bearingStates.clear();
   _padeyeAxes.clear();
   _bishopSeeds.clear();
+  _bishopFramePools.clear();
   _polylineCaches.clear();
 }
 
@@ -54,7 +57,7 @@ export function stepDampedShackleBearing1Dof({
     const initEngaged = T >= tEngage || (chordRatio >= 1.0005 && T >= tRelease);
     const initAlpha = initEngaged ? smoothstep(tRelease, tEngage * 2.2, Math.max(T, chordRatio >= 0.999 ? tEngage * 1.6 : T)) : 0;
     const initAngle = droopAngleRad + wrapAngleDelta(targetAngleRad, droopAngleRad) * initAlpha;
-    st = { engaged: initEngaged, angle: initAngle, omega: 0, alpha: initAlpha, sleeping: true };
+    st = { engaged: initEngaged, angle: initAngle, omega: 0, alpha: initAlpha, sleeping: true, droopLatched: droopAngleRad };
     if (key) _bearingStates.set(key, st);
     return { angleRad: st.angle, omegaRadS: 0, engaged: st.engaged, tautAlpha: initAlpha, sleeping: true, tEngage, tRelease };
   }
@@ -64,10 +67,14 @@ export function stepDampedShackleBearing1Dof({
   } else if (T <= tRelease && chordRatio <= 0.9965) {
     st.engaged = false;
   }
+  if (Math.abs(wrapAngleDelta(droopAngleRad, st.droopLatched)) < 0.35) {
+    st.droopLatched = droopAngleRad;
+  }
 
   const effT = st.engaged ? Math.max(T, chordRatio >= 0.999 ? tEngage * 1.6 : T) : 0;
   const targetAlpha = st.engaged ? smoothstep(tRelease, tEngage * 2.2, effT) : 0;
-  const thetaGoal = droopAngleRad + wrapAngleDelta(targetAngleRad, droopAngleRad) * targetAlpha;
+  const effDroop = st.droopLatched ?? droopAngleRad;
+  const thetaGoal = effDroop + wrapAngleDelta(targetAngleRad, effDroop) * targetAlpha;
 
   const h = Math.min(0.05, Math.max(0.001, Number(dt) || 1 / 60));
   const err0 = wrapAngleDelta(thetaGoal, st.angle);
@@ -116,7 +123,7 @@ export function stabilizePadeyePinAxis(THREE, key, rawPinAxis, { clearanceM = 0,
     return n;
   }
   const dot = Math.max(-1, Math.min(1, prev.dot(n)));
-  if (clearanceM <= 0.015 && tautAlpha < 0.25 && dot > 0.9945) {
+  if (clearanceM <= 0.015 && (tautAlpha < 0.15 || dot > 0.9945)) {
     return prev.clone();
   }
   prev.lerp(n, tautAlpha >= 0.4 ? 0.45 : 0.16).normalize();
@@ -148,61 +155,76 @@ export function computeSeamlessSlackTautBlend(THREE, { chordM = 1, restLengthM =
   return { weight, points: out };
 }
 
-/** Torsion-free Parallel-Transport (Bishop) frames per segment — zero 180-deg flip near vertical (0,-1,0). */
+/** Torsion-free Parallel-Transport (Bishop) frames per segment — zero-alloc steady-state, 0 180-deg flip near vertical. */
 export function computeBishopParallelTransportFrames(THREE, pts, initNormal = null, cacheKey = null) {
   const nSeg = Array.isArray(pts) ? pts.length - 1 : 0;
   if (nSeg <= 0) return [];
-  const t0 = new THREE.Vector3().subVectors(pts[1], pts[0]);
+  if (!_bScratch) {
+    _bScratch = {
+      t0: new THREE.Vector3(), ref: new THREE.Vector3(), prevT: new THREE.Vector3(), currN: new THREE.Vector3(),
+      t: new THREE.Vector3(), fbX: new THREE.Vector3(1, 0, 0), fbZ: new THREE.Vector3(0, 0, 1), rotQ: new THREE.Quaternion()
+    };
+  }
+  const { t0, ref, prevT, currN, t, fbX, fbZ, rotQ } = _bScratch;
+  t0.subVectors(pts[1], pts[0]);
   if (t0.lengthSq() < 1e-10) t0.set(0, -1, 0);
   else t0.normalize();
 
-  let ref = (cacheKey && _bishopSeeds.get(cacheKey)) ? _bishopSeeds.get(cacheKey).clone()
-    : (initNormal?.lengthSq?.() > 1e-8 ? initNormal.clone().normalize() : new THREE.Vector3(0, 0, 1));
+  const cachedSeed = cacheKey ? _bishopSeeds.get(cacheKey) : null;
+  if (cachedSeed) ref.copy(cachedSeed);
+  else if (initNormal?.lengthSq?.() > 1e-8) ref.copy(initNormal).normalize();
+  else ref.set(0, 0, 1);
   ref.addScaledVector(t0, -ref.dot(t0));
-  if (ref.lengthSq() < 1e-7) {
-    const fb = Math.abs(t0.x) < 0.85 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
-    ref.crossVectors(fb, t0);
-  }
+  if (ref.lengthSq() < 1e-7) ref.crossVectors(Math.abs(t0.x) < 0.85 ? fbX : fbZ, t0);
   ref.normalize();
-  if (cacheKey) _bishopSeeds.set(cacheKey, ref.clone());
+  if (cacheKey) {
+    if (cachedSeed) cachedSeed.copy(ref);
+    else _bishopSeeds.set(cacheKey, ref.clone());
+  }
 
-  const frames = new Array(nSeg);
-  const prevT = t0.clone();
-  const currN = ref.clone();
-  const rotQ = new THREE.Quaternion();
+  let frames = cacheKey ? _bishopFramePools.get(cacheKey) : null;
+  if (!frames || frames.length !== nSeg) {
+    frames = Array.from({ length: nSeg }, () => ({ tangent: new THREE.Vector3(), normal: new THREE.Vector3(), binormal: new THREE.Vector3() }));
+    if (cacheKey) _bishopFramePools.set(cacheKey, frames);
+  }
+  prevT.copy(t0);
+  currN.copy(ref);
   for (let i = 0; i < nSeg; i++) {
-    const t = new THREE.Vector3().subVectors(pts[i + 1], pts[i]);
+    t.subVectors(pts[i + 1], pts[i]);
     if (t.lengthSq() < 1e-10) t.copy(prevT);
     else t.normalize();
     if (i > 0) {
       const dot = Math.max(-1, Math.min(1, prevT.dot(t)));
-      if (dot < 0.999999 && dot > -0.9999) {
-        rotQ.setFromUnitVectors(prevT, t);
-        currN.applyQuaternion(rotQ);
-      }
+      if (dot < 0.999999 && dot > -0.9999) { rotQ.setFromUnitVectors(prevT, t); currN.applyQuaternion(rotQ); }
       currN.addScaledVector(t, -currN.dot(t));
-      if (currN.lengthSq() < 1e-8) currN.crossVectors(Math.abs(t.x) < 0.85 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1), t);
+      if (currN.lengthSq() < 1e-8) currN.crossVectors(Math.abs(t.x) < 0.85 ? fbX : fbZ, t);
       currN.normalize();
       prevT.copy(t);
     }
-    const b = new THREE.Vector3().crossVectors(currN, t).normalize();
-    frames[i] = { tangent: t, normal: currN.clone(), binormal: b };
+    const fr = frames[i];
+    fr.tangent.copy(t);
+    fr.normal.copy(currN);
+    fr.binormal.crossVectors(currN, t).normalize();
   }
   return frames;
 }
 
-/** Suppresses sub-0.8mm XPBD numerical micro-tremor on stationary slings so wire strands & links lock still. */
+/** Suppresses sub-0.8mm XPBD numerical micro-tremor on stationary slings (zero-alloc when moving). */
 export function stabilizeSlingPolylineMicroJitter(pts, { cacheKey = null, cargoVel = null, deadzoneM = 0.0008 } = {}) {
   if (!cacheKey || !Array.isArray(pts) || pts.length < 2) return pts;
   const spd = cargoVel ? Math.hypot(cargoVel.x || 0, cargoVel.y || 0, cargoVel.z || 0) : 0;
+  if (spd >= 0.025) {
+    if (_polylineCaches.has(cacheKey)) _polylineCaches.delete(cacheKey);
+    return pts;
+  }
   const prev = _polylineCaches.get(cacheKey);
-  if (!prev || prev.length !== pts.length || spd >= 0.025) {
+  if (!prev || prev.length !== pts.length) {
     _polylineCaches.set(cacheKey, pts.map((p) => p.clone()));
     return pts;
   }
   const endMove = Math.max(pts[0].distanceTo(prev[0]), pts[pts.length - 1].distanceTo(prev[prev.length - 1]));
   if (endMove >= 0.0005) {
-    _polylineCaches.set(cacheKey, pts.map((p) => p.clone()));
+    for (let i = 0; i < pts.length; i++) prev[i].copy(pts[i]);
     return pts;
   }
   const dzSq = deadzoneM * deadzoneM;

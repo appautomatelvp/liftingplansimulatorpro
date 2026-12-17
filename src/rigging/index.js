@@ -64,6 +64,7 @@ export {
   computeCableEdgeBearingStress,
   syncCableBearingCrush,
   evaluateGearAndWhipCargoImpactCrush,
+  getFrameCachedSolidObstaclesSI,
   solveAndApplySlingEdgeDeflection
 } from './CableAndGearBearingCrushSync.js';
 export {

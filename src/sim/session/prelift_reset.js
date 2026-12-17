@@ -236,6 +236,7 @@
             if (typeof window !== 'undefined' && window.SafeLiftStructuralDamage && typeof activeCargoVisual !== 'undefined') {
                 window.SafeLiftStructuralDamage.reset(activeCargoVisual);
             }
+            if (typeof RIG !== 'undefined') { RIG.resetMechanicalBearingStates?.(); RIG.resetBearingCrushAndStiction?.(); }
             if (typeof window !== 'undefined' && window.SafeLiftUnifiedPhysics) {
                 window.SafeLiftUnifiedPhysics.reset();
             }
@@ -273,6 +274,7 @@
             phy.groundClearance = 0;
             syncPoseLockUI();
             parkHookSlack();
+            if (phy.hookTarget && phy.hookPos) phy.hookTarget.copy(phy.hookPos);
             if (state.beamType === 'basket') {
                 if (typeof alignBasketBars === 'function') alignBasketBars();
                 if (typeof attachWorld === 'function' && Array.isArray(phy.cables)) {

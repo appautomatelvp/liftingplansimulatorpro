@@ -1,4 +1,7 @@
 // @purpose: Khóa bất biến chiều dài cung dây cáp (cấm giãn >1.012*L0, cấm co rút <0.985*L0, giữ dây chùng trong mặt phẳng trọng lực (0,-1,0) với lateralBulge <= 4% L0 & võng trĩu midY < chordMidY)
+let _arcCap = 96;
+let _devX = new Float64Array(_arcCap), _devY = new Float64Array(_arcCap), _devZ = new Float64Array(_arcCap);
+let _chX = new Float64Array(_arcCap), _chY = new Float64Array(_arcCap), _chZ = new Float64Array(_arcCap);
 export function measurePolylineArc(pts) {
   if (!Array.isArray(pts) || pts.length < 2) return 0;
   let total = 0;
@@ -123,7 +126,7 @@ function buildExactCatenaryInto(pts, pointA, pointB, targetLen, floorY = 0.02) {
  * - Taut (chord >= 0.995 * L0): straightens runaway zigzags to <= 1.012 * L0
  * - Slack (chord < 0.995 * L0): guarantees arc in [0.988 * L0, 1.012 * L0], lateralBulge <= 0.045 * L0 & midY < chordMidY
  */
-export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { isTaut = false, floorY = 0.02, role = 'leg' } = {}) {
+export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { isTaut = false, floorY = 0.02, role = 'leg', isEdgeKinked = false } = {}) {
   if (!Array.isArray(pts) || pts.length < 2 || !pointA || !pointB) return 0;
   const n = pts.length - 1;
   pts[0].copy(pointA);
@@ -132,7 +135,7 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
   const chord = pointA.distanceTo(pointB);
   const L0 = Math.max(0.05, Number(workLen) || chord);
   let arc = measurePolylineArc(pts);
-  if (L0 <= 0.25) return arc;
+  if (L0 <= 0.25 || isEdgeKinked) return arc;
 
   const isSlack = chord < L0 * 0.995;
   if (!isSlack) {
@@ -149,9 +152,35 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
   const badSag = midY >= avgY - 0.002 && avgY > floorY + 0.04;
   const badBalloon = maxLat > L0 * 0.045;
 
-  if (badSag || badBalloon || arc > L0 * 1.010 || arc < L0 * 0.988) {
+  if (badSag || badBalloon || arc < L0 * 0.92 || arc > L0 * 1.045) {
     const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
-    arc = buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
+    return buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
+  }
+  if (arc > L0 * 1.010 || arc < L0 * 0.988) {
+    if (n + 1 > _arcCap) {
+      _arcCap = Math.max(_arcCap * 2, n + 1);
+      _devX = new Float64Array(_arcCap); _devY = new Float64Array(_arcCap); _devZ = new Float64Array(_arcCap);
+      _chX = new Float64Array(_arcCap); _chY = new Float64Array(_arcCap); _chZ = new Float64Array(_arcCap);
+    }
+    const devX = _devX, devY = _devY, devZ = _devZ, chX = _chX, chY = _chY, chZ = _chZ;
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      chX[i] = pointA.x + (pointB.x - pointA.x) * t;
+      chY[i] = pointA.y + (pointB.y - pointA.y) * t;
+      chZ[i] = pointA.z + (pointB.z - pointA.z) * t;
+      devX[i] = pts[i].x - chX[i]; devY[i] = pts[i].y - chY[i]; devZ[i] = pts[i].z - chZ[i];
+    }
+    let lo = 0.4, hi = 2.2;
+    for (let iter = 0; iter < 12; iter++) {
+      const s = 0.5 * (lo + hi);
+      for (let i = 1; i < n; i++) pts[i].set(chX[i] + devX[i] * s, Math.max(floorY, chY[i] + devY[i] * s), chZ[i] + devZ[i] * s);
+      if (measurePolylineArc(pts) < L0 * 0.999) lo = s; else hi = s;
+    }
+    arc = measurePolylineArc(pts);
+    if (arc < L0 * 0.988 || arc > L0 * 1.010) {
+      const safeFloorY = Math.min(floorY, Math.min(pointA.y, pointB.y) - 0.06, avgY - 0.08);
+      arc = buildExactCatenaryInto(pts, pointA, pointB, L0, Math.max(0.02, safeFloorY));
+    }
   }
   return arc;
 }

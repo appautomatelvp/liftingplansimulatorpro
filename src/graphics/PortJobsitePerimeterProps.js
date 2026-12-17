@@ -52,7 +52,7 @@ function makeBarrierGeo(THREE) {
 
 function makeBollardAndCopingGeo(THREE) {
   return buildColoredMergedGeometry(THREE, [
-    { geo: new THREE.BoxGeometry(5.4, 0.28, 1.1), ty: 0.14, color: 0x525b66 },
+    { geo: new THREE.BoxGeometry(12.0, 0.28, 1.1), ty: 0.14, color: 0x525b66 },
     { geo: new THREE.CylinderGeometry(0.28, 0.34, 0.10, 12), ty: 0.33, color: 0x2b313a },
     { geo: new THREE.CylinderGeometry(0.16, 0.20, 0.48, 12), ty: 0.62, color: 0x333a45 },
     { geo: new THREE.CylinderGeometry(0.24, 0.20, 0.24, 12), ty: 0.92, color: 0x3b424d }
@@ -89,18 +89,20 @@ function stampInstance(THREE, inst, idx, x, y, z, yaw, tintHex) {
 function configureInstancedProp(mesh, name) {
   mesh.name = name;
   mesh.castShadow = false;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = false;
   mesh.matrixAutoUpdate = false;
   mesh.updateMatrix();
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  mesh.userData = { excludeFromGtao: true, noCADEdge: true, noShadow: true, isPerimeterProp: true };
+  mesh.computeBoundingSphere?.();
+  mesh.userData = { noCADEdge: true, noShadow: true, isPerimeterProp: true };
 }
 
 /** Creates 4-draw-call Port Jobsite Perimeter Props strictly inside safety ring R in [26.8, 56.5] m. */
 export function createPortJobsitePerimeterProps(THREE) {
   const group = new THREE.Group();
   group.name = 'PortJobsitePerimeterProps';
+  group.userData = { excludeFromGtao: true, noCADEdge: true, noShadow: true };
   const matProps = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.88,

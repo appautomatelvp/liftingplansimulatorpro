@@ -182,19 +182,23 @@ export function runAnimateFrame(deps) {
     if (envManager && (camRt.shadowTick % (rp.level === 0 ? 8 : 4) === 0)) {
         if (GFX?.updateTightFocusSunShadows) GFX.updateTightFocusSunShadows(THREE, { envManager, scene, phy, state, aoPass: sceneRenderer?.aoPass });
         else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);
-        if (GFX?.syncPortQuayRainWetness) {
-            const floorMat = scene?.children?.find?.((n) => n?.isMesh && n.material?.userData?.isPortQuayPbr)?.material;
-            if (floorMat) {
-                const rainVal = state.weather?.rainMmH ?? phy.liveRainMmH ?? 0;
-                GFX.syncPortQuayRainWetness(floorMat, rainVal);
-                GFX.syncPortQuayGeologyStyle?.(floorMat, { soilType: state.cargoSoilType || 'concrete', groundId: state.groundId || 'flat', rainMmH: rainVal });
+        const rainVal = state.weather?.rainMmH ?? phy.liveRainMmH ?? 0;
+        const quayKey = `${envManager?.currentPresetId || ''}|${state.sceneId || ''}|${camera?.isOrthographicCamera ? 1 : 0}|${state.groundId || 'flat'}|${state.cargoSoilType || 'concrete'}|${Math.round(rainVal * 10)}|${state.displayOptions?.showRuler ? 1 : 0}`;
+        if (phy._lastQuayEnvKey !== quayKey) {
+            phy._lastQuayEnvKey = quayKey;
+            if (GFX?.syncPortQuayRainWetness) {
+                const floorMat = scene?.children?.find?.((n) => n?.isMesh && n.material?.userData?.isPortQuayPbr)?.material;
+                if (floorMat) {
+                    GFX.syncPortQuayRainWetness(floorMat, rainVal);
+                    GFX.syncPortQuayGeologyStyle?.(floorMat, { soilType: state.cargoSoilType || 'concrete', groundId: state.groundId || 'flat', rainMmH: rainVal });
+                }
             }
+            window._portJobsitePerimeterProps?.syncVisibility?.({ presetId: envManager?.currentPresetId, sceneId: state.sceneId, is2dCad: Boolean(camera?.isOrthographicCamera), groundId: state.groundId || 'flat' });
+            window._techGridFloor?.syncOverlayVisibility?.({
+                is2dCad: Boolean(camera?.isOrthographicCamera),
+                showRuler: Boolean(state.displayOptions?.showRuler)
+            });
         }
-        window._portJobsitePerimeterProps?.syncVisibility?.({ presetId: envManager?.currentPresetId, sceneId: state.sceneId, is2dCad: Boolean(camera?.isOrthographicCamera), groundId: state.groundId || 'flat' });
-        window._techGridFloor?.syncOverlayVisibility?.({
-            is2dCad: Boolean(camera?.isOrthographicCamera),
-            showRuler: Boolean(state.displayOptions?.showRuler)
-        });
     }
 
     const fleetGrp = scene?.children?.find?.((c) => c.name === 'SafeLiftTransportFleetGroup') || null;

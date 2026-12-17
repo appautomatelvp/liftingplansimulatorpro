@@ -1,5 +1,5 @@
 # KẾ HOẠCH TRIỂN KHAI SAFELIFT3D v9.5 — MẶT BÃI CẦU CẢNG TỰ NHIÊN, SƠN VẠCH CHỮ L, DIỆT GIẬT NHÁY CÁP/MA NÍ & CÁP CẤN GÃY KHÚC / MÓP CẠNH 0MM XUYÊN
-STATUS: ACTIVE
+STATUS: COMPLETED
 BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (tách từ `09504f7`)
 QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj`, `src/core/` thuần SI (0 DOM/Three.js), mọi file code mới `<= 245` dòng có `// @purpose:`, không nới ngưỡng kiểm định, `DPR >= 1.0`, `0%` thương hiệu hãng thứ 3.
 
@@ -24,6 +24,6 @@ QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nh
 - [x] Kiểm chứng Chặng 3 (unit test OOG/kink/depenetration, `auto_check.ps1`) & commit sạch.
 
 ## CHẶNG 4 — Kiểm Định Định Lượng Kịch Bản Tham Chiếu, Ảnh 1080p & Chốt Toàn Bộ Cổng Hệ Thống
-- [ ] Tạo `test/v95_natural_quay_zero_jitter_and_edge_kink.test.js` (`<= 225L`) & `e2e/v95_quay_cable_kink_and_jitter_audit.spec.js` (`<= 225L` @ `1920x1080`), chụp ảnh chứng thực tại `artifacts/v95_natural_quay_and_kink_audit/`.
-- [ ] Chạy xanh 100%: `auto_check.ps1`, `npm run architecture:gate` (`LOCK_DIFF_FILES = 0`), `npx vitest run`, `npm run build && npm run check:dist`, `e2e/v95`, `npm run test:physics`, `npm run test:aaa`, `npm run test:perf:browser`.
-- [ ] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` & `npm run sync:gemini`.
+- [x] Tạo `test/v95_natural_quay_zero_jitter_and_edge_kink.test.js` (`<= 225L`) & `e2e/v95_quay_cable_kink_and_jitter_audit.spec.js` (`<= 225L` @ `1920x1080`), chụp ảnh chứng thực tại `artifacts/v95_natural_quay_and_kink_audit/`.
+- [x] Chạy xanh 100%: `auto_check.ps1`, `npm run architecture:gate` (`LOCK_DIFF_FILES = 0`), `npx vitest run`, `npm run build && npm run check:dist`, `e2e/v95`, `npm run test:physics`, `npm run test:aaa`, `npm run test:perf:browser`.
+- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` & `npm run sync:gemini`.

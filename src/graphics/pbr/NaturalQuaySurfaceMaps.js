@@ -135,13 +135,13 @@ export function buildNaturalQuaySurfaceMaps(size = 1024) {
   }
 
   // Subtle 10-14mm ash-grey asphalt expansion joints (thin hairline seam, zero checkerboard grid!)
-  const slab = s / 4;
+  const slab = s / 2;
   const jointW = Math.max(1, Math.round(s * 0.0018));
-  for (let g = 0; g < 4; g++) {
+  for (let g = 0; g < 2; g++) {
     const pos = Math.round(g * slab);
-    ctxBase.fillStyle = 'rgba(42, 48, 56, 0.52)';
+    ctxBase.fillStyle = 'rgba(42, 48, 56, 0.20)';
     ctxBase.fillRect(pos, 0, jointW, s); ctxBase.fillRect(0, pos, s, jointW);
-    ctxAO.fillStyle = 'rgba(176, 176, 176, 0.45)';
+    ctxAO.fillStyle = 'rgba(208, 208, 208, 0.24)';
     ctxAO.fillRect(pos, 0, jointW + 1, s); ctxAO.fillRect(0, pos, s, jointW + 1);
     ctxNorm.fillStyle = 'rgb(112, 128, 245)'; ctxNorm.fillRect(pos, 0, 1, s);
     ctxNorm.fillStyle = 'rgb(144, 128, 245)'; ctxNorm.fillRect(pos + jointW, 0, 1, s);
@@ -183,7 +183,7 @@ export function attachNaturalQuayMacroShader(material) {
 varying vec2 vNaturalQuayWorldXZ;
 uniform float uQuayWetness;
 uniform vec3 uQuayGeologyTint;
-float _nqHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float _nqHash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float _nqNoise(vec2 p){
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);
   return mix(mix(_nqHash(i), _nqHash(i+vec2(1.0,0.0)), u.x), mix(_nqHash(i+vec2(0.0,1.0)), _nqHash(i+vec2(1.0,1.0)), u.x), u.y);
@@ -194,17 +194,16 @@ float _nqNoise(vec2 p){
         '#include <map_fragment>',
         `#include <map_fragment>
   float _nqM18 = _nqNoise(vNaturalQuayWorldXZ / 18.0 + vec2(3.7, 9.2));
-  float _nqM47 = _nqNoise(vNaturalQuayWorldXZ / 47.0 - vec2(5.1, 2.4));
-  float _nqF08 = _nqNoise(vNaturalQuayWorldXZ / 0.80 + vec2(_nqM18 * 1.4, _nqM47 * 1.4));
-  float _nqPatch = mix(0.89, 1.09, _nqM18 * 0.56 + _nqM47 * 0.44) + (_nqF08 - 0.5) * 0.06;
+  vec2 _nqP47 = vNaturalQuayWorldXZ / 47.0;
+  float _nqM47 = 0.5 + 0.5 * sin(_nqP47.x * 6.28318 + cos(_nqP47.y * 4.13) * 1.7) * cos(_nqP47.y * 6.28318 - sin(_nqP47.x * 3.71) * 1.5);
+  float _nqPatch = mix(0.84, 1.14, _nqM18 * 0.56 + _nqM47 * 0.44);
   diffuseColor.rgb *= uQuayGeologyTint * _nqPatch;`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-  float _nqW18 = _nqNoise(vNaturalQuayWorldXZ / 18.0 + vec2(11.3, 4.1));
-  float _nqPuddle = smoothstep(0.58, 0.78, _nqW18 * 0.65 + _nqNoise(vNaturalQuayWorldXZ / 47.0) * 0.35);
-  roughnessFactor = clamp(roughnessFactor + (_nqW18 - 0.5) * 0.08 - _nqPuddle * uQuayWetness * 0.68, 0.14, 0.98);`
+  float _nqPuddle = uQuayWetness > 0.01 ? smoothstep(0.58, 0.78, _nqM18 * 0.65 + _nqM47 * 0.35) * uQuayWetness * 0.68 : 0.0;
+  roughnessFactor = clamp(roughnessFactor + (_nqM18 - 0.5) * 0.08 - _nqPuddle, 0.14, 0.98);`
       );
   };
   material.needsUpdate = true;

@@ -50,14 +50,12 @@ export function collectActiveSolidObstaclesSI({ state = {}, phy = {}, extraObsta
     const oogSt = phy.oogState?.status || 'secured';
     if (state.oogHasCargo !== false && oogSt !== 'falling' && oogSt !== 'grounded') {
       const cL = clamp(Number(state.oogCargoL) || L * 0.72, 0.6, 24.0), cW = clamp(Number(state.oogCargoW) || W * 1.28, 0.6, 8.0), cH = clamp(Number(state.oogCargoH) || H * 1.08, 0.4, 8.0);
-      const ox = (Number(state.oogCargoOffsetX) || 0) + (oogSt === 'sliding' && phy.oogState?.localPos ? phy.oogState.localPos.x : 0);
-      const oz = (Number(state.oogCargoOffsetZ) || 0) + (oogSt === 'sliding' && phy.oogState?.localPos ? phy.oogState.localPos.z : 0);
+      const ox = (Number(state.oogCargoOffsetX) || 0) + (oogSt === 'sliding' && phy.oogState?.localPos ? phy.oogState.localPos.x : 0), oz = (Number(state.oogCargoOffsetZ) || 0) + (oogSt === 'sliding' && phy.oogState?.localPos ? phy.oogState.localPos.z : 0);
       const matCls = state.oogMaterialClass === 'sheet_steel' ? 'sheet_steel' : 'wood_crate';
       pushLoc('cargo_oog', 'cargo_oog', ox, deckTopLocalY + 0.13 + (cH + 0.015) * 0.5, oz, cL * 0.5 + 0.03, (cH + 0.015) * 0.5, cW * 0.5 + 0.03, matCls, matCls === 'sheet_steel' ? 180 : 45);
     }
   } else if (isOpen) {
-    const floorH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165;
-    const cH = clamp(Number(state.oogCargoH) || H * 1.15, 0.4, 5.2);
+    const floorH = Number.isFinite(state.measuredDeckTopY) ? state.measuredDeckTopY : 0.165, cH = clamp(Number(state.oogCargoH) || H * 1.15, 0.4, 5.2);
     const bulge = (state.oogHasCargo !== false && -H * 0.5 + floorH + cH > H * 0.5 - 0.05) ? (-H * 0.5 + floorH + cH - H * 0.5 + 0.06) : 0.04;
     pushLoc('cargo_shell', 'cargo_shell', 0, bulge * 0.25, 0, L * 0.5, H * 0.5 + bulge * 0.5, W * 0.5, 'sheet_steel', 180);
   } else {
@@ -72,13 +70,9 @@ export function collectActiveSolidObstaclesSI({ state = {}, phy = {}, extraObsta
   if (Array.isArray(extraObstacles)) for (const ex of extraObstacles) if (ex?.center && ex?.halfExtents) obs.push(ex);
   return obs;
 }
-
 function planeWrapCorners2D(uA, vA, uB, vB, hu, hv, signV) {
-  const dirU = uB >= uA ? 1 : -1;
-  const c1 = { u: -dirU * hu, v: signV * hv }, c2 = { u: dirU * hu, v: signV * hv };
-  const turnSign = -dirU * signV;
-  const cross2 = (p, q, r) => (q.u - p.u) * (r.v - p.v) - (q.v - p.v) * (r.u - p.u);
-  const hull = [{ u: uA, v: vA }];
+  const dirU = uB >= uA ? 1 : -1, c1 = { u: -dirU * hu, v: signV * hv }, c2 = { u: dirU * hu, v: signV * hv }, turnSign = -dirU * signV;
+  const cross2 = (p, q, r) => (q.u - p.u) * (r.v - p.v) - (q.v - p.v) * (r.u - p.u), hull = [{ u: uA, v: vA }];
   const uMin = Math.min(uA, uB) - hu * 2, uMax = Math.max(uA, uB) + hu * 2;
   for (const pt of [c1, c2, { u: uB, v: vB }]) {
     if (pt !== hull[0] && (pt.u < uMin || pt.u > uMax)) continue;
@@ -87,34 +81,27 @@ function planeWrapCorners2D(uA, vA, uB, vB, hu, hv, signV) {
   }
   return hull.slice(1, -1);
 }
-
 const AXES_LIST = [
   ['z', 'y', 'x', 1, 'roof_alongX'], ['x', 'y', 'z', 1, 'roof_alongZ'],
   ['y', 'z', 'x', 1, 'flank_posZ'], ['y', 'z', 'x', -1, 'flank_negZ'], ['y', 'x', 'z', 1, 'end_posX'], ['y', 'x', 'z', -1, 'end_negX'],
   ['x', 'z', 'y', 1, 'vert_posZ'], ['x', 'z', 'y', -1, 'vert_negZ'], ['z', 'x', 'y', 1, 'vert_posX'], ['z', 'x', 'y', -1, 'vert_negX']
 ];
-
 function tryBuildCandidate(locA, locB, obb, pad, axes, dentGrooves, prevStiction, frictionMuS) {
   const [uKey, vKey, wKey, signV, edgeTag] = axes;
   const he = { x: obb.halfExtents.x + pad, y: obb.halfExtents.y + pad, z: obb.halfExtents.z + pad };
   const corners2D = planeWrapCorners2D(locA[uKey], locA[vKey], locB[uKey], locB[vKey], he[uKey], he[vKey], signV);
   if (!corners2D.length) return null;
-
-  let maxGroove = 0;
-  const kLocs = [], edgeIds = [];
+  let maxGroove = 0; const kLocs = [], edgeIds = [];
   for (let i = 0; i < corners2D.length; i++) {
-    const c = corners2D[i], eId = `${edgeTag}_${i}`;
-    edgeIds.push(eId);
+    const c = corners2D[i], eId = `${edgeTag}_${i}`; edgeIds.push(eId);
     const groove = Math.min(0.055, Number(dentGrooves?.get?.(`${obb.id}:${eId}`)) || Number(dentGrooves?.get?.(`${obb.id}:${edgeTag}`)) || 0);
     if (groove > maxGroove) maxGroove = groove;
     const vVal = Math.sign(c.v) * Math.max(obb.halfExtents[vKey] + 0.002, Math.abs(c.v) - groove);
     const dA = Math.hypot(locA[uKey] - c.u, locA[vKey] - vVal), dB = Math.hypot(locB[uKey] - c.u, locB[vKey] - vVal);
     let wOpt = clamp((dB * locA[wKey] + dA * locB[wKey]) / Math.max(1e-6, dA + dB), -he[wKey], he[wKey]);
     if (corners2D.length === 1 && prevStiction?.has?.(`${obb.id}:${eId}`)) {
-      const wPrev = clamp(prevStiction.get(`${obb.id}:${eId}`), -he[wKey], he[wKey]);
-      const pPrev = { [uKey]: c.u, [vKey]: vVal, [wKey]: wPrev };
-      const du = { x: locA.x - pPrev.x, y: locA.y - pPrev.y, z: locA.z - pPrev.z };
-      const dd = { x: locB.x - pPrev.x, y: locB.y - pPrev.y, z: locB.z - pPrev.z };
+      const wPrev = clamp(prevStiction.get(`${obb.id}:${eId}`), -he[wKey], he[wKey]), pPrev = { [uKey]: c.u, [vKey]: vVal, [wKey]: wPrev };
+      const du = { x: locA.x - pPrev.x, y: locA.y - pPrev.y, z: locA.z - pPrev.z }, dd = { x: locB.x - pPrev.x, y: locB.y - pPrev.y, z: locB.z - pPrev.z };
       const lu = Math.hypot(du.x, du.y, du.z) || 1, ld = Math.hypot(dd.x, dd.y, dd.z) || 1;
       const sum = { x: du.x / lu + dd.x / ld, y: du.y / lu + dd.y / ld, z: du.z / lu + dd.z / ld };
       const fTan = Math.abs(sum[wKey]), fNorm = Math.hypot(sum[uKey], sum[vKey]);
@@ -122,13 +109,9 @@ function tryBuildCandidate(locA, locB, obb, pad, axes, dentGrooves, prevStiction
     }
     kLocs.push({ [uKey]: c.u, [vKey]: vVal, [wKey]: wOpt });
   }
-  const polyLoc = [locA, ...kLocs, locB];
-  const chkPad = Math.max(0.002, pad - maxGroove * 1.05);
-  for (let i = 0; i < polyLoc.length - 1; i++) {
-    if (segmentIntersectsBox(polyLoc[i], polyLoc[i + 1], obb.halfExtents.x + chkPad, obb.halfExtents.y + chkPad, obb.halfExtents.z + chkPad, 0.003)) return null;
-  }
-  let len = 0;
-  for (let i = 0; i < polyLoc.length - 1; i++) len += dist3(polyLoc[i], polyLoc[i + 1]);
+  const polyLoc = [locA, ...kLocs, locB], chkPad = Math.max(0.002, pad - maxGroove * 1.05);
+  for (let i = 0; i < polyLoc.length - 1; i++) if (segmentIntersectsBox(polyLoc[i], polyLoc[i + 1], obb.halfExtents.x + chkPad, obb.halfExtents.y + chkPad, obb.halfExtents.z + chkPad, 0.003)) return null;
+  let len = 0; for (let i = 0; i < polyLoc.length - 1; i++) len += dist3(polyLoc[i], polyLoc[i + 1]);
   return { len, kLocs, edgeIds, wKey };
 }
 
@@ -137,8 +120,19 @@ export function solveConvexEdgeCableDeflection({
   anchorA, anchorB, obstacles = [], cableRadiusM = 0.012, clearanceM = 0.002,
   dentGrooves = null, prevStictionState = null, frictionMuS = 0.32, skipObstacleIds = null
 } = {}) {
-  const pts = [{ x: anchorA.x, y: anchorA.y, z: anchorA.z }, { x: anchorB.x, y: anchorB.y, z: anchorB.z }];
   const pad = Math.max(0.006, Number(cableRadiusM) || 0.012) + Math.max(0, Number(clearanceM) || 0.002);
+  let anyHit = false;
+  for (let idx = 0; idx < obstacles.length; idx++) {
+    const obb = obstacles[idx];
+    if (!obb || skipObstacleIds?.has?.(obb.id)) continue;
+    if (segmentIntersectsBox(worldToLocal(anchorA, obb), worldToLocal(anchorB, obb), obb.halfExtents.x + pad, obb.halfExtents.y + pad, obb.halfExtents.z + pad, 0.002)) {
+      anyHit = true; break;
+    }
+  }
+  if (!anyHit) {
+    return { deflected: false, points: [anchorA, anchorB], kinkIndices: [], kinks: [], geometricLengthM: dist3(anchorA, anchorB), stictionState: prevStictionState };
+  }
+  const pts = [{ x: anchorA.x, y: anchorA.y, z: anchorA.z }, { x: anchorB.x, y: anchorB.y, z: anchorB.z }];
   const kinks = [], nextStiction = new Map();
 
   for (const obb of obstacles) {
@@ -196,6 +190,24 @@ export function solveConvexEdgeCableDeflection({
 /** Splits any slack/broken polyline sub-segment slicing through solid OBB edges (0.0mm interior clip). */
 export function deflectSlackPolylineOutsideObstaclesSI(points, obstacles = [], cableRadiusM = 0.012, skipObstacleIds = null) {
   if (!Array.isArray(points) || points.length < 2 || !obstacles.length) return points || [];
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  }
+  const margin = (Number(cableRadiusM) || 0.012) + 0.02;
+  let mayOverlap = false;
+  for (let i = 0; i < obstacles.length; i++) {
+    const obb = obstacles[i];
+    if (!obb || skipObstacleIds?.has?.(obb.id)) continue;
+    const r = Math.hypot(obb.halfExtents.x, obb.halfExtents.y, obb.halfExtents.z) + margin;
+    if (obb.center.x + r >= minX && obb.center.x - r <= maxX && obb.center.y + r >= minY && obb.center.y - r <= maxY && obb.center.z + r >= minZ && obb.center.z - r <= maxZ) {
+      mayOverlap = true; break;
+    }
+  }
+  if (!mayOverlap) return points;
   const out = [{ x: points[0].x, y: points[0].y, z: points[0].z }];
   for (let i = 0; i < points.length - 1; i++) {
     const res = solveConvexEdgeCableDeflection({ anchorA: points[i], anchorB: points[i + 1], obstacles, cableRadiusM, clearanceM: 0.002, skipObstacleIds });

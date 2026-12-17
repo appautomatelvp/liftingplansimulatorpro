@@ -28,6 +28,7 @@ export function createPortQuayPbrMaterial(THREE, { maxAnisotropy = 16, repeat = 
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
     t.anisotropy = aniso;
+    t.userData = { _lockedAniso: aniso };
     t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;

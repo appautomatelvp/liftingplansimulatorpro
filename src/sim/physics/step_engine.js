@@ -713,14 +713,8 @@
             }
             const curSlingKey = itemSlingType || state.slingType || 'wire';
             const willRunPass2 = Boolean(cable && chordNow > 0.28 && !isBrokenStub && (insetA > 0 || insetB > 0) && sling.pinA && sling.pinB);
-            const skipPass1 = Boolean(phy._inRafStep) && sling._lastItemSlingType === curSlingKey && willRunPass2 && !tautOverload && tautness >= 0.97
-                && (role === 'upper' || /^(container|container_20ft_glb|iso20hc|iso40|container_40ft_glb|iso40hc|iso45hc|container10|iso53hc|reefer|reefer40|reefer20|halfheight|drybulk|crate|box)$/i.test(state.cargoType || ''));
-            if (skipPass1) {
-                const lv = pointB.clone().sub(pointA);
-                if (lv.lengthSq() > 1e-8) lv.normalize(); else lv.set(0, -1, 0);
-                sling.hwLeaveA = lv.clone(); sling.hwLeaveB = lv.clone().negate();
-                sling.shackleDirA.copy(sling.hwLeaveA); sling.shackleDirB.copy(sling.hwLeaveB);
-            } else {
+            const skipPass1 = (Boolean(phy._inRafStep) || Boolean(state.poseLock)) && sling._lastItemSlingType === curSlingKey && willRunPass2 && !tautOverload;
+            if (!skipPass1) {
                 update3DSlingGeometry(sling, visA, visB, visLen, itemSlingType, !sling.drawMeta.broken && tautOverload);
                 if (sling.hwLeaveA && sling.hwLeaveA.lengthSq() > 1e-8) sling.shackleDirA.copy(sling.hwLeaveA).normalize();
                 if (sling.hwLeaveB && sling.hwLeaveB.lengthSq() > 1e-8) sling.shackleDirB.copy(sling.hwLeaveB).normalize();

@@ -100,7 +100,7 @@ export function enforceBeamZeroCargoPenetration(beam, { state, phy, beamPadM = 0
  */
 export function enforceHookZeroCargoAndBeamPenetration({ phy, state, hookCenter, masterBottomOffset = 0.58 } = {}) {
   const hp = hookCenter || phy?.hookPos;
-  if (!hp || !state) return { clamped: false, minHookY: -Infinity };
+  if (!hp || !state || state.beamType === 'container_spreader') return { clamped: false, minHookY: -Infinity };
   const obstacles = collectCargoAndTrailerObstacles(state, phy);
   let minHookY = -Infinity;
   let clamped = false;

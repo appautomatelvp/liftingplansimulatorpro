@@ -165,19 +165,38 @@ export function evaluateGearAndWhipCargoImpactCrush({
   return { triggered: Boolean(res?.triggered), impactMPa: +impactMPa.toFixed(2), movedVertices: res?.movedVertices || 0 };
 }
 
+export { collectActiveSolidObstaclesSI };
+
+/** Returns per-rAF-frame cached SI solid obstacles when inside the render loop, or fresh obstacles otherwise. */
+export function getFrameCachedSolidObstaclesSI({ state = {}, phy = {} } = {}) {
+  if (phy && phy._inRafStep && Number.isInteger(phy._rafFrameTick)) {
+    if (phy._cachedSolidObsTick === phy._rafFrameTick && Array.isArray(phy._cachedSolidObsSI)) {
+      return phy._cachedSolidObsSI;
+    }
+    const fresh = collectActiveSolidObstaclesSI({ state, phy });
+    phy._cachedSolidObsSI = fresh;
+    phy._cachedSolidObsTick = phy._rafFrameTick;
+    return fresh;
+  }
+  return collectActiveSolidObstaclesSI({ state, phy });
+}
+
 /** High-level helper for draw_update & TwoWayCableCoupler: runs SI edge-kink deflection + bearing crush + kink-preserving resample. */
 export function solveAndApplySlingEdgeDeflection({
   pointA, pointB, state, phy, cable = null, meta = {},
   simPad = 0.014, diaMm = 24, tensionN = 0, segments = 16,
-  allowA = null, allowB = null, activeCargoVisual = null
+  allowA = null, allowB = null, activeCargoVisual = null, obstacles = null
 } = {}) {
-  if (!pointA || !pointB || !state) return null;
-  const obstacles = collectActiveSolidObstaclesSI({ state, phy });
-  if (!obstacles.length) return null;
-  const skipObstacleIds = new Set([...(allowA || []), ...(allowB || [])].filter((id) => id !== 'cargo'));
-  const cableKey = `${meta.role || cable?.role || 'leg'}_${meta.index ?? cable?.index ?? 0}`;
+  const roleNow = meta.role || cable?.role || 'leg';
+  if (!pointA || !pointB || !state || roleNow === 'upper') return null;
+  const obsList = obstacles || getFrameCachedSolidObstaclesSI({ state, phy });
+  if (!obsList.length) return null;
+  const ownBeamId = (cable?.a?.kind === 'body' && cable.a.body?.id != null) ? `beam:${cable.a.body.id}`
+    : ((cable?.b?.kind === 'body' && cable.b.body?.id != null) ? `beam:${cable.b.body.id}` : null);
+  const skipObstacleIds = new Set([...(allowA || []), ...(allowB || []), ...(ownBeamId ? [ownBeamId] : [])].filter((id) => id !== 'cargo'));
+  const cableKey = `${roleNow}_${meta.index ?? cable?.index ?? 0}`;
   const res = solveConvexEdgeCableDeflection({
-    anchorA: pointA, anchorB: pointB, obstacles, cableRadiusM: simPad, clearanceM: 0.002,
+    anchorA: pointA, anchorB: pointB, obstacles: obsList, cableRadiusM: simPad, clearanceM: 0.002,
     dentGrooves: _dentGrooves, prevStictionState: getCableStictionMap(cableKey), skipObstacleIds
   });
   if (!res.deflected) {

@@ -5,6 +5,7 @@ import { solveShackle1DofHingeBasis } from './ShackleHingeKinematicsSolver.js';
 import { updateModularDropLinkAngles } from '../graphics/rigging/ModularBeamAndMarineCradleBuilder.js';
 
 const _vLocal = new THREE.Vector3();
+const _fastMat4 = new THREE.Matrix4();
 const STS_CORNER_SIGNS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 export function getLiveStsCornerLocal(state, index) {
@@ -49,7 +50,15 @@ export function computeCoplanarShackleBasis(THREE_REF, dirWorld, holeAxisWorld, 
   if (hingeOpts && typeof hingeOpts === 'object') {
     return solveShackle1DofHingeBasis(T, { slingPullDirWorld: dirWorld, holeAxisWorld, ...hingeOpts });
   }
-  return solveShackle1DofHingeBasis(T, { slingPullDirWorld: dirWorld, holeAxisWorld, tensionN: 1000 });
+  const pinAxis = new T.Vector3(holeAxisWorld ? holeAxisWorld.x : 0, holeAxisWorld ? holeAxisWorld.y : 0, holeAxisWorld ? holeAxisWorld.z : 1);
+  if (pinAxis.lengthSq() < 1e-8) pinAxis.set(0, 0, 1); else pinAxis.normalize();
+  const bowAxis = new T.Vector3(dirWorld ? dirWorld.x : 0, dirWorld ? dirWorld.y : 1, dirWorld ? dirWorld.z : 0);
+  bowAxis.addScaledVector(pinAxis, -bowAxis.dot(pinAxis));
+  if (bowAxis.lengthSq() < 1e-6) bowAxis.set(Math.abs(pinAxis.y) < 0.9 ? 0 : 1, Math.abs(pinAxis.y) < 0.9 ? 1 : 0, 0).cross(pinAxis);
+  bowAxis.normalize();
+  const planeNormal = new T.Vector3().crossVectors(pinAxis, bowAxis).normalize();
+  const quat = new T.Quaternion().setFromRotationMatrix(_fastMat4.makeBasis(pinAxis, bowAxis, planeNormal));
+  return { quat, pinAxis, bowAxis, planeNormal };
 }
 
 export function computeCoplanarShackleQuaternion(THREE_REF, dirWorld, holeAxisWorld, hingeOpts = null) {
@@ -100,38 +109,11 @@ export function syncShacklesToLiveAnchors({ phy, state, hwMeshes = [], jointLink
   (jointLinks || []).forEach((g) => { if (!beamHost && g?.parent) beamHost = g.parent; });
   if (beamHost) updateModularDropLinkAngles(beamHost);
 
-  const cargoQ = phy?.cargoQuat || null;
-  const invCargo = cargoQ ? cargoQ.clone().invert() : null;
   (hwMeshes || []).forEach((sh, i) => {
     if (!sh) return;
     const lug = Array.isArray(state?.lugs) ? state.lugs[i] : null;
     if (!sh.parent || !lug) { sh.visible = false; return; }
     const dist = Math.hypot(sh.position.x - lug.x, sh.position.y - lug.y, sh.position.z - lug.z);
     if (dist > 0.35 && cargoRootGroup) sh.position.set(lug.x, lug.y + 0.10, lug.z);
-    if (!state?.poseLock && Array.isArray(phy?.cables) && invCargo && typeof attachWorld === 'function') {
-      const c = phy.cables.find((k) => k && k.role === 'leg' && k.index === i);
-      if (c && !c.broken) {
-        const pA = attachWorld(c.a), pB = attachWorld(c.b);
-        const chord = (pA && pB) ? pA.distanceTo(pB) : (c.L0 || 1);
-        const tensionN = Math.max(0, Number(c.tensionT) || 0) * 9810;
-        const pullW = (pA && pB) ? pA.clone().sub(pB).normalize() : new THREE.Vector3(0, 1, 0);
-        const shWorldQ = sh.getWorldQuaternion(new THREE.Quaternion());
-        const pinAxisW = new THREE.Vector3(1, 0, 0).applyQuaternion(shWorldQ).normalize();
-        const nLoc = state?.lugNormals?.[i] || new THREE.Vector3(0, 1, 0);
-        const padUpW = nLoc.clone().applyQuaternion(cargoQ).normalize();
-        const pose = solveShackle1DofHingeBasis(THREE, {
-          shackleKey: `cargo_shackle_${i}`,
-          slingPullDirWorld: pullW,
-          holeAxisWorld: pinAxisW,
-          padeyeUpWorld: padUpW,
-          tensionN,
-          chordM: chord,
-          restLengthM: Number(c.L0) || chord,
-          clearanceM: phy?.groundClearance || 0
-        });
-        sh.quaternion.copy(invCargo).multiply(pose.quat);
-        sh.userData.shackle1DofState = pose;
-      }
-    }
   });
 }
