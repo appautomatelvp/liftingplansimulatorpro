@@ -27,11 +27,11 @@ body.drawer-open {
             margin: 0;
             overflow: hidden;
             background-color: #070b12;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Be Vietnam Pro', 'Inter', 'Segoe UI', sans-serif;
             color: #e2e8f0;
             user-select: none;
         }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-mono { font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace; }
         #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: var(--z-canvas); }
 
         /* 3D Floating Telemetry & Interactive Gizmo Labels */
@@ -46,7 +46,7 @@ body.drawer-open {
             border: 1px solid rgba(148, 163, 184, 0.4);
             padding: 2px 7px;
             border-radius: 5px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-size: 10px;
             font-weight: 700;
             white-space: nowrap;
@@ -370,7 +370,7 @@ body.drawer-open {
             margin-bottom: 1.5px;
         }
         .hud-card .hud-val {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-weight: 700;
             font-size: 10px;
             line-height: 1.15;
@@ -450,7 +450,7 @@ body.drawer-open {
             color: #cbd5e1;
         }
         .param-slider-row .param-slider-val {
-            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-weight: 700;
             font-size: 11px;
             white-space: nowrap;
@@ -478,7 +478,7 @@ body.drawer-open {
             border-radius: 0.3rem;
             padding: 0.1rem 0.25rem;
             text-align: right;
-            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-size: 10px;
             font-weight: 700;
             color: #e2e8f0;
@@ -823,7 +823,7 @@ body.drawer-open {
             width: 1.25rem;
             text-align: center;
             color: #7dd3fc;
-            font-family: ui-monospace, monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
         }
         .wiz-stack-lab { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .wiz-stack-link {
@@ -886,7 +886,7 @@ body.drawer-open {
         }
         .wiz-layer-sum {
             font-size: 10px;
-            font-family: ui-monospace, monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             color: #64748b;
             max-width: 9rem;
             overflow: hidden;
@@ -949,7 +949,7 @@ body.drawer-open {
             border: 1px solid #334155;
             border-radius: 0.45rem;
             color: #7dd3fc;
-            font-family: ui-monospace, monospace;
+            font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
             font-size: 12px;
             font-weight: 700;
             padding: 0.4rem 0.55rem;

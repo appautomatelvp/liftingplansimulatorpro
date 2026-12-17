@@ -51,6 +51,7 @@ export function renderKpiRibbon({ tr, kpi }) {
     <article class="saas-cms-kpi-card"><span>${tr('cmsKpiCatalogLabel')}</span><strong>${kpi.activeCatalog}</strong><small>${tr('cmsKpiCatalogRatio', { active: kpi.activeCatalog, total: kpi.totalCatalog, premium: kpi.premiumCatalog })}</small></article>
     <article class="saas-cms-kpi-card"><span>${tr('cmsKpiFlagsLabel')}</span><strong>${tr('cmsKpiFlagsValue', { limit: kpi.freePlanLimit })}</strong><small>${tr('cmsKpiFlagsHint', { disabled: kpi.disabledModulesCount })}</small></article>
     <article class="saas-cms-kpi-card"><span>${tr('cmsKpiHealthLabel')}</span><strong>${kpi.sessionErrors}</strong><small>${tr('cmsKpiHealthHint', { errors: kpi.sessionErrors, audits: kpi.auditCount })}</small></article>
+    <article class="saas-cms-kpi-card"><span>${tr('cmsKpiVisitsLabel')}</span><strong>${kpi.totalSiteVisits}</strong><small>${tr('cmsKpiVisitsHint', { today: kpi.todayVisits, studio: kpi.totalStudioEntries })}</small></article>
   </section>`;
 }
 

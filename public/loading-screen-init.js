@@ -3,16 +3,25 @@
   if (y) y.textContent = String(new Date().getFullYear());
   var lang = 'en';
   try {
+    var params = new URLSearchParams(window.location.search || '');
+    var qLang = params.get('lang');
     if (localStorage.getItem('safelift-en-init') !== '1') {
       if (localStorage.getItem('safelift3d.lang') === '"vi"') {
         localStorage.removeItem('safelift3d.lang');
       }
       localStorage.setItem('safelift-en-init', '1');
     }
-    var savedLang = localStorage.getItem('safelift3d.lang');
-    if (savedLang) {
-      var cleaned = savedLang.replace(/^"|"$/g, '');
-      if (cleaned === 'en' || cleaned === 'vi') lang = cleaned;
+    if (qLang === 'en' || qLang === 'vi') {
+      lang = qLang;
+      localStorage.setItem('safelift3d.lang', JSON.stringify(qLang));
+    } else {
+      var savedLang = localStorage.getItem('safelift3d.lang');
+      if (savedLang) {
+        var cleaned = savedLang.replace(/^"|"$/g, '');
+        if (cleaned === 'en' || cleaned === 'vi') lang = cleaned;
+      } else if (document.referrer && document.referrer.indexOf('/vi/') !== -1) {
+        lang = 'vi';
+      }
     }
   } catch (e) {}
   document.documentElement.lang = lang;

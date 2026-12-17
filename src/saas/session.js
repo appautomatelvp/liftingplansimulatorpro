@@ -21,6 +21,7 @@ import { getTrialState, hasProAccess } from './trial_access.js';
 import { openDeveloperContact } from './contact_dialog.js';
 import { clearAppSplash, ensureSaasRoot, installSessionShellUI, mountAccountWidget, playCinemaWorkspaceReveal } from './session_ui_bindings.js';
 import { createSessionEntitlementsController, tryBootSharedPlanPreview } from './session_entitlements_bridge.js';
+import { installVisitCounterTrigger, isVerifiedGmailAccount, recordAnonymousVisit } from './gmail_gate_and_visits.js';
 
 function createGoogleProvider() {
   const provider = new GoogleAuthProvider();
@@ -31,6 +32,8 @@ function createGoogleProvider() {
 export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onSignedOut }) {
   document.body.classList.add('saas-locked');
   installBoundedErrorCounter();
+  installVisitCounterTrigger(document);
+  recordAnonymousVisit('site').catch(() => {});
   const root = ensureSaasRoot();
   const featureAccess = installFeatureAccessUI();
   const entitlementsCtrl = createSessionEntitlementsController({ featureAccess });
@@ -128,7 +131,7 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
       }
       workspaceDashboard?.dispose();
       workspaceDashboard = mountWorkspaceDashboard({ db: firebase.db, profile, flags: sessionFlags });
-    });
+    }, { db: firebase?.db });
     if (sessionFlags) syncFlagsToUI(profile, sessionFlags);
     else applyRuntimeFlags(profile);
     if (!unsubscribeFeatureLocks && firebase?.db) {
@@ -141,6 +144,7 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
     trialBanner = null;
     if (!workspaceStarted) {
       workspaceStarted = true;
+      recordAnonymousVisit('studio').catch(() => {});
       onWorkspaceAuthorized?.({ profile, authUser, db: firebase.db, auth: firebase.auth, featureAccess });
     }
   }
@@ -208,6 +212,14 @@ export function installSaasSession({ onWorkspaceAuthorized, onProfileChange, onS
   }
 
   async function completeAuthorizedSession(authUser, run) {
+    const dev = Boolean(import.meta.env.DEV);
+    if (!isVerifiedGmailAccount(authUser, { isDevBypass: dev && import.meta.env.VITE_AUTH_DEV_BYPASS === 'true', isEmulator: dev && import.meta.env.VITE_USE_EMULATORS === 'true' })) {
+      const gmailMsg = saasT('saasGmailRequired', null, getLang());
+      pendingAuthNotice = { message: gmailMsg, isError: true };
+      if (!authScreen) showInitial(gmailMsg, true); else authScreen.showMessage(gmailMsg, true);
+      await signOut(firebase.auth).catch(() => {});
+      return;
+    }
     if (authScreen) authScreen.showMessage(saasT('saasCheckingAccess'));
     try {
       const profile = await ensureUserProfile(firebase.db, authUser);

@@ -22,7 +22,7 @@
   --v9-r-card: 10px;
   --v9-r-ctrl: 7px;
   --v9-r-pill: 999px;
-  --v9-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --v9-font-mono: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   --sl-bg-surface: var(--v9-surface);
   --sl-bg-elevated: var(--v9-elevated);
   --sl-border: var(--v9-border-strong);

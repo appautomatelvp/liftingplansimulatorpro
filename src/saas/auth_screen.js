@@ -1,6 +1,9 @@
 import { saasT } from './i18n.js';
 import { AUTH_COPY as COPY, consumeRateLimit, messageFor } from './auth_rate_limit.js';
 import { openDeveloperContact } from './contact_dialog.js';
+import { isGmailAddress } from './gmail_gate_and_visits.js';
+const TERMS_FLAG = 'safelift.terms.accepted.v1';
+const IS_EMULATOR = Boolean(import.meta.env?.DEV && import.meta.env?.VITE_USE_EMULATORS === 'true');
 
 export { consumeRateLimit, messageFor };
 
@@ -68,9 +71,8 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
         try {
           const verified = await pendingVerification.onCheckVerified();
           if (!verified) showStatus((COPY[lang()] || COPY.en).verifyNotYet, true);
-        } catch (error) {
-          showStatus(messageFor(error, COPY[lang()] || COPY.en), true);
-        } finally {
+        } catch (error) { showStatus(messageFor(error, COPY[lang()] || COPY.en), true); }
+        finally {
           busy = false;
           const activeCopy = COPY[lang()] || COPY.en;
           if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = activeCopy.verifyCheck; }
@@ -80,31 +82,25 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
       root.querySelector('[data-action="verify-resend"]')?.addEventListener('click', async () => {
         if (busy || resendCountdown > 0) return;
         busy = true;
-        const checkBtn = root.querySelector('[data-action="verify-check"]');
-        const resendBtn = root.querySelector('[data-action="verify-resend"]');
+        const checkBtn = root.querySelector('[data-action="verify-check"]'), resendBtn = root.querySelector('[data-action="verify-resend"]');
         if (checkBtn) checkBtn.disabled = true;
         if (resendBtn) resendBtn.disabled = true;
         try {
           await pendingVerification.onResend();
           startResendCooldown(60);
           showStatus((COPY[lang()] || COPY.en).verifyResent, false);
-        } catch (error) {
-          showStatus(messageFor(error, COPY[lang()] || COPY.en), true);
-        } finally {
+        } catch (error) { showStatus(messageFor(error, COPY[lang()] || COPY.en), true); }
+        finally {
           busy = false;
           const activeCopy = COPY[lang()] || COPY.en;
           if (checkBtn) checkBtn.disabled = false;
           if (resendBtn) {
             resendBtn.disabled = resendCountdown > 0;
-            resendBtn.textContent = resendCountdown > 0
-              ? activeCopy.verifyResendCooldown.replace('{seconds}', resendCountdown)
-              : activeCopy.verifyResend;
+            resendBtn.textContent = resendCountdown > 0 ? activeCopy.verifyResendCooldown.replace('{seconds}', resendCountdown) : activeCopy.verifyResend;
           }
         }
       });
-      root.querySelector('[data-action="verify-signout"]')?.addEventListener('click', () => {
-        pendingVerification?.onSignOut?.();
-      });
+      root.querySelector('[data-action="verify-signout"]')?.addEventListener('click', () => { pendingVerification?.onSignOut?.(); });
       return;
     }
     root.innerHTML = `
@@ -114,12 +110,13 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
         <div class="saas-auth-kicker">${saasT('authWorkspaceKicker', null, lang())}</div>
         <h1 id="saas-auth-title">${copy.title}</h1>
         <p class="saas-auth-subtitle">${copy.subtitle}</p>
+        <div class="saas-admin-notice" role="note" style="margin-bottom:10px;font-size:12px;">🔐 ${saasT('saasGmailGateBadge', null, lang())}</div>
         ${configured ? `
           <form class="saas-auth-form" novalidate>
             ${mode === 'create' ? `<label>${copy.name}<input name="displayName" type="text" autocomplete="name" maxlength="100" required></label>` : ''}
             <label>${copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>${copy.password}<input name="password" type="password" autocomplete="${mode === 'create' ? 'new-password' : 'current-password'}" minlength="6" required></label>
-            ${mode === 'create' ? `<label class="saas-auth-consent"><input type="checkbox" name="acceptTerms"><span>${copy.termsAgree}</span></label>` : ''}
+            <label class="saas-auth-consent"><input type="checkbox" name="acceptTerms"><span>${copy.termsAgree}</span></label>
             <div class="saas-auth-status" role="status" aria-live="polite"></div>
             <button class="saas-primary-button" type="submit" ${busy ? 'disabled' : ''}>${busy ? copy.working : (mode === 'create' ? copy.create : copy.signIn)}</button>
           </form>
@@ -135,7 +132,13 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
     root.querySelector('[data-action="language"]')?.addEventListener('click', () => onLanguageChange());
     root.querySelector('[data-action="contact-developer"]')?.addEventListener('click', () => openDeveloperContact());
     root.querySelector('[data-action="mode"]')?.addEventListener('click', () => { mode = mode === 'create' ? 'sign-in' : 'create'; render(); });
-    root.querySelector('[data-action="google"]')?.addEventListener('click', () => run('google', () => actions.google()));
+    root.querySelector('[data-action="google"]')?.addEventListener('click', () => {
+      const box = root.querySelector('.saas-auth-consent input');
+      const accepted = Boolean(box && box['checked']) || (typeof localStorage !== 'undefined' && localStorage.getItem(TERMS_FLAG) === '1');
+      if (!accepted) return showStatus(copy.termsRequired, true);
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(TERMS_FLAG, '1'); } catch {}
+      run('google', () => actions.google());
+    });
     root.querySelector('[data-action="reset"]')?.addEventListener('click', async () => {
       const email = root.querySelector('[name="email"]')?.value.trim();
       if (!email) return showStatus(copy.emailRequired, true);
@@ -149,6 +152,8 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
       const displayName = String(form.get('displayName') || '').trim();
       if (mode === 'create') {
         if (!form.get('acceptTerms')) return showStatus(copy.termsRequired, true);
+        if (!IS_EMULATOR && !isGmailAddress(email)) return showStatus(copy.gmailRequired, true);
+        try { if (typeof localStorage !== 'undefined') localStorage.setItem(TERMS_FLAG, '1'); } catch {}
         run('create', () => actions.create(email, password, displayName), copy.accountCreated);
       } else run('sign-in', () => actions.signIn(email, password));
     });
@@ -167,36 +172,24 @@ export function mountAuthScreen(container, { lang, configured, actions, onLangua
     const copy = COPY[lang()] || COPY.en;
     try {
       consumeRateLimit(action);
-      busy = true;
-      render();
+      busy = true; render();
       await operation();
       if (successMessage) showStatus(successMessage, false);
     } catch (error) {
-      if (error?.message === 'rate-limit') {
-        countdown = error.retryAfter;
-        startCountdown(action);
-      }
+      if (error?.message === 'rate-limit') { countdown = error.retryAfter; startCountdown(action); }
       showStatus(messageFor(error, copy), true);
-    } finally {
-      busy = false;
-      restoreAuthActions(root, mode, COPY[lang()] || COPY.en);
-    }
+    } finally { busy = false; restoreAuthActions(root, mode, COPY[lang()] || COPY.en); }
   }
 
   function startCountdown(action) {
     if (countdownTimer) clearInterval(countdownTimer);
     countdownTimer = setInterval(() => {
       countdown = Math.max(0, countdown - 1);
-      if (countdown === 0) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
+      if (countdown === 0) { clearInterval(countdownTimer); countdownTimer = null; }
       const copy = COPY[lang()] || COPY.en;
       showStatus(copy.cooldown.replace('{seconds}', countdown), true);
-      const button = root.querySelector('.saas-primary-button');
-      if (button) button.disabled = countdown > 0;
-      const google = root.querySelector('[data-action="google"]');
-      if (google) google.disabled = countdown > 0;
+      const button = root.querySelector('.saas-primary-button'); if (button) button.disabled = countdown > 0;
+      const google = root.querySelector('[data-action="google"]'); if (google) google.disabled = countdown > 0;
     }, 1000);
   }
 

@@ -129,30 +129,22 @@ function initComplianceUI() {
  * Captures the current 3D viewport and opens the Lift Plan printable reference report / PDF export window.
  */
 function exportLiftPlanToPDF() {
-    if (window.SafeLift?.saas?.canAccessFeature && !window.SafeLift.saas.canAccessFeature('riskAssessmentGenerator')) {
-        const trigger = document.getElementById('btn-liftplan-print') || document.getElementById('btn-comp-hud-export');
-        trigger?.click();
+    activeLiftPlanModel = buildCurrentLiftPlanModel();
+    const lang = state.lang || 'vi';
+    const sr = window.sceneRenderer || sceneRenderer;
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.openMultiViewLiftPlanPdf) {
+        orch.openMultiViewLiftPlanPdf({ model: activeLiftPlanModel, sceneRenderer: sr, runtime: window.__LIFTING_RUNTIME__, THREE, lang });
         return;
     }
-    activeLiftPlanModel = buildCurrentLiftPlanModel();
-    let screenshot = null;
-    const sr = window.sceneRenderer || sceneRenderer;
-    if (sr && typeof sr.captureScreenshot === 'function') {
-        try {
-            screenshot = sr.captureScreenshot(1920, 1080);
-        } catch (e) {
-            console.warn('[Compliance] Screenshot capture error:', e);
-        }
-    }
-    const licenseOptions = window.SafeLift?.saas?.getPdfLicenseOptions?.() || { isTrialActive: true, isProUser: false };
-    const printableHtml = activeLiftPlanModel.generatePrintableHTML(screenshot, licenseOptions);
+    const views = GFX?.captureLiftPlanMultiViews ? GFX.captureLiftPlanMultiViews({ sceneRenderer: sr, runtime: window.__LIFTING_RUNTIME__, THREE }) : null;
+    const licenseOptions = window.SafeLift?.saas?.getPdfLicenseOptions?.() || { isTrialActive: true, isProUser: false, lang };
+    const printableHtml = activeLiftPlanModel.generatePrintableHTML(views, { ...licenseOptions, lang });
     const printWindow = window.open('', '_blank');
     if (printWindow) {
         printWindow.document.open();
         printWindow.document.write(printableHtml);
         printWindow.document.close();
-    } else {
-        alert('Vui lòng cho phép Pop-up để mở bản in Lift Plan!');
     }
 }
 window.exportLiftPlanToPDF = exportLiftPlanToPDF;
@@ -197,7 +189,7 @@ function buildCurrentLiftPlanModel() {
     const grossT = (grossWeightKg / 1000) || 16.0;
     const hasSpreader = state.beamType !== 'none';
 
-    // Tier 1 Bridle Slings (Hook ➔ Spreader / Master Link)
+    const slingSf = (window.CAE?.resolveSlingDesignSafetyFactor) ? window.CAE.resolveSlingDesignSafetyFactor(state.slingType) : 5.0;
     const upperCables = (state.gear && state.gear.uppers ? state.gear.uppers : [{}, {}, {}, {}]).map((u, i) => {
         const lenM = (u && u.lengthM) || state.upperSlingLength || state.slingLength || 3.8;
         const rawAngle = (phy && phy.upperAngleDeg && phy.upperAngleDeg[i] != null && !isNaN(phy.upperAngleDeg[i]))
@@ -210,23 +202,14 @@ function buildCurrentLiftPlanModel() {
             tensionT = (grossT + (riggingMassKg / 1000)) / 4 * laf;
         }
         const wllT = (state.wllPerLeg || 15.0) * 1.5;
-        const sf = wllT > 0 && tensionT > 0 ? ((wllT * 5.0) / tensionT) : 5.0;
+        const sf = wllT > 0 && tensionT > 0 ? ((wllT * slingSf) / tensionT) : slingSf;
         const utilPct = wllT > 0 ? (tensionT / wllT) * 100 : 0;
         const hierId = (typeof RIG !== 'undefined' && RIG.resolveCableLabel) ? RIG.resolveCableLabel('upper', i, state, phy) : `LP${i + 1}`;
         return {
-            id: hierId,
-            role: 'upper',
-            tierName: 'Tầng 1 (Móc ➔ Dầm)',
-            name: `Cáp ${hierId}`,
-            lengthM: lenM,
-            angleDeg: angleDeg,
-            laf: laf,
-            tensionT: tensionT,
-            wllT: wllT,
-            sf: sf,
-            utilPct: utilPct,
-            diaMm: (u && u.diaMm) || 26,
-            type: state.slingType || 'wire'
+            id: hierId, role: 'upper',
+            tierName: state.lang === 'en' ? 'Tier 1 (Hook ➔ Beam)' : 'Tầng 1 (Móc ➔ Dầm)',
+            name: `Cáp ${hierId}`, lengthM: lenM, angleDeg, laf, tensionT, wllT, sf, utilPct,
+            diaMm: (u && u.diaMm) || 26, type: state.slingType || 'wire'
         };
     });
 
@@ -244,23 +227,14 @@ function buildCurrentLiftPlanModel() {
             tensionT = grossT / Math.max(1, state.lugs ? state.lugs.length : 4) * laf;
         }
         const wllT = typeof legSwl === 'function' ? legSwl(i) : (state.wllPerLeg || 15.0);
-        const sf = wllT > 0 && tensionT > 0 ? ((wllT * 5.0) / tensionT) : 5.0;
+        const sf = wllT > 0 && tensionT > 0 ? ((wllT * slingSf) / tensionT) : slingSf;
         const utilPct = wllT > 0 ? (tensionT / wllT) * 100 : 0;
         const legHierId = (typeof RIG !== 'undefined' && RIG.resolveCableLabel) ? RIG.resolveCableLabel('leg', i, state, phy) : `LP${i + 1}`;
         return {
-            id: legHierId,
-            role: 'leg',
-            tierName: hasSpreader ? 'Tầng 2 (Dầm ➔ Tai Cẩu)' : 'Tầng 1 (Móc ➔ Tai Cẩu)',
-            name: `Cáp ${legHierId}`,
-            lengthM: lenM,
-            angleDeg: angleDeg,
-            laf: laf,
-            tensionT: tensionT,
-            wllT: wllT,
-            sf: sf,
-            utilPct: utilPct,
-            diaMm: l.diaMm || 26,
-            type: state.slingType || 'wire'
+            id: legHierId, role: 'leg',
+            tierName: hasSpreader ? (state.lang === 'en' ? 'Tier 2 (Beam ➔ Cargo)' : 'Tầng 2 (Dầm ➔ Tai Cẩu)') : (state.lang === 'en' ? 'Tier 1 (Hook ➔ Cargo)' : 'Tầng 1 (Móc ➔ Tai Cẩu)'),
+            name: `Cáp ${legHierId}`, lengthM: lenM, angleDeg, laf, tensionT, wllT, sf, utilPct,
+            diaMm: l.diaMm || 26, type: state.slingType || 'wire'
         };
     });
 
@@ -395,14 +369,26 @@ function buildCurrentLiftPlanModel() {
             diameterMm: (state.gear && state.gear.legs && state.gear.legs[0] && state.gear.legs[0].diaMm) || 20,
             lengthM: state.slingLength || 3.8,
             slingAngleDeg: workingSlingAngle,
-            mblT: (state.wllPerLeg || 15.0) * 5.0,
-            safetyFactor: 5.0,
+            mblT: (state.wllPerLeg || 15.0) * slingSf,
+            safetyFactor: slingSf,
             wllT: state.wllPerLeg || 15.0
         },
         windSpeedMps: Number.isFinite(Number(state.windSpeedMps)) ? Number(state.windSpeedMps) : 3.5,
         maxWindLimitMps: Number.isFinite(Number(state.maxWindLimitMps)) ? Number(state.maxWindLimitMps) : 13.8,
         groundBearingKpa: (phy && Number.isFinite(Number(phy.groundBearingKpa))) ? Number(phy.groundBearingKpa) : undefined,
         inspectionStatus: (state.gear && state.gear.inspectionStatus) || 'VALID',
+        lang: state.lang || 'vi',
+        appVersion: 'V9.9',
+        liveContext: {
+            cargoType: state.cargoType, isoCode: state.isoCode, isoFamily: state.isoFamily, isoVariant: state.isoVariant,
+            tareWeightKg: state.isoTareKg || 2200, payloadWeightKg: Math.max(0, grossWeightKg - (state.isoTareKg || 2200)),
+            oogEnabled: Boolean(state.oogEnabled || state.oogH > 0 || state.oogW > 0 || state.oogL > 0),
+            oogL: state.oogL, oogW: state.oogW, oogH: state.oogH, oogTarp: state.oogTarp,
+            lashingCount: state.oogLashingCount || 8, lashingWllT: 5.0,
+            transportMode: state.transportMode, tractorId: state.tractorId, trailerId: state.trailerId,
+            trailerLocksCount: Array.isArray(state.trailerTwistlocks) ? state.trailerTwistlocks.filter(Boolean).length : 0,
+            stsPreset: state.stsPreset, stsOhf: state.stsOhf, imdgClass: state.imdgClass, unNumber: state.unNumber
+        },
         liveRiggingData
     });
 }
@@ -516,6 +502,12 @@ function updateComplianceHUD() {
         lang: state.lang || 'vi'
     });
 
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.renderBilingualComplianceHud) {
+        orch.renderBilingualComplianceHud({ panel, audit, safetyEval, lang: state.lang || 'vi' });
+        return;
+    }
+
     const isCrit = safetyEval.status === window.CAE.EngineeringEngine.SAFETY_ZONES.CRITICAL_VIOLATION;
     const isWarn = safetyEval.status === window.CAE.EngineeringEngine.SAFETY_ZONES.WARNING;
     const statusBg = isCrit ? 'bg-red-950/70 border-red-500/60 text-red-300' : (isWarn ? 'bg-amber-950/70 border-amber-500/60 text-amber-300' : 'bg-emerald-950/70 border-emerald-500/60 text-emerald-300');
@@ -599,6 +591,12 @@ function openLiftPlanModal() {
     if (!modal) return;
 
     activeLiftPlanModel = buildCurrentLiftPlanModel();
+    const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+    if (orch?.captureLiveLiftPlanViews) {
+        try {
+            orch.captureLiveLiftPlanViews({ sceneRenderer: window.sceneRenderer || sceneRenderer, runtime: window.__LIFTING_RUNTIME__, THREE });
+        } catch (e) { console.warn('[Compliance] Live modal capture skipped:', e); }
+    }
     if (window.UI?.layout) window.UI.layout.openModal('liftplan-modal');
     else modal.classList.add('open');
     renderLiftPlanModalContent();
@@ -610,13 +608,16 @@ function openLiftPlanModal() {
 function renderLiftPlanModalContent() {
     if (!activeLiftPlanModel) return;
 
-    // View 1: Rendered Printable Document
+    // View 1: Rendered Printable Document (includes 4 live 3D/2D views)
     const reportContainer = document.getElementById('liftplan-report-container');
     if (reportContainer) {
-        const fullHtml = activeLiftPlanModel.generatePrintableHTML();
-        // Extract body contents for inline embedding
+        const orch = window.__SAFELIFT_PDF_ORCHESTRATOR__;
+        const lang = state.lang || 'vi';
+        const views = orch?.getLatestCapturedViews?.() || null;
+        const licenseOptions = orch?.resolveEffectivePdfLicenseOptions?.(lang) || { isTrialActive: true, isProUser: false, lang };
+        const fullHtml = activeLiftPlanModel.generatePrintableHTML(views, { ...licenseOptions, inlinePreview: true });
         const bodyContent = fullHtml.substring(fullHtml.indexOf('<body>') + 6, fullHtml.indexOf('</body>'));
-        reportContainer.innerHTML = bodyContent;
+        reportContainer.innerHTML = `<div class="sl-inline-liftplan" style="font-family:'Be Vietnam Pro','Inter',sans-serif;line-height:1.45;">${bodyContent}</div>`;
     }
 
     // View 2: JSON Schema Raw Viewer

@@ -24,7 +24,8 @@ export const AUTH_COPY = {
     verifyNotYet: 'Email is not verified yet. Check your inbox and try again.',
     verifySignOut: 'Use another account',
     termsAgree: 'I agree to the SafeLift3D Terms of Service & Privacy Policy (engineering outputs are reference-only).',
-    termsRequired: 'Please tick the box to accept the Terms & Privacy Policy before creating an account.'
+    termsRequired: 'Please tick the box to accept the Terms & Privacy Policy before continuing.',
+    gmailRequired: 'Main 3D Studio access requires a verified Google / Gmail address (@gmail.com).'
   },
   vi: {
     title: 'Đăng nhập SafeLift3D', subtitle: 'Truy cập an toàn vào không gian lập phương án nâng', email: 'Địa chỉ email', password: 'Mật khẩu', name: 'Họ và tên',
@@ -44,7 +45,8 @@ export const AUTH_COPY = {
     verifyNotYet: 'Email chưa được xác minh. Hãy kiểm tra hộp thư và thử lại.',
     verifySignOut: 'Dùng tài khoản khác',
     termsAgree: 'Tôi đồng ý Điều khoản sử dụng & Chính sách dữ liệu cá nhân SafeLift3D (kết quả tính chỉ mang tính tham khảo).',
-    termsRequired: 'Vui lòng đánh dấu đồng ý Điều khoản & Chính sách dữ liệu trước khi tạo tài khoản.'
+    termsRequired: 'Vui lòng đánh dấu đồng ý Điều khoản & Chính sách dữ liệu trước khi tiếp tục.',
+    gmailRequired: 'Môi trường Xưởng 3D chính bắt buộc dùng tài khoản Google / Gmail đã xác minh (@gmail.com).'
   }
 };
 
@@ -69,6 +71,7 @@ export function consumeRateLimit(action) {
 }
 
 export function messageFor(error, copy) {
+  if (error?.code === 'safelift/gmail-required') return copy.gmailRequired || copy.unknown;
   if (error?.code === 'safelift/account-suspended') return copy.suspended;
   if (error?.message === 'rate-limit') return copy.cooldown.replace('{seconds}', error.retryAfter);
   const known = {

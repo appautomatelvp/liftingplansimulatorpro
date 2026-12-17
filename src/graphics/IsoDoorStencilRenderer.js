@@ -105,7 +105,7 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE 
     const h50 = Math.round(0.044 * pxPerM);
 
     ctx.textAlign = 'right';
-    ctx.font = `900 ${h100}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${h100}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     ctx.fillText(profile.id.prefix4, r1RightU - 10, yToV(idY));
 
     // Auto-fit 6-digit serial + [Check Digit] strictly inside Bay R2 keeping >=55mm right gasket margin!
@@ -114,14 +114,14 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE 
     let fontPx = Math.round(h100 * 0.84);
     let boxW = Math.round(0.062 * pxPerM);
     const gapPx = 10;
-    ctx.font = `900 ${fontPx}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${fontPx}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     let sw = ctx.measureText(serialTxt).width;
     const maxSpan = Math.max(100, r2m.r2RightU - sU);
     if (sw + gapPx + boxW > maxSpan) {
       const ratio = maxSpan / (sw + gapPx + boxW);
       fontPx = Math.max(28, Math.floor(fontPx * ratio));
       boxW = Math.max(36, Math.floor(boxW * ratio));
-      ctx.font = `900 ${fontPx}px "Consolas", "Arial Narrow", monospace`;
+      ctx.font = `900 ${fontPx}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
       sw = ctx.measureText(serialTxt).width;
     }
     ctx.textAlign = 'left';
@@ -133,7 +133,7 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE 
     ctx.fillText(String(profile.id.checkDigit), boxX + boxW * 0.5, yToV(idY) + 2);
 
     ctx.textAlign = 'left';
-    ctx.font = `900 ${Math.round(h100 * 0.94)}px "Consolas", "Arial Narrow", monospace`;
+    ctx.font = `900 ${Math.round(h100 * 0.94)}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
     ctx.fillText(profile.sizeType.isoCode, sU, yToV(sizeY));
 
     const showCube = hasEnclosedCubicCapacity(profile.spec);
@@ -148,7 +148,7 @@ function drawDoorCanvas(side, { profile, ink, layout, maxAnisotropy = 16, THREE 
       ctx.textAlign = 'left';
       ctx.font = `800 ${h50}px "Segoe UI", Arial, sans-serif`;
       ctx.fillText(lbl, r1LeftU + 12, yToV(yRow));
-      ctx.font = `800 ${Math.round(h50 * 0.90)}px "Consolas", Arial, monospace`;
+      ctx.font = `800 ${Math.round(h50 * 0.90)}px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace`;
       ctx.fillText(v1, sU, yToV(yRow + 0.028));
       ctx.fillText(v2, sU, yToV(yRow - 0.032));
     });

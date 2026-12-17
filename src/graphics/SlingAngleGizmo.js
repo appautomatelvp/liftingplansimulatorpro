@@ -104,7 +104,7 @@ function createAngleSprite(THREE) {
     ctx.fillRect(6, 6, canvas.width - 12, canvas.height - 12);
     ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 28px monospace';
+    ctx.font = 'bold 28px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, canvas.width / 2, canvas.height / 2);

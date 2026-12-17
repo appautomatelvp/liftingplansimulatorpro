@@ -68,7 +68,7 @@ export const CATALOG_QUICK_TEMPLATES = [
   }
 ];
 
-export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = {}, errorSummary = {}, auditLogs = [] } = {}) {
+export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = {}, errorSummary = {}, auditLogs = [], visitStats = {} } = {}) {
   const totalUsers = users.length;
   const activeUsers = users.filter((u) => u?.status === 'active').length;
   const lockedOrBannedUsers = users.filter((u) => u?.status === 'locked' || u?.status === 'banned').length;
@@ -97,7 +97,10 @@ export function computeAdminKpiSummary({ users = [], catalogItems = [], flags = 
     freePlanLimit: Number(flags?.freePlanLimit || 20),
     disabledModulesCount: disabledList.length,
     sessionErrors: Number(errorSummary?.totalCount || 0),
-    auditCount: auditLogs.length
+    auditCount: auditLogs.length,
+    totalSiteVisits: Number(visitStats?.totalSiteVisits || 0),
+    totalStudioEntries: Number(visitStats?.totalStudioEntries || 0),
+    todayVisits: Number(visitStats?.todayVisits || 0)
   };
 }
 

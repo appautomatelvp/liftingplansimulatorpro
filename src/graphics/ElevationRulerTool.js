@@ -72,7 +72,7 @@ function makeSpriteLabel(THREE, borderColor = '#38bdf8') {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 46px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = 'bold 46px "JetBrains Mono", "Be Vietnam Pro", "Segoe UI", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, canvas.width * 0.5, canvas.height * 0.5 + 2);

@@ -1,5 +1,6 @@
 // @purpose: Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D
 export { SceneRenderer, QUALITY_TIERS, disposeObject3D } from './SceneRenderer.js';
+export { captureLiftPlanMultiViews } from './LiftPlanMultiViewCapture.js';
 export { EnvironmentManager, LIGHTING_PRESETS } from './EnvironmentManager.js';
 export {
   STUDIO_DARK_PRESET,

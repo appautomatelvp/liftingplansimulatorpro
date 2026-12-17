@@ -16,7 +16,7 @@ function createAxisBadgeSprite(THREE, letter, hexStr) {
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = hexStr;
-  ctx.font = 'bold 30px Inter, system-ui, sans-serif';
+  ctx.font = 'bold 30px "Be Vietnam Pro", Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(letter, 32, 33);

@@ -12,6 +12,13 @@ export { AnalysisHUD } from './AnalysisHUD.js';
 export { EngineeringEngine } from './EngineeringEngine.js';
 export { RopeConstraint } from './RopeConstraint.js';
 export { LiftPlanModel } from './LiftPlanModel.js';
+export {
+    resolveSlingDesignSafetyFactor,
+    resolveSlingMaterialLabel,
+    buildSpecializedLiftSchedules,
+    renderSpecializedSchedulesHTML
+} from './LiftPlanSpecScheduleBuilder.js';
+export { renderComprehensiveLiftPlanHTML } from './LiftPlanReportRenderer.js';
 export { ASSET_SPECS, getAssetSpec } from './AssetSpecs.js';
 export { AssetPipeline } from './AssetPipeline.js';
 export { AssetLoaders } from './AssetLoaders.js';

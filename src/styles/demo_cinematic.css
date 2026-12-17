@@ -99,7 +99,7 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
 .demo-hud-caption-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 .demo-live-badge {
   flex: none;
-  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -112,7 +112,7 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
 }
 .demo-archetype-badge {
   flex: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
@@ -124,7 +124,7 @@ body.demo-cinema-active::after { bottom: 0; border-top: 1px solid rgba(255, 255,
 }
 body.theme-light-cad .demo-archetype-badge { color: #0369a1; background: rgba(14, 165, 233, 0.12); border-color: rgba(2, 132, 199, 0.45); }
 .demo-caption-text {
-  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -146,7 +146,7 @@ body.theme-light-cad .demo-archetype-badge { color: #0369a1; background: rgba(14
 }
 .demo-hud-controls { display: flex; align-items: center; gap: 5px; flex: none; }
 .demo-time-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   font-size: 10px;
   font-weight: 700;
   color: #94a3b8;
@@ -170,7 +170,7 @@ body.theme-light-cad .demo-archetype-badge { color: #0369a1; background: rgba(14
 .demo-chapters-row::-webkit-scrollbar { display: none; }
 .demo-music-credit {
   font-size: 9.5px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   color: rgba(203, 213, 225, 0.82);
   text-align: right;
   letter-spacing: 0.02em;

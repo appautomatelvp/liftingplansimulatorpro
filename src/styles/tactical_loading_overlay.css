@@ -8,7 +8,7 @@
   --sl-amber-soft: rgba(245, 158, 11, 0.18);
   --sl-steel: #cbd5e1;
   --sl-muted: #94a3b8;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
   z-index: 1200;
 }
@@ -114,7 +114,7 @@
 
 .sl-loader-pct {
   margin-left: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   font-size: 15px;
   font-weight: 700;
   color: #fde68a;

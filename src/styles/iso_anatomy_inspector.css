@@ -5,7 +5,7 @@
   pointer-events: none;
   z-index: 10040;
   overflow: hidden;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 .iso-anat-svg {
@@ -84,7 +84,7 @@ body.light-theme .iso-anat-std {
   border-radius: 8px;
   padding: 7px 9px;
   margin: 6px 0;
-  font-family: 'Consolas', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', 'Segoe UI', monospace;
   font-size: 11.5px;
 }
 

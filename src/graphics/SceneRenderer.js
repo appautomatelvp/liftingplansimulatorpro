@@ -358,15 +358,22 @@ export class SceneRenderer {
      * Captures high-resolution clean screenshot for 3D Lift Plan reference report.
      */
     captureScreenshot(width = 1920, height = 1080) {
-        const curW = this.renderer.domElement.width;
-        const curH = this.renderer.domElement.height;
+        const dom = this.renderer?.domElement;
+        if (!dom) return null;
+        const rect = typeof dom.getBoundingClientRect === 'function' ? dom.getBoundingClientRect() : null;
+        const curW = Math.max(1, Math.round(rect?.width || dom.clientWidth || width));
+        const curH = Math.max(1, Math.round(rect?.height || dom.clientHeight || height));
+        const prevDpr = typeof this.renderer.getPixelRatio === 'function' ? this.renderer.getPixelRatio() : 1;
 
-        this.setSize(width, height);
-        this.render(0.016, { force: true });
-        const dataUrl = this.renderer.domElement.toDataURL('image/jpeg', 0.95);
-
-        // Restore original dimensions
-        this.setSize(curW, curH);
-        return dataUrl;
+        try {
+            if (typeof this.renderer.setPixelRatio === 'function') this.renderer.setPixelRatio(1);
+            this.setSize(width, height);
+            this.render(0.016, { force: true });
+            return dom.toDataURL('image/jpeg', 0.92);
+        } finally {
+            if (typeof this.renderer.setPixelRatio === 'function') this.renderer.setPixelRatio(prevDpr);
+            this.setSize(curW, curH);
+            this.render(0.016, { force: true });
+        }
     }
 }

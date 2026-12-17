@@ -1,45 +1,46 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 19:50 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: c4011d2 feat(v9.9.3): zero Demo upper-sling OOG penetration, matte black fenders & satin steel fleet, 30m safety cone cordon, banksmen & seagulls (3 minutes ago)
-Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 20:27 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 2a3ee8e chore(memory): sync v9.9.3 auto_memory and 5-file Gemini pack (37 minutes ago)
+Tổng: 972 file, 207929 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
 |---|---|---|---|
-| `(gốc dự án)` | 14 | 994 | 1 🔒 |
-| `academy/` | 1 | 83 |  |
-| `app/` | 1 | 2885 | 1 ⚠️>300 |
+| `(gốc dự án)` | 14 | 995 | 1 🔒 |
+| `academy/` | 1 | 86 |  |
+| `app/` | 1 | 2892 | 1 ⚠️>300 |
 | `docs/` | 22 | 2424 |  |
-| `e2e/` | 35 | 6605 | 1 ⚠️>300 |
+| `e2e/` | 36 | 6709 | 1 ⚠️>300 |
+| `functions/` | 1 | 92 |  |
 | `gallery/` | 1 | 37 |  |
-| `public/` | 4 | 5565 |  |
+| `public/` | 4 | 5574 |  |
 | `scripts/` | 36 | 4270 | 1 ⚠️>300 |
 | `src/` | 1 | 84 |  |
 | `src/academy` | 25 | 3970 |  |
-| `src/app` | 5 | 317 |  |
+| `src/app` | 5 | 321 |  |
 | `src/content` | 11 | 33471 |  |
-| `src/core` | 110 | 20379 | 24 🔒, 10 ⚠️>300 |
+| `src/core` | 112 | 20402 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1652 |  |
 | `src/domain` | 6 | 108 |  |
-| `src/graphics` | 108 | 19989 | 3 ⚠️>300 |
-| `src/i18n` | 7 | 1283 | 1 ⚠️>300 |
+| `src/graphics` | 109 | 20111 | 3 ⚠️>300 |
+| `src/i18n` | 7 | 1320 | 1 ⚠️>300 |
 | `src/rigging` | 88 | 15803 | 2 ⚠️>300 |
-| `src/saas` | 43 | 6145 |  |
+| `src/saas` | 44 | 6368 |  |
 | `src/seo` | 6 | 954 | 1 🔒 |
 | `src/shared` | 2 | 32 |  |
-| `src/sim` | 186 | 41011 | 7 🔒, 17 ⚠️>300 |
+| `src/sim` | 186 | 41023 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 14 | 3436 | 1 ⚠️>300 |
 | `src/telemetry` | 1 | 185 |  |
-| `src/ui` | 57 | 10520 |  |
+| `src/ui` | 60 | 11026 |  |
 | `src/utils` | 2 | 85 | 2 🔒 |
-| `studio/` | 1 | 77 |  |
-| `test/` | 147 | 22058 | 1 🔒, 7 ⚠️>300 |
+| `studio/` | 1 | 80 |  |
+| `test/` | 148 | 22209 | 1 🔒, 7 ⚠️>300 |
 | `tools/` | 4 | 158 |  |
-| `vi/` | 7 | 471 |  |
+| `vi/` | 7 | 474 |  |
 
 ## ⚠️ Cần tách (quá 300 dòng)
-- app/index.html (2885 dòng)
+- app/index.html (2892 dòng)
 - e2e/layout.spec.js (323 dòng)
 - scripts/generate_port_assets.js (477 dòng)
 - src/core/AssemblyEngine.js (433 dòng)
@@ -49,19 +50,19 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/core/ElasticSlingEngine.js (449 dòng)
 - src/core/EngineeringEngine.js (659 dòng)
 - src/core/HullOptimizer.js (322 dòng)
-- src/core/LiftPlanModel.js (1089 dòng)
+- src/core/LiftPlanModel.js (793 dòng)
 - src/core/RiggingDictionary.js (434 dòng)
 - src/core/SimulationEngine.js (560 dòng)
 - src/graphics/ElevationRulerTool.js (304 dòng)
 - src/graphics/JobsiteSiteVisuals.js (319 dòng)
-- src/graphics/SceneRenderer.js (372 dòng)
-- src/i18n/keys.js (598 dòng)
+- src/graphics/SceneRenderer.js (379 dòng)
+- src/i18n/keys.js (624 dòng)
 - src/rigging/ReplayRecorder.js (302 dòng)
 - src/rigging/RiggingPhysicsSolver.js (700 dòng)
 - src/sim/audio.js (725 dòng)
 - src/sim/cargo/containers_iso.js (1456 dòng)
 - src/sim/cargo/shell_rebuild.js (632 dòng)
-- src/sim/compliance.js (633 dòng)
+- src/sim/compliance.js (634 dòng)
 - src/sim/dynamics.js (848 dòng)
 - src/sim/library/core.js (538 dòng)
 - src/sim/library/parsers.js (605 dòng)
@@ -126,8 +127,8 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | File | Dòng | Mục đích |
 |---|---|---|
 | `.tmp_verify_timing.json` | 8 |  |
-| `academy/index.html` | 83 |  |
-| `app/index.html` | 2885 |  ⚠️>300 |
+| `academy/index.html` | 86 |  |
+| `app/index.html` | 2892 |  ⚠️>300 |
 | `docs/AI_START_KIT_PRO_UPGRADE_AUDIT.md` | 79 |  |
 | `docs/architecture/adr/ADR-001-strangler-fig.md` | 25 |  |
 | `docs/architecture/adr/ADR-002-no-new-monolith.md` | 29 |  |
@@ -185,17 +186,19 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `e2e/v99_founder_10defects_visual_proof.spec.js` | 184 | Kiểm định Playwright E2E 1920x1080 chụp trọn vẹn 10 ảnh chứng minh khắc phục 10 lỗi Founder SafeLift3D v9.9 |
 | `e2e/v991_founder_6defects_visual_proof.spec.js` | 185 | Kiểm định Playwright E2E 1920x1080 chụp 4 ảnh chứng minh 6 lỗi v9.9.1 (mặt nước/chân trời + cọc bích 20m, Demo êm/tua sáng, Tandem Twin gù giữa khít, moóc kh... |
 | `e2e/v993_demo_wrap_matte_fleet_and_living_port.spec.js` | 160 | Kiểm định Playwright E2E 1920x1080 cho v9.9.3 (cáp tầng trên Demo 42P3+OOG không xuyên hàng, chắn bùn cao su đen lì & thép khung lì, vành đai côn 30m + điều... |
+| `e2e/v994_bilingual_guide_and_pdf_multiview.spec.js` | 104 | Kiểm định Playwright E2E 1920x1080 cho V9.9 (Version badge, font Tiếng Việt, User Guide song ngữ, Bộ đếm Zero-PII & PDF 4 góc nhìn 3D/2D) |
 | `eslint.config.js` | 23 | Flat ESLint config — architecture gates for app/domain layers (optional eslint install). |
 | `firebase.json` | 29 |  |
 | `firestore.rules` | 307 |  🔒 |
+| `functions/api/visits.js` | 92 | Cloudflare Pages Function đếm lượt truy cập & vào Xưởng 3D ẩn danh 100% Zero-PII (KV + fallback bộ nhớ) |
 | `gallery/index.html` | 37 |  |
 | `index.html` | 195 |  |
 | `jsconfig.json` | 19 |  |
-| `package.json` | 51 |  |
+| `package.json` | 52 |  |
 | `playwright.auth.config.js` | 28 |  |
 | `playwright.config.js` | 49 | Cấu hình Playwright tối ưu Intel Arc GPU (Local 4 workers song song @ 1920x1080) & fallback SwiftShader an toàn cho CI |
 | `postcss.config.js` | 6 |  |
-| `public/loading-screen-init.js` | 28 |  |
+| `public/loading-screen-init.js` | 37 |  |
 | `public/models/maritime-tags/catalog.json` | 3492 |  |
 | `public/models/maritime-tags/placement_matrix.json` | 2016 |  |
 | `public/safelift3d-icons/README.md` | 29 |  |
@@ -261,7 +264,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/academy/cargo_standards_project.js` | 155 | Dữ liệu học thuật song ngữ VI/EN cho 8 khối Hàng Dự Án & Cơ Giới 3D (đồng bộ 1:1 với thư viện thiết kế Tab 1) kèm ảnh tĩnh 3/4 |
 | `src/academy/gear_anatomy_data.js` | 224 | Dữ liệu học thuật 2D song ngữ VI/EN cho 10 nhóm thiết bị nâng hạ Dưới Móc Cẩu (cấu tạo, nguyên lý chịu lực, kiểm định & mở thực hành 3D) |
 | `src/academy/glossary_data.js` | 136 | Dữ liệu học thuật 2D song ngữ VI/EN cho Từ điển Trực quan 12 Thuật ngữ Kỹ thuật Nâng hạ Dưới Móc Cẩu |
-| `src/app/boot.js` | 136 |  |
+| `src/app/boot.js` | 140 |  |
 | `src/app/commands/index.js` | 75 |  |
 | `src/app/createRuntime.js` | 39 |  |
 | `src/app/index.js` | 5 |  |
@@ -317,7 +320,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/HookEnvelopeEngine.js` | 106 | Lõi tính toán thuần SI cho Biên Móc Cẩu Tham Khảo (User-Defined Hook Reference Envelope: Hook SWL, Max Headroom, DAF, Hook Tare — không phụ thuộc bảng tải hã... |
 | `src/core/HullOptimizer.js` | 322 |  ⚠️>300 |
 | `src/core/ImpactEnergyDamageModel.js` | 106 | Mô hình phá hủy theo động năng thực Ek = 0.5*m*v² (thuần SI, 0 DOM, 0 Three.js) phân 3 cấp va chạm Nhẹ / Trung bình / Nặng để xóa kịch bản đóng hộp (SafeLift... |
-| `src/core/index.js` | 182 |  |
+| `src/core/index.js` | 189 |  |
 | `src/core/iso/IsoSpecsSpecial.js` | 145 | Danh mục thông số chuẩn ISO 668 thuần SI (0 DOM/Three.js) cho nhóm Container Đặc biệt: Flat Rack, ISO Tank, Platform, Double Door, Open Side & Pallet-Wide (1... |
 | `src/core/iso/IsoSpecsStandard.js` | 186 | Danh mục thông số chuẩn ISO 668 thuần SI (0 DOM/Three.js) cho nhóm Container Tiêu chuẩn, Lạnh, Mở nóc, Half-Height, Hard-Top, Rời & Thông gió (19 mã ISO) |
 | `src/core/Iso6346Decoder.js` | 183 | Bộ giải mã thuần SI chuẩn ISO 6346 (11 ký tự + bảng Mod-11 từng bước, 4 ký tự Size/Type cho đủ 35 mã ISO & đối chiếu tải trọng kg/lb, 0 DOM/Three.js) |
@@ -325,7 +328,9 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core/IsoFleetScaleNormalizer.js` | 138 | Hệ quy chiếu tỷ lệ thuần SI lấy Container ISO 668 / ISO 1161 làm gốc cố định 1:1, chuẩn hóa đồng đều 18 Đầu kéo & 32 Rơ-moóc và băm calibrationHash chống lệc... |
 | `src/core/IsoMarkingEligibilityPolicy.js` | 191 | Nguồn chân lý thuần SI kiểm duyệt Tem/Nhãn/Ký hiệu cho 35 mã Container ISO theo hình học thật (Forklift Gate, High-Cube 2.89m, Tank IMDG vs Foodstuffs, Reefe... |
 | `src/core/LiftMissionEngine.js` | 101 | Lõi tính toán thuần SI cho Lộ trình nâng hạ A → Waypoints → B, nội suy S-Curve mượt và xoay hướng kiện hàng (Target Yaw) |
-| `src/core/LiftPlanModel.js` | 1089 |  ⚠️>300 |
+| `src/core/LiftPlanModel.js` | 793 |  ⚠️>300 |
+| `src/core/LiftPlanReportRenderer.js` | 161 | Bộ dựng HTML báo cáo PDF kỹ thuật song ngữ khổ A4 đa góc nhìn (3D + 3 mặt cắt 2D + bảng chuyên biệt, 0 DOM/Three) |
+| `src/core/LiftPlanSpecScheduleBuilder.js` | 151 | Tổng hợp bảng thông số chuyên biệt theo từng loại hàng hóa, OOG, cáp/xích, dầm/STS/OHF & đội xe (thuần SI, 0 DOM/Three) |
 | `src/core/LocalizedHardwareStress.js` | 100 | Phân tích ứng suất cục bộ phụ kiện (Pin vs Bow) bọc ngoài standards/hardware.js theo quy tắc cơ học tham khảo |
 | `src/core/MaritimeTagRandomizer.js` | 184 | Bộ sinh ngẫu nhiên có kiểm soát Tem/Nhãn/Biển 3D cho đủ 35/35 Container ISO + ánh xạ bắt buộc mã 4 số UN theo nhóm IMDG (0 bảng UN cam trống, 0 DOM/Three.js) |
 | `src/core/MaterialFrictionMatrix.js` | 72 | Bảng ma sát cặp vật liệu Khô/Mưa ướt & công thức giảm bền uốn cáp qua cạnh sắc D/d thuần SI (0 DOM/Three.js, SafeLift3D v4.2 Pha 3) |
@@ -435,7 +440,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GtaAtmosphericSky.js` | 235 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (0..80m trong vắt, sương chân trời >= 86m, hết mù cam đục) kèm cụm Đèn Pha C... |
 | `src/graphics/HorizonSkyDome.js` | 152 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
-| `src/graphics/index.js` | 178 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
+| `src/graphics/index.js` | 179 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
 | `src/graphics/InteriorPolygonPrunerAndCuller.js` | 220 | Prune concealed interior vehicle triangles without shifting outer Box3, restore FrontSide on closed solids, cull micro shadows & <35mm LOD |
 | `src/graphics/IsoBakedMarkingSanitizer.js` | 166 | Quét hình học dầm đáy .glb phát hiện lỗ càng xe nâng thật (hasPhysicalForkliftPockets) & ẩn sạch decal nướng sai thực tế (FORKLIFT trên 40ft/45ft/Platform/kh... |
 | `src/graphics/IsoContainerGlbLoader.js` | 240 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạc... |
@@ -443,6 +448,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/IsoDoorStencilRenderer.js` | 236 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (lề phải >=55mm chống cắt Check Digit, WCAG 2.1) |
 | `src/graphics/IsoTankDecalBayResolver.js` | 161 | Lọc sạch tấm kim cương đen nướng sẵn trong Tank_Fittings & chọn khoang thân bồn ISO Tank thoáng 0% đè vòng inox / trụ khung |
 | `src/graphics/JobsiteSiteVisuals.js` | 319 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
+| `src/graphics/LiftPlanMultiViewCapture.js` | 114 | Chụp tự động 4 góc kỹ thuật thật (1 Phối cảnh 3D + 3 Mặt cắt Trực giao 2D X-Y, Z-Y, X-Z) bám đúng tâm kiện hàng & bộ nâng cho Hồ sơ PDF Lift Plan |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PO... |
 | `src/graphics/MaritimeTagPlacer.js` | 160 | Bộ nạp Lazy-Load LRU (tối đa 32 tem) & gắn Tem/Nhãn/Biển 3D hàng hải bám mặt thực Raycast 5 điểm & uốn cong trụ ISO Tank (Three.js r170) |
 | `src/graphics/MaritimeTagPopover.js` | 85 | Popover song ngữ VI/EN khi người dùng bấm chọn bất kỳ tem/biển/seal 3D nào trên container ở /app/ hoặc /academy/ |
@@ -469,7 +475,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js` | 244 | Dựng kết cấu Dầm Modular Spreader mặt bích bắt dàn 10 bu-lông + gân tam giác gusset + End-Unit côn + thanh thả Drop-Link lắc tự do, lỗ chốt gia công H-Beam &... |
 | `src/graphics/rigging/SlingTerminationAndRopeDetailBuilder.js` | 211 | Dựng đầu cáp thép bấm chì + Bẹn lót cáp giọt nước có rãnh (Teardrop Thimble) + đuôi cáp 2d, khóa nối xích Hammerlock + cóc rút Shortening Clutch, khuyên đai... |
 | `src/graphics/RigidGroupStaticBatcher.js` | 234 | Batch static sibling meshes sharing identical materials with strict OBB union-volume safety guard (<= 1.28x sum) |
-| `src/graphics/SceneRenderer.js` | 372 | Bộ dựng cảnh 3D & EffectComposer HDR (GTAOPass, Selective UnrealBloomPass >= 0.92, SMAAPass, Tight-Focus Shadow 2048 & bộ khóa độ nét >= 40 FPS) ⚠️>300 |
+| `src/graphics/SceneRenderer.js` | 379 | Bộ dựng cảnh 3D & EffectComposer HDR (GTAOPass, Selective UnrealBloomPass >= 0.92, SMAAPass, Tight-Focus Shadow 2048 & bộ khóa độ nét >= 40 FPS) ⚠️>300 |
 | `src/graphics/ShadowFreezeAndGpuProfile.js` | 146 | Nhận diện iGPU laptop (Intel Arc/Iris/UHD, SwiftShader) để tối ưu shadow/DPR và đóng băng Shadow Map khi vật thể đứng yên (Shadow Freeze) |
 | `src/graphics/SlingAngleGizmo.js` | 200 | Gizmo 3D cung góc dây cáp tương tác (hover/chọn): đường ngang đứt nét, vector dây, quạt cung xanh/vàng/đỏ, nhãn độ |
 | `src/graphics/SmartContainerColorPolicy.js` | 182 | Chính sách chọn màu vỏ Container sát thực tế ngành hàng hải (Reefer chỉ trắng phản nhiệt) & tương phản chủ động theo màu nền Tối/Sáng |
@@ -512,8 +518,8 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/i18n/cargo_labels.js` | 48 |  |
 | `src/i18n/cms_keys.js` | 183 | Bộ từ điển song ngữ VI/EN chuyên biệt cho hệ thống CMS Enterprise Command Center |
 | `src/i18n/contact_keys.js` | 73 | Bộ từ điển song ngữ VI/EN chuẩn công nghiệp cho hộp thoại Hỗ trợ kỹ thuật & Góp ý |
-| `src/i18n/index.js` | 134 |  |
-| `src/i18n/keys.js` | 598 |  ⚠️>300 |
+| `src/i18n/index.js` | 145 |  |
+| `src/i18n/keys.js` | 624 |  ⚠️>300 |
 | `src/i18n/sim_ui_phrases.js` | 198 | Bảng từ điển bổ sung & chuyển đổi badge động song ngữ Việt–Anh cho mô phỏng 3D và bảng thiết bị |
 | `src/i18n/trial_cms_keys.js` | 49 | Từ điển song ngữ VI/EN cho 24h Trial Banner, Modal hết hạn Pro và Dynamic CMS Feature Locks |
 | `src/main.js` | 84 |  |
@@ -609,15 +615,15 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/account_privacy_delete.js` | 75 | Cho phép người dùng tự xóa toàn bộ dữ liệu nâng hạ & tài khoản Firebase Auth (tuân thủ dữ liệu cá nhân PRODUCTION) |
 | `src/saas/admin_catalog_audit_panels.js` | 90 | Dựng giao diện phân hệ Catalog thiết bị 3 cột, Nhật ký Kiểm toán Diff và Modal chi tiết người dùng |
 | `src/saas/admin_cms.css` | 170 | Giao diện CSS chuẩn Enterprise Command Center cho CMS Quản trị (/admin) |
-| `src/saas/admin_dashboard.js` | 296 |  ⚠️>250 |
+| `src/saas/admin_dashboard.js` | 298 |  ⚠️>250 |
 | `src/saas/admin_feature_locks_panel.js` | 51 | Giao diện tab "Feature & 3D Asset Matrix" trong /admin để Admin bật/khóa/bảo trì 3 trạng thái tức thì |
-| `src/saas/admin_helpers.js` | 194 | Các hằng số cấu hình và hàm thuần tính KPI, lọc đa chiều, công tắc module, mẫu Catalog và xuất CSV cho CMS |
-| `src/saas/admin_panels.js` | 159 | Các hàm dựng HTML giao diện Enterprise Command Center và đọc dữ liệu form cho bảng quản trị CMS |
+| `src/saas/admin_helpers.js` | 197 | Các hằng số cấu hình và hàm thuần tính KPI, lọc đa chiều, công tắc module, mẫu Catalog và xuất CSV cho CMS |
+| `src/saas/admin_panels.js` | 160 | Các hàm dựng HTML giao diện Enterprise Command Center và đọc dữ liệu form cho bảng quản trị CMS |
 | `src/saas/admin_tier_matrix_panel.js` | 213 | Giao diện tab "Plan & Entitlement Matrix" chuẩn Enterprise trong /admin cho phép Admin chỉnh trực tiếp hạn mức số lượng, quyền tính năng của 4 gói (Free / Tr... |
 | `src/saas/app_check_config.js` | 15 |  |
-| `src/saas/auth_rate_limit.js` | 89 | Kiểm soát giới hạn tốc độ thử đăng nhập và chuẩn hóa thông báo lỗi xác thực (VI/EN) |
-| `src/saas/auth_screen.js` | 245 |  |
-| `src/saas/branding.js` | 49 |  |
+| `src/saas/auth_rate_limit.js` | 92 | Kiểm soát giới hạn tốc độ thử đăng nhập và chuẩn hóa thông báo lỗi xác thực (VI/EN) |
+| `src/saas/auth_screen.js` | 238 |  |
+| `src/saas/branding.js` | 50 |  |
 | `src/saas/catalog_client.js` | 87 |  |
 | `src/saas/cms_data.js` | 247 |  |
 | `src/saas/contact_dialog.js` | 267 | Hộp thoại Liên hệ & Góp ý kỹ thuật chuẩn Enterprise với khóa trượt xác nhận hành vi chống bot ⚠️>250 |
@@ -631,13 +637,14 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/saas/feedback.js` | 194 | Giải mã động địa chỉ nhận góp ý và xác thực hành vi thao tác chống bot/spam đa lớp |
 | `src/saas/firebase.js` | 95 |  |
 | `src/saas/firebase_data.js` | 118 |  |
+| `src/saas/gmail_gate_and_visits.js` | 197 | Cổng kiểm tra tài khoản Gmail xác thực khi vào Xưởng 3D chính & Bộ đếm lượt truy cập ẩn danh Zero-PII |
 | `src/saas/i18n.js` | 16 | Định dạng khóa ngôn ngữ SaaS và hộp thoại góp ý theo ngôn ngữ hiện tại |
 | `src/saas/plan_snapshot.js` | 173 | Chuẩn hóa dữ liệu thiết bị và đóng gói/giải mã/di trú snapshot phương án nâng hạ |
 | `src/saas/runtime_flags.js` | 63 |  |
 | `src/saas/saas.css` | 297 | saas-root[hidden] { display: none !important; } ⚠️>250 |
-| `src/saas/session.js` | 286 |  ⚠️>250 |
+| `src/saas/session.js` | 298 |  ⚠️>250 |
 | `src/saas/session_entitlements_bridge.js` | 107 | Cầu nối đồng bộ Ma trận Gói Dịch vụ realtime (system_config/tier_entitlements) vào phiên làm việc 3D và xử lý tuyến xem trước chỉ đọc /share/:id không cần đă... |
-| `src/saas/session_ui_bindings.js` | 157 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
+| `src/saas/session_ui_bindings.js` | 168 | Gắn kết giao diện header, widget tài khoản, banner bảo trì và hộp thoại liên hệ SaaS |
 | `src/saas/shared_plan_service.js` | 109 | Tạo, thu hồi và mở đường dẫn Chia Sẻ Xem Trước 3D Chỉ Đọc (/share/:id) trên Firestore sharedPlans/{shareId}, lọc sạch PII và hỗ trợ tạo bản sao chỉnh sửa |
 | `src/saas/telemetry_usage.js` | 143 |  |
 | `src/saas/tier_entitlements.js` | 212 | Nguồn chân lý duy nhất định nghĩa, chuẩn hóa, đồng bộ realtime (system_config/tier_entitlements) và đánh giá chi tiết hạn mức + quyền tính năng cho 4 gói (Fr... |
@@ -674,7 +681,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/cargo/meshes/VesselShipMesh.js` | 136 | Dựng mô hình 3D tàu tuần tra/cano du thuyền trên giá kê chữ V kèm Khung ngáng & 2 dải Đai bẹ bản rộng đỡ bụng chữ V (Marine Belly-Band Cradle) |
 | `src/sim/cargo/shell_rebuild.js` | 632 | --- 6B. SHELL CONTACT — pad-eyes weld to the real mesh, not the bounding box --- ⚠️>300 |
 | `src/sim/cargo/specialty_meshes.js` | 221 |  |
-| `src/sim/compliance.js` | 633 |  ⚠️>300 |
+| `src/sim/compliance.js` | 634 |  ⚠️>300 |
 | `src/sim/dynamics.js` | 848 |  ⚠️>300 |
 | `src/sim/gear.js` | 6 |  🔒 |
 | `src/sim/gear/editor.js` | 206 |  |
@@ -834,7 +841,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/session/presets/UiDictCoreNav.js` | 229 | Từ điển song ngữ VI -> EN (phần 1/4: điều hướng chính, kiện hàng cơ bản, CoG, LP, hiện trường & thông số cốt lõi) |
 | `src/sim/session/presets/UiDictPhysicsControls.js` | 230 | Từ điển song ngữ VI -> EN (phần 3/4: Biên móc cẩu tham khảo 3.0, đà gỗ, nền đất, gió/mưa & thư viện CAD) |
 | `src/sim/session/presets/UiDictToolsAndMisc.js` | 246 | Từ điển song ngữ VI -> EN (phần 4/4: xưởng tổ hợp 3D, camera, hiển thị 3D, đồ họa CAE, hồ sơ & chú giải tooltip) |
-| `src/sim/session/presets/UiDictV4Release.js` | 15 | Từ điển bổ sung VI -> EN cho các nhãn/tooltip mới ở SafeLift3D v4.5–v4.6.1 |
+| `src/sim/session/presets/UiDictV4Release.js` | 26 | Từ điển bổ sung VI -> EN cho các nhãn/tooltip mới ở SafeLift3D v4.5–v4.6.1 |
 | `src/sim/session/presets/UiI18nEngine.js` | 234 | Bộ máy dịch song ngữ VI/EN tự động theo DOM MutationObserver và đồng bộ nút âm thanh |
 | `src/sim/session/presets_events.js` | 155 | --- RIGGING SAFETY PRESET ENGINES & DRAWER CONTROLLERS --- |
 | `src/sim/session/ui_units_bom.js` | 84 | --- 12. UI EVENT BINDINGS & COLLAPSIBLE PANELS --- |
@@ -869,7 +876,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/CompactHudController.js` | 120 | Điều khiển đóng/mở chi tiết bảng HUD an toàn 3x2 và menu popover "Thêm" trên thanh dock đáy |
 | `src/ui/ContainerAnatomyAppBridge.js` | 159 | Cầu nối mỏng kích hoạt Interactive Anatomy Inspector (Hover giải mã + Chú thích toàn bộ ISO Callout) cho cả /academy/ và /app/ |
 | `src/ui/ContainerAnatomyInspectorUi.js` | 240 | Giao diện Interactive Anatomy Inspector (Hover 30Hz né Bounding Box >=36px + SVG Leader Line + Giải mã Mod-11 + Đổi tem/Seal động + ISO Callout) cho /academy... |
-| `src/ui/ContextualControlConsolidator.js` | 248 | Quy hoạch 3 vùng UI ngữ cảnh v8.5 — gom nút trùng lặp về 1 nhà duy nhất, ẩn nút sai ngữ cảnh, đồng bộ chiều cao 32/28px và gắn dấu ẩn Cinema Demo |
+| `src/ui/ContextualControlConsolidator.js` | 240 | Quy hoạch 3 vùng UI ngữ cảnh v8.5 — gom nút trùng lặp về 1 nhà duy nhất, ẩn nút sai ngữ cảnh, đồng bộ chiều cao 32/28px và gắn dấu ẩn Cinema Demo |
 | `src/ui/controllers/index.js` | 35 |  |
 | `src/ui/demo/Cc0IndustrialAudio.js` | 90 | Bộ tổng hợp âm thanh công nghiệp thuần Web Audio API (100% CC0 sạch thương mại) cho chế độ Demo Enterprise & hàm kiểm tra chế độ âm thanh theo gói tài khoản |
 | `src/ui/demo/choreography/ChassisLandingDemoBridge.js` | 232 | Cầu nối Demo hạ đặt Container 4 pha (bãi đất) vs 7 pha (rơ-moóc xương), điều khiển Headblock/Spreader Over-Travel, Landing Pin LED, góc máy CHASSIS_BOLSTER_S... |
@@ -910,6 +917,7 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/IsoFamilyTabsUi.js` | 208 | Dựng HTML cho bộ chọn 1.1A Container ISO 3.2C (10 Họ · 35 Mã ISO, bỏ dropdown thừa, bật/tắt Thanh ngang nóc Open Top & Màu sơn WCAG 2.1) |
 | `src/ui/LiftMission3DVisualizer.js` | 202 | Lớp vẽ 3D Quỹ đạo nâng A→B, Vòng cấm Drop Zone, Dây mồi Tagline, Vật cản Hàng hải và bộ chạy trình diễn A→B mượt 60 FPS |
 | `src/ui/LiftMissionUiController.js` | 248 | Bảng điều khiển Lộ trình A→B & Xoay hướng (Lift Mission Planner), Dây mồi Tagline (Line of Fire) & Vật cản Hàng hải trong Tab 6 |
+| `src/ui/LiftPlanExportOrchestrator.js` | 157 | Điều phối xuất PDF đa góc nhìn (3D + 3x 2D), đồng bộ modal Lift Plan và render HUD Kiểm Tra An Toàn song ngữ EN/VI |
 | `src/ui/RandomScenarioSandboxPanel.js` | 196 | Bảng điều khiển Sandbox Vật lý 6-DOF & Bộ sinh Tình huống Ngẫu nhiên theo Seed (gắn Menu chính & Tab 6 + Hộp đen Chấm điểm) |
 | `src/ui/RiggingEquipmentSvg.js` | 145 | Bộ 13 hình minh họa SVG kỹ thuật sạch bản quyền cho Tab 3 (5 loại dây cẩu + 8 phụ kiện) và bố cục 4 tiểu mục 3.1A–3.1D lưới 2 cột |
 | `src/ui/services/index.js` | 48 |  |
@@ -921,11 +929,13 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/ui/TransportHazardHud.js` | 85 | Hiển thị Banner Cảnh báo ĐỎ HUD + Ứng suất Kingpin % + Báo cáo Hư hại rơi đập sàn + còi CC0 khi nhấc dính moóc / bứt gãy chốt Kingpin |
 | `src/ui/TransportScenarioPanel.js` | 207 | Bảng điều khiển Phương án Xe Đầu Kéo + Rơ-Moóc với bộ lọc 2 chiều 4/4 cổng (Ro-Ro 3 mảnh, SPMT 1-1), Trọng lượng thực, Ứng suất Kingpin & Khóa gù Twistlock |
 | `src/ui/UnifiedPopupOverhaulController.js` | 198 | Điều phối giao diện thống nhất cho Modal Thư viện 3D (Split-Pane <=840px, góc xoay nhanh Preview 4:3, ResizeObserver, gợi ý phân loại & cầu nối nạp tài sản t... |
+| `src/ui/UserGuideContentData.js` | 200 | Nội dung Hướng Dẫn Sử Dụng Song Ngữ EN/VI chuẩn thuật ngữ nâng hạ V9.9 (6 mục thực chiến, 0% sai số kỹ thuật) |
+| `src/ui/UserGuideModalController.js` | 157 | Popup Hướng Dẫn Sử Dụng Song Ngữ V9.9 dạng Compact Floating Dialog (<=840px), hỗ trợ Dark Command & Light CAD + tìm kiếm nhanh + phím tắt F1/? |
 | `src/ui/VisualContrastPopover.js` | 143 | Popover chọn màu tương phản nhanh cho 4 nhóm vật thể 3D (Container, Ngáng/Dầm, Đầu kéo/Moóc, Cáp/Ma ní) + Subtle Edges & Studio Neutral |
 | `src/ui/VisualPlanStackSvg.js` | 76 | Bộ sơ đồ minh họa kỹ thuật SVG sạch bản quyền cho Xếp Khối Phương Án (1/2 móc, Ngáng STS, Spreader, Lifting Beam, H-Beam, Cáp 4 nhánh, Choker/Basket, Contain... |
 | `src/utils/firestoreSanitize.js` | 39 | Bộ lọc làm sạch dữ liệu Firestore, loại bỏ undefined và trường nhạy cảm, giữ nguyên Timestamp/Date 🔒 |
 | `src/utils/localDataStore.js` | 46 | Đọc ghi LocalStorage an toàn chống tràn 5MB và tự gọt ảnh DataURL 🔒 |
-| `studio/index.html` | 77 |  |
+| `studio/index.html` | 80 |  |
 | `tailwind.config.js` | 12 |  |
 | `test/aaa_mechanics_ground_truth.test.js` | 220 | Bộ đối chiếu cơ học giải tích AAA (Tam giác lực, Cân bằng mô-men CoG 3 trục, Chaos 6-DOF thực địa & Kiểm toán 46 .glb + 97 cặp Xe–Moóc chuẩn ISO-Datum) |
 | `test/academy_2d_hub.test.js` | 78 | Kiểm thử tự động Cẩm nang Học thuật 2D Công khai (30 mục VI/EN, 16 sơ đồ SVG sạch bản quyền, tìm kiếm & link mở Xưởng 3D) |
@@ -1073,13 +1083,14 @@ Tổng: 962 file, 206629 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `test/v99_founder_10defects_rigging_fleet_waterfront.test.js` | 197 | Kiểm định định lượng 10 lỗi Founder SafeLift3D v9.9 (Ma ní Spreader, Dầm ngồi khít bạt/OOG, Xích chùng 0mm xuyên bạt/vách/sàn, Tem bồn né vòng inox, Đổ hạt t... |
 | `test/v991_waterfront_bollards_twin_sts_demo_and_trailer_pitch.test.js` | 152 | Kiểm định 6 lỗi v9.9.1 (mặt nước/chân trời/cọc bích 20m, chống rung cáp Demo & Time-Lapse mượt 60Hz, Twin/Tandem STS gù giữa 0.000m & đuôi moóc 3 trục trĩu x... |
 | `test/v993_demo_cable_wrap_matte_fleet_and_30m_safety_zone.test.js` | 180 | Kiểm định v9.9.3 (0mm xuyên cáp tầng trên/dưới qua OOG Demo, chắn bùn cao su đen lì & thép khung lì trên GLB thật, vành đai côn 30m + điều phối viên + hải âu) |
+| `test/v994_version_bilingual_gmail_gate_and_pdf_report.test.js` | 151 | Kiểm định tổng hợp V9.9 (phiên bản, font Tiếng Việt chuẩn, Hướng dẫn sử dụng song ngữ, Gmail Gate, bộ đếm Zero-PII & PDF đa góc nhìn) |
 | `test/workspace_data.test.js` | 155 |  |
 | `tools/cog-asymmetric-lift/index.html` | 39 |  |
 | `tools/ground-bearing-pressure/index.html` | 38 |  |
 | `tools/rigging-wll-lookup/index.html` | 39 |  |
 | `tools/sling-tension-calculator/index.html` | 42 |  |
 | `vercel.json` | 10 |  |
-| `vi/cam-nang/index.html` | 83 |  |
+| `vi/cam-nang/index.html` | 86 |  |
 | `vi/cong-cu/kiem-tra-lech-trong-tam-cog/index.html` | 39 |  |
 | `vi/cong-cu/tinh-ap-luc-nen-chan-chong-cau/index.html` | 38 |  |
 | `vi/cong-cu/tinh-luc-cang-cap/index.html` | 39 |  |

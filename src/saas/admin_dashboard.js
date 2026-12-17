@@ -20,6 +20,7 @@ import { normalizeFeatureLocksDoc, readFeatureLocks, saveFeatureLocks, subscribe
 import { renderFeatureLocksSection } from './admin_feature_locks_panel.js';
 import { normalizeTierEntitlementsDoc, readTierEntitlements, subscribeTierEntitlements } from './tier_entitlements.js';
 import { bindTierMatrixEvents, renderTierMatrixSection, renderUserOverrideFieldsHtml } from './admin_tier_matrix_panel.js';
+import { fetchAnonymousVisitStats } from './gmail_gate_and_visits.js';
 
 export function mountAdminDashboard(container, { db, profile, authUser, signOut }) {
   const root = document.createElement('main');
@@ -32,7 +33,7 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
   let tierEntitlements = normalizeTierEntitlementsDoc({}); let tierBusy = false; let tierReason = ''; let previewTier = 'free'; let unsubTiers = null;
   let auditLogs = []; let auditLoading = false; let catalogItems = []; let catalogLoading = false; let catalogBusy = false;
   let catalogDraft = EMPTY_CATALOG_DRAFT();
-  let activeSection = 'all'; let inspectedUser = null;
+  let activeSection = 'all'; let inspectedUser = null; let visitStats = { totalSiteVisits: 0, totalStudioEntries: 0, todayVisits: 0 };
   let userFilters = { role: 'all', tier: 'all', status: 'all' };
   let catalogFilters = { kind: 'all', tier: 'all', query: '' };
   let auditFilters = { action: 'all', query: '' };
@@ -64,7 +65,7 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
       return;
     }
 
-    const kpi = computeAdminKpiSummary({ users, catalogItems, flags, errorSummary, auditLogs });
+    const kpi = computeAdminKpiSummary({ users, catalogItems, flags, errorSummary, auditLogs, visitStats });
     const kpiSection = renderKpiRibbon({ tr, kpi });
     const usersSection = canViewUsersAudit ? [
       activeSection === 'all' || activeSection === 'users'
@@ -292,5 +293,6 @@ export function mountAdminDashboard(container, { db, profile, authUser, signOut 
     unsubTiers = subscribeTierEntitlements(db, (fresh) => { tierEntitlements = fresh; render(); });
   }
   if (canEditCatalog) loadCatalog();
+  fetchAnonymousVisitStats().then((vs) => { if (vs) { visitStats = vs; render(); } }).catch(() => {});
   return { dispose() { unsubLocks?.(); unsubTiers?.(); root.remove(); } };
 }

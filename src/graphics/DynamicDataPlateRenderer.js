@@ -97,7 +97,7 @@ export function applyDynamicCscPlateTexture(THREE, plateObj, { spec = null, prof
     ctx.fillStyle = '#0f172a'; ctx.fillRect(20, 20, 520, 48);
     ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 22px Arial, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`CSC SAFETY APPROVAL · ${data.isoCode} (COMPACT)`, 280, 51);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 19px Consolas, monospace';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 19px "JetBrains Mono", "Be Vietnam Pro", monospace';
     ctx.fillText(`ID: ${data.containerId}`, 30, 102);
     ctx.fillText(`MGW: ${fmtNum(data.maxGrossKg)} KG (${fmtNum(data.maxGrossLb)} LB)`, 30, 138);
     ctx.fillText(`TARE: ${fmtNum(data.tareKg)} KG   NET: ${fmtNum(data.payloadKg)} KG`, 30, 174);
@@ -129,7 +129,7 @@ export function applyDynamicCscPlateTexture(THREE, plateObj, { spec = null, prof
   let y = 122;
   for (const [k, v] of rows) {
     ctx.fillStyle = '#475569'; ctx.font = 'bold 14px Arial, sans-serif'; ctx.fillText(k, 34, y);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 19px Consolas, monospace'; ctx.fillText(v, 34, y + 22);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 19px "JetBrains Mono", "Be Vietnam Pro", monospace'; ctx.fillText(v, 34, y + 22);
     ctx.strokeStyle = 'rgba(30,41,59,0.22)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(32, y + 30); ctx.lineTo(480, y + 30); ctx.stroke();
     y += 43;
@@ -151,7 +151,7 @@ export function applyDynamicIsoTankPlateTexture(THREE, plateObj, { spec = null, 
   ctx.fillStyle = '#0f172a'; ctx.fillRect(22, 22, 556, 60);
   ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(`ISO PORTABLE TANK · ${data.isoCode} (${data.unCode})`, 300, 58);
-  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 22px Consolas, monospace';
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 22px "JetBrains Mono", "Be Vietnam Pro", monospace';
   ctx.fillText(data.summaryLine, 300, 114);
   const rows = [
     ['UNIT NO.', data.containerId],
@@ -164,7 +164,7 @@ export function applyDynamicIsoTankPlateTexture(THREE, plateObj, { spec = null, 
   let y = 152;
   for (const [k, v] of rows) {
     ctx.fillStyle = '#475569'; ctx.font = 'bold 15px Arial, sans-serif'; ctx.fillText(k, 36, y);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 20px Consolas, monospace'; ctx.fillText(v, 226, y);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 20px "JetBrains Mono", "Be Vietnam Pro", monospace'; ctx.fillText(v, 226, y);
     ctx.strokeStyle = 'rgba(30,41,59,0.22)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(34, y + 12); ctx.lineTo(566, y + 12); ctx.stroke();
     y += 45;

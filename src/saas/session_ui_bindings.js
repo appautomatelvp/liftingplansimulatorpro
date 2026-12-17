@@ -4,6 +4,7 @@ import { getLang } from '../i18n/index.js';
 import { saasT } from './i18n.js';
 import { isMaintenance } from './runtime_flags.js';
 import { openDeveloperContact } from './contact_dialog.js';
+import { openDeleteAccountConfirmModal } from './account_privacy_delete.js';
 
 export { openDeveloperContact };
 
@@ -65,12 +66,13 @@ export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
 
-export function mountAccountWidget(profile, authUser, onSignOut, onWorkspace) {
+export function mountAccountWidget(profile, authUser, onSignOut, onWorkspace, { db = null } = {}) {
   document.getElementById('saas-account-widget')?.remove();
   const widget = document.createElement('aside');
   widget.id = 'saas-account-widget';
   widget.className = 'saas-account-widget';
   let maintenanceBlocked = false;
+  const canSelfDelete = Boolean(authUser?.uid && authUser.uid !== 'local-developer');
   const render = () => {
     const lang = getLang();
     const roleBadge = profile.role === 'admin'
@@ -79,9 +81,18 @@ export function mountAccountWidget(profile, authUser, onSignOut, onWorkspace) {
         ? String(profile.role).toUpperCase()
         : (profile.tier === 'premium' ? 'PREMIUM' : 'FREE'));
     const blockedTitle = maintenanceBlocked ? ` disabled aria-disabled="true" title="${escapeHtml(saasT('maintenanceWorkspaceBlocked', null, lang))}"` : '';
-    widget.innerHTML = `<span class="saas-account-dot"></span><span class="saas-account-copy"><strong>${escapeHtml(authUser.displayName || authUser.email || 'SafeLift3D user')}</strong><small>${escapeHtml(roleBadge)}</small></span><button type="button" data-action="workspace"${blockedTitle}>${saasT('saasMyWorkspace', null, lang)}</button>${canAccessCms(profile) ? `<a href="/admin">${saasT('saasAdminCms', null, lang)}</a>` : ''}<button type="button" data-action="signout">${saasT('adminSignOut', null, lang)}</button>`;
+    widget.innerHTML = `<span class="saas-account-dot"></span><span class="saas-account-copy"><strong>${escapeHtml(authUser.displayName || authUser.email || 'SafeLift3D user')}</strong><small>${escapeHtml(roleBadge)}</small></span><button type="button" data-action="workspace"${blockedTitle}>${saasT('saasMyWorkspace', null, lang)}</button>${canAccessCms(profile) ? `<a href="/admin">${saasT('saasAdminCms', null, lang)}</a>` : ''}<button type="button" data-action="signout">${saasT('adminSignOut', null, lang)}</button>${canSelfDelete ? `<button type="button" data-action="delete-account" style="color:#fca5a5;">${saasT('saasDeleteMyAccount', null, lang)}</button>` : ''}`;
     widget.querySelector('[data-action="workspace"]')?.addEventListener('click', () => {
       if (!maintenanceBlocked) onWorkspace();
+    });
+    widget.querySelector('[data-action="delete-account"]')?.addEventListener('click', () => {
+      openDeleteAccountConfirmModal({
+        backdrop: document.body,
+        db,
+        profile,
+        lang,
+        onDeleted: () => { try { window.location.reload(); } catch {} }
+      });
     });
     widget.querySelector('[data-action="signout"]')?.addEventListener('click', async (event) => {
       const button = event.currentTarget;
