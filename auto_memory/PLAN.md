@@ -1,24 +1,27 @@
-# KẾ HOẠCH TRIỂN KHAI `[LENH_DONG_DOI_AI_WEB]` CHẶNG 1/3 — GÙ TWISTLOCK PHẲNG NGANG MẶT SÀN MOÓC (`0.0 mm`) & NHÚN NHẸ NGUYÊN KHỐI CẢ RƠ-MOÓC + ĐẦU KÉO
-STATUS: COMPLETED
-BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (từ `bea9bdf`, tiếp nối nền `v9.5`)
-QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa nhị phân `.glb`/`.obj` (`106/106 calibrationHash`), `src/core/` thuần SI (0 DOM/Three.js), mọi file mới/sửa `<= 250L` có `// @purpose:`, 0% thương hiệu hãng thứ 3.
+# KẾ HOẠCH TRIỂN KHAI `[LENH_DONG_DOI_AI_WEB]` CHẶNG 2/3 — KHÓA LIỀN MẠCH CHUỖI CÁP – MA NÍ – TAI CẨU (`0.0 mm`) & TRIỆT TIÊU GIẬT NHÁY KHI CHẠY DEMO
+STATUS: ACTIVE
+BRANCH: `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` (từ `4e23d81`, tiếp nối Chặng 1/3 `v9.6`)
+QUY TẮC: Khóa cứng `[LOCK-01..06]` (`LOCK_DIFF_FILES = 0`), không sửa `.glb`/`.obj` (`106/106 calibrationHash`), giữ nguyên `DEMO-P1..P6` (`AaaDemoPhysicsRules.js`) & 15 luật AAA Oracle/Watchdog; `DemoRiggingCoherenceSync.js <= 210L`, file modular `< 250L`, file legacy `> 300L` chỉ nối hook mỏng (`<= 8L` tăng thêm).
 
 ---
 
-## BƯỚC 1 — Chuẩn hóa Gù Twistlock Phẳng Ngang Mặt Sàn (`0.0 mm`) & Calibrator Thuần SI (`src/core/`)
-- [x] `src/core/TrailerTwistlockInterlock.js`: đặt `TWISTLOCK_HOUSING_SEAT_OFFSET_M = 0.000`.
-- [x] `src/core/TwistlockAlignmentSolver.js`: cập nhật `resolveTrailerCargoSeatY` ngồi khít 0.0mm lên mặt bolster/sàn GLB (`nodeBaseY === cargoBottomY === housingTopY`, chỉ đầu nấm `+42 mm` nhô lên).
-- [x] `src/core/TransportPhysicsProfile.js` & `src/ui/demo/DemoTransportActions.js`: đồng bộ `deckTopY = frameTopY = resolveTrailerCargoSeatY(tr, rawFrameY)` (loại bỏ 4 hộp đế collider `+38mm`).
-- [x] Tạo `src/core/CoupledFleetSuspensionCalibrator.js` (`54L`, thuần SI): `COUPLED_FLEET_SUSPENSION_PROFILE` (`mmPerTonne = 1.18, dampingRatio = 0.78, reboundDampingRatio = 1.08`), `invertSuspensionHeaveToLoadT`, `computeCoupledTractorSquatSI` (`10–20 mm` cầu sau + `~26%` cầu trước).
+## BƯỚC 1 — Vá Cache Tĩnh, Chống Lật Bản Lề 1-DOF, Xích Khớp & Substeps XPBD Trong Demo
+- [ ] `src/rigging/SlingStaticDrawCache.js` (`<= 135L`): bỏ `allowDemoReuse` (`140–180 mm` lag) & bỏ ép `tautBit=1/tBucket=1`; khi `demoActive` và `rigMoving`, trả về `false` tức thì (`0` đóng băng), chỉ tái sử dụng khi đứng yên tuyệt đối (`<= 0.5 mm`).
+- [ ] `src/rigging/MechanicalBearingAndJitterGuard.js` (`<= 247L`) & `src/rigging/ShackleHingeKinematicsSolver.js` (`<= 158L`): thêm `isSuspendedLoad` + `slackHold >= 4` chống nhấp nháy `engaged -> false` (lật về `76°` droop) khi solver tụt lực căng 1 frame lúc đang treo/nhấc Demo.
+- [ ] `src/rigging/UnifiedShackleSync.js` (`<= 122L`): bỏ kẹp `beamHalfLimitX` kéo lệch ma ní dầm, chuẩn hóa fallback `hwMeshes` theo pháp tuyến `lugNormals[i]` trừ `cornerSag[i]`.
+- [ ] `src/sim/physics/beams/XpbdFrameOrchestrator.js` (`<= 225L`): nâng `substeps = 16` khi `demoActive` đang chuyển động/treo hàng để triệt tiêu dao động lực căng `T -> 0`.
 
-## BƯỚC 2 — Thiết kế lại Mesh Gù Âm Phẳng Sàn & Khóa Cứng Hierarchy Nhún Nguyên Khối (`src/graphics/`, `src/rigging/`)
-- [x] Tạo `src/graphics/FlushForgedTwistlockMesh.js` (`96L`): xóa bỏ cục hộp đen `+38 mm` & vòng phao; dựng mặt bích thép phẳng ngang `y = 0.000 m` cùng tông thép khung + ống dẫn âm + đầu nấm `+42 mm` + tay gạt khóa dưới gầm.
-- [x] Rút gọn `src/graphics/TrailerTwistlockVisuals.js` (`<= 201L`) & cập nhật `src/graphics/TrailerTwistlockPlacementHelper.js` (`cy` thay `cy + 0.038`), gắn chết `TwistlockMarkers_*` vào `Trailer_Chassis_Sprung`.
-- [x] `src/graphics/SuspensionBellowsAndLeafRig.js` (`169L`) & `src/graphics/RigidGroupStaticBatcher.js` (`234L`): chặn mesh sàn/khung (`_deck_`, `bolster`, `chassis`, `fender`...) lọt sang `wheelsAxlesGroup`, bảo toàn nhãn phân vùng (`_fw_mid`, `_cab_up`, `_low_r`) khi batch tĩnh, và nối `computeCoupledTractorSquatSI` (kèm quy đổi `1/uScale` và độ lún cầu trước).
-- [x] `src/graphics/TrailerSuspensionVisualRig.js` & `src/graphics/TransportRigBuilder.js` (`242L`): truyền `COUPLED_FLEET_SUSPENSION_PROFILE` và gắn `FifthWheelCouplingPlate` vào `tractorSusp.sprungGroup`.
-- [x] `src/rigging/TrailerLiveSupportSync.js`, `src/rigging/TransportMultibodyPhysics.js` & `src/rigging/UnifiedPhysicsRuntime.js`: cập nhật liên động `0` frame trễ với `cTfLive` và `syncSeatedCargoVisualWithLiveSuspension` để thùng container (+ ngáng STS khi tựa) cùng nhún đồng bộ 1 khối với sàn moóc & gù.
+## BƯỚC 2 — Tạo `src/rigging/DemoRiggingCoherenceSync.js` (`<= 210L`) & Export Qua `src/rigging/index.js`
+- [ ] Tạo `src/rigging/DemoRiggingCoherenceSync.js` (`<= 210L`, `// @purpose:`, zero-alloc scratch):
+  - `computeSustainedSlingTensionN`: giữ sàn lực căng liên tục cho ma ní theo tải treo/căng Demo (không sửa `cable.tensionT` để giữ chuẩn `DEMO-P4`).
+  - `syncRiggingChainCoherence`: làm mới `matrixWorld(true)` cho Hook/Cargo/Beams, khóa chặt chuỗi `[Lỗ Tai cẩu Padeye -> Chốt & Cung Ma ní 1-DOF -> Bẹn cáp Thimble / Đốt cuối Xích -> Thân Cáp -> Móc cẩu / Dầm] <= 2.0 mm` ngay trước render.
+  - `measureRiggingChainCoherence`: đo sai số tách khớp thực tế trong không gian thế giới (`maxPadeyeToPinMm`, `maxBeamLugToPinMm`, `maxCrownToEyeMm`, `maxEyeToRopeMm`).
+- [ ] Export 3 hàm qua `src/rigging/index.js`.
 
-## BƯỚC 3 — Kiểm định Định lượng, E2E 1080p & Khép Vòng Đồng Đội
-- [x] Cập nhật `test/v84_twistlock_17trailers_alignment.test.js`, `test/v92_fleet_wheels_and_true_suspension.test.js`, `e2e/v84_twistlock_visual_audit.spec.js`.
-- [x] Chạy PASS 100%: `physics-contract-gate.mjs` (`106/106`), bộ 9 file Vitest liên quan (`38/38`), `l2_fleet_pair_static_audit_quick.test.js` (`97/97`), `e2e/v84_twistlock_visual_audit.spec.js` (`maxH=0mm, maxV=0mm`), `e2e/v86b_iso_truck_sts_suspension_audit.spec.js` (`tractorRearMaxY=1.187m, rebound=0.0416m, sag=-0.0419m`).
-- [x] Cập nhật `STATE.md`, `CONTEXT.md`, `PLAN.md`, commit sạch, chạy `auto_done.ps1` (tự làm mới `0_HO_SO_DONG_DOI_AI_WEB.md`) & `npm run sync:gemini`.
+## BƯỚC 3 — Khóa Thứ Tự Frame Tại `MainAnimationLoop.js`, `DemoDirector.js`, `draw_update.js`, `telemetry.js` & `step_engine.js`
+- [ ] `src/ui/demo/DemoDirector.js` (`<= 247L`) + `src/sim/library/reconstruction_export.js` (`<= 204L`) + `src/sim/library/modules/MainAnimationLoop.js` (`<= 244L`): khóa `SafeLiftDemo.onFrame(SIM_STEP)` chạy đồng bộ ngay trước `stepPhysicsEngine()` trong vòng tích lũy cố định `1/60s` (`hudOnly` cho frame phụ), đưa `SafeLiftDestructionFx.step` lên trước `updateSceneAndTelemetry()`, và gọi `RIG.syncRiggingChainCoherence` ngay trước `render()`.
+- [ ] `src/sim/rigging/draw_update.js` (`<= +5L`), `src/sim/telemetry.js` (`+2L`), `src/sim/physics/step_engine.js` (`+4L`): bỏ `rafStagger` trên xích đang di chuyển/Demo, bỏ cấp phát `new PCS()` thừa khi `demoActive`, cập nhật `matrixWorld(true)` trước `paintSling`, truyền `chordM` thực & `isSuspendedLoad` cho `jointLinks`, gọi `syncRiggingChainCoherence` cuối `alignLinkedHardware`.
+
+## BƯỚC 4 — Test Định Lượng, E2E Demo 1080p & Đóng Gói Đồng Đội
+- [ ] Tạo `test/v96_demo_rigging_chain_coherence.test.js` (`<= 245L`): kiểm chứng `SlingStaticDrawCache` `0` đóng băng khi Demo chạy, `0` lật bản lề ma ní 180 frame khi tụt `T`, và `<= 2.0 mm` liền mạch chuỗi Tai cẩu–Ma ní–Bẹn/Xích–Dây qua 240 frame Demo 3D (`wire`, `chain`, `web`).
+- [ ] Chạy PASS 100%: `v96`, `v95`, `performance_idle_and_ram`, `demo_mode_beat_sync`, `v93`, `e2e/v91_flexible_oog_demo_stability.spec.js`, `e2e/v93_studio_demo_cinematography_audit.spec.js`, `auto_check.ps1`, `architecture:gate`, `auto_done.ps1`, `npm run sync:gemini`.
