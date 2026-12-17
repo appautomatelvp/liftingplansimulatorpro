@@ -1,10 +1,10 @@
-<!-- physics-gate: status=PASS commit=f98d927 generated=2026-12-16T17:01:19.003Z -->
+<!-- physics-gate: status=PASS commit=3bb236e generated=2026-12-17T00:11:02.580Z -->
 # BÁO CÁO KIỂM ĐỊNH VẬT LÝ TỰ ĐỘNG — SAFELIFT3D (`npm run test:physics`)
 
-- **Commit:** `f98d927` · **Trạng thái cổng:** **✅ PASS**
-- **Ngày xuất:** 2026-12-16T17:01:19.003Z · **Tổng thời gian:** `33.61 s`
+- **Commit:** `3bb236e` · **Trạng thái cổng:** **✅ PASS**
+- **Ngày xuất:** 2026-12-17T00:11:02.580Z · **Tổng thời gian:** `35.83 s`
 - **Máy đo:** `Intel(R) Core(TM) Ultra 5 225H` (14 luồng) · **Power plan:** `Balanced` · **Nguồn điện:** `AC (cắm sạc)` · Node `v24.14.0`
-- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.17` (giới hạn `<= 1.3`) · **CV p95:** `8.7%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 2.893 ms)
+- **Baseline calib:** `4.86 ms` (khóa `Intel(R) Core(TM) Ultra 5 225H | Balanced`, ghi 2026-12-16T05:36:55.419Z) · **calib (trung vị N lượt):** `1.149` (giới hạn `<= 1.3`) · **CV p95:** `13.6%` (giới hạn `<= 25%`) · **N:** `5` (+ warm-up bỏ: p95 = 4.296 ms)
 - **Bộ đếm:** `0` lần INCONCLUSIVE liên tiếp trên commit này (giới hạn 3)
 
 ## 1. Cổng chức năng
@@ -14,30 +14,30 @@
 
 ## 2. Ngân sách hiệu năng cảnh nặng (180 frames @ 1/60 s, substeps = 8, ngưỡng `<= 4 ms/frame` — KHÔNG ĐỔI)
 - **Cảnh:** `31` bodies, `8` joints — 2 trailers + 2 tractors + H-Beam + 6 XPBD cables + 20 shattered crate planks + 2 stacked containers
-- **Kết luận:** **PASS** · trung vị p95 = `3.188 ms` — trung vị p95 3.188 ms <= 4 ms
+- **Kết luận:** **PASS** · trung vị p95 = `3.8 ms` — trung vị p95 3.8 ms <= 4 ms
 
 | Lượt | p50 (ms) | p95 (ms) | max (ms) | calib | CPU app khác (%) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 1.59 | 3.055 | 4.321 | 1.218 | 14.6 |
-| 2 | 1.582 | 2.834 | 4.264 | 1.17 | 8.8 |
-| 3 | 1.56 | 3.481 | 4.689 | 1.227 | 3.7 |
-| 4 | 1.548 | 3.188 | 3.93 | 1.137 | 2.6 |
-| 5 | 1.574 | 3.48 | 6.573 | 1.126 | 6.1 |
+| 1 | 1.746 | 3.807 | 5.971 | 1.216 | 33.7 |
+| 2 | 1.753 | 2.821 | 5.463 | 1.119 | 32.5 |
+| 3 | 1.769 | 3.673 | 4.834 | 1.185 | 30.9 |
+| 4 | 1.846 | 4.148 | 9.16 | 1.149 | 32.4 |
+| 5 | 1.738 | 3.8 | 4.986 | 1.144 | 22.5 |
 
 - **Chromium 1920×1080:** không thuộc `test:physics`. Đo riêng bằng `npm run test:perf:browser` trước khi merge (chế độ theo dõi, không chặn; baseline hiện tại `avg 52.2 FPS / p5 29.9 FPS`) → kết quả tại `auto_memory/perf_browser_report.md`.
 
 ## 3. Bảng Luật Giải Tích L0 (9 Benchmark Thuần SI)
 | Bài kiểm chứng giải tích | Kết quả | Thời gian |
 | :--- | :---: | :---: |
-| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 145 ms |
+| L0.1 Free fall under gravity: a_y = -9.81 m/s^2 within +-1% | ✅ PASS | 161 ms |
 | L0.2 Simple small-angle pendulum: T = 2*pi*sqrt(L/g) within <= 2% | ✅ PASS | 92 ms |
-| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 58 ms |
-| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 14 ms |
-| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 58 ms |
-| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 38 ms |
-| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 33 ms |
+| L0.3 Inclined plane friction (Table 2.1 steel::concrete dry=0.40 sticks vs wet=0.25 slides at 18 deg) | ✅ PASS | 59 ms |
+| L0.4 1D Elastic (e=0.85) & Inelastic (e=0.0) collisions conserve momentum (<=1%) & restitution (+-5%) | ✅ PASS | 18 ms |
+| L0.5 Mechanical energy conservation over 10s free pendulum (< 1% drift) | ✅ PASS | 64 ms |
+| L0.6 Static 4-leg suspended cable equilibrium: |sum(Fy) - W| <= 2% & per-leg T = W/(4*cos theta) <= 3% | ✅ PASS | 41 ms |
+| L0.7 Slack catenary law: T === 0, arc in [0.985..1.015]*L0, hangs strictly below chord (midY < chordMidY) | ✅ PASS | 31 ms |
 | L0.8 Cable rupture elastic recoil matches true snap tension (no 12kN cap) & cargo free-falls at -9.81 m/s^2 | ✅ PASS | 37 ms |
-| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 42 ms |
+| L0.9 Chain rupture splits into 2 continuous halves with zero vanish, zero teleport, zero floor sink | ✅ PASS | 41 ms |
 
 ## 4. Lệnh tái hiện 1 chạm (`npm run replay <id>`)
 | Case ID | Mô tả kịch bản |

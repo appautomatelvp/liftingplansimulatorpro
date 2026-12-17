@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 07:13 [feat] Hoàn tất SafeLift3D v9.4: Tối ưu 60 FPS @ 1080p (cắt tỉa đa giác nội thất khuất, tiền biên dịch shader GLB/VFX D3D11, gộp lưới tĩnh & cache VBO đội xe bảo toàn subMeshLocalBoxes, pacer 1080p), màn hình Tactical Loading chống đơ và khói bụi FBM + tia lửa HDR Zero-GC
+- Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit trước đó: 3bb236e
+- File: src/ui/TacticalLoadingController.js,src/graphics/InteriorPolygonPrunerAndCuller.js,src/graphics/RigidGroupStaticBatcher.js,src/graphics/GlbShaderSignatureUnifier.js,src/graphics/Native1080p60FpsBudgetHelper.js,src/graphics/vfx/InstancedImpactSmokeAndSparksPool.js,test/v94_loading_pruner_batcher_and_vfx_pool.test.js
+
 ## 2026-12-17 03:52 [feat] v9.3 Studio Cinema Demo: Dao dien 6 phong cach Random, DNA hien truong 4 truc, 360 Raycast chong che khuat & khop Beat <=25ms
 - Nhánh: feat/safelift3d-v9-3-studio-cinema-demo-overhaul | Commit trước đó: 7a1fa70
 - File: src/core/demo/DemoSceneDnaScanner.js,src/core/demo/StudioDirectorArchetypes.js,src/ui/demo/studio/LiveMechanicalAnchorResolver.js,src/ui/demo/studio/StudioSightlineAndOcclusionSolver.js,src/ui/demo/studio/StudioCameraRigMovements.js,src/ui/demo/studio/BeatSyncedShotSequencer.js,src/ui/demo/choreography/DemoBeatCinemaDirector.js,src/ui/demo/choreography/DemoPrewarmAndAntiCull.js,src/ui/demo/DemoDirector.js,src/ui/demo/DemoHudOverlay.js,src/rigging/SlingStaticDrawCache.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 08:43 [feat] v7.2.1 Intel Arc GPU + 4-worker parallel Playwright + Live Progress/ETA reporters + E2E cleanup & UI cluster fix (test:aaa 25.62s 4/4 PASS, 10 E2E 59.18s 30/30 PASS, 97 Vitest 83.32s)
 - Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: aa0cf80
 - File: playwright.config.js,e2e/aaa_watchdog_helpers.js,e2e/aaa_visual_physics_watchdog.spec.js,scripts/vitest_progress_reporter.mjs,scripts/playwright_progress_reporter.mjs,scripts/auto_verify.ps1,src/ui/FiveTabFlowEnhancer.js,src/ui/SmartRiggingDockController.js,src/ui/RandomScenarioSandboxPanel.js,e2e/layout.spec.js,e2e/seo-and-platform.spec.js,e2e/saas-accessibility.spec.js,e2e/safelift3d_32_iso_library.spec.js,package.json,.gitignore
-
-## 2026-12-15 08:19 [feat] SafeLift3D v7.2: Trait-Driven Port SOP Choreography (EntityTraitRegistry, PortSopChoreographyCompiler, DemoActuatorInterpolator, 5 CC0 Mechanical Audio Cues, 6-Shot DemoShotGrammar, TraitDrivenDemoRunner, 10 SOP combos test 8/8 + npm run test:aaa 4/4 PASS 0 vi pham, 0 LOCK touch)
-- Nhánh: feat/safelift3d-v7-2-trait-driven-pro-port-demo-choreography | Commit trước đó: 160339e
-- File: src/core/demo/EntityTraitRegistry.js, src/core/demo/PortSopChoreographyCompiler.js, src/ui/demo/choreography/DemoActuatorInterpolator.js, src/ui/demo/choreography/DemoMechanicalAudioCues.js, src/ui/demo/choreography/DemoShotGrammar.js, src/ui/demo/choreography/TraitDrivenDemoRunner.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoCameraRig.js, src/ui/demo/DemoHudOverlay.js, test/v72_trait_driven_port_demo_choreography.test.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_

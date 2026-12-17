@@ -1,5 +1,5 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 07:09 | Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit cuối: 22e376a feat(v9.4): Stage 5 1080p 60fps pipeline polish, unit tests and visual VFX audit (53 minutes ago)
+Cập nhật: 2026-12-17 07:13 | Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit cuối: 3bb236e perf(v9.4): cache merged fleet VBOs across rigs, restore FrontSide vehicle culling & prewarm VFX/GLB shaders (4 minutes ago)
 Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
