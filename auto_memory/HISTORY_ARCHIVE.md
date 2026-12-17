@@ -1,6 +1,10 @@
 # KHO LƯU TRỮ LỊCH SỬ ĐẦY ĐỦ (CUỐN CHIẾU TỰ ĐỘNG TỪ HISTORY.MD — 0 MẤT DỮ LIỆU)
 <!-- ARCHIVE_START -->
 
+## 2026-12-15 18:59 [feat] v8.2 Stage 1 (Pha 5A+5B): 24/24 bit-exact browser determinism, ProductionColliderBuilder SSOT, 6 L1 production-bridge tests (4 PASS/2 RED), dual Collider-Mesh probe & tightened contract-gate (0 LOCK diff)
+- Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: 6012b7c
+- File: ProductionColliderBuilder.js,V82DualMeasurementProbe.js,l1_production_bridge.test.js,v82_dual_probe_diagnostic.spec.js,V82_INTEGRITY_AUDIT.md,V82_DUAL_PROBE_DIAGNOSTIC.md
+
 ## 2026-12-15 18:37 [fix] v8.1 FINAL_V81 polish: sync pipe flange+cradle & baked ISO bottom colliders, align FlatRack deckTopLocalY, add deterministicStepMode & STS_Direct free-fall release (0 LOCK diff, 6/6 auto_verify, 4/4 test:aaa)
 - Nhánh: feat/safelift3d-v8-1-physics-truth | Commit trước đó: fab2141
 - File: UniversalSolidColliderSync.js,UnifiedOogAndBeamSync.js,UnifiedPhysicsRuntime.js,CargoPhysicsProfileRegistry.js,MainAnimationLoop.js,FailureLabQuickPopover.js,v80_chaos_physics_fuzzer.spec.js
