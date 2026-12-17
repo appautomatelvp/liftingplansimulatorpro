@@ -4,7 +4,7 @@ import { resolveTechGrid3DOpacity, TECH_GRID_3D_REALISTIC_OPACITY } from './Port
 export const TECH_GRID_THEMES = {
   dark: { cellColor: 0x353b45, sectionColor: 0x626b7a, axisColor: 0xe5b822, opacity: 0.10, floorColor: 0x1a1e25, shadowOpacity: 0.58 },
   light: { cellColor: 0xcbd5e1, sectionColor: 0x64748b, axisColor: 0x334155, opacity: 0.64, floorColor: 0xe8edf3, shadowOpacity: 0.38 },
-  quay: { cellColor: 0x334155, sectionColor: 0x64748b, axisColor: 0x38bdf8, opacity: TECH_GRID_3D_REALISTIC_OPACITY, floorColor: null, shadowOpacity: 0.42 }
+  quay: { cellColor: 0x475569, sectionColor: 0x64748b, axisColor: 0x64748b, opacity: TECH_GRID_3D_REALISTIC_OPACITY, floorColor: null, shadowOpacity: 0.42 }
 };
 
 const GRID_VERTEX_SHADER = `
@@ -41,13 +41,13 @@ const GRID_FRAGMENT_SHADER = `
   }
 
   void main() {
-    float gMinor = gridLine(vWorldXZ, uCellSize, 0.75);
-    float gMajor = gridLine(vWorldXZ, uSectionSize, 1.15);
-    float gAxis  = axisLine(vWorldXZ, 1.35);
+    float gMinor = gridLine(vWorldXZ, uCellSize, 0.60);
+    float gMajor = gridLine(vWorldXZ, uSectionSize, 0.92);
+    float gAxis  = axisLine(vWorldXZ, 1.05);
     float fade = 1.0 - smoothstep(uFadeStart, uFadeEnd, length(vWorldXZ));
     if (fade <= 0.001) discard;
-    vec3 col = mix(mix(uCellColor, uSectionColor, gMajor), uAxisColor, gAxis * 0.85);
-    float finalAlpha = max(max(gMinor * 0.45, gMajor * 0.88), gAxis * 0.95) * fade * uOpacity;
+    vec3 col = mix(mix(uCellColor, uSectionColor, gMajor), uAxisColor, gAxis * 0.72);
+    float finalAlpha = max(max(gMinor * 0.40, gMajor * 0.82), gAxis * 0.85) * fade * uOpacity;
     if (finalAlpha <= 0.003) discard;
     gl_FragColor = vec4(col, finalAlpha);
   }
@@ -65,8 +65,8 @@ export function createTechGridFloor(THREE, options = {}) {
     uniforms: {
       uCellSize: { value: Number(options.cellSize) || 1.0 },
       uSectionSize: { value: Number(options.sectionSize) || 5.0 },
-      uFadeStart: { value: Number(options.fadeStart) || 28.0 },
-      uFadeEnd: { value: Number(options.fadeEnd) || 74.0 },
+      uFadeStart: { value: Number(options.fadeStart) || 22.0 },
+      uFadeEnd: { value: Number(options.fadeEnd) || 62.0 },
       uOpacity: { value: initTheme.opacity },
       uCellColor: { value: new THREE.Color(initTheme.cellColor) },
       uSectionColor: { value: new THREE.Color(initTheme.sectionColor) },

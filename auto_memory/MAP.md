@@ -1,6 +1,6 @@
 # BẢN ĐỒ DỰ ÁN 2 TẦNG (TỰ SINH — KHÔNG SỬA TAY)
-Cập nhật: 2026-12-17 07:13 | Nhánh: feat/safelift3d-60fps-1080p-loading-and-impact-vfx | Commit cuối: 3bb236e perf(v9.4): cache merged fleet VBOs across rigs, restore FrontSide vehicle culling & prewarm VFX/GLB shaders (4 minutes ago)
-Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
+Cập nhật: 2026-12-17 07:28 | Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit cuối: 09504f7 chore(memory): sync v9.4 browser perf report, physics report and 5-file Gemini pack (15 minutes ago)
+Tổng: 925 file, 199467 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã quá 300 dòng.
 
 ## 🗂️ Tầng 1 — Tóm tắt cụm thư mục (AI đọc nhanh đầu phiên, tìm đúng nhánh rồi tra Tầng 2)
 | Cụm thư mục | Số file | Tổng dòng | Cờ chú ý |
@@ -20,13 +20,13 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/core` | 105 | 19792 | 24 🔒, 10 ⚠️>300 |
 | `src/debug` | 8 | 1652 |  |
 | `src/domain` | 6 | 108 |  |
-| `src/graphics` | 97 | 17935 | 3 ⚠️>300 |
+| `src/graphics` | 99 | 18210 | 3 ⚠️>300 |
 | `src/i18n` | 7 | 1283 | 1 ⚠️>300 |
 | `src/rigging` | 79 | 14066 | 2 ⚠️>300 |
 | `src/saas` | 43 | 6144 |  |
 | `src/seo` | 6 | 954 | 1 🔒 |
 | `src/shared` | 2 | 32 |  |
-| `src/sim` | 185 | 40624 | 7 🔒, 17 ⚠️>300 |
+| `src/sim` | 185 | 40675 | 7 🔒, 17 ⚠️>300 |
 | `src/simulation` | 1 | 147 |  |
 | `src/studio` | 8 | 1431 |  |
 | `src/styles` | 14 | 3436 | 1 ⚠️>300 |
@@ -53,7 +53,7 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 - src/core/RiggingDictionary.js (434 dòng)
 - src/core/SimulationEngine.js (560 dòng)
 - src/graphics/ElevationRulerTool.js (304 dòng)
-- src/graphics/JobsiteSiteVisuals.js (320 dòng)
+- src/graphics/JobsiteSiteVisuals.js (319 dòng)
 - src/graphics/SceneRenderer.js (372 dòng)
 - src/i18n/keys.js (598 dòng)
 - src/rigging/ReplayRecorder.js (302 dòng)
@@ -421,13 +421,13 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/GtaAtmosphericSky.js` | 235 | Hệ thống Khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 theo Giờ Việt Nam thực tế (0..80m trong vắt, sương chân trời >= 86m, hết mù cam đục) kèm cụm Đèn Pha C... |
 | `src/graphics/HorizonSkyDome.js` | 152 | Dựng vòm bầu trời HorizonSkyDome dùng khí quyển tán xạ Rayleigh/Mie chuẩn AAA/GTA 6 & đồng bộ Giờ Việt Nam |
 | `src/graphics/IdleFrameGovernor.js` | 180 | Bộ điều phối tiết kiệm năng lượng cho laptop (khóa trần 60 FPS trên màn 120Hz/144Hz và tự ngủ 0% GPU sau 1.2s cảnh đứng yên, thức dậy tức thì 0ms khi tương tác) |
-| `src/graphics/index.js` | 168 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
+| `src/graphics/index.js` | 170 | Chỉ mục xuất tập trung các mô-đun đồ họa & dựng hình 3D PBR công nghiệp của SafeLift3D |
 | `src/graphics/InteriorPolygonPrunerAndCuller.js` | 218 | Prune concealed interior vehicle triangles without shifting outer Box3, restore FrontSide on closed solids, cull micro shadows & <35mm LOD |
 | `src/graphics/IsoBakedMarkingSanitizer.js` | 165 | Quét hình học dầm đáy .glb phát hiện lỗ càng xe nâng thật (hasPhysicalForkliftPockets) & ẩn sạch decal nướng sai thực tế (FORKLIFT trên 40ft/45ft/Platform/kh... |
 | `src/graphics/IsoContainerGlbLoader.js` | 236 | Bộ nạp Lazy-Load & cache LRU (tối đa 6 mẫu) cho 46 file .glb Container ISO v8.0: tự chuẩn hóa trục X, căn tâm, bù bản lề cửa bên, đo wood_deck maxY & dọn sạc... |
 | `src/graphics/IsoDoorGeometryLayout.js` | 135 | Đo thực tế 4 thanh khóa (Rod #1..#4), cụm tay gạt ngang + tai khóa Rod #3 & chia 4 khoang cửa sau chuẩn ISO 6346 (Bay L1/L2/R1/R2) 0mm chồng đè |
 | `src/graphics/IsoDoorStencilRenderer.js` | 236 | Vẽ Canvas chuẩn ISO 6346 độ phân giải 1024×2048 cho 4 khoang Bay L1/L2/R1/R2 gắn con cánh cửa (lề phải >=55mm chống cắt Check Digit, WCAG 2.1) |
-| `src/graphics/JobsiteSiteVisuals.js` | 320 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
+| `src/graphics/JobsiteSiteVisuals.js` | 319 | Dựng và đồng bộ hình khối 3D cho đà kê gỗ, đệm địa chất độ dốc và tấm lót chân chống cẩu ở Tab 6. ⚠️>300 |
 | `src/graphics/ManifestAssetRuntimeLoader.js` | 131 | Bộ nạp tài sản chuẩn Lego (model.glb + manifest.json) vào /app/ từ URL hoặc kho IndexedDB của Xưởng /studio/, gắn thẻ vật liệu dent_*/fragile_* & cổng nối PO... |
 | `src/graphics/MaritimeTagPlacer.js` | 159 | Bộ nạp Lazy-Load LRU (tối đa 32 tem) & gắn Tem/Nhãn/Biển 3D hàng hải bám mặt thực Raycast 5 điểm & uốn cong trụ ISO Tank (Three.js r170) |
 | `src/graphics/MaritimeTagPopover.js` | 85 | Popover song ngữ VI/EN khi người dùng bấm chọn bất kỳ tem/biển/seal 3D nào trên container ở /app/ hoặc /academy/ |
@@ -437,13 +437,15 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/graphics/OrthoCameraBridge.js` | 218 | Cầu nối chuyển đổi mượt giữa PerspectiveCamera (3D) và OrthographicCamera (Bản vẽ 2D CAD), đồng bộ zoom/resize/raycast, nội suy camera êm và đổi nhanh Dark S... |
 | `src/graphics/pbr/IndustrialWearPBR.js` | 249 | Sinh bản đồ PBR hao mòn công nghiệp mềm mại (radial gradient loang tự nhiên, không ô vuông thô) |
 | `src/graphics/pbr/LazyPBRRegistry.js` | 79 | Bộ đăng ký vật liệu PBR nạp lười (Lazy Getter) trên MATS và hàm giải phóng geometry an toàn không phá vật liệu dùng chung |
+| `src/graphics/pbr/NaturalQuaySurfaceMaps.js` | 232 | Sinh bản đồ bề mặt bê tông cầu cảng tự nhiên (không lặp ô, nứt thưa Voronoi/Perlin 15%, vệt lốp cong, cát đá, shader world-XZ 18m/47m & đồng bộ địa chất) |
 | `src/graphics/pbr/ProceduralTextures.js` | 296 | Vẽ texture canvas thủ công (bê tông cảng, cáp thép, xích, sling, mặt nước, vạch cảnh báo) ⚠️>250 |
 | `src/graphics/pbr/StressPBRMaterials.js` | 177 | Tạo bản đồ PBR thép sơn công nghiệp, thép rèn mạ kẽm và màu ứng suất căng cơ học thời gian thực |
 | `src/graphics/pbr/StudioFinishUpgrader.js` | 141 | Bổ sung shader bóng mặt gầm (underside shading), độ sâu clearcoat cân bằng công nghiệp và giảm nhấp nháy moiré theo khoảng cách cho vật liệu PBR |
 | `src/graphics/pbr/SurfacePBRUpgrader.js` | 169 | Phủ bản đồ PBR và tạo UV triplanar cho model tải bất đồng bộ và các bề mặt công nghiệp tránh bị trơn nhựa |
 | `src/graphics/PBRMaterialFactory.js` | 298 | Nhà máy tạo vật liệu PBR chuẩn công nghiệp hàng hải và đồng bộ không gian màu Three.js r170+ ⚠️>250 |
 | `src/graphics/PerformanceOptimizer.js` | 184 | Tối ưu hiệu năng 60 FPS & dọn dẹp bộ nhớ GPU/VRAM: disposeObject3D chống rò rỉ geometry/material/texture, createDomThrottle tiết lưu cập nhật DOM HUD (15-20... |
-| `src/graphics/PortQuayPbrGroundBuilder.js` | 237 | Dựng mặt bãi cảng bê tông đúc tấm lớn PBR đa tầng (khe co giãn nhựa đường, nhám đá vi mô, vệt lốp đôi, dầu loang nhẹ, vạch sơn vàng khu vực cẩu, vũng nước mư... |
+| `src/graphics/PortJobsitePerimeterProps.js` | 176 | Dựng hoạt cảnh công trường cảng siêu nhẹ (<= 4 InstancedMesh draw calls) tại vành đai an toàn R = 26..58 m, tự ẩn ở Dark Studio / 2D CAD |
+| `src/graphics/PortQuayPbrGroundBuilder.js` | 103 | Dựng mặt bãi cảng bê tông tự nhiên PBR không lặp ô (ủy quyền NaturalQuaySurfaceMaps), nhám lì khi khô, phản chiếu vũng nước khi mưa > 0, hạ lưới 3D <= 0.08 &... |
 | `src/graphics/rigging/ForgedShackleAndPadeyeBuilder.js` | 231 | Dựng cơ khí thép rèn chuẩn công trường cho Ma ní Bow/Omega & Dee (tiết diện biến thiên, bu-lông lục giác + đai ốc + chốt chẻ, nhãn WLL) và Tai cẩu Padeye (má... |
 | `src/graphics/rigging/HookBlockLatchAndMasterLinkRig.js` | 164 | Gia cố Cụm Móc Cẩu Thép Rèn (Lẫy khóa lò xo Spring Safety Latch khép kín miệng móc, Puly má vát quay theo ΔhookY, Cổ xoay Swivel Trunnion & cụm Master Link +... |
 | `src/graphics/rigging/ModularBeamAndMarineCradleBuilder.js` | 206 | Dựng kết cấu Dầm Modular Spreader mặt bích bắt dàn 10 bu-lông + gân tam giác gusset + End-Unit côn + thanh thả Drop-Link lắc tự do, lỗ chốt gia công H-Beam &... |
@@ -681,7 +683,7 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/library/modules/Custom3DLibraryExport.js` | 216 | Xem trước mô hình 3D tùy chỉnh, lưu vào thư viện thiết bị và xuất file 3D định dạng OBJ chuẩn CAE |
 | `src/sim/library/modules/CustomAssetsAndStudioState.js` | 176 | Lưu/nạp tài sản 3D tùy chỉnh vào localStorage, đổi chế độ Studio, hiệu chuẩn tự trọng kiện và cập nhật kích thước/CoG |
 | `src/sim/library/modules/index.js` | 64 | Điểm gom xuất các module tách từ reconstruction_export.js (Strangler Fig Wave 2 + v4.5 cleanup) nối qua GFX.LibraryModules |
-| `src/sim/library/modules/MainAnimationLoop.js` | 212 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
+| `src/sim/library/modules/MainAnimationLoop.js` | 217 | Vòng lặp khung hình chính 60Hz (bước vật lý cố định, âm thanh, rung camera, thước đo cao độ, gizmo góc và render) |
 | `src/sim/library/modules/ReplayAndResizeLoop.js` | 66 | Xử lý thay đổi kích thước khung nhìn, ghi/phát lại Replay 60s, nội suy cubic và túi biến nháp camera 0-alloc |
 | `src/sim/library/parsers.js` | 605 | --- HIGH-SPEED BINARY & ASCII .STL / .OBJ / .GLB PARSERS --- ⚠️>300 |
 | `src/sim/library/reconstruction_export.js` | 199 | Mặt tiền zero-alloc nối 13 module thư viện 3D, camera và vòng lặp khung hình chính (Strangler Fig Wave 2 + Perf Step 3) |
@@ -750,7 +752,7 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/rigging/pool/SoftRopeSurfaceDrape.js` | 193 | Tạo đường dây rủ trên bề mặt nóc/cạnh hàng và lắng mềm theo trọng lực + bán kính uốn |
 | `src/sim/scene.js` | 97 | Mặt tiền mỏng nối 12 module khởi tạo cảnh 3D, vật liệu PBR, cần cẩu 3D và động học cần (Strangler Fig Wave 9) |
 | `src/sim/scene/CadEdgesAndStudioEnv.js` | 130 | Tạo viền nét CAD có cache chống tràn RAM và bản đồ phản chiếu Studio HDRI dự phòng tách từ scene.js |
-| `src/sim/scene/CompassAndHomePadMarks.js` | 177 | La bàn 3D chỉ hướng kéo trên sàn và 4 dấu góc chữ L màu vàng định vị chân container tách từ scene.js |
+| `src/sim/scene/CompassAndHomePadMarks.js` | 202 | La bàn 3D chỉ hướng kéo trên sàn và 4 dấu góc chữ L màu vàng sơn phun phong hóa bám khít bê tông +1.5 mm (0 tấm nền chữ nhật tách biệt) |
 | `src/sim/scene/CraneBoomGeometryBuilders.js` | 121 | Dựng hình học cần ống lồng thủy lực 4 đốt và cần giàn không gian Lattice 3D tách từ scene.js |
 | `src/sim/scene/CraneKinematicsUpdater.js` | 141 | Cập nhật động học quay toa, nâng cần, xi-lanh thủy lực, xe con cầu trục, puly móc cẩu quay theo ΔhookY và 4 nhánh cáp tời bám theo vị trí móc cẩu |
 | `src/sim/scene/CraneVehicleFactory.js` | 177 | Nhà máy dựng cầu trục Gantry, móc treo đơn, cẩu tùy chỉnh, cache chuyển đổi 0ms và pre-warm tách từ scene.js |
@@ -761,7 +763,7 @@ Tổng: 923 file, 199141 dòng. 🔒 = file [LOCKED]. ⚠️ = file sắp/đã q
 | `src/sim/scene/MobileAndCrawlerCraneBuilder.js` | 226 | Dựng mô hình 3D cẩu lốp địa hình Liebherr LTM 1200-5.1 và cẩu xích cần giàn Liebherr LR 1300 tách từ scene.js |
 | `src/sim/scene/SceneBootstrap.js` | 200 | Khởi tạo Scene, PerspectiveCamera, WebGLRenderer/SceneRenderer, OrbitControls, sàn bê tông, lưới kỹ thuật và sự kiện chuột tách từ scene.js |
 | `src/sim/scene/TerrainGeometryAndSupport.js` | 135 | Dựng hình học mặt sàn tròn, địa hình gồ ghề/đất đầm, cao độ & pháp tuyến bề mặt đỡ tách từ scene.js |
-| `src/sim/scene/WorldEnvironmentBuilder.js` | 175 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
+| `src/sim/scene/WorldEnvironmentBuilder.js` | 196 | Dựng môi trường bãi thử, preset ánh sáng/bầu trời VN, mặt sàn và vòng bán kính kỹ thuật tách từ scene.js |
 | `src/sim/session.js` | 6 |  🔒 |
 | `src/sim/session/modules/CableSelectorAndSelection.js` | 134 | Hiển thị nút chọn nhanh từng sợi cáp theo tầng và đồng bộ thông số lực căng/góc/chiều dài của cáp đang chọn |
 | `src/sim/session/modules/CargoSwitchStateGuard.js` | 93 | Khử 100% rò rỉ trạng thái giữa các kịch bản/Seed nối tiếp khi đổi kiện hàng hoặc dầm (dọn measuredDeckTopY, transportSupportY, lowerSlingLength 0.22m & chữa... |

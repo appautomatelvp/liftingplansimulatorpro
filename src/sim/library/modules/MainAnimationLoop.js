@@ -184,8 +184,13 @@ export function runAnimateFrame(deps) {
         else if (phy.cargoPos) envManager.updateShadowFrustum(phy.cargoPos);
         if (GFX?.syncPortQuayRainWetness) {
             const floorMat = scene?.children?.find?.((n) => n?.isMesh && n.material?.userData?.isPortQuayPbr)?.material;
-            if (floorMat) GFX.syncPortQuayRainWetness(floorMat, state.weather?.rainMmH ?? phy.liveRainMmH ?? 0);
+            if (floorMat) {
+                const rainVal = state.weather?.rainMmH ?? phy.liveRainMmH ?? 0;
+                GFX.syncPortQuayRainWetness(floorMat, rainVal);
+                GFX.syncPortQuayGeologyStyle?.(floorMat, { soilType: state.cargoSoilType || 'concrete', groundId: state.groundId || 'flat', rainMmH: rainVal });
+            }
         }
+        window._portJobsitePerimeterProps?.syncVisibility?.({ presetId: envManager?.currentPresetId, sceneId: state.sceneId, is2dCad: Boolean(camera?.isOrthographicCamera), groundId: state.groundId || 'flat' });
         window._techGridFloor?.syncOverlayVisibility?.({
             is2dCad: Boolean(camera?.isOrthographicCamera),
             showRuler: Boolean(state.displayOptions?.showRuler)

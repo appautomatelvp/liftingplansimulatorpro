@@ -47,9 +47,11 @@ export {
   buildPortQuayConcreteMaps,
   createPortQuayPbrMaterial,
   syncPortQuayRainWetness,
+  syncPortQuayGeologyStyle,
   resolveTechGrid3DOpacity,
   sanitizeCrystalClearPortAtmosphere
 } from './PortQuayPbrGroundBuilder.js';
+export { createPortJobsitePerimeterProps } from './PortJobsitePerimeterProps.js';
 export {
   syncCameraProjectionSize,
   createDualProjectionController,
