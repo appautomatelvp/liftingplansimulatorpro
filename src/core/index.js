@@ -97,6 +97,8 @@ export { DeformableSteelStructure } from './DeformableSteelStructure.js';
 export { evaluateShackleComponentLoad } from './LocalizedHardwareStress.js';
 export { RIGGING_DICTIONARY, getDictionaryEntry } from './RiggingDictionary.js';
 export { RIGGING_EQUIPMENT_CATALOG, getRiggingEquipmentGroup } from './RiggingEquipmentCatalog.js';
+export { detectAntiGravitySlackArchSI, solveObstacleAwareGravityDrapeSI } from './SlackGravityDrapeSolver.js';
+export { evaluateLongContainerRiggingHazard } from './ContainerSpanRiggingSafetyRule.js';
 
 // Physics Engine Modern Architecture — QUARANTINED (ADR-003). Live solver = src/sim/physics.
 export {

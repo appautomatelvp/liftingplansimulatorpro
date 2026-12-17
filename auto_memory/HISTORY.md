@@ -1,6 +1,10 @@
 # Nhật ký thay đổi (mới nhất Ở TRÊN CÙNG). Ghi bằng scripts/auto_log.ps1, không sửa tay.
 <!-- LOG_START -->
 
+## 2026-12-17 21:30 [fix] V9.9.5: Khu cap chung vong nguoc trong luc, phong lon khung 3D Container 0 nhay trang, luat cam keo cong hang >=40ft bang chum cap/basket & am thanh may cau u u / dut cap tach
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c765ffc
+- File: src/core/SlackGravityDrapeSolver.js,src/core/ContainerSpanRiggingSafetyRule.js,src/academy/academy_inline_stage_host.js,src/ui/ContainerSpanSafetyNoticeUi.js,src/sim/audio.js
+
 ## 2026-12-17 20:30 [feat] Nang cap toan dien SafeLift3D V9.9 (9.9.0): font Viet Be Vietnam Pro + song ngu, Huong dan 6 muc F1, Gmail Gate + Visit Counter Zero-PII, PDF 4 goc 2D/3D va bang chuyen biet
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 1f75b76
 - File: package.json, app/index.html, src/saas/gmail_gate_and_visits.js, functions/api/visits.js, src/ui/UserGuideModalController.js, src/graphics/LiftPlanMultiViewCapture.js, src/core/LiftPlanSpecScheduleBuilder.js, src/core/LiftPlanReportRenderer.js, src/ui/LiftPlanExportOrchestrator.js, src/sim/compliance.js
@@ -116,9 +120,5 @@
 ## 2026-12-15 23:22 [fix] v8.6B: restore solid tractor rear & STS geometry, sync ISO 1161 8-lock Twin-Lift & GLB trailer pockets, activate live 3-DOF trailer suspension
 - Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: e79b170
 - File: ConcaveGlbSubMeshSplitter.js,hoist_contacts.js,StsSpreaderMeshBuilder.js,TwistlockAlignmentSolver.js,TransportCompatibilityMatrix.js,TrailerTwistlockVisuals.js,TrailerSuspensionVisualRig.js,TransportMultibodyPhysics.js,UnifiedPhysicsRuntime.js
-
-## 2026-12-15 22:33 [feat] SafeLift3D v8.6 Zero-Lag Beat-Synced Adaptive Cinema Demo (60.3/60.4 FPS, DPR>=1.0, Anti-Cull, Show-Then-Hide TTL, Beat Frustum-Fit)
-- Nhánh: feat/safelift3d-v8-6-beat-synced-cinema-demo | Commit trước đó: 9b486cf
-- File: DemoPrewarmAndAntiCull.js, DemoSmartOverlayScheduler.js, DemoBeatCinemaDirector.js, DemoDirector.js, DemoCameraRig.js, DemoStsAndParabolicRunner.js, CableDynamicsXPBD.js, SlingStaticDrawCache.js, draw_update.js
 
 _(Các mục lịch sử cũ hơn được lưu đầy đủ nguyên vẹn tại auto_memory/HISTORY_ARCHIVE.md)_

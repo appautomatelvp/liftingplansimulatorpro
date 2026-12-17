@@ -31,6 +31,7 @@ import { initFailureLabQuickPopover } from '../ui/FailureLabQuickPopover.js';
 import { initContextualControlConsolidator } from '../ui/ContextualControlConsolidator.js';
 import { initTabVisualPolishV9 } from '../ui/TabVisualPolishV9.js';
 import { initUserGuideModal } from '../ui/UserGuideModalController.js';
+import { initContainerSpanSafetyNoticeUi } from '../ui/ContainerSpanSafetyNoticeUi.js';
 import { installPdfExportOrchestrator } from '../ui/LiftPlanExportOrchestrator.js';
 import '../styles/tactical_ui_v9.css';
 import '../styles/tactical_loading_overlay.css';
@@ -122,6 +123,7 @@ export function bootApp(options = {}) {
     runtime.failureLab = initFailureLabQuickPopover(document, window);
     runtime.uiConsolidator = initContextualControlConsolidator(document, window);
     runtime.tabPolishV9 = initTabVisualPolishV9(document, window);
+    runtime.containerSpanSafety = initContainerSpanSafetyNoticeUi(document, window);
     runtime.userGuide = initUserGuideModal(document, window);
     runtime.pdfOrchestrator = installPdfExportOrchestrator(window);
     bootLoader?.setPhase('pbr', 86);

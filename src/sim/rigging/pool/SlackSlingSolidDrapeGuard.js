@@ -187,7 +187,6 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
     return hitAny;
   };
   let anyPushed = false;
-  let nearSurface = false;
 
   for (let pass = 0; pass < 4; pass++) {
     for (let i = 1; i < N; i++) {
@@ -195,7 +194,6 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
       let pushed = false;
       for (let o = 0; o < obbs.length; o++) {
         if (ejectLocalPtFromObb(loc, obbs[o], 0.008, state, padM, allowDeckCatch, overheadSling)) pushed = true;
-        if (!pushed && Math.abs(loc.x - obbs[o].cx) <= obbs[o].hx + 0.04 && Math.abs(loc.z - obbs[o].cz) <= obbs[o].hz + 0.04 && Math.abs(loc.y - (obbs[o].cy + obbs[o].hy)) <= 0.05) nearSurface = true;
       }
       if (pushed) { pts[i].copy(loc).applyQuaternion(q).add(cPos); anyPushed = true; }
       if (beamCaps.length && pushFromBeams(pts[i])) anyPushed = true;
@@ -204,26 +202,47 @@ export function projectPolylineOutsideCargoObbs(THREE, pts, {
         if (pts[i].y < minY) pts[i].y = minY;
       }
     }
-    // Segment sub-sample anti-chord-cut check (pushes adjacent interior nodes outward off 3D corners!)
+    // Segment sub-sample anti-chord-cut check: snap nearest interior node to the exterior corner edge (never pump y above roof!)
     for (let i = 0; i < N; i++) {
       for (const sFrac of [0.25, 0.5, 0.75]) {
         mid.lerpVectors(pts[i], pts[i + 1], sFrac);
         loc.copy(mid).sub(cPos).applyQuaternion(invQ);
         const before = loc.clone();
         let segHit = false;
+        let hitRoofCapY = -Infinity;
+        let hitObb = null;
         for (let o = 0; o < obbs.length; o++) {
-          if (ejectLocalPtFromObb(loc, obbs[o], 0.010, state, padM, allowDeckCatch, overheadSling)) segHit = true;
+          if (ejectLocalPtFromObb(loc, obbs[o], 0.010, state, padM, allowDeckCatch, overheadSling)) {
+            segHit = true;
+            hitObb = obbs[o];
+            hitRoofCapY = Math.max(hitRoofCapY, obbs[o].cy + obbs[o].hy + 0.012);
+          }
         }
         if (!segHit) continue;
         anyPushed = true;
+        const deltaLocY = loc.y - before.y;
+        // When segment exits an OBB roof downward toward an outside anchor, move the interior pivot to the OBB outer edge instead of floating upward!
+        if (deltaLocY > 0.002 && hitObb && ((i === 0 && i + 1 < N) || (i + 1 === N && i > 0))) {
+          const pivIdx = i === 0 ? 1 : N - 1;
+          const pivLoc = pts[pivIdx].clone().sub(cPos).applyQuaternion(invQ);
+          const dxE = (hitObb.hx + 0.012) - Math.abs(pivLoc.x - hitObb.cx);
+          const dzE = (hitObb.hz + 0.012) - Math.abs(pivLoc.z - hitObb.cz);
+          if (dxE > 0 && dzE > 0) {
+            if (dxE <= dzE) pivLoc.x = hitObb.cx + (Math.sign(locB.x - hitObb.cx || locA.x - hitObb.cx || pivLoc.x) || 1) * (hitObb.hx + 0.012);
+            else pivLoc.z = hitObb.cz + (Math.sign(locB.z - hitObb.cz || locA.z - hitObb.cz || pivLoc.z) || 1) * (hitObb.hz + 0.012);
+          }
+          pivLoc.y = Math.min(Math.max(pivLoc.y, hitObb.cy + hitObb.hy + 0.010), hitRoofCapY);
+          pts[pivIdx].copy(pivLoc.applyQuaternion(q).add(cPos));
+          break;
+        }
         const deltaW = loc.sub(before).applyQuaternion(q);
-        if (i > 0) pts[i].addScaledVector(deltaW, 0.72);
-        if (i + 1 < N) pts[i + 1].addScaledVector(deltaW, 0.72);
+        if (i > 0) pts[i].addScaledVector(deltaW, 0.55);
+        if (i + 1 < N) pts[i + 1].addScaledVector(deltaW, 0.55);
       }
     }
     if (endLockA) pts[0].copy(endLockA);
     if (endLockB) pts[N].copy(endLockB);
   }
-  pts._obstacleDraped = Boolean(anyPushed || nearSurface);
+  pts._obstacleDraped = Boolean(anyPushed);
   return pts;
 }

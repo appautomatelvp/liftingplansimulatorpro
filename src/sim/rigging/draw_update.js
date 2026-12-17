@@ -536,6 +536,17 @@
                     const fY = Math.max(roofFloor, midRoof, fSampler ? Math.max(0.02, fSampler(pointA.x, pointA.z) + simPad) : 0.02);
                     cable._morphArcM = RIG.enforceCablePolylineArcLength(pts, pointA, end, workLen, { isTaut: physicallyTaut, floorY: fY, role: meta.role, isEdgeKinked: usedConvexEdgeKink, preserveObstacleDrape: Boolean(pts._obstacleDraped) });
                     if (!physicallyTaut) GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: padDrape, resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: fSampler });
+                    if (!physicallyTaut && typeof RIG.detectAntiGravitySlackArchSI === 'function' && typeof RIG.solveObstacleAwareGravityDrapeSI === 'function') {
+                        const obsSlack = (RIG.getFrameCachedSolidObstaclesSI || RIG.collectActiveSolidObstaclesSI)?.({ state, phy }) || [];
+                        const skipObs = new Set([...(allowA || []), ...(allowB || [])].filter((id) => id !== 'cargo'));
+                        const arch = RIG.detectAntiGravitySlackArchSI(pts, pointA, end, obsSlack, { floorY: fY, skipObstacleIds: skipObs });
+                        if (arch.hasUpwardArch) {
+                            const fixedPts = RIG.solveObstacleAwareGravityDrapeSI(pointA, end, workLen, { segments: pts.length - 1, obstacles: obsSlack, skipObstacleIds: skipObs, padM: padDrape, floorY: fY });
+                            for (let k = 0; k < pts.length && k < fixedPts.length; k++) pts[k].set(fixedPts[k].x, fixedPts[k].y, fixedPts[k].z);
+                            GFX?.CargoRiggingPool?.projectPolylineOutsideCargoObbs?.(THREE, pts, { state, phy, padM: padDrape, resolveDeckOogGeometry, endLockA: pointA, endLockB: end, floorYSampler: fSampler });
+                            if (slingObj.ropeSim?.positions?.length === pts.length) for (let k = 0; k < pts.length; k++) { slingObj.ropeSim.positions[k].copy(pts[k]); slingObj.ropeSim.previous[k]?.copy(pts[k]); }
+                        }
+                    }
                     cable.xpbdNodes = pts.map((p) => p.clone());
                     cable._liveL0 = workLen;
                     cable._liveA = cable._liveA ? cable._liveA.copy(pointA) : pointA.clone();

@@ -200,8 +200,15 @@ export class LiftPlanModel {
      * @returns {Object} Complete compliance report with green/yellow/red flags
      */
     evaluateCompliance() {
+        const lc = this.liveContext || {};
         const planForEngine = {
             cargo: {
+                id: this.cargo.id,
+                cargoType: lc.cargoType,
+                isoCode: lc.isoCode,
+                tareKg: lc.tareWeightKg || this.cargo.tareWeightKg,
+                oogHasCargo: lc.oogEnabled,
+                cargoInteriorMode: lc.cargoInteriorMode,
                 massKg: this.cargo.grossWeightKg,
                 dimensions: {
                     x: this.cargo.dimensionsM.length,
@@ -212,6 +219,7 @@ export class LiftPlanModel {
                 padEyes: this.cargo.padEyes.map(pe => ({ localPos: { x: pe.x, y: pe.y, z: pe.z }, wllT: pe.wllT }))
             },
             rigging: {
+                beamType: this.liveRigging?.beamType,
                 spreaderMassKg: this.rigging.spreaderMassKg,
                 topBridle: {
                     active: true,

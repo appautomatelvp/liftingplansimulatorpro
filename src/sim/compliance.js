@@ -440,8 +440,14 @@ function updateComplianceHUD() {
     const mb = (phy && phy.massBreakdown) ? phy.massBreakdown : null;
     const riggingMassKg = Math.round(((mb ? mb.belowHookRiggingT : (phy.gearWeight || 0.35))) * 1000);
 
+    const isoSpec = window.CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType);
     const plan = {
         cargo: {
+            cargoType: state.cargoType,
+            isoCode: state.isoCode,
+            tareT: isoSpec?.tareT,
+            cargoInteriorMode: state.cargoInteriorMode,
+            oogHasCargo: state.oogHasCargo,
             massKg: Math.round((state.weight || 16.0) * 1000),
             dimensions: { x: state.L || 4.5, y: state.H || 2.4, z: state.W || 2.6 },
             cogLocal: { x: state.cogX || 0, y: state.cogY || 0, z: state.cogZ || 0 },
@@ -451,6 +457,7 @@ function updateComplianceHUD() {
             }))
         },
         rigging: {
+            beamType: state.beamType,
             spreaderMassKg: state.beamType === 'none' ? 0 : riggingMassKg,
             spreaderWllT: (state.gear && state.gear.beam && state.gear.beam.swlT) || 40.0,
             topBridle: {

@@ -182,7 +182,12 @@ export function ejectFromCargoSolid(worldPt, pad, solid, deps) {
     if (!solid) return worldPt.clone();
     const loc = cargoLocalFromWorld(worldPt, deps);
     const sfEject = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-    const plainBoxEject = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'halfheight', 'drybulk', 'crate'];
+    const plainBoxEject = [
+        'container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc',
+        'reefer', 'reefer20', 'reefer40', 'reefer45hc', 'halfheight', 'drybulk', 'crate',
+        'flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed',
+        'platform', 'platform20', 'opentop', 'opentop20', 'opentop40', 'opentop40hc', 'hardtop20', 'hardtop40', 'hardtop40hc'
+    ];
     if (sfEject && (sfEject.detectedSphere || !plainBoxEject.includes(state.cargoType)) && RIG && RIG.projectPointOntoTrueCargoSurface) {
         return cargoWorldFromLocal(
             RIG.projectPointOntoTrueCargoSurface(loc, pad || 0.015, state.cargoType, state, sfEject, false),

@@ -7,6 +7,7 @@ import { renderAcademyDiagramSvg } from './academy_svg_diagrams.js';
 import { buildLaunch3dUrl } from '../seo/mini_tools_engine.js';
 import { renderDisclaimerHtml } from '../core/EngineeringDisclaimer.js';
 import { renderStsOverviewSectionHtml, renderCargoFamilyFilterBar } from './academy_sts_overview_cards.js';
+import { prewarmAcademy3dModules, mountInstantStsStageShell, createInlineContainerStageHost } from './academy_inline_stage_host.js';
 
 export function resolveCargoFamilyId(item) {
   if (!item?.isoCode) return 'project';
@@ -103,7 +104,8 @@ export function filterAcademyItems(tab, query, lang = 'vi', cargoFamily = 'all')
 export function mountAcademyHub(rootEl, lang = 'vi') {
   if (!rootEl) return;
   const isEn = lang === 'en';
-  let activeTab = (typeof window !== 'undefined' && window.location?.hash === '#sts') ? 'sts' : 'gear';
+  const initHash = typeof window !== 'undefined' ? window.location?.hash : '';
+  let activeTab = initHash === '#sts' ? 'sts' : (initHash === '#cargo' ? 'cargo' : 'gear');
   let pendingStsFleet = 'twin_sts';
   let searchQuery = '';
   let activeCargoFamily = 'all';
@@ -116,6 +118,8 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
   const searchEl = rootEl.querySelector('[data-academy-search]');
   const disclaimerEl = rootEl.querySelector('[data-academy-disclaimer]');
   const tabBtns = Array.from(rootEl.querySelectorAll('[data-academy-tab]'));
+  const inlineCargoStage = createInlineContainerStageHost({ parentEl: gridEl?.parentElement, beforeEl: gridEl, lang });
+  prewarmAcademy3dModules();
 
   if (disclaimerEl) disclaimerEl.innerHTML = renderDisclaimerHtml(lang);
   const syncTabButtons = () => tabBtns.forEach((b) => {
@@ -132,16 +136,14 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
   };
   const render = () => {
     syncTabButtons();
-    if (stsOverviewEl) {
-      stsOverviewEl.innerHTML = activeTab === 'sts' ? '' : renderStsOverviewSectionHtml(lang);
-    }
+    if (stsOverviewEl) stsOverviewEl.innerHTML = activeTab === 'sts' ? '' : renderStsOverviewSectionHtml(lang);
     if (activeTab === 'sts') {
       if (countEl) countEl.textContent = isEn ? 'Interactive 3D QC/STS Spreader Lab (ISO 668 / 1161)' : 'Phòng thí nghiệm Ngáng QC/STS 3D (ISO 668 / 1161)';
       if (!gridEl) return;
+      inlineCargoStage.destroy();
       destroyStsLab();
-      const myToken = stsLabToken;
-      const startFleet = pendingStsFleet;
-      gridEl.innerHTML = `<div class="academy-empty">${isEn ? 'Loading 3D STS Spreader Lab...' : 'Đang nạp mô phỏng 3D Ngáng QC/STS...'}</div>`;
+      const myToken = stsLabToken, startFleet = pendingStsFleet;
+      mountInstantStsStageShell(gridEl, isEn);
       import('./academy_sts_lab.js').then(({ mountAcademyStsLab }) => {
         if (myToken === stsLabToken && activeTab === 'sts') stsLabHandle = mountAcademyStsLab(gridEl, lang, { initialFleet: startFleet });
       }).catch((err) => {
@@ -151,61 +153,34 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
       return;
     }
     destroyStsLab();
+    if (activeTab === 'cargo') inlineCargoStage.ensureMounted({ isoCode: '42G1' }); else inlineCargoStage.destroy();
     const items = filterAcademyItems(activeTab, searchQuery, lang, activeCargoFamily);
-    if (countEl) {
-      countEl.textContent = isEn
-        ? `Showing ${items.length} reference modules`
-        : `Đang hiển thị ${items.length} bài học tham chiếu`;
-    }
+    if (countEl) countEl.textContent = isEn ? `Showing ${items.length} reference modules` : `Đang hiển thị ${items.length} bài học tham chiếu`;
     if (!gridEl) return;
     const filterBar = activeTab === 'cargo' ? renderCargoFamilyFilterBar(ISO_FAMILIES, activeCargoFamily, isEn) : '';
     if (!items.length) {
-      gridEl.innerHTML = `${filterBar}<div class="academy-empty">${
-        isEn
-          ? 'No matching rigging topic found. Try searching "spreader", "CoG", "shackle", or "container".'
-          : 'Không tìm thấy mục phù hợp. Hãy thử tìm "spreader", "CoG", "ma ní", "xích" hoặc "container".'
-      }</div>`;
+      gridEl.innerHTML = `${filterBar}<div class="academy-empty">${isEn ? 'No matching rigging topic found. Try searching "spreader", "CoG", "shackle", or "container".' : 'Không tìm thấy mục phù hợp. Hãy thử tìm "spreader", "CoG", "ma ní", "xích" hoặc "container".'}</div>`;
       return;
     }
     if (activeTab === 'cargo' && activeCargoFamily === 'all' && !searchQuery.trim()) {
-      const isoItems = items.filter((it) => Boolean(it.isoCode));
-      const projItems = items.filter((it) => !it.isoCode);
+      const isoItems = items.filter((it) => Boolean(it.isoCode)), projItems = items.filter((it) => !it.isoCode);
       const secStyle = 'grid-column:1/-1;font-size:14px;font-weight:800;color:#fbbf24;padding:8px 12px;border-radius:10px;background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);margin-top:4px;';
-      gridEl.innerHTML = `${filterBar}
-        <div style="${secStyle}">📦 ${isEn ? '1.1A ISO 668 Containers — 10 Families · 35 Codes · 46 GLB Models' : '1.1A Hệ Container ISO — 10 Họ · 35 Mã ISO · 46 Mẫu 3D'}</div>
-        ${isoItems.map((it) => renderCargoCardHtml(it, lang)).join('')}
-        <div style="${secStyle}margin-top:14px;">⚡ ${isEn ? '1.1B Project Cargo & Heavy Machinery (8 Interactive 3D Models)' : '1.1B Hàng Dự Án & Cơ Giới (8 Khối 3D Tương Tác)'}</div>
-        ${projItems.map((it) => renderCargoCardHtml(it, lang)).join('')}`;
+      gridEl.innerHTML = `${filterBar}<div style="${secStyle}">📦 ${isEn ? '1.1A ISO 668 Containers — 10 Families · 35 Codes · 46 GLB Models' : '1.1A Hệ Container ISO — 10 Họ · 35 Mã ISO · 46 Mẫu 3D'}</div>${isoItems.map((it) => renderCargoCardHtml(it, lang)).join('')}<div style="${secStyle}margin-top:14px;">⚡ ${isEn ? '1.1B Project Cargo & Heavy Machinery (8 Interactive 3D Models)' : '1.1B Hàng Dự Án & Cơ Giới (8 Khối 3D Tương Tác)'}</div>${projItems.map((it) => renderCargoCardHtml(it, lang)).join('')}`;
       return;
     }
-    const renderer = activeTab === 'cargo'
-      ? renderCargoCardHtml
-      : (activeTab === 'glossary' ? renderGlossaryCardHtml : renderGearCardHtml);
+    const renderer = activeTab === 'cargo' ? renderCargoCardHtml : (activeTab === 'glossary' ? renderGlossaryCardHtml : renderGearCardHtml);
     gridEl.innerHTML = `${filterBar}${items.map((it) => renderer(it, lang)).join('')}`;
   };
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.academyTab || 'gear';
-      render();
-    });
-  });
-
+  tabBtns.forEach((btn) => btn.addEventListener('click', () => { activeTab = btn.dataset.academyTab || 'gear'; render(); }));
   stsOverviewEl?.addEventListener('click', (e) => {
     const btn = e.target?.closest?.('[data-open-sts-fleet]');
     if (!btn) return;
     pendingStsFleet = btn.getAttribute('data-open-sts-fleet') || 'twin_sts';
-    activeTab = 'sts';
-    render();
+    activeTab = 'sts'; render();
     gridEl?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   });
-
-  if (searchEl) {
-    searchEl.addEventListener('input', (e) => {
-      searchQuery = e.target.value || '';
-      render();
-    });
-  }
+  searchEl?.addEventListener('input', (e) => { searchQuery = e.target.value || ''; render(); });
 
   if (gridEl) {
     gridEl.addEventListener('click', async (e) => {
@@ -221,9 +196,12 @@ export function mountAcademyHub(rootEl, lang = 'vi') {
       const isoCode = isoTrigger?.getAttribute('data-open-academy-3d') || null;
       const projectCargoId = projTrigger?.getAttribute('data-open-project-3d') || null;
       try {
-        // On-Demand lazy dynamic import: 0 KB WebGL/Three.js loaded until user clicks!
-        const { openAcademy3dViewer } = await import('./academy_3d_viewer.js');
-        await openAcademy3dViewer({ isoCode, projectCargoId, lang });
+        if (activeTab === 'cargo') {
+          await inlineCargoStage.showTarget({ isoCode, projectCargoId, scrollIntoView: true });
+        } else {
+          const { openAcademy3dViewer } = await import('./academy_3d_viewer.js');
+          await openAcademy3dViewer({ isoCode, projectCargoId, lang });
+        }
       } catch (err) {
         console.error('❌ [ACADEMY - openAcademy3dViewer]: không mở được trình xem 3D', err);
       }

@@ -499,10 +499,18 @@
                         rainValLive.textContent = `${rainMm.toFixed(0)} mm/h · ${rainLabel}`;
                     }
                 }
+                const longSpanHazard = (typeof CAE !== 'undefined' && CAE.evaluateLongContainerRiggingHazard)
+                    ? CAE.evaluateLongContainerRiggingHazard({
+                        cargoType: state.cargoType, isoCode: state.isoCode, lengthM: state.L,
+                        grossWeightT: state.weight, tareWeightT: CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType)?.tareT,
+                        cargoInteriorMode: state.cargoInteriorMode, oogHasCargo: state.oogHasCargo, beamType: state.beamType
+                    })
+                    : { violated: false };
                 let risk = (typeof RIG !== 'undefined' && RIG.evaluateSafetyRiskScore)
                     ? RIG.evaluateSafetyRiskScore({ anyBroken, craneOverloadPct: phy.craneUtilPct || 0, maxT, wllPerLeg, vertAng, tiltDeg: phy.tiltDeg, groundClearance: phy.groundClearance, groundId: state.groundId })
                     : (anyBroken || (phy.craneUtilPct || 0) > 100 ? 100 : Math.max(0, Math.min(100, Math.min(40, (maxT / Math.max(0.1, wllPerLeg)) * 40) + Math.min(30, Math.max(0, vertAng - 25) * 0.8) + (phy.groundClearance > 0.05 ? Math.min(25, phy.tiltDeg * 1.4) : 0) + (state.groundId === 'rough' ? 8 : 0))));
                 if (legPct > 100 || (phy.damagePct || 0) >= 25) risk = Math.max(risk, 85);
+                if (longSpanHazard.violated) risk = Math.max(risk, 92);
                 const riskEl = document.getElementById('hud-risk');
                 const riskBar = document.getElementById('hud-riskbar');
                 riskBar.style.width = risk.toFixed(0) + '%';
@@ -536,6 +544,13 @@
             const led = document.getElementById('status-led');
             const advice = document.getElementById('eng-advice');
 
+            const longSpanWarn = (typeof CAE !== 'undefined' && CAE.evaluateLongContainerRiggingHazard)
+                ? CAE.evaluateLongContainerRiggingHazard({
+                    cargoType: state.cargoType, isoCode: state.isoCode, lengthM: state.L,
+                    grossWeightT: state.weight, tareWeightT: CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType)?.tareT,
+                    cargoInteriorMode: state.cargoInteriorMode, oogHasCargo: state.oogHasCargo, beamType: state.beamType
+                })
+                : { violated: false };
             if (anyBroken) {
                 badge.textContent = L('ROPE PARTED', 'CÁP ĐÃ ĐỨT');
                 badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
@@ -560,6 +575,11 @@
                 advice.textContent = hookOver
                     ? L(`Hook load exceeds the hook SWL of ${state.gear.hook.swlT} t. Double-click the hook to edit the SWL, or reduce the cargo weight.`, `Tải móc vượt SWL móc ${state.gear.hook.swlT} t. Nhấp đúp vào móc để nhập lại SWL hoặc giảm khối lượng hàng.`)
                     : L(`The combined leg force exceeds the beam SWL of ${state.gear.beam.swlT} t. Double-click the beam to edit it.`, `Tổng lực nhánh vượt SWL dầm ${state.gear.beam.swlT} t. Nhấp đúp vào dầm để sửa thông số.`);
+            } else if (longSpanWarn.violated) {
+                badge.textContent = L('40FT+ CONTAINER HAZARD', 'NGUY CƠ GÃY CÔNG 40FT+');
+                badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
+                led.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]';
+                advice.textContent = L(longSpanWarn.detailEn, longSpanWarn.detailVi);
             } else if ((vertAng > 60 || horizAng < 30) && !allSlack) {
                 badge.textContent = L('CRITICAL / VIOLATION', 'NGUY HIỂM GÓC THẤP');
                 badge.className = 'text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';

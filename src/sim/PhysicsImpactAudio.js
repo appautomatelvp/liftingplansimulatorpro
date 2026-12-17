@@ -5,8 +5,8 @@ const MATERIAL_AUDIO_PROFILE = Object.freeze({
   sheet_steel: { baseHz: 185, overtoneHz: 520, decaySec: 0.34, noiseMix: 0.42 },
   wood: { baseHz: 92, overtoneHz: 210, decaySec: 0.16, noiseMix: 0.65 },
   concrete: { baseHz: 68, overtoneHz: 145, decaySec: 0.24, noiseMix: 0.72 },
-  chain: { baseHz: 640, overtoneHz: 1420, decaySec: 0.22, noiseMix: 0.35 },
-  cable_snap: { baseHz: 980, overtoneHz: 2400, decaySec: 0.28, noiseMix: 0.85 }
+  chain: { baseHz: 1380, overtoneHz: 2450, decaySec: 0.055, noiseMix: 0.45 },
+  cable_snap: { baseHz: 1750, overtoneHz: 2900, decaySec: 0.048, noiseMix: 0.85 }
 });
 
 let sharedCtx = null;

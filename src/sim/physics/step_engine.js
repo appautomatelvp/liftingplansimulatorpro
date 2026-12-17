@@ -987,6 +987,13 @@
                 }
             });
 
+            const longSpanHazard = (typeof CAE !== 'undefined' && CAE.evaluateLongContainerRiggingHazard)
+                ? CAE.evaluateLongContainerRiggingHazard({
+                    cargoType: state.cargoType, isoCode: state.isoCode, lengthM: state.L,
+                    grossWeightT: state.weight, tareWeightT: CAE.getIsoContainerSpec?.(state.isoCode || state.cargoType)?.tareT,
+                    cargoInteriorMode: state.cargoInteriorMode, oogHasCargo: state.oogHasCargo, beamType: state.beamType
+                })
+                : { violated: false };
             if (worstCable && minBeta < 45.0) {
                 const hierName = (typeof RIG !== 'undefined' && RIG.resolveCableLabel)
                     ? RIG.resolveCableLabel(worstCable, worstCable.index, state, phy)
@@ -1004,6 +1011,12 @@
                     banner.textContent = state.lang === 'en'
                         ? `⛔ PROHIBITED (Reference Safety Rule): Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 30°)! Tension factor exceeds 200% — Operation blocked.`
                         : `⛔ NGUY HIỂM (Quy tắc an toàn tham khảo): Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 30°)! Lực căng tăng vọt > 200% — Tạm khóa nâng cẩu.`;
+                } else if (longSpanHazard.violated) {
+                    phy.isOperationBlocked = false;
+                    banner.style.background = 'linear-gradient(180deg, rgba(153, 27, 27, 0.98) 0%, rgba(127, 29, 29, 0.98) 100%)';
+                    banner.style.borderColor = '#ef4444';
+                    banner.style.boxShadow = '0 8px 25px rgba(220, 38, 38, 0.55), 0 0 15px rgba(239, 68, 68, 0.45)';
+                    banner.textContent = state.lang === 'en' ? longSpanHazard.bannerEn : longSpanHazard.bannerVi;
                 } else {
                     phy.isOperationBlocked = false;
                     banner.style.background = 'linear-gradient(180deg, rgba(146, 64, 14, 0.96) 0%, rgba(120, 53, 15, 0.98) 100%)';
@@ -1013,6 +1026,13 @@
                         ? `⚠️ SAFETY WARNING: Sling angle of ${cNameEn} is ${minBeta.toFixed(1)}° (< 45°) — High tension factor, target ≥ 60° for balanced lift.`
                         : `⚠️ CẢNH BÁO GÓC KÉO: Góc kéo của ${cNameVi} = ${minBeta.toFixed(1)}° (< 45°) — Hệ số tải căng cao, khuyến nghị ≥ 60°.`;
                 }
+            } else if (longSpanHazard.violated) {
+                phy.isOperationBlocked = false;
+                banner.style.display = 'block';
+                banner.style.background = 'linear-gradient(180deg, rgba(153, 27, 27, 0.98) 0%, rgba(127, 29, 29, 0.98) 100%)';
+                banner.style.borderColor = '#ef4444';
+                banner.style.boxShadow = '0 8px 25px rgba(220, 38, 38, 0.55), 0 0 15px rgba(239, 68, 68, 0.45)';
+                banner.textContent = state.lang === 'en' ? longSpanHazard.bannerEn : longSpanHazard.bannerVi;
             } else {
                 phy.isOperationBlocked = false;
                 banner.style.display = 'none';

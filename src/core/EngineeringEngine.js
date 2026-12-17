@@ -5,6 +5,8 @@
  * ============================================================================
  */
 
+import { buildLongContainerComplianceCheck } from './ContainerSpanRiggingSafetyRule.js';
+
 export class EngineeringEngine {
     static GRAVITY = 9.80665; // m/s^2 (Standard SI Metric)
     static AIR_DENSITY = 1.225; // kg/m^3 at 15°C sea level
@@ -649,6 +651,10 @@ export class EngineeringEngine {
                 message: 'Cơ cấu khóa gù góc đúc đạt trạng thái khóa cơ học tham khảo.'
             });
         }
+
+        // Rule 7: Structural buckling hazard on loaded >= 40ft container (Bridle / Basket)
+        const longSpanCheck = buildLongContainerComplianceCheck(cargo, rigging);
+        if (longSpanCheck) { hasFail = true; checks.push(longSpanCheck); }
 
         return {
             overallStatus: hasFail ? 'FAIL' : (hasWarning ? 'WARNING' : 'PASS'),

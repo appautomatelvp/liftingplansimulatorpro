@@ -90,23 +90,23 @@ function buildExactCatenaryInto(pts, pointA, pointB, targetLen, floorY = 0.02) {
   let arc = measurePolylineArc(pts);
   if (arc >= targetLen * 0.988 && arc <= targetLen * 1.012) return arc;
 
-  // 3. Floor-blocked excess rope: absorb remaining slack along chord-axis fold + tiny bounded lateral <= 0.038 * L0
+  // 3. Floor-blocked excess rope: absorb remaining slack cleanly on floorY via mild lateral serpentine (0mm upward bow)
   const dx = pointB.x - pointA.x, dz = pointB.z - pointA.z;
   const hLen = Math.hypot(dx, dz);
-  const tx = hLen > 0.02 ? dx / hLen : 1, tz = hLen > 0.02 ? dz / hLen : 0;
-  const nx = -tz, nz = tx;
-  const maxLat = targetLen * 0.038;
+  const nx = hLen > 0.02 ? -dz / hLen : 0, nz = hLen > 0.02 ? dx / hLen : 1;
+  const maxLat = targetLen * 0.036;
   const evalWave = (amp) => {
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       pts[i].lerpVectors(pointA, pointB, t);
       if (i > 0 && i < n) {
         const env = Math.sin(Math.PI * t);
-        pts[i].y = Math.max(floorY, pts[i].y - hi * env);
-        const along = amp * env * Math.sin(2 * Math.PI * t);
-        const lat = Math.min(maxLat, amp * 0.25) * env * Math.sin(3 * Math.PI * t);
-        pts[i].x += tx * along + nx * lat;
-        pts[i].z += tz * along + nz * lat;
+        const sagY = Math.max(floorY, pts[i].y - hi * env);
+        pts[i].y = sagY;
+        const floorWeight = pts[i].y <= floorY + 0.06 ? 1 : 0.15;
+        const lat = Math.min(maxLat, amp * 0.32) * env * Math.sin(3 * Math.PI * t) * floorWeight;
+        pts[i].x += nx * lat;
+        pts[i].z += nz * lat;
       }
     }
     pts[0].copy(pointA); pts[n].copy(pointB);
@@ -149,7 +149,8 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
   const avgY = 0.5 * (pointA.y + pointB.y);
   const midY = pts[Math.floor(n * 0.5)].y;
   const maxLat = measureMaxLateralBulge(pts, pointA, pointB);
-  const badSag = !preserveObstacleDrape && midY >= avgY - 0.002 && avgY > floorY + 0.04;
+  const maxArch = Math.max(0, ...pts.slice(1, n).map((p, idx) => p.y - (pointA.y + (pointB.y - pointA.y) * ((idx + 1) / n))));
+  const badSag = !preserveObstacleDrape && ((midY >= avgY - 0.002 && avgY > floorY + 0.04) || maxArch > 0.035);
   const badBalloon = !preserveObstacleDrape && maxLat > L0 * 0.045;
 
   if (badSag || badBalloon || (!preserveObstacleDrape && (arc < L0 * 0.92 || arc > L0 * 1.045))) {
@@ -170,7 +171,7 @@ export function enforceCablePolylineArcLength(pts, pointA, pointB, workLen, { is
       chX[i] = pointA.x + (pointB.x - pointA.x) * t;
       chY[i] = pointA.y + (pointB.y - pointA.y) * t;
       chZ[i] = pointA.z + (pointB.z - pointA.z) * t;
-      devX[i] = pts[i].x - chX[i]; devY[i] = pts[i].y - chY[i]; devZ[i] = pts[i].z - chZ[i];
+      devX[i] = pts[i].x - chX[i]; devY[i] = Math.min(0.015, pts[i].y - chY[i]); devZ[i] = pts[i].z - chZ[i];
     }
     let lo = preserveObstacleDrape ? 0.25 : 0.4, hi = preserveObstacleDrape ? 1.0 : 2.2;
     for (let iter = 0; iter < 12; iter++) {

@@ -56,6 +56,10 @@ export {
   stabilizeSlingPolylineMicroJitter
 } from './MechanicalBearingAndJitterGuard.js';
 export {
+  detectAntiGravitySlackArchSI,
+  solveObstacleAwareGravityDrapeSI
+} from '../core/SlackGravityDrapeSolver.js';
+export {
   collectActiveSolidObstaclesSI,
   solveConvexEdgeCableDeflection,
   deflectSlackPolylineOutsideObstaclesSI,

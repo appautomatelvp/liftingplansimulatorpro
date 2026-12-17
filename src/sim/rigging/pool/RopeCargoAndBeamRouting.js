@@ -13,7 +13,12 @@ export function routeRopeAroundCargo(pts, pad, deps) {
     const { state, RIG, activeCargoVisual, ejectFromCargoSolid } = deps;
     if (!pts || pts.length < 2) return pts || [];
     const sfRoute = activeCargoVisual && activeCargoVisual.userData && activeCargoVisual.userData.trueSurfaceField;
-    const plainBoxRoute = ['container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc', 'reefer', 'reefer20', 'halfheight', 'drybulk', 'crate'];
+    const plainBoxRoute = [
+        'container', 'container_20ft_glb', 'iso20hc', 'iso40', 'container_40ft_glb', 'iso40hc', 'iso45hc', 'container10', 'iso53hc',
+        'reefer', 'reefer20', 'reefer40', 'reefer45hc', 'halfheight', 'drybulk', 'crate',
+        'flatrack', 'flatrack20', 'flatrack40hc', 'flatrack45hc', 'flatrack20fixed', 'flatrack40fixed',
+        'platform', 'platform20', 'opentop', 'opentop20', 'opentop40', 'opentop40hc', 'hardtop20', 'hardtop40', 'hardtop40hc'
+    ];
     if (sfRoute && (sfRoute.detectedSphere || !plainBoxRoute.includes(state.cargoType)) && RIG && RIG.conformPathToTrueCargoSurface) {
         const locOut = RIG.conformPathToTrueCargoSurface(
             pts.map(pt => cargoLocalFromWorld(pt, deps)),

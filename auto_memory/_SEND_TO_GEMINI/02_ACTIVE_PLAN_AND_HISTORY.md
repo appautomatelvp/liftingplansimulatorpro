@@ -1,5 +1,5 @@
 # 02 — KẾ HOẠCH HIỆN TẠI & 20 MỤC NHẬT KÝ MỚI NHẤT
-> **Xuất tự động:** 2026-12-17 20:30 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `1f75b76`
+> **Xuất tự động:** 2026-12-17 21:31 | **Nhánh:** `feat/safelift3d-natural-quay-cable-bearing-zero-jitter` | **HEAD:** `c765ffc`
 
 ## PHẦN A — KẾ HOẠCH HIỆN HÀNH (`auto_memory/PLAN.md`)
 # PLAN — SafeLift3D V9.9 (Phiên bản 9.9.0, Font Tiếng Việt & Song ngữ 100%, Hướng dẫn sử dụng 6 mục, Gmail Gate + Visit Counter Zero-PII & PDF 4 góc 2D/3D)
@@ -16,6 +16,10 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 
 ---
 ## PHẦN B — 20 MỤC NHẬT KÝ THAY ĐỔI MỚI NHẤT (`auto_memory/HISTORY.md`)
+## 2026-12-17 21:30 [fix] V9.9.5: Khu cap chung vong nguoc trong luc, phong lon khung 3D Container 0 nhay trang, luat cam keo cong hang >=40ft bang chum cap/basket & am thanh may cau u u / dut cap tach
+- Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: c765ffc
+- File: src/core/SlackGravityDrapeSolver.js,src/core/ContainerSpanRiggingSafetyRule.js,src/academy/academy_inline_stage_host.js,src/ui/ContainerSpanSafetyNoticeUi.js,src/sim/audio.js
+
 ## 2026-12-17 20:30 [feat] Nang cap toan dien SafeLift3D V9.9 (9.9.0): font Viet Be Vietnam Pro + song ngu, Huong dan 6 muc F1, Gmail Gate + Visit Counter Zero-PII, PDF 4 goc 2D/3D va bang chuyen biet
 - Nhánh: feat/safelift3d-natural-quay-cable-bearing-zero-jitter | Commit trước đó: 1f75b76
 - File: package.json, app/index.html, src/saas/gmail_gate_and_visits.js, functions/api/visits.js, src/ui/UserGuideModalController.js, src/graphics/LiftPlanMultiViewCapture.js, src/core/LiftPlanSpecScheduleBuilder.js, src/core/LiftPlanReportRenderer.js, src/ui/LiftPlanExportOrchestrator.js, src/sim/compliance.js
@@ -91,7 +95,3 @@ BRANCH: feat/safelift3d-natural-quay-cable-bearing-zero-jitter
 ## 2026-12-16 18:46 [fix] SafeLift3D v9.1 Bước 4: Diệt nổ xung lực/đứt cáp sớm Cinema Demo cáp mềm + dầm ngáng + Flat Rack OOG + 2 xe, khóa 5 bất biến E2E & chốt báo cáo FPS trình duyệt
 - Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: 771a343
 - File: src/core/demo/FlexibleDemoMotionGuard.js, src/ui/demo/choreography/FlexibleRigDemoStabilizer.js, src/ui/demo/choreography/PhysicsDrivenDemoAdapter.js, src/ui/demo/DemoSmoothTransitions.js, src/ui/demo/DemoStsAndParabolicRunner.js, src/ui/demo/DemoTransportActions.js, src/ui/demo/DemoDirector.js, src/ui/demo/DemoSceneActions.js, src/rigging/StsUnifiedPhysicsAdapter.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/UnifiedCableSync.js, e2e/v91_flexible_oog_demo_stability.spec.js, test/v91_flexible_demo_motion_guard.test.js
-
-## 2026-12-16 17:37 [feat] Khóa sổ nền vật lý SafeLift3D v9.1: nâng Pairwise L3.2 lên 55/55 ca Rapier3D thật, diệt dứt điểm 3 ca xuyên khối cuối (#3/#22, #5 42P0xOOG, #204 CONTAINER_TIPPER_40FT), đạt 24/24 Chaos Fuzzer PASS (0/24 lệch tất định) & 97/97 Fleet-Pair PASS
-- Nhánh: feat/safelift3d-v9-1-iso-datum-physics | Commit trước đó: a0ff517
-- File: src/core/ProjectCargoContractRigBuilder.js, src/core/PlatformOogSkidColliderHelper.js, src/core/ProductionColliderBuilder.js, src/rigging/UnifiedOogAndBeamSync.js, src/rigging/UnifiedPhysicsRuntime.js, src/rigging/CargoPhysicsProfileRegistry.js, src/graphics/TrailerTipperRig.js, src/graphics/TransportRigBuilder.js, src/sim/session/prelift_reset.js, src/sim/telemetry.js, vite.config.js, STATE.md, auto_memory/SYSTEM_3D_SPECS_AND_LINKING_SPEC.md, test/physics_truth/l1_platform_42p0_oog_tilt.test.js, test/physics_truth/l3_covering_array_fuzz.test.js

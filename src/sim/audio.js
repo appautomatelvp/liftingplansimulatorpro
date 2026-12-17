@@ -139,71 +139,53 @@
             if (!this.ctx || !this.masterGain) return;
             const now = this.ctx.currentTime;
 
-            // --- 1. CONSTRUCTION CRANE WINCH AUDIO PIPELINE ---
+            // --- 1. ELECTRIC-HYDRAULIC CRANE WINCH MOTOR HUM ("Ù Ù" trầm đầm, 0 tiếng rít chói) ---
             const winchMasterGain = this.ctx.createGain();
             winchMasterGain.gain.setValueAtTime(0.0001, now);
 
-            // Layer A: Diesel Engine Power Unit (Low-frequency combustion rumble)
-            const dieselOsc = this.ctx.createOscillator();
-            dieselOsc.type = 'sawtooth';
-            dieselOsc.frequency.setValueAtTime(36, now); // 36 Hz base diesel cylinder firing
+            // Layer A: Smooth 3-Phase Hoist Motor & Planetary Gearbox Fundamental ("ù ù")
+            const motorOsc = this.ctx.createOscillator();
+            motorOsc.type = 'triangle';
+            motorOsc.frequency.setValueAtTime(54, now);
 
-            // Diesel combustion pulse LFO (cylinder clatter at ~14 Hz)
-            const dieselPulseLFO = this.ctx.createOscillator();
-            dieselPulseLFO.type = 'sine';
-            dieselPulseLFO.frequency.setValueAtTime(14, now);
-            const dieselPulseGain = this.ctx.createGain();
-            dieselPulseGain.gain.setValueAtTime(12, now);
-            dieselPulseLFO.connect(dieselPulseGain);
-            dieselPulseGain.connect(dieselOsc.frequency);
+            const motorFilter = this.ctx.createBiquadFilter();
+            motorFilter.type = 'lowpass';
+            motorFilter.frequency.setValueAtTime(180, now);
+            motorFilter.Q.setValueAtTime(1.15, now);
 
-            const dieselFilter = this.ctx.createBiquadFilter();
-            dieselFilter.type = 'lowpass';
-            dieselFilter.frequency.setValueAtTime(140, now);
-            dieselFilter.Q.setValueAtTime(3.2, now);
+            const motorGain = this.ctx.createGain();
+            motorGain.gain.setValueAtTime(0.38, now);
+            motorOsc.connect(motorFilter);
+            motorFilter.connect(motorGain);
+            motorGain.connect(winchMasterGain);
 
-            const dieselGain = this.ctx.createGain();
-            dieselGain.gain.setValueAtTime(0.32, now);
+            // Layer B: Warm 2nd-Harmonic Motor & Gearbox Resonance + Slight Beat Drone ("ù... ù...")
+            const gearOsc = this.ctx.createOscillator();
+            gearOsc.type = 'sine';
+            gearOsc.frequency.setValueAtTime(110, now);
 
-            dieselOsc.connect(dieselFilter);
-            dieselFilter.connect(dieselGain);
-            dieselGain.connect(winchMasterGain);
+            const droneOsc = this.ctx.createOscillator();
+            droneOsc.type = 'sine';
+            droneOsc.frequency.setValueAtTime(111.8, now);
 
-            // Layer B: Hydraulic Axial Piston Pump Whine (High-pressure hydraulic motor)
-            const hydroPumpOsc = this.ctx.createOscillator();
-            hydroPumpOsc.type = 'triangle';
-            hydroPumpOsc.frequency.setValueAtTime(260, now);
+            const gearFilter = this.ctx.createBiquadFilter();
+            gearFilter.type = 'lowpass';
+            gearFilter.frequency.setValueAtTime(250, now);
+            gearFilter.Q.setValueAtTime(0.9, now);
 
-            const hydroPumpFilter = this.ctx.createBiquadFilter();
-            hydroPumpFilter.type = 'bandpass';
-            hydroPumpFilter.frequency.setValueAtTime(340, now);
-            hydroPumpFilter.Q.setValueAtTime(4.0, now);
+            const gearGain = this.ctx.createGain();
+            gearGain.gain.setValueAtTime(0.28, now);
 
-            const hydroPumpGain = this.ctx.createGain();
-            hydroPumpGain.gain.setValueAtTime(0.24, now);
+            const droneGain = this.ctx.createGain();
+            droneGain.gain.setValueAtTime(0.16, now);
 
-            hydroPumpOsc.connect(hydroPumpFilter);
-            hydroPumpFilter.connect(hydroPumpGain);
-            hydroPumpGain.connect(winchMasterGain);
+            gearOsc.connect(gearFilter);
+            droneOsc.connect(droneGain);
+            droneGain.connect(gearFilter);
+            gearFilter.connect(gearGain);
+            gearGain.connect(winchMasterGain);
 
-            // Layer C: Heavy Steel Sheave Squeak & Wire Rope Friction Groove Squeal
-            const sheaveOsc = this.ctx.createOscillator();
-            sheaveOsc.type = 'sine';
-            sheaveOsc.frequency.setValueAtTime(2100, now);
-
-            const sheaveFilter = this.ctx.createBiquadFilter();
-            sheaveFilter.type = 'bandpass';
-            sheaveFilter.frequency.setValueAtTime(2200, now);
-            sheaveFilter.Q.setValueAtTime(8.5, now);
-
-            const sheaveGain = this.ctx.createGain();
-            sheaveGain.gain.setValueAtTime(0.06, now);
-
-            sheaveOsc.connect(sheaveFilter);
-            sheaveFilter.connect(sheaveGain);
-            sheaveGain.connect(winchMasterGain);
-
-            // Layer D: Cable Drum Spooling & Wire Strand Texture
+            // Layer C: Soft Low-Pass Drum Spooling Texture (trầm êm, không rít kim loại)
             let spoolSource = null;
             let spoolFilter = null;
             let spoolGain = null;
@@ -213,12 +195,12 @@
                 spoolSource.loop = true;
 
                 spoolFilter = this.ctx.createBiquadFilter();
-                spoolFilter.type = 'bandpass';
-                spoolFilter.frequency.setValueAtTime(1450, now);
-                spoolFilter.Q.setValueAtTime(2.2, now);
+                spoolFilter.type = 'lowpass';
+                spoolFilter.frequency.setValueAtTime(240, now);
+                spoolFilter.Q.setValueAtTime(0.8, now);
 
                 spoolGain = this.ctx.createGain();
-                spoolGain.gain.setValueAtTime(0.12, now);
+                spoolGain.gain.setValueAtTime(0.04, now);
 
                 spoolSource.connect(spoolFilter);
                 spoolFilter.connect(spoolGain);
@@ -228,21 +210,19 @@
             winchMasterGain.connect(this.masterGain);
 
             try {
-                dieselOsc.start(now);
-                dieselPulseLFO.start(now);
-                hydroPumpOsc.start(now);
-                sheaveOsc.start(now);
+                motorOsc.start(now);
+                gearOsc.start(now);
+                droneOsc.start(now);
                 if (spoolSource) spoolSource.start(now);
             } catch (e) {}
 
             this.winchNodes = {
                 master: winchMasterGain,
-                motorOsc: dieselOsc,
-                motorFilter: dieselFilter,
-                gearOsc: hydroPumpOsc,
-                gearFilter: hydroPumpFilter,
-                sheaveOsc: sheaveOsc,
-                sheaveGain: sheaveGain,
+                motorOsc: motorOsc,
+                motorFilter: motorFilter,
+                gearOsc: gearOsc,
+                droneOsc: droneOsc,
+                gearFilter: gearFilter,
                 spoolGain: spoolGain
             };
 
@@ -280,8 +260,7 @@
         }
 
         /**
-         * Dynamic Winch Hoisting & Lowering
-         * Realistic Heavy Construction Site Crane Sound (Diesel engine + hydraulic pump + sheave squeal)
+         * Dynamic Winch Hoisting & Lowering ("Tiếng máy cẩu kéo tời kêu ù ù")
          */
         updateWinch(speed, isAuto, loadRatio = 0.3) {
             if (!this.ctx) return;
@@ -292,7 +271,6 @@
             const absSpeed = isAuto ? 0.65 : Math.abs(speed || 0);
             const active = absSpeed > 0.015;
 
-            // Trigger air-brake release hiss when winch starts or stops
             if (active && !this.wasWinchActive) {
                 this.playAirBrake(true);
             } else if (!active && this.wasWinchActive) {
@@ -306,30 +284,23 @@
             }
 
             const isHoisting = isAuto || (speed || 0) > 0.01;
-            const targetGain = Math.min(0.48, 0.08 + absSpeed * 0.36);
-            this.winchNodes.master.gain.setTargetAtTime(targetGain, now, 0.04);
+            const targetGain = Math.min(0.46, 0.12 + absSpeed * 0.34);
+            this.winchNodes.master.gain.setTargetAtTime(targetGain, now, 0.05);
 
-            // Diesel engine revs under hoist load
-            const dieselFreq = isHoisting ? (38 + loadRatio * 18) : 32;
-            this.winchNodes.motorOsc.frequency.setTargetAtTime(dieselFreq, now, 0.06);
-            this.winchNodes.motorFilter.frequency.setTargetAtTime(140 + loadRatio * 160, now, 0.08);
+            // Hoist motor fundamental ("ù" trầm ấm, không rít cao tần; lowering = 32 Hz)
+            const motorFreq = isHoisting ? (54 + loadRatio * 22) : 32;
+            this.winchNodes.motorOsc.frequency.setTargetAtTime(motorFreq, now, 0.07);
+            this.winchNodes.motorFilter.frequency.setTargetAtTime(165 + loadRatio * 95, now, 0.08);
 
-            // Hydraulic pump whine shifts with load pressure
-            const pumpFreq = isHoisting ? (280 + loadRatio * 220) : 210;
-            this.winchNodes.gearOsc.frequency.setTargetAtTime(pumpFreq, now, 0.06);
-            this.winchNodes.gearFilter.frequency.setTargetAtTime(pumpFreq * 1.15, now, 0.08);
-
-            // Sheave squeak intensity increases under heavy wire rope tension
-            if (this.winchNodes.sheaveGain) {
-                const sheaveAmp = 0.02 + Math.min(0.14, loadRatio * 0.16);
-                this.winchNodes.sheaveGain.gain.setTargetAtTime(sheaveAmp, now, 0.08);
-                const squeakPitch = 1900 + Math.sin(now * 3.5) * 450 + loadRatio * 500;
-                this.winchNodes.sheaveOsc.frequency.setTargetAtTime(squeakPitch, now, 0.06);
-            }
+            // Gearbox resonance + subtle 3-phase electromagnetic beat ("ù... ù...")
+            const gearFreq = isHoisting ? (110 + loadRatio * 48) : 96;
+            this.winchNodes.gearOsc.frequency.setTargetAtTime(gearFreq, now, 0.07);
+            this.winchNodes.droneOsc?.frequency.setTargetAtTime(isHoisting ? (gearFreq + 1.8) : 97.4, now, 0.07);
+            this.winchNodes.gearFilter.frequency.setTargetAtTime(220 + loadRatio * 80, now, 0.08);
         }
 
         /**
-         * Pneumatic Air-Brake Release / Catch Sound
+         * Soft Electromagnetic / Mechanical Winch Brake Latch
          */
         playAirBrake(isRelease) {
             const ctx = this.initContext();
@@ -341,13 +312,13 @@
 
             const filter = ctx.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(isRelease ? 3200 : 2600, now);
-            filter.Q.setValueAtTime(2.2, now);
+            filter.frequency.setValueAtTime(isRelease ? 420 : 340, now);
+            filter.Q.setValueAtTime(1.8, now);
 
             const gain = ctx.createGain();
-            const dur = isRelease ? 0.18 : 0.22;
+            const dur = 0.065;
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+            gain.gain.linearRampToValueAtTime(0.05, now + 0.006);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
             noiseSrc.connect(filter);
@@ -355,7 +326,7 @@
             gain.connect(this.masterGain);
 
             noiseSrc.start(now);
-            noiseSrc.stop(now + dur + 0.02);
+            noiseSrc.stop(now + dur + 0.01);
         }
 
         /**
@@ -379,12 +350,7 @@
         }
 
         /**
-         * Catastrophic Cable Snapping & Parting Detonation
-         * "Uỳnh uỳnh như tiếng kim loại bị phá hủy":
-         * 1. Explosive primary structural sub-bass detonation (120 Hz -> 24 Hz).
-         * 2. Secondary rebound shockwave boom at +80ms as crane boom & counterweight whip back.
-         * 3. Supersonic highpass whip crack impulse + screaming steel wire singing ring.
-         * 4. Metal shrapnel / debris clatter.
+         * Crisp High-Tension Strand / Chain Fracture Snap ("TÁCH!" đanh gọn, không nổ bom)
          */
         playCableSnap(opts = {}) {
             const ctx = this.initContext();
@@ -394,100 +360,72 @@
             const isChain = opts.type === 'chain';
             const isStrap = opts.type === 'web';
 
-            // --- 1. PRIMARY STRUCTURAL SUB-BASS DETONATION (UỲNH 1) ---
-            const boom1Osc = ctx.createOscillator();
-            boom1Osc.type = 'sawtooth';
-            boom1Osc.frequency.setValueAtTime(130, now);
-            boom1Osc.frequency.exponentialRampToValueAtTime(24, now + 0.32);
-
-            const boom1Filter = ctx.createBiquadFilter();
-            boom1Filter.type = 'lowpass';
-            boom1Filter.frequency.setValueAtTime(180, now);
-
-            const shaper = typeof ctx.createWaveShaper === 'function' ? ctx.createWaveShaper() : null;
-            if (shaper) shaper.curve = this.distortionCurve;
-
-            const boom1Gain = ctx.createGain();
-            boom1Gain.gain.setValueAtTime(0.0001, now);
-            boom1Gain.gain.linearRampToValueAtTime(0.92, now + 0.004);
-            boom1Gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-
-            boom1Osc.connect(boom1Filter);
-            if (shaper) {
-                boom1Filter.connect(shaper);
-                shaper.connect(boom1Gain);
-            } else {
-                boom1Filter.connect(boom1Gain);
-            }
-            boom1Gain.connect(this.masterGain);
-
-            boom1Osc.start(now);
-            boom1Osc.stop(now + 0.42);
-
-            // --- 2. SECONDARY REBOUND SHOCKWAVE BOOM (UỲNH 2 at +85ms) ---
-            const t2 = now + 0.085;
-            const boom2Osc = ctx.createOscillator();
-            boom2Osc.type = 'triangle';
-            boom2Osc.frequency.setValueAtTime(95, t2);
-            boom2Osc.frequency.exponentialRampToValueAtTime(28, t2 + 0.28);
-
-            const boom2Gain = ctx.createGain();
-            boom2Gain.gain.setValueAtTime(0.0001, t2);
-            boom2Gain.gain.linearRampToValueAtTime(0.68, t2 + 0.005);
-            boom2Gain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.30);
-
-            boom2Osc.connect(boom2Gain);
-            boom2Gain.connect(this.masterGain);
-
-            boom2Osc.start(t2);
-            boom2Osc.stop(t2 + 0.34);
-
-            // --- 3. SUPERSONIC METAL WHIP CRACK (CHOẢNG!) ---
+            // --- 1. CRISP FRACTURE NOISE TRANSIENT (0..22 ms "TÁCH!") ---
             if (this.noiseBuffer) {
                 const crackSrc = ctx.createBufferSource();
                 crackSrc.buffer = this.noiseBuffer;
 
                 const crackFilter = ctx.createBiquadFilter();
                 crackFilter.type = isStrap ? 'bandpass' : 'highpass';
-                crackFilter.frequency.setValueAtTime(isStrap ? 900 : 1400, now);
-                crackFilter.Q.setValueAtTime(2.0, now);
+                crackFilter.frequency.setValueAtTime(isStrap ? 1200 : 2200, now);
+                crackFilter.Q.setValueAtTime(isStrap ? 1.8 : 1.1, now);
 
                 const crackGain = ctx.createGain();
                 crackGain.gain.setValueAtTime(0.0001, now);
-                crackGain.gain.linearRampToValueAtTime(0.95, now + 0.002);
-                crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+                crackGain.gain.linearRampToValueAtTime(0.88, now + 0.001);
+                crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
 
                 crackSrc.connect(crackFilter);
                 crackFilter.connect(crackGain);
                 crackGain.connect(this.masterGain);
 
                 crackSrc.start(now);
-                crackSrc.stop(now + 0.09);
+                crackSrc.stop(now + 0.03);
             }
 
-            // --- 4. SCREAMING STEEL WIRE SINGING RECOIL (Kim loại bị xé giằng) ---
-            const pingFreq1 = isChain ? 880 : 1380;
-            const pingFreq2 = isChain ? 2450 : 2240;
-            const pingFreq3 = isChain ? 3200 : 2850;
+            // --- 2. METALLIC SNAP TRANSIENT (0..26 ms: square cho chain, triangle cho wire/web) ---
+            const snapOsc = ctx.createOscillator();
+            snapOsc.type = isChain ? 'square' : 'triangle';
+            const snapHi = isChain ? 1650 : (isStrap ? 920 : 1950);
+            const snapLo = isChain ? 420 : (isStrap ? 260 : 520);
+            snapOsc.frequency.setValueAtTime(snapHi, now);
+            snapOsc.frequency.exponentialRampToValueAtTime(snapLo, now + 0.024);
 
-            [pingFreq1, pingFreq2, pingFreq3].forEach((freq, idx) => {
-                const osc = ctx.createOscillator();
-                osc.type = isChain ? 'square' : 'sine';
-                osc.frequency.setValueAtTime(freq, now);
-                osc.frequency.exponentialRampToValueAtTime(freq * 0.92, now + 0.45);
+            const snapFilter = ctx.createBiquadFilter();
+            snapFilter.type = 'bandpass';
+            snapFilter.frequency.setValueAtTime(1600, now);
+            snapFilter.Q.setValueAtTime(1.6, now);
 
-                const gain = ctx.createGain();
-                const amp = (idx === 0 ? 0.48 : (idx === 1 ? 0.32 : 0.18)) * (isStrap ? 0.15 : 1.0);
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(amp, now + 0.003);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + (isChain ? 0.55 : 0.42));
+            const snapGain = ctx.createGain();
+            snapGain.gain.setValueAtTime(0.0001, now);
+            snapGain.gain.linearRampToValueAtTime(0.72, now + 0.001);
+            snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
 
-                osc.connect(gain);
-                gain.connect(this.masterGain);
+            snapOsc.connect(snapFilter);
+            snapFilter.connect(snapGain);
+            snapGain.connect(this.masterGain);
+            snapOsc.start(now);
+            snapOsc.stop(now + 0.032);
 
-                osc.start(now);
-                osc.stop(now + 0.60);
-            });
+            // --- 3. BRIEF WIRE/CHAIN RECOIL ZING (<= 95 ms, dứt gọn) ---
+            if (!isStrap) {
+                [2380, 1220].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.68, now + 0.09);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(idx === 0 ? 0.15 : 0.10, now + 0.002);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+                    osc.start(now);
+                    osc.stop(now + 0.105);
+                });
+            }
         }
 
         /**

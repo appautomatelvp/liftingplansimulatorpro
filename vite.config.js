@@ -1,3 +1,4 @@
+// @purpose: Cấu hình Vite đa trang (MPA), bundle virtual:lifting-sim và dev middleware SPA / /api/visits
 import { defineConfig, loadEnv } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,12 +113,34 @@ function resolveMultiPageInputs() {
 }
 
 function appSpaFallback() {
+  const devVisits = { totalSiteVisits: 0, totalStudioEntries: 0, todayVisits: 0 };
   return {
     name: 'safelift-app-spa-fallback',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
         const url = req.url || '/';
         const clean = url.split('?')[0];
+        if (clean === '/api/visits') {
+          const reply = () => {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, ...devVisits, wau7d: devVisits.todayVisits, mau30d: devVisits.todayVisits, source: 'vite-dev' }));
+          };
+          if (req.method === 'POST') {
+            let body = '';
+            req.on('data', (c) => { body += c; });
+            req.on('end', () => {
+              let scope = 'site';
+              try { scope = JSON.parse(body || '{}')?.scope === 'studio' ? 'studio' : 'site'; } catch { /* ignore */ }
+              devVisits.totalSiteVisits += 1;
+              devVisits.todayVisits += 1;
+              if (scope === 'studio') devVisits.totalStudioEntries += 1;
+              reply();
+            });
+            return;
+          }
+          return reply();
+        }
         if (clean === '/studio') {
           const qs = url.includes('?') ? url.slice(url.indexOf('?')) : '';
           req.url = `/studio/index.html${qs}`;

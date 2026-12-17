@@ -4,6 +4,7 @@ import { CableDynamicsXPBD } from './CableDynamicsXPBD.js';
 import { computePolylineLength, solveArcConservedSlackCurve } from './SlackCatenaryArc.js';
 import { computeAxialOverstretchTensionN, applyOverstretchRestoringImpulse } from './InextensibleCableGuard.js';
 import { solveAndApplySlingEdgeDeflection, collectActiveSolidObstaclesSI } from './CableAndGearBearingCrushSync.js';
+import { detectAntiGravitySlackArchSI } from '../core/SlackGravityDrapeSolver.js';
 
 const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _qInv = new THREE.Quaternion(), _qBody = new THREE.Quaternion(), _locP = new THREE.Vector3();
 
@@ -51,8 +52,7 @@ export class TwoWayCableCoupler {
     const prev = this._prevVy.has(bodyId) ? this._prevVy.get(bodyId) : vy;
     this._prevVy.set(bodyId, vy);
     const rawAy = Math.max(-4, Math.min(12, (vy - prev) / Math.max(1e-5, h)));
-    const prevSmooth = this._smoothAy.get(bodyId) || 0;
-    const smooth = prevSmooth * 0.92 + rawAy * 0.08;
+    const smooth = (this._smoothAy.get(bodyId) || 0) * 0.92 + rawAy * 0.08;
     this._smoothAy.set(bodyId, smooth);
     return smooth;
   }
@@ -229,13 +229,14 @@ export class TwoWayCableCoupler {
         link.worldPts = pts;
       } else if (!link.broken) {
         link._wasTautVisual = false;
+        const floorY = (this.bridge.floorY || 0) + 0.028;
+        const obsNow = (this._lastState && cTf) ? (sharedObs || (sharedObs = collectActiveSolidObstaclesSI({ state: this._lastState, phy: { cargoPos: cTf.position, cargoQuat: cTf.quaternion } }))) : [];
         let pts = link.cableXpbd ? link.cableXpbd.step(frameDt, _vA, _vB, { windVelocity, collide: activeCollider, iterations }) : null;
         const arcLen = pts ? computePolylineLength(pts) : 0;
-        const midY = pts ? pts[Math.floor(pts.length / 2)].y : Infinity;
-        if (!pts || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01 || (span < link.restLengthM * 0.99 && midY >= (_vA.y + _vB.y) * 0.5 - 0.015)) {
-          const outRef = this.bridge.bodyIds.has('cargo') ? this.bridge.getTransform('cargo').position : null;
-          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY: (this.bridge.floorY || 0) + 0.028, outwardOrigin: outRef });
-          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) for (let i = 0; i < pts.length; i++) link.cableXpbd.positions[i].copy(pts[i]);
+        const badArch = pts ? detectAntiGravitySlackArchSI(pts, _vA, _vB, obsNow, { floorY }).hasUpwardArch : true;
+        if (!pts || badArch || arcLen < link.restLengthM * 0.985 || arcLen > link.restLengthM * 1.01) {
+          pts = solveArcConservedSlackCurve(_vA, _vB, link.restLengthM, { segments: segs, collide: activeCollider, floorY, obstacles: obsNow });
+          if (link.cableXpbd && link.cableXpbd.positions?.length === pts.length) for (let i = 0; i < pts.length; i++) { link.cableXpbd.positions[i].copy(pts[i]); link.cableXpbd.previous[i]?.copy(pts[i]); }
         }
         link.worldPts = pts;
       } else {
